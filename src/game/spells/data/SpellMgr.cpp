@@ -1188,7 +1188,10 @@ bool IsPositiveEffect(SpellEntry const* spellproto, SpellEffectIndex effIndex)
             }
             break;
         case SPELL_EFFECT_SCHOOL_DAMAGE:
-            if (HasNegativeDamageEffect(spellproto->ID))
+            // IsPositiveTarget reads target type 25 (TARGET_DUELVSPLAYER) as positive, and school damage aimed at it
+            // harms its target
+            if (spellEffect &&
+                (spellEffect->ImplicitTarget_0 == TARGET_DUELVSPLAYER || spellEffect->ImplicitTarget_1 == TARGET_DUELVSPLAYER))
             {
                 return false;
             }

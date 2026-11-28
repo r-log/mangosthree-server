@@ -849,13 +849,70 @@ TEST(SpellTables_TheEffectCastAuraAndPacketTablesAnswerTheirSwitchesLiveRows)
     CHECK_EQ(GetJudgementDebuffSpell(12345), uint32(0));
 }
 
-TEST(SpellTables_ShadowyApparitionsHitIsTheOneNegativeDamageEffectRow)
+namespace
 {
-    CHECK(HasNegativeDamageEffect(87532));
-    for (uint32 spellId : { 0u, 589u, 15407u, 87426u, 87427u, 28441u })
+    // Spells no client row holds, each with the effects of the client spell its name gives, so that the rule reads them
+    // as it reads that spell.
+    uint32 const kBacklashShape = 990811;           // 31117: school damage at 25, a silence aura (27) at 25
+    uint32 const kApparitionShape = 990812;         // 87532, 69607: school damage at 25 alone
+    uint32 const kBTargetShape = 990813;            // school damage whose second target is 25
+    uint32 const kDarkIntentShape = 990814;         // 85767: an aura (193) at 25
+    uint32 const kCharmShape = 990815;              // 21835: a charm aura (6) at 25
+    uint32 const kChainDamageShape = 990816;        // school damage at 6 (chain damage)
+    uint32 const kSelfDamageShape = 990817;         // school damage at 1 (the caster)
+
+    struct ShapedSpell
     {
-        CHECK(!HasNegativeDamageEffect(spellId));
+        ServerSpell spell;
+        SpellEffectEntry second;
+    };
+
+    ShapedSpell s_shapes[7];
+
+    /// `shape` made the spell `id` whose effect `index` is `effectId` (and `aura`) at `targetA` and `targetB`; each
+    /// effect is registered once.
+    void Shape(ShapedSpell& shape, uint32 id, SpellEffectIndex index, uint32 effectId, uint32 aura, uint32 targetA,
+               uint32 targetB = 0)
+    {
+        SpellEffectEntry& effect = index == EFFECT_INDEX_0 ? shape.spell.effect : shape.second;
+        effect = SpellEffectEntry();
+        effect.SpellID = id;
+        effect.EffectIndex = index;
+        effect.Effect = effectId;
+        effect.EffectAura = aura;
+        effect.ImplicitTarget_0 = targetA;
+        effect.ImplicitTarget_1 = targetB;
+        shape.spell.Entry().ID = id;
+        AddSpellEffectEntry(&effect);
     }
+}
+
+TEST(SpellTables_SchoolDamageAimedAtTargetType25IsHarmfulAndNoOtherSpellChanges)
+{
+    Shape(s_shapes[0], kBacklashShape, EFFECT_INDEX_0, SPELL_EFFECT_SCHOOL_DAMAGE, 0, TARGET_DUELVSPLAYER);
+    Shape(s_shapes[0], kBacklashShape, EFFECT_INDEX_1, SPELL_EFFECT_APPLY_AURA, SPELL_AURA_MOD_SILENCE, TARGET_DUELVSPLAYER);
+    Shape(s_shapes[1], kApparitionShape, EFFECT_INDEX_0, SPELL_EFFECT_SCHOOL_DAMAGE, 0, TARGET_DUELVSPLAYER);
+    Shape(s_shapes[2], kBTargetShape, EFFECT_INDEX_0, SPELL_EFFECT_SCHOOL_DAMAGE, 0, TARGET_SELF, TARGET_DUELVSPLAYER);
+    Shape(s_shapes[3], kDarkIntentShape, EFFECT_INDEX_0, SPELL_EFFECT_APPLY_AURA, 193, TARGET_DUELVSPLAYER);
+    Shape(s_shapes[4], kCharmShape, EFFECT_INDEX_0, SPELL_EFFECT_APPLY_AURA, SPELL_AURA_MOD_CHARM, TARGET_DUELVSPLAYER);
+    Shape(s_shapes[5], kChainDamageShape, EFFECT_INDEX_0, SPELL_EFFECT_SCHOOL_DAMAGE, 0, TARGET_CHAIN_DAMAGE);
+    Shape(s_shapes[6], kSelfDamageShape, EFFECT_INDEX_0, SPELL_EFFECT_SCHOOL_DAMAGE, 0, TARGET_SELF);
+
+    // The damage effect of the backlash (31117), of Shadowy Apparition's hit (87532) and of Shadow Bolt (69607) is
+    // harmful, and so is a damage effect whose second target is 25; the backlash is harmful as a whole.
+    CHECK(!IsPositiveEffect(&s_shapes[0].spell.Entry(), EFFECT_INDEX_0));
+    CHECK(!IsPositiveEffect(&s_shapes[1].spell.Entry(), EFFECT_INDEX_0));
+    CHECK(!IsPositiveEffect(&s_shapes[2].spell.Entry(), EFFECT_INDEX_0));
+    CHECK(!IsPositiveSpell(&s_shapes[0].spell.Entry()));
+    CHECK(!IsPositiveSpell(&s_shapes[1].spell.Entry()));
+    CHECK(!IsPositiveSpell(&s_shapes[2].spell.Entry()));
+
+    // Dark Intent (85767) and a charm (21835) put an aura on their target at type 25 and stay positive; so does damage
+    // aimed at the caster, and damage at chain damage stays harmful.
+    CHECK(IsPositiveSpell(&s_shapes[3].spell.Entry()));
+    CHECK(IsPositiveSpell(&s_shapes[4].spell.Entry()));
+    CHECK(IsPositiveSpell(&s_shapes[6].spell.Entry()));
+    CHECK(!IsPositiveSpell(&s_shapes[5].spell.Entry()));
 }
 
 TEST(SpellTables_IsPositiveEffectsSetsHoldTheirSwitchesLabelsAndNoOthers)
