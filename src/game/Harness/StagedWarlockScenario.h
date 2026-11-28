@@ -29,14 +29,17 @@
 #include "StagedCasterScenario.h"
 
 #include <algorithm>
+#include <cstdio>
+#include <iterator>
 #include <string>
 #include <vector>
 
 /**
  * @file StagedWarlockScenario.h
  * @brief StagedWarlockScenario, the base of every warlock scenario: a StagedCasterScenario that stages a human warlock
- * (CLASS_WARLOCK), with his Soul Shards, the demons' creature entries and the fingerprints of what a demon casts or
- * carries. Harness/ScenariosWarlock<Topic>.cpp derives from it; the demon waves extend it.
+ * (CLASS_WARLOCK), with his Soul Shards, the demons' creature entries, the fingerprints of what a demon casts or
+ * carries and the reads of what a demon takes of its warlock. Harness/ScenariosWarlock<Topic>.cpp derives from it; the
+ * demon waves extend it.
  */
 
 namespace Harness
@@ -49,7 +52,9 @@ namespace Harness
      *    Scenario::BuildOwnedPet builds as the owner's pet) and, for each, the fingerprints of the spells it casts or
      *    carries (DemonPrints, AppendDemonPrints): a scenario that builds or summons a demon appends them to its
      *    Prints(), since RunStep refuses every step while a holder that can proc on the warlock, his demon or the
-     *    Camel is not fingerprinted. The warlock's own spells are the scenario's to print.
+     *    Camel is not fingerprinted. The warlock's own spells are the scenario's to print;
+     *  - the numbers of the warlock a demon follows (OwnerRead, ReadOwner) and the demon's own (DemonRead, ReadDemon),
+     *    and EndDemon, which ends the demon he has as a scenario ends a pet.
      */
     class StagedWarlockScenario : public StagedCasterScenario
     {
@@ -101,20 +106,30 @@ namespace Harness
             return p.GetPower(POWER_SOUL_SHARDS);
         }
 
-        /// The spells `demon` casts or carries before the scaling passives, as the retail 4.3.4 client data holds them:
-        /// its three family spells, the two it shares with every demon (35695, 35697), the aura of 91702 and the spell
-        /// it triggers (91706), and for the Imp 54278 and the spell it triggers (47283); the Felhunter also 19007.
+        /// The six scaling passives every demon learns (Warlock Pet Scaling 01 to 06 in the client's data,
+        /// Spells::PetScalingPassive).
+        static constexpr uint32 kScalingPassives[6] = { 34947, 34956, 34957, 34958, 61013, 89953 };
+
+        /// Glyph of Voidwalker, which a warlock holds as a dummy aura of its effect 0 (20 percent of a Voidwalker's total
+        /// health).
+        static constexpr uint32 kGlyphOfVoidwalker = 56247;
+
+        /// The spells `demon` casts or carries, as the retail 4.3.4 client data holds them: its three family spells, the
+        /// two it shares with every demon (35695, 35697), the aura of 91702 and the spell it triggers (91706), for the
+        /// Imp 54278 and the spell it triggers (47283), the Felhunter also 19007, and the six scaling passives.
         static std::vector<uint32> DemonSpellIds(Demon demon)
         {
+            std::vector<uint32> ids;
             switch (demon)
             {
-                case DEMON_IMP:         return { 18728, 18737, 18740, 35695, 35697, 54278, 47283, 91702, 91706 };
-                case DEMON_VOIDWALKER:  return { 18727, 18735, 18742, 35695, 35697, 91702, 91706 };
-                case DEMON_SUCCUBUS:    return { 18729, 18736, 18741, 35695, 35697, 91702, 91706 };
-                case DEMON_FELHUNTER:   return { 18730, 18738, 18739, 19007, 35695, 35697, 91702, 91706 };
-                case DEMON_FELGUARD:    return { 30147, 30148, 30149, 35695, 35697, 91702, 91706 };
+                case DEMON_IMP:         ids = { 18728, 18737, 18740, 35695, 35697, 54278, 47283, 91702, 91706 }; break;
+                case DEMON_VOIDWALKER:  ids = { 18727, 18735, 18742, 35695, 35697, 91702, 91706 }; break;
+                case DEMON_SUCCUBUS:    ids = { 18729, 18736, 18741, 35695, 35697, 91702, 91706 }; break;
+                case DEMON_FELHUNTER:   ids = { 18730, 18738, 18739, 19007, 35695, 35697, 91702, 91706 }; break;
+                case DEMON_FELGUARD:    ids = { 30147, 30148, 30149, 35695, 35697, 91702, 91706 }; break;
             }
-            return std::vector<uint32>();
+            ids.insert(ids.end(), std::begin(kScalingPassives), std::end(kScalingPassives));
+            return ids;
         }
 
         /// The fingerprints of DemonSpellIds(demon), each as prints.py writes it from the client data.
@@ -149,9 +164,136 @@ namespace Harness
             }
         }
 
+        /// The numbers of a warlock that his demon follows through its scaling passives, as the passives' rows read them
+        /// (PetScaling.cpp): his maximum health and mana, his spell power (the higher of his fire and shadow spell power,
+        /// Unit::SpellBaseDamageBonusDone), his cast haste (UNIT_MOD_CAST_HASTE, below 1 for haste), his spell crit as
+        /// a whole percent (the higher of his fire and shadow) and his spell penetration (PLAYER_FIELD_MOD_TARGET_RESISTANCE,
+        /// negative for penetration).
+        struct OwnerRead
+        {
+            uint32 maxHealth = 0;
+            uint32 maxMana = 0;
+            int32 spellPower = 0;
+            float castHaste = 1.0f;
+            int32 crit = 0;
+            int32 penetration = 0;
+        };
+
+        /// `p`'s OwnerRead.
+        static OwnerRead ReadOwner(Player& p)
+        {
+            OwnerRead read;
+            read.maxHealth = p.GetMaxHealth();
+            read.maxMana = p.GetMaxPower(POWER_MANA);
+            int32 const fire = p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
+            int32 const shadow = p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
+            read.spellPower = fire > shadow ? fire : shadow;
+            read.castHaste = p.GetFloatValue(UNIT_MOD_CAST_HASTE);
+            float const fireCrit = p.GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_FIRE);
+            float const shadowCrit = p.GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_SHADOW);
+            read.crit = int32(fireCrit > shadowCrit ? fireCrit : shadowCrit);
+            read.penetration = p.GetInt32Value(PLAYER_FIELD_MOD_TARGET_RESISTANCE);
+            return read;
+        }
+
+        /// What a demon holds of what it takes of its warlock: its base health and mana (the create values), its maximum
+        /// health and mana, its strength, its attack power (its attack power field and its mods, before the multiplier),
+        /// its spell damage (the shadow spell damage its auras give, Unit::SpellBaseDamageBonusDone), its cast haste, its
+        /// main-hand swing time in milliseconds, its crit (the sum of its all-crit auras), its spell penetration (the sum
+        /// of its target resistance auras of the magic schools) and how many of the six scaling passives it holds.
+        struct DemonRead
+        {
+            bool present = false;
+            uint32 createHealth = 0;
+            uint32 createMana = 0;
+            uint32 maxHealth = 0;
+            uint32 maxMana = 0;
+            int32 strength = 0;
+            int32 attackPower = 0;
+            int32 spellDamage = 0;
+            float castHaste = 1.0f;
+            uint32 swing = 0;
+            int32 crit = 0;
+            int32 penetration = 0;
+            uint32 holders = 0;
+        };
+
+        /// `demon`'s DemonRead; none (present false) for a null pointer.
+        static DemonRead ReadDemon(Pet* demon)
+        {
+            DemonRead read;
+            if (!demon)
+            {
+                return read;
+            }
+            read.present = true;
+            read.createHealth = demon->GetCreateHealth();
+            read.createMana = demon->GetCreateMana();
+            read.maxHealth = demon->GetMaxHealth();
+            read.maxMana = demon->GetMaxPower(POWER_MANA);
+            read.strength = int32(demon->GetStat(STAT_STRENGTH));
+            read.attackPower = demon->GetInt32Value(UNIT_FIELD_ATTACK_POWER) + demon->GetInt32Value(UNIT_FIELD_ATTACK_POWER_MOD_POS);
+            read.spellDamage = demon->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
+            read.castHaste = demon->GetFloatValue(UNIT_MOD_CAST_HASTE);
+            read.swing = demon->GetAttackTime(BASE_ATTACK);
+            read.crit = demon->GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
+            read.penetration = demon->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SPELL_SCHOOL_MASK_MAGIC);
+            for (uint32 spell : kScalingPassives)
+            {
+                read.holders += demon->GetSpellAuraHolder(spell) ? 1 : 0;
+            }
+            return read;
+        }
+
+        /// `owner`'s numbers as a trace prints them.
+        static std::string OwnerText(OwnerRead const& owner)
+        {
+            char buf[224];
+            snprintf(buf, sizeof(buf),
+                     "his maximum health %u, maximum mana %u, spell power %d, cast haste %.5f, spell crit %d%%, spell penetration %d",
+                     owner.maxHealth, owner.maxMana, owner.spellPower, owner.castHaste, owner.crit, owner.penetration);
+            return buf;
+        }
+
+        /// `demon`'s numbers as a trace prints them.
+        static std::string DemonText(DemonRead const& demon)
+        {
+            if (!demon.present)
+            {
+                return "he has no demon";
+            }
+            char buf[320];
+            snprintf(buf, sizeof(buf),
+                     "his demon: maximum health %u over a base of %u, maximum mana %u over %u, strength %d, attack power %d, spell damage %d, "
+                     "cast haste %.5f, swing %u ms, crit %d, spell penetration %d, %u of the 6 scaling passives",
+                     demon.maxHealth, demon.createHealth, demon.maxMana, demon.createMana, demon.strength, demon.attackPower,
+                     demon.spellDamage, demon.castHaste, demon.swing, demon.crit, demon.penetration, demon.holders);
+            return buf;
+        }
+
+        /// `haste` in millionths, rounded: the whole number a trace prints a cast haste as.
+        static int64 Millionths(float haste)
+        {
+            return int64(double(haste) * 1000000.0 + 0.5);
+        }
+
+        /// `p`'s demon ended as a scenario ends a pet (ScenariosControl.cpp's EndPet): its owner guid cleared first, then
+        /// his pet guid, then the removal; nothing when he has none.
+        static void EndDemon(Player* p)
+        {
+            Pet* demon = p ? p->GetPet() : NULL;
+            if (!demon)
+            {
+                return;
+            }
+            demon->SetOwnerGuid(ObjectGuid());
+            p->SetPet(NULL);
+            demon->Unsummon(PET_SAVE_NOT_IN_SLOT);
+        }
+
     private:
         /// Every demon spell, once: the Felhunter's, Imp's, Voidwalker's, Succubus' and Felguard's family spells, the
-        /// spells they share, and what 91702 and 54278 trigger.
+        /// spells they share, what 91702 and 54278 trigger, and the six scaling passives.
         static std::vector<SpellPrint> const& AllDemonPrints()
         {
             static std::vector<SpellPrint> const prints =
@@ -200,6 +342,18 @@ namespace Harness
                 { 30148, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.EffectMiscValue_1", 4 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 30149: 26 fields, fnv 303c2981
                 { 30149, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 137 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 3 }, { "eff0.EffectMiscValue_1", 8 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 34947: 72 fields, fnv 3f9b767d
+                { 34947, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 230 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 99 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 13 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 126 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+                // 34956: 72 fields, fnv 87716fa8
+                { 34956, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 35 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 22 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 1 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 22 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 4 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+                // 34957: 72 fields, fnv 03a44492
+                { 34957, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 22 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 16 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 22 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 64 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 22 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 8 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+                // 34958: 72 fields, fnv 1528e707
+                { 34958, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 22 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 32 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 85 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 55 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+                // 61013: 72 fields, fnv 1f7e5d18
+                { 61013, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 240 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+                // 89953: 72 fields, fnv 06de156f
+                { 89953, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 290 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 193 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 1 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 123 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 126 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
             };
             return prints;
         }
