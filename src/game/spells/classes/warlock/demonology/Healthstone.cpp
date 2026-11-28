@@ -38,9 +38,10 @@ namespace
     uint32 const SOULBURN_HEALTH_ID = 79437;
 
     /// 6262, effect 0: the heal's value is its own percent (45, the spell's data value) of the base health of a warlock
-    /// at the user's level ("$basehp(9, $pl)": class 9 and the level of whoever uses the stone). It replaces the value
-    /// the engine reckoned; Glyph of Healthstone's percent is a modifier of the heal itself, which the engine applies
-    /// after. A level the table holds no row of leaves the value as it was.
+    /// at the user's level ("$basehp(9, $pl)": class 9 and the level of whoever uses the stone), rounded to the nearest
+    /// whole as the retail heals read (17,183 of 38,184 at level 85). It replaces the value the engine reckoned; Glyph
+    /// of Healthstone's percent is a modifier of the heal itself, which the engine applies after. A level the table
+    /// holds no row of leaves the value as it was.
     SpellHandlerOutcome<void> HealthstoneValue(EffectValueContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
@@ -50,7 +51,8 @@ namespace
         uint32 const base = Warlock::ClassBaseHealth(CLASS_WARLOCK, ctx.caster.getLevel());
         if (base)
         {
-            ctx.value = int32(Warlock::PercentOfHealth(base, ctx.spell.CalculateSimpleValue(EFFECT_INDEX_0)));
+            int32 const percent = ctx.spell.CalculateSimpleValue(EFFECT_INDEX_0);
+            ctx.value = percent > 0 ? int32((uint64(base) * uint64(percent) + 50) / 100) : 0;
         }
         return SpellHandlerOutcome<void>::Continue();
     }

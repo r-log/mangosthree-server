@@ -1958,6 +1958,7 @@ void Creature::SetDeathState(DeathState s)
     {
         SetTargetGuid(ObjectGuid());                        // remove target selection in any cases (can be set at aura remove in Unit::SetDeathState)
         SetUInt32Value(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_NONE);
+        std::fill(m_schoolLockMs, m_schoolLockMs + MAX_SPELL_SCHOOL, 0u);   // a dead creature, or a pet revived later, holds no lock
 
         if (!IsPet() && GetCreatureInfo()->SkinningLootId)
         {

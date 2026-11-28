@@ -152,9 +152,10 @@ namespace Harness
          * holders=<n>/6,refresh=<attack power>/<spell damage>/<haste>/<swing>`, the first eight the differences at the first read
          * between the Felhunter and its formulas (its base health plus Warlock::DemonHealthShare of H and base mana plus
          * Warlock::DemonManaShare of M, each cut to a whole number; 2 x its strength - 20 plus S; S / 2; h in millionths;
-         * its template's swing time x h rounded; c; p), n the scaling passives it holds, and the last three the
+         * its template's swing time x h rounded; c; p), n the scaling passives it holds, and the last four the
          * differences from the formulas' attack power and spell damage after Fel Armor and one update (S read then) and of
-         * its haste, in millionths, after the haste aura and one update. OK at every difference 0 and 6/6, with Fel Armor
+         * its haste, in millionths, and its swing time after the haste aura and one update. OK at every difference 0 and
+         * 6/6, with Fel Armor
          * having raised S and the aura having lowered h, and the swing time after the haste aura its template's x its new
          * haste; the master gives the Felhunter its base health and mana as built and the 0.57 / 0.15 shares of S, no cast
          * haste and no swing time of its owner's, no crit, no penetration and none of the six passives, and does not
