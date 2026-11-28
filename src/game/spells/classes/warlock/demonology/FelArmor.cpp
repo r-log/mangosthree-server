@@ -47,7 +47,8 @@ namespace
     SpellHandlerOutcome<bool> FelArmorCheckProc(CheckProcContext& ctx)
     {
         bool const spellKnown = ctx.procSpell != NULL;
-        bool const areaSpell = spellKnown && IsAreaOfEffectSpell(ctx.procSpell);
+        // Hellfire's burn of himself is its own effect, not an area target, but it is an area spell's damage
+        bool const areaSpell = spellKnown && (IsAreaOfEffectSpell(ctx.procSpell) || ctx.victim == &ctx.owner);
         return SpellHandlerOutcome<bool>::Return(
             Warlock::FelArmorTakes(spellKnown, areaSpell, ctx.procFlag, ctx.procEx, ctx.damage));
     }
@@ -60,7 +61,7 @@ namespace
     ProcOutcome FelArmorProc(OnProcContext& ctx)
     {
         bool const spellKnown = ctx.procSpell != NULL;
-        bool const areaSpell = spellKnown && IsAreaOfEffectSpell(ctx.procSpell);
+        bool const areaSpell = spellKnown && (IsAreaOfEffectSpell(ctx.procSpell) || ctx.victim == &ctx.caster);
         if (ctx.effIndex != EFFECT_INDEX_1 ||
             !Warlock::FelArmorTakes(spellKnown, areaSpell, ctx.procFlag, ctx.procEx, ctx.damage))
         {

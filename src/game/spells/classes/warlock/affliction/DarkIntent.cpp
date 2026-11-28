@@ -99,8 +99,9 @@ namespace
     }
 
     /// 85767, 85768: the check-proc row. The proc flags of both take more than critical ticks (85767's include the
-    /// holder's successful helpful spells), and neither has a spell_proc_event row, so the answer is the whole check:
-    /// true for a critical periodic tick of the holder's (Warlock::DarkIntentTakes), false for everything else.
+    /// holder's successful helpful spells), and a spell_proc_event row (DB-W2) only widens them to heal ticks, so the
+    /// answer is the whole check: true for a critical periodic tick of the holder's (Warlock::DarkIntentTakes), false
+    /// for everything else.
     SpellHandlerOutcome<bool> LinkCheckProc(CheckProcContext& ctx)
     {
         return SpellHandlerOutcome<bool>::Return(Warlock::DarkIntentTakes(ctx.procFlag, ctx.procEx));

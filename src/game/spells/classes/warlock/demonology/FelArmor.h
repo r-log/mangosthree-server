@@ -38,7 +38,8 @@
  * the one damage line it can be matched to, a direct hit or a tick alike. The aura's proc flags take the warlock's
  * successful harmful spell hits and his periodic damage, and it has no spell_proc_event row, so the script's check is
  * the whole decision: FelArmorTakes lets through the damage a hit or a tick of his own single-target spell dealt, and
- * refuses an area spell's (Rain of Fire's, Hellfire's), a heal tick, an event that dealt nothing and every cast end.
+ * refuses an area spell's (Rain of Fire's, Hellfire's, its burn of himself too), a heal tick, an event that dealt
+ * nothing and every cast end.
  * Only the damage of the warlock himself reaches the aura: a demon's hit is its own event, which no aura of the
  * warlock sees. FelArmor.cpp registers two rows, the check-proc row and the on-proc row of 28176; the on-proc row
  * heals him through FelArmorHeal, once for the aura's dummy effect (a spell with more than one effect reaches an
