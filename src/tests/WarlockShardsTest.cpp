@@ -40,6 +40,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "Creature.h"
 #include "DBCStructure.h"
+#include "combat/Formulas.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -209,7 +210,6 @@ TEST(WarlockShards_SoulHarvestsTickRowCountsEffectZeroAndLeavesTheHealthTickAlon
     BareCreature other;
     HolderStorage storage;
     SpellRowStorage row;
-    SpellEntry const& spell = SpellRow(row, SOUL_HARVEST);
     uint32 amount = 0;
 
     for (uint32 spellId : { SOUL_HARVEST, SOUL_HARVEST_TWIN })
@@ -228,8 +228,10 @@ TEST(WarlockShards_SoulHarvestsTickRowCountsEffectZeroAndLeavesTheHealthTickAlon
 
     // The health tick, effect 1, is the engine's: the row neither counts nor ends it.
     {
+        SpellRowStorage healthRow;
         AuraHandle word(EmptyHolder(storage));
-        PeriodicTickContext ctx(warlock, &warlock, spell, EFFECT_INDEX_1, word, amount, false);
+        PeriodicTickContext ctx(warlock, &warlock, SpellRow(healthRow, SOUL_HARVEST), EFFECT_INDEX_1, word, amount,
+                                false);
         CHECK(registry.Dispatch<PeriodicTickHook>(SOUL_HARVEST, ctx).IsContinue());
         CHECK_EQ(word.ScriptWord(EFFECT_INDEX_0), 0);
         CHECK_EQ(word.ScriptWord(EFFECT_INDEX_1), 0);
@@ -237,8 +239,9 @@ TEST(WarlockShards_SoulHarvestsTickRowCountsEffectZeroAndLeavesTheHealthTickAlon
 
     // An aura whose caster is not found counts nothing and gives nothing.
     {
+        SpellRowStorage noCasterRow;
         AuraHandle word(EmptyHolder(storage));
-        PeriodicTickContext ctx(other, NULL, spell, EFFECT_INDEX_0, word, amount, true);
+        PeriodicTickContext ctx(other, NULL, SpellRow(noCasterRow, SOUL_HARVEST), EFFECT_INDEX_0, word, amount, true);
         CHECK(registry.Dispatch<PeriodicTickHook>(SOUL_HARVEST, ctx).IsContinue());
         CHECK_EQ(word.ScriptWord(EFFECT_INDEX_0), 0);
     }
@@ -271,6 +274,12 @@ TEST(WarlockShards_TheGrayLevelIsTheEnginesAndAKillYieldsAboveIt)
     CHECK(Warlock::YieldsExperienceOrHonor(60, 52, true));
     CHECK(Warlock::YieldsExperienceOrHonor(1, 1, true));
     CHECK(!Warlock::YieldsExperienceOrHonor(5, 0, true));
+
+    // The gray level is the engine's for every level: Player::isHonorOrXPTarget's own table.
+    for (uint32 level = 0; level <= 100; ++level)
+    {
+        CHECK_EQ(Warlock::GrayLevelOf(level), MaNGOS::XP::GetGrayLevel(level));
+    }
 }
 
 TEST(WarlockShards_AKillPaysOnlyWhenTheTargetsDeathTookTheAuraAndAPlayerGetsTheReward)
