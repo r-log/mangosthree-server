@@ -244,7 +244,9 @@ namespace Harness
          * misses; three Camels (level 85, which yield experience to him) in a line across his front, ten yards ahead
          * and 15 yards apart. His shards are 0 by call. The Camels' health is set by call to what each step needs:
          * Camel A to 1% (kKillPct), which a tick of Drain Soul kills; Camels B and C to 15% (kBurnPct), under the 20%
-         * that Shadowburn is usable below and above its own hit.
+         * that Shadowburn is usable below and above its own hit. Each Camel's health is set 1 s before the hit that
+         * puts it in combat; out of combat a Camel regains a third of its maximum every 2 s from 200 ms after its
+         * spawn, and no regeneration falls inside those windows (0.3-1.35 s, 12.3-13.3 s, 18.8-19.8 s).
          * Steps:
          *  1. Camel A at 1% of its health;
          *  2. Drain Soul at Camel A, his mana set to half by call right after the cast: the Camel dies under the
