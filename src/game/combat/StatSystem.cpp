@@ -1422,6 +1422,12 @@ void Pet::UpdateOwnerScaling()
     Unit* owner = GetOwner();
     SpellHandlerRegistry const& registry = SpellHandlerRegistry::Game();
 
+    // the re-apply below takes an amount off before it puts the new one on, which drops the maximum mana to the base
+    // for a moment and the mana with it: the demon keeps the mana it had, all of it when it was full
+    uint32 const manaBefore = GetPower(POWER_MANA);
+    bool const manaFull = manaBefore == GetMaxPower(POWER_MANA);
+    bool reapplied = false;
+
     for (PetSpellMap::const_iterator itr = m_spells.begin(); itr != m_spells.end(); ++itr)
     {
         if (itr->second.state == PETSPELL_REMOVED || !Spells::PetScalingPassive(itr->first) ||
@@ -1460,16 +1466,41 @@ void Pet::UpdateOwnerScaling()
         if (changed)
         {
             holder->SendAuraUpdate(false);
+            reapplied = true;
         }
     }
 
-    float const haste = owner->GetFloatValue(UNIT_MOD_CAST_HASTE);
+    if (reapplied)
+    {
+        uint32 const manaTop = GetMaxPower(POWER_MANA);
+        SetPower(POWER_MANA, (manaFull || manaBefore > manaTop) ? manaTop : manaBefore);
+    }
+
+    // the demon's cast haste is its owner's: its own haste auras give way to his, its own cast slows (a negative
+    // casting speed or haste aura) stay on it; its swing time is its template's by his haste
+    float slowed = 1.0f;
+    AuraType const castSpeedAuras[] = { SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK, SPELL_AURA_HASTE_ALL,
+                                        SPELL_AURA_HASTE_SPELLS, SPELL_AURA_SLOW_ALL };
+    for (AuraType type : castSpeedAuras)
+    {
+        AuraList const& auras = GetAurasByType(type);
+        for (AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
+        {
+            int32 const amount = (*i)->GetModifier()->m_amount;
+            if (amount < 0)
+            {
+                slowed *= (100.0f - float(amount)) / 100.0f;
+            }
+        }
+    }
+    float const ownerHaste = owner->GetFloatValue(UNIT_MOD_CAST_HASTE);
+    float const haste = ownerHaste * slowed;
     float const had = GetFloatValue(UNIT_MOD_CAST_HASTE);
     if (haste != had && haste > 0.0f && had > 0.0f)
     {
         SetFloatValue(UNIT_MOD_CAST_SPEED, GetFloatValue(UNIT_MOD_CAST_SPEED) * haste / had);
         SetFloatValue(UNIT_MOD_CAST_HASTE, haste);
-        SetAttackTime(BASE_ATTACK, DemonSwingTime(GetCreatureInfo()->MeleeBaseAttackTime, haste));
+        SetAttackTime(BASE_ATTACK, DemonSwingTime(GetCreatureInfo()->MeleeBaseAttackTime, ownerHaste));
         UpdateDamagePhysical(BASE_ATTACK);
     }
 }
