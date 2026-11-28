@@ -258,13 +258,13 @@ namespace Harness
         /**
          * S1305 `warlock-backlash-harmful`: the damage spells aimed at target type 25 are harmful spells. A level 85 human
          * warlock with no talents, two level 85 human helpers, A (a warrior) five yards to one side of him and B (a priest)
-         * five yards to the other, and the Camel ten yards ahead. He holds Precision (13843, put on him by call), so that
-         * the dot cannot miss. A and B are friends of each other (and of him: the
-         * triggered cast of a spell aimed at type 25 or at chain damage takes a friendly unit as its target); B holds
+         * five yards to the other, and the Camel ten yards ahead. A and B are friends of each other and of him (the
+         * backlash, aimed at type 25, takes a friendly dispeller as its target); B holds
          * Absolution (33167, put on him by call), which Dispel Magic asks for to dispel a friendly unit. Steps, each a
          * wait whose act is named:
-         *  1. the warlock casts Unstable Affliction (30108) at A, triggered (the spell's own checks are the cast handler's;
-         *     what the scenario judges is what the dispel does);
+         *  1. Unstable Affliction (30108) put on A by call with the warlock as its caster: a cast at a friendly unit is
+         *     refused (its effects aim at chain damage, target type 6, an explicit enemy target), and what the scenario
+         *     judges is what the dispel does;
          *  2. B casts Dispel Magic (527) at A, triggered, by call: his own cast, whose script casts the dispel it holds
          *     for a friendly unit (97690, two harmful magic effects off); the dispel path it makes
          *     (Unit::RemoveAuraHolderDueToSpellByDispel with B as the dispeller) takes the dot off A and casts the
@@ -294,11 +294,10 @@ namespace Harness
                 return std::vector<std::pair<uint32, uint32> >();
             }
 
-            /// He holds Precision (put by call), so that his Unstable Affliction cannot miss; A and B stand on his two
-            /// sides, each a level 85 human with his stats initialised, as the priest scenarios' helpers are.
+            /// A and B stand on his two sides, each a level 85 human with his stats initialised, as the priest scenarios'
+            /// helpers are.
             void AfterStage(Player& p) override
             {
-                PutAura(&p, kPrecision);
                 m_a = ObjectGuid();
                 m_b = ObjectGuid();
                 Helper(m_a, P0.y + kSideYards, CLASS_WARRIOR);
@@ -324,8 +323,6 @@ namespace Harness
                     { 31117, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 27 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMechanic", 9 }, { "eff1.ImplicitTarget_0", 25 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
                     // 527: 49 fields, fnv c8f9770e
                     { 527, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectBasePoints", 2 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 1 }, { "eff1.EffectBasePoints", 1 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-                    // 13843: 49 fields, fnv c66a1548
-                    { 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
                     // 33167: 26 fields, fnv 9b28f6f6
                     { 33167, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 2 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 14 }, { "eff0.EffectSpellClassMask.Flags", 554050781184 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                     // 97690: 26 fields, fnv 9dbcd9cd
@@ -351,9 +348,9 @@ namespace Harness
                         m_rec.Note("helper A did not spawn");
                         return;
                     }
-                    p->CastSpell(a, kUnstableAffliction, true);
+                    PutAura(a, kUnstableAffliction, p);
                     reads["held"] = a->GetSpellAuraHolder(kUnstableAffliction) ? 1 : 0;
-                    m_rec.Note("he casts " + U(kUnstableAffliction) + " at A, triggered: A " + (reads["held"] ? "holds it" : "does not hold it"));
+                    m_rec.Note("his " + U(kUnstableAffliction) + " put on A by call (a cast at a friend is refused): A " + (reads["held"] ? "holds it" : "does not hold it"));
                 }
                 else if (k == kDispel)
                 {
@@ -442,7 +439,6 @@ namespace Harness
             static constexpr uint32 kUnstableAffliction = 30108;
             static constexpr uint32 kBacklash = 31117;          ///< school damage (type 25) and a 4 s silence (27, type 25)
             static constexpr uint32 kDispelMagic = 527;
-            static constexpr uint32 kPrecision = 13843;         ///< +6% spell hit, so that the dot cannot miss
             static constexpr uint32 kAbsolution = 33167;        ///< what Dispel Magic asks for to dispel a friendly unit
             static constexpr uint32 kShadowBolt = 69607;        ///< school damage at type 25 alone
             static constexpr uint32 kHelperLevel = 85;
