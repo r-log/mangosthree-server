@@ -338,6 +338,11 @@ set(SRC_GRP_TESTS
 file(GLOB SRC_GRP_TESTS_PRIEST Priest*Test.cpp)
 list(APPEND SRC_GRP_TESTS ${SRC_GRP_TESTS_PRIEST})
 
+# The warlock's tests, WarlockScriptsTest.cpp and one Warlock<Mechanic>Test.cpp per mechanic (a file or a group of
+# files) under src/game/spells/classes/warlock, are found by their names, so a PR that adds one edits no list.
+file(GLOB SRC_GRP_TESTS_WARLOCK Warlock*Test.cpp)
+list(APPEND SRC_GRP_TESTS ${SRC_GRP_TESTS_WARLOCK})
+
 if(WITH_NET_TESTS)
     list(APPEND SRC_GRP_TESTS GracefulCloseTest.cpp)
     list(APPEND SRC_GRP_TESTS NetworkStressTest.cpp)

@@ -44,6 +44,7 @@
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/priest/Priest.h"
+#include "spells/classes/warlock/Warlock.h"
 #include "spells/LustLockout.h"
 #include "Utilities/Errors.h"
 
@@ -52,6 +53,7 @@ uint32 RegisterClassScripts(SpellHandlerRegistry& registry)
     uint32 rows = RegisterMageScripts(registry);
     rows += RegisterLustScripts(registry);
     rows += RegisterPriestScripts(registry);
+    rows += RegisterWarlockScripts(registry);
     return rows;
 }
 
