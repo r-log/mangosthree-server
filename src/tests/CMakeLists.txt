@@ -644,7 +644,7 @@ if(Python3_Interpreter_FOUND)
 
     add_test(NAME total_downcasts
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/downcast_count.py
-            --gate downcasts=518 ${CMAKE_SOURCE_DIR}/src/game)
+            --gate downcasts=516 ${CMAKE_SOURCE_DIR}/src/game)
 
     add_test(NAME const_casts
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/downcast_count.py
@@ -734,8 +734,8 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME class_logic
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/class_logic.py
             --root ${CMAKE_SOURCE_DIR} --check
-            --gate legacy_sites=83 --gate legacy_rows=1217 --gate family_mentions=292
-            --gate icon_compares=194 --gate mask_literals=282 --gate family_switches=32)
+            --gate legacy_sites=83 --gate legacy_rows=1217 --gate family_mentions=291
+            --gate icon_compares=194 --gate mask_literals=281 --gate family_switches=32)
 else()
     message(STATUS "Python3 interpreter not found: the downcast counter tests are skipped")
 endif()
