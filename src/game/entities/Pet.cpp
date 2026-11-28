@@ -34,6 +34,7 @@
 #include "InventoryMgr.h"
 #include "DBCStores.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/data/SpellTables.h"
 #include "Unit.h"
 #include "Util.h"
 #include "data/GameConfig.h"
@@ -869,6 +870,13 @@ void Pet::InitStatsForLevel(uint32 petlevel)
     // it twice at the first update, and the scaling passives' amounts sit on top of the base once.
     bool const demon = IsWarlockDemon();
 
+    // a warlock's demon follows the auras on it from its summon on, as a pet loaded from the database does
+    // (LoadPetFromDB): its scaling passives' health, mana and attack power reach its fields at their apply
+    if (demon)
+    {
+        SetCanModifyStats(true);
+    }
+
     // Set health
     SetCreateHealth(health);
     SetMaxHealth(health);
@@ -1030,6 +1038,11 @@ void Pet::LearnPetPassives()
     {
         for (PetFamilySpellsSet::const_iterator petSet = petStore->second.begin(); petSet != petStore->second.end(); ++petSet)
         {
+            // the warlock scaling passives are a warlock's demon's: any other pet of the demon families keeps master's
+            if (Spells::PetScalingPassive(*petSet) && !IsWarlockDemon())
+            {
+                continue;
+            }
             addSpell(*petSet, ACT_DECIDE, PETSPELL_NEW, PETSPELL_FAMILY);
         }
     }

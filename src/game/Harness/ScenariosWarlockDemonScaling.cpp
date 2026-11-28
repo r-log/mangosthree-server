@@ -24,7 +24,6 @@
  */
 
 #include "StagedWarlockScenario.h"
-#include "spells/classes/warlock/pets/PetScaling.h"
 
 #include <cstdio>
 #include <string>
@@ -99,7 +98,7 @@ namespace Harness
             /// when `glyph` is not 0.
             static int64 HealthDifference(OwnerRead const& owner, DemonRead const& demon, uint32 entry, int32 glyph)
             {
-                double const total = double(demon.createHealth) + Warlock::DemonHealthShare(entry) * double(owner.maxHealth);
+                double const total = double(demon.createHealth) + HealthShare(entry) * double(owner.maxHealth);
                 uint32 const want = glyph ? uint32(total * double(100 + glyph) / 100.0) : uint32(total);
                 return int64(demon.maxHealth) - int64(want);
             }
@@ -108,8 +107,22 @@ namespace Harness
             /// a whole number (Warlock::DemonManaShare).
             static int64 ManaDifference(OwnerRead const& owner, DemonRead const& demon, uint32 entry)
             {
-                uint32 const want = demon.createMana + uint32(Warlock::DemonManaShare(entry) * double(owner.maxMana));
+                uint32 const want = demon.createMana + uint32(ManaShare(entry) * double(owner.maxMana));
                 return int64(demon.maxMana) - int64(want);
+            }
+
+            /// The share of his maximum health a demon of creature `entry` takes on top of its base, as the head's
+            /// Warlock::DemonHealthShare holds it (the retail 4.3.4 sniff's fit: the Imp 0.6450, the Felhunter 0.6916, the
+            /// Voidwalker, Succubus and Felguard the Felhunter's); typed here so the file also builds on master.
+            static double HealthShare(uint32 entry) { return entry == kImpEntry ? 0.6450 : 0.6916; }
+
+            /// The share of his maximum mana, as Warlock::DemonManaShare holds it: the Imp 0.6584, the others 0.5655.
+            static double ManaShare(uint32 entry) { return entry == kImpEntry ? 0.6584 : 0.5655; }
+
+            /// `templateMs` x `castHaste` rounded to the millisecond, as Pet::DemonSwingTime reckons a demon's swing.
+            static uint32 SwingTime(uint32 templateMs, float castHaste)
+            {
+                return uint32(float(templateMs) * castHaste + 0.5f);
             }
 
             /// The value of effect 0 of `spell` in the client's data; 0 when the store lacks the spell.
@@ -136,7 +149,7 @@ namespace Harness
          * The Felhunter is ended at the last read.
          *
          * `scaling`: `scaling=<health>/<mana>/<attack power>/<spell damage>/<haste>/<swing>/<crit>/<penetration>,
-         * holders=<n>/6,refresh=<attack power>/<spell damage>/<haste>`, the first eight the differences at the first read
+         * holders=<n>/6,refresh=<attack power>/<spell damage>/<haste>/<swing>`, the first eight the differences at the first read
          * between the Felhunter and its formulas (its base health plus Warlock::DemonHealthShare of H and base mana plus
          * Warlock::DemonManaShare of M, each cut to a whole number; 2 x its strength - 20 plus S; S / 2; h in millionths;
          * its template's swing time x h rounded; c; p), n the scaling passives it holds, and the last three the
@@ -225,7 +238,7 @@ namespace Harness
                 int64 const attackPower = int64(demon.attackPower) - (2 * int64(demon.strength) - 20 + owner.spellPower);
                 int64 const spellDamage = int64(demon.spellDamage) - owner.spellPower / 2;
                 int64 const haste = Millionths(demon.castHaste) - Millionths(owner.castHaste);
-                int64 const swing = int64(demon.swing) - int64(Pet::DemonSwingTime(templateSwing, owner.castHaste));
+                int64 const swing = int64(demon.swing) - int64(SwingTime(templateSwing, owner.castHaste));
                 int64 const crit = int64(demon.crit) - owner.crit;
                 int64 const penetration = int64(demon.penetration) - owner.penetration;
 
@@ -234,7 +247,7 @@ namespace Harness
                 int64 const armorDamage = int64(armored.demon.spellDamage) - armored.owner.spellPower / 2;
                 int64 const hasteAfter = Millionths(hasted.demon.castHaste) - Millionths(hasted.owner.castHaste);
                 int64 const swingAfter = int64(hasted.demon.swing) -
-                                         int64(Pet::DemonSwingTime(templateSwing, hasted.owner.castHaste));
+                                         int64(SwingTime(templateSwing, hasted.owner.castHaste));
 
                 // what the differences are worth: the warlock's numbers moved where the scenario moved them
                 bool const setup = owner.spellPower > 0 && owner.castHaste < 1.0f && owner.penetration < 0 &&
@@ -246,10 +259,10 @@ namespace Harness
                 std::string const value = "scaling=" + S(health) + "/" + S(mana) + "/" + S(attackPower) + "/" + S(spellDamage) +
                                           "/" + S(haste) + "/" + S(swing) + "/" + S(crit) + "/" + S(penetration) +
                                           ",holders=" + U(demon.holders) + "/6,refresh=" + S(armorAttack) + "/" +
-                                          S(armorDamage) + "/" + S(hasteAfter);
+                                          S(armorDamage) + "/" + S(hasteAfter) + "/" + S(swingAfter);
                 char shares[160];
                 snprintf(shares, sizeof(shares), "base health plus %.4f of his maximum health and base mana plus %.4f of his maximum mana",
-                         Warlock::DemonHealthShare(kFelhunterEntry), Warlock::DemonManaShare(kFelhunterEntry));
+                         HealthShare(kFelhunterEntry), ManaShare(kFelhunterEntry));
                 std::string const detail = std::string("the Felhunter's maximum health and mana its ") + shares +
                                            " (each cut to a whole number), its attack power 2 x its strength - 20 plus his spell power, its "
                                            "spell damage half of it, its cast haste his and its swing time its template's x it, its crit "
