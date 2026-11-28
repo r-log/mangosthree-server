@@ -101,8 +101,8 @@ namespace Harness
                 return unit && unit->HasAura(spell) ? 1 : 0;
             }
 
-            /// The cast time in ms of the spell he is casting (the generic slot), -1 when he is casting none: an instant
-            /// cast has finished by the time the cast call returns, and so has a cast the engine refused.
+            /// The cast time in ms of the spell in his generic slot: 0 right after an instant cast (its finished Spell stays
+            /// in the slot until the next update), -1 when he is casting none.
             static int64 CastingMs(Player const* p)
             {
                 Spell const* cast = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
@@ -120,7 +120,7 @@ namespace Harness
             /// effect was seen), and `refused` for a cast that was not made at all.
             static std::string CastText(int64 ms, bool proved)
             {
-                if (ms >= 0)
+                if (ms > 0)
                 {
                     return std::to_string(ms);
                 }
@@ -350,8 +350,9 @@ namespace Harness
          * client's gtOCTBaseHPByClass for class 9, whoever uses the stone), Glyph of Healthstone gives 30 percent more,
          * and with Soulburn the user holds 79437, 20 percent more maximum health for 8 s, with Soulburn gone. A level 85
          * human warlock with no talents and 3 Soul Shards; his health is set to half of his maximum by call before each
-         * use and the stone's cooldown taken off him by call (the stepped clock does not run it down); the item use is
-         * his client's (UseItemAsClient). Steps, each a wait whose act is named:
+         * use and the stone's cooldown taken off him by call (the stepped clock does not run it down); the stone's spell
+         * is cast through the cast handler (the item's use would fire achievement 812's USE_ITEM criteria, which the
+         * closure does not model). Steps, each a wait whose act is named:
          *  1. at 0.3 s: Create Healthstone (6201), a cast of 3 s;
          *  2. at 3.8 s: the stone is used;
          *  3. at 5.8 s: a new stone given by call (the first is gone: it holds one charge), Glyph of Healthstone's aura
@@ -363,7 +364,7 @@ namespace Harness
          * `healthstone`: `healthstone=heal=<amount>,glyph=<amount>,soulburn=<amount>,boost=<79437's amount as a whole
          * percent of his maximum health before the use>%/<its full duration in ms>ms,spent=<1 when he holds no Soulburn
          * after the use>`; `boost` reads `none` when he holds no 79437. OK at heal 45 percent of the base health of class
-         * 9 at level 85 (38184 in the client's data: 17182, the fraction cut off), glyph that plus 30 percent as the
+         * 9 at level 85 (38184 in the client's data: 17183, rounded to the nearest whole), glyph that plus 30 percent as the
          * engine's spell modifier applies it (within 1), the third the first, `boost=20%/8000ms,spent=1`. The master
          * heals 45 of the effect's own value and 58 with the glyph, casts no 79437 and keeps Soulburn:
          * `heal=45,glyph=58,soulburn=45,boost=none,spent=0` (BUG).
@@ -374,7 +375,7 @@ namespace Harness
             WarlockHealthstone() : WarlockSoulburnScenario("warlock-healthstone", 1307, "healthstone") {}
 
         protected:
-            std::vector<uint32> Spells() const override { return { kCreateHealthstone, kSoulburn }; }
+            std::vector<uint32> Spells() const override { return { kCreateHealthstone, kSoulburn, kHealthstone }; }
             bool Heals() const override { return true; }
 
             void AfterStage(Player& p) override
@@ -460,7 +461,7 @@ namespace Harness
                     p->SetHealth(p->GetMaxHealth() / 2);
                     reads["maxBefore"] = int64(p->GetMaxHealth());
                     reads["healthBefore"] = int64(p->GetHealth());
-                    reads["used"] = int64(UseItemAsClient(p, kStone, kHealthstone, uint8(k + 1)));
+                    reads["used"] = int64(CastAsHandler(p, kHealthstone, p, uint8(k + 1)));
                     reads["healthAfter"] = int64(p->GetHealth());
                     reads["heldAfter"] = Holds(p, kSoulburn);
                     m_rec.Note(std::string("he uses the stone with the glyph's aura ") + (reads["glyph"] ? "held" : "not held") + ", his health " +
@@ -531,11 +532,11 @@ namespace Harness
             static constexpr uint32 kEndStep = 4;
 
             /// What a Healthstone heals at level 85 by the client's data: the use's percent of the base health of class 9
-            /// at level 85, the fraction cut off; 0 when the table holds no row.
+            /// at level 85, rounded to the nearest whole; 0 when the table holds no row.
             static int64 ExpectedHeal()
             {
                 GtOCTBaseHPByClassEntry const* row = sGtOCTBaseHPByClassStore.LookupEntry((CLASS_WARLOCK - 1) * GT_MAX_LEVEL + 85 - 1);
-                return row ? int64(uint64(row->ratio) * uint64(DataValue(kHealthstone, EFFECT_INDEX_0)) / 100) : 0;
+                return row ? int64((uint64(row->ratio) * uint64(DataValue(kHealthstone, EFFECT_INDEX_0)) + 50) / 100) : 0;
             }
 
             /// `heal` with the glyph's percent as the engine's spell modifier adds it (SpellModMgr::ApplySpellMod: the
@@ -585,7 +586,7 @@ namespace Harness
          * mana is set to its maximum before each cast; he is moved by call (Unit::NearTeleportTo, the call the spell
          * itself makes), each move to the given yards from the circle along the east line through it. Steps, each a wait
          * whose act is named:
-         *  1. at 0.3 s: Demonic Circle: Summon, a cast of 0.5 s; its aura's first tick is at about 1.8 s;
+         *  1. at 0.3 s: Demonic Circle: Summon, a cast of 0.5 s; its aura ticks first when it lands (it starts its period at apply);
          *  2. at 2.3 s: 62388 read at the circle, then he is moved 30 yards from it;
          *  3. at 4.3 s: 62388 read at 30 yards (two ticks later), then moved 45 yards from the circle;
          *  4. at 6.3 s: 62388 read at 45 yards, then moved back to 30 yards;

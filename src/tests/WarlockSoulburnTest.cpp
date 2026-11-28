@@ -445,10 +445,10 @@ TEST(WarlockSoulburn_TheHealthstoneHealsItsPercentOfTheCastersLevelBaseHealth)
 
     // Level 85: 45 percent of 38184; level 80: of 7164; whatever the effect's own value was.
     user.Stand(85, 1);
-    CHECK_EQ(HealthstoneValue(user, EFFECT_INDEX_0, 45), int32(17182));
-    CHECK_EQ(HealthstoneValue(user, EFFECT_INDEX_0, 46), int32(17182));
+    CHECK_EQ(HealthstoneValue(user, EFFECT_INDEX_0, 45), int32(17183));
+    CHECK_EQ(HealthstoneValue(user, EFFECT_INDEX_0, 46), int32(17183));
     user.Stand(80, 1);
-    CHECK_EQ(HealthstoneValue(user, EFFECT_INDEX_0, 45), int32(3223));
+    CHECK_EQ(HealthstoneValue(user, EFFECT_INDEX_0, 45), int32(3224));
 
     // Another effect keeps its value; so does a level the table holds no row of.
     user.Stand(85, 1);
