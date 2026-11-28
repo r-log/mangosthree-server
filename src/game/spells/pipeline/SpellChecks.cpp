@@ -1968,9 +1968,10 @@ SpellCastResult Spell::CheckPetCast(Unit* target)
                 }
             }
         }
-        // cooldown
+        // cooldown, and the lock an interrupt put on the spell's school
         Creature* casterCreature = m_caster->ToCreature();
-        if (casterCreature && casterCreature->HasSpellCooldown(m_spellInfo->ID))
+        if (casterCreature && (casterCreature->HasSpellCooldown(m_spellInfo->ID) ||
+                               casterCreature->IsSpellSchoolLocked(GetSpellSchoolMask(m_spellInfo))))
         {
             return SPELL_FAILED_NOT_READY;
         }

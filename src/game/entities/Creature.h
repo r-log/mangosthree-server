@@ -344,6 +344,16 @@ class Creature : public Unit
         bool HasSpellCooldown(uint32 spell_id) const;
         bool HasCategoryCooldown(uint32 spell_id) const;
 
+        /**
+         * Locks the schools of `idSchoolMask` for `unTimeMs`, as an interrupt that stops one of the creature's casts
+         * does for a player: a school locked for longer keeps its time. The lock runs down in Update, by its diff.
+         */
+        void ProhibitSpellSchool(SpellSchoolMask idSchoolMask, uint32 unTimeMs) override;
+        /// Whether any school of `schoolMask` is locked. A creature's AI and its pet cast check read it.
+        bool IsSpellSchoolLocked(SpellSchoolMask schoolMask) const;
+        /// Runs every school's lock down by `diffMs`, the time of an update (Update calls it).
+        void RunDownSpellSchoolLocks(uint32 diffMs);
+
         bool HasSpell(uint32 spellID) const override;
 
         bool UpdateEntry(uint32 entry, Team team = ALLIANCE, const CreatureData* data = NULL, GameEventCreatureData const* eventData = NULL, bool preserveHPAndPower = true);
@@ -589,6 +599,7 @@ class Creature : public Unit
         uint32 m_respawnDelay;                              // (secs) delay between corpse disappearance and respawning
         uint32 m_corpseDelay;                               // (secs) delay between death and corpse disappearance
         uint32 m_aggroDelay;                                // (msecs)delay between respawn and aggro due to movement
+        uint32 m_schoolLockMs[MAX_SPELL_SCHOOL];            // (msecs)time left of each school's lock; 0 for none
         bool m_cannotReachTarget;                           // victim is unreachable (no path); armed by SelectHostileTarget
         uint32 m_cannotReachTimer;                          // (msecs)time spent unable to reach the victim
         bool m_ignoreCorpseDecayRatio;

@@ -86,6 +86,12 @@ CanCastResult CreatureAI::CanCastSpell(Unit* pTarget, const SpellEntry* pSpell, 
             return CAST_FAIL_STATE;
         }
 
+        // An interrupt locked the spell's school
+        if (m_creature->IsSpellSchoolLocked(GetSpellSchoolMask(pSpell)))
+        {
+            return CAST_FAIL_STATE;
+        }
+
         // Check for power (also done by Spell::CheckCast())
         if (m_creature->GetPower((Powers)pSpell->PowerType) < Spell::CalculatePowerCost(pSpell, m_creature))
         {
