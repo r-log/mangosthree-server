@@ -35,8 +35,11 @@
 #include "Pet.h"
 #include "Creature.h"
 #include "SharedDefines.h"
+#include "spells/SpellScriptHooks.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/data/SpellTables.h"
+#include "spells/handlers/SpellHandlerRegistry.h"
 
 /*#######################################
 ########                         ########
@@ -1150,17 +1153,19 @@ bool Pet::UpdateStats(Stats stat)
     float value  = GetTotalStatValue(stat);
 
     Unit* owner = GetOwner();
+    // a warlock's demon takes its health and mana from its owner through its scaling passives (UpdateOwnerScaling),
+    // not through a share of his stamina and intellect
     if (stat == STAT_STAMINA)
     {
-        if (owner)
+        if (owner && !IsWarlockDemon())
         {
             value += float(owner->GetStat(stat)) * 0.3f;
         }
     }
-    // warlock's and mage's pets gain 30% of owner's intellect
+    // mage's pets gain 30% of owner's intellect
     else if (stat == STAT_INTELLECT && getPetType() == SUMMON_PET)
     {
-        if (owner && (owner->getClass() == CLASS_WARLOCK || owner->getClass() == CLASS_MAGE))
+        if (owner && owner->getClass() == CLASS_MAGE)
         {
             value += float(owner->GetStat(stat)) * 0.3f;
         }
@@ -1292,7 +1297,14 @@ void Pet::UpdateMaxPower(Powers power)
     value += GetModifierValue(unitMod, TOTAL_VALUE) +  addValue * 15.0f;
     value *= GetModifierValue(unitMod, TOTAL_PCT);
 
+    // a warlock's demon whose mana was full stays full as its scaling passive raises the maximum
+    bool const keepFull = power == POWER_MANA && IsWarlockDemon() && GetPower(power) == GetMaxPower(power);
+
     SetMaxPower(power, uint32(value));
+    if (keepFull)
+    {
+        SetPower(power, GetMaxPower(power));
+    }
 }
 
 /**
@@ -1328,19 +1340,8 @@ void Pet::UpdateAttackPowerAndDamage(bool ranged)
             bonusAP = owner->GetTotalAttackPowerValue(RANGED_ATTACK) * 0.22f;
             SetBonusDamage(int32(owner->GetTotalAttackPowerValue(RANGED_ATTACK) * 0.1287f));
         }
-        // demons benefit from warlocks shadow or fire damage
-        else if (getPetType() == SUMMON_PET && owner->getClass() == CLASS_WARLOCK)
-        {
-            int32 fire  = int32(owner->GetUInt32Value(PLAYER_FIELD_MOD_DAMAGE_DONE_POS + SPELL_SCHOOL_FIRE)) - owner->GetUInt32Value(PLAYER_FIELD_MOD_DAMAGE_DONE_NEG + SPELL_SCHOOL_FIRE);
-            int32 shadow = int32(owner->GetUInt32Value(PLAYER_FIELD_MOD_DAMAGE_DONE_POS + SPELL_SCHOOL_SHADOW)) - owner->GetUInt32Value(PLAYER_FIELD_MOD_DAMAGE_DONE_NEG + SPELL_SCHOOL_SHADOW);
-            int32 maximum  = (fire > shadow) ? fire : shadow;
-            if (maximum < 0)
-            {
-                maximum = 0;
-            }
-            SetBonusDamage(int32(maximum * 0.15f));
-            bonusAP = maximum * 0.57f;
-        }
+        // a warlock's demon adds nothing here: its owner's spell power reaches it through the attack power and spell
+        // damage auras of its scaling passive (Pet::UpdateOwnerScaling)
         // water elementals benefit from mage's frost damage
         else if (getPetType() == SUMMON_PET && owner->getClass() == CLASS_MAGE)
         {
@@ -1400,4 +1401,75 @@ void Pet::UpdateDamagePhysical(WeaponAttackType attType)
 
     SetStatFloatValue(UNIT_FIELD_MINDAMAGE, mindamage);
     SetStatFloatValue(UNIT_FIELD_MAXDAMAGE, maxdamage);
+}
+
+/**
+ * @brief Follows the owner of a warlock's demon: its scaling passives' amounts and its haste.
+ *
+ * Each scaling passive the pet knows and holds (Spells::PetScalingPassive) that has an AuraAmount row has the amount of
+ * each of its auras reckoned again as at the cast, base points then rows, and an aura that holds another amount is
+ * applied again in place, one aura update sent for the passive. The demon's cast haste is then its owner's, and its
+ * main-hand swing time its template's by that haste (an integer haste aura could not carry the sniffed demons' five
+ * digits), the cast speed following the haste's change and the swing damage reckoned again. Nothing for a pet that is
+ * no warlock's demon.
+ */
+void Pet::UpdateOwnerScaling()
+{
+    if (!IsWarlockDemon())
+    {
+        return;
+    }
+    Unit* owner = GetOwner();
+    SpellHandlerRegistry const& registry = SpellHandlerRegistry::Game();
+
+    for (PetSpellMap::const_iterator itr = m_spells.begin(); itr != m_spells.end(); ++itr)
+    {
+        if (itr->second.state == PETSPELL_REMOVED || !Spells::PetScalingPassive(itr->first) ||
+            !registry.Find<AuraAmountHook>(itr->first))
+        {
+            continue;
+        }
+        SpellAuraHolder* holder = GetSpellAuraHolder(itr->first);
+        Unit* caster = holder ? holder->GetCaster() : NULL;
+        if (!caster)
+        {
+            continue;
+        }
+        SpellEntry const* spellInfo = holder->GetSpellProto();
+        bool changed = false;
+        for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
+        {
+            Aura* aura = holder->GetAuraByEffectIndex(SpellEffectIndex(i));
+            if (!aura)
+            {
+                continue;
+            }
+            int32 basePoints = aura->GetBasePoints();
+            int32 amount = caster->CalculateSpellDamage(this, spellInfo, SpellEffectIndex(i), &basePoints);
+            AuraAmountContext amountCtx(caster, *this, *spellInfo, SpellEffectIndex(i), amount);
+            registry.Dispatch<AuraAmountHook>(spellInfo->ID, amountCtx);
+            amount *= int32(holder->GetStackAmount());
+            if (amount != aura->GetModifier()->m_amount)
+            {
+                aura->ApplyModifier(false, true);
+                aura->ChangeAmount(amount, false);
+                aura->ApplyModifier(true, true);
+                changed = true;
+            }
+        }
+        if (changed)
+        {
+            holder->SendAuraUpdate(false);
+        }
+    }
+
+    float const haste = owner->GetFloatValue(UNIT_MOD_CAST_HASTE);
+    float const had = GetFloatValue(UNIT_MOD_CAST_HASTE);
+    if (haste != had && haste > 0.0f && had > 0.0f)
+    {
+        SetFloatValue(UNIT_MOD_CAST_SPEED, GetFloatValue(UNIT_MOD_CAST_SPEED) * haste / had);
+        SetFloatValue(UNIT_MOD_CAST_HASTE, haste);
+        SetAttackTime(BASE_ATTACK, DemonSwingTime(GetCreatureInfo()->MeleeBaseAttackTime, haste));
+        UpdateDamagePhysical(BASE_ATTACK);
+    }
 }

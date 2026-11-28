@@ -215,6 +215,17 @@ namespace Spells
     /// Shadow's 107904, in that order. The pair share an icon, which the generic no-stack rule reads as one aura
     /// replacing the other, and stand together on the priest (SpellMgr::IsNoStackSpellDueToSpell).
     bool IsShadowformWithItsLook(uint32 formId, uint32 lookId);
+
+    /// Whether `spellId` is one of the six scaling passives the warlock's demons carry (Warlock Pet Scaling 01 to 06 in
+    /// the client's data): 34947, 34956, 34957, 34958, 61013 and 89953. The client's data lists them in the skill lines
+    /// of the six demon families (188, 189, 204, 205, 207 and 761) and nowhere else, but their attributes lack the
+    /// ability bit the family passives hold, so a family learns them by this table.
+    bool PetScalingPassive(uint32 spellId);
+
+    /// Whether a spell of `spellId` whose attributes are `attributes`, listed in the skill line of a creature family,
+    /// is a passive the family learns: it holds the ability, passive and two further bits (SPELL_ATTR_ABILITY,
+    /// SPELL_ATTR_PASSIVE, SPELL_ATTR_UNK7 and SPELL_ATTR_UNK8) the family passives hold, or PetScalingPassive names it.
+    bool LearnedAsFamilyPassive(uint32 attributes, uint32 spellId);
 }
 
 /// The lockout a haste spell puts on each unit it hastes: Temporal Displacement 80354 for Time Warp 80353, Sated 57724

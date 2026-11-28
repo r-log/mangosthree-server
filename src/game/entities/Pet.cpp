@@ -205,6 +205,8 @@ void Pet::Update(uint32 update_diff, uint32 diff)
                     return;
                 }
             }
+
+            UpdateOwnerScaling();
             break;
         }
         default:
@@ -688,19 +690,10 @@ void Pet::InitStatsForLevel(uint32 petlevel)
         {
             if (owner)
             {
+                // a warlock's demon carries no bonus damage: its attack power and spell damage are its scaling
+                // passive's auras (Pet::UpdateOwnerScaling)
                 switch (owner->getClass())
                 {
-                    case CLASS_WARLOCK:
-                    {
-                        // the damage bonus used for pets is either fire or shadow damage, whatever is higher
-                        uint32 fire  = owner->GetUInt32Value(PLAYER_FIELD_MOD_DAMAGE_DONE_POS + SPELL_SCHOOL_FIRE);
-                        uint32 shadow = owner->GetUInt32Value(PLAYER_FIELD_MOD_DAMAGE_DONE_POS + SPELL_SCHOOL_SHADOW);
-                        uint32 val  = (fire > shadow) ? fire : shadow;
-
-                        SetBonusDamage(int32(val * 0.15f));
-                        // bonusAP += val * 0.57;
-                        break;
-                    }
                     case CLASS_MAGE:
                     {
                         // 40% damage bonus of mage's frost damage
@@ -871,11 +864,16 @@ void Pet::InitStatsForLevel(uint32 petlevel)
         health = 1;
     }
 
+    // A warlock's demon keeps its base health and mana in its create values alone: Pet::UpdateMaxHealth and
+    // Pet::UpdateMaxPower add the create value to the base modifier, so a base modifier that held it again would count
+    // it twice at the first update, and the scaling passives' amounts sit on top of the base once.
+    bool const demon = IsWarlockDemon();
+
     // Set health
     SetCreateHealth(health);
     SetMaxHealth(health);
     SetHealth(health);
-    SetModifierValue(UNIT_MOD_HEALTH, BASE_VALUE, health);
+    SetModifierValue(UNIT_MOD_HEALTH, BASE_VALUE, demon ? 0.0f : health);
 
     // Set mana; a guardian's base mana is its class's player base mana at its level (CreatureInfo::BaseManaAt), a
     // hunter's or summoned pet's the mana it was given
@@ -883,7 +881,7 @@ void Pet::InitStatsForLevel(uint32 petlevel)
     SetCreateMana(classBaseMana ? cInfo->BaseManaAt(petlevel) : uint32(mana));
     SetMaxPower(POWER_MANA, mana);
     SetPower(POWER_MANA, mana);
-    SetModifierValue(UNIT_MOD_MANA, BASE_VALUE, mana);
+    SetModifierValue(UNIT_MOD_MANA, BASE_VALUE, demon ? 0.0f : mana);
 
     // Remove rage bar from pets (By setting rage = 0, and ensuring it stays that way by setting max rage = 0 as well)
     SetMaxPower(POWER_RAGE, 0);

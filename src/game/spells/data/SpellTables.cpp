@@ -1141,6 +1141,36 @@ bool Spells::IsShadowformWithItsLook(uint32 formId, uint32 lookId)
 
 namespace
 {
+    /// The warlock's demons' scaling passives, "Warlock Pet Scaling 01" to "06" in the client's data.
+    constexpr uint32 PET_SCALING_PASSIVES[] =
+    {
+        34947,  // 01: maximum health, attack power, spell damage
+        34956,  // 02: maximum mana, armor and fire resistance
+        34957,  // 03: frost, arcane and nature resistance
+        34958,  // 04: shadow resistance, mana regeneration, spell hit
+        61013,  // 05: hit, spell hit, expertise
+        89953,  // 06: crit, haste, spell penetration
+    };
+
+    static_assert(SortedBySpellId(PET_SCALING_PASSIVES), "pet scaling passive ids are sorted, each once");
+
+    /// The attribute bits a family passive holds: ability, passive, and the two bits above passive.
+    constexpr uint32 FAMILY_PASSIVE_ATTRIBUTES =
+        SPELL_ATTR_ABILITY | SPELL_ATTR_PASSIVE | SPELL_ATTR_UNK7 | SPELL_ATTR_UNK8;
+}
+
+bool Spells::PetScalingPassive(uint32 spellId)
+{
+    return Holds(PET_SCALING_PASSIVES, spellId);
+}
+
+bool Spells::LearnedAsFamilyPassive(uint32 attributes, uint32 spellId)
+{
+    return (attributes & FAMILY_PASSIVE_ATTRIBUTES) == FAMILY_PASSIVE_ATTRIBUTES || PetScalingPassive(spellId);
+}
+
+namespace
+{
     /// The haste spells that put a lockout on each unit they haste, and that lockout, whose holder none of the four
     /// hastes ("Cannot benefit from Time Warp or other similar effects.").
     constexpr SpellAnswer LUST_LOCKOUTS[] =
