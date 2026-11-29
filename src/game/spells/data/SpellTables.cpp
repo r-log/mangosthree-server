@@ -1183,6 +1183,26 @@ bool Spells::IsWarlockBane(uint32 spellId)
 
 namespace
 {
+    /// The demon spells that start with their autocast on.
+    constexpr uint32 DEMON_AUTOCASTS[] =
+    {
+        3716,   // Torment
+        6307,   // Blood Pact
+        19647,  // Spell Lock
+        54049,  // Shadow Bite
+        54424,  // Fel Intelligence
+    };
+
+    static_assert(SortedBySpellId(DEMON_AUTOCASTS), "demon autocast ids are sorted, each once");
+}
+
+bool Spells::DemonAutocastsByDefault(uint32 spellId)
+{
+    return Holds(DEMON_AUTOCASTS, spellId);
+}
+
+namespace
+{
     /// The haste spells that put a lockout on each unit they haste, and that lockout, whose holder none of the four
     /// hastes ("Cannot benefit from Time Warp or other similar effects.").
     constexpr SpellAnswer LUST_LOCKOUTS[] =

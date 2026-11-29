@@ -4606,8 +4606,8 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
         { 29447, { 4, 0 } },    { 30451, { 0, 0 } },    { 30455, { 0, 0 } },    { 31661, { 5, 0 } },
         { 32379, { 0, 0 } },    { 32409, { 3, 0 } },    { 33371, { 4, 231 } },  { 34913, { 0, 0 } },
         { 42208, { 0, 0 } },    { 44425, { 0, 0 } },    { 44461, { 0, 0 } },    { 44614, { 33, 3 } },
-        { 55339, { 4, 0 } },    { 55340, { 4, 0 } },    { 71757, { 0, 0 } },    { 77487, { 4, 0 } },
-        { 88148, { 3, 0 } },    { 92315, { 3, 0 } },
+        { 54049, { 0, 0 } },    { 55339, { 4, 0 } },    { 55340, { 4, 0 } },    { 71757, { 0, 0 } },
+        { 77487, { 4, 0 } },    { 88148, { 3, 0 } },    { 92315, { 3, 0 } },
     };
     uint32 const everySpellRows[] = { 14910, 33371, 77487 };
     std::set<uint32> listed;
@@ -4635,7 +4635,7 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
             registered.insert(key.second);
         }
     }
-    CHECK_EQ(registered.size(), std::size_t(30));
+    CHECK_EQ(registered.size(), std::size_t(31));
     CHECK(registered == listed);
 }
 
