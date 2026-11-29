@@ -112,5 +112,5 @@ bool Warlock::SoulburnSeedArmed(bool knowsSoulburnSeed, bool holdsSoulburn)
 
 bool Warlock::SeedDetonationPays(AuraRemoveMode mode, bool casterHoldsMark, bool casterFound)
 {
-    return mode == AURA_REMOVE_BY_DEFAULT && casterFound && casterHoldsMark;
+    return mode == AURA_REMOVE_BY_DAMAGE && casterFound && casterHoldsMark;
 }

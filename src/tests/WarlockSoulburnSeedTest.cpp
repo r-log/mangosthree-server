@@ -237,21 +237,21 @@ TEST(WarlockSoulburnSeed_ASeedSpendsSoulburnOnlyForAWarlockWhoKnowsTheSpellAndHo
 
 TEST(WarlockSoulburnSeed_ADetonationPaysOnlyTheEnginesOwnRemovalOfAWarlockWhoHoldsTheMark)
 {
-    // The detonation's own removal (Unit::HandleDummyAuraProc removes the Seed by AURA_REMOVE_BY_DEFAULT before it casts
-    // the damage), the caster found and holding the mark: it pays.
-    CHECK(Warlock::SeedDetonationPays(AURA_REMOVE_BY_DEFAULT, true, true));
+    // The detonation's own removal (Unit::HandleDummyAuraProc removes that caster's Seed by AURA_REMOVE_BY_DAMAGE before
+    // it casts the damage), the caster found and holding the mark: it pays.
+    CHECK(Warlock::SeedDetonationPays(AURA_REMOVE_BY_DAMAGE, true, true));
 
     // No mark, or no caster, or both: nothing.
-    CHECK(!Warlock::SeedDetonationPays(AURA_REMOVE_BY_DEFAULT, false, true));
-    CHECK(!Warlock::SeedDetonationPays(AURA_REMOVE_BY_DEFAULT, true, false));
-    CHECK(!Warlock::SeedDetonationPays(AURA_REMOVE_BY_DEFAULT, false, false));
+    CHECK(!Warlock::SeedDetonationPays(AURA_REMOVE_BY_DAMAGE, false, true));
+    CHECK(!Warlock::SeedDetonationPays(AURA_REMOVE_BY_DAMAGE, true, false));
+    CHECK(!Warlock::SeedDetonationPays(AURA_REMOVE_BY_DAMAGE, false, false));
 
     // Every other way a Seed leaves, whatever the caster holds: a replacement by his next Seed, Soul Swap's inhale (a
-    // cancel), a dispel, the target's death, an absorb's break, an expiry, a tracking or target limit, a hit's break;
-    // the delete never reaches a removal row.
+    // cancel), a dispel, the target's death, an absorb's break, an expiry, a tracking or target limit, the engine's own
+    // removals (a Corruption's replacement of the Seed, an evade); the delete never reaches a removal row.
     for (AuraRemoveMode mode : { AURA_REMOVE_BY_STACK, AURA_REMOVE_BY_CANCEL, AURA_REMOVE_BY_DISPEL, AURA_REMOVE_BY_DEATH,
                                  AURA_REMOVE_BY_DELETE, AURA_REMOVE_BY_SHIELD_BREAK, AURA_REMOVE_BY_EXPIRE,
-                                 AURA_REMOVE_BY_TRACKING, AURA_REMOVE_BY_TARGET_LIMIT, AURA_REMOVE_BY_DAMAGE })
+                                 AURA_REMOVE_BY_TRACKING, AURA_REMOVE_BY_TARGET_LIMIT, AURA_REMOVE_BY_DEFAULT })
     {
         CHECK(!Warlock::SeedDetonationPays(mode, true, true));
         CHECK(!Warlock::SeedDetonationPays(mode, false, true));
@@ -292,19 +292,19 @@ TEST(WarlockSoulburnSeed_ASeedThatLeavesAnyOtherWayThanTheDetonationLeavesTheMar
         // world to cast in, so a row that cast would not return).
         for (AuraRemoveMode mode : { AURA_REMOVE_BY_STACK, AURA_REMOVE_BY_CANCEL, AURA_REMOVE_BY_DISPEL,
                                      AURA_REMOVE_BY_DEATH, AURA_REMOVE_BY_SHIELD_BREAK, AURA_REMOVE_BY_EXPIRE,
-                                     AURA_REMOVE_BY_TRACKING, AURA_REMOVE_BY_TARGET_LIMIT, AURA_REMOVE_BY_DAMAGE })
+                                     AURA_REMOVE_BY_TRACKING, AURA_REMOVE_BY_TARGET_LIMIT, AURA_REMOVE_BY_DEFAULT })
         {
             SeedLeaves(owner, &warlock, mode);
             CHECK(warlock.HasAura(SOULBURN_MARK));
         }
 
         // A detonation's removal whose caster cannot be found pays nobody, and the mark stays on the warlock.
-        SeedLeaves(owner, NULL, AURA_REMOVE_BY_DEFAULT);
+        SeedLeaves(owner, NULL, AURA_REMOVE_BY_DAMAGE);
         CHECK(warlock.HasAura(SOULBURN_MARK));
 
         // A detonation's removal of a Seed whose caster holds no mark: nothing is cast and nothing is taken.
         warlock.RemoveAurasDueToSpell(SOULBURN_MARK);
-        SeedLeaves(owner, &warlock, AURA_REMOVE_BY_DEFAULT);
+        SeedLeaves(owner, &warlock, AURA_REMOVE_BY_DAMAGE);
         CHECK(!warlock.HasAura(SOULBURN_MARK));
         CHECK(owner.GetSpellAuraHolderMap().empty());
         CHECK(warlock.GetSpellAuraHolderMap().empty());

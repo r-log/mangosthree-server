@@ -38,11 +38,12 @@
  * (27243). Its cast-start row: a warlock who knows 86664 and holds Soulburn (74434) uses Soulburn up as the Seed begins
  * (the Seed's 2 s cast, which Soulburn's cast-time mask does not cover, stays) and casts the client's hidden self aura
  * 93313, "Soulburn Dummy" (Seed's icon, no duration), at himself: the mark. Its aura-remove row: when a Seed of his
- * leaves its target by the engine's own removal at the detonation (AURA_REMOVE_BY_DEFAULT, Unit::HandleDummyAuraProc's
- * RemoveAurasDueToSpell) and he holds the mark, the mark comes off him, he casts the refund (87388, an energize of 1
+ * leaves its target by the detonation (Unit::HandleDummyAuraProc removes that caster's Seed by AURA_REMOVE_BY_DAMAGE:
+ * the damage the unit took broke it; no other removal of a Seed has that mode) and he holds the mark, the mark comes off him, he casts the refund (87388, an energize of 1
  * Soul Shard) at himself and his Corruption (172) at each enemy within the detonation's radius of the seeded unit, all
  * before the detonation's damage (27285) is cast. A Seed that leaves any other way (expiry, dispel, the target's death,
- * a replacement by his next Seed, Soul Swap's inhale) leaves the mark on him, so his next detonation pays.
+ * a replacement by his next Seed or by a Corruption, an evade, Soul Swap's inhale) leaves the mark on him, so his next
+ * detonation pays.
  */
 
 namespace Warlock
@@ -56,8 +57,8 @@ namespace Warlock
     bool SoulburnSeedArmed(bool knowsSoulburnSeed, bool holdsSoulburn);
 
     /// Whether the removal of a Seed of Corruption pays its caster, who spent Soulburn on a Seed: the removal is the
-    /// detonation's own (`mode` is AURA_REMOVE_BY_DEFAULT; an expiry, a dispel, a death, a replacement and a cancel are
-    /// other modes), the Seed's caster is found (`casterFound`) and holds the mark (`casterHoldsMark`, 93313).
+    /// detonation's own (`mode` is AURA_REMOVE_BY_DAMAGE; an expiry, a dispel, a death, a replacement, an evade and a
+    /// cancel are other modes), the Seed's caster is found (`casterFound`) and holds the mark (`casterHoldsMark`, 93313).
     bool SeedDetonationPays(AuraRemoveMode mode, bool casterHoldsMark, bool casterFound);
 }
 

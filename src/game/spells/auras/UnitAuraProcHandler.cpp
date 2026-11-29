@@ -927,8 +927,10 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
                     // remember guid before aura delete
                     ObjectGuid casterGuid = triggeredByAura->GetCasterGuid();
 
-                    // Remove aura (before cast for prevent infinite loop handlers)
-                    RemoveAurasDueToSpell(triggeredByAura->GetId());
+                    // Remove this caster's Seed (before the cast, so that its damage cannot reach the Seed again):
+                    // damage the unit took broke it, the mode its aura-remove row reads as the detonation. Another
+                    // caster's Seed keeps its own count.
+                    RemoveAurasByCasterSpell(triggeredByAura->GetId(), casterGuid, AURA_REMOVE_BY_DAMAGE);
 
                     // Cast finish spell (triggeredByAura already not exist!)
                     CastSpell(this, 27285, true, castItem, NULL, casterGuid);
