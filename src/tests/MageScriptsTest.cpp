@@ -4601,7 +4601,6 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
     KeyAuras const keys[] =
     {
         { 116, { 33, 118 } },   { 120, { 33, 118 } },   { 122, { 26, 0 } },     { 133, { 0, 0 } },
-        { 1120, { 3, 0 } },
         { 1449, { 0, 0 } },     { 2120, { 3, 0 } },     { 2136, { 0, 0 } },     { 2948, { 0, 0 } },
         { 7268, { 0, 0 } },     { 11113, { 33, 0 } },   { 11366, { 3, 0 } },    { 14910, { 4, 42 } },
         { 29447, { 4, 0 } },    { 30451, { 0, 0 } },    { 30455, { 0, 0 } },    { 31661, { 5, 0 } },
@@ -4636,7 +4635,7 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
             registered.insert(key.second);
         }
     }
-    CHECK_EQ(registered.size(), std::size_t(31));
+    CHECK_EQ(registered.size(), std::size_t(30));
     CHECK(registered == listed);
 }
 

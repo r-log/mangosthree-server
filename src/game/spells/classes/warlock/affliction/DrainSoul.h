@@ -39,22 +39,27 @@
  * yields experience or honor to the player that cast the channel (Warlock::KillPaysAtRemoval), the warlock casts the
  * shards (79264, an energize of 3) at himself, triggered, and with the glyph on him the mana (58068, an energize of
  * 10% of the maximum mana) after them. The 3.3.5 roll that made a Soul Shard item on a tick of the channel is gone
- * with it: the 4.3.4 shards are a power, and nothing about the channel makes an item. The damage-done row of 1120:
- * the channel deals double the normal damage at a victim at or below 25% of its health (the percent is the spell's
- * third effect), where the 3.3.5 code multiplied it by four; it is read when the channel's aura takes its amount,
- * as the done-side step of a periodic effect is (Unit::SpellDamageBonusDone, DOT).
+ * with it: the 4.3.4 shards are a power, and nothing about the channel makes an item. The periodic-tick row of 1120:
+ * each tick at a victim at or below 25% of its health (the percent is the spell's third effect) deals double the
+ * normal damage, where the 3.3.5 code multiplied the whole channel by four at its apply. It is read as the tick is
+ * dealt, before the target's damage-taken step and the crit, because the done-side step of a periodic effect is taken
+ * once at the aura's apply and could not follow the victim's health.
  */
 
 namespace Warlock
 {
-    /// Registers Drain Soul's rows on `registry`: the aura-remove row and the damage-done row of 1120; answers 2, the
+    /// Registers Drain Soul's rows on `registry`: the aura-remove row and the periodic-tick row of 1120; answers 2, the
     /// rows registered.
     uint32 RegisterDrainSoul(SpellHandlerRegistry& registry);
 
-    /// The factor Drain Soul's damage takes at a victim with `health` of `maxHealth`: 2 when the victim's health
-    /// percent (`health` x 100 / `maxHealth`, the fraction cut off) is at or below `percent` (25, the spell's third
-    /// effect), else 1; 1 for a maximum of 0 and for a percent below 0.
-    float DrainSoulExecuteFactor(uint32 health, uint32 maxHealth, int32 percent);
+    /// The factor a tick of Drain Soul takes at a victim with `health` of `maxHealth`: 2 when the victim's health is at
+    /// or below `percent` (25, the spell's third effect) of its maximum (`health` x 100 <= `maxHealth` x `percent`,
+    /// exact: 2500 of 10000 doubles, 2501 does not), else 1; 1 for a maximum of 0 and for a percent below 0.
+    uint32 DrainSoulExecuteFactor(uint32 health, uint32 maxHealth, int32 percent);
+
+    /// A tick of `amount` at a victim with `health` of `maxHealth`: `amount` x DrainSoulExecuteFactor, held to the
+    /// largest uint32.
+    uint32 DrainSoulTick(uint32 amount, uint32 health, uint32 maxHealth, int32 percent);
 }
 
 #endif

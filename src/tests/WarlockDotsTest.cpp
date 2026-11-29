@@ -24,13 +24,14 @@
  */
 
 /// Tests of the warlock's damage-over-time files: affliction/BaneOfAgony.cpp, affliction/DrainLife.cpp,
-/// affliction/DrainSoul.cpp (its damage row), destruction/FelFlame.cpp and destruction/Incinerate.cpp: the rows they
+/// affliction/DrainSoul.cpp (its tick row), destruction/FelFlame.cpp and destruction/Incinerate.cpp: the rows they
 /// register, in the game's table too; Bane of Agony's ramp in elevenths over its twelve ticks and, with the glyph,
 /// fourteen, and its tick row run on a real aura at each tick; the tick of Drain Life that heals; Drain Soul's execute
-/// at 25 and 26 percent of the victim's health; the time Fel Flame adds to the holders of his own Immolate and Unstable
-/// Affliction, up to their whole duration; Incinerate's sixth on an Immolated target; and a creature's crit chance
-/// from an all-crit aura. Rows run on bare Creatures (update fields allocated; no world, map, template or AI) wherever
-/// they cast nothing. A row that casts the heal of Drain Life needs a world: scenario 1312 records it in play.
+/// at each tick, at 25 and 26 percent of the victim's health; the time Fel Flame adds to the holders of his own
+/// Immolate and Unstable Affliction, up to their whole duration; Incinerate's sixth on an Immolated target; and a
+/// creature's crit chance from an all-crit aura. Rows run on bare Creatures (update fields allocated; no world, map,
+/// template or AI) wherever they cast nothing. A row that casts the heal of Drain Life needs a world: scenario 1312
+/// records it in play.
 
 #include "TestHarness.h"
 #include "spells/classes/warlock/affliction/BaneOfAgony.h"
@@ -453,42 +454,61 @@ TEST(WarlockDots_DrainLifeHealsAtEveryTickOfItsDamageEffectThatDealsDamage)
     }
 }
 
-TEST(WarlockDots_DrainSoulDoublesAtOrBelowTheThirdEffectsPercentOfTheVictimsHealth)
+TEST(WarlockDots_DrainSoulDoublesEachTickAtOrBelowTheThirdEffectsPercentOfTheVictimsHealth)
 {
-    // 25 percent of the victim's health and under: twice; 26 and over: once. The percent is whole, the fraction cut off.
-    CHECK_EQ(Warlock::DrainSoulExecuteFactor(25, 100, 25), 2.0f);
-    CHECK_EQ(Warlock::DrainSoulExecuteFactor(26, 100, 25), 1.0f);
-    CHECK_EQ(Warlock::DrainSoulExecuteFactor(24, 100, 25), 2.0f);
-    CHECK_EQ(Warlock::DrainSoulExecuteFactor(0, 100, 25), 2.0f);
-    CHECK_EQ(Warlock::DrainSoulExecuteFactor(100, 100, 25), 1.0f);
-    CHECK_EQ(Warlock::DrainSoulExecuteFactor(2599, 10000, 25), 2.0f);
-    CHECK_EQ(Warlock::DrainSoulExecuteFactor(2600, 10000, 25), 1.0f);
+    // 25 percent of the victim's health and under: twice; over it: once. The compare is exact: 2500 of 10000 doubles,
+    // 2501 does not.
+    CHECK_EQ(Warlock::DrainSoulExecuteFactor(25, 100, 25), uint32(2));
+    CHECK_EQ(Warlock::DrainSoulExecuteFactor(26, 100, 25), uint32(1));
+    CHECK_EQ(Warlock::DrainSoulExecuteFactor(24, 100, 25), uint32(2));
+    CHECK_EQ(Warlock::DrainSoulExecuteFactor(0, 100, 25), uint32(2));
+    CHECK_EQ(Warlock::DrainSoulExecuteFactor(100, 100, 25), uint32(1));
+    CHECK_EQ(Warlock::DrainSoulExecuteFactor(2500, 10000, 25), uint32(2));
+    CHECK_EQ(Warlock::DrainSoulExecuteFactor(2501, 10000, 25), uint32(1));
+    CHECK_EQ(Warlock::DrainSoulExecuteFactor(2599, 10000, 25), uint32(1));
 
     // A victim with no maximum health, or a percent below 0, is left as it is.
-    CHECK_EQ(Warlock::DrainSoulExecuteFactor(0, 0, 25), 1.0f);
-    CHECK_EQ(Warlock::DrainSoulExecuteFactor(10, 100, -1), 1.0f);
+    CHECK_EQ(Warlock::DrainSoulExecuteFactor(0, 0, 25), uint32(1));
+    CHECK_EQ(Warlock::DrainSoulExecuteFactor(10, 100, -1), uint32(1));
 
-    // The row on a bare victim, whose spell's third effect holds the 25: the done multiplier doubles at 25 and is
-    // left at 26.
+    // The tick: the amount times the factor, held to the largest uint32.
+    CHECK_EQ(Warlock::DrainSoulTick(1001, 25, 100, 25), uint32(2002));
+    CHECK_EQ(Warlock::DrainSoulTick(1001, 26, 100, 25), uint32(1001));
+    CHECK_EQ(Warlock::DrainSoulTick(0xFFFFFFFFu, 0, 100, 25), 0xFFFFFFFFu);
+    CHECK_EQ(Warlock::DrainSoulTick(1001, 0, 0, 25), uint32(1001));
+
+    // The row on a bare victim, whose spell's third effect holds the 25: a tick at 26 stays whole, and on the same
+    // holder, once the victim has fallen to 25, the next tick doubles; a dummy tick and another effect's tick stay.
     static SpellEffectEntry third;
     StoreEffect(third, EXECUTE_ROW, EFFECT_INDEX_2, 25);
     SpellRowStorage storage;
     SpellEntry const& row = SpellRow(storage, EXECUTE_ROW);
-    BareCreature warlock;
     BareCreature victim;
     victim.SetMaxHealth(100);
-
-    victim.SetHealth(25);
-    float low = 1.5f;
-    DamageDoneContext atLow(warlock, victim, row, DOT, low);
-    CHECK(SpellHandlerRegistry::Game().Dispatch<DamageDoneHook>(DRAIN_SOUL, atLow).IsContinue());
-    CHECK_EQ(low, 3.0f);
+    HolderStorage holderStorage;
+    AuraHandle const holder(EmptyHolder(holderStorage));
 
     victim.SetHealth(26);
-    float high = 1.5f;
-    DamageDoneContext atHigh(warlock, victim, row, DOT, high);
-    CHECK(SpellHandlerRegistry::Game().Dispatch<DamageDoneHook>(DRAIN_SOUL, atHigh).IsContinue());
-    CHECK_EQ(high, 1.5f);
+    uint32 before = 1001;
+    PeriodicTickContext atHigh(victim, NULL, row, EFFECT_INDEX_0, holder, before, false);
+    CHECK(SpellHandlerRegistry::Game().Dispatch<PeriodicTickHook>(DRAIN_SOUL, atHigh).IsContinue());
+    CHECK_EQ(before, uint32(1001));
+
+    victim.SetHealth(25);
+    uint32 after = 1001;
+    PeriodicTickContext atLow(victim, NULL, row, EFFECT_INDEX_0, holder, after, false);
+    CHECK(SpellHandlerRegistry::Game().Dispatch<PeriodicTickHook>(DRAIN_SOUL, atLow).IsContinue());
+    CHECK_EQ(after, uint32(2002));
+
+    uint32 dummyTick = 1001;
+    PeriodicTickContext dummy(victim, NULL, row, EFFECT_INDEX_0, holder, dummyTick, true);
+    CHECK(SpellHandlerRegistry::Game().Dispatch<PeriodicTickHook>(DRAIN_SOUL, dummy).IsContinue());
+    CHECK_EQ(dummyTick, uint32(1001));
+
+    uint32 otherEffect = 1001;
+    PeriodicTickContext other(victim, NULL, row, EFFECT_INDEX_1, holder, otherEffect, false);
+    CHECK(SpellHandlerRegistry::Game().Dispatch<PeriodicTickHook>(DRAIN_SOUL, other).IsContinue());
+    CHECK_EQ(otherEffect, uint32(1001));
 }
 
 TEST(WarlockDots_FelFlameAddsSixSecondsToHisOwnImmolateAndUnstableAfflictionUpToTheirWholeDuration)

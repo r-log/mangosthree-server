@@ -29,7 +29,7 @@
 /// player, experience or honor for the kill) with every removal mode; and the rows run on bare Creatures (update
 /// fields allocated; no world, map, template or AI) at every removal that pays nothing, and at the ticks that give no
 /// shard. A row that would cast needs a world and a player, which no unit test has: scenarios 1300 and 1301 record the
-/// shards, the glyph's mana and the kill gate in play. Drain Soul's damage row is WarlockDotsTest's.
+/// shards, the glyph's mana and the kill gate in play. Drain Soul's tick row is WarlockDotsTest's.
 
 #include "TestHarness.h"
 #include "spells/classes/warlock/affliction/DrainSoul.h"
@@ -129,16 +129,16 @@ namespace
 TEST(WarlockShards_TheFilesHoldTheirFiveRowsInTheGame)
 {
     // Soul Harvest's two ids at the periodic-tick hook, Drain Soul and Shadowburn's marker at the aura-remove hook, and
-    // Drain Soul's damage-done row; no default.
+    // Drain Soul's periodic-tick row; no default.
     SpellHandlerRegistry registry;
     CHECK_EQ(Warlock::RegisterSoulHarvest(registry), uint32(2));
     CHECK_EQ(Warlock::RegisterDrainSoul(registry), uint32(2));
     CHECK_EQ(Warlock::RegisterShadowburn(registry), uint32(1));
     CHECK_EQ(registry.Count(), std::size_t(5));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(2));
+    CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(2));
-    CHECK_EQ(registry.CountAt(DamageDoneHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(DamageDoneHook::Key), std::size_t(0));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 spellId : { SOUL_HARVEST, SOUL_HARVEST_TWIN })
@@ -153,8 +153,8 @@ TEST(WarlockShards_TheFilesHoldTheirFiveRowsInTheGame)
         CHECK(registry.Find<AuraRemoveHook>(spellId) != NULL);
         CHECK(game.Find<AuraRemoveHook>(spellId) == registry.Find<AuraRemoveHook>(spellId));
     }
-    CHECK(registry.Find<DamageDoneHook>(DRAIN_SOUL) != NULL);
-    CHECK(game.Find<DamageDoneHook>(DRAIN_SOUL) == registry.Find<DamageDoneHook>(DRAIN_SOUL));
+    CHECK(registry.Find<PeriodicTickHook>(DRAIN_SOUL) != NULL);
+    CHECK(game.Find<PeriodicTickHook>(DRAIN_SOUL) == registry.Find<PeriodicTickHook>(DRAIN_SOUL));
 
     // The shards' own energizes, the glyph and its mana, and Shadowburn itself hold no row at either hook.
     for (uint32 spellId : { SOUL_HARVEST_SHARD, DRAIN_SOUL_SHARDS, GLYPH_OF_DRAIN_SOUL, GLYPH_OF_DRAIN_SOUL_MANA,
@@ -163,8 +163,7 @@ TEST(WarlockShards_TheFilesHoldTheirFiveRowsInTheGame)
         CHECK(game.Find<PeriodicTickHook>(spellId) == NULL);
         CHECK(game.Find<AuraRemoveHook>(spellId) == NULL);
     }
-    // Drain Soul's own channel has no tick row and Soul Harvest no remove row.
-    CHECK(game.Find<PeriodicTickHook>(DRAIN_SOUL) == NULL);
+    // Soul Harvest has no remove row.
     CHECK(game.Find<AuraRemoveHook>(SOUL_HARVEST) == NULL);
     CHECK(game.Find<AuraRemoveHook>(SOUL_HARVEST_TWIN) == NULL);
 }
