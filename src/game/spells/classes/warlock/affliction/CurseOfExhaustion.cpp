@@ -35,12 +35,14 @@ namespace
     /// 4.3.4 sniff's (build 15595, 2012-05-28).
     int32 const PLAYER_MS = 10000;
 
-    /// 18223: Curse of Exhaustion, once its holder is added to a unit (`real`): on a player or on a player's pet it is
-    /// cut to PLAYER_MS of time left and of whole duration (Warlock::CurseOfExhaustionCut); on any other unit it
-    /// keeps the spell's time. Nothing at the call before the add.
+    /// 18223: Curse of Exhaustion, once its holder is added to a unit (`real`): when a player (or a unit a player owns or
+    /// charms) cast it on a player or on a player's pet, it is cut to PLAYER_MS of time left and of whole duration
+    /// (Warlock::CurseOfExhaustionCut), a player against a player as every sniffed duration is; with any other pairing (a
+    /// creature's curse, or a caster that is not found) it keeps the spell's time. Nothing at the call before the add.
     SpellHandlerOutcome<void> ExhaustionApplied(AuraApplyContext& ctx)
     {
-        if (ctx.real && ctx.target.isCharmedOwnedByPlayerOrPlayer())
+        if (ctx.real && ctx.caster && ctx.caster->isCharmedOwnedByPlayerOrPlayer() &&
+            ctx.target.isCharmedOwnedByPlayerOrPlayer())
         {
             ctx.aura.Shorten(Warlock::CurseOfExhaustionCut(ctx.aura.Duration()));
         }

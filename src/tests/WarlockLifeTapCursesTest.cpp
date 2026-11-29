@@ -75,6 +75,7 @@ namespace
 
     // The guid parts of the units the tests stand a player and a creature up as.
     uint32 const PLAYER_COUNTER = 600010;
+    uint32 const WARLOCK_COUNTER = 600017;
     uint32 const CAMEL_ENTRY = 50249;
     uint32 const CAMEL_COUNTER = 600013;
 
@@ -295,12 +296,13 @@ namespace
     };
     std::size_t const TEN_COUNT = sizeof(TEN) / sizeof(TEN[0]);
 
-    // The new holder of `spellId` landing on `target`, its aura cast by nobody the test finds, `real` as given.
-    void ApplyCurse(uint32 spellId, BareCreature& target, SpellAuraHolder& holder, bool real)
+    // The new holder of `spellId` landing on `target`, its aura cast by `caster` (NULL: nobody the test finds), `real` as
+    // given.
+    void ApplyCurse(uint32 spellId, BareCreature& target, BareCreature* caster, SpellAuraHolder& holder, bool real)
     {
         SpellRowStorage storage;
         SpellEntry const& row = SpellRow(storage, spellId);
-        AuraApplyContext ctx(target, NULL, row, AuraHandle(holder), real);
+        AuraApplyContext ctx(target, caster, row, AuraHandle(holder), real);
         CHECK(SpellHandlerRegistry::Game().Dispatch<AuraApplyHook>(spellId, ctx).IsContinue());
     }
 
@@ -586,7 +588,7 @@ TEST(WarlockLifeTapCurses_CurseOfTonguesIsOutOfTheLimitOnlyGroupAndTheOtherFamil
     ForgetRows();
 }
 
-TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
+TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeWhenAPlayerCastsItOnAPlayerOrAPlayersPet)
 {
     // The sniff's whole durations on players: the Elements 120 s, Tongues 12 s, Exhaustion 10 s.
     for (CurseCut const& curse : CUTS)
@@ -610,12 +612,16 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
     {
         int32 const whole = curse.spellId == CURSE_OF_THE_ELEMENTS ? 300000 : 30000;
 
+        // The caster: a player, the warlock.
+        BareCreature warlock;
+        warlock.BeAPlayer(WARLOCK_COUNTER);
+
         // A player: the holder's time left and its whole duration are the player's time.
         BareCreature player;
         player.BeAPlayer(PLAYER_COUNTER);
         HolderStorage onPlayer;
         SpellAuraHolder& playerHolder = TimedHolder(onPlayer, whole, whole);
-        ApplyCurse(curse.spellId, player, playerHolder, true);
+        ApplyCurse(curse.spellId, player, &warlock, playerHolder, true);
         CHECK_EQ(playerHolder.GetAuraDuration(), curse.playerMs);
         CHECK_EQ(playerHolder.GetAuraMaxDuration(), curse.playerMs);
 
@@ -625,7 +631,7 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
         pet.SetOwnerGuid(ObjectGuid(HIGHGUID_PLAYER, PLAYER_COUNTER));
         HolderStorage onPet;
         SpellAuraHolder& petHolder = TimedHolder(onPet, whole, whole);
-        ApplyCurse(curse.spellId, pet, petHolder, true);
+        ApplyCurse(curse.spellId, pet, &warlock, petHolder, true);
         CHECK_EQ(petHolder.GetAuraDuration(), curse.playerMs);
         CHECK_EQ(petHolder.GetAuraMaxDuration(), curse.playerMs);
 
@@ -634,15 +640,24 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
         charmed.BeCharmedBy(ObjectGuid(HIGHGUID_PLAYER, PLAYER_COUNTER));
         HolderStorage onCharmed;
         SpellAuraHolder& charmedHolder = TimedHolder(onCharmed, whole, whole);
-        ApplyCurse(curse.spellId, charmed, charmedHolder, true);
+        ApplyCurse(curse.spellId, charmed, &warlock, charmedHolder, true);
         CHECK_EQ(charmedHolder.GetAuraDuration(), curse.playerMs);
 
-        // A creature, and the pet of a creature, keep the spell's time.
+        // A caster a player owns (his pet) counts as the player: the cut stands.
+        BareCreature casterPet;
+        casterPet.Be(416, 600015);
+        casterPet.SetOwnerGuid(ObjectGuid(HIGHGUID_PLAYER, WARLOCK_COUNTER));
+        HolderStorage byPet;
+        SpellAuraHolder& byPetHolder = TimedHolder(byPet, whole, whole);
+        ApplyCurse(curse.spellId, player, &casterPet, byPetHolder, true);
+        CHECK_EQ(byPetHolder.GetAuraDuration(), curse.playerMs);
+
+        // A creature, and the pet of a creature, keep the spell's time from a player's curse.
         BareCreature creature;
         creature.Be(CAMEL_ENTRY, CAMEL_COUNTER);
         HolderStorage onCreature;
         SpellAuraHolder& creatureHolder = TimedHolder(onCreature, whole, whole);
-        ApplyCurse(curse.spellId, creature, creatureHolder, true);
+        ApplyCurse(curse.spellId, creature, &warlock, creatureHolder, true);
         CHECK_EQ(creatureHolder.GetAuraDuration(), whole);
         CHECK_EQ(creatureHolder.GetAuraMaxDuration(), whole);
 
@@ -651,13 +666,42 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
         creaturesPet.SetOwnerGuid(ObjectGuid(HIGHGUID_UNIT, CAMEL_ENTRY, CAMEL_COUNTER));
         HolderStorage onCreaturesPet;
         SpellAuraHolder& creaturesPetHolder = TimedHolder(onCreaturesPet, whole, whole);
-        ApplyCurse(curse.spellId, creaturesPet, creaturesPetHolder, true);
+        ApplyCurse(curse.spellId, creaturesPet, &warlock, creaturesPetHolder, true);
         CHECK_EQ(creaturesPetHolder.GetAuraDuration(), whole);
+
+        // A creature's curse on a player, or on a player's pet, is not cut: the cut is a player against a player. The
+        // same for a caster a creature owns and for a caster that is not found.
+        BareCreature caster;
+        caster.Be(CAMEL_ENTRY, CAMEL_COUNTER + 1);
+        HolderStorage byCreature;
+        SpellAuraHolder& byCreatureHolder = TimedHolder(byCreature, whole, whole);
+        ApplyCurse(curse.spellId, player, &caster, byCreatureHolder, true);
+        CHECK_EQ(byCreatureHolder.GetAuraDuration(), whole);
+        CHECK_EQ(byCreatureHolder.GetAuraMaxDuration(), whole);
+
+        HolderStorage byCreatureOnPet;
+        SpellAuraHolder& byCreatureOnPetHolder = TimedHolder(byCreatureOnPet, whole, whole);
+        ApplyCurse(curse.spellId, pet, &caster, byCreatureOnPetHolder, true);
+        CHECK_EQ(byCreatureOnPetHolder.GetAuraDuration(), whole);
+
+        BareCreature creaturesCharge;
+        creaturesCharge.Be(416, 600016);
+        creaturesCharge.SetOwnerGuid(ObjectGuid(HIGHGUID_UNIT, CAMEL_ENTRY, CAMEL_COUNTER + 1));
+        HolderStorage byCreaturesPet;
+        SpellAuraHolder& byCreaturesPetHolder = TimedHolder(byCreaturesPet, whole, whole);
+        ApplyCurse(curse.spellId, player, &creaturesCharge, byCreaturesPetHolder, true);
+        CHECK_EQ(byCreaturesPetHolder.GetAuraDuration(), whole);
+
+        HolderStorage byNobody;
+        SpellAuraHolder& byNobodyHolder = TimedHolder(byNobody, whole, whole);
+        ApplyCurse(curse.spellId, player, NULL, byNobodyHolder, true);
+        CHECK_EQ(byNobodyHolder.GetAuraDuration(), whole);
+        CHECK_EQ(byNobodyHolder.GetAuraMaxDuration(), whole);
 
         // The call before the add (`real` false) cuts nothing, on a player too.
         HolderStorage before;
         SpellAuraHolder& beforeHolder = TimedHolder(before, whole, whole);
-        ApplyCurse(curse.spellId, player, beforeHolder, false);
+        ApplyCurse(curse.spellId, player, &warlock, beforeHolder, false);
         CHECK_EQ(beforeHolder.GetAuraDuration(), whole);
         CHECK_EQ(beforeHolder.GetAuraMaxDuration(), whole);
 
@@ -665,13 +709,13 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
         // whole duration; one that does not run out is left as it is.
         HolderStorage shorter;
         SpellAuraHolder& shorterHolder = TimedHolder(shorter, whole, curse.playerMs - 1000);
-        ApplyCurse(curse.spellId, player, shorterHolder, true);
+        ApplyCurse(curse.spellId, player, &warlock, shorterHolder, true);
         CHECK_EQ(shorterHolder.GetAuraDuration(), curse.playerMs - 1000);
         CHECK_EQ(shorterHolder.GetAuraMaxDuration(), whole);
 
         HolderStorage lasting;
         SpellAuraHolder& lastingHolder = TimedHolder(lasting, -1, -1);
-        ApplyCurse(curse.spellId, player, lastingHolder, true);
+        ApplyCurse(curse.spellId, player, &warlock, lastingHolder, true);
         CHECK_EQ(lastingHolder.GetAuraDuration(), int32(-1));
     }
 
