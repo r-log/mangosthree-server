@@ -327,8 +327,12 @@ TEST(WarlockSoulburnSeed_TheDeadCasesAreGoneFromTheSourceAndTheSearchIsOneBody)
     CHECK(handlers.find("DummyAuraProcWarlock63108") == std::string::npos);
 
     // The Seed's detonation case stays in the proc handler: the engine casts the damage after the Seed's removal, which
-    // the removal row's refund and Corruptions come before.
+    // the removal row's refund and Corruptions come before. The removal passes its mode on (RemoveAurasByCasterSpell
+    // drops the mode it is given), so the removal row sees the detonation's AURA_REMOVE_BY_DAMAGE.
     CHECK(proc.find("27285") != std::string::npos);
+    CHECK(proc.find("RemoveSpellAuraHolder(triggeredByAura->GetHolder(), AURA_REMOVE_BY_DAMAGE);\n\n"
+                    "                    // Cast finish spell (triggeredByAura already not exist!)\n"
+                    "                    CastSpell(this, 27285, true,") != std::string::npos);
 
     // The file does not name the client's second detonation row (87385).
     std::string const seed = GameFile("spells/classes/warlock/affliction", "SeedOfCorruption.cpp");

@@ -388,11 +388,12 @@ namespace Harness
          * Seed's time left on A, to the nearest second>/<his shards>` at step 4's act, `after=<damage logs of 27285 in step
          * 4's windows>/<1 when he holds 93313>/<his shards>/<his Corruption on A, B, C>` at step 5's act and `plain=<damage
          * logs of 27285 in step 6's windows>/<1 when he holds 93313>/<his shards>/<his Corruption on A, B, C>` at step 7's
-         * act. OK at `first=1/2,second=1/17/2,after=3/0/3/111,plain=3/0/2/000`: the replaced Seed paid nothing and left the
-         * mark (the second Seed's time left is a fresh holder's, 18 s less the 0.9 s or so since it landed, to the nearest second),
+         * act. OK at `first=1/2,second=1/20/2,after=3/0/3/111,plain=3/0/2/000`: the replaced Seed paid nothing and left the
+         * mark (the second Seed's time left is a fresh holder's: 18 s, plus the first Seed's time to its next tick, about
+         * 2.7 s, that the engine carries into the new holder, less the 0.9 s or so since it landed, to the nearest second),
          * the second Seed's detonation gives the shard back and spreads the Corruption, and the third's, with no mark, pays
          * nothing (shards still 2 where they were set, no Corruption on any Camel). The master casts no 93313, so the second
-         * detonation pays nothing: `first=0/2,second=0/17/2,after=3/0/2/000,plain=3/0/2/000` (BUG; the plain line is a proof
+         * detonation pays nothing: `first=0/2,second=0/20/2,after=3/0/2/000,plain=3/0/2/000` (BUG; the plain line is a proof
          * line that reads the same on both).
          */
         class WarlockSeedOverwritten : public WarlockSoulburnSeedScenario
@@ -518,8 +519,9 @@ namespace Harness
                 std::string const plainCorruptions = std::to_string(Kept(st, kEndStep, "plain.cA")) + std::to_string(Kept(st, kEndStep, "plain.cB")) +
                                                       std::to_string(Kept(st, kEndStep, "plain.cC"));
 
-                // The second Seed replaced the first: its holder is a fresh one, 18 s less the time since it landed.
-                bool const replaced = Kept(st, kBoltStep, "second.seed") == 1 && secondLeft >= 16500 && secondLeft <= 18000;
+                // The second Seed replaced the first: its holder is a fresh one, 18 s and the first Seed's carried time
+                // to its next tick (up to 3 s) less the time since it landed; the first's own would be near 14 s.
+                bool const replaced = Kept(st, kBoltStep, "second.seed") == 1 && secondLeft >= 16500 && secondLeft <= 21000;
                 bool const detonated = Kept(st, kThirdStep, "after.seed") == 0 && hits == 3 && Kept(st, kEndStep, "plain.seed") == 0 && plainHits == 3;
                 bool const over = Kept(st, kBoltStep, "threshold") > 0 && Kept(st, kThirdStep, "bolt") > Kept(st, kBoltStep, "threshold");
                 bool const ok = ran && setup && replaced && detonated && over && firstMark == 1 && firstShards == 2 && secondMark == 1 && secondShards == 2 &&
