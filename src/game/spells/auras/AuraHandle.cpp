@@ -157,3 +157,27 @@ int32 AuraHandle::Period(SpellEffectIndex eff) const
     Aura const* aura = m_holder.GetAuraByEffectIndex(eff);
     return aura ? int32(aura->GetModifier()->periodictime) : 0;
 }
+
+uint32 AuraHandle::Ticks(SpellEffectIndex eff) const
+{
+    Aura const* aura = m_holder.GetAuraByEffectIndex(eff);
+    return aura ? aura->GetAuraTicks() : 0;
+}
+
+void AuraHandle::Prolong(int32 ms)
+{
+    int32 const left = m_holder.GetAuraDuration();
+    int32 const whole = m_holder.GetAuraMaxDuration();
+    if (ms <= 0 || left < 0 || whole < 0 || m_holder.IsPermanent())
+    {
+        return;
+    }
+    int32 const room = whole > left ? whole - left : 0;
+    int32 const added = ms < room ? ms : room;
+    if (added <= 0)
+    {
+        return;
+    }
+    m_holder.SetAuraDuration(left + added);
+    m_holder.SendAuraUpdate(false);
+}

@@ -458,18 +458,6 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
     // Custom scripted damage
     switch(spellProto->GetSpellFamilyName())
     {
-        case SPELLFAMILY_WARLOCK:
-        {
-            // Drain Soul
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000004000))
-            {
-                if (pVictim->GetMaxHealth() && pVictim->GetHealth() * 100 / pVictim->GetMaxHealth() <= 25)
-                {
-                    DoneTotalMod *= 4;
-                }
-            }
-            break;
-        }
         case SPELLFAMILY_PRIEST:
         {
             // Smite
@@ -755,6 +743,8 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
             {
                 crit_chance = float(m_baseSpellCritChance);
                 crit_chance += GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, schoolMask);
+                // a creature has no crit field for the all-crit aura (a player's is in his spell crit fields)
+                crit_chance += GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
             }
             // taken
             if (pVictim)

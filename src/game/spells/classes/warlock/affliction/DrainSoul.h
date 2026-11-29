@@ -30,25 +30,36 @@
 
 /**
  * @file DrainSoul.h
- * @brief Drain Soul (1120): the Soul Shards and the mana a kill under its channel gives: the leaves of DrainSoul.cpp.
+ * @brief Drain Soul (1120): the Soul Shards and the mana a kill under its channel gives, and its damage at a low-health
+ * victim: the leaves of DrainSoul.cpp.
  *
  * The client's text reads "If the target dies while being drained, and yields experience or honor, the caster gains
- * 3 Soul Shards and 10% of his total mana" (the mana with Glyph of Drain Soul, 58070). DrainSoul.cpp registers one
- * row, the aura-remove row of 1120: when the removal is the target's death (AURA_REMOVE_BY_DEATH) and the kill
+ * 3 Soul Shards and 10% of his total mana" (the mana with Glyph of Drain Soul, 58070). DrainSoul.cpp registers two
+ * rows. The aura-remove row of 1120: when the removal is the target's death (AURA_REMOVE_BY_DEATH) and the kill
  * yields experience or honor to the player that cast the channel (Warlock::KillPaysAtRemoval), the warlock casts the
  * shards (79264, an energize of 3) at himself, triggered, and with the glyph on him the mana (58068, an energize of
  * 10% of the maximum mana) after them. The 3.3.5 roll that made a Soul Shard item on a tick of the channel is gone
- * with it: the 4.3.4 shards are a power, and nothing about the channel makes an item.
+ * with it: the 4.3.4 shards are a power, and nothing about the channel makes an item. The periodic-tick row of 1120:
+ * each tick at a victim at or below 25% of its health (the percent is the spell's third effect) deals double the
+ * normal damage, where the 3.3.5 code multiplied the whole channel by four at its apply. It is read as the tick is
+ * dealt, before the target's damage-taken step and the crit, because the done-side step of a periodic effect is taken
+ * once at the aura's apply and could not follow the victim's health.
  */
 
 namespace Warlock
 {
-    /// Registers Drain Soul's row on `registry`: the aura-remove row of 1120; answers 1, the rows registered.
+    /// Registers Drain Soul's rows on `registry`: the aura-remove row and the periodic-tick row of 1120; answers 2, the
+    /// rows registered.
     uint32 RegisterDrainSoul(SpellHandlerRegistry& registry);
 
-    /// Whether a kill that pays (Warlock::KillPaysAtRemoval) also restores the mana of Glyph of Drain Soul: the
-    /// warlock holds the glyph (`glyphHeld`).
-    bool DrainSoulGivesMana(bool killPays, bool glyphHeld);
+    /// The factor a tick of Drain Soul takes at a victim with `health` of `maxHealth`: 2 when the victim's health is at
+    /// or below `percent` (25, the spell's third effect) of its maximum (`health` x 100 <= `maxHealth` x `percent`,
+    /// exact: 2500 of 10000 doubles, 2501 does not), else 1; 1 for a maximum of 0 and for a percent below 0.
+    uint32 DrainSoulExecuteFactor(uint32 health, uint32 maxHealth, int32 percent);
+
+    /// A tick of `amount` at a victim with `health` of `maxHealth`: `amount` x DrainSoulExecuteFactor, held to the
+    /// largest uint32.
+    uint32 DrainSoulTick(uint32 amount, uint32 health, uint32 maxHealth, int32 percent);
 }
 
 #endif

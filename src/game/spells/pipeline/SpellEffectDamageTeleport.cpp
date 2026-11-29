@@ -186,33 +186,8 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
             }
             case SPELLFAMILY_WARLOCK:
             {
-                // Incinerate Rank 1 & 2
-                if ((classOptions && classOptions->SpellClassMask & UI64LIT(0x00004000000000)) && m_spellInfo->SpellIconID==2128)
-                {
-                    // Incinerate does more dmg (dmg*0.25) if the target have Immolate debuff.
-                    // Check aura state for speed but aura state set not only for Immolate spell
-                    if (unitTarget->HasAuraState(AURA_STATE_CONFLAGRATE))
-                    {
-                        Unit::AuraList const& RejorRegr = unitTarget->GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE);
-                        for (Unit::AuraList::const_iterator i = RejorRegr.begin(); i != RejorRegr.end(); ++i)
-                        {
-                            // Immolate
-                            SpellClassOptionsEntry const* immSpellClassOpt = (*i)->GetSpellProto()->GetSpellClassOptions();
-                            if (!immSpellClassOpt)
-                            {
-                                continue;
-                            }
-                            if (immSpellClassOpt->SpellClassSet == SPELLFAMILY_WARLOCK &&
-                                (immSpellClassOpt->SpellClassMask & UI64LIT(0x00000000000004)))
-                            {
-                                damage += damage / 4;
-                                break;
-                            }
-                        }
-                    }
-                }
                 // Shadowflame
-                else if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0001000000000000))
+                if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0001000000000000))
                 {
                     // Apply DOT part
                     if (uint32 dot = GetShadowflameDotSpell(m_spellInfo->ID))

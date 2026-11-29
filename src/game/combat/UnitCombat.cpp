@@ -1172,7 +1172,8 @@ float Unit::GetUnitCriticalChance(WeaponAttackType attackType, const Unit* pVict
     }
     else
     {
-        critAuraMod = GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_PERCENT);
+        // a player's all-crit aura is in the crit fields above; a creature's sits in its auras
+        critAuraMod = GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_PERCENT) + GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
     }
 
     // Each arm below walks one aura list, as the original does.
