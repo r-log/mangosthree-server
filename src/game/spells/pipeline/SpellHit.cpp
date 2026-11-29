@@ -255,17 +255,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
             casterPlayer->CastItemCombatSpell(unitTarget, m_attackType);
         }
 
-        // Haunt (NOTE: for avoid use additional field damage stored in dummy value (replace unused 100%)
-        // apply before deal damage because aura can be removed at target kill
         SpellClassOptionsEntry const *classOpt = m_spellInfo->GetSpellClassOptions();
-        if (classOpt && classOpt->SpellClassSet == SPELLFAMILY_WARLOCK && m_spellInfo->SpellIconID == 3172 &&
-            (classOpt->SpellClassMask & UI64LIT(0x0004000000000000)))
-        {
-            if (Aura* dummy = unitTarget->GetDummyAura(m_spellInfo->ID))
-            {
-                dummy->GetModifier()->m_amount = damageInfo.damage;
-            }
-        }
 
         caster->DealSpellDamage(&damageInfo, true);
 

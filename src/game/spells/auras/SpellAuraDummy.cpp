@@ -196,28 +196,6 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
             }
             break;
         }
-        case SPELLFAMILY_WARLOCK:
-        {
-            // Haunt
-            if (classOptions && GetSpellProto()->SpellIconID == 3172 && (classOptions->SpellClassMask & UI64LIT(0x0004000000000000)))
-            {
-                // NOTE: for avoid use additional field damage stored in dummy value (replace unused 100%
-                if (apply)
-                {
-                    m_modifier.m_amount = 0;                // use value as damage counter instead redundant 100% percent
-                }
-                else
-                {
-                    int32 bp0 = m_modifier.m_amount;
-
-                    if (Unit* caster = GetCaster())
-                    {
-                        target->CastCustomSpell(caster, 48210, &bp0, NULL, NULL, true, NULL, this);
-                    }
-                }
-            }
-            break;
-        }
         case SPELLFAMILY_DRUID:
         {
             AuraDummyApplyRemoveContext ctx(this, target, apply);

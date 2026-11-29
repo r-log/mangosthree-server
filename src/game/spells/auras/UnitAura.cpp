@@ -1209,25 +1209,8 @@ void Unit::RemoveAuraHolderDueToSpellByDispel(uint32 spellId, uint32 stackAmount
     SpellClassOptionsEntry const* classOptions = spellEntry->GetSpellClassOptions();
 
     // Custom dispel case
-    // Unstable Affliction
-    if (classOptions && classOptions->SpellClassSet == SPELLFAMILY_WARLOCK && (classOptions->SpellClassMask & UI64LIT(0x010000000000)))
-    {
-        if (Aura* dotAura = GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_WARLOCK, UI64LIT(0x010000000000), 0x00000000, casterGuid))
-        {
-            // use clean value for initial damage
-            int32 damage = dotAura->GetSpellProto()->CalculateSimpleValue(EFFECT_INDEX_0);
-            damage *= 9;
-
-            // Remove spell auras from stack
-            RemoveAuraHolderFromStack(spellId, stackAmount, casterGuid, AURA_REMOVE_BY_DISPEL);
-
-            // backfire damage and silence
-            dispeller->CastCustomSpell(dispeller, 31117, &damage, NULL, NULL, true, NULL, NULL, casterGuid);
-            return;
-        }
-    }
     // Lifebloom
-    else if (classOptions && classOptions->SpellClassSet == SPELLFAMILY_DRUID && (classOptions->SpellClassMask & UI64LIT(0x0000001000000000)))
+    if (classOptions && classOptions->SpellClassSet == SPELLFAMILY_DRUID && (classOptions->SpellClassMask & UI64LIT(0x0000001000000000)))
     {
         if (Aura* dotAura = GetAura(SPELL_AURA_DUMMY, SPELLFAMILY_DRUID, UI64LIT(0x0000001000000000), 0x00000000, casterGuid))
         {
