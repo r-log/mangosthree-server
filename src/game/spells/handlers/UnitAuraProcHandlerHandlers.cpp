@@ -536,14 +536,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric58914(DummyA
 // Grim Reprisal
 }
 
-/// 63320: Glyph of Life Tap: triggers 63321
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric63320(DummyAuraProcContext& ctx)
-{
-    ctx.triggered_spell_id = 63321;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Retaliation
-}
-
 /// 65932: Retaliation: triggers 65934
 static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric65932(DummyAuraProcContext& ctx)
 {
@@ -2424,7 +2416,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 57989, &DummyAuraProcGeneric57989 },
         { 58914, &DummyAuraProcGeneric58914 },
         { 63305, &DummyAuraProcGeneric63305 },
-        { 63320, &DummyAuraProcGeneric63320 },
         { 65932, &DummyAuraProcGeneric65932 },
         { 66063, &DummyAuraProcGeneric66063 },
         { 66725, &DummyAuraProcGeneric66725 },

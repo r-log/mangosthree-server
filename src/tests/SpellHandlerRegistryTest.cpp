@@ -6967,7 +6967,7 @@ namespace
 {
     uint32 const DUMMY_PROC_GENERIC_IDS[] = { 9799, 25988, 18765, 35429, 21063, 24658, 24661, 28764, 27539, 28305,
                                               31871, 31872, 33493, 38196, 39446, 45481, 45482, 45483, 45484, 46569,
-                                              48504, 52723, 60501, 57989, 58914, 63305, 63320, 65932, 66063, 66725,
+                                              48504, 52723, 60501, 57989, 58914, 63305, 65932, 66063, 66725,
                                               68161, 66808, 68160, 69739, 69755, 71903, 72178 };
     uint32 const DUMMY_PROC_MAGE_IDS[] = { 64411 };
     uint32 const DUMMY_PROC_WARLOCK_IDS[] = { 18094, 18095, 56218, 30293, 30295, 30296, 37377, 37381, 39437, 63108 };
@@ -7096,10 +7096,10 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 37, 0, 10, 6, 11, 5, 26 and 10 labels at the eight dummy proc sites, 2, 1, 16 and 19 at the haste, crit-chance
-    // and two proc-trigger sites, and no default: 143 rows and 143 keys, none twice. The mage dummy proc site's
+    // 36, 0, 10, 6, 11, 5, 26 and 10 labels at the eight dummy proc sites, 2, 1, 16 and 19 at the haste, crit-chance
+    // and two proc-trigger sites, and no default: 142 rows and 142 keys, none twice. The mage dummy proc site's
     // row is RegisterMageScripts'.
-    std::size_t const perSite[] = { 37, 0, 10, 6, 11, 5, 26, 10, 2, 1, 16, 19 };
+    std::size_t const perSite[] = { 36, 0, 10, 6, 11, 5, 26, 10, 2, 1, 16, 19 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key, DummyAuraProcMageSite::Key,
                                 DummyAuraProcWarlockSite::Key, DummyAuraProcPriestSite::Key,
                                 DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
@@ -7107,8 +7107,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
                                 HasteAuraProcRogueSite::Key, SpellCritChanceAuraProcMageSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(143));
-    CHECK_EQ(registry.Count(), std::size_t(143));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(142));
+    CHECK_EQ(registry.Count(), std::size_t(142));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < 12; ++k)
     {
@@ -7116,8 +7116,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(143));
-    CHECK_EQ(registry.Count(), std::size_t(143));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(142));
+    CHECK_EQ(registry.Count(), std::size_t(142));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -7135,8 +7135,8 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeDummySitesHoldTheirLabelsAndNoDefault)
     RegisterUnitAuraProcHandlerHandlers(registry);
     RegisterMageScripts(registry);                              // the mage dummy proc site's row
 
-    // The generic site's 37 labels in 31 bodies, the mage site's 1 in 1, the warlock site's 10 in 6; no default.
-    CheckSiteLabels<DummyAuraProcGenericSite>(registry, DUMMY_PROC_GENERIC_IDS, 31);
+    // The generic site's 36 labels in 30 bodies, the mage site's 1 in 1, the warlock site's 10 in 6; no default.
+    CheckSiteLabels<DummyAuraProcGenericSite>(registry, DUMMY_PROC_GENERIC_IDS, 30);
     CheckSiteLabels<DummyAuraProcMageSite>(registry, DUMMY_PROC_MAGE_IDS, 1);
     CheckSiteLabels<DummyAuraProcWarlockSite>(registry, DUMMY_PROC_WARLOCK_IDS, 6);
     CHECK(registry.FindDefault<DummyAuraProcGenericSite>() == NULL);
@@ -7261,7 +7261,6 @@ TEST(UnitAuraProcHandlerHandlers_TheTriggerLabelsSetWhatTheProcCasts)
     TriggerCase const cases[] =
     {
         { DummyAuraProcGenericSite::Key, 21063, 21064, false, 0 },
-        { DummyAuraProcGenericSite::Key, 63320, 63321, false, 0 },
         { DummyAuraProcGenericSite::Key, 65932, 65934, false, 0 },
         { DummyAuraProcGenericSite::Key, 66063, 66064, false, 0 },
         { DummyAuraProcGenericSite::Key, 66725, 66765, false, 0 },
