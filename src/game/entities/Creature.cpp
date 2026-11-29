@@ -140,7 +140,7 @@ Creature::Creature(CreatureSubtype subtype) : Unit(),
     lootForPickPocketed(false), lootForBody(false), lootForSkin(false),
     m_groupLootTimer(0), m_groupLootId(0),
     m_lootMoney(0), m_lootGroupRecipientId(0),
-    m_corpseDecayTimer(0), m_respawnTime(0), m_respawnDelay(25), m_corpseDelay(60), m_aggroDelay(0),
+    m_corpseDecayTimer(0), m_respawnTime(0), m_respawnDelay(25), m_corpseDelay(60), m_aggroDelay(0), m_schoolLockMs(),
     m_cannotReachTarget(false), m_cannotReachTimer(0), m_ignoreCorpseDecayRatio(false),
     m_respawnradius(5.0f), m_subtype(subtype), m_defaultMovementType(CREATURE_MOVEMENT_IDLE), m_equipmentId(0),
     m_AlreadyCallAssistance(false), m_AlreadySearchedAssistance(false),
@@ -589,6 +589,57 @@ uint32 Creature::ChooseDisplayId(const CreatureInfo* cinfo, const CreatureData* 
 }
 
 /**
+ * @brief Locks the schools of a mask for a time, as an interrupt that stops a cast does.
+ *
+ * A school locked for longer than the new time keeps its time, as a player's spell cooldowns do. The lock runs down in
+ * Update, so it follows the map's clock.
+ *
+ * @param idSchoolMask The schools to lock.
+ * @param unTimeMs The lock's time in milliseconds.
+ */
+void Creature::ProhibitSpellSchool(SpellSchoolMask idSchoolMask, uint32 unTimeMs)
+{
+    for (uint32 school = 0; school < MAX_SPELL_SCHOOL; ++school)
+    {
+        if ((idSchoolMask & (1 << school)) && m_schoolLockMs[school] < unTimeMs)
+        {
+            m_schoolLockMs[school] = unTimeMs;
+        }
+    }
+}
+
+/**
+ * @brief Checks whether any school of a mask is locked.
+ *
+ * @param schoolMask The schools a spell belongs to.
+ * @return true if one of them has time left on its lock; otherwise, false.
+ */
+bool Creature::IsSpellSchoolLocked(SpellSchoolMask schoolMask) const
+{
+    for (uint32 school = 0; school < MAX_SPELL_SCHOOL; ++school)
+    {
+        if ((schoolMask & (1 << school)) && m_schoolLockMs[school])
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * @brief Runs the locks of the schools down by an update's time.
+ *
+ * @param diffMs The elapsed update time in milliseconds.
+ */
+void Creature::RunDownSpellSchoolLocks(uint32 diffMs)
+{
+    for (uint32 school = 0; school < MAX_SPELL_SCHOOL; ++school)
+    {
+        m_schoolLockMs[school] = m_schoolLockMs[school] <= diffMs ? 0 : m_schoolLockMs[school] - diffMs;
+    }
+}
+
+/**
  * @brief Updates creature state, AI, regeneration, corpse handling, and respawn logic.
  *
  * @param update_diff The elapsed regeneration/update time in milliseconds.
@@ -613,6 +664,7 @@ void Creature::Update(uint32 update_diff, uint32 diff)
                 DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "Respawning...");
                 m_respawnTime = 0;
                 m_aggroDelay = sGameConfig.getConfig(CONFIG_UINT32_CREATURE_RESPAWN_AGGRO_DELAY);
+                std::fill(m_schoolLockMs, m_schoolLockMs + MAX_SPELL_SCHOOL, 0u);   // a respawned creature holds no lock
                 lootForPickPocketed = false;
                 lootForBody         = false;
                 lootForSkin         = false;
@@ -705,6 +757,8 @@ void Creature::Update(uint32 update_diff, uint32 diff)
             {
                 m_aggroDelay -= update_diff;
             }
+
+            RunDownSpellSchoolLocks(update_diff);
 
             if (m_IsDeadByDefault)
             {
@@ -1904,6 +1958,7 @@ void Creature::SetDeathState(DeathState s)
     {
         SetTargetGuid(ObjectGuid());                        // remove target selection in any cases (can be set at aura remove in Unit::SetDeathState)
         SetUInt32Value(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_NONE);
+        std::fill(m_schoolLockMs, m_schoolLockMs + MAX_SPELL_SCHOOL, 0u);   // a dead creature, or a pet revived later, holds no lock
 
         if (!IsPet() && GetCreatureInfo()->SkinningLootId)
         {
