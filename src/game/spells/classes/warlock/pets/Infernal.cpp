@@ -126,27 +126,40 @@ int Warlock::GuardianAIPermit(bool isPet, uint32 entry, uint32 guardianEntry)
 
 void Warlock::BaneGuardianAI::UpdateAI(uint32 const diff)
 {
-    Unit* owner = m_creature->IsAlive() ? m_creature->GetOwner() : NULL;
-    if (owner && owner->IsInWorld())
-    {
-        ChooseTarget(*owner);
-    }
-    PetAI::UpdateAI(diff);
+    m_pickMs = m_pickMs > diff ? m_pickMs - diff : 0;
+    ChooseTargetIfDue();
+
+    // Act comes before PetAI's update: a guardian that casts starts its cast here, and PetAI, which returns at once while
+    // a spell is cast, does not chase the victim between two casts (a Doomguard holds in the spell's range)
     Unit* victim = m_creature->getVictim();
-    if (victim && m_creature->IsAlive())
+    if (victim && m_creature->IsAlive() && victim->IsTargetableForAttack())
     {
         Act(*victim);
     }
+    PetAI::UpdateAI(diff);
 }
 
 void Warlock::BaneGuardianAI::MoveInLineOfSight(Unit* who)
 {
-    Unit* owner = !m_creature->getVictim() && m_creature->IsAlive() ? m_creature->GetOwner() : NULL;
-    if (owner && owner->IsInWorld())
+    if (!m_creature->getVictim())
     {
-        ChooseTarget(*owner);
+        ChooseTargetIfDue();
     }
     PetAI::MoveInLineOfSight(who);
+}
+
+void Warlock::BaneGuardianAI::ChooseTargetIfDue()
+{
+    if (m_pickMs || !m_creature->IsAlive())
+    {
+        return;
+    }
+    Unit* owner = m_creature->GetOwner();
+    if (owner && owner->IsInWorld())
+    {
+        m_pickMs = GUARDIAN_PICK_MS;
+        ChooseTarget(*owner);
+    }
 }
 
 void Warlock::BaneGuardianAI::ChooseTarget(Unit& owner)
@@ -190,7 +203,7 @@ void Warlock::BaneGuardianAI::ChooseTarget(Unit& owner)
             AttackStart(ownerVictim);
             break;
         case GUARDIAN_KEEPS_VICTIM:
-        case GUARDIAN_FOLLOWS:
+        case GUARDIAN_FOLLOWS:                              // PetAI chooses: on Aggressive the first hostile unit it sees, else it follows
             break;
     }
 }

@@ -39,7 +39,10 @@
  * The 4.3.4 client's text of Summon Infernal and Summon Doomguard reads "drawn to attack targets afflicted by your Bane
  * of Agony or Bane of Doom". BaneGuardianAI is a pet's AI (PetAI: it follows its owner, assists him and melees) that
  * chooses its attacks so: the nearest unit within 40 yards that holds the owner's Bane of Agony or Bane of Doom, else
- * the owner's victim, else what PetAI does. The Infernal's AIName is InfernalAI (DB-W2's world update).
+ * the owner's victim, else what PetAI does. A guardian starts on the Aggressive stance, so with no Bane holder and no
+ * victim of its owner PetAI has it attack the first hostile unit it sees (as a pet on Aggressive does), and follow its
+ * owner only when it sees none; it does not "follow him" before it looks. The Infernal's AIName is InfernalAI
+ * (DB-W2's world update).
  * Infernal.cpp registers that AI, and one row of Summon Infernal 1122: its summon effect's value is 85 at level 85 (the
  * effect's 50 base points and one for each level above its level 50), which Spell::EffectSummonType reads as a count, so
  * that the cast would make 85 Infernals; the row makes it one.
@@ -53,6 +56,9 @@ namespace Warlock
 
     /// The range, in yards, within which a guardian looks for a unit that holds its owner's Bane.
     float const GUARDIAN_BANE_RANGE = 40.0f;
+
+    /// The milliseconds between two looks of a guardian at the units around it.
+    uint32 const GUARDIAN_PICK_MS = 500;
 
     /// Whether `spellId` is a Bane a guardian is drawn to: Bane of Agony (980) or Bane of Doom (603). Bane of Havoc
     /// (80240) is not named by the client's text.
@@ -76,12 +82,12 @@ namespace Warlock
         GUARDIAN_KEEPS_VICTIM,                              ///< it goes on attacking the unit it attacks
         GUARDIAN_TAKES_BANE_TARGET,                         ///< it attacks the nearest unit that holds its owner's Bane
         GUARDIAN_TAKES_OWNERS_VICTIM,                       ///< it attacks the unit its owner attacks
-        GUARDIAN_FOLLOWS                                    ///< it has nothing to attack: PetAI follows its owner
+        GUARDIAN_FOLLOWS                                    ///< nothing of its own to attack: PetAI chooses (on Aggressive the first hostile unit it sees, else it follows its owner)
     };
 
     /// The guardian's choice at an update: it keeps a victim that holds its owner's Bane; else takes the nearest unit
     /// that holds it (`baneHolderFound`); else keeps any victim it has (`hasVictim`); else takes its owner's victim
-    /// (`ownerHasVictim`); else follows.
+    /// (`ownerHasVictim`); else leaves the choice to PetAI (GUARDIAN_FOLLOWS).
     GuardianChoice ChooseGuardianTarget(bool hasVictim, bool victimHoldsBane, bool baneHolderFound, bool ownerHasVictim);
 
     /// The Infernal's summon effect (`effect` is SPELL_EFFECT_SUMMON) makes one creature, whatever its `value`; any
@@ -99,21 +105,30 @@ namespace Warlock
     class BaneGuardianAI : public PetAI
     {
         public:
-            explicit BaneGuardianAI(Creature* guardian) : PetAI(guardian) {}
+            explicit BaneGuardianAI(Creature* guardian) : PetAI(guardian), m_pickMs(0) {}
 
             void UpdateAI(uint32 const diff) override;
 
-            /// A guardian with no victim chooses its attack (ChooseTarget) before PetAI takes the first unit it sees, so
-            /// that the Bane target is its first attack, not the unit it landed beside.
+            /// A guardian with no victim chooses its attack (ChooseTargetIfDue) before PetAI takes the first unit it
+            /// sees, so that the Bane target is its first attack, not the unit it landed beside.
             void MoveInLineOfSight(Unit* who) override;
 
         protected:
-            /// What the guardian does after PetAI's update, with the unit it attacks: nothing; the Doomguard casts here.
+            /// What the guardian does with the unit it attacks before PetAI's update, so that a guardian that casts
+            /// holds still between casts and PetAI's chase of a unit out of melee reach does not start in them: nothing;
+            /// the Doomguard casts here.
             virtual void Act(Unit& /*victim*/) {}
 
         private:
+            /// Takes the attack ChooseGuardianTarget says for the owner, when the guardian's pick is due: it looks at
+            /// the 40 yards around it (a grid visit) once every GUARDIAN_PICK_MS, from its updates and from the units it
+            /// sees while it has no victim, not on each of them.
+            void ChooseTargetIfDue();
+
             /// Takes the attack ChooseGuardianTarget says for `owner`.
             void ChooseTarget(Unit& owner);
+
+            uint32 m_pickMs;                                ///< the milliseconds to the guardian's next pick; 0 when it is due
     };
 }
 
