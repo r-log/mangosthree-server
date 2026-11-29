@@ -1427,6 +1427,34 @@ TEST(SpellScriptHooks_TheAuraHandleRefreshesNothingForAHolderThatDoesNotRunOut)
     CHECK_EQ(marked.GetAuraMaxDuration(), int32(9000));
 }
 
+TEST(SpellScriptHooks_AnAuraRemoveContextFindsNoEnemyAroundAUnitInNoWorldOrForAnAuraWhoseCasterIsLost)
+{
+    BareCreature owner;
+    BareCreature caster;
+    BareCreature center;
+    SpellEntry const& spell = HookSpell();
+    HolderStorage storage;
+    SpellAuraHolder& holder = HolderFilledWith(storage, 0);
+
+    // The aura's caster is found and the unit around which to look is in no world: the list is emptied and nothing is
+    // added, as the after-hit context's is.
+    AuraRemoveContext found(owner, &caster, spell, AuraHandle(holder), AURA_REMOVE_BY_DEFAULT);
+    std::list<Unit*> around;
+    around.push_back(&owner);
+    found.EnemiesAround(center, 15.0f, around);
+    CHECK(around.empty());
+
+    // The aura's caster cannot be found: no area spell of his, so the list is emptied and the unit is not looked at.
+    AuraRemoveContext orphan(owner, NULL, spell, AuraHandle(holder), AURA_REMOVE_BY_DEFAULT);
+    around.push_back(&owner);
+    around.push_back(&caster);
+    orphan.EnemiesAround(center, 15.0f, around);
+    CHECK(around.empty());
+
+    // The context reads the lists and casts nothing: the owner holds no aura.
+    CHECK(owner.GetSpellAuraHolderMap().empty());
+}
+
 TEST(SpellScriptHooks_TheAuraHandleReadsTheTicksOfAnEffectAndZeroForOneWithNoAura)
 {
     // A holder of a damage over time of two effects (a periodic damage aura at effect 0, a dummy at effect 1) on a bare

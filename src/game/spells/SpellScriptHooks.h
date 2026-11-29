@@ -503,6 +503,12 @@ struct AuraRemoveContext
     /// no triggering spell or aura. The spell picks its targets as a cast of `from` does (a spell that takes the units
     /// friendly to its caster takes `from`'s friends), and the auras and hits it puts on are the aura's caster's.
     void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId);
+    /// Fills `out`, cleared first, with the units an area spell of the aura's caster that strikes enemies takes within
+    /// `radius` yards of `center`, as AfterHitContext::EnemiesAround does for the caster of a hit: alive and
+    /// attackable, no totem, in the caster's phase, not friendly to a player-controlled caster (hostile to any other),
+    /// then in the caster's line of sight. `center` itself among them when it qualifies. Empty when `center` is in no
+    /// world and when the aura's caster cannot be found.
+    void EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const;
     /// Removes every aura of `spellId` from `from`.
     void RemoveAura(Unit& from, uint32 spellId);
 
