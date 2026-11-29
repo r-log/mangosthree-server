@@ -25,6 +25,7 @@
 
 #include "spells/SpellScriptHooks.h"
 #include "spells/auras/SpellAuras.h"
+#include "spells/pipeline/SpellRules.h"
 
 namespace
 {
@@ -179,5 +180,97 @@ void AuraHandle::Prolong(int32 ms)
         return;
     }
     m_holder.SetAuraDuration(left + added);
+    m_holder.SendAuraUpdate(false);
+}
+
+void AuraHandle::Refresh()
+{
+    int32 const left = m_holder.GetAuraDuration();
+    int32 const kept = m_holder.GetAuraMaxDuration();
+    if (left < 0 || kept < 0 || m_holder.IsPermanent())
+    {
+        return;
+    }
+
+    SpellEntry const* const spell = m_holder.GetSpellProto();
+    Unit* const caster = m_holder.GetCaster();
+    Unit* const target = m_holder.GetTarget();
+
+    // the whole duration a new holder of the spell gets for its caster now, as the holder's constructor makes it
+    int32 const whole = caster ? CalculateSpellDuration(spell, caster) : 0;
+    if (!caster || !target || whole <= 0)
+    {
+        m_holder.RefreshHolder();
+        return;
+    }
+
+    // the time to the next tick of each periodic aura, and the first of them as the time the whole duration is
+    // lengthened by (CarryPeriodicTimers: only a due tick within the aura's own period is carried)
+    int32 carry = 0;
+    int32 due[MAX_EFFECT_INDEX] = { 0, 0, 0 };
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        Aura const* aura = m_holder.GetAuraByEffectIndex(SpellEffectIndex(i));
+        if (!aura || !aura->GetModifier()->periodictime || !aura->IsPeriodic())
+        {
+            continue;
+        }
+        int32 const timeToNextTick = aura->GetPeriodicTimer();
+        if (timeToNextTick <= 0 || timeToNextTick > int32(aura->GetModifier()->periodictime))
+        {
+            continue;
+        }
+        due[i] = timeToNextTick;
+        if (!carry)
+        {
+            carry = timeToNextTick;
+        }
+    }
+    m_holder.SetAuraMaxDuration(whole + carry);
+    m_holder.SetAuraDuration(whole + carry);
+
+    // the holder a new one of the spell would be, never added to a unit: its auras are made as a re-application makes
+    // them (the effect's value with the caster's modifiers, the aura amount hook, the caster's haste on the period)
+    SpellAuraHolder* const made = CreateSpellAuraHolder(spell, target, caster);
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        Aura* aura = m_holder.GetAuraByEffectIndex(SpellEffectIndex(i));
+        if (!aura || !aura->GetModifier()->periodictime)
+        {
+            continue;
+        }
+        if (due[i])
+        {
+            aura->CarryTickTimer(due[i]);
+        }
+
+        int32 basePoints = aura->GetBasePoints();
+        Aura* fresh = CreateAura(spell, SpellEffectIndex(i), &basePoints, made, target, caster);
+        made->AddAura(fresh, SpellEffectIndex(i));
+        aura->GetModifier()->periodictime = fresh->GetModifier()->periodictime;
+
+        // a periodic damage aura takes the caster's done-side step at its apply, once, on the amount its constructor made
+        if (aura->GetModifier()->m_auraname != SPELL_AURA_PERIODIC_DAMAGE)
+        {
+            continue;
+        }
+        uint32 const stacks = m_holder.GetStackAmount();
+        int32 const oneStack = fresh->GetModifier()->m_amount / int32(made->GetStackAmount() ? made->GetStackAmount() : 1);
+        int32 const beforeDone = oneStack * int32(stacks);
+        uint32 done;
+        uint32 const dmgClass = spell->GetDmgClass();
+        if (dmgClass == SPELL_DAMAGE_CLASS_NONE || dmgClass == SPELL_DAMAGE_CLASS_MAGIC)
+        {
+            done = caster->SpellDamageBonusDone(target, spell, uint32(beforeDone), DOT, stacks);
+        }
+        else
+        {
+            done = caster->MeleeDamageBonusDone(target, uint32(beforeDone), GetWeaponAttackType(spell), spell, DOT, stacks);
+        }
+        aura->SetTickAmountBeforeDone(beforeDone);
+        aura->ChangeAmount(int32(done), false);
+    }
+    delete made;
+
     m_holder.SendAuraUpdate(false);
 }

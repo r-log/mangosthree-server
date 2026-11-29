@@ -55,6 +55,7 @@
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
 #include "spells/SpellScriptHooks.h"
+#include "spells/PeriodicTiming.h"
 #include "combat/CombatNotices.h"
 #include "entities/WorldObjectNotices.h"
 #include "spells/SpellScriptQueries.h"
@@ -1217,6 +1218,213 @@ TEST(SpellScriptHooks_TheAuraHandleAddsTimeToAHolderUpToItsWholeDurationAndSends
     AuraHandle(permanent).Prolong(6000);
     CHECK_EQ(permanent.GetAuraDuration(), int32(-1));
     CHECK_EQ(permanent.GetAuraMaxDuration(), int32(-1));
+}
+
+namespace
+{
+    const uint32 kRefreshedDotSpell = 94241;    // a damage over time of 18 s with a tick every 3 s, as Corruption is
+    const uint32 kStaticDotSpell = 94242;       // 15 s of periodic damage with no period: nothing ticks
+    const uint32 kSpellPowerSpell = 94243;      // +300 damage done at every school
+    const uint32 kHastedDotSpell = 94244;       // the same damage over time, its period and duration cut by haste
+
+    // A bare creature that holds a spell power aura on the per-type list the engine reads it from, from a holder made
+    // through its constructor; it deletes it when it goes. Its rank factor is 1, as a creature with no template reads
+    // none, so that the done-side step of a damage over time runs on it.
+    class SpellPowerCaster : public BareCreature
+    {
+        public:
+            ~SpellPowerCaster()
+            {
+                Drop();
+            }
+
+            float SpellDamageRankFactor() const override
+            {
+                return 1.0f;
+            }
+
+            // Holds `spell`'s effect 0, a MOD_DAMAGE_DONE aura.
+            void Hold(SpellEntry const* spell)
+            {
+                SpellAuraHolder* holder = new SpellAuraHolder(spell, this, NULL, NULL, NULL);
+                holder->AddAura(CreateAura(spell, EFFECT_INDEX_0, NULL, holder, this), EFFECT_INDEX_0);
+                AddAuraToModList(holder->GetAuraByEffectIndex(EFFECT_INDEX_0));
+                m_held.push_back(holder);
+            }
+
+            // Takes the spell power off the list and deletes its holder.
+            void Drop()
+            {
+                m_auras.ByType(SPELL_AURA_MOD_DAMAGE_DONE).clear();
+                for (SpellAuraHolder* holder : m_held)
+                {
+                    delete holder;
+                }
+                m_held.clear();
+            }
+
+        private:
+            std::vector<SpellAuraHolder*> m_held;
+    };
+
+    // Puts the damage over time `spellId` into the stores once, of the Shadow school (so that a spell power aura of every
+    // school reaches it), a period of `period` ms and a duration of `duration` ms.
+    SpellEntry const* StoreShadowDot(StoredDot& rows, uint32 spellId, uint32 period, int32 duration)
+    {
+        SpellEntry const* spell = StoreDot(rows, spellId, period, duration, false);
+        rows.spell.Entry().SchoolMask = SPELL_SCHOOL_MASK_SHADOW;
+        return spell;
+    }
+
+    // A holder of `spell` that `unit` cast at itself, made as Unit::AddSpellAuraHolder is handed one (its constructor
+    // with no caster, an aura of 500 a tick at effect 0) and an applied one is (the aura periodic), with `timeToTick`
+    // ms to the next tick.
+    SpellAuraHolder* PeriodicHolder(SpellEntry const* spell, Unit& unit, int32 timeToTick)
+    {
+        SpellAuraHolder* holder = DotHolder(spell, unit, unit.GetObjectGuid(), 500);
+        Aura* dot = holder->GetAuraByEffectIndex(EFFECT_INDEX_0);
+        dot->SetPeriodic(true);
+        dot->CarryTickTimer(timeToTick);
+        return holder;
+    }
+}
+
+TEST(SpellScriptHooks_TheAuraHandleRefreshesAHolderToItsWholeDurationPlusTheDueTickAndKeepsThatTick)
+{
+    // A damage over time of 18 s and 3 s a tick, 12 s left, 2 s to its next tick, cast by the unit it is on: refreshed,
+    // it lasts the whole duration a new holder of the spell gets for him now (18 s) after the tick that is due, so its
+    // time left and its whole duration are both 20 s, and the tick stays 2 s away.
+    static StoredDot rows;
+    SpellEntry const* spell = StoreShadowDot(rows, kRefreshedDotSpell, 3000, 18000);
+    SpellPowerCaster unit;
+    SpellAuraHolder* holder = PeriodicHolder(spell, unit, 2000);
+    holder->SetAuraDuration(12000);
+    Aura* dot = holder->GetAuraByEffectIndex(EFFECT_INDEX_0);
+    CHECK(dot != NULL);
+    CHECK_EQ(holder->GetAuraMaxDuration(), int32(18000));
+
+    SpellAuraHolder fresh(spell, &unit, &unit, NULL, NULL);
+    CHECK_EQ(fresh.GetAuraMaxDuration(), int32(18000));
+
+    AuraHandle handle(*holder);
+    handle.Refresh();
+    CHECK_EQ(holder->GetAuraMaxDuration(), fresh.GetAuraMaxDuration() + 2000);
+    CHECK_EQ(holder->GetAuraDuration(), holder->GetAuraMaxDuration());
+    CHECK_EQ(dot->GetPeriodicTimer(), int32(2000));
+    CHECK_EQ(handle.Period(EFFECT_INDEX_0), 3000);
+    CHECK_EQ(dot->GetAuraMaxTicks(), uint32(7));
+    CHECK_EQ(handle.Amount(EFFECT_INDEX_0), 500);
+
+    // Again at once: the duration is the whole one and the due tick again, not the last maximum and the tick over it.
+    handle.Refresh();
+    CHECK_EQ(holder->GetAuraMaxDuration(), int32(20000));
+    CHECK_EQ(holder->GetAuraDuration(), int32(20000));
+
+    // A tick later, 0.5 s from the next one with 10 s left: it is again the whole duration and the 0.5 s, whatever the
+    // maximum was before.
+    dot->CarryTickTimer(500);
+    holder->SetAuraDuration(10000);
+    handle.Refresh();
+    CHECK_EQ(holder->GetAuraMaxDuration(), int32(18500));
+    CHECK_EQ(holder->GetAuraDuration(), int32(18500));
+    CHECK_EQ(dot->GetPeriodicTimer(), int32(500));
+
+    // A timer past the aura's own period carries nothing, as the engine's carry leaves it: the whole duration alone.
+    dot->CarryTickTimer(4000);
+    handle.Refresh();
+    CHECK_EQ(holder->GetAuraMaxDuration(), int32(18000));
+    CHECK_EQ(holder->GetAuraDuration(), int32(18000));
+    delete holder;
+}
+
+TEST(SpellScriptHooks_TheAuraHandleRefreshesAtTheHasteAndTheSpellPowerOfTheCastersNow)
+{
+    // The holder is made at no haste and no spell power: 18 s, a tick every 3 s, the aura's amount 500 before the
+    // done-side step and 600 after it (as if made at 100 spell power). Its caster now has 20% haste (a cast haste of
+    // 0.8) and 300 spell power: a new holder of the spell for him lasts 19.2 s (eight hasted periods of 2.4 s), ticks
+    // every 2.4 s and deals 500 + 300 a tick; the refresh makes the holder that, after the tick that is due.
+    static StoredDot rows;
+    SpellEntry const* spell = StoreShadowDot(rows, kHastedDotSpell, 3000, 18000);
+    rows.spell.Entry().AttributesExE |= SPELL_ATTR_EX5_HASTE_AFFECTS_PERIODIC;
+    static StoredClassScript powerRows;
+    SpellEntry const* power = StoreTakenAura(powerRows, kSpellPowerSpell, 300, SPELL_SCHOOL_MASK_ALL, SPELL_AURA_MOD_DAMAGE_DONE);
+
+    SpellPowerCaster unit;
+    SpellAuraHolder* holder = PeriodicHolder(spell, unit, 2000);
+    Aura* dot = holder->GetAuraByEffectIndex(EFFECT_INDEX_0);
+    dot->GetModifier()->m_amount = 600;
+    dot->SetTickAmountBeforeDone(500);
+    AuraHandle handle(*holder);
+    CHECK_EQ(holder->GetAuraMaxDuration(), int32(18000));
+    CHECK_EQ(handle.Period(EFFECT_INDEX_0), 3000);
+
+    unit.SetFloatValue(UNIT_MOD_CAST_HASTE, 0.8f);
+    unit.Hold(power);
+    SpellAuraHolder fresh(spell, &unit, &unit, NULL, NULL);
+    CHECK_EQ(fresh.GetAuraMaxDuration(), Spells::HastedDuration(18000, Spells::HastedPeriod(3000, 0.8f)));
+    CHECK_EQ(fresh.GetAuraMaxDuration(), int32(19200));
+
+    handle.Refresh();
+    CHECK_EQ(holder->GetAuraMaxDuration(), fresh.GetAuraMaxDuration() + 2000);
+    CHECK_EQ(holder->GetAuraDuration(), holder->GetAuraMaxDuration());
+    CHECK_EQ(handle.Period(EFFECT_INDEX_0), 2400);
+    CHECK_EQ(dot->GetPeriodicTimer(), int32(2000));
+    CHECK_EQ(handle.Amount(EFFECT_INDEX_0), 800);
+    CHECK_EQ(dot->GetTickAmountBeforeDone(), int32(500));
+
+    // Refreshed again with the spell power gone and no haste: what a fresh holder gives, 18 s and a period of 3 s, with
+    // an amount of 500.
+    unit.Drop();
+    unit.SetFloatValue(UNIT_MOD_CAST_HASTE, 0.0f);
+    handle.Refresh();
+    CHECK_EQ(holder->GetAuraMaxDuration(), int32(20000));
+    CHECK_EQ(handle.Period(EFFECT_INDEX_0), 3000);
+    CHECK_EQ(handle.Amount(EFFECT_INDEX_0), 500);
+    CHECK_EQ(dot->GetTickAmountBeforeDone(), int32(500));
+    delete holder;
+}
+
+TEST(SpellScriptHooks_TheAuraHandleRefreshesAHolderWithNoPeriodicAuraToItsWholeDurationAlone)
+{
+    // A holder of 15 s whose one aura has no period, 9 s whole and 4 s left (a maximum a carry or a modifier had cut):
+    // its whole duration is the spell's for its caster now, 15 s, with no tick to add.
+    static StoredDot rows;
+    SpellEntry const* spell = StoreShadowDot(rows, kStaticDotSpell, 0, 15000);
+    BareCreature unit;
+    SpellAuraHolder* holder = PeriodicHolder(spell, unit, 0);
+    holder->SetAuraMaxDuration(9000);
+    holder->SetAuraDuration(4000);
+    AuraHandle handle(*holder);
+    CHECK_EQ(handle.Period(EFFECT_INDEX_0), 0);
+
+    handle.Refresh();
+    CHECK_EQ(holder->GetAuraMaxDuration(), int32(15000));
+    CHECK_EQ(holder->GetAuraDuration(), int32(15000));
+    CHECK_EQ(handle.Amount(EFFECT_INDEX_0), 500);
+    delete holder;
+}
+
+TEST(SpellScriptHooks_TheAuraHandleRefreshesNothingForAHolderThatDoesNotRunOut)
+{
+    // A holder of no unit (its target pointer 0) whose time left is -1: untouched, and nothing read of its spell, its
+    // caster or its target.
+    HolderStorage storage;
+    SpellAuraHolder& unending = HolderFilledWith(storage, 0);
+    unending.SetAuraMaxDuration(-1);
+    unending.SetAuraDuration(-1);
+    AuraHandle(unending).Refresh();
+    CHECK_EQ(unending.GetAuraDuration(), int32(-1));
+    CHECK_EQ(unending.GetAuraMaxDuration(), int32(-1));
+
+    // A holder marked permanent with a time left of its own: the same.
+    HolderStorage lasting;
+    SpellAuraHolder& marked = HolderFilledWith(lasting, 0);
+    marked.SetAuraMaxDuration(9000);
+    marked.SetAuraDuration(4000);
+    marked.SetPermanent(true);
+    AuraHandle(marked).Refresh();
+    CHECK_EQ(marked.GetAuraDuration(), int32(4000));
+    CHECK_EQ(marked.GetAuraMaxDuration(), int32(9000));
 }
 
 TEST(SpellScriptHooks_TheAuraHandleReadsTheTicksOfAnEffectAndZeroForOneWithNoAura)
