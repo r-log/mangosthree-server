@@ -61,6 +61,7 @@ enum CreatureFlagsExtra
     CREATURE_FLAG_EXTRA_HAVE_NO_SWIM_ANIMATION = 0x00010000, ///< we have to not set "swim" animation or creature will have "no animation"
     CREATURE_FLAG_EXTRA_NO_MELEE = 0x00020000,               ///< creature can't melee
     CREATURE_FLAG_EXTRA_UNKILLABLE = 0x00040000,             ///< creature cannot be killed by external damage; damage that would kill is clamped to leave it at 1 HP (e.g. training dummies)
+    CREATURE_FLAG_EXTRA_IMMOBILE = 0x00080000,               ///< creature never leaves the place it stands (training dummies): rooted for its life, so a fear, a confuse, a knockback or a pull lands its aura but moves it nowhere
 };
 
 // GCC have alternative #pragma pack(N) syntax and old gcc version not support pack(push,N), also any gcc version not support it at some platform

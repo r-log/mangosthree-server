@@ -234,6 +234,7 @@ class Creature : public Unit
         bool IsCivilian() const { return (GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_CIVILIAN) != 0; }
         bool IsGuard() const { return (GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_GUARD) != 0; }
         bool IsUnkillable() const { return (GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_UNKILLABLE) != 0; }
+        bool IsImmobile() const { return (GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_IMMOBILE) != 0; }
         uint32 GetCreatureType() const override { return GetCreatureInfo()->CreatureType; }
         bool MayParry() const override { return !(GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_NO_PARRY); }
         bool MayBlock() const override { return !(GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_NO_BLOCK); }

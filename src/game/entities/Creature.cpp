@@ -566,6 +566,22 @@ bool Creature::UpdateEntry(uint32 Entry, Team team, const CreatureData* data /*=
 
     SetVehicleId(GetCreatureInfo()->VehicleTemplateId, 0);
 
+    // An immobile template (the training dummies) roots the creature for its life, as a fixed vehicle is rooted: every
+    // behaviour's guard and the knockback's refusal read the root, so a fear, a confuse, a knockback or a pull lands
+    // its aura and moves it nowhere. Death keeps the source (only aura and script sources die); a new entry without
+    // the flag releases it. Only a change reaches the kernel, so no other creature's motion record gains a line.
+    uint64 const templateRoot = Motion::InhibitSource(Motion::SourceDomain::Template, GetObjectGuid().GetCounter());
+    std::vector<uint64> const& roots = GetMotionMaster()->Arbiter().Sources(Motion::Inhibition::Rooted);
+    bool const rootHeld = std::find(roots.begin(), roots.end(), templateRoot) != roots.end();
+    if (IsImmobile() && !rootHeld)
+    {
+        GetMotionMaster()->Inhibit(Motion::Inhibition::Rooted, templateRoot);
+    }
+    else if (!IsImmobile() && rootHeld)
+    {
+        GetMotionMaster()->Uninhibit(Motion::Inhibition::Rooted, templateRoot);
+    }
+
     // if eventData set then event active and need apply spell_start
     if (eventData)
     {

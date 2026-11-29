@@ -104,8 +104,10 @@ namespace Motion
         Possession = 2,
         Seat = 3,
         FixedVehicle = 4,
-        Script = 5   ///< reserved for a script without an aura, and the harness; the one script
+        Script = 5,  ///< reserved for a script without an aura, and the harness; the one script
                      ///< today, grizzly_hills.cpp, has an aura and uses the aura shape instead
+        Template = 6 ///< the creature's template holds it in place (CREATURE_FLAG_EXTRA_IMMOBILE, the training
+                     ///< dummies): kept through death and respawn, released only by a change of entry
     };
 
     /// A source identity for a non-aura domain: the owner's guid counter and an extra word.
