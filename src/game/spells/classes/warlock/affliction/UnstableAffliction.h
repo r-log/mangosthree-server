@@ -44,25 +44,38 @@
  * spell he casts does. No spell was dispelled in the retail 4.3.4 sniff (build 15595, 2012-05-28), so the figure rests
  * on the client's text and the notes.
  *
- * UnstableAffliction.cpp registers three rows. The aura-apply row of 30108 keeps the whole backlash in the script
- * word of the holder's periodic effect (Warlock::UnstableAfflictionBacklash of the value the effect has at the
- * warlock's level and his spell power, both read as the aura is applied, as a damage over time takes its caster's
- * numbers). The aura-remove row of 30108 casts the backlash (31117) with that word as its damage when a dispel took the
- * holder. The crit-chance row of 31117 holds its crit chance at 0. The cast is the aura's caster's, so his done side
- * applies to it once, and the spell has no coefficient of its own to add his spell power again (the client's data and
- * the world database hold none).
+ * UnstableAffliction.cpp registers four rows. The aura-apply row of 30108 keeps the whole backlash in the script
+ * word of the holder's periodic effect (Warlock::ReckonUnstableAfflictionBacklash: the value the effect has at the
+ * warlock's level, his spell power and the effect's coefficient, read as the aura is applied, as a damage over time
+ * takes its caster's numbers). The aura-remove row of 30108 makes the dispeller take the backlash (31117) with that word
+ * as its damage when a dispel took the holder; the aura-remove row of the creatures' Unstable Afflictions (34439, 35183,
+ * whose text reads "$*9;s1") makes it nine times their periodic damage. The dispeller casts it at himself for the aura's
+ * caster, so the hit is the caster's (his done side applies to it once; the spell has no coefficient of its own to add
+ * his spell power again: the client's data and the world database hold none) and it cannot miss. The client data keeps
+ * 31117 from critting (SPELL_ATTR_EX2_CANT_CRIT).
  */
 
 namespace Warlock
 {
     /// Registers Unstable Affliction's rows on `registry`: the aura-apply row and the aura-remove row of 30108 and the
-    /// crit-chance row of 31117; answers 3, the rows registered.
+    /// aura-remove rows of 34439 and 35183; answers 4, the rows registered.
     uint32 RegisterUnstableAffliction(SpellHandlerRegistry& registry);
 
-    /// The backlash for a periodic effect of `base` and a warlock of `spellPower` Shadow spell power: 2 x 9 x `base` +
-    /// 9 x 0.2 x `spellPower`, the fraction cut off; a `base` or a `spellPower` below 0 counts as 0, so that 0 and 0
-    /// make 0, and the sum is held to the largest int32.
-    int32 UnstableAfflictionBacklash(int32 base, int32 spellPower);
+    /// The backlash for a periodic effect of `base`, a warlock of `spellPower` Shadow spell power and the effect's
+    /// `coefficient` (0.2 for 30108's effect 1): 2 x 9 x `base` + 9 x `coefficient` x `spellPower`, the fraction cut
+    /// off; a `base`, a `spellPower` or a `coefficient` below 0 counts as 0, so that 0 and 0 make 0, and the sum is held
+    /// to the largest int32.
+    int32 UnstableAfflictionBacklash(int32 base, int32 spellPower, float coefficient);
+
+    /// The backlash `caster`'s Unstable Affliction `spell` on `target` would cast now: UnstableAfflictionBacklash of the
+    /// periodic effect's value at his level (Unit::CalculateSpellDamage, before his spell power), his Shadow spell power
+    /// (Unit::SpellBaseDamageBonusDone of the spell's school) and the effect's coefficient read from the spell. A refresh
+    /// that re-reads the caster's numbers re-reckons the word with it.
+    int32 ReckonUnstableAfflictionBacklash(Unit& caster, Unit& target, SpellEntry const& spell);
+
+    /// The backlash of a creature's Unstable Affliction whose periodic effect holds `periodic`: 9 x `periodic` (their
+    /// "$*9;s1"), 0 for a value of 0 or less, held to the largest int32.
+    int32 CreatureUnstableAfflictionBacklash(int32 periodic);
 }
 
 #endif

@@ -34,74 +34,113 @@ namespace
     /// Unstable Affliction.
     uint32 const UNSTABLE_AFFLICTION[] = { 30108 };
 
-    /// The backlash a dispel of it casts at the dispeller: a hit of school damage and a silence of 4 s.
-    uint32 const BACKLASH[] = { 31117 };
+    /// The creatures' Unstable Afflictions (the Hellfire Warder's, the Bloodwarder Centurion's and the Cultist Shard
+    /// Watcher's 34439, Hex Lord Malacrass's 35183): their own text reads "$*9;s1", nine times their periodic damage.
+    uint32 const CREATURE_UNSTABLE_AFFLICTION[] = { 34439, 35183 };
+
+    /// The backlash a dispel of it casts at the dispeller: a hit of school damage and a silence of 4 s. The client data
+    /// keeps it from critting (its AttributesEx2 hold SPELL_ATTR_EX2_CANT_CRIT, which Unit::IsSpellCrit reads first), as
+    /// the 4.1.0 notes say it "can no longer be critical".
+    uint32 const BACKLASH = 31117;
 
     /// The periodic damage effect of Unstable Affliction, the one the backlash is reckoned from and whose script word
     /// holds it.
     SpellEffectIndex const PERIODIC_EFFECT = EFFECT_INDEX_1;
 
+    /// The periodic damage effect of the creatures' Unstable Afflictions.
+    SpellEffectIndex const CREATURE_PERIODIC_EFFECT = EFFECT_INDEX_0;
+
+    /// The nine ticks the text counts ("$*9;s2", the creatures' "$*9;s1") and the doubling of the 4.1.0 notes.
+    int64 const TICKS_IN_THE_TEXT = 9;
+    int64 const DOUBLING = 2;
+
+    /// The dispeller casts the backlash at himself, triggered, with the aura's caster as the original caster, so the
+    /// hit is the caster's (his done side applies once) and, being the dispeller's own cast at himself, it is not
+    /// rolled against him (Unit::SpellHitResult): a dispel always pays it. A `damage` of 0 or less leaves the spell its
+    /// own value; the silence lands in either case.
+    void CastBacklash(Unit& dispeller, int32 damage, ObjectGuid casterGuid)
+    {
+        dispeller.CastCustomSpell(&dispeller, BACKLASH, damage > 0 ? &damage : NULL, NULL, NULL, true, NULL, NULL,
+                                  casterGuid);
+    }
+
     /// 30108: the holder of Unstable Affliction is made, and its caster is known. The backlash a dispel will cast is
-    /// reckoned now and kept in the word of the periodic effect: the effect's value at the caster's level, before his
-    /// spell power (Unit::CalculateSpellDamage, as the aura's own amount starts from it), and his Shadow spell power
-    /// (Unit::SpellBaseDamageBonusDone of the spell's school), which Warlock::UnstableAfflictionBacklash joins. The
-    /// aura's amounts are 0 by the time a removal's row runs, so the word is the only place the number lives. Nothing at
-    /// the call before the stacking checks, and nothing for a holder whose caster cannot be found: its word stays 0.
+    /// reckoned now (Warlock::ReckonUnstableAfflictionBacklash) and kept in the word of the periodic effect, as a damage
+    /// over time takes its caster's numbers at its application. The aura's amounts are 0 by the time a removal's row
+    /// runs, so the word is the only place the number lives. Nothing at the call before the stacking checks, and nothing
+    /// for a holder whose caster cannot be found: its word stays 0.
     SpellHandlerOutcome<void> UnstableAfflictionApplied(AuraApplyContext& ctx)
     {
         if (!ctx.real || !ctx.caster)
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        int32 const base = ctx.caster->CalculateSpellDamage(&ctx.target, &ctx.spell, PERIODIC_EFFECT);
-        int32 const spellPower = ctx.caster->SpellBaseDamageBonusDone(GetSpellSchoolMask(&ctx.spell));
-        ctx.aura.ScriptWord(PERIODIC_EFFECT) = Warlock::UnstableAfflictionBacklash(base, spellPower);
+        ctx.aura.ScriptWord(PERIODIC_EFFECT) = Warlock::ReckonUnstableAfflictionBacklash(*ctx.caster, ctx.target,
+                                                                                         ctx.spell);
         return SpellHandlerOutcome<void>::Continue();
     }
 
     /// 30108: the holder of Unstable Affliction leaves its target and a dispel took it (AURA_REMOVE_BY_DISPEL, the
-    /// dispeller named by AuraRemoveContext::dispeller): the target casts the backlash (31117) at the dispeller,
-    /// triggered, for the holder's caster (AuraRemoveContext::CastTriggered), so the cast is the caster's and his Shadow
-    /// Mastery applies to it. The word is the damage (31117's first effect holds no coefficient, so the engine adds no
-    /// spell power to it); a word of 0 casts the spell with its own value, and its silence in either case. Nothing for
-    /// any other removal: an expiry, a recast, a death, a cancel, or a holder no dispel took.
+    /// dispeller named by AuraRemoveContext::dispeller): the dispeller takes the backlash (31117) for the holder's caster
+    /// (CastBacklash). The word is the damage (31117's first effect holds no coefficient, so the engine adds no spell
+    /// power to it); a word of 0 (a holder whose caster was not found at its application) is reckoned now when the
+    /// caster is found. Nothing for any other removal: an expiry, a recast, a death, a cancel, or a holder no dispel
+    /// took.
     SpellHandlerOutcome<void> UnstableAfflictionRemoved(AuraRemoveContext& ctx)
     {
         if (!ctx.dispeller || ctx.mode != AURA_REMOVE_BY_DISPEL)
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        int32 const points[MAX_EFFECT_INDEX] = { ctx.aura.ScriptWord(PERIODIC_EFFECT), 0, 0 };
-        ctx.CastTriggered(*ctx.dispeller, BACKLASH[0], points);
+        int32 backlash = ctx.aura.ScriptWord(PERIODIC_EFFECT);
+        if (backlash == 0 && ctx.caster)
+        {
+            backlash = Warlock::ReckonUnstableAfflictionBacklash(*ctx.caster, ctx.target, ctx.spell);
+        }
+        CastBacklash(*ctx.dispeller, backlash, ctx.aura.CasterGuid());
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// 31117: the backlash never crits (the 4.1.0 notes: it "can no longer be critical"): its crit chance is 0 whatever
-    /// the warlock's, the victim's and the aura's add.
-    SpellHandlerOutcome<void> BacklashCritChance(CritChanceContext& ctx)
+    /// 34439, 35183: a creature's Unstable Affliction leaves its target and a dispel took it: the dispeller takes the
+    /// backlash at nine times the spell's periodic damage (Warlock::CreatureUnstableAfflictionBacklash), for the
+    /// creature. Nothing for any other removal.
+    SpellHandlerOutcome<void> CreatureUnstableAfflictionRemoved(AuraRemoveContext& ctx)
     {
-        ctx.critChance = 0.0f;
+        if (!ctx.dispeller || ctx.mode != AURA_REMOVE_BY_DISPEL)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        int32 const periodic = ctx.spell.CalculateSimpleValue(CREATURE_PERIODIC_EFFECT);
+        CastBacklash(*ctx.dispeller, Warlock::CreatureUnstableAfflictionBacklash(periodic), ctx.aura.CasterGuid());
         return SpellHandlerOutcome<void>::Continue();
     }
-
-    /// The nine ticks the text counts ("$*9;s2"), the doubling of the 4.1.0 notes, and the coefficient of the periodic
-    /// effect's second row (0.2, in hundredths) the spell power part takes.
-    int64 const TICKS_IN_THE_TEXT = 9;
-    int64 const DOUBLING = 2;
-    int64 const SPELL_POWER_HUNDREDTHS = 20;
 }
 
 uint32 Warlock::RegisterUnstableAffliction(SpellHandlerRegistry& registry)
 {
     return RegisterRanks<AuraApplyHook>(registry, UNSTABLE_AFFLICTION, &UnstableAfflictionApplied) +
            RegisterRanks<AuraRemoveHook>(registry, UNSTABLE_AFFLICTION, &UnstableAfflictionRemoved) +
-           RegisterRanks<CritChanceHook>(registry, BACKLASH, &BacklashCritChance);
+           RegisterRanks<AuraRemoveHook>(registry, CREATURE_UNSTABLE_AFFLICTION, &CreatureUnstableAfflictionRemoved);
 }
 
-int32 Warlock::UnstableAfflictionBacklash(int32 base, int32 spellPower)
+int32 Warlock::UnstableAfflictionBacklash(int32 base, int32 spellPower, float coefficient)
 {
-    int64 const periodic = base > 0 ? int64(base) : 0;
-    int64 const power = spellPower > 0 ? int64(spellPower) : 0;
-    int64 const backlash = DOUBLING * TICKS_IN_THE_TEXT * periodic + TICKS_IN_THE_TEXT * SPELL_POWER_HUNDREDTHS * power / 100;
+    double const periodic = base > 0 ? double(base) : 0.0;
+    double const power = spellPower > 0 && coefficient > 0.0f ? double(spellPower) * double(coefficient) : 0.0;
+    double const backlash = double(DOUBLING * TICKS_IN_THE_TEXT) * periodic + double(TICKS_IN_THE_TEXT) * power;
+    return backlash >= double(INT32_MAX) ? INT32_MAX : int32(backlash);
+}
+
+int32 Warlock::ReckonUnstableAfflictionBacklash(Unit& caster, Unit& target, SpellEntry const& spell)
+{
+    SpellEffectEntry const* periodic = spell.GetSpellEffect(PERIODIC_EFFECT);
+    return UnstableAfflictionBacklash(caster.CalculateSpellDamage(&target, &spell, PERIODIC_EFFECT),
+                                      caster.SpellBaseDamageBonusDone(GetSpellSchoolMask(&spell)),
+                                      periodic ? periodic->EffectBonusCoefficient : 0.0f);
+}
+
+int32 Warlock::CreatureUnstableAfflictionBacklash(int32 periodic)
+{
+    int64 const backlash = periodic > 0 ? TICKS_IN_THE_TEXT * int64(periodic) : 0;
     return backlash > int64(INT32_MAX) ? INT32_MAX : int32(backlash);
 }
