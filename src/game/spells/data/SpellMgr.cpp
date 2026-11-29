@@ -3542,15 +3542,6 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
             }
             break;
         }
-        case SPELLFAMILY_WARLOCK:
-        {
-            // Curses/etc
-            if (spellproto->IsFitToFamilyMask(UI64LIT(0x00080000000)))
-            {
-                return DIMINISHING_LIMITONLY;
-            }
-            break;
-        }
         case SPELLFAMILY_PALADIN:
         {
             // Judgement of Justice - Limit to 10 seconds in PvP

@@ -71,18 +71,6 @@ bool Spell::CheckTargetCreatureType(Unit* target) const
 {
     uint32 spellCreatureTargetMask = m_spellInfo->GetTargetCreatureType();
 
-    // Curse of Doom: not find another way to fix spell target check :/
-    if (m_spellInfo->GetSpellFamilyName() == SPELLFAMILY_WARLOCK && m_spellInfo->GetCategory() == 1179)
-    {
-        // not allow cast at player
-        if (target->GetTypeId() == TYPEID_PLAYER)
-        {
-            return false;
-        }
-
-        spellCreatureTargetMask = 0x7FF;
-    }
-
     // Dismiss Pet, Taming Lesson and Control Robot skipped
     if (m_spellInfo->ID == 2641 || m_spellInfo->ID == 23356 || m_spellInfo->ID == 30009)
     {
