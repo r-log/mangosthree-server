@@ -44,21 +44,27 @@ namespace Harness
          * S979 `mage-fire-dragons-breath-dummy`: a training dummy holds the effects a player puts on it and never
          * leaves its place. Its template carries an extra flag (0x00080000, CREATURE_FLAG_EXTRA_IMMOBILE, which the
          * world database sets on every training dummy) that roots it for its life, so Dragon's Breath's disorient (31661
-         * effect 1, aura 5) lands on it and moves it nowhere, while the same disorient makes a Camel beside it wander.
+         * effect 1, aura 5) lands on it and moves it nowhere, while the same disorient makes a Camel behind it wander.
          * On master nothing reads the flag and the dummy wanders as the Camel does.
          * Staged: a level 85 human mage with Dragon's Breath learned; a Training Dummy (46647) at level 85 kAhead yards
-         * in front of him and a Camel at level 85 kAcross yards to its side, both inside the breath's cone; Precision
-         * (13843) put on him before the cast, so that it misses neither. Steps:
+         * in front of him, keeping its EventAI (which turns off its swing and its combat movement), and a Camel at level
+         * 85 kBeyond yards further on the same line, both inside the breath's cone (target 104: 30 degrees wide, 12
+         * yards); Precision (13843) put on him before the cast, so that it misses neither. Steps:
          *  1. a wait: the template's flag read, the dummy's and the Camel's places kept;
          *  2. Dragon's Breath at the dummy: each one's holder of 31661 read right after the cast acts, and kBreathReadMs
          *     after it (inside the disorient's 5 s, with no damage after the breath's own to break it) each one's
          *     holder, whether it is rooted and how far it stands from its place;
-         *  3. a wait: every judgement made.
+         *  3. a wait at whose act the dummy is sent into evade by call (its AI's EnterEvadeMode, as when its last
+         *     attacker leaves): every aura off it, its Home run requested;
+         *  4. a wait kEvadeMs later: whether it is still in evade, and whether it holds its addon aura (61574) again,
+         *     which only the Home run's arrival puts back; every judgement made.
          * A disoriented unit runs on the harness's seeded random numbers, so its places hold run to run; the scenario
-         * judges only whether each one left its place.
+         * judges only whether each one left its place. A root that never lifts must not hold the Home run of an evade:
+         * a dummy stuck in evade would take every later hit as EVADE.
          *
          * `dragonsBreath`: `flag=<1 when the dummy's template holds 0x00080000>,dummy=<held at the read>/<rooted>/<hundredths
-         * of a yard from its place>,camel=<held>/<rooted>/<hundredths of a yard>`. OK at `flag=1`, the dummy at `1/1/0`
+         * of a yard from its place>,camel=<held>/<rooted>/<hundredths of a yard>,evade=<1 while still evading>/<1 when 61574 is
+         * back>`. OK at `flag=1`, the dummy at `1/1/0`, `evade=0/1`
          * and the Camel holding the disorient, not rooted and at least kWandered hundredths of a yard away; BUG
          * otherwise. On master the dummy reads `1/0/<its walk>`; `flag=0` means the world lacks the update that sets
          * the flag.
@@ -73,16 +79,17 @@ namespace Harness
             std::vector<uint32> Spells() const override { return { kDragonsBreath }; }
             uint32 CasterAura() const override { return kPrecision; }
             uint32 TargetEntry() const override { return kTrainingDummy; }
+            bool TargetKeepsItsAI() const override { return true; }
             float TargetDistance() const override { return kAhead; }
             uint32 CastReadMs() const override { return kBreathReadMs; }
 
-            /// The Camel, to the dummy's side.
-            std::vector<std::pair<float, float> > ExtraTargets() const override { return { { 0.0f, kAcross } }; }
+            /// The Camel, behind the dummy on his line of sight.
+            std::vector<std::pair<float, float> > ExtraTargets() const override { return { { kBeyond, 0.0f } }; }
             std::pair<uint32, uint32> ExtraTarget(size_t /*camel*/) const override { return std::make_pair(kCamel, TargetLevel()); }
 
             std::vector<Step> Steps() const override
             {
-                return { Wait(kSetupMs), AuraCast(kDragonsBreath, kBreathMs), Wait(kEndMs) };
+                return { Wait(kSetupMs), AuraCast(kDragonsBreath, kBreathMs), Wait(kEvadeMs), Wait(kEndMs) };
             }
 
             std::vector<SpellPrint> Prints() const override
@@ -94,6 +101,15 @@ namespace Harness
                     { 61574, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                     // 13843: 49 fields, fnv c66a1548
                     { 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // the passives every mage holds: Offensive State and Deep Freeze Immunity State, and what they cast
+                    // 79684: 26 fields, fnv 8068d7f8
+                    { 79684, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 79683 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 79683: 26 fields, fnv 0d0f7f9c
+                    { 79683, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 71761: 26 fields, fnv 6b2bec1a
+                    { 71761, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 71757 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 71757: 26 fields, fnv 73f2d232
+                    { 71757, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1468 }, { "eff0.EffectBonusCoefficient", 1073985094 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 273 }, { "eff0.EffectRealPointsPerLevel", 1110704128 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 };
             }
 
@@ -130,6 +146,24 @@ namespace Harness
                                HolderOf(st.targets.empty() ? NULL : Get(st.targets[0]), kDragonsBreath) + ", the Camel's " +
                                HolderOf(st.targets.size() < kTargets ? NULL : Get(st.targets[1]), kDragonsBreath) + "; " + Places(st));
                 }
+                else if (k == kEvade && !atRead)
+                {
+                    Creature* dummy = st.targets.empty() ? NULL : Get(st.targets[0]);
+                    if (dummy && dummy->AI())
+                    {
+                        dummy->AI()->EnterEvadeMode();
+                    }
+                    m_rec.Note("the dummy sent into evade by call: evading " + std::string(dummy && dummy->IsInEvadeMode() ? "yes" : "no") +
+                               ", its " + U(kAddonAura) + " " + HolderOf(dummy, kAddonAura));
+                }
+                else if (k == kEnd && !atRead)
+                {
+                    Creature* dummy = st.targets.empty() ? NULL : Get(st.targets[0]);
+                    reads["evading"] = dummy && dummy->IsInEvadeMode() ? 1 : 0;
+                    reads["addon"] = dummy && dummy->HasAura(kAddonAura) ? 1 : 0;
+                    m_rec.Note(U(kEvadeMs) + " ms after the evade: evading " + Shown(reads["evading"]) + ", its " + U(kAddonAura) + " " +
+                               HolderOf(dummy, kAddonAura) + "; " + Places(st));
+                }
             }
 
             std::string Own(St const& st) const override
@@ -142,13 +176,15 @@ namespace Harness
                 const int64 flag = Kept(st, kSetup, "flag");
                 const std::string dummy = Triple(st, 0);
                 const std::string camel = Triple(st, 1);
+                const std::string evade = Shown(Kept(st, kEnd, "evading")) + "/" + Shown(Kept(st, kEnd, "addon"));
                 const bool ok = flag == 1 && dummy == "1/1/0" && Kept(st, kBreath, "held1") == 1 &&
-                                Kept(st, kBreath, "rooted1") == 0 && Kept(st, kBreath, "moved1") >= kWandered;
-                const std::string value = "flag=" + Shown(flag) + ",dummy=" + dummy + ",camel=" + camel;
+                                Kept(st, kBreath, "rooted1") == 0 && Kept(st, kBreath, "moved1") >= kWandered && evade == "0/1";
+                const std::string value = "flag=" + Shown(flag) + ",dummy=" + dummy + ",camel=" + camel + ",evade=" + evade;
                 const std::string detail =
                     "wanted the dummy's template flag " + U(kImmobileFlag) + " set (the world update), the dummy holding " +
                     U(kDragonsBreath) + " " + U(kBreathReadMs) + " ms after the breath, rooted and 0 hundredths of a yard from " +
-                    "its place, and the Camel holding it, not rooted and at least " + Shown(kWandered) + " hundredths of a yard away";
+                    "its place, the Camel holding it, not rooted and at least " + Shown(kWandered) + " hundredths of a yard away, " +
+                    "and the dummy out of evade " + U(kEvadeMs) + " ms after it was sent into it, holding " + U(kAddonAura) + " again";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -158,17 +194,20 @@ namespace Harness
             static constexpr uint32 kTrainingDummy = 46647;
             static constexpr uint32 kImmobileFlag = 0x00080000;   ///< CREATURE_FLAG_EXTRA_IMMOBILE by value: master has no name for it
             static constexpr float kAhead = 5.0f;
-            static constexpr float kAcross = 3.0f;
+            static constexpr float kBeyond = 3.0f;
             static constexpr uint32 kSetupMs = 900;
             static constexpr uint32 kBreathReadMs = 3000;
             static constexpr uint32 kBreathMs = 3600;
+            static constexpr uint32 kAddonAura = 61574;
+            static constexpr uint32 kEvadeMs = 1500;
             static constexpr uint32 kEndMs = 600;
             static constexpr int64 kWandered = 50;
             static constexpr int64 kUnread = -2;
 
             static constexpr uint32 kSetup = 0;
             static constexpr uint32 kBreath = 1;
-            static constexpr uint32 kEnd = 2;
+            static constexpr uint32 kEvade = 2;
+            static constexpr uint32 kEnd = 3;
             static constexpr size_t kSteps = kEnd + 1;
             static constexpr size_t kTargets = 2;
 

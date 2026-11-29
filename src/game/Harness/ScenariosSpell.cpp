@@ -115,7 +115,8 @@
 // first one's end takes it off; 973 the orb of a Fire mage without Fire Power skips a critter and a polymorphed
 // enemy and hits the next one; 974 the orb of a mage cast from a height glides to its hover height and flies level;
 // 975 the orb of a mage facing downhill glides when the floor falls away under it in flight and flies on after it
-// lands; 976 the orb of a mage facing a rising plain climbs with it and stays a yard over the ground; 980 a Blast
+// lands; 976 the orb of a mage facing a rising plain climbs with it and stays a yard over the ground; 979 Dragon's
+// Breath leaves a training dummy where it stands while a Camel wanders, and the dummy's evade ends; 980 a Blast
 // Wave on one Camel calls nothing, on three calls the free Flamestrike of Improved Flamestrike, and
 // 991 the same with its first rank, whose free Flamestrike is instant too; 983 a Fire mage with Molten Fury's third
 // rank: his Pyroblast's DoT on a target that falls under 35% health between two ticks, and his Fire Blast at it there;
