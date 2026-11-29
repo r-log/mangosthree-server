@@ -743,6 +743,8 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
             {
                 crit_chance = float(m_baseSpellCritChance);
                 crit_chance += GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, schoolMask);
+                // a creature has no crit field for the all-crit aura (a player's is in his spell crit fields)
+                crit_chance += GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
             }
             // taken
             if (pVictim)
