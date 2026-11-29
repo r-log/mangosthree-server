@@ -54,7 +54,10 @@ namespace Harness
      *    Prints(), since RunStep refuses every step while a holder that can proc on the warlock, his demon or the
      *    Camel is not fingerprinted. The warlock's own spells are the scenario's to print;
      *  - the numbers of the warlock a demon follows (OwnerRead, ReadOwner) and the demon's own (DemonRead, ReadDemon),
-     *    and EndDemon, which ends the demon he has as a scenario ends a pet.
+     *    and EndDemon, which ends the demon he has as a scenario ends a pet;
+     *  - a demon made by its summon spell (SummonSpellOf, SummonDemon: the spell's own effect, Spell::EffectSummonPet) and
+     *    its end (EndSummonedDemon), which deletes the row the summon saved, so that the run leaves no `character_pet`
+     *    row.
      */
     class StagedWarlockScenario : public StagedCasterScenario
     {
@@ -289,6 +292,47 @@ namespace Harness
             demon->SetOwnerGuid(ObjectGuid());
             p->SetPet(NULL);
             demon->Unsummon(PET_SAVE_NOT_IN_SLOT);
+        }
+
+        /// The spell that summons `demon`: Summon Imp, Voidwalker, Succubus, Felhunter or Felguard.
+        static uint32 SummonSpellOf(Demon demon)
+        {
+            switch (demon)
+            {
+                case DEMON_IMP:         return 688;
+                case DEMON_VOIDWALKER:  return 697;
+                case DEMON_SUCCUBUS:    return 712;
+                case DEMON_FELHUNTER:   return 691;
+                case DEMON_FELGUARD:    return 30146;
+            }
+            return 0;
+        }
+
+        /// `p`'s demon ended as a demon made by a summon spell is ended: Pet::Unsummon in its delete mode with the owner
+        /// linked, so that the row the summon saved (Spell::EffectSummonPet ends in SavePetToDB(PET_SAVE_AS_CURRENT),
+        /// which a player's summon cannot skip: its owner, entry and pet type pass every gate) and the owner's cached
+        /// copy of it go again, and the run leaves no `character_pet` row (the noPersistence rule). Nothing when he has
+        /// none. EndDemon is the end of a demon BuildOwnedPet made, which saved none.
+        static void EndSummonedDemon(Player* p)
+        {
+            Pet* demon = p ? p->GetPet() : NULL;
+            if (demon)
+            {
+                demon->Unsummon(PET_SAVE_AS_DELETED);
+            }
+        }
+
+        /// `demon` made by its summon spell, through the spell's own effect (Spell::EffectSummonPet): he casts it at
+        /// himself, triggered (a triggered summon has no cast time and costs nothing, as a triggered spell that names a
+        /// mana cost has none), after the demon he has is ended by EndSummonedDemon (a summon over a demon would save
+        /// that one as a row of its own). Answers the demon he has afterwards; none when the summon made none. The
+        /// scenario ends it by EndSummonedDemon. A scenario that wants the cast itself (its cast time, its costs, the
+        /// Soulburn it uses up) casts the spell as the client does and ends the demon the same way.
+        static Pet* SummonDemon(Player& p, Demon demon)
+        {
+            EndSummonedDemon(&p);
+            p.CastSpell(&p, SummonSpellOf(demon), true);
+            return p.GetPet();
         }
 
     private:
