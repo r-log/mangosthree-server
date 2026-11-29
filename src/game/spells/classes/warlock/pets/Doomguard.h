@@ -33,8 +33,10 @@
  * @brief The Doomguard (creature 11859, the guardian Summon Doomguard 60478 makes): the leaf of Doomguard.cpp.
  *
  * Doomguard.cpp registers DoomguardAI, the creature_template's AIName of 11859 (DB-W2's world update, which also takes
- * the old EventAI row, Cripple, away). It attacks as the Infernal does (BaneGuardianAI) and casts Doom Bolt (85692, the
- * 4.3.4 client data's 1.7 s Shadow bolt at 30 yards) at its victim whenever it is not casting.
+ * the old EventAI row, Cripple, away). It attacks as the Infernal does (BaneGuardianAI) and casts Doom Bolt (85692, a
+ * Shadow bolt at 30 yards, 3.0 s at level 20 and above: SpellScaling 629 of the 4.3.4 client data, which the engine
+ * reads for a caster with a pet's guid; the 1.7 s of its cast time index 90 is the level 1 value) at its victim whenever
+ * it is not casting.
  */
 
 namespace Warlock

@@ -362,20 +362,21 @@ namespace Harness
          * S1323 `warlock-doomguard`: Summon Doomguard (18540) cast by a level 85 human warlock with no talents, Summon
          * Doomguard and Bane of Doom learned and Precision (13843, by call), with his Bane of Doom (603) on the Camel
          * ten yards ahead and Shadow Trance (17941, the proc of Nightfall, which makes his Shadow Bolt instant) put on
-         * him by call. The Doomguard (creature 11859) stands six seconds, its casting state read every 100 ms. Steps,
-         * each a wait whose act is named:
+         * him by call. The Doomguard (creature 11859) stands seven and a half seconds, its casting state read every 100 ms.
+         * Steps, each a wait whose act is named:
          *  1. at 0.3 s: his Bane of Doom on the Camel, Shadow Trance on him, then Summon Doomguard as the cast handler
-         *     casts it; the step lasts 6.5 s, the sampled casts in it;
-         *  2. at 6.8 s: the Doomguards within 60 yards of him are counted, whether he still holds Shadow Trance and
+         *     casts it; the step lasts 7.5 s, the sampled casts in it, two Doom Bolts of 3.0 s each in its windows;
+         *  2. at 7.8 s: the Doomguards within 60 yards of him are counted, whether he still holds Shadow Trance and
          *     whether the Camel lost health are read, and the Doomguard is ended (Pet::Unsummon).
          *
          * `doomguard`: `doomguard=count=<the Doomguards at the end>,bolts=<the SPELL_GO packets of 85692>,time=<the cast
          * times the samples found a Doom Bolt cast with, in milliseconds, joined by +; none for no cast seen>,at-camel=<1
          * when every sample that found a Doom Bolt cast found the Camel the Doomguard's victim, 0 otherwise, - when none
          * did>,trance=<1 when he held Shadow Trance after the summon>/<at the end>,hurt=<1 when the Camel lost health>`.
-         * OK when one Doomguard stands, it cast Doom Bolt at least twice, every cast the samples saw had the data's 1.7 s
-         * (none instant: Shadow Trance would make a Shadow Bolt of his instant) and the Camel for its victim, he holds
-         * Shadow Trance at the end (Doom Bolt does not use it up) and the Camel lost health. The master has no AI for the
+         * OK when one Doomguard stands, it cast Doom Bolt at least twice, every cast the samples saw had the cast time the
+         * engine gives a guardian of its level (PetCastMs: the client's scaling row gives 3.0 s from level 20; none
+         * instant, which Shadow Trance would make of a Shadow Bolt of his) and the Camel for its victim, he holds Shadow
+         * Trance at the end (Doom Bolt does not use it up) and the Camel lost health. The master has no AI for the
          * Doomguard that casts it: no casts (BUG).
          */
         class WarlockDoomguard : public WarlockGuardiansScenario
@@ -389,6 +390,7 @@ namespace Harness
                 m_camel = ObjectGuid();
                 m_castTimes.clear();
                 m_atCamel.clear();
+                m_doomguardLevel = 0;
                 WarlockGuardiansScenario::Prepare();
                 for (uint32 i = 1; i <= kSamples; ++i)
                 {
@@ -507,10 +509,10 @@ namespace Harness
                                           ",at-camel=" + (casting ? std::string(atCamel == casting ? "1" : "0") : std::string("-")) +
                                           ",trance=" + std::to_string(Kept(st, kSummonStep, "trance")) + "/" + std::to_string(Kept(st, kEndStep, "trance")) +
                                           ",hurt=" + std::to_string(Kept(st, kEndStep, "hurt"));
-                bool const ok = ran && Kept(st, kEndStep, "count") == 1 && went >= 2 && times.size() == 1 && times[0] == int(kDoomBoltMs) &&
+                bool const ok = ran && Kept(st, kEndStep, "count") == 1 && went >= 2 && times.size() == 1 && times[0] == PetCastMs(kDoomBolt, m_doomguardLevel) &&
                                 casting > 0 && atCamel == casting && Kept(st, kEndStep, "trance") == 1 && Kept(st, kEndStep, "hurt") == 1;
                 std::string const detail =
-                    "the Doomguard casts Doom Bolt (" + U(kDoomBolt) + ", 1.7 s) at the target that holds its owner's Bane of Doom (" + U(kBaneOfDoom) +
+                    "the Doomguard casts Doom Bolt (" + U(kDoomBolt) + ", 3.0 s at its level) at the target that holds its owner's Bane of Doom (" + U(kBaneOfDoom) +
                     ") and his Shadow Trance (" + U(kShadowTrance) + ") neither shortens it nor is used up by it; the master has no AI that casts it";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
@@ -520,12 +522,11 @@ namespace Harness
             static constexpr uint32 kBaneOfDoom = 603;
             static constexpr uint32 kShadowTrance = 17941;
             static constexpr uint32 kDoomBolt = 85692;
-            static constexpr uint32 kDoomBoltMs = 1700;         ///< Doom Bolt's cast time in the client's data (cast time index 90)
             static constexpr uint32 kDoomguardEntry = 11859;
             static constexpr uint32 kSampleMs = 100;
-            static constexpr uint32 kSamples = 66;              ///< the samples of the 6.5 s after the act
+            static constexpr uint32 kSamples = 76;              ///< the samples of the 7.5 s after the act
 
-            static constexpr uint32 kRunMs = 6500;
+            static constexpr uint32 kRunMs = 7500;
             static constexpr uint32 kEndMs = 500;
             static constexpr uint32 kSummonStep = 0;
             static constexpr uint32 kEndStep = 1;
@@ -534,8 +535,36 @@ namespace Harness
             ObjectGuid m_player;                                ///< the warlock
             ObjectGuid m_camel;                                 ///< the Camel
             uint32 m_healthBefore = 0;                          ///< the Camel's health at the act
+            uint32 m_doomguardLevel = 0;                        ///< the Doomguard's level at the first sample that found it; 0 before
             std::vector<int> m_castTimes;                       ///< each sample: the cast time of the Doom Bolt the Doomguard is casting, -1 when it casts none
             std::vector<bool> m_atCamel;                        ///< each sample: the Doomguard's victim is the Camel
+
+            /// The cast time in milliseconds the engine gives `spellId` for a caster whose guid is a pet's, at `level`:
+            /// GetSpellCastTime (SpellRules.cpp:173-188) takes a spell's SpellScaling row for a player or a caster with a
+            /// pet guid (a guardian has one): CastTimeMin at level 1, CastTimeMin + (level - 1) * (CastTimeMax -
+            /// CastTimeMin) / (CastTimeMaxLevel - 1) below CastTimeMaxLevel, CastTimeMax from it. Doom Bolt's row (629,
+            /// the client's SpellScaling.dbc) is 1700, 3000 and level 20: the 1.7 s of its cast time index 90 is the
+            /// level 1 value, 3.0 s is the Doomguard's at level 85, as Shadow Bolt's (686). -1 when the spell has no
+            /// scaling row (the engine then reads the cast time index).
+            static int PetCastMs(uint32 spellId, uint32 level)
+            {
+                SpellEntry const* info = sSpellStore.LookupEntry(spellId);
+                SpellScalingEntry const* scaling = info ? info->GetSpellScaling() : NULL;
+                if (!scaling || level == 0)
+                {
+                    return -1;
+                }
+                if (level == 1)
+                {
+                    return int(scaling->CastTimeMin);
+                }
+                if (level < scaling->CastTimeMaxLevel)
+                {
+                    return int(uint32(scaling->CastTimeMin + float(level - 1) *
+                        (scaling->CastTimeMax - scaling->CastTimeMin) / (scaling->CastTimeMaxLevel - 1)));
+                }
+                return int(scaling->CastTimeMax);
+            }
 
             /// One look at the Doomguard: the cast time of the Doom Bolt it is casting and whether its victim is the Camel.
             void Sample()
@@ -546,6 +575,10 @@ namespace Harness
                 bool atCamel = false;
                 if (doomguard)
                 {
+                    if (!m_doomguardLevel)
+                    {
+                        m_doomguardLevel = doomguard->getLevel();
+                    }
                     Spell* spell = doomguard->GetCurrentSpell(CURRENT_GENERIC_SPELL);
                     if (spell && spell->m_spellInfo && spell->m_spellInfo->ID == kDoomBolt)
                     {

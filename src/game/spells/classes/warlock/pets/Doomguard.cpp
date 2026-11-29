@@ -32,7 +32,8 @@ namespace
     /// The Doomguard's creature.
     uint32 const DOOMGUARD_CREATURE = 11859;
 
-    /// Doom Bolt, and the range of its client data's range index 4 (medium range), in yards.
+    /// Doom Bolt, and the range of its client data's range index 4 (medium range), in yards. Its cast time is not set
+    /// here: the engine gives a guardian the SpellScaling row's (629), 3.0 s at level 20 and above.
     uint32 const DOOM_BOLT = 85692;
     float const DOOM_BOLT_RANGE = 30.0f;
 
