@@ -411,11 +411,11 @@ TEST(WarlockLifeTapCurses_LifeTapTakesTheCostFromHisHealthAndAnswersTheMana)
     CHECK_EQ(warlock.GetHealth(), uint32(100));
 
     // A cost that gives no mana pays nothing: a maximum of 6 costs 0, and a mana percent of 0 gives none.
-    BareCreature small;
-    small.SetMaxHealth(6);
-    small.SetHealth(6);
-    CHECK_EQ(Warlock::LifeTapPay(small, 15, 120), int32(0));
-    CHECK_EQ(small.GetHealth(), uint32(6));
+    BareCreature frail;
+    frail.SetMaxHealth(6);
+    frail.SetHealth(6);
+    CHECK_EQ(Warlock::LifeTapPay(frail, 15, 120), int32(0));
+    CHECK_EQ(frail.GetHealth(), uint32(6));
     warlock.SetHealth(1000);
     CHECK_EQ(Warlock::LifeTapPay(warlock, 15, 0), int32(0));
     CHECK_EQ(Warlock::LifeTapPay(warlock, 0, 120), int32(0));
@@ -440,14 +440,14 @@ TEST(WarlockLifeTapCurses_LifeTapsRowEndsTheFirstEffectAndPaysNothingFromAHealth
     CHECK_EQ(warlock.GetHealth(), uint32(100));
     CHECK_EQ(value, int32(0));
 
-    // A maximum health too small for the cost to give mana is no tap either.
-    BareCreature small;
-    small.Be(2961, 600002);
-    small.SetMaxHealth(6);
-    small.SetHealth(6);
-    DummyEffectContext tiny(small, &small, NULL, NULL, row, EFFECT_INDEX_0, value, ObjectGuid(), NULL, word);
+    // A maximum health too low for the cost to give mana is no tap either.
+    BareCreature frail;
+    frail.Be(2961, 600002);
+    frail.SetMaxHealth(6);
+    frail.SetHealth(6);
+    DummyEffectContext tiny(frail, &frail, NULL, NULL, row, EFFECT_INDEX_0, value, ObjectGuid(), NULL, word);
     CHECK(SpellHandlerRegistry::Game().Dispatch<DummyEffectHook>(LIFE_TAP, tiny).IsReturn());
-    CHECK_EQ(small.GetHealth(), uint32(6));
+    CHECK_EQ(frail.GetHealth(), uint32(6));
 
     // Another effect of the spell is not the tap: the effect goes on to the engine's, and nothing is paid.
     warlock.SetHealth(1000);

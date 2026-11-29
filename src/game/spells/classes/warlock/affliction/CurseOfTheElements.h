@@ -32,10 +32,10 @@
  * @file CurseOfTheElements.h
  * @brief Curse of the Elements (1490) on a player: the leaves of CurseOfTheElements.cpp.
  *
- * Curse of the Elements lasts 300,000 ms (5 min) in the 4.3.4 client data. The retail 4.3.4 sniff (build 15595,
+ * Curse of the Elements lasts 300,000 ms (5 minutes) in the 4.3.4 client data. The retail 4.3.4 sniff (build 15595,
  * 2012-05-28) shows its holder with a whole duration of 120,000 ms in five of the six captures that show it on a
  * player. CurseOfTheElements.cpp registers one row, the aura-apply row of 1490: once the holder stands on a player
- * or on a player's pet, it is cut to 120,000 ms (2 min) of time left and of whole duration (AuraHandle::Shorten),
+ * or on a player's pet, it is cut to 120,000 ms (2 minutes) of time left and of whole duration (AuraHandle::Shorten),
  * as the client is shown a debuff cut short; on any other unit it keeps the spell's time. The spec waves add the
  * talents' rows that touch this spell to this file.
  */

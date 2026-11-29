@@ -43,7 +43,7 @@ namespace
 
     /// 1454: Life Tap's dummy effect. The caster pays his cost in health, taken with no log line, and casts the energize
     /// spell at himself, triggered, with the mana it gives as its value (Warlock::LifeTapPay). Nothing is paid, and no
-    /// mana given, when his health does not reach the cost, and when the cost is too small to give any mana. Return():
+    /// mana given, when his health does not reach the cost, and when the cost is too low to give any mana. Return():
     /// the effect is done.
     SpellHandlerOutcome<void> LifeTapped(DummyEffectContext& ctx)
     {
