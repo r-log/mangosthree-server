@@ -78,7 +78,7 @@ namespace Harness
             static constexpr uint32 kShadowBolt = 686;
             static constexpr uint32 kHitMe = 100446;            ///< +20% spell hit against its holder, which each Camel casts on itself
             static constexpr int32 kSpellPower = 3000;
-            static constexpr float kBesideYards = 8.0f;         ///< B and C stand this far to either side of A
+            static constexpr float kBesideYards = 8.0f;         ///< B and C stand this many yards to either side of A
 
             static constexpr uint32 kCamelA = 0;
             static constexpr uint32 kCamelB = 1;

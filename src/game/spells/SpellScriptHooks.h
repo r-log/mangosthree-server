@@ -80,7 +80,8 @@ struct SpellEntry;
  *   `SpellAuraHolder::HandleSpellSpecificBoosts(true)` runs, with `real` true: Return() skips the boosts. A body may
  *   cast, remove other auras, take an effect off its own holder and set the script words.
  * - AuraRemove: `Unit::RemoveSpellAuraHolder`, where `SpellAuraHolder::HandleSpellSpecificBoosts(false)` runs, so
- *   never for AURA_REMOVE_BY_DELETE. Return() skips the boosts. A body may cast and remove other auras. It is the
+ *   never for AURA_REMOVE_BY_DELETE. Return() skips the boosts. A body may cast and remove other auras, and list the
+ *   enemies of the aura's caster around a unit (AuraRemoveContext::EnemiesAround). It is the
  *   boosts' moment; a dummy effect's own body runs on DummyAura. The holder a dispel takes names the unit whose dispel
  *   it was (AuraRemoveContext::dispeller; Unit::RemoveAuraHolderDueToSpellByDispel); every other removal names none.
  * - PeriodicTick: `Aura::PeriodicTick`, for a damage or a heal tick, before the target's steps (its taken bonus, the
