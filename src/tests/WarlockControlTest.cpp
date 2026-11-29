@@ -26,7 +26,7 @@
 /// Tests of the warlock's control files: affliction/Fear.cpp, demonology/Banish.cpp, demonology/HealthFunnel.cpp and
 /// demonology/DemonSoul.cpp: the rows they register, in the game's table too; Fear's root kept only when the caster
 /// holds Glyph of Fear and the glyph's cooldown in milliseconds; Banish's end of the caster's own banish and the clear
-/// of the cast's targets; Health Funnel's cost, its floor of one point and its tick; and Demon Soul's power for each
+/// of the cast's targets; Health Funnel's cost, held to the health he has, and its tick; and Demon Soul's power for each
 /// of the five demons' creature entries. Rows run on bare Creatures (update fields allocated; no world, map, template or
 /// AI) wherever they cast nothing. A Fear cast that starts the glyph's cooldown, a Banish that lands nothing, a funnel
 /// that heals the demon and a Demon Soul that casts a demon's power need a world: scenarios 1316, 1317 and 1318 record
@@ -427,7 +427,7 @@ TEST(WarlockControl_BanishEndsTheCastersOwnBanishAndOnlyThat)
     CHECK_EQ(targets.size(), std::size_t(1));
 }
 
-TEST(WarlockControl_HealthFunnelCostsTheThirdEffectsShareOfHisMaxHealthAndNeverHisLastPoint)
+TEST(WarlockControl_HealthFunnelCostsTheThirdEffectsShareOfHisMaxHealthUpToAllHeHas)
 {
     // The client's number, 1 of the maximum health: a maximum of 1000 costs 10 a tick.
     CHECK_EQ(Warlock::HealthFunnelCost(1000, 1000, 1), uint32(10));
@@ -438,12 +438,12 @@ TEST(WarlockControl_HealthFunnelCostsTheThirdEffectsShareOfHisMaxHealthAndNeverH
     CHECK_EQ(Warlock::HealthFunnelCost(199, 199, 1), uint32(1));
     CHECK_EQ(Warlock::HealthFunnelCost(99, 99, 1), uint32(0));
 
-    // The cost never takes his last point: a health above the cost pays it whole, a health at or below it is left at 1,
-    // and a health of 1 or 0 pays nothing.
+    // The cost is held to the health he has: a health above the cost pays it whole, and a health at or below it pays
+    // all of it (the tick that kills him); a health of 0 pays nothing.
     CHECK_EQ(Warlock::HealthFunnelCost(11, 1000, 1), uint32(10));
-    CHECK_EQ(Warlock::HealthFunnelCost(10, 1000, 1), uint32(9));
-    CHECK_EQ(Warlock::HealthFunnelCost(2, 1000, 1), uint32(1));
-    CHECK_EQ(Warlock::HealthFunnelCost(1, 1000, 1), uint32(0));
+    CHECK_EQ(Warlock::HealthFunnelCost(10, 1000, 1), uint32(10));
+    CHECK_EQ(Warlock::HealthFunnelCost(6, 1000, 1), uint32(6));
+    CHECK_EQ(Warlock::HealthFunnelCost(1, 1000, 1), uint32(1));
     CHECK_EQ(Warlock::HealthFunnelCost(0, 1000, 1), uint32(0));
 
     // A percent of 0 or less costs nothing, and the largest numbers wrap nowhere: 1 percent of 2^32 - 1 is 42949672.
@@ -452,31 +452,31 @@ TEST(WarlockControl_HealthFunnelCostsTheThirdEffectsShareOfHisMaxHealthAndNeverH
     CHECK_EQ(Warlock::HealthFunnelCost(UINT32_MAX, UINT32_MAX, 1), uint32(42949672));
 }
 
-TEST(WarlockControl_HealthFunnelTakesTheCostFromHisHealthAndNeverTheLastPoint)
+TEST(WarlockControl_HealthFunnelTakesTheCostFromHisHealthWhileHeCanPayIt)
 {
+    StoreFunnelEffect();
+    SpellRowStorage funnelRow;
+    SpellEntry const& funnel = SpellRow(funnelRow, FUNNEL_ROW);
     BareCreature warlock;
     warlock.SetMaxHealth(1000);
 
     // At full health: 10 off his health a tick; again, from 990: 980.
     warlock.SetHealth(1000);
-    CHECK_EQ(Warlock::HealthFunnelPay(warlock, 1), uint32(10));
+    CHECK_EQ(Warlock::HealthFunnelPay(warlock, funnel, 1), uint32(10));
     CHECK_EQ(warlock.GetHealth(), uint32(990));
-    CHECK_EQ(Warlock::HealthFunnelPay(warlock, 1), uint32(10));
+    CHECK_EQ(Warlock::HealthFunnelPay(warlock, funnel, 1), uint32(10));
     CHECK_EQ(warlock.GetHealth(), uint32(980));
 
-    // A health of 11 pays 10 and is left at 1; a health of 5 pays 4 and is left at 1; at 1 it pays nothing.
+    // A health of 11 pays 10 and is left at 1, still alive. (A health of 10 or less would pay all of it and die
+    // through the engine's self-damage path, which needs a world: the live check and the leaf above judge it.)
     warlock.SetHealth(11);
-    CHECK_EQ(Warlock::HealthFunnelPay(warlock, 1), uint32(10));
+    CHECK_EQ(Warlock::HealthFunnelPay(warlock, funnel, 1), uint32(10));
     CHECK_EQ(warlock.GetHealth(), uint32(1));
-    warlock.SetHealth(5);
-    CHECK_EQ(Warlock::HealthFunnelPay(warlock, 1), uint32(4));
-    CHECK_EQ(warlock.GetHealth(), uint32(1));
-    CHECK_EQ(Warlock::HealthFunnelPay(warlock, 1), uint32(0));
-    CHECK_EQ(warlock.GetHealth(), uint32(1));
+    CHECK(warlock.IsAlive());
 
     // A percent of 0 pays nothing.
     warlock.SetHealth(1000);
-    CHECK_EQ(Warlock::HealthFunnelPay(warlock, 0), uint32(0));
+    CHECK_EQ(Warlock::HealthFunnelPay(warlock, funnel, 0), uint32(0));
     CHECK_EQ(warlock.GetHealth(), uint32(1000));
 }
 
@@ -518,10 +518,11 @@ TEST(WarlockControl_HealthFunnelsTickCostsTheCasterOnTheHealEffectAlone)
     CHECK(SpellHandlerRegistry::Game().Dispatch<PeriodicTickHook>(HEALTH_FUNNEL, onSelf).IsContinue());
     CHECK_EQ(warlock.GetHealth(), uint32(980));
 
-    // His last point is never taken: from 6 health a tick of 10 leaves 1.
-    warlock.SetHealth(6);
+    // A tick he can still pay leaves him alive and lets the heal go on: from 11 health a tick of 10 leaves 1.
+    warlock.SetHealth(11);
     CHECK(SpellHandlerRegistry::Game().Dispatch<PeriodicTickHook>(HEALTH_FUNNEL, tick).IsContinue());
     CHECK_EQ(warlock.GetHealth(), uint32(1));
+    CHECK(warlock.IsAlive());
 }
 
 TEST(WarlockControl_DemonSoulGivesEachDemonItsOwnPower)

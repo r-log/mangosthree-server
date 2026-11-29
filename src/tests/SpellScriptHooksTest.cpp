@@ -29,9 +29,9 @@
 /// cooldown start for a caster that is no player, the cooldown store's cut of a running cooldown and the proc context's
 /// through its owner's cut sink, the aura handle's reads, its cut of a holder's time, its removal of one effect, its
 /// stack count and the stack cap ModStackAmount holds a holder to, RegisterRanks, the holder's script words, the holder
-/// copy's answer for a unit holding none and the
-/// period, tick time, duration and amount a copy keeps, the low-health multiplier a script query answers from the
-/// caster's class-script auras, and the game table, whose only hook rows are the class scripts'.
+/// copy's answer for a unit holding none and the period, tick time, duration and amount a copy keeps, the low-health
+/// multiplier a script query answers from the caster's class-script auras, and the game table, whose only hook rows are
+/// the class scripts'.
 ///
 /// The contexts are built on bare Creatures (update fields allocated; no map, template or AI) and a hand-made
 /// Spell.dbc row that is not in the spell store. A bare creature is in no world, so each context's owner check
