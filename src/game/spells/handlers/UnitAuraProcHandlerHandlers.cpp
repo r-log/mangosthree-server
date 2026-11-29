@@ -677,22 +677,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcWarlock39437(DummyA
 {
     ctx.triggered_spell_id = 37378;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Siphon Life
-}
-
-/// 63108: Siphon Life: the unit's aura 56216, absent from the client's spell data, raises the amount read from the aura
-/// by its own percent; triggers 63106 for that percent of the damage
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcWarlock63108(DummyAuraProcContext& ctx)
-{
-    // Glyph of Siphon Life
-    if (Aura* aur = ctx.unit->GetAura(56216, EFFECT_INDEX_0))
-    {
-        ctx.triggerAmount += ctx.triggerAmount * aur->GetModifier()->m_amount / 100;
-    }
-
-    ctx.basepoints[0] = int32(ctx.damage * ctx.triggerAmount / 100);
-    ctx.triggered_spell_id = 63106;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 }
 
 /// 40438: Priest Tier 6 Trinket: triggers 40441 on the unit after Shadow Word: Pain, 40440 after Renew; fails otherwise
@@ -2438,7 +2422,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 37377, &DummyAuraProcWarlock37377 },
         { 37381, &DummyAuraProcWarlock37381 },
         { 39437, &DummyAuraProcWarlock39437 },
-        { 63108, &DummyAuraProcWarlock63108 },
     };
 
     static ProcRow<DummyAuraProcPriestSite> const dummyAuraProcPriest[] =
