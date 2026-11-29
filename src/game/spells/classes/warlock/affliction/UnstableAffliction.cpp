@@ -57,7 +57,8 @@ namespace
     /// The dispeller casts the backlash at himself, triggered, with the aura's caster as the original caster, so the
     /// hit is the caster's (his done side applies once) and, being the dispeller's own cast at himself, it is not
     /// rolled against him (Unit::SpellHitResult): a dispel always pays it. A `damage` of 0 or less leaves the spell its
-    /// own value; the silence lands in either case.
+    /// own value. When the aura's caster cannot be found, the cast finds no original caster either: the hit is the
+    /// dispeller's own and the silence does not land, as before these rows.
     void CastBacklash(Unit& dispeller, int32 damage, ObjectGuid casterGuid)
     {
         dispeller.CastCustomSpell(&dispeller, BACKLASH, damage > 0 ? &damage : NULL, NULL, NULL, true, NULL, NULL,

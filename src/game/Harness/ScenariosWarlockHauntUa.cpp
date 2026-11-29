@@ -378,8 +378,7 @@ namespace Harness
          * with Improved Life Tap, spell power 1000 (his intellect adds some: the number is read), Precision, and a crit
          * aura (23434) at +100 put on him by call, so that the backlash would crit if it could; two level 85 human
          * helpers, A (a warrior) five yards to one side of him and B (a priest) five yards to the other: friends of each
-         * other and of him, as 1305 stages them (the backlash is aimed at type 25, which a friendly dispeller is a target
-         * of); B holds Absolution (33167, put on him by call), which Dispel Magic (527) asks for to dispel a friendly
+         * other and of him, as 1305 stages them (B casts the backlash at himself, at type 25); B holds Absolution (33167, put on him by call), which Dispel Magic (527) asks for to dispel a friendly
          * unit. Steps, each a wait whose act is named:
          *  1. at 0.3 s: his Unstable Affliction put on A by call, with him as its caster (a cast at a friendly unit is
          *     refused): the apply reckons the backlash into the holder's word; his spell power, the periodic effect's
