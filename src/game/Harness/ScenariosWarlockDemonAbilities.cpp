@@ -599,7 +599,7 @@ namespace Harness
                 {
                     PlaceBeside(pet, camel);
                     reads["cast"] = int64(PetCastAsHandler(p, pet, kShadowBite, camel, uint8(k + 1)));
-                    m_rec.Note("the Felhunter bites the first Camel: the pet cast handler answers " + std::to_string(reads["cast"]) + " (0 is a cast made)");
+                    m_rec.Note("the Felhunter bites the first Camel: the pet cast handler answers " + std::to_string(reads["cast"]) + " (SPELL_CAST_OK, 255, is a cast made)");
                 }
                 else if (k == kBittenStep)
                 {
@@ -658,8 +658,8 @@ namespace Harness
                 {
                     ran = ran && Kept(st, k, "ran") == 1;
                 }
-                ran = ran && Kept(st, kSetupStep, "pet") == 1 && Kept(st, kSetupStep, "known") == 1 && Kept(st, kCleanStep, "cast") == 0 &&
-                      Kept(st, kBittenStep, "cast") == 0 && Kept(st, kDevourStep, "cast") == 0 && Kept(st, kGlyphStep, "cast") == 0 &&
+                ran = ran && Kept(st, kSetupStep, "pet") == 1 && Kept(st, kSetupStep, "known") == 1 && Kept(st, kCleanStep, "cast") == int64(SPELL_CAST_OK) &&
+                      Kept(st, kBittenStep, "cast") == int64(SPELL_CAST_OK) && Kept(st, kDevourStep, "cast") == int64(SPELL_CAST_OK) && Kept(st, kGlyphStep, "cast") == int64(SPELL_CAST_OK) &&
                       Kept(st, kDevourStep, "buff") == 1 && Kept(st, kGlyphStep, "buff") == 1 && Kept(st, kGlyphStep, "glyph") == 1;
 
                 // Shadow Bite: one hit at each Camel, neither a crit, and the second over the first.
@@ -904,7 +904,7 @@ namespace Harness
                     reads["shieldAmount"] = shield ? int64(shield->GetModifier()->m_amount) : 0;
                     m_rec.Note("the Voidwalker's base health " + U(create) + ", its health " + U(before) + " before Sacrifice and " + U(after) +
                                " after; the cost the spell names, " + U(percent) + " percent of the base health, is " + std::to_string(reads["wanted"]) +
-                               "; the pet cast handler answers " + std::to_string(reads["cast"]) + " (0 is a cast made); his shield " +
+                               "; the pet cast handler answers " + std::to_string(reads["cast"]) + " (SPELL_CAST_OK, 255, is a cast made); his shield " +
                                (reads["shield"] ? "held" : "not held") + ", absorbing " + std::to_string(reads["shieldAmount"]));
                 }
                 else if (k == kSuccubusStep)
@@ -935,7 +935,7 @@ namespace Harness
                     reads["cast"] = int64(PetCastAsHandler(p, pet, kSeduction, hostile, uint8(k + 2)));
                     m_rec.Note("Glyph of Seduction (" + U(kGlyphOfSeduction) + ") put on him by call: " + (reads["glyph"] ? "held" : "not held") + "; his Corruption at the player: " +
                                std::to_string(reads["corruptionCast"]) + ", held " + std::to_string(reads["corruptionBefore"]) + "; Seduction: the pet cast handler answers " +
-                               std::to_string(reads["cast"]) + " (0 is a cast made)");
+                               std::to_string(reads["cast"]) + " (SPELL_CAST_OK, 255, is a cast made)");
                 }
                 else if (k == kEndStep)
                 {
@@ -965,7 +965,7 @@ namespace Harness
                     ran = ran && Kept(st, k, "ran") == 1;
                 }
                 ran = ran && Kept(st, kSetupStep, "hostile") == 1 && Kept(st, kVoidwalkerStep, "made") == 1 && Kept(st, kSuccubusStep, "made") == 1 &&
-                      Kept(st, kSacrificeStep, "cast") == 0 && Kept(st, kSeduceStep, "cast") == 0 && Kept(st, kSeduceStep, "glyph") == 1 &&
+                      Kept(st, kSacrificeStep, "cast") == int64(SPELL_CAST_OK) && Kept(st, kSeduceStep, "cast") == int64(SPELL_CAST_OK) && Kept(st, kSeduceStep, "glyph") == 1 &&
                       Kept(st, kSeduceStep, "corruptionCast") == int64(kCorruption);
                 int64 const lost = Kept(st, kSacrificeStep, "lost");
                 int64 const wanted = Kept(st, kSacrificeStep, "wanted");
