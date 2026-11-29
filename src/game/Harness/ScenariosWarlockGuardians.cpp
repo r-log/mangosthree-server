@@ -594,16 +594,18 @@ namespace Harness
 
         /**
          * S1324 `warlock-enslave-demon`: Enslave Demon (1098) cast by a level 85 human warlock with no talents, Enslave
-         * Demon learned and Precision (13843, by call), at a Felflame Infernal (35262, a demon of the world database) taken
-         * to level 85, ten yards ahead of him, with a Camel ten yards across from it. The demon's pet bar is worked as the
-         * 4.3.4 client works it (CMSG_PET_ACTION to PetHandlers::HandlePetAction). Steps, each a wait whose act is named:
+         * Demon learned and Precision (13843, by call), at a Felhound (55662, a demon of the world database whose template
+         * is level 85, with no mechanic immunity, no AI name and no aura of its own), ten yards ahead of him, with a Camel
+         * ten yards across from it. The demon's pet bar is worked as the 4.3.4 client works it (CMSG_PET_ACTION to
+         * PetHandlers::HandlePetAction). Steps, each a wait whose act is named:
          *  1. at 0.3 s: Enslave Demon at the demon, a cast of 3 s; the step lasts 3.5 s;
          *  2. at 3.8 s: whether the demon is his charm and which AI it runs are read; the attack button at the Camel; the
          *     step lasts 2.0 s;
          *  3. at 5.8 s: the demon's victim is read; the Passive button; then the Camel's swing at him (his health set to
          *     its maximum first); the step lasts 2.5 s;
          *  4. at 8.3 s: the demon's victim, its stance and whether he has a pet are read; the charm is taken off
-         *     (Unit::Uncharm); the step lasts 0.5 s.
+         *     (Unit::Uncharm), and the fresh AI that returns to the demon, which turns on him at once, is put under the
+         *     recording decorator again, silenced, and its combat stopped (as scenario 938 does); the step lasts 0.5 s.
          *
          * `enslave`: `enslave=charmed=<1 when the demon is his charm>,ai=<pet-bar when it runs the AI that obeys the pet
          * bar, own otherwise>,attack=<its victim after the attack button>,passive=<its victim after the Passive button
@@ -621,7 +623,7 @@ namespace Harness
         protected:
             std::vector<uint32> Spells() const override { return { kEnslaveDemon }; }
             bool TakesDamage() const override { return true; }
-            uint32 TargetEntry() const override { return kFelflameInfernal; }
+            uint32 TargetEntry() const override { return kFelhound; }
             std::vector<std::pair<float, float> > ExtraTargets() const override { return { std::make_pair(0.0f, kCamelGap) }; }
             std::pair<uint32, uint32> ExtraTarget(size_t /*camel*/) const override { return std::make_pair(uint32(kCamel), uint32(85)); }
 
@@ -700,6 +702,11 @@ namespace Harness
                     m_rec.Note("the demon's victim " + VictimText(reads["passiveVictim"]) + ", its stance " + StanceOf(demon) + "; he has " +
                                (reads["pet"] ? "a pet" : "no pet"));
                     p->Uncharm();
+                    // The charm's removal gives the demon a fresh AI of the factory's (Aura::HandleModCharm), which attacks
+                    // him at once: the decorator goes back over it, it is silenced and its combat stopped before the verdict.
+                    demon->SetAI(new HarnessAI(demon, demon->AI(), this));
+                    Silence(demon);
+                    demon->CombatStop(true);
                     return;
                 }
             }
@@ -726,14 +733,14 @@ namespace Harness
                                           ",passive=" + VictimText(after) + "/" + std::to_string(passive) + ",pets=" + std::to_string(pet);
                 bool const ok = ran && charmed == 1 && ai == 1 && attack == 2 && after == 0 && passive == 1 && pet == 0;
                 std::string const detail =
-                    "the demon Enslave Demon (" + U(kEnslaveDemon) + ") holds obeys the pet bar: it attacks what the attack button names and, once the Passive "
+                    "the demon Enslave Demon (" + U(kEnslaveDemon) + ") enslaves obeys the pet bar: it attacks what the attack button names and, once the Passive "
                     "button is pressed, attacks nothing though a Camel strikes its master; the master leaves it its own AI, which goes on attacking";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
             static constexpr uint32 kEnslaveDemon = 1098;
-            static constexpr uint32 kFelflameInfernal = 35262;  ///< a demon of the world database that runs no AI of its own once staged
+            static constexpr uint32 kFelhound = 55662;          ///< a demon of the world database: level 85..85, creature type demon, MechanicImmuneMask 0, no AIName, no addon aura
             static constexpr float kCamelGap = 10.0f;           ///< the Camel's distance from the demon, across his front
 
             static constexpr uint32 kEnslaveMs = 3500;          ///< the cast's 3 s and the charm's apply
