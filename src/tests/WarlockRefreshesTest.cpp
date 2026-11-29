@@ -181,6 +181,12 @@ namespace
                 return 1.0f;
             }
 
+            // A bare creature has no template, whose type the done side asks of the victim.
+            uint32 GetCreatureType() const override
+            {
+                return CREATURE_TYPE_HUMANOID;
+            }
+
             // Holds `spell`'s effect 0, a MOD_DAMAGE_DONE aura.
             void Hold(SpellEntry const* spell)
             {

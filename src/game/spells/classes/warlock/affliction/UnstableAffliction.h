@@ -51,8 +51,9 @@
  * as its damage when a dispel took the holder; the aura-remove row of the creatures' Unstable Afflictions (34439, 35183,
  * whose text reads "$*9;s1") makes it nine times their periodic damage. The dispeller casts it at himself for the aura's
  * caster, so the hit is the caster's (his done side applies to it once; the spell has no coefficient of its own to add
- * his spell power again: the client's data and the world database hold none) and it cannot miss. The client data keeps
- * 31117 from critting (SPELL_ATTR_EX2_CANT_CRIT).
+ * his spell power again: the client's data and the world database hold none) and it cannot miss; a caster who cannot
+ * be found leaves the hit the dispeller's own, with no silence. The client data keeps 31117 from critting
+ * (SPELL_ATTR_EX2_CANT_CRIT).
  */
 
 namespace Warlock
