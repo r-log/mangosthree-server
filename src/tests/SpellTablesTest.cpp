@@ -2037,6 +2037,33 @@ TEST(SpellTables_TheSixWarlockPetScalingPassivesAreTheOnlyPetScalingPassives)
     CHECK_EQ(rows, uint32(6));
 }
 
+TEST(SpellTables_BaneOfDoomBaneOfAgonyAndBaneOfHavocAreTheOnlyWarlockBanes)
+{
+    for (uint32 spellId : { 603u, 980u, 80240u })
+    {
+        CHECK(Spells::IsWarlockBane(spellId));
+    }
+
+    // The four curses (Weakness 702, the Elements 1490, Tongues 1714, Exhaustion 18223), the old Curse of Agony and its
+    // two copies (18671, 69404, 71112), the spells beside the three and an id no table holds are no bane.
+    for (uint32 spellId : { 702u, 1490u, 1714u, 18223u, 18671u, 69404u, 71112u, 602u, 604u, 979u, 981u, 80239u, 80241u,
+                            12345u, 0u })
+    {
+        CHECK(!Spells::IsWarlockBane(spellId));
+    }
+
+    // The table holds exactly its three rows.
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::IsWarlockBane(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(3));
+}
+
 TEST(SpellTables_AFamilyLearnsASkillLineSpellWithTheFourPassiveBitsOrANamedScalingPassive)
 {
     uint32 const ability = 0x10;
