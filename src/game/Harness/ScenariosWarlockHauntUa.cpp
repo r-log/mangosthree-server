@@ -387,21 +387,23 @@ namespace Harness
          *  2. at 1.3 s: B casts Dispel Magic at A, triggered, by call: his own cast, whose script casts the friendly
          *     dispel (97690, two harmful magic effects off, since B is a friend of A); the dispel path it makes
          *     (Unit::RemoveAuraHolderDueToSpellByDispel with B as the dispeller) takes the dot off A, and the backlash
-         *     (31117) is cast at B: a hit of school damage and a silence of 4 s. A's spell hit is raised by 100 points
-         *     for the cast and put back (A is the unit that casts the backlash at B, so his hit table is the one the
-         *     backlash rolls on, B's level 85 and A's making it certain);                              the step lasts 3 s;
+         *     (31117) lands on B: a hit of school damage and a silence of 4 s, which B casts at himself for the
+         *     warlock (the hit is the warlock's, and a unit's own cast at himself is not rolled against him, so it
+         *     cannot miss); whether the client data keeps 31117 from critting (SPELL_ATTR_EX2_CANT_CRIT) is read from
+         *     the spell store;                                                                           the step lasts 3 s;
          *  3. at 4.3 s: nothing done; the step marks the end.
          * The backlash's hit is the damage log of 31117 at B in step 2's windows: what it dealt, what B absorbed and
          * what he resisted, added, since the wanted number is the whole hit.
          *
          * `uabacklash`: `backlash=ua=<A holds the dot after step 1>/<after the dispel>,word=<the holder's word>/<wanted>,
-         * dealt=<the hit>/<wanted>,crit=<yes/no/none>,silence=<B's holder ms>/<B silenced>`. The wanted word is what the
+         * dealt=<the hit>/<wanted>,crit=<yes/no/none>/<31117 cannot crit>,silence=<B's holder ms>/<B silenced>`. The wanted word is what the
          * client's text and the 4.1.0 notes give: twice nine times the periodic effect's value (223 at level 85: the
          * scaling row's 0.232 times the class's value) plus nine times 0.2 of his spell power (the coefficient of the
          * periodic effect's second row), the fraction cut off; the wanted hit is that times Shadow Mastery's 1.30, which
          * a cast for him takes once and which the spell, with no coefficient of its own (the client's data and the world
          * database hold none), adds no spell power to. OK at `ua=1/0`, the word and the hit as wanted (the hit within a
-         * point), no crit although his crit aura is at +100 (31117 "can no longer be critical"), and the silence of
+         * point), no crit although his crit aura is at +100 (31117 "can no longer be critical": the client data's
+         * SPELL_ATTR_EX2_CANT_CRIT, read and judged), and the silence of
          * 4,000 ms on B. The master's case reads the first effect of the dot, a script effect of 0, times 9, so the
          * word is 0 and the backlash deals nothing: BUG.
          */
@@ -496,10 +498,9 @@ namespace Harness
                         return;
                     }
                     uint32 const healthBefore = b->GetHealth();
-                    float const savedHit = a->m_modSpellHitChance;
-                    a->m_modSpellHitChance = savedHit + 100.0f;
                     b->CastSpell(a, kDispelMagic, true);
-                    a->m_modSpellHitChance = savedHit;
+                    SpellEntry const* backlash = sSpellStore.LookupEntry(kBacklash);
+                    reads["cantCrit"] = backlash && backlash->HasAttribute(SPELL_ATTR_EX2_CANT_CRIT) ? 1 : 0;
                     SpellAuraHolder const* silence = b->GetSpellAuraHolder(kBacklash);
                     reads["gone"] = a->GetSpellAuraHolder(kUnstableAffliction) ? 0 : 1;
                     reads["silenceHeld"] = silence ? 1 : 0;
@@ -507,7 +508,7 @@ namespace Harness
                     reads["ms"] = silence ? int64(silence->GetAuraMaxDuration()) : -1;
                     reads["silenced"] = b->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_SILENCED) ? 1 : 0;
                     reads["healthLost"] = int64(healthBefore) - int64(b->GetHealth());
-                    m_rec.Note(std::string("B casts ") + U(kDispelMagic) + " at A, triggered, with A's spell hit raised by 100 points for the cast: the dot is " +
+                    m_rec.Note(std::string("B casts ") + U(kDispelMagic) + " at A, triggered: the dot is " +
                                (reads["gone"] ? "off A" : "still on A") + "; B's " + U(kBacklash) + " " + (silence ? "held" : "none") + ", " +
                                (reads["positive"] ? "positive" : "negative") + ", " + (reads["silenced"] ? "he is silenced" : "he is not silenced") +
                                "; B's health " + U(healthBefore) + " before and " + U(b->GetHealth()) + " after");
@@ -530,6 +531,7 @@ namespace Harness
                 int64 const positive = Kept(st, kDispel, "positive");
                 int64 const ms = Kept(st, kDispel, "ms");
                 int64 const silenced = Kept(st, kDispel, "silenced");
+                int64 const cantCrit = Kept(st, kDispel, "cantCrit");
 
                 // The wanted word and hit, from the numbers read at step 1.
                 uint32 const wantedWord = base >= 0 && sp >= 0 ? BacklashWord(base, sp) : 0;
@@ -541,15 +543,15 @@ namespace Harness
 
                 bool const ok = Kept(st, kPut, "ran") == 1 && Kept(st, kDispel, "ran") == 1 && held == 1 && gone == 1 && base == kBase &&
                                 mastery == kMasteryPercent && wantedWord > 0 && word == int64(wantedWord) && logged && Near(hit, wanted) && !crit &&
-                                silenceHeld == 1 && positive == 0 && ms == kSilenceMs && silenced == 1;
+                                cantCrit == 1 && silenceHeld == 1 && positive == 0 && ms == kSilenceMs && silenced == 1;
                 std::string const value = "backlash=ua=" + std::to_string(held) + "/" + std::to_string(gone ? 0 : 1) + ",word=" + std::to_string(word) + "/" +
                                           U(wantedWord) + ",dealt=" + (logged ? U(hit) : std::string("none")) + "/" + U(wanted) + ",crit=" +
-                                          (logged ? (crit ? "yes" : "no") : "none") + ",silence=" + std::to_string(ms) + "/" + std::to_string(silenced);
+                                          (logged ? (crit ? "yes" : "no") : "none") + "/" + std::to_string(cantCrit) + ",silence=" + std::to_string(ms) + "/" + std::to_string(silenced);
                 std::string const detail =
-                    "Unstable Affliction (" + U(kUnstableAffliction) + ") on A, B's Dispel Magic (" + U(kDispelMagic) + ") takes it off and A casts the "
-                    "backlash (" + U(kBacklash) + ") at B for the warlock: twice nine times the periodic effect's " + U(uint32(kBase)) + " plus nine times 0.2 of "
+                    "Unstable Affliction (" + U(kUnstableAffliction) + ") on A, B's Dispel Magic (" + U(kDispelMagic) + ") takes it off and B casts the "
+                    "backlash (" + U(kBacklash) + ") at himself for the warlock, never rolled against him: twice nine times the periodic effect's " + U(uint32(kBase)) + " plus nine times 0.2 of "
                     "his Shadow spell power, " + U(wantedWord) + ", times Shadow Mastery's " + std::to_string(mastery) + "% once, " + U(wanted) +
-                    " within a point, never a crit although his crit aura is at +100, and the silence of " + U(uint32(kSilenceMs)) + " ms; the 3.3.5 case reads the "
+                    " within a point, never a crit although his crit aura is at +100 (the client data's CANT_CRIT), and the silence of " + U(uint32(kSilenceMs)) + " ms; the 3.3.5 case reads the "
                     "script effect of 0 times 9, so the word is 0 and the backlash deals nothing";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }

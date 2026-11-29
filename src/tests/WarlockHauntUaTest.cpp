@@ -56,6 +56,7 @@ namespace
     uint32 const HAUNT_HEAL = 48210;
     uint32 const UNSTABLE_AFFLICTION = 30108;
     uint32 const BACKLASH = 31117;
+    uint32 const CREATURE_UNSTABLE_AFFLICTIONS[] = { 34439, 35183 };
 
     /// The periodic effect of Unstable Affliction and the dummy effect of Haunt: the effects whose script words hold the
     /// backlash and the heal.
@@ -172,19 +173,21 @@ namespace
     }
 }
 
-TEST(WarlockHauntUa_TheFilesHoldTheirFiveRowsInTheGame)
+TEST(WarlockHauntUa_TheFilesHoldTheirSixRowsInTheGame)
 {
     // Haunt: the after-hit row and the aura-remove row of 48181; Unstable Affliction: the aura-apply row and the
-    // aura-remove row of 30108 and the crit-chance row of 31117. No default.
+    // aura-remove row of 30108 and the aura-remove rows of the creatures' 34439 and 35183. No default. The backlash
+    // holds no crit-chance row: the client data keeps it from critting (SPELL_ATTR_EX2_CANT_CRIT, scenario 1326 reads
+    // it from the spell store).
     SpellHandlerRegistry registry;
     CHECK_EQ(Warlock::RegisterHaunt(registry), uint32(2));
-    CHECK_EQ(Warlock::RegisterUnstableAffliction(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(5));
+    CHECK_EQ(Warlock::RegisterUnstableAffliction(registry), uint32(4));
+    CHECK_EQ(registry.Count(), std::size_t(6));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AfterHitHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(1));
-    CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(2));
-    CHECK_EQ(registry.CountAt(CritChanceHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(4));
+    CHECK_EQ(registry.CountAt(CritChanceHook::Key), std::size_t(0));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<AfterHitHook>(HAUNT) != NULL);
@@ -195,15 +198,24 @@ TEST(WarlockHauntUa_TheFilesHoldTheirFiveRowsInTheGame)
     CHECK(game.Find<AuraApplyHook>(UNSTABLE_AFFLICTION) == registry.Find<AuraApplyHook>(UNSTABLE_AFFLICTION));
     CHECK(registry.Find<AuraRemoveHook>(UNSTABLE_AFFLICTION) != NULL);
     CHECK(game.Find<AuraRemoveHook>(UNSTABLE_AFFLICTION) == registry.Find<AuraRemoveHook>(UNSTABLE_AFFLICTION));
-    CHECK(registry.Find<CritChanceHook>(BACKLASH) != NULL);
-    CHECK(game.Find<CritChanceHook>(BACKLASH) == registry.Find<CritChanceHook>(BACKLASH));
+    for (uint32 spellId : CREATURE_UNSTABLE_AFFLICTIONS)
+    {
+        CHECK(registry.Find<AuraRemoveHook>(spellId) != NULL);
+        CHECK(game.Find<AuraRemoveHook>(spellId) == registry.Find<AuraRemoveHook>(spellId));
+        CHECK(game.Find<AuraApplyHook>(spellId) == NULL);
+    }
+    CHECK(game.Find<CritChanceHook>(BACKLASH) == NULL);
 
-    // The five keys are lines of the golden.
+    // The six keys are lines of the golden, and the backlash's crit chance is not.
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterHitHook::Key), HAUNT)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), HAUNT)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraApplyHook::Key), UNSTABLE_AFFLICTION)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), UNSTABLE_AFFLICTION)));
-    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CritChanceHook::Key), BACKLASH)));
+    for (uint32 spellId : CREATURE_UNSTABLE_AFFLICTIONS)
+    {
+        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), spellId)));
+    }
+    CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(CritChanceHook::Key), BACKLASH)));
 
     // The heal and the other hooks of these spells hold no row: the heal is cast, not scripted, and the backlash's aura
     // and Haunt's apply keep the engine's own steps.
@@ -341,28 +353,33 @@ TEST(WarlockHauntUa_TheBacklashIsTwiceNineTicksPlusOneAndEightTenthsOfTheSpellPo
 {
     // The client's text "$*9;s2": nine times the periodic effect's value, 223 at level 85; the 4.1.0 notes double it;
     // the spell power part is nine times 0.2 of it, the coefficient of the periodic effect's second row.
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 0), 4014);
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 1000), 5814);
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 4000), 11214);
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(1, 0), 18);
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(0, 1000), 1800);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 0, 0.2f), 4014);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 1000, 0.2f), 5814);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 4000, 0.2f), 11214);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(1, 0, 0.2f), 18);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(0, 1000, 0.2f), 1800);
 
     // The fraction is cut off: 1.8 x 3 is 5.4 and 1.8 x 4 is 7.2.
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 3), 4014 + 5);
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 4), 4014 + 7);
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 1), 4014 + 1);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 3, 0.2f), 4014 + 5);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 4, 0.2f), 4014 + 7);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 1, 0.2f), 4014 + 1);
 
     // Nothing makes nothing; a value or a spell power below 0 counts as 0.
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(0, 0), 0);
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(-5, 0), 0);
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(0, -500), 0);
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, -500), 4014);
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(-223, 1000), 1800);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(0, 0, 0.2f), 0);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(-5, 0, 0.2f), 0);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(0, -500, 0.2f), 0);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, -500, 0.2f), 4014);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(-223, 1000, 0.2f), 1800);
+
+    // The coefficient is the spell's: without one the spell power adds nothing, and one below 0 counts as 0.
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 1000, 0.0f), 4014);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 1000, -0.2f), 4014);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(223, 1000, 0.4f), 4014 + 3600);
 
     // The sum is held to the largest int32.
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(0x7FFFFFFF, 0x7FFFFFFF), 0x7FFFFFFF);
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(0x7FFFFFFF, 0), 0x7FFFFFFF);
-    CHECK_EQ(Warlock::UnstableAfflictionBacklash(0, 0x7FFFFFFF), 0x7FFFFFFF);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(0x7FFFFFFF, 0x7FFFFFFF, 0.2f), 0x7FFFFFFF);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(0x7FFFFFFF, 0, 0.2f), 0x7FFFFFFF);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklash(0, 0x7FFFFFFF, 0.2f), 0x7FFFFFFF);
 }
 
 TEST(WarlockHauntUa_UnstableAfflictionsRowsLeaveTheWordAloneWhenNothingIsDispelled)
@@ -410,24 +427,40 @@ TEST(WarlockHauntUa_UnstableAfflictionsRowsLeaveTheWordAloneWhenNothingIsDispell
     ForgetHeld();
 }
 
-TEST(WarlockHauntUa_TheBacklashsCritChanceIsZeroWhateverItWas)
+TEST(WarlockHauntUa_ACreaturesUnstableAfflictionBacklashIsNineTimesItsPeriodicDamage)
 {
-    // 31117's crit-chance row writes 0: a warlock's crit sheet, a crit-from-caster aura and a +100 crit aura all added
-    // to the chance before the row runs, and none counts after it.
-    SpellRowStorage storage;
-    SpellEntry const& row = SpellRow(storage, BACKLASH);
-    BareCreature warlock;
-    warlock.Be(2961, 600031);
-    BareCreature victim;
-    victim.Be(50249, 600032);
-    for (DamageEffectType type : { SPELL_DIRECT_DAMAGE, DOT })
+    // 34439 and 35183 read "$*9;s1": nine times their periodic effect's value (300 and 508 in the client data, which
+    // master's dispel case dealt as 2,700 and 4,572); nothing for 0 or less, held to the largest int32.
+    CHECK_EQ(Warlock::CreatureUnstableAfflictionBacklash(300), 2700);
+    CHECK_EQ(Warlock::CreatureUnstableAfflictionBacklash(508), 4572);
+    CHECK_EQ(Warlock::CreatureUnstableAfflictionBacklash(1), 9);
+    CHECK_EQ(Warlock::CreatureUnstableAfflictionBacklash(0), 0);
+    CHECK_EQ(Warlock::CreatureUnstableAfflictionBacklash(-300), 0);
+    CHECK_EQ(Warlock::CreatureUnstableAfflictionBacklash(0x7FFFFFFF), 0x7FFFFFFF);
+
+    // Their aura-remove rows cast nothing for a removal that names no dispeller, whatever the mode, nor for a
+    // dispeller named at a removal that is no dispel.
+    BareCreature caster;
+    caster.Be(18829, 600031);
+    BareCreature target;
+    target.Be(50249, 600032);
+    BareCreature dispeller;
+    dispeller.Be(50249, 600033);
+    for (uint32 spellId : CREATURE_UNSTABLE_AFFLICTIONS)
     {
-        for (float chance : { 0.0f, 12.5f, 100.0f, 250.0f, -30.0f })
+        SpellRowStorage storage;
+        SpellEntry const& row = SpellRow(storage, spellId);
+        HolderStorage holderStorage;
+        SpellAuraHolder& holder = EmptyHolder(holderStorage);
+        for (AuraRemoveMode mode : MODES)
         {
-            float critChance = chance;
-            CritChanceContext ctx(warlock, victim, row, type, critChance);
-            CHECK(SpellHandlerRegistry::Game().Dispatch<CritChanceHook>(BACKLASH, ctx).IsContinue());
-            CHECK(critChance == 0.0f);
+            AuraRemoveContext none(target, &caster, row, AuraHandle(holder), mode);
+            CHECK(SpellHandlerRegistry::Game().Dispatch<AuraRemoveHook>(spellId, none).IsContinue());
+            if (mode != AURA_REMOVE_BY_DISPEL)
+            {
+                AuraRemoveContext notDispelled(target, &caster, row, AuraHandle(holder), mode, &dispeller);
+                CHECK(SpellHandlerRegistry::Game().Dispatch<AuraRemoveHook>(spellId, notDispelled).IsContinue());
+            }
         }
     }
 }
