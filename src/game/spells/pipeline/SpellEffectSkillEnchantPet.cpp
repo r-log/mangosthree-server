@@ -220,11 +220,11 @@ void Spell::EffectDispel(SpellEffectEntry const* effect)
             sSpellEffectNotices.DispelLog(*this, *unitTarget, dispelled);
 
             // On success dispel
-            // Devour Magic
+            // Devour Magic: the demon casts the heal at itself; the heal's own first effect gives its value, at the
+            // demon's level (an amount handed to a spell whose effect scales is not read)
             if (m_spellInfo->GetSpellFamilyName() == SPELLFAMILY_WARLOCK && m_spellInfo->GetCategory() == SPELLCATEGORY_DEVOUR_MAGIC)
             {
-                int32 heal_amount = m_spellInfo->CalculateSimpleValue(EFFECT_INDEX_1);
-                m_caster->CastCustomSpell(m_caster, 19658, &heal_amount, NULL, NULL, true);
+                m_caster->CastSpell(m_caster, 19658, true);
             }
         }
         // Send fail log to client

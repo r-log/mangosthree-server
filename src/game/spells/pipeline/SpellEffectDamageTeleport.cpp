@@ -199,28 +199,6 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
                         sLog.outError("Spell::EffectDummy: Unhandeled Shadowflame spell rank %u", m_spellInfo->ID);
                     }
                 }
-                // Shadow Bite
-                else if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0040000000000000))
-                {
-                    Unit* owner = m_caster->GetOwner();
-                    if (!owner)
-                    {
-                        break;
-                    }
-
-                    uint32 counter = 0;
-                    Unit::AuraList const& dotAuras = unitTarget->GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE);
-                    for (Unit::AuraList::const_iterator itr = dotAuras.begin(); itr != dotAuras.end(); ++itr)
-                        if ((*itr)->GetCasterGuid() == owner->GetObjectGuid())
-                        {
-                            ++counter;
-                        }
-
-                    if (counter)
-                    {
-                        damage += (counter * owner->CalculateSpellDamage(unitTarget, m_spellInfo, EFFECT_INDEX_2) * damage) / 100.0f;
-                    }
-                }
                 // Conflagrate - consumes Immolate or Shadowflame
                 else if (m_spellInfo->GetTargetAuraState() == AURA_STATE_CONFLAGRATE)
                 {
