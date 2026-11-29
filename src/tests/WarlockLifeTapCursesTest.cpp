@@ -69,6 +69,11 @@ namespace
     uint32 const CURSE_OF_AGONY_NPC_B = 71112;
     uint32 const FAERIE_FIRE = 770;
 
+    // The guid parts of the units the tests stand a player and a creature up as.
+    uint32 const PLAYER_COUNTER = 600010;
+    uint32 const CAMEL_ENTRY = 50249;
+    uint32 const CAMEL_COUNTER = 600013;
+
     // Spells of the tests' own: Life Tap's numbers (effect 1: 120, effect 2: 15), Bane of Doom's chance (effect 1: 20),
     // a summon and an aura, and the rows the specifics are read from.
     uint32 const TAP_ROW = 94510;
@@ -552,7 +557,7 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
 
         // A player: the holder's time left and its whole duration are the player's time.
         BareCreature player;
-        player.BeAPlayer(600010);
+        player.BeAPlayer(PLAYER_COUNTER);
         HolderStorage onPlayer;
         SpellAuraHolder& playerHolder = TimedHolder(onPlayer, whole, whole);
         ApplyCurse(curse.spellId, player, playerHolder, true);
@@ -562,7 +567,7 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
         // A player's pet, and a unit a player charms.
         BareCreature pet;
         pet.Be(416, 600011);
-        pet.SetOwnerGuid(ObjectGuid(HIGHGUID_PLAYER, 600010));
+        pet.SetOwnerGuid(ObjectGuid(HIGHGUID_PLAYER, PLAYER_COUNTER));
         HolderStorage onPet;
         SpellAuraHolder& petHolder = TimedHolder(onPet, whole, whole);
         ApplyCurse(curse.spellId, pet, petHolder, true);
@@ -571,7 +576,7 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
 
         BareCreature charmed;
         charmed.Be(2961, 600012);
-        charmed.BeCharmedBy(ObjectGuid(HIGHGUID_PLAYER, 600010));
+        charmed.BeCharmedBy(ObjectGuid(HIGHGUID_PLAYER, PLAYER_COUNTER));
         HolderStorage onCharmed;
         SpellAuraHolder& charmedHolder = TimedHolder(onCharmed, whole, whole);
         ApplyCurse(curse.spellId, charmed, charmedHolder, true);
@@ -579,7 +584,7 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
 
         // A creature, and the pet of a creature, keep the spell's time.
         BareCreature creature;
-        creature.Be(50249, 600013);
+        creature.Be(CAMEL_ENTRY, CAMEL_COUNTER);
         HolderStorage onCreature;
         SpellAuraHolder& creatureHolder = TimedHolder(onCreature, whole, whole);
         ApplyCurse(curse.spellId, creature, creatureHolder, true);
@@ -588,7 +593,7 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
 
         BareCreature creaturesPet;
         creaturesPet.Be(416, 600014);
-        creaturesPet.SetOwnerGuid(ObjectGuid(HIGHGUID_UNIT, 50249, 600013));
+        creaturesPet.SetOwnerGuid(ObjectGuid(HIGHGUID_UNIT, CAMEL_ENTRY, CAMEL_COUNTER));
         HolderStorage onCreaturesPet;
         SpellAuraHolder& creaturesPetHolder = TimedHolder(onCreaturesPet, whole, whole);
         ApplyCurse(curse.spellId, creaturesPet, creaturesPetHolder, true);
