@@ -73,8 +73,8 @@ void CharmedPetAI::AttackStart(Unit* who)
 
 void CharmedPetAI::AttackedBy(Unit* attacker)
 {
-    // fights back unless the Passive stance is set
-    if (!m_creature->getVictim() && !Reacts(REACT_PASSIVE))
+    // fights back unless the Passive stance is set or the creature is flagged passive, as PetAI does
+    if (!m_creature->getVictim() && !m_creature->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PASSIVE) && !Reacts(REACT_PASSIVE))
     {
         AttackStart(attacker);
     }
