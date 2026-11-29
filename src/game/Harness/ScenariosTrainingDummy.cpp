@@ -201,7 +201,9 @@ namespace Harness
             static constexpr uint32 kAddonAura = 61574;
             static constexpr uint32 kEvadeMs = 1500;
             static constexpr uint32 kEndMs = 600;
-            static constexpr int64 kWandered = 50;
+            /// A confused unit walks short legs around its place: at the read the Camel stands about a third of a yard
+            /// off after three spline moves; a tenth of a yard is above any rounding of a unit that stands still.
+            static constexpr int64 kWandered = 10;
             static constexpr int64 kUnread = -2;
 
             static constexpr uint32 kSetup = 0;
