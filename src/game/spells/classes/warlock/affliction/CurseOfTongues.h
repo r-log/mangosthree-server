@@ -34,10 +34,12 @@
  *
  * Curse of Tongues lasts 30,000 ms (30 s) in the 4.3.4 client data. The retail 4.3.4 sniff (build 15595,
  * 2012-05-28) shows its holder with a whole duration of 12,000 ms in all three captures that show it on a player
- * (packets 53561, 131380 and 188576). CurseOfTongues.cpp registers one row, the aura-apply row of 1714: once the
- * holder stands on a player or on a player's pet, it is cut to 12,000 ms (12 s) of time left and of whole duration
- * (AuraHandle::Shorten), as the client is shown a debuff cut short; on any other unit it keeps the spell's time.
- * The spec waves add the talents' rows that touch this spell to this file.
+ * (packets 53561, 131380 and 188576), each cast by a player. CurseOfTongues.cpp registers one row, the aura-apply row
+ * of 1714: once the holder stands on a player or on a player's pet and a player (or a unit a player owns or charms)
+ * cast it, it is cut to 12,000 ms (12 s) of time left and of whole duration (AuraHandle::Shorten), as the client is
+ * shown a debuff cut short; with any other pairing (a creature's curse, any other target) it keeps the spell's time,
+ * as the engine's own cut of a spell's time between players left it. The spec waves add the talents' rows that touch
+ * this spell to this file.
  *
  * Between two players the engine's limit-only diminishing group used to cut this curse to 8 s: a family rule that named
  * no other player spell. The curse is out of that group (GetDiminishingReturnsGroupForSpell), so its time on a

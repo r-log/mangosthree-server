@@ -42,9 +42,9 @@ namespace
     /// The draws a roll is made from: 0 to 99.
     int32 const ROLL_RANGE = 100;
 
-    /// 603: Bane of Doom's tick. For a tick of the damage effect that deals damage, a draw at the chance of effect 1
-    /// (Warlock::BaneOfDoomSummons) casts the imp's summon at the position of the bane's target, triggered by the bane;
-    /// the tick itself is the engine's. Nothing for a dummy tick or another effect.
+    /// 603: Bane of Doom's tick. For each tick of the damage effect (effect 0), whatever it deals, a draw at the chance
+    /// of effect 1 (Warlock::BaneOfDoomSummons) casts the imp's summon at the position of the bane's target, triggered
+    /// by the bane; the tick itself is the engine's. Nothing for a dummy tick or another effect.
     SpellHandlerOutcome<void> DoomTicks(PeriodicTickContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0 || ctx.dummy)

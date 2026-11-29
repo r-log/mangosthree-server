@@ -26,6 +26,7 @@
 #include "spells/classes/warlock/affliction/LifeTap.h"
 #include "entities/Unit.h"
 
+#include <cstddef>
 #include <cstdint>
 
 namespace
@@ -41,22 +42,54 @@ namespace
     SpellEffectIndex const COST_EFFECT = EFFECT_INDEX_2;
     SpellEffectIndex const MANA_EFFECT = EFFECT_INDEX_1;
 
+    /// Improved Life Tap's ranks: a dummy aura on Life Tap whose first effect (10, 20) adds to the share of the cost the
+    /// tap gives as mana (the client's tooltip of Life Tap: $1454m2+10, $1454m2+20).
+    uint32 const IMPROVED_LIFE_TAP[] = { 18182, 18183 };
+
+    /// Mana Feed's ranks: the first effect (30, 60) is the share of the tap's mana the demon gains.
+    uint32 const MANA_FEED[] = { 30326, 85175 };
+
+    /// The energize at the caster's pet (target type 5) that gives the demon its share.
+    uint32 const MANA_FEED_ENERGIZE = 32553;
+
+    /// The amount of effect 0 of the rank of `ranks` the warlock holds; 0 when he holds none.
+    template <std::size_t N> int32 HeldPercent(Unit const& warlock, uint32 const (&ranks)[N])
+    {
+        for (uint32 rank : ranks)
+        {
+            if (SpellAuraHolder* holder = warlock.GetSpellAuraHolder(rank))
+            {
+                return AuraHandle(*holder).Amount(EFFECT_INDEX_0);
+            }
+        }
+        return 0;
+    }
+
     /// 1454: Life Tap's dummy effect. The caster pays his cost in health, taken with no log line, and casts the energize
-    /// spell at himself, triggered, with the mana it gives as its value (Warlock::LifeTapPay). Nothing is paid, and no
-    /// mana given, when his health does not reach the cost, and when the cost is too low to give any mana. Return():
-    /// the effect is done.
+    /// spell at himself, triggered, with the mana it gives as its value (Warlock::LifeTapPay): the share of the cost
+    /// Life Tap's second effect holds, with Improved Life Tap's amount added to it (Warlock::LifeTapManaPercent). When
+    /// he holds Mana Feed and has a demon, the energize 32553 gives the demon Mana Feed's share of that mana
+    /// (Warlock::ManaFeedShare). Nothing is paid, and no mana given, when his health does not reach the cost, and when
+    /// the cost is too low to give any mana. Return(): the effect is done.
     SpellHandlerOutcome<void> LifeTapped(DummyEffectContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        int32 const mana = Warlock::LifeTapPay(ctx.caster, ctx.spell.CalculateSimpleValue(COST_EFFECT),
-                                               ctx.spell.CalculateSimpleValue(MANA_EFFECT));
+        int32 const manaPercent = Warlock::LifeTapManaPercent(ctx.spell.CalculateSimpleValue(MANA_EFFECT),
+                                                              HeldPercent(ctx.caster, IMPROVED_LIFE_TAP));
+        int32 const mana = Warlock::LifeTapPay(ctx.caster, ctx.spell.CalculateSimpleValue(COST_EFFECT), manaPercent);
         if (mana > 0)
         {
             int32 const basePoints[MAX_EFFECT_INDEX] = { mana, 0, 0 };
             ctx.CastTriggered(ctx.caster, LIFE_TAP_ENERGIZE, basePoints);
+            int32 const share = Warlock::ManaFeedShare(mana, HeldPercent(ctx.caster, MANA_FEED));
+            if (share > 0 && ctx.caster.GetPet())
+            {
+                int32 const feed[MAX_EFFECT_INDEX] = { share, 0, 0 };
+                ctx.CastTriggered(ctx.caster, MANA_FEED_ENERGIZE, feed);
+            }
         }
         return SpellHandlerOutcome<void>::Return();
     }
@@ -80,6 +113,21 @@ int32 Warlock::LifeTapMana(uint32 cost, int32 percent)
     }
     uint64 const mana = uint64(cost) * uint32(percent) / 100;
     return mana > uint64(INT32_MAX) ? INT32_MAX : int32(mana);
+}
+
+int32 Warlock::LifeTapManaPercent(int32 manaPercent, int32 improvedPercent)
+{
+    return improvedPercent > 0 ? manaPercent + improvedPercent : manaPercent;
+}
+
+int32 Warlock::ManaFeedShare(int32 mana, int32 percent)
+{
+    if (mana <= 0 || percent <= 0)
+    {
+        return 0;
+    }
+    uint64 const share = uint64(mana) * uint32(percent) / 100;
+    return share > uint64(INT32_MAX) ? INT32_MAX : int32(share);
 }
 
 bool Warlock::LifeTapPays(uint32 health, uint32 cost)

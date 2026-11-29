@@ -25,9 +25,11 @@
 
 /// Tests of the warlock's Life Tap and curse files: affliction/LifeTap.cpp, affliction/BaneOfDoom.cpp,
 /// affliction/CurseOfTheElements.cpp, affliction/CurseOfTongues.cpp and affliction/CurseOfExhaustion.cpp: the rows they
-/// register, in the game's table too; Life Tap's cost and mana and a health too low to pay; the specifics of the ten
-/// curse and bane ids and the one-per-caster rule's answers for them; the three cuts of a curse's time on a player or on
-/// a player's pet, which a creature and a pet of a creature keep out of; Curse of Tongues out of the limit-only
+/// register, in the game's table too; Life Tap's cost and mana, Improved Life Tap's added share, Mana Feed's share for
+/// the demon and a health too low to pay; the specifics of the ten
+/// curse and bane ids and the one-per-caster rule's answers for them; the three cuts of a curse's time that a player's
+/// curse takes on a player or on a player's pet, which a creature, a pet of a creature and a creature's curse keep out
+/// of; Curse of Tongues out of the limit-only
 /// diminishing group; and the roll of Bane of Doom's imp and its rows. Rows run on bare Creatures (update fields
 /// allocated; no world, map, template or AI) wherever they cast nothing. A tap that pays and casts the energize, and a
 /// tick that summons the imp, need a world: scenarios 1314 and 1315 record them in play.
@@ -55,6 +57,8 @@ namespace
 {
     uint32 const LIFE_TAP = 1454;
     uint32 const LIFE_TAP_ENERGIZE = 31818;
+    uint32 const IMPROVED_LIFE_TAP_RANK_2 = 18183;
+    uint32 const MANA_FEED_ENERGIZE = 32553;
     uint32 const GLYPH_OF_LIFE_TAP = 63320;
     uint32 const BANE_OF_DOOM = 603;
     uint32 const EBON_IMP_SUMMON = 18662;
@@ -71,6 +75,7 @@ namespace
 
     // The guid parts of the units the tests stand a player and a creature up as.
     uint32 const PLAYER_COUNTER = 600010;
+    uint32 const WARLOCK_COUNTER = 600017;
     uint32 const CAMEL_ENTRY = 50249;
     uint32 const CAMEL_COUNTER = 600013;
 
@@ -119,6 +124,12 @@ namespace
             void BeCharmedBy(ObjectGuid guid)
             {
                 SetGuidValue(UNIT_FIELD_CHARMEDBY, guid);
+            }
+
+            // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
+            void HoldAura(uint32 spellId, SpellAuraHolder& holder)
+            {
+                m_auras.AddHolder(spellId, &holder);
             }
     };
 
@@ -285,12 +296,13 @@ namespace
     };
     std::size_t const TEN_COUNT = sizeof(TEN) / sizeof(TEN[0]);
 
-    // The new holder of `spellId` landing on `target`, its aura cast by nobody the test finds, `real` as given.
-    void ApplyCurse(uint32 spellId, BareCreature& target, SpellAuraHolder& holder, bool real)
+    // The new holder of `spellId` landing on `target`, its aura cast by `caster` (NULL: nobody the test finds), `real` as
+    // given.
+    void ApplyCurse(uint32 spellId, BareCreature& target, BareCreature* caster, SpellAuraHolder& holder, bool real)
     {
         SpellRowStorage storage;
         SpellEntry const& row = SpellRow(storage, spellId);
-        AuraApplyContext ctx(target, NULL, row, AuraHandle(holder), real);
+        AuraApplyContext ctx(target, caster, row, AuraHandle(holder), real);
         CHECK(SpellHandlerRegistry::Game().Dispatch<AuraApplyHook>(spellId, ctx).IsContinue());
     }
 
@@ -343,6 +355,7 @@ TEST(WarlockLifeTapCurses_TheFilesHoldTheirRowsInTheGame)
     // The energize spell, the glyph (a global-cooldown modifier with no row), the other curse and the banes hold none
     // of these rows.
     CHECK(game.Find<DummyEffectHook>(LIFE_TAP_ENERGIZE) == NULL);
+    CHECK(game.Find<DummyEffectHook>(MANA_FEED_ENERGIZE) == NULL);
     CHECK(game.Find<DummyEffectHook>(GLYPH_OF_LIFE_TAP) == NULL);
     CHECK(game.Find<AuraApplyHook>(CURSE_OF_WEAKNESS) == NULL);
     CHECK(game.Find<AuraApplyHook>(BANE_OF_DOOM) == NULL);
@@ -360,6 +373,10 @@ TEST(WarlockLifeTapCurses_LifeTapCostsTheCostEffectsShareOfHisMaxHealthAndGivesT
     CHECK_EQ(Warlock::LifeTapCost(100000, 15), uint32(15000));
     CHECK_EQ(Warlock::LifeTapMana(15000, 120), int32(18000));
 
+    // Improved Life Tap's ranks add 10 and 20 to the 120: 130 and 140 of the cost.
+    CHECK_EQ(Warlock::LifeTapMana(15000, 130), int32(19500));
+    CHECK_EQ(Warlock::LifeTapMana(15000, 140), int32(21000));
+
     // The fraction is cut off at each step: 1005 x 15 / 100 is 150, and 151 x 120 / 100 is 181.
     CHECK_EQ(Warlock::LifeTapCost(1005, 15), uint32(150));
     CHECK_EQ(Warlock::LifeTapMana(151, 120), int32(181));
@@ -376,6 +393,36 @@ TEST(WarlockLifeTapCurses_LifeTapCostsTheCostEffectsShareOfHisMaxHealthAndGivesT
     // largest value of the energize's base points.
     CHECK_EQ(Warlock::LifeTapCost(UINT32_MAX, 15), uint32(644245094));
     CHECK_EQ(Warlock::LifeTapMana(UINT32_MAX, 120), int32(INT32_MAX));
+}
+
+TEST(WarlockLifeTapCurses_ImprovedLifeTapAddsItsAmountToTheManaShare)
+{
+    // The tooltip's $tap1 and $tap2 add the rank's 10 or 20 to the second effect's 120; no talent, or an amount of 0 or
+    // less, leaves the 120.
+    CHECK_EQ(Warlock::LifeTapManaPercent(120, 0), int32(120));
+    CHECK_EQ(Warlock::LifeTapManaPercent(120, 10), int32(130));
+    CHECK_EQ(Warlock::LifeTapManaPercent(120, 20), int32(140));
+    CHECK_EQ(Warlock::LifeTapManaPercent(120, -10), int32(120));
+}
+
+TEST(WarlockLifeTapCurses_ManaFeedGivesTheDemonItsShareOfTheTapsMana)
+{
+    // The share of the mana the tap gave: 30 or 60 percent, the fraction cut off.
+    CHECK_EQ(Warlock::ManaFeedShare(18000, 30), int32(5400));
+    CHECK_EQ(Warlock::ManaFeedShare(21000, 60), int32(12600));
+    CHECK_EQ(Warlock::ManaFeedShare(19500, 30), int32(5850));
+    CHECK_EQ(Warlock::ManaFeedShare(3, 30), int32(0));
+
+    // No talent, a percent or a mana of 0 or less: nothing.
+    CHECK_EQ(Warlock::ManaFeedShare(21000, 0), int32(0));
+    CHECK_EQ(Warlock::ManaFeedShare(21000, -30), int32(0));
+    CHECK_EQ(Warlock::ManaFeedShare(0, 60), int32(0));
+    CHECK_EQ(Warlock::ManaFeedShare(-5, 60), int32(0));
+
+    // The largest mana wraps nowhere: 2147483647 x 60 / 100 is 1288490188, and a share over the largest value is held
+    // to it.
+    CHECK_EQ(Warlock::ManaFeedShare(INT32_MAX, 60), int32(1288490188));
+    CHECK_EQ(Warlock::ManaFeedShare(INT32_MAX, 200), int32(INT32_MAX));
 }
 
 TEST(WarlockLifeTapCurses_LifeTapPaysOnlyFromAHealthAboveTheCost)
@@ -437,6 +484,16 @@ TEST(WarlockLifeTapCurses_LifeTapsRowEndsTheFirstEffectAndPaysNothingFromAHealth
     int32 word = 0;
     DummyEffectContext tooLow(warlock, &warlock, NULL, NULL, row, EFFECT_INDEX_0, value, ObjectGuid(), NULL, word);
     CHECK(SpellHandlerRegistry::Game().Dispatch<DummyEffectHook>(LIFE_TAP, tooLow).IsReturn());
+    CHECK_EQ(warlock.GetHealth(), uint32(100));
+    CHECK_EQ(value, int32(0));
+
+    // The same with Improved Life Tap's second rank held: the share is bigger, the cost the same, so a health under it
+    // pays nothing still.
+    HolderStorage improvedStorage;
+    SpellAuraHolder& improved = EmptyHolder(improvedStorage);
+    warlock.HoldAura(IMPROVED_LIFE_TAP_RANK_2, improved);
+    DummyEffectContext improvedTooLow(warlock, &warlock, NULL, NULL, row, EFFECT_INDEX_0, value, ObjectGuid(), NULL, word);
+    CHECK(SpellHandlerRegistry::Game().Dispatch<DummyEffectHook>(LIFE_TAP, improvedTooLow).IsReturn());
     CHECK_EQ(warlock.GetHealth(), uint32(100));
     CHECK_EQ(value, int32(0));
 
@@ -531,7 +588,7 @@ TEST(WarlockLifeTapCurses_CurseOfTonguesIsOutOfTheLimitOnlyGroupAndTheOtherFamil
     ForgetRows();
 }
 
-TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
+TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeWhenAPlayerCastsItOnAPlayerOrAPlayersPet)
 {
     // The sniff's whole durations on players: the Elements 120 s, Tongues 12 s, Exhaustion 10 s.
     for (CurseCut const& curse : CUTS)
@@ -555,12 +612,16 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
     {
         int32 const whole = curse.spellId == CURSE_OF_THE_ELEMENTS ? 300000 : 30000;
 
+        // The caster: a player, the warlock.
+        BareCreature warlock;
+        warlock.BeAPlayer(WARLOCK_COUNTER);
+
         // A player: the holder's time left and its whole duration are the player's time.
         BareCreature player;
         player.BeAPlayer(PLAYER_COUNTER);
         HolderStorage onPlayer;
         SpellAuraHolder& playerHolder = TimedHolder(onPlayer, whole, whole);
-        ApplyCurse(curse.spellId, player, playerHolder, true);
+        ApplyCurse(curse.spellId, player, &warlock, playerHolder, true);
         CHECK_EQ(playerHolder.GetAuraDuration(), curse.playerMs);
         CHECK_EQ(playerHolder.GetAuraMaxDuration(), curse.playerMs);
 
@@ -570,7 +631,7 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
         pet.SetOwnerGuid(ObjectGuid(HIGHGUID_PLAYER, PLAYER_COUNTER));
         HolderStorage onPet;
         SpellAuraHolder& petHolder = TimedHolder(onPet, whole, whole);
-        ApplyCurse(curse.spellId, pet, petHolder, true);
+        ApplyCurse(curse.spellId, pet, &warlock, petHolder, true);
         CHECK_EQ(petHolder.GetAuraDuration(), curse.playerMs);
         CHECK_EQ(petHolder.GetAuraMaxDuration(), curse.playerMs);
 
@@ -579,15 +640,24 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
         charmed.BeCharmedBy(ObjectGuid(HIGHGUID_PLAYER, PLAYER_COUNTER));
         HolderStorage onCharmed;
         SpellAuraHolder& charmedHolder = TimedHolder(onCharmed, whole, whole);
-        ApplyCurse(curse.spellId, charmed, charmedHolder, true);
+        ApplyCurse(curse.spellId, charmed, &warlock, charmedHolder, true);
         CHECK_EQ(charmedHolder.GetAuraDuration(), curse.playerMs);
 
-        // A creature, and the pet of a creature, keep the spell's time.
+        // A caster a player owns (his pet) counts as the player: the cut stands.
+        BareCreature casterPet;
+        casterPet.Be(416, 600015);
+        casterPet.SetOwnerGuid(ObjectGuid(HIGHGUID_PLAYER, WARLOCK_COUNTER));
+        HolderStorage byPet;
+        SpellAuraHolder& byPetHolder = TimedHolder(byPet, whole, whole);
+        ApplyCurse(curse.spellId, player, &casterPet, byPetHolder, true);
+        CHECK_EQ(byPetHolder.GetAuraDuration(), curse.playerMs);
+
+        // A creature, and the pet of a creature, keep the spell's time from a player's curse.
         BareCreature creature;
         creature.Be(CAMEL_ENTRY, CAMEL_COUNTER);
         HolderStorage onCreature;
         SpellAuraHolder& creatureHolder = TimedHolder(onCreature, whole, whole);
-        ApplyCurse(curse.spellId, creature, creatureHolder, true);
+        ApplyCurse(curse.spellId, creature, &warlock, creatureHolder, true);
         CHECK_EQ(creatureHolder.GetAuraDuration(), whole);
         CHECK_EQ(creatureHolder.GetAuraMaxDuration(), whole);
 
@@ -596,13 +666,42 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
         creaturesPet.SetOwnerGuid(ObjectGuid(HIGHGUID_UNIT, CAMEL_ENTRY, CAMEL_COUNTER));
         HolderStorage onCreaturesPet;
         SpellAuraHolder& creaturesPetHolder = TimedHolder(onCreaturesPet, whole, whole);
-        ApplyCurse(curse.spellId, creaturesPet, creaturesPetHolder, true);
+        ApplyCurse(curse.spellId, creaturesPet, &warlock, creaturesPetHolder, true);
         CHECK_EQ(creaturesPetHolder.GetAuraDuration(), whole);
+
+        // A creature's curse on a player, or on a player's pet, is not cut: the cut is a player against a player. The
+        // same for a caster a creature owns and for a caster that is not found.
+        BareCreature caster;
+        caster.Be(CAMEL_ENTRY, CAMEL_COUNTER + 1);
+        HolderStorage byCreature;
+        SpellAuraHolder& byCreatureHolder = TimedHolder(byCreature, whole, whole);
+        ApplyCurse(curse.spellId, player, &caster, byCreatureHolder, true);
+        CHECK_EQ(byCreatureHolder.GetAuraDuration(), whole);
+        CHECK_EQ(byCreatureHolder.GetAuraMaxDuration(), whole);
+
+        HolderStorage byCreatureOnPet;
+        SpellAuraHolder& byCreatureOnPetHolder = TimedHolder(byCreatureOnPet, whole, whole);
+        ApplyCurse(curse.spellId, pet, &caster, byCreatureOnPetHolder, true);
+        CHECK_EQ(byCreatureOnPetHolder.GetAuraDuration(), whole);
+
+        BareCreature creaturesCharge;
+        creaturesCharge.Be(416, 600016);
+        creaturesCharge.SetOwnerGuid(ObjectGuid(HIGHGUID_UNIT, CAMEL_ENTRY, CAMEL_COUNTER + 1));
+        HolderStorage byCreaturesPet;
+        SpellAuraHolder& byCreaturesPetHolder = TimedHolder(byCreaturesPet, whole, whole);
+        ApplyCurse(curse.spellId, player, &creaturesCharge, byCreaturesPetHolder, true);
+        CHECK_EQ(byCreaturesPetHolder.GetAuraDuration(), whole);
+
+        HolderStorage byNobody;
+        SpellAuraHolder& byNobodyHolder = TimedHolder(byNobody, whole, whole);
+        ApplyCurse(curse.spellId, player, NULL, byNobodyHolder, true);
+        CHECK_EQ(byNobodyHolder.GetAuraDuration(), whole);
+        CHECK_EQ(byNobodyHolder.GetAuraMaxDuration(), whole);
 
         // The call before the add (`real` false) cuts nothing, on a player too.
         HolderStorage before;
         SpellAuraHolder& beforeHolder = TimedHolder(before, whole, whole);
-        ApplyCurse(curse.spellId, player, beforeHolder, false);
+        ApplyCurse(curse.spellId, player, &warlock, beforeHolder, false);
         CHECK_EQ(beforeHolder.GetAuraDuration(), whole);
         CHECK_EQ(beforeHolder.GetAuraMaxDuration(), whole);
 
@@ -610,13 +709,13 @@ TEST(WarlockLifeTapCurses_EachCurseLastsItsSniffedTimeOnAPlayerAndAPlayersPet)
         // whole duration; one that does not run out is left as it is.
         HolderStorage shorter;
         SpellAuraHolder& shorterHolder = TimedHolder(shorter, whole, curse.playerMs - 1000);
-        ApplyCurse(curse.spellId, player, shorterHolder, true);
+        ApplyCurse(curse.spellId, player, &warlock, shorterHolder, true);
         CHECK_EQ(shorterHolder.GetAuraDuration(), curse.playerMs - 1000);
         CHECK_EQ(shorterHolder.GetAuraMaxDuration(), whole);
 
         HolderStorage lasting;
         SpellAuraHolder& lastingHolder = TimedHolder(lasting, -1, -1);
-        ApplyCurse(curse.spellId, player, lastingHolder, true);
+        ApplyCurse(curse.spellId, player, &warlock, lastingHolder, true);
         CHECK_EQ(lastingHolder.GetAuraDuration(), int32(-1));
     }
 

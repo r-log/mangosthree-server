@@ -39,9 +39,9 @@ namespace
     uint32 const GLYPH_OF_DRAIN_SOUL = 58070;
     uint32 const GLYPH_OF_DRAIN_SOUL_MANA = 58068;
 
-    /// Drain Soul's execute: at a victim at or below the percent of its third effect (25) the damage is multiplied by
-    /// this factor, the client's text "double the normal damage".
-    float const EXECUTE_FACTOR = 2.0f;
+    /// Drain Soul's execute: a tick at a victim at or below the percent of its third effect (25) is multiplied by this
+    /// factor, the client's text "double the normal damage".
+    uint32 const EXECUTE_FACTOR = 2;
 
     /// 1120: Drain Soul's holder leaves its target. When the target's death took it and the kill yields experience or
     /// honor to the player that cast it (Warlock::KillPaysAtRemoval), the warlock casts the shards at himself, and the
@@ -63,13 +63,18 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// 1120: the done multiplier of Drain Soul's damage, read when the channel's aura takes its amount: doubled for a
-    /// victim at or below the percent of the spell's third effect (Warlock::DrainSoulExecuteFactor); the damage
-    /// itself is the engine's.
-    SpellHandlerOutcome<void> DrainSoulDone(DamageDoneContext& ctx)
+    /// 1120: Drain Soul's tick. A tick of the damage effect at a victim at or below the percent of the spell's third
+    /// effect (25) deals double (Warlock::DrainSoulTick), read as the tick is dealt, before the target's damage-taken
+    /// step and the crit: a victim that falls to that percent during the channel takes double from its next tick on.
+    /// The tick itself is the engine's.
+    SpellHandlerOutcome<void> DrainSoulTicked(PeriodicTickContext& ctx)
     {
+        if (ctx.effIndex != EFFECT_INDEX_0 || ctx.dummy)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
         int32 const percent = ctx.spell.CalculateSimpleValue(EFFECT_INDEX_2);
-        ctx.doneTotalMod *= Warlock::DrainSoulExecuteFactor(ctx.victim.GetHealth(), ctx.victim.GetMaxHealth(), percent);
+        ctx.amount = Warlock::DrainSoulTick(ctx.amount, ctx.target.GetHealth(), ctx.target.GetMaxHealth(), percent);
         return SpellHandlerOutcome<void>::Continue();
     }
 }
@@ -77,14 +82,20 @@ namespace
 uint32 Warlock::RegisterDrainSoul(SpellHandlerRegistry& registry)
 {
     return RegisterRanks<AuraRemoveHook>(registry, DRAIN_SOUL, &DrainSoulRemoved) +
-           RegisterRanks<DamageDoneHook>(registry, DRAIN_SOUL, &DrainSoulDone);
+           RegisterRanks<PeriodicTickHook>(registry, DRAIN_SOUL, &DrainSoulTicked);
 }
 
-float Warlock::DrainSoulExecuteFactor(uint32 health, uint32 maxHealth, int32 percent)
+uint32 Warlock::DrainSoulExecuteFactor(uint32 health, uint32 maxHealth, int32 percent)
 {
     if (!maxHealth || percent < 0)
     {
-        return 1.0f;
+        return 1;
     }
-    return uint64(health) * 100 / maxHealth <= uint64(percent) ? EXECUTE_FACTOR : 1.0f;
+    return uint64(health) * 100 <= uint64(maxHealth) * uint64(percent) ? EXECUTE_FACTOR : 1;
+}
+
+uint32 Warlock::DrainSoulTick(uint32 amount, uint32 health, uint32 maxHealth, int32 percent)
+{
+    uint64 const dealt = uint64(amount) * DrainSoulExecuteFactor(health, maxHealth, percent);
+    return dealt > 0xFFFFFFFFu ? 0xFFFFFFFFu : uint32(dealt);
 }

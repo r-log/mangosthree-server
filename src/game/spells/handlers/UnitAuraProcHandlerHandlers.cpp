@@ -514,7 +514,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric63305(DummyA
     ctx.triggered_spell_id = 64039;
     ctx.basepoints[EFFECT_INDEX_0] = ctx.damage;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Glyph of Life Tap
 }
 
 /// 58914: absent from the client's spell data: removes one stack of the owner's 34027; with more than one stack, the
