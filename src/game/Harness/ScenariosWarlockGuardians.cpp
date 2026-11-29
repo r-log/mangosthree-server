@@ -97,7 +97,8 @@ namespace Harness
                 return uint32(std::count(fired.begin(), fired.end(), spell));
             }
 
-            /// The live creatures of `entry` within kSearchYards of `p`.
+            /// The live creatures of `entry` within kSearchYards of `p`. A guardian is a Pet, which the map keeps among a
+            /// cell's world objects (Map::AddToGrid), so both stores are searched.
             static std::vector<Creature*> Alive(Player* p, uint32 entry)
             {
                 std::vector<Creature*> out;
@@ -108,7 +109,7 @@ namespace Harness
                 std::list<Creature*> found;
                 MaNGOS::AllCreaturesOfEntryInRangeCheck check(p, entry, kSearchYards);
                 MaNGOS::CreatureListSearcher<MaNGOS::AllCreaturesOfEntryInRangeCheck> searcher(found, check);
-                Cell::VisitGridObjects(p, searcher, kSearchYards);
+                Cell::VisitAllObjects(p, searcher, kSearchYards);
                 for (Creature* creature : found)
                 {
                     if (creature->IsAlive())
