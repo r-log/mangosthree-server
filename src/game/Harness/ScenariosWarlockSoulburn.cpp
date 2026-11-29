@@ -25,6 +25,10 @@
 
 #include "StagedWarlockScenario.h"
 #include "GameObject.h"
+#include "GameTime.h"
+#include "State.h"
+#include "session/handlers/entities/MovementHandlers.h"
+#include "wire/TeleportCodec.h"
 
 #include <cmath>
 #include <cstdio>
@@ -583,9 +587,11 @@ namespace Harness
          * tick holds 62388 on him while the circle is within 40 yards (the range of Demonic Circle: Teleport, 48020), and
          * Teleport, which needs 62388, takes him to the circle, removes his snares and, with Soulburn, gives him 79438
          * (50 percent more speed for 8 s) and uses it up. A level 85 human warlock with no talents and 3 Soul Shards. His
-         * mana is set to its maximum before each cast; he is moved by call (Unit::NearTeleportTo, the call the spell
-         * itself makes), each move to the given yards from the circle along the east line through it. Steps, each a wait
-         * whose act is named:
+         * mana is set to its maximum before each cast; he is moved as his client's movement word says it (the Barrier
+         * scenario's recipe), each move to the given yards from the circle along the east line through it, measured from
+         * where he stood at the summon until the circle is read. Teleport's own move is a same-map teleport, which lands
+         * only on the client's CMSG_MOVE_TELEPORT_ACK; at each Teleport's read the scenario sends that answer down the
+         * client's handler. Steps, each a wait whose act is named:
          *  1. at 0.3 s: Demonic Circle: Summon, a cast of 0.5 s; its aura ticks first when it lands (it starts its period at apply);
          *  2. at 2.3 s: 62388 read at the circle, then he is moved 30 yards from it;
          *  3. at 4.3 s: 62388 read at 30 yards (two ticks later), then moved 45 yards from the circle;
@@ -651,6 +657,10 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (atRead)
                 {
+                    if (k == kBackStep || k == kSecondStep)
+                    {
+                        ReadLanding(reads, p);
+                    }
                     if (k == kSecondStep || k == kEndStep)
                     {
                         ReadSpeed(reads, p);
@@ -660,6 +670,9 @@ namespace Harness
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 if (k == kSummonStep)
                 {
+                    m_cx = p->Where().X();
+                    m_cy = p->Where().Y();
+                    m_cz = p->Where().Z();
                     reads["cast"] = int64(CastAsHandler(p, kCircle, p, uint8(k + 1)));
                     m_rec.Note("he casts Demonic Circle: Summon: spell " + U(uint32(reads["cast"])) + ", cast time " + std::to_string(CastingMs(p)) + " ms");
                     return;
@@ -678,7 +691,7 @@ namespace Harness
                            " " + HolderOf(p, kReach));
                 if (k == kAtCircleStep || k == kNearStep || k == kFarStep)
                 {
-                    MoveTo(p, k == kFarStep ? kNearYards : k == kNearStep ? kFarYards : kNearYards);
+                    MoveTo(st, p, k == kFarStep ? kNearYards : k == kNearStep ? kFarYards : kNearYards);
                 }
                 else if (k == kBackStep)
                 {
@@ -686,7 +699,6 @@ namespace Harness
                     reads["snareBefore"] = Holds(p, kHamstring);
                     reads["teleport"] = int64(CastAsHandler(p, kTeleport, p, uint8(k + 1)));
                     reads["snareAfter"] = Holds(p, kHamstring);
-                    reads["landed"] = circle && Yards(p) < 1.0f ? 1 : 0;
                     m_rec.Note("Hamstring put on him by call, he casts Teleport: spell " + U(uint32(reads["teleport"])) + ", Hamstring " +
                                (reads["snareBefore"] ? "held" : "not held") + " before and " + (reads["snareAfter"] ? "held" : "gone") +
                                " after, he is " + Shown(Yards(p)) + " yards from the circle");
@@ -698,14 +710,13 @@ namespace Harness
                     reads["soulburn"] = int64(CastAsHandler(p, kSoulburn, p, uint8(k + 1)));
                     m_rec.Note("his cooldown of " + U(kTeleport) + " taken off by call, he casts Soulburn: spell " + U(uint32(reads["soulburn"])) +
                                ", his 74434 " + HolderOf(p, kSoulburn));
-                    MoveTo(p, kNearYards);
+                    MoveTo(st, p, kNearYards);
                 }
                 else if (k == kSecondStep)
                 {
                     reads["soulburnBefore"] = Holds(p, kSoulburn);
                     reads["teleport"] = int64(CastAsHandler(p, kTeleport, p, uint8(k + 1)));
                     reads["soulburnAfter"] = Holds(p, kSoulburn);
-                    reads["landed"] = circle && Yards(p) < 1.0f ? 1 : 0;
                     ReadSpeed(reads, p);
                     m_rec.Note("he casts Teleport with 74434 " + std::string(reads["soulburnBefore"] ? "held" : "not held") + ": spell " +
                                U(uint32(reads["teleport"])) + ", 74434 after " + (reads["soulburnAfter"] ? "held" : "gone") + ", 93312 after " +
@@ -794,12 +805,62 @@ namespace Harness
                 return std::sqrt(dx * dx + dy * dy + dz * dz);
             }
 
-            /// `p` moved by call to `yards` east of the circle's place, on the ground there, facing as he did.
-            void MoveTo(Player* p, float yards)
+            /// `p` moved to `yards` east of the circle's place, on the ground there, his facing kept, as his client's movement
+            /// word says it: a word with no movement flags down the handler the client's own packets go down
+            /// (MovementHandlers::HandleMoverRelocation, the Barrier scenario's recipe). The area there joins the areas his
+            /// movement explores (QuestPlan::exploredAreas), which noPersistence reads. A same-map NearTeleportTo would wait for
+            /// the client's CMSG_MOVE_TELEPORT_ACK and leave him where he stood.
+            void MoveTo(St& st, Player* p, float yards)
             {
                 float const x = m_cx + yards;
-                p->NearTeleportTo(x, m_cy, Ground(x, m_cy, m_cz), p->Where().Facing());
-                m_rec.Note("he is moved by call to " + Shown(yards) + " yards from the circle: " + Shown(Yards(p)) + " yards now");
+                Load(x, m_cy);
+                float const z = Ground(x, m_cy, m_cz);
+                Map* map = GetMap();
+                uint32 const area = map ? map->GetTerrain()->GetAreaId(x, m_cy, z) : 0;
+                if (area)
+                {
+                    st.plan.exploredAreas.insert(area);
+                }
+                MovementInfo word = p->ClientStatus();
+                word.SetMovementFlags(MOVEFLAG_NONE);
+                word.ChangePosition(x, m_cy, z, p->Where().Facing());
+                MovementHandlers::HandleMoverRelocation(*SessionOf(*p), p, word);
+                m_rec.Note("he is moved by one movement word to " + Shown(yards) + " yards from the circle: " + Shown(Yards(p)) +
+                           " yards now, area " + U(area));
+            }
+
+            /// His client's answer to a near teleport: CMSG_MOVE_TELEPORT_ACK with the pending teleport's counter, down the
+            /// handler the client's own packet goes down (MovementHandlers::HandleMoveTeleportAck), which lands him at the
+            /// teleport's destination. A harness session has no client to send it. False when no near teleport is pending.
+            static bool LandTeleport(Player* p)
+            {
+                if (!p->IsBeingTeleportedNear())
+                {
+                    return false;
+                }
+                // Read through a const unit, as ScenariosControl's motion reads are.
+                Player const* seen = p;
+                Motion::PendingChange const* pending = seen->MotionState().Pending().Get(Motion::ChangeType::Teleport);
+                Wire::TeleportAck ack;
+                ack.counter = pending ? pending->counter : 0;
+                ack.time = GameTime::GetGameTimeMS();
+                ack.guid = p->GetObjectGuid().GetRawValue();
+                WorldPacket packet(CMSG_MOVE_TELEPORT_ACK, 16);
+                Wire::EncodeTeleportAck(packet, ack);
+                packet.rpos(0);
+                packet.ResetBitReader();
+                MovementHandlers::HandleMoveTeleportAck(*SessionOf(*p), packet);
+                return true;
+            }
+
+            /// Teleport's landing, at the step's read: his client's answer sent for a pending near teleport (LandTeleport),
+            /// then whether he stands within 1 yard of the circle.
+            void ReadLanding(std::map<std::string, int64>& reads, Player* p)
+            {
+                bool const acked = LandTeleport(p);
+                reads["landed"] = p->GetGameObject(kCircle) && Yards(p) < 1.0f ? 1 : 0;
+                m_rec.Note(std::string(acked ? "his teleport acknowledged as his client would" : "no teleport pending") + ", he is " +
+                           Shown(Yards(p)) + " yards from the circle" + (p->IsBeingTeleportedNear() ? ", still being teleported" : ""));
             }
 
             /// 79438 on him, kept for the step: whether he holds it, and its full duration.
