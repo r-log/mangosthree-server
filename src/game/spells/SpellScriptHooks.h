@@ -227,6 +227,14 @@ class AuraHandle
         /// the aura ticks at, not the spell's data), whether that aura ticks or not; 0 when no aura is there.
         /// Its body sits in AuraHandle.cpp.
         int32 Period(SpellEffectIndex eff) const;
+        /// The ticks the holder's aura at `eff` has made, the one being dealt at a tick included (the aura's own count,
+        /// Aura::GetAuraTicks: the first tick reads 1); 0 when no aura is there. A refresh by the caster is a new aura,
+        /// so its count starts again at 0. Its body sits in AuraHandle.cpp.
+        uint32 Ticks(SpellEffectIndex eff) const;
+        /// Adds `ms` to the time the holder has left, at most up to its whole duration, then tells the clients; nothing
+        /// is added, and nothing sent, for a holder that does not run out, for `ms` of 0 or less and for a holder whose
+        /// time left is already its whole duration. Its body sits in AuraHandle.cpp.
+        void Prolong(int32 ms);
 
     private:
         SpellAuraHolder& m_holder;

@@ -1177,6 +1177,74 @@ TEST(SpellScriptHooks_TheAuraHandleCutsAHoldersTimeAndItsWholeDurationTogether)
     CHECK_EQ(permanent.GetAuraMaxDuration(), int32(-1));
 }
 
+TEST(SpellScriptHooks_TheAuraHandleAddsTimeToAHolderUpToItsWholeDurationAndSendsIt)
+{
+    // A holder of no unit (its target pointer 0), so the update sent with the addition reaches no client: 15 s whole,
+    // 4 s left.
+    HolderStorage storage;
+    SpellAuraHolder& holder = HolderFilledWith(storage, 0);
+    holder.SetAuraMaxDuration(15000);
+    holder.SetAuraDuration(4000);
+    AuraHandle handle(holder);
+
+    // 6 s on: 10 s left, the whole duration as it was.
+    handle.Prolong(6000);
+    CHECK_EQ(holder.GetAuraDuration(), int32(10000));
+    CHECK_EQ(holder.GetAuraMaxDuration(), int32(15000));
+
+    // Nothing for 0 or for a negative amount.
+    handle.Prolong(0);
+    handle.Prolong(-6000);
+    CHECK_EQ(holder.GetAuraDuration(), int32(10000));
+
+    // More than the room to the whole duration: held to the whole duration, however much is asked.
+    handle.Prolong(6000);
+    CHECK_EQ(holder.GetAuraDuration(), int32(15000));
+    handle.Prolong(6000);
+    CHECK_EQ(holder.GetAuraDuration(), int32(15000));
+    holder.SetAuraDuration(14000);
+    handle.Prolong(0x7FFFFFFF);
+    CHECK_EQ(holder.GetAuraDuration(), int32(15000));
+    CHECK_EQ(holder.GetAuraMaxDuration(), int32(15000));
+
+    // A holder that does not run out keeps its time.
+    HolderStorage lasting;
+    SpellAuraHolder& permanent = HolderFilledWith(lasting, 0);
+    permanent.SetAuraMaxDuration(-1);
+    permanent.SetAuraDuration(-1);
+    AuraHandle(permanent).Prolong(6000);
+    CHECK_EQ(permanent.GetAuraDuration(), int32(-1));
+    CHECK_EQ(permanent.GetAuraMaxDuration(), int32(-1));
+}
+
+TEST(SpellScriptHooks_TheAuraHandleReadsTheTicksOfAnEffectAndZeroForOneWithNoAura)
+{
+    // A holder of a damage over time of two effects (a periodic damage aura at effect 0, a dummy at effect 1) on a bare
+    // creature, 12 s whole with a tick every 2 s, loaded as saved with 8 s left: its first tick comes after one
+    // period, so the six ticks of the whole duration have made two.
+    static StoredDot rows;
+    SpellEntry const* spell = StoreDot(rows, kDotSpell, 2000, 12000, true);
+    BareCreature target;
+    ObjectGuid const caster(HIGHGUID_UNIT, uint32(2961), uint32(400378));
+    SpellAuraHolder* holder = DotHolder(spell, target, caster, 500);
+    holder->SetAuraMaxDuration(12000);
+    holder->SetAuraDuration(8000);
+    Aura* dot = holder->GetAuraByEffectIndex(EFFECT_INDEX_0);
+    CHECK(dot != NULL);
+    AuraHandle handle(*holder);
+
+    // Made, it has made no tick: the first tick reads 1.
+    CHECK_EQ(handle.Ticks(EFFECT_INDEX_0), uint32(0));
+    dot->SetLoadedState(500, 2000);
+    CHECK_EQ(dot->GetAuraTicks(), uint32(2));
+    CHECK_EQ(handle.Ticks(EFFECT_INDEX_0), uint32(2));
+    CHECK_EQ(handle.Ticks(EFFECT_INDEX_0), dot->GetAuraTicks());
+
+    // An effect with no aura reads 0.
+    CHECK_EQ(handle.Ticks(EFFECT_INDEX_2), uint32(0));
+    delete holder;
+}
+
 TEST(SpellScriptHooks_TheAuraHandleTakesOneEffectOffItsHolderButNeverTheLast)
 {
     // A holder of three auras of 7 made for a bare creature that does not hold it, as at the aura-apply hook's call
