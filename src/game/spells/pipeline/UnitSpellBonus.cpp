@@ -458,18 +458,6 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
     // Custom scripted damage
     switch(spellProto->GetSpellFamilyName())
     {
-        case SPELLFAMILY_WARLOCK:
-        {
-            // Drain Soul
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000004000))
-            {
-                if (pVictim->GetMaxHealth() && pVictim->GetHealth() * 100 / pVictim->GetMaxHealth() <= 25)
-                {
-                    DoneTotalMod *= 4;
-                }
-            }
-            break;
-        }
         case SPELLFAMILY_PRIEST:
         {
             // Smite
