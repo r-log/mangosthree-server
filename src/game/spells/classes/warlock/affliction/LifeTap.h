@@ -57,6 +57,12 @@ namespace Warlock
 
     /// Whether a warlock with `health` can pay `cost`: his health is above it, so the tap leaves him alive.
     bool LifeTapPays(uint32 health, uint32 cost);
+
+    /// The tap itself on `warlock`, with the percents of Life Tap's third and second effects (15 and 120): when his
+    /// health is above the cost of his maximum health (LifeTapCost, LifeTapPays) and the cost gives mana
+    /// (LifeTapMana), the cost is taken from his health, with no log line, and the mana it gives is answered. Nothing
+    /// is taken and 0 answered when his health does not reach the cost or the cost gives no mana.
+    int32 LifeTapPay(Unit& warlock, int32 costPercent, int32 manaPercent);
 }
 
 #endif

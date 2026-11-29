@@ -41,22 +41,20 @@ namespace
     SpellEffectIndex const COST_EFFECT = EFFECT_INDEX_2;
     SpellEffectIndex const MANA_EFFECT = EFFECT_INDEX_1;
 
-    /// 1454: Life Tap's dummy effect. The caster pays his cost in health (Warlock::LifeTapCost), taken with no log
-    /// line, when his health is above it (Warlock::LifeTapPays), and casts the energize spell at himself, triggered,
-    /// with the mana it gives (Warlock::LifeTapMana) as its value. Nothing is paid, and no mana given, when his health
-    /// does not reach the cost, and when the cost is too small to give any mana. Return(): the effect is done.
+    /// 1454: Life Tap's dummy effect. The caster pays his cost in health, taken with no log line, and casts the energize
+    /// spell at himself, triggered, with the mana it gives as its value (Warlock::LifeTapPay). Nothing is paid, and no
+    /// mana given, when his health does not reach the cost, and when the cost is too small to give any mana. Return():
+    /// the effect is done.
     SpellHandlerOutcome<void> LifeTapped(DummyEffectContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        uint32 const cost = Warlock::LifeTapCost(ctx.caster.GetMaxHealth(),
-                                                 ctx.spell.CalculateSimpleValue(COST_EFFECT));
-        int32 const mana = Warlock::LifeTapMana(cost, ctx.spell.CalculateSimpleValue(MANA_EFFECT));
-        if (mana > 0 && Warlock::LifeTapPays(ctx.caster.GetHealth(), cost))
+        int32 const mana = Warlock::LifeTapPay(ctx.caster, ctx.spell.CalculateSimpleValue(COST_EFFECT),
+                                               ctx.spell.CalculateSimpleValue(MANA_EFFECT));
+        if (mana > 0)
         {
-            ctx.caster.ModifyHealth(-int32(cost));
             int32 const basePoints[MAX_EFFECT_INDEX] = { mana, 0, 0 };
             ctx.CastTriggered(ctx.caster, LIFE_TAP_ENERGIZE, basePoints);
         }
@@ -87,4 +85,16 @@ int32 Warlock::LifeTapMana(uint32 cost, int32 percent)
 bool Warlock::LifeTapPays(uint32 health, uint32 cost)
 {
     return health > cost;
+}
+
+int32 Warlock::LifeTapPay(Unit& warlock, int32 costPercent, int32 manaPercent)
+{
+    uint32 const cost = LifeTapCost(warlock.GetMaxHealth(), costPercent);
+    int32 const mana = LifeTapMana(cost, manaPercent);
+    if (mana <= 0 || !LifeTapPays(warlock.GetHealth(), cost))
+    {
+        return 0;
+    }
+    warlock.ModifyHealth(-int32(cost));
+    return mana;
 }
