@@ -294,7 +294,7 @@ namespace
     const uint32 kOptionsCorruption = 94305;
 
     // Molten Fury's mask over the mage's damage spells (A 0x20e012f7, B 0x00039048, C 0x00002080), and Death's
-    // Embrace's over the warlock's Shadow spells (A 0x00082483, B 0x00059913).
+    // Embrace's over the warlock's Shadow spells (A 0x00082483, B 0x00059913), which the query does not read.
     ClassFamilyMask MoltenFuryMask() { return ClassFamilyMask(UI64LIT(0x00039048) << 32 | UI64LIT(0x20e012f7), 0x00002080); }
     ClassFamilyMask DeathsEmbraceMask() { return ClassFamilyMask(UI64LIT(0x00059913) << 32 | UI64LIT(0x00082483), 0); }
 
@@ -1797,14 +1797,26 @@ TEST(SpellScriptHooks_LowHealthDamageMultiplierReadsTheCastersClassScriptsAgains
     caster.Hold(otherScript, EFFECT_INDEX_0);
     CHECK(Near(Spells::LowHealthDamageMultiplier(caster, victim, pyroblast), 1.0f));
 
-    // Death's Embrace rank 3 (its effect 1) reaches the warlock's spells in its mask, at the same 35%, and not the
-    // mage's: the family of the spell must be the script's.
+    // Death's Embrace rank 3 (its effect 1, script 6917) is no script of this query: the warlock's own damage-done
+    // rows read it at 25% (affliction/DeathsEmbrace.cpp), so the query gives its spells 1.0 at any health, while the
+    // Molten Fury beside it is read as before.
     caster.Drop();
     caster.Hold(deathsEmbrace, EFFECT_INDEX_1);
     caster.Hold(moltenFury2, EFFECT_INDEX_0);
-    CHECK(Near(Spells::LowHealthDamageMultiplier(caster, victim, corruption), 1.12f));
+    SetHealthPct(victim, 30);
+    CHECK(Near(Spells::LowHealthDamageMultiplier(caster, victim, corruption), 1.0f));
+    CHECK(Near(Spells::LowHealthDamageMultiplier(caster, victim, pyroblast), 1.08f));
+    SetHealthPct(victim, 20);
+    CHECK(Near(Spells::LowHealthDamageMultiplier(caster, victim, corruption), 1.0f));
     CHECK(Near(Spells::LowHealthDamageMultiplier(caster, victim, pyroblast), 1.08f));
     SetHealthPct(victim, 40);
+    CHECK(Near(Spells::LowHealthDamageMultiplier(caster, victim, corruption), 1.0f));
+    CHECK(Near(Spells::LowHealthDamageMultiplier(caster, victim, pyroblast), 1.0f));
+
+    // A caster with Death's Embrace alone gets 1.0 for the warlock's spell under 35% as well.
+    caster.Drop();
+    caster.Hold(deathsEmbrace, EFFECT_INDEX_1);
+    SetHealthPct(victim, 30);
     CHECK(Near(Spells::LowHealthDamageMultiplier(caster, victim, corruption), 1.0f));
 }
 
