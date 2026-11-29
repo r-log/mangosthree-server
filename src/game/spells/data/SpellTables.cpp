@@ -1203,6 +1203,27 @@ bool Spells::DemonAutocastsByDefault(uint32 spellId)
 
 namespace
 {
+    /// The charm spells whose creature obeys the pet bar as a pet does.
+    constexpr uint32 PET_BAR_CHARMS[] =
+    {
+        1098,   // Enslave Demon
+    };
+
+    static_assert(SortedBySpellId(PET_BAR_CHARMS), "pet bar charm ids are sorted, each once");
+}
+
+bool Spells::CharmRunsPetAI(uint32 spellId)
+{
+    return Holds(PET_BAR_CHARMS, spellId);
+}
+
+uint32 Spells::PetBarCharmAt(uint32 index)
+{
+    return index < sizeof(PET_BAR_CHARMS) / sizeof(PET_BAR_CHARMS[0]) ? PET_BAR_CHARMS[index] : 0;
+}
+
+namespace
+{
     /// The haste spells that put a lockout on each unit they haste, and that lockout, whose holder none of the four
     /// hastes ("Cannot benefit from Time Warp or other similar effects.").
     constexpr SpellAnswer LUST_LOCKOUTS[] =

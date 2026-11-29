@@ -27,13 +27,48 @@
 #include <string>
 #include <vector>
 #include "CreatureAISelector.h"
+#include "CharmedPetAI.h"
 #include "Creature.h"
 #include "NullCreatureAI.h"
 #include "Policies/Singleton.h"
 #include "data/ScriptHooks.h"
+#include "spells/data/SpellTables.h"
 #include "Pet.h"
 #include "Log.h"
 
+
+namespace
+{
+    /**
+     * @brief Whether a creature takes the pet bar's AI for the charm it is under.
+     *
+     * The creature's charmer is a living player and the creature holds, cast by that player, a charm spell
+     * Spells::CharmRunsPetAI names (Enslave Demon). Aura::HandleModCharm sets the charmer and then re-initialises the AI
+     * (Creature::AIM_Initialize) while the holder is already on the creature, so that the selection it makes finds both;
+     * at the charm's end it clears the charmer first, and the creature's own AI returns.
+     *
+     * @param creature The creature requiring an AI instance.
+     * @return true when the creature is charmed by such a spell; otherwise false.
+     */
+    bool ObeysPetBar(Creature const& creature)
+    {
+        Unit* charmer = creature.GetCharmer();
+        if (!charmer || charmer->GetTypeId() != TYPEID_PLAYER || !charmer->IsAlive())
+        {
+            return false;
+        }
+
+        uint32 charm = Spells::PetBarCharmAt(0);
+        for (uint32 index = 1; charm; charm = Spells::PetBarCharmAt(index++))
+        {
+            if (creature.GetSpellAuraHolder(charm, charmer->GetObjectGuid()))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+}
 
 namespace FactorySelector
 {
@@ -60,6 +95,13 @@ namespace FactorySelector
             {
                 return scriptedAI;
             }
+        }
+
+        // the creature a player holds by Enslave Demon: the pet bar's AI, which obeys its stance and command buttons
+        if (!pet && ObeysPetBar(*creature))
+        {
+            DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "Creature %u used AI is CharmedPetAI.", creature->GetGUIDLow());
+            return new CharmedPetAI(creature);
         }
 
         CreatureAIRegistry& ai_registry(CreatureAIRepository::Instance());
