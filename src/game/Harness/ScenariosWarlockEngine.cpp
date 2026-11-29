@@ -296,7 +296,7 @@ namespace Harness
 
             /// A and B stand on his two sides, each a level 85 human with his stats initialised, as the priest scenarios'
             /// helpers are.
-            void AfterStage(Player& p) override
+            void AfterStage(Player& /*p*/) override
             {
                 m_a = ObjectGuid();
                 m_b = ObjectGuid();
