@@ -189,7 +189,11 @@ namespace Harness
             plan.spells.insert(later.begin(), later.end());
             std::string templateOk;
             QuestPreCheck pre;
-            std::vector<uint32> actors = { TargetEntry() };
+            std::vector<uint32> actors;
+            if (!TargetKeepsItsAI())
+            {
+                actors.push_back(TargetEntry());
+            }
             const std::vector<std::pair<float, float> > extra = ExtraTargets();
             for (size_t camel = 0; camel < extra.size(); ++camel)
             {
@@ -661,6 +665,10 @@ namespace Harness
         virtual uint32 TargetLevel() const { return 85; }
         /// The creature entry the Camels are spawned from; the Camel (50249) by default.
         virtual uint32 TargetEntry() const { return kCamel; }
+        /// True when the first Camel's creature (TargetEntry) keeps its template's AI, which the actor check would
+        /// otherwise refuse (CheckActor): only for a creature whose AI the scenario is about, such as a training
+        /// dummy's EventAI, which turns off its swing and its combat movement; its draws run on the seeded tick.
+        virtual bool TargetKeepsItsAI() const { return false; }
         /// The creature entry of a pet built for him after he is staged (Scenario::BuildOwnedPet), kPetOffset yards to
         /// his side; 0 for none.
         virtual uint32 PetEntry() const { return 0; }

@@ -104,8 +104,10 @@ namespace Motion
         Possession = 2,
         Seat = 3,
         FixedVehicle = 4,
-        Script = 5   ///< reserved for a script without an aura, and the harness; the one script
+        Script = 5,  ///< reserved for a script without an aura, and the harness; the one script
                      ///< today, grizzly_hills.cpp, has an aura and uses the aura shape instead
+        Template = 6 ///< the creature's template roots it (CREATURE_FLAG_EXTRA_IMMOBILE, the training dummies):
+                     ///< kept through death and respawn, released only by a change of entry; it does not pause Home
     };
 
     /// A source identity for a non-aura domain: the owner's guid counter and an extra word.
@@ -131,6 +133,8 @@ namespace Motion
             void DropDomain(SourceDomain domain);
             /// True while any source holds this reason.
             bool Inhibited(Inhibition what) const;
+            /// True while the reason holds and every source holding it is of `domain`.
+            bool HeldOnlyBy(Inhibition what, SourceDomain domain) const;
             /// The sources holding a reason, in arrival order (the GM dump).
             std::vector<uint64> const& Sources(Inhibition what) const;
             /// The active inhibitions as Reason bits (never the arbiter's own four).

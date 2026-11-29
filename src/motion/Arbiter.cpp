@@ -297,12 +297,26 @@ namespace Motion
 
     MobilityDecision Arbiter::Evaluate() const
     {
-        return Decide(ClassOf(SelectedLayer()), Reasons());
+        const std::optional<Held> selected = Selected();
+        return Decide(ClassOf(SelectedLayer()), ReasonsFor(selected ? selected->kind : Kind::Idle));
     }
 
     MobilityDecision Arbiter::Evaluate(Kind kind) const
     {
-        return Decide(ClassOf(std::optional<Layer>(LayerOf(kind))), Reasons());
+        return Decide(ClassOf(std::optional<Layer>(LayerOf(kind))), ReasonsFor(kind));
+    }
+
+    uint8 Arbiter::ReasonsFor(Kind kind) const
+    {
+        // A creature its template roots for life stands at its home already: the root does not pause its Home run,
+        // which arrives where it stands, so an evade ends (a Home that never ticks would hold the evade forever).
+        // Any other root still pauses Home.
+        uint8 bits = Reasons();
+        if (kind == Kind::Home && m_mobility.HeldOnlyBy(Inhibition::Rooted, SourceDomain::Template))
+        {
+            bits &= uint8(~ReasonRooted);
+        }
+        return bits;
     }
 
     void Arbiter::ReconcileBlock()

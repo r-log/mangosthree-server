@@ -1502,6 +1502,60 @@ TEST(MotionArbiter_Block_TaxiRefusesControlAndDeathInhibits)
     CHECK(!m.Inhibited(Inhibition::Dead));
 }
 
+TEST(MotionArbiter_Block_ATemplateRootHoldsTheConfuseAndTheFearAndOutlivesDeath)
+{
+    // An immobile template (a training dummy, CREATURE_FLAG_EXTRA_IMMOBILE) roots the creature from its creation: a
+    // confuse or a fear is claimed and selected but never moves it, a knockback's arc is refused, death keeps the root
+    // (only aura and script sources die) and only the template's own release ends it.
+    const uint64 TEMPLATE_SRC = InhibitSource(SourceDomain::Template, 4);
+    Arbiter m;
+    m.InstallDefault(Kind::Idle);
+    CHECK(m.Inhibit(Inhibition::Rooted, TEMPLATE_SRC));
+    m.Request(Claim(Kind::Confused, 0x7B8D));
+    CHECK(m.HasClaim(Kind::Confused));
+    CHECK_EQ(SelectedKind(m), K(Kind::Confused));
+    CHECK(!m.Evaluate().mayMove);
+    CHECK(m.Evaluate().mayTurn);
+    CHECK(!m.Evaluate(Kind::Effect).mayMove);
+    CHECK_EQ(int(m.Evaluate(Kind::Effect).reasons & ReasonRooted), int(ReasonRooted));
+    m.Request(Claim(Kind::Fear, 0x5782));
+    CHECK(m.HasClaim(Kind::Fear));
+    CHECK(!m.Evaluate().mayMove);
+
+    m.Die();
+    CHECK(m.Inhibited(Inhibition::Rooted));                 // the template's root survives death
+    CHECK(m.Uninhibit(Inhibition::Dead, kDeathSource));    // the respawn
+    CHECK(m.Inhibited(Inhibition::Rooted));
+    CHECK_EQ(int(m.Sources(Inhibition::Rooted).size()), 1);
+    CHECK(m.Uninhibit(Inhibition::Rooted, TEMPLATE_SRC));   // a new entry without the flag
+    CHECK(!m.Inhibited(Inhibition::Rooted));
+}
+
+TEST(MotionArbiter_Block_ATemplateRootLetsTheHomeRunEndAndAnyOtherRootPausesIt)
+{
+    // An evading dummy's Home run: its template root alone does not pause it, so it arrives where the dummy stands
+    // and the evade ends; a root of any other source beside it still pauses Home, and every other run stays held.
+    const uint64 TEMPLATE_SRC = InhibitSource(SourceDomain::Template, 4);
+    Arbiter m;
+    m.InstallDefault(Kind::Idle);
+    m.Inhibit(Inhibition::Rooted, TEMPLATE_SRC);
+    CHECK(!m.Evaluate(Kind::Point).ticks);
+    CHECK(!m.Evaluate(Kind::Chase).mayMove);
+    CHECK(m.Evaluate(Kind::Home).ticks);
+
+    m.Request(Req(Kind::Home));
+    CHECK_EQ(SelectedKind(m), K(Kind::Home));
+    CHECK(m.Evaluate().ticks);
+    CHECK(m.Evaluate().mayMove);
+    CHECK(m.Inhibited(Inhibition::Rooted));                 // the creature stays rooted all along
+    CHECK_EQ(int(m.Reasons() & ReasonRooted), int(ReasonRooted));
+
+    m.Inhibit(Inhibition::Rooted, ROOT_SRC);                // an aura's root beside the template's
+    CHECK(!m.Evaluate().ticks);
+    m.Uninhibit(Inhibition::Rooted, ROOT_SRC);
+    CHECK(m.Evaluate().ticks);
+}
+
 TEST(MotionArbiter_Block_AFinishedPausedEntryFreesTheBlockForTheNext)
 {
     Arbiter m;

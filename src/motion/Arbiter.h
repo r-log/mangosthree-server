@@ -232,6 +232,9 @@ namespace Motion
             MobilityDecision Evaluate() const;
             /// What an entry of this kind could do right now, before it is requested.
             MobilityDecision Evaluate(Kind kind) const;
+            /// The reasons that decide an entry of this kind: Reasons(), less the root for a Home run when only the
+            /// creature's template roots it (SourceDomain::Template).
+            uint8 ReasonsFor(Kind kind) const;
             /// True while the outermost open transaction is Clear, ClearAll or Death: a request is refused.
             bool InDiscardingTransaction() const;
 

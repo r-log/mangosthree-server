@@ -142,6 +142,13 @@ namespace Motion
         return !m_sources[static_cast<size_t>(what)].empty();
     }
 
+    bool Mobility::HeldOnlyBy(Inhibition what, SourceDomain domain) const
+    {
+        std::vector<uint64> const& sources = m_sources[static_cast<size_t>(what)];
+        return !sources.empty() && std::all_of(sources.begin(), sources.end(),
+            [domain](uint64 source) { return static_cast<SourceDomain>(source >> 60) == domain; });
+    }
+
     std::vector<uint64> const& Mobility::Sources(Inhibition what) const
     {
         return m_sources[static_cast<size_t>(what)];
