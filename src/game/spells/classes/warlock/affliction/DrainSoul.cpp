@@ -24,7 +24,10 @@
  */
 
 #include "spells/classes/warlock/affliction/DrainSoul.h"
+#include "spells/classes/warlock/affliction/EverlastingAffliction.h"
+#include "spells/classes/warlock/affliction/Pandemic.h"
 #include "entities/Unit.h"
+#include "Utilities/Util.h"
 
 namespace
 {
@@ -42,6 +45,11 @@ namespace
     /// Drain Soul's execute: a tick at a victim at or below the percent of its third effect (25) is multiplied by this
     /// factor, the client's text "double the normal damage".
     uint32 const EXECUTE_FACTOR = 2;
+
+    /// Everlasting Affliction's and Pandemic's script spells, which the caster casts at the victim of a damaging tick
+    /// when the talent's chance rolls: the first refreshes his Corruption on it, the second his Unstable Affliction.
+    uint32 const EVERLASTING_REFRESH = 47422;
+    uint32 const PANDEMIC_REFRESH = 92931;
 
     /// 1120: Drain Soul's holder leaves its target. When the target's death took it and the kill yields experience or
     /// honor to the player that cast it (Warlock::KillPaysAtRemoval), the warlock casts the shards at himself, and the
@@ -66,15 +74,33 @@ namespace
     /// 1120: Drain Soul's tick. A tick of the damage effect at a victim at or below the percent of the spell's third
     /// effect (25) deals double (Warlock::DrainSoulTick), read as the tick is dealt, before the target's damage-taken
     /// step and the crit: a victim that falls to that percent during the channel takes double from its next tick on.
-    /// The tick itself is the engine's.
+    /// Then, for a tick that deals damage (Warlock::DrainSoulTickRefreshes), two rolls: Pandemic's chance, when the
+    /// victim's health is below that percent (Warlock::PandemicBelow, the health the tick found), casts 92931 at the
+    /// victim, and Everlasting Affliction's chance casts 47422 at it, each triggered by the channel's spell as a cast of
+    /// the warlock's own. The tick itself is the engine's.
     SpellHandlerOutcome<void> DrainSoulTicked(PeriodicTickContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0 || ctx.dummy)
         {
             return SpellHandlerOutcome<void>::Continue();
         }
+        uint32 const health = ctx.target.GetHealth();
+        uint32 const maxHealth = ctx.target.GetMaxHealth();
         int32 const percent = ctx.spell.CalculateSimpleValue(EFFECT_INDEX_2);
-        ctx.amount = Warlock::DrainSoulTick(ctx.amount, ctx.target.GetHealth(), ctx.target.GetMaxHealth(), percent);
+        ctx.amount = Warlock::DrainSoulTick(ctx.amount, health, maxHealth, percent);
+        if (!Warlock::DrainSoulTickRefreshes(ctx.amount, ctx.caster != NULL))
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        Unit& warlock = *ctx.caster;
+        if (Warlock::PandemicBelow(health, maxHealth, percent) && Warlock::RefreshRolls(Warlock::PandemicChanceOf(warlock)))
+        {
+            warlock.CastSpell(&ctx.target, PANDEMIC_REFRESH, true, NULL, NULL, ObjectGuid(), &ctx.spell);
+        }
+        if (Warlock::RefreshRolls(Warlock::EverlastingChance(Warlock::EverlastingRank(warlock))))
+        {
+            warlock.CastSpell(&ctx.target, EVERLASTING_REFRESH, true, NULL, NULL, ObjectGuid(), &ctx.spell);
+        }
         return SpellHandlerOutcome<void>::Continue();
     }
 }
@@ -98,4 +124,18 @@ uint32 Warlock::DrainSoulTick(uint32 amount, uint32 health, uint32 maxHealth, in
 {
     uint64 const dealt = uint64(amount) * DrainSoulExecuteFactor(health, maxHealth, percent);
     return dealt > 0xFFFFFFFFu ? 0xFFFFFFFFu : uint32(dealt);
+}
+
+bool Warlock::DrainSoulTickRefreshes(uint32 amount, bool casterFound)
+{
+    return amount > 0 && casterFound;
+}
+
+bool Warlock::RefreshRolls(int32 percent)
+{
+    if (percent <= 0)
+    {
+        return false;
+    }
+    return percent >= 100 || roll_chance_i(percent);
 }

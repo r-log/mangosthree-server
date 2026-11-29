@@ -5735,7 +5735,7 @@ namespace
                                                          72219, 72257, 72409, 72705, 72900, 73142, 74455 };
 
     // The labels of the five script-effect family sites, each in its switch's order.
-    uint32 const SCRIPT_WARLOCK_IDS[] = { 6201, 6202, 5699, 11729, 11730, 27230, 47871, 47878, 47193, 47422, 63521 };
+    uint32 const SCRIPT_WARLOCK_IDS[] = { 6201, 6202, 5699, 11729, 11730, 27230, 47871, 47878, 47193, 63521 };
     uint32 const SCRIPT_PRIEST_IDS[] = { 47948 };
     uint32 const SCRIPT_HUNTER_IDS[] = { 53209, 53412, 53271 };
     uint32 const SCRIPT_POTION_IDS[] = { 28698, 28702, 28720 };
@@ -5776,23 +5776,23 @@ namespace
 
 TEST(SpellEffectScriptHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 302 labels at six sites and two defaults: 304 rows, 302 keys and two defaults, none twice. The generic,
-    // warlock, priest, hunter, potion and death knight switches hold 283, 11, 1, 3, 3 and 1; the priest and hunter
+    // 301 labels at six sites and two defaults: 303 rows, 301 keys and two defaults, none twice. The generic,
+    // warlock, priest, hunter, potion and death knight switches hold 283, 10, 1, 3, 3 and 1; the priest and hunter
     // switches have a default.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(304));
-    CHECK_EQ(registry.Count(), std::size_t(302));
+    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(303));
+    CHECK_EQ(registry.Count(), std::size_t(301));
     CHECK_EQ(registry.CountDefaults(), std::size_t(2));
     CHECK_EQ(registry.CountAt(SpellEffectScriptGenericSite::Key), std::size_t(283));
-    CHECK_EQ(registry.CountAt(SpellEffectScriptWarlockSite::Key), std::size_t(11));
+    CHECK_EQ(registry.CountAt(SpellEffectScriptWarlockSite::Key), std::size_t(10));
     CHECK_EQ(registry.CountAt(SpellEffectScriptPriestSite::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(SpellEffectScriptHunterSite::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(SpellEffectScriptPotionSite::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(SpellEffectScriptDeathKnightSite::Key), std::size_t(1));
 
     // Registering again on the same table changes nothing: every key and default is taken.
-    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(304));
-    CHECK_EQ(registry.Count(), std::size_t(302));
+    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(303));
+    CHECK_EQ(registry.Count(), std::size_t(301));
     CHECK_EQ(registry.CountDefaults(), std::size_t(2));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -5811,9 +5811,9 @@ TEST(SpellEffectScriptHandlers_TheFamilySitesHoldTheirLabelsAndDefaults)
     SpellHandlerRegistry registry;
     RegisterSpellEffectScriptHandlers(registry);
 
-    // The warlock, priest, hunter, potion and death knight switches: 11, 1, 3, 3 and 1 labels in 4, 1, 3, 3 and 1
+    // The warlock, priest, hunter, potion and death knight switches: 10, 1, 3, 3 and 1 labels in 3, 1, 3, 3 and 1
     // bodies.
-    CheckSiteLabels<SpellEffectScriptWarlockSite>(registry, SCRIPT_WARLOCK_IDS, 4);
+    CheckSiteLabels<SpellEffectScriptWarlockSite>(registry, SCRIPT_WARLOCK_IDS, 3);
     CheckSiteLabels<SpellEffectScriptPriestSite>(registry, SCRIPT_PRIEST_IDS, 1);
     CheckSiteLabels<SpellEffectScriptHunterSite>(registry, SCRIPT_HUNTER_IDS, 3);
     CheckSiteLabels<SpellEffectScriptPotionSite>(registry, SCRIPT_POTION_IDS, 3);
@@ -5826,7 +5826,7 @@ TEST(SpellEffectScriptHandlers_TheFamilySitesHoldTheirLabelsAndDefaults)
     {
         CHECK(registry.Find<SpellEffectScriptWarlockSite>(spellId) == healthstone);
     }
-    for (uint32 spellId : { 47193u, 47422u, 63521u })
+    for (uint32 spellId : { 47193u, 63521u })
     {
         CHECK(registry.Find<SpellEffectScriptWarlockSite>(spellId) != healthstone);
     }
