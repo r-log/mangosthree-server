@@ -37,8 +37,10 @@
  * holds the chance (50, 100). The client's data has the script spell 92931, a script effect at the enemy of the same
  * shape as Everlasting Affliction's 47422, that no spell or aura triggers, so the server casts it. Pandemic.cpp
  * registers one row, the dummy-effect row of 92931: the warlock's Unstable Affliction (30108) on the target takes
- * AuraHandle::Refresh, and the effect ends there. DrainSoul.cpp rolls the chance at each damaging tick of Drain Soul
- * at a victim below the percent of its third effect and casts 92931 at the victim.
+ * AuraHandle::Refresh, the backlash a dispel of it casts is reckoned again with the warlock's spell power of now
+ * (UnstableAffliction.cpp keeps it in the holder's script word), and the effect ends there. DrainSoul.cpp rolls the
+ * chance at each damaging tick of Drain Soul at a victim below the percent of its third effect and casts 92931 at the
+ * victim.
  */
 
 namespace Warlock
@@ -55,6 +57,12 @@ namespace Warlock
     /// The percent chance of the refresh for the ranks `warlock` knows (PandemicChance of his spell book's 85100 and
     /// 85099).
     int32 PandemicChanceOf(Unit const& warlock);
+
+    /// Refreshes `holder`, `warlock`'s Unstable Affliction `spell` on `target` (AuraHandle::Refresh), and, as the refresh
+    /// re-read his numbers (his spell power in the tick's amount), re-reckons the backlash a dispel will cast, which the
+    /// holder keeps in the script word of its periodic effect (Warlock::ReckonUnstableAfflictionBacklash, as the
+    /// holder's application reckoned it).
+    void RefreshUnstableAffliction(Unit& warlock, Unit& target, SpellAuraHolder& holder, SpellEntry const& spell);
 
     /// Whether a victim with `health` of `maxHealth` is below `percent` of its maximum, strictly: `health` x 100 <
     /// `maxHealth` x `percent` (2499 of 10000 is below 25, 2500 is not). False for a maximum of 0 and for a percent of 0

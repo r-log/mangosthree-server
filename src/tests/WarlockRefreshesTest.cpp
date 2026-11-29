@@ -37,6 +37,7 @@
 #include "spells/classes/warlock/affliction/DrainSoul.h"
 #include "spells/classes/warlock/affliction/EverlastingAffliction.h"
 #include "spells/classes/warlock/affliction/Pandemic.h"
+#include "spells/classes/warlock/affliction/UnstableAffliction.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
@@ -52,6 +53,7 @@
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <vector>
 
 namespace
 {
@@ -161,6 +163,90 @@ namespace
         s_drainSoulThird.EffectIndex = EFFECT_INDEX_2;
         s_drainSoulThird.EffectBasePoints = 25;
         AddSpellEffectEntry(&s_drainSoulThird);
+    }
+
+    // A bare creature that holds a spell power aura on the per-type list the engine reads it from, from a holder made
+    // through its constructor; it deletes it when it goes. Its rank factor is 1, as a creature with no template reads
+    // none, so that the done-side step of a damage over time runs on it.
+    class SpellPowerCaster : public BareCreature
+    {
+        public:
+            ~SpellPowerCaster()
+            {
+                Drop();
+            }
+
+            float SpellDamageRankFactor() const override
+            {
+                return 1.0f;
+            }
+
+            // Holds `spell`'s effect 0, a MOD_DAMAGE_DONE aura.
+            void Hold(SpellEntry const* spell)
+            {
+                SpellAuraHolder* holder = new SpellAuraHolder(spell, this, NULL, NULL, NULL);
+                holder->AddAura(CreateAura(spell, EFFECT_INDEX_0, NULL, holder, this), EFFECT_INDEX_0);
+                AddAuraToModList(holder->GetAuraByEffectIndex(EFFECT_INDEX_0));
+                m_held.push_back(holder);
+            }
+
+            // Takes the spell power off the list and deletes its holder.
+            void Drop()
+            {
+                m_auras.ByType(SPELL_AURA_MOD_DAMAGE_DONE).clear();
+                for (SpellAuraHolder* holder : m_held)
+                {
+                    delete holder;
+                }
+                m_held.clear();
+            }
+
+        private:
+            std::vector<SpellAuraHolder*> m_held;
+    };
+
+    // A spell of Unstable Affliction's shape under an id of its own (the real id belongs to other tests' rows): 15 s,
+    // its one effect the periodic damage at index 1, every 3 s, of 110 and a spell power coefficient of 0.2, of the Shadow
+    // school; and a spell of +300 damage done at every school.
+    uint32 const AFFLICTION_SHAPE = 94245;
+    uint32 const SPELL_POWER = 94246;
+    ServerSpell s_shape;
+    SpellDurationEntry s_shapeDuration;
+    ServerSpell s_power;
+
+    void StoreShape()
+    {
+        s_shapeDuration.ID = AFFLICTION_SHAPE;
+        s_shapeDuration.Duration[0] = 15000;
+        s_shapeDuration.Duration[1] = 0;
+        s_shapeDuration.Duration[2] = 15000;
+        sSpellDurationStore.SetEntry(AFFLICTION_SHAPE, &s_shapeDuration);
+        s_shape.Entry().ID = AFFLICTION_SHAPE;
+        s_shape.Entry().DurationIndex = AFFLICTION_SHAPE;
+        s_shape.Entry().SchoolMask = SPELL_SCHOOL_MASK_SHADOW;
+        s_shape.effect = SpellEffectEntry();
+        s_shape.effect.SpellID = AFFLICTION_SHAPE;
+        s_shape.effect.EffectIndex = EFFECT_INDEX_1;
+        s_shape.effect.Effect = SPELL_EFFECT_APPLY_AURA;
+        s_shape.effect.EffectAura = SPELL_AURA_PERIODIC_DAMAGE;
+        s_shape.effect.EffectAuraPeriod = 3000;
+        s_shape.effect.EffectBasePoints = 110;
+        s_shape.effect.EffectBonusCoefficient = 0.2f;
+        s_shape.effect.ImplicitTarget_0 = TARGET_CHAIN_DAMAGE;
+        sSpellStore.SetEntry(AFFLICTION_SHAPE, &s_shape.Entry());
+        AddSpellEffectEntry(&s_shape.effect);
+
+        s_power.Entry().ID = SPELL_POWER;
+        s_power.effect = SpellEffectEntry();
+        s_power.effect.SpellID = SPELL_POWER;
+        s_power.effect.EffectIndex = EFFECT_INDEX_0;
+        s_power.effect.Effect = SPELL_EFFECT_APPLY_AURA;
+        s_power.effect.EffectAura = SPELL_AURA_MOD_DAMAGE_DONE;
+        s_power.effect.EffectBasePoints = 300;
+        s_power.effect.EffectMiscValue_0 = SPELL_SCHOOL_MASK_ALL;
+        s_power.effect.ImplicitTarget_0 = TARGET_SELF;
+        sSpellStore.SetEntry(SPELL_POWER, &s_power.Entry());
+        AddSpellEffectEntry(&s_power.effect);
     }
 
     // A holder of the Everlasting Affliction rank `spellId` that `unit` holds on itself, put in its map.
@@ -419,4 +505,46 @@ TEST(WarlockRefreshes_TheTwoScriptEffectsEndTheirEffectAndTouchNothingWithoutThe
     CHECK_EQ(value, int32(1));
     CHECK(target.GetSpellAuraHolder(CORRUPTION, warlock.GetObjectGuid()) == NULL);
     CHECK(target.GetSpellAuraHolder(30108, warlock.GetObjectGuid()) == NULL);
+}
+
+TEST(WarlockRefreshes_ARefreshedUnstableAfflictionReckonsItsBacklashAgainWithTheSpellPowerOfNow)
+{
+    // A holder of the shape of Unstable Affliction that its caster made at no spell power: 15 s, a tick every 3 s with
+    // 2 s to the next, 110 a tick, and in the word of its periodic effect the backlash then (2 x 9 x its value, no spell
+    // power). The warlock now has 300 spell power. The refresh lasts the 15 s again after the tick that is due, takes
+    // the done-side step at the spell power of now (110 + 300 a tick for a creature, whose coefficient is 1), and the
+    // word is the backlash of now: nine times 0.2 of the 300 more, 540. A real Unstable Affliction on a real target
+    // does the same through the dummy-effect row of 92931; that cast needs a world, scenario 1329 records it.
+    StoreShape();
+    SpellEntry const* shape = sSpellStore.LookupEntry(AFFLICTION_SHAPE);
+    SpellEntry const* power = sSpellStore.LookupEntry(SPELL_POWER);
+    SpellPowerCaster warlock;
+    SpellAuraHolder* holder = new SpellAuraHolder(shape, &warlock, &warlock, NULL, NULL);
+    int32 basePoints = 110;
+    holder->AddAura(CreateAura(shape, EFFECT_INDEX_1, &basePoints, holder, &warlock), EFFECT_INDEX_1);
+    Aura* dot = holder->GetAuraByEffectIndex(EFFECT_INDEX_1);
+    dot->SetPeriodic(true);
+    dot->CarryTickTimer(2000);
+    holder->SetAuraDuration(9000);
+    AuraHandle handle(*holder);
+    int32 const base = warlock.CalculateSpellDamage(&warlock, shape, EFFECT_INDEX_1);
+    int32 const before = Warlock::UnstableAfflictionBacklash(base, 0, 0.2f);
+    handle.ScriptWord(EFFECT_INDEX_1) = before;
+    CHECK_EQ(Warlock::ReckonUnstableAfflictionBacklash(warlock, warlock, *shape), before);
+
+    warlock.Hold(power);
+    Warlock::RefreshUnstableAffliction(warlock, warlock, *holder, *shape);
+    CHECK_EQ(handle.ScriptWord(EFFECT_INDEX_1), Warlock::ReckonUnstableAfflictionBacklash(warlock, warlock, *shape));
+    CHECK_EQ(handle.ScriptWord(EFFECT_INDEX_1), Warlock::UnstableAfflictionBacklash(base, 300, 0.2f));
+    CHECK_EQ(handle.ScriptWord(EFFECT_INDEX_1) - before, 540);
+    CHECK_EQ(handle.ScriptWord(EFFECT_INDEX_0), 0);
+    CHECK_EQ(handle.ScriptWord(EFFECT_INDEX_2), 0);
+
+    // The refresh itself: the 15 s and the due tick, the amount at the spell power of now.
+    CHECK_EQ(holder->GetAuraMaxDuration(), int32(17000));
+    CHECK_EQ(holder->GetAuraDuration(), int32(17000));
+    CHECK_EQ(dot->GetPeriodicTimer(), int32(2000));
+    CHECK_EQ(handle.Amount(EFFECT_INDEX_1), 410);
+    CHECK_EQ(dot->GetTickAmountBeforeDone(), int32(110));
+    delete holder;
 }

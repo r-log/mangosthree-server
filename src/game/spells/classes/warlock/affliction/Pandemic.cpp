@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/warlock/affliction/Pandemic.h"
+#include "spells/classes/warlock/affliction/UnstableAffliction.h"
 #include "entities/Unit.h"
 #include "DBCStores.h"
 
@@ -37,8 +38,10 @@ namespace
     uint32 const PANDEMIC_RANK_2 = 85100;
     SpellEffectIndex const CHANCE_EFFECT = EFFECT_INDEX_0;
 
-    /// Unstable Affliction, the spell the refresh is for.
+    /// Unstable Affliction, the spell the refresh is for, and the effect whose script word keeps the backlash a dispel
+    /// casts (UnstableAffliction.cpp: its periodic damage effect).
     uint32 const UNSTABLE_AFFLICTION = 30108;
+    SpellEffectIndex const BACKLASH_WORD = EFFECT_INDEX_1;
 
     /// The chance of one rank: its first effect in the client's data; 0 for a rank the data lacks.
     int32 RankChance(uint32 spellId)
@@ -47,9 +50,8 @@ namespace
         return spell ? spell->CalculateSimpleValue(CHANCE_EFFECT) : 0;
     }
 
-    /// 92931: the script effect. The warlock's Unstable Affliction on the effect's target takes AuraHandle::Refresh (the
-    /// whole duration again after the tick that is due, with the warlock's stats of now). Return(): the effect ends
-    /// here. Nothing for another effect.
+    /// 92931: the script effect. The warlock's Unstable Affliction on the effect's target is refreshed
+    /// (Warlock::RefreshUnstableAffliction). Return(): the effect ends here. Nothing for another effect.
     SpellHandlerOutcome<void> PandemicRefresh(DummyEffectContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
@@ -58,9 +60,11 @@ namespace
         }
         if (ctx.target)
         {
-            if (SpellAuraHolder* holder = ctx.target->GetSpellAuraHolder(UNSTABLE_AFFLICTION, ctx.caster.GetObjectGuid()))
+            SpellAuraHolder* holder = ctx.target->GetSpellAuraHolder(UNSTABLE_AFFLICTION, ctx.caster.GetObjectGuid());
+            SpellEntry const* spell = sSpellStore.LookupEntry(UNSTABLE_AFFLICTION);
+            if (holder && spell)
             {
-                AuraHandle(*holder).Refresh();
+                Warlock::RefreshUnstableAffliction(ctx.caster, *ctx.target, *holder, *spell);
             }
         }
         return SpellHandlerOutcome<void>::Return();
@@ -79,6 +83,13 @@ int32 Warlock::PandemicChance(bool knowsRank2, bool knowsRank1)
         return RankChance(PANDEMIC_RANK_2);
     }
     return knowsRank1 ? RankChance(PANDEMIC_RANK_1) : 0;
+}
+
+void Warlock::RefreshUnstableAffliction(Unit& warlock, Unit& target, SpellAuraHolder& holder, SpellEntry const& spell)
+{
+    AuraHandle handle(holder);
+    handle.Refresh();
+    handle.ScriptWord(BACKLASH_WORD) = ReckonUnstableAfflictionBacklash(warlock, target, spell);
 }
 
 int32 Warlock::PandemicChanceOf(Unit const& warlock)
