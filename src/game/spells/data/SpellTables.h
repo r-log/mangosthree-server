@@ -241,6 +241,16 @@ namespace Spells
     /// 15595, 2012-05-28) shows the demons casting Shadow Bite every 6.4 s and Blood Pact and Fel Intelligence on
     /// themselves, with Spell Lock's casts 24 s apart. Devour Magic (19505) stays off.
     bool DemonAutocastsByDefault(uint32 spellId);
+
+    /// Whether the creature a charm spell (a mind control aura, Aura::HandleModCharm) puts under a player's control
+    /// takes the pet's AI, the one that obeys the pet bar's stance and command buttons (CreatureAISelector), instead of
+    /// its own: Enslave Demon (1098). Its demon is a creature of the world, whose own AI ignores the bar, so that the
+    /// Passive button held it no more than the Stay one did. Any other charm (Mind Control 605, Charm Beast 21835)
+    /// keeps the creature's own AI.
+    bool CharmRunsPetAI(uint32 spellId);
+
+    /// The charm spell at `index` of CharmRunsPetAI's table, by ascending id: 1098 at 0; 0 at any later index.
+    uint32 PetBarCharmAt(uint32 index);
 }
 
 /// The lockout a haste spell puts on each unit it hastes: Temporal Displacement 80354 for Time Warp 80353, Sated 57724

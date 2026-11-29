@@ -1,0 +1,67 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#ifndef MANGOS_CHARMEDPETAI_H
+#define MANGOS_CHARMEDPETAI_H
+
+#include "CreatureAI.h"
+
+class Creature;
+
+/**
+ * @file CharmedPetAI.h
+ * @brief The AI of a creature a player controls by a charm spell and works through the pet bar (Enslave Demon): the
+ * stance and command buttons act on it as they act on a pet (PetHandlers::HandlePetAction sets the charm info's react
+ * and command states; this AI reads them).
+ *
+ * A creature is no Pet, and PetAI drives pets only, so the charmed creature of a spell in Spells::CharmRunsPetAI has
+ * its own AI, selected in FactorySelector::selectAI. It never fights on a Passive stance, fights back at what attacks
+ * it on any other, takes the first unit attacking its controller on Defensive, the controller's own target on
+ * Aggressive, and attacks the hostile units it sees only on Aggressive; with no victim it follows its controller
+ * unless the Stay command holds it. The Assist stance is read as Defensive: the owner's attack notice reaches a pet
+ * only (Pets::NotifyOwnerAttacked).
+ */
+class CharmedPetAI : public CreatureAI
+{
+    public:
+        explicit CharmedPetAI(Creature* creature);
+
+        void MoveInLineOfSight(Unit* who) override;
+        void AttackStart(Unit* who) override;
+        void AttackedBy(Unit* attacker) override;
+        void EnterEvadeMode() override;
+        void UpdateAI(uint32 const diff) override;
+
+    private:
+        /// Whether its charm info holds the react state `state`; false for a creature with no charm info.
+        bool Reacts(uint32 state) const;
+
+        /// What a creature with no victim does: attack for its controller as its stance says, else follow or stay.
+        void IdleBehaviour(Unit* controller);
+
+        bool m_inCombat;                                    ///< it has started an attack its update has not ended
+};
+
+#endif

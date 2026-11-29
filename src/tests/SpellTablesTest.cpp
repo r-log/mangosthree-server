@@ -2093,6 +2093,36 @@ TEST(SpellTables_TheFiveDemonSpellsAreTheOnlyOnesThatStartOnAutocast)
     CHECK_EQ(rows, uint32(5));
 }
 
+TEST(SpellTables_EnslaveDemonIsTheOnlyCharmWhoseCreatureRunsThePetBarsAI)
+{
+    // Enslave Demon 1098.
+    CHECK(Spells::CharmRunsPetAI(1098));
+
+    // Mind Control 605 and 21835 (the charm of scenario 938) keep the creature's own AI, as do the
+    // warlock's Seduction 6358 and Fear 5782, the ids beside 1098 and ids no table holds.
+    for (uint32 spellId : { 605u, 21835u, 6358u, 5782u, 1097u, 1099u, 12345u, 0u })
+    {
+        CHECK(!Spells::CharmRunsPetAI(spellId));
+    }
+
+    // The table holds exactly its one row.
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 100000; ++spellId)
+    {
+        if (Spells::CharmRunsPetAI(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(1));
+
+    // The table by index: its one charm, then none; and each one it lists runs the pet bar's AI.
+    CHECK_EQ(Spells::PetBarCharmAt(0), uint32(1098));
+    CHECK_EQ(Spells::PetBarCharmAt(1), uint32(0));
+    CHECK_EQ(Spells::PetBarCharmAt(100), uint32(0));
+    CHECK(Spells::CharmRunsPetAI(Spells::PetBarCharmAt(0)));
+}
+
 TEST(SpellTables_AFamilyLearnsASkillLineSpellWithTheFourPassiveBitsOrANamedScalingPassive)
 {
     uint32 const ability = 0x10;
