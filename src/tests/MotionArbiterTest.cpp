@@ -1531,6 +1531,31 @@ TEST(MotionArbiter_Block_ATemplateRootHoldsTheConfuseAndTheFearAndOutlivesDeath)
     CHECK(!m.Inhibited(Inhibition::Rooted));
 }
 
+TEST(MotionArbiter_Block_ATemplateRootLetsTheHomeRunEndAndAnyOtherRootPausesIt)
+{
+    // An evading dummy's Home run: its template root alone does not pause it, so it arrives where the dummy stands
+    // and the evade ends; a root of any other source beside it still pauses Home, and every other run stays held.
+    const uint64 TEMPLATE_SRC = InhibitSource(SourceDomain::Template, 4);
+    Arbiter m;
+    m.InstallDefault(Kind::Idle);
+    m.Inhibit(Inhibition::Rooted, TEMPLATE_SRC);
+    CHECK(!m.Evaluate(Kind::Point).ticks);
+    CHECK(!m.Evaluate(Kind::Chase).mayMove);
+    CHECK(m.Evaluate(Kind::Home).ticks);
+
+    m.Request(Req(Kind::Home));
+    CHECK_EQ(SelectedKind(m), K(Kind::Home));
+    CHECK(m.Evaluate().ticks);
+    CHECK(m.Evaluate().mayMove);
+    CHECK(m.Inhibited(Inhibition::Rooted));                 // the creature stays rooted all along
+    CHECK_EQ(int(m.Reasons() & ReasonRooted), int(ReasonRooted));
+
+    m.Inhibit(Inhibition::Rooted, ROOT_SRC);                // an aura's root beside the template's
+    CHECK(!m.Evaluate().ticks);
+    m.Uninhibit(Inhibition::Rooted, ROOT_SRC);
+    CHECK(m.Evaluate().ticks);
+}
+
 TEST(MotionArbiter_Block_AFinishedPausedEntryFreesTheBlockForTheNext)
 {
     Arbiter m;

@@ -140,6 +140,23 @@ TEST(MotionMobility_DropDomainReleasesOnlyThatDomain)
     CHECK(m.Sources(Inhibition::Rooted)[0] == seat);
 }
 
+TEST(MotionMobility_HeldOnlyByOneDomain)
+{
+    // True only while the reason holds and every source of it is of that domain.
+    Mobility m;
+    const uint64 templateRoot = InhibitSource(SourceDomain::Template, 4);
+    const uint64 aura = InhibitSource(SourceDomain::Aura, 1, 339);
+    CHECK(!m.HeldOnlyBy(Inhibition::Rooted, SourceDomain::Template));
+    m.Inhibit(Inhibition::Rooted, templateRoot);
+    CHECK(m.HeldOnlyBy(Inhibition::Rooted, SourceDomain::Template));
+    CHECK(!m.HeldOnlyBy(Inhibition::Rooted, SourceDomain::Aura));
+    CHECK(!m.HeldOnlyBy(Inhibition::Stunned, SourceDomain::Template));
+    m.Inhibit(Inhibition::Rooted, aura);
+    CHECK(!m.HeldOnlyBy(Inhibition::Rooted, SourceDomain::Template));
+    m.Uninhibit(Inhibition::Rooted, aura);
+    CHECK(m.HeldOnlyBy(Inhibition::Rooted, SourceDomain::Template));
+}
+
 TEST(MotionMobility_SourcesAndNames)
 {
     // The domain sits in the top nibble; a ControlClaim-shaped aura identity (spell << 40)
