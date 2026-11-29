@@ -716,6 +716,12 @@ struct AfterCastContext
     /// The caster casts `spellId` at `to`, triggered, with this cast's spell as the trigger and no triggering aura.
     /// `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
     void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+    /// Starts a cooldown of `ms` on the cast's spell in the caster's store and tells his client (the cooldown packet
+    /// Player::ProhibitSpellSchool sends, the spell and `ms`), replacing a cooldown the spell holds. The store keeps
+    /// whole seconds, as a cast's own cooldown does: it ends `ms` / 1000 seconds on, so a time under a second is told
+    /// to the client and kept by no store. Nothing for a caster that is not a player (a creature, a pet, a unit
+    /// another player has charmed) and nothing for an `ms` of 0. Its body sits in SpellScriptHooks.cpp.
+    void StartCooldown(uint32 ms);
 
     Unit& caster;                                   ///< the caster
     SpellEntry const& spell;                        ///< the spell cast

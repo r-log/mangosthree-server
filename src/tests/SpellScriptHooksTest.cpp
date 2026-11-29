@@ -25,12 +25,13 @@
 
 /// Tests of the spell script hooks: their keys, a body per hook on a fresh registry, the dummy-effect context's cast
 /// target and script word, the target context's cast target, the after-hit context's search around a unit in no world,
-/// its cast through an aura the caster lacks and its Immune notice, the after-cast context's count and point, the
-/// cooldown store's cut of a running cooldown and the proc context's through its owner's cut sink, the aura handle's
-/// reads, its cut of a holder's time, its removal of one effect, its stack count and the stack cap ModStackAmount holds
-/// a holder to, RegisterRanks, the holder's script words, the holder copy's answer for a unit holding none and the
-/// period, tick time, duration and amount a copy keeps, the low-health multiplier a script query answers from the
-/// caster's class-script auras, and the game table, whose only hook rows are the class scripts'.
+/// its cast through an aura the caster lacks and its Immune notice, the after-cast context's count and point and its
+/// cooldown start for a caster that is no player, the cooldown store's cut of a running cooldown and the proc context's
+/// through its owner's cut sink, the aura handle's reads, its cut of a holder's time, its removal of one effect, its
+/// stack count and the stack cap ModStackAmount holds a holder to, RegisterRanks, the holder's script words, the holder
+/// copy's answer for a unit holding none and the period, tick time, duration and amount a copy keeps, the low-health
+/// multiplier a script query answers from the caster's class-script auras, and the game table, whose only hook rows are
+/// the class scripts'.
 ///
 /// The contexts are built on bare Creatures (update fields allocated; no map, template or AI) and a hand-made
 /// Spell.dbc row that is not in the spell store. A bare creature is in no world, so each context's owner check
@@ -55,6 +56,7 @@
 #include "SpellHandlerGolden.h"
 #include "spells/SpellScriptHooks.h"
 #include "combat/CombatNotices.h"
+#include "entities/WorldObjectNotices.h"
 #include "spells/SpellScriptQueries.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/Spell.h"
@@ -1994,4 +1996,36 @@ TEST(SpellScriptHooks_APeriodicTickContextWithNoCasterCastsNothingAtAPoint)
     orphan.CastTriggeredAt(1.0f, 2.0f, 3.0f, kOtherSpell);
     CHECK_EQ(tick, uint32(100));
     CHECK(target.GetSpellAuraHolderMap().empty());
+}
+
+namespace
+{
+    // Notices that count the cooldown packets they are told, in place of the session's.
+    class CooldownNotices : public WorldObjectNotices
+    {
+        public:
+            void SpellCooldownsTold(Player const& /*player*/, ObjectGuid /*unit*/, uint8 /*flags*/,
+                                    std::vector<SpellCooldownTime> const& /*cooldowns*/) override
+            {
+                ++told;
+            }
+
+            uint32 told = 0;
+    };
+}
+
+TEST(SpellScriptHooks_AnAfterCastContextStartsNoCooldownForACasterThatIsNotAPlayer)
+{
+    BareCreature caster;
+    SpellEntry const& spell = HookSpell();
+    AfterCastContext ctx(caster, spell, 0, NULL, false, 0.0f, 0.0f, 0.0f, 0);
+
+    // A creature has no cooldown store and no client: a time, and none, start nothing and tell nothing.
+    CooldownNotices notices;
+    WorldObjectNotices* previous = WorldObjectNotices::Install(&notices);
+    ctx.StartCooldown(5000);
+    ctx.StartCooldown(0);
+    WorldObjectNotices::Install(previous);
+    CHECK_EQ(notices.told, uint32(0));
+    CHECK(caster.GetSpellAuraHolderMap().empty());
 }
