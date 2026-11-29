@@ -27,12 +27,14 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
+#include "entities/WorldObjectNotices.h"
 #include "DBCStores.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "CellImpl.h"
 
 #include <ctime>
+#include <vector>
 
 namespace
 {
@@ -310,6 +312,30 @@ void AfterCastContext::CastTriggeredAt(float x, float y, float z, uint32 spellId
 void AfterCastContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
 {
     CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(), &spell);
+}
+
+void AfterCastContext::StartCooldown(uint32 ms)
+{
+    if (!ms)
+    {
+        return;
+    }
+
+    // the player the caster is: a creature, a pet and a unit another player has charmed are not, whatever player owns
+    // or controls them
+    Player* player = caster.GetCharmerOrOwnerPlayerOrPlayerItself();
+    if (!player || player != &caster)
+    {
+        return;
+    }
+
+    time_t const now = time(NULL);
+    player->GetSpellCooldownMgr().AddSpellCooldown(spell.ID, 0, now + time_t(ms / IN_MILLISECONDS));
+
+    SpellCooldownTime cooldown;
+    cooldown.spellId = spell.ID;
+    cooldown.remainingMs = ms;
+    sWorldObjectNotices.SpellCooldownsTold(*player, caster.GetObjectGuid(), 0x0, std::vector<SpellCooldownTime>(1, cooldown));
 }
 
 void CastStartContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
