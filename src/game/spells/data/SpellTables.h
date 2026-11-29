@@ -233,6 +233,14 @@ namespace Spells
     /// GetSpellSpecific answers SPELL_BANE for these and SPELL_CURSE for every other warlock spell of the curse type, so a
     /// warlock holds one of each on a target.
     bool IsWarlockBane(uint32 spellId);
+
+    /// Whether a demon's `spellId` starts with its autocast on when no saved state names one: Shadow Bite (54049), Spell
+    /// Lock (19647), Torment (3716), Blood Pact (6307) and Fel Intelligence (54424). The rule the other pet spells
+    /// follow (PetSpellAutocastDefault: harmful, damaging, no cooldown) leaves all five off, for Shadow Bite, Spell Lock
+    /// and Torment carry a cooldown and Blood Pact and Fel Intelligence are no damage; the retail 4.3.4 sniff (build
+    /// 15595, 2012-05-28) shows the demons casting Shadow Bite every 6.4 s and Blood Pact and Fel Intelligence on
+    /// themselves, with Spell Lock's casts 24 s apart. Devour Magic (19505) stays off.
+    bool DemonAutocastsByDefault(uint32 spellId);
 }
 
 /// The lockout a haste spell puts on each unit it hastes: Temporal Displacement 80354 for Time Warp 80353, Sated 57724
