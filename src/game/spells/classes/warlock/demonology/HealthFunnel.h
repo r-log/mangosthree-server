@@ -38,7 +38,10 @@
  * took the cost from the spell's power per second, which is 0 in the 4.3.4 data, so the funnel cost him nothing.
  * HealthFunnel.cpp registers one row, the periodic-tick row of 755, which runs on the demon's aura with the warlock as
  * its caster: at each tick of the heal the warlock pays that share of his maximum health, taken with no combat log
- * line, and never his last point of health. The heal is the engine's.
+ * line; a tick that costs all the health he has left kills him, and heals nothing (the only word from the 4.3.4 years
+ * is that the spell can kill its caster). He pays at a full-health demon too, as the text reads.
+ * The cost reads the effect's own value: Improved Health Funnel (18703, 18704: a cost modifier of -10/-20 percent on
+ * the funnel's mask) is not taken yet; the Demonology wave wires it. The heal is the engine's.
  */
 
 namespace Warlock
@@ -47,13 +50,15 @@ namespace Warlock
     uint32 RegisterHealthFunnel(SpellHandlerRegistry& registry);
 
     /// The health a tick costs a warlock who has `health` of `maxHealth`: `percent`, the third effect's value, of the
-    /// maximum, the fraction cut off, held to the health he has less one, so that it never takes his last point; 0 for a
-    /// percent of 0 or less and for a health of 1 or less.
+    /// maximum, the fraction cut off, held to the health he has; a cost equal to his health is the one that kills him.
+    /// 0 for a percent of 0 or less.
     uint32 HealthFunnelCost(uint32 health, uint32 maxHealth, int32 percent);
 
-    /// The tick on `warlock`, with the percent of Health Funnel's third effect (1): the cost HealthFunnelCost reckons
-    /// from his health and maximum health is taken from his health, with no log line. Answers the health taken.
-    uint32 HealthFunnelPay(Unit& warlock, int32 percent);
+    /// The tick on `warlock`, with the percent of Health Funnel's third effect (1) and the funnel's row `spell`: the
+    /// cost HealthFunnelCost reckons from his health and maximum health is taken from his health, with no log line;
+    /// a cost of all his health is dealt to him as self-damage with the funnel's log line, which kills him. Answers the
+    /// health taken.
+    uint32 HealthFunnelPay(Unit& warlock, SpellEntry const& spell, int32 percent);
 }
 
 #endif

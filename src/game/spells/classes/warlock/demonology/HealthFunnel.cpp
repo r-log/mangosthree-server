@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/demonology/HealthFunnel.h"
 #include "entities/Unit.h"
+#include "spells/data/SpellMgr.h"
 
 namespace
 {
@@ -38,15 +39,20 @@ namespace
     SpellEffectIndex const COST_EFFECT = EFFECT_INDEX_2;
 
     /// 755: a tick of the heal on the demon, whose aura the warlock cast. The warlock pays the cost of the third
-    /// effect's percent (Warlock::HealthFunnelPay); the heal itself is the engine's. Nothing for another effect, a
-    /// dummy tick, an aura with no caster or one that ticks on its own caster.
+    /// effect's percent (Warlock::HealthFunnelPay); the heal itself is the engine's. A tick whose cost killed him heals
+    /// nothing: his death has ended the channel, and the demon's holder, locked while it ticks, is deleted after the
+    /// tick. Nothing for another effect, a dummy tick, an aura with no caster or one that ticks on its own caster.
     SpellHandlerOutcome<void> FunnelTicks(PeriodicTickContext& ctx)
     {
         if (ctx.effIndex != HEAL_EFFECT || ctx.dummy || !ctx.caster || ctx.caster == &ctx.target)
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        Warlock::HealthFunnelPay(*ctx.caster, ctx.spell.CalculateSimpleValue(COST_EFFECT));
+        Warlock::HealthFunnelPay(*ctx.caster, ctx.spell, ctx.spell.CalculateSimpleValue(COST_EFFECT));
+        if (!ctx.caster->IsAlive())
+        {
+            return SpellHandlerOutcome<void>::Return();
+        }
         return SpellHandlerOutcome<void>::Continue();
     }
 }
@@ -58,20 +64,31 @@ uint32 Warlock::RegisterHealthFunnel(SpellHandlerRegistry& registry)
 
 uint32 Warlock::HealthFunnelCost(uint32 health, uint32 maxHealth, int32 percent)
 {
-    if (percent <= 0 || health <= 1)
+    if (percent <= 0)
     {
         return 0;
     }
     uint32 const cost = uint32(uint64(maxHealth) * uint32(percent) / 100);
-    return cost < health ? cost : health - 1;
+    return cost < health ? cost : health;
 }
 
-uint32 Warlock::HealthFunnelPay(Unit& warlock, int32 percent)
+uint32 Warlock::HealthFunnelPay(Unit& warlock, SpellEntry const& spell, int32 percent)
 {
-    uint32 const cost = HealthFunnelCost(warlock.GetHealth(), warlock.GetMaxHealth(), percent);
-    if (cost)
+    uint32 const health = warlock.GetHealth();
+    uint32 const cost = HealthFunnelCost(health, warlock.GetMaxHealth(), percent);
+    if (!cost)
+    {
+        return 0;
+    }
+    if (cost < health)
     {
         warlock.ModifyHealth(-int32(cost));
+        return cost;
     }
+    // The cost takes all the health he has left, and kills him: through the engine's self-damage path (a fall's), so
+    // that the death is a real one (his death state, the channel ended, the demon dismissed), with the funnel's line.
+    SpellSchoolMask const school = GetSpellSchoolMask(&spell);
+    warlock.SendSpellNonMeleeDamageLog(&warlock, spell.ID, cost, school, 0, 0, false, 0, false);
+    warlock.DealDamage(&warlock, cost, NULL, SELF_DAMAGE, school, NULL, false);
     return cost;
 }

@@ -243,12 +243,12 @@ TEST(WarlockDemonAbilities_TheFiveDemonSpellsStartOnAutocastAndEveryOtherStartsA
     }
 }
 
-TEST(WarlockDemonAbilities_TheDamageOverTimeIdsAreTheTenWarlockSpellsInOrder)
+TEST(WarlockDemonAbilities_TheDamageOverTimeIdsAreTheElevenWarlockEffectsInOrder)
 {
     // Corruption, Immolate, Bane of Doom, Drain Life, Bane of Agony, Drain Soul, Seed of Corruption, Unstable
     // Affliction, Shadowflame and Drain Life under Soulburn: the player spells of the client's data of the warlock's
-    // skill lines with a periodic damage effect at their target.
-    uint32 const expected[] = { 172, 348, 603, 689, 980, 1120, 27243, 30108, 47960, 89420 };
+    // skill lines with a periodic damage effect at their target; and Burning Embers, Soul Fire's talent effect.
+    uint32 const expected[] = { 172, 348, 603, 689, 980, 1120, 27243, 30108, 47960, 85421, 89420 };
     std::size_t const count = Warlock::OwnDamageOverTimeIdCount();
     CHECK_EQ(count, sizeof(expected) / sizeof(expected[0]));
     uint32 const* ids = Warlock::OwnDamageOverTimeIds();

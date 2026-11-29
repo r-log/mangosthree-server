@@ -50,6 +50,7 @@ namespace
         27243,  // Seed of Corruption
         30108,  // Unstable Affliction
         47960,  // Shadowflame
+        85421,  // Burning Embers (Soul Fire's talent effect: no family or skill line)
         89420,  // Drain Life under Soulburn
     };
 

@@ -60,8 +60,10 @@ namespace Warlock
     /// The warlock spells whose holders count as damage over time effects for Shadow Bite, each a spell of the client's
     /// data of the warlock's skill lines with a periodic damage effect on its target, by spell id, ascending: Corruption
     /// (172), Immolate (348), Bane of Doom (603), Drain Life (689), Bane of Agony (980), Drain Soul (1120), Seed of
-    /// Corruption (27243), Unstable Affliction (30108), Shadowflame (47960) and Drain Life under Soulburn (89420).
-    /// Hellfire and Rain of Fire damage around their caster or a place and put no effect on a target.
+    /// Corruption (27243), Unstable Affliction (30108), Shadowflame (47960) and Drain Life under Soulburn (89420); and
+    /// Burning Embers (85421), Soul Fire's talent effect over time, which has no spell family or skill line in the
+    /// client's data (the 3.3.5 rule counted it too). Hellfire and Rain of Fire damage around their caster or a place
+    /// and put no effect on a target.
     uint32 const* OwnDamageOverTimeIds();
 
     /// How many ids OwnDamageOverTimeIds lists.
