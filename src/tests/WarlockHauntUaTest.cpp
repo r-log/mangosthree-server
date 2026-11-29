@@ -26,7 +26,7 @@
 /// Tests of the warlock's Haunt and Unstable Affliction files: affliction/Haunt.cpp and affliction/UnstableAffliction.cpp:
 /// the rows they register, in the game's table and the golden too; the soul's heal (what the hit dealt plus what was
 /// absorbed of it) and the backlash (twice nine ticks plus 1.8 times the spell power) as numbers; the word a Haunt hit
-/// leaves in its holder; the crit-chance row of the backlash; the removals that cast nothing; and the engine's legacy
+/// leaves in its holder; the creatures' backlash; the removals that cast nothing; and the engine's legacy
 /// cases, which the two files replace, gone from their files. Rows run on bare Creatures (update fields allocated; no
 /// world, map, template or AI) wherever they cast nothing. A row that casts the heal or the backlash needs a world:
 /// scenarios 1325 and 1326 record them in play.
