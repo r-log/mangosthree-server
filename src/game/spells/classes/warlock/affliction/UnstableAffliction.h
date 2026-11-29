@@ -35,15 +35,14 @@
  * The client's text reads "if the Unstable Affliction is dispelled it will cause $*9;s2 damage to the dispeller and
  * silence them for $31117d": nine times the periodic effect's value (223 at level 85 with no spell power), and a
  * silence of 4 s (31117's second effect, which the spell keeps). The 4.1.0 notes double that damage and say the
- * backlash benefits from Shadow Mastery and can no longer be critical, and a post of 2011-05-04 says the spell power
- * still counts, at about half its size after 4.1, which is the coefficient 0.2 of the periodic effect's second row
- * (30108, effect 1), against 0.4 afterwards. The whole backlash is
+ * backlash benefits from Shadow Mastery and can no longer be critical. The spell power share is the coefficient of the
+ * periodic effect's second row (30108, effect 1), 0.2, taken nine times over. The whole backlash is
  *
  *     2 x 9 x (the periodic effect's value) + 9 x 0.2 x (the warlock's spell power)
  *
  * which is 4,014 + 1.8 x his spell power at level 85, and the cast takes his Shadow Mastery on top, as every Shadow
  * spell he casts does. No spell was dispelled in the retail 4.3.4 sniff (build 15595, 2012-05-28), so the figure rests
- * on the client's text, the notes and the post.
+ * on the client's text and the notes.
  *
  * UnstableAffliction.cpp registers three rows. The aura-apply row of 30108 keeps the whole backlash in the script
  * word of the holder's periodic effect (Warlock::UnstableAfflictionBacklash of the value the effect has at the
