@@ -42,6 +42,7 @@
 #include "ProgressBar.h"
 #include "SharedDefines.h"
 #include "spells/data/SpellAuraDefines.h"
+#include "spells/data/SpellTables.h"
 #include "ObjectGuid.h"
 
 #include "DBCfmt.h"
@@ -813,8 +814,10 @@ void LoadDBCStores(const std::string& dataPath)
             continue;
         }
 
+        // a family passive holds the four attribute bits, or is one of the warlock demons' scaling passives, which lack
+        // the ability bit (Spells::LearnedAsFamilyPassive)
         SpellEntry const* spellInfo = sSpellStore.LookupEntry(skillLine->Spell);
-        if (spellInfo && (spellInfo->Attributes & (SPELL_ATTR_ABILITY | SPELL_ATTR_PASSIVE | SPELL_ATTR_UNK7 | SPELL_ATTR_UNK8)) == (SPELL_ATTR_ABILITY | SPELL_ATTR_PASSIVE | SPELL_ATTR_UNK7 | SPELL_ATTR_UNK8))
+        if (spellInfo && Spells::LearnedAsFamilyPassive(spellInfo->Attributes, spellInfo->ID))
         {
             for (unsigned int i = 1; i < sCreatureFamilyStore.GetNumRows(); ++i)
             {

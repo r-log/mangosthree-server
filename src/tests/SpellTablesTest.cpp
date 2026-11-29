@@ -1952,6 +1952,67 @@ TEST(SpellTables_ShadowformAndItsTwoLooksAreTheOnlyPairsOfTheLookTable)
     CHECK(!Spells::IsShadowformWithItsLook(49868, 107903));
 }
 
+TEST(SpellTables_TheSixWarlockPetScalingPassivesAreTheOnlyPetScalingPassives)
+{
+    for (uint32 spellId : { 34947u, 34956u, 34957u, 34958u, 61013u, 89953u })
+    {
+        CHECK(Spells::PetScalingPassive(spellId));
+    }
+
+    // The scaling passives of the hunter's pet (34902), the death knight's ghoul (54566) and the mage's elemental
+    // (89764), Kindred Spirits (88680), the demons' two shared passives (35695, 35697), Glyph of Voidwalker (56247),
+    // the ids beside the six and an id no table holds are no warlock scaling passive.
+    for (uint32 spellId : { 34902u, 54566u, 89764u, 88680u, 35695u, 35697u, 56247u, 34946u, 34948u, 34955u, 34959u,
+                            61012u, 61014u, 89952u, 89954u, 12345u, 0u })
+    {
+        CHECK(!Spells::PetScalingPassive(spellId));
+    }
+
+    // The table holds exactly its six rows.
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::PetScalingPassive(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(6));
+}
+
+TEST(SpellTables_AFamilyLearnsASkillLineSpellWithTheFourPassiveBitsOrANamedScalingPassive)
+{
+    uint32 const ability = 0x10;
+    uint32 const passive = 0x40;
+    uint32 const unk7 = 0x80;
+    uint32 const unk8 = 0x100;
+    uint32 const all = ability | passive | unk7 | unk8;
+
+    // The family passives as they are today: the four bits, whatever else the attributes hold, whichever the spell.
+    CHECK(Spells::LearnedAsFamilyPassive(all, 12345));
+    CHECK(Spells::LearnedAsFamilyPassive(all | 0x10000000, 12345));
+    CHECK(Spells::LearnedAsFamilyPassive(all, 34902));
+
+    // A spell short of any one bit is no passive of a family: a family's own actives (no passive bit), a spell with
+    // three of the four, and the hunter, ghoul and mage scaling passives and Kindred Spirits, which no table names.
+    CHECK(!Spells::LearnedAsFamilyPassive(0, 12345));
+    CHECK(!Spells::LearnedAsFamilyPassive(all & ~ability, 12345));
+    CHECK(!Spells::LearnedAsFamilyPassive(all & ~passive, 12345));
+    CHECK(!Spells::LearnedAsFamilyPassive(all & ~unk7, 12345));
+    CHECK(!Spells::LearnedAsFamilyPassive(all & ~unk8, 12345));
+    CHECK(!Spells::LearnedAsFamilyPassive(0x1c0, 34902));
+    CHECK(!Spells::LearnedAsFamilyPassive(0x1c0, 54566));
+    CHECK(!Spells::LearnedAsFamilyPassive(0x1c0, 89764));
+    CHECK(!Spells::LearnedAsFamilyPassive(0x1c0, 88680));
+
+    // The six warlock scaling passives, whose attributes in the client's data are 0x140 (34947) and 0x1c0 (the other
+    // five), lack the ability bit: the table names them, and takes no other spell of the same attributes.
+    for (uint32 spellId : { 34947u, 34956u, 34957u, 34958u, 61013u, 89953u })
+    {
+        CHECK(Spells::LearnedAsFamilyPassive(spellId == 34947u ? 0x140 : 0x1c0, spellId));
+    }
+}
+
 // Shadowform (15473) and its looks (107903, 107904) stand together. The rows are the client's shapes, built in the
 // stores: priest spells (class set 6, mask 0) of icon 1552, with no effect, which the same-icon rule reads only for a
 // spell modifier that neither the form nor a look holds, beside a third priest aura of that icon, which the generic rule

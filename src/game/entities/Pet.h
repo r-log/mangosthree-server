@@ -286,6 +286,29 @@ class Pet : public Creature
         void UpdateMaxPower(Powers power) override;
         void UpdateAttackPowerAndDamage(bool ranged = false) override;
         void UpdateDamagePhysical(WeaponAttackType attType) override;
+
+        /// Whether the pet is a warlock's demon: a summoned pet whose owner is a warlock player. Such a pet takes its
+        /// health, mana, attack power, spell damage, crit and spell penetration from its owner through the scaling
+        /// passives its family learns (Spells::PetScalingPassive), not from his stamina, intellect and bonus damage.
+        bool IsWarlockDemon() const
+        {
+            Unit const* owner = GetOwner();
+            return getPetType() == SUMMON_PET && owner && owner->GetTypeId() == TYPEID_PLAYER &&
+                   owner->getClass() == CLASS_WARLOCK;
+        }
+        /// A warlock's demon follows its owner: each scaling passive's aura amounts are reckoned again as at its cast
+        /// (the AuraAmount rows of the passive) and the aura that holds a different amount is applied again in place,
+        /// one aura update sent for each such passive; and the demon's cast haste is its owner's, its swing time its
+        /// template's by that haste, as the sniffed demons' are. Nothing for any other pet. Called from Update.
+        void UpdateOwnerScaling();
+        /// The main-hand swing time of a demon whose template swings every `templateTime` ms and whose cast haste is
+        /// `castHaste` (UNIT_MOD_CAST_HASTE, below 1 for haste): the product rounded to the millisecond, as the sniffed
+        /// demons' swing times are (2000 ms at 0.88276 swings every 1766).
+        static uint32 DemonSwingTime(uint32 templateTime, float castHaste)
+        {
+            return uint32(float(templateTime) * castHaste + 0.5f);
+        }
+
         uint32 GetCurrentEquipmentId() const { return m_equipmentId; }
 
         bool CanTakeMoreActiveSpells(uint32 SpellIconID);
