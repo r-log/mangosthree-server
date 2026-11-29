@@ -150,8 +150,9 @@ namespace
     /// casts the free window (92794) at himself, and each swappable spell the buff noted is cast at the Exhale's target
     /// by the caster, triggered: no mana, the spell's whole duration, his stats of the moment, each hit rolled on its
     /// own, no cast time and none of the cast-start rows (a Seed of Corruption Exhaled spends no Soulburn). The engine's
-    /// rules for a target take the new holders as they take any cast: one bane, one Seed or Corruption, and Unstable
-    /// Affliction beside no Immolate. Nothing for a caster whose buff noted nothing or who holds none.
+    /// rules for a target take the new holders as they take any cast: one bane, one Seed or Corruption, Unstable
+    /// Affliction beside no Immolate, and Bane of Doom on one target at a time (an Exhale with the glyph moves it).
+    /// Nothing for a caster whose buff noted nothing or who holds none.
     SpellHandlerOutcome<void> ExhaleBegins(CastStartContext& ctx)
     {
         SpellAuraHolder* const buff = ctx.caster.GetSpellAuraHolder(SWAP_BUFF, ctx.caster.GetObjectGuid());

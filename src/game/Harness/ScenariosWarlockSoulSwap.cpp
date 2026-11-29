@@ -50,8 +50,8 @@ namespace Harness
          * Corruption, Bane of Agony and Unstable Affliction taught to him, no spell power, a crit aura (23434) at -100 put
          * on him by call so that no hit or tick crits, no Fel Armor (which would heal him for part of what he deals), no
          * Dark Intent and no haste (Corruption lasts its 18 s, Bane of Agony its 24 s, Unstable Affliction its 15 s). Two
-         * Camels (level 85), each holding Hit Me (100446) from its spawn so that no cast at it can miss, whoever casts it
-         * (the Camels' own casts of the soul included): A ten yards ahead of him and B eight yards to its side. Every step
+         * Camels (level 85), each holding Hit Me (100446) from its spawn so that no cast at it can miss (the soul, which a
+         * Camel casts at him, cannot miss by its own attribute, SPELL_ATTR_EX3_CANT_MISS): A ten yards ahead of him and B eight yards to its side. Every step
          * is a wait whose act is in ReadOwn, so that a step may last as long as its cast and its flight need. The Soul Swap
          * and the Exhale are his button as his client sends it (CastAsClient): the packet names Soul Swap (86121), the
          * button's own spell, in both, and the cast handler swaps it for Exhale (86213) while he holds the buff (the buff's
