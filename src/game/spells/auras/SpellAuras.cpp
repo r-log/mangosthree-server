@@ -1976,20 +1976,6 @@ void Aura::PeriodicTick()
 
             pCaster->DealDamage(target, pdamage, &cleanDamage, DOT, GetSpellSchoolMask(spellProto), spellProto, true);
 
-            // Drain Soul (chance soul shard)
-            Player* casterPlayer = pCaster->ToPlayer();
-            if (casterPlayer && classOptions && classOptions->SpellClassSet == SPELLFAMILY_WARLOCK && classOptions->SpellClassMask & UI64LIT(0x0000000000004000))
-            {
-                // Only from non-grey units
-                Creature* targetCreature = target->ToCreature();
-                if (roll_chance_i(10) &&                    // 1-2 from drain with final and without glyph, 0-1 from damage
-                        casterPlayer->isHonorOrXPTarget(target) &&
-                        (!targetCreature || casterPlayer->isAllowedToLoot(targetCreature)))
-                {
-                    pCaster->CastSpell(pCaster, 43836, true, NULL, this);
-                }
-            }
-
             break;
         }
         case SPELL_AURA_PERIODIC_LEECH:

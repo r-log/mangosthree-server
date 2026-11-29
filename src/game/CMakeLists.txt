@@ -365,6 +365,15 @@ write_source_file_list(spells/classes/mage/MageScriptFiles.inc.in
     ${CMAKE_CURRENT_BINARY_DIR}/generated/MageScriptFiles.inc
     MAGE_SCRIPT_FILE "^([A-Za-z0-9_]+)\\.cpp$" ${SRC_GRP_SPELLS_CLASSES_MAGE})
 
+# Every .cpp under spells/classes/warlock but Warlock.cpp, <Mechanic>.cpp in the class folder, in a spec folder below it
+# or in pets/, registers its rows through Warlock::Register<Mechanic>, which Warlock.cpp calls from this list (the domain
+# target's generated directory). A mechanic's file name is unique within the class.
+file(GLOB_RECURSE SRC_GRP_SPELLS_CLASSES_WARLOCK spells/classes/warlock/*.cpp)
+list(FILTER SRC_GRP_SPELLS_CLASSES_WARLOCK EXCLUDE REGEX "/warlock/Warlock\\.cpp$")
+write_source_file_list(spells/classes/warlock/WarlockScriptFiles.inc.in
+    ${CMAKE_CURRENT_BINARY_DIR}/generated/WarlockScriptFiles.inc
+    WARLOCK_SCRIPT_FILE "^([A-Za-z0-9_]+)\\.cpp$" ${SRC_GRP_SPELLS_CLASSES_WARLOCK})
+
 add_library(data STATIC
     ${SRC_GRP_DATA}
     ${SRC_GRP_DATA_DBC}

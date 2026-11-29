@@ -1,0 +1,55 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#include "spells/classes/warlock/destruction/Shadowburn.h"
+#include "entities/Unit.h"
+
+namespace
+{
+    /// Shadowburn's marker: the 5 s aura its first effect puts on the target, whose effect 0 holds the 3 shards.
+    uint32 const SHADOWBURN_MARKER[] = { 29341 };
+
+    /// The Soul Shard Energize, an energize of 3 Soul Shards: the data's own grant of the shards the marker names.
+    uint32 const SOUL_SHARD_ENERGIZE = 95810;
+
+    /// 29341: Shadowburn's marker leaves its target. When the target's death took it (a marker that ran out, was
+    /// dispelled or was cancelled is no kill) and the kill yields experience or honor to the player that cast it
+    /// (Warlock::KillPaysAtRemoval), the warlock casts the Soul Shard Energize at himself, triggered, with the marker's
+    /// caster as the original caster (AuraRemoveContext::CastTriggeredFrom). Nothing for any other removal, for a
+    /// marker whose caster is not found and for a caster who is no player. The holder's own boosts run after it.
+    SpellHandlerOutcome<void> ShadowburnMarkerRemoved(AuraRemoveContext& ctx)
+    {
+        if (Warlock::KillPaysAtRemoval(ctx))
+        {
+            ctx.CastTriggeredFrom(*ctx.caster, *ctx.caster, SOUL_SHARD_ENERGIZE);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+}
+
+uint32 Warlock::RegisterShadowburn(SpellHandlerRegistry& registry)
+{
+    return RegisterRanks<AuraRemoveHook>(registry, SHADOWBURN_MARKER, &ShadowburnMarkerRemoved);
+}
