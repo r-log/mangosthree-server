@@ -431,7 +431,7 @@ TEST(WarlockControl_HealthFunnelCostsTheThirdEffectsShareOfHisMaxHealthUpToAllHe
 {
     // The client's number, 1 of the maximum health: a maximum of 1000 costs 10 a tick.
     CHECK_EQ(Warlock::HealthFunnelCost(1000, 1000, 1), uint32(10));
-    CHECK_EQ(Warlock::HealthFunnelCost(500, 100000, 1), uint32(499));
+    CHECK_EQ(Warlock::HealthFunnelCost(500, 100000, 1), uint32(500));
     CHECK_EQ(Warlock::HealthFunnelCost(100000, 100000, 1), uint32(1000));
 
     // The fraction is cut off: a maximum of 199 costs 1, and one of 99 costs nothing.
