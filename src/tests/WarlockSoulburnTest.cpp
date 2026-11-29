@@ -278,13 +278,15 @@ TEST(WarlockSoulburn_TheFilesHoldTheirFourteenRowsInTheGame)
         CHECK(registry.Find<CastStartHook>(spellId) != NULL);
         CHECK(game.Find<CastStartHook>(spellId) == registry.Find<CastStartHook>(spellId));
     }
-    // The five summons share one body, which Soul Fire and Healthstone do not.
+    // The five summons share one body and Healthstone has its own. Soul Fire's body is a copy of the summons' (both
+    // only use Soulburn up), so a release link that folds identical functions (MSVC /OPT:ICF) gives both one address:
+    // the two are not compared.
     for (uint32 spellId : SUMMONS)
     {
         CHECK(registry.Find<CastStartHook>(spellId) == registry.Find<CastStartHook>(SUMMONS[0]));
     }
-    CHECK(registry.Find<CastStartHook>(SOUL_FIRE) != registry.Find<CastStartHook>(SUMMONS[0]));
     CHECK(registry.Find<CastStartHook>(HEALTHSTONE) != registry.Find<CastStartHook>(SOUL_FIRE));
+    CHECK(registry.Find<CastStartHook>(HEALTHSTONE) != registry.Find<CastStartHook>(SUMMONS[0]));
     CHECK(game.Find<EffectValueHook>(HEALTHSTONE) == registry.Find<EffectValueHook>(HEALTHSTONE));
     CHECK(game.Find<AuraAmountHook>(SOULBURN_HEALTH) == registry.Find<AuraAmountHook>(SOULBURN_HEALTH));
     CHECK(game.Find<PeriodicTickHook>(CIRCLE_SUMMON) == registry.Find<PeriodicTickHook>(CIRCLE_SUMMON));
