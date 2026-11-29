@@ -39,6 +39,9 @@ namespace
     /// The Infernal's creature.
     uint32 const INFERNAL_CREATURE = 89;
 
+    /// The Infernal's 4.3.4 Immolation, the aura of creature_template_addon 89.
+    uint32 const INFERNAL_IMMOLATION = 19483;
+
     /// Bane of Doom and Bane of Agony.
     uint32 const BANE_OF_DOOM = 603;
     uint32 const BANE_OF_AGONY = 980;
@@ -60,12 +63,27 @@ namespace
     class InfernalAI : public Warlock::BaneGuardianAI
     {
         public:
-            explicit InfernalAI(Creature* infernal) : BaneGuardianAI(infernal) {}
+            explicit InfernalAI(Creature* infernal) : BaneGuardianAI(infernal), m_started(false) {}
 
             static int Permissible(Creature const* creature)
             {
                 return Warlock::GuardianAIPermit(creature->IsPet(), creature->GetEntry(), INFERNAL_CREATURE);
             }
+
+            /// On its first update the Infernal casts its Immolation at itself, triggered: a Pet takes no
+            /// creature_template_addon (Pet::Create loads none), so the addon's aura reaches only a wild Infernal.
+            void UpdateAI(uint32 const diff) override
+            {
+                if (!m_started && m_creature->IsAlive())
+                {
+                    m_started = true;
+                    m_creature->CastSpell(m_creature, INFERNAL_IMMOLATION, true);
+                }
+                BaneGuardianAI::UpdateAI(diff);
+            }
+
+        private:
+            bool m_started;     ///< the first update has run
     };
 
     /// 1122: Summon Infernal, at the value of each effect: the summon effect's value is the number of guardians it makes
