@@ -180,6 +180,20 @@ TEST(WarlockGuardians_ACastOfSummonInfernalMakesOneInfernal)
     CHECK_EQ(Warlock::InfernalSummonValue(0, 7), 7);
 }
 
+TEST(WarlockGuardians_OnlyAGuardianPetTakesTheGuardianAIs)
+{
+    // PetAI's constructor needs a Pet: the Infernal (89) and the Doomguard (11859) take their AIs as a Pet only. A wild
+    // summon of the entry (Inferno 33679 makes creature 89 a TemporarySummon) keeps the selector's other choices.
+    uint32 const infernal = 89;
+    uint32 const doomguard = 11859;
+    CHECK_EQ(Warlock::GuardianAIPermit(true, infernal, infernal), int(PERMIT_BASE_SPECIAL));
+    CHECK_EQ(Warlock::GuardianAIPermit(true, doomguard, doomguard), int(PERMIT_BASE_SPECIAL));
+    CHECK_EQ(Warlock::GuardianAIPermit(false, infernal, infernal), int(PERMIT_BASE_NO));
+    CHECK_EQ(Warlock::GuardianAIPermit(false, doomguard, doomguard), int(PERMIT_BASE_NO));
+    CHECK_EQ(Warlock::GuardianAIPermit(true, 90, infernal), int(PERMIT_BASE_NO));
+    CHECK_EQ(Warlock::GuardianAIPermit(true, infernal, doomguard), int(PERMIT_BASE_NO));
+}
+
 TEST(WarlockGuardians_TheDoomguardCastsDoomBoltWhenItIsFreeAndTheVictimIsInRange)
 {
     CHECK(Warlock::DoomguardCastsDoomBolt(false, true));

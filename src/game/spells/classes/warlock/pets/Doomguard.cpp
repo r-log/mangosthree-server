@@ -40,7 +40,7 @@ namespace
     char const* const DOOMGUARD_AI = "DoomguardAI";
 
     /// The Doomguard's AI: BaneGuardianAI that casts Doom Bolt at its victim whenever it is not casting.
-    /// PERMIT_BASE_SPECIAL for creature 11859, PERMIT_BASE_NO for any other creature.
+    /// PERMIT_BASE_SPECIAL for a Pet of creature 11859 (Warlock::GuardianAIPermit), PERMIT_BASE_NO for any other creature.
     class DoomguardAI : public Warlock::BaneGuardianAI
     {
         public:
@@ -48,7 +48,7 @@ namespace
 
             static int Permissible(Creature const* creature)
             {
-                return creature->GetEntry() == DOOMGUARD_CREATURE ? PERMIT_BASE_SPECIAL : PERMIT_BASE_NO;
+                return Warlock::GuardianAIPermit(creature->IsPet(), creature->GetEntry(), DOOMGUARD_CREATURE);
             }
 
         protected:

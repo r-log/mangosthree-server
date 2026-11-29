@@ -55,7 +55,8 @@ namespace
         return unit.GetSpellAuraHolder(BANE_OF_AGONY, owner.GetObjectGuid()) || unit.GetSpellAuraHolder(BANE_OF_DOOM, owner.GetObjectGuid());
     }
 
-    /// The Infernal's AI: BaneGuardianAI. PERMIT_BASE_SPECIAL for creature 89, PERMIT_BASE_NO for any other creature.
+    /// The Infernal's AI: BaneGuardianAI. PERMIT_BASE_SPECIAL for a Pet of creature 89 (Warlock::GuardianAIPermit),
+    /// PERMIT_BASE_NO for any other creature.
     class InfernalAI : public Warlock::BaneGuardianAI
     {
         public:
@@ -63,7 +64,7 @@ namespace
 
             static int Permissible(Creature const* creature)
             {
-                return creature->GetEntry() == INFERNAL_CREATURE ? PERMIT_BASE_SPECIAL : PERMIT_BASE_NO;
+                return Warlock::GuardianAIPermit(creature->IsPet(), creature->GetEntry(), INFERNAL_CREATURE);
             }
     };
 
@@ -116,6 +117,11 @@ Warlock::GuardianChoice Warlock::ChooseGuardianTarget(bool hasVictim, bool victi
 int32 Warlock::InfernalSummonValue(uint32 effect, int32 value)
 {
     return effect == SPELL_EFFECT_SUMMON ? INFERNAL_SUMMONS : value;
+}
+
+int Warlock::GuardianAIPermit(bool isPet, uint32 entry, uint32 guardianEntry)
+{
+    return isPet && entry == guardianEntry ? PERMIT_BASE_SPECIAL : PERMIT_BASE_NO;
 }
 
 void Warlock::BaneGuardianAI::UpdateAI(uint32 const diff)

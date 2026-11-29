@@ -88,6 +88,12 @@ namespace Warlock
     /// other effect of 1122 keeps its value.
     int32 InfernalSummonValue(uint32 effect, int32 value);
 
+    /// What a guardian AI answers to the selector for a creature: PERMIT_BASE_SPECIAL when the creature is a Pet
+    /// (`isPet`) of the guardian's entry (`entry` is `guardianEntry`), else PERMIT_BASE_NO. PetAI's constructor needs a
+    /// Pet; a wild summon of the entry (Inferno 33679 makes creature 89 a TemporarySummon, not a Pet) gets the
+    /// selector's "does not fit" line and its factory AI, as on master.
+    int GuardianAIPermit(bool isPet, uint32 entry, uint32 guardianEntry);
+
     /// A pet's AI that attacks as the client's text of the Infernal and the Doomguard says (see the file comment).
     /// The creature is a guardian pet whose owner is the warlock; a guardian with no owner in the world is plain PetAI.
     class BaneGuardianAI : public PetAI
