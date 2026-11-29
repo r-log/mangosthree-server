@@ -25,9 +25,11 @@
 
 /// Tests of the warlock's Life Tap and curse files: affliction/LifeTap.cpp, affliction/BaneOfDoom.cpp,
 /// affliction/CurseOfTheElements.cpp, affliction/CurseOfTongues.cpp and affliction/CurseOfExhaustion.cpp: the rows they
-/// register, in the game's table too; Life Tap's cost and mana and a health too low to pay; the specifics of the ten
-/// curse and bane ids and the one-per-caster rule's answers for them; the three cuts of a curse's time on a player or on
-/// a player's pet, which a creature and a pet of a creature keep out of; Curse of Tongues out of the limit-only
+/// register, in the game's table too; Life Tap's cost and mana, Improved Life Tap's added share, Mana Feed's share for
+/// the demon and a health too low to pay; the specifics of the ten
+/// curse and bane ids and the one-per-caster rule's answers for them; the three cuts of a curse's time that a player's
+/// curse takes on a player or on a player's pet, which a creature, a pet of a creature and a creature's curse keep out
+/// of; Curse of Tongues out of the limit-only
 /// diminishing group; and the roll of Bane of Doom's imp and its rows. Rows run on bare Creatures (update fields
 /// allocated; no world, map, template or AI) wherever they cast nothing. A tap that pays and casts the energize, and a
 /// tick that summons the imp, need a world: scenarios 1314 and 1315 record them in play.
@@ -55,6 +57,8 @@ namespace
 {
     uint32 const LIFE_TAP = 1454;
     uint32 const LIFE_TAP_ENERGIZE = 31818;
+    uint32 const IMPROVED_LIFE_TAP_RANK_2 = 18183;
+    uint32 const MANA_FEED_ENERGIZE = 32553;
     uint32 const GLYPH_OF_LIFE_TAP = 63320;
     uint32 const BANE_OF_DOOM = 603;
     uint32 const EBON_IMP_SUMMON = 18662;
@@ -119,6 +123,12 @@ namespace
             void BeCharmedBy(ObjectGuid guid)
             {
                 SetGuidValue(UNIT_FIELD_CHARMEDBY, guid);
+            }
+
+            // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
+            void HoldAura(uint32 spellId, SpellAuraHolder& holder)
+            {
+                m_auras.AddHolder(spellId, &holder);
             }
     };
 
@@ -343,6 +353,7 @@ TEST(WarlockLifeTapCurses_TheFilesHoldTheirRowsInTheGame)
     // The energize spell, the glyph (a global-cooldown modifier with no row), the other curse and the banes hold none
     // of these rows.
     CHECK(game.Find<DummyEffectHook>(LIFE_TAP_ENERGIZE) == NULL);
+    CHECK(game.Find<DummyEffectHook>(MANA_FEED_ENERGIZE) == NULL);
     CHECK(game.Find<DummyEffectHook>(GLYPH_OF_LIFE_TAP) == NULL);
     CHECK(game.Find<AuraApplyHook>(CURSE_OF_WEAKNESS) == NULL);
     CHECK(game.Find<AuraApplyHook>(BANE_OF_DOOM) == NULL);
@@ -360,6 +371,10 @@ TEST(WarlockLifeTapCurses_LifeTapCostsTheCostEffectsShareOfHisMaxHealthAndGivesT
     CHECK_EQ(Warlock::LifeTapCost(100000, 15), uint32(15000));
     CHECK_EQ(Warlock::LifeTapMana(15000, 120), int32(18000));
 
+    // Improved Life Tap's ranks add 10 and 20 to the 120: 130 and 140 of the cost.
+    CHECK_EQ(Warlock::LifeTapMana(15000, 130), int32(19500));
+    CHECK_EQ(Warlock::LifeTapMana(15000, 140), int32(21000));
+
     // The fraction is cut off at each step: 1005 x 15 / 100 is 150, and 151 x 120 / 100 is 181.
     CHECK_EQ(Warlock::LifeTapCost(1005, 15), uint32(150));
     CHECK_EQ(Warlock::LifeTapMana(151, 120), int32(181));
@@ -376,6 +391,36 @@ TEST(WarlockLifeTapCurses_LifeTapCostsTheCostEffectsShareOfHisMaxHealthAndGivesT
     // largest value of the energize's base points.
     CHECK_EQ(Warlock::LifeTapCost(UINT32_MAX, 15), uint32(644245094));
     CHECK_EQ(Warlock::LifeTapMana(UINT32_MAX, 120), int32(INT32_MAX));
+}
+
+TEST(WarlockLifeTapCurses_ImprovedLifeTapAddsItsAmountToTheManaShare)
+{
+    // The tooltip's $tap1 and $tap2 add the rank's 10 or 20 to the second effect's 120; no talent, or an amount of 0 or
+    // less, leaves the 120.
+    CHECK_EQ(Warlock::LifeTapManaPercent(120, 0), int32(120));
+    CHECK_EQ(Warlock::LifeTapManaPercent(120, 10), int32(130));
+    CHECK_EQ(Warlock::LifeTapManaPercent(120, 20), int32(140));
+    CHECK_EQ(Warlock::LifeTapManaPercent(120, -10), int32(120));
+}
+
+TEST(WarlockLifeTapCurses_ManaFeedGivesTheDemonItsShareOfTheTapsMana)
+{
+    // The share of the mana the tap gave: 30 or 60 percent, the fraction cut off.
+    CHECK_EQ(Warlock::ManaFeedShare(18000, 30), int32(5400));
+    CHECK_EQ(Warlock::ManaFeedShare(21000, 60), int32(12600));
+    CHECK_EQ(Warlock::ManaFeedShare(19500, 30), int32(5850));
+    CHECK_EQ(Warlock::ManaFeedShare(3, 30), int32(0));
+
+    // No talent, a percent or a mana of 0 or less: nothing.
+    CHECK_EQ(Warlock::ManaFeedShare(21000, 0), int32(0));
+    CHECK_EQ(Warlock::ManaFeedShare(21000, -30), int32(0));
+    CHECK_EQ(Warlock::ManaFeedShare(0, 60), int32(0));
+    CHECK_EQ(Warlock::ManaFeedShare(-5, 60), int32(0));
+
+    // The largest mana wraps nowhere: 2147483647 x 60 / 100 is 1288490188, and a share over the largest value is held
+    // to it.
+    CHECK_EQ(Warlock::ManaFeedShare(INT32_MAX, 60), int32(1288490188));
+    CHECK_EQ(Warlock::ManaFeedShare(INT32_MAX, 200), int32(INT32_MAX));
 }
 
 TEST(WarlockLifeTapCurses_LifeTapPaysOnlyFromAHealthAboveTheCost)
@@ -437,6 +482,16 @@ TEST(WarlockLifeTapCurses_LifeTapsRowEndsTheFirstEffectAndPaysNothingFromAHealth
     int32 word = 0;
     DummyEffectContext tooLow(warlock, &warlock, NULL, NULL, row, EFFECT_INDEX_0, value, ObjectGuid(), NULL, word);
     CHECK(SpellHandlerRegistry::Game().Dispatch<DummyEffectHook>(LIFE_TAP, tooLow).IsReturn());
+    CHECK_EQ(warlock.GetHealth(), uint32(100));
+    CHECK_EQ(value, int32(0));
+
+    // The same with Improved Life Tap's second rank held: the share is bigger, the cost the same, so a health under it
+    // pays nothing still.
+    HolderStorage improvedStorage;
+    SpellAuraHolder& improved = EmptyHolder(improvedStorage);
+    warlock.HoldAura(IMPROVED_LIFE_TAP_RANK_2, improved);
+    DummyEffectContext improvedTooLow(warlock, &warlock, NULL, NULL, row, EFFECT_INDEX_0, value, ObjectGuid(), NULL, word);
+    CHECK(SpellHandlerRegistry::Game().Dispatch<DummyEffectHook>(LIFE_TAP, improvedTooLow).IsReturn());
     CHECK_EQ(warlock.GetHealth(), uint32(100));
     CHECK_EQ(value, int32(0));
 
