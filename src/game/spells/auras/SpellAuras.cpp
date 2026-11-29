@@ -1914,22 +1914,6 @@ void Aura::PeriodicTick()
                 pdamage = pdamageReductedArmor;
             }
 
-            // Curse of Agony damage-per-tick calculation
-            if (classOptions && classOptions->SpellClassSet==SPELLFAMILY_WARLOCK && (classOptions->SpellClassMask & UI64LIT(0x0000000000000400)) && spellProto->SpellIconID==544)
-            {
-                // 1..4 ticks, 1/2 from normal tick damage
-                if (GetAuraTicks() <= 4)
-                {
-                    pdamage = pdamage / 2;
-                }
-                // 9..12 ticks, 3/2 from normal tick damage
-                else if (GetAuraTicks() >= 9)
-                {
-                    pdamage += (pdamage + 1) / 2;        // +1 prevent 0.5 damage possible lost at 1..4 ticks
-                }
-                // 5..8 ticks have normal tick damage
-            }
-
             // This method can modify pdamage
             bool isCrit = IsCritFromAbilityAura(pCaster, pdamage);
 
