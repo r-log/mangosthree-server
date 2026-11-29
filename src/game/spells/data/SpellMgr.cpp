@@ -892,6 +892,12 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
         }
         case SPELLFAMILY_WARLOCK:
         {
+            // the banes are warlock spells of the curse type that stand apart from the curses
+            if (Spells::IsWarlockBane(spellInfo->ID))
+            {
+                return SPELL_BANE;
+            }
+
             // only warlock curses have this
             if (spellInfo->GetDispel() == DISPEL_CURSE)
             {
@@ -1020,6 +1026,7 @@ bool IsSingleFromSpellSpecificPerTargetPerCaster(SpellSpecific spellSpec1, Spell
         case SPELL_AURA:
         case SPELL_STING:
         case SPELL_CURSE:
+        case SPELL_BANE:
         case SPELL_ASPECT:
         case SPELL_POSITIVE_SHOUT:
         case SPELL_JUDGEMENT:
@@ -1039,6 +1046,7 @@ bool IsSingleFromSpellSpecificSpellRanksPerTarget(SpellSpecific spellSpec1, Spel
         case SPELL_BLESSING:
         case SPELL_AURA:
         case SPELL_CURSE:
+        case SPELL_BANE:
         case SPELL_ASPECT:
         case SPELL_HAND:
             return spellSpec1 == spellSpec2;
@@ -3531,15 +3539,6 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
             if (spellproto->SpellIconID == 180 || spellproto->SpellIconID == 1721)
             {
                 return DIMINISHING_DISORIENT;
-            }
-            break;
-        }
-        case SPELLFAMILY_WARLOCK:
-        {
-            // Curses/etc
-            if (spellproto->IsFitToFamilyMask(UI64LIT(0x00080000000)))
-            {
-                return DIMINISHING_LIMITONLY;
             }
             break;
         }

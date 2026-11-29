@@ -86,6 +86,7 @@ enum SpellSpecific
     SPELL_DRINK             = 21,
     SPELL_FOOD_AND_DRINK    = 22,
     SPELL_UA_IMMOLATE       = 23,                           // Unstable Affliction and Immolate
+    SPELL_BANE              = 24,                           // Warlock banes (Spells::IsWarlockBane); the other curses are SPELL_CURSE
 };
 
 /**

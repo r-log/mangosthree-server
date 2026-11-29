@@ -226,6 +226,13 @@ namespace Spells
     /// is a passive the family learns: it holds the ability, passive and two further bits (SPELL_ATTR_ABILITY,
     /// SPELL_ATTR_PASSIVE, SPELL_ATTR_UNK7 and SPELL_ATTR_UNK8) the family passives hold, or PetScalingPassive names it.
     bool LearnedAsFamilyPassive(uint32 attributes, uint32 spellId);
+
+    /// Whether `spellId` is one of the warlock's banes: Bane of Doom (603), Bane of Agony (980) and Bane of Havoc (80240).
+    /// The client's data gives the banes and the curses one dispel type (curse) and one family, and the text of each
+    /// tells the two apart ("Only one Bane per Warlock can be active on any one target", "Only one Curse per Warlock"):
+    /// GetSpellSpecific answers SPELL_BANE for these and SPELL_CURSE for every other warlock spell of the curse type, so a
+    /// warlock holds one of each on a target.
+    bool IsWarlockBane(uint32 spellId);
 }
 
 /// The lockout a haste spell puts on each unit it hastes: Temporal Displacement 80354 for Time Warp 80353, Sated 57724

@@ -1165,6 +1165,24 @@ bool Spells::LearnedAsFamilyPassive(uint32 attributes, uint32 spellId)
 
 namespace
 {
+    /// The warlock's banes, which the client's data types as curses.
+    constexpr uint32 WARLOCK_BANES[] =
+    {
+        603,    // Bane of Doom
+        980,    // Bane of Agony
+        80240,  // Bane of Havoc
+    };
+
+    static_assert(SortedBySpellId(WARLOCK_BANES), "warlock bane ids are sorted, each once");
+}
+
+bool Spells::IsWarlockBane(uint32 spellId)
+{
+    return Holds(WARLOCK_BANES, spellId);
+}
+
+namespace
+{
     /// The haste spells that put a lockout on each unit they haste, and that lockout, whose holder none of the four
     /// hastes ("Cannot benefit from Time Warp or other similar effects.").
     constexpr SpellAnswer LUST_LOCKOUTS[] =

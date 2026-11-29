@@ -514,7 +514,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric63305(DummyA
     ctx.triggered_spell_id = 64039;
     ctx.basepoints[EFFECT_INDEX_0] = ctx.damage;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Glyph of Life Tap
 }
 
 /// 58914: absent from the client's spell data: removes one stack of the owner's 34027; with more than one stack, the
@@ -534,14 +533,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric58914(DummyA
     }
     return DummyAuraProcGeneric63305(ctx);
 // Grim Reprisal
-}
-
-/// 63320: Glyph of Life Tap: triggers 63321
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric63320(DummyAuraProcContext& ctx)
-{
-    ctx.triggered_spell_id = 63321;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Retaliation
 }
 
 /// 65932: Retaliation: triggers 65934
@@ -2424,7 +2415,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 57989, &DummyAuraProcGeneric57989 },
         { 58914, &DummyAuraProcGeneric58914 },
         { 63305, &DummyAuraProcGeneric63305 },
-        { 63320, &DummyAuraProcGeneric63320 },
         { 65932, &DummyAuraProcGeneric65932 },
         { 66063, &DummyAuraProcGeneric66063 },
         { 66725, &DummyAuraProcGeneric66725 },
