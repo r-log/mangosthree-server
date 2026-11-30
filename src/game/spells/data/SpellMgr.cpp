@@ -2770,6 +2770,13 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         return false;
     }
 
+    // Jinx's secondary curse (85547, 86105) and the cost aura of a Curse of Weakness under Jinx (85539 to 85542) share an
+    // icon and stand together on one unit
+    if (Spells::IsJinxSecondaryWithACostAura(spellId_1, spellId_2) || Spells::IsJinxSecondaryWithACostAura(spellId_2, spellId_1))
+    {
+        return false;
+    }
+
     // more generic checks
     if (spellInfo_1->SpellIconID == spellInfo_2->SpellIconID &&
         spellInfo_1->SpellIconID != 0 && spellInfo_2->SpellIconID != 0)
