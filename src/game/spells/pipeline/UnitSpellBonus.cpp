@@ -404,10 +404,16 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
     SpellHandlerRegistry::Game().Dispatch<DamageDoneHook>(spellProto->ID, damageDoneCtx);
 
     // the rows of the caster's dummy auras, each keyed by its aura's spell: a talent that changes the damage of the
-    // spells it covers
+    // spells it covers; a dummy aura of the spell itself (another caster's Bane of Agony, Seed or Haunt on him) is
+    // skipped, its row having run above
     AuraList const& doneDummies = GetAurasByType(SPELL_AURA_DUMMY);
     for (AuraList::const_iterator i = doneDummies.begin(); i != doneDummies.end(); ++i)
     {
+        if ((*i)->GetId() == spellProto->ID)
+        {
+            continue;
+        }
+
         SpellHandler<DamageDoneHook>::Function const done =
             SpellHandlerRegistry::Game().Find<DamageDoneHook>((*i)->GetId());
         if (done)
