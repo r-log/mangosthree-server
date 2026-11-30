@@ -55,7 +55,8 @@ namespace Harness
          * him, B and C eight yards to either side of A, so that both are inside the detonation's radius (15 yards, the
          * client's 27285 effect 0). Every step is a wait whose act is in ReadOwn, so that a step may last as long as its
          * cast and its flight need. A Seed of his lands about 2.4 s after its cast call (2 s and the flight of 10 yards at 28
-         * yards a second), a Shadow Bolt about 2.2 s (1.7 s and the flight at 20 yards a second): at 3000 spell power one
+         * yards a second), a Shadow Bolt about 3.5 s (its cast is 3 s at level 85: the client's 1.7 s is its base, which
+         * lengthens with the caster's level; and the flight at 20 yards a second): at 3000 spell power one
          * Shadow Bolt takes more than the Seed's threshold (the aura's own amount, read at the landing), and the Seed's own
          * ticks (3 s apart from its landing) cannot take it alone before the Shadow Bolt lands, so the Shadow Bolt is the
          * hit that detonates the Seed whichever of the two lands first.
@@ -230,9 +231,9 @@ namespace Harness
          *  1. at 0.3 s: Soulburn (3 shards to 2); read 0.3 s after;                                 the step lasts 1 s;
          *  2. at 1.3 s: the Seed at A (a cast of 2 s), Soulburn up; read 0.3 s after the cast call;  the step lasts 3.2 s;
          *  3. at 4.5 s: the Seed has landed (its holder and its mark read, its threshold read), the Camel's health set to
-         *     its maximum by call, then Shadow Bolt at A (1.7 s and the flight), whose hit takes the Seed over its
-         *     threshold;                                                                              the step lasts 3.2 s;
-         *  4. at 7.7 s: the Seed gone, the mark, the shards, the Corruptions and the detonation's damage logs (which
+         *     its maximum by call, then Shadow Bolt at A (3 s and the flight), whose hit takes the Seed over its
+         *     threshold;                                                                              the step lasts 4.5 s;
+         *  4. at 9.0 s: the Seed gone, the mark, the shards, the Corruptions and the detonation's damage logs (which
          *     fell in step 3's windows) read, 1 s before the end.
          *
          * `soulburnseed=cast=<1 when he holds Soulburn>/<1 when he holds 93313>/<his shards>` read 0.3 s after the Seed's
@@ -359,7 +360,7 @@ namespace Harness
         private:
             static constexpr uint32 kSoulburnMs = 1000;         ///< Soulburn at 0.3 s, no cast time
             static constexpr uint32 kSeedMs = 3200;             ///< the Seed at 1.3 s: 2 s and the flight, landed by 4.5 s
-            static constexpr uint32 kLandedMs = 3200;           ///< the Shadow Bolt at 4.5 s: 1.7 s and the flight, landed by 7.7 s
+            static constexpr uint32 kLandedMs = 4500;           ///< the Shadow Bolt at 4.5 s: 3 s and the flight, landed by 9.0 s
             static constexpr uint32 kEndMs = 1000;              ///< the Corruptions' first tick comes about 3 s after the detonation, after the end
             static constexpr size_t kSteps = 4;
             static constexpr uint32 kSoulburnStep = 0;
@@ -377,12 +378,12 @@ namespace Harness
          *  2. at 1.3 s: the first Seed at A, Soulburn up;                                              the step lasts 3.2 s;
          *  3. at 4.5 s: the first Seed has landed (read), then the second Seed at A, with Soulburn gone; the step lasts 3.2 s;
          *  4. at 7.7 s: the second Seed has landed and replaced the first (its time left read, the mark still held, the
-         *     shards still 2), then Shadow Bolt at A, A's health set to its maximum by call first;      the step lasts 3 s;
-         *  5. at 10.7 s: the second Seed's detonation read (the mark gone, the shards, the Corruptions, the damage logs);
+         *     shards still 2), then Shadow Bolt at A, A's health set to its maximum by call first;    the step lasts 4.5 s;
+         *  5. at 12.2 s: the second Seed's detonation read (the mark gone, the shards, the Corruptions, the damage logs);
          *     then, as setup: his Corruption taken off A, B and C by call, his shards set to 2 by call, a third Seed at A,
          *     plain, no mark;                                                                           the step lasts 3.2 s;
-         *  6. at 13.9 s: the third Seed has landed (read), then Shadow Bolt at A;                      the step lasts 3 s;
-         *  7. at 16.9 s: the third Seed's detonation read, 1 s before the end.
+         *  6. at 15.4 s: the third Seed has landed (read), then Shadow Bolt at A;                    the step lasts 4.5 s;
+         *  7. at 19.9 s: the third Seed's detonation read, 1 s before the end.
          *
          * `seedoverwritten=first=<1 when he holds 93313>/<his shards>` at step 3's act, `second=<1 when he holds 93313>/<the
          * Seed's time left on A, to the nearest second>/<his shards>` at step 4's act, `after=<damage logs of 27285 in step
@@ -542,9 +543,9 @@ namespace Harness
             static constexpr uint32 kSoulburnMs = 1000;         ///< Soulburn at 0.3 s
             static constexpr uint32 kFirstMs = 3200;            ///< the first Seed at 1.3 s, landed by 4.5 s
             static constexpr uint32 kSecondMs = 3200;           ///< the second Seed at 4.5 s, landed by 7.7 s
-            static constexpr uint32 kBoltMs = 3000;             ///< the Shadow Bolt at 7.7 s, landed by 10.7 s
-            static constexpr uint32 kThirdMs = 3200;            ///< the third Seed at 10.7 s, landed by 13.9 s
-            static constexpr uint32 kPlainBoltMs = 3000;        ///< the Shadow Bolt at 13.9 s, landed by 16.9 s
+            static constexpr uint32 kBoltMs = 4500;             ///< the Shadow Bolt at 7.7 s (3 s and the flight), landed by 12.2 s
+            static constexpr uint32 kThirdMs = 3200;            ///< the third Seed at 12.2 s, landed by 15.4 s
+            static constexpr uint32 kPlainBoltMs = 4500;        ///< the Shadow Bolt at 15.4 s, landed by 19.9 s
             static constexpr uint32 kEndMs = 1000;
             static constexpr size_t kSteps = 7;
             static constexpr uint32 kSoulburnStep = 0;

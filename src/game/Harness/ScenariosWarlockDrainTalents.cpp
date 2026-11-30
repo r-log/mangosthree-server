@@ -246,16 +246,16 @@ namespace Harness
          * spell power part. A Corruption ticks the same amount every tick, so the two Corruptions are compared with each
          * other. Steps, each a wait whose act is named:
          *  1. at 0.3 s: the multiplier read at A's full health, then A's health to 30% by call and Shadow Bolt at A;
-         *     the step lasts 3.5 s, the hit in it (a cast of 1.7 s and the flight; A, out of combat until a hit, regains a
-         *     third of its health at the 2.2 s pulse, so the hit lands at about 63% and is unraised on both; the 30%
-         *     reading is the by-call multiplier's);
-         *  2. at 3.8 s: A's health to 25% by call and Shadow Bolt at A; the step lasts 3.5 s;
-         *  3. at 7.3 s: A's health to 30% by call and Corruption at A, which lands at once; the step lasts 1 s;
-         *  4. at 8.3 s: A's health to 20% by call; the step lasts 6.5 s, which holds the first two ticks of A's Corruption
-         *     (about 10.4 s and 13.4 s);
-         *  5. at 14.8 s: A's Corruption taken off by call, B's health to 20% by call and Corruption at B; the step lasts 7 s,
-         *     which holds its first two ticks (about 17.9 s and 20.9 s);
-         *  6. at 21.8 s: nothing done; the step marks the end.
+         *     the step lasts 4.5 s, the hit in it (a cast of 3 s at level 85, the client's 1.7 s base lengthened with the
+         *     caster's level, and the flight; A, out of combat until a hit, regains a third of its health at the 2.2 s
+         *     pulse, so the hit lands at about 63% and is unraised on both; the 30% reading is the by-call multiplier's);
+         *  2. at 4.8 s: A's health to 25% by call and Shadow Bolt at A; the step lasts 4.5 s;
+         *  3. at 9.3 s: A's health to 30% by call and Corruption at A, which lands at once; the step lasts 1 s;
+         *  4. at 10.3 s: A's health to 20% by call; the step lasts 6.5 s, which holds the first two ticks of A's
+         *     Corruption (about 12.4 s and 15.4 s);
+         *  5. at 16.8 s: A's Corruption taken off by call, B's health to 20% by call and Corruption at B; the step lasts 7 s,
+         *     which holds its first two ticks (about 19.9 s and 22.9 s);
+         *  6. at 23.8 s: nothing done; the step marks the end.
          *
          * `deathsembrace=bolt=<the hit at 30%>/<the hit at 25%>,mult=<the multiplier at 30%>/<at 25%, each in thousandths of the
          * multiplier at full health>,dot=<A's first tick>/<B's first tick>/<B's over A's, in hundredths>`. OK at
@@ -411,9 +411,9 @@ namespace Harness
 
         private:
             static constexpr uint32 kBigAmount = 100000;       ///< the amount that puts the multiplier of the done step beside its spell power part
-            static constexpr uint32 kThirtyMs = 3500;          ///< Shadow Bolt at 0.3 s: 1.7 s and the flight, landed by 3.8 s
-            static constexpr uint32 kQuarterMs = 3500;         ///< Shadow Bolt at 3.8 s, landed by 7.3 s
-            static constexpr uint32 kApplyMs = 1000;           ///< Corruption at 7.3 s, an instant cast
+            static constexpr uint32 kThirtyMs = 4500;          ///< Shadow Bolt at 0.3 s: 3 s and the flight, landed by 4.8 s
+            static constexpr uint32 kQuarterMs = 4500;         ///< Shadow Bolt at 4.8 s, landed by 9.3 s
+            static constexpr uint32 kApplyMs = 1000;           ///< Corruption at 9.3 s, an instant cast
             static constexpr uint32 kFallMs = 6500;            ///< holds the first two ticks of A's Corruption
             static constexpr uint32 kSecondMs = 7000;          ///< holds the first two ticks of B's
             static constexpr uint32 kEndMs = 1000;
@@ -627,7 +627,8 @@ namespace Harness
          * additional 6% for each of your Affliction effects on the target, up to a maximum of 18%"; each of his own, one
          * for each spell, Fear among them; another caster's not counted): the head's `other` is his Corruption alone, 106.
          * The master counts every holder of a warlock spell in its 3.3.5 mask whoever cast it, so Camel C's Curse of Weakness
-         * counts beside his Corruption: `other=112` (BUG); the rest it counts alike.
+         * counts beside his Corruption, and reckons the step through Unit::CalculateSpellDamage, which gives 7 at level 85
+         * where the client's value is 6: `own2=114,own4=118,other=114,fear=107` (BUG; the box's master run).
          */
         class WarlockSoulSiphon : public WarlockDrainTalentsScenario
         {
