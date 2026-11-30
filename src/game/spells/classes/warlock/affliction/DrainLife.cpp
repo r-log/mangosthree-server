@@ -24,24 +24,45 @@
  */
 
 #include "spells/classes/warlock/affliction/DrainLife.h"
+#include "spells/classes/warlock/affliction/DeathsEmbrace.h"
 #include "entities/Unit.h"
+#include "DBCStores.h"
 
 namespace
 {
     /// Drain Life, and Drain Life under Soulburn: two channels with the same first effect, a periodic damage.
     uint32 const DRAIN_LIFE[] = { 689, 89420 };
 
-    /// The heal each tick gives: a heal of 2% of the target's maximum health, aimed at the warlock ("Health Energize"
-    /// in the client's data).
+    /// The heal each tick gives: a heal of a percent of the target's maximum health (its first effect, 2), aimed at the
+    /// warlock ("Health Energize" in the client's data).
     uint32 const DRAIN_LIFE_HEAL = 89653;
 
+    /// The percent the heal's first effect holds in the client's data; 0 for a heal the data lacks.
+    int32 HealPercent()
+    {
+        SpellEntry const* heal = sSpellStore.LookupEntry(DRAIN_LIFE_HEAL);
+        return heal ? heal->CalculateSimpleValue(EFFECT_INDEX_0) : 0;
+    }
+
     /// 689, 89420: Drain Life's tick. For a tick of the damage effect that deals damage, the warlock casts the heal at
-    /// himself, triggered by the channel's spell (Warlock::DrainLifeHeals); the tick itself is the engine's.
+    /// himself, triggered by the channel's spell (Warlock::DrainLifeHeals); the tick itself is the engine's. While he
+    /// himself is at or below the percent of his health Death's Embrace names, with the talent, the heal is cast with
+    /// the percent of Warlock::DrainLifeHealPercent in place of the heal's own (Death's Embrace's 1, 2 or 3 more).
     SpellHandlerOutcome<void> DrainLifeTicked(PeriodicTickContext& ctx)
     {
         if (Warlock::DrainLifeHeals(ctx.effIndex, ctx.dummy, ctx.amount, ctx.caster != NULL))
         {
-            ctx.caster->CastSpell(ctx.caster, DRAIN_LIFE_HEAL, true, NULL, NULL, ObjectGuid(), &ctx.spell);
+            Unit& warlock = *ctx.caster;
+            int32 const extra = Warlock::DeathsEmbraceHealExtra(Warlock::DeathsEmbraceRank(warlock), warlock.GetHealth(), warlock.GetMaxHealth());
+            if (extra > 0)
+            {
+                int32 const percent = Warlock::DrainLifeHealPercent(HealPercent(), extra);
+                warlock.CastCustomSpell(&warlock, DRAIN_LIFE_HEAL, &percent, NULL, NULL, true, NULL, NULL, ObjectGuid(), &ctx.spell);
+            }
+            else
+            {
+                warlock.CastSpell(&warlock, DRAIN_LIFE_HEAL, true, NULL, NULL, ObjectGuid(), &ctx.spell);
+            }
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -55,4 +76,9 @@ uint32 Warlock::RegisterDrainLife(SpellHandlerRegistry& registry)
 bool Warlock::DrainLifeHeals(SpellEffectIndex effect, bool dummyTick, uint32 amount, bool casterFound)
 {
     return effect == EFFECT_INDEX_0 && !dummyTick && amount > 0 && casterFound;
+}
+
+int32 Warlock::DrainLifeHealPercent(int32 basePercent, int32 extraPercent)
+{
+    return extraPercent > 0 ? basePercent + extraPercent : basePercent;
 }

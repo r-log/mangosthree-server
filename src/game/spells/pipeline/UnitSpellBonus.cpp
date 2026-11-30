@@ -318,43 +318,6 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
 
         switch ((*i)->GetModifier()->m_miscvalue)
         {
-            // Soul Siphon
-            case 4992:
-            case 4993:
-            {
-                // effect 1 m_amount
-                int32 maxPercent = (*i)->GetModifier()->m_amount;
-                // effect 0 m_amount
-                int32 stepPercent = CalculateSpellDamage(this, (*i)->GetSpellProto(), EFFECT_INDEX_0);
-                // count affliction effects and calc additional damage in percentage
-                int32 modPercent = 0;
-                SpellAuraHolderMap const& victimAuras = pVictim->GetSpellAuraHolderMap();
-                for (SpellAuraHolderMap::const_iterator itr = victimAuras.begin(); itr != victimAuras.end(); ++itr)
-                {
-                    SpellEntry const* m_spell = itr->second->GetSpellProto();
-                    SpellClassOptionsEntry const* itrClassOptions = m_spell->GetSpellClassOptions();
-                    if (itrClassOptions && (itrClassOptions->SpellClassSet != SPELLFAMILY_WARLOCK || !(itrClassOptions->SpellClassMask & UI64LIT(0x0004071B8044C402))))
-                    {
-                        continue;
-                    }
-                    modPercent += stepPercent * itr->second->GetStackAmount();
-                    if (modPercent >= maxPercent)
-                    {
-                        modPercent = maxPercent;
-                        break;
-                    }
-                }
-                DoneTotalMod *= (modPercent + 100.0f) / 100.0f;
-                break;
-            }
-            case 6916: // Death's Embrace
-            case 6925:
-            case 6927:
-                if (HasAuraState(AURA_STATE_HEALTHLESS_20_PERCENT))
-                {
-                    DoneTotalMod *= (100.0f + (*i)->GetModifier()->m_amount) / 100.0f;
-                }
-                break;
             case 5481: // Starfire Bonus
             {
                 if (pVictim->GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DRUID, UI64LIT(0x0000000000200002)))
@@ -441,10 +404,16 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
     SpellHandlerRegistry::Game().Dispatch<DamageDoneHook>(spellProto->ID, damageDoneCtx);
 
     // the rows of the caster's dummy auras, each keyed by its aura's spell: a talent that changes the damage of the
-    // spells it covers
+    // spells it covers; a dummy aura of the spell itself (another caster's Bane of Agony, Seed or Haunt on him) is
+    // skipped, its row having run above
     AuraList const& doneDummies = GetAurasByType(SPELL_AURA_DUMMY);
     for (AuraList::const_iterator i = doneDummies.begin(); i != doneDummies.end(); ++i)
     {
+        if ((*i)->GetId() == spellProto->ID)
+        {
+            continue;
+        }
+
         SpellHandler<DamageDoneHook>::Function const done =
             SpellHandlerRegistry::Game().Find<DamageDoneHook>((*i)->GetId());
         if (done)

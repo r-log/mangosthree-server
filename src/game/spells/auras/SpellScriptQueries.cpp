@@ -142,8 +142,9 @@ bool CopyAuraHolder(Unit& from, Unit& to, uint32 spellId, ObjectGuid const& cast
 namespace
 {
     /// The class-script ids whose bonus holds while the victim is under 35% health: Molten Fury's three ranks (31679,
-    /// 31680, 86880) and Death's Embrace's three (47198, 47199, 47200).
-    int32 const LOW_HEALTH_SCRIPTS[] = { 4919, 4920, 12368, 6917, 6926, 6928 };
+    /// 31680, 86880). Death's Embrace's three (47198, 47199, 47200) are not here: they read the victim's health at or
+    /// below 25% when the spell is cast or the damage over time is applied (warlock/affliction/DeathsEmbrace.cpp).
+    int32 const LOW_HEALTH_SCRIPTS[] = { 4919, 4920, 12368 };
 
     bool IsLowHealthScript(int32 script)
     {

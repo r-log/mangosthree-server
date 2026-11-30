@@ -214,7 +214,6 @@ TEST(WarlockSoulburnSeed_TheFileHoldsItsTwoRowsInTheGameAndTheLegacyRowOf63108Is
     CHECK(game.Find<AfterHitHook>(SEED_OF_CORRUPTION) == NULL);
     CHECK(game.Find<AfterCastHook>(SEED_OF_CORRUPTION) == NULL);
     CHECK(game.Find<DummyEffectHook>(SEED_OF_CORRUPTION) == NULL);
-    CHECK(game.Find<DamageDoneHook>(SEED_OF_CORRUPTION) == NULL);
 
     // The legacy warlock dummy proc site holds no row of 63108, in the game's table or in the golden; the rows it
     // still holds are the other nine.

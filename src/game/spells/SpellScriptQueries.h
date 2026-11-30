@@ -77,9 +77,10 @@ namespace Spells
      * @brief The multiplier the caster's class-script auras that depend on the victim's health give `spell` right now.
      *
      * For each OVERRIDE_CLASS_SCRIPTS aura of the caster's owner (or of the caster, when he has no owner) that affects
-     * the spell and whose script is Molten Fury's (4919, 4920, 12368) or Death's Embrace's (6917, 6926, 6928), the
-     * factor (100 + amount) / 100, while the victim is under 35% health (AURA_STATE_HEALTHLESS_35_PERCENT); 1.0
-     * otherwise. Read at a direct hit and at every tick of a periodic damage effect.
+     * the spell and whose script is Molten Fury's (4919, 4920, 12368), the factor (100 + amount) / 100, while the
+     * victim is under 35% health (AURA_STATE_HEALTHLESS_35_PERCENT); 1.0 otherwise. Read at a direct hit and at every
+     * tick of a periodic damage effect. Death's Embrace's scripts (6917, 6926, 6928) are not in it: the warlock's
+     * DamageDone rows of affliction/DeathsEmbrace.cpp read them.
      */
     float LowHealthDamageMultiplier(Unit const& caster, Unit const& victim, SpellEntry const& spell);
 
