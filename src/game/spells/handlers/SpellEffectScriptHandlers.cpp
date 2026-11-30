@@ -3492,23 +3492,6 @@ static SpellHandlerOutcome<void> EffectScriptWarlock47193(SpellEffectScriptConte
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 47422: Everlasting Affliction
-static SpellHandlerOutcome<void> EffectScriptWarlock47422(SpellEffectScriptContext& ctx)
-{
-    // Need refresh caster corruption auras on target
-    Unit::SpellAuraHolderMap& suAuras = ctx.unitTarget->GetSpellAuraHolderMap();
-    for (Unit::SpellAuraHolderMap::iterator itr = suAuras.begin(); itr != suAuras.end(); ++itr)
-    {
-        SpellEntry const *spellInfo = (*itr).second->GetSpellProto();
-        SpellClassOptionsEntry const* eaClassOptions = spellInfo->GetSpellClassOptions();
-        if (eaClassOptions && eaClassOptions->SpellClassSet == SPELLFAMILY_WARLOCK &&
-            (eaClassOptions->SpellClassMask & UI64LIT(0x0000000000000002)) &&
-           (*itr).second->GetCasterGuid() == ctx.m_caster->GetObjectGuid())
-           (*itr).second->RefreshHolder();
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 63521: absent from the client's spell data
 static SpellHandlerOutcome<void> EffectScriptWarlock63521(SpellEffectScriptContext& ctx)
 {
@@ -4101,7 +4084,6 @@ uint32 RegisterSpellEffectScriptHandlers(SpellHandlerRegistry& registry)
         { 47871, &EffectScriptWarlockCreateHealthstone },
         { 47878, &EffectScriptWarlockCreateHealthstone },
         { 47193, &EffectScriptWarlock47193 },
-        { 47422, &EffectScriptWarlock47422 },
         { 63521, &EffectScriptWarlock63521 },
     };
 

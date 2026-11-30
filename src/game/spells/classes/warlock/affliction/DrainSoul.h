@@ -43,7 +43,12 @@
  * each tick at a victim at or below 25% of its health (the percent is the spell's third effect) deals double the
  * normal damage, where the 3.3.5 code multiplied the whole channel by four at its apply. It is read as the tick is
  * dealt, before the target's damage-taken step and the crit, because the done-side step of a periodic effect is taken
- * once at the aura's apply and could not follow the victim's health.
+ * once at the aura's apply and could not follow the victim's health. The same row serves two talents that refresh a
+ * damage over time of the warlock's on the victim when the tick deals damage: Everlasting Affliction, whose chance
+ * (EverlastingChance of the rank he holds) casts 47422 at the victim, and Pandemic, whose chance (PandemicChance of the
+ * ranks he knows) casts 92931 at a victim below the percent of the spell's third effect; the two scripts are
+ * EverlastingAffliction.cpp's and Pandemic.cpp's. The tick runs before its damage is dealt, so the refresh comes with
+ * the tick's own damage and not before it.
  */
 
 namespace Warlock
@@ -60,6 +65,14 @@ namespace Warlock
     /// A tick of `amount` at a victim with `health` of `maxHealth`: `amount` x DrainSoulExecuteFactor, held to the
     /// largest uint32.
     uint32 DrainSoulTick(uint32 amount, uint32 health, uint32 maxHealth, int32 percent);
+
+    /// Whether a tick of `amount` lets the warlock's refreshes roll: it deals damage (`amount` above 0) and the
+    /// channel's caster is found (`casterFound`).
+    bool DrainSoulTickRefreshes(uint32 amount, bool casterFound);
+
+    /// Whether a refresh talent of `percent` chance rolls: never for 0 or less and always for 100 or more, neither
+    /// drawing a number; otherwise a draw of 0 to 99 below it.
+    bool RefreshRolls(int32 percent);
 }
 
 #endif

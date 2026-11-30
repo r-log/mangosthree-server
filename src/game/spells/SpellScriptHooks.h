@@ -235,6 +235,18 @@ class AuraHandle
         /// is added, and nothing sent, for a holder that does not run out, for `ms` of 0 or less and for a holder whose
         /// time left is already its whole duration. Its body sits in AuraHandle.cpp.
         void Prolong(int32 ms);
+        /// Makes the holder's time left its whole duration again and keeps the tick that is due, as a re-application by
+        /// the holder's caster does (Unit::AddSpellAuraHolder): the whole duration is the one a new holder of the spell
+        /// gets for its caster now (CalculateSpellDuration: the spell's duration with the caster's modifiers, a periodic
+        /// spell's cut to whole hasted periods), not the holder's current maximum, which a carry may have lengthened,
+        /// plus the time the holder's first periodic aura has to its next tick; the time left and the maximum both become
+        /// that sum, and the due tick stays where it was. Each periodic aura takes the period, and a periodic damage aura
+        /// the amount, that a new aura of the spell would get from the caster's stats now (his haste, and his spell power
+        /// through the done-side step); no stat modifier is applied again, and the tick counts are left as they are.
+        /// The holder's other auras stay as they were. A holder whose caster is not found, or whose spell gives its caster
+        /// no duration, is refreshed to its current maximum alone (SpellAuraHolder::RefreshHolder). Tells the clients.
+        /// Nothing for a holder that does not run out. Its body sits in AuraHandle.cpp.
+        void Refresh();
 
     private:
         SpellAuraHolder& m_holder;
