@@ -83,10 +83,10 @@ namespace
 
     /// 30108: the holder of Unstable Affliction leaves its target and a dispel took it (AURA_REMOVE_BY_DISPEL, the
     /// dispeller named by AuraRemoveContext::dispeller): the dispeller takes the backlash (31117) for the holder's caster
-    /// (CastBacklash). The word is the damage (31117's first effect holds no coefficient, so the engine adds no spell
-    /// power to it); a word of 0 (a holder whose caster was not found at its application) is reckoned now when the
-    /// caster is found. Nothing for any other removal: an expiry, a recast, a death, a cancel, or a holder no dispel
-    /// took.
+    /// (CastBacklash). The damage is the word times the caster's Shadow damage done multiplier (31117 takes no damage
+    /// modifier of its own: SPELL_ATTR_EX6_NO_DMG_MODS); a word of 0 (a holder whose caster was not found at its
+    /// application) is reckoned now when the caster is found, and a caster not found leaves the word alone. Nothing for
+    /// any other removal: an expiry, a recast, a death, a cancel, or a holder no dispel took.
     SpellHandlerOutcome<void> UnstableAfflictionRemoved(AuraRemoveContext& ctx)
     {
         if (!ctx.dispeller || ctx.mode != AURA_REMOVE_BY_DISPEL)
@@ -94,9 +94,14 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         int32 backlash = ctx.aura.ScriptWord(PERIODIC_EFFECT);
-        if (backlash == 0 && ctx.caster)
+        if (ctx.caster)
         {
-            backlash = Warlock::ReckonUnstableAfflictionBacklash(*ctx.caster, ctx.target, ctx.spell);
+            if (backlash == 0)
+            {
+                backlash = Warlock::ReckonUnstableAfflictionBacklash(*ctx.caster, ctx.target, ctx.spell);
+            }
+            backlash = Warlock::UnstableAfflictionBacklashDone(backlash,
+                ctx.caster->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, GetSpellSchoolMask(&ctx.spell)));
         }
         CastBacklash(*ctx.dispeller, backlash, ctx.aura.CasterGuid());
         return SpellHandlerOutcome<void>::Continue();
@@ -138,6 +143,16 @@ int32 Warlock::ReckonUnstableAfflictionBacklash(Unit& caster, Unit& target, Spel
     return UnstableAfflictionBacklash(caster.CalculateSpellDamage(&target, &spell, PERIODIC_EFFECT),
                                       caster.SpellBaseDamageBonusDone(GetSpellSchoolMask(&spell)),
                                       periodic ? periodic->EffectBonusCoefficient : 0.0f);
+}
+
+int32 Warlock::UnstableAfflictionBacklashDone(int32 word, float multiplier)
+{
+    if (word <= 0 || multiplier <= 0.0f)
+    {
+        return 0;
+    }
+    double const done = double(word) * double(multiplier);
+    return done >= double(INT32_MAX) ? INT32_MAX : int32(done);
 }
 
 int32 Warlock::CreatureUnstableAfflictionBacklash(int32 periodic)
