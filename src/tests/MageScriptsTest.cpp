@@ -4593,7 +4593,8 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
     // each checks the damage spell itself: Torment the Weak's three ranks, the Shadow Orbs 77487 (Mind Blast's and
     // Mind Spike's direct hits only), Mind Melt's two ranks 14910 and 33371 (Shadow Word: Death's direct hit only) and
     // the warlock's Death's Embrace rows on Bane of Agony 980, Seed of Corruption 27243 and Haunt 48181, each of which
-    // raises the damage of its own spell only. A new key fails here until its auras are listed.
+    // raises the damage of its own spell only (and runs once for it: the loop skips a dummy aura of the spell being
+    // dealt). A new key fails here until its auras are listed.
     struct KeyAuras
     {
         uint32 spellId;
@@ -4614,7 +4615,7 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
         { 55339, { 4, 0 } },    { 55340, { 4, 0 } },    { 71757, { 0, 0 } },    { 77487, { 4, 0 } },
         { 87385, { 0, 0 } },    { 88148, { 3, 0 } },    { 89420, { 3, 0 } },    { 92315, { 3, 0 } },
     };
-    uint32 const everySpellRows[] = { 14910, 33371, 77487, 980, 27243, 48181 };
+    uint32 const dummyAuraKeys[] = { 14910, 33371, 77487, 980, 27243, 48181 };
     std::set<uint32> listed;
     for (KeyAuras const& key : keys)
     {
@@ -4625,7 +4626,7 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
         {
             everySpell = everySpell || rank == key.spellId;
         }
-        for (uint32 id : everySpellRows)
+        for (uint32 id : dummyAuraKeys)
         {
             everySpell = everySpell || id == key.spellId;
         }
