@@ -216,6 +216,12 @@ namespace Spells
     /// replacing the other, and stand together on the priest (SpellMgr::IsNoStackSpellDueToSpell).
     bool IsShadowformWithItsLook(uint32 formId, uint32 lookId);
 
+    /// Whether `secondaryId` is one of Jinx's secondary curses (85547, 86105), which Curse of the Elements spreads, and
+    /// `costId` one of the cost auras (85539 to 85542) that Curse of Weakness puts on its target under Jinx, in that
+    /// order. All six share an icon, which the generic no-stack rule reads as one aura replacing the other, and they
+    /// stand together on one unit (SpellMgr::IsNoStackSpellDueToSpell).
+    bool IsJinxSecondaryWithACostAura(uint32 secondaryId, uint32 costId);
+
     /// Whether `spellId` is one of the six scaling passives the warlock's demons carry (Warlock Pet Scaling 01 to 06 in
     /// the client's data): 34947, 34956, 34957, 34958, 61013 and 89953. The client's data lists them in the skill lines
     /// of the six demon families (188, 189, 204, 205, 207 and 761) and nowhere else, but their attributes lack the

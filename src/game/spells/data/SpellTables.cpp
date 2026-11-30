@@ -1135,6 +1135,33 @@ bool Spells::IsShadowformWithItsLook(uint32 formId, uint32 lookId)
 
 namespace
 {
+    /// Jinx's secondary curses, which Curse of the Elements casts around its target.
+    constexpr uint32 JINX_SECONDARIES[] =
+    {
+        85547,  // Jinx: Curse of the Elements, rank 1's 20 yards
+        86105,  // Jinx: Curse of the Elements, rank 2's 40 yards
+    };
+
+    /// The cost auras Curse of Weakness puts on its target under Jinx, one per power.
+    constexpr uint32 JINX_COST_AURAS[] =
+    {
+        85539,  // rage
+        85540,  // energy
+        85541,  // runic power
+        85542,  // focus
+    };
+
+    static_assert(SortedBySpellId(JINX_SECONDARIES), "Jinx secondary ids are sorted, each once");
+    static_assert(SortedBySpellId(JINX_COST_AURAS), "Jinx cost aura ids are sorted, each once");
+}
+
+bool Spells::IsJinxSecondaryWithACostAura(uint32 secondaryId, uint32 costId)
+{
+    return Holds(JINX_SECONDARIES, secondaryId) && Holds(JINX_COST_AURAS, costId);
+}
+
+namespace
+{
     /// The warlock's demons' scaling passives, "Warlock Pet Scaling 01" to "06" in the client's data.
     constexpr uint32 PET_SCALING_PASSIVES[] =
     {

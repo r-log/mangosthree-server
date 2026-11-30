@@ -2009,6 +2009,29 @@ TEST(SpellTables_ShadowformAndItsTwoLooksAreTheOnlyPairsOfTheLookTable)
     CHECK(!Spells::IsShadowformWithItsLook(49868, 107903));
 }
 
+TEST(SpellTables_JinxSecondariesAndTheFourCostAurasAreTheOnlyPairsOfTheJinxTables)
+{
+    for (uint32 secondaryId : { 85547u, 86105u })
+    {
+        for (uint32 costId : { 85539u, 85540u, 85541u, 85542u })
+        {
+            CHECK(Spells::IsJinxSecondaryWithACostAura(secondaryId, costId));
+            // The secondary comes first: the answer is for the pair in that order.
+            CHECK(!Spells::IsJinxSecondaryWithACostAura(costId, secondaryId));
+        }
+    }
+
+    // The two secondaries are no pair of each other, nor the cost auras; the curses themselves (Curse of the Elements
+    // 1490, Curse of Weakness 702), the talents (18179, 85479) and an id no table holds are in neither table.
+    CHECK(!Spells::IsJinxSecondaryWithACostAura(85547, 86105));
+    CHECK(!Spells::IsJinxSecondaryWithACostAura(85539, 85540));
+    for (uint32 spellId : { 1490u, 702u, 18179u, 85479u, 12345u, 0u })
+    {
+        CHECK(!Spells::IsJinxSecondaryWithACostAura(spellId, 85539));
+        CHECK(!Spells::IsJinxSecondaryWithACostAura(86105, spellId));
+    }
+}
+
 TEST(SpellTables_TheSixWarlockPetScalingPassivesAreTheOnlyPetScalingPassives)
 {
     for (uint32 spellId : { 34947u, 34956u, 34957u, 34958u, 61013u, 89953u })
