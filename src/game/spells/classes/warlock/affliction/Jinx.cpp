@@ -98,7 +98,7 @@ namespace
     /// 18179, 85479: the talent's proc. When his Curse of Weakness hits a living unit (Warlock::JinxWeaknessProcs), the
     /// warlock casts the power aura of the unit's power type (Warlock::JinxPowerAura) at it, triggered by the talent, with
     /// the percent of the talent's second effect as its points. FAILED, with nothing cast, for any other event, for the
-    /// second effect (whose proc runs once as well), for a unit whose power is none of the four (mana among them) and for
+    /// second effect (which has no class mask, so only a damaging hit reaches it, never the Weakness's), for a unit whose power is none of the four (mana among them) and for
     /// a talent with no percent; OK once the aura is cast. The Weakness that misses procs nothing: the engine's proc
     /// events for a miss do not reach an aura with no event data.
     ProcOutcome JinxProcs(OnProcContext& ctx)

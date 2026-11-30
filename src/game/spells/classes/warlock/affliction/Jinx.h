@@ -57,8 +57,8 @@
  * Curse of Weakness (702) raises the costs of the unit it is on: the client's four auras 85539 (rage), 85540 (energy),
  * 85541 (runic power) and 85542 (focus), each a percent of the cost of the abilities of its power type (the school mask
  * 127), cast on the Weakness's target as it lands, with the talent's percent. They have no duration, so a row on 702's
- * removal, whatever takes the Weakness off, takes them off with it. The talent's proc runs once for each of its two
- * dummy effects; the first one is the one that acts.
+ * removal, whatever takes the Weakness off, takes them off with it. Only the talent's first dummy effect, whose class
+ * mask names Curse of Weakness, procs on the Weakness's hit; the second has no class mask and passes only damaging hits.
  */
 
 namespace Warlock
@@ -87,8 +87,8 @@ namespace Warlock
     /// Takes out of `targets` every unit that holds a Curse of the Elements of `warlock`'s own; answers how many left.
     uint32 JinxLeaveOut(std::list<Unit*>& targets, ObjectGuid const& warlock);
 
-    /// Whether the proc of a talent's aura is the one that acts: it is the aura's first effect (`effect`; the second runs
-    /// the proc too), the spell that started it is Curse of Weakness (`procSpellId`) and the unit it hit lives
+    /// Whether the proc of a talent's aura is the one that acts: it is the aura's first effect (`effect`; the second,
+    /// with no class mask, is reached only by a damaging hit), the spell that started it is Curse of Weakness (`procSpellId`) and the unit it hit lives
     /// (`victimAlive`).
     bool JinxWeaknessProcs(SpellEffectIndex effect, uint32 procSpellId, bool victimAlive);
 }

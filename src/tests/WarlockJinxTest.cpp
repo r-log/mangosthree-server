@@ -190,6 +190,17 @@ namespace
         }
     }
 
+    // Takes the held spells and the talent out of the spell store again (the talent's effect rows stay in the effect
+    // map, unreachable without its spell row).
+    void ForgetStored()
+    {
+        for (uint32 spellId : HELD)
+        {
+            sSpellStore.SetEntry(spellId, NULL);
+        }
+        sSpellStore.SetEntry(JINX_1, NULL);
+    }
+
     // The holders a test made, deleted with it unless the engine removed them (Hold's are the test's, Engine's the engine's
     // to delete as it removes them); declared after the creatures that hold them, so they go first.
     class Holders
@@ -348,6 +359,7 @@ TEST(WarlockJinx_TheNumberOfTargetsIsTheTalentsThirdEffect)
 {
     StoreJinx();
     CHECK_EQ(Warlock::JinxTargetCount(), uint32(15));
+    ForgetStored();
 }
 
 TEST(WarlockJinx_LeaveOutTakesEveryUnitThatHoldsTheWarlocksOwnElements)
@@ -396,6 +408,7 @@ TEST(WarlockJinx_LeaveOutTakesEveryUnitThatHoldsTheWarlocksOwnElements)
     CHECK_EQ(Warlock::JinxLeaveOut(theirs, other.GetObjectGuid()), uint32(1));
     CHECK_EQ(theirs.size(), std::size_t(2));
     CHECK(theirs.front() == &cursed);
+    ForgetStored();
 }
 
 TEST(WarlockJinx_TheSecondariesCutTheCursedUnitOutAndSetTheCutToFifteen)
@@ -452,6 +465,7 @@ TEST(WarlockJinx_TheSecondariesCutTheCursedUnitOutAndSetTheCutToFifteen)
                              maxTargets);
     CHECK(SpellHandlerRegistry::Game().Dispatch<SelectTargetsHook>(SECONDARY_2, ctx).IsContinue());
     CHECK_EQ(targets.size(), std::size_t(2));
+    ForgetStored();
 }
 
 TEST(WarlockJinx_OnlyTheFirstEffectsProcOfCurseOfWeaknessOnALivingUnitActs)
@@ -459,7 +473,7 @@ TEST(WarlockJinx_OnlyTheFirstEffectsProcOfCurseOfWeaknessOnALivingUnitActs)
     // The aura's first effect, the spell that started the event Curse of Weakness, the unit it hit alive.
     CHECK(Warlock::JinxWeaknessProcs(EFFECT_INDEX_0, CURSE_OF_WEAKNESS, true));
 
-    // The second dummy effect reaches the proc as well (once each); it never acts.
+    // The second dummy effect (no class mask: only a damaging hit reaches it) and the third never act.
     CHECK(!Warlock::JinxWeaknessProcs(EFFECT_INDEX_1, CURSE_OF_WEAKNESS, true));
     CHECK(!Warlock::JinxWeaknessProcs(EFFECT_INDEX_2, CURSE_OF_WEAKNESS, true));
 
@@ -527,6 +541,7 @@ TEST(WarlockJinx_TheTickRowCastsNothingForAnotherEffectATickThatDealsNothingNoCa
     PeriodicTickContext tick(cursed, &warlock, elements, EFFECT_INDEX_2, AuraHandle(holder), amount, true);
     CHECK(SpellHandlerRegistry::Game().Dispatch<PeriodicTickHook>(CURSE_OF_THE_ELEMENTS, tick).IsReturn());
     CHECK(cursed.GetSpellAuraHolderMap().empty());
+    ForgetStored();
 }
 
 TEST(WarlockJinx_WeaknessGoingTakesTheWarlocksOwnFourPowerAurasOffForEveryModeOfRemoval)
@@ -569,6 +584,7 @@ TEST(WarlockJinx_WeaknessGoingTakesTheWarlocksOwnFourPowerAurasOffForEveryModeOf
         CHECK(victim.GetSpellAuraHolder(CURSE_OF_TONGUES, warlock.GetObjectGuid()) == tongues);
         CHECK_EQ(victim.GetSpellAuraHolderMap().size(), std::size_t(2));
     }
+    ForgetStored();
 }
 
 TEST(WarlockJinx_WeaknessGoingWithItsWarlockNotFoundStillTakesHisPowerAurasOffByHisGuid)
@@ -595,4 +611,5 @@ TEST(WarlockJinx_WeaknessGoingWithItsWarlockNotFoundStillTakesHisPowerAurasOffBy
                             AURA_REMOVE_BY_DEFAULT);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AuraRemoveHook>(CURSE_OF_WEAKNESS, again).IsContinue());
     CHECK(victim.GetSpellAuraHolderMap().empty());
+    ForgetStored();
 }
