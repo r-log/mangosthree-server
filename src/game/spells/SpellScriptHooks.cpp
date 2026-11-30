@@ -71,6 +71,33 @@ namespace
             bool m_playerControlled;
     };
 
+    /// Fills `out`, cleared first, with the units an area spell of `caster` that strikes enemies takes within `radius`
+    /// yards of `center` (AreaEnemyCheck) and that `caster` has a line of sight to, `center` itself among them when it
+    /// qualifies; empty when `center` is in no world. The one body of the EnemiesAround of the after-hit and the
+    /// aura-remove contexts.
+    void FillEnemiesAround(Unit const& caster, Unit const& center, float radius, std::list<Unit*>& out)
+    {
+        out.clear();
+        if (!center.IsInWorld())
+        {
+            return;
+        }
+        AreaEnemyCheck check(caster, center, radius);
+        MaNGOS::UnitListSearcher<AreaEnemyCheck> searcher(out, check);
+        Cell::VisitAllObjects(&center, searcher, radius);
+        for (std::list<Unit*>::iterator i = out.begin(); i != out.end();)
+        {
+            if (!HasLineOfSight(**i, caster))
+            {
+                i = out.erase(i);
+            }
+            else
+            {
+                ++i;
+            }
+        }
+    }
+
     /// `from` casts `spellId` at `to`, triggered; a non-zero entry of `basePoints` replaces that effect's value.
     void CastTriggeredSpell(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints, Item* castItem,
                             Aura* triggeredByAura, ObjectGuid originalCaster, SpellEntry const* triggeredBy)
@@ -220,25 +247,7 @@ void AfterHitContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, in
 
 void AfterHitContext::EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const
 {
-    out.clear();
-    if (!center.IsInWorld())
-    {
-        return;
-    }
-    AreaEnemyCheck check(caster, center, radius);
-    MaNGOS::UnitListSearcher<AreaEnemyCheck> searcher(out, check);
-    Cell::VisitAllObjects(&center, searcher, radius);
-    for (std::list<Unit*>::iterator i = out.begin(); i != out.end();)
-    {
-        if (!HasLineOfSight(**i, caster))
-        {
-            i = out.erase(i);
-        }
-        else
-        {
-            ++i;
-        }
-    }
+    FillEnemiesAround(caster, center, radius, out);
 }
 
 void AfterHitContext::ShowImmune(Unit& to, uint32 spellId)
@@ -274,6 +283,16 @@ void AuraRemoveContext::CastTriggered(Unit& to, uint32 spellId, int32 const* bas
 void AuraRemoveContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId)
 {
     CastTriggeredSpell(from, to, spellId, NULL, NULL, NULL, aura.CasterGuid(), NULL);
+}
+
+void AuraRemoveContext::EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const
+{
+    if (!caster)
+    {
+        out.clear();
+        return;
+    }
+    FillEnemiesAround(*caster, center, radius, out);
 }
 
 void AuraRemoveContext::RemoveAura(Unit& from, uint32 spellId)

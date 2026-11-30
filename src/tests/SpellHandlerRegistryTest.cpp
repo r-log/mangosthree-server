@@ -6970,7 +6970,7 @@ namespace
                                               48504, 52723, 60501, 57989, 58914, 63305, 65932, 66063, 66725,
                                               68161, 66808, 68160, 69739, 69755, 71903, 72178 };
     uint32 const DUMMY_PROC_MAGE_IDS[] = { 64411 };
-    uint32 const DUMMY_PROC_WARLOCK_IDS[] = { 18094, 18095, 56218, 30293, 30295, 30296, 37377, 37381, 39437, 63108 };
+    uint32 const DUMMY_PROC_WARLOCK_IDS[] = { 18094, 18095, 56218, 30293, 30295, 30296, 37377, 37381, 39437 };
     uint32 const DUMMY_PROC_PRIEST_IDS[] = { 40438, 26169, 39372, 28809, 55680, 70770 };
     uint32 const DUMMY_PROC_DRUID_IDS[] = { 24932, 28719, 28847, 37288, 37295, 40442, 44835, 54754, 54821, 70664,
                                             70723 };
@@ -7096,10 +7096,10 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 36, 0, 10, 6, 11, 5, 26 and 10 labels at the eight dummy proc sites, 2, 1, 16 and 19 at the haste, crit-chance
-    // and two proc-trigger sites, and no default: 142 rows and 142 keys, none twice. The mage dummy proc site's
+    // 36, 0, 9, 6, 11, 5, 26 and 10 labels at the eight dummy proc sites, 2, 1, 16 and 19 at the haste, crit-chance
+    // and two proc-trigger sites, and no default: 141 rows and 141 keys, none twice. The mage dummy proc site's
     // row is RegisterMageScripts'.
-    std::size_t const perSite[] = { 36, 0, 10, 6, 11, 5, 26, 10, 2, 1, 16, 19 };
+    std::size_t const perSite[] = { 36, 0, 9, 6, 11, 5, 26, 10, 2, 1, 16, 19 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key, DummyAuraProcMageSite::Key,
                                 DummyAuraProcWarlockSite::Key, DummyAuraProcPriestSite::Key,
                                 DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
@@ -7107,8 +7107,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
                                 HasteAuraProcRogueSite::Key, SpellCritChanceAuraProcMageSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(142));
-    CHECK_EQ(registry.Count(), std::size_t(142));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(141));
+    CHECK_EQ(registry.Count(), std::size_t(141));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < 12; ++k)
     {
@@ -7116,8 +7116,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(142));
-    CHECK_EQ(registry.Count(), std::size_t(142));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(141));
+    CHECK_EQ(registry.Count(), std::size_t(141));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -7135,10 +7135,10 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeDummySitesHoldTheirLabelsAndNoDefault)
     RegisterUnitAuraProcHandlerHandlers(registry);
     RegisterMageScripts(registry);                              // the mage dummy proc site's row
 
-    // The generic site's 36 labels in 30 bodies, the mage site's 1 in 1, the warlock site's 10 in 6; no default.
+    // The generic site's 36 labels in 30 bodies, the mage site's 1 in 1, the warlock site's 9 in 5; no default.
     CheckSiteLabels<DummyAuraProcGenericSite>(registry, DUMMY_PROC_GENERIC_IDS, 30);
     CheckSiteLabels<DummyAuraProcMageSite>(registry, DUMMY_PROC_MAGE_IDS, 1);
-    CheckSiteLabels<DummyAuraProcWarlockSite>(registry, DUMMY_PROC_WARLOCK_IDS, 6);
+    CheckSiteLabels<DummyAuraProcWarlockSite>(registry, DUMMY_PROC_WARLOCK_IDS, 5);
     CHECK(registry.FindDefault<DummyAuraProcGenericSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcMageSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcWarlockSite>() == NULL);
