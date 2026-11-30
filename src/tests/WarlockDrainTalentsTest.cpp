@@ -203,6 +203,20 @@ namespace
         }
     }
 
+    // Takes the held spells and the talents out of the spell store again (the talents' effect rows stay in the effect
+    // map, unreachable without their spell rows).
+    void ForgetStored()
+    {
+        for (uint32 spellId : HELD)
+        {
+            sSpellStore.SetEntry(spellId, NULL);
+        }
+        for (uint32 spellId : { DEATHS_EMBRACE_1, DEATHS_EMBRACE_2, DEATHS_EMBRACE_3, SOUL_SIPHON_1, SOUL_SIPHON_2 })
+        {
+            sSpellStore.SetEntry(spellId, NULL);
+        }
+    }
+
     // The holders a test made, deleted with it; declared after the creatures that hold them, so they go first.
     class Holders
     {
@@ -289,11 +303,11 @@ TEST(WarlockDrainTalents_TheFilesHoldTheirRowsInTheGameAndTheGoldenHoldsTheirKey
     }
     CHECK_EQ(keyed.size(), std::size_t(17));
 
-    // The talents' own spells, Drain Life's heal, Shadowflame's damage over time, Jinx's two curses and a Fire spell hold
-    // no damage-done row: the talents' auras are read from the warlock, and the others are outside the lists.
+    // The talents' own spells, Drain Life's heal, Shadowflame's damage over time and Jinx's two curses hold no
+    // damage-done row: the talents' auras are read from the warlock, and the others are outside the lists. (A Fire spell
+    // is no proof here: Fireball holds Frostburn's row.)
     for (uint32 spellId : { DEATHS_EMBRACE_1, DEATHS_EMBRACE_2, DEATHS_EMBRACE_3, SOUL_SIPHON_1, SOUL_SIPHON_2,
-                            DRAIN_LIFE_HEAL, SHADOWFLAME_DOT, JINX_1, JINX_2, FIRE_SPELL, 85421u, 1454u, 86230u, 35195u,
-                            50027u })
+                            DRAIN_LIFE_HEAL, SHADOWFLAME_DOT, JINX_1, JINX_2, 85421u, 1454u, 86230u, 35195u, 50027u })
     {
         CHECK(game.Find<DamageDoneHook>(spellId) == NULL);
         CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(DamageDoneHook::Key), spellId)));
@@ -340,6 +354,7 @@ TEST(WarlockDrainTalents_DeathsEmbracesRankIsTheHighestPassiveAuraTheWarlockHold
     holders.Hold(DEATHS_EMBRACE_1, both, both);
     holders.Hold(DEATHS_EMBRACE_3, both, both);
     CHECK_EQ(Warlock::DeathsEmbraceRank(both), uint32(3));
+    ForgetStored();
 }
 
 TEST(WarlockDrainTalents_AtOrBelowPercentIncludesTheBoundary)
@@ -380,6 +395,7 @@ TEST(WarlockDrainTalents_DeathsEmbracesNumbersAreTheClientsData)
         CHECK_EQ(Warlock::DeathsEmbraceDamagePercent(rank), int32(0));
         CHECK_EQ(Warlock::DeathsEmbraceHealPercent(rank), int32(0));
     }
+    ForgetStored();
 }
 
 TEST(WarlockDrainTalents_DeathsEmbracesFactorAndHealExtraAreGivenAtOrBelowThe25)
@@ -403,6 +419,7 @@ TEST(WarlockDrainTalents_DeathsEmbracesFactorAndHealExtraAreGivenAtOrBelowThe25)
     CHECK_EQ(Warlock::DeathsEmbraceHealExtra(3, 2501, 10000), int32(0));
     CHECK_EQ(Warlock::DeathsEmbraceHealExtra(0, 100, 10000), int32(0));
     CHECK_EQ(Warlock::DeathsEmbraceHealExtra(3, 100, 0), int32(0));
+    ForgetStored();
 }
 
 TEST(WarlockDrainTalents_DrainLifesHealPercentAddsTheTalentsExtraToTheHealsOwn)
@@ -452,6 +469,7 @@ TEST(WarlockDrainTalents_ADeathsEmbraceRowRaisesOnlyTheSpellItIsKeyedOnForAVicti
     BareCreature empty;
     empty.SetHealthOf(0, 0);
     CHECK(Near(DoneFor(SHADOW_BOLT, SHADOW_BOLT, talented, empty), 1.0f));
+    ForgetStored();
 }
 
 TEST(WarlockDrainTalents_TheRanksGiveFourEightAndTwelvePercent)
@@ -468,6 +486,7 @@ TEST(WarlockDrainTalents_TheRanksGiveFourEightAndTwelvePercent)
     CHECK(Near(DoneFor(SHADOW_BOLT, SHADOW_BOLT, one, victim), 1.04f));
     CHECK(Near(DoneFor(SHADOW_BOLT, SHADOW_BOLT, two, victim), 1.08f));
     CHECK(Near(DoneFor(SHADOW_BOLT, SHADOW_BOLT, three, victim), 1.12f));
+    ForgetStored();
 }
 
 TEST(WarlockDrainTalents_SoulSiphonsEffectsAreTheRuledListInOrder)
@@ -558,6 +577,7 @@ TEST(WarlockDrainTalents_SoulSiphonCountsTheWarlocksOwnEffectsOnceEach)
     // Bane of Agony of his own: the fifteenth, the whole list.
     holders.Hold(BANE_OF_AGONY, victim, warlock);
     CHECK_EQ(Warlock::SoulSiphonCount(victim, warlock.GetObjectGuid()), uint32(15));
+    ForgetStored();
 }
 
 TEST(WarlockDrainTalents_SoulSiphonsNumbersAreTheClientsDataAndTheCapHolds)
@@ -590,6 +610,7 @@ TEST(WarlockDrainTalents_SoulSiphonsNumbersAreTheClientsDataAndTheCapHolds)
     CHECK_EQ(Warlock::SoulSiphonPercent(3, 0, 18), int32(0));
     CHECK_EQ(Warlock::SoulSiphonPercent(3, 6, 0), int32(0));
     CHECK_EQ(Warlock::SoulSiphonPercent(3, -6, 18), int32(0));
+    ForgetStored();
 }
 
 TEST(WarlockDrainTalents_SoulSiphonsRankIsTheHighestPassiveAuraTheWarlockHolds)
@@ -606,6 +627,7 @@ TEST(WarlockDrainTalents_SoulSiphonsRankIsTheHighestPassiveAuraTheWarlockHolds)
     CHECK_EQ(Warlock::SoulSiphonRank(first), uint32(1));
     CHECK_EQ(Warlock::SoulSiphonRank(second), uint32(2));
     CHECK_EQ(Warlock::SoulSiphonRank(both), uint32(2));
+    ForgetStored();
 }
 
 TEST(WarlockDrainTalents_ASoulSiphonRowRaisesADrainByTheWarlocksOwnEffectsUpToTheCap)
@@ -651,6 +673,7 @@ TEST(WarlockDrainTalents_ASoulSiphonRowRaisesADrainByTheWarlocksOwnEffectsUpToTh
     holders.Hold(CORRUPTION, victim, first);
     CHECK(Near(DoneFor(DRAIN_LIFE, DRAIN_LIFE, first, victim), 1.03f));
     CHECK(Near(DoneFor(DRAIN_LIFE, DRAIN_LIFE, plain, victim), 1.0f));
+    ForgetStored();
 }
 
 TEST(WarlockDrainTalents_TheEnginesLowHealthQueryNamesMoltenFurysScriptsAndNoLongerDeathsEmbraces)

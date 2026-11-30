@@ -41,8 +41,8 @@
  * Unstable Affliction 2,161 and 2,161 at 26.8% and 16% (packets 155434 and 156085): a damage over time keeps the
  * amount it had when it was applied, with no step as its target crosses 25%.
  *
- * DeathsEmbrace.cpp registers a damage-done row on each Shadow damage spell the second effect's mask names in the
- * client's data: Shadow Bolt, Corruption, Bane of Agony, Bane of Doom, Death Coil, Shadowburn, Seed of Corruption and
+ * DeathsEmbrace.cpp registers a damage-done row on each warlock or demon Shadow damage spell the second effect's mask
+ * names in the client's data (the creature copies the mask also names are not keyed): Shadow Bolt, Corruption, Bane of Agony, Bane of Doom, Death Coil, Shadowburn, Seed of Corruption and
  * its two detonations, Unstable Affliction, Shadowfury, Shadowflame's hit, Haunt, and the Succubus's Lash of Pain
  * (7814, a demon's spell read through its owner's talent). The done side of a direct hit is reckoned at the hit and
  * that of a periodic effect once, when its aura is applied (or refreshed), so the victim's health is read then; the

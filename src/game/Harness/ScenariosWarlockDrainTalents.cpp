@@ -130,10 +130,11 @@ namespace Harness
                 return unit && unit->GetSpellAuraHolder(spell, caster) ? 1 : 0;
             }
 
-            /// Whether `got` is within a point of `want`: the fraction of an amount is cut off along the way.
+            /// Whether `got` is within two points of `want`: the fraction of an amount is cut off along the way, once in
+            /// the engine and once in the judge's own ratio.
             static bool Near(int64 got, int64 want)
             {
-                return got + 1 >= want && got <= want + 1;
+                return got + 2 >= want && got <= want + 2;
             }
 
             /// `amounts` joined by `+`; `none` for no amount.
@@ -245,7 +246,9 @@ namespace Harness
          * spell power part. A Corruption ticks the same amount every tick, so the two Corruptions are compared with each
          * other. Steps, each a wait whose act is named:
          *  1. at 0.3 s: the multiplier read at A's full health, then A's health to 30% by call and Shadow Bolt at A;
-         *     the step lasts 3.5 s, the hit in it (a cast of 1.7 s and the flight);
+         *     the step lasts 3.5 s, the hit in it (a cast of 1.7 s and the flight; A, out of combat until a hit, regains a
+         *     third of its health at the 2.2 s pulse, so the hit lands at about 63% and is unraised on both; the 30%
+         *     reading is the by-call multiplier's);
          *  2. at 3.8 s: A's health to 25% by call and Shadow Bolt at A; the step lasts 3.5 s;
          *  3. at 7.3 s: A's health to 30% by call and Corruption at A, which lands at once; the step lasts 1 s;
          *  4. at 8.3 s: A's health to 20% by call; the step lasts 6.5 s, which holds the first two ticks of A's Corruption
