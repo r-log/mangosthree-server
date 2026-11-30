@@ -382,6 +382,22 @@ TEST(WarlockHauntUa_TheBacklashIsTwiceNineTicksPlusOneAndEightTenthsOfTheSpellPo
     CHECK_EQ(Warlock::UnstableAfflictionBacklash(0, 0x7FFFFFFF, 0.2f), 0x7FFFFFFF);
 }
 
+TEST(WarlockHauntUa_TheBacklashTakesTheWarlocksShadowDoneMultiplierOnce)
+{
+    // 31117 takes no damage modifier of its own, so the word takes his Shadow Mastery (30%) at the dispel: the box's
+    // 6121 becomes 7957, the fraction cut off.
+    CHECK_EQ(Warlock::UnstableAfflictionBacklashDone(6121, 1.30f), 7957);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklashDone(4321, 1.0f), 4321);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklashDone(10, 1.25f), 12);
+
+    // Nothing makes nothing; a word or a multiplier of 0 or less gives 0; the product is held to the largest int32.
+    CHECK_EQ(Warlock::UnstableAfflictionBacklashDone(0, 1.30f), 0);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklashDone(-5, 1.30f), 0);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklashDone(6121, 0.0f), 0);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklashDone(6121, -1.0f), 0);
+    CHECK_EQ(Warlock::UnstableAfflictionBacklashDone(0x7FFFFFFF, 2.0f), 0x7FFFFFFF);
+}
+
 TEST(WarlockHauntUa_UnstableAfflictionsRowsLeaveTheWordAloneWhenNothingIsDispelled)
 {
     // The aura-apply row reckons the backlash at the real call, for a caster it finds, which needs a world: scenario

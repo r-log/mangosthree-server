@@ -745,12 +745,21 @@ namespace Harness
                 bool const staged = Kept(st, kClean, "staged") == 0 && Kept(st, kTwo, "staged") == 2 && Kept(st, kFour, "staged") == 4 &&
                                     Kept(st, kOther, "staged") == 2 && Kept(st, kFearStep, "staged") == 1;
 
-                // Each Drain Life's ticks: at least two (a channel of 3 s ticks every second), all the same.
+                // Each Drain Life's ticks: at least two that dealt damage (a channel of 3 s ticks every second), all the same.
+                // A tick an absorb on the Camel took whole deals 0 and is left out (the box's runs: the Feared Camel's second
+                // tick, on both builds).
                 int64 first[kEnd] = { 0 };
                 bool ticks = true;
                 for (uint32 k = 0; k < kEnd; ++k)
                 {
-                    std::vector<uint32> const amounts = TickAmounts(k, kDrainLife);
+                    std::vector<uint32> amounts;
+                    for (uint32 amount : TickAmounts(k, kDrainLife))
+                    {
+                        if (amount > 0)
+                        {
+                            amounts.push_back(amount);
+                        }
+                    }
                     first[k] = amounts.empty() ? int64(-1) : int64(amounts[0]);
                     ticks = ticks && amounts.size() >= 2 && amounts[0] > 0;
                     for (size_t i = 1; i < amounts.size(); ++i)
