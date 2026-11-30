@@ -40,8 +40,8 @@
  *
  *     2 x 9 x (the periodic effect's value) + 9 x 0.2 x (the warlock's spell power)
  *
- * which is 4,014 + 1.8 x his spell power at level 85, and the cast takes his Shadow Mastery on top, as every Shadow
- * spell he casts does. No spell was dispelled in the retail 4.3.4 sniff (build 15595, 2012-05-28), so the figure rests
+ * which is 4,014 + 1.8 x his spell power at level 85, and his Shadow Mastery on top (4.1.0: the backlash "benefits from
+ * Shadow Mastery"). No spell was dispelled in the retail 4.3.4 sniff (build 15595, 2012-05-28), so the figure rests
  * on the client's text and the notes.
  *
  * UnstableAffliction.cpp registers four rows. The aura-apply row of 30108 keeps the whole backlash in the script
@@ -50,9 +50,11 @@
  * takes its caster's numbers). The aura-remove row of 30108 makes the dispeller take the backlash (31117) with that word
  * as its damage when a dispel took the holder; the aura-remove row of the creatures' Unstable Afflictions (34439, 35183,
  * whose text reads "$*9;s1") makes it nine times their periodic damage. The dispeller casts it at himself for the aura's
- * caster, so the hit is the caster's (his done side applies to it once; the spell has no coefficient of its own to add
- * his spell power again: the client's data and the world database hold none) and it cannot miss; a caster who cannot
- * be found leaves the hit the dispeller's own, with no silence. The client data keeps 31117 from critting
+ * caster, so the hit is the caster's and it cannot miss; a caster who cannot be found leaves the hit the dispeller's
+ * own, with no silence. 31117 takes no damage modifier of its own (the client's SPELL_ATTR_EX6_NO_DMG_MODS: the
+ * modifiers are already in its amount), so the row puts the warlock's Shadow damage done percent (Shadow Mastery among
+ * them) on the word at the dispel (Warlock::UnstableAfflictionBacklashDone); a caster who cannot be found leaves the
+ * word alone. The client data keeps 31117 from critting
  * (SPELL_ATTR_EX2_CANT_CRIT).
  */
 
@@ -73,6 +75,11 @@ namespace Warlock
     /// (Unit::SpellBaseDamageBonusDone of the spell's school) and the effect's coefficient read from the spell. A refresh
     /// that re-reads the caster's numbers re-reckons the word with it.
     int32 ReckonUnstableAfflictionBacklash(Unit& caster, Unit& target, SpellEntry const& spell);
+
+    /// The backlash's damage: the word times the warlock's damage done multiplier for the spell's school (`multiplier`,
+    /// his MOD_DAMAGE_PERCENT_DONE auras), the fraction cut off; 0 for a word of 0 or less or a multiplier of 0 or less,
+    /// held to the largest int32.
+    int32 UnstableAfflictionBacklashDone(int32 word, float multiplier);
 
     /// The backlash of a creature's Unstable Affliction whose periodic effect holds `periodic`: 9 x `periodic` (their
     /// "$*9;s1"), 0 for a value of 0 or less, held to the largest int32.
