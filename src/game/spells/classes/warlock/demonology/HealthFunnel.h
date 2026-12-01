@@ -36,7 +36,7 @@
  * summoned Demon's total health every $t1 sec": its first effect is the periodic heal of the demon (6 percent of its
  * maximum health, every second) and its third effect holds the 1 of the warlock's cost. The 3.3.5 rule the engine ran
  * took the cost from the spell's power per second, which is 0 in the 4.3.4 data, so the funnel cost him nothing.
- * HealthFunnel.cpp registers one row, the periodic-tick row of 755, which runs on the demon's aura with the warlock as
+ * HealthFunnel.cpp registers three rows on 755; its periodic-tick row runs on the demon's aura with the warlock as
  * its caster: at each tick of the heal the warlock pays that share of his maximum health, taken with no combat log
  * line; a tick that costs all the health he has left kills him, and heals nothing (the only word from the 4.3.4 years
  * is that the spell can kill its caster). He pays at a full-health demon too, as the text reads.
@@ -51,8 +51,9 @@
  * with the funnel as the spell that triggered it (the stacking rule of equal icons, which the funnel and the damage cut
  * share, leaves an aura alone that the other triggered); 60955 and 60956 have no duration, so the removal of the demon's
  * holder, however it ends (the cancel, the interrupt, the expiry, the demon's death), takes both off the demon with it.
- * A demon ended with the warlock's logout or its dismissal loses the damage cut in the removal of all its auras, and the
- * damage cut is never saved with it: its caster is the warlock, not the demon. The heal is the engine's.
+ * The damage cut is never saved with the demon, its caster being the warlock and not the demon: a logout or a
+ * temporary unsummon saves the demon without it and the cut goes with the unit; another demon summoned removes all
+ * the old one's auras, the cut with them. The heal is the engine's.
  */
 
 namespace Warlock
