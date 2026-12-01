@@ -126,7 +126,9 @@ namespace Harness
                     bool const taught = p.HasAura(talent);
                     if (!taught)
                     {
-                        PutAura(&p, talent);
+                        // with him as its caster, so its effects take the level's scaling (Burning Embers' second effect
+                        // is 141 at 85; with no caster it held the raw 0)
+                        PutAura(&p, talent, &p);
                     }
                     m_rec.Note("his " + U(talent) + (taught ? " came with the spells he is taught" : " put on him by call") + ": " + HolderOf(&p, talent));
                 }
@@ -351,7 +353,9 @@ namespace Harness
 
         protected:
             std::vector<uint32> PassiveTalents() const override { return { kBurningEmbers }; }
-            std::vector<uint32> Spells() const override { return { kSoulFire, kBurningEmbers }; }
+            // the talent is not taught: its passive takes its scaling row's cast time and would land a second holder 3 s
+            // later (each holder procs); it is put on him by call alone, with him as its caster
+            std::vector<uint32> Spells() const override { return { kSoulFire }; }
 
             std::vector<Step> Steps() const override
             {
