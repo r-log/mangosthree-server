@@ -473,8 +473,10 @@ the code; each one is applied to the code a PR touches, never as a sweep of its 
   campaign starts by moving its class's registry rows there, then its arms of the engine's family switches; a legacy
   site of `spells/handlers/SpellHandlerRegistry.h` is deleted with its last row and its default, and ctest
   `class_logic` (`src/tests/tools/class_logic.py`) ratchets the legacy sites, rows, family switches and class literals
-  in engine files down. `spells/handlers/` keeps the hook-type files for spells that belong to no class: items,
-  creatures and quests, whose rows move in the content campaigns.
+  in engine files down; it also counts each class family's `case SPELLFAMILY_<CLASS>` arms outside
+  `spells/classes/` (`arms_<class>`), and a class campaign is finished when its counter reads 0. `spells/handlers/`
+  keeps the hook-type files for spells that belong to no class: items, creatures and quests, whose rows move in the
+  content campaigns.
 - **The client's files are the source of truth for the data the client reads.** A value the 4.3.4 client takes
   from its own DBC or DB2 files comes from those files on the server too. The world database holds only what the
   client does not have: server-only fields, records the client lacks, and, for the five item DB2 tables the client
