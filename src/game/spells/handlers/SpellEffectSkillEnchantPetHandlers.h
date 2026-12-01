@@ -34,12 +34,14 @@
  * @brief The `Spell::EffectWeaponDmg` site of the spell handler registry.
  *
  * The handlers are file-static functions in SpellEffectSkillEnchantPetHandlers.cpp; this header holds what
- * the registry and tests see. The context holds the spell's target list by its own type, so this header
- * includes the spell's.
+ * the registry and tests see, and what a class file includes to register a row at the site (the warlock's
+ * Legion Strike, spells/classes/warlock/pets/Felguard.cpp). The context holds the spell's target list by its own
+ * type, so this header includes the spell's.
  */
 
-/// What the bodies of `Spell::EffectWeaponDmg`'s SPELLFAMILY_GENERIC switch read and write: the spell's
-/// targets, the weapon damage effect and the multiplier applied to the final damage.
+/// What the bodies of `Spell::EffectWeaponDmg`'s SPELLFAMILY_GENERIC and SPELLFAMILY_WARLOCK cases read and write:
+/// the spell's targets, the weapon damage effect, the multiplier applied to the final damage and the divisor of the
+/// added part.
 struct SpellEffectWeaponDmgContext
 {
     SpellEffectWeaponDmgContext(Spell::TargetList& targetsMember, SpellEffectEntry const* const& effectParameter,
@@ -49,11 +51,15 @@ struct SpellEffectWeaponDmgContext
     Spell::TargetList& m_UniqueTargetInfo;  ///< the spell's member `TargetList m_UniqueTargetInfo;`
     SpellEffectEntry const* const& effect;  ///< the function's parameter `SpellEffectEntry const* effect`
     float& totalDamagePercentMod;           ///< the function's local `float totalDamagePercentMod`
+    /// What the added part of the damage (the attack power share and the flat bonus, after the weapon total percent)
+    /// is divided by before the weapon damage is added to it; the function reads it back from the context once the
+    /// body ran. 1.0 divides nothing, and no row of the six NPC spells writes it.
+    float addedPartDivisor = 1.0f;
 };
 
-/// `Spell::EffectWeaponDmg`, SPELLFAMILY_GENERIC: its `switch (m_spellInfo->ID)`. The labels divide the
-/// final damage among the targets the effect hits; there is no `default:`, so a miss continues after the
-/// switch, as every label does.
+/// `Spell::EffectWeaponDmg`, SPELLFAMILY_GENERIC and SPELLFAMILY_WARLOCK: its `switch (m_spellInfo->ID)`. The generic
+/// labels divide the final damage among the targets the effect hits; a warlock label divides the added part alone
+/// (addedPartDivisor). There is no `default:`, so a miss continues after the switch, as every label does.
 struct SpellEffectWeaponDmgSite
 {
     static constexpr uint32 Key = SPELL_HANDLER_SITE_SPELL_EFFECT_WEAPON_DAMAGE;

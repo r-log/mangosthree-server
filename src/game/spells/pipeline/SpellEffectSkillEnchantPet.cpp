@@ -1078,6 +1078,7 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
 
     float weaponDamagePercentMod = 1.0f;                    // applied to weapon damage and to fixed effect damage bonus
     float totalDamagePercentMod  = 1.0f;                    // applied to final bonus+weapon damage
+    float addedPartDivisor       = 1.0f;                    // divides the non-weapon part alone, after the weapon total pct
     bool normalized = false;
 
     int32 spell_bonus = 0;                                  // bonus specific for spell
@@ -1093,6 +1094,17 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
             {
                 return;
             }
+            addedPartDivisor = ctx.addedPartDivisor;
+            break;
+        }
+        case SPELLFAMILY_WARLOCK:
+        {
+            SpellEffectWeaponDmgContext ctx(m_UniqueTargetInfo, effect, totalDamagePercentMod);
+            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectWeaponDmgSite>(m_spellInfo->ID, ctx).IsReturn())
+            {
+                return;
+            }
+            addedPartDivisor = ctx.addedPartDivisor;
             break;
         }
         case SPELLFAMILY_WARRIOR:
@@ -1332,6 +1344,12 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
 
         float weapon_total_pct  = m_caster->GetModifierValue(unitMod, TOTAL_PCT);
         bonus = int32(bonus * weapon_total_pct);
+    }
+
+    // a row's divisor divides the non-weapon part alone: the weapon damage added next is whole
+    if (addedPartDivisor > 1.0f)
+    {
+        bonus = int32(bonus / addedPartDivisor);
     }
 
     // + weapon damage with applied weapon% dmg to base weapon damage in call

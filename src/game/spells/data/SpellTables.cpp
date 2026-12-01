@@ -1239,6 +1239,7 @@ namespace
         3716,   // Torment
         6307,   // Blood Pact
         19647,  // Spell Lock
+        30213,  // Legion Strike
         54049,  // Shadow Bite
         54424,  // Fel Intelligence
     };
