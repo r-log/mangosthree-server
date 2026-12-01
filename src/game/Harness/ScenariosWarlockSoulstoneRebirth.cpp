@@ -329,7 +329,8 @@ namespace Harness
                 std::string const value = "soulstone=cast=" + U(path.castTime) + "/" + U(path.go) + ",request=" + std::to_string(Kept(st, kJudge, "requested")) +
                                           ",health=" + std::to_string(permille) + "/" + std::to_string(Kept(st, kJudge, "alive")) + ",stone=" +
                                           std::to_string(Kept(st, kRead, "held")) + "/" + std::to_string(Kept(st, kRead, "ms")) + "ms";
-                bool const ok = ran && path.castTime == kCastMs && path.go == kSoulstoneResurrection && Kept(st, kJudge, "requested") == 1 &&
+                bool const ok = ran && path.start == kSoulstoneResurrection && path.castTime == kCastMs && path.go == kSoulstoneResurrection &&
+                                Kept(st, kJudge, "requested") == 1 &&
                                 permille == int64(kResurrectPermille) && Kept(st, kJudge, "alive") == 1 && Kept(st, kRead, "held") == 1 &&
                                 Kept(st, kRead, "ms") == int64(kStoneMs);
                 std::string const detail =
@@ -508,7 +509,7 @@ namespace Harness
                                           std::to_string(Kept(st, kEnd, "marker"));
                 bool const ok = ran && buff == 1 && Kept(st, kRead, "amount") == -int64(kRank2Percent) && Kept(st, kRead, "charges") == 1 &&
                                 Kept(st, kRead, "ms") == int64(kBuffMs) && marker == 1 && Kept(st, kRead, "markerMs") == int64(kMarkerMs) &&
-                                path.castTime == wantedCast && Kept(st, kCast, "buffAfter") == 0 && Kept(st, kEnd, "buff") == 0 &&
+                                path.start == kSummonImp && path.castTime == wantedCast && Kept(st, kCast, "buffAfter") == 0 && Kept(st, kEnd, "buff") == 0 &&
                                 Kept(st, kEnd, "marker") == 1;
                 std::string const detail =
                     "the death of his Imp gives him Demonic Rebirth's buff (" + U(kRebirthBuff) + ", the rank's " + U(kRank2Percent) + " percent cut of "
