@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""class_logic.py [--root <repo root>] --measure | --check --gate <name>=<ceiling> ... | --self-test: the class logic
+r"""class_logic.py [--root <repo root>] --measure | --check --gate <name>=<ceiling> ... | --self-test: the class logic
 left in engine files, counted, with a ceiling per counter.
 
-Six counters over src/game, read as text line by line, as grep reads it; comments count:
+Sixteen counters over src/game, read as text line by line, as grep reads it; comments count. The first six:
 
   legacy_sites     lines that dispatch a legacy handler site, `SpellHandlerRegistry::Game().Dispatch<...Site>`, in
                    the .cpp files. A script hook's dispatch (`Dispatch<...Hook>`) is not counted.
@@ -17,16 +17,29 @@ Six counters over src/game, read as text line by line, as grep reads it; comment
                    are not read: a literal moved into a header constant lowers it.
   family_switches  every `switch (...GetSpellFamilyName()` and `switch (...SpellClassSet` in the .cpp files.
 
-legacy_sites, legacy_rows, family_mentions and icon_compares count lines, so a second mention or compare added to a
-line that is already counted is not seen.
+and ten more, one per class family (the classes of `enum SpellFamily`; GENERIC, UNK1, UNK2, POTION and PET are not
+classes and have none):
 
---measure prints `name=value` per counter. --check takes a --gate for each of the six counters, prints every counter
+  arms_mage, arms_warrior, arms_warlock, arms_priest, arms_druid, arms_rogue, arms_hunter, arms_paladin,
+  arms_shaman, arms_deathknight
+                   lines that hold `\bcase\s+SPELLFAMILY_<NAME>\b` in the .cpp and .h files, outside spells/classes/
+                   and Harness/. A longer name (`SPELLFAMILY_MAGE_X`) is not the family. spells/handlers/ is read
+                   here, so a family arm in a legacy handler file counts for its class.
+
+A class whose arms counter reads 0 is finished: no engine file outside spells/classes/ holds an arm of its family.
+It stays gated at 0.
+
+legacy_sites, legacy_rows, family_mentions, icon_compares and the arms counters count lines, so a second mention or
+compare added to a line that is already counted is not seen.
+
+--measure prints `name=value` per counter. --check takes a --gate for each of the sixteen counters, prints every counter
 against its ceiling and exits 0 only when every counter equals its ceiling. A counter above its ceiling fails after
 its lines are listed, so the new one can be found; a counter below its ceiling fails with the number to lower the
 ceiling to, so a count and its ceiling fall in the same change. Both exit 1 when src/game holds no .cpp file: a gate
 that reads nothing passes nothing. Exit 2 is a usage error. --self-test builds a fixture tree, plants one line per
-counter and expects that counter alone to rise by one and --check to fail, then plants one line per exclusion and
-expects no counter to move.
+counter and expects that counter alone to rise by one and --check to fail (a family arm also raises family_mentions,
+and the self-test expects both), plants one arm per class family, then plants one line per exclusion and expects no
+counter to move.
 
 Not caught: a dispatch through a stored reference to the registry, a row whose spell id is not a number literal, a
 table declared in another shape, a legacy row registered by a direct SpellHandlerRegistry::Register call (the
@@ -68,7 +81,10 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import case_labels  # noqa: E402
 
-COUNTERS = ('legacy_sites', 'legacy_rows', 'family_mentions', 'icon_compares', 'mask_literals', 'family_switches')
+FAMILIES = ('mage', 'warrior', 'warlock', 'priest', 'druid', 'rogue', 'hunter', 'paladin', 'shaman', 'deathknight')
+ARMS = tuple('arms_' + f for f in FAMILIES)
+COUNTERS = ('legacy_sites', 'legacy_rows', 'family_mentions', 'icon_compares', 'mask_literals',
+            'family_switches') + ARMS
 
 SITE_DISPATCH_RX = re.compile(r'SpellHandlerRegistry::Game\(\)\.Dispatch<\w+Site>')
 SITE_TABLE_RX = re.compile(r'static \w+<\w+Site> const \w+\[\] =')
@@ -77,9 +93,11 @@ FAMILY_RX = re.compile(r'SPELLFAMILY_')
 ICON_RX = re.compile(r'SpellIconID\s*==')
 MASK_RX = re.compile(r'UI64LIT\(0x[0-9A-Fa-f]+\)')
 SWITCH_RX = re.compile(r'switch\s*\(.*GetSpellFamilyName\(\)|switch\s*\(.*SpellClassSet')
+ARM_RXS = tuple(('arms_' + f, re.compile(r'\bcase\s+SPELLFAMILY_%s\b' % f.upper())) for f in FAMILIES)
 
 ROW_DIRS = ('spells/',)
 FAMILY_SKIP_DIRS = ('spells/handlers/', 'spells/classes/', 'Harness/')
+ARMS_SKIP_DIRS = ('spells/classes/', 'Harness/')
 FAMILY_SKIP_FILES = ('data/dbc/DBCEnums.h',)
 ICON_SKIP_DIRS = ('spells/handlers/', 'spells/classes/')
 MASK_DIRS = ('spells/', 'combat/')
@@ -134,6 +152,7 @@ def measure(root):
         cpp_files += cpp
         tables = site_table_lines(text) if cpp and rel.startswith(ROW_DIRS) and 'Site>' in text else set()
         family = 'SPELLFAMILY_' in text and not (rel.startswith(FAMILY_SKIP_DIRS) or rel in FAMILY_SKIP_FILES)
+        arms = 'case' in text and 'SPELLFAMILY_' in text and not rel.startswith(ARMS_SKIP_DIRS)
         icons = cpp and 'SpellIconID' in text and not rel.startswith(ICON_SKIP_DIRS)
         masks = cpp and 'UI64LIT' in text and rel.startswith(MASK_DIRS)
         for no, line in enumerate(text.split('\n'), 1):
@@ -144,6 +163,8 @@ def measure(root):
                 found.append('legacy_rows')
             if family and FAMILY_RX.search(line):
                 found.append('family_mentions')
+            if arms and 'case' in line:
+                found.extend(name for name, rx in ARM_RXS if rx.search(line))
             if icons and ICON_RX.search(line):
                 found.append('icon_compares')
             if masks:
@@ -272,8 +293,9 @@ SELF_TREE = {
     'src/game/entities/Unit.cpp': 'uint64 const flags = UI64LIT(0x1);\n',
 }
 
-SELF_COUNTS = {'legacy_sites': 1, 'legacy_rows': 3, 'family_mentions': 3, 'icon_compares': 1, 'mask_literals': 5,
-               'family_switches': 2}
+SELF_COUNTS = dict({'legacy_sites': 1, 'legacy_rows': 3, 'family_mentions': 3, 'icon_compares': 1,
+                    'mask_literals': 5, 'family_switches': 2}, **dict((name, 0) for name in ARMS))
+SELF_COUNTS['arms_mage'] = 1
 
 SELF_PLANTS = (
     ('legacy_sites', 'a legacy dispatch', 'src/game/spells/auras/SpellAuraDummy.cpp',
@@ -283,7 +305,8 @@ SELF_PLANTS = (
      '    };\n'),
     ('legacy_rows', 'a row in a legacy table of a class file', 'src/game/spells/classes/mage/fire/Combustion.cpp',
      '    static AurasRow<AuraBoostMageSite> const boostMore[] =\n    {\n        {44401,&PushingTheLimit},\n    };\n'),
-    ('family_mentions', 'a family arm', 'src/game/combat/UnitDamage.cpp', '        case SPELLFAMILY_ROGUE:\n'),
+    (('family_mentions', 'arms_rogue'), 'a family arm', 'src/game/combat/UnitDamage.cpp',
+     '        case SPELLFAMILY_ROGUE:\n'),
     ('family_mentions', 'a mention in a comment', 'src/game/entities/Unit.cpp', '// only SPELLFAMILY_DRUID\n'),
     ('family_mentions', 'a mention in a header', 'src/game/spells/data/SpellMgr.h',
      'inline bool IsMage(uint32 f) { return f == SPELLFAMILY_MAGE; }\n'),
@@ -297,7 +320,16 @@ SELF_PLANTS = (
      'uint64 const fireball = UI64LIT(0x1);\n'),
     ('family_switches', 'a family switch outside spells/', 'src/game/entities/Unit.cpp',
      'switch (spellProto->GetSpellFamilyName())\n'),
-)
+    ('family_mentions', 'an arm of a longer family name', 'src/game/entities/Unit.cpp',
+     '        case SPELLFAMILY_MAGE_X:\n'),
+    (('family_mentions', 'arms_mage'), 'an arm in a header', 'src/game/spells/data/SpellMgr.h',
+     '        case SPELLFAMILY_MAGE:\n'),
+    ('arms_rogue', 'an arm in spells/handlers/', 'src/game/spells/handlers/AurasHandlers.cpp',
+     '        case SPELLFAMILY_ROGUE:\n'),
+    (('family_mentions', 'arms_hunter'), 'an arm in a comment', 'src/game/entities/Unit.cpp',
+     '//        case SPELLFAMILY_HUNTER:\n'),
+) + tuple((('family_mentions', 'arms_' + f), 'a %s arm' % f, 'src/game/entities/Unit.cpp',
+           '        case SPELLFAMILY_%s:\n' % f.upper()) for f in FAMILIES)
 
 SELF_EXCLUDED = (
     ('a script hook dispatch', 'src/game/spells/auras/SpellAuraDummy.cpp',
@@ -315,12 +347,17 @@ SELF_EXCLUDED = (
      '        { 5, &Built },\n    }\n'),
     ('a legacy table outside spells/', 'src/game/entities/UnitHandlers.cpp',
      '    static AurasRow<AuraBoostMageSite> const elsewhere[] =\n    {\n        { 4, &Elsewhere },\n    };\n'),
-    ('a mention in spells/handlers/', 'src/game/spells/handlers/AurasHandlers.cpp', 'case SPELLFAMILY_ROGUE:\n'),
+    ('a mention in spells/handlers/', 'src/game/spells/handlers/AurasHandlers.cpp',
+     'uint32 f = SPELLFAMILY_ROGUE;\n'),
     ('a mention in spells/classes/', 'src/game/spells/classes/mage/Mage.h', '// SPELLFAMILY_MAGE\n'),
     ('a mention in Harness/', 'src/game/Harness/Scenario.cpp', 'uint32 f = SPELLFAMILY_PRIEST;\n'),
     ('a mention in DBCEnums.h', 'src/game/data/dbc/DBCEnums.h', '    SPELLFAMILY_PRIEST = 6,\n'),
     ('a second mention on a counted line', 'src/game/combat/UnitDamage.cpp',
      '    // SPELLFAMILY_WARRIOR and SPELLFAMILY_ROGUE in a comment\n'),
+    ('an arm in Harness/', 'src/game/Harness/Scenario.cpp', 'case SPELLFAMILY_PRIEST:\n'),
+    ('an arm in spells/classes/', 'src/game/spells/classes/mage/Mage.h', 'case SPELLFAMILY_MAGE:\n'),
+    ('an arm in the class folder of another class', 'src/game/spells/classes/warlock/Warlock.cpp',
+     'case SPELLFAMILY_PRIEST:\n'),
     ('an icon compare in spells/handlers/', 'src/game/spells/handlers/AurasHandlers.cpp',
      'if (s->SpellIconID == 1) {}\n'),
     ('an icon compare in spells/classes/', 'src/game/spells/classes/mage/fire/Combustion.cpp',
@@ -366,15 +403,17 @@ def self_test():
     if got != SELF_COUNTS:
         failures.append('the fixture tree counts %r, expected %r' % (got, SELF_COUNTS))
 
-    for name, label, rel, text in SELF_PLANTS:
-        want = dict(SELF_COUNTS, **{name: SELF_COUNTS[name] + 1})
+    for names, label, rel, text in SELF_PLANTS:
+        names = (names,) if isinstance(names, str) else names
+        want = dict(SELF_COUNTS, **dict((n, SELF_COUNTS[n] + 1) for n in names))
         tree = planted(rel, text)
         got = counts(tree)
         if got != want:
-            failures.append('plant %s (%s): counts %r, expected %r' % (label, name, got, want))
+            failures.append('plant %s (%s): counts %r, expected %r' % (label, '+'.join(names), got, want))
         code, lines = checked(tree, SELF_COUNTS)
-        if code != 1 or not any(ln.startswith('GATE FAILED: %s=' % name) for ln in lines):
-            failures.append('plant %s: --check gave %d without naming %s at the ceilings' % (label, code, name))
+        for name in names:
+            if code != 1 or not any(ln.startswith('GATE FAILED: %s=' % name) for ln in lines):
+                failures.append('plant %s: --check gave %d without naming %s at the ceilings' % (label, code, name))
 
     for label, rel, text in SELF_EXCLUDED:
         if rel == 'src/game/combat/UnitDamage.cpp':
