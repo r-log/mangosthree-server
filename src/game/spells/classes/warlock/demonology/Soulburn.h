@@ -42,7 +42,8 @@ class Unit;
  * Soulburn up (packets 56272 and 182484). Soulburn.cpp registers two rows: the after-cast row of 74434, which casts the
  * dummy at the warlock, and the aura-remove row of 74434, which takes the dummy off whenever Soulburn leaves (an
  * expiry, a cancel, Drain Life's own use-up in the engine, or ConsumeSoulburn). The spells that use Soulburn up call
- * ConsumeSoulburn from their own files.
+ * ConsumeSoulburn from their own files: Soul Fire, the summons, Healthstone, Demonic Circle: Teleport and Searing Pain,
+ * which uses it up once its hit has landed (SearingPain.cpp).
  */
 
 namespace Warlock

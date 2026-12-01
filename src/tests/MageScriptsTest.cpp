@@ -4594,7 +4594,9 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
     // Mind Spike's direct hits only), Mind Melt's two ranks 14910 and 33371 (Shadow Word: Death's direct hit only) and
     // the warlock's Death's Embrace rows on Bane of Agony 980, Seed of Corruption 27243 and Haunt 48181, each of which
     // raises the damage of its own spell only (and runs once for it: the loop skips a dummy aura of the spell being
-    // dealt). A new key fails here until its auras are listed.
+    // dealt), and Fire and Brimstone's three ranks 47266 to 47268 (a dummy aura and a spell modifier each), whose row
+    // tests the damage spell itself (Incinerate's and Chaos Bolt's direct hit at a target that holds the caster's
+    // Immolate). A new key fails here until its auras are listed.
     struct KeyAuras
     {
         uint32 spellId;
@@ -4611,11 +4613,12 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
         { 30108, { 3, 0 } },    { 30283, { 12, 0 } },   { 30451, { 0, 0 } },    { 30455, { 0, 0 } },
         { 31661, { 5, 0 } },    { 32379, { 0, 0 } },    { 32409, { 3, 0 } },    { 33371, { 4, 231 } },
         { 34913, { 0, 0 } },    { 42208, { 0, 0 } },    { 44425, { 0, 0 } },    { 44461, { 0, 0 } },
-        { 44614, { 33, 3 } },   { 47897, { 0, 0 } },    { 48181, { 4, 271 } },  { 54049, { 0, 0 } },
-        { 55339, { 4, 0 } },    { 55340, { 4, 0 } },    { 71757, { 0, 0 } },    { 77487, { 4, 0 } },
-        { 87385, { 0, 0 } },    { 88148, { 3, 0 } },    { 89420, { 3, 0 } },    { 92315, { 3, 0 } },
+        { 44614, { 33, 3 } },   { 47266, { 4, 107 } }, { 47267, { 4, 107 } },  { 47268, { 4, 107 } },
+        { 47897, { 0, 0 } },    { 48181, { 4, 271 } },  { 54049, { 0, 0 } },    { 55339, { 4, 0 } },
+        { 55340, { 4, 0 } },    { 71757, { 0, 0 } },    { 77487, { 4, 0 } },    { 87385, { 0, 0 } },
+        { 88148, { 3, 0 } },    { 89420, { 3, 0 } },    { 92315, { 3, 0 } },
     };
-    uint32 const dummyAuraKeys[] = { 14910, 33371, 77487, 980, 27243, 48181 };
+    uint32 const dummyAuraKeys[] = { 14910, 33371, 77487, 980, 27243, 48181, 47266, 47267, 47268 };
     std::set<uint32> listed;
     for (KeyAuras const& key : keys)
     {
@@ -4641,7 +4644,7 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
             registered.insert(key.second);
         }
     }
-    CHECK_EQ(registered.size(), std::size_t(48));
+    CHECK_EQ(registered.size(), std::size_t(51));
     CHECK(registered == listed);
 }
 

@@ -28,11 +28,23 @@
 
 namespace
 {
+    /// Shadowburn.
+    uint32 const SHADOWBURN = 17877;
+    uint32 const SHADOWBURN_IDS[] = { SHADOWBURN };
+
     /// Shadowburn's marker: the 5 s aura its first effect puts on the target, whose effect 0 holds the 3 shards.
     uint32 const SHADOWBURN_MARKER[] = { 29341 };
 
     /// The Soul Shard Energize, an energize of 3 Soul Shards: the data's own grant of the shards the marker names.
     uint32 const SOUL_SHARD_ENERGIZE = 95810;
+
+    /// Glyph of Shadowburn, a passive dummy aura of the warlock.
+    uint32 const GLYPH_OF_SHADOWBURN = 56229;
+
+    /// The glyph's own cooldown, 6 s: the text's "This effect has a $91001d cooldown", the duration of the spell 91001 it
+    /// names (6,000 ms in the client's data), which no effect of the glyph holds. It is kept in the warlock's cooldown
+    /// store under the glyph's id (a passive spell, never cast: nothing else reads it).
+    uint32 const GLYPH_COOLDOWN_MS = 6000;
 
     /// 29341: Shadowburn's marker leaves its target. When the target's death took it (a marker that ran out, was
     /// dispelled or was cancelled is no kill) and the kill yields experience or honor to the player that cast it
@@ -47,9 +59,34 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// 17877: Shadowburn's damage has landed (the engine never runs this row for a miss). The warlock's Glyph of
+    /// Shadowburn, when its own cooldown is not running and the target is still alive, takes Shadowburn's cooldown off him
+    /// (the cast started it before its hit, and the client is told) and starts its own.
+    SpellHandlerOutcome<void> ShadowburnHit(AfterHitContext& ctx)
+    {
+        if (!ctx.heal && Warlock::ShadowburnResets(ctx.target.IsAlive(), ctx.caster.HasAura(GLYPH_OF_SHADOWBURN),
+                                                   ctx.OnCooldown(GLYPH_OF_SHADOWBURN)))
+        {
+            ctx.caster.RemoveSpellCooldown(SHADOWBURN, true);
+            ctx.StartCooldownOf(GLYPH_OF_SHADOWBURN, GLYPH_COOLDOWN_MS);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Warlock::RegisterShadowburn(SpellHandlerRegistry& registry)
 {
-    return RegisterRanks<AuraRemoveHook>(registry, SHADOWBURN_MARKER, &ShadowburnMarkerRemoved);
+    return RegisterRanks<AuraRemoveHook>(registry, SHADOWBURN_MARKER, &ShadowburnMarkerRemoved) +
+           RegisterRanks<AfterHitHook>(registry, SHADOWBURN_IDS, &ShadowburnHit);
+}
+
+bool Warlock::ShadowburnResets(bool targetAlive, bool holdsGlyph, bool glyphOnCooldown)
+{
+    return targetAlive && holdsGlyph && !glyphOnCooldown;
+}
+
+uint32 Warlock::ShadowburnGlyphCooldownMs()
+{
+    return GLYPH_COOLDOWN_MS;
 }

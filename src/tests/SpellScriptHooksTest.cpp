@@ -2389,3 +2389,27 @@ TEST(SpellScriptHooks_AnAfterCastContextStartsNoCooldownForACasterThatIsNotAPlay
     CHECK_EQ(notices.told, uint32(0));
     CHECK(caster.GetSpellAuraHolderMap().empty());
 }
+
+TEST(SpellScriptHooks_AnAfterHitContextReadsNoCooldownAndStartsNoneForACasterThatIsNotAPlayer)
+{
+    BareCreature caster;
+    BareCreature target;
+    SpellEntry const& spell = HookSpell();
+    AfterHitContext ctx(caster, target, spell, 1200, false, 0, 0, false);
+
+    // A creature has no cooldown store and no client: the store holds no cooldown of any spell, the spell the context
+    // is for and another alike, and a time, a time under a second and none, start nothing and tell nothing.
+    CooldownNotices notices;
+    WorldObjectNotices* previous = WorldObjectNotices::Install(&notices);
+    CHECK(!ctx.OnCooldown(kHookSpell));
+    CHECK(!ctx.OnCooldown(kOtherSpell));
+    CHECK(!ctx.OnCooldown(0));
+    ctx.StartCooldownOf(kOtherSpell, 6000);
+    ctx.StartCooldownOf(kHookSpell, 600);
+    ctx.StartCooldownOf(kOtherSpell, 0);
+    CHECK(!ctx.OnCooldown(kOtherSpell));
+    WorldObjectNotices::Install(previous);
+    CHECK_EQ(notices.told, uint32(0));
+    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(target.GetSpellAuraHolderMap().empty());
+}

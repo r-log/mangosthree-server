@@ -126,18 +126,19 @@ namespace
     }
 }
 
-TEST(WarlockShards_TheFilesHoldTheirFiveRowsInTheGame)
+TEST(WarlockShards_TheFilesHoldTheirSixRowsInTheGame)
 {
-    // Soul Harvest's two ids at the periodic-tick hook, Drain Soul and Shadowburn's marker at the aura-remove hook, and
-    // Drain Soul's periodic-tick row; no default.
+    // Soul Harvest's two ids at the periodic-tick hook, Drain Soul and Shadowburn's marker at the aura-remove hook, Drain
+    // Soul's periodic-tick row and Shadowburn's own after-hit row (Glyph of Shadowburn's reset); no default.
     SpellHandlerRegistry registry;
     CHECK_EQ(Warlock::RegisterSoulHarvest(registry), uint32(2));
     CHECK_EQ(Warlock::RegisterDrainSoul(registry), uint32(2));
-    CHECK_EQ(Warlock::RegisterShadowburn(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(5));
+    CHECK_EQ(Warlock::RegisterShadowburn(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(6));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(2));
+    CHECK_EQ(registry.CountAt(AfterHitHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(DamageDoneHook::Key), std::size_t(0));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
@@ -156,7 +157,8 @@ TEST(WarlockShards_TheFilesHoldTheirFiveRowsInTheGame)
     CHECK(registry.Find<PeriodicTickHook>(DRAIN_SOUL) != NULL);
     CHECK(game.Find<PeriodicTickHook>(DRAIN_SOUL) == registry.Find<PeriodicTickHook>(DRAIN_SOUL));
 
-    // The shards' own energizes, the glyph and its mana, and Shadowburn itself hold no row at either hook.
+    // The shards' own energizes, the glyph and its mana, and Shadowburn itself hold no row at either hook (Shadowburn's own
+    // row is at the after-hit hook).
     for (uint32 spellId : { SOUL_HARVEST_SHARD, DRAIN_SOUL_SHARDS, GLYPH_OF_DRAIN_SOUL, GLYPH_OF_DRAIN_SOUL_MANA,
                             SHADOWBURN, SOUL_SHARD_ENERGIZE })
     {
