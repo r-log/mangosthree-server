@@ -39,8 +39,8 @@
  * type, so this header includes the spell's.
  */
 
-/// What the bodies of `Spell::EffectWeaponDmg`'s site read and write: the spell's targets, the weapon damage effect, the multiplier applied to the final damage and the divisor of the
-/// added part.
+/// What the bodies of `Spell::EffectWeaponDmg`'s site read and write: the spell's targets, the weapon damage effect,
+/// the multiplier applied to the final damage and the divisor of the added part.
 struct SpellEffectWeaponDmgContext
 {
     SpellEffectWeaponDmgContext(Spell::TargetList& targetsMember, SpellEffectEntry const* const& effectParameter,
