@@ -30,7 +30,10 @@
 namespace
 {
     /// The three ranks of the talent, lowest first.
-    uint32 const FIRE_AND_BRIMSTONE_RANKS[] = { 47266, 47267, 47268 };
+    uint32 constexpr RANK_1 = 47266;
+    uint32 constexpr RANK_2 = 47267;
+    uint32 constexpr RANK_3 = 47268;
+    uint32 const FIRE_AND_BRIMSTONE_RANKS[] = { RANK_1, RANK_2, RANK_3 };
 
     /// The talent's first effect, a dummy aura whose base points hold the percent.
     SpellEffectIndex const PERCENT_EFFECT = EFFECT_INDEX_0;
@@ -62,9 +65,10 @@ namespace
 
 uint32 Warlock::RegisterFireAndBrimstone(SpellHandlerRegistry& registry)
 {
-    return uint32(RegisterScript<DamageDoneHook>(registry, FIRE_AND_BRIMSTONE_RANKS[0], &FireAndBrimstoneDone<47266>)) +
-           uint32(RegisterScript<DamageDoneHook>(registry, FIRE_AND_BRIMSTONE_RANKS[1], &FireAndBrimstoneDone<47267>)) +
-           uint32(RegisterScript<DamageDoneHook>(registry, FIRE_AND_BRIMSTONE_RANKS[2], &FireAndBrimstoneDone<47268>));
+    RegisterScript<DamageDoneHook>(registry, RANK_1, &FireAndBrimstoneDone<RANK_1>);
+    RegisterScript<DamageDoneHook>(registry, RANK_2, &FireAndBrimstoneDone<RANK_2>);
+    RegisterScript<DamageDoneHook>(registry, RANK_3, &FireAndBrimstoneDone<RANK_3>);
+    return uint32(sizeof(FIRE_AND_BRIMSTONE_RANKS) / sizeof(FIRE_AND_BRIMSTONE_RANKS[0]));
 }
 
 int32 Warlock::FireAndBrimstonePercent(uint32 talentSpell)
