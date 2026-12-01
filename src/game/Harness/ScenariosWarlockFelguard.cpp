@@ -85,6 +85,7 @@ namespace Harness
             static constexpr uint32 kFelstormTick = 89753;
             static constexpr uint32 kPrecision = 13843;            ///< +6% hit, put on a unit by call so that no hit can miss
             static constexpr uint32 kDenounce = 85509;             ///< aura 290 at -100: a unit that holds it crits nothing
+            static constexpr uint32 kMasteryPassive = 86478;       ///< the warlock's Mastery: aura 318 MASTERY, bp 8; learned from the trainer (87498), which the stage does not reach
             static constexpr uint32 kSelfStun = 76216;             ///< Self Stun - 6 seconds: MOD_STUN at the caster, physical, no mechanic
             static constexpr int32 kStagedSpellPower = 3000;
             static constexpr int32 kTenMinutesMs = 600000;
@@ -101,7 +102,7 @@ namespace Harness
 
             std::vector<uint32> Spells() const override
             {
-                return { kSummonFelguard };
+                return { kSummonFelguard, kMasteryPassive };
             }
 
             int32 SpellPower() const override { return kStagedSpellPower; }
@@ -138,8 +139,9 @@ namespace Harness
                 return unit ? unit->GetObjectGuid().GetRawValue() : 0;
             }
 
-            /// The fingerprints of the spells his tree teaches and the one he summons with: Demonic Embrace, Master
-            /// Demonologist, Demonic Knowledge and Summon Felguard.
+            /// The fingerprints of the spells his tree teaches, the one he summons with and his Mastery passive (its 8
+            /// points give the Felguard's Tamed Pet Passive its 18%): Demonic Embrace, Master Demonologist, Demonic
+            /// Knowledge, Summon Felguard and Mastery.
             static std::vector<SpellPrint> TreePrints()
             {
                 return {
@@ -151,6 +153,8 @@ namespace Harness
                     { 84740, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 36 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                     // 30146: 26 fields, fnv 3fecf82e
                     { 30146, { { "eff0.present", 1 }, { "eff0.Effect", 56 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 17252 }, { "eff0.ImplicitTarget_0", 32 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 86478: 26 fields, fnv d7de8265
+                    { 86478, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 318 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 };
             }
 
