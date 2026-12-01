@@ -104,8 +104,9 @@ struct SpellEntry;
  *   SPELL_AURA_DUMMY aura of the caster, keyed by that aura's spell, so a talent's row changes the damage of the
  *   spells it covers. A body changes only the done multiplier. Its damage type tells a hit (SPELL_DIRECT_DAMAGE) from
  *   the amount of a periodic effect (DOT).
- * - CritChance: `Unit::IsSpellCrit`, for a magic spell with a victim, before its family switch. A body changes only
- *   the crit chance. Its damage type tells a hit (SPELL_DIRECT_DAMAGE) from a periodic tick (DOT) and a heal (HEAL).
+ * - CritChance: `Unit::IsSpellCrit`, for a magic or a melee-class spell with a victim, before its family switch. A
+ *   body changes only the crit chance. Its damage type tells a hit (SPELL_DIRECT_DAMAGE) from a periodic tick (DOT)
+ *   and a heal (HEAL).
  * - DummyAura: `Aura::HandleAuraDummy`, after its check for a real apply or un-apply and before its family switches,
  *   for every real apply and every real un-apply of a SPELL_AURA_DUMMY effect; so never when a unit's modifiers are
  *   only taken off and put back (`Real` false), and never for AURA_REMOVE_BY_DELETE, which skips the un-apply. At a
@@ -895,7 +896,8 @@ struct DamageDoneHook
     typedef DamageDoneContext Context;
 };
 
-/// `Unit::IsSpellCrit`, for a magic spell with a victim, before its family switch. The outcome is not read.
+/// `Unit::IsSpellCrit`, for a magic or a melee-class spell with a victim, before its family switch. The outcome is not
+/// read.
 struct CritChanceHook
 {
     static constexpr uint32 Key = SPELL_SCRIPT_HOOK_CRIT_CHANCE;
