@@ -267,6 +267,7 @@ namespace
         17941,  // Shadow Trance
         22008,  // Netherwind Focus
         34936,  // Backlash
+        47283,  // Empowered Imp (the Imp's proc: the warlock's next Soul Fire is instant)
         51124,  // Killing Machine
         57761,  // Brain Freeze
         64823,  // Elune's Wrath (Balance druid t8 set)
@@ -1020,6 +1021,7 @@ namespace
     {
         17962,  // Conflagrate's hit (a share of the Immolate tick, which holds the done bonus)
         63675,  // Improved Devouring Plague's hit
+        85421,  // Burning Embers' tick (a share of a hit that already holds the warlock's bonus)
     };
 
     static_assert(SortedBySpellId(DAMAGE_WITHOUT_DONE_BONUS), "no-done-bonus damage ids are sorted, each once");
