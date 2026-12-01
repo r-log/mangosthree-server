@@ -26,7 +26,7 @@ classes and have none):
                    and Harness/. A longer name (`SPELLFAMILY_MAGE_X`) is not the family. spells/handlers/ is read
                    here, so a family arm in a legacy handler file counts for its class.
 
-A class whose arms counter reads 0 is finished: no engine file outside its class folder holds an arm of its family.
+A class whose arms counter reads 0 is finished: no engine file outside spells/classes/ holds an arm of its family.
 It stays gated at 0.
 
 legacy_sites, legacy_rows, family_mentions, icon_compares and the arms counters count lines, so a second mention or
@@ -324,6 +324,10 @@ SELF_PLANTS = (
      '        case SPELLFAMILY_MAGE_X:\n'),
     (('family_mentions', 'arms_mage'), 'an arm in a header', 'src/game/spells/data/SpellMgr.h',
      '        case SPELLFAMILY_MAGE:\n'),
+    ('arms_rogue', 'an arm in spells/handlers/', 'src/game/spells/handlers/AurasHandlers.cpp',
+     '        case SPELLFAMILY_ROGUE:\n'),
+    (('family_mentions', 'arms_hunter'), 'an arm in a comment', 'src/game/entities/Unit.cpp',
+     '//        case SPELLFAMILY_HUNTER:\n'),
 ) + tuple((('family_mentions', 'arms_' + f), 'a %s arm' % f, 'src/game/entities/Unit.cpp',
            '        case SPELLFAMILY_%s:\n' % f.upper()) for f in FAMILIES)
 
