@@ -2331,8 +2331,8 @@ namespace
     const uint32 kBaneOfHavoc = 80240;
     const uint32 kHavocTracker = 85466;
     const uint32 kOtherIcon11Aura = 94300;
-    const uint32 kOtherIcon5005Aura = 94301;
-    const uint32 kOptionsWarlockPairs = 94302;
+    const uint32 kOtherIcon5005Aura = 94340;
+    const uint32 kOptionsWarlockPairs = 94341;
     const uint32 kDazeIcon = 11;
     const uint32 kHavocIcon = 5005;
 

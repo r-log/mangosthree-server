@@ -268,9 +268,9 @@ namespace Harness
          *     (about 6.8 s): the tick counted down off it, the Seed still held;                                the step lasts 1.8 s;
          *  4. at 8.0 s: the Seed gone and the detonation's damage logs (which fell in steps 2 and 3's windows) read, then a
          *     Corruption at A (instant, 18 s, a tick every 3 s), with Nightfall's rolls on its six ticks;     the step lasts 19.5 s;
-         *  5. at 27.8 s: the Corruption's ticks and the Shadow Trances counted, then the Felhunter made by its summon, its
+         *  5. at 27.5 s: the Corruption's ticks and the Shadow Trances counted, then the Felhunter made by its summon, its
          *     health set to half by call, A's to its maximum, and a Shadow Bolt at A;                          the step lasts 4.5 s;
-         *  6. at 32.3 s: the Fel Synergy heal read, the Felhunter's health; then the demon is ended;       the step lasts 1 s.
+         *  6. at 32.0 s: the Fel Synergy heal read, the Felhunter's health; then the demon is ended;       the step lasts 1 s.
          *
          * `moved=seed=detonated=<1 when A holds no Seed of his and the Shadow Bolt was over its threshold>,hitB=<1 when
          * the detonation's two damage logs (A and B, both his own) came and B lost health>;trance=<the Shadow Trances he
@@ -445,7 +445,7 @@ namespace Harness
             static constexpr uint32 kBoltMs = 2700;             ///< the Shadow Bolt at 3.5 s: 3 s and the flight, so it lands in the next step
             static constexpr uint32 kTickReadMs = 1800;         ///< the read at 6.2 s: after the Seed's first tick (landed about 2.7 s, +3 s), before the bolt lands (about 6.8 s)
             static constexpr uint32 kCorruptionMs = 19500;      ///< Corruption at 8.0 s: six ticks in its 18 s
-            static constexpr uint32 kSynergyMs = 4500;          ///< the Shadow Bolt at 27.8 s, landed by 32.3 s
+            static constexpr uint32 kSynergyMs = 4500;          ///< the Shadow Bolt at 27.5 s, landed by 32.0 s
             static constexpr uint32 kEndMs = 1000;
             static constexpr size_t kSteps = 6;
             static constexpr uint32 kSeedStep = 0;
