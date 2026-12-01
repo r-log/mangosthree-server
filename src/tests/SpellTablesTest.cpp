@@ -1973,11 +1973,12 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
     CHECK(Spells::DamageTakesNoDoneBonus(63675));
     CHECK(Spells::DamageTakesNoDoneBonus(17962));
     CHECK(Spells::DamageTakesNoDoneBonus(85421));
+    CHECK(Spells::DamageTakesNoDoneBonus(85455));
 
     // The plague whose tick it is cast for, the talent's ranks, other shadow damage, the heals the heal table names,
-    // Immolate whose tick Conflagrate's hit is a share of, Shadowflame's cone and an id no table holds take their
-    // casters' bonus as before.
-    for (uint32 spellId : { 2944u, 63625u, 63626u, 589u, 8092u, 15407u, 49821u, 63544u, 56160u, 348u, 47897u, 47960u, 12345u, 0u })
+    // Immolate whose tick Conflagrate's hit is a share of, Shadowflame's cone, Bane of Havoc's bane and tracker (the copy
+    // is the one spell of the three that deals damage) and an id no table holds take their casters' bonus as before.
+    for (uint32 spellId : { 2944u, 63625u, 63626u, 589u, 8092u, 15407u, 49821u, 63544u, 56160u, 348u, 47897u, 47960u, 80240u, 85466u, 12345u, 0u })
     {
         CHECK(!Spells::DamageTakesNoDoneBonus(spellId));
     }
@@ -1988,7 +1989,7 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
     CHECK(!Spells::DamageTakesNoDoneBonus(63544));
     CHECK(!Spells::DamageTakesNoDoneBonus(56160));
 
-    // The table holds exactly its three rows.
+    // The table holds exactly its four rows.
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -1997,7 +1998,7 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(3));
+    CHECK_EQ(rows, uint32(4));
 }
 
 TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)

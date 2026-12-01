@@ -2413,3 +2413,38 @@ TEST(SpellScriptHooks_AnAfterHitContextReadsNoCooldownAndStartsNoneForACasterTha
     CHECK(caster.GetSpellAuraHolderMap().empty());
     CHECK(target.GetSpellAuraHolderMap().empty());
 }
+
+TEST(SpellScriptHooks_AProcContextNamesNoSingleTargetUnitForAnEmptyListAnotherSpellOrAUnitItCannotFindOnItsMap)
+{
+    BareCreature owner;
+    BareCreature other;
+    HolderStorage storage;
+    SpellAuraHolder& holder = HolderFilledWith(storage, 0);
+    SpellCooldownMgr cooldowns;
+    OnProcContext ctx(owner, &other, HookSpell(), EFFECT_INDEX_0, AuraHandle(holder), NULL, 0, 0, 0, 0, ObjectGuid(), 0,
+                      NULL, cooldowns);
+
+    // The holder's unit tracks no single-target aura: no spell names a unit.
+    CHECK(ctx.TrackedSingleTarget(kHookSpell) == NULL);
+    CHECK(ctx.TrackedSingleTarget(kOtherSpell) == NULL);
+    CHECK(ctx.TrackedSingleTarget(0) == NULL);
+
+    // A list that holds the single-target aura of another spell names nothing for this one.
+    typedef Unit::TrackedAuraTargetMap::value_type Entry;
+    Unit::TrackedAuraTargetMap& single = owner.GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
+    single.insert(Entry(StoredHolderSpell(), other.GetObjectGuid()));
+    CHECK(ctx.TrackedSingleTarget(kHookSpell) == NULL);
+
+    // A list that holds the spell names its unit only on the map the holder's unit is on: this one is in no world, so the
+    // unit is not found, and the answer is none (a unit that is found and alive is the answer; the harness's
+    // scenario 1366 reads it where the Havoc copy lands).
+    single.insert(Entry(&HookSpell(), other.GetObjectGuid()));
+    CHECK(ctx.TrackedSingleTarget(kHookSpell) == NULL);
+    single.clear();
+
+    // The list of the other tracked types is no single-target list: the entry of a spell the holder's unit limits to so
+    // many targets names nothing.
+    owner.GetTrackedAuraTargets(TRACK_AURA_TYPE_TARGET_LIMIT).insert(Entry(&HookSpell(), other.GetObjectGuid()));
+    CHECK(ctx.TrackedSingleTarget(kHookSpell) == NULL);
+    owner.GetTrackedAuraTargets(TRACK_AURA_TYPE_TARGET_LIMIT).clear();
+}
