@@ -233,6 +233,12 @@ namespace Spells
     /// SPELL_ATTR_PASSIVE, SPELL_ATTR_UNK7 and SPELL_ATTR_UNK8) the family passives hold, or PetScalingPassive names it.
     bool LearnedAsFamilyPassive(uint32 attributes, uint32 spellId);
 
+    /// Whether `spellId` is one of the five Tamed Pet Passives of the warlock's demons: 18727 (Voidwalker), 18728 (Imp),
+    /// 18729 (Succubus), 18730 (Felhunter) and 30147 (Felguard). Each carries the class mask of the warlock's Mastery, so
+    /// that the owner's Master Demonologist (a spell modifier) adds to its done percent, and the demon, which reckons the
+    /// amount of each such passive again as its owner's mastery changes (Pet::UpdateOwnerScaling), follows it.
+    bool DemonMasteryPassive(uint32 spellId);
+
     /// Whether `spellId` is one of the warlock's banes: Bane of Doom (603), Bane of Agony (980) and Bane of Havoc (80240).
     /// The client's data gives the banes and the curses one dispel type (curse) and one family, and the text of each
     /// tells the two apart ("Only one Bane per Warlock can be active on any one target", "Only one Curse per Warlock"):

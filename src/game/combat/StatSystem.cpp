@@ -1404,14 +1404,19 @@ void Pet::UpdateDamagePhysical(WeaponAttackType attType)
 }
 
 /**
- * @brief Follows the owner of a warlock's demon: its scaling passives' amounts and its haste.
+ * @brief Follows the owner of a warlock's demon: its scaling passives' amounts, its mastery passive's and its haste.
  *
- * Each scaling passive the pet knows and holds (Spells::PetScalingPassive) that has an AuraAmount row has the amount of
- * each of its auras reckoned again as at the cast, base points then rows, and an aura that holds another amount is
- * applied again in place, one aura update sent for the passive. The demon's cast haste is then its owner's, and its
+ * Each scaling passive the pet knows and holds (Spells::PetScalingPassive) that has an AuraAmount row, and its Tamed Pet
+ * Passive (Spells::DemonMasteryPassive), has the amount of each of its auras reckoned again as at the cast, base points
+ * then rows, and an aura that holds another amount is applied again in place, one aura update sent for the passive. The
+ * reckoning reads the owner's spell modifiers (Unit::GetSpellMods answers a pet's owner's), so that the owner's mastery
+ * (Master Demonologist's modifier on the Tamed Pet Passives' class mask) reaches the demon at its next update after it
+ * changes: a gear change, a rating buff, or a login that made the demon while the mastery was still 0. The owner's
+ * mastery auras are not touched. A demon of a warlock with no Master Demonologist reckons 0 again, which its passive
+ * already holds, so that nothing is applied or sent for it. The demon's cast haste is then its owner's, and its
  * main-hand swing time its template's by that haste (an integer haste aura could not carry the sniffed demons' five
  * digits), the cast speed following the haste's change and the swing damage reckoned again. Nothing for a pet that is
- * no warlock's demon.
+ * no warlock's demon; a guardian (the Infernal, the Doomguard) is none, and keeps the mastery amount it was cast with.
  */
 void Pet::UpdateOwnerScaling()
 {
@@ -1430,8 +1435,10 @@ void Pet::UpdateOwnerScaling()
 
     for (PetSpellMap::const_iterator itr = m_spells.begin(); itr != m_spells.end(); ++itr)
     {
-        if (itr->second.state == PETSPELL_REMOVED || !Spells::PetScalingPassive(itr->first) ||
-            !registry.Find<AuraAmountHook>(itr->first))
+        // a scaling passive with an AuraAmount row, or one of the Tamed Pet Passives that follow the owner's mastery (no
+        // row: the AuraAmount dispatch below answers a miss for them)
+        bool const scalingRow = Spells::PetScalingPassive(itr->first) && registry.Find<AuraAmountHook>(itr->first) != NULL;
+        if (itr->second.state == PETSPELL_REMOVED || (!scalingRow && !Spells::DemonMasteryPassive(itr->first)))
         {
             continue;
         }
