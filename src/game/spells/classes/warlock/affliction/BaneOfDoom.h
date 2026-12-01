@@ -49,8 +49,9 @@ namespace Warlock
     /// answers 2, the rows registered.
     uint32 RegisterBaneOfDoom(SpellHandlerRegistry& registry);
 
-    /// Whether a tick of Bane of Doom summons the imp: `roll`, a draw of 0 to 99, is below `chance`, the percent that
-    /// effect 1 of Bane of Doom holds (20). A chance of 100 or more always does, a chance of 0 or less never.
+    /// Whether a tick of Bane of Doom summons the imp: `roll`, a draw of 0 to 99, is below `chance`, the percent the
+    /// warlock holds for effect 1 of Bane of Doom (20, or 30 / 40 / 50 with Impending Doom). A chance of 100 or more
+    /// always does, a chance of 0 or less never.
     bool BaneOfDoomSummons(int32 chance, int32 roll);
 }
 
