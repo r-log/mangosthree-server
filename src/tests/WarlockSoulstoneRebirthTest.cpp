@@ -39,6 +39,7 @@
 #include "spells/classes/warlock/demonology/Soulstone.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/ServerSpellStore.h"
 #include "Creature.h"
@@ -101,6 +102,31 @@ namespace
         SpellEntry* row = reinterpret_cast<SpellEntry*>(storage.bytes);
         row->ID = spellId;
         return *row;
+    }
+
+    struct HolderStorage
+    {
+        alignas(SpellAuraHolder) unsigned char bytes[sizeof(SpellAuraHolder)];
+    };
+
+    // A holder of no aura, which a check-proc context names and the buff's row does not read.
+    SpellAuraHolder& EmptyHolder(HolderStorage& storage)
+    {
+        for (unsigned char& byte : storage.bytes)
+        {
+            byte = 0;
+        }
+        return *reinterpret_cast<SpellAuraHolder*>(storage.bytes);
+    }
+
+    // The buff's check-proc row in the game's table for a cast end of `procSpell` (none for NULL) on `owner`.
+    SpellHandlerOutcome<bool> BuffCheckProc(BareCreature& owner, SpellEntry const* procSpell)
+    {
+        SpellRowStorage auraRow;
+        HolderStorage storage;
+        CheckProcContext ctx(owner, NULL, SpellRow(auraRow, REBIRTH_BUFF), AuraHandle(EmptyHolder(storage)), procSpell,
+                             PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL, PROC_EX_CAST_END, 0);
+        return SpellHandlerRegistry::Game().Dispatch<CheckProcHook>(REBIRTH_BUFF, ctx);
     }
 
     // The auras the tests hold, with only their ids in the spell store.
@@ -198,10 +224,35 @@ TEST(WarlockSoulstoneRebirth_OnlyASummonsCastEndTakesTheBuffsCharge)
     {
         CHECK(Warlock::DemonicRebirthTakes(spellId));
     }
-    for (uint32 spellId : { SOULSTONE, REBIRTH_MARKER, REBIRTH_BUFF, uint32(686), uint32(0) })
+    for (uint32 spellId : { SOULSTONE_RESURRECTION, SOULSTONE, REBIRTH_MARKER, REBIRTH_BUFF, uint32(686), uint32(0) })
     {
         CHECK(!Warlock::DemonicRebirthTakes(spellId));
     }
+}
+
+TEST(WarlockSoulstoneRebirth_TheBuffsCheckProcRowLeavesASummonToTheEngineAndRefusesTheRest)
+{
+    BareCreature warlock;
+
+    // A summon's cast end: the engine's own check decides (Continue). Never Return(true), which would bar the cast end.
+    for (uint32 spellId : SUMMONS)
+    {
+        SpellRowStorage procRow;
+        CHECK(BuffCheckProc(warlock, &SpellRow(procRow, spellId)).IsContinue());
+    }
+
+    // Soulstone's spell, an item proc (Power Torrent 74241), the marker and an event with no spell: Return(false), the
+    // buff dropped from the event.
+    for (uint32 spellId : { SOULSTONE_RESURRECTION, uint32(74241), REBIRTH_MARKER })
+    {
+        SpellRowStorage procRow;
+        SpellHandlerOutcome<bool> outcome = BuffCheckProc(warlock, &SpellRow(procRow, spellId));
+        CHECK(outcome.IsReturn());
+        CHECK(!outcome.GetValue());
+    }
+    SpellHandlerOutcome<bool> none = BuffCheckProc(warlock, NULL);
+    CHECK(none.IsReturn());
+    CHECK(!none.GetValue());
 }
 
 TEST(WarlockSoulstoneRebirth_ASoulstoneResurrectsATargetThatIsDeadAndNoOtherOne)
@@ -212,8 +263,8 @@ TEST(WarlockSoulstoneRebirth_ASoulstoneResurrectsATargetThatIsDeadAndNoOtherOne)
 
 TEST(WarlockSoulstoneRebirth_TheFilesHoldTheirRowsInTheGameAndTheGoldenHoldsTheirKeys)
 {
-    // Demonic Rebirth: the PetDeath rows of the five summons; Soulstone: the after-cast row of 20707 and the
-    // select-targets row of 95750. No default.
+    // Demonic Rebirth: the PetDeath rows of the five summons and the check-proc row of the buff (88448); Soulstone:
+    // the after-cast row of 20707 and the select-targets row of 95750. No default.
     SpellHandlerRegistry registry;
     CHECK_EQ(Warlock::RegisterDemonicRebirth(registry), uint32(6));
     CHECK_EQ(Warlock::RegisterSoulstone(registry), uint32(2));
@@ -259,8 +310,8 @@ TEST(WarlockSoulstoneRebirth_TheFilesHoldTheirRowsInTheGameAndTheGoldenHoldsThei
     }
 
     // No other hook of these spells holds a row of these files, and the auras the talent casts, the glyph and the
-    // stone's trigger hold none: the buff, the marker and the talent's ranks are only cast and read, and the stone's
-    // aura path (6203) is the engine's.
+    // stone's trigger hold none but the buff's check-proc row: the marker and the talent's ranks are only cast and
+    // read, the buff only cast, read and filtered, and the stone's aura path (6203) is the engine's.
     CHECK(registry.Find<PetDeathHook>(SOULSTONE_RESURRECTION) == NULL);
     CHECK(registry.Find<AfterCastHook>(RESURRECTION) == NULL);
     CHECK(registry.Find<SelectTargetsHook>(SOULSTONE_RESURRECTION) == NULL);
@@ -270,6 +321,10 @@ TEST(WarlockSoulstoneRebirth_TheFilesHoldTheirRowsInTheGameAndTheGoldenHoldsThei
         CHECK(registry.Find<AfterCastHook>(spellId) == NULL);
         CHECK(registry.Find<SelectTargetsHook>(spellId) == NULL);
         CHECK(registry.Find<CastStartHook>(spellId) == NULL);
+        if (spellId != REBIRTH_BUFF)
+        {
+            CHECK(registry.Find<CheckProcHook>(spellId) == NULL);
+        }
     }
 }
 
