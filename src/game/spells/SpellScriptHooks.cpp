@@ -300,6 +300,11 @@ void AuraRemoveContext::RemoveAura(Unit& from, uint32 spellId)
     from.RemoveAurasDueToSpell(spellId);
 }
 
+void AuraRemoveContext::RemoveAuraOfCaster(Unit& from, uint32 spellId)
+{
+    from.RemoveAurasByCasterSpell(spellId, aura.CasterGuid());
+}
+
 void DummyAuraContext::CastTriggeredByAura(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints)
 {
     CastTriggeredSpell(from, to, spellId, basePoints, NULL, m_aura, ObjectGuid(), NULL);

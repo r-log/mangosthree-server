@@ -231,6 +231,10 @@ class AuraHandle
         Unit* Caster() const;
         /// The milliseconds the holder has left; -1 when it does not run out.
         int32 Duration() const;
+        /// The holder's whole duration in milliseconds, the one it was made with (a periodic spell's cut to whole
+        /// hasted periods included) or the one a refresh or a prolonging gave it; -1 when it does not run out. Its body
+        /// sits in AuraHandle.cpp.
+        int32 MaxDuration() const;
         /// The milliseconds between the ticks of the holder's aura at `eff`, the caster's haste included (the period
         /// the aura ticks at, not the spell's data), whether that aura ticks or not; 0 when no aura is there.
         /// Its body sits in AuraHandle.cpp.
@@ -519,6 +523,10 @@ struct AuraRemoveContext
     void EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const;
     /// Removes every aura of `spellId` from `from`.
     void RemoveAura(Unit& from, uint32 spellId);
+    /// Removes from `from` the auras of `spellId` that the removed aura's caster put on it
+    /// (Unit::RemoveAurasByCasterSpell, which takes its removal as AURA_REMOVE_BY_DEFAULT whatever the mode of this
+    /// removal): another caster's aura of the same spell stays.
+    void RemoveAuraOfCaster(Unit& from, uint32 spellId);
 
     Unit& target;                                   ///< the unit the aura is removed from
     Unit* caster;                                   ///< the aura's caster; NULL when it cannot be found

@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_DATA_SPELLTABLES_H
 
 #include "Platform/Define.h"
+#include "data/dbc/SharedDefines.h"
 
 /**
  * @file SpellTables.h
@@ -175,8 +176,20 @@ namespace Spells
 
     /// Whether a hit or tick of `spellId` takes none of its caster's damage-done bonus (Unit::SpellDamageBonusDone):
     /// the amount it was cast with deals, before the target's taken side and a crit. Improved Devouring Plague's hit
-    /// (63675), cast for a share of the plague's tick, which already holds the caster's done bonus.
+    /// (63675), cast for a share of the plague's tick, which already holds the caster's done bonus, and Conflagrate's
+    /// hit (17962), cast for a share of the Immolate tick its caster's script reads, which holds it as well.
     bool DamageTakesNoDoneBonus(uint32 spellId);
+
+    /// What a unit takes no aura state as: the aura states start at 1, so 0 stands for none.
+    constexpr AuraState NoAuraState = AuraState(0);
+
+    /// The aura state a holder of `spellId` sets on the unit that holds it, while any such holder stands
+    /// (SpellAuraHolder::_AddSpellAuraHolder sets it, _RemoveSpellAuraHolder clears it once no other holder of a spell
+    /// the table gives that state is left): AURA_STATE_CONFLAGRATE for Immolate (348) alone, the state Conflagrate's
+    /// cast check reads on its target for the warlock's own holder (Unit::HasAuraStateForCaster); NoAuraState for every
+    /// other spell, the Shadowflame damage over time (47960) and the NPC ranks of Immolate included. The state the
+    /// other classes' holders set stays with their family cases.
+    AuraState HolderAuraState(uint32 spellId);
 
     /// Whether a heal of `spellId` whose damage class is none acts as a spell heal, as HealRuleDamageClass takes it:
     ///  - it takes its caster's healing-done bonus (Unit::SpellHealingBonusDone): its spell power at its coefficient,
@@ -314,7 +327,6 @@ SpellHurtHeal const* FindPenanceSpells(uint32 spellId);
 SpellHurtHeal const* FindHolyShockSpells(uint32 spellId);
 
 /// The spell a spell casts for its effect; 0 for a spell the table does not hold.
-uint32 GetShadowflameDotSpell(uint32 spellId);
 uint32 GetStarfallStarSpell(uint32 spellId);
 uint32 GetDisengageSpell(uint32 spellId);
 uint32 GetFireNovaSpell(uint32 spellId);

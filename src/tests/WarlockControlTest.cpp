@@ -250,18 +250,18 @@ namespace
 
 TEST(WarlockControl_TheFilesHoldTheirRowsInTheGame)
 {
-    // Fear: the aura-apply row and the after-cast row of 5782; Banish: the select-targets row of 710; Health Funnel: the
-    // periodic-tick, aura-apply and aura-remove rows of 755; Demon Soul: the after-cast row of 77801 and the aura-remove
-    // row of 79464. No default.
+    // Fear: the aura-apply, aura-remove and after-cast rows of 5782; Banish: the select-targets row of 710; Health Funnel:
+    // the periodic-tick, aura-apply and aura-remove rows of 755; Demon Soul: the after-cast row of 77801 and the
+    // aura-remove row of 79464. No default.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warlock::RegisterFear(registry), uint32(2));
+    CHECK_EQ(Warlock::RegisterFear(registry), uint32(3));
     CHECK_EQ(Warlock::RegisterBanish(registry), uint32(1));
     CHECK_EQ(Warlock::RegisterHealthFunnel(registry), uint32(3));
     CHECK_EQ(Warlock::RegisterDemonSoul(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(8));
+    CHECK_EQ(registry.Count(), std::size_t(9));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(2));
-    CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(2));
+    CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(SelectTargetsHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(1));

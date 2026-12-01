@@ -41,6 +41,9 @@ namespace
     /// The effect of Fear that holds the root (aura 26).
     SpellEffectIndex const ROOT_EFFECT = EFFECT_INDEX_2;
 
+    /// The two ranks of Improved Fear, dummy auras on the warlock: 53754 (rank 1) and 53759 (rank 2).
+    uint32 const IMPROVED_FEAR_RANKS[] = { 53754, 53759 };
+
     /// 5782: Fear's holder, at the call before it is added (`real` false). Without Glyph of Fear on its caster the
     /// holder loses the root of its third effect, so that its aura is the sniffed one of two effects; with the glyph it
     /// keeps it. Nothing at the call after the add.
@@ -49,6 +52,25 @@ namespace
         if (!ctx.real && !Warlock::HoldsGlyphOfFear(ctx.caster))
         {
             ctx.aura.RemoveEffect(ROOT_EFFECT);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 5782: Fear's holder taken off its target, however it ends but with its unit's deletion, a fear broken by damage
+    /// included. When the caster holds a rank of Improved Fear, the target casts that rank's Nightmare at itself for him
+    /// (Warlock::ImprovedFearNightmare).
+    SpellHandlerOutcome<void> FearRemoved(AuraRemoveContext& ctx)
+    {
+        if (ctx.caster)
+        {
+            for (uint32 talent : IMPROVED_FEAR_RANKS)
+            {
+                if (ctx.caster->HasAura(talent))
+                {
+                    ctx.CastTriggered(ctx.target, Warlock::ImprovedFearNightmare(talent));
+                    break;
+                }
+            }
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -69,6 +91,7 @@ namespace
 uint32 Warlock::RegisterFear(SpellHandlerRegistry& registry)
 {
     return RegisterRanks<AuraApplyHook>(registry, FEAR, &FearApplied) +
+           RegisterRanks<AuraRemoveHook>(registry, FEAR, &FearRemoved) +
            RegisterRanks<AfterCastHook>(registry, FEAR, &FearCast);
 }
 
@@ -85,4 +108,14 @@ uint32 Warlock::FearGlyphCooldownMs(int32 seconds)
     }
     uint64 const ms = uint64(seconds) * 1000u;
     return ms > uint64(UINT32_MAX) ? UINT32_MAX : uint32(ms);
+}
+
+uint32 Warlock::ImprovedFearNightmare(uint32 talentSpell)
+{
+    switch (talentSpell)
+    {
+        case 53754: return 60946;       // Improved Fear rank 1: Nightmare, -15
+        case 53759: return 60947;       // Improved Fear rank 2: Nightmare, -30
+        default:    return 0;
+    }
 }

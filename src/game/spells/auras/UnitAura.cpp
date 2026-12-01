@@ -2128,9 +2128,8 @@ bool Unit::HasAuraStateForCaster(AuraState flag, ObjectGuid casterGuid) const
         Unit::AuraList const& dotList = GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE);
         for (Unit::AuraList::const_iterator i = dotList.begin(); i != dotList.end(); ++i)
         {
-            if ((*i)->GetCasterGuid() == casterGuid &&
-                    //  Immolate or Shadowflame
-                    (*i)->GetSpellProto()->IsFitToFamily(SPELLFAMILY_WARLOCK, UI64LIT(0x0000000000000004), 0x00000002))
+            // a periodic damage aura the caster put on the unit, of a spell the holder table gives this state (Immolate)
+            if ((*i)->GetCasterGuid() == casterGuid && Spells::HolderAuraState((*i)->GetId()) == flag)
             {
                 return true;
             }

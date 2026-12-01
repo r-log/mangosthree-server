@@ -813,7 +813,6 @@ TEST(SpellTables_TheEffectCastAuraAndPacketTablesAnswerTheirSwitchesLiveRows)
     REQUIRE(holyShock != NULL);
     CHECK_EQ(holyShock->hurt, uint32(25912));
     CHECK_EQ(holyShock->heal, uint32(25914));
-    CHECK_EQ(GetShadowflameDotSpell(47897), uint32(47960));
     CHECK_EQ(GetStarfallStarSpell(50286), uint32(50288));
     CHECK_EQ(GetDisengageSpell(57635), uint32(57636));
     CHECK_EQ(GetDisengageSpell(61507), uint32(61508));
@@ -836,7 +835,6 @@ TEST(SpellTables_TheEffectCastAuraAndPacketTablesAnswerTheirSwitchesLiveRows)
     // Ranks that are not 4.3.4 spells answer nothing, and neither does an id no switch held.
     CHECK(FindPenanceSpells(53005) == NULL);
     CHECK(FindHolyShockSpells(20929) == NULL);
-    CHECK_EQ(GetShadowflameDotSpell(61290), uint32(0));
     CHECK_EQ(GetStarfallStarSpell(53196), uint32(0));
     CHECK_EQ(GetFireNovaSpell(8498), uint32(0));
     CHECK_EQ(GetWyvernStingDotSpell(24132), uint32(0));
@@ -1960,27 +1958,54 @@ TEST(SpellTables_TheShadowfiendsSummonIsTheOneSummonWhosePetAssists)
     CHECK_EQ(rows, uint32(1));
 }
 
-TEST(SpellTables_ImprovedDevouringPlaguesHitIsTheOneDamageSpellThatTakesNoDoneBonus)
+TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpellsThatTakeNoDoneBonus)
 {
     CHECK(Spells::DamageTakesNoDoneBonus(63675));
+    CHECK(Spells::DamageTakesNoDoneBonus(17962));
 
-    // The plague whose tick it is cast for, the talent's ranks, other shadow damage, the heals the heal table names and
-    // an id no table holds take their casters' bonus as before.
-    for (uint32 spellId : { 2944u, 63625u, 63626u, 589u, 8092u, 15407u, 49821u, 63544u, 56160u, 12345u, 0u })
+    // The plague whose tick it is cast for, the talent's ranks, other shadow damage, the heals the heal table names,
+    // Immolate whose tick Conflagrate's hit is a share of, Shadowflame's cone and an id no table holds take their
+    // casters' bonus as before.
+    for (uint32 spellId : { 2944u, 63625u, 63626u, 589u, 8092u, 15407u, 49821u, 63544u, 56160u, 348u, 47897u, 47960u, 12345u, 0u })
     {
         CHECK(!Spells::DamageTakesNoDoneBonus(spellId));
     }
 
     // The damage table and the heal table are two tables: neither holds a row of the other.
     CHECK(!Spells::HealTakesNoDoneBonus(63675));
+    CHECK(!Spells::HealTakesNoDoneBonus(17962));
     CHECK(!Spells::DamageTakesNoDoneBonus(63544));
     CHECK(!Spells::DamageTakesNoDoneBonus(56160));
+
+    // The table holds exactly its two rows.
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::DamageTakesNoDoneBonus(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(2));
+}
+
+TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
+{
+    CHECK_EQ(int(Spells::HolderAuraState(348)), int(AURA_STATE_CONFLAGRATE));
+
+    // Shadowflame's damage over time no longer sets it (the old mask did), nor do Conflagrate itself, Unstable
+    // Affliction, the NPC ranks of Immolate, the spells the other classes' states come from, nor an id no table holds.
+    for (uint32 spellId : { 47960u, 47897u, 17962u, 30108u, 44267u, 46191u, 172u, 5782u, 31803u, 12345u, 0u })
+    {
+        CHECK_EQ(int(Spells::HolderAuraState(spellId)), int(Spells::NoAuraState));
+    }
+    CHECK_EQ(int(Spells::NoAuraState), 0);
 
     // The table holds exactly its one row.
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
-        if (Spells::DamageTakesNoDoneBonus(spellId))
+        if (Spells::HolderAuraState(spellId) != Spells::NoAuraState)
         {
             ++rows;
         }

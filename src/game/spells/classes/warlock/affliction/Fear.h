@@ -40,13 +40,20 @@
  * root off the holder before its aura lands, unless the caster holds the glyph. The after-cast row starts the cooldown
  * of the glyph's seconds on Fear when he holds it (AfterCastContext::StartCooldown). Whether a target that keeps the
  * root stands still while it is afraid is the engine's control claim (SpellAuraControl.cpp).
+ *
+ * Improved Fear (53754, 53759; dummy auras on the warlock) gives the unit his Fear leaves a slow, Nightmare (60946 at
+ * -15, 60947 at -30, 5 seconds): the aura-remove row of 5782 casts the rank's Nightmare at the target, for the caster,
+ * on every removal but the unit's deletion.
  */
 
 namespace Warlock
 {
-    /// Registers Fear's rows on `registry`: the aura-apply row and the after-cast row of 5782; answers 2, the rows
-    /// registered.
+    /// Registers Fear's rows on `registry`: the aura-apply row, the aura-remove row and the after-cast row of 5782;
+    /// answers 3, the rows registered.
     uint32 RegisterFear(SpellHandlerRegistry& registry);
+
+    /// The Nightmare a rank of Improved Fear gives: 60946 for 53754, 60947 for 53759; 0 for any other spell.
+    uint32 ImprovedFearNightmare(uint32 talentSpell);
 
     /// Whether `unit` holds Glyph of Fear (56244); false for no unit.
     bool HoldsGlyphOfFear(Unit const* unit);
