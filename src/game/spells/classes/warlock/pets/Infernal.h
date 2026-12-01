@@ -104,8 +104,8 @@ namespace Warlock
     uint32 GuardianMasteryPassive(uint32 entry);
 
     /// Whether a guardian casts its Tamed Pet Passive at this update: it has not (`started` false), it is alive and its
-    /// owner is a warlock player. A guardian whose owner is anything else gets none, and one that is dead at an update
-    /// is not asked again.
+    /// owner is a warlock player. A guardian whose owner is anything else gets none, and one that is not alive at an
+    /// update is asked again at the next.
     bool GuardianCastsPassive(bool started, bool alive, bool ownerIsWarlockPlayer);
 
     /// What a guardian AI answers to the selector for a creature: PERMIT_BASE_SPECIAL when the creature is a Pet
