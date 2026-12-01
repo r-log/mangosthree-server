@@ -569,6 +569,11 @@ TEST(WarlockDemonKeepers_SoulLinksAmountIsTwentyAndTheGlyphsFiveAtTheDemonsOwner
     BareCreature demon;
     demon.Be(VOIDWALKER_ENTRY, DEMON_COUNTER);
     demon.BeOwnedBy(warlock.GetObjectGuid());
+    // The owner's area holder sits on the warlock, but the row reads only the caster (the demon) and its owner, never
+    // the holder's target; and a context asserts its target's map, which a unit test's warlock in the world (there so
+    // that the demon's owner is found) does not have. A unit out of the world stands for him as that target.
+    BareCreature areaTarget;
+    areaTarget.Be(WARLOCK_ENTRY, WARLOCK_COUNTER + 2);
 
     // An owner without the glyph: the amount stays 20, for the demon's own holder and for the owner's.
     int32 own = 20;
@@ -576,7 +581,7 @@ TEST(WarlockDemonKeepers_SoulLinksAmountIsTwentyAndTheGlyphsFiveAtTheDemonsOwner
     CHECK(SpellHandlerRegistry::Game().Dispatch<AuraAmountHook>(SOUL_LINK_AURA, plainOwn).IsContinue());
     CHECK_EQ(own, 20);
     int32 area = 20;
-    AuraAmountContext plainArea(&demon, warlock, aura, EFFECT_INDEX_0, area);
+    AuraAmountContext plainArea(&demon, areaTarget, aura, EFFECT_INDEX_0, area);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AuraAmountHook>(SOUL_LINK_AURA, plainArea).IsContinue());
     CHECK_EQ(area, 20);
 
@@ -590,16 +595,16 @@ TEST(WarlockDemonKeepers_SoulLinksAmountIsTwentyAndTheGlyphsFiveAtTheDemonsOwner
     CHECK(SpellHandlerRegistry::Game().Dispatch<AuraAmountHook>(SOUL_LINK_AURA, glyphedOwn).IsContinue());
     CHECK_EQ(own, 25);
     area = 20;
-    AuraAmountContext glyphedArea(&demon, warlock, aura, EFFECT_INDEX_0, area);
+    AuraAmountContext glyphedArea(&demon, areaTarget, aura, EFFECT_INDEX_0, area);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AuraAmountHook>(SOUL_LINK_AURA, glyphedArea).IsContinue());
     CHECK_EQ(area, 25);
 
     // Another effect, and an aura with no caster, are left as they were.
     int32 other = 20;
-    AuraAmountContext second(&demon, warlock, aura, EFFECT_INDEX_1, other);
+    AuraAmountContext second(&demon, areaTarget, aura, EFFECT_INDEX_1, other);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AuraAmountHook>(SOUL_LINK_AURA, second).IsContinue());
     CHECK_EQ(other, 20);
-    AuraAmountContext orphan(NULL, warlock, aura, EFFECT_INDEX_0, other);
+    AuraAmountContext orphan(NULL, areaTarget, aura, EFFECT_INDEX_0, other);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AuraAmountHook>(SOUL_LINK_AURA, orphan).IsContinue());
     CHECK_EQ(other, 20);
 
@@ -607,7 +612,7 @@ TEST(WarlockDemonKeepers_SoulLinksAmountIsTwentyAndTheGlyphsFiveAtTheDemonsOwner
     BareCreature wild;
     wild.Be(VOIDWALKER_ENTRY, DEMON_COUNTER + 1);
     int32 lost = 20;
-    AuraAmountContext noOwner(&wild, warlock, aura, EFFECT_INDEX_0, lost);
+    AuraAmountContext noOwner(&wild, areaTarget, aura, EFFECT_INDEX_0, lost);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AuraAmountHook>(SOUL_LINK_AURA, noOwner).IsContinue());
     CHECK_EQ(lost, 20);
 
