@@ -81,7 +81,7 @@ jobs:
         shell: pwsh
         run: |
           $zip = Join-Path $env:RUNNER_TEMP 'ccache.zip'
-          curl.exe --fail --location --retry 3 --output $zip https://github.com/ccache/ccache/releases/download/v4.14/ccache-4.14-windows-x86_64.zip
+          curl.exe --fail --location --retry 5 --retry-delay 10 --retry-all-errors --output $zip https://github.com/ccache/ccache/releases/download/v4.14/ccache-4.14-windows-x86_64.zip
           if ($LASTEXITCODE -ne 0) { throw "ccache download failed with exit code $LASTEXITCODE" }
           $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
           if ($hash -ne '2568347a697e103ca1b073981c704ad76fb2507d066c38dba038dd73399d968f') { throw "ccache checksum mismatch: $hash" }
