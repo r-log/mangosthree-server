@@ -1085,28 +1085,19 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
 
     SpellClassOptionsEntry const* classOptions = m_spellInfo->GetSpellClassOptions();
 
+    // the site's rows, keyed by the spell whatever its family: the NPC spells that divide the final damage among their
+    // targets (generic) and the warlock's Legion Strike, which divides its added part
+    {
+        SpellEffectWeaponDmgContext ctx(m_UniqueTargetInfo, effect, totalDamagePercentMod);
+        if (SpellHandlerRegistry::Game().Dispatch<SpellEffectWeaponDmgSite>(m_spellInfo->ID, ctx).IsReturn())
+        {
+            return;
+        }
+        addedPartDivisor = ctx.addedPartDivisor;
+    }
+
     switch(m_spellInfo->GetSpellFamilyName())
     {
-        case SPELLFAMILY_GENERIC:
-        {
-            SpellEffectWeaponDmgContext ctx(m_UniqueTargetInfo, effect, totalDamagePercentMod);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectWeaponDmgSite>(m_spellInfo->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            addedPartDivisor = ctx.addedPartDivisor;
-            break;
-        }
-        case SPELLFAMILY_WARLOCK:
-        {
-            SpellEffectWeaponDmgContext ctx(m_UniqueTargetInfo, effect, totalDamagePercentMod);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectWeaponDmgSite>(m_spellInfo->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            addedPartDivisor = ctx.addedPartDivisor;
-            break;
-        }
         case SPELLFAMILY_WARRIOR:
         {
             // Devastate

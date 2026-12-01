@@ -39,8 +39,7 @@
  * type, so this header includes the spell's.
  */
 
-/// What the bodies of `Spell::EffectWeaponDmg`'s SPELLFAMILY_GENERIC and SPELLFAMILY_WARLOCK cases read and write:
-/// the spell's targets, the weapon damage effect, the multiplier applied to the final damage and the divisor of the
+/// What the bodies of `Spell::EffectWeaponDmg`'s site read and write: the spell's targets, the weapon damage effect, the multiplier applied to the final damage and the divisor of the
 /// added part.
 struct SpellEffectWeaponDmgContext
 {
@@ -57,9 +56,9 @@ struct SpellEffectWeaponDmgContext
     float addedPartDivisor = 1.0f;
 };
 
-/// `Spell::EffectWeaponDmg`, SPELLFAMILY_GENERIC and SPELLFAMILY_WARLOCK: its `switch (m_spellInfo->ID)`. The generic
-/// labels divide the final damage among the targets the effect hits; a warlock label divides the added part alone
-/// (addedPartDivisor). There is no `default:`, so a miss continues after the switch, as every label does.
+/// `Spell::EffectWeaponDmg`, before its family switch, for a spell of any family: its `switch (m_spellInfo->ID)`. The
+/// generic labels divide the final damage among the targets the effect hits; a warlock label divides the added part
+/// alone (addedPartDivisor). There is no `default:`, so a miss continues after the switch, as every label does.
 struct SpellEffectWeaponDmgSite
 {
     static constexpr uint32 Key = SPELL_HANDLER_SITE_SPELL_EFFECT_WEAPON_DAMAGE;
