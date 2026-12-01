@@ -42,7 +42,8 @@
  *
  * Glyph of Shadowburn (56229) reads "If your Shadowburn fails to kill the target at or below $s1% health, your
  * Shadowburn's cooldown is instantly reset. This effect has a $91001d cooldown" (Patch 4.0.1; the glyph's dummy aura
- * holds the 20 and a misc value of 7917 that no 3.3.5 script of the engine's ever matched). The second row is the
+ * holds the 20 and a misc value of 7917, which the engine's 3.3.5 crit script read on override-class-script auras
+ * only, so it never saw this dummy). The second row is the
  * after-hit row of 17877, which the engine runs for each hit that landed (a miss never reaches it): when the target is
  * still alive, the warlock holds the glyph and the glyph's own cooldown is not running, Shadowburn's cooldown, which the
  * cast started before its hit, is taken off him (Unit::RemoveSpellCooldown, the client told) and the glyph's own six
