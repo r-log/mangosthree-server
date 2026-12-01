@@ -232,7 +232,7 @@ namespace Harness
          * power, no haste, no crit and Precision; then Conflagrate (17962) at it, after the Immolate's first tick. His mana is
          * set to its maximum before each cast, which is the cast handler's (CastAsHandler). Steps, each a wait whose act is
          * named:
-         *  1. at 0.3 s: Immolate at the Camel, a cast of 2 s, its first tick at about 5.3 s; the step lasts 6 s;
+         *  1. at 0.3 s: Immolate at the Camel, a cast of 1.9 s (Bane rank 1), its first tick at about 5.2 s; the step lasts 6 s;
          *  2. at 6.3 s: the Immolate on the Camel read (the third effect's amount, its period, its whole duration, its time
          *     left, the Camel's Conflagrate state), then Conflagrate at the Camel, an instant cast; the step lasts 3 s;
          *  3. at 9.3 s: the Immolate read again; the step marks the end.
@@ -343,7 +343,7 @@ namespace Harness
             }
 
         private:
-            static constexpr uint32 kImmolateMs = 6000;         ///< the cast of 2 s, the first tick at about 5.3 s
+            static constexpr uint32 kImmolateMs = 6000;         ///< the cast of 1.9 s, the first tick at about 5.2 s
             static constexpr uint32 kConflagrateMs = 3000;
             static constexpr uint32 kEndMs = 1000;
             static constexpr size_t kSteps = 3;
@@ -354,11 +354,11 @@ namespace Harness
 
         /**
          * S1356 `warlock-conflagrate-hasted`: the same warlock with 2561 haste rating (2561 / 128.05716 rating a percent at
-         * level 85, gtCombatRatings: 19.9991 percent, a cast haste of 0.83334), so that his Immolate (348) ticks every 2500 ms
+         * level 85, gtCombatRatings: 19.9989 percent, a cast haste of 0.83334), so that his Immolate (348) ticks every 2500 ms
          * for its whole 15000 ms (six ticks), and Glyph of Conflagrate (56235, GlyphProperties 273) on him; Camel A six yards
          * ahead and Camel B three yards across from it. His mana is set to its maximum before each cast. Steps, each a wait
          * whose act is named:
-         *  1. at 0.3 s: Immolate at A, a cast of about 1.7 s; the step lasts 6 s;
+         *  1. at 0.3 s: Immolate at A, a cast of about 1.6 s; the step lasts 6 s;
          *  2. at 6.3 s: A's Immolate read, then Conflagrate at A; the step lasts 3 s;
          *  3. at 9.3 s: Shadowflame (47897) cast at B, a cone of 10 yards that strikes A as well; the step lasts 3 s;
          *  4. at 12.3 s: Conflagrate's cooldown taken off him by call (the stepped clock never runs out a cooldown), what B
@@ -521,7 +521,7 @@ namespace Harness
             }
 
         private:
-            static constexpr int32 kHasteRating = 2561;         ///< 19.9991 percent at level 85: a cast haste of 100 / 119.9991, so the period 3000 ms -> 2500 ms
+            static constexpr int32 kHasteRating = 2561;         ///< 19.9989 percent at level 85: a cast haste of 100 / 119.9989, so the period 3000 ms -> 2500 ms
             static constexpr uint32 kGlyphOfConflagrateProperties = 273;   ///< the GlyphProperties id of the glyph whose spell is 56235 (a prime glyph)
             static constexpr float kBesideYards = 3.0f;
             static constexpr uint32 kImmolateMs = 6000;

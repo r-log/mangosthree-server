@@ -3192,6 +3192,11 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
             default:
                 break;
         }
+        // The table's state wins over a family case: the scan below reads the table for it
+        if (tableState)
+        {
+            removeState = tableState;
+        }
 
         // Remove state (but need check other auras for it)
         if (removeState)

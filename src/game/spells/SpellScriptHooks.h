@@ -232,8 +232,8 @@ class AuraHandle
         /// The milliseconds the holder has left; -1 when it does not run out.
         int32 Duration() const;
         /// The holder's whole duration in milliseconds, the one it was made with (a periodic spell's cut to whole
-        /// hasted periods included) or the one a refresh or a prolonging gave it; -1 when it does not run out. Its body
-        /// sits in AuraHandle.cpp.
+        /// hasted periods included) or the one a refresh, a re-application or a shortening gave it (a prolonging
+        /// keeps it); -1 when it does not run out. Its body sits in AuraHandle.cpp.
         int32 MaxDuration() const;
         /// The milliseconds between the ticks of the holder's aura at `eff`, the caster's haste included (the period
         /// the aura ticks at, not the spell's data), whether that aura ticks or not; 0 when no aura is there.
