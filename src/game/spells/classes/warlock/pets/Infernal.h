@@ -46,6 +46,10 @@
  * Infernal.cpp registers that AI, and one row of Summon Infernal 1122: its summon effect's value is 85 at level 85 (the
  * effect's 50 base points and one for each level above its level 50), which Spell::EffectSummonType reads as a count, so
  * that the cast would make 85 Infernals; the row makes it one.
+ * The AI also gives its guardian the Tamed Pet Passive of the Doomguard family (96101, one effect of MOD_DAMAGE_PERCENT_DONE
+ * for every school at 0 base points and the class mask of the warlock's Mastery) once, at its first update: the amount is
+ * reckoned with the owner's spell modifiers, Master Demonologist's among them, as the guardian is made, and the guardian
+ * keeps it (a guardian is no demon of Pet::UpdateOwnerScaling, which reckons the amount again for the demons).
  */
 
 namespace Warlock
@@ -94,6 +98,16 @@ namespace Warlock
     /// other effect of 1122 keeps its value.
     int32 InfernalSummonValue(uint32 effect, int32 value);
 
+    /// The Tamed Pet Passive the guardian of creature `entry` is given at its first update: 96101 for the Infernal (89)
+    /// and the Doomguard (11859), the two creatures of the client's creature family 19, whose skill line lists it; 0 for
+    /// any other creature.
+    uint32 GuardianMasteryPassive(uint32 entry);
+
+    /// Whether a guardian casts its Tamed Pet Passive at this update: it has not (`started` false), it is alive and its
+    /// owner is a warlock player. A guardian whose owner is anything else gets none, and one that is not alive at an
+    /// update is asked again at the next.
+    bool GuardianCastsPassive(bool started, bool alive, bool ownerIsWarlockPlayer);
+
     /// What a guardian AI answers to the selector for a creature: PERMIT_BASE_SPECIAL when the creature is a Pet
     /// (`isPet`) of the guardian's entry (`entry` is `guardianEntry`), else PERMIT_BASE_NO. PetAI's constructor needs a
     /// Pet; a wild summon of the entry (Inferno 33679 makes creature 89 a TemporarySummon, not a Pet) gets the
@@ -105,7 +119,7 @@ namespace Warlock
     class BaneGuardianAI : public PetAI
     {
         public:
-            explicit BaneGuardianAI(Creature* guardian) : PetAI(guardian), m_pickMs(0) {}
+            explicit BaneGuardianAI(Creature* guardian) : PetAI(guardian), m_pickMs(0), m_passiveDone(false) {}
 
             void UpdateAI(uint32 const diff) override;
 
@@ -128,7 +142,13 @@ namespace Warlock
             /// Takes the attack ChooseGuardianTarget says for `owner`.
             void ChooseTarget(Unit& owner);
 
+            /// On the guardian's first update while it is alive: casts its Tamed Pet Passive (GuardianMasteryPassive) at
+            /// itself, triggered, when its owner is a warlock player (GuardianCastsPassive), and leaves the passive done
+            /// either way.
+            void CastMasteryPassive();
+
             uint32 m_pickMs;                                ///< the milliseconds to the guardian's next pick; 0 when it is due
+            bool m_passiveDone;                             ///< the first update while alive has run: the passive is cast or refused
     };
 }
 

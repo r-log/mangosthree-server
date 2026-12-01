@@ -2060,6 +2060,36 @@ TEST(SpellTables_TheSixWarlockPetScalingPassivesAreTheOnlyPetScalingPassives)
     CHECK_EQ(rows, uint32(6));
 }
 
+TEST(SpellTables_TheFiveTamedPetPassivesOfTheDemonsAreTheOnlyDemonMasteryPassives)
+{
+    // The Voidwalker's 18727, the Imp's 18728, the Succubus' 18729, the Felhunter's 18730 and the Felguard's 30147.
+    for (uint32 spellId : { 18727u, 18728u, 18729u, 18730u, 30147u })
+    {
+        CHECK(Spells::DemonMasteryPassive(spellId));
+    }
+
+    // The guardians' Tamed Pet Passives (96100, 96101: a guardian keeps the amount it was cast with), the Felguard's other
+    // family passives (30148, 30149), the two passives every demon shares (35695, 35697), the six scaling passives
+    // (34947, 89953), Master Demonologist (77219), Summon Felguard (30146), the ids beside the five and an id no table
+    // holds are none.
+    for (uint32 spellId : { 96100u, 96101u, 30148u, 30149u, 35695u, 35697u, 34947u, 89953u, 77219u, 30146u, 18726u,
+                            18731u, 30145u, 30150u, 12345u, 0u })
+    {
+        CHECK(!Spells::DemonMasteryPassive(spellId));
+    }
+
+    // The table holds exactly its five rows.
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::DemonMasteryPassive(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(5));
+}
+
 TEST(SpellTables_BaneOfDoomBaneOfAgonyAndBaneOfHavocAreTheOnlyWarlockBanes)
 {
     for (uint32 spellId : { 603u, 980u, 80240u })

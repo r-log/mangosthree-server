@@ -39,6 +39,14 @@ namespace
     /// The Infernal's creature.
     uint32 const INFERNAL_CREATURE = 89;
 
+    /// The Doomguard's creature (Summon Doomguard 18540 makes it through 60478).
+    uint32 const DOOMGUARD_CREATURE = 11859;
+
+    /// The Tamed Pet Passive of creature family 19, the family of both guardians (the skill line 207 of the client's
+    /// CreatureFamily lists it): one effect of MOD_DAMAGE_PERCENT_DONE for every school at 0 base points, on the class
+    /// mask of the warlock's Mastery.
+    uint32 const GUARDIAN_MASTERY_PASSIVE = 96101;
+
     /// The Infernal's 4.3.4 Immolation, the aura of creature_template_addon 89.
     uint32 const INFERNAL_IMMOLATION = 19483;
 
@@ -142,8 +150,41 @@ int Warlock::GuardianAIPermit(bool isPet, uint32 entry, uint32 guardianEntry)
     return isPet && entry == guardianEntry ? PERMIT_BASE_SPECIAL : PERMIT_BASE_NO;
 }
 
+uint32 Warlock::GuardianMasteryPassive(uint32 entry)
+{
+    return entry == INFERNAL_CREATURE || entry == DOOMGUARD_CREATURE ? GUARDIAN_MASTERY_PASSIVE : 0;
+}
+
+bool Warlock::GuardianCastsPassive(bool started, bool alive, bool ownerIsWarlockPlayer)
+{
+    return !started && alive && ownerIsWarlockPlayer;
+}
+
+void Warlock::BaneGuardianAI::CastMasteryPassive()
+{
+    Unit* owner = m_creature->GetOwner();
+    bool const ownerIsWarlockPlayer = owner && owner->GetTypeId() == TYPEID_PLAYER && owner->getClass() == CLASS_WARLOCK;
+    bool const alive = m_creature->IsAlive();
+    bool const casts = GuardianCastsPassive(m_passiveDone, alive, ownerIsWarlockPlayer);
+    m_passiveDone = alive;
+    if (!casts)
+    {
+        return;
+    }
+    // the amount is reckoned as the passive is made, with the owner's spell modifiers (a Pet's are its owner's); the
+    // guardian keeps it
+    if (uint32 const passive = GuardianMasteryPassive(m_creature->GetEntry()))
+    {
+        m_creature->CastSpell(m_creature, passive, true);
+    }
+}
+
 void Warlock::BaneGuardianAI::UpdateAI(uint32 const diff)
 {
+    if (!m_passiveDone)
+    {
+        CastMasteryPassive();
+    }
     m_pickMs = m_pickMs > diff ? m_pickMs - diff : 0;
     ChooseTargetIfDue();
 

@@ -1192,6 +1192,29 @@ bool Spells::LearnedAsFamilyPassive(uint32 attributes, uint32 spellId)
 
 namespace
 {
+    /// The Tamed Pet Passives of the warlock's demons, one for each family: the Voidwalker's, the Imp's, the Succubus',
+    /// the Felhunter's and the Felguard's. Each holds the demon's done percent (an aura of MOD_DAMAGE_PERCENT_DONE for
+    /// the physical school and one for the magic schools) at 0 base points and the class mask of the warlock's Mastery:
+    /// Master Demonologist's spell modifier adds its amount, so that the amount follows the owner's mastery.
+    constexpr uint32 DEMON_MASTERY_PASSIVES[] =
+    {
+        18727,  // Voidwalker
+        18728,  // Imp
+        18729,  // Succubus
+        18730,  // Felhunter
+        30147,  // Felguard
+    };
+
+    static_assert(SortedBySpellId(DEMON_MASTERY_PASSIVES), "demon mastery passive ids are sorted, each once");
+}
+
+bool Spells::DemonMasteryPassive(uint32 spellId)
+{
+    return Holds(DEMON_MASTERY_PASSIVES, spellId);
+}
+
+namespace
+{
     /// The warlock's banes, which the client's data types as curses.
     constexpr uint32 WARLOCK_BANES[] =
     {
