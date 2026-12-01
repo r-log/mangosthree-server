@@ -37,16 +37,21 @@
  * $79437s1% for $79437d": the heal is the spell's first effect (45) percent of the base health of class 9, the warlock,
  * at the level of whoever uses the stone, and with Soulburn the user also holds 79437 (20% more maximum health for
  * 8 s). The retail 4.3.4 sniff (build 15595, 2012-05-28), packets 176481 and 127599, shows heals of 17,183 and, with
- * Glyph of Healthstone (56224, 30% more), 22,338, for a base of 38,184 at level 85. Healthstone.cpp registers three
- * rows: the effect-value row of 6262, whose value is the percent of the base health; the cast-start row of 6262,
+ * Glyph of Healthstone (56224, 30% more), 22,338, for a base of 38,184 at level 85. Healthstone.cpp registers, for the
+ * stone's use, three rows: the effect-value row of 6262, whose value is the percent of the base health; the cast-start row of 6262,
  * which uses Soulburn up and, when the user held it, casts 79437 at him; and the aura-amount row of 79437, whose
  * amount is its percent of the target's maximum health. The glyph is the engine's own spell modifier.
+ *
+ * Create Healthstone (6201) has one effect, a script effect whose value is 45, and makes the stone itself: Healthstone.cpp
+ * registers its dummy-effect row, which gives the warlock the Minor Healthstone (5512). The client's data holds no
+ * Improved Healthstone (18692, 18693: the talent that made a stone of a higher rank), nor the other ranks of the
+ * spell, so the stone is always the one.
  */
 
 namespace Warlock
 {
-    /// Registers Healthstone's rows on `registry`: the effect-value and cast-start rows of 6262 and the aura-amount
-    /// row of 79437; answers 3, the rows registered.
+    /// Registers Healthstone's rows on `registry`: the effect-value and cast-start rows of 6262, the aura-amount row of
+    /// 79437 and the dummy-effect row of 6201; answers 4, the rows registered.
     uint32 RegisterHealthstone(SpellHandlerRegistry& registry);
 
     /// The base health of class `classId` at level `level` in the client's gtOCTBaseHPByClass table, the table the

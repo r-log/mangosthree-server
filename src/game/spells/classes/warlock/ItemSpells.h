@@ -38,17 +38,27 @@
  * family that no spell line and no talent holds, whose trigger spell is 28846 (a healing aura on the wearer of the item
  * that casts it), with every damage taken as its proc flags and a chance of 100. ItemSpells.cpp registers the row that
  * decides which of those events cast it.
+ *
+ * The three set bonuses of the warlock's family in the same data are dummy auras on the wearer whose proc casts a spell:
+ * Shadowflame (37377, a 5% chance) casts Flameshadow (37379) and Shadowflame Hellfire and Rain of Fire (39437, 5%) casts
+ * Shadowflame (37378) at the other unit of the event, and Pet Healing (37381, a chance of 100 and an amount of 15) heals
+ * the wearer's pet for 15% of the damage. ItemSpells.cpp registers the on-proc row of each.
  */
 
 namespace Warlock
 {
-    /// Registers the item spells' rows on `registry`: the check-proc row of 28845; answers 1, the rows registered.
+    /// Registers the item spells' rows on `registry`: the check-proc row of 28845 and the on-proc rows of 37377, 37381
+    /// and 39437; answers 4, the rows registered.
     uint32 RegisterItemSpells(SpellHandlerRegistry& registry);
 
     /// Whether a hit of `damage` takes a unit of `health` of `maxHealth` from at or above a fifth of its maximum health to
     /// below it (`health` is what it has before the hit): `health` is at least maxHealth / 5 (the fraction cut off) and
     /// `health` less `damage` is below it.
     bool CheatDeathTakes(uint32 health, uint32 maxHealth, uint32 damage);
+
+    /// The heal Pet Healing (37381) gives the wearer's pet for a hit of `damage`: `percent` percent of it (the aura's
+    /// effect, 15), the fraction cut off.
+    int32 PetHealingAmount(int32 damage, int32 percent);
 }
 
 #endif

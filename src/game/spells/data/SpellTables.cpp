@@ -1274,6 +1274,282 @@ bool Spells::IsWarlockBane(uint32 spellId)
 
 namespace
 {
+    /// A spell and the SpellSpecific it is classified as.
+    struct SpecificRow
+    {
+        uint32 spellId;
+        SpellSpecific specific;
+    };
+
+    template <std::size_t N>
+    constexpr bool SortedBySpellId(SpecificRow const (&rows)[N])
+    {
+        for (std::size_t i = 1; i < N; ++i)
+        {
+            if (!(rows[i - 1].spellId < rows[i].spellId))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// The spells of the warlock's family, banes apart (WARLOCK_BANES), that the client's data gives a SpellSpecific by the
+    /// old tests of the family's case of GetSpellSpecific: the dispel type curse, the armor mask and the mask of
+    /// Unstable Affliction and Immolate. Each row is a spell of that family that a test caught, tested in that order.
+    constexpr SpecificRow WARLOCK_SPELL_SPECIFICS[] =
+    {
+        { 265, SPELL_UA_IMMOLATE },         // Area Death (TEST), a test spell of the mask
+        { 348, SPELL_UA_IMMOLATE },         // Immolate
+        { 687, SPELL_WARLOCK_ARMOR },       // Demon Armor
+        { 702, SPELL_CURSE },               // Curse of Weakness
+        { 1490, SPELL_CURSE },              // Curse of the Elements
+        { 1714, SPELL_CURSE },              // Curse of Tongues
+        { 12256, SPELL_UA_IMMOLATE },       // a test spell of the mask
+        { 18223, SPELL_CURSE },             // Curse of Exhaustion
+        { 18671, SPELL_CURSE },             // Curse of Agony, a creature's
+        { 28176, SPELL_WARLOCK_ARMOR },     // Fel Armor
+        { 29539, SPELL_CURSE },             // Curse of Exhaustion, a creature's
+        { 29540, SPELL_CURSE },             // Curse of Past Burdens
+        { 30108, SPELL_UA_IMMOLATE },       // Unstable Affliction
+        { 30879, SPELL_UA_IMMOLATE },       // a test spell of the mask
+        { 34438, SPELL_UA_IMMOLATE },       // Unstable Affliction, a creature's
+        { 34439, SPELL_UA_IMMOLATE },       // Unstable Affliction, a creature's
+        { 35183, SPELL_UA_IMMOLATE },       // Unstable Affliction, a creature's
+        { 35958, SPELL_UA_IMMOLATE },       // Mana Bomb Explosion
+        { 36541, SPELL_CURSE },             // Curse of Burning Shadows
+        { 36831, SPELL_CURSE },             // Curse of the Elements, a creature's
+        { 38027, SPELL_CURSE },             // Boiling Blood
+        { 43556, SPELL_CURSE },             // Curse of the Sepulcher
+        { 44267, SPELL_UA_IMMOLATE },       // Immolate, a creature's
+        { 44332, SPELL_CURSE },             // Curse of the Elements, a creature's
+        { 44520, SPELL_WARLOCK_ARMOR },     // Fel Armor, a creature's
+        { 44977, SPELL_WARLOCK_ARMOR },     // Fel Armor, a creature's
+        { 46191, SPELL_UA_IMMOLATE },       // Immolate, a creature's
+        { 51261, SPELL_WARLOCK_ARMOR },     // a test buff of the armor mask
+        { 51264, SPELL_WARLOCK_ARMOR },     // a test buff of the armor mask
+        { 52592, SPELL_CURSE },             // Curse of Fatigue
+        { 54090, SPELL_UA_IMMOLATE },       // Area Despawn, a test spell of the mask
+        { 59368, SPELL_CURSE },             // Curse of Fatigue
+        { 69404, SPELL_CURSE },             // Curse of Agony, a creature's
+        { 71112, SPELL_CURSE },             // Curse of Agony, a creature's
+        { 75015, SPELL_CURSE },             // Curse of Shadows
+        { 75021, SPELL_CURSE },             // Prismatic Gaze
+        { 75527, SPELL_CURSE },             // Haunted Touch
+        { 89420, SPELL_WARLOCK_ARMOR },     // Drain Life, under Soulburn: its third mask word holds the armor test's bit
+        { 95737, SPELL_WARLOCK_ARMOR },     // a test buff of the armor mask
+    };
+
+    static_assert(SortedBySpellId(WARLOCK_SPELL_SPECIFICS), "warlock spell specific rows are sorted by spell id, each once");
+
+    /// The kinds of warlock aura that share an icon in the client's data, which the old stacking case told apart by
+    /// icon: a Corruption (icon 313), a Seed of Corruption (1932), an Unstable Affliction (2039), a Bane of Agony or
+    /// Curse of Agony (544), a Bane of Doom (91), Shadowflame (3317), Siphon Life (152), Drain Life (546) and the
+    /// auras of Metamorphosis (3314).
+    enum StackingKind
+    {
+        KIND_NONE = 0,
+        KIND_CORRUPTION,
+        KIND_SEED,
+        KIND_UNSTABLE_AFFLICTION,
+        KIND_AGONY,
+        KIND_DOOM,
+        KIND_SHADOWFLAME,
+        KIND_SIPHON_LIFE,
+        KIND_DRAIN_LIFE,
+        KIND_METAMORPHOSIS
+    };
+
+    /// A spell and its kind.
+    struct KindRow
+    {
+        uint32 spellId;
+        StackingKind kind;
+    };
+
+    template <std::size_t N>
+    constexpr bool SortedBySpellId(KindRow const (&rows)[N])
+    {
+        for (std::size_t i = 1; i < N; ++i)
+        {
+            if (!(rows[i - 1].spellId < rows[i].spellId))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// The spells of the warlock's family that a unit can hold (an aura effect, not passive) whose icon is one the old
+    /// stacking case named. The two kinds the case tested for a visual (Corruption and Seed) are held only by spells
+    /// with one: the Soulburn marks of icon 1932 (93312, 93313) have none and are no Seed here.
+    constexpr KindRow WARLOCK_STACKING_KINDS[] =
+    {
+        { 172, KIND_CORRUPTION },           // Corruption
+        { 603, KIND_DOOM },                 // Bane of Doom
+        { 689, KIND_DRAIN_LIFE },           // Drain Life
+        { 980, KIND_AGONY },                // Bane of Agony
+        { 18376, KIND_CORRUPTION },         // Corruption, a creature's
+        { 18671, KIND_AGONY },              // Curse of Agony, a creature's
+        { 21068, KIND_CORRUPTION },         // Corruption, a creature's
+        { 27243, KIND_SEED },               // Seed of Corruption
+        { 30108, KIND_UNSTABLE_AFFLICTION },// Unstable Affliction
+        { 30412, KIND_DRAIN_LIFE },         // Drain Life, a creature's
+        { 30938, KIND_CORRUPTION },         // Corruption, a creature's
+        { 31405, KIND_CORRUPTION },         // Corruption, a creature's
+        { 32063, KIND_CORRUPTION },         // Corruption, a creature's
+        { 32197, KIND_CORRUPTION },         // Corruption, a creature's
+        { 32863, KIND_SEED },               // Seed of Corruption, a creature's
+        { 34438, KIND_UNSTABLE_AFFLICTION },// Unstable Affliction, a creature's
+        { 34439, KIND_UNSTABLE_AFFLICTION },// Unstable Affliction, a creature's
+        { 35183, KIND_UNSTABLE_AFFLICTION },// Unstable Affliction, a creature's
+        { 35195, KIND_SIPHON_LIFE },        // Siphon Life, a creature's DoT
+        { 36123, KIND_SEED },               // Seed of Corruption, a creature's
+        { 37113, KIND_CORRUPTION },         // Corruption, a creature's
+        { 38252, KIND_SEED },               // Seed of Corruption, a creature's
+        { 39212, KIND_CORRUPTION },         // Corruption, a creature's
+        { 39367, KIND_SEED },               // Seed of Corruption, a creature's
+        { 39621, KIND_CORRUPTION },         // Corruption, a creature's
+        { 41597, KIND_SIPHON_LIFE },        // Siphon Life, a creature's DoT
+        { 41988, KIND_CORRUPTION },         // Corruption, a creature's
+        { 44141, KIND_SEED },               // Seed of Corruption, a creature's
+        { 47241, KIND_METAMORPHOSIS },      // Metamorphosis
+        { 47782, KIND_CORRUPTION },         // Corruption, a creature's
+        { 47960, KIND_SHADOWFLAME },        // Shadowflame
+        { 50027, KIND_SIPHON_LIFE },        // Tug Soul, a creature's DoT of Siphon Life's icon
+        { 54501, KIND_DOOM },               // Consume Shadows, the Voidwalker's, of Bane of Doom's icon
+        { 54817, KIND_METAMORPHOSIS },      // Metamorphosis' companion aura
+        { 54879, KIND_METAMORPHOSIS },      // Metamorphosis' companion aura
+        { 56898, KIND_CORRUPTION },         // Corruption, a creature's
+        { 58811, KIND_CORRUPTION },         // Corruption, a creature's
+        { 61610, KIND_METAMORPHOSIS },      // Metamorphosis' companion aura
+        { 69404, KIND_AGONY },              // Curse of Agony, a creature's
+        { 70388, KIND_SEED },               // Seed of Corruption, a creature's
+        { 71112, KIND_AGONY },              // Curse of Agony, a creature's
+        { 82811, KIND_CORRUPTION },         // Corrupted Dreams, a creature's DoT of Corruption's icon
+        { 87389, KIND_CORRUPTION },         // Corruption, the spell Soulburn: Seed of Corruption spreads
+        { 89420, KIND_DRAIN_LIFE },         // Drain Life, under Soulburn
+    };
+
+    static_assert(SortedBySpellId(WARLOCK_STACKING_KINDS), "warlock stacking kind rows are sorted by spell id, each once");
+
+    /// What a kind of aura answers beside another kind, in either order; none when the rules name no such pair.
+    Spells::WarlockStacking AnswerForKinds(StackingKind a, StackingKind b)
+    {
+        auto pair = [a, b](StackingKind x, StackingKind y) { return (a == x && b == y) || (a == y && b == x); };
+
+        // Siphon Life and Drain Life
+        if (pair(KIND_SIPHON_LIFE, KIND_DRAIN_LIFE))
+        {
+            return Spells::WARLOCK_STACKING_STACK;
+        }
+        // Corruption and Seed of Corruption: the Seed replaces the Corruption and the reverse
+        if (pair(KIND_CORRUPTION, KIND_SEED))
+        {
+            return Spells::WARLOCK_STACKING_NO_STACK;
+        }
+        // Corruption and Unstable Affliction
+        if (pair(KIND_CORRUPTION, KIND_UNSTABLE_AFFLICTION))
+        {
+            return Spells::WARLOCK_STACKING_STACK;
+        }
+        // Corruption or Unstable Affliction, and Agony or Doom
+        if ((a == KIND_CORRUPTION || a == KIND_UNSTABLE_AFFLICTION) && (b == KIND_AGONY || b == KIND_DOOM))
+        {
+            return Spells::WARLOCK_STACKING_STACK;
+        }
+        if ((b == KIND_CORRUPTION || b == KIND_UNSTABLE_AFFLICTION) && (a == KIND_AGONY || a == KIND_DOOM))
+        {
+            return Spells::WARLOCK_STACKING_STACK;
+        }
+        // Shadowflame and Agony, Shadowflame and Doom
+        if (pair(KIND_SHADOWFLAME, KIND_AGONY) || pair(KIND_SHADOWFLAME, KIND_DOOM))
+        {
+            return Spells::WARLOCK_STACKING_STACK;
+        }
+        // Metamorphosis' auras among themselves, a spell beside itself included
+        if (a == KIND_METAMORPHOSIS && b == KIND_METAMORPHOSIS)
+        {
+            return Spells::WARLOCK_STACKING_STACK;
+        }
+        return Spells::WARLOCK_STACKING_NONE;
+    }
+
+    /// A pair of spells that stand together though they share an icon and no other rule names them.
+    struct StackingPair
+    {
+        uint32 first;
+        uint32 second;
+        Spells::WarlockStacking answer;
+    };
+
+    /// Pairs of spells that share an icon and that the warlock's talents put on one unit, which the generic rule of one
+    /// icon would make replace each other. Aftermath's daze (18118) and stun (85387) have one icon
+    /// and no modifier effect, so a Rain of Fire stun would end a Conflagrate daze and the reverse; Bane of Havoc (80240)
+    /// and its tracker (85466) have one icon and are neither passive, so another warlock's Havoc landing on a warlock
+    /// would take his own tracker off him, and his own Havoc's tracker would take an enemy's bane from him. Each pair
+    /// stands together. Each pair is written once, the lesser id first, and sorted by it.
+    constexpr StackingPair WARLOCK_STACKING_PAIRS[] =
+    {
+        { 18118, 85387, Spells::WARLOCK_STACKING_STACK },   // Aftermath's daze and stun
+        { 80240, 85466, Spells::WARLOCK_STACKING_STACK },   // Bane of Havoc and its tracker
+    };
+
+    template <std::size_t N>
+    constexpr bool SortedPairs(StackingPair const (&rows)[N])
+    {
+        for (std::size_t i = 0; i < N; ++i)
+        {
+            if (!(rows[i].first < rows[i].second) || (i > 0 && !(rows[i - 1].first < rows[i].first)))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static_assert(SortedPairs(WARLOCK_STACKING_PAIRS), "warlock stacking pairs are written lesser id first and sorted, each once");
+
+    StackingKind KindOf(uint32 spellId)
+    {
+        KindRow const* end = std::end(WARLOCK_STACKING_KINDS);
+        KindRow const* row = std::lower_bound(std::begin(WARLOCK_STACKING_KINDS), end, spellId,
+                                              [](KindRow const& r, uint32 id) { return r.spellId < id; });
+        return row != end && row->spellId == spellId ? row->kind : KIND_NONE;
+    }
+}
+
+SpellSpecific Spells::WarlockSpellSpecific(uint32 spellId)
+{
+    if (IsWarlockBane(spellId))
+    {
+        return SPELL_BANE;
+    }
+    SpecificRow const* end = std::end(WARLOCK_SPELL_SPECIFICS);
+    SpecificRow const* row = std::lower_bound(std::begin(WARLOCK_SPELL_SPECIFICS), end, spellId,
+                                              [](SpecificRow const& r, uint32 id) { return r.spellId < id; });
+    return row != end && row->spellId == spellId ? row->specific : SPELL_NORMAL;
+}
+
+Spells::WarlockStacking Spells::WarlockStackingAnswer(uint32 spellId_1, uint32 spellId_2)
+{
+    uint32 const first = spellId_1 < spellId_2 ? spellId_1 : spellId_2;
+    uint32 const second = spellId_1 < spellId_2 ? spellId_2 : spellId_1;
+    for (StackingPair const& pair : WARLOCK_STACKING_PAIRS)
+    {
+        if (pair.first == first && pair.second == second)
+        {
+            return pair.answer;
+        }
+    }
+
+    StackingKind const kind1 = KindOf(spellId_1);
+    StackingKind const kind2 = KindOf(spellId_2);
+    return kind1 != KIND_NONE && kind2 != KIND_NONE ? AnswerForKinds(kind1, kind2) : WARLOCK_STACKING_NONE;
+}
+
+namespace
+{
     /// The demon spells that start with their autocast on.
     constexpr uint32 DEMON_AUTOCASTS[] =
     {

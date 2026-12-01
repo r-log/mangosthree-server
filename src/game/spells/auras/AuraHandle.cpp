@@ -87,6 +87,14 @@ void AuraHandle::SetAmountBeforeDone(SpellEffectIndex eff, int32 amount)
     }
 }
 
+void AuraHandle::Remove(AuraRemoveMode mode)
+{
+    if (Unit* target = m_holder.GetTarget())
+    {
+        target->RemoveSpellAuraHolder(&m_holder, mode);
+    }
+}
+
 uint32 AuraHandle::Stacks() const
 {
     return m_holder.GetStackAmount();

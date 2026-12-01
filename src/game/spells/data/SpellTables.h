@@ -28,6 +28,7 @@
 
 #include "Platform/Define.h"
 #include "data/dbc/SharedDefines.h"
+#include "spells/data/SpellMgr.h"
 
 /**
  * @file SpellTables.h
@@ -258,6 +259,31 @@ namespace Spells
     /// GetSpellSpecific answers SPELL_BANE for these and SPELL_CURSE for every other warlock spell of the curse type, so a
     /// warlock holds one of each on a target.
     bool IsWarlockBane(uint32 spellId);
+
+    /// What GetSpellSpecific answers for a spell of the warlock's family: SPELL_BANE for a bane (IsWarlockBane),
+    /// SPELL_CURSE for every other spell of the family whose dispel type is curse in the client's data (the five curses of
+    /// players and the creatures' curses), SPELL_WARLOCK_ARMOR for the spells the old armor test caught (the family mask
+    /// 0x2000002000000000 or the bit 0x10 of its third word: Demon Armor 687, Fel Armor 28176 and what else the data gives
+    /// the mask) and SPELL_UA_IMMOLATE for those the old test of Unstable Affliction and Immolate caught (the family mask
+    /// 0x0000010000000004); SPELL_NORMAL for any other spell, which the generic rules of GetSpellSpecific then classify.
+    SpellSpecific WarlockSpellSpecific(uint32 spellId);
+
+    /// What the warlock's stacking rules say of two spells held on one unit.
+    enum WarlockStacking
+    {
+        WARLOCK_STACKING_NONE = 0,                      ///< no rule of the table names the pair: the generic rules decide
+        WARLOCK_STACKING_STACK = 1,                     ///< the two auras stand together (IsNoStackSpellDueToSpell is false)
+        WARLOCK_STACKING_NO_STACK = 2                   ///< the later aura replaces the earlier (IsNoStackSpellDueToSpell is true)
+    };
+
+    /// The answer of the warlock's stacking rules for `spellId_1` and `spellId_2`, in either order. Of the spells of the
+    /// warlock's family that can be held (a spell with an aura effect, not passive) it names the kinds that share an
+    /// icon in the client's data: a Corruption stands with an Unstable Affliction and with a bane, an Unstable Affliction
+    /// with a bane, a Shadowflame with a bane, and the auras of Metamorphosis with each other, but a Corruption does not
+    /// stand with a Seed of Corruption; the Siphon Life DoTs of creatures stand with Drain Life; and two pairs the generic
+    /// rule of one icon would make one replace the other stand: Aftermath's daze (18118) with its stun (85387) and Bane of
+    /// Havoc (80240) with its tracker (85466).
+    WarlockStacking WarlockStackingAnswer(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether a demon's `spellId` starts with its autocast on when no saved state names one: Shadow Bite (54049), Spell
     /// Lock (19647), Torment (3716), Blood Pact (6307), Fel Intelligence (54424) and Legion Strike (30213). The rule the

@@ -292,10 +292,8 @@ TEST(WarlockRefreshes_TheFilesHoldTheirTwoRowsInTheGameAndTheLegacyTableNoLonger
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(DummyEffectHook::Key), EVERLASTING_REFRESH)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(DummyEffectHook::Key), PANDEMIC_REFRESH)));
 
-    // The legacy table's row of 47422 is gone, from the game's table and from the golden; no other hook holds either id.
-    CHECK(game.Find<SpellEffectScriptWarlockSite>(EVERLASTING_REFRESH) == NULL);
-    CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(SpellEffectScriptWarlockSite::Key), EVERLASTING_REFRESH)));
-    CHECK(game.Find<SpellEffectScriptWarlockSite>(PANDEMIC_REFRESH) == NULL);
+    // The legacy table of the warlock's script effects is gone altogether (WL28) with its row of 47422; no other hook
+    // holds either id.
     CHECK(game.Find<PeriodicTickHook>(EVERLASTING_REFRESH) == NULL);
     CHECK(game.Find<AfterHitHook>(PANDEMIC_REFRESH) == NULL);
 

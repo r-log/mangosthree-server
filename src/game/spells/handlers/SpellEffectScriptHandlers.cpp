@@ -3405,105 +3405,6 @@ static SpellHandlerOutcome<void> EffectScriptGeneric74455(SpellEffectScriptConte
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// one body for 8 labels: 6201: Create Healthstone; 6202, 5699, 11729, 11730, 27230, 47871, 47878: absent from the
-/// client's spell data
-static SpellHandlerOutcome<void> EffectScriptWarlockCreateHealthstone(SpellEffectScriptContext& ctx)
-{
-    if (!ctx.unitTarget)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    uint32 itemtype;
-    uint32 rank = 0;
-    Unit::AuraList const& mDummyAuras = ctx.unitTarget->GetAurasByType(SPELL_AURA_DUMMY);
-    for (Unit::AuraList::const_iterator i = mDummyAuras.begin(); i != mDummyAuras.end(); ++i)
-    {
-        if ((*i)->GetId() == 18692)
-        {
-            rank = 1;
-            break;
-        }
-        else if ((*i)->GetId() == 18693)
-        {
-            rank = 2;
-            break;
-        }
-    }
-
-    static uint32 const itypes[8][3] =
-    {
-        { 5512, 19004, 19005},              // Minor Healthstone
-        { 5511, 19006, 19007},              // Lesser Healthstone
-        { 5509, 19008, 19009},              // Healthstone
-        { 5510, 19010, 19011},              // Greater Healthstone
-        { 9421, 19012, 19013},              // Major Healthstone
-        {22103, 22104, 22105},              // Master Healthstone
-        {36889, 36890, 36891},              // Demonic Healthstone
-        {36892, 36893, 36894}               // Fel Healthstone
-    };
-
-    switch (ctx.m_spellInfo->ID)
-    {
-        case  6201:
-            itemtype = itypes[0][rank]; break; // Minor Healthstone
-        case  6202:
-            itemtype = itypes[1][rank]; break; // Lesser Healthstone
-        case  5699:
-            itemtype = itypes[2][rank]; break; // Healthstone
-        case 11729:
-            itemtype = itypes[3][rank]; break; // Greater Healthstone
-        case 11730:
-            itemtype = itypes[4][rank]; break; // Major Healthstone
-        case 27230:
-            itemtype = itypes[5][rank]; break; // Master Healthstone
-        case 47871:
-            itemtype = itypes[6][rank]; break; // Demonic Healthstone
-        case 47878:
-            itemtype = itypes[7][rank]; break; // Fel Healthstone
-        default:
-            return SpellHandlerOutcome<void>::Return();
-    }
-    ctx.spell->DoCreateItem( ctx.effect, itemtype );
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// 47193: Demonic Empowerment
-static SpellHandlerOutcome<void> EffectScriptWarlock47193(SpellEffectScriptContext& ctx)
-{
-    if (!ctx.unitTarget)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    uint32 entry = ctx.unitTarget->GetEntry();
-    uint32 spellID;
-    switch (entry)
-    {
-        case   416: spellID = 54444; break; // imp
-        case   417: spellID = 54509; break; // fellhunter
-        case  1860: spellID = 54443; break; // void
-        case  1863: spellID = 54435; break; // succubus
-        case 17252: spellID = 54508; break; // fellguard
-        default:
-            return SpellHandlerOutcome<void>::Return();
-    }
-    ctx.unitTarget->CastSpell(ctx.unitTarget, spellID, true);
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// 63521: absent from the client's spell data
-static SpellHandlerOutcome<void> EffectScriptWarlock63521(SpellEffectScriptContext& ctx)
-{
-    // Divine Plea, refresh on target (3 aura slots)
-    if (SpellAuraHolder* holder = ctx.unitTarget->GetSpellAuraHolder(54428))
-    {
-        holder->RefreshHolder();
-    }
-
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 47948: Pain and Suffering
 static SpellHandlerOutcome<void> EffectScriptPriest47948(SpellEffectScriptContext& ctx)
 {
@@ -4073,20 +3974,6 @@ uint32 RegisterSpellEffectScriptHandlers(SpellHandlerRegistry& registry)
         { 74455, &EffectScriptGeneric74455 },
     };
 
-    static SpellEffectScriptRow<SpellEffectScriptWarlockSite> const warlock[] =
-    {
-        { 6201, &EffectScriptWarlockCreateHealthstone },
-        { 6202, &EffectScriptWarlockCreateHealthstone },
-        { 5699, &EffectScriptWarlockCreateHealthstone },
-        { 11729, &EffectScriptWarlockCreateHealthstone },
-        { 11730, &EffectScriptWarlockCreateHealthstone },
-        { 27230, &EffectScriptWarlockCreateHealthstone },
-        { 47871, &EffectScriptWarlockCreateHealthstone },
-        { 47878, &EffectScriptWarlockCreateHealthstone },
-        { 47193, &EffectScriptWarlock47193 },
-        { 63521, &EffectScriptWarlock63521 },
-    };
-
     static SpellEffectScriptRow<SpellEffectScriptPriestSite> const priest[] =
     {
         { 47948, &EffectScriptPriest47948 },
@@ -4112,7 +3999,6 @@ uint32 RegisterSpellEffectScriptHandlers(SpellHandlerRegistry& registry)
     };
 
     uint32 rows = RegisterSpellEffectScriptRows(registry, generic);
-    rows += RegisterSpellEffectScriptRows(registry, warlock);
     rows += RegisterSpellEffectScriptRows(registry, priest);
     rows += RegisterSpellEffectScriptRows(registry, hunter);
     rows += RegisterSpellEffectScriptRows(registry, potion);

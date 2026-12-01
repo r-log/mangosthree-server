@@ -111,6 +111,24 @@ namespace
             {
                 m_auras.AddHolder(spellId, &holder);
             }
+
+            // Deletes the holders and auras the unit's removals left waiting (a holder removed while in use), as the unit's
+            // own update does; its destructor asks that none wait.
+            void DropDeferred()
+            {
+                AuraContainer::AuraList auras;
+                AuraContainer::HolderList holders;
+                m_auras.TakeDeferred(auras, holders);
+                for (SpellAuraHolder* holder : holders)
+                {
+                    holder->SetInUse(false);
+                    delete holder;
+                }
+                for (Aura* aura : auras)
+                {
+                    delete aura;
+                }
+            }
     };
 
     // A spell's records in the spell, effect and duration stores, kept alive for the rest of the run.
@@ -2447,4 +2465,48 @@ TEST(SpellScriptHooks_AProcContextNamesNoSingleTargetUnitForAnEmptyListAnotherSp
     owner.GetTrackedAuraTargets(TRACK_AURA_TYPE_TARGET_LIMIT).insert(Entry(&HookSpell(), other.GetObjectGuid()));
     CHECK(ctx.TrackedSingleTarget(kHookSpell) == NULL);
     owner.GetTrackedAuraTargets(TRACK_AURA_TYPE_TARGET_LIMIT).clear();
+}
+
+namespace
+{
+    const uint32 kRemovedSpell = 94310;
+}
+
+TEST(SpellScriptHooks_TheAuraHandleTakesAHolderOffItsUnitWithTheModeItIsGiven)
+{
+    // A holder of two auras held by a bare creature, kept in use as the proc loop keeps the holder of the aura it runs:
+    // Remove takes it out of the unit's holder map with the mode it is given (the mode the holder's aura-remove row
+    // reads), takes each of its auras out of it, and the holder's deletion waits.
+    static StoredAuras rows;
+    SpellEntry const* spell = StoreAuras(rows, kRemovedSpell, 2, 7);
+    BareCreature target;
+    SpellAuraHolder* holder = AuraHolder(spell, target);
+    target.HoldAura(kRemovedSpell, *holder);
+    CHECK(target.GetSpellAuraHolder(kRemovedSpell) == holder);
+    holder->SetInUse(true);
+
+    AuraHandle(*holder).Remove(AURA_REMOVE_BY_DAMAGE);
+
+    CHECK(target.GetSpellAuraHolder(kRemovedSpell) == NULL);
+    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(holder->IsDeleted());
+    CHECK_EQ(int(holder->GetRemoveMode()), int(AURA_REMOVE_BY_DAMAGE));
+    CHECK(holder->GetAuraByEffectIndex(EFFECT_INDEX_0) == NULL);
+    CHECK(holder->GetAuraByEffectIndex(EFFECT_INDEX_1) == NULL);
+    target.DropDeferred();
+}
+
+TEST(SpellScriptHooks_TheDummyEffectContextMakesNoItemWithoutACast)
+{
+    // A context built outside a cast (the tests', which pass none) holds no cast to make the item through: CreateItem
+    // makes nothing and touches nothing. The cast it is built with in the engine, Spell::EffectDummy's and
+    // Spell::EffectScriptEffect's, is the one scenario 1371 makes Create Healthstone's stone through.
+    BareCreature caster;
+    BareCreature target;
+    int32 value = 45;
+    int32 word = 0;
+    DummyEffectContext ctx(caster, &target, NULL, NULL, HookSpell(), EFFECT_INDEX_0, value, ObjectGuid(), &target, word);
+    ctx.CreateItem(5512);
+    CHECK_EQ(value, int32(45));
+    CHECK_EQ(word, int32(0));
 }

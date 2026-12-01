@@ -99,15 +99,6 @@ struct DummyAuraProcMageSite
     typedef DummyAuraProcContext Context;
 };
 
-/// `Unit::HandleDummyAuraProc`, SPELLFAMILY_WARLOCK's `switch (dummySpell->ID)`, after the checks by family flag and
-/// spell icon. A label sets what the proc casts; a miss goes on to the cast after the family switch.
-struct DummyAuraProcWarlockSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_WARLOCK;
-    typedef SpellAuraProcResult Value;
-    typedef DummyAuraProcContext Context;
-};
-
 /// `Unit::HandleDummyAuraProc`, SPELLFAMILY_PRIEST's `switch (dummySpell->ID)`, after the checks by family flag and
 /// spell icon. A label sets what the proc casts or ends the proc with its result; a miss goes on to the cast after the
 /// family switch.
