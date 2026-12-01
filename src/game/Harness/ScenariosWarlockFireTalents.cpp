@@ -90,7 +90,6 @@ namespace Harness
             static constexpr uint32 kGlyphOfShadowburnProperties = 287;     ///< the GlyphProperties id of the glyph whose spell is 56229 (a prime glyph)
             static constexpr int32 kSpellPower = 3000;
             static constexpr float kTargetYards = 6.0f;
-            static constexpr int64 kFieryPercent = 110;         ///< Fiery Apocalypse at 8 points: 10 percent, as a factor in hundredths
             static constexpr int64 kCataclysmPercent = 125;     ///< Cataclysm: 25 percent, as a factor in hundredths
             static constexpr int64 kBrimstonePercent = 115;     ///< Fire and Brimstone's third rank: 15 percent, as a factor in hundredths
             static constexpr uint32 kProbe = 1000000;           ///< the damage the multiplier is read on: its millionths are the answer less the spell-power part
@@ -298,12 +297,13 @@ namespace Harness
          * A roll cannot tell a 15 percent step from a variance on one hit, so the multiplier decides.
          *
          * `fireBrimstone`: `fireBrimstone=incinerate=<the hit at the clean Camel>/<the hit at the Immolated one>,chaosBolt=<its
-         * hit>,factors=<the three multipliers, in thousandths>`. OK when the three multipliers are x 1.375 at the clean Camel
-         * (Fiery Apocalypse's 10 and Cataclysm's 25) and x 1.375 x 1.15 = 1.58125 at the Immolated one, each hit lies in its
+         * hit>,factors=<the three multipliers, in thousandths>`. OK when the clean Camel's multiplier holds at least
+         * Cataclysm's 25 (x 1.25: the stage teaches no Mastery passive, 86478, so Fiery Apocalypse holds 0 points and the
+         * box reads x 1.25; with mastery it is more) and the Immolated Camel's is the clean one x 1.15, each hit lies in its
          * band at its multiplier, and the Camel held his Immolate at steps 3 and 4 and none at step 1 (the client's text:
          * "Increases the damage done by your Incinerate and Chaos Bolt spells to targets afflicted by your Immolate by
          * $s1%"; Patch 4.3.0: 5, 10 and 15). The master reads the talent's dummy aura and raises neither spell, so its
-         * multiplier is 1.375 at the Immolated Camel too (BUG).
+         * multiplier at the Immolated Camel is the clean one (BUG; the master run read 1250/1250/1250).
          */
         class WarlockFireAndBrimstone : public WarlockFireTalentsScenario
         {
@@ -383,9 +383,11 @@ namespace Harness
                 int64 const f0 = Kept(st, kCleanStep, "factor");
                 int64 const f1 = Kept(st, kImmolatedStep, "factor");
                 int64 const fC = Kept(st, kBoltStep, "factor");
-                int64 const wantClean = kFieryPercent * kCataclysmPercent * 100;
-                int64 const wantBrimstone = kFieryPercent * kCataclysmPercent * kBrimstonePercent;
-                bool const factors = Within(f0, wantClean, kFactorSlack) && Within(f1, wantBrimstone, kFactorSlack) &&
+                // the clean multiplier holds Cataclysm at least (and whatever mastery the stage gives: none, as staged); the
+                // talent's step is judged against it
+                int64 const leastClean = kCataclysmPercent * 10000;
+                int64 const wantBrimstone = f0 * kBrimstonePercent / 100;
+                bool const factors = f0 + kFactorSlack >= leastClean && Within(f1, wantBrimstone, kFactorSlack) &&
                                      Within(fC, wantBrimstone, kFactorSlack);
                 bool const held = Kept(st, kCleanStep, "immolated") == 0 && Kept(st, kImmolatedStep, "immolated") == 1 && Kept(st, kBoltStep, "immolated") == 1;
                 bool const banded = Kept(st, kCleanStep, "banded") == 1 && Kept(st, kBoltStep, "banded") == 1 && logged;
