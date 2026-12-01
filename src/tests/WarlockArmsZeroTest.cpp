@@ -503,7 +503,7 @@ TEST(WarlockArmsZero_TheSeedRowsCountEffectOneAndLeaveTheDoTToTheEngine)
     }
 
     // Effect 1, short of its threshold: counted, OK. A holder with no aura keeps nothing, so the amount is not read back
-    // here (scenario 1369 reads it).
+    // here: scenario 1369 reads the threshold before and after the Seed's first tick and judges that it went down.
     for (uint32 spellId : { SEED, CREATURE_SEEDS[0], CREATURE_SEEDS[2] })
     {
         ProcAnswer const counted = OnProc(spellId, seeded, &other, EFFECT_INDEX_1, 2033, 500);
@@ -656,12 +656,16 @@ TEST(WarlockArmsZero_TheClassifierTablesAnswerEverySpellTheOldTestsCaughtAsTheyD
     // not, among them Shadow Bolt, Fear, Corruption, the Seed, Shadowflame, Curse of Gul'dan (whose dispel type is none) and
     // the two spells of this PR's scripts. Each is answered as the old tests answered it.
     std::size_t caught = 0;
+    // One answer moves on purpose: Drain Life under Soulburn (89420) met the old armor test through its third mask word's
+    // bit, so it and an enemy warlock's armor on one unit took each other off; the table leaves it a plain spell.
     for (SpecificRow const& row : SPECIFIC_ROWS)
     {
         CHECK_EQ(int(OldSpecific(row)), int(row.old));
-        CHECK_EQ(int(Spells::WarlockSpellSpecific(row.spellId)), int(row.old));
+        SpellSpecific const now = row.spellId == 89420 ? SPELL_NORMAL : row.old;
+        CHECK_EQ(int(Spells::WarlockSpellSpecific(row.spellId)), int(now));
         caught += row.old != SPELL_NORMAL ? 1 : 0;
     }
+    CHECK_EQ(int(Spells::WarlockSpellSpecific(89420)), int(SPELL_NORMAL));
     CHECK_EQ(std::size(SPECIFIC_ROWS), std::size_t(53));
     CHECK_EQ(caught, std::size_t(42));
 

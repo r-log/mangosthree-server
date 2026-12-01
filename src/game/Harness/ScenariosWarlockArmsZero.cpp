@@ -263,12 +263,14 @@ namespace Harness
          * a wait whose act is named:
          *  1. at 0.3 s: a Seed of Corruption at A (2 s and the flight of 10 yards at 28 yards a second);   the step lasts 3.2 s;
          *  2. at 3.5 s: the Seed has landed (held, its threshold read), A's and B's health set to their maximum by call, then
-         *     a Shadow Bolt at A (3 s and the flight), whose hit takes the Seed over its threshold;           the step lasts 4.5 s;
-         *  3. at 8.0 s: the Seed gone and the detonation's damage logs (which fell in step 2's windows) read, then a
+         *     a Shadow Bolt at A (3 s and the flight), whose hit takes the Seed over its threshold;           the step lasts 2.7 s;
+         *  3. at 6.2 s: the threshold read again, after the Seed's first tick (about 5.7 s) and before the Shadow Bolt lands
+         *     (about 6.8 s): the tick counted down off it, the Seed still held;                                the step lasts 1.8 s;
+         *  4. at 8.0 s: the Seed gone and the detonation's damage logs (which fell in steps 2 and 3's windows) read, then a
          *     Corruption at A (instant, 18 s, a tick every 3 s), with Nightfall's rolls on its six ticks;     the step lasts 19.5 s;
-         *  4. at 27.8 s: the Corruption's ticks and the Shadow Trances counted, then the Felhunter made by its summon, its
+         *  5. at 27.8 s: the Corruption's ticks and the Shadow Trances counted, then the Felhunter made by its summon, its
          *     health set to half by call, A's to its maximum, and a Shadow Bolt at A;                          the step lasts 4.5 s;
-         *  5. at 32.3 s: the Fel Synergy heal read, the Felhunter's health; then the demon is ended;       the step lasts 1 s.
+         *  6. at 32.3 s: the Fel Synergy heal read, the Felhunter's health; then the demon is ended;       the step lasts 1 s.
          *
          * `moved=seed=detonated=<1 when A holds no Seed of his and the Shadow Bolt was over its threshold>,hitB=<1 when
          * the detonation's two damage logs (A and B, both his own) came and B lost health>;trance=<the Shadow Trances he
@@ -297,7 +299,7 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
-                return { Wait(kSeedMs), Wait(kBoltMs), Wait(kCorruptionMs), Wait(kSynergyMs), Wait(kEndMs) };
+                return { Wait(kSeedMs), Wait(kBoltMs), Wait(kTickReadMs), Wait(kCorruptionMs), Wait(kSynergyMs), Wait(kEndMs) };
             }
 
             std::vector<SpellPrint> Prints() const override
@@ -334,15 +336,23 @@ namespace Harness
                     m_rec.Note("the Seed on A: " + std::string(reads["landed"] ? "held" : "not held") + ", its threshold " + std::to_string(reads["threshold"]) +
                                " (-1 for no Seed); both Camels' health set to their maximum by call; he casts Shadow Bolt at A: cast " + U(uint32(reads["cast"])));
                 }
+                else if (k == kTickReadStep)
+                {
+                    reads["midLanded"] = HoldsOwn(a, kSeed, own);
+                    reads["midThreshold"] = ThresholdOn(a, own);
+                    m_rec.Note("after the Seed's first tick, before the Shadow Bolt lands: the Seed on A " +
+                               std::string(reads["midLanded"] ? "held" : "not held") + ", its threshold " + std::to_string(reads["midThreshold"]));
+                }
                 else if (k == kCorruptionStep)
                 {
                     reads["seedGone"] = HoldsOwn(a, kSeed, own) ? 0 : 1;
-                    reads["hits"] = int64(HitAmounts(kBoltStep, kDetonation).size());
-                    reads["bolt"] = FirstHit(kBoltStep, kShadowBolt);
+                    reads["hits"] = int64(HitAmounts(kBoltStep, kDetonation).size() + HitAmounts(kTickReadStep, kDetonation).size());
+                    int64 const boltEarly = FirstHit(kBoltStep, kShadowBolt);
+                    reads["bolt"] = boltEarly >= 0 ? boltEarly : FirstHit(kTickReadStep, kShadowBolt);
                     reads["bHurt"] = int64(b->GetHealth()) < Kept(st, kBoltStep, "bHealthBefore") ? 1 : 0;
                     a->SetHealth(a->GetMaxHealth());
                     reads["cast"] = Cast(p, kCorruption, camel, k);
-                    m_rec.Note("the Seed on A: " + std::string(reads["seedGone"] ? "gone" : "held") + "; the detonation's damage logs in step 2's windows " +
+                    m_rec.Note("the Seed on A: " + std::string(reads["seedGone"] ? "gone" : "held") + "; the detonation's damage logs in steps 2 and 3's windows " +
                                std::to_string(reads["hits"]) + "; the Shadow Bolt's hit " + std::to_string(reads["bolt"]) + " (-1 for none); B's health " +
                                (reads["bHurt"] ? "fell" : "did not fall") + "; he casts Corruption at A: cast " + U(uint32(reads["cast"])));
                 }
@@ -393,9 +403,14 @@ namespace Harness
                       Kept(st, kCorruptionStep, "cast") == int64(kCorruption) && Kept(st, kSynergyStep, "cast") == int64(kShadowBolt) &&
                       Kept(st, kSynergyStep, "demon") == 1;
 
+                // the count-down: the Seed's first tick lowered the threshold without detonating it, and the Shadow Bolt's hit
+                // took what was left
                 int64 const threshold = Kept(st, kBoltStep, "threshold");
+                int64 const left = Kept(st, kTickReadStep, "midThreshold");
+                bool const countedDown = Kept(st, kTickReadStep, "midLanded") == 1 && left > 0 && left < threshold;
                 int64 const bolt = Kept(st, kCorruptionStep, "bolt");
-                bool const detonated = Kept(st, kBoltStep, "landed") == 1 && threshold > 0 && bolt > threshold && Kept(st, kCorruptionStep, "seedGone") == 1;
+                bool const detonated = Kept(st, kBoltStep, "landed") == 1 && threshold > 0 && countedDown && bolt >= left &&
+                                       Kept(st, kCorruptionStep, "seedGone") == 1;
                 bool const hitB = Kept(st, kCorruptionStep, "hits") == 2 && Kept(st, kCorruptionStep, "bHurt") == 1;
 
                 // Shadow Trances: the SPELL_GO packets of 17941 in the Corruption step's windows (a roll of 4 percent a tick).
@@ -414,10 +429,10 @@ namespace Harness
                                      Kept(st, kEndStep, "demonAfter") > Kept(st, kSynergyStep, "demonBefore");
 
                 bool const ok = ran && detonated && hitB && ticks == 6 && synergy;
-                std::string const value = std::string("moved=seed=detonated=") + (detonated ? "1" : "0") + ",hitB=" + (hitB ? "1" : "0") + ";trance=" +
+                std::string const value = std::string("moved=seed=detonated=") + (detonated ? "1" : "0") + ",left=" + std::to_string(left) + "/" + std::to_string(threshold) + ",hitB=" + (hitB ? "1" : "0") + ";trance=" +
                                           std::to_string(trance) + "/" + std::to_string(ticks) + ";synergy=" + std::to_string(heal) + "/" + std::to_string(share);
                 std::string const detail =
-                    "a Seed of Corruption (" + U(kSeed) + ") counts the damage its Camel takes off the dummy effect and detonates (" + U(kDetonation) +
+                    "a Seed of Corruption (" + U(kSeed) + ") counts the damage its Camel takes off the dummy effect (its own first tick lowers the threshold, read between the tick and the bolt) and detonates (" + U(kDetonation) +
                     ") for its caster at its threshold, the detonation's two damage logs (the seeded Camel and the one beside it) his own; Nightfall (" +
                     U(kNightfall) + ") rolls on each of the Corruption's six ticks (printed, not judged); Fel Synergy (" + U(kFelSynergy) + ") heals the " +
                     "demon (" + U(kFelSynergyHeal) + ") for " + std::to_string(kFelSynergyPercent) + " percent of his Shadow Bolt's hit";
@@ -427,16 +442,18 @@ namespace Harness
         private:
             static constexpr int64 kFelSynergyPercent = 15;     ///< 47231's first effect
             static constexpr uint32 kSeedMs = 3200;             ///< the Seed at 0.3 s: 2 s and the flight, landed by 3.5 s
-            static constexpr uint32 kBoltMs = 4500;             ///< the Shadow Bolt at 3.5 s: 3 s and the flight, landed by 8.0 s
+            static constexpr uint32 kBoltMs = 2700;             ///< the Shadow Bolt at 3.5 s: 3 s and the flight, so it lands in the next step
+            static constexpr uint32 kTickReadMs = 1800;         ///< the read at 6.2 s: after the Seed's first tick (landed about 2.7 s, +3 s), before the bolt lands (about 6.8 s)
             static constexpr uint32 kCorruptionMs = 19500;      ///< Corruption at 8.0 s: six ticks in its 18 s
             static constexpr uint32 kSynergyMs = 4500;          ///< the Shadow Bolt at 27.8 s, landed by 32.3 s
             static constexpr uint32 kEndMs = 1000;
-            static constexpr size_t kSteps = 5;
+            static constexpr size_t kSteps = 6;
             static constexpr uint32 kSeedStep = 0;
             static constexpr uint32 kBoltStep = 1;
-            static constexpr uint32 kCorruptionStep = 2;
-            static constexpr uint32 kSynergyStep = 3;
-            static constexpr uint32 kEndStep = 4;
+            static constexpr uint32 kTickReadStep = 2;
+            static constexpr uint32 kCorruptionStep = 3;
+            static constexpr uint32 kSynergyStep = 4;
+            static constexpr uint32 kEndStep = 5;
         };
 
         /**

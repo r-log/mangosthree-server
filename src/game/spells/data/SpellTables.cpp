@@ -1296,7 +1296,9 @@ namespace
 
     /// The spells of the warlock's family, banes apart (WARLOCK_BANES), that the client's data gives a SpellSpecific by the
     /// old tests of the family's case of GetSpellSpecific: the dispel type curse, the armor mask and the mask of
-    /// Unstable Affliction and Immolate. Each row is a spell of that family that a test caught, tested in that order.
+    /// Unstable Affliction and Immolate. Each row is a spell of that family that a test caught, tested in that order, but
+    /// Drain Life under Soulburn (89420): the armor test caught it by its third mask word's bit, so it and an enemy
+    /// warlock's armor on one unit took each other off; it is a plain spell here.
     constexpr SpecificRow WARLOCK_SPELL_SPECIFICS[] =
     {
         { 265, SPELL_UA_IMMOLATE },         // Area Death (TEST), a test spell of the mask
@@ -1336,7 +1338,6 @@ namespace
         { 75015, SPELL_CURSE },             // Curse of Shadows
         { 75021, SPELL_CURSE },             // Prismatic Gaze
         { 75527, SPELL_CURSE },             // Haunted Touch
-        { 89420, SPELL_WARLOCK_ARMOR },     // Drain Life, under Soulburn: its third mask word holds the armor test's bit
         { 95737, SPELL_WARLOCK_ARMOR },     // a test buff of the armor mask
     };
 
