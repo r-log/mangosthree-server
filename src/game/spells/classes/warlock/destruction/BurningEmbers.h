@@ -46,9 +46,10 @@ class Unit;
  * One ember stands on a target for each warlock, whichever of his two sources puts it there: each hit adds its share
  * (the percent of the hit, over the seven ticks) to the tick the ember holds, up to the cap, and puts the ember back to
  * its whole seven seconds. The ember is cast with the new tick as its base points, and the caster's own cast of a spell he
- * already has on the unit replaces the holder with the new amount, keeping the tick that is due. The tick takes no done
- * bonus a second time (Spells::DamageTakesNoDoneBonus lists 85421): it is the share of a hit that already holds the
- * warlock's. Soul Fire's hit reaches BurningEmbers.cpp's on-proc row, which casts the ember as the talent's own trigger;
+ * already has on the unit replaces the holder with the new amount, keeping the tick that is due; another warlock's ember
+ * stands beside his (StandsPerCaster, UnitAura.cpp). The tick takes no done bonus a second time: it is the share of a
+ * hit that already holds the warlock's. The periodic done step already returns for a spell with no class options, as
+ * 85421 is (and the client marks it with no damage modifiers); Spells::DamageTakesNoDoneBonus lists it as a guard. Soul Fire's hit reaches BurningEmbers.cpp's on-proc row, which casts the ember as the talent's own trigger;
  * the Imp's Firebolt is no spell of the warlock, so its hit reaches pets/Imp.cpp's after-hit row, which casts the ember
  * as the warlock himself (his own cast of 85421: the ember is his, his threat and his log, and a cast of the Imp's would
  * make the Imp its caster).

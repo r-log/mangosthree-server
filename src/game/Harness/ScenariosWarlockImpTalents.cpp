@@ -312,7 +312,8 @@ namespace Harness
         /**
          * S1364 `warlock-burning-embers`: Burning Embers' second rank (85112: 50 percent of a hit over seven ticks, a cap of
          * (the spell power x 1.4 + the second effect's flat part) / 7 a tick; taught as a spell, its aura put on him by call
-         * when learning left him without it) on a level 85 Destruction warlock with 1000 spell power, Precision and no crit,
+         * when learning left him without it) on a level 85 Destruction warlock with 1000 spell power staged (1171 with his
+         * Intellect's share, as 1314 reads it: the cap reads the engine's figure), Precision and no crit,
          * his Imp (416, by PetEntry, that learns its spells as a summoned one does) with Precision and Denounce (85509, aura
          * 290 at -100: it can not crit), and the Camel six yards ahead. His mana and the Imp's are set to their maxima
          * before each cast, and the Imp is set down two yards west of the Camel, facing it, before each Firebolt, which it
