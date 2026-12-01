@@ -540,7 +540,9 @@ namespace Harness
          * thousandths of his maximum>,after=<0.6 s after it>,gain=<the difference>`. OK when the Felguard stood and knew the
          * strike, the pet cast handler answered 255, exactly one damage log of 30213 came, about the Camel, and was a crit,
          * and the warlock gained 160 thousandths of his maximum (4%, his rank's effect 2, four times for a Felguard: the
-         * patch notes of 4.1.0), within a thousandth either way for the reads' rounding and the 5 a regeneration step of 0.6 s may add. The master (at the wave's world,
+         * patch notes of 4.1.0), within a thousandth below for the reads' rounding and 5 above as slack (no regeneration
+         * lands between the reads: a player regenerates once every 2 s, two seconds' worth at once, about 18 thousandths,
+         * and on the stepped clock his pulses fall near 0.1 s + 2k s). The master (at the wave's world,
          * whose proc row makes the demon's crit proc the generic trigger of the gift at its 1 point) gains 10: BUG. The
          * Imp's one-fold is unit-tested.
          */
@@ -720,7 +722,7 @@ namespace Harness
             static constexpr int32 kSureCrit = 100;
             static constexpr float kBiteYards = 2.0f;             ///< the Felguard stands this many yards west of the Camel it strikes
             static constexpr int64 kWantedGain = 4 * 4 * 10;      ///< 4% x the four-fold of 4.1.0, in thousandths of his maximum mana
-            static constexpr int64 kRegenSlack = 5;               ///< what the warlock's regeneration may add in the 0.6 s, in thousandths
+            static constexpr int64 kRegenSlack = 5;               ///< slack above the wanted gain, in thousandths; no regeneration pulse (every 2 s) falls between the reads
             static constexpr int64 kRounding = 1;                 ///< each read of his mana in thousandths drops a fraction
             static constexpr uint32 kSummonMs = 2500;             ///< the summon, and the pet updates that settle its attack power
             static constexpr uint32 kStrikeMs = 600;

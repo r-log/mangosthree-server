@@ -25,7 +25,8 @@
 
 /// Tests of the warlock's proc talents: demonology/ImpendingDoom.cpp (the cut of Metamorphosis' cooldown), demonology/
 /// ManaFeed.cpp (the mana a demon's critical Basic Attack gives its warlock, and the four-fold of the Felguard and the
-/// Felhunter) and the chance affliction/BaneOfDoom.cpp rolls. The rows they register, in the game's table and the golden;
+/// Felhunter) and Bane of Doom's draw at the chances the talent leaves (the warlock's chance itself is 1347's line).
+/// The rows they register, in the game's table and the golden;
 /// the leaves at their edges; Impending Doom's row run through the game's table on bare Creatures with the cooldown store
 /// and the client's sink of the engine (the cut, the refusals, the end of a cast that is no hit); Mana Feed's row at the
 /// events that cast nothing (a bare unit has no world to cast in). What the gift gives and what the cut does to a real
@@ -337,7 +338,8 @@ TEST(WarlockProcTalents_BaneOfDoomSummonsAtTheChanceTheWarlocksTalentLeavesIt)
     SpellHandlerRegistry registry;
     CHECK_EQ(Warlock::RegisterBaneOfDoom(registry), uint32(2));
 
-    // The base 20, then the ranks' 30, 40 and 50 (Impending Doom's +10, +20, +30): the draws 0 to 99 below the chance.
+    // The draw at the base 20 and at the ranks' 30, 40 and 50, typed here (Impending Doom's +10, +20, +30): the draws
+    // 0 to 99 below the chance. The warlock's chance itself (BaneOfDoom.cpp's DoomChance) is read by scenario 1347.
     for (int32 chance : { 20, 30, 40, 50 })
     {
         uint32 hits = 0;
