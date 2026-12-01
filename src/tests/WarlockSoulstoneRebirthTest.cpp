@@ -229,8 +229,8 @@ TEST(WarlockSoulstoneRebirth_TheFilesHoldTheirRowsInTheGameAndTheGoldenHoldsThei
     CHECK(game.Find<SelectTargetsHook>(RESURRECTION) == registry.Find<SelectTargetsHook>(RESURRECTION));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(SelectTargetsHook::Key), RESURRECTION)));
 
-    // The summons keep their five cast-start rows, which use the buff up (SummonDemon.cpp): the PetDeath rows are the
-    // keys of their own hook.
+    // The summons keep their five cast-start rows (SummonDemon.cpp, Soulburn's): the PetDeath rows are the keys of
+    // their own hook.
     SpellHandlerRegistry summons;
     CHECK_EQ(Warlock::RegisterSummonDemon(summons), uint32(5));
     CHECK_EQ(summons.CountAt(CastStartHook::Key), std::size_t(5));
@@ -255,53 +255,22 @@ TEST(WarlockSoulstoneRebirth_TheFilesHoldTheirRowsInTheGameAndTheGoldenHoldsThei
     }
 }
 
-TEST(WarlockSoulstoneRebirth_AnUsedUpBuffAnswersTrueAndLeavesTheMarkerAndTheRanks)
+TEST(WarlockSoulstoneRebirth_ASummonsCastStartLeavesTheBuffForItsCastEnd)
 {
     StoreRows();
     {
+        // The summons' cast-start rows use Soulburn up and nothing else: the buff's one charge falls at the summon's
+        // cast end (the engine's charge of a modifier aura), so a summon begun and interrupted leaves it.
         BareCreature warlock;
-
-        // Not held: false, and nothing is taken off him, the marker and the ranks included.
-        CHECK(!Warlock::ConsumeDemonicRebirth(warlock));
         Hold(REBIRTH_MARKER, warlock);
-        Hold(REBIRTH_RANK_2, warlock);
-        CHECK(!Warlock::ConsumeDemonicRebirth(warlock));
-        CHECK(warlock.HasAura(REBIRTH_MARKER));
-        CHECK(warlock.HasAura(REBIRTH_RANK_2));
-
-        // Held: true, and it goes alone; the next call finds none.
         Hold(REBIRTH_BUFF, warlock);
-        CHECK(Warlock::ConsumeDemonicRebirth(warlock));
-        CHECK(!warlock.HasAura(REBIRTH_BUFF));
-        CHECK(warlock.HasAura(REBIRTH_MARKER));
-        CHECK(warlock.HasAura(REBIRTH_RANK_2));
-        CHECK(!Warlock::ConsumeDemonicRebirth(warlock));
-
-        warlock.RemoveAurasDueToSpell(REBIRTH_MARKER);
-        warlock.RemoveAurasDueToSpell(REBIRTH_RANK_2);
-    }
-    ForgetRows();
-}
-
-TEST(WarlockSoulstoneRebirth_EachSummonUsesTheBuffUpWhenItBeginsAndLeavesTheMarker)
-{
-    StoreRows();
-    {
-        BareCreature warlock;
-        Hold(REBIRTH_MARKER, warlock);
         for (uint32 spellId : SUMMONS)
         {
-            // Held: the buff goes as the cast begins, the marker stays.
-            Hold(REBIRTH_BUFF, warlock);
             CastBegins(warlock, spellId);
-            CHECK(!warlock.HasAura(REBIRTH_BUFF));
-            CHECK(warlock.HasAura(REBIRTH_MARKER));
-
-            // Not held: the cast leaves everything as it was.
-            CastBegins(warlock, spellId);
-            CHECK(!warlock.HasAura(REBIRTH_BUFF));
+            CHECK(warlock.HasAura(REBIRTH_BUFF));
             CHECK(warlock.HasAura(REBIRTH_MARKER));
         }
+        warlock.RemoveAurasDueToSpell(REBIRTH_BUFF);
         warlock.RemoveAurasDueToSpell(REBIRTH_MARKER);
     }
     ForgetRows();

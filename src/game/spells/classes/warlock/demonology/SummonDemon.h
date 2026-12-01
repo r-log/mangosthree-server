@@ -31,14 +31,12 @@
 /**
  * @file SummonDemon.h
  * @brief The five demon summons (Summon Imp 688, Voidwalker 697, Succubus 712, Felhunter 691 and Felguard 30146) and
- * the Soulburn and the Demonic Rebirth they use up: the leaves of SummonDemon.cpp.
+ * the Soulburn they use up: the leaves of SummonDemon.cpp.
  *
  * The client's text of each reads "Soulburn: Instant cast": Soulburn's first effect takes the whole cast time off the
- * summon, and the summon uses Soulburn up. Demonic Rebirth's buff (88448) cuts the cast time of the next summon in the
- * same way. SummonDemon.cpp registers five rows, the cast-start rows of the five ids: a cast the warlock begins uses
- * his Soulburn up (Warlock::ConsumeSoulburn) and his Demonic Rebirth up (Warlock::ConsumeDemonicRebirth). The cast's
- * time is reckoned before the row runs, so a summon begun under Soulburn is instant, a summon begun under Demonic
- * Rebirth is shorter, and the next one takes its whole time.
+ * summon, and the summon uses Soulburn up. SummonDemon.cpp registers five rows, the cast-start rows of the five ids:
+ * a cast the warlock begins uses his Soulburn up (Warlock::ConsumeSoulburn). The cast's time is reckoned before the
+ * row runs, so a summon begun under Soulburn is instant and the next one takes its whole time.
  */
 
 namespace Warlock

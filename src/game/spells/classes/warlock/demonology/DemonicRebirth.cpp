@@ -87,16 +87,6 @@ bool Warlock::DemonicRebirthFires(uint32 rank, bool holdsMarker)
     return (rank == 1 || rank == 2) && !holdsMarker;
 }
 
-bool Warlock::ConsumeDemonicRebirth(Unit& caster)
-{
-    if (!caster.HasAura(REBIRTH_BUFF))
-    {
-        return false;
-    }
-    caster.RemoveAurasDueToSpell(REBIRTH_BUFF);
-    return true;
-}
-
 uint32 Warlock::RegisterDemonicRebirth(SpellHandlerRegistry& registry)
 {
     return RegisterRanks<PetDeathHook>(registry, SUMMON_DEMONS, &DemonDied);

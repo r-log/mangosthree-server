@@ -43,8 +43,9 @@ class Unit;
  * summoned it. DemonicRebirth.cpp registers five PetDeath rows, those of the five summons (688, 691, 697, 712 and
  * 30146): the owner, when he is a living player who holds a rank of the talent and not the marker, casts 88448 at
  * himself with the rank's cut in its first effect (the data's own -50 is the first rank's) and 89140 at himself, both
- * triggered. The cast time of his next summon is reckoned from the buff when he begins it; the summons' cast-start rows
- * (SummonDemon.cpp) then use the buff up (ConsumeDemonicRebirth), as Soulburn is used up.
+ * triggered. The cast time of his next summon is reckoned from the buff when he begins it, and the buff's one charge
+ * falls at that summon's cast end: the engine's charge of a modifier aura, the summons being on its class mask (as Fel
+ * Domination's), so a summon interrupted leaves the buff for the next one and no other spell uses it up.
  */
 
 namespace Warlock
@@ -60,10 +61,6 @@ namespace Warlock
     /// Whether a death of his demon gives the warlock the buff: he holds a rank of the talent (`rank` 1 or 2) and not the
     /// marker.
     bool DemonicRebirthFires(uint32 rank, bool holdsMarker);
-
-    /// Uses `caster`'s Demonic Rebirth up: when he holds 88448, takes it off and answers true; answers false, and
-    /// changes nothing, when he does not.
-    bool ConsumeDemonicRebirth(Unit& caster);
 }
 
 #endif

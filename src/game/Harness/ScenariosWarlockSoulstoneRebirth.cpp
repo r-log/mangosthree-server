@@ -410,7 +410,7 @@ namespace Harness
          * `made=688,death=1x-100/1/10000ms,marker=1/120000ms,summon=0/0,again=0/1`: the Imp's death gives the buff 88448
          * with the rank's 100 percent cut (the first rank's own value is 50, the talent's own 50 and 100), one charge, 10
          * s, and the marker 89140, 120 s; his next Summon Imp is cut by the whole 6,000 ms (an instant cast: the base
-         * cast time of 688 less 100 percent) and has used the buff up as the cast began; the second Imp's death, the
+         * cast time of 688 less 100 percent) and the cast took the buff's one charge; the second Imp's death, the
          * marker held, gives no buff. The master gives neither aura and casts the summon in 6,000 ms: `made=688,
          * death=0x0/0/0ms,marker=0/0ms,summon=6000/0,again=0/0` (BUG).
          */
@@ -514,8 +514,8 @@ namespace Harness
                 std::string const detail =
                     "the death of his Imp gives him Demonic Rebirth's buff (" + U(kRebirthBuff) + ", the rank's " + U(kRank2Percent) + " percent cut of "
                     "a cast time, one charge, " + U(kBuffMs / 1000) + " s) and its marker (" + U(kRebirthMarker) + ", " + U(kMarkerMs / 1000) +
-                    " s); his next Summon Imp (" + U(kSummonImp) + ", " + U(kSummonMs) + " ms) is cut to " + U(wantedCast) + " ms and uses the buff up as it "
-                    "begins; the second Imp's death, with the marker held, gives no buff; the master gives neither aura and casts the summon in " +
+                    " s); his next Summon Imp (" + U(kSummonImp) + ", " + U(kSummonMs) + " ms) is cut to " + U(wantedCast) + " ms and uses the buff's one charge up "
+                    "with the cast; the second Imp's death, with the marker held, gives no buff; the master gives neither aura and casts the summon in " +
                     U(kSummonMs) + " ms";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }

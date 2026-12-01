@@ -24,7 +24,6 @@
  */
 
 #include "spells/classes/warlock/demonology/SummonDemon.h"
-#include "spells/classes/warlock/demonology/DemonicRebirth.h"
 #include "spells/classes/warlock/demonology/Soulburn.h"
 #include "entities/Unit.h"
 
@@ -33,12 +32,10 @@ namespace
     /// Summon Imp, Voidwalker, Succubus, Felhunter and Felguard.
     uint32 const SUMMON_DEMON_IDS[] = { 688, 697, 712, 691, 30146 };
 
-    /// The summon begins: Soulburn and Demonic Rebirth are used up. The cast time the warlock was told has already taken
-    /// both into account.
+    /// The summon begins: Soulburn is used up. The cast time the warlock was told has already taken it into account.
     SpellHandlerOutcome<void> SummonBegins(CastStartContext& ctx)
     {
         Warlock::ConsumeSoulburn(ctx.caster);
-        Warlock::ConsumeDemonicRebirth(ctx.caster);
         return SpellHandlerOutcome<void>::Continue();
     }
 }
