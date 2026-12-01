@@ -353,14 +353,14 @@ TEST(WarlockLifeTapCurses_TheFilesHoldTheirRowsInTheGame)
     }
 
     // The energize spell, the glyph (a global-cooldown modifier with no row), the other curse and the banes hold none
-    // of these rows.
+    // of these rows, but Bane of Havoc's apply row, which puts its tracker on the warlock (destruction/BaneOfHavoc.cpp).
     CHECK(game.Find<DummyEffectHook>(LIFE_TAP_ENERGIZE) == NULL);
     CHECK(game.Find<DummyEffectHook>(MANA_FEED_ENERGIZE) == NULL);
     CHECK(game.Find<DummyEffectHook>(GLYPH_OF_LIFE_TAP) == NULL);
     CHECK(game.Find<AuraApplyHook>(CURSE_OF_WEAKNESS) == NULL);
     CHECK(game.Find<AuraApplyHook>(BANE_OF_DOOM) == NULL);
     CHECK(game.Find<AuraApplyHook>(BANE_OF_AGONY) == NULL);
-    CHECK(game.Find<AuraApplyHook>(BANE_OF_HAVOC) == NULL);
+    CHECK(game.Find<AuraApplyHook>(BANE_OF_HAVOC) != NULL);
     CHECK(game.Find<PeriodicTickHook>(BANE_OF_HAVOC) == NULL);
     CHECK(game.Find<SelectTargetsHook>(BANE_OF_DOOM) == NULL);
 }

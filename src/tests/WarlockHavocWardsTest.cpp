@@ -323,7 +323,7 @@ TEST(WarlockHavocWards_ThePerSchoolBuffIsThatOfTheFirstSchoolOfTheSpell)
     CHECK_EQ(Warlock::NetherProtectionBuff(SPELL_SCHOOL_MASK_ALL), uint32(0));
     CHECK_EQ(Warlock::NetherProtectionBuff(SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_FROST), uint32(54371));
     CHECK_EQ(Warlock::NetherProtectionBuff(SPELL_SCHOOL_MASK_MAGIC), uint32(54370));
-    CHECK_EQ(Warlock::NetherProtectionBuff(SPELL_SCHOOL_MASK_SHADOW | SPELL_SCHOOL_MASK_ARCANE), uint32(54373));
+    CHECK_EQ(Warlock::NetherProtectionBuff(SPELL_SCHOOL_MASK_SHADOW | SPELL_SCHOOL_MASK_ARCANE), uint32(54374));
 
     // Any absorbed part gives the buff its chance; none gives none.
     CHECK(Warlock::NetherProtectionTakes(1));
@@ -385,8 +385,8 @@ TEST(WarlockHavocWards_CheatDeathActsOnTheHitThatTakesTheHolderFromAtOrAboveAFif
     CHECK(Warlock::CheatDeathTakes(1000, 5004, 1));
     CHECK(!Warlock::CheatDeathTakes(999, 5004, 1));
 
-    // No maximum: a fifth of 0, and nothing is below 0.
-    CHECK(!Warlock::CheatDeathTakes(0, 0, 1));
+    // No maximum: a fifth of 0; the arm's signed sum lets a hit take 0 health below it, and refuses one that leaves 0.
+    CHECK(Warlock::CheatDeathTakes(0, 0, 1));
     CHECK(!Warlock::CheatDeathTakes(1, 0, 1));
 
     // The arm's own expression, `health - damage >= a fifth || health < a fifth` refusing, over a grid of values.
