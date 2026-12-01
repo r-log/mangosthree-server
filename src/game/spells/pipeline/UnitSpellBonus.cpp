@@ -830,6 +830,13 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
             }
 
             crit_chance += GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, schoolMask);
+
+            // a script row of the cast spell, as the magic branch runs it (Curse of Gul'dan: Legion Strike, Felstorm)
+            if (pVictim)
+            {
+                CritChanceContext critChanceCtx(*this, *pVictim, *spellProto, damageType, crit_chance);
+                SpellHandlerRegistry::Game().Dispatch<CritChanceHook>(spellProto->ID, critChanceCtx);
+            }
             break;
         }
         default:

@@ -661,7 +661,7 @@ struct DamageDoneContext
     float& doneTotalMod;                            ///< the done multiplier, which a body may change
 };
 
-/// CritChance's context, for a magic spell with a victim. Value: void.
+/// CritChance's context, for a magic or a melee-class spell with a victim. Value: void.
 struct CritChanceContext
 {
     CritChanceContext(Unit& casterUnit, Unit& victimUnit, SpellEntry const& spellEntry, DamageEffectType type,
