@@ -251,15 +251,17 @@ namespace
 TEST(WarlockControl_TheFilesHoldTheirRowsInTheGame)
 {
     // Fear: the aura-apply row and the after-cast row of 5782; Banish: the select-targets row of 710; Health Funnel: the
-    // periodic-tick row of 755; Demon Soul: the after-cast row of 77801. No default.
+    // periodic-tick, aura-apply and aura-remove rows of 755; Demon Soul: the after-cast row of 77801 and the aura-remove
+    // row of 79464. No default.
     SpellHandlerRegistry registry;
     CHECK_EQ(Warlock::RegisterFear(registry), uint32(2));
     CHECK_EQ(Warlock::RegisterBanish(registry), uint32(1));
-    CHECK_EQ(Warlock::RegisterHealthFunnel(registry), uint32(1));
-    CHECK_EQ(Warlock::RegisterDemonSoul(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(5));
+    CHECK_EQ(Warlock::RegisterHealthFunnel(registry), uint32(3));
+    CHECK_EQ(Warlock::RegisterDemonSoul(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(8));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(2));
+    CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(SelectTargetsHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(1));
@@ -281,7 +283,6 @@ TEST(WarlockControl_TheFilesHoldTheirRowsInTheGame)
     CHECK(game.Find<AfterCastHook>(GLYPH_OF_FEAR) == NULL);
     CHECK(game.Find<AfterCastHook>(BANISH) == NULL);
     CHECK(game.Find<AuraApplyHook>(BANISH) == NULL);
-    CHECK(game.Find<AuraApplyHook>(HEALTH_FUNNEL) == NULL);
     CHECK(game.Find<AfterCastHook>(HEALTH_FUNNEL) == NULL);
     CHECK(game.Find<AfterCastHook>(DEMON_SOUL_FELHUNTER) == NULL);
     CHECK(game.Find<PeriodicTickHook>(FEAR) == NULL);
@@ -430,26 +431,26 @@ TEST(WarlockControl_BanishEndsTheCastersOwnBanishAndOnlyThat)
 TEST(WarlockControl_HealthFunnelCostsTheThirdEffectsShareOfHisMaxHealthUpToAllHeHas)
 {
     // The client's number, 1 of the maximum health: a maximum of 1000 costs 10 a tick.
-    CHECK_EQ(Warlock::HealthFunnelCost(1000, 1000, 1), uint32(10));
-    CHECK_EQ(Warlock::HealthFunnelCost(500, 100000, 1), uint32(500));
-    CHECK_EQ(Warlock::HealthFunnelCost(100000, 100000, 1), uint32(1000));
+    CHECK_EQ(Warlock::HealthFunnelCost(1000, 1000, 1, 0), uint32(10));
+    CHECK_EQ(Warlock::HealthFunnelCost(500, 100000, 1, 0), uint32(500));
+    CHECK_EQ(Warlock::HealthFunnelCost(100000, 100000, 1, 0), uint32(1000));
 
     // The fraction is cut off: a maximum of 199 costs 1, and one of 99 costs nothing.
-    CHECK_EQ(Warlock::HealthFunnelCost(199, 199, 1), uint32(1));
-    CHECK_EQ(Warlock::HealthFunnelCost(99, 99, 1), uint32(0));
+    CHECK_EQ(Warlock::HealthFunnelCost(199, 199, 1, 0), uint32(1));
+    CHECK_EQ(Warlock::HealthFunnelCost(99, 99, 1, 0), uint32(0));
 
     // The cost is held to the health he has: a health above the cost pays it whole, and a health at or below it pays
     // all of it (the tick that kills him); a health of 0 pays nothing.
-    CHECK_EQ(Warlock::HealthFunnelCost(11, 1000, 1), uint32(10));
-    CHECK_EQ(Warlock::HealthFunnelCost(10, 1000, 1), uint32(10));
-    CHECK_EQ(Warlock::HealthFunnelCost(6, 1000, 1), uint32(6));
-    CHECK_EQ(Warlock::HealthFunnelCost(1, 1000, 1), uint32(1));
-    CHECK_EQ(Warlock::HealthFunnelCost(0, 1000, 1), uint32(0));
+    CHECK_EQ(Warlock::HealthFunnelCost(11, 1000, 1, 0), uint32(10));
+    CHECK_EQ(Warlock::HealthFunnelCost(10, 1000, 1, 0), uint32(10));
+    CHECK_EQ(Warlock::HealthFunnelCost(6, 1000, 1, 0), uint32(6));
+    CHECK_EQ(Warlock::HealthFunnelCost(1, 1000, 1, 0), uint32(1));
+    CHECK_EQ(Warlock::HealthFunnelCost(0, 1000, 1, 0), uint32(0));
 
     // A percent of 0 or less costs nothing, and the largest numbers wrap nowhere: 1 percent of 2^32 - 1 is 42949672.
-    CHECK_EQ(Warlock::HealthFunnelCost(1000, 1000, 0), uint32(0));
-    CHECK_EQ(Warlock::HealthFunnelCost(1000, 1000, -1), uint32(0));
-    CHECK_EQ(Warlock::HealthFunnelCost(UINT32_MAX, UINT32_MAX, 1), uint32(42949672));
+    CHECK_EQ(Warlock::HealthFunnelCost(1000, 1000, 0, 0), uint32(0));
+    CHECK_EQ(Warlock::HealthFunnelCost(1000, 1000, -1, 0), uint32(0));
+    CHECK_EQ(Warlock::HealthFunnelCost(UINT32_MAX, UINT32_MAX, 1, 0), uint32(42949672));
 }
 
 TEST(WarlockControl_HealthFunnelTakesTheCostFromHisHealthWhileHeCanPayIt)
@@ -462,21 +463,21 @@ TEST(WarlockControl_HealthFunnelTakesTheCostFromHisHealthWhileHeCanPayIt)
 
     // At full health: 10 off his health a tick; again, from 990: 980.
     warlock.SetHealth(1000);
-    CHECK_EQ(Warlock::HealthFunnelPay(warlock, funnel, 1), uint32(10));
+    CHECK_EQ(Warlock::HealthFunnelPay(warlock, funnel, 1, 0), uint32(10));
     CHECK_EQ(warlock.GetHealth(), uint32(990));
-    CHECK_EQ(Warlock::HealthFunnelPay(warlock, funnel, 1), uint32(10));
+    CHECK_EQ(Warlock::HealthFunnelPay(warlock, funnel, 1, 0), uint32(10));
     CHECK_EQ(warlock.GetHealth(), uint32(980));
 
     // A health of 11 pays 10 and is left at 1, still alive. (A health of 10 or less would pay all of it and die
     // through the engine's self-damage path, which needs a world: the live check and the leaf above judge it.)
     warlock.SetHealth(11);
-    CHECK_EQ(Warlock::HealthFunnelPay(warlock, funnel, 1), uint32(10));
+    CHECK_EQ(Warlock::HealthFunnelPay(warlock, funnel, 1, 0), uint32(10));
     CHECK_EQ(warlock.GetHealth(), uint32(1));
     CHECK(warlock.IsAlive());
 
     // A percent of 0 pays nothing.
     warlock.SetHealth(1000);
-    CHECK_EQ(Warlock::HealthFunnelPay(warlock, funnel, 0), uint32(0));
+    CHECK_EQ(Warlock::HealthFunnelPay(warlock, funnel, 0, 0), uint32(0));
     CHECK_EQ(warlock.GetHealth(), uint32(1000));
 }
 
