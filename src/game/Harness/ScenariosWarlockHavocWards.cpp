@@ -873,14 +873,13 @@ namespace Harness
                 ran = ran && Kept(st, kSummonStep, "made") == 1 && Kept(st, kChannelStep, "cast") == 255 && Kept(st, kHighStep, "cast") == int64(kSoulFire) &&
                       Kept(st, kLowStep, "cast") == int64(kSoulFire);
 
-                // the stealth detection's casts: it is held at the first read, and each later read that finds more time left
-                // than the one before has a cast between
-                int64 const first = Kept(st, kFirstTickStep, "left");
-                int64 const second = Kept(st, kSecondTickStep, "left");
-                int64 const third = Kept(st, kThirdTickStep, "left");
-                int64 casts = first >= 0 ? 1 : 0;
-                casts += second > first && second >= 0 ? 1 : 0;
-                casts += third > second && third >= 0 ? 1 : 0;
+                // the stealth detection's casts: its SPELL_GO packets counted from the channel's step to the third tick's
+                // (a cast at every tick would count three, whatever the time left reads)
+                int64 casts = 0;
+                for (uint32 k = kChannelStep; k <= kThirdTickStep; ++k)
+                {
+                    casts += int64(std::count(st.seen[k].triggered.begin(), st.seen[k].triggered.end(), kStealthDetection));
+                }
 
                 // Decimation's buff after the hit at full health and after the hit at 20 percent
                 int64 const high = Kept(st, kLowStep, "high.held");

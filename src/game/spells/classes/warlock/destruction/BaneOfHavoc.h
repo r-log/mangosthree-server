@@ -47,8 +47,9 @@
  * What is copied was measured on dummies and bosses from October 2010 to July 2011: the damage the warlock deals to
  * units other than the baned one, a direct hit, a tick of a damage over time (each tick), each unit an area spell
  * strikes, the burn of Hellfire on himself (the part he took, not the part an absorb took), and the damage of Burning
- * Embers; not a melee hit (physical damage is not copied), not the damage of his demons, not the copy, not the
- * explosion of Seed of Corruption (27285) and not the tick of Hellfire at the units around him (5857). The copy is the
+ * Embers; not a melee or ranged weapon hit (an event without a spell is not copied; a wand's Shoot is a spell and is),
+ * not the damage of his demons, not the copy, not the explosion of Seed of Corruption (27285) and not the tick of
+ * Hellfire at the units around him (5857). The copy is the
  * percent of the primary's final damage, its crit and the reductions of the primary's victim included, so that it takes
  * no damage-done bonus of its own and cannot be a second roll of a crit (the data's attributes: it cannot crit, and the
  * done-side table SpellTables.cpp keeps it from the bonus), and it is mitigated by the baned unit's own taken side, its

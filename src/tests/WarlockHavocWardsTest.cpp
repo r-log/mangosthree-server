@@ -341,10 +341,14 @@ TEST(WarlockHavocWards_ConsumeShadowsCastsItsStealthDetectionAtTheFirstTickOnly)
 
 TEST(WarlockHavocWards_DecimationActsAtOrBelowTheTalentsPercentOfTheVictimsHealth)
 {
-    // 2500 of 10000 is at 25, 2501 is not, 2600 (26 percent) is not.
+    // 2500 of 10000 is at 25, 2501 is not, 2550 (25.5 percent, which the engine's whole-percent cut took) is not, 2600
+    // (26 percent) is not; a boss's health past 42.9 million (where the cut's 32-bit product overflowed) reads exactly.
     CHECK(Warlock::DecimationTakes(2500, 10000, 25));
     CHECK(Warlock::DecimationTakes(2499, 10000, 25));
     CHECK(!Warlock::DecimationTakes(2501, 10000, 25));
+    CHECK(!Warlock::DecimationTakes(2550, 10000, 25));
+    CHECK(Warlock::DecimationTakes(50000000, 200000000, 25));
+    CHECK(!Warlock::DecimationTakes(50000001, 200000000, 25));
     CHECK(!Warlock::DecimationTakes(2600, 10000, 25));
     CHECK(Warlock::DecimationTakes(2000, 10000, 25));
     CHECK(!Warlock::DecimationTakes(10000, 10000, 25));
