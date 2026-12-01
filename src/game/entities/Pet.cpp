@@ -33,6 +33,7 @@
 #include "Player.h"
 #include "InventoryMgr.h"
 #include "DBCStores.h"
+#include "spells/SpellScriptHooks.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/SpellTables.h"
 #include "Unit.h"
@@ -120,6 +121,17 @@ void Pet::SetDeathState(DeathState s)                       // overwrite virtual
         // remove summoned pet (no corpse)
         if (getPetType() == SUMMON_PET)
         {
+            // a death (JUST_DIED), not a dismissal, which sets the corpse state itself: the script of the spell that
+            // summoned it runs once, with the pet still in the world
+            if (s == JUST_DIED)
+            {
+                SpellEntry const* summonSpell = sSpellStore.LookupEntry(GetUInt32Value(UNIT_CREATED_BY_SPELL));
+                if (summonSpell && SpellHandlerRegistry::Game().Find<PetDeathHook>(summonSpell->ID))
+                {
+                    PetDeathContext death(*this, GetOwner(), *summonSpell);
+                    SpellHandlerRegistry::Game().Dispatch<PetDeathHook>(summonSpell->ID, death);
+                }
+            }
             Unsummon(PET_SAVE_NOT_IN_SLOT);
         }
         // other will despawn at corpse desppawning (Pet::Update code)

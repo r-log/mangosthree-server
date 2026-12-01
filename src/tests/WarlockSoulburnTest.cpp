@@ -278,9 +278,10 @@ TEST(WarlockSoulburn_TheFilesHoldTheirFourteenRowsInTheGame)
         CHECK(registry.Find<CastStartHook>(spellId) != NULL);
         CHECK(game.Find<CastStartHook>(spellId) == registry.Find<CastStartHook>(spellId));
     }
-    // The five summons share one body and Healthstone has its own. Soul Fire's body is a copy of the summons' (both
-    // only use Soulburn up), so a release link that folds identical functions (MSVC /OPT:ICF) gives both one address:
-    // the two are not compared.
+    // The five summons share one body and Healthstone has its own. Soul Fire's body only uses Soulburn up and the
+    // summons' use Demonic Rebirth up as well; a release link folds functions that are identical (MSVC /OPT:ICF), so
+    // the summons' body is compared with itself and with Healthstone's, which does something else, and not with Soul
+    // Fire's.
     for (uint32 spellId : SUMMONS)
     {
         CHECK(registry.Find<CastStartHook>(spellId) == registry.Find<CastStartHook>(SUMMONS[0]));

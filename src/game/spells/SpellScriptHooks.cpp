@@ -362,6 +362,14 @@ void CastStartContext::CastTriggered(Unit& to, uint32 spellId, int32 const* base
     CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(), NULL);
 }
 
+void PetDeathContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
+{
+    if (owner)
+    {
+        CastTriggeredSpell(*owner, to, spellId, basePoints, NULL, NULL, ObjectGuid(), NULL);
+    }
+}
+
 Item* OnProcContext::CastItem() const
 {
     return m_castItemGuid ? caster.GetItemByGuid(m_castItemGuid) : NULL;
