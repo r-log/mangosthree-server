@@ -42,16 +42,27 @@ namespace
     /// The draws a roll is made from: 0 to 99.
     int32 const ROLL_RANGE = 100;
 
+    /// The chance in percent the warlock's tick rolls: the effect's own value (20), with the warlock's modifiers of that
+    /// effect on it (Impending Doom's flat +10, +20 or +30 on the second effect of Bane of Doom). The effect's value is
+    /// handed to Unit::CalculateSpellDamage as its points, as a cast hands it to the engine: left out, the call takes a
+    /// point more than the data holds for an effect with no spread. The effect's own value when the caster is not found.
+    int32 DoomChance(PeriodicTickContext const& ctx)
+    {
+        int32 const own = ctx.spell.CalculateSimpleValue(CHANCE_EFFECT);
+        return ctx.caster ? ctx.caster->CalculateSpellDamage(&ctx.target, &ctx.spell, CHANCE_EFFECT, &own) : own;
+    }
+
     /// 603: Bane of Doom's tick. For each tick of the damage effect (effect 0), whatever it deals, a draw at the chance
-    /// of effect 1 (Warlock::BaneOfDoomSummons) casts the imp's summon at the position of the bane's target, triggered
-    /// by the bane; the tick itself is the engine's. Nothing for a dummy tick or another effect.
+    /// of effect 1 as the warlock holds it (DoomChance; Warlock::BaneOfDoomSummons) casts the imp's summon at the position
+    /// of the bane's target, triggered by the bane; the tick itself is the engine's. Nothing for a dummy tick or another
+    /// effect.
     SpellHandlerOutcome<void> DoomTicks(PeriodicTickContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0 || ctx.dummy)
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        if (Warlock::BaneOfDoomSummons(ctx.spell.CalculateSimpleValue(CHANCE_EFFECT), irand(0, ROLL_RANGE - 1)))
+        if (Warlock::BaneOfDoomSummons(DoomChance(ctx), irand(0, ROLL_RANGE - 1)))
         {
             ctx.CastTriggeredAt(ctx.target.Where().X(), ctx.target.Where().Y(), ctx.target.Where().Z(),
                                 EBON_IMP_SUMMON);
