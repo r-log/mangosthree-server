@@ -46,8 +46,9 @@ namespace Harness
         /**
          * What the two scenarios share: a level 85 human warlock whose first talent is Demonic Embrace (18697), which names
          * the Demonology tree as his primary one and so teaches Master Demonologist (77219), Demonic Knowledge (84740) and
-         * Summon Felguard (30146); no other talent, so the mastery is the class's 8 points and the rating he is given by
-         * call. Master Demonologist's effect 0 adds its coefficient (2.3, an ADD_FLAT_MODIFIER of op 8, all effects) a point
+         * Summon Felguard (30146); no other talent. The warlock's Mastery passive (86478, aura 318 MASTERY, 8 points) comes
+         * from the trainer (87498), which the stage does not reach, so the scenarios teach it: the mastery is its 8 points
+         * and the rating he is given by call. Master Demonologist's effect 0 adds its coefficient (2.3, an ADD_FLAT_MODIFIER of op 8, all effects) a point
          * of mastery to every spell of the warlock's class mask 0x4000000, which the demons' Tamed Pet Passives hold (30147
          * and the guardians' 96101: one effect for the physical school and one for the magic schools, or for every school,
          * at 0 base points), so the amount of such a passive on a pet is its owner's mastery times 2.3, cut to a whole
@@ -68,6 +69,8 @@ namespace Harness
             static constexpr uint32 kGuardianPassive = 96101;       ///< the Tamed Pet Passive of the Doomguard family (19), one effect of misc 127
             static constexpr uint32 kDoomguardEntry = 11859;
             static constexpr uint32 kPrecision = 13843;             ///< +6% spell hit, put on him by call so that no hit can miss
+            static constexpr uint32 kMasteryPassive = 86478;        ///< the warlock's Mastery: aura 318 MASTERY, bp 8; learned from the trainer (87498), which the stage does not reach
+            static constexpr int64 kClassMasteryPoints = 8;         ///< 86478's base points: his mastery with no rating
 
             static constexpr float kMasteryCoefficient = 2.3f;      ///< Master Demonologist 77219, effect 0: the coefficient of its modifier a point of mastery (the 4.3.4 client data)
             static constexpr int32 kMasteryRating = 1793;           ///< 10.0 mastery points at level 85: gtCombatRatings holds 179.28 rating a point (src/tests/MasteryAmountTest.cpp)
@@ -79,7 +82,7 @@ namespace Harness
 
             std::vector<uint32> Spells() const override
             {
-                return { kSummonFelguard };
+                return { kSummonFelguard, kMasteryPassive };
             }
 
             /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
@@ -130,8 +133,8 @@ namespace Harness
                 return out;
             }
 
-            /// The fingerprints of the spells his tree teaches and the one he casts: Demonic Embrace, Master Demonologist,
-            /// Demonic Knowledge and Summon Felguard.
+            /// The fingerprints of the spells his tree teaches, the one he casts and his Mastery passive: Demonic Embrace,
+            /// Master Demonologist, Demonic Knowledge, Summon Felguard and Mastery.
             static std::vector<SpellPrint> TreePrints()
             {
                 return {
@@ -143,6 +146,8 @@ namespace Harness
                     { 84740, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 36 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                     // 30146: 26 fields, fnv 3fecf82e
                     { 30146, { { "eff0.present", 1 }, { "eff0.Effect", 56 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 17252 }, { "eff0.ImplicitTarget_0", 32 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 86478: 26 fields, fnv d7de8265
+                    { 86478, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 318 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 };
             }
         };
@@ -256,8 +261,9 @@ namespace Harness
                     fire.push_back(Kept(st, k, "fire"));
                     ok = ok && Kept(st, k, "stands") == 1 && physical.back() == want.back() && fire.back() == want.back();
                 }
-                // the rating changes what the demon should hold, and taking it off gives the first amount back
-                ok = ok && want[1] > want[0] && want[2] == want[0];
+                // the first read is the Mastery passive's 8 points; the rating changes what the demon should hold, and taking
+                // it off gives the first amount back
+                ok = ok && points[0] == kClassMasteryPoints * 100 && want[1] > want[0] && want[2] == want[0];
 
                 std::string const value = "mastery-follows=points=" + Slashed(points) + ",want=" + Slashed(want) + ",physical=" + Slashed(physical) +
                                           ",fire=" + Slashed(fire);
@@ -307,7 +313,7 @@ namespace Harness
             WarlockGuardianMastery() : WarlockMasteryScenario("warlock-guardian-mastery", 1341, "guardian-mastery") {}
 
         protected:
-            std::vector<uint32> Spells() const override { return { kSummonFelguard, kSummonDoomguard, kBaneOfDoom }; }
+            std::vector<uint32> Spells() const override { return { kSummonFelguard, kSummonDoomguard, kBaneOfDoom, kMasteryPassive }; }
 
             std::vector<Step> Steps() const override
             {
@@ -440,8 +446,9 @@ namespace Harness
                     felguard.push_back(Kept(st, k, "felguard"));
                     ok = ok && Kept(st, k, "felguardStands") == 1 && Kept(st, k, "stands") == 1 && Kept(st, k, "holds") == 1;
                 }
-                // the Doomguard keeps the amount it was made with, the first read's wanted percent; the Felguard follows
-                ok = ok && want[1] > want[0] && Kept(st, kFirstReadStep, "doomguard") == want[0] && Kept(st, kRaisedReadStep, "doomguard") == want[0] &&
+                // the first read is the Mastery passive's 8 points; the Doomguard keeps the amount it was made with, the first
+                // read's wanted percent; the Felguard follows
+                ok = ok && Kept(st, kFirstReadStep, "points") == kClassMasteryPoints * 100 && want[1] > want[0] && Kept(st, kFirstReadStep, "doomguard") == want[0] && Kept(st, kRaisedReadStep, "doomguard") == want[0] &&
                      felguard[0] == want[0] && felguard[1] == want[1];
 
                 std::string const value = "guardian-mastery=doomguard=" + doomguard + ",want=" + Slashed(want) + ",felguard=" + Slashed(felguard);
