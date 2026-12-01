@@ -32,7 +32,7 @@
  * @file SoulLeech.h
  * @brief Soul Leech (30293, 30295): the leaves of SoulLeech.cpp.
  *
- * Patch 4.0.1 gave Soul Leech the text "Your Shadowburn, Soul Fire and Chaos Bolt instantly restore $s1% of your total
+ * The client's text of Soul Leech reads "Your Shadowburn, Soul Fire and Chaos Bolt instantly restore $s1% of your total
  * health and mana when they deal damage and also grant Replenishment": the talent's one effect is a proc-trigger aura
  * with a value (2 and 4) that names the heal 30294, whose two effects restore a percent of the maximum health and of
  * the maximum mana, and the grant is Replenishment (57669), a mana regeneration of 15 seconds that its own targeting

@@ -32,15 +32,15 @@
  * @file ImprovedSoulFire.h
  * @brief Improved Soul Fire (18119, 18120): the leaves of ImprovedSoulFire.cpp.
  *
- * Patch 4.0.6 gave Improved Soul Fire the text "When you cast Soul Fire, you gain $s1% increased Fire and Shadow damage
- * for 20 sec": the talent's one effect is a dummy aura holding the percent (4 and 8) with a proc chance of 50 and 100,
- * and the buff is the spell 85383 (a damage-done percent in its first effect on the Fire and Shadow schools, 20
- * seconds). The world's proc row (spell_proc_event, entry 18119, the second rank takes it) names Soul Fire's hit, so
- * the engine rolls the chance and reaches the aura for each hit of it. ImprovedSoulFire.cpp registers one row, the
- * on-proc row of both ranks at the aura's first effect: it casts 85383 at the warlock, with the aura's value as the
- * points of its one effect. The spell 85385, a second spell of the same name that the data holds, is not cast: it is a
- * leftover of the test realm with a dummy effect and six seconds. Before the row the aura reached the engine's dummy
- * handler, which casts nothing for it.
+ * The client's text of Improved Soul Fire reads "Increases your Fire and Shadow damage done by $s1% for $85383d after you
+ * deal damage with Soul Fire": the talent's one effect is a dummy aura holding the percent (4 and 8) with a proc chance
+ * of 50 and 100, and the buff is the spell 85383 (a damage-done percent in its first effect on the Fire and Shadow
+ * schools, 20 seconds). The world's proc row (spell_proc_event, entry 18119, the second rank takes it) names Soul Fire's
+ * hit, so the engine rolls the chance and reaches the aura for each hit of it. ImprovedSoulFire.cpp registers one row, the
+ * on-proc row of both ranks at the aura's first effect: it casts 85383 at the warlock, with the aura's value as the points
+ * of its one effect. The spell 85385, a second spell of the same name that the data holds, is not cast: its text reads
+ * "Designer Note: The only purpose of this aura is to mark a player who just cast Improved Soul Fire", a marker the engine
+ * never reads. Before the row the aura reached the engine's dummy handler, which casts nothing for it.
  */
 
 namespace Warlock

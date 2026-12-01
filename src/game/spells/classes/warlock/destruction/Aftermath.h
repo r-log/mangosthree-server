@@ -32,7 +32,7 @@
  * @file Aftermath.h
  * @brief Aftermath (85113, 85114): the leaves of Aftermath.cpp.
  *
- * Patch 4.0.1 gave Aftermath the text "Your Rain of Fire has a $s2% chance to Stun targets for 2 sec., and your
+ * The client's text of Aftermath reads "Your Rain of Fire has a $s2% chance to Stun targets for 2 sec., and your
  * Conflagrate has a $h% chance to daze the target for $18118d": the talent's aura holds the daze as its trigger spell
  * (18118, a 70 percent snare of 5 seconds) and its second effect, which has no effect type, holds the stun's percent (6
  * and 12); the stun is the spell 85387 (two seconds). The world's proc row (spell_proc_event, entry 85113, a higher rank
@@ -40,7 +40,7 @@
  * and the rolls are the script's. Aftermath.cpp registers one row, the on-proc row of both ranks at the aura's first
  * effect, which the engine reaches once for each hit of a spell the row names. A hit of Conflagrate rolls the daze at the
  * spell's own chance (50 and 100, the aura options' proc chance) and casts 18118 at the unit it hit; a hit of Rain of
- * Fire's tick (42223, which the engine lets start procs: Spells::TriggeredCastStartsProcs) rolls the stun at the second
+ * Fire's tick (42223, which the engine lets start procs: TriggeredCastStartsProcs, SpellTables.h) rolls the stun at the second
  * effect's value for each target it hits and casts 85387 at that target. Any other spell the row's mask names (the
  * channel, 5740) is no Aftermath event, and the tick never gives the daze. The row's answer replaces the engine's own
  * cast of 18118, so the daze is cast once.

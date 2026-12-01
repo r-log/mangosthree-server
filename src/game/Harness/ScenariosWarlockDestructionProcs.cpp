@@ -573,16 +573,17 @@ namespace Harness
          * The heal and the energize are read as the logs of 30294 in the first step's windows (the heal about him, the
          * energize of his mana), which the regeneration of Replenishment and his own cannot blur.
          *
-         * `isfleech`: `isf=buff=<85383's amount>/<its whole duration in ms>;leech=health=<the heal in thousandths of his maximum
-         * health>,mana=<the energize in thousandths of his maximum mana>,replenishment=<1/ its whole duration in ms when he holds
-         * 57669, else 0>`. OK at `isf=buff=8/20000;leech=health=40,mana=40,replenishment=1/15000`: Soul Fire's hit puts the buff
-         * of the talent's 8 percent on him for 20000 ms (Patch 4.0.6: "+4 / 8% Fire and Shadow damage for 20 sec"; the buff's
-         * first effect holds the points the row hands it), heals him for 4 percent of his maximum health and gives him 4
-         * percent of his maximum mana (the heal's two effects, each the aura's 4, the fraction cut off as the engine cuts
-         * it: maximum x 4 / 100), and casts Replenishment on him (15000 ms; alone in a group of one, as the engine's
-         * targeting leaves him). The master, at world 22.16.028, reaches the talent's dummy aura in the legacy handler, which
-         * casts nothing, and Soul Leech's aura in the engine's own handler, which hands the aura's value to the heal's first
-         * effect alone: `isf=buff=none;leech=health=40,mana=0,replenishment=0` (BUG).
+         * `isfleech`: `isf=buff=<85383's amount>/<its whole duration in ms>;leech=health=<the heal in thousandths of his
+         * maximum health>,mana=<the energize in thousandths of his maximum mana>,replenishment=<1/ its whole duration in ms
+         * when he holds 57669, else 0>`. OK at `isf=buff=8/20000;leech=health=40,mana=40,replenishment=1/15000`: Soul Fire's
+         * hit puts the buff of the talent's 8 percent on him for 20000 ms (the client's text: "Increases your Fire and Shadow
+         * damage done by $s1% for $85383d after you deal damage with Soul Fire"; the buff's first effect holds the points the
+         * row hands it), heals him for 4 percent of his maximum health and gives him 4 percent of his maximum mana (the heal's
+         * two effects, each the aura's 4, the fraction cut off as the engine cuts it: maximum x 4 / 100), and casts
+         * Replenishment on him (15000 ms; alone in a group of one, as the engine's targeting leaves him). The master, at world
+         * 22.16.028, reaches the talent's dummy aura in the legacy handler, which casts nothing, and Soul Leech's aura in the
+         * engine's own handler, which hands the aura's value to the heal's first effect alone:
+         * `isf=buff=none;leech=health=40,mana=0,replenishment=0` (BUG).
          */
         class WarlockImprovedSoulFireSoulLeech : public WarlockDestructionProcsScenario
         {
