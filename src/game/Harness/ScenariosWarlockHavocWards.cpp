@@ -744,8 +744,10 @@ namespace Harness
          *     2 s) cast through the pet cast handler's calls (PetCastAsHandler); a channel is cast at the next update, so the
          *     reads that follow are its ticks; the step lasts 2.6 s;
          *  3. at 4.4 s, 4. at 6.4 s, 5. at 8.4 s (each 0.5 s after a tick): the time left of the stealth detection (54501) on
-         *     the Voidwalker is read: a cast at a later tick would raise it, so the casts are counted as the first holder and
-         *     each rise; the last of the three lasts 1.0 s and ends the Voidwalker;
+         *     the Voidwalker is read: it lands as an aura update with no SMSG_SPELL_GO, so the casts are counted from the
+         *     reads, as the first holder and each read that did not fall by about the 2 s between reads (a cast at every
+         *     tick reads the same time left three times, and counts three); the last of the three lasts 1.0 s and ends the
+         *     Voidwalker;
          *  6. at 9.4 s: Soul Fire (6353) at Camel A at its full health, a cast of 4.0 s and a flight of 0.3 s; the step lasts 5.2 s;
          *  7. at 14.6 s: his 63167 read (none), the Camel's health set to 20 percent by call, Soul Fire again; the step lasts 5.2 s;
          *  8. at 19.8 s: his 63167 read (held, its whole duration); the step marks the end.
@@ -873,13 +875,16 @@ namespace Harness
                 ran = ran && Kept(st, kSummonStep, "made") == 1 && Kept(st, kChannelStep, "cast") == 255 && Kept(st, kHighStep, "cast") == int64(kSoulFire) &&
                       Kept(st, kLowStep, "cast") == int64(kSoulFire);
 
-                // the stealth detection's casts: its SPELL_GO packets counted from the channel's step to the third tick's
-                // (a cast at every tick would count three, whatever the time left reads)
-                int64 casts = 0;
-                for (uint32 k = kChannelStep; k <= kThirdTickStep; ++k)
-                {
-                    casts += int64(std::count(st.seen[k].triggered.begin(), st.seen[k].triggered.end(), kStealthDetection));
-                }
+                // the stealth detection's casts, from its time left at the three reads 2 s apart (it lands as an aura update
+                // with no SMSG_SPELL_GO): the first holder counts one, and each later read that did not fall by at least half
+                // the 2 s since the one before is a cast between them (a cast at every tick counts three)
+                int64 const first = Kept(st, kFirstTickStep, "left");
+                int64 const second = Kept(st, kSecondTickStep, "left");
+                int64 const third = Kept(st, kThirdTickStep, "left");
+                int64 const fell = int64(kTickMs) / 2;
+                int64 casts = first >= 0 ? 1 : 0;
+                casts += second >= 0 && second > first - fell ? 1 : 0;
+                casts += third >= 0 && third > second - fell ? 1 : 0;
 
                 // Decimation's buff after the hit at full health and after the hit at 20 percent
                 int64 const high = Kept(st, kLowStep, "high.held");
