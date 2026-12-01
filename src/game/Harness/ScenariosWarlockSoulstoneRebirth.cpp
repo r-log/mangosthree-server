@@ -394,7 +394,7 @@ namespace Harness
          * instead of loading that one. Steps, each a wait whose act is named:
          *  1. at 0.3 s: Summon Imp, triggered; the demon's created-by spell is read;
          *  2. at 1.5 s: the Camel deals the Imp all its health as plain damage; the row it left is deleted;
-         *  3. at 2.7 s, 0.5 s after the death, Demonic Rebirth's buff (88448) and marker (89140) are read: whether he
+         *  3. at 2.7 s, 1.2 s after the death, Demonic Rebirth's buff (88448) and marker (89140) are read: whether he
          *     holds each, the buff's amount, charges and full duration, the marker's full duration;
          *  4. at 3.3 s: his Summon Imp as the client casts it (the cast handler's calls: CastAsHandler), his mana at its
          *     maximum first; right after the cast call whether he still holds the buff; the step lasts 6.6 s, which a

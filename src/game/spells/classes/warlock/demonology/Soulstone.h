@@ -42,8 +42,9 @@
  * the warlock being its caster, so that his Glyph of Soulstone (56231, +40 on 95750's class mask) is part of its value;
  * and the target row of 95750, whose target mode (121) the engine fills with nobody: the list is the cast's own unit
  * target. The resurrect effect then sends the target the request, which he accepts, with 30 percent of his health and
- * mana (70 percent of his health with the glyph). A target who already has a request is sent no second one. No limit of
- * battle resurrections is kept.
+ * mana (70 percent with the glyph: the resurrect effect reads one amount for both, where the glyph's text names health
+ * only; a later engine item). A target who already has a request is sent no second one. No limit of battle
+ * resurrections is kept.
  */
 
 namespace Warlock

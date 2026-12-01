@@ -23,10 +23,10 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of the warlock's Demonic Rebirth and Soulstone files: demonology/DemonicRebirth.cpp, demonology/Soulstone.cpp
-/// and the use-up of the Rebirth buff in demonology/SummonDemon.cpp: the rows they register, in the game's table and in
-/// the golden; the cut each rank gives and when a demon's death gives the buff; the buff's use-up (held, not held); that
-/// each summon uses it up as it begins and leaves the marker; that a Soulstone cast on a live unit or on none casts
+/// Tests of the warlock's Demonic Rebirth and Soulstone files: demonology/DemonicRebirth.cpp and
+/// demonology/Soulstone.cpp: the rows they register, in the game's table and in the golden; the cut each rank gives and
+/// when a demon's death gives the buff; which cast ends may take the buff's charge; that a summon's cast start
+/// (demonology/SummonDemon.cpp) leaves the buff for its cast end; that a Soulstone cast on a live unit or on none casts
 /// nothing; the resurrection's target, which is the cast's own; and the PetDeath rows run on bare Creatures (update
 /// fields allocated; no world, map, template or AI) wherever they cast nothing: a pet with no owner and an owner who is
 /// no player. A row that would cast needs a world and a player, which no unit test has: scenarios 1353 and 1354 record
@@ -190,6 +190,20 @@ TEST(WarlockSoulstoneRebirth_TheCutIsTheRanksShareAndTheBuffFiresOnlyWithARankAn
     CHECK(!Warlock::DemonicRebirthFires(3, false));
 }
 
+TEST(WarlockSoulstoneRebirth_OnlyASummonsCastEndTakesTheBuffsCharge)
+{
+    // The buff's charge is taken by the cast end of a summon alone: the five summons, and no other spell (Soulstone,
+    // the marker, the buff itself, a Shadow Bolt, none).
+    for (uint32 spellId : SUMMONS)
+    {
+        CHECK(Warlock::DemonicRebirthTakes(spellId));
+    }
+    for (uint32 spellId : { SOULSTONE, REBIRTH_MARKER, REBIRTH_BUFF, uint32(686), uint32(0) })
+    {
+        CHECK(!Warlock::DemonicRebirthTakes(spellId));
+    }
+}
+
 TEST(WarlockSoulstoneRebirth_ASoulstoneResurrectsATargetThatIsDeadAndNoOtherOne)
 {
     CHECK(Warlock::SoulstoneResurrects(false));
@@ -201,11 +215,12 @@ TEST(WarlockSoulstoneRebirth_TheFilesHoldTheirRowsInTheGameAndTheGoldenHoldsThei
     // Demonic Rebirth: the PetDeath rows of the five summons; Soulstone: the after-cast row of 20707 and the
     // select-targets row of 95750. No default.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warlock::RegisterDemonicRebirth(registry), uint32(5));
+    CHECK_EQ(Warlock::RegisterDemonicRebirth(registry), uint32(6));
     CHECK_EQ(Warlock::RegisterSoulstone(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(7));
+    CHECK_EQ(registry.Count(), std::size_t(8));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(PetDeathHook::Key), std::size_t(5));
+    CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(SelectTargetsHook::Key), std::size_t(1));
 
@@ -225,6 +240,9 @@ TEST(WarlockSoulstoneRebirth_TheFilesHoldTheirRowsInTheGameAndTheGoldenHoldsThei
     CHECK(registry.Find<AfterCastHook>(SOULSTONE_RESURRECTION) != NULL);
     CHECK(game.Find<AfterCastHook>(SOULSTONE_RESURRECTION) == registry.Find<AfterCastHook>(SOULSTONE_RESURRECTION));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterCastHook::Key), SOULSTONE_RESURRECTION)));
+    CHECK(registry.Find<CheckProcHook>(REBIRTH_BUFF) != NULL);
+    CHECK(game.Find<CheckProcHook>(REBIRTH_BUFF) == registry.Find<CheckProcHook>(REBIRTH_BUFF));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckProcHook::Key), REBIRTH_BUFF)));
     CHECK(registry.Find<SelectTargetsHook>(RESURRECTION) != NULL);
     CHECK(game.Find<SelectTargetsHook>(RESURRECTION) == registry.Find<SelectTargetsHook>(RESURRECTION));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(SelectTargetsHook::Key), RESURRECTION)));

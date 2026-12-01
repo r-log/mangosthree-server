@@ -38,6 +38,7 @@ namespace
 
     /// The buff: a casting-time modifier of the summons, one charge, 10 s.
     uint32 const REBIRTH_BUFF = 88448;
+    uint32 const REBIRTH_BUFFS[] = { REBIRTH_BUFF };
 
     /// The marker: it holds for 120 s, and the buff is not given while it does.
     uint32 const REBIRTH_MARKER = 89140;
@@ -63,9 +64,25 @@ namespace
         {
             int32 const points[MAX_EFFECT_INDEX] = { Warlock::DemonicRebirthCut(rank), 0, 0 };
             ctx.CastTriggered(*owner, REBIRTH_BUFF, points);
+            // 88448 carries a 180 s recovery in the client data, which the triggered cast starts and which would
+            // refuse the next buff: the talent's 2 min is the marker's.
+            owner->RemoveSpellCooldown(REBIRTH_BUFF, true);
             ctx.CastTriggered(*owner, REBIRTH_MARKER);
         }
         return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 88448: the buff's check-proc row. Its one charge falls at a cast end the proc path accepts, and the cast end of
+    /// a spell with no class options passes the engine's class-mask check (Aura::CanProcFrom): for the five summons
+    /// the engine's check decides (Continue), every other spell and an event with none are refused
+    /// (Warlock::DemonicRebirthTakes). Never Return(true), which would bar the cast end.
+    SpellHandlerOutcome<bool> BuffCheckProc(CheckProcContext& ctx)
+    {
+        if (ctx.procSpell && Warlock::DemonicRebirthTakes(ctx.procSpell->ID))
+        {
+            return SpellHandlerOutcome<bool>::Continue();
+        }
+        return SpellHandlerOutcome<bool>::Return(false);
     }
 }
 
@@ -87,7 +104,20 @@ bool Warlock::DemonicRebirthFires(uint32 rank, bool holdsMarker)
     return (rank == 1 || rank == 2) && !holdsMarker;
 }
 
+bool Warlock::DemonicRebirthTakes(uint32 spellId)
+{
+    for (uint32 summon : SUMMON_DEMONS)
+    {
+        if (summon == spellId)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 uint32 Warlock::RegisterDemonicRebirth(SpellHandlerRegistry& registry)
 {
-    return RegisterRanks<PetDeathHook>(registry, SUMMON_DEMONS, &DemonDied);
+    return RegisterRanks<PetDeathHook>(registry, SUMMON_DEMONS, &DemonDied) +
+           RegisterRanks<CheckProcHook>(registry, REBIRTH_BUFFS, &BuffCheckProc);
 }
