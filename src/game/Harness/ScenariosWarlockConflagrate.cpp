@@ -633,6 +633,10 @@ namespace Harness
                 if (k == kFearStep)
                 {
                     ReadHolders(reads, camel, own, "a");
+                    // the Camel takes him as its victim first, so the Fear's end sends it after him and not home, where
+                    // it would evade the Nightmare (1357's first runs: an evading Camel turned 60947 away on both trees)
+                    reads["victim"] = camel->Attack(p, false) ? 1 : 0;
+                    m_rec.Note(std::string("the Camel takes him as its victim: ") + (reads["victim"] ? "it does" : "refused"));
                     PutAura(camel, kFear, p);
                     reads["fear"] = camel->HasAura(kFear) ? 1 : 0;
                     m_rec.Note(std::string("his Fear put on the Camel by call: ") + (reads["fear"] ? "held" : "not held"));
