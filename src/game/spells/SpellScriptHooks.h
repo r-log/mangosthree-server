@@ -136,10 +136,15 @@ struct SpellEntry;
  *   a row: after its cast time is set, its cast bar sent and its global cooldown started, and before an instant cast
  *   goes off. A cast that is interrupted or cancelled later has run it. Return() is the same as Continue(). A body may
  *   cast; what it casts changes neither this cast's cast time nor its global cooldown.
+ * - PetDeath: `Pet::SetDeathState`, once when a summoned pet (SUMMON_PET) dies, keyed by the spell that summoned it
+ *   (UNIT_CREATED_BY_SPELL), before it is unsummoned; the outcome is not read. A pet that is dismissed (the pet bar's
+ *   dismiss sets its corpse state itself) and a pet that is unsummoned in any other way has not died and runs nothing.
+ *   The pet is dead, so a body casts from its owner (PetDeathContext::CastTriggered); a pet with no owner found runs
+ *   the body with none.
  *
- * EffectValue, AfterHit, AuraAmount, DamageDone, CritChance, AfterCast, Launch and CastStart read no outcome: a body
- * changes the context's values or casts, and answers Continue(). On a Continue() or a Miss() every hook leaves the
- * steps after it as they are.
+ * EffectValue, AfterHit, AuraAmount, DamageDone, CritChance, AfterCast, Launch, CastStart and PetDeath read no outcome:
+ * a body changes the context's values or casts, and answers Continue(). On a Continue() or a Miss() every hook leaves
+ * the steps after it as they are.
  *
  * A context holds references to the live objects and to the values a script may change. Built, it checks that this
  * thread owns the unit the hook runs on (`Unit::AssertSpellSeamOwner`).
@@ -164,7 +169,8 @@ enum SpellScriptHook
     SPELL_SCRIPT_HOOK_DUMMY_AURA        = 113,
     SPELL_SCRIPT_HOOK_AFTER_CAST        = 114,
     SPELL_SCRIPT_HOOK_LAUNCH            = 115,
-    SPELL_SCRIPT_HOOK_CAST_START        = 116
+    SPELL_SCRIPT_HOOK_CAST_START        = 116,
+    SPELL_SCRIPT_HOOK_PET_DEATH         = 117
 };
 
 /// What a script may ask of the aura holder it runs for, without the aura headers.
@@ -793,6 +799,31 @@ struct CastStartContext
                                                     ///< and haste; 0 for an instant cast
 };
 
+/// PetDeath's context: a summoned pet that has just died, before it is unsummoned. Value: void. Built, it checks that
+/// this thread owns the pet, whose death transition the hook runs in, and the owner, whom a body's casts are made from
+/// (`Unit::AssertSpellSeamOwner`).
+struct PetDeathContext
+{
+    PetDeathContext(Unit& deadPet, Unit* petOwner, SpellEntry const& summonSpellEntry)
+        : pet(deadPet), owner(petOwner), summonSpell(summonSpellEntry)
+    {
+        pet.AssertSpellSeamOwner();
+        if (owner)
+        {
+            owner->AssertSpellSeamOwner();
+        }
+    }
+
+    /// The owner casts `spellId` at `to`, triggered, with no trigger spell and no triggering aura: the dead pet casts
+    /// nothing, so the cast is the owner's. Nothing for a pet with no owner found. `basePoints`, when given, holds
+    /// MAX_EFFECT_INDEX values; a zero keeps that effect's own value. Its body sits in SpellScriptHooks.cpp.
+    void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+
+    Unit& pet;                                      ///< the pet that died
+    Unit* owner;                                    ///< its owner; NULL when none is found
+    SpellEntry const& summonSpell;                  ///< the spell that summoned it (its UNIT_CREATED_BY_SPELL)
+};
+
 /// `Spell::CheckCast`, after the checks of the spell's aura effects. Return(result) refuses the cast unless the result
 /// is SPELL_CAST_OK.
 struct CheckCastHook
@@ -938,6 +969,15 @@ struct CastStartHook
     static constexpr uint32 Key = SPELL_SCRIPT_HOOK_CAST_START;
     typedef void Value;
     typedef CastStartContext Context;
+};
+
+/// `Pet::SetDeathState`, once when a summoned pet (SUMMON_PET) dies, keyed by the spell that summoned it
+/// (UNIT_CREATED_BY_SPELL), before it is unsummoned. The outcome is not read: Return() is the same as Continue().
+struct PetDeathHook
+{
+    static constexpr uint32 Key = SPELL_SCRIPT_HOOK_PET_DEATH;
+    typedef void Value;
+    typedef PetDeathContext Context;
 };
 
 /// Registers `f` for `spellId` on `Hook`; false, and nothing changes, when the key is taken or `f` is NULL. A legacy
