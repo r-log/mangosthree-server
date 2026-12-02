@@ -24,62 +24,31 @@
  */
 
 #include "spells/classes/warlock/Warlock.h"
+#include "combat/GrayLevel.h"
 #include "entities/Unit.h"
 
 namespace Warlock
 {
     // Each mechanic file's registration, Warlock::Register<Mechanic> (WarlockScriptFiles.inc, src/game/CMakeLists.txt).
-#define WARLOCK_SCRIPT_FILE(mechanic) uint32 Register##mechanic(SpellHandlerRegistry& registry);
+#define CLASS_SCRIPT_FILE(mechanic) uint32 Register##mechanic(SpellHandlerRegistry& registry);
 #include "WarlockScriptFiles.inc"
-#undef WARLOCK_SCRIPT_FILE
+#undef CLASS_SCRIPT_FILE
 }
 
 std::vector<Warlock::ScriptFile> const& Warlock::ScriptFiles()
 {
     static std::vector<ScriptFile> const files =
     {
-#define WARLOCK_SCRIPT_FILE(mechanic) { #mechanic, &Warlock::Register##mechanic },
+#define CLASS_SCRIPT_FILE(mechanic) { #mechanic, &Warlock::Register##mechanic },
 #include "WarlockScriptFiles.inc"
-#undef WARLOCK_SCRIPT_FILE
+#undef CLASS_SCRIPT_FILE
     };
     return files;
-}
-
-uint32 Warlock::RegisterFiles(SpellHandlerRegistry& registry, std::vector<ScriptFile> const& files)
-{
-    uint32 registered = 0;
-    for (ScriptFile const& file : files)
-    {
-        registered += file.registerRows(registry);
-    }
-    return registered;
 }
 
 uint32 RegisterWarlockScripts(SpellHandlerRegistry& registry)
 {
     return Warlock::RegisterFiles(registry, Warlock::ScriptFiles());
-}
-
-uint32 Warlock::GrayLevelOf(uint32 level)
-{
-    if (level <= 5)
-    {
-        return 0;
-    }
-    if (level <= 39)
-    {
-        return level - 5 - level / 10;
-    }
-    if (level <= 59)
-    {
-        return level - 1 - level / 5;
-    }
-    return level - 9;
-}
-
-bool Warlock::YieldsExperienceOrHonor(uint32 killerLevel, uint32 victimLevel, bool victimGrantsExperience)
-{
-    return victimLevel > GrayLevelOf(killerLevel) && victimGrantsExperience;
 }
 
 bool Warlock::KillPays(AuraRemoveMode mode, bool killerIsPlayer, bool killYieldsReward)
@@ -93,7 +62,7 @@ bool Warlock::KillPaysAtRemoval(AuraRemoveContext const& ctx)
     {
         return false;
     }
-    bool const yieldsReward = YieldsExperienceOrHonor(ctx.caster->getLevel(), ctx.target.getLevel(),
-                                                      ctx.target.GrantsXPAtKill());
+    bool const yieldsReward = MaNGOS::XP::YieldsExperienceOrHonor(ctx.caster->getLevel(), ctx.target.getLevel(),
+                                                                  ctx.target.GrantsXPAtKill());
     return KillPays(ctx.mode, true, yieldsReward);
 }

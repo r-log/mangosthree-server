@@ -26,7 +26,7 @@
 #ifndef MANGOSSERVER_SPELLS_CLASSES_WARLOCK_WARLOCK_H
 #define MANGOSSERVER_SPELLS_CLASSES_WARLOCK_WARLOCK_H
 
-#include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/classes/ClassScripts.h"
 #include "spells/SpellScriptHooks.h"
 
 #include <cstddef>
@@ -42,9 +42,10 @@
  * <Mechanic>.cpp, its name unique within the class, defines Warlock::Register<Mechanic>, which registers the file's
  * rows (a Row table per legacy site of SpellHandlerRegistry.h through RegisterRows, and RegisterScript or
  * RegisterRanks per script hook of SpellScriptHooks.h) and answers the rows and defaults it registered.
- * src/game/CMakeLists.txt lists the folder's mechanic files at configure time, in file-name order, and
- * RegisterWarlockScripts calls each of them, so a new mechanic file needs no line in any other file. A mechanic file
- * declares its leaves in a header of its own, <Mechanic>.h, and includes this one for the helpers below.
+ * src/game/CMakeLists.txt lists the folder's mechanic files at configure time, in file-name order (from
+ * ClassScriptFiles.inc.in, see ClassScripts.h), and RegisterWarlockScripts calls each of them, so a new mechanic file
+ * needs no line in any other file. A mechanic file declares its leaves in a header of its own, <Mechanic>.h, and
+ * includes this one for the helpers below.
  */
 
 /// Registers every warlock row: those of each mechanic file under the folder, in file-name order
@@ -55,54 +56,20 @@ uint32 RegisterWarlockScripts(SpellHandlerRegistry& registry);
 
 namespace Warlock
 {
-    /// A row of a legacy site's table: a spell id and its body.
-    template <class Site>
-    struct Row
-    {
-        uint32 spellId;
-        typename SpellHandler<Site>::Function function;
-    };
-
-    /// Registers every row of one site's table on `registry`; answers the number of rows.
-    template <class Site, std::size_t N>
-    uint32 RegisterRows(SpellHandlerRegistry& registry, Row<Site> const (&rows)[N])
-    {
-        for (Row<Site> const& row : rows)
-        {
-            registry.Register<Site>(row.spellId, row.function);
-        }
-        return uint32(N);
-    }
-
-    /// A mechanic file of the folder and the function that registers its rows.
-    struct ScriptFile
-    {
-        char const* name;                                       ///< the file's name without ".cpp"
-        uint32 (*registerRows)(SpellHandlerRegistry& registry); ///< Warlock::Register<name>: its rows and defaults
-    };
+    using ClassScripts::Row;
+    using ClassScripts::RegisterRows;
+    using ClassScripts::ScriptFile;
+    using ClassScripts::RegisterFiles;
 
     /// Every mechanic file under the folder, by file name: each .cpp under spells/classes/warlock but Warlock.cpp, as
     /// src/game/CMakeLists.txt found them at configure time.
     std::vector<ScriptFile> const& ScriptFiles();
 
-    /// Runs the registration of each of `files` on `registry`, in their order; answers the sum of what they answer.
-    uint32 RegisterFiles(SpellHandlerRegistry& registry, std::vector<ScriptFile> const& files);
-
-    /// The level at or below which a kill gives a killer of level `level` nothing: the engine's gray level
-    /// (MaNGOS::XP::GetGrayLevel, 0 up to level 5, then level - 5 - level / 10 up to level 39, level - 1 - level / 5
-    /// up to 59 and level - 9 above), whose header needs the world and is not a script's to include.
-    uint32 GrayLevelOf(uint32 level);
-
-    /// Whether the unit of level `killerLevel` gets experience or honor for a kill of a unit of level `victimLevel`
-    /// that `victimGrantsExperience` (Unit::GrantsXPAtKill): the victim's level is above the killer's gray level.
-    /// Player::isHonorOrXPTarget's rule, which Unit keeps protected.
-    bool YieldsExperienceOrHonor(uint32 killerLevel, uint32 victimLevel, bool victimGrantsExperience);
-
     /// Whether the removal of an aura a script watches for a kill pays the warlock that cast it: the aura left its
     /// target with its death (`mode` is AURA_REMOVE_BY_DEATH; an expiry, a cancel, a dispel or any other removal pays
     /// nothing), the unit that cast it is a player (`killerIsPlayer`: a creature has no reward to take) and the kill
-    /// yields experience or honor (`killYieldsReward`, YieldsExperienceOrHonor). The client's text of Drain Soul and
-    /// Shadowburn: "dies ... and yields experience or honor".
+    /// yields experience or honor (`killYieldsReward`, MaNGOS::XP::YieldsExperienceOrHonor). The client's text of Drain
+    /// Soul and Shadowburn: "dies ... and yields experience or honor".
     bool KillPays(AuraRemoveMode mode, bool killerIsPlayer, bool killYieldsReward);
 
     /// Whether the removal `ctx` describes pays the warlock that cast the removed aura (KillPays): the removal is the

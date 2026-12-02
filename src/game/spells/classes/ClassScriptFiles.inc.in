@@ -23,8 +23,9 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-// GENERATED from MageScriptFiles.inc.in by src/game/CMakeLists.txt (write_source_file_list) at configure time: one
-// MAGE_SCRIPT_FILE(<Mechanic>) line for each .cpp under spells/classes/mage but Mage.cpp, <Mechanic>.cpp in the
-// class folder or in a spec folder below it, in file-name order. Mage.cpp includes it with MAGE_SCRIPT_FILE defined,
-// once to declare each Mage::Register<Mechanic> and once to list them.
+// GENERATED from spells/classes/ClassScriptFiles.inc.in by src/game/CMakeLists.txt (write_source_file_list) at
+// configure time, once per class folder: one CLASS_SCRIPT_FILE(<Mechanic>) line for each .cpp under
+// spells/classes/<class> but <Class>.cpp, <Mechanic>.cpp in the class folder or in a folder below it, in file-name
+// order. <Class>.cpp includes it with CLASS_SCRIPT_FILE defined, once to declare each <Class>::Register<Mechanic>
+// and once to list them.
 @SOURCE_FILE_LINES@

@@ -40,7 +40,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "Creature.h"
 #include "DBCStructure.h"
-#include "combat/Formulas.h"
+#include "combat/GrayLevel.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -263,27 +263,21 @@ TEST(WarlockShards_TheGrayLevelIsTheEnginesAndAKillYieldsAboveIt)
     };
     for (Gray const& entry : grays)
     {
-        CHECK_EQ(Warlock::GrayLevelOf(entry.level), entry.gray);
+        CHECK_EQ(MaNGOS::XP::GetGrayLevel(entry.level), entry.gray);
     }
 
     // A level 85 warlock gets nothing for a level 76 unit and something for a level 77 one; a unit that grants no
     // experience (a totem, a pet, a creature flagged so) is nothing at any level.
-    CHECK(!Warlock::YieldsExperienceOrHonor(85, 76, true));
-    CHECK(Warlock::YieldsExperienceOrHonor(85, 77, true));
-    CHECK(Warlock::YieldsExperienceOrHonor(85, 85, true));
-    CHECK(Warlock::YieldsExperienceOrHonor(85, 90, true));
-    CHECK(!Warlock::YieldsExperienceOrHonor(85, 85, false));
-    CHECK(!Warlock::YieldsExperienceOrHonor(85, 90, false));
-    CHECK(!Warlock::YieldsExperienceOrHonor(60, 51, true));
-    CHECK(Warlock::YieldsExperienceOrHonor(60, 52, true));
-    CHECK(Warlock::YieldsExperienceOrHonor(1, 1, true));
-    CHECK(!Warlock::YieldsExperienceOrHonor(5, 0, true));
-
-    // The gray level is the engine's for every level: Player::isHonorOrXPTarget's own table.
-    for (uint32 level = 0; level <= 100; ++level)
-    {
-        CHECK_EQ(Warlock::GrayLevelOf(level), MaNGOS::XP::GetGrayLevel(level));
-    }
+    CHECK(!MaNGOS::XP::YieldsExperienceOrHonor(85, 76, true));
+    CHECK(MaNGOS::XP::YieldsExperienceOrHonor(85, 77, true));
+    CHECK(MaNGOS::XP::YieldsExperienceOrHonor(85, 85, true));
+    CHECK(MaNGOS::XP::YieldsExperienceOrHonor(85, 90, true));
+    CHECK(!MaNGOS::XP::YieldsExperienceOrHonor(85, 85, false));
+    CHECK(!MaNGOS::XP::YieldsExperienceOrHonor(85, 90, false));
+    CHECK(!MaNGOS::XP::YieldsExperienceOrHonor(60, 51, true));
+    CHECK(MaNGOS::XP::YieldsExperienceOrHonor(60, 52, true));
+    CHECK(MaNGOS::XP::YieldsExperienceOrHonor(1, 1, true));
+    CHECK(!MaNGOS::XP::YieldsExperienceOrHonor(5, 0, true));
 }
 
 TEST(WarlockShards_AKillPaysOnlyWhenTheTargetsDeathTookTheAuraAndAPlayerGetsTheReward)

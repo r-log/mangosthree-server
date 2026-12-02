@@ -28,30 +28,20 @@
 namespace Priest
 {
     // Each mechanic file's registration, Priest::Register<Mechanic> (PriestScriptFiles.inc, src/game/CMakeLists.txt).
-#define PRIEST_SCRIPT_FILE(mechanic) uint32 Register##mechanic(SpellHandlerRegistry& registry);
+#define CLASS_SCRIPT_FILE(mechanic) uint32 Register##mechanic(SpellHandlerRegistry& registry);
 #include "PriestScriptFiles.inc"
-#undef PRIEST_SCRIPT_FILE
+#undef CLASS_SCRIPT_FILE
 }
 
 std::vector<Priest::ScriptFile> const& Priest::ScriptFiles()
 {
     static std::vector<ScriptFile> const files =
     {
-#define PRIEST_SCRIPT_FILE(mechanic) { #mechanic, &Priest::Register##mechanic },
+#define CLASS_SCRIPT_FILE(mechanic) { #mechanic, &Priest::Register##mechanic },
 #include "PriestScriptFiles.inc"
-#undef PRIEST_SCRIPT_FILE
+#undef CLASS_SCRIPT_FILE
     };
     return files;
-}
-
-uint32 Priest::RegisterFiles(SpellHandlerRegistry& registry, std::vector<ScriptFile> const& files)
-{
-    uint32 registered = 0;
-    for (ScriptFile const& file : files)
-    {
-        registered += file.registerRows(registry);
-    }
-    return registered;
 }
 
 uint32 RegisterPriestScripts(SpellHandlerRegistry& registry)

@@ -21,7 +21,8 @@ Edges: each `#include "..."` line is an edge from the includer to the header, on
 Headers: a spelling resolves relative to the includer's directory first; otherwise it must be a
 path suffix, at a directory boundary and ignoring letter case, of exactly one file under src/.
 Two or more candidates fail as ambiguous and are all named. A spelling found only under dep/
-(third party) or as a "<spelling>.in" template under src/ (generated) is skipped; a spelling found
+(third party) or as a "<spelling>.in" template under src/ (generated; spells/classes/ClassScriptFiles.inc.in
+makes <Class>ScriptFiles.inc for each class folder) is skipped; a spelling found
 nowhere fails. The targets' include paths are not read, so a spelling the compiler resolves
 elsewhere (a dep/, generated or system header of the same name; a directory off the target's
 include path; a relative match that differs only in case) is taken as the src/ file named above.
@@ -179,6 +180,11 @@ def list_templates(top):
         for f in fs:
             if f.endswith('.in'):
                 out.append(os.path.relpath(os.path.join(d, f[:-3]), top).replace(os.sep, '/'))
+            if f == 'ClassScriptFiles.inc.in':
+                # one <Class>ScriptFiles.inc per class folder beside the template (src/game/CMakeLists.txt)
+                for sub in dirs:
+                    out.append(os.path.relpath(os.path.join(d, sub[:1].upper() + sub[1:] + 'ScriptFiles.inc'),
+                                               top).replace(os.sep, '/'))
     return out
 
 

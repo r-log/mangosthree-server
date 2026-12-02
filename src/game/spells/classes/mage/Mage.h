@@ -26,7 +26,7 @@
 #ifndef MANGOSSERVER_SPELLS_CLASSES_MAGE_MAGE_H
 #define MANGOSSERVER_SPELLS_CLASSES_MAGE_MAGE_H
 
-#include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/classes/ClassScripts.h"
 #include "spells/SpellScriptHooks.h"
 
 #include <cstddef>
@@ -47,12 +47,13 @@
  * SkillLineAbility.dbc and SkillLine.dbc). <Mechanic>.cpp, its name unique within the class, holds one mechanic's
  * bodies and the leaves declared here that say they are defined in it, and registers its rows through
  * Mage::Register<Mechanic>: a table per legacy site of SpellHandlerRegistry.h, and RegisterRanks per script hook.
- * src/game/CMakeLists.txt lists the mechanic files at configure time, in file-name order (ScriptFiles), and
- * RegisterMageScripts calls each of them after the class-wide rows, so a new mechanic file needs no line in any other
- * file. What two files of a spec folder share is declared in its folder header (arcane/ArcaneShared.h,
- * fire/FireShared.h, frost/FrostShared.h). Three mechanic files hold a summoned creature's AI besides its scripts:
- * fire/Orb.cpp the orbs a mage's Flame Orb and Frostfire Orb summon, frost/Ring.cpp the ring his Ring of Frost summons,
- * and arcane/Images.cpp the images his Mirror Image summons.
+ * src/game/CMakeLists.txt lists the mechanic files at configure time, in file-name order (ScriptFiles; the list is
+ * generated from ClassScriptFiles.inc.in, see ClassScripts.h), and RegisterMageScripts calls each of them after the
+ * class-wide rows, so a new mechanic file needs no line in any other file. What two files of a spec folder share is
+ * declared in its folder header (arcane/ArcaneShared.h, fire/FireShared.h, frost/FrostShared.h). Three mechanic files
+ * hold a summoned creature's AI besides its scripts: fire/Orb.cpp the orbs a mage's Flame Orb and Frostfire Orb
+ * summon, frost/Ring.cpp the ring his Ring of Frost summons, and arcane/Images.cpp the images his Mirror Image
+ * summons.
  */
 
 /// Registers every mage row: the class-wide bodies (Mage::RegisterClassWide), then those of each mechanic file, in
@@ -63,24 +64,10 @@ uint32 RegisterMageScripts(SpellHandlerRegistry& registry);
 
 namespace Mage
 {
-    /// A row of a legacy site's table: a spell id and its body.
-    template <class Site>
-    struct Row
-    {
-        uint32 spellId;
-        typename SpellHandler<Site>::Function function;
-    };
-
-    /// Registers every row of one site's table on `registry`; answers the number of rows.
-    template <class Site, std::size_t N>
-    uint32 RegisterRows(SpellHandlerRegistry& registry, Row<Site> const (&rows)[N])
-    {
-        for (Row<Site> const& row : rows)
-        {
-            registry.Register<Site>(row.spellId, row.function);
-        }
-        return uint32(N);
-    }
+    using ClassScripts::Row;
+    using ClassScripts::RegisterRows;
+    using ClassScripts::ScriptFile;
+    using ClassScripts::RegisterFiles;
 
     /// Registers the class-wide rows and the defaults of the mage trigger-spell, periodic dummy tick and boost sites.
     /// Returns the rows and defaults registered.
@@ -95,19 +82,9 @@ namespace Mage
     /// is added to the creature AI registry once. Returns the rows registered.
     uint32 RegisterImages(SpellHandlerRegistry& registry);
 
-    /// A mechanic file and the function that registers its rows.
-    struct ScriptFile
-    {
-        char const* name;                                       ///< the file's name without ".cpp"
-        uint32 (*registerRows)(SpellHandlerRegistry& registry); ///< Mage::Register<name>: its rows
-    };
-
     /// Every mechanic file, by file name: each .cpp under spells/classes/mage but Mage.cpp, as src/game/CMakeLists.txt
     /// found them at configure time.
     std::vector<ScriptFile> const& ScriptFiles();
-
-    /// Runs the registration of each of `files` on `registry`, in their order; answers the sum of what they answer.
-    uint32 RegisterFiles(SpellHandlerRegistry& registry, std::vector<ScriptFile> const& files);
 
     /// The spells and the creature a ring is made of, by the mage's spell.
     struct RingSpells
