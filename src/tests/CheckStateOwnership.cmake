@@ -390,8 +390,11 @@ state_allow(pet src/tests/HarnessTest.cpp
 state_allow(pet src/game/Harness/scenarios/priest/shadow/ScenariosPriestShadowfiend.cpp
     WHY "harness scenario 1244: finds the Shadowfiend's pet bar among the recorded packets by opcode and reads its react state, builds and sends nothing"
     NAMES SMSG_PET_SPELLS)
-state_allow(pet src/game/Harness/scenarios/warlock/ScenariosWarlockDemonAbilities.cpp
+state_allow(pet src/game/Harness/scenarios/warlock/WarlockScenarioHelpers.h
     WHY "harness scenario 1319: finds a demon's pet bar among the recorded packets by opcode and reads the autocast state byte of each spell, builds and sends nothing"
+    NAMES SMSG_PET_SPELLS)
+state_allow(pet src/game/Harness/scenarios/warlock/demonology/ScenariosWarlockSummonDemon.cpp
+    WHY "harness scenario 1319: names the packet in a step's note and in the comment of the scenario that reads a demon's pet bar, builds and sends nothing"
     NAMES SMSG_PET_SPELLS)
 
 state_row(social
