@@ -23,111 +23,45 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of the warlock's Soulburn: Seed of Corruption file, affliction/SeedOfCorruption.cpp, and of the two dead cases
-/// that went with it: its two rows of 27243 in the game's table and the golden; the legacy dummy proc row of 63108
-/// gone from both; the two leaves (when a Seed spends Soulburn and marks its caster, when the removal of a Seed pays
-/// him); the rows run on bare Creatures (update fields allocated; no world, map, template or AI) wherever they cast
-/// nothing: a Seed that begins for a warlock who does not know the spell, and every removal but the engine's own
-/// detonation, which leave Soulburn and the mark as they were; and the source of the files the dead cases sat in, which
-/// no longer names the Improved Drain Soul spell (18371) nor the Siphon Life glyph (56216), and of SpellScriptHooks.cpp,
-/// which holds one area search for both of its contexts. What a bare creature cannot show (the mark cast at the Seed's
-/// start, the refund and the Corruptions cast at the detonation) is in scenarios 1331 and 1332.
-///
-/// The client's data, which these tests do not load, is what shows the dead cases dead: the spell 18371 is in no row of
-/// Spell.dbc and no effect triggers it; 56216 is in no row either; 63108's first effect is a proc-trigger aura (63106),
-/// not a dummy one. The wave's report reads each from the client's data.
+/// Tests of the leaves of the warlock's seed of corruption (affliction/SeedOfCorruption.cpp).
 
 #include "TestHarness.h"
-#include "SpellHandlerGolden.h"
-#include "spells/classes/warlock/affliction/SeedOfCorruption.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/ServerSpellStore.h"
-#include "Creature.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
+#include "SpellHandlerGolden.h"
+#include "PlayerRegistry.h"
+#include "WorldSession.h"
+#include "CreatureAI.h"
+#include "spells/handlers/SpellEffectScriptHandlers.h"
+#include "spells/classes/warlock/affliction/SeedOfCorruption.h"
+#include "spells/handlers/UnitAuraProcHandlerHandlers.h"
+#include "spells/warlock/WarlockTestHelpers.h"
 
 #include <cstddef>
-#include <cstdint>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <string>
+#include <utility>
+
+using namespace WarlockTests;
 
 namespace
 {
-    uint32 const SEED_OF_CORRUPTION = 27243;
     uint32 const SEED_DETONATION = 27285;
+
     uint32 const SOULBURN_SEED = 86664;
-    uint32 const SOULBURN = 74434;
+
     uint32 const SOULBURN_MARK = 93313;
+
     uint32 const SOUL_SHARD = 87388;
-
-    // A creature with its update fields allocated and no world, map, template or AI.
-    class BareCreature : public Creature
-    {
-        public:
-            BareCreature()
-            {
-                _InitValues();
-            }
-
-            // The holders HoldAura put in the map and the engine did not remove are the test's own, and leave the
-            // map first.
-            ~BareCreature()
-            {
-                m_auras.Holders().clear();
-                delete[] m_uint32Values;
-                m_uint32Values = NULL;
-            }
-
-            // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
-            void HoldAura(uint32 spellId, SpellAuraHolder& holder)
-            {
-                m_auras.AddHolder(spellId, &holder);
-            }
-    };
-
-    struct SpellRowStorage
-    {
-        alignas(SpellEntry) unsigned char bytes[sizeof(SpellEntry)];
-    };
-
-    struct HolderStorage
-    {
-        alignas(SpellAuraHolder) unsigned char bytes[sizeof(SpellAuraHolder)];
-    };
-
-    // A Spell.dbc row with only its id, which the contexts name; it is not in the spell store.
-    SpellEntry const& SpellRow(SpellRowStorage& storage, uint32 spellId)
-    {
-        for (unsigned char& byte : storage.bytes)
-        {
-            byte = 0;
-        }
-        SpellEntry* row = reinterpret_cast<SpellEntry*>(storage.bytes);
-        row->ID = spellId;
-        return *row;
-    }
-
-    // A holder's storage without its constructor, every byte 0: it has no aura and is only named by the contexts.
-    SpellAuraHolder& EmptyHolder(HolderStorage& storage)
-    {
-        for (unsigned char& byte : storage.bytes)
-        {
-            byte = 0;
-        }
-        return *reinterpret_cast<SpellAuraHolder*>(storage.bytes);
-    }
 
     // The two auras the tests hold, with only their ids in the spell store.
     uint32 const STORED[] = { SOULBURN, SOULBURN_MARK };
+
     ServerSpell s_rows[2];
 
     // Puts the two spells into the spell store.
-    void StoreRows()
+    void StoreSeedRows()
     {
         for (uint32 i = 0; i < 2; ++i)
         {
@@ -143,21 +77,6 @@ namespace
         {
             sSpellStore.SetEntry(spellId, NULL);
         }
-    }
-
-    // A holder of `spellId`, from the store, cast by `target` on itself, put in its map.
-    void Hold(uint32 spellId, BareCreature& target)
-    {
-        SpellAuraHolder* holder = new SpellAuraHolder(sSpellStore.LookupEntry(spellId), &target, &target, NULL, NULL);
-        target.HoldAura(spellId, *holder);
-    }
-
-    // The text of a file of src/game, read whole; empty when it cannot be read.
-    std::string GameFile(char const* folder, char const* name)
-    {
-        std::filesystem::path const path = std::filesystem::path(MANGOS_TEST_DATA_DIR) / ".." / ".." / "game" / folder / name;
-        std::ifstream file(path.string().c_str(), std::ios::binary);
-        return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
     }
 
     // How many times `needle` stands in `text`.
@@ -258,7 +177,7 @@ TEST(WarlockSoulburnSeed_ADetonationPaysOnlyTheEnginesOwnRemovalOfAWarlockWhoHol
 
 TEST(WarlockSoulburnSeed_ASeedThatBeginsForAWarlockWhoDoesNotKnowTheSpellUsesNoSoulburn)
 {
-    StoreRows();
+    StoreSeedRows();
     {
         BareCreature warlock;
         Hold(SOULBURN, warlock);
@@ -279,7 +198,7 @@ TEST(WarlockSoulburnSeed_ASeedThatBeginsForAWarlockWhoDoesNotKnowTheSpellUsesNoS
 
 TEST(WarlockSoulburnSeed_ASeedThatLeavesAnyOtherWayThanTheDetonationLeavesTheMarkOnItsCaster)
 {
-    StoreRows();
+    StoreSeedRows();
     {
         BareCreature owner;
         BareCreature warlock;

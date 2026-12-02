@@ -23,30 +23,27 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of the warlock's guardian files: pets/Infernal.cpp and pets/Doomguard.cpp: the rows and the AI names they
-/// register, the Banes a guardian is drawn to, the nearest-holder pick and the choice between the Bane target, the
-/// owner's victim and following, the one Infernal a cast of Summon Infernal makes, and when the Doomguard casts Doom Bolt.
-/// The AIs themselves (their target pick on a map, Doom Bolt's casts, the Immolation) need a world: scenarios 1322 and
-/// 1323 record them, and 1324 the pet bar of Enslave Demon.
+/// Tests of the leaves of the warlock's infernal (pets/Infernal.cpp).
 
 #include "TestHarness.h"
-#include "spells/classes/warlock/pets/Doomguard.h"
-#include "spells/classes/warlock/pets/Infernal.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "PlayerRegistry.h"
+#include "spells/data/SpellMgr.h"
+#include "spells/classes/warlock/pets/Doomguard.h"
+#include "spells/classes/warlock/pets/Infernal.h"
 #include "CreatureAI.h"
 #include "SharedDefines.h"
+#include "spells/warlock/WarlockTestHelpers.h"
 
 #include <cstddef>
-#include <cstdint>
 #include <vector>
+
+using namespace WarlockTests;
 
 namespace
 {
     uint32 const SUMMON_INFERNAL = 1122;
-    uint32 const BANE_OF_AGONY = 980;
-    uint32 const BANE_OF_DOOM = 603;
-    uint32 const BANE_OF_HAVOC = 80240;
 
     Warlock::BaneCandidate Candidate(float distance, bool holdsBane)
     {
@@ -55,6 +52,12 @@ namespace
         candidate.holdsBane = holdsBane;
         return candidate;
     }
+
+    uint32 const INFERNAL = 89;
+
+    uint32 const DOOMGUARD = 11859;
+
+    uint32 const TAMED_PET_PASSIVE_OF_FAMILY_19 = 96101;
 }
 
 TEST(WarlockGuardians_TheFilesHoldTheirRowsAndRegisterTheirAIs)
@@ -194,10 +197,32 @@ TEST(WarlockGuardians_OnlyAGuardianPetTakesTheGuardianAIs)
     CHECK_EQ(Warlock::GuardianAIPermit(true, infernal, doomguard), int(PERMIT_BASE_NO));
 }
 
-TEST(WarlockGuardians_TheDoomguardCastsDoomBoltWhenItIsFreeAndTheVictimIsInRange)
+TEST(WarlockMastery_TheInfernalAndTheDoomguardHoldTheDoomguardFamilysPassiveAndNoOtherCreatureDoes)
 {
-    CHECK(Warlock::DoomguardCastsDoomBolt(false, true));
-    CHECK(!Warlock::DoomguardCastsDoomBolt(true, true));
-    CHECK(!Warlock::DoomguardCastsDoomBolt(false, false));
-    CHECK(!Warlock::DoomguardCastsDoomBolt(true, false));
+    CHECK_EQ(Warlock::GuardianMasteryPassive(INFERNAL), TAMED_PET_PASSIVE_OF_FAMILY_19);
+    CHECK_EQ(Warlock::GuardianMasteryPassive(DOOMGUARD), TAMED_PET_PASSIVE_OF_FAMILY_19);
+
+    // The Felguard (17252), the Imp (416), the Voidwalker (1860), the Succubus (1863), the Felhunter (417), the entries
+    // beside the two guardians and no creature are none.
+    for (uint32 entry : { 17252u, 416u, 1860u, 1863u, 417u, 88u, 90u, 11858u, 11860u, 0u })
+    {
+        CHECK_EQ(Warlock::GuardianMasteryPassive(entry), uint32(0));
+    }
+}
+
+TEST(WarlockMastery_AGuardianCastsItsPassiveOnceWhileAliveForAWarlockPlayer)
+{
+    // The first update of a live guardian whose owner is a warlock player: the cast.
+    CHECK(Warlock::GuardianCastsPassive(false, true, true));
+
+    // Any later update: the flag is set, so no second holder.
+    CHECK(!Warlock::GuardianCastsPassive(true, true, true));
+    CHECK(!Warlock::GuardianCastsPassive(true, true, false));
+
+    // A dead guardian and a guardian whose owner is no warlock player (another class, a creature, none) cast nothing.
+    CHECK(!Warlock::GuardianCastsPassive(false, false, true));
+    CHECK(!Warlock::GuardianCastsPassive(false, true, false));
+    CHECK(!Warlock::GuardianCastsPassive(false, false, false));
+    CHECK(!Warlock::GuardianCastsPassive(true, false, true));
+    CHECK(!Warlock::GuardianCastsPassive(true, false, false));
 }

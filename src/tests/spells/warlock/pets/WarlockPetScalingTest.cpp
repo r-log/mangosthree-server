@@ -23,54 +23,35 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of the warlock's demon scaling: pets/PetScaling.cpp (the three AuraAmount rows of the scaling passives, in the
-/// game's table too; each family's share of its owner's health and mana; the health, mana, attack power, spell damage
-/// and crit amounts and Glyph of Voidwalker's total) and the pet side of it that needs no world (a pet with no warlock
-/// owner follows nothing; a demon's swing time by its owner's haste). The rows with a warlock owner, the aura updates
-/// of Pet::UpdateOwnerScaling and the family tables need a world, a player and the client's data, which no unit test
-/// has: scenarios 1302 and 1303 record them. SpellTablesTest holds the table of the six passives and the family rule.
+/// Tests of the leaves of the warlock's pet scaling (pets/PetScaling.cpp).
 
 #include "TestHarness.h"
-#include "spells/classes/warlock/pets/PetScaling.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "Creature.h"
-#include "DBCStructure.h"
+#include "Player.h"
+#include "spells/classes/warlock/pets/PetScaling.h"
 #include "Pet.h"
+#include "spells/data/SpellMgr.h"
+#include "SharedDefines.h"
+#include "spells/warlock/WarlockTestHelpers.h"
 
 #include <cstddef>
+
+using namespace WarlockTests;
 
 namespace
 {
     uint32 const SCALING_01 = 34947;
+
     uint32 const SCALING_02 = 34956;
+
     uint32 const SCALING_03 = 34957;
+
     uint32 const SCALING_04 = 34958;
+
     uint32 const SCALING_05 = 61013;
+
     uint32 const SCALING_06 = 89953;
-
-    uint32 const IMP = 416;
-    uint32 const VOIDWALKER = 1860;
-    uint32 const SUCCUBUS = 1863;
-    uint32 const FELHUNTER = 417;
-    uint32 const FELGUARD = 17252;
-
-    // A creature with its update fields allocated and no world, map, template, owner or AI.
-    class BareCreature : public Creature
-    {
-        public:
-            BareCreature()
-            {
-                _InitValues();
-            }
-
-            ~BareCreature()
-            {
-                m_auras.Holders().clear();
-                delete[] m_uint32Values;
-                m_uint32Values = NULL;
-            }
-    };
 
     // A pet with its update fields allocated and no world, map, template, owner or AI.
     class BarePet : public Pet
@@ -88,23 +69,6 @@ namespace
                 m_uint32Values = NULL;
             }
     };
-
-    struct SpellRowStorage
-    {
-        alignas(SpellEntry) unsigned char bytes[sizeof(SpellEntry)];
-    };
-
-    // A Spell.dbc row with only its id, which the contexts name; it is not in the spell store.
-    SpellEntry const& SpellRow(SpellRowStorage& storage, uint32 spellId)
-    {
-        for (unsigned char& byte : storage.bytes)
-        {
-            byte = 0;
-        }
-        SpellEntry* row = reinterpret_cast<SpellEntry*>(storage.bytes);
-        row->ID = spellId;
-        return *row;
-    }
 }
 
 TEST(WarlockDemonScaling_TheFileHoldsItsThreeAuraAmountRowsInTheGame)

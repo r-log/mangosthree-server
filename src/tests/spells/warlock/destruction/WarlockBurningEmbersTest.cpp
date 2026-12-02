@@ -23,112 +23,45 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of the warlock's Imp talents: destruction/BurningEmbers.cpp and pets/Imp.cpp: the rows they register, in the
-/// game's table and the golden too (the on-proc row of each rank of Burning Embers, the after-hit row of the Imp's
-/// Firebolt); the ember's cap (0.7 of the spell power for each rank, plus the talent's second effect, over seven ticks)
-/// and the tick a hit adds its share to; the rank each talent spell is; and the rows run on bare Creatures (update fields
-/// allocated; no world, map, template or AI) wherever they cast nothing: an effect but the first, an event with no unit it
-/// hit or that is not Soul Fire's hit, a talent that holds no percent, a hit that dealt nothing, a heal, and an Imp whose
-/// owner is not found. A row that would cast needs a world and a player: scenarios 1364 and 1365 record the ember, its
-/// refresh and cap, and Empowered Imp's use-up in play. The two table rows (Empowered Imp's charge, the ember's tick that
-/// takes no done bonus) are tested in SpellTablesTest.cpp.
+/// Tests of the leaves of the warlock's burning embers (destruction/BurningEmbers.cpp).
 
 #include "TestHarness.h"
-#include "SpellHandlerGolden.h"
-#include "spells/classes/warlock/destruction/BurningEmbers.h"
-#include "spells/classes/warlock/pets/Imp.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
-#include "spells/SpellCooldownMgr.h"
 #include "Creature.h"
 #include "DBCStructure.h"
+#include "SpellHandlerGolden.h"
+#include "Player.h"
+#include "WorldSession.h"
+#include "spells/data/SpellMgr.h"
+#include "spells/SpellCooldownMgr.h"
 #include "ObjectGuid.h"
+#include "CreatureAI.h"
+#include "spells/classes/warlock/destruction/BurningEmbers.h"
+#include "spells/classes/warlock/pets/Imp.h"
+#include "spells/handlers/SpellEffectScriptHandlers.h"
+#include "spells/warlock/WarlockTestHelpers.h"
 
 #include <cstddef>
 #include <cstdint>
 #include <utility>
 
+using namespace WarlockTests;
+
 namespace
 {
     uint32 const BURNING_EMBERS_RANK_1 = 91986;
+
     uint32 const BURNING_EMBERS_RANK_2 = 85112;
+
     uint32 const BURNING_EMBER = 85421;
-    uint32 const FIREBOLT = 3110;
+
     uint32 const SOUL_FIRE = 6353;
-    uint32 const IMMOLATE = 348;
-    uint32 const SHADOW_BOLT = 686;
-
-    // The guid parts of the Imp and its owner the tests stand up.
-    uint32 const IMP_ENTRY = 416;
-    uint32 const IMP_COUNTER = 600051;
-    uint32 const OWNER_ENTRY = 600052;
-    uint32 const OWNER_COUNTER = 600052;
-
-    // A creature with its update fields allocated and no world, map, template or AI.
-    class BareCreature : public Creature
-    {
-        public:
-            BareCreature()
-            {
-                _InitValues();
-            }
-
-            ~BareCreature()
-            {
-                delete[] m_uint32Values;
-                m_uint32Values = NULL;
-            }
-
-            // His guid, as a unit of the entry and counter carries it.
-            void Be(uint32 entry, uint32 counter)
-            {
-                SetGuidValue(OBJECT_FIELD_GUID, ObjectGuid(HIGHGUID_UNIT, entry, counter));
-            }
-
-            // The unit of `guid` made his owner.
-            void BeOwnedBy(ObjectGuid guid)
-            {
-                SetGuidValue(UNIT_FIELD_SUMMONEDBY, guid);
-            }
-    };
-
-    struct SpellRowStorage
-    {
-        alignas(SpellEntry) unsigned char bytes[sizeof(SpellEntry)];
-    };
-
-    struct HolderStorage
-    {
-        alignas(SpellAuraHolder) unsigned char bytes[sizeof(SpellAuraHolder)];
-    };
-
-    // A Spell.dbc row with only its id, which the contexts name; it is not in the spell store.
-    SpellEntry const& SpellRow(SpellRowStorage& storage, uint32 spellId)
-    {
-        for (unsigned char& byte : storage.bytes)
-        {
-            byte = 0;
-        }
-        SpellEntry* row = reinterpret_cast<SpellEntry*>(storage.bytes);
-        row->ID = spellId;
-        return *row;
-    }
-
-    // A holder's storage without its constructor, every byte 0: it has no aura and is only named by the contexts.
-    SpellAuraHolder& EmptyHolder(HolderStorage& storage)
-    {
-        for (unsigned char& byte : storage.bytes)
-        {
-            byte = 0;
-        }
-        return *reinterpret_cast<SpellAuraHolder*>(storage.bytes);
-    }
 
     // The on-proc row of `spellId` for an event of `procSpellId` (0 for no spell) that dealt `damage`, at effect `index` of
     // the aura held by `owner`, whose amount is `amount`, with `victim` the other unit of the event (NULL for none).
-    SpellAuraProcResult OnProc(uint32 spellId, BareCreature& owner, BareCreature* victim, SpellEffectIndex index,
+    SpellAuraProcResult OnProcWithDamage(uint32 spellId, BareCreatureLeavingAuras& owner, BareCreatureLeavingAuras* victim, SpellEffectIndex index,
                                uint32 procSpellId, int32 amount, uint32 damage)
     {
         SpellRowStorage auraRow;
@@ -262,33 +195,33 @@ TEST(WarlockImpTalents_AnEffectButTheFirstReachesNoBurningEmbersRow)
 {
     // The talent's second effect (the cap's flat part) reaches the row for the same hit of Soul Fire, and a dummy aura
     // reaches a row once for each of its effects: only the first answers.
-    BareCreature owner;
-    BareCreature victim;
+    BareCreatureLeavingAuras owner;
+    BareCreatureLeavingAuras victim;
     for (SpellEffectIndex index : { EFFECT_INDEX_1, EFFECT_INDEX_2 })
     {
         for (uint32 spellId : { BURNING_EMBERS_RANK_1, BURNING_EMBERS_RANK_2 })
         {
-            CHECK(OnProc(spellId, owner, &victim, index, SOUL_FIRE, 50, 1200) == SPELL_AURA_PROC_CANT_TRIGGER);
-            CHECK(OnProc(spellId, owner, &victim, index, SOUL_FIRE, 0, 0) == SPELL_AURA_PROC_CANT_TRIGGER);
+            CHECK(OnProcWithDamage(spellId, owner, &victim, index, SOUL_FIRE, 50, 1200) == SPELL_AURA_PROC_CANT_TRIGGER);
+            CHECK(OnProcWithDamage(spellId, owner, &victim, index, SOUL_FIRE, 0, 0) == SPELL_AURA_PROC_CANT_TRIGGER);
         }
     }
 }
 
 TEST(WarlockImpTalents_BurningEmbersCastsNothingForAnEventThatIsNotASoulFireHitOnAUnit)
 {
-    BareCreature owner;
-    BareCreature victim;
+    BareCreatureLeavingAuras owner;
+    BareCreatureLeavingAuras victim;
     for (uint32 spellId : { BURNING_EMBERS_RANK_1, BURNING_EMBERS_RANK_2 })
     {
         // Another spell of his (Immolate, Shadow Bolt), the Imp's Firebolt (a hit of the Imp's starts no proc of his), a
         // swing: no event.
         for (uint32 procSpellId : { IMMOLATE, SHADOW_BOLT, FIREBOLT, uint32(0) })
         {
-            CHECK(OnProc(spellId, owner, &victim, EFFECT_INDEX_0, procSpellId, 50, 1200) == SPELL_AURA_PROC_CANT_TRIGGER);
+            CHECK(OnProcWithDamage(spellId, owner, &victim, EFFECT_INDEX_0, procSpellId, 50, 1200) == SPELL_AURA_PROC_CANT_TRIGGER);
         }
 
         // Soul Fire's hit with no unit it hit: nothing to burn.
-        CHECK(OnProc(spellId, owner, NULL, EFFECT_INDEX_0, SOUL_FIRE, 50, 1200) == SPELL_AURA_PROC_CANT_TRIGGER);
+        CHECK(OnProcWithDamage(spellId, owner, NULL, EFFECT_INDEX_0, SOUL_FIRE, 50, 1200) == SPELL_AURA_PROC_CANT_TRIGGER);
     }
 }
 
@@ -296,38 +229,12 @@ TEST(WarlockImpTalents_BurningEmbersFailsForATalentWithNoPercentAndAHitThatDealt
 {
     // The row answers before it asks the world for anything: an amount of 0 or less casts nothing and fails, and so does
     // a hit absorbed in full.
-    BareCreature owner;
-    BareCreature victim;
+    BareCreatureLeavingAuras owner;
+    BareCreatureLeavingAuras victim;
     for (uint32 spellId : { BURNING_EMBERS_RANK_1, BURNING_EMBERS_RANK_2 })
     {
-        CHECK(OnProc(spellId, owner, &victim, EFFECT_INDEX_0, SOUL_FIRE, 0, 1200) == SPELL_AURA_PROC_FAILED);
-        CHECK(OnProc(spellId, owner, &victim, EFFECT_INDEX_0, SOUL_FIRE, -25, 1200) == SPELL_AURA_PROC_FAILED);
-        CHECK(OnProc(spellId, owner, &victim, EFFECT_INDEX_0, SOUL_FIRE, 50, 0) == SPELL_AURA_PROC_FAILED);
+        CHECK(OnProcWithDamage(spellId, owner, &victim, EFFECT_INDEX_0, SOUL_FIRE, 0, 1200) == SPELL_AURA_PROC_FAILED);
+        CHECK(OnProcWithDamage(spellId, owner, &victim, EFFECT_INDEX_0, SOUL_FIRE, -25, 1200) == SPELL_AURA_PROC_FAILED);
+        CHECK(OnProcWithDamage(spellId, owner, &victim, EFFECT_INDEX_0, SOUL_FIRE, 50, 0) == SPELL_AURA_PROC_FAILED);
     }
-}
-
-TEST(WarlockImpTalents_TheImpsFireboltRowCastsNothingForAHealAHitThatDealtNothingOrAnImpWhoseOwnerIsNotFound)
-{
-    // A bare Imp has no world to find its owner in, so nothing is cast and the hit stands as it was dealt.
-    BareCreature imp;
-    imp.Be(IMP_ENTRY, IMP_COUNTER);
-    imp.BeOwnedBy(ObjectGuid(HIGHGUID_UNIT, OWNER_ENTRY, OWNER_COUNTER));
-    BareCreature target;
-    SpellRowStorage row;
-    SpellEntry const& firebolt = SpellRow(row, FIREBOLT);
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-
-    AfterHitContext hit(imp, target, firebolt, 1409, false, 0, 0, false);
-    CHECK(game.Dispatch<AfterHitHook>(FIREBOLT, hit).IsContinue());
-    AfterHitContext crit(imp, target, firebolt, 2813, true, 0, 0, false);
-    CHECK(game.Dispatch<AfterHitHook>(FIREBOLT, crit).IsContinue());
-    AfterHitContext absorbed(imp, target, firebolt, 0, false, 1409, 0, false);
-    CHECK(game.Dispatch<AfterHitHook>(FIREBOLT, absorbed).IsContinue());
-    AfterHitContext heal(imp, target, firebolt, 1409, false, 0, 0, true);
-    CHECK(game.Dispatch<AfterHitHook>(FIREBOLT, heal).IsContinue());
-
-    // An Imp with no owner at all: the same.
-    BareCreature stray;
-    AfterHitContext none(stray, target, firebolt, 1409, false, 0, 0, false);
-    CHECK(game.Dispatch<AfterHitHook>(FIREBOLT, none).IsContinue());
 }

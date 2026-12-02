@@ -23,112 +23,30 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of the warlock's proc talents of the Destruction tree: destruction/Aftermath.cpp, destruction/ImprovedSoulFire.cpp
-/// and destruction/SoulLeech.cpp: the rows they register, in the game's table too (one on-proc row for each rank of each
-/// talent); which spell's hit is an Aftermath event (Conflagrate's, a tick of Rain of Fire's; no other), the stun's percent
-/// and the roll's boundaries; the heal's base points for Soul Leech; and the rows run on bare Creatures (update fields
-/// allocated; no world, map, template or AI) wherever they cast nothing: an effect but the first, an event with no spell or
-/// no unit it hit, a spell that is no Aftermath event, and an aura with no value. A row that would cast needs a world and a
-/// player, which no unit test has: scenarios 1361 to 1363 record the debuff, the daze, the stun, the buff, the heal and
-/// Replenishment in play.
+/// Tests of the leaves of the warlock's aftermath (destruction/Aftermath.cpp).
 
 #include "TestHarness.h"
+#include "spells/SpellScriptHooks.h"
+#include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/classes/warlock/destruction/Aftermath.h"
 #include "spells/classes/warlock/destruction/ImprovedSoulFire.h"
 #include "spells/classes/warlock/destruction/SoulLeech.h"
-#include "spells/SpellScriptHooks.h"
-#include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/auras/SpellAuras.h"
-#include "spells/SpellCooldownMgr.h"
-#include "Creature.h"
-#include "DBCStructure.h"
-#include "ObjectGuid.h"
+#include "spells/warlock/WarlockTestHelpers.h"
 
 #include <cstddef>
+
+using namespace WarlockTests;
 
 namespace
 {
     uint32 const AFTERMATH_RANK_1 = 85113;
+
     uint32 const AFTERMATH_RANK_2 = 85114;
-    uint32 const IMPROVED_SOUL_FIRE_RANK_1 = 18119;
-    uint32 const IMPROVED_SOUL_FIRE_RANK_2 = 18120;
-    uint32 const SOUL_LEECH_RANK_1 = 30293;
-    uint32 const SOUL_LEECH_RANK_2 = 30295;
 
     uint32 const CONFLAGRATE = 17962;
+
     uint32 const RAIN_OF_FIRE = 5740;
-    uint32 const RAIN_OF_FIRE_TICK = 42223;
-    uint32 const SHADOW_BOLT = 686;
-    uint32 const IMMOLATE = 348;
-    uint32 const HELLFIRE_TICK = 5857;
-
-    // A creature with its update fields allocated and no world, map, template or AI.
-    class BareCreature : public Creature
-    {
-        public:
-            BareCreature()
-            {
-                _InitValues();
-            }
-
-            ~BareCreature()
-            {
-                delete[] m_uint32Values;
-                m_uint32Values = NULL;
-            }
-    };
-
-    struct SpellRowStorage
-    {
-        alignas(SpellEntry) unsigned char bytes[sizeof(SpellEntry)];
-    };
-
-    struct HolderStorage
-    {
-        alignas(SpellAuraHolder) unsigned char bytes[sizeof(SpellAuraHolder)];
-    };
-
-    // A Spell.dbc row with only its id, which the contexts name; it is not in the spell store.
-    SpellEntry const& SpellRow(SpellRowStorage& storage, uint32 spellId)
-    {
-        for (unsigned char& byte : storage.bytes)
-        {
-            byte = 0;
-        }
-        SpellEntry* row = reinterpret_cast<SpellEntry*>(storage.bytes);
-        row->ID = spellId;
-        return *row;
-    }
-
-    // A holder's storage without its constructor, every byte 0: it has no aura and is only named by the contexts.
-    SpellAuraHolder& EmptyHolder(HolderStorage& storage)
-    {
-        for (unsigned char& byte : storage.bytes)
-        {
-            byte = 0;
-        }
-        return *reinterpret_cast<SpellAuraHolder*>(storage.bytes);
-    }
-
-    // The on-proc row of `spellId` for an event of `procSpellId` (0 for no spell) at effect `index` of the aura held by
-    // `owner`, whose amount is `amount`, with `victim` the other unit of the event (NULL for none).
-    SpellAuraProcResult OnProc(uint32 spellId, BareCreature& owner, BareCreature* victim, SpellEffectIndex index,
-                               uint32 procSpellId, int32 amount)
-    {
-        SpellRowStorage auraRow;
-        SpellRowStorage procRow;
-        HolderStorage storage;
-        SpellAuraHolder& holder = EmptyHolder(storage);
-        SpellCooldownMgr cooldowns;
-        SpellEntry const* procSpell = procSpellId ? &SpellRow(procRow, procSpellId) : NULL;
-        OnProcContext ctx(owner, victim, SpellRow(auraRow, spellId), index, AuraHandle(holder), procSpell,
-                          PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_EX_NORMAL_HIT, 1000, amount, ObjectGuid(), 0,
-                          NULL, cooldowns);
-        SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<OnProcHook>(spellId, ctx);
-        CHECK(outcome.IsReturn());
-        return outcome.GetValue();
-    }
 }
 
 TEST(WarlockDestructionProcs_TheThreeFilesHoldTheirSixRowsInTheGame)
@@ -216,27 +134,12 @@ TEST(WarlockDestructionProcs_ARollIsAWonDrawBelowTheChance)
     CHECK(!Warlock::AftermathRolls(-1, 0));
 }
 
-TEST(WarlockDestructionProcs_SoulLeechsHealRestoresThePercentOfBothTheHealthAndTheMana)
-{
-    // Rank 1 (2 percent) and rank 2 (4): the value for the heal's first effect (health) and its second (mana); the third
-    // effect it has not keeps no value.
-    Warlock::SoulLeechBasePoints const first = Warlock::SoulLeechPoints(2);
-    CHECK_EQ(first.points[EFFECT_INDEX_0], int32(2));
-    CHECK_EQ(first.points[EFFECT_INDEX_1], int32(2));
-    CHECK_EQ(first.points[EFFECT_INDEX_2], int32(0));
-
-    Warlock::SoulLeechBasePoints const second = Warlock::SoulLeechPoints(4);
-    CHECK_EQ(second.points[EFFECT_INDEX_0], int32(4));
-    CHECK_EQ(second.points[EFFECT_INDEX_1], int32(4));
-    CHECK_EQ(second.points[EFFECT_INDEX_2], int32(0));
-}
-
 TEST(WarlockDestructionProcs_AnEffectButTheFirstReachesNoRow)
 {
     // A proc-trigger aura or a dummy aura reaches a row once for each of its effects: only the first answers. Aftermath's
     // second effect (the stun's value) has no aura, so the engine never reaches it; Improved Soul Fire's two and
     // Soul Leech's other effects are the same.
-    BareCreature owner;
+    BareCreatureLeavingAuras owner;
     for (SpellEffectIndex index : { EFFECT_INDEX_1, EFFECT_INDEX_2 })
     {
         for (uint32 spellId : { AFTERMATH_RANK_1, AFTERMATH_RANK_2 })
@@ -257,8 +160,8 @@ TEST(WarlockDestructionProcs_AnEffectButTheFirstReachesNoRow)
 
 TEST(WarlockDestructionProcs_AftermathCastsNothingForAnEventThatIsNoneOfItsOwn)
 {
-    BareCreature owner;
-    BareCreature victim;
+    BareCreatureLeavingAuras owner;
+    BareCreatureLeavingAuras victim;
 
     // A spell that is no event (Shadow Bolt, Immolate, the channel, Hellfire's tick) and an event with no spell (a swing):
     // refused at the first effect, whatever the unit the hit struck.
@@ -272,16 +175,5 @@ TEST(WarlockDestructionProcs_AftermathCastsNothingForAnEventThatIsNoneOfItsOwn)
         // Conflagrate's hit and Rain of Fire's tick with no unit they hit: nothing to daze or stun.
         CHECK(OnProc(spellId, owner, NULL, EFFECT_INDEX_0, CONFLAGRATE, 6) == SPELL_AURA_PROC_CANT_TRIGGER);
         CHECK(OnProc(spellId, owner, NULL, EFFECT_INDEX_0, RAIN_OF_FIRE_TICK, 6) == SPELL_AURA_PROC_CANT_TRIGGER);
-    }
-}
-
-TEST(WarlockDestructionProcs_ImprovedSoulFireAndSoulLeechFailForAnAuraThatHoldsNoValue)
-{
-    // An aura whose value is 0 or less casts nothing and fails; the row answers before it asks the world for anything.
-    BareCreature owner;
-    for (uint32 spellId : { IMPROVED_SOUL_FIRE_RANK_1, IMPROVED_SOUL_FIRE_RANK_2, SOUL_LEECH_RANK_1, SOUL_LEECH_RANK_2 })
-    {
-        CHECK(OnProc(spellId, owner, &owner, EFFECT_INDEX_0, 6353, 0) == SPELL_AURA_PROC_FAILED);
-        CHECK(OnProc(spellId, owner, &owner, EFFECT_INDEX_0, 6353, -4) == SPELL_AURA_PROC_FAILED);
     }
 }

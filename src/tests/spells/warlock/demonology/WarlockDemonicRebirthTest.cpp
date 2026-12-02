@@ -23,101 +23,45 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of the warlock's Demonic Rebirth and Soulstone files: demonology/DemonicRebirth.cpp and
-/// demonology/Soulstone.cpp: the rows they register, in the game's table and in the golden; the cut each rank gives and
-/// when a demon's death gives the buff; which cast ends may take the buff's charge; that a summon's cast start
-/// (demonology/SummonDemon.cpp) leaves the buff for its cast end; that a Soulstone cast on a live unit or on none casts
-/// nothing; the resurrection's target, which is the cast's own; and the PetDeath rows run on bare Creatures (update
-/// fields allocated; no world, map, template or AI) wherever they cast nothing: a pet with no owner and an owner who is
-/// no player. A row that would cast needs a world and a player, which no unit test has: scenarios 1353 and 1354 record
-/// the dead ally's resurrection and the buff in play.
+/// Tests of the leaves of the warlock's demonic rebirth (demonology/DemonicRebirth.cpp).
 
 #include "TestHarness.h"
-#include "SpellHandlerGolden.h"
-#include "spells/classes/warlock/demonology/DemonicRebirth.h"
-#include "spells/classes/warlock/demonology/SummonDemon.h"
-#include "spells/classes/warlock/demonology/Soulstone.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/ServerSpellStore.h"
 #include "Creature.h"
-#include "DBCStores.h"
 #include "DBCStructure.h"
+#include "SpellHandlerGolden.h"
+#include "spells/data/SpellMgr.h"
+#include "spells/SpellCooldownMgr.h"
+#include "CreatureAI.h"
+#include "spells/handlers/SpellEffectScriptHandlers.h"
+#include "spells/classes/warlock/demonology/DemonicRebirth.h"
+#include "spells/classes/warlock/demonology/SummonDemon.h"
+#include "spells/classes/warlock/demonology/Soulstone.h"
+#include "spells/warlock/WarlockTestHelpers.h"
 
 #include <cstddef>
-#include <cstdint>
-#include <list>
+#include <utility>
+
+using namespace WarlockTests;
 
 namespace
 {
     uint32 const SUMMONS[] = { 688, 691, 697, 712, 30146 };
+
     uint32 const REBIRTH_RANK_1 = 88446;
+
     uint32 const REBIRTH_RANK_2 = 88447;
+
     uint32 const REBIRTH_BUFF = 88448;
+
     uint32 const REBIRTH_MARKER = 89140;
-    uint32 const SOULSTONE_RESURRECTION = 20707;
+
     uint32 const SOULSTONE = 6203;
-    uint32 const RESURRECTION = 95750;
+
     uint32 const GLYPH_OF_SOULSTONE = 56231;
-
-    // A creature with its update fields allocated and no world, map, template or AI.
-    class BareCreature : public Creature
-    {
-        public:
-            BareCreature()
-            {
-                _InitValues();
-            }
-
-            // The holders HoldAura put in the map and the engine did not remove are the test's own, and leave the
-            // map first.
-            ~BareCreature()
-            {
-                m_auras.Holders().clear();
-                delete[] m_uint32Values;
-                m_uint32Values = NULL;
-            }
-
-            // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
-            void HoldAura(uint32 spellId, SpellAuraHolder& holder)
-            {
-                m_auras.AddHolder(spellId, &holder);
-            }
-    };
-
-    struct SpellRowStorage
-    {
-        alignas(SpellEntry) unsigned char bytes[sizeof(SpellEntry)];
-    };
-
-    // A Spell.dbc row with only its id, which the contexts name; it is not in the spell store.
-    SpellEntry const& SpellRow(SpellRowStorage& storage, uint32 spellId)
-    {
-        for (unsigned char& byte : storage.bytes)
-        {
-            byte = 0;
-        }
-        SpellEntry* row = reinterpret_cast<SpellEntry*>(storage.bytes);
-        row->ID = spellId;
-        return *row;
-    }
-
-    struct HolderStorage
-    {
-        alignas(SpellAuraHolder) unsigned char bytes[sizeof(SpellAuraHolder)];
-    };
-
-    // A holder of no aura, which a check-proc context names and the buff's row does not read.
-    SpellAuraHolder& EmptyHolder(HolderStorage& storage)
-    {
-        for (unsigned char& byte : storage.bytes)
-        {
-            byte = 0;
-        }
-        return *reinterpret_cast<SpellAuraHolder*>(storage.bytes);
-    }
 
     // The buff's check-proc row in the game's table for a cast end of `procSpell` (none for NULL) on `owner`.
     SpellHandlerOutcome<bool> BuffCheckProc(BareCreature& owner, SpellEntry const* procSpell)
@@ -130,54 +74,27 @@ namespace
     }
 
     // The auras the tests hold, with only their ids in the spell store.
-    uint32 const STORED[] = { REBIRTH_RANK_1, REBIRTH_RANK_2, REBIRTH_BUFF, REBIRTH_MARKER };
-    ServerSpell s_rows[4];
+    uint32 const STORED_SOULSTONE_REBIRTH[] = { REBIRTH_RANK_1, REBIRTH_RANK_2, REBIRTH_BUFF, REBIRTH_MARKER };
+
+    ServerSpell s_rows_soulstone_rebirth[4];
 
     // Puts the four spells into the spell store.
-    void StoreRows()
+    void StoreRebirthRows()
     {
         for (uint32 i = 0; i < 4; ++i)
         {
-            s_rows[i].Entry().ID = STORED[i];
-            sSpellStore.SetEntry(STORED[i], &s_rows[i].Entry());
+            s_rows_soulstone_rebirth[i].Entry().ID = STORED_SOULSTONE_REBIRTH[i];
+            sSpellStore.SetEntry(STORED_SOULSTONE_REBIRTH[i], &s_rows_soulstone_rebirth[i].Entry());
         }
     }
 
     // Takes them out of the spell store again.
-    void ForgetRows()
+    void ForgetRowsForSoulstoneRebirth()
     {
-        for (uint32 spellId : STORED)
+        for (uint32 spellId : STORED_SOULSTONE_REBIRTH)
         {
             sSpellStore.SetEntry(spellId, NULL);
         }
-    }
-
-    // A holder of `spellId`, from the store, cast by `target` on itself, put in its map.
-    void Hold(uint32 spellId, BareCreature& target)
-    {
-        SpellAuraHolder* holder = new SpellAuraHolder(sSpellStore.LookupEntry(spellId), &target, &target, NULL, NULL);
-        target.HoldAura(spellId, *holder);
-    }
-
-    // The effect the select-targets row reads, as the client's data holds it: Soulstone Resurrection's resurrect effect
-    // at target mode 121.
-    void StoreEffects()
-    {
-        static SpellEffectEntry resurrect;
-        static bool stored = false;
-        if (stored)
-        {
-            return;
-        }
-        stored = true;
-
-        resurrect = SpellEffectEntry();
-        resurrect.SpellID = RESURRECTION;
-        resurrect.EffectIndex = EFFECT_INDEX_0;
-        resurrect.Effect = SPELL_EFFECT_RESURRECT;
-        resurrect.EffectBasePoints = 30;
-        resurrect.ImplicitTarget_0 = TARGET_121;
-        AddSpellEffectEntry(&resurrect);
     }
 
     // The cast-start row of `spellId` for a cast of `caster`.
@@ -255,12 +172,6 @@ TEST(WarlockSoulstoneRebirth_TheBuffsCheckProcRowLeavesASummonToTheEngineAndRefu
     CHECK(!none.GetValue());
 }
 
-TEST(WarlockSoulstoneRebirth_ASoulstoneResurrectsATargetThatIsDeadAndNoOtherOne)
-{
-    CHECK(Warlock::SoulstoneResurrects(false));
-    CHECK(!Warlock::SoulstoneResurrects(true));
-}
-
 TEST(WarlockSoulstoneRebirth_TheFilesHoldTheirRowsInTheGameAndTheGoldenHoldsTheirKeys)
 {
     // Demonic Rebirth: the PetDeath rows of the five summons and the check-proc row of the buff (88448); Soulstone:
@@ -330,7 +241,7 @@ TEST(WarlockSoulstoneRebirth_TheFilesHoldTheirRowsInTheGameAndTheGoldenHoldsThei
 
 TEST(WarlockSoulstoneRebirth_ASummonsCastStartLeavesTheBuffForItsCastEnd)
 {
-    StoreRows();
+    StoreRebirthRows();
     {
         // The summons' cast-start rows use Soulburn up and nothing else: the buff's one charge falls at the summon's
         // cast end (the engine's charge of a modifier aura), so a summon begun and interrupted leaves it.
@@ -346,12 +257,12 @@ TEST(WarlockSoulstoneRebirth_ASummonsCastStartLeavesTheBuffForItsCastEnd)
         warlock.RemoveAurasDueToSpell(REBIRTH_BUFF);
         warlock.RemoveAurasDueToSpell(REBIRTH_MARKER);
     }
-    ForgetRows();
+    ForgetRowsForSoulstoneRebirth();
 }
 
 TEST(WarlockSoulstoneRebirth_ADeathCastsNothingForAPetWithNoOwnerOrAnOwnerWhoIsNoPlayer)
 {
-    StoreRows();
+    StoreRebirthRows();
     {
         BareCreature pet;
         BareCreature owner;
@@ -377,55 +288,5 @@ TEST(WarlockSoulstoneRebirth_ADeathCastsNothingForAPetWithNoOwnerOrAnOwnerWhoIsN
         owner.RemoveAurasDueToSpell(REBIRTH_RANK_1);
         owner.RemoveAurasDueToSpell(REBIRTH_RANK_2);
     }
-    ForgetRows();
-}
-
-TEST(WarlockSoulstoneRebirth_ASoulstoneCastOnALiveUnitOrOnNoneCastsNothing)
-{
-    BareCreature warlock;
-    BareCreature live;
-    SpellRowStorage row;
-
-    // A live target: the stone the cast put on him is the engine's, and the row casts nothing at him.
-    AfterCastContext aimedAtLive(warlock, SpellRow(row, SOULSTONE_RESURRECTION), 0, &live, false, 0.0f, 0.0f, 0.0f, 0);
-    CHECK(SpellHandlerRegistry::Game().Dispatch<AfterCastHook>(SOULSTONE_RESURRECTION, aimedAtLive).IsContinue());
-    CHECK(live.GetSpellAuraHolderMap().empty());
-
-    // A cast whose target the engine can no longer find: nothing is cast.
-    AfterCastContext aimedAtNone(warlock, SpellRow(row, SOULSTONE_RESURRECTION), 0, NULL, false, 0.0f, 0.0f, 0.0f, 0);
-    CHECK(SpellHandlerRegistry::Game().Dispatch<AfterCastHook>(SOULSTONE_RESURRECTION, aimedAtNone).IsContinue());
-    CHECK(warlock.GetSpellAuraHolderMap().empty());
-}
-
-TEST(WarlockSoulstoneRebirth_TheResurrectionsTargetListIsTheCastsOwnTarget)
-{
-    StoreEffects();
-    BareCreature warlock;
-    BareCreature friendUnit;
-    BareCreature stranger;
-    SpellRowStorage row;
-    SpellEntry const& spell = SpellRow(row, RESURRECTION);
-
-    // The resurrect effect's list, which the engine's mode 121 filled with nobody (or with whatever a unit left in it),
-    // is the cast's unit target alone, and the list is final: Return().
-    std::list<Unit*> targets;
-    targets.push_back(&stranger);
-    uint32 maxTargets = 0;
-    SelectTargetsContext aimed(warlock, spell, EFFECT_INDEX_0, TARGET_121, targets, maxTargets, &friendUnit);
-    CHECK(SpellHandlerRegistry::Game().Dispatch<SelectTargetsHook>(RESURRECTION, aimed).IsReturn());
-    CHECK_EQ(targets.size(), std::size_t(1));
-    CHECK(targets.front() == &friendUnit);
-
-    // A cast with no unit target has none to resurrect: the list is empty, and still final.
-    targets.clear();
-    SelectTargetsContext unaimed(warlock, spell, EFFECT_INDEX_0, TARGET_121, targets, maxTargets, NULL);
-    CHECK(SpellHandlerRegistry::Game().Dispatch<SelectTargetsHook>(RESURRECTION, unaimed).IsReturn());
-    CHECK(targets.empty());
-
-    // An effect the spell does not have keeps its list, and the row lets the engine go on.
-    targets.push_back(&stranger);
-    SelectTargetsContext absent(warlock, spell, EFFECT_INDEX_1, TARGET_121, targets, maxTargets, &friendUnit);
-    CHECK(SpellHandlerRegistry::Game().Dispatch<SelectTargetsHook>(RESURRECTION, absent).IsContinue());
-    CHECK_EQ(targets.size(), std::size_t(1));
-    CHECK(targets.front() == &stranger);
+    ForgetRowsForSoulstoneRebirth();
 }

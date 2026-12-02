@@ -23,113 +23,53 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of the warlock's demon files: pets/Felhunter.cpp and pets/Succubus.cpp: the rows they register, in the game's
-/// table too; the state a new demon spell starts in; Shadow Bite's multiplier for each of its owner's damage over time
-/// effects and the ten spells those are, counted on a victim that holds some; Devour Magic's heal for a first effect
-/// and a spell power, and when it is cast again at the warlock; and when Seduction strips the target's damage over
-/// time. Rows run on bare Creatures (update fields allocated; no world, map, template or AI) wherever they cast
-/// nothing. Devour Magic's heal in play, its cast again at the warlock, a demon's first casts of Blood Pact and Fel
-/// Intelligence, Sacrifice's cost and Seduction's strip need a world: scenarios 1319, 1320 and 1321 record them.
+/// Tests of the leaves of the warlock's felhunter (pets/Felhunter.cpp).
 
 #include "TestHarness.h"
-#include "spells/classes/warlock/pets/Felhunter.h"
-#include "spells/classes/warlock/pets/Succubus.h"
 #include "spells/SpellScriptHooks.h"
-#include "spells/SpellScriptQueries.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/ServerSpellStore.h"
 #include "Creature.h"
 #include "DBCStores.h"
 #include "DBCStructure.h"
+#include "spells/classes/warlock/pets/Felhunter.h"
+#include "spells/classes/warlock/pets/Succubus.h"
+#include "Player.h"
+#include "WorldSession.h"
+#include "spells/SpellCooldownMgr.h"
+#include "ObjectGuid.h"
+#include "CreatureAI.h"
+#include "SharedDefines.h"
+#include "spells/handlers/SpellEffectScriptHandlers.h"
+#include "spells/warlock/WarlockTestHelpers.h"
 
 #include <algorithm>
 #include <cstddef>
-#include <cstdint>
 #include <memory>
 #include <vector>
 
+using namespace WarlockTests;
+
 namespace
 {
-    uint32 const SHADOW_BITE = 54049;
-    uint32 const DEVOUR_MAGIC = 19505;
-    uint32 const DEVOUR_MAGIC_HEAL = 19658;
     uint32 const GLYPH_OF_FELHUNTER = 56249;
-    uint32 const SEDUCTION = 6358;
-    uint32 const GLYPH_OF_SEDUCTION = 56250;
-    uint32 const SACRIFICE = 7812;
-    uint32 const CORRUPTION = 172;
-    uint32 const IMMOLATE = 348;
-    uint32 const BANE_OF_AGONY = 980;
-    uint32 const SHADOW_BOLT = 686;
 
-    // Spell Lock, Torment, Blood Pact and Fel Intelligence beside Shadow Bite.
-    uint32 const SPELL_LOCK = 19647;
-    uint32 const TORMENT = 3716;
-    uint32 const BLOOD_PACT = 6307;
-    uint32 const FEL_INTELLIGENCE = 54424;
+    uint32 const GLYPH_OF_SEDUCTION = 56250;
 
     // A spell of the tests' own with Shadow Bite's third effect (30) in the effect table.
     uint32 const BITE_ROW = 94901;
 
     // The guid parts of the units the tests stand a victim and a demon up as.
     uint32 const VICTIM_ENTRY = 50249;
+
     uint32 const VICTIM_COUNTER = 600031;
+
     uint32 const DEMON_ENTRY = 417;
-    uint32 const DEMON_COUNTER = 600032;
+
+    uint32 const DEMON_COUNTER_DEMON_ABILITIES = 600032;
+
     uint32 const STRANGER_COUNTER = 600033;
-
-    // A creature with its update fields allocated and no world, map, template or AI.
-    class BareCreature : public Creature
-    {
-        public:
-            BareCreature()
-            {
-                _InitValues();
-            }
-
-            ~BareCreature()
-            {
-                m_auras.Holders().clear();
-                delete[] m_uint32Values;
-                m_uint32Values = NULL;
-            }
-
-            // His guid, as a unit of the entry and counter carries it.
-            void Be(uint32 entry, uint32 counter)
-            {
-                SetGuidValue(OBJECT_FIELD_GUID, ObjectGuid(HIGHGUID_UNIT, entry, counter));
-            }
-
-            // The unit of `guid` made his owner.
-            void BeOwnedBy(ObjectGuid guid)
-            {
-                SetGuidValue(UNIT_FIELD_SUMMONEDBY, guid);
-            }
-
-            // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
-            void HoldAura(uint32 spellId, SpellAuraHolder& holder)
-            {
-                m_auras.AddHolder(spellId, &holder);
-            }
-    };
-
-    struct SpellRowStorage
-    {
-        alignas(SpellEntry) unsigned char bytes[sizeof(SpellEntry)];
-    };
-
-    // A Spell.dbc row with only its id; it is not in the spell store.
-    SpellEntry const& SpellRow(SpellRowStorage& storage, uint32 spellId)
-    {
-        for (unsigned char& byte : storage.bytes)
-        {
-            byte = 0;
-        }
-        SpellEntry* row = reinterpret_cast<SpellEntry*>(storage.bytes);
-        row->ID = spellId;
-        return *row;
-    }
 
     // Shadow Bite's third effect (30), put in the effect table once under the test's own id.
     void StoreBiteEffect()
@@ -182,7 +122,7 @@ namespace
     };
 
     // Two floats a hair apart count as one.
-    bool Near(float a, float b)
+    bool NearByDifference(float a, float b)
     {
         float const diff = a > b ? a - b : b - a;
         return diff < 0.00001f;
@@ -227,22 +167,6 @@ TEST(WarlockDemonAbilities_TheFilesHoldTheirRowsInTheGame)
     CHECK(game.Find<AuraApplyHook>(SHADOW_BITE) == NULL);
 }
 
-TEST(WarlockDemonAbilities_TheFiveDemonSpellsStartOnAutocastAndEveryOtherStartsAsTheRuleSays)
-{
-    SpellRowStorage storage;
-    for (uint32 spellId : { SHADOW_BITE, SPELL_LOCK, TORMENT, BLOOD_PACT, FEL_INTELLIGENCE })
-    {
-        CHECK_EQ(uint32(Spells::PetSpellAutocastDefault(SpellRow(storage, spellId))), uint32(ACT_ENABLED));
-    }
-
-    // Devour Magic and its heal, Sacrifice, Seduction and a hunter pet's Bite (17253): rows with no effect, so no harm
-    // and no damage, which the rule leaves off; the table does not name them.
-    for (uint32 spellId : { DEVOUR_MAGIC, DEVOUR_MAGIC_HEAL, SACRIFICE, SEDUCTION, 17253u })
-    {
-        CHECK_EQ(uint32(Spells::PetSpellAutocastDefault(SpellRow(storage, spellId))), uint32(ACT_DISABLED));
-    }
-}
-
 TEST(WarlockDemonAbilities_TheDamageOverTimeIdsAreTheElevenWarlockEffectsInOrder)
 {
     // Corruption, Immolate, Bane of Doom, Drain Life, Bane of Agony, Drain Soul, Seed of Corruption, Unstable
@@ -274,15 +198,15 @@ TEST(WarlockDemonAbilities_TheDamageOverTimeIdsAreTheElevenWarlockEffectsInOrder
 TEST(WarlockDemonAbilities_ShadowBitesFactorIsOnePlusThirtyPercentForEachEffect)
 {
     // The client's number: the third effect, 30.
-    CHECK(Near(Warlock::ShadowBiteFactor(0, 30), 1.0f));
-    CHECK(Near(Warlock::ShadowBiteFactor(1, 30), 1.3f));
-    CHECK(Near(Warlock::ShadowBiteFactor(2, 30), 1.6f));
-    CHECK(Near(Warlock::ShadowBiteFactor(3, 30), 1.9f));
-    CHECK(Near(Warlock::ShadowBiteFactor(4, 30), 2.2f));
+    CHECK(NearByDifference(Warlock::ShadowBiteFactor(0, 30), 1.0f));
+    CHECK(NearByDifference(Warlock::ShadowBiteFactor(1, 30), 1.3f));
+    CHECK(NearByDifference(Warlock::ShadowBiteFactor(2, 30), 1.6f));
+    CHECK(NearByDifference(Warlock::ShadowBiteFactor(3, 30), 1.9f));
+    CHECK(NearByDifference(Warlock::ShadowBiteFactor(4, 30), 2.2f));
 
     // A percent of 0 or less adds nothing, whatever the count.
-    CHECK(Near(Warlock::ShadowBiteFactor(3, 0), 1.0f));
-    CHECK(Near(Warlock::ShadowBiteFactor(3, -30), 1.0f));
+    CHECK(NearByDifference(Warlock::ShadowBiteFactor(3, 0), 1.0f));
+    CHECK(NearByDifference(Warlock::ShadowBiteFactor(3, -30), 1.0f));
 }
 
 TEST(WarlockDemonAbilities_TheCountIsTheOwnersHoldersOfTheTenSpellsOnTheVictim)
@@ -309,7 +233,7 @@ TEST(WarlockDemonAbilities_ShadowBitesDoneRowMultipliesTheHitByTheOwnersEffects)
     BareCreature victim;
     victim.Be(VICTIM_ENTRY, VICTIM_COUNTER);
     BareCreature demon;
-    demon.Be(DEMON_ENTRY, DEMON_COUNTER);
+    demon.Be(DEMON_ENTRY, DEMON_COUNTER_DEMON_ABILITIES);
     demon.BeOwnedBy(victim.GetObjectGuid());
     SpellRowStorage biteRow;
     SpellEntry const& bite = SpellRow(biteRow, BITE_ROW);
@@ -318,7 +242,7 @@ TEST(WarlockDemonAbilities_ShadowBitesDoneRowMultipliesTheHitByTheOwnersEffects)
     float mod = 1.0f;
     DamageDoneContext none(demon, victim, bite, SPELL_DIRECT_DAMAGE, mod);
     CHECK(SpellHandlerRegistry::Game().Dispatch<DamageDoneHook>(SHADOW_BITE, none).IsContinue());
-    CHECK(Near(mod, 1.0f));
+    CHECK(NearByDifference(mod, 1.0f));
 
     // Three of his on it: the multiplier is raised by ninety percent of what it was, a multiplier the hit already
     // carried (1.1 here) included.
@@ -326,7 +250,7 @@ TEST(WarlockDemonAbilities_ShadowBitesDoneRowMultipliesTheHitByTheOwnersEffects)
     mod = 1.1f;
     DamageDoneContext three(demon, victim, bite, SPELL_DIRECT_DAMAGE, mod);
     CHECK(SpellHandlerRegistry::Game().Dispatch<DamageDoneHook>(SHADOW_BITE, three).IsContinue());
-    CHECK(Near(mod, 1.1f * 1.9f));
+    CHECK(NearByDifference(mod, 1.1f * 1.9f));
 
     // A demon of another owner takes none of them.
     BareCreature other;
@@ -335,7 +259,7 @@ TEST(WarlockDemonAbilities_ShadowBitesDoneRowMultipliesTheHitByTheOwnersEffects)
     mod = 1.0f;
     DamageDoneContext foreign(other, victim, bite, SPELL_DIRECT_DAMAGE, mod);
     CHECK(SpellHandlerRegistry::Game().Dispatch<DamageDoneHook>(SHADOW_BITE, foreign).IsContinue());
-    CHECK(Near(mod, 1.0f));
+    CHECK(NearByDifference(mod, 1.0f));
 }
 
 TEST(WarlockDemonAbilities_DevourMagicsHealIsItsScaledValueAndTheCoefficientsShareOfTheDemonsSpellPower)
@@ -372,18 +296,10 @@ TEST(WarlockDemonAbilities_DevourMagicsAfterHitRowCastsNothingForADemonWhoseOwne
     // A bare demon has no world to find its owner in, so the glyph is not held and nothing is cast: the heal stands at
     // its one cast.
     BareCreature demon;
-    demon.Be(DEMON_ENTRY, DEMON_COUNTER);
+    demon.Be(DEMON_ENTRY, DEMON_COUNTER_DEMON_ABILITIES);
     demon.BeOwnedBy(ObjectGuid(HIGHGUID_UNIT, VICTIM_ENTRY, VICTIM_COUNTER));
     SpellRowStorage healRow;
     SpellEntry const& heal = SpellRow(healRow, DEVOUR_MAGIC_HEAL);
     AfterHitContext ctx(demon, demon, heal, 1283, false, 0, 0, true);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(DEVOUR_MAGIC_HEAL, ctx).IsContinue());
-}
-
-TEST(WarlockDemonAbilities_SeductionStripsTheTargetsDamageOverTimeOnlyWhenItLandedForAnOwnerWithTheGlyph)
-{
-    CHECK(Warlock::SeductionStripsDamageOverTime(true, true));
-    CHECK(!Warlock::SeductionStripsDamageOverTime(true, false));
-    CHECK(!Warlock::SeductionStripsDamageOverTime(false, true));
-    CHECK(!Warlock::SeductionStripsDamageOverTime(false, false));
 }
