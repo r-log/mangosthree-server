@@ -36,7 +36,7 @@
 /**
  * @file ScenariosWarlockImprovedSoulFire.cpp
  * @brief Improved Soul Fire's and Soul Leech's scenario: their second ranks (18120 and 30295) on a Destruction
- * warlock. Order 1363.
+ * warlock. Orders 1363 and 1381 (the first rank's chance).
  */
 
 namespace Harness
@@ -194,10 +194,159 @@ namespace Harness
                 return amounts;
             }
         };
+
+        /**
+         * S1381 `warlock-improved-soul-fire-rank-1`: Improved Soul Fire's first rank (18119: a dummy aura of 4 percent whose aura
+         * options give a proc chance of 50: `spell_info.py 18119`), put on a level 85 Destruction warlock by call (the warlock as
+         * its caster; not taught), whose Soul Fire (6353) is cast sixteen times at the Camel six yards ahead, each cast short
+         * by Emberstorm's second rank (17955, a flat -1000 ms) and Decimation's buff (63167, a percent of -40: 1400 ms with
+         * both, as 1379 reads), both put on him by call afresh before each cast. His mana is set to its maximum before each
+         * cast, which is the cast handler's (CastAsHandler), and the buff (85383) is taken off him before each cast, so that
+         * each hit is read for the buff it alone gives. Steps, each a wait whose act is named:
+         *  1. to 16. at 0.3 s and every 2.3 s: the buff left by the cast before read, then its holder taken off, the Camel's
+         *     health set to its maximum (it would die by the 14th hit of about 6,000 each), then Soul Fire;
+         *  17. at 37.1 s: the buff left by the sixteenth cast read; the step marks the end.
+         *
+         * `isf1`: `isf1=chance=<effective chance>,procs=<casts after which the buff stands>/<casts>,buff=<the amounts of the buffs read joined by +>/<its
+         * whole duration in ms>`. OK when the procs lie from 2 to 14 of the 16 casts (the chance is 50 percent: a roll that
+         * never or always won would lie outside the band with a chance of about 0.05 percent), each buff holds the talent's 4
+         * percent and the whole 20,000 ms of 85383, Soul Fire landed each time, and the effective chance read (the proc row's own chance or else
+         * the spell's) is exactly 50 (`chance=`; the band alone would also accept 25 or 75 percent). Rank 2 (18120, a chance of 100) is
+         * 1363's. The master reads the same world row: the line proves the roll on both trees.
+         */
+        class WarlockImprovedSoulFireRank1 : public WarlockProofScenario
+        {
+        public:
+            WarlockImprovedSoulFireRank1() : WarlockProofScenario("warlock-improved-soul-fire-rank-1", 1381, "isf1") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kSoulFire }; }
+
+            void AfterStage(Player& p) override
+            {
+                WarlockProofScenario::AfterStage(p);
+                PutAura(&p, kRank1, &p);
+                PutAura(&p, kEmberstorm, &p);
+                m_rec.Note("his Improved Soul Fire rank 1 (" + U(kRank1) + ") put on him by call: " + HolderOf(&p, kRank1) + "; Emberstorm rank 2 (" + U(kEmberstorm) +
+                           "): " + HolderOf(&p, kEmberstorm));
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps;
+                for (uint32 k = 0; k < kCasts; ++k)
+                {
+                    steps.push_back(Wait(kCastMs));
+                }
+                steps.push_back(Wait(kEndMs));
+                return steps;
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return PrintsAnd(PrintsWith({ kSoulFire, kImprovedSoulFire, kSoulFireBuff }), Extra());
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == 0)
+                {
+                    SpellProcEventEntry const* event = sSpellMgr.GetSpellProcEvent(kRank1);
+                    SpellEntry const* rank = sSpellStore.LookupEntry(kRank1);
+                    reads["chance"] = (event && event->customChance) ? int64(event->customChance) : int64(rank ? rank->GetProcChance() : 0);
+                    m_rec.Note("the effective proc chance of " + U(kRank1) + ": " + std::to_string(reads["chance"]));
+                }
+                if (k > 0)
+                {
+                    ReadHolder(reads, p, kSoulFireBuff, p->GetObjectGuid(), "before");
+                    m_rec.Note("the buff after cast " + U(k) + ": " + std::string(reads["before.held"] ? "held" : "not held") + ", amount " +
+                               std::to_string(reads["before.amount"]) + ", whole " + std::to_string(reads["before.whole"]) + " ms");
+                }
+                if (k == kCasts)
+                {
+                    return;
+                }
+                p->RemoveAurasDueToSpell(kSoulFireBuff);
+                p->RemoveAurasDueToSpell(kDecimation);
+                PutAura(p, kDecimation, p);
+                camel->SetHealth(camel->GetMaxHealth());
+                reads["cast"] = Cast(p, kSoulFire, camel, k);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1 && Kept(st, k, "read") == 1;
+                }
+                uint32 procs = 0;
+                bool buffs = true;
+                std::string amounts;
+                int64 whole = -1;
+                for (uint32 k = 0; k < kCasts; ++k)
+                {
+                    ran = ran && Kept(st, k, "cast") == int64(kSoulFire) && HitAmounts(k, kSoulFire).size() == 1;
+                    if (Kept(st, k + 1, "before.held") == 1)
+                    {
+                        ++procs;
+                        buffs = buffs && Kept(st, k + 1, "before.amount") == kRank1Percent && Kept(st, k + 1, "before.whole") == kBuffMs;
+                        amounts += (amounts.empty() ? "" : "+") + std::to_string(Kept(st, k + 1, "before.amount"));
+                        whole = Kept(st, k + 1, "before.whole");
+                    }
+                }
+                bool const ok = ran && buffs && Kept(st, 0, "chance") == 50 && procs >= kProcsLow && procs <= kProcsHigh;
+                std::string const value = "isf1=chance=" + std::to_string(Kept(st, 0, "chance")) + ",procs=" + U(procs) + "/" + U(kCasts) + ",buff=" + (amounts.empty() ? std::string("none") : amounts) + "/" + std::to_string(whole);
+                std::string const detail =
+                    "with Improved Soul Fire's first rank (" + U(kRank1) + ", a chance of 50 percent) Soul Fire's hit (" + U(kSoulFire) + ") puts the buff (" + U(kSoulFireBuff) +
+                    ") on him after about half of sixteen casts, from 2 to 14 (the effective chance is 50), each with the talent's 4 percent for 20000 ms";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kRank1 = 18119;             ///< Improved Soul Fire rank 1: 4 percent at a proc chance of 50
+            static constexpr uint32 kEmberstorm = 17955;        ///< rank 2: -1000 ms on Soul Fire
+            static constexpr uint32 kDecimation = 63167;        ///< Decimation rank 2's buff: -40 percent on Soul Fire's casting time, 10,000 ms
+            static constexpr int64 kRank1Percent = 4;          ///< 18119's first effect
+            static constexpr uint32 kCasts = 16;
+            static constexpr uint32 kProcsLow = 2;
+            static constexpr uint32 kProcsHigh = 14;
+            static constexpr uint32 kCastMs = 2300;             ///< a cast of 1.4 s, a flight of 0.3 s and the margin
+            static constexpr uint32 kEndMs = 500;
+            static constexpr size_t kSteps = kCasts + 1;
+
+            static std::vector<SpellPrint> Extra()
+            {
+                return {
+                    // 18119: 72 fields, fnv 6518167d
+                    { 18119, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 36592571606106980 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.EffectBasePoints", 80 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.EffectBasePoints", 15 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectIndex", 2 } } },
+                    // 17955: 49 fields, fnv 85fdb5f7
+                    { 17955, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", -1000 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 549755813888 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 107 }, { "eff2.EffectBasePoints", -250 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 10 }, { "eff2.EffectSpellClassMask.Flags", 274877906944 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+                    // 63167: 49 fields, fnv 6dbd521f
+                    { 63167, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", -40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 549755813888 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 256 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 549755813888 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                };
+            }
+        };
     }
 
     void RegisterWarlockImprovedSoulFireScenarios(Runner& r)
     {
         r.Register(new WarlockImprovedSoulFireSoulLeech());
+        r.Register(new WarlockImprovedSoulFireRank1());
     }
 }

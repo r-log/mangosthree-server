@@ -36,7 +36,7 @@
 /**
  * @file ScenariosWarlockAftermath.cpp
  * @brief Aftermath's scenario: its second rank (85114) on a Destruction warlock, the daze and the stun it rolls at
- * two Camels. Order 1362.
+ * two Camels. Orders 1362 and 1384 (the daze and the stun together).
  */
 
 namespace Harness
@@ -229,10 +229,134 @@ namespace Harness
                 m_rec.Note(buf);
             }
         };
+
+        /**
+         * S1384 `warlock-aftermath-daze-and-stun`: Aftermath's daze (18118, 5,000 ms) and stun (85387, 2,000 ms) on one target
+         * together, each with its own time. A level 85 Destruction warlock with Aftermath's second rank (85114, as 1362 puts
+         * it) casts Immolate and Conflagrate at the Camel six yards ahead, whose hit dazes it; the Camel takes him as its
+         * victim (so that the stun's end sends it after him and not home, where it would evade and lose its auras), and the
+         * stun is cast at it by call as the talent's proc casts it (`Aftermath.cpp`: a triggered cast of 85387 at the unit the
+         * Rain of Fire tick hit; the proc rolls 12 percent a tick and a target, which a scenario cannot wait for). His mana is
+         * set to its maximum before each cast, which is the cast handler's (CastAsHandler). Steps, each a wait whose act is
+         * named:
+         *  1. at 0.3 s: Immolate at the Camel, a cast of 1.9 s; the step lasts 4.5 s;
+         *  2. at 4.8 s: Conflagrate, an instant cast, whose hit procs the daze; the step's read, 0.3 s later, finds the daze;
+         *     the step lasts 1.0 s;
+         *  3. at 5.8 s: the Camel takes him as its victim, then the stun is cast at it; the step's read finds both held; 3.0 s;
+         *  4. at 8.8 s: the daze and the stun read again (the stun's 2 s have run out, the daze's 5 s have not); 2.0 s;
+         *  5. at 10.8 s: the step marks the end.
+         *
+         * `aftermath2`: `aftermath2=daze=<1 when held>/<its whole duration ms>,stun=<1 when held>/<its whole duration ms>,
+         * together=<1 when both stood at step 3's read>,later=daze:<held>,stun:<held>`. OK at `daze=1/5000,stun=1/2000,
+         * together=1,later=daze:1,stun:0`: each holder keeps its own whole time (the data's 5,000 and 2,000 ms), neither takes
+         * the other off when it lands (the equal-icon no-stack rule's keyed exception for Aftermath's two auras, `SpellMgr.cpp`,
+         * W7 #942) and the stun's end leaves the daze. The master reads the same rule: the line is the same on both trees.
+         */
+        class WarlockAftermathTogether : public WarlockProofScenario
+        {
+        public:
+            WarlockAftermathTogether() : WarlockProofScenario("warlock-aftermath-daze-and-stun", 1384, "aftermath2") {}
+
+        protected:
+            std::vector<uint32> PassiveTalents() const override { return { kAftermath }; }
+            std::vector<uint32> Spells() const override { return { kImmolate, kConflagrate, kAftermath }; }
+            bool TakesDamage() const override { return true; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kImmolateMs), Wait(kConflagrateMs), Wait(kStunMs), Wait(kLaterMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return PrintsWith({ kImmolate, kConflagrate, kAftermath, kDaze, kStun });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                ObjectGuid const own = p->GetObjectGuid();
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    if (k == 1 || k == 2)
+                    {
+                        ReadHolder(reads, camel, kDaze, own, "d");
+                        ReadHolder(reads, camel, kStun, own, "s");
+                        m_rec.Note("the Camel's daze: " + std::string(reads["d.held"] ? "held" : "not held") + ", whole " + std::to_string(reads["d.whole"]) +
+                                   " ms; its stun: " + (reads["s.held"] ? "held" : "not held") + ", whole " + std::to_string(reads["s.whole"]) + " ms");
+                    }
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == 0)
+                {
+                    reads["cast"] = Cast(p, kImmolate, camel, k);
+                }
+                else if (k == 1)
+                {
+                    reads["cast"] = Cast(p, kConflagrate, camel, k);
+                }
+                else if (k == 2)
+                {
+                    reads["victim"] = camel->Attack(p, false) ? 1 : 0;
+                    m_rec.Note(std::string("the Camel takes him as its victim: ") + (reads["victim"] ? "it does" : "refused"));
+                    p->CastSpell(camel, kStun, true);
+                    m_rec.Note("the stun (" + U(kStun) + ") cast at the Camel by call");
+                }
+                else if (k == 3)
+                {
+                    ReadHolder(reads, camel, kDaze, own, "ld");
+                    ReadHolder(reads, camel, kStun, own, "ls");
+                    m_rec.Note("later the Camel's daze: " + std::string(reads["ld.held"] ? "held" : "not held") + ", " + std::to_string(reads["ld.left"]) +
+                               " ms left; its stun: " + (reads["ls.held"] ? "held" : "not held"));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1 && Kept(st, k, "read") == 1;
+                }
+                ran = ran && Kept(st, 0, "cast") == int64(kImmolate) && Kept(st, 1, "cast") == int64(kConflagrate) && Kept(st, 2, "victim") == 1;
+                int64 const dazeHeld = Kept(st, 2, "d.held"), dazeWhole = Kept(st, 2, "d.whole");
+                int64 const stunHeld = Kept(st, 2, "s.held"), stunWhole = Kept(st, 2, "s.whole");
+                int64 const together = dazeHeld == 1 && stunHeld == 1 ? 1 : 0;
+                int64 const laterDaze = Kept(st, 3, "ld.held"), laterStun = Kept(st, 3, "ls.held");
+                bool const ok = ran && Kept(st, 1, "d.held") == 1 && together == 1 && dazeWhole == kDazeMs && stunWhole == kStunWholeMs && laterDaze == 1 && laterStun == 0;
+                std::string const value = "aftermath2=daze=" + std::to_string(dazeHeld) + "/" + std::to_string(dazeWhole) + ",stun=" + std::to_string(stunHeld) + "/" +
+                                          std::to_string(stunWhole) + ",together=" + std::to_string(together) + ",later=daze:" + std::to_string(laterDaze) + ",stun:" +
+                                          std::to_string(laterStun);
+                std::string const detail =
+                    "the daze (" + U(kDaze) + ", 5000 ms) Conflagrate's hit gives and the stun (" + U(kStun) + ", 2000 ms) cast beside it both stand on the Camel, each with its "
+                    "own whole time, and when the stun has run out the daze is still there";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr int64 kStunWholeMs = 2000;         ///< 85387's duration
+            static constexpr uint32 kImmolateMs = 4500;         ///< a cast of 1.9 s, on the Camel at about 2.2 s
+            static constexpr uint32 kConflagrateMs = 1000;
+            static constexpr uint32 kStunMs = 3000;
+            static constexpr uint32 kLaterMs = 2000;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr size_t kSteps = 5;
+        };
     }
 
     void RegisterWarlockAftermathScenarios(Runner& r)
     {
         r.Register(new WarlockAftermath());
+        r.Register(new WarlockAftermathTogether());
     }
 }

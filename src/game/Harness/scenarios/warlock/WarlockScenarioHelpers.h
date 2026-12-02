@@ -2867,6 +2867,149 @@ namespace Harness
                 return prints;
             }
         };
+
+        /**
+         * What the proof scenarios of the Destruction and haste live-check items share, on WarlockDestructionProcsScenario's
+         * staged Destruction warlock (Bane, Fiery Apocalypse 10 and Cataclysm 25, 3000 spell power, Precision, no crit):
+         * his cast of a spell as the cast handler takes it with his mana at its maximum (Cast), the cast time his client was
+         * sent for step k (CastTime: the SMSG_SPELL_START's casttime), a wait at a Camel (WaitAt), the prints of the base and
+         * of a scenario's own table put together (PrintsAnd), and a read printed as a number (Num).
+         */
+        class WarlockProofScenario : public WarlockDestructionProcsScenario
+        {
+        public:
+            WarlockProofScenario(char const* name, int order, char const* ownCategory)
+                : WarlockDestructionProcsScenario(name, order, ownCategory) {}
+
+        protected:
+            /// His cast of `spell` at `target` as the cast handler takes it (CastAsHandler), his mana set to its maximum
+            /// first; the spell it answered.
+            int64 Cast(Player* p, uint32 spell, Unit* target, uint32 k)
+            {
+                p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                return int64(CastAsHandler(p, spell, target, uint8(k + 1)));
+            }
+
+            /// His cast of `spellId` at the point (x, y, z) as the cast handler starts a ground cast: the spellbook check, then
+            /// a spell whose targets hold the point alone, started (Spell::SpellStart). His mana is set to its maximum first.
+            void CastAtPoint(Player* p, uint32 spellId, float x, float y, float z, uint8 castCount)
+            {
+                SpellEntry const* info = sSpellStore.LookupEntry(spellId);
+                if (!info || !p->HasActiveSpell(spellId))
+                {
+                    m_rec.Note("his spellbook refuses " + U(spellId));
+                    return;
+                }
+                p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                SpellCastTargets targets;
+                targets.setDestination(x, y, z);
+                Spell* spell = new Spell(p, info, false, p->GetObjectGuid(), NULL);
+                spell->m_cast_count = castCount;
+                spell->m_glyphIndex = 0;
+                spell->SpellStart(&targets, NULL);
+                char buf[160];
+                snprintf(buf, sizeof(buf), "he casts %u at (%.2f, %.2f, %.2f), %.2f yards from him", spellId, x, y, z,
+                         p->Where().DistanceTo(Geometry::Vector3(x, y, z)));
+                m_rec.Note(buf);
+            }
+
+            /// The cast time, in milliseconds, of the SMSG_SPELL_START of step k's cast; 0 when none came.
+            uint32 CastTime(uint32 k) const
+            {
+                return CastPathOf(k).castTime;
+            }
+
+            /// A wait of `ms` at the Camel of index `camel`.
+            static Step WaitAt(uint32 ms, uint32 camel)
+            {
+                Step step = Wait(ms);
+                step.target = camel;
+                return step;
+            }
+
+            /// `base` and then `extra`, the spells `base` already holds left out of `extra`.
+            static std::vector<SpellPrint> PrintsAnd(std::vector<SpellPrint> base, std::vector<SpellPrint> const& extra)
+            {
+                for (SpellPrint const& print : extra)
+                {
+                    bool held = false;
+                    for (SpellPrint const& have : base)
+                    {
+                        held = held || have.spell == print.spell;
+                    }
+                    if (!held)
+                    {
+                        base.push_back(print);
+                    }
+                }
+                return base;
+            }
+
+            /// 1 when `unit` holds the aura `spell`, else 0.
+            static int64 Holds(Unit const* unit, uint32 spell)
+            {
+                return unit && unit->HasAura(spell) ? 1 : 0;
+            }
+
+            /// The charges of `unit`'s holder of `spell`; 0 when it holds none.
+            static int64 ChargesOf(Unit const* unit, uint32 spell)
+            {
+                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                return holder ? int64(holder->GetAuraCharges()) : 0;
+            }
+
+            /// The time `unit`'s holder of `spell` has left, in milliseconds, to the nearest 100; -1 when it holds none.
+            static int64 LeftOf(Unit const* unit, uint32 spell)
+            {
+                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                return holder ? (int64(holder->GetAuraDuration()) + 50) / 100 * 100 : -1;
+            }
+
+            /// One damage log of his: the damage dealt, the crit flag, what was absorbed and what was resisted.
+            struct HitLog
+            {
+                uint32 damage = 0;
+                uint32 crit = 0;
+                uint32 absorb = 0;
+                uint32 resist = 0;
+            };
+
+            /// The damage logs of `spell` he dealt in step k's windows, in order, with the absorbed and resisted amounts that
+            /// HitAmounts leaves out.
+            std::vector<HitLog> HitLogs(uint32 k, uint32 spell) const
+            {
+                Trace::Roles const& roles = m_rec.Roles();
+                std::vector<HitLog> hits;
+                std::string const hit = "hit self.hit." + U(spell) + "=";
+                std::vector<std::string> const windows = StepWindows(k);
+                for (size_t w = 0; w < windows.size(); ++w)
+                {
+                    std::vector<Recorder::Seen const*> logs = m_rec.SeenIn(windows[w], SMSG_SPELLNONMELEEDAMAGELOG);
+                    for (size_t i = 0; i < logs.size(); ++i)
+                    {
+                        if (logs[i]->payload.empty())
+                        {
+                            continue;
+                        }
+                        std::vector<std::string> fields = Trace::CombatLogFields(SMSG_SPELLNONMELEEDAMAGELOG, &logs[i]->payload[0],
+                                                                                 logs[i]->payload.size(), roles);
+                        HitLog log;
+                        if (fields.size() == 1 && fields[0].compare(0, hit.size(), hit) == 0 &&
+                            sscanf(fields[0].c_str() + hit.size(), "%u/%u/%u/%u", &log.damage, &log.crit, &log.absorb, &log.resist) == 4)
+                        {
+                            hits.push_back(log);
+                        }
+                    }
+                }
+                return hits;
+            }
+
+            /// `value` as a whole number text; `none` for a read that did not come (-2).
+            static std::string Num(int64 value)
+            {
+                return value == -2 ? std::string("none") : std::to_string(value);
+            }
+        };
     }
 }
 
