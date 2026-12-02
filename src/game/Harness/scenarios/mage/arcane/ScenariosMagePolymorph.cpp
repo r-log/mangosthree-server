@@ -79,7 +79,8 @@
 /**
  * @file ScenariosMagePolymorph.cpp
  * @brief Scenarios mirroring `spells/classes/mage/arcane/Polymorph.cpp`: MageArcaneImprovedPolymorph (1105),
- * MageArcanePolymorphGlyph (1115), MagePolymorphDamage (1025).
+ * MageArcanePolymorphGlyph (1115), MagePolymorphDamage (1025), MageArcanePolymorphBreakAi (1472),
+ * MageArcanePolymorphGlyphGround (1476).
  */
 
 namespace Harness
@@ -404,6 +405,10 @@ namespace Harness
         MageArcanePolymorphGlyph() : MageProcScenario("mage-arcane-polymorph-glyph", 1115, "polymorphGlyph") {}
 
     protected:
+        /// For the scenario that stages him as 1115 does (1476).
+        MageArcanePolymorphGlyph(char const* name, int order, char const* ownCategory)
+            : MageProcScenario(name, order, ownCategory) {}
+
         std::vector<std::pair<uint32, uint32> > Talents() const override { return { { 9166, 0 } }; }
         std::vector<uint32> Spells() const override { return { kPolymorph, kLivingBomb }; }
         uint32 CasterAura() const override { return kPrecision; }
@@ -510,7 +515,7 @@ namespace Harness
                    "and at the wait's read, after it)";
         }
 
-    private:
+    protected:
         static constexpr uint32 kPolymorph = 118;
         static constexpr uint32 kLivingBomb = 44457;
         static constexpr uint32 kBlaze = 16898;
@@ -870,10 +875,347 @@ namespace Harness
         }
     };
 
+    /**
+     * S1472 `mage-arcane-polymorph-break-ai`: a Polymorph (118) on an idle beast broken by a Fireball (133), with the
+     * Camel's real AI. The claim (frost-mage/polymorph-review.md:120-123): "A Polymorph on an idle beast ... broken by
+     * a Fireball: the mob turns on the mage, it does not run home and evade. Real AI sets the victim through
+     * CreatureAI::AttackedBy (CreatureAI.cpp:52-58)". A staged Camel is Silenced (its AI is the harness's decorator
+     * around nothing), so the scenario gives it a factory AI (Creature::AIM_Initialize, as Scenario.cpp:409-432 and the
+     * charm scenarios of ScenariosControl.cpp do) and never sets its victim by hand: the claim is that none is needed.
+     * The AI is started before the Polymorph: AIM_Initialize after it would clear the confuse's claim
+     * (MotionMaster::Initialize, MotionMaster.cpp:723-727, Arbiter.cpp:522-524) and the break path would never run.
+     * With the AI live the Polymorph's hit runs AttackedBy (SpellHit.cpp:434) and the confuse claim is laid over the
+     * chase, so the break has a victim to release the Camel to.
+     * A Fire mage staged as MageFireProofScenario stages him (as 1025), with Polymorph and Fireball learned, Precision
+     * on him before each cast and no cast crits. Steps:
+     *  1. a wait, at whose act the Camel's AI is initialised and its victim recorded (the Camel is not hostile to
+     *     him: 980);
+     *  2. Polymorph at the Camel, a beast; step 3 acts kSettleMs (4000) after it, past this step's read (CastReadMs,
+     *     3600), so the Fireball's cast and hit fall in step 3's windows (at 2500 the read came after step 3's act and
+     *     the hit was counted to this step);
+     *  3. Fireball at the Camel: its hit breaks 118; at its act the Polymorph and the Camel's victim are noted
+     *     (what the chase held while it was confused);
+     *  4. a wait, read kFireballToReadMs after the Fireball starts: the Polymorph, the Camel's victim, whether it
+     *     evades and whether it is in combat. Fireball takes 2500 ms at 85 (scaling CastTimeMax 2500) and about 0.42 s
+     *     of flight, so the hit is at +2.9 s and the read at +6.8 s (kFireballToReadMs 6500 and the base's
+     *     kSwingReadMs 300), about 3.9 s after the hit.
+     * The Camel's swings land on him (it chases and swings every 2000 ms, from about 7.3 s), so the scenario declares
+     * `TakesDamage()`: the damage-received criteria (5371, 5372) that fire are the plan's, not a leak.
+     *
+     * `breakAi`: `sheep=<118 held at the read: 1 or 0>,victim=<him, none or other>,evade=<IsInEvadeMode: 1 or
+     * 0>,combat=<IsInCombat: 1 or 0>`. OK at `sheep=0,victim=him,evade=0,combat=1`: the Fireball broke the Polymorph
+     * and the mob took the mage as its victim, in combat, not at home. The judge tells "sent home" from "broken" by the
+     * pair `victim` and `evade`: a Camel the break sent home reads `victim=none,evade=1,combat=0`, one the break
+     * released to its chase reads `victim=him,evade=0,combat=1`; the Fireball's own hit is a hit on it and is the only
+     * other thing that could hand it the mage, which the victim noted at step 3's act (the Polymorph still held, the
+     * chase from the Polymorph's threat) separates out. The victim right after the AI's start and at step 3's act
+     * are noted, not judged. A pin on what the engine's AI does after the harness gives it one
+     * (not a by-hand Attack).
+     * On master the record reads the same line: the victim comes from the engine's CreatureAI::AttackedBy and the break
+     * from the damage, neither the Mage stack's (from the code, not run). A mob that walked home reads
+     * `victim=none,evade=1,combat=0`.
+     */
+    class MageArcanePolymorphBreakAi : public MageFireProofScenario
+    {
+    public:
+        MageArcanePolymorphBreakAi() : MageFireProofScenario("mage-arcane-polymorph-break-ai", 1472, "breakAi") {}
+
+    protected:
+        std::vector<uint32> Spells() const override { return { kPolymorph, kFireball }; }
+        uint32 CasterAura() const override { return kPrecision; }
+        bool TakesDamage() const override { return true; }
+
+        std::vector<Step> Steps() const override
+        {
+            Step fireball = Cast(kFireball, false);
+            fireball.everyMs = kFireballToReadMs;
+            return { Wait(kAiMs), AuraCast(kPolymorph, kSettleMs), fireball, Wait(kShortMs) };
+        }
+
+        std::vector<SpellPrint> Prints() const override
+        {
+            return ProofPrints({
+// 118: 49 fields, fnv ffbe2272
+{ 118, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 56 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 16372 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 133: 26 fields, fnv 81dba6e7
+{ 133, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 13 }, { "eff0.EffectBonusCoefficient", 1067332927 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 9 }, { "eff0.EffectRealPointsPerLevel", 1058642330 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+            });
+        }
+
+        void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+        {
+            std::map<std::string, int64>& reads = st.seen[k].reads;
+            if (!atRead && k == kAiStep)
+            {
+                const bool started = target->AIM_Initialize();
+                reads["victimAfterInit"] = VictimCode(target, p);
+                m_rec.Note(std::string("the Camel's AI initialised: ") + (started ? "yes" : "refused") + "; its victim " +
+                           Num(reads["victimAfterInit"]) + " (0 none, 1 him, 2 other)");
+            }
+            else if (!atRead && k == kHitStep)
+            {
+                reads["sheepBeforeBreak"] = target->GetSpellAuraHolder(kPolymorph, p->GetObjectGuid()) ? 1 : 0;
+                reads["victimBeforeBreak"] = VictimCode(target, p);
+                m_rec.Note("before the break: " + U(kPolymorph) + " " + HolderOf(target, kPolymorph) + ", victim " +
+                           Num(reads["victimBeforeBreak"]) + " (0 none, 1 him, 2 other)");
+            }
+            else if (atRead && k == kReadStep)
+            {
+                reads["sheep"] = target->GetSpellAuraHolder(kPolymorph, p->GetObjectGuid()) ? 1 : 0;
+                reads["victim"] = VictimCode(target, p);
+                reads["evade"] = target->IsInEvadeMode() ? 1 : 0;
+                reads["combat"] = target->IsInCombat() ? 1 : 0;
+                m_rec.Note("at the read: " + U(kPolymorph) + " " + HolderOf(target, kPolymorph) + ", victim " +
+                           Num(reads["victim"]) + " (0 none, 1 him, 2 other), evading " + Num(reads["evade"]) +
+                           ", in combat " + Num(reads["combat"]));
+            }
+        }
+
+        std::string Own(St const& st) const override
+        {
+            if (st.steps.size() != kSteps || st.seen.size() != kSteps)
+            {
+                return "BUG(the steps did not run)";
+            }
+            const int64 sheep = Kept(st, kReadStep, "sheep");
+            const int64 victim = Kept(st, kReadStep, "victim");
+            const int64 evade = Kept(st, kReadStep, "evade");
+            const int64 combat = Kept(st, kReadStep, "combat");
+            const std::string who = victim == 1 ? "him" : victim == 0 ? "none" : victim == 2 ? "other" : "?";
+            const std::string value = "sheep=" + Num(sheep) + ",victim=" + who + ",evade=" + Num(evade) + ",combat=" +
+                                      Num(combat);
+            const bool landed = st.seen[kHitStep].logRead;
+            const bool ok = landed && sheep == 0 && victim == 1 && evade == 0 && combat == 1;
+            const std::string detail = std::string("wanted the Polymorph gone, the Camel's victim the mage, not evading "
+                                                   "and in combat, about 3.9 s after the Fireball hit; the Fireball ") +
+                                       (landed ? "hit" : "did not hit") + "; right after the AI's start its victim "
+                                       "was " + Num(Kept(st, kAiStep, "victimAfterInit")) + ", before the break it held "
+                                       "the Polymorph " + Num(Kept(st, kHitStep, "sheepBeforeBreak")) + " and its victim "
+                                       "was " + Num(Kept(st, kHitStep, "victimBeforeBreak")) + " (0 none, 1 him, 2 other))";
+            return ok ? value + "(OK: " + detail : "BUG(" + value + ": " + detail;
+        }
+
+    private:
+        static constexpr uint32 kPolymorph = 118;
+        static constexpr uint32 kFireball = 133;
+        static constexpr uint32 kSettleMs = 4000;
+        static constexpr uint32 kAiMs = 800;
+        static constexpr uint32 kFireballToReadMs = 6500;
+        static constexpr uint32 kShortMs = 1000;
+        static constexpr uint32 kAiStep = 0;
+        static constexpr uint32 kHitStep = 2;
+        static constexpr uint32 kReadStep = 3;
+        static constexpr size_t kSteps = 4;
+
+        /// 0 for no victim, 1 for `mage`, 2 for any other unit.
+        static int64 VictimCode(Creature* camel, Player* mage)
+        {
+            Unit* victim = camel->getVictim();
+            return !victim ? 0 : victim == mage ? 1 : 2;
+        }
+
+        /// A read ReadOwn kept for step k; -1 when it kept none of that name.
+        static int64 Kept(St const& st, uint32 k, std::string const& name)
+        {
+            std::map<std::string, int64>::const_iterator i = st.seen[k].reads.find(name);
+            return i == st.seen[k].reads.end() ? -1 : i->second;
+        }
+
+        static std::string Num(int64 v)
+        {
+            return std::to_string(v);
+        }
+    };
+
+    /**
+     * S1476 `mage-arcane-polymorph-glyph-ground-dot`: Glyph of Polymorph (56375) and a ground damage over time, staged
+     * as 1115 stages him with Flamestrike (2120) learned too. The claim (arcane-mage/pr13-review.md:97-98): "ground
+     * DoTs (Flamestrike 2120/88148 ...) come back from their dynamic object on its next update, so a sheep standing in
+     * one still breaks." The glyph takes every damage over time effect off the target as the Polymorph lands
+     * (Polymorph.cpp:83-90, GlyphOfPolymorphRemoves), but a persistent area aura is put back by the dynamic object that
+     * owns it on its next update (SpellAuras.cpp:1293-1320, the PersistentAreaAura re-put), and its next tick breaks
+     * the Polymorph as 1025's `tick=1/0` shows. No record has run this path: this one does. Before each cast he takes
+     * Precision (13843), so nothing misses, and the crit aura at -100. Steps:
+     *  1. Glyph of Polymorph cast at himself, triggered, as 1115 casts it;
+     *  2. a wait, at whose act the Camel takes him as its victim (1115's way: a sheep with no victim walks home when it
+     *     ends) and he casts Flamestrike at the Camel's point as the cast handler starts a ground cast (1119's
+     *     CastAtPoint): an 8 s aura of 8 yards with a tick every 2 s, cast in 2 s, so its ticks come at about 4, 6 and 8
+     *     s from this step; it is on the Camel before the Polymorph;
+     *  3. Polymorph at the Camel, kFlamestrikeToPolymorphMs after step 2, which lands 1.7 s after it starts, at about
+     *     4.7 s from step 2 between the ticks at about 4 and 6 s; read 0.5 s after it lands;
+     *  4. a wait of 2.5 s after that read (kPolymorphToWaitMs after step 3), at about 7.7 s from step 2, past the tick
+     *     at about 6 s.
+     * Each read keeps whether the Camel holds his Polymorph (`sheep`), whether it holds Flamestrike's holder (`dot`) and
+     * whether he holds the glyph.
+     *
+     * `glyphGround`: `sheep=<step 3's read>/<step 4's>,dot=<step 3's read>/<step 4's>`, 1 for held and 0 for gone. OK
+     * at `sheep=1/0` and `dot=<print>/1`, judged at step 4 with the glyph on him: the Polymorph holds at the first
+     * read, the dynamic object has put its DoT back by the second and its tick has broken the Polymorph; the first
+     * `dot` is a print, since the re-put may come before the read (a holder re-put within a tick reads 1 whether or
+     * not the glyph took the DoT off, SpellAuras.cpp:1279-1326 and :3047-3050, so the first read cannot show the
+     * removal; the holder's time left, printed at each read, tells a re-put one, about 7.5 s, from the original,
+     * about 4.8 s). A path no record ran, traced above: the glyph's
+     * removal is Polymorph.cpp:83-90, the re-put SpellAuras.cpp:1293-1320, the break 1025's tick.
+     * On master, without the Mage stack's Polymorph.cpp, the glyph removes nothing and the record reads
+     * `sheep=1/0,dot=1/1` (from the code, not run); the OK line is the claim that the sheep still breaks, and the first `dot`
+     * prints whether the glyph's removal showed. A DoT that was not put back reads `sheep=1/1,dot=0/0`.
+     * The box (063c1c89e) reads that: `sheep=1/1,dot=0/0`, a standing BUG and an engine finding (#942). The DoT was on
+     * the Camel and ticked before the Polymorph; the glyph took it off and the dynamic object, still alive with the
+     * Camel inside, never put it back. Unit::RemoveSpellAuraHolder takes each aura off first (UnitAura.cpp:1647-1653;
+     * SpellAuraHolder::RemoveAura empties its slot, SpellAuras.cpp:2835), so _RemoveSpellAuraHolder's IsPersistent
+     * (SpellAuras.cpp:3046-3050) finds no aura and RemoveAffected never runs: the Camel stays in the affected set and
+     * the re-put returns at IsAffecting (:1279). Only leaving the range clears it (:1200).
+     */
+    class MageArcanePolymorphGlyphGround : public MageArcanePolymorphGlyph
+    {
+    public:
+        MageArcanePolymorphGlyphGround()
+            : MageArcanePolymorphGlyph("mage-arcane-polymorph-glyph-ground-dot", 1476, "glyphGround") {}
+
+    protected:
+        std::vector<uint32> Spells() const override
+        {
+            std::vector<uint32> spells = MageArcanePolymorphGlyph::Spells();
+            spells.push_back(kFlamestrike);
+            return spells;
+        }
+        uint32 TargetCount() const override { return 1; }
+
+        std::vector<Step> Steps() const override
+        {
+            Step flamestrike = Wait(kFlamestrikeToPolymorphMs);
+            flamestrike.spell = kFlamestrike;
+            return { SelfAura(kGlyph, kGlyphMs), flamestrike, AuraCast(kPolymorph, kPolymorphToWaitMs), Wait(kShortMs) };
+        }
+
+        std::vector<SpellPrint> Prints() const override
+        {
+            std::vector<SpellPrint> prints = MageArcanePolymorphGlyph::Prints();
+            const std::vector<SpellPrint> own = {
+// 2120: 49 fields, fnv 410d23b3
+{ 2120, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 51 }, { "eff0.EffectBonusCoefficient", 1041596678 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 17 }, { "eff0.EffectRadiusIndex_0", 14 }, { "eff0.EffectRealPointsPerLevel", 1058642330 }, { "eff0.ImplicitTarget_0", 16 }, { "eff1.present", 1 }, { "eff1.Effect", 27 }, { "eff1.EffectAura", 3 }, { "eff1.EffectAuraPeriod", 2000 }, { "eff1.EffectBasePoints", 12 }, { "eff1.EffectBonusCoefficient", 1031396131 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRadiusIndex_0", 14 }, { "eff1.EffectRadiusIndex_1", 14 }, { "eff1.ImplicitTarget_0", 28 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 88148: 49 fields, fnv d69ff162
+{ 88148, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 51 }, { "eff0.EffectBonusCoefficient", 1041596678 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 17 }, { "eff0.EffectRadiusIndex_0", 14 }, { "eff0.EffectRealPointsPerLevel", 1058642330 }, { "eff0.ImplicitTarget_0", 16 }, { "eff1.present", 1 }, { "eff1.Effect", 27 }, { "eff1.EffectAura", 3 }, { "eff1.EffectAuraPeriod", 2000 }, { "eff1.EffectBasePoints", 12 }, { "eff1.EffectBonusCoefficient", 1031396131 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRadiusIndex_0", 14 }, { "eff1.ImplicitTarget_0", 28 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+            };
+            prints.insert(prints.end(), own.begin(), own.end());
+            return prints;
+        }
+
+        void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+        {
+            std::map<std::string, int64>& reads = st.seen[k].reads;
+            if (!atRead)
+            {
+                if (k == kFlamestrikeStep)
+                {
+                    const bool attacking = target->Attack(p, false);
+                    m_rec.Note(std::string("the Camel takes him as its victim: ") + (attacking ? "it does" : "refused"));
+                    ReadyToCast(p);
+                    CastAtPoint(p, kFlamestrike, target->Where().X(), target->Where().Y(), target->Where().Z(),
+                                uint8(k + 1));
+                }
+                else if (k == kPolymorphStep)
+                {
+                    reads["dotBefore"] = target->GetSpellAuraHolder(kFlamestrike) ? 1 : 0;
+                    m_rec.Note("before the Polymorph: " + U(kFlamestrike) + " on the Camel " + HolderOf(target, kFlamestrike));
+                }
+                return;
+            }
+            reads["sheep"] = target->GetSpellAuraHolder(kPolymorph, p->GetObjectGuid()) ? 1 : 0;
+            reads["dot"] = target->GetSpellAuraHolder(kFlamestrike) ? 1 : 0;
+            reads["glyph"] = p->HasAura(kGlyph) ? 1 : 0;
+            SpellAuraHolder const* ground = target->GetSpellAuraHolder(kFlamestrike);
+            reads["dotLeftMs"] = ground ? int64(ground->GetAuraDuration()) : -1;
+            m_rec.Note("at the read: the time left on the Camel's " + U(kFlamestrike) + " holder: " +
+                       std::to_string(reads["dotLeftMs"]) + " ms (-1 none; about 7.5 s for a holder the dynamic "
+                       "object put back, about 4.8 s for the original); his " + U(kPolymorph) + " on the Camel " + HolderOf(target, kPolymorph) + "; " +
+                       U(kFlamestrike) + " " + HolderOf(target, kFlamestrike) + "; his " + U(kGlyph) +
+                       (reads["glyph"] ? " on him" : " not on him"));
+        }
+
+        std::string Own(St const& st) const override
+        {
+            if (st.steps.size() != kSteps || st.seen.size() != kSteps)
+            {
+                return "BUG(the steps did not run)";
+            }
+            const int64 sheepFirst = Kept(st, kPolymorphStep, "sheep");
+            const int64 sheepLast = Kept(st, kLastStep, "sheep");
+            const int64 dotFirst = Kept(st, kPolymorphStep, "dot");
+            const int64 dotLast = Kept(st, kLastStep, "dot");
+            const std::string value = "sheep=" + std::to_string(sheepFirst) + "/" + std::to_string(sheepLast) +
+                                      ",dot=" + std::to_string(dotFirst) + "/" + std::to_string(dotLast);
+            const bool glyph = Kept(st, kPolymorphStep, "glyph") == 1;
+            const bool ok = glyph && sheepFirst == 1 && sheepLast == 0 && dotLast == 1;
+            const std::string detail = std::string("wanted the Polymorph held at the first read and gone at the second, "
+                                                   "the DoT back on the Camel at the second (the first is a print), "
+                                                   "with the glyph on him; the glyph ") +
+                                       (glyph ? "was" : "was not") + " on him, and the DoT was on the Camel before the "
+                                       "Polymorph " + std::to_string(Kept(st, kPolymorphStep, "dotBefore")) +
+                                       " (1 held); the 2120 holder's time left at the two reads " +
+                                       std::to_string(Kept(st, kPolymorphStep, "dotLeftMs")) + "/" +
+                                       std::to_string(Kept(st, kLastStep, "dotLeftMs")) + " ms (a print: about 7.5 s "
+                                       "for a re-put holder, 4.8 s for the original))";
+            return ok ? value + "(OK: " + detail : "BUG(" + value + ": " + detail;
+        }
+
+    private:
+        static constexpr uint32 kFlamestrike = 2120;
+        static constexpr uint32 kGlyphMs = 600;
+        static constexpr uint32 kFlamestrikeToPolymorphMs = 3000;
+        static constexpr uint32 kPolymorphToWaitMs = 4700;
+        static constexpr uint32 kFlamestrikeStep = 1;
+        static constexpr uint32 kPolymorphStep = 2;
+        static constexpr uint32 kLastStep = 3;
+        static constexpr size_t kSteps = 4;
+
+        /// What a cast step puts on him before its cast, for the cast a step's own act makes: Precision when he does not
+        /// hold it, by a triggered self-cast, the crit aura at NonCritAuraPoints, and his mana at its maximum.
+        void ReadyToCast(Player* p)
+        {
+            if (!p->HasAura(kPrecision))
+            {
+                p->CastSpell(p, kPrecision, true);
+            }
+            int32 points = NonCritAuraPoints();
+            Aura const* critAura = p->GetAura(kCritAura, EFFECT_INDEX_0);
+            if (!critAura || critAura->GetModifier()->m_amount != points)
+            {
+                p->RemoveAurasDueToSpell(kCritAura);
+                p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
+            }
+            p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+        }
+
+        /// His cast of `spellId` at the point (x, y, z) as the cast handler starts a ground cast (1119's CastAtPoint):
+        /// the spellbook check, then a spell whose targets hold the point alone, started (Spell::SpellStart).
+        void CastAtPoint(Player* p, uint32 spellId, float x, float y, float z, uint8 castCount)
+        {
+            SpellEntry const* info = sSpellStore.LookupEntry(spellId);
+            if (!info || !p->HasActiveSpell(spellId))
+            {
+                m_rec.Note("his spellbook refuses " + U(spellId));
+                return;
+            }
+            SpellCastTargets targets;
+            targets.setDestination(x, y, z);
+            Spell* spell = new Spell(p, info, false, p->GetObjectGuid(), NULL);
+            spell->m_cast_count = castCount;
+            spell->m_glyphIndex = 0;
+            spell->SpellStart(&targets, NULL);
+            char buf[160];
+            snprintf(buf, sizeof(buf), "he casts %u at (%.2f, %.2f, %.2f), %.2f yards from him", spellId, x, y, z,
+                     p->Where().DistanceTo(Geometry::Vector3(x, y, z)));
+            m_rec.Note(buf);
+        }
+    };
+
     void RegisterMagePolymorphScenarios(Runner& r)
     {
         r.Register(new MageArcaneImprovedPolymorph());
         r.Register(new MageArcanePolymorphGlyph());
         r.Register(new MagePolymorphDamage());
+        r.Register(new MageArcanePolymorphBreakAi());
+        r.Register(new MageArcanePolymorphGlyphGround());
     }
 }

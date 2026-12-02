@@ -77,7 +77,8 @@
 
 /**
  * @file ScenariosMageReactiveBarrier.cpp
- * @brief Scenarios mirroring `spells/classes/mage/frost/ReactiveBarrier.cpp`: MageFrostReactiveBarrier (1016).
+ * @brief Scenarios mirroring `spells/classes/mage/frost/ReactiveBarrier.cpp`: MageFrostReactiveBarrier (1016),
+ * MageFrostReactiveBarrierEdges (1473).
  */
 
 namespace Harness
@@ -117,6 +118,10 @@ namespace Harness
         MageFrostReactiveBarrier() : MageProcScenario("mage-frost-reactive-barrier", 1016, "reactive") {}
 
     protected:
+        /// For the scenario that stages him as 1016 does (1473).
+        MageFrostReactiveBarrier(char const* name, int order, char const* ownCategory)
+            : MageProcScenario(name, order, ownCategory) {}
+
         std::vector<std::pair<uint32, uint32> > Talents() const override { return { { kPiercingIceTalent, 0 } }; }
         std::vector<uint32> Spells() const override { return { kIceBarrier, kReactiveBarrierTwo }; }
         int32 SpellPower() const override { return kSpellPower; }
@@ -243,7 +248,7 @@ namespace Harness
             return (ok ? "OK(" : "BUG(") + value + "; " + detail + ")";
         }
 
-    private:
+    protected:
         static constexpr uint32 kPiercingIceTalent = 11157;
         static constexpr uint32 kIceBarrier = 11426;
         static constexpr uint32 kReactiveBarrierTwo = 86304;
@@ -304,8 +309,149 @@ namespace Harness
         }
     };
 
+    /**
+     * S1473 `mage-frost-reactive-barrier-edges`: Reactive Barrier's two edges, staged as 1016 stages him (Hit Me on him
+     * in AfterStage, so every swing of the Camel lands) with Frostbolt (116) learned too and Precision on him before
+     * his cast, so it does not miss, and the crit aura at -100. The claims (frost-mage/bundle3-report.md:143-144):
+     * "Reactive Barrier ... on a killing blow (maintainer's call, no 4.3 source)" and "Hit below 50% while casting a
+     * Frostbolt: Ice Barrier still fires". Steps:
+     *  1. Frostbolt at the Camel, which the Camel's swing strikes kSwingAtMs in, his health set to 15000 first (his
+     *     SwingHealth, below half his maximum of 37735, which half is 18867; the Camel's swing is 550..950 and a
+     *     landed one, crit included, leaves him alive; StagedCasterScenario.h:1329): the buff 86347 and then Ice Barrier
+     *     (11426) are cast on him mid-cast and his Frostbolt still lands;
+     *  2. a wait, at whose act Ice Barrier's cooldown is taken off him by call and his barrier is taken off;
+     *  3. a wait, at whose act the cooldown is taken off again, his health is set to 1 and the Camel casts Fire Blast
+     *     (2136) at him, triggered (1016's step 9): the hit kills him, no barrier is cast; `alive` is read right after,
+     *     then he is resurrected (Player::ResurrectPlayer(1.0f)).
+     * At step 1 the scenario keeps the SMSG_SPELL_GO of 11426 in its windows, whether an SMSG_AURA_UPDATE put 86347 on
+     * him, whether his 116 was logged as a hit and the cast time of its SMSG_SPELL_START; at step 3, `alive` and the
+     * SMSG_SPELL_GO of 11426 in its windows.
+     *
+     * `reactiveEdges`: `casting=<11426 SPELL_GO>/<86347 put: 1 or 0>/<116 hit logged: 1 or 0>/<116's cast time in
+     * ms>,killing=<alive after the blow: 1 or 0>/<11426 SPELL_GO>`. OK at `casting=1/1/1/2000,killing=0/0`: the
+     * 2000 ms is Frostbolt's own, the hit takes his health from 15000 to below it, and the killing blow, which leaves
+     * no health to be left below half, casts nothing. Both are pins: ReactiveBarrier.cpp:72-84 has no casting rule
+     * (a hit while casting is a hit), :89-95 refuses a hit with `damage >= health`, the maintainer's call.
+     * He dies at step 3 on purpose, so the scenario declares `Dies()`: the death criteria that fires ("Total deaths",
+     * Achievement_Criteria.dbc row 111) is the plan's, not a leak (RecordedScenario.cpp:154-158).
+     * On master, without the Mage stack's Reactive Barrier, the record reads `casting=0/0/1/2000,killing=0/0` (from the
+     * code, not run).
+     */
+    class MageFrostReactiveBarrierEdges : public MageFrostReactiveBarrier
+    {
+    public:
+        MageFrostReactiveBarrierEdges()
+            : MageFrostReactiveBarrier("mage-frost-reactive-barrier-edges", 1473, "reactiveEdges") {}
+
+    protected:
+        std::vector<uint32> Spells() const override { return { kIceBarrier, kReactiveBarrierTwo, kBolt }; }
+        uint32 CasterAura() const override { return kPrecisionAura; }
+        int32 NonCritAuraPoints() const override { return -100; }
+        uint32 SwingHealth() const override { return kStruckHealth; }
+        bool Dies() const override { return true; }
+
+        std::vector<Step> Steps() const override
+        {
+            return { CastStruckAt(kBolt, kSwingAtMs), Wait(kWaitMs), Wait(kWaitMs) };
+        }
+
+        std::vector<SpellPrint> Prints() const override
+        {
+            std::vector<SpellPrint> prints = MageFrostReactiveBarrier::Prints();
+            const std::vector<SpellPrint> own = {
+// 116: 72 fields, fnv e7ba11a7
+{ 116, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 11 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 2 }, { "eff1.EffectBasePoints", 17 }, { "eff1.EffectBonusCoefficient", 1064396915 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectDieSides", 3 }, { "eff1.EffectRealPointsPerLevel", 1056964608 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 118 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+// 13843: 49 fields, fnv c66a1548
+{ 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 23434: 26 fields, fnv 6bb46cc2
+{ 23434, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 57 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+            };
+            prints.insert(prints.end(), own.begin(), own.end());
+            return prints;
+        }
+
+        void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+        {
+            if (atRead)
+            {
+                return;
+            }
+            std::map<std::string, int64>& reads = st.seen[k].reads;
+            if (k == kClearStep)
+            {
+                p->RemoveSpellCooldown(kIceBarrier, true);
+                p->RemoveAurasDueToSpell(kIceBarrier);
+                p->RemoveAurasDueToSpell(kReactiveBuff);
+                m_rec.Note("his cooldown of " + U(kIceBarrier) + " taken off by call and his barrier off: " +
+                           HolderOf(p, kIceBarrier) + "; " + U(kReactiveBuff) + " " + HolderOf(p, kReactiveBuff));
+            }
+            else if (k == kKillStep)
+            {
+                p->RemoveSpellCooldown(kIceBarrier, true);
+                p->SetHealth(1);
+                m_rec.Note("his cooldown of " + U(kIceBarrier) + " taken off by call, his health set to 1; the Camel "
+                           "casts " + U(kFireBlast) + " at him, triggered");
+                target->CastSpell(p, kFireBlast, true);
+                reads["alive"] = p->IsAlive() ? 1 : 0;
+                m_rec.Note(std::string("right after the blow he is ") + (reads["alive"] ? "alive" : "dead") + "; " +
+                           U(kIceBarrier) + " " + HolderOf(p, kIceBarrier) + "; resurrected at full health");
+                p->ResurrectPlayer(1.0f);
+            }
+        }
+
+        std::string Own(St const& st) const override
+        {
+            if (st.steps.size() != kSteps || st.seen.size() != kSteps)
+            {
+                return "BUG(the steps did not run)";
+            }
+            Seen const& struck = st.seen[kBoltStep];
+            const CastPath path = CastPathOf(kBoltStep);
+            const uint32 casts = Count(struck.triggered, kIceBarrier);
+            const uint32 buff = BuffPut(kBoltStep) ? 1 : 0;
+            const uint32 hit = struck.logRead ? 1 : 0;
+            const uint32 castTime = path.start == kBolt ? path.castTime : 0;
+            const int64 alive = Kept(st, kKillStep, "alive");
+            const uint32 killCasts = Count(st.seen[kKillStep].triggered, kIceBarrier);
+            uint32 maxHealth = 0;
+            if (Player* p = sPlayerRegistry.Find(st.player))
+            {
+                maxHealth = p->GetMaxHealth();
+            }
+            const bool belowHalf = uint64(struck.swingHealthAfter) * 2 < maxHealth;
+            const std::string value = "casting=" + U(casts) + "/" + U(buff) + "/" + U(hit) + "/" + U(castTime) +
+                                      ",killing=" + std::to_string(alive) + "/" + U(killCasts);
+            const bool ok = casts == 1 && buff == 1 && hit == 1 && castTime == 2000 && alive == 0 && killCasts == 0 &&
+                            belowHalf;
+            const std::string detail = "wanted the Frostbolt that began at 2000 ms, struck by the Camel's swing (his "
+                                       "health " + U(struck.swingHealthBefore) + "->" + U(struck.swingHealthAfter) +
+                                       ", below half of his " + U(maxHealth) + " " + (belowHalf ? "yes" : "no") + "), to cast 86347 and Ice "
+                                       "Barrier once and still land, and the Fire Blast at 1 health to kill him and "
+                                       "cast no Ice Barrier)";
+            return ok ? value + "(OK: " + detail : "BUG(" + value + ": " + detail;
+        }
+
+    private:
+        static constexpr uint32 kBolt = 116;
+        static constexpr uint32 kPrecisionAura = 13843;
+        static constexpr uint32 kStruckHealth = 15000;
+        static constexpr uint32 kSwingAtMs = 500;
+        static constexpr uint32 kWaitMs = 1000;
+        static constexpr uint32 kBoltStep = 0;
+        static constexpr uint32 kClearStep = 1;
+        static constexpr uint32 kKillStep = 2;
+        static constexpr size_t kSteps = 3;
+
+        /// How many of `spells` are `spellId`.
+        static uint32 Count(std::vector<uint32> const& spells, uint32 spellId)
+        {
+            return uint32(std::count(spells.begin(), spells.end(), spellId));
+        }
+    };
+
     void RegisterMageReactiveBarrierScenarios(Runner& r)
     {
         r.Register(new MageFrostReactiveBarrier());
+        r.Register(new MageFrostReactiveBarrierEdges());
     }
 }

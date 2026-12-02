@@ -79,7 +79,7 @@
 /**
  * @file ScenariosMageFingersOfFrost.cpp
  * @brief Scenarios mirroring `spells/classes/mage/frost/FingersOfFrost.cpp`: MageFrostProcRows (993), MageFrostFingers
- * (994), MageFrostFingersOnHit (1116).
+ * (994), MageFrostFingersOnHit (1116), MageFrostFingersEdges (1474).
  */
 
 namespace Harness
@@ -965,10 +965,169 @@ namespace Harness
         }
     };
 
+    /**
+     * S1474 `mage-frost-fingers-immune-dead`: when Ice Lance spends a Fingers of Frost charge. The claim
+     * (frost-mage/pr3-rereview.md:149): "the spend on a miss, an immunity or a dead target" (994 proves the miss). The
+     * charge (44544) is taken as the cast goes off (FingersOfFrost.cpp:57, FrostLaunch), so a cast that meets an
+     * immunity takes it, and a cast whose target dies in flight takes it too (FingersOfFrost.cpp:52-55: a cast that
+     * "finds its target dead takes both all the same"). The server accepts an Ice Lance at a dead target: the
+     * dead-target check is the pets' only (SpellChecks.cpp:371, :1350), the handler and CheckTarget have none, and
+     * SelectMagnetTarget hands back the corpse. So "a refused cast at a dead target keeps the charge" is the
+     * client's refusal and is not provable here; it goes to the dev-client list. What the server proves is the
+     * charge spent at launch even when the target dies in flight. A staged Frost mage (Piercing Ice 1, so the stage
+     * teaches the Frost tree's spells; Ice Lance learned), Precision on him before each cast and the crit aura at
+     * -100, as every Frost proof scenario. Steps:
+     *  1. a wait, at whose act he casts 44544 at himself, triggered (994's way), and the Camel is made immune to frost
+     *     (Unit::ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, true));
+     *  2. Ice Lance at the Camel, which the immunity turns away (the step is flagged `refusal`: no hit is logged);
+     *  3. a wait, at whose act the immunity is taken off and 44544 is cast at himself again;
+     *  4. Ice Lance at the Camel, flagged `refusal`; at its act, right after the base's cast, the Camel is killed by
+     *     call (Unit::DealDamage of its health), while the Lance is in flight (speed 38, 10 yd is about 260 ms).
+     * After steps 2 and 4 the scenario keeps the stack of 44544 he holds. Step 2's SPELL_GO names the Camel's miss
+     * condition (995's read, SPELL_MISS_IMMUNE is 7); step 4's read is whether a SPELL_GO of 30455 came in its
+     * windows (CastPathOf).
+     *
+     * `fingersEdges`: `immune=<stack after step 2>/<the miss condition: immune, none or the number>,dead=<stack after
+     * step 4>/<1 when a SPELL_GO of 30455 came in step 4>`. OK at `immune=0/immune,dead=0/1`: the charge goes at
+     * the launch for the cast the immunity turns away and for the cast whose target dies in flight. A pin: the text
+     * names no code.
+     * On master, without the Mage stack's launch hook, no charge is spent and the record reads `immune=1/immune,dead=1/1`
+     * (from the code, not run).
+     */
+    class MageFrostFingersEdges : public MageFrostProofScenario
+    {
+    public:
+        MageFrostFingersEdges() : MageFrostProofScenario("mage-frost-fingers-immune-dead", 1474, "fingersEdges") {}
+
+    protected:
+        std::vector<std::pair<uint32, uint32> > Talents() const override { return { { 11157, 0 } }; }
+        std::vector<uint32> Spells() const override { return { kIceLance }; }
+
+        std::vector<Step> Steps() const override
+        {
+            Step lance = Cast(kIceLance, false);
+            lance.refusal = true;
+            Step charge = Wait(kShortMs);
+            charge.spell = kFingers;
+            return { charge, lance, charge, lance };
+        }
+
+        std::vector<SpellPrint> Prints() const override
+        {
+            return ProofPrints({
+// 30455: 49 fields, fnv c88f610e
+{ 30455, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 160 }, { "eff0.EffectBonusCoefficient", 1052870967 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 27 }, { "eff0.EffectRealPointsPerLevel", 1078774989 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 3 }, { "eff1.EffectBasePoints", 100 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 44544: 26 fields, fnv 65bc81c5
+{ 44544, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 262 }, { "eff0.EffectBasePoints", 2 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 126 }, { "eff0.EffectSpellClassMask.Flags", 4503599627370496 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 11151: 26 fields, fnv 4b0a6fa0
+{ 11151, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 57 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.EffectSpellClassMask.Flags", 17592186175520 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+            });
+        }
+
+        void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+        {
+            std::map<std::string, int64>& reads = st.seen[k].reads;
+            if (atRead)
+            {
+                if (k == kImmuneLanceStep || k == kDeadLanceStep)
+                {
+                    SpellAuraHolder const* charge = p->GetSpellAuraHolder(kFingers);
+                    reads["stacks"] = charge ? int64(charge->GetStackAmount()) : 0;
+                    m_rec.Note("at the read: " + U(kFingers) + " " + HolderOf(p, kFingers) + ", stack " +
+                               std::to_string(reads["stacks"]));
+                }
+                return;
+            }
+            if (k == kImmuneStep)
+            {
+                p->CastSpell(p, kFingers, true);
+                target->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, true);
+                m_rec.Note("a charge cast on him, triggered: " + HolderOf(p, kFingers) +
+                           "; the Camel made immune to frost");
+            }
+            else if (k == kRechargeStep)
+            {
+                target->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, false);
+                p->CastSpell(p, kFingers, true);
+                m_rec.Note("the immunity taken off; a charge cast on him, triggered: " + HolderOf(p, kFingers));
+            }
+            else if (k == kDeadLanceStep)
+            {
+                p->DealDamage(target, target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                m_rec.Note(std::string("the Camel killed by call, the Lance in flight: ") + (target->IsAlive() ? "still alive" : "dead"));
+            }
+        }
+
+        std::string Own(St const& st) const override
+        {
+            if (st.steps.size() != kSteps || st.seen.size() != kSteps)
+            {
+                return "BUG(the steps did not run)";
+            }
+            const int64 immuneStack = Kept(st, kImmuneLanceStep, "stacks");
+            const int64 deadStack = Kept(st, kDeadLanceStep, "stacks");
+            const int64 miss = MissOf(st, kImmuneLanceStep);
+            const std::string missText = miss == kNone ? std::string("none") : miss == kImmuneMiss ? std::string("immune")
+                                                                                                : U(uint32(miss));
+            const CastPath dead = CastPathOf(kDeadLanceStep);
+            const bool went = dead.go == kIceLance;
+            const std::string value = "immune=" + Shown(immuneStack) + "/" + missText + ",dead=" + Shown(deadStack) + "/" +
+                                      (went ? "1" : "0");
+            const bool ok = immuneStack == 0 && miss == kImmuneMiss && deadStack == 0 && went;
+            const std::string detail = "wanted the charge gone after the Ice Lance the frost immunity turned away "
+                                       "(SPELL_MISS_IMMUNE " + U(uint32(kImmuneMiss)) + ") and gone after the one "
+                                       "whose Camel died in flight (" + (went ? "a SPELL_GO of 30455" : "no SPELL_GO") +
+                                       ", a refusal " + (dead.failed ? CastResultName(dead.result) : std::string("none")) + ")";
+            return ok ? value + "(OK: " + detail + ")" : "BUG(" + value + ": " + detail + ")";
+        }
+
+    private:
+        static constexpr uint32 kIceLance = 30455;
+        static constexpr uint32 kFingers = 44544;
+        static constexpr uint32 kShortMs = 1000;
+        static constexpr int64 kImmuneMiss = int64(SPELL_MISS_IMMUNE);
+        static constexpr uint32 kImmuneStep = 0;
+        static constexpr uint32 kImmuneLanceStep = 1;
+        static constexpr uint32 kRechargeStep = 2;
+        static constexpr uint32 kDeadLanceStep = 3;
+        static constexpr size_t kSteps = 4;
+
+        /// The miss condition the Camel took in the SMSG_SPELL_GO of his Ice Lance in step k's windows; kNone when it
+        /// listed no miss.
+        int64 MissOf(St const& st, uint32 k) const
+        {
+            const Trace::Roles roles = RolesAt(st, st.steps[k].target);
+            const std::vector<std::string> windows = StepWindows(k);
+            for (size_t w = 0; w < windows.size(); ++w)
+            {
+                std::vector<Recorder::Seen const*> gos = m_rec.SeenIn(windows[w], SMSG_SPELL_GO);
+                for (size_t i = 0; i < gos.size(); ++i)
+                {
+                    std::string go;
+                    uint32 spell = 0;
+                    unsigned condition = 0;
+                    if (gos[i]->payload.empty() ||
+                        !Trace::DecodeSpellCast(true, &gos[i]->payload[0], gos[i]->payload.size(), roles, go) ||
+                        sscanf(go.c_str(), "spell=%u", &spell) != 1 || spell != kIceLance)
+                    {
+                        continue;
+                    }
+                    const size_t at = go.find("miss=[target:");
+                    if (at != std::string::npos && sscanf(go.c_str() + at, "miss=[target:%u", &condition) == 1)
+                    {
+                        return int64(condition);
+                    }
+                }
+            }
+            return kNone;
+        }
+    };
+
     void RegisterMageFingersOfFrostScenarios(Runner& r)
     {
         r.Register(new MageFrostProcRows());
         r.Register(new MageFrostFingers());
         r.Register(new MageFrostFingersOnHit());
+        r.Register(new MageFrostFingersEdges());
     }
 }

@@ -97,7 +97,8 @@ namespace Harness
      *  4. Frostbolt again, struck the same way: 2000 / 1.2 = 1666 ms and no pushback.
      * Right after steps 2 and 3 act the scenario keeps his run speed and whether he holds Hamstring and Icy Veins. The
      * cast times are the ones SMSG_SPELL_START told the client, the pushbacks the SMSG_SPELL_DELAYED packets about him.
-     * Glyph of Icy Veins on the cast slows of creatures and players is 1011's.
+     * Glyph of Icy Veins on the cast slows of creatures and players is 1011's. Hit Me (100446) is put on him at the
+     * stage, so the Camel's swing is never a miss or his dodge.
      *
      * `icyVeins`: `control=<step 1's cast time>/<its pushbacks>,snare=<his run speed after step 2>><after step 3, in
      * hundredths>/<Hamstring after step 3: held or gone>,veins=<Icy Veins after step 3: held or gone>,cast=<step 4's
@@ -112,6 +113,14 @@ namespace Harness
         std::vector<std::pair<uint32, uint32> > Talents() const override { return { { 11157, 0 } }; }
         std::vector<uint32> Spells() const override { return { kIcyVeins, kFrostbolt }; }
         std::vector<uint32> Glyphs() const override { return { kGlyphOfIcyVeinsSlot }; }
+
+        /// Hit Me (100446: +20% attacker melee hit, -10% dodge, no duration) on him, so the Camel's swing is never a
+        /// miss or a dodge (the cast pushback is only judged when the swing lands).
+        void AfterStage(Player& p) override
+        {
+            PutAura(&p, kHitMe, &p);
+            m_rec.Note("his " + U(kHitMe) + (p.HasAura(kHitMe) ? " put on him" : " NOT put on him"));
+        }
 
         std::vector<Step> Steps() const override
         {
@@ -134,6 +143,8 @@ namespace Harness
                 { 1715, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 11 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 11151: 26 fields, fnv 4b0a6fa0
                 { 11151, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 57 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.EffectSpellClassMask.Flags", 17592186175520 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 100446: 72 fields, fnv d831e1e8
+                { 100446, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 49 }, { "eff0.EffectBasePoints", -10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 184 }, { "eff1.EffectBasePoints", 20 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 186 }, { "eff2.EffectBasePoints", 20 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
             });
         }
 
@@ -190,6 +201,7 @@ namespace Harness
         static constexpr uint32 kIcyVeins = 12472;
         static constexpr uint32 kFrostbolt = 116;
         static constexpr uint32 kHamstring = 1715;
+        static constexpr uint32 kHitMe = 100446;
         static constexpr uint32 kGlyphOfIcyVeinsSlot = 323;
         static constexpr int32 kAuraMs = 60000;
         static constexpr uint32 kSwingAtMs = 500;

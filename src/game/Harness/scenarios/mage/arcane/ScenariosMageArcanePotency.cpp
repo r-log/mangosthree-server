@@ -78,7 +78,8 @@
 
 /**
  * @file ScenariosMageArcanePotency.cpp
- * @brief Scenarios mirroring `spells/classes/mage/arcane/ArcanePotency.cpp`: MageArcanePotencyChannels (1119).
+ * @brief Scenarios mirroring `spells/classes/mage/arcane/ArcanePotency.cpp`: MageArcanePotencyChannels (1119),
+ * MageArcanePotencyRankOne (1470).
  */
 
 namespace Harness
@@ -124,6 +125,10 @@ namespace Harness
         MageArcanePotencyChannels() : MageArcaneProofScenario("mage-arcane-potency-channels", 1119, "potency") {}
 
     protected:
+        /// For the scenario that stages him as 1119 does (1470).
+        MageArcanePotencyChannels(char const* name, int order, char const* ownCategory)
+            : MageArcaneProofScenario(name, order, ownCategory) {}
+
         std::vector<std::pair<uint32, uint32> > Talents() const override { return { { 9154, 2 } }; }
         std::vector<uint32> Spells() const override { return { kArcaneMissiles, kBlizzard, kArcanePotency }; }
         uint32 CasterAura() const override { return kPrecision; }
@@ -251,7 +256,7 @@ namespace Harness
             return ok ? value + "(OK: " + detail : "BUG(" + value + ": " + detail;
         }
 
-    private:
+    protected:
         static constexpr uint32 kConcentration = 12575;
         static constexpr uint32 kArcanePotency = 31572;
         static constexpr uint32 kPotencyBuff = 57531;
@@ -355,8 +360,160 @@ namespace Harness
         }
     };
 
+    /**
+     * S1470 `mage-arcane-potency-rank-one`: Arcane Potency's first rank (31571) on a staged Arcane mage, staged as 1119
+     * stages him with 31571 learned for 31572. The client's data names the rank's buff (57529: two charges, +7%
+     * critical strike chance) and its hidden aura (33421: +7% critical strike chance for 10 s, stackable to 4, class
+     * mask A 0x200080, which names Arcane Missiles' missile 7268). The claim (mage-close/progress.md:133) is that
+     * "rank 1's hidden aura 33421 stacks to 4 as the client data says ... two channels within 10 s gets +14 %", and
+     * (:142) that "Glyph of Arcane Blast (62210, +3 on C 0x4) also matches 33421's mask ... +10 %". A channel takes a
+     * charge as it starts and casts the hidden aura at himself (ArcanePotency.cpp:84-91), so a second channel within
+     * the 10 s adds a stack (UnitAura.cpp:587-599: the same caster) and the aura's amount is the base of one stack
+     * times the stacks (SpellAuras.cpp:3305-3340). Steps, kShortMs apart unless named:
+     *  1. 57529 cast by him at himself, triggered: two charges; he then selects the Camel;
+     *  2. a wait, at whose act he casts Arcane Missiles! (79683) at himself, triggered;
+     *  3. Arcane Missiles at the Camel, kChannelMs before the next step;
+     *  4. a wait, at whose act he casts Blizzard at the Camel's point as the cast handler starts a ground cast
+     *     (1119's CastAtPoint), kExpiryMs before the next step;
+     *  5. a wait, past the hidden aura's 10 s from step 4;
+     *  6. Glyph of Arcane Blast (62210) cast at himself, triggered, as 1115 casts 56375; 7. 57529 again;
+     *  8. a wait, at whose act he casts 79683; 9. Arcane Missiles.
+     * Every read comes kSwingReadMs after its step acts, a cast's too; a channel casts at the next update, so each is
+     * judged at its read. The scenario reads at steps 3, 4, 5 and 9 the stacks of 33421 (0 for none), the critical
+     * strike chance his spell modifiers add to the missile 7268 (SpellModMgr::ApplySpellMod, SPELLMOD_CRITICAL_CHANCE,
+     * rounded to the percent) and the charges of 57529 (0 for none).
+     *
+     * `potencyOne`: `stacks=<the four reads>,crit=<the four reads>,charges=<the four reads>`. OK at
+     * `stacks=1,2,0,1,crit=7,14,0,10,charges=1,0,0,1`: 33421's +7 a stack (client data: effect 0, +7, 4 stacks, 10 s)
+     * for one channel and for two, none after 10 s, and 7 + 3 under the glyph (62210: SPELLMOD_EFFECT1 +3 on C 0x4,
+     * which 33421 carries); each channel takes one of 57529's two charges, and the last takes the holder. A pin (the
+     * ruling). Without the hidden aura the record reads `stacks=0,0,0,0` and `charges=2,2,2,2`.
+     */
+    class MageArcanePotencyRankOne : public MageArcanePotencyChannels
+    {
+    public:
+        MageArcanePotencyRankOne() : MageArcanePotencyChannels("mage-arcane-potency-rank-one", 1470, "potencyOne") {}
+
+    protected:
+        std::vector<uint32> Spells() const override { return { kArcaneMissiles, kBlizzard, kRankOneRow }; }
+        uint32 Watched() const override { return kRankOneBuff; }
+
+        std::vector<Step> Steps() const override
+        {
+            Step blizzard = Wait(kExpiryMs);
+            blizzard.spell = kBlizzard;
+            return { SelfAura(kRankOneBuff, kShortMs), Wait(kShortMs), AuraCast(kArcaneMissiles, kChannelMs), blizzard,
+                     Wait(kShortMs), SelfAura(kBlastGlyph, kShortMs), SelfAura(kRankOneBuff, kShortMs), Wait(kShortMs),
+                     AuraCast(kArcaneMissiles, kShortMs) };
+        }
+
+        std::vector<SpellPrint> Prints() const override
+        {
+            return ArcanePrints({
+// 12575: 26 fields, fnv a496fe3b
+{ 12575, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 12536 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 12536: 26 fields, fnv 1683686a
+{ 12536, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", -1000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 14 }, { "eff0.EffectSpellClassMask.Flags", 721555055317751 }, { "eff0.EffectSpellClassMask.Flags2", 2048 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 31571: 26 fields, fnv 6b0c0eae
+{ 31571, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 7 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 12 }, { "eff0.EffectSpellClassMask.Flags", 146028888064 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 57529: 26 fields, fnv 73b24535
+{ 57529, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 7 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.EffectSpellClassMask.Flags", 158639453246071 }, { "eff0.EffectSpellClassMask.Flags2", 132 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 33421: 26 fields, fnv a26ac81f
+{ 33421, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 7 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.EffectSpellClassMask.Flags", 2097280 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 62210: 26 fields, fnv 34f4f9d7
+{ 62210, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 3 }, { "eff0.EffectSpellClassMask.Flags2", 4 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 5143: 72 fields, fnv e5fc61f3
+{ 5143, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 23 }, { "eff1.EffectAuraPeriod", 750 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 7268 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 108 }, { "eff2.EffectBasePoints", 100 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 9 }, { "eff2.EffectSpellClassMask.Flags", 2048 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 7268: 26 fields, fnv ac6e503b
+{ 7268, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 24 }, { "eff0.EffectBonusCoefficient", 1049515524 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRealPointsPerLevel", 1050253722 }, { "eff0.ImplicitTarget_0", 77 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 10: 49 fields, fnv 5c992065
+{ 10, { { "eff0.present", 1 }, { "eff0.Effect", 27 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 25 }, { "eff0.EffectBonusCoefficient", 1039382086 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 14 }, { "eff0.EffectRealPointsPerLevel", 1036831949 }, { "eff0.ImplicitTarget_0", 28 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 23 }, { "eff1.EffectAuraPeriod", 1000 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 42208 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 42208: 26 fields, fnv 6c68b897
+{ 42208, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 36 }, { "eff0.EffectBonusCoefficient", 1042670420 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 14 }, { "eff0.EffectRadiusIndex_1", 14 }, { "eff0.EffectRealPointsPerLevel", 1036831949 }, { "eff0.ImplicitTarget_0", 76 }, { "eff0.ImplicitTarget_1", 16 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+            });
+        }
+
+        void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+        {
+            std::map<std::string, int64>& reads = st.seen[k].reads;
+            if (atRead)
+            {
+                SpellAuraHolder const* hidden = p->GetSpellAuraHolder(kRankOneHidden);
+                SpellAuraHolder const* buff = p->GetSpellAuraHolder(kRankOneBuff);
+                float added = 0.0f;
+                if (SpellModMgr* mods = p->GetSpellMods())
+                {
+                    mods->ApplySpellMod(kMissile, SPELLMOD_CRITICAL_CHANCE, added);
+                }
+                reads["stacks"] = hidden ? int64(hidden->GetStackAmount()) : 0;
+                reads["crit"] = int64(added + 0.5f);
+                reads["charges"] = buff ? int64(buff->GetAuraCharges()) : 0;
+                char text[192];
+                snprintf(text, sizeof(text), "at the read: %u %s, %lld stack(s); critical strike chance his modifiers add "
+                         "to %u: %.2f; %u charges %lld", kRankOneHidden, hidden ? "held" : "gone",
+                         (long long)reads["stacks"], kMissile, added, kRankOneBuff, (long long)reads["charges"]);
+                m_rec.Note(text);
+                return;
+            }
+            if (k == kBuffStep)
+            {
+                p->SetSelectionGuid(target->GetObjectGuid());
+                m_rec.Note("he selects the Camel, as a client does before it casts at it; his " + U(kRankOneBuff) + " " +
+                           HolderOf(p, kRankOneBuff));
+            }
+            else if (k == kFirstMissilesBuffStep || k == kSecondMissilesBuffStep)
+            {
+                p->CastSpell(p, kMissilesBuff, true);
+                m_rec.Note("he casts " + U(kMissilesBuff) + " at himself, triggered: " + HolderOf(p, kMissilesBuff));
+            }
+            else if (k == kBlizzardAtStep)
+            {
+                ReadyToCast(p);
+                CastAtPoint(p, kBlizzard, target->Where().X(), target->Where().Y(), target->Where().Z(), uint8(k + 1));
+            }
+        }
+
+        std::string Own(St const& st) const override
+        {
+            if (st.steps.size() != kProofSteps || st.seen.size() != kProofSteps)
+            {
+                return "BUG(the steps did not run)";
+            }
+            const uint32 reads[] = { kFirstChannelStep, kSecondChannelStep, kExpiredStep, kGlyphChannelStep };
+            std::string stacks, crit, charges;
+            for (uint32 k : reads)
+            {
+                stacks += (stacks.empty() ? "" : ",") + Num(Kept(st, k, "stacks"));
+                crit += (crit.empty() ? "" : ",") + Num(Kept(st, k, "crit"));
+                charges += (charges.empty() ? "" : ",") + Num(Kept(st, k, "charges"));
+            }
+            const std::string value = "stacks=" + stacks + ",crit=" + crit + ",charges=" + charges;
+            const bool ok = stacks == "1,2,0,1" && crit == "7,14,0,10" && charges == "1,0,0,1";
+            const std::string detail = "wanted 33421 at one stack for the first channel and two for the second inside "
+                                       "its 10 s, +7 percent a stack (7 then 14) on Arcane Missiles' missile, gone "
+                                       "after the 12 s wait, then one stack at 7 + 3 = 10 under Glyph of Arcane "
+                                       "Blast, and one charge of 57529 taken by each channel)";
+            return ok ? value + "(OK: " + detail : "BUG(" + value + ": " + detail;
+        }
+
+    private:
+        static constexpr uint32 kRankOneRow = 31571;
+        static constexpr uint32 kRankOneBuff = 57529;
+        static constexpr uint32 kRankOneHidden = 33421;
+        static constexpr uint32 kBlastGlyph = 62210;
+        static constexpr uint32 kFirstMissilesBuffStep = 1;
+        static constexpr uint32 kFirstChannelStep = 2;
+        static constexpr uint32 kBlizzardAtStep = 3;
+        static constexpr uint32 kSecondChannelStep = 3;
+        static constexpr uint32 kExpiredStep = 4;
+        static constexpr uint32 kSecondMissilesBuffStep = 7;
+        static constexpr uint32 kGlyphChannelStep = 8;
+        static constexpr size_t kProofSteps = 9;
+    };
+
     void RegisterMageArcanePotencyScenarios(Runner& r)
     {
         r.Register(new MageArcanePotencyChannels());
+        r.Register(new MageArcanePotencyRankOne());
     }
 }
