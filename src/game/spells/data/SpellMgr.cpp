@@ -819,6 +819,12 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
         return specific;
     }
 
+    // the priest's spells by id; every other spell of the family reaches the rules below
+    if (SpellSpecific const specific = Spells::PriestSpellSpecific(spellId))
+    {
+        return specific;
+    }
+
     switch(spellInfo->GetSpellFamilyName())
     {
         case SPELLFAMILY_GENERIC:
@@ -884,18 +890,6 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
                 return SPELL_POSITIVE_SHOUT;
             }
 
-            break;
-        }
-        // Need Fix
-        case SPELLFAMILY_PRIEST:
-        {
-            // "Well Fed" buff from Blessed Sunfruit, Blessed Sunfruit Juice, Alterac Spring Water
-            if (spellInfo->HasAttribute(SPELL_ATTR_CASTABLE_WHILE_SITTING) &&
-                (interrupts && interrupts->InterruptFlags & SPELL_INTERRUPT_FLAG_AUTOATTACK) &&
-                (spellInfo->SpellIconID == 52 || spellInfo->SpellIconID == 79))
-                {
-                    return SPELL_WELL_FED;
-                }
             break;
         }
         case SPELLFAMILY_HUNTER:
@@ -1833,6 +1827,12 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         return false;
     }
 
+    // The priest's pairs that stand together, which the table names by spell id
+    if (Spells::PriestSpellsStack(spellId_1, spellId_2))
+    {
+        return false;
+    }
+
     // Specific spell family spells
     switch(spellInfo_1->GetSpellFamilyName())
     {
@@ -2262,33 +2262,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
                 return false;
             }
 
-            break;
-        case SPELLFAMILY_PRIEST:
-            if (classOptions2 && classOptions2->SpellClassSet == SPELLFAMILY_PRIEST )
-            {
-                // Devouring Plague and Shadow Vulnerability
-                if (classOptions1 &&
-                    (((classOptions1->SpellClassMask & UI64LIT(0x2000000)) && (classOptions2->SpellClassMask & UI64LIT(0x800000000))) ||
-                     ((classOptions2->SpellClassMask & UI64LIT(0x2000000)) && (classOptions1->SpellClassMask & UI64LIT(0x800000000)))))
-                {
-                    return false;
-                }
-
-                // StarShards and Shadow Word: Pain
-                if (classOptions1 &&
-                    (((classOptions1->SpellClassMask & UI64LIT(0x200000)) && (classOptions2->SpellClassMask & UI64LIT(0x8000))) ||
-                     ((classOptions2->SpellClassMask & UI64LIT(0x200000)) && (classOptions1->SpellClassMask & UI64LIT(0x8000)))))
-                {
-                    return false;
-                }
-
-                // Dispersion
-                if ((spellInfo_1->ID == 47585 && spellInfo_2->ID == 60069) ||
-                        (spellInfo_2->ID == 47585 && spellInfo_1->ID == 60069))
-                {
-                    return false;
-                }
-            }
             break;
         case SPELLFAMILY_DRUID:
             if (classOptions2 && classOptions2->SpellClassSet == SPELLFAMILY_DRUID )
@@ -3381,7 +3354,7 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
     // Explicit Diminishing Groups
     SpellClassOptionsEntry const* classOptions = spellproto->GetSpellClassOptions();
 
-    // the mage's spells by id; every other spell reaches the rules below
+    // the mage's and the priest's spells by id; every other spell reaches the rules below
     if (DiminishingGroup const group = Spells::DiminishingGroupOf(spellproto->ID))
     {
         return group;
@@ -3459,15 +3432,6 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
             if (spellproto->IsFitToFamilyMask(UI64LIT(0x00000000002)))
             {
                 return DIMINISHING_LIMITONLY;
-            }
-            break;
-        }
-        case SPELLFAMILY_PRIEST:
-        {
-            // Shackle Undead
-            if (spellproto->SpellIconID == 27)
-            {
-                return DIMINISHING_DISORIENT;
             }
             break;
         }
