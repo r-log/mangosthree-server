@@ -32,6 +32,7 @@
 #include "data/GameConfig.h"
 #include "Creature.h"
 #include "GridMap.h"
+#include "combat/GrayLevel.h"
 
 namespace MaNGOS
 {
@@ -47,26 +48,6 @@ namespace MaNGOS
     namespace XP
     {
         enum XPColorChar { RED, ORANGE, YELLOW, GREEN, GRAY };
-
-        inline uint32 GetGrayLevel(uint32 pl_level)
-        {
-            if (pl_level <= 5)
-            {
-                return 0;
-            }
-            else if (pl_level <= 39)
-            {
-                return pl_level - 5 - pl_level / 10;
-            }
-            else if (pl_level <= 59)
-            {
-                return pl_level - 1 - pl_level / 5;
-            }
-            else
-            {
-                return pl_level - 9;
-            }
-        }
 
         inline XPColorChar GetColorCode(uint32 pl_level, uint32 mob_level)
         {

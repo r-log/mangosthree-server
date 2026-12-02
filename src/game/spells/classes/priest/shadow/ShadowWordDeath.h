@@ -44,8 +44,8 @@
  * damage-taken auras through the engine's periodic path. With Glyph of Shadow Word: Death (55682) it ends the cooldown
  * of the spell and of its category and casts the glyph's lockout (95652) when the target's health before the hit was at
  * or below the glyph's effect 0 percent and the lockout is not held (GlyphResetsShadowWordDeath). When the target died
- * and he holds Glyph of Spirit Tap (63237), a target that yields experience or honor (YieldsExperienceOrHonor) has him
- * cast Spirit Tap (81301) at himself. The damage-done row of the recoil (32409) sets its periodic amount's done
+ * and he holds Glyph of Spirit Tap (63237), a target that yields experience or honor
+ * (MaNGOS::XP::YieldsExperienceOrHonor) has him cast Spirit Tap (81301) at himself. The damage-done row of the recoil (32409) sets its periodic amount's done
  * multiplier back to 1 (RecoilDoneMultiplier): the priest's own done modifiers do not raise the hit he takes back.
  */
 
@@ -90,16 +90,6 @@ namespace Priest
     /// (the glyph's effect 0, 25) of `maxHealth` and the priest holds no lockout (`lockoutHeld`).
     bool GlyphResetsShadowWordDeath(bool targetLives, uint64 healthBeforeHit, uint32 maxHealth, int32 percent,
                                     bool lockoutHeld);
-
-    /// The level at or below which a kill gives a killer of level `level` nothing: the engine's gray level
-    /// (MaNGOS::XP::GetGrayLevel, 0 up to level 5, then level - 5 - level / 10 up to level 39, level - 1 - level / 5
-    /// up to 59 and level - 9 above), whose header needs the world and is not a script's to include.
-    uint32 GrayLevelOf(uint32 level);
-
-    /// Whether the unit of level `killerLevel` gets experience or honor for a kill of a unit of level `victimLevel`
-    /// that `victimGrantsExperience` (Unit::GrantsXPAtKill): the victim's level is above the killer's gray level.
-    /// Player::isHonorOrXPTarget's rule, which Unit keeps protected.
-    bool YieldsExperienceOrHonor(uint32 killerLevel, uint32 victimLevel, bool victimGrantsExperience);
 
     /// Whether the kill of a target gives Spirit Tap: the target died (`targetDied`), the priest holds Glyph of Spirit
     /// Tap (`glyphHeld`) and the kill yields experience or honor (`yieldsReward`).

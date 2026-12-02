@@ -45,7 +45,7 @@
 #include "DBCStores.h"
 #include "DBCStructure.h"
 #include "Player.h"
-#include "combat/Formulas.h"
+#include "combat/GrayLevel.h"
 
 #include <cmath>
 #include <cstddef>
@@ -467,18 +467,12 @@ TEST(PriestShadowWordDeath_SpiritTapComesForAKillThatYieldsExperienceOrHonorOnly
 
     // A level 85 priest's gray level is 76: a level 77 victim yields, a level 76 one and a lower one do not; a victim
     // that grants no experience (a totem, a pet, a template that forbids it) yields none.
-    CHECK_EQ(Priest::GrayLevelOf(85), uint32(76));
-    CHECK(Priest::YieldsExperienceOrHonor(85, 85, true));
-    CHECK(Priest::YieldsExperienceOrHonor(85, 77, true));
-    CHECK(!Priest::YieldsExperienceOrHonor(85, 76, true));
-    CHECK(!Priest::YieldsExperienceOrHonor(85, 1, true));
-    CHECK(!Priest::YieldsExperienceOrHonor(85, 85, false));
-
-    // The gray level is the engine's for every level: Player::isHonorOrXPTarget's own table.
-    for (uint32 level = 0; level <= 100; ++level)
-    {
-        CHECK_EQ(Priest::GrayLevelOf(level), MaNGOS::XP::GetGrayLevel(level));
-    }
+    CHECK_EQ(MaNGOS::XP::GetGrayLevel(85), uint32(76));
+    CHECK(MaNGOS::XP::YieldsExperienceOrHonor(85, 85, true));
+    CHECK(MaNGOS::XP::YieldsExperienceOrHonor(85, 77, true));
+    CHECK(!MaNGOS::XP::YieldsExperienceOrHonor(85, 76, true));
+    CHECK(!MaNGOS::XP::YieldsExperienceOrHonor(85, 1, true));
+    CHECK(!MaNGOS::XP::YieldsExperienceOrHonor(85, 85, false));
 }
 
 TEST(PriestShadowWordDeath_MasochismTakesTheRecoilTickOfAnySizeAndAHitOfTheTalentsPercentAndNoOtherEvent)

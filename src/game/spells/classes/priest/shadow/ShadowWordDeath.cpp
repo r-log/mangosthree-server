@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/priest/shadow/ShadowWordDeath.h"
+#include "combat/GrayLevel.h"
 #include "entities/Unit.h"
 #include "DBCStores.h"
 
@@ -146,8 +147,8 @@ namespace
 
         // only a player has a reward to give; a unit that is not one has no Glyph of Spirit Tap
         bool const yieldsReward = priest.GetTypeId() == TYPEID_PLAYER &&
-                                  Priest::YieldsExperienceOrHonor(priest.getLevel(), ctx.target.getLevel(),
-                                                                  ctx.target.GrantsXPAtKill());
+                                  MaNGOS::XP::YieldsExperienceOrHonor(priest.getLevel(), ctx.target.getLevel(),
+                                                                      ctx.target.GrantsXPAtKill());
         if (Priest::SpiritTapGives(!targetLives, priest.HasAura(GLYPH_OF_SPIRIT_TAP), yieldsReward))
         {
             ctx.CastTriggered(priest, SPIRIT_TAP);
@@ -220,28 +221,6 @@ bool Priest::GlyphResetsShadowWordDeath(bool targetLives, uint64 healthBeforeHit
 {
     return targetLives && !lockoutHeld && maxHealth && percent > 0 &&
            healthBeforeHit * 100 <= uint64(maxHealth) * uint32(percent);
-}
-
-uint32 Priest::GrayLevelOf(uint32 level)
-{
-    if (level <= 5)
-    {
-        return 0;
-    }
-    if (level <= 39)
-    {
-        return level - 5 - level / 10;
-    }
-    if (level <= 59)
-    {
-        return level - 1 - level / 5;
-    }
-    return level - 9;
-}
-
-bool Priest::YieldsExperienceOrHonor(uint32 killerLevel, uint32 victimLevel, bool victimGrantsExperience)
-{
-    return victimLevel > GrayLevelOf(killerLevel) && victimGrantsExperience;
 }
 
 bool Priest::SpiritTapGives(bool targetDied, bool glyphHeld, bool yieldsReward)

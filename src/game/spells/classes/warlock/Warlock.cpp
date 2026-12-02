@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/warlock/Warlock.h"
+#include "combat/GrayLevel.h"
 #include "entities/Unit.h"
 
 namespace Warlock
@@ -60,28 +61,6 @@ uint32 RegisterWarlockScripts(SpellHandlerRegistry& registry)
     return Warlock::RegisterFiles(registry, Warlock::ScriptFiles());
 }
 
-uint32 Warlock::GrayLevelOf(uint32 level)
-{
-    if (level <= 5)
-    {
-        return 0;
-    }
-    if (level <= 39)
-    {
-        return level - 5 - level / 10;
-    }
-    if (level <= 59)
-    {
-        return level - 1 - level / 5;
-    }
-    return level - 9;
-}
-
-bool Warlock::YieldsExperienceOrHonor(uint32 killerLevel, uint32 victimLevel, bool victimGrantsExperience)
-{
-    return victimLevel > GrayLevelOf(killerLevel) && victimGrantsExperience;
-}
-
 bool Warlock::KillPays(AuraRemoveMode mode, bool killerIsPlayer, bool killYieldsReward)
 {
     return mode == AURA_REMOVE_BY_DEATH && killerIsPlayer && killYieldsReward;
@@ -93,7 +72,7 @@ bool Warlock::KillPaysAtRemoval(AuraRemoveContext const& ctx)
     {
         return false;
     }
-    bool const yieldsReward = YieldsExperienceOrHonor(ctx.caster->getLevel(), ctx.target.getLevel(),
-                                                      ctx.target.GrantsXPAtKill());
+    bool const yieldsReward = MaNGOS::XP::YieldsExperienceOrHonor(ctx.caster->getLevel(), ctx.target.getLevel(),
+                                                                  ctx.target.GrantsXPAtKill());
     return KillPays(ctx.mode, true, yieldsReward);
 }
