@@ -79,8 +79,19 @@ source_group("Entities\\Player\\World" FILES ${SRC_GRP_ENTITIES_PLAYER_WORLD})
 file(GLOB SRC_GRP_MAP_THREAD maps/*.cpp maps/*.h)
 source_group("Map Threading" FILES ${SRC_GRP_MAP_THREAD})
 
-file(GLOB SRC_GRP_HARNESS Harness/*.cpp Harness/*.h)
-source_group("Harness" FILES ${SRC_GRP_HARNESS})
+file(GLOB_RECURSE SRC_GRP_HARNESS Harness/*.cpp Harness/*.h)
+source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/Harness PREFIX "Harness" FILES ${SRC_GRP_HARNESS})
+
+# A class's scenario files live under Harness/scenarios/<class>/ (design/architecture.md section 9); configure stops
+# on one at the old flat place.
+file(GLOB STRAY_CLASS_SCENARIOS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/Harness
+     Harness/ScenariosMage*.cpp Harness/ScenariosWarrior*.cpp Harness/ScenariosWarlock*.cpp
+     Harness/ScenariosPriest*.cpp Harness/ScenariosDruid*.cpp Harness/ScenariosRogue*.cpp Harness/ScenariosHunter*.cpp
+     Harness/ScenariosPaladin*.cpp Harness/ScenariosShaman*.cpp Harness/ScenariosDeathKnight*.cpp)
+if(STRAY_CLASS_SCENARIOS)
+    message(FATAL_ERROR "Class scenario files belong under src/game/Harness/scenarios/<class>/ "
+                        "(design/architecture.md section 9), not in Harness/: ${STRAY_CLASS_SCENARIOS}")
+endif()
 
 file(GLOB SRC_GRP_OUTDOOR_PVP pvp/outdoor/*.cpp pvp/outdoor/*.h)
 source_group("PvP\\Outdoor" FILES ${SRC_GRP_OUTDOOR_PVP})
@@ -341,8 +352,8 @@ function(write_source_file_list TEMPLATE OUTPUT MACRO PATTERN)
     configure_file("${TEMPLATE}" "${OUTPUT}" @ONLY)
 endfunction()
 
-# Every Harness/Scenarios<Topic>.cpp registers its scenarios through Harness::Register<Topic>Scenarios, which
-# Harness.cpp calls from this list (the world target's generated directory).
+# Every Scenarios<Topic>.cpp under Harness/, in any folder below it, registers its scenarios through
+# Harness::Register<Topic>Scenarios, which Harness.cpp calls from this list (the world target's generated directory).
 write_source_file_list(Harness/HarnessScenarioFiles.inc.in
     ${CMAKE_CURRENT_BINARY_DIR}/generated/HarnessScenarioFiles.inc
     HARNESS_SCENARIO_FILE "^Scenarios([A-Za-z0-9_]+)\\.cpp$" ${SRC_GRP_HARNESS})

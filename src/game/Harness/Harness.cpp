@@ -135,7 +135,7 @@ namespace Harness
         // The spell family (RegisterSpellScenarios and the mage's ScenariosMage<Spec>.cpp files, decoupling D11) is
         // orders 930 on, up to 1199, after the quest family: what a cast does, recorded on the same machinery
         // (Recorder.h).
-        // Orders 1200-1299 are the priest's: his scenario files, Harness/ScenariosPriest<Topic>.cpp.
+        // Orders 1200-1299 are the priest's: the ScenariosPriest<Topic>.cpp files under Harness/scenarios/priest/.
         // The families above register by name, in kNamedFamilies' order; every other scenario
         // file of ScenarioFiles() registers after them, in file-name order.
         for (RegisterScenarios registerFamily : kNamedFamilies)
