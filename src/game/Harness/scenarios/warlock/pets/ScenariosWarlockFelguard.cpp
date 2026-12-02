@@ -35,7 +35,7 @@
 
 /**
  * @file ScenariosWarlockFelguard.cpp
- * @brief The Felguard's scenarios, orders 1342, 1343, 1430 (Glyph of Felguard), 1431 (Axe Toss and Pursuit), 1461 (Dark Arts on Legion Strike) and 1464 (Felstorm lets no other ability through); 1342 and 1343 are one Legion Strike at one Camel, with the attack power share it
+ * @brief The Felguard's scenarios, orders 1342, 1343, 1430 (Glyph of Felguard), 1431 (Axe Toss and Pursuit), 1461 (Dark Arts on Legion Strike), 1464 (Felstorm lets no other ability through) and 1502 (Summon Felguard with and without Soulburn, its spellbook); 1342 and 1343 are one Legion Strike at one Camel, with the attack power share it
  * adds to the Felguard's weapon damage, and one at three Camels within its six yards, whose added part is divided among
  * them while its weapon damage lands whole on each. The file includes no class header and calls no leaf of the class
  * files, so it builds on master too: the attack power shares (0.264 and 0.231) and the six yards are typed below, each
@@ -1182,6 +1182,200 @@ namespace Harness
             static constexpr uint32 kEnd = 3;
             static constexpr size_t kOnlySteps = 4;
         };
+
+        /**
+         * S1502 `warlock-felguard-summon`: Summon Felguard and its Soulburn instant cast, and the Felguard's spellbook (issue #932,
+         * To prove 1, "Summon Felguard and its Soulburn instant cast", "the Felguard's spellbook (Legion Strike 1, Pursuit 15, Axe
+         * Toss 20, Felstorm 45)"). Soulburn (74434: 15 s, a Soul Shard, effect 0 ADD_PCT_MODIFIER of -100 on the casting time, misc
+         * 10, a class mask whose first word 0x20000000 names Summon Felguard; `spell_info.py 74434 30146`) and Summon Felguard
+         * (30146: a cast of 6,000 ms) are cast by a level 85 human warlock with Demonic Embrace's first rank (the Demonology tree the
+         * Felguard base stages) and 3 Soul Shards (`StageShards`), by the cast handler as 1306 casts them (`CastAsHandler`), his mana
+         * set to its maximum first. The cast time is read right after the call as 1306 reads it (`Player::GetCurrentSpell(
+         * CURRENT_GENERIC_SPELL)->GetCastTime()`; an instant cast has finished and is counted as made when the Felguard stands,
+         * -1 for a cast not under way and no demon). Steps, each a wait whose act is named:
+         *  1. at 0.3 s: 3 shards, Soulburn; the step lasts 0.7 s;
+         *  2. at 1.0 s: Summon Felguard with Soulburn up (its cast time, whether the Felguard stands, whether Soulburn is held after);
+         *     the step lasts 2.5 s;
+         *  3. at 3.5 s: the Felguard's spellbook read (it knows 30213, 30151, 89766, 89751), the level each spell is learned at in
+         *     the pet level-up list of the Felguard family (`sSpellMgr.GetPetLevelupSpellList(CREATURE_FAMILY_FELGUARD)`, a
+         *     multimap of level to spell, which `SpellMgrPet.cpp:118-160` fills from the client's SpellLevel); the Felguard ended
+         *     (`EndSummonedDemon`), Summon Felguard again with no Soulburn (its cast time); the step lasts 6.5 s, past the cast;
+         *  4. at 10.0 s: the Felguard of the plain cast read and ended; the step marks the end.
+         *
+         * `felguardsummon`: `felguardsummon=soulburn=<cast time ms>/<1 when Soulburn is held after>,next=<the plain cast's cast time,
+         * ms>,knows=<four digits, the Felguard's HasSpell of Legion Strike 30213, Pursuit 30151, Axe Toss 89766, Felstorm 89751>,
+         * levels=<the four spells' levels in the list, in that order>`. OK at `soulburn=0/0,next=6000,knows=1111,levels=1/15/20/45`:
+         * with Soulburn up the summon is instant (the cast time 0 and the Felguard stands) and Soulburn is used up, the next summon
+         * takes its whole 6,000 ms and the Felguard stands after it, its spellbook holds the four spells at the client's levels
+         * (SpellLevel 1, 15, 20 and 45). Units: milliseconds, counts, levels. The master reads the same client data: the line is the
+         * same on both trees.
+         */
+        class WarlockFelguardSummon : public WarlockFelguardScenario
+        {
+        public:
+            WarlockFelguardSummon() : WarlockFelguardScenario("warlock-felguard-summon", 1502, "felguardsummon") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kSummonFelguard, kMasteryPassive, kSoulburn }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kSoulburnMs), Wait(kSummonMs), Wait(kPlainMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = WarlockFelguardScenario::Prints();
+                std::vector<SpellPrint> const more = {
+// 74434: 49 fields, fnv c32df9e6
+{ 74434, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", -100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 550292684800 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 332 }, { "eff1.EffectBasePoints", 89420 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 10 }, { "eff1.EffectSpellClassMask.Flags", 8 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 93312: 26 fields, fnv 4d8bc7ed
+{ 93312, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 8589935616 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 30146: 26 fields, fnv 3fecf82e
+{ 30146, { { "eff0.present", 1 }, { "eff0.Effect", 56 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 17252 }, { "eff0.ImplicitTarget_0", 32 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+                for (SpellPrint const& print : more)
+                {
+                    bool held = false;
+                    for (SpellPrint const& have : prints)
+                    {
+                        held = held || have.spell == print.spell;
+                    }
+                    if (!held)
+                    {
+                        prints.push_back(print);
+                    }
+                }
+                return prints;
+            }
+
+            /// The cast time in ms of the spell in his generic slot (0 right after an instant cast), -1 for none under way.
+            static int64 CastingMs(Player const* p)
+            {
+                Spell const* cast = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                return cast ? int64(cast->GetCastTime()) : -1;
+            }
+
+            /// The level `spell` is learned at in the Felguard family's pet level-up list; -1 for none.
+            static int64 LevelOf(uint32 spell)
+            {
+                PetLevelupSpellSet const* list = sSpellMgr.GetPetLevelupSpellList(CREATURE_FAMILY_FELGUARD);
+                if (!list)
+                {
+                    return -1;
+                }
+                for (PetLevelupSpellSet::const_iterator i = list->begin(); i != list->end(); ++i)
+                {
+                    if (i->second == spell)
+                    {
+                        return int64(i->first);
+                    }
+                }
+                return -1;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                if (k == kSoulburnStep)
+                {
+                    StageShards(*p, 3);
+                    reads["cast"] = int64(CastAsHandler(p, kSoulburn, p, uint8(k + 1)));
+                    m_rec.Note("he casts Soulburn: spell " + U(uint32(reads["cast"])) + ", his shards " + U(Shards(*p)) + "; 74434 " + HolderOf(p, kSoulburn));
+                }
+                else if (k == kSummonStep)
+                {
+                    reads["held"] = Holds(p, kSoulburn);
+                    reads["cast"] = int64(CastAsHandler(p, kSummonFelguard, p, uint8(k + 1)));
+                    reads["castMs"] = CastingMs(p);
+                    Pet* demon = p->GetPet();
+                    reads["stands"] = demon && demon->GetEntry() == kFelguardEntry ? 1 : 0;
+                    reads["heldAfter"] = Holds(p, kSoulburn);
+                    m_rec.Note("he casts Summon Felguard with 74434 " + std::string(reads["held"] ? "held" : "not held") + ": cast " + U(uint32(reads["cast"])) + ", cast time " +
+                               std::to_string(reads["castMs"]) + " ms (-1: none under way), the Felguard " + (reads["stands"] ? "stands" : "does not stand") +
+                               ", 74434 after " + (reads["heldAfter"] ? "held" : "gone"));
+                }
+                else if (k == kPlainStep)
+                {
+                    Pet* demon = p->GetPet();
+                    reads["knowsBits"] = 0;
+                    uint32 const spells[4] = { kLegionStrike, kPursuit, kAxeToss, kFelstorm };
+                    for (uint32 i = 0; i < 4; ++i)
+                    {
+                        reads["knowsBits"] = reads["knowsBits"] * 10 + (demon && demon->HasSpell(spells[i]) ? 1 : 0);
+                        reads["level" + std::to_string(i)] = LevelOf(spells[i]);
+                    }
+                    m_rec.Note(std::string("the Felguard ") + (demon ? "stands" : "is not there") + ": it knows [" + std::to_string(reads["knowsBits"]) + "] of Legion Strike, Pursuit, Axe Toss, Felstorm, at levels " +
+                               std::to_string(reads["level0"]) + "/" + std::to_string(reads["level1"]) + "/" + std::to_string(reads["level2"]) + "/" + std::to_string(reads["level3"]));
+                    EndSummonedDemon(p);
+                    reads["cast"] = int64(CastAsHandler(p, kSummonFelguard, p, uint8(k + 1)));
+                    reads["castMs"] = CastingMs(p);
+                    m_rec.Note("he casts Summon Felguard with no Soulburn: cast " + U(uint32(reads["cast"])) + ", cast time " + std::to_string(reads["castMs"]) + " ms");
+                }
+                else
+                {
+                    Pet* demon = p->GetPet();
+                    reads["stands"] = demon && demon->GetEntry() == kFelguardEntry ? 1 : 0;
+                    EndSummonedDemon(p);
+                    m_rec.Note(std::string("the plain summon's Felguard ") + (reads["stands"] ? "stands" : "is not there") + "; ended");
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    if (Kept(st, k, "ran") != 1 || Kept(st, k, "read") != 1)
+                    {
+                        return "BUG(step " + U(k + 1) + " did not run or was not read)";
+                    }
+                }
+                int64 const soulMs = Kept(st, kSummonStep, "castMs") > 0 ? Kept(st, kSummonStep, "castMs") : (Kept(st, kSummonStep, "stands") == 1 ? 0 : -1);
+                int64 const heldAfter = Kept(st, kSummonStep, "heldAfter");
+                int64 const nextMs = Kept(st, kPlainStep, "castMs");
+                int64 const knows = Kept(st, kPlainStep, "knowsBits");
+                std::string const levels = std::to_string(Kept(st, kPlainStep, "level0")) + "/" + std::to_string(Kept(st, kPlainStep, "level1")) + "/" +
+                                           std::to_string(Kept(st, kPlainStep, "level2")) + "/" + std::to_string(Kept(st, kPlainStep, "level3"));
+                bool const ok = Kept(st, kSoulburnStep, "cast") == int64(kSoulburn) && Kept(st, kSummonStep, "held") == 1 && Kept(st, kSummonStep, "cast") == int64(kSummonFelguard) &&
+                                soulMs == 0 && heldAfter == 0 && Kept(st, kPlainStep, "cast") == int64(kSummonFelguard) && nextMs == 6000 && Kept(st, kEnd, "stands") == 1 &&
+                                knows == 1111 && levels == "1/15/20/45";
+                std::string const value = "felguardsummon=soulburn=" + std::to_string(soulMs) + "/" + std::to_string(heldAfter) + ",next=" + std::to_string(nextMs) +
+                                          ",knows=" + std::to_string(knows) + ",levels=" + levels;
+                std::string const detail =
+                    "with Soulburn (" + U(kSoulburn) + ") up Summon Felguard (" + U(kSummonFelguard) + ") is instant and uses it up, the next takes its whole 6 s, and the Felguard's "
+                    "spellbook holds Legion Strike, Pursuit, Axe Toss and Felstorm learned at levels 1, 15, 20 and 45";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kSoulburn = 74434;         ///< Soulburn: 15 s, 1 Soul Shard, its first effect takes the casting time of the summons
+            static constexpr uint32 kPursuit = 30151;
+            static constexpr uint32 kAxeToss = 89766;
+            static constexpr uint32 kSoulburnMs = 700;
+            static constexpr uint32 kSummonMs = 2500;
+            static constexpr uint32 kPlainMs = 6500;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr uint32 kSoulburnStep = 0;
+            static constexpr uint32 kSummonStep = 1;
+            static constexpr uint32 kPlainStep = 2;
+            static constexpr uint32 kEnd = 3;
+            static constexpr size_t kSteps = 4;
+        };
     }
 
     void RegisterWarlockFelguardScenarios(Runner& r)
@@ -1192,5 +1386,6 @@ namespace Harness
         r.Register(new WarlockFelguardAxeTossPursuit());
         r.Register(new WarlockDarkArtsLegionStrike());
         r.Register(new WarlockFelstormOnly());
+        r.Register(new WarlockFelguardSummon());
     }
 }

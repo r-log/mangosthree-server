@@ -25,6 +25,7 @@
 
 #include "StagedWarlockScenario.h"
 #include "scenarios/warlock/WarlockScenarioHelpers.h"
+#include "scenarios/warlock/WarlockSpecProofHelpers.h"
 
 #include <cmath>
 #include <map>
@@ -34,7 +35,7 @@
 /**
  * @file ScenariosWarlockDemonSoul.cpp
  * @brief Demon Soul's scenarios: Demon Soul (77801) with a Felhunter and then an Imp out, and with a Voidwalker out,
- * whose power (79464) redirects the warlock's threat. Orders 1318, 1351 and 1463 (the Doomguard's Doom Bolt under Demon Soul: Imp).
+ * whose power (79464) redirects the warlock's threat. Orders 1318, 1351, 1463 (the Doomguard's Doom Bolt under Demon Soul: Imp) and 1503 (the Succubus' and the Felguard's pick and the four powers' effects).
  */
 
 namespace Harness
@@ -538,6 +539,250 @@ namespace Harness
             static constexpr uint32 kEndMs = 500;
             static constexpr size_t kSteps = 3;
         };
+
+        /**
+         * S1503 `warlock-demon-soul-powers`: Demon Soul's pick by demon and its Imp, Felhunter, Succubus and Felguard powers (issue
+         * #932, To prove 2, "Demon Soul's pick by demon and its Imp, Felhunter, Succubus and Felguard powers"; 1318 reads the
+         * Felhunter's and the Imp's pick and 1351 the Voidwalker's). Demon Soul (77801: a script effect that casts the power of the
+         * demon he has, `DemonSoul.cpp:40-60` names the five) is cast by a level 85 human warlock (3000 spell power, Precision, no
+         * crit, no talent), his mana set to its maximum before each cast (the cast handler's, `CastAsHandler`), first with a
+         * Succubus (1863) and then with a Felguard (17252), each built by call (`BuildOwnedPet`, as 1318 swaps its demons) beside
+         * him, the demon before ended (`EndDemon`) and Demon Soul's cooldown taken off him by call. Each power is then put on him
+         * by call with him as caster (lesson 22) in turn, taken off before the next, and what it does is read through his spell
+         * modifiers (`SpellModMgr::ApplySpellMod`) and the done step of his spells (`Unit::SpellDamageBonusDone` for 1000):
+         * the Imp's 79459 (ADD_FLAT_MODIFIER of 30 on the critical chance, misc 7, the cast-time Destruction spells), the Felhunter's
+         * 79460 (ADD_PCT_MODIFIER of 20 on the damage over time, misc 22), the Succubus' 79463 (ADD_PCT_MODIFIER of 10 on the damage,
+         * misc 0, Shadow Bolt), the Felguard's 79462 (MOD_CASTING_SPEED_NOT_STACK of 15 and MOD_DAMAGE_PERCENT_DONE of 10 on the
+         * Fire and Shadow school mask 36); `spell_info.py 77801 79459 79460 79462 79463`. Steps, each a wait whose act is named:
+         *  1. at 0.3 s: the Succubus built, Demon Soul;            the step lasts 3 s;
+         *  2. at 3.3 s: the powers he holds read, the Succubus' power taken off, the Succubus ended, a Felguard built, the cooldown
+         *     taken off, Demon Soul;                               the step lasts 3 s;
+         *  3. at 6.3 s: the powers he holds read, the Felguard's power taken off, then each of the four powers put on by call, read and
+         *     taken off in turn;                                  the step lasts 0.5 s;
+         *  4. at 6.8 s: the step marks the end; the Felguard is ended by call.
+         *
+         * `soulpowers`: `soulpowers=pick=<the powers he held after the first cast, joined by +>/<after the second>,imp=<the critical
+         * chance modifier of Shadow Bolt 686 with 79459>/<of Corruption 172>,felhunter=<the modifier of the damage over time of 172
+         * with 79460, of 10000>,succubus=<the modifier of the damage of 686 with 79463, of 10000>/<of Incinerate 29722>,felguard=
+         * <his cast haste in hundredths of a percent with 79462>/<the done step of 686 with 79462 over the done step before it, in
+         * thousandths>/<of 29722>/<of Frostbolt 116>,done=<the three done steps with it>,plain=<the three before it>`, the done steps
+         * for 1000 points read just before the aura is put by call and again after it. OK at
+         * `pick=79463/79462,imp=30/0,felhunter=12000,succubus=11000/10000,felguard=1500/1100/1100/1000` (the first two ratios
+         * within 1): the done steps are judged as ratios, never as absolutes, because his done includes his 3000 spell power times
+         * the spell's coefficient (`UnitSpellBonus.cpp:512-520`); the Succubus gives its own
+         * power alone and the Felguard its own, the Imp's 30 percent crit on Shadow Bolt and none on Corruption, the Felhunter's 20
+         * percent on the periodic damage, the Succubus' 10 percent on Shadow Bolt only, the Felguard's 15 percent haste and 10 percent
+         * on Fire and Shadow (1100 for Shadow Bolt and Incinerate, 1000 for the Frost control). Units: hundredths of a percent and
+         * thousandths. The master casts nothing for the script effect: `pick=none/none` (BUG). The line is otherwise the same on both
+         * trees.
+         */
+        class WarlockDemonSoulPowers : public WarlockSpecProofScenario
+        {
+        public:
+            WarlockDemonSoulPowers() : WarlockSpecProofScenario("warlock-demon-soul-powers", 1503, "soulpowers") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kDemonSoul }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kSoulMs), Wait(kSoulMs), Wait(kReadMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = StagePrints({
+// 77801: 26 fields, fnv 4811224d
+{ 77801, { { "eff0.present", 1 }, { "eff0.Effect", 77 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 5 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 79459: 26 fields, fnv 16a36c1f
+{ 79459, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.EffectSpellClassMask.Flags", 563774587142405 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 79460: 26 fields, fnv c1e6e9a5
+{ 79460, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 22 }, { "eff0.EffectSpellClassMask.Flags", 1181116023834 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 79462: 49 fields, fnv 8142f7a8
+{ 79462, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 65 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 15 }, { "eff0.EffectSpellClassMask.Flags", 563224831328261 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 79 }, { "eff1.EffectBasePoints", 10 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 36 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 79463: 26 fields, fnv 31b6f32c
+{ 79463, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 79464: 49 fields, fnv e032c84f
+{ 79464, { { "eff0.present", 1 }, { "eff0.Effect", 130 }, { "eff0.EffectBasePoints", 100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 1 }, { "eff0.ImplicitTarget_0", 5 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                });
+                AppendDemonPrints(prints, DEMON_SUCCUBUS);
+                AppendDemonPrints(prints, DEMON_FELGUARD);
+                return prints;
+            }
+
+            /// The powers he holds as a mask, one bit for each of kPowers in order.
+            static int64 PowersOf(Player* p)
+            {
+                int64 mask = 0;
+                for (uint32 i = 0; i < 5; ++i)
+                {
+                    mask |= (p->HasAura(kPowers[i]) ? int64(1) : int64(0)) << i;
+                }
+                return mask;
+            }
+
+            /// A mask's powers as a list of spell ids joined by +, `none` for none, `?` for a step not read.
+            static std::string PowersText(int64 mask)
+            {
+                if (mask < 0)
+                {
+                    return "?";
+                }
+                std::vector<int64> held;
+                for (uint32 i = 0; i < 5; ++i)
+                {
+                    if (mask & (int64(1) << i))
+                    {
+                        held.push_back(int64(kPowers[i]));
+                    }
+                }
+                return JoinedWith(held);
+            }
+
+            /// The done step of `spell` for 1000 points at the Camel: Unit::SpellDamageBonusDone.
+            static int64 DoneOf(Player* p, Creature* camel, uint32 spell)
+            {
+                SpellEntry const* info = sSpellStore.LookupEntry(spell);
+                return info ? int64(p->SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
+            }
+
+            /// His cast haste in hundredths of a percent, -1 for a field that is not above 0 (ApplyHasteRating's formula).
+            static int64 HasteNow(Player* p)
+            {
+                float const castHaste = p->GetFloatValue(UNIT_MOD_CAST_HASTE);
+                return castHaste > 0.0f ? int64((1.0 / double(castHaste) - 1.0) * 10000.0 + 0.5) : -1;
+            }
+
+            void Soul(std::map<std::string, int64>& reads, Player* p, uint32 k)
+            {
+                p->RemoveSpellCooldown(kDemonSoul, true);
+                p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                reads["cast"] = int64(CastAsHandler(p, kDemonSoul, p, uint8(k + 1)));
+                Pet* demon = p->GetPet();
+                m_rec.Note("his Demon Soul with his demon of creature " + U(demon ? demon->GetEntry() : 0) + " out: cast " + U(uint32(reads["cast"])));
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == 0)
+                {
+                    if (!BuildOwnedPet(p, kSuccubusEntry, P0.x, P0.y + kPetOffset, 0.0f, false))
+                    {
+                        m_rec.Note("his Succubus was not built");
+                    }
+                    Soul(reads, p, k);
+                    return;
+                }
+                if (k == kEnd)
+                {
+                    EndDemon(p);
+                    return;
+                }
+                reads["picked"] = PowersOf(p);
+                m_rec.Note("the powers he holds [" + PowersText(reads["picked"]) + "]");
+                if (k == 1)
+                {
+                    for (uint32 power : kPowers)
+                    {
+                        p->RemoveAurasDueToSpell(power);
+                    }
+                    EndDemon(p);
+                    if (!BuildOwnedPet(p, kFelguardEntry, P0.x, P0.y + kPetOffset, 0.0f, false))
+                    {
+                        m_rec.Note("his Felguard was not built");
+                    }
+                    Soul(reads, p, k);
+                    return;
+                }
+                for (uint32 power : kPowers)
+                {
+                    p->RemoveAurasDueToSpell(power);
+                }
+                PutAura(p, kImp, p);
+                reads["impBolt"] = ModifiedBy(p, kShadowBolt, SPELLMOD_CRITICAL_CHANCE, 0.0f);
+                reads["impCorruption"] = ModifiedBy(p, kCorruption, SPELLMOD_CRITICAL_CHANCE, 0.0f);
+                p->RemoveAurasDueToSpell(kImp);
+                PutAura(p, kFelhunter, p);
+                reads["felhunter"] = ModifiedBy(p, kCorruption, SPELLMOD_DOT, 10000.0f);
+                p->RemoveAurasDueToSpell(kFelhunter);
+                PutAura(p, kSuccubus, p);
+                reads["succubusBolt"] = ModifiedBy(p, kShadowBolt, SPELLMOD_DAMAGE, 10000.0f);
+                reads["succubusIncinerate"] = ModifiedBy(p, kIncinerate, SPELLMOD_DAMAGE, 10000.0f);
+                p->RemoveAurasDueToSpell(kSuccubus);
+                reads["plainBolt"] = DoneOf(p, camel, kShadowBolt);
+                reads["plainIncinerate"] = DoneOf(p, camel, kIncinerate);
+                reads["plainFrostbolt"] = DoneOf(p, camel, kFrostbolt);
+                PutAura(p, kFelguard, p);
+                reads["haste"] = HasteNow(p);
+                reads["doneBolt"] = DoneOf(p, camel, kShadowBolt);
+                reads["doneIncinerate"] = DoneOf(p, camel, kIncinerate);
+                reads["doneFrostbolt"] = DoneOf(p, camel, kFrostbolt);
+                p->RemoveAurasDueToSpell(kFelguard);
+                m_rec.Note("by call, each in turn: Imp's crit on Shadow Bolt " + std::to_string(reads["impBolt"]) + " and Corruption " + std::to_string(reads["impCorruption"]) +
+                           "; Felhunter's damage over time of Corruption " + std::to_string(reads["felhunter"]) + "; Succubus' damage of Shadow Bolt " + std::to_string(reads["succubusBolt"]) +
+                           " and Incinerate " + std::to_string(reads["succubusIncinerate"]) + "; Felguard's haste " + std::to_string(reads["haste"]) + ", done for Shadow Bolt " +
+                           std::to_string(reads["doneBolt"]) + ", Incinerate " + std::to_string(reads["doneIncinerate"]) + ", Frostbolt " + std::to_string(reads["doneFrostbolt"]) +
+                           " (before it: " + std::to_string(reads["plainBolt"]) + "/" + std::to_string(reads["plainIncinerate"]) + "/" + std::to_string(reads["plainFrostbolt"]) + ")");
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                std::string const first = PowersText(Kept(st, 1, "picked"));
+                std::string const second = PowersText(Kept(st, 2, "picked"));
+                int64 const boltRatio = Permille(Kept(st, 2, "doneBolt"), Kept(st, 2, "plainBolt"));
+                int64 const incinerateRatio = Permille(Kept(st, 2, "doneIncinerate"), Kept(st, 2, "plainIncinerate"));
+                int64 const frostRatio = Permille(Kept(st, 2, "doneFrostbolt"), Kept(st, 2, "plainFrostbolt"));
+                bool const ok = Kept(st, 0, "cast") == int64(kDemonSoul) && Kept(st, 1, "cast") == int64(kDemonSoul) && first == U(kSuccubus) && second == U(kFelguard) &&
+                                Kept(st, 2, "impBolt") == 30 && Kept(st, 2, "impCorruption") == 0 && Kept(st, 2, "felhunter") == 12000 &&
+                                Kept(st, 2, "succubusBolt") == 11000 && Kept(st, 2, "succubusIncinerate") == 10000 && Kept(st, 2, "haste") == 1500 &&
+                                Kept(st, 2, "plainBolt") > 0 && Kept(st, 2, "plainIncinerate") > 0 && Kept(st, 2, "plainFrostbolt") > 0 &&
+                                boltRatio >= 1099 && boltRatio <= 1101 && incinerateRatio >= 1099 && incinerateRatio <= 1101 && frostRatio == 1000;
+                std::string const value = "soulpowers=pick=" + first + "/" + second + ",imp=" + std::to_string(Kept(st, 2, "impBolt")) + "/" + std::to_string(Kept(st, 2, "impCorruption")) +
+                                          ",felhunter=" + std::to_string(Kept(st, 2, "felhunter")) + ",succubus=" + std::to_string(Kept(st, 2, "succubusBolt")) + "/" +
+                                          std::to_string(Kept(st, 2, "succubusIncinerate")) + ",felguard=" + std::to_string(Kept(st, 2, "haste")) + "/" +
+                                          std::to_string(boltRatio) + "/" + std::to_string(incinerateRatio) + "/" + std::to_string(frostRatio) +
+                                          ",done=" + std::to_string(Kept(st, 2, "doneBolt")) + "/" + std::to_string(Kept(st, 2, "doneIncinerate")) + "/" + std::to_string(Kept(st, 2, "doneFrostbolt")) +
+                                          ",plain=" + std::to_string(Kept(st, 2, "plainBolt")) + "/" + std::to_string(Kept(st, 2, "plainIncinerate")) + "/" + std::to_string(Kept(st, 2, "plainFrostbolt"));
+                std::string const detail =
+                    "Demon Soul (" + U(kDemonSoul) + ") gives the Succubus' power (" + U(kSuccubus) + ") with a Succubus and the Felguard's (" + U(kFelguard) + ") with a Felguard, and the "
+                    "powers read: 30 percent crit on Shadow Bolt (Imp), 20 percent on periodic damage (Felhunter), 10 percent on Shadow Bolt (Succubus), 15 percent haste and 10 percent "
+                    "Fire and Shadow (Felguard)";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kDemonSoul = 77801;
+            static constexpr uint32 kImp = 79459;               ///< +30 percent crit on the cast-time Destruction spells, 20 s
+            static constexpr uint32 kFelhunter = 79460;         ///< +20 percent periodic Shadow damage, 20 s
+            static constexpr uint32 kFelguard = 79462;          ///< +15 percent spell haste and +10 percent Fire and Shadow damage, 20 s
+            static constexpr uint32 kSuccubus = 79463;          ///< +10 percent Shadow Bolt damage, 20 s
+            static constexpr uint32 kVoidwalker = 79464;        ///< the threat redirection, 15 s
+            static constexpr uint32 kShadowBolt = 686;
+            static constexpr uint32 kCorruption = 172;
+            static constexpr uint32 kIncinerate = 29722;
+            static constexpr uint32 kFrostbolt = 116;           ///< the control: a Frost spell
+            static constexpr uint32 kPowers[5] = { kImp, kFelhunter, kFelguard, kSuccubus, kVoidwalker };
+            static constexpr uint32 kSoulMs = 3000;
+            static constexpr uint32 kReadMs = 500;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr uint32 kEnd = 3;
+            static constexpr size_t kSteps = 4;
+        };
     }
 
     void RegisterWarlockDemonSoulScenarios(Runner& r)
@@ -545,5 +790,6 @@ namespace Harness
         r.Register(new WarlockDemonSoul());
         r.Register(new WarlockDemonSoulVoidwalker());
         r.Register(new WarlockDoomBoltDemonSoul());
+        r.Register(new WarlockDemonSoulPowers());
     }
 }

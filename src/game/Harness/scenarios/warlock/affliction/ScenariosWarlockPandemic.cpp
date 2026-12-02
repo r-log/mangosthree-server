@@ -25,6 +25,7 @@
 
 #include "StagedWarlockScenario.h"
 #include "scenarios/warlock/WarlockScenarioHelpers.h"
+#include "scenarios/warlock/WarlockSpecProofHelpers.h"
 
 #include <map>
 #include <string>
@@ -32,7 +33,7 @@
 
 /**
  * @file ScenariosWarlockPandemic.cpp
- * @brief Pandemic's scenario: its second rank (85100) refreshing an Unstable Affliction. Order 1329.
+ * @brief Pandemic's scenario: its second rank (85100) refreshing an Unstable Affliction. Orders 1329 and 1494 (the shorter global cooldown of the Banes and the Curses).
  */
 
 namespace Harness
@@ -232,10 +233,120 @@ namespace Harness
             static constexpr uint32 kEnd = 6;
             static constexpr uint32 kSoul = 1;
         };
+
+        /**
+         * S1494 `warlock-pandemic-gcd`: Pandemic's shorter global cooldown on his Banes and Curses (issue #925, To prove 2/3,
+         * "Pandemic's shorter global cooldown on Banes and Curses (998, 999 ms)": the retail sniff's 998 and 999 ms are the 1,500
+         * ms less 500 under haste's rounding; here no haste). Pandemic's rank 2 (85100: ADD_FLAT_MODIFIER of -500, misc 21, the
+         * global cooldown, on a class mask that names the Banes and the Curses; `spell_info.py 85100`) is put on him by call with
+         * him as its caster (lesson 22; not taught). A level 85 human warlock (3000 spell power, Precision, no crit, no talent)
+         * casts three instant spells at the Camel six yards ahead, each with its global cooldown read right after the call
+         * (`Unit::GetGlobalCooldownMgr().GetGlobalCooldown(info)`, as 1314 reads Life Tap's): Bane of Agony (980), Curse of the
+         * Elements (1490) and Corruption (172, the control: not a Bane, not a Curse), first with no talent and then with it. His
+         * mana is set to its maximum before each cast. Steps of 2 s each, so that the global cooldown of one has run out
+         * (`SpellCooldown.cpp:99`, the global cooldown is the spell's 1,500 ms less the modifier of its class mask):
+         *  1. 0.3 s Agony;  2. 2.3 s Elements;  3. 4.3 s Corruption;  (plain)
+         *  4. 6.3 s the talent put on him, Agony;  5. 8.3 s Elements;  6. 10.3 s Corruption;  7. 12.3 s the step marks the end.
+         *
+         * `pandemicgcd`: `pandemicgcd=agony=<plain>/<with>,elements=<plain>/<with>,corruption=<plain>/<with>`, milliseconds. OK at
+         * `agony=1500/1000,elements=1500/1000,corruption=1500/1500`: the modifier takes 500 ms off the Banes' and the Curses'
+         * global cooldown and none off Corruption's. Units: milliseconds. A cast the handler refused is a BUG (it holds no read).
+         * The master reads the same modifier: the line is the same on both trees.
+         */
+        class WarlockPandemicGcd : public WarlockSpecProofScenario
+        {
+        public:
+            WarlockPandemicGcd() : WarlockSpecProofScenario("warlock-pandemic-gcd", 1494, "pandemicgcd") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kAgony, kElements, kCorruption }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kRunMs), Wait(kRunMs), Wait(kRunMs), Wait(kRunMs), Wait(kRunMs), Wait(kRunMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return StagePrints({
+// 980: 49 fields, fnv 1bdfccfd
+{ 980, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 2000 }, { "eff0.EffectBasePoints", 7 }, { "eff0.EffectBonusCoefficient", 1035221336 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 1490: 72 fields, fnv 4bc3085d
+{ 1490, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 22 }, { "eff0.EffectBasePoints", -45 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 126 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 87 }, { "eff1.EffectBasePoints", 8 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 126 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 226 }, { "eff2.EffectAuraPeriod", 2000 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+// 172: 49 fields, fnv d737c349
+{ 172, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectBonusCoefficient", 1043609944 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 3 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 85100: 49 fields, fnv 3d781a84
+{ 85100, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectBasePoints", 100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 68719477762 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", -500 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 21 }, { "eff1.EffectSpellClassMask.Flags", 2207618466816 }, { "eff1.EffectSpellClassMask.Flags2", 2560 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == kEnd)
+                {
+                    return;
+                }
+                if (k == 3)
+                {
+                    PutAura(p, kPandemic, p);
+                    m_rec.Note("Pandemic (" + U(kPandemic) + ") put on him by call: " + HolderOf(p, kPandemic));
+                }
+                uint32 const spell = kSpells[k % 3];
+                camel->SetHealth(camel->GetMaxHealth());
+                reads["cast"] = Cast(p, spell, camel, k);
+                SpellEntry const* info = sSpellStore.LookupEntry(spell);
+                reads["gcd"] = info ? int64(p->GetGlobalCooldownMgr().GetGlobalCooldown(info)) : -1;
+                m_rec.Note("he casts " + U(spell) + ": cast " + U(uint32(reads["cast"])) + ", his global cooldown of it " + std::to_string(reads["gcd"]) + " ms");
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                bool cast = true;
+                for (uint32 k = 0; k < 6; ++k)
+                {
+                    cast = cast && Kept(st, k, "cast") == int64(kSpells[k % 3]);
+                }
+                bool const ok = cast && Kept(st, 0, "gcd") == 1500 && Kept(st, 1, "gcd") == 1500 && Kept(st, 2, "gcd") == 1500 && Kept(st, 3, "gcd") == 1000 &&
+                                Kept(st, 4, "gcd") == 1000 && Kept(st, 5, "gcd") == 1500;
+                std::string const value = "pandemicgcd=agony=" + std::to_string(Kept(st, 0, "gcd")) + "/" + std::to_string(Kept(st, 3, "gcd")) +
+                                          ",elements=" + std::to_string(Kept(st, 1, "gcd")) + "/" + std::to_string(Kept(st, 4, "gcd")) +
+                                          ",corruption=" + std::to_string(Kept(st, 2, "gcd")) + "/" + std::to_string(Kept(st, 5, "gcd"));
+                std::string const detail =
+                    "Pandemic (" + U(kPandemic) + ") takes 500 ms off the global cooldown of Bane of Agony and Curse of the Elements and none off Corruption's";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kAgony = 980;
+            static constexpr uint32 kElements = 1490;
+            static constexpr uint32 kCorruption = 172;
+            static constexpr uint32 kPandemic = 85100;          ///< rank 2: -500 ms on the global cooldown of the Banes and the Curses
+            static constexpr uint32 kSpells[3] = { kAgony, kElements, kCorruption };
+            static constexpr uint32 kRunMs = 2000;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr uint32 kEnd = 6;
+            static constexpr size_t kSteps = 7;
+        };
     }
 
     void RegisterWarlockPandemicScenarios(Runner& r)
     {
         r.Register(new WarlockPandemicRefresh());
+        r.Register(new WarlockPandemicGcd());
     }
 }
