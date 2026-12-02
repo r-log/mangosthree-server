@@ -34,7 +34,8 @@
 /**
  * @file ScenariosWarlockInfernal.cpp
  * @brief The Infernal's and the guardian mastery's scenarios: Summon Infernal (1122) cast at the point of a Camel,
- * and the Doomguard's Tamed Pet Passive (96101) with the Felguard out. Orders 1322 and 1341.
+ * the Infernal's Awakening (22703) at its landing point, and the Doomguard's Tamed Pet Passive (96101) with the Felguard
+ * out. Orders 1322, 1341 and 1411.
  */
 
 namespace Harness
@@ -393,11 +394,184 @@ namespace Harness
             static constexpr size_t kSteps = 4;
             static constexpr uint32 kMaxEnded = 10;             ///< the most Doomguards the end looks for
         };
+
+        /**
+         * S1411 `warlock-infernal-awakening`: Summon Infernal (1122, a ground cast of 1,500 ms, as the client sends it) at the
+         * point of a Camel twenty yards ahead of a level 85 human warlock with no talents and Precision (range 30 yards),
+         * with a control Camel five yards ahead of him and fifteen yards short of that point. The Infernal's Awakening
+         * (22703: Fire damage and a stun of 2,000 ms to the enemies within the 10 yards of SpellRadius 13 of the landing
+         * point) is triggered by 1122's effect 1. Steps, each a wait whose act is named:
+         *  1. at 0.3 s: Summon Infernal at the landing Camel's point; the step lasts 2.0 s;
+         *  2. at 2.3 s: the stun of Awakening read on each Camel by its guid; the step lasts 1.5 s;
+         *  3. at 3.8 s: the Infernals ended.
+         *
+         * `awakening`: `awakening=landing=<damage logs of 22703 at the landing Camel in steps 1 and 2>/<the damage>/<whole
+         * duration, ms, of its 22703 holder or none>,near=<damage logs of 22703 at the control Camel>/<whole duration of its
+         * holder or none>`. OK at `landing=1/<1 or more>/2000,near=0/none`: the effect falls where the Infernal lands and
+         * only there ("An infernal falls from the sky, dealing $s1 Fire damage to all targets, stunning them for $d", the
+         * spell's text; "stunning all enemy targets in the area" of 1122; #913's capture 34454-34487, the issue's To
+         * prove 3). BUG expected on both trees: 22703's targets are 87, which `data/dbc/SharedDefines.h:1635` names
+         * TARGET_SELF2 and the engine takes as the caster himself (`SpellTargetList.cpp:270-275`, `SpellTargeting.cpp:292-294`):
+         * `EffectTriggerSpell` makes the warlock cast 22703 at himself (`SpellEffectDamageTeleport.cpp:533`), the destination
+         * is his own position (22703's Targets 0x40, `entities/Unit.cpp:659-664`) and the 10 yard area is centred on him
+         * (`SpellTargeting.cpp:726`, `Spell.h:896-904`). The line then reads `landing=0/0/none,near=1/<damage>/2000`. In 4.3.4's
+         * client data 87 is DEST_DEST, the spell's destination; treating it as the caster is engine-wide (87's other users:
+         * `spells/data/SpellMgr.cpp:1308`, `:1320`), filed on #941.
+         */
+        class WarlockInfernalAwakening : public WarlockGuardiansScenario
+        {
+        public:
+            WarlockInfernalAwakening() : WarlockGuardiansScenario("warlock-infernal-awakening", 1411, "awakening") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kSummonInfernal }; }
+            float TargetDistance() const override { return kLandingYards; }
+            std::vector<std::pair<float, float> > ExtraTargets() const override { return { std::make_pair(-kNearBehindYards, 0.0f) }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kLandMs), Wait(kReadMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+                    // 1122: 49 fields, fnv 983ad0ba
+                    { 1122, { { "eff0.present", 1 }, { "eff0.Effect", 28 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 89 }, { "eff0.EffectMiscValue_1", 711 }, { "eff0.EffectRadiusIndex_0", 13 }, { "eff0.EffectRealPointsPerLevel", 1065353216 }, { "eff0.ImplicitTarget_0", 16 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 22703 }, { "eff1.ImplicitTarget_0", 87 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 19483: 26 fields, fnv 7a4e3577
+                    { 19483, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 23 }, { "eff0.EffectAuraPeriod", 2000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 20153 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 13843: 49 fields, fnv c66a1548
+                    { 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 22703: 49 fields, fnv d9cbf0ce
+                    { 22703, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1061410570 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 13 }, { "eff0.ImplicitTarget_0", 87 }, { "eff0.ImplicitTarget_1", 16 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 12 }, { "eff1.EffectBasePoints", 3 }, { "eff1.EffectBonusCoefficient", 1065353216 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMechanic", 12 }, { "eff1.EffectRadiusIndex_1", 13 }, { "eff1.ImplicitTarget_0", 87 }, { "eff1.ImplicitTarget_1", 16 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 20153: 26 fields, fnv cf2e1011
+                    { 20153, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 25 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 14 }, { "eff0.EffectRealPointsPerLevel", 1056964608 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void AfterStage(Player& p) override
+            {
+                PutAura(&p, kPrecision);
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == kEndStep)
+                {
+                    m_rec.Note(U(EndGuardians(p, kInfernalEntry)) + " Infernals ended");
+                    return;
+                }
+                if (!camel)
+                {
+                    m_rec.Note("the Camel is not staged");
+                    return;
+                }
+                if (k == kLandStep)
+                {
+                    Creature* control = st.targets.size() > 1 ? Get(st.targets[1]) : NULL;
+                    if (!control)
+                    {
+                        m_rec.Note("the control Camel is not staged");
+                        return;
+                    }
+                    reads["camel"] = int64(camel->GetObjectGuid().GetRawValue());
+                    reads["control"] = int64(control->GetObjectGuid().GetRawValue());
+                    reads["cast"] = int64(CastAtPoint(p, kSummonInfernal, camel->Where().X(), camel->Where().Y(), camel->Where().Z(), uint8(k + 1)));
+                    return;
+                }
+                for (uint32 i = 0; i < 2; ++i)
+                {
+                    Creature* unit = i < st.targets.size() ? Get(st.targets[i]) : NULL;
+                    SpellAuraHolder* stun = unit ? unit->GetSpellAuraHolder(kAwakening) : NULL;
+                    std::string const key = i == 0 ? "landing" : "near";
+                    reads[key + "Stun"] = stun ? 1 : 0;
+                    reads[key + "Whole"] = stun ? int64(stun->GetAuraMaxDuration()) : -1;
+                    m_rec.Note("the " + key + " Camel's stun from Awakening: " + (stun ? "held" : "not held") + ", whole " + std::to_string(reads[key + "Whole"]) + " ms");
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1 && Kept(st, k, "read") == 1;
+                }
+                ran = ran && Kept(st, kLandStep, "cast") == int64(kSummonInfernal) && Kept(st, kLandStep, "control") != 0;
+                uint64 const camelRaw = uint64(Kept(st, kLandStep, "camel"));
+                uint64 const controlRaw = uint64(Kept(st, kLandStep, "control"));
+                uint32 hits[2] = { 0, 0 };
+                uint32 damage[2] = { 0, 0 };
+                for (uint32 k = kLandStep; k <= kReadStep; ++k)
+                {
+                    std::vector<std::string> const windows = StepWindows(k);
+                    std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                    for (size_t i = 0; i < packets.size(); ++i)
+                    {
+                        Trace::SpellDamageLog log;
+                        if (packets[i].opcode == SMSG_SPELLNONMELEEDAMAGELOG && !packets[i].payload.empty() &&
+                            std::find(windows.begin(), windows.end(), packets[i].window) != windows.end() &&
+                            Trace::ReadSpellDamageLog(&packets[i].payload[0], packets[i].payload.size(), log) && log.spell == kAwakening)
+                        {
+                            uint32 const side = log.target == camelRaw ? 0 : (log.target == controlRaw ? 1 : 2);
+                            if (side < 2)
+                            {
+                                ++hits[side];
+                                damage[side] = log.damage;
+                            }
+                        }
+                    }
+                }
+                int64 const landingStun = Kept(st, kReadStep, "landingStun");
+                int64 const landingWhole = Kept(st, kReadStep, "landingWhole");
+                int64 const nearStun = Kept(st, kReadStep, "nearStun");
+                int64 const nearWhole = Kept(st, kReadStep, "nearWhole");
+                bool const ok = ran && hits[0] == 1 && damage[0] >= 1 && landingStun == 1 && landingWhole == kStunMs && hits[1] == 0 && nearStun == 0;
+                std::string const value = "awakening=landing=" + U(hits[0]) + "/" + U(damage[0]) + "/" + (landingStun == 1 ? std::to_string(landingWhole) : std::string("none")) +
+                                          ",near=" + U(hits[1]) + "/" + (nearStun == 1 ? std::to_string(nearWhole) : std::string("none"));
+                std::string const detail =
+                    "the Infernal's Awakening (" + U(kAwakening) + ") hits and stuns the Camel at the landing point for 2,000 ms and not the Camel five yards from the warlock; "
+                    "the engine takes the effect's target 87 (the spell's destination) as the caster, so the area is his (#941)";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kSummonInfernal = 1122;
+            static constexpr uint32 kAwakening = 22703;
+            static constexpr uint32 kInfernalEntry = 89;
+            static constexpr float kLandingYards = 20.0f;       ///< the landing Camel's distance from him (1122's range is 30)
+            static constexpr float kNearBehindYards = 15.0f;    ///< the control Camel stands this far short of the landing Camel: five yards from him
+            static constexpr int64 kStunMs = 2000;             ///< 22703's duration (`spell_info.py 22703`)
+            static constexpr uint32 kLandMs = 2000;             ///< the cast's 1.5 s and the Infernal's first update
+            static constexpr uint32 kReadMs = 1500;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr uint32 kLandStep = 0;
+            static constexpr uint32 kReadStep = 1;
+            static constexpr uint32 kEndStep = 2;
+            static constexpr size_t kSteps = 3;
+        };
     }
 
     void RegisterWarlockInfernalScenarios(Runner& r)
     {
         r.Register(new WarlockInfernal());
         r.Register(new WarlockGuardianMastery());
+        r.Register(new WarlockInfernalAwakening());
     }
 }

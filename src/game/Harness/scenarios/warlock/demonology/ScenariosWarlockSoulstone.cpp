@@ -34,8 +34,8 @@
 
 /**
  * @file ScenariosWarlockSoulstone.cpp
- * @brief Soulstone's scenario: Soulstone Resurrection (20707) cast at a dead friend in the warlock's group. Order
- * 1353.
+ * @brief Soulstone's scenarios: Soulstone Resurrection (20707) cast at a dead friend in the warlock's group, and Create
+ * Soulstone's (693) item. Orders 1353 and 1403.
  */
 
 namespace Harness
@@ -243,10 +243,99 @@ namespace Harness
             ObjectGuid m_friend;
             std::unique_ptr<Group> m_group;     ///< the group he and the friend are linked to; never stored
         };
+
+        /**
+         * S1403 `warlock-create-soulstone`: Create Soulstone (693: a cast of 3,000 ms whose one effect creates the item 5232,
+         * a Soulstone) cast by a level 85 Destruction warlock taught it, at himself, with his mana set to its maximum. Steps,
+         * each a wait whose act is named:
+         *  1. at 0.3 s: the Soulstones in his bags counted, Create Soulstone at himself; the step lasts 3.5 s;
+         *  2. at 3.8 s: the Soulstones in his bags counted again; the step lasts 0.3 s.
+         *
+         * `createsoulstone`: `createsoulstone=stones=<before>/<after>`. OK at `stones=0/1`: the cast makes one Soulstone
+         * ("Creates a Soulstone", the spell's text; `spell_info.py 693`: effect CREATE_ITEM, 1 point, item 5232). The 15
+         * minute aura of its use is 1353's `stone=1/900000ms`. Source: #913's To prove 1. The master reads the same rows:
+         * the line is the same on both trees.
+         */
+        class WarlockCreateSoulstone : public WarlockProofScenario
+        {
+        public:
+            WarlockCreateSoulstone() : WarlockProofScenario("warlock-create-soulstone", 1403, "createsoulstone") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kCreateSoulstone }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kCastMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return PrintsAnd(PrintsWith({}), Extra());
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                reads["stones"] = int64(p->GetInventoryMgr().GetItemCount(kStone));
+                if (k == 0)
+                {
+                    reads["cast"] = Cast(p, kCreateSoulstone, p, k);
+                }
+                m_rec.Note("the Soulstones in his bags: " + std::to_string(reads["stones"]) + (k == 0 ? "; he casts Create Soulstone: cast " + U(uint32(reads["cast"])) : std::string()));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1 && Kept(st, k, "read") == 1;
+                }
+                ran = ran && Kept(st, 0, "cast") == int64(kCreateSoulstone);
+                int64 const before = Kept(st, 0, "stones");
+                int64 const after = Kept(st, 1, "stones");
+                bool const ok = ran && before == 0 && after == 1;
+                std::string const value = "createsoulstone=stones=" + Num(before) + "/" + Num(after);
+                std::string const detail =
+                    "Create Soulstone (" + U(kCreateSoulstone) + ") puts one Soulstone (" + U(kStone) + ") in his bags";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kCreateSoulstone = 693;
+            static constexpr uint32 kStone = 5232;              ///< 693's effect's item (`spell_info.py 693`, EffectItemType)
+            static constexpr uint32 kCastMs = 3500;             ///< a cast of 3,000 ms, then the margin
+            static constexpr uint32 kEndMs = 300;
+            static constexpr size_t kSteps = 2;
+
+            static std::vector<SpellPrint> Extra()
+            {
+                return {
+                    // 693: 26 fields, fnv 110c81d6
+                    { 693, { { "eff0.present", 1 }, { "eff0.Effect", 24 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectItemType", 5232 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+        };
     }
 
     void RegisterWarlockSoulstoneScenarios(Runner& r)
     {
         r.Register(new WarlockSoulstoneDeadAlly());
+        r.Register(new WarlockCreateSoulstone());
     }
 }

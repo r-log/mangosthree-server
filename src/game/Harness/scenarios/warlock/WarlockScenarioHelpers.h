@@ -29,6 +29,7 @@
 #include "StagedWarlockScenario.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <initializer_list>
@@ -3004,10 +3005,88 @@ namespace Harness
                 return hits;
             }
 
+            /// What `p`'s spell modifiers of `op` make of `base` for `spell` (SpellModMgr::ApplySpellMod, the call the engine's
+            /// own steps make), rounded to a whole number.
+            static int64 ModifiedBySpellMods(Player* p, uint32 spell, SpellModOp op, float base)
+            {
+                float value = base;
+                if (SpellModMgr* mods = p->GetSpellMods())
+                {
+                    mods->ApplySpellMod(spell, op, value);
+                }
+                return int64(std::lround(value));
+            }
+
             /// `value` as a whole number text; `none` for a read that did not come (-2).
             static std::string Num(int64 value)
             {
                 return value == -2 ? std::string("none") : std::to_string(value);
+            }
+        };
+
+        /**
+         * What the demon proof scenarios share (1408 to 1410 and 1412): a level 85 human warlock with no talents and Precision put on him by call,
+         * demons made by their summon spells (SummonDemon) and ended (EndSummonedDemon), the pet set down two yards west of
+         * the Camel (SetBeside), the prints every one of them has (PetBasics).
+         */
+        class WarlockPetProof : public WarlockDemonAbilitiesScenario
+        {
+        public:
+            WarlockPetProof(char const* name, int order, char const* ownCategory)
+                : WarlockDemonAbilitiesScenario(name, order, ownCategory) {}
+
+        protected:
+            static constexpr uint32 kDenounce = 85509;          ///< aura 290 at -100 by the data: a unit that holds it causes no critical effect
+            static constexpr float kBiteYards = 2.0f;           ///< the demon stands this many yards west of the Camel
+
+            void AfterStage(Player& p) override
+            {
+                PutAura(&p, kPrecision);
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+            }
+
+            /// `base` and then `more`, the spells `base` already holds left out of `more`.
+            static std::vector<SpellPrint> Merged(std::vector<SpellPrint> base, std::vector<SpellPrint> const& more)
+            {
+                for (SpellPrint const& print : more)
+                {
+                    bool held = false;
+                    for (SpellPrint const& have : base)
+                    {
+                        held = held || have.spell == print.spell;
+                    }
+                    if (!held)
+                    {
+                        base.push_back(print);
+                    }
+                }
+                return base;
+            }
+
+            /// The demon set down kBiteYards yards west of `camel`, facing it, its mana full.
+            void SetBeside(Pet* pet, Creature* camel)
+            {
+                float const x = camel->Where().X() - kBiteYards;
+                float const y = camel->Where().Y();
+                pet->NearTeleportTo(x, y, Ground(x, y, camel->Where().Z()), 0.0f);
+                pet->SetPower(POWER_MANA, pet->GetMaxPower(POWER_MANA));
+            }
+
+            /// The prints every scenario here has: Precision and Denounce (which keeps a demon from crits).
+            static std::vector<SpellPrint> PetBasics()
+            {
+                return {
+                    // 13843: 49 fields, fnv c66a1548
+                    { 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 85509: 26 fields, fnv bc976202
+                    { 85509, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 290 }, { "eff0.EffectBasePoints", -100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 14 }, { "eff0.EffectSpellClassMask.Flags", 8589934592 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            /// The distance of `a` from `b`, in yards.
+            static float YardsBetween(Unit* a, Unit* b)
+            {
+                return a->Where().DistanceTo(Geometry::Vector3(b->Where().X(), b->Where().Y(), b->Where().Z()));
             }
         };
     }
