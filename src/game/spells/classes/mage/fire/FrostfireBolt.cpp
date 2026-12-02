@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/mage/Mage.h"
+#include "spells/classes/mage/fire/FrostfireBolt.h"
 #include "spells/classes/mage/fire/FireShared.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/data/SpellMgr.h"

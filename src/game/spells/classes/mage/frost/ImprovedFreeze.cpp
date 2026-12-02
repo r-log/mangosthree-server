@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/mage/Mage.h"
+#include "spells/classes/mage/frost/ImprovedFreeze.h"
 #include "spells/classes/mage/frost/FrostShared.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/data/SpellMgr.h"

@@ -30,24 +30,40 @@
 
 /**
  * @file FireShared.h
- * @brief What two of the Fire folder's mechanic files share: Ignite's DoT (Ignite.cpp, Combustion.cpp), Frostfire Bolt
- * and its glyph (FrostfireBolt.cpp, Pyromaniac.cpp), and Pyromaniac's count at a DoT's apply, which Pyromaniac.cpp
- * defines and Frostfire Bolt's apply (FrostfireBolt.cpp) runs too.
+ * @brief What the Fire folder's mechanic files share: Ignite's DoT (Ignite.cpp, Combustion.cpp), Frostfire Bolt's id
+ * (FrostfireBolt.cpp, Pyromaniac.cpp), and the leaves that more than one of them call: OrbCostShare (Orb.cpp,
+ * MasterOfElements.cpp), PyromaniacTargets and PyromaniacDotApply (Pyromaniac.cpp, FrostfireBolt.cpp), and ShareBase
+ * (Ignite.cpp, FrostfireBolt.cpp).
  *
  * The spell ids stand at namespace scope, as they stood in the anonymous namespace of the one file they came from,
- * so the files that share them name them as before; the helpers are in namespace Mage, as the class's other leaves
- * are. Only this folder's files include this header.
+ * so the files that share them name them as before; the leaves are in namespace Mage, as the class's other leaves
+ * are. Only this folder's files and tests include this header.
  */
 
 /// Ignite's damage over time, the spell the talent's ranks cast.
 uint32 const IGNITE_DOT = 12654;
 
-/// Frostfire Bolt, and Glyph of Frostfire, whose effect 2 holds the percent of a bolt's hit the bolt's DoT deals.
+/// Frostfire Bolt.
 uint32 const FROSTFIRE_BOLT_SPELL = 44614;
-uint32 const GLYPH_OF_FROSTFIRE = 61205;
 
 namespace Mage
 {
+    /// The base mana cost an orb's hit (a row's hitSpell or rankHitSpell) refunds through Master of Elements: the
+    /// mage's spell's cost over the hits one orb makes (the due scans of OrbCadenceFor's window, 15); 0 for a spell
+    /// that is no orb hit. Defined in Orb.cpp.
+    int32 OrbCostShare(uint32 procSpellId, Unit const& mage);
+
+    /// The enemies that hold one or more of `mage`'s holders that make them burn (PyromaniacBurns) and still have time
+    /// left: the units whose threat list holds the mage, alive and on his map, each counted once. Defined in
+    /// Pyromaniac.cpp.
+    uint32 PyromaniacTargets(Unit& mage);
+
+    /// The hit a share of Ignite or Glyph of Frostfire is taken from: `dealt` over `multiplier`, the factors the hit took
+    /// that each tick of the share takes again (the victim's damage-taken effects, Spells::DamageTakenMultiplier, and the
+    /// caster's bonus at the target's low health, Spells::LowHealthDamageMultiplier), rounded to the nearest; `dealt`
+    /// as it is for a multiplier of 0 or below. Defined in Ignite.cpp.
+    uint32 ShareBase(uint32 dealt, float multiplier);
+
     /// 2120, 11366, 12654, 44457, 83853, 88148, 92315: the DoTs Pyromaniac counts, when their holder is added:
     /// the caster's burning enemies are counted again with the new holder on its target (PyromaniacRecount). The call
     /// before the holder is added counts nothing. The holder's boosts still run.

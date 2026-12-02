@@ -30,13 +30,21 @@
 
 /**
  * @file ArcaneShared.h
- * @brief What two of the Arcane folder's mechanic files share: Arcane Blast's id, which Arcane Blast's buff
- * (ArcaneBlast.cpp) and Nether Vortex (NetherVortex.cpp) both test.
+ * @brief What the Arcane folder's mechanic files share: Arcane Blast's id, which Arcane Blast's buff
+ * (ArcaneBlast.cpp) and Nether Vortex (NetherVortex.cpp) both test, and DealsOrTriggersDamage, which ArcaneBlast.cpp
+ * defines and ArcanePotency.cpp calls too.
  *
- * It stands at namespace scope, as it stood in the anonymous namespace of the one file it came from, so both
- * files name it as before; only this folder's files include this header.
+ * The id stands at namespace scope, as it stood in the anonymous namespace of the one file it came from, so both
+ * files name it as before; only this folder's files and tests include this header.
  */
 
 uint32 const ARCANE_BLAST = 30451;
+namespace Mage
+{
+    /// Whether `spell` deals damage (Spells::DealsDamage), or a spell one of its effects names as its trigger spell
+    /// does, as Arcane Missiles' missile (7268) does for the channel (5143); one level down. Defined in
+    /// ArcaneBlast.cpp.
+    bool DealsOrTriggersDamage(SpellEntry const& spell);
+}
 
 #endif

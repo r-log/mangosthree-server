@@ -35,6 +35,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/mage/Mage.h"
+#include "spells/classes/mage/fire/Orb.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellScriptQueries.h"

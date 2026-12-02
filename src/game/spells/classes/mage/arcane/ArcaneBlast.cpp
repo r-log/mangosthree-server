@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/mage/Mage.h"
+#include "spells/classes/mage/arcane/ArcaneBlast.h"
 #include "spells/classes/mage/arcane/ArcaneShared.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/SpellTables.h"

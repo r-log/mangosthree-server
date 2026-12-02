@@ -33,6 +33,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/mage/Mage.h"
+#include "spells/classes/mage/arcane/Images.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/SpellScriptQueries.h"
 #include "ai/CreatureAI.h"
