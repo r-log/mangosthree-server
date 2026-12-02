@@ -1,0 +1,78 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#ifndef MANGOSSERVER_SPELLS_CLASSES_CLASSSCRIPTS_H
+#define MANGOSSERVER_SPELLS_CLASSES_CLASSSCRIPTS_H
+
+#include "spells/handlers/SpellHandlerRegistry.h"
+
+#include <cstddef>
+#include <vector>
+
+/**
+ * @file ClassScripts.h
+ * @brief What every class's scripts share: the row tables of the legacy sites and the list of a class's mechanic
+ * files.
+ *
+ * A class folder spells/classes/<class>/ holds <Class>.cpp and <Class>.h, and one mechanic file per talent or baseline
+ * spell in the spec folder the client data names. Each mechanic file <Mechanic>.cpp defines
+ * <Class>::Register<Mechanic>; src/game/CMakeLists.txt finds the files at configure time and writes
+ * generated/<Class>ScriptFiles.inc, one CLASS_SCRIPT_FILE(<Mechanic>) line per file in file-name order, from
+ * ClassScriptFiles.inc.in; <Class>.cpp expands it into <Class>::ScriptFiles(). The class header brings the names below
+ * into its namespace (`using ClassScripts::Row;` ...), so a mechanic file writes <Class>::Row and <Class>::RegisterRows.
+ */
+namespace ClassScripts
+{
+    /// A row of a legacy site's table: a spell id and its body.
+    template <class Site>
+    struct Row
+    {
+        uint32 spellId;
+        typename SpellHandler<Site>::Function function;
+    };
+
+    /// Registers every row of one site's table on `registry`; answers the number of rows.
+    template <class Site, std::size_t N>
+    uint32 RegisterRows(SpellHandlerRegistry& registry, Row<Site> const (&rows)[N])
+    {
+        for (Row<Site> const& row : rows)
+        {
+            registry.Register<Site>(row.spellId, row.function);
+        }
+        return uint32(N);
+    }
+
+    /// A mechanic file of a class folder and the function that registers its rows.
+    struct ScriptFile
+    {
+        char const* name;                                       ///< the file's name without ".cpp"
+        uint32 (*registerRows)(SpellHandlerRegistry& registry); ///< <Class>::Register<name>: its rows and defaults
+    };
+
+    /// Runs the registration of each of `files` on `registry`, in their order; answers the sum of what they answer.
+    uint32 RegisterFiles(SpellHandlerRegistry& registry, std::vector<ScriptFile> const& files);
+}
+
+#endif

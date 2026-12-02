@@ -347,32 +347,27 @@ write_source_file_list(Harness/HarnessScenarioFiles.inc.in
     ${CMAKE_CURRENT_BINARY_DIR}/generated/HarnessScenarioFiles.inc
     HARNESS_SCENARIO_FILE "^Scenarios([A-Za-z0-9_]+)\\.cpp$" ${SRC_GRP_HARNESS})
 
-# Every .cpp under spells/classes/priest but Priest.cpp, <Mechanic>.cpp in the class folder or in a spec folder below
-# it, registers its rows through Priest::Register<Mechanic>, which Priest.cpp calls from this list (the domain target's
-# generated directory). A mechanic's file name is unique within the class.
-file(GLOB_RECURSE SRC_GRP_SPELLS_CLASSES_PRIEST spells/classes/priest/*.cpp)
-list(FILTER SRC_GRP_SPELLS_CLASSES_PRIEST EXCLUDE REGEX "/priest/Priest\\.cpp$")
-write_source_file_list(spells/classes/priest/PriestScriptFiles.inc.in
-    ${CMAKE_CURRENT_BINARY_DIR}/generated/PriestScriptFiles.inc
-    PRIEST_SCRIPT_FILE "^([A-Za-z0-9_]+)\\.cpp$" ${SRC_GRP_SPELLS_CLASSES_PRIEST})
-
-# Every .cpp under spells/classes/mage but Mage.cpp, <Mechanic>.cpp in the class folder or in a spec folder below it,
-# registers its rows through Mage::Register<Mechanic>, which Mage.cpp calls from this list after the class-wide rows
-# (the domain target's generated directory). A mechanic's file name is unique within the class.
-file(GLOB_RECURSE SRC_GRP_SPELLS_CLASSES_MAGE spells/classes/mage/*.cpp)
-list(FILTER SRC_GRP_SPELLS_CLASSES_MAGE EXCLUDE REGEX "/mage/Mage\\.cpp$")
-write_source_file_list(spells/classes/mage/MageScriptFiles.inc.in
-    ${CMAKE_CURRENT_BINARY_DIR}/generated/MageScriptFiles.inc
-    MAGE_SCRIPT_FILE "^([A-Za-z0-9_]+)\\.cpp$" ${SRC_GRP_SPELLS_CLASSES_MAGE})
-
-# Every .cpp under spells/classes/warlock but Warlock.cpp, <Mechanic>.cpp in the class folder, in a spec folder below it
-# or in pets/, registers its rows through Warlock::Register<Mechanic>, which Warlock.cpp calls from this list (the domain
-# target's generated directory). A mechanic's file name is unique within the class.
-file(GLOB_RECURSE SRC_GRP_SPELLS_CLASSES_WARLOCK spells/classes/warlock/*.cpp)
-list(FILTER SRC_GRP_SPELLS_CLASSES_WARLOCK EXCLUDE REGEX "/warlock/Warlock\\.cpp$")
-write_source_file_list(spells/classes/warlock/WarlockScriptFiles.inc.in
-    ${CMAKE_CURRENT_BINARY_DIR}/generated/WarlockScriptFiles.inc
-    WARLOCK_SCRIPT_FILE "^([A-Za-z0-9_]+)\\.cpp$" ${SRC_GRP_SPELLS_CLASSES_WARLOCK})
+# Every class folder spells/classes/<class>/ (lower case, the SPELLFAMILY_ spelling): each .cpp under it but
+# <Class>.cpp, <Mechanic>.cpp in the class folder or in a folder below it (a spec folder, pets/), registers its rows
+# through <Class>::Register<Mechanic>, which <Class>.cpp calls from generated/<Class>ScriptFiles.inc (the domain
+# target's generated directory), written here from ClassScriptFiles.inc.in. A mechanic's file name is unique within its
+# class. A new class folder needs no line here.
+file(GLOB CLASS_SCRIPT_FOLDERS LIST_DIRECTORIES true RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/spells/classes
+     ${CMAKE_CURRENT_SOURCE_DIR}/spells/classes/*)
+foreach(CLASS_FOLDER IN LISTS CLASS_SCRIPT_FOLDERS)
+    if(NOT IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/spells/classes/${CLASS_FOLDER})
+        continue()
+    endif()
+    string(SUBSTRING ${CLASS_FOLDER} 0 1 CLASS_INITIAL)
+    string(TOUPPER ${CLASS_INITIAL} CLASS_INITIAL)
+    string(SUBSTRING ${CLASS_FOLDER} 1 -1 CLASS_REST)
+    set(CLASS_NAME "${CLASS_INITIAL}${CLASS_REST}")
+    file(GLOB_RECURSE CLASS_SCRIPT_SOURCES spells/classes/${CLASS_FOLDER}/*.cpp)
+    list(FILTER CLASS_SCRIPT_SOURCES EXCLUDE REGEX "/${CLASS_FOLDER}/${CLASS_NAME}\\.cpp$")
+    write_source_file_list(spells/classes/ClassScriptFiles.inc.in
+        ${CMAKE_CURRENT_BINARY_DIR}/generated/${CLASS_NAME}ScriptFiles.inc
+        CLASS_SCRIPT_FILE "^([A-Za-z0-9_]+)\\.cpp$" ${CLASS_SCRIPT_SOURCES})
+endforeach()
 
 add_library(data STATIC
     ${SRC_GRP_DATA}
@@ -454,7 +449,7 @@ target_include_directories(domain
         social
 )
 
-# PriestScriptFiles.inc and MageScriptFiles.inc, written above.
+# The <Class>ScriptFiles.inc lists, written above.
 target_include_directories(domain
     PRIVATE
         ${CMAKE_CURRENT_BINARY_DIR}/generated

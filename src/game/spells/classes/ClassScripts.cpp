@@ -23,8 +23,14 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-// GENERATED from WarlockScriptFiles.inc.in by src/game/CMakeLists.txt (write_source_file_list) at configure time: one
-// WARLOCK_SCRIPT_FILE(<Mechanic>) line for each .cpp under spells/classes/warlock but Warlock.cpp, <Mechanic>.cpp in
-// the class folder or in a spec folder below it (or in pets/), in file-name order. Warlock.cpp includes it with
-// WARLOCK_SCRIPT_FILE defined, once to declare each Warlock::Register<Mechanic> and once to list them.
-@SOURCE_FILE_LINES@
+#include "spells/classes/ClassScripts.h"
+
+uint32 ClassScripts::RegisterFiles(SpellHandlerRegistry& registry, std::vector<ScriptFile> const& files)
+{
+    uint32 registered = 0;
+    for (ScriptFile const& file : files)
+    {
+        registered += file.registerRows(registry);
+    }
+    return registered;
+}
