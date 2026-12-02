@@ -1551,6 +1551,364 @@ Spells::WarlockStacking Spells::WarlockStackingAnswer(uint32 spellId_1, uint32 s
 
 namespace
 {
+    /// The spells of the mage's family that the client's data gives a SpellSpecific by the old tests of the family's case
+    /// of GetSpellSpecific: the armor mask (the family bits of Mage, Frost and Molten Armor, 0x12040000) and the
+    /// polymorph test (the bit 0x1000000 with a confuse aura at effect 0). Each row is a spell of that family that a
+    /// test caught; the confuse test is part of the list, no longer a test.
+    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/mage_ids.py armor, then polymorph
+    constexpr SpecificRow MAGE_SPELL_SPECIFICS[] =
+    {
+        { 118, SPELL_MAGE_POLYMORPH },          // Polymorph [class]
+        { 6117, SPELL_MAGE_ARMOR },             // Mage Armor [class]
+        { 7302, SPELL_MAGE_ARMOR },             // Frost Armor [class]
+        { 28271, SPELL_MAGE_POLYMORPH },        // Polymorph Turtle [class]
+        { 28272, SPELL_MAGE_POLYMORPH },        // Polymorph Pig [class]
+        { 30482, SPELL_MAGE_ARMOR },            // Molten Armor [class]
+        { 35915, SPELL_MAGE_ARMOR },            // Molten Armor [other]
+        { 35917, SPELL_MAGE_ARMOR },            // Fiery Intellect [other]
+        { 36881, SPELL_MAGE_ARMOR },            // Ice Armor [other]
+        { 53325, SPELL_MAGE_POLYMORPH },        // SelfSheep Rank 4 [other]
+        { 59634, SPELL_MAGE_POLYMORPH },        // Polymorph - Penguin [other]
+        { 61025, SPELL_MAGE_POLYMORPH },        // Polymorph Serpent [other]
+        { 61305, SPELL_MAGE_POLYMORPH },        // Polymorph Black Cat [class]
+        { 61721, SPELL_MAGE_POLYMORPH },        // Polymorph Rabbit [class]
+        { 61780, SPELL_MAGE_POLYMORPH },        // Polymorph Turkey [other]
+        { 71319, SPELL_MAGE_POLYMORPH },        // Polymorph Turkey [other]
+        { 79563, SPELL_MAGE_ARMOR },            // Ice Armor [other]
+    };
+
+    static_assert(SortedBySpellId(MAGE_SPELL_SPECIFICS), "mage spell specific rows are sorted by spell id, each once");
+
+    /// The kinds of aura the old stacking case of the mage's family told apart, as bits: Blizzard and what shares its
+    /// mask (the creatures' Void Zones, Blizzards and tests), a Chilled or Cone of Cold (the mask 0x100000), Living
+    /// Bomb, Ignite, a Fireball (the mask 0x1: Fireball and the creatures' Throws), Pyroblast, an Arcane Brilliance or
+    /// Intellect (icon 125) and Insight (18820, a generic spell).
+    enum MageKind
+    {
+        MAGE_KIND_BLIZZARD = 0x01,
+        MAGE_KIND_CHILL = 0x02,
+        MAGE_KIND_LIVING_BOMB = 0x04,
+        MAGE_KIND_IGNITE = 0x08,
+        MAGE_KIND_FIREBALL = 0x10,
+        MAGE_KIND_PYROBLAST = 0x20,
+        MAGE_KIND_ARCANE_BRILLIANCE = 0x40,
+        MAGE_KIND_INSIGHT = 0x80
+    };
+
+    /// A spell and the kinds it is, as MageKind bits (an id may carry two).
+    struct MageKindRow
+    {
+        uint32 spellId;
+        uint32 kinds;
+    };
+
+    template <std::size_t N>
+    constexpr bool SortedBySpellId(MageKindRow const (&rows)[N])
+    {
+        for (std::size_t i = 1; i < N; ++i)
+        {
+            if (!(rows[i - 1].spellId < rows[i].spellId))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// The spells of the mage's family (and Insight) the old stacking rules named by mask, icon or id. The rules read
+    /// the pair in either order, so the kinds are asked of each spell alone.
+    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/mage_ids.py blizzard chill livingbomb ignite fireball pyroblast icon125 (one query each)
+    constexpr MageKindRow MAGE_STACKING_KINDS[] =
+    {
+        { 10, MAGE_KIND_BLIZZARD },                     // Blizzard [class]
+        { 133, MAGE_KIND_FIREBALL },                    // Fireball [class]
+        { 1459, MAGE_KIND_ARCANE_BRILLIANCE },          // Arcane Brilliance [class]
+        { 6136, MAGE_KIND_CHILL },                      // Chilled [other]
+        { 7321, MAGE_KIND_CHILL },                      // Chilled [other]
+        { 11366, MAGE_KIND_PYROBLAST },                 // Pyroblast [class]
+        { 12484, MAGE_KIND_CHILL },                     // Chilled Rank 1 [class]
+        { 12485, MAGE_KIND_CHILL },                     // Chilled Rank 2 [class]
+        { 12486, MAGE_KIND_CHILL },                     // Chilled Rank 3 [other]
+        { 12531, MAGE_KIND_CHILL },                     // Chilling Touch [other]
+        { 12557, MAGE_KIND_CHILL },                     // Cone of Cold [other]
+        { 12611, MAGE_KIND_CHILL },                     // Cone of Cold [other]
+        { 12654, MAGE_KIND_IGNITE },                    // Ignite [class]
+        { 13326, MAGE_KIND_ARCANE_BRILLIANCE },         // Arcane Intellect [other]
+        { 15244, MAGE_KIND_CHILL },                     // Cone of Cold [other]
+        { 15850, MAGE_KIND_CHILL },                     // Chilled [other]
+        { 16876, MAGE_KIND_ARCANE_BRILLIANCE },         // Arcane Intellect Rank 5 [other]
+        { 17011, MAGE_KIND_CHILL },                     // Freezing Claw [other]
+        { 18101, MAGE_KIND_CHILL },                     // Chilled Rank 1 [other]
+        { 18820, MAGE_KIND_INSIGHT },                   // Insight [generic]
+        { 20828, MAGE_KIND_CHILL },                     // Cone of Cold [other]
+        { 21230, MAGE_KIND_FIREBALL },                  // Fireball, Improved DoT [other]
+        { 22746, MAGE_KIND_CHILL },                     // Cone of Cold [other]
+        { 27618, MAGE_KIND_BLIZZARD },                  // Blizzard Rank 6 [other]
+        { 30095, MAGE_KIND_CHILL },                     // Cone of Cold [other]
+        { 30539, MAGE_KIND_BLIZZARD },                  // Void Zone [other]
+        { 30744, MAGE_KIND_BLIZZARD },                  // Lesser Shadow Fissure [other]
+        { 31257, MAGE_KIND_CHILL },                     // Chilled [other]
+        { 32366, MAGE_KIND_BLIZZARD },                  // Summon Void Zone [other]
+        { 32557, MAGE_KIND_ARCANE_BRILLIANCE },         // Test Int [other]
+        { 34752, MAGE_KIND_CHILL },                     // Freezing Touch [other]
+        { 36119, MAGE_KIND_BLIZZARD },                  // Void Zone [other]
+        { 36880, MAGE_KIND_ARCANE_BRILLIANCE },         // Arcane Intellect [other]
+        { 37014, MAGE_KIND_BLIZZARD },                  // Void Zone [other]
+        { 37063, MAGE_KIND_BLIZZARD },                  // Void Zone [other]
+        { 37265, MAGE_KIND_CHILL },                     // Cone of Cold [other]
+        { 37921, MAGE_KIND_FIREBALL },                  // Test Spiral Rank 1 [other]
+        { 38274, MAGE_KIND_FIREBALL },                  // TEST Item Main Hand Rank 1 [other]
+        { 38275, MAGE_KIND_FIREBALL },                  // TEST Ammo Basic Rank 1 [other]
+        { 38276, MAGE_KIND_FIREBALL },                  // TEST Ammo Preferred Rank 1 [other]
+        { 38384, MAGE_KIND_CHILL },                     // Cone of Cold [other]
+        { 38557, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 38558, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 38559, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 38560, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 38561, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 38562, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 38563, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 38564, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 38565, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 38566, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 38567, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 38568, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 38569, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 38570, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 38644, MAGE_KIND_CHILL },                     // Cone of Cold [other]
+        { 39235, MAGE_KIND_ARCANE_BRILLIANCE },         // Arcane Intellect Rank 6 [other]
+        { 39893, MAGE_KIND_BLIZZARD },                  // Ron's Test Spell #3 [other]
+        { 40822, MAGE_KIND_FIREBALL },                  // ZoomTemp Rank 1 [other]
+        { 41060, MAGE_KIND_FIREBALL },                  // Return [other]
+        { 41346, MAGE_KIND_FIREBALL },                  // Poisonous Throw [other]
+        { 42208, MAGE_KIND_BLIZZARD },                  // Blizzard [class]
+        { 42332, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 42357, MAGE_KIND_FIREBALL },                  // Axe Volley [other]
+        { 42359, MAGE_KIND_FIREBALL },                  // Axe Volley [other]
+        { 42412, MAGE_KIND_FIREBALL },                  // Throw Chum [other]
+        { 43409, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 43515, MAGE_KIND_FIREBALL },                  // Cosmetic - Ashli's Fireball [other]
+        { 43520, MAGE_KIND_FIREBALL },                  // Cosmetic - Ashli's Fireball 01 [other]
+        { 43525, MAGE_KIND_FIREBALL },                  // Cosmetic - Ashli's Fireball 02 [other]
+        { 43665, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 43993, MAGE_KIND_FIREBALL },                  // Harpoon Rank 1 [other]
+        { 44178, MAGE_KIND_BLIZZARD },                  // Blizzard [other]
+        { 44457, MAGE_KIND_LIVING_BOMB },               // Living Bomb [class]
+        { 45525, MAGE_KIND_ARCANE_BRILLIANCE },         // Arcane Intellect [other]
+        { 46195, MAGE_KIND_BLIZZARD },                  // Blizzard [other]
+        { 46440, MAGE_KIND_FIREBALL },                  // Cosmetic - Ashli's Fireball TEST [other]
+        { 46580, MAGE_KIND_CHILL },                     // TEST - Frostfire 2 Rank 1 [other]
+        { 46602, MAGE_KIND_FIREBALL },                  // VehicleScriptTest Rank 1 [other]
+        { 46704, MAGE_KIND_FIREBALL },                  // Raelorasz Fireball [other]
+        { 46745, MAGE_KIND_CHILL },                     // Chilling Touch [other]
+        { 46984, MAGE_KIND_CHILL },                     // Cone of Cold [other]
+        { 47700, MAGE_KIND_CHILL },                     // Crystal Freeze [other]
+        { 48975, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 49512, MAGE_KIND_FIREBALL },                  // Fireball [other]
+        { 50302, MAGE_KIND_CHILL },                     // Shard Spray [other]
+        { 51235, MAGE_KIND_FIREBALL },                  // Dan's Test Fireball Rank 1 [other]
+        { 51236, MAGE_KIND_FIREBALL },                  // Dan's Test Iceblast Rank 1 [other]
+        { 52356, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 54540, MAGE_KIND_CHILL },                     // Test Frostbolt Weapon Rank 2 [other]
+        { 57051, MAGE_KIND_CHILL },                     // Shard Spray [other]
+        { 57924, MAGE_KIND_ARCANE_BRILLIANCE },         // Glyph of Arcane Brilliance [class]
+        { 59138, MAGE_KIND_FIREBALL },                  // Throw Weapon [other]
+        { 59603, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 68669, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 68812, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 69608, MAGE_KIND_FIREBALL },                  // Fireball Rank 1 [other]
+        { 71023, MAGE_KIND_IGNITE },                    // Languish [other]
+        { 73910, MAGE_KIND_FIREBALL },                  // Ron's Test Fireball [other]
+        { 75761, MAGE_KIND_CHILL },                     // Bubble Blast [other]
+        { 75775, MAGE_KIND_CHILL },                     // Throw Gears [other]
+        { 76102, MAGE_KIND_CHILL },                     // Gust [other]
+        { 76733, MAGE_KIND_CHILL },                     // Flame Wave [other]
+        { 76735, MAGE_KIND_CHILL },                     // Flame Wave [other]
+        { 78743, MAGE_KIND_CHILL },                     // Bubblebeam [other]
+        { 79057, MAGE_KIND_ARCANE_BRILLIANCE },         // Arcane Brilliance [other]
+        { 79058, MAGE_KIND_ARCANE_BRILLIANCE },         // Arcane Brilliance [other]
+        { 79280, MAGE_KIND_CHILL },                     // Gust [other]
+        { 79289, MAGE_KIND_CHILL },                     // Gust [other]
+        { 79579, MAGE_KIND_ARCANE_BRILLIANCE },         // Ron's Test Arcane Intellect [other]
+        { 82488, MAGE_KIND_CHILL },                     // Cone of Cold [other]
+        { 82801, MAGE_KIND_FIREBALL },                  // Foreman's Pickaxe [other]
+        { 82886, MAGE_KIND_LIVING_BOMB },               // Living Bomb [other]
+        { 83918, MAGE_KIND_CHILL },                     // Shuriken Toss [other]
+        { 83920, MAGE_KIND_CHILL },                     // Throw Bananas [other]
+        { 85746, MAGE_KIND_FIREBALL },                  // Throw [other]
+        { 85786, MAGE_KIND_CHILL },                     // Cone of Cold [other]
+        { 90052, MAGE_KIND_CHILL },                     // Cone of Cold [other]
+        { 92315, MAGE_KIND_PYROBLAST },                 // Pyroblast! [class]
+        { 95917, MAGE_KIND_FIREBALL },                  // Test Fireball [other]
+        { 97069, MAGE_KIND_BLIZZARD },                  // Blizzard TEST [other]
+        { 101684, MAGE_KIND_CHILL },                    // Bubblebeam [other]
+        { 105040, MAGE_KIND_BLIZZARD },                 // Ron's Test Blizzard [other]
+        { 107835, MAGE_KIND_CHILL },                    // Cleansing Flames [other]
+        { 109847, MAGE_KIND_CHILL },                    // Cleansing Flames [other]
+        { 109849, MAGE_KIND_CHILL },                    // Cleansing Flames [other]
+    };
+
+    static_assert(SortedBySpellId(MAGE_STACKING_KINDS), "mage stacking kind rows are sorted by spell id, each once");
+
+    uint32 MageKindsOf(uint32 spellId)
+    {
+        MageKindRow const* end = std::end(MAGE_STACKING_KINDS);
+        MageKindRow const* row = std::lower_bound(std::begin(MAGE_STACKING_KINDS), end, spellId,
+                                                  [](MageKindRow const& r, uint32 id) { return r.spellId < id; });
+        return row != end && row->spellId == spellId ? row->kinds : 0;
+    }
+
+    /// Whether the kinds of two spells make one of the four pairs that stand together, in either order.
+    bool MageKindsStandTogether(uint32 a, uint32 b)
+    {
+        auto pair = [a, b](uint32 x, uint32 y) { return ((a & x) && (b & y)) || ((a & y) && (b & x)); };
+        return pair(MAGE_KIND_BLIZZARD, MAGE_KIND_CHILL) || pair(MAGE_KIND_LIVING_BOMB, MAGE_KIND_IGNITE) ||
+               pair(MAGE_KIND_FIREBALL, MAGE_KIND_PYROBLAST) || pair(MAGE_KIND_ARCANE_BRILLIANCE, MAGE_KIND_INSIGHT);
+    }
+
+    /// A spell and the diminishing-returns group its control effect belongs to.
+    struct DiminishingRow
+    {
+        uint32 spellId;
+        DiminishingGroup group;
+    };
+
+    template <std::size_t N>
+    constexpr bool SortedBySpellId(DiminishingRow const (&rows)[N])
+    {
+        for (std::size_t i = 1; i < N; ++i)
+        {
+            if (!(rows[i - 1].spellId < rows[i].spellId))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// The spells the old test of the mage's case of GetDiminishingReturnsGroupForSpell gave the disorient group: the
+    /// icon 1548 of Dragon's Breath and of its glyph's passive.
+    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/mage_ids.py dragonsbreath
+    constexpr DiminishingRow MAGE_DIMINISHING_GROUPS[] =
+    {
+        { 31661, DIMINISHING_DISORIENT },       // Dragon's Breath [class]
+        { 35250, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
+        { 37289, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
+        { 56373, DIMINISHING_DISORIENT },       // Glyph of Dragon's Breath [class]
+    };
+
+    static_assert(SortedBySpellId(MAGE_DIMINISHING_GROUPS), "mage diminishing rows are sorted by spell id, each once");
+
+    /// The spells the old exceptions of the mage's family in the trigger system let start procs when an aura triggered
+    /// their cast or an item cast them: Arcane Missiles and Blizzard (the mask 0x200080: the ids of trigger-a),
+    /// Clearcasting's triggers (the mask 0x200000000 or the third word 0x8, and the family's other spells of those
+    /// bits: trigger-b) and Replenish Mana (the mask 0x10000000000, cast from a mana gem: replenish). Written once
+    /// each, as the union of the three.
+    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/mage_ids.py trigger-a, trigger-b and replenish (the union, each id once)
+    constexpr uint32 TRIGGERED_OR_ITEM_CASTS_STARTING_PROCS[] =
+    {
+        10,     // Blizzard [class]
+        130,    // Slow Fall [class]
+        133,    // Fireball [class]
+        543,    // Mage Ward [class]
+        1459,   // Arcane Brilliance [class]
+        1463,   // Mana Shield [class]
+        5405,   // Replenish Mana Rank 1 [other]
+        7268,   // Arcane Missiles [other]
+        10052,  // Replenish Mana Rank 2 [other]
+        10057,  // Replenish Mana Rank 3 [other]
+        10058,  // Replenish Mana Rank 4 [other]
+        11129,  // Combustion [class]
+        11366,  // Pyroblast [class]
+        11426,  // Ice Barrier [class]
+        12042,  // Arcane Power [class]
+        12043,  // Presence of Mind [class]
+        12051,  // Evocation [class]
+        12472,  // Icy Veins [class]
+        12536,  // Clearcasting [other]
+        12654,  // Ignite [class]
+        27103,  // Replenish Mana Rank 5 [other]
+        27618,  // Blizzard Rank 6 [other]
+        30539,  // Void Zone [other]
+        30744,  // Lesser Shadow Fissure [other]
+        31643,  // Blazing Speed [class]
+        31751,  // Arcane Missiles [other]
+        32224,  // Zangarmarsh Arcane Missiles Rank 9 [other]
+        32366,  // Summon Void Zone [other]
+        32612,  // Invisibility [other]
+        36032,  // Arcane Blast [other]
+        36119,  // Void Zone [other]
+        37014,  // Void Zone [other]
+        37063,  // Void Zone [other]
+        39893,  // Ron's Test Spell #3 [other]
+        42208,  // Blizzard [class]
+        42987,  // Replenish Mana Rank 6 [other]
+        42988,  // Replenish Mana Rank 7 [other]
+        44178,  // Blizzard [other]
+        44413,  // Incanter's Absorption [class]
+        44457,  // Living Bomb [class]
+        44544,  // Fingers of Frost [other]
+        44614,  // Frostfire Bolt [class]
+        45438,  // Ice Block [class]
+        46195,  // Blizzard [other]
+        46989,  // Improved Blink [other]
+        47000,  // Improved Blink [other]
+        54408,  // Conjure Mana Gem [other]
+        54646,  // Focus Magic [class]
+        54648,  // Focus Magic [class]
+        57529,  // Arcane Potency [other]
+        57531,  // Arcane Potency [other]
+        57761,  // Brain Freeze [other]
+        69608,  // Fireball Rank 1 [other]
+        71023,  // Languish [other]
+        73910,  // Ron's Test Fireball [other]
+        76027,  // Invisibility (DND) [other]
+        79057,  // Arcane Brilliance [other]
+        79058,  // Arcane Brilliance [other]
+        79579,  // Ron's Test Arcane Intellect [other]
+        82886,  // Living Bomb [other]
+        83853,  // Combustion [other]
+        87098,  // Invocation [other]
+        92315,  // Pyroblast! [class]
+        95917,  // Test Fireball [other]
+        96243,  // Invisibility [other]
+        97069,  // Blizzard TEST [other]
+        98864,  // Ice Barrier [other]
+        105040, // Ron's Test Blizzard [other]
+        107082, // Embrace of the Destroyer [other]
+    };
+
+    static_assert(SortedBySpellId(TRIGGERED_OR_ITEM_CASTS_STARTING_PROCS), "triggered or item cast ids are sorted, each once");
+}
+
+SpellSpecific Spells::MageSpellSpecific(uint32 spellId)
+{
+    SpecificRow const* end = std::end(MAGE_SPELL_SPECIFICS);
+    SpecificRow const* row = std::lower_bound(std::begin(MAGE_SPELL_SPECIFICS), end, spellId,
+                                              [](SpecificRow const& r, uint32 id) { return r.spellId < id; });
+    return row != end && row->spellId == spellId ? row->specific : SPELL_NORMAL;
+}
+
+bool Spells::MageSpellsStack(uint32 spellId_1, uint32 spellId_2)
+{
+    return MageKindsStandTogether(MageKindsOf(spellId_1), MageKindsOf(spellId_2));
+}
+
+DiminishingGroup Spells::DiminishingGroupOf(uint32 spellId)
+{
+    DiminishingRow const* end = std::end(MAGE_DIMINISHING_GROUPS);
+    DiminishingRow const* row = std::lower_bound(std::begin(MAGE_DIMINISHING_GROUPS), end, spellId,
+                                                 [](DiminishingRow const& r, uint32 id) { return r.spellId < id; });
+    return row != end && row->spellId == spellId ? row->group : DIMINISHING_NONE;
+}
+
+bool Spells::TriggeredOrItemCastStartsProcs(uint32 spellId)
+{
+    return Holds(TRIGGERED_OR_ITEM_CASTS_STARTING_PROCS, spellId);
+}
+
+namespace
+{
     /// The demon spells that start with their autocast on.
     constexpr uint32 DEMON_AUTOCASTS[] =
     {

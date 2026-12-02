@@ -359,6 +359,51 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
     CHECK_EQ(rows, uint32(10));
 }
 
+TEST(SpellTables_TheMagesArcaneMissilesBlizzardClearcastingTriggersAndReplenishManaStartProcsWhenAnAuraOrAnItemCastsThem)
+{
+    // Arcane Missiles' and Blizzard's ids (the old mask 0x200080), Clearcasting's triggers and the family's other spells
+    // of that mask (0x200000000 or the third word 0x8) and Replenish Mana (0x10000000000), each rank
+    const uint32 blizzards[] = { 10, 7268, 27618, 30539, 30744, 31751, 32224, 32366, 36119, 37014, 37063, 39893, 42208, 44178,
+                                 46195, 97069, 105040 };
+    const uint32 clearcastings[] = { 130, 133, 543, 1459, 1463, 11129, 11366, 11426, 12042, 12043, 12051, 12472, 12536, 12654,
+                                     31643, 32612, 36032, 44413, 44457, 44544, 44614, 45438, 46989, 47000, 54646, 54648,
+                                     57529, 57531, 57761, 69608, 71023, 73910, 76027, 79057, 79058, 79579, 82886, 83853,
+                                     87098, 92315, 95917, 96243, 98864, 107082 };
+    const uint32 replenishes[] = { 5405, 10052, 10057, 10058, 27103, 42987, 42988, 54408 };
+    for (uint32 spellId : blizzards)
+    {
+        CHECK(Spells::TriggeredOrItemCastStartsProcs(spellId));
+    }
+    for (uint32 spellId : clearcastings)
+    {
+        CHECK(Spells::TriggeredOrItemCastStartsProcs(spellId));
+    }
+    for (uint32 spellId : replenishes)
+    {
+        CHECK(Spells::TriggeredOrItemCastStartsProcs(spellId));
+    }
+
+    // Ice Shards' Chilled (12484, 12485) has a table of its own, Molten Armor, Frost's Chilled (7321), Blink, and an id no
+    // table holds do not
+    for (uint32 spellId : { 12484u, 12485u, 30482u, 7321u, 1953u, 0u, 12345u })
+    {
+        CHECK(!Spells::TriggeredOrItemCastStartsProcs(spellId));
+    }
+
+    // The two tables are distinct: Replenish Mana is cast from a gem, which TriggeredCastStartsProcs does not cover
+    CHECK(!TriggeredCastStartsProcs(5405));
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::TriggeredOrItemCastStartsProcs(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(69));
+}
+
 TEST(SpellTables_MoltenArmorsHitAndTheChillsStartOnlyTheProcsOfAurasThatCanProcFromProcs)
 {
     // Molten Armor's hit, Ice Shards' Chilled and Piercing Chill's chill start an aura's procs only when the aura
@@ -2432,4 +2477,102 @@ TEST(SpellTables_BaneOfHavocAndItsTrackerStandTogetherInEitherOrder)
 
     ForgetWarlockPairRows();
     CHECK(sSpellStore.LookupEntry(kBaneOfHavoc) == NULL);
+}
+
+TEST(SpellTables_TheMagesArmorsAndPolymorphsAreClassifiedById)
+{
+    for (uint32 spellId : { 6117u, 7302u, 30482u, 35915u, 35917u, 36881u, 79563u })
+    {
+        CHECK_EQ(int(Spells::MageSpellSpecific(spellId)), int(SPELL_MAGE_ARMOR));
+    }
+    for (uint32 spellId : { 118u, 28271u, 28272u, 61305u, 61721u, 53325u, 59634u, 61025u, 61780u, 71319u })
+    {
+        CHECK_EQ(int(Spells::MageSpellSpecific(spellId)), int(SPELL_MAGE_POLYMORPH));
+    }
+
+    // Blink, Fireball, Demon Armor (the warlock's table) and ids no table holds are normal
+    for (uint32 spellId : { 0u, 12345u, 1953u, 133u, 687u })
+    {
+        CHECK_EQ(int(Spells::MageSpellSpecific(spellId)), int(SPELL_NORMAL));
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::MageSpellSpecific(spellId) != SPELL_NORMAL)
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(17));
+}
+
+TEST(SpellTables_TheMagesBlizzardChilledLivingBombIgnitePyroblastAndIntellectPairsStandTogetherInEitherOrder)
+{
+    // Blizzard and a Chilled or Cone of Cold, Living Bomb and Ignite (and Languish), Fireball (and a creature's Throw) and
+    // Pyroblast, Arcane Brilliance or Intellect and Insight
+    const uint32 pairs[][2] =
+    {
+        { 10, 12485 }, { 10, 6136 }, { 44457, 12654 }, { 82886, 71023 }, { 133, 11366 }, { 38557, 92315 }, { 18820, 1459 },
+        { 18820, 32557 },
+    };
+    for (auto const& pair : pairs)
+    {
+        CHECK(Spells::MageSpellsStack(pair[0], pair[1]));
+        CHECK(Spells::MageSpellsStack(pair[1], pair[0]));
+    }
+
+    // A spell beside itself, two kinds that no rule pairs, two spells of one kind, Blink and Improved Blink (family 0 in
+    // the data, no rule), Mana Shield and the missing Detect Invisibility (132), Insight beside itself and 0 do not
+    const uint32 apart[][2] =
+    {
+        { 10, 10 }, { 10, 133 }, { 133, 12654 }, { 1459, 13326 }, { 1953, 61995 }, { 1463, 132 }, { 18820, 18820 }, { 0, 10 },
+    };
+    for (auto const& pair : apart)
+    {
+        CHECK(!Spells::MageSpellsStack(pair[0], pair[1]));
+        CHECK(!Spells::MageSpellsStack(pair[1], pair[0]));
+    }
+
+    // Each kind's partners, counted against one id of the partner kind: the table's 126 rows, each of one kind
+    const uint32 probes[][2] =
+    {
+        { 12485, 14 }, { 10, 44 }, { 12654, 2 }, { 44457, 2 }, { 11366, 50 }, { 133, 2 }, { 18820, 11 }, { 1459, 1 },
+    };
+    for (auto const& probe : probes)
+    {
+        uint32 rows = 0;
+        for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+        {
+            if (Spells::MageSpellsStack(spellId, probe[0]))
+            {
+                ++rows;
+            }
+        }
+        CHECK_EQ(rows, probe[1]);
+    }
+}
+
+TEST(SpellTables_DragonsBreathAndItsGlyphAreTheDisorientGroup)
+{
+    for (uint32 spellId : { 31661u, 35250u, 37289u, 56373u })
+    {
+        CHECK_EQ(int(Spells::DiminishingGroupOf(spellId)), int(DIMINISHING_DISORIENT));
+    }
+
+    // Deep Freeze, Shackle Undead and ids no table holds have none
+    for (uint32 spellId : { 0u, 12345u, 44572u, 9484u })
+    {
+        CHECK_EQ(int(Spells::DiminishingGroupOf(spellId)), int(DIMINISHING_NONE));
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::DiminishingGroupOf(spellId) != DIMINISHING_NONE)
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(4));
 }

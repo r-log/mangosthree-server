@@ -738,9 +738,9 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME class_logic
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/class_logic.py
             --root ${CMAKE_SOURCE_DIR} --check
-            --gate legacy_sites=81 --gate legacy_rows=1196 --gate family_mentions=262
-            --gate icon_compares=169 --gate mask_literals=252 --gate family_switches=32
-            --gate arms_mage=12 --gate arms_warrior=16 --gate arms_warlock=0 --gate arms_priest=14
+            --gate legacy_sites=81 --gate legacy_rows=1196 --gate family_mentions=256
+            --gate icon_compares=163 --gate mask_literals=233 --gate family_switches=32
+            --gate arms_mage=7 --gate arms_warrior=16 --gate arms_warlock=0 --gate arms_priest=14
             --gate arms_druid=22 --gate arms_rogue=18 --gate arms_hunter=20 --gate arms_paladin=20
             --gate arms_shaman=12 --gate arms_deathknight=14)
 else()

@@ -813,6 +813,12 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
         return specific;
     }
 
+    // the mage's spells by id; every other spell of the family reaches the rules below
+    if (SpellSpecific const specific = Spells::MageSpellSpecific(spellId))
+    {
+        return specific;
+    }
+
     switch(spellInfo->GetSpellFamilyName())
     {
         case SPELLFAMILY_GENERIC:
@@ -869,22 +875,6 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
                     return SPELL_WELL_FED;
                 }
             }
-            break;
-        }
-        case SPELLFAMILY_MAGE:
-        {
-            // family flags 18(Molten), 25(Frost/Ice), 28(Mage)
-            if (classOpt && classOpt->SpellClassMask & UI64LIT(0x12040000))
-            {
-                return SPELL_MAGE_ARMOR;
-            }
-
-            SpellEffectEntry const* mageSpellEffect = spellInfo->GetSpellEffect(EFFECT_INDEX_0);
-            if (classOpt && (classOpt->SpellClassMask & UI64LIT(0x1000000)) && mageSpellEffect && mageSpellEffect->EffectAura == SPELL_AURA_MOD_CONFUSE)
-            {
-                return SPELL_MAGE_POLYMORPH;
-            }
-
             break;
         }
         case SPELLFAMILY_WARRIOR:
@@ -1837,6 +1827,12 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
             break;
     }
 
+    // The mage's pairs that stand together, which the table names by spell id
+    if (Spells::MageSpellsStack(spellId_1, spellId_2))
+    {
+        return false;
+    }
+
     // Specific spell family spells
     switch(spellInfo_1->GetSpellFamilyName())
     {
@@ -2127,13 +2123,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
                     }
                     break;
                 }
-                case SPELLFAMILY_MAGE:
-                    // Arcane Intellect and Insight
-                    if (spellInfo_2->SpellIconID == 125 && spellInfo_1->ID == 18820)
-                    {
-                        return false;
-                    }
-                    break;
                 case SPELLFAMILY_WARRIOR:
                 {
                     // Scroll of Protection and Defensive Stance (multi-family check)
@@ -2221,51 +2210,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
             {
                 return false;
             }
-            break;
-        case SPELLFAMILY_MAGE:
-            if (classOptions2 && classOptions2->SpellClassSet == SPELLFAMILY_MAGE )
-            {
-                // Blizzard & Chilled (and some other stacked with blizzard spells
-                if (classOptions1 &&
-                    (((classOptions1->SpellClassMask & UI64LIT(0x80)) && (classOptions2->SpellClassMask & UI64LIT(0x100000))) ||
-                     ((classOptions2->SpellClassMask & UI64LIT(0x80)) && (classOptions1->SpellClassMask & UI64LIT(0x100000)))))
-                {
-                    return false;
-                }
-
-                // Blink & Improved Blink
-                if ((classOptions1 && (classOptions1->SpellClassMask & UI64LIT(0x0000000000010000)) && (spellInfo_2->SpellVisualID[0] == 72 && spellInfo_2->SpellIconID == 1499)) ||
-                    ((classOptions2->SpellClassMask & UI64LIT(0x0000000000010000)) && (spellInfo_1->SpellVisualID[0] == 72 && spellInfo_1->SpellIconID == 1499)) )
-                {
-                    return false;
-                }
-
-                // Living Bomb & Ignite (Dots)
-                if (classOptions1 &&
-                    (((classOptions1->SpellClassMask & UI64LIT(0x2000000000000)) && (classOptions2->SpellClassMask & UI64LIT(0x8000000))) ||
-                     ((classOptions2->SpellClassMask & UI64LIT(0x2000000000000)) && (classOptions1->SpellClassMask & UI64LIT(0x8000000)))))
-                    return false;
-
-                // Fireball & Pyroblast (Dots)
-                if (classOptions1 &&
-                    (((classOptions1->SpellClassMask & UI64LIT(0x1)) && (classOptions2->SpellClassMask & UI64LIT(0x400000))) ||
-                     ((classOptions2->SpellClassMask & UI64LIT(0x1)) && (classOptions1->SpellClassMask & UI64LIT(0x400000)))))
-                {
-                    return false;
-                }
-            }
-            // Detect Invisibility and Mana Shield (multi-family check)
-            if (spellInfo_2->ID == 132 && spellInfo_1->SpellIconID == 209 && spellInfo_1->SpellVisualID[0] == 968)
-            {
-                return false;
-            }
-
-            // Arcane Intellect and Insight
-            if (spellInfo_1->SpellIconID == 125 && spellInfo_2->ID == 18820)
-            {
-                return false;
-            }
-
             break;
         case SPELLFAMILY_WARRIOR:
             if (classOptions2 && classOptions1->SpellClassSet == SPELLFAMILY_WARRIOR )
@@ -3437,6 +3381,12 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
     // Explicit Diminishing Groups
     SpellClassOptionsEntry const* classOptions = spellproto->GetSpellClassOptions();
 
+    // the mage's spells by id; every other spell reaches the rules below
+    if (DiminishingGroup const group = Spells::DiminishingGroupOf(spellproto->ID))
+    {
+        return group;
+    }
+
     switch(spellproto->GetSpellFamilyName())
     {
         case SPELLFAMILY_GENERIC:
@@ -3444,13 +3394,6 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
             if  (spellproto->GetMechanic() == MECHANIC_TURN)
             {
                 return DIMINISHING_NONE;
-            }
-            break;
-        case SPELLFAMILY_MAGE:
-            // Dragon's Breath
-            if (spellproto->SpellIconID == 1548)
-            {
-                return DIMINISHING_DISORIENT;
             }
             break;
         case SPELLFAMILY_ROGUE:
