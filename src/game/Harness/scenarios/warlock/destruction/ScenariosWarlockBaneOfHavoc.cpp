@@ -35,7 +35,8 @@
 
 /**
  * @file ScenariosWarlockBaneOfHavoc.cpp
- * @brief Bane of Havoc's scenario: Bane of Havoc (80240) on a Destruction warlock, with Camels A and B. Order 1366.
+ * @brief Bane of Havoc's scenario: Bane of Havoc (80240) on a Destruction warlock, with Camels A and B.
+ * Orders 1366 and 1388 (the bane after a resurrection).
  */
 
 namespace Harness
@@ -254,10 +255,173 @@ namespace Harness
             static constexpr uint32 kCamelA = 0;
             static constexpr uint32 kCamelB = 1;
         };
+
+        /**
+         * S1388 `warlock-bane-of-havoc-resurrected`: Bane of Havoc's copies after the warlock dies and is resurrected with the
+         * bane still on its target. The same warlock as 1366 (Bane of Havoc taught, Incinerate taught), Camel A six yards
+         * ahead and Camel B three yards across from it, who puts the bane on B, hits A with Incinerate (the copy B takes is the
+         * baseline), is dealt all his health as plain damage by the Camel (Unit::DealDamage, the call a blow makes), is put back
+         * to life at full health by call (Player::ResurrectPlayer, as the harness puts a dead caster back) with the bane's 300
+         * seconds still running on B, and hits A with Incinerate again. His mana is set to its maximum before each cast, which is
+         * the cast handler's (CastAsHandler). Steps, each a wait whose act is named:
+         *  1. at 0.3 s: Bane of Havoc at B (an instant cast); the step lasts 2.2 s;
+         *  2. at 2.5 s: Incinerate at A, a cast of 2.5 s and a flight of 0.3 s; the step lasts 4.0 s: B takes the copy;
+         *  3. at 6.5 s: the Camel deals him all his health; the step lasts 1.0 s;
+         *  4. at 7.5 s: he is dead; he is resurrected by call and the tracker (85466) on him and the bane on B read; the step
+         *     lasts 1.0 s;
+         *  5. at 8.5 s: Incinerate at A again; the step lasts 4.0 s;
+         *  6. at 12.5 s: the step marks the end.
+         *
+         * `havocres`: `havocres=tracker=<1 when he holds 85466 before his death>/<after the resurrection>,bane=<1 when B holds
+         * 80240 after it>,copy=<the 85455 log in the first Incinerate's step>/<in the second's>`, `none` for no log. This is a
+         * pin of the head's reading, not a claim of retail (the Warlock issue's left item says only "(none here)"): the tracker
+         * (85466) the warlock casts at himself with the bane (`BaneOfHavoc.cpp`: a triggered cast at his own apply) is not
+         * death-persistent (the client's data: Attr3 0x00030000 lacks 0x00100000, and it is not passive), so a death takes it
+         * off him (`UnitAura.cpp` RemoveAllAurasOnDeath) and nothing casts it again; the bane on B stays, but B takes no copy.
+         * What retail does after a death is unknown; the client data's attributes suggest the same. OK at `tracker=1/0,bane=1,
+         * copy=<I1 x 15 / 100>/none`: the first Incinerate gives B the share of its hit, the second gives none. The master reads
+         * the same code.
+         */
+        class WarlockBaneOfHavocResurrected : public WarlockHavocWardsScenario
+        {
+        public:
+            WarlockBaneOfHavocResurrected() : WarlockHavocWardsScenario("warlock-bane-of-havoc-resurrected", 1388, "havocres") {}
+
+            /// The plan kills him (the death the bane must outlive), so he takes damage.
+            bool TakesDamage() const override { return true; }
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kBaneOfHavoc, kIncinerate }; }
+            bool Dies() const override { return true; }
+
+            /// Camel B, three yards across from A.
+            std::vector<std::pair<float, float> > ExtraTargets() const override
+            {
+                return { { 0.0f, kBesideYards } };
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kBaneMs), Wait(kIncinerateMs), Wait(kKillMs), Wait(kRisenMs), Wait(kIncinerateMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return PrintsWith({ kBaneOfHavoc, kHavocTracker, kHavocCopy, kIncinerate });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                Creature* const a = Get(st.targets[kCamelA]);
+                Creature* const b = Get(st.targets[kCamelB]);
+                ObjectGuid const own = p->GetObjectGuid();
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    if (k == kBaneStep)
+                    {
+                        ReadHolder(reads, p, kHavocTracker, own, "trk");
+                        m_rec.Note("after Bane of Havoc: his tracker " + HolderOf(p, kHavocTracker));
+                    }
+                    return;
+                }
+                reads["ran"] = 1;
+                if (!a || !b)
+                {
+                    m_rec.Note("a Camel did not spawn");
+                    return;
+                }
+                if (k == kKillStep)
+                {
+                    a->DealDamage(p, p->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                    reads["killed"] = p->IsAlive() ? 0 : 1;
+                    m_rec.Note(std::string("the Camel deals him all his health: he is ") + (reads["killed"] ? "dead" : "alive"));
+                    return;
+                }
+                if (k == kRisenStep)
+                {
+                    reads["wasDead"] = p->IsAlive() ? 0 : 1;
+                    if (!p->IsAlive())
+                    {
+                        p->ResurrectPlayer(1.0f);
+                    }
+                    reads["alive"] = p->IsAlive() ? 1 : 0;
+                    ReadHolder(reads, p, kHavocTracker, own, "trk");
+                    ReadHolder(reads, b, kBaneOfHavoc, own, "bane");
+                    m_rec.Note(std::string("he is resurrected by call: ") + (reads["alive"] ? "alive" : "dead") + ", health " + U(p->GetHealth()) + "; his tracker " +
+                               HolderOf(p, kHavocTracker) + "; B's bane " + HolderOf(b, kBaneOfHavoc));
+                    return;
+                }
+                p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                if (k == kBaneStep)
+                {
+                    reads["cast"] = int64(CastAsHandler(p, kBaneOfHavoc, b, uint8(k + 1)));
+                    m_rec.Note("he casts Bane of Havoc at B: cast " + U(uint32(reads["cast"])));
+                }
+                else if (k == kFirstStep || k == kSecondStep)
+                {
+                    reads["cast"] = int64(CastAsHandler(p, kIncinerate, a, uint8(k + 1)));
+                    m_rec.Note("he casts Incinerate at A: cast " + U(uint32(reads["cast"])));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1 && Kept(st, k, "read") == 1;
+                }
+                ran = ran && Kept(st, kBaneStep, "cast") == int64(kBaneOfHavoc) && Kept(st, kFirstStep, "cast") == int64(kIncinerate) &&
+                      Kept(st, kSecondStep, "cast") == int64(kIncinerate) && Kept(st, kKillStep, "killed") == 1 && Kept(st, kRisenStep, "wasDead") == 1 &&
+                      Kept(st, kRisenStep, "alive") == 1;
+                std::vector<Log> const hit1 = LogsOf(kFirstStep, kIncinerate);
+                std::vector<Log> const copy1 = LogsOf(kFirstStep, kHavocCopy);
+                std::vector<Log> const hit2 = LogsOf(kSecondStep, kIncinerate);
+                std::vector<Log> const copy2 = LogsOf(kSecondStep, kHavocCopy);
+                bool const first = hit1.size() == 1 && copy1.size() == 1 && int64(copy1[0].damage) == Share(hit1[0].damage);
+                                int64 const before = Kept(st, kBaneStep, "trk.held");
+                int64 const after = Kept(st, kRisenStep, "trk.held");
+                int64 const bane = Kept(st, kRisenStep, "bane.held");
+                bool const ok = ran && before == 1 && after == 0 && bane == 1 && first && hit2.size() == 1 && copy2.empty();
+                std::string const value = "havocres=tracker=" + std::to_string(before) + "/" + std::to_string(after) + ",bane=" + std::to_string(bane) + ",copy=" +
+                                          (copy1.size() == 1 ? U(copy1[0].damage) : std::string("none")) + "/" + (copy2.size() == 1 ? U(copy2[0].damage) : std::string("none"));
+                std::string const detail =
+                    "with Bane of Havoc (" + U(kBaneOfHavoc) + ") still on Camel B after the warlock has died and been resurrected, his next Incinerate (" + U(kIncinerate) +
+                    ") gives B the copy (" + U(kHavocCopy) + ") of 15 percent of its hit as the one before his death did only if the tracker (" + U(kHavocTracker) +
+                    ") stood: the head holds it on him as an aura that is not death-persistent, so his death takes it off and B takes no copy after the resurrection (a pin of the head's reading; retail unknown)";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kBaneMs = 2200;             ///< an instant cast and its global cooldown of 1.5 s, then the margin
+            static constexpr uint32 kIncinerateMs = 4000;       ///< a cast of 2.5 s and a flight of 0.3 s, then the margin
+            static constexpr uint32 kKillMs = 1000;
+            static constexpr uint32 kRisenMs = 1000;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr size_t kSteps = 6;
+            static constexpr uint32 kBaneStep = 0;
+            static constexpr uint32 kFirstStep = 1;
+            static constexpr uint32 kKillStep = 2;
+            static constexpr uint32 kRisenStep = 3;
+            static constexpr uint32 kSecondStep = 4;
+            static constexpr uint32 kCamelA = 0;
+            static constexpr uint32 kCamelB = 1;
+        };
     }
 
     void RegisterWarlockBaneOfHavocScenarios(Runner& r)
     {
         r.Register(new WarlockBaneOfHavoc());
+        r.Register(new WarlockBaneOfHavocResurrected());
     }
 }

@@ -35,7 +35,7 @@
 /**
  * @file ScenariosWarlockDrainSoul.cpp
  * @brief Drain Soul's scenario: the Soul Shards a Drain Soul and a Shadowburn kill give at three Camels, with Glyph
- * of Drain Soul. Order 1301.
+ * of Drain Soul. Orders 1301 and 1372 (the haste tick count).
  */
 
 namespace Harness
@@ -269,10 +269,148 @@ namespace Harness
             static constexpr uint32 kDrainC = 9;
             static constexpr uint32 kEnd = 10;
         };
+
+        /**
+         * S1372 `warlock-drain-haste`: Drain Soul (1120: 15,000 ms, a tick every 3,000 ms) and Drain Life (689: 3,000 ms, a
+         * tick every 1,000 ms) at the Camel ten yards ahead, by a level 85 human warlock with no talents, spell power
+         * 1000 and no crit (23434 at -100), once with no haste and once with 2178 haste rating put on him by call as an
+         * item's rating is (CR_HASTE_MELEE, CR_HASTE_RANGED and CR_HASTE_SPELL: 2178 / 128.05716 rating a percent at level
+         * 85, gtCombatRatings, is 17.0076 percent). His mana is set to its maximum before each cast; the Camel's health to
+         * its maximum before each Drain Soul. A channel is cast at the next update and a step starts 300 ms after a
+         * multiple of 2 s, so each step lasts a whole number of seconds. Steps, each a wait whose act is named:
+         *  1. at 0.3 s: Drain Soul at the Camel with no haste; the step lasts 16 s;
+         *  2. at 16.3 s: his health to half, then Drain Life; 4 s;
+         *  3. at 20.3 s: the haste rating put on him, then Drain Soul again; 18 s;
+         *  4. at 38.3 s: his health to half, then Drain Life under the haste; 4 s;
+         *  5. at 42.3 s: the step marks the end.
+         * The ticks are the periodic logs of the spell in the step's windows.
+         *
+         * `drainhaste`: `drainhaste=haste=<his haste in hundredths of a percent>,soul=<ticks at no haste>/<ticks hasted>,
+         * life=<ticks at no haste>/<ticks hasted>`. OK at `soul=5/6,life=3/3` with the haste between 1695 and 1710
+         * hundredths: Drain Soul's period is hasted and its duration is kept to whole hasted periods (Attr5 0x2000
+         * "haste affects periodic", no Attr8 0x20000), 15,000 / 3,000 is 5 ticks and 15,000 / 2,564 rounds to 6 periods
+         * (the issue's claim: "5 ticks below 10% haste, 6 at 17%, a measured test of 2011"; `SpellRules.cpp` HastedDuration
+         * with `PeriodicTiming.cpp` HastedPeriod), while Drain Life's duration is the hasted one (Attr8 0x20000) and keeps its
+         * three ticks (the claim: "Drain Life never does"; `SpellAuras.cpp` HastedPeriodAndDuration holds the unhasted tick
+         * count). The master reads the same pipeline: the line is a proof of the head's count, the same on both trees.
+         */
+        class WarlockDrainHaste : public WarlockDotsScenario
+        {
+        public:
+            WarlockDrainHaste() : WarlockDotsScenario("warlock-drain-haste", 1372, "drainhaste") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kDrainLife, kDrainSoul }; }
+            int32 SpellPower() const override { return kSpellPower; }
+            bool Heals() const override { return true; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kSoulMs), Wait(kLifeMs), Wait(kHastedSoulMs), Wait(kLifeMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+                    // 689: 49 fields, fnv 77210027
+                    { 689, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 1000 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1040455827 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.EffectBasePoints", 5 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 1120: 49 fields, fnv 5d0fcd98
+                    { 1120, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1052870967 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 1 }, { "eff2.EffectBasePoints", 25 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectIndex", 2 } } },
+                    // 89653: 26 fields, fnv d429812f
+                    { 89653, { { "eff0.present", 1 }, { "eff0.Effect", 136 }, { "eff0.EffectBasePoints", 2 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 8796093022208 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 13843: 49 fields, fnv c66a1548
+                    { 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 23434: 26 fields, fnv 6bb46cc2
+                    { 23434, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 57 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                if (k == kHastedSoul)
+                {
+                    p->ApplyRatingMod(CR_HASTE_MELEE, kHasteRating, true);
+                    p->ApplyRatingMod(CR_HASTE_RANGED, kHasteRating, true);
+                    p->ApplyRatingMod(CR_HASTE_SPELL, kHasteRating, true);
+                    float const castHaste = p->GetFloatValue(UNIT_MOD_CAST_HASTE);
+                    reads["haste"] = castHaste > 0.0f ? int64((1.0 / double(castHaste) - 1.0) * 10000.0 + 0.5) : -1;
+                    m_rec.Note("his haste rating " + U(uint32(kHasteRating)) + " put on him by call: cast haste " + std::to_string(castHaste) + ", " +
+                               std::to_string(reads["haste"]) + " hundredths of a percent");
+                }
+                if (k == kSoul || k == kHastedSoul)
+                {
+                    camel->SetHealth(camel->GetMaxHealth());
+                    reads["cast"] = int64(CastAsHandler(p, kDrainSoul, camel, uint8(k + 1)));
+                    m_rec.Note("the Camel's health set to its maximum by call; he casts Drain Soul: cast " + U(uint32(reads["cast"])));
+                }
+                else if (k == kLife || k == kHastedLife)
+                {
+                    p->SetHealth(p->GetMaxHealth() / 2);
+                    reads["cast"] = int64(CastAsHandler(p, kDrainLife, camel, uint8(k + 1)));
+                    m_rec.Note("his health set to half by call; he casts Drain Life: cast " + U(uint32(reads["cast"])));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1 && Kept(st, k, "read") == 1;
+                }
+                ran = ran && Kept(st, kSoul, "cast") == int64(kDrainSoul) && Kept(st, kHastedSoul, "cast") == int64(kDrainSoul) &&
+                      Kept(st, kLife, "cast") == int64(kDrainLife) && Kept(st, kHastedLife, "cast") == int64(kDrainLife);
+                uint32 const soul = uint32(TickAmounts(kSoul, kDrainSoul).size());
+                uint32 const hastedSoul = uint32(TickAmounts(kHastedSoul, kDrainSoul).size());
+                uint32 const life = uint32(TickAmounts(kLife, kDrainLife).size());
+                uint32 const hastedLife = uint32(TickAmounts(kHastedLife, kDrainLife).size());
+                int64 const haste = Kept(st, kHastedSoul, "haste");
+                bool const hasted = haste >= 1695 && haste <= 1710;
+                bool const ok = ran && hasted && soul == 5 && hastedSoul == 6 && life == 3 && hastedLife == 3;
+                std::string const value = "drainhaste=haste=" + std::to_string(haste) + ",soul=" + U(soul) + "/" + U(hastedSoul) + ",life=" + U(life) + "/" + U(hastedLife);
+                std::string const detail =
+                    "Drain Soul (" + U(kDrainSoul) + ") ticks 5 times at no haste and 6 times at 17 percent haste (its period is hasted and its duration is whole "
+                    "hasted periods: 15000 / 2564 rounds to 6), and Drain Life (" + U(kDrainLife) + ") keeps its 3 ticks, the haste shortening its duration and "
+                    "its period together";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kDrainLife = 689;
+            static constexpr uint32 kDrainSoul = 1120;
+            static constexpr int32 kSpellPower = 1000;
+            static constexpr int32 kHasteRating = 2178;         ///< 17.0076 percent at level 85: 2178 / 128.05716
+            static constexpr uint32 kSoulMs = 16000;
+            static constexpr uint32 kLifeMs = 4000;
+            static constexpr uint32 kHastedSoulMs = 18000;      ///< the hasted channel is 15384 ms
+            static constexpr uint32 kEndMs = 2000;
+            static constexpr size_t kSteps = 5;
+            static constexpr uint32 kSoul = 0;
+            static constexpr uint32 kLife = 1;
+            static constexpr uint32 kHastedSoul = 2;
+            static constexpr uint32 kHastedLife = 3;
+        };
     }
 
     void RegisterWarlockDrainSoulScenarios(Runner& r)
     {
         r.Register(new WarlockShardKills());
+        r.Register(new WarlockDrainHaste());
     }
 }

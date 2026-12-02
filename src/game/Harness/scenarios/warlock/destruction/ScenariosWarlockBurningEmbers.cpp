@@ -33,7 +33,7 @@
 
 /**
  * @file ScenariosWarlockBurningEmbers.cpp
- * @brief Burning Embers' scenario: its second rank (85112), a share of a hit spread over seven ticks. Order 1364.
+ * @brief Burning Embers' scenario: its second rank (85112), a share of a hit spread over seven ticks. Orders 1364 and 1385 (two warlocks' embers).
  */
 
 namespace Harness
@@ -243,10 +243,177 @@ namespace Harness
             static constexpr uint32 kSoulFireStep = 3;
             static constexpr uint32 kEndStep = 4;
         };
+
+        /**
+         * S1385 `warlock-burning-embers-two-warlocks`: two warlocks' Burning Embers on one Camel, and a Curse of the Elements
+         * on it. Warlock A, a level 85 Destruction warlock (Bane, Cataclysm and Fiery Apocalypse, 3000 spell power, Precision,
+         * no crit), and warlock B, a second level 85 human warlock spawned and staged by call (Scenario::SpawnPlayer,
+         * StagePlayer: Soul Fire taught, 3000 spell power) three yards beside him, each with Burning Embers' second rank
+         * (85112) put on him by call (not taught), cast Soul Fire (6353) at the Camel six yards ahead together; A then
+         * casts Curse of the Elements (1490: -45 resistances and +8 percent magic damage taken, 300,000 ms) at it. Their mana
+         * is set to its maximum before each cast, which is the cast handler's (CastAsHandler). Steps, each a wait whose act is
+         * named:
+         *  1. at 0.3 s: both cast Soul Fire, a cast of 4.0 s and a flight of 0.25 s; the step lasts 5.0 s;
+         *  2. at 5.3 s: A's ember (85421) and B's read, then A's Curse of the Elements; the step lasts 1.5 s;
+         *  3. at 6.8 s: A's ember and B's read again, and the Camel's curse; the step lasts 3.0 s, which holds ticks of A's ember
+         *     under the curse;
+         *  4. at 9.8 s: the step marks the end.
+         *
+         * `embers2`: `embers2=a=<amount before>/<amount after the curse>,b=<amount before>/<after>,curse=<1 when held>,
+         * tick=<the first tick of A's ember in step 3's windows>`. OK when the Camel holds an ember of each warlock (a holder
+         * per caster: the ember stands per caster, `Burning Embers` in `StandsPerCaster`, W7 #942), each ember's amount is the same
+         * before the curse and after it, the curse stands beside both, and A's tick under the curse is the ember's amount
+         * raised by the curse's 8 percent of magic damage taken, within 1 (1490 effect 0, MOD_DAMAGE_PERCENT_TAKEN 8): the
+         * ember skips its caster's done percent modifiers (85421's SPELL_ATTR_EX6 0x20000000), not the target's taken ones
+         * (the first box read: 442 stored, 477 at the tick). The master has no ember at all (BUG there).
+         */
+        class WarlockBurningEmbersTwoWarlocks : public WarlockProofScenario
+        {
+        public:
+            WarlockBurningEmbersTwoWarlocks() : WarlockProofScenario("warlock-burning-embers-two-warlocks", 1385, "embers2") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kSoulFire, kCurseOfTheElements }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kSoulFireMs), Wait(kCurseMs), Wait(kTicksMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return PrintsAnd(PrintsWith({ kSoulFire }), Extra());
+            }
+
+            /// Warlock B, spawned beside him and staged by call, with Precision, no crit and his Burning Embers.
+            void AfterStage(Player& p) override
+            {
+                WarlockProofScenario::AfterStage(p);
+                PutAura(&p, kBurningEmbers, &p);
+                m_rec.Note("his Burning Embers (" + U(kBurningEmbers) + ") put on him by call: " + HolderOf(&p, kBurningEmbers));
+                float const x = P0.x;
+                float const y = P0.y + kBesideYards;
+                Player* second = SpawnPlayer(x, y, Ground(x, y, P0.z), 0.0f, CLASS_WARLOCK);
+                if (!second)
+                {
+                    m_rec.Note("warlock B did not spawn");
+                    return;
+                }
+                StagePlan plan;
+                plan.level = 85;
+                plan.spellPower = kSpellPower;
+                plan.spells = { kSoulFire };
+                bool const staged = StagePlayer(*second, plan);
+                PutAura(second, kPrecision);
+                int32 points = -kCritAuraPoints;
+                second->CastCustomSpell(second, kCritAura, &points, NULL, NULL, true);
+                PutAura(second, kBurningEmbers, second);
+                m_second = second->GetObjectGuid();
+                m_rec.Note(std::string("warlock B: level ") + U(second->getLevel()) + (staged ? ", staged" : ", not staged") + "; his Burning Embers: " +
+                           HolderOf(second, kBurningEmbers) + "; Soul Fire known: " + (second->HasActiveSpell(kSoulFire) ? "yes" : "no"));
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                Player* second = sPlayerRegistry.Find(m_second);
+                if (k == 0)
+                {
+                    reads["cast"] = Cast(p, kSoulFire, camel, k);
+                    if (second)
+                    {
+                        second->SetPower(POWER_MANA, second->GetMaxPower(POWER_MANA));
+                        reads["castB"] = int64(CastAsHandler(second, kSoulFire, camel, uint8(k + 1)));
+                    }
+                    m_rec.Note("he casts Soul Fire at the Camel: cast " + U(uint32(reads["cast"])) + "; warlock B: " + U(uint32(reads["castB"])));
+                    return;
+                }
+                ReadHolder(reads, camel, kBurningEmber, p->GetObjectGuid(), "a");
+                if (second)
+                {
+                    ReadHolder(reads, camel, kBurningEmber, second->GetObjectGuid(), "b");
+                }
+                ReadHolder(reads, camel, kCurseOfTheElements, p->GetObjectGuid(), "c");
+                m_rec.Note("the Camel's ember of A: " + std::string(reads["a.held"] ? "held" : "not held") + ", amount " + std::to_string(reads["a.amount"]) + ", " +
+                           std::to_string(reads["a.left"]) + " ms left; of B: " + (reads["b.held"] ? "held" : "not held") + ", amount " + std::to_string(reads["b.amount"]) +
+                           "; the curse: " + (reads["c.held"] ? "held" : "not held"));
+                if (k == 1)
+                {
+                    reads["castC"] = Cast(p, kCurseOfTheElements, camel, k);
+                    m_rec.Note("he casts Curse of the Elements at the Camel: cast " + U(uint32(reads["castC"])));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1 && Kept(st, k, "read") == 1;
+                }
+                ran = ran && Kept(st, 0, "cast") == int64(kSoulFire) && Kept(st, 0, "castB") == int64(kSoulFire) && Kept(st, 1, "castC") == int64(kCurseOfTheElements);
+                int64 const a1 = Kept(st, 1, "a.amount"), a2 = Kept(st, 2, "a.amount");
+                int64 const b1 = Kept(st, 1, "b.amount"), b2 = Kept(st, 2, "b.amount");
+                std::vector<uint32> const ticks = TickAmounts(2, kBurningEmber);
+                int64 const tick = ticks.empty() ? 0 : int64(ticks.front());
+                bool const held = Kept(st, 1, "a.held") == 1 && Kept(st, 1, "b.held") == 1 && Kept(st, 2, "a.held") == 1 && Kept(st, 2, "b.held") == 1 &&
+                                  Kept(st, 2, "c.held") == 1;
+                int64 const cursed = a2 * (100 + kCurseTakenPercent) / 100;
+                bool const ok = ran && held && a1 > 0 && b1 > 0 && a1 == a2 && b1 == b2 && tick >= cursed - 1 && tick <= cursed + 1;
+                std::string const value = "embers2=a=" + std::to_string(a1) + "/" + std::to_string(a2) + ",b=" + std::to_string(b1) + "/" + std::to_string(b2) +
+                                          ",curse=" + std::to_string(Kept(st, 2, "c.held")) + ",tick=" + std::to_string(tick);
+                std::string const detail =
+                    "two warlocks' Soul Fires (" + U(kSoulFire) + ") each leave their own ember (" + U(kBurningEmber) + ") on the Camel, one holder a caster, and A's Curse of the "
+                    "Elements (" + U(kCurseOfTheElements) + ") stands beside both without changing either amount, and A's tick is the amount raised by the "
+                    "curse's 8 percent of magic damage taken (the ember skips its caster's done modifiers, not the target's taken ones)";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kBurningEmbers = 85112;     ///< rank 2: 50 percent of a hit in the first effect, the cap's flat part in the second
+            static constexpr uint32 kBurningEmber = 85421;      ///< the ember: a periodic fire damage effect of 7,000 ms, one tick a second
+            static constexpr uint32 kCurseOfTheElements = 1490;
+            static constexpr int64 kCurseTakenPercent = 8; ///< 1490 effect 0: MOD_DAMAGE_PERCENT_TAKEN 8, the magic schools
+            static constexpr float kBesideYards = 3.0f;
+            static constexpr uint32 kSoulFireMs = 5000;         ///< a cast of 4.0 s, a flight of 0.25 s, then the margin
+            static constexpr uint32 kCurseMs = 1500;
+            static constexpr uint32 kTicksMs = 3000;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr size_t kSteps = 4;
+
+            ObjectGuid m_second;                                ///< warlock B
+
+            static std::vector<SpellPrint> Extra()
+            {
+                return {
+                    // 85112: 49 fields, fnv 2800f9c2
+                    { 85112, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 68719477762 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 85421: 26 fields, fnv 260cf90c
+                    { 85421, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 1000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 1490: 72 fields, fnv 4bc3085d
+                    { 1490, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 22 }, { "eff0.EffectBasePoints", -45 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 126 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 87 }, { "eff1.EffectBasePoints", 8 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 126 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 226 }, { "eff2.EffectAuraPeriod", 2000 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+                };
+            }
+        };
     }
 
     void RegisterWarlockBurningEmbersScenarios(Runner& r)
     {
         r.Register(new WarlockBurningEmbers());
+        r.Register(new WarlockBurningEmbersTwoWarlocks());
     }
 }

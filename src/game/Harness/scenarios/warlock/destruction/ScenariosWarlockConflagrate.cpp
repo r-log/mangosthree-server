@@ -24,6 +24,7 @@
  */
 
 #include "StagedWarlockScenario.h"
+#include "scenarios/warlock/WarlockScenarioHelpers.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -35,9 +36,9 @@
 
 /**
  * @file ScenariosWarlockConflagrate.cpp
- * @brief The warlock's Immolate-fire scenarios, orders 1355 to 1357: Conflagrate's hit from the tick of the caster's own
+ * @brief The warlock's Immolate-fire scenarios, orders 1355 to 1357 and 1383: Conflagrate's hit from the tick of the caster's own
  * Immolate, the same with a hasted Immolate and the aura state Shadowflame's damage over time no longer gives, and
- * Shadowflame's snare with its glyph and the Nightmare of Improved Fear.
+ * Shadowflame's snare with its glyph and the Nightmare of Improved Fear; and 1383, Conflagrate after a refresh.
  */
 
 namespace Harness
@@ -715,6 +716,129 @@ namespace Harness
                            std::to_string(reads[key + ".snareWhole"]) + " ms");
             }
         };
+
+        /**
+         * S1383 `warlock-conflagrate-refreshed-six-ticks`: Conflagrate after a refresh of Immolate that makes it tick six
+         * times, by a level 85 Destruction warlock taught Immolate (348) and Conflagrate (17962), spell power 3000, Precision and
+         * no crit, at the Camel six yards ahead. His Immolate is cast with no haste (a period of 3000 ms: five ticks of its
+         * 15,000 ms), then 2561 haste rating is put on him by call as an item's rating is (CR_HASTE_MELEE, CR_HASTE_RANGED and
+         * CR_HASTE_SPELL: 2561 / 128.05716 rating a percent at level 85 is 19.9989 percent, the rating 1356 stages), and
+         * Immolate is cast again over the first, a refresh by the same caster (the new holder replaces the old and carries its time to the
+         * next tick, which lengthens it: `UnitAura.cpp` AddSpellAuraHolder, CarryPeriodicTimers), whose period is 2500 ms (3000 x 100 / 119.9989, rounded) for the 15,000 ms plus that carry (at
+         * most the old period, 3000): six ticks. His mana is set to its maximum before each cast, which is the cast handler's (CastAsHandler). Steps, each
+         * a wait whose act is named:
+         *  1. at 0.3 s: Immolate with no haste; the step lasts 6 s, which holds its first tick at about 5.2 s;
+         *  2. at 6.3 s: the Immolate's period and whole duration read, the haste rating put on him, then Immolate again; 6 s,
+         *     which holds the first tick of the refreshed one;
+         *  3. at 12.3 s: the refreshed Immolate's period and whole duration read, then Conflagrate; 3 s;
+         *  4. at 15.3 s: the step marks the end.
+         *
+         * `refreshed`: `refreshed=before=<period>/<whole>,after=<period>/<whole>,tick=<the refreshed Immolate's first tick>,
+         * hit=<the damage log of Conflagrate>`. OK at `before=3000/15000,after=2500/<15000 + the carry>` (a whole from 15000 up to but not
+         * including 18000, six ticks) and a hit of the tick times six
+         * ticks at 60 percent, within 2 (the Warlock issue: Conflagrate "deals 60% of the whole Immolate on the target (the
+         * tick as it lands times the ticks of a whole Immolate, haste ticks included: 5 at no haste, 6 at 20%)"; the whole
+         * Immolate's ticks are its whole duration over its period as the aura now holds them, `Conflagrate.cpp`
+         * Warlock::WholeTicks). The master reads the same code (this wave changes no engine code): the line is the
+         * same on both trees.
+         */
+        class WarlockConflagrateRefreshed : public WarlockScenarios::WarlockProofScenario
+        {
+        public:
+            WarlockConflagrateRefreshed() : WarlockProofScenario("warlock-conflagrate-refreshed-six-ticks", 1383, "refreshed") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kImmolate, kConflagrate }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kImmolateMs), Wait(kImmolateMs), Wait(kConflagrateMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return PrintsWith({ kImmolate, kConflagrate });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == 1 || k == 2)
+                {
+                    SpellAuraHolder* holder = camel->GetSpellAuraHolder(kImmolate, p->GetObjectGuid());
+                    Aura* tick = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_2) : NULL;
+                    reads["held"] = holder ? 1 : 0;
+                    reads["period"] = tick ? int64(tick->GetModifier()->periodictime) : -1;
+                    reads["whole"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
+                    m_rec.Note("his Immolate on the Camel: " + std::string(reads["held"] ? "held" : "not held") + ", period " + std::to_string(reads["period"]) +
+                               " ms, whole " + std::to_string(reads["whole"]) + " ms");
+                }
+                if (k == 1)
+                {
+                    p->ApplyRatingMod(CR_HASTE_MELEE, kHasteRating, true);
+                    p->ApplyRatingMod(CR_HASTE_RANGED, kHasteRating, true);
+                    p->ApplyRatingMod(CR_HASTE_SPELL, kHasteRating, true);
+                    m_rec.Note("his haste rating " + U(uint32(kHasteRating)) + " put on him by call: cast haste " + std::to_string(p->GetFloatValue(UNIT_MOD_CAST_HASTE)));
+                }
+                if (k == kSteps - 1)
+                {
+                    return;
+                }
+                uint32 const spell = k == 2 ? kConflagrate : kImmolate;
+                reads["cast"] = Cast(p, spell, camel, k);
+                m_rec.Note("he casts spell " + U(spell) + " at the Camel: cast " + U(uint32(reads["cast"])));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1 && Kept(st, k, "read") == 1;
+                }
+                ran = ran && Kept(st, 0, "cast") == int64(kImmolate) && Kept(st, 1, "cast") == int64(kImmolate) && Kept(st, 2, "cast") == int64(kConflagrate) &&
+                      Kept(st, 1, "held") == 1 && Kept(st, 2, "held") == 1;
+                std::vector<uint32> const ticks = TickAmounts(1, kImmolate);
+                std::vector<HitLog> const hits = HitLogs(2, kConflagrate);
+                int64 const tick = ticks.empty() ? 0 : int64(ticks.front());
+                int64 const hit = hits.size() == 1 ? int64(hits[0].damage) : -1;
+                int64 const period = Kept(st, 2, "period");
+                int64 const whole = Kept(st, 2, "whole");
+                int64 const count = period > 0 && whole > 0 ? whole / period : 0;
+                bool const ok = ran && Kept(st, 1, "period") == 3000 && Kept(st, 1, "whole") == 15000 && period == 2500 && whole >= 15000 && whole < 15000 + 3000 && count == 6 &&
+                                tick > 0 && Within(hit, tick * count * kSharePercent / 100, 2);
+                std::string const value = "refreshed=before=" + std::to_string(Kept(st, 1, "period")) + "/" + std::to_string(Kept(st, 1, "whole")) + ",after=" +
+                                          std::to_string(period) + "/" + std::to_string(whole) + ",tick=" + std::to_string(tick) + ",hit=" + std::to_string(hit);
+                std::string const detail =
+                    "after Immolate (" + U(kImmolate) + ") is cast again under 19.9989 percent haste its holder ticks every 2500 ms for 15000 ms plus the carried time to its next tick (under 3000), six ticks, and Conflagrate (" +
+                    U(kConflagrate) + ") hits for 60 percent of the six (the tick times 6 x 60 / 100, cut); the 3.3.5 code adds four ticks to a base of 1";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kImmolate = 348;
+            static constexpr uint32 kConflagrate = 17962;
+            static constexpr int32 kHasteRating = 2561;         ///< 19.9989 percent at level 85, as 1356 stages
+            static constexpr int64 kSharePercent = 60;          ///< 17962's second effect: the percent of the Immolate its hit deals
+            static constexpr uint32 kImmolateMs = 6000;
+            static constexpr uint32 kConflagrateMs = 3000;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr size_t kSteps = 4;
+        };
     }
 
     void RegisterWarlockConflagrateScenarios(Runner& r)
@@ -722,5 +846,6 @@ namespace Harness
         r.Register(new WarlockConflagrateImmolate());
         r.Register(new WarlockConflagrateHasted());
         r.Register(new WarlockShadowflameGlyphFear());
+        r.Register(new WarlockConflagrateRefreshed());
     }
 }

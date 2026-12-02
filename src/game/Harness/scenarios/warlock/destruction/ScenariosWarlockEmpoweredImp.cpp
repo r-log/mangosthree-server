@@ -33,7 +33,7 @@
 
 /**
  * @file ScenariosWarlockEmpoweredImp.cpp
- * @brief Empowered Imp's scenario: its second rank (47221) on a Destruction warlock with his Imp out. Order 1365.
+ * @brief Empowered Imp's scenario: its second rank (47221) on a Destruction warlock with his Imp out. Orders 1365 and 1386 (the buff landing mid-cast).
  */
 
 namespace Harness
@@ -181,10 +181,133 @@ namespace Harness
             static constexpr uint32 kSecondStep = 2;
             static constexpr uint32 kEndStep = 3;
         };
+
+        /**
+         * S1386 `warlock-empowered-imp-mid-cast`: Empowered Imp's buff (47283: -100 percent to Soul Fire's casting time, 8,000
+         * ms, one charge by the head's table) landing while a Soul Fire is being cast. The same warlock as 1365, with his Imp
+         * out, Empowered Imp's second rank (47221) and Soul Fire (6353, a cast of 4.0 s) at the Camel six yards ahead; the buff
+         * is put on him by call, with the Imp as its caster, 1.5 s into the cast, as the Imp's Firebolt would put it. His mana
+         * is set to its maximum before each cast, which is the cast handler's (CastAsHandler). Steps, each a wait whose act is
+         * named:
+         *  1. at 0.3 s: the Imp read; the step lasts 0.5 s;
+         *  2. at 0.8 s: the buff read (none), then Soul Fire at the Camel, a cast of 4.0 s; the step lasts 1.5 s;
+         *  3. at 2.3 s: the buff put on him and read (held, its charges); the step lasts 3.0 s, so that the first cast ends
+         *     (at 4.8 s) and its hit lands (about 5.1 s) before the next step's read;
+         *  4. at 5.3 s: the buff read after the cast, then Soul Fire again; the step lasts 5.5 s;
+         *  5. at 10.8 s: the buff read once more (after the second, instant Soul Fire); the step marks the end.
+         *
+         * `empoweredmid`: `empoweredmid=afterCast=<held or gone>/<its charges>,second=<the second Soul Fire's cast time in ms>,afterSecond=<held or
+         * gone>`.
+         * The claim (the Warlock issue's left item and #954: "Empowered Imp's buff landing during a Soul Fire cast is used up by
+         * that cast here (hotfix 2010-12-13 says not)"): a buff that lands after the cast has begun is not used by that cast, so
+         * that it stands after it with its charge and the next Soul Fire is instant: OK at `afterCast=held/1,second=0,afterSecond=gone` (the last read shows the charge was used by the second, instant cast, so
+         * that a buff that never loses its charge, as at a world without 22.16.028's row for 47283, does not read OK). The
+         * head drops the charge of a modifier aura at the cast end of any spell its mask names (`SpellAuras.cpp`
+         * Aura::CanProcFrom takes a cast-end event for a modifier aura with charges; `UnitAuraProcHandler.cpp` drops it), which
+         * the cast that began before the buff came is: `afterCast=gone/0,second=4000,afterSecond=gone` (BUG expected; the master reads the same
+         * code).
+         */
+        class WarlockEmpoweredImpMidCast : public WarlockImpTalentsScenario
+        {
+        public:
+            WarlockEmpoweredImpMidCast() : WarlockImpTalentsScenario("warlock-empowered-imp-mid-cast", 1386, "empoweredmid") {}
+
+        protected:
+            std::vector<uint32> PassiveTalents() const override { return { kEmpoweredImp }; }
+            std::vector<uint32> Spells() const override { return { kSoulFire, kEmpoweredImp }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kSetupMs), Wait(kCastingMs), Wait(kLandedMs), Wait(kSecondMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return PrintsWith({ kEmpoweredImp, kSoulFire });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                Pet* pet = p->GetPet();
+                reads["pet"] = pet && pet->GetEntry() == kImpEntry ? 1 : 0;
+                reads["talent"] = Holds(p, kEmpoweredImp);
+                if (k == kLandedStep && pet)
+                {
+                    PutAura(p, kEmpoweredImpBuff, pet);
+                    m_rec.Note("the buff (" + U(kEmpoweredImpBuff) + ") put on him by call with the Imp as its caster, mid-cast: " + HolderOf(p, kEmpoweredImpBuff));
+                }
+                SpellAuraHolder const* holder = p->GetSpellAuraHolder(kEmpoweredImpBuff);
+                reads["held"] = holder ? 1 : 0;
+                reads["charges"] = ChargesOf(p, kEmpoweredImpBuff);
+                m_rec.Note(std::string("the buff: ") + (reads["held"] ? "held" : "gone") + ", " + std::to_string(reads["charges"]) + " charges");
+                if ((k == kCastingStep || k == kSecondStep) && camel)
+                {
+                    p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                    reads["cast"] = int64(CastAsHandler(p, kSoulFire, camel, uint8(k + 1)));
+                    m_rec.Note("he casts Soul Fire at the Camel: cast " + U(uint32(reads["cast"])));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1 && Kept(st, k, "read") == 1;
+                }
+                ran = ran && Kept(st, kSetupStep, "pet") == 1 && Kept(st, kSetupStep, "talent") == 1 && Kept(st, kCastingStep, "held") == 0 &&
+                      Kept(st, kCastingStep, "cast") == int64(kSoulFire) && Kept(st, kSecondStep, "cast") == int64(kSoulFire) &&
+                      Kept(st, kLandedStep, "held") == 1 && Kept(st, kLandedStep, "charges") == 1;
+                CastPath const one = CastPathOf(kCastingStep);
+                CastPath const two = CastPathOf(kSecondStep);
+                ran = ran && one.go == kSoulFire && one.castTime == kSoulFireCastMs && two.go == kSoulFire;
+                int64 const held = Kept(st, kSecondStep, "held");
+                int64 const charges = Kept(st, kSecondStep, "charges");
+                int64 const afterSecond = Kept(st, kEndStep, "held");
+                bool const ok = ran && held == 1 && charges == 1 && two.castTime == 0 && afterSecond == 0;
+                std::string const value = std::string("empoweredmid=afterCast=") + (held == 1 ? "held" : "gone") + "/" + std::to_string(charges) + ",second=" + U(two.castTime) +
+                                          ",afterSecond=" + (afterSecond == 1 ? "held" : "gone");
+                std::string const detail =
+                    "Empowered Imp's buff (" + U(kEmpoweredImpBuff) + ") that lands after a Soul Fire (" + U(kSoulFire) + ") has begun to cast is not used up by that cast "
+                    "(the hotfix of 2010-12-13 as the issue words it): it stands after it with its charge and the next Soul Fire is instant; the code takes the charge at the cast "
+                    "end of any spell the buff's mask names";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kSoulFireCastMs = 4000;     ///< Soul Fire's cast time at level 85: the client's own
+            static constexpr uint32 kSetupMs = 500;
+            static constexpr uint32 kCastingMs = 1500;          ///< the buff lands 1.5 s into the cast of 4.0 s
+            static constexpr uint32 kLandedMs = 3000;
+            static constexpr uint32 kSecondMs = 5500;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr size_t kSteps = 5;
+            static constexpr uint32 kSetupStep = 0;
+            static constexpr uint32 kCastingStep = 1;
+            static constexpr uint32 kLandedStep = 2;
+            static constexpr uint32 kSecondStep = 3;
+            static constexpr uint32 kEndStep = 4;
+        };
     }
 
     void RegisterWarlockEmpoweredImpScenarios(Runner& r)
     {
         r.Register(new WarlockEmpoweredImp());
+        r.Register(new WarlockEmpoweredImpMidCast());
     }
 }
