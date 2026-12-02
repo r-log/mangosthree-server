@@ -43,6 +43,8 @@
 #include "Map.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"
+#include "spells/SpellScriptHooks.h"
+#include "spells/handlers/SpellHandlerRegistry.h"
 #include "data/BattleGroundHooks.h"
 #include "data/OutdoorPvPHooks.h"
 #include "data/GroupHooks.h"
@@ -270,6 +272,17 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
 
         // Handle custom absorb auras
         // TODO: try find better way
+        if (SpellHandlerRegistry::Game().Find<AbsorbHook>(spellProto->ID))
+        {
+            AbsorbContext absorbCtx(*this, *pCaster, *spellProto, (*i)->GetEffIndex(), AuraHandle(*(*i)->GetHolder()),
+                                    RemainingDamage, currentAbsorb, canReflect, reflectSpell, reflectDamage,
+                                    reflectTriggeredBy, *i);
+            if (SpellHandlerRegistry::Game().Dispatch<AbsorbHook>(spellProto->ID, absorbCtx).IsReturn())
+            {
+                continue;
+            }
+        }
+
         switch(spellProto->GetSpellFamilyName())
         {
             case SPELLFAMILY_GENERIC:
@@ -354,49 +367,6 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
                         RemainingDamage -= RemainingDamage * currentAbsorb / 100;
                     }
                     continue;
-                }
-                break;
-            }
-            case SPELLFAMILY_PRIEST:
-            {
-                // Reflective Shield
-                if (spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000000001)) && canReflect && !reflectTriggeredBy)
-                {
-                    if (pCaster == this)
-                    {
-                        break;
-                    }
-                    // only the priest's own shield on himself reflects
-                    if ((*i)->GetCasterGuid() != GetObjectGuid())
-                    {
-                        break;
-                    }
-                    AuraList const& vOverRideCS = GetAurasByType(SPELL_AURA_DUMMY);
-                    for (AuraList::const_iterator k = vOverRideCS.begin();
-                         k != vOverRideCS.end() && !reflectTriggeredBy; ++k)
-                    {
-                        switch ((*k)->GetModifier()->m_miscvalue)
-                        {
-                            case 5065:                      // Rank 1
-                            case 5064:                      // Rank 2
-                            {
-                                if (RemainingDamage >= currentAbsorb)
-                                {
-                                    reflectDamage = (*k)->GetModifier()->m_amount * currentAbsorb / 100;
-                                }
-                                else
-                                {
-                                    reflectDamage = (*k)->GetModifier()->m_amount * RemainingDamage / 100;
-                                }
-                                reflectSpell = 33619;
-                                reflectTriggeredBy = *i;
-                                reflectTriggeredBy->SetInUse(true);// lock aura from final deletion until processing
-                                reflectTriggeredBy->GetHolder()->SetInUse(true);    // and its holder
-                            } break;
-                            default: break;
-                        }
-                    }
-                    break;
                 }
                 break;
             }

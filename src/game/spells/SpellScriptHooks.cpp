@@ -508,6 +508,22 @@ void PreHitContext::CastTriggered(Unit& to, uint32 spellId)
     CastTriggeredSpell(caster, to, spellId, NULL, castItem, NULL, ObjectGuid(), NULL);
 }
 
+void AbsorbContext::Reflect(uint32 spellId, int32 damage)
+{
+    if (!canReflect || ReflectTaken())
+    {
+        return;
+    }
+    m_reflectDamage = damage;
+    m_reflectSpell = spellId;
+    if (m_aura)
+    {
+        m_reflectAura = m_aura;
+        m_aura->SetInUse(true);                     // lock the aura from final deletion until the engine's cast
+        m_aura->GetHolder()->SetInUse(true);        // and its holder
+    }
+}
+
 Item* OnProcContext::CastItem() const
 {
     return m_castItemGuid ? caster.GetItemByGuid(m_castItemGuid) : NULL;
