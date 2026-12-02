@@ -726,28 +726,6 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
                     crit_chance += pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE);
                 }
 
-                // scripted (increase crit chance ... against ... target by x%)
-                // scripted (Increases the critical effect chance of your .... by x% on targets ...)
-                AuraList const& mOverrideClassScript = GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
-                for (AuraList::const_iterator i = mOverrideClassScript.begin(); i != mOverrideClassScript.end(); ++i)
-                {
-                    if (!((*i)->isAffectedOnSpell(spellProto)))
-                    {
-                        continue;
-                    }
-                    switch ((*i)->GetModifier()->m_miscvalue)
-                    {
-                        case 7917:                          // Glyph of Shadowburn
-                            if (pVictim->HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT))
-                            {
-                                crit_chance += (*i)->GetModifier()->m_amount;
-                            }
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
                 // a spell takes the crit chance of the victim's crit-from-caster auras that its caster put on it and
                 // whose class mask names the spell: a heal, a hit or a periodic tick alike
                 AuraList const& critFromCaster = pVictim->GetAurasByType(SPELL_AURA_MOD_CRIT_FROM_CASTER);

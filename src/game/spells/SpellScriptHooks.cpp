@@ -130,6 +130,41 @@ namespace
         }
         return mask;
     }
+
+    /// The player `caster` is: a creature, a pet and a unit another player has charmed are not, whatever player owns or
+    /// controls them; NULL for those.
+    Player* CooldownOwner(Unit& caster)
+    {
+        Player* player = caster.GetCharmerOrOwnerPlayerOrPlayerItself();
+        return player == &caster ? player : NULL;
+    }
+
+    /// Starts a cooldown of `ms` on `spellId` in the store of `caster` and tells his client (the cooldown packet
+    /// Player::ProhibitSpellSchool sends, the spell and `ms`), replacing a cooldown the spell holds. The store keeps
+    /// whole seconds, as a cast's own cooldown does: it ends `ms` / 1000 seconds on, so a time under a second is told to
+    /// the client and kept by no store. Nothing for a caster that is not a player and nothing for an `ms` of 0. The one
+    /// body of AfterCastContext::StartCooldown and AfterHitContext::StartCooldownOf.
+    void StartPlayerCooldown(Unit& caster, uint32 spellId, uint32 ms)
+    {
+        if (!ms)
+        {
+            return;
+        }
+
+        Player* player = CooldownOwner(caster);
+        if (!player)
+        {
+            return;
+        }
+
+        time_t const now = time(NULL);
+        player->GetSpellCooldownMgr().AddSpellCooldown(spellId, 0, now + time_t(ms / IN_MILLISECONDS));
+
+        SpellCooldownTime cooldown;
+        cooldown.spellId = spellId;
+        cooldown.remainingMs = ms;
+        sWorldObjectNotices.SpellCooldownsTold(*player, caster.GetObjectGuid(), 0x0, std::vector<SpellCooldownTime>(1, cooldown));
+    }
 }
 
 DispelWatch::DispelWatch(Unit const& unit, uint32 dispelMask)
@@ -340,26 +375,18 @@ void AfterCastContext::CastTriggered(Unit& to, uint32 spellId, int32 const* base
 
 void AfterCastContext::StartCooldown(uint32 ms)
 {
-    if (!ms)
-    {
-        return;
-    }
+    StartPlayerCooldown(caster, spell.ID, ms);
+}
 
-    // the player the caster is: a creature, a pet and a unit another player has charmed are not, whatever player owns
-    // or controls them
-    Player* player = caster.GetCharmerOrOwnerPlayerOrPlayerItself();
-    if (!player || player != &caster)
-    {
-        return;
-    }
+bool AfterHitContext::OnCooldown(uint32 spellId) const
+{
+    Player* player = CooldownOwner(caster);
+    return player && player->GetSpellCooldownMgr().HasSpellCooldown(spellId, time(NULL));
+}
 
-    time_t const now = time(NULL);
-    player->GetSpellCooldownMgr().AddSpellCooldown(spell.ID, 0, now + time_t(ms / IN_MILLISECONDS));
-
-    SpellCooldownTime cooldown;
-    cooldown.spellId = spell.ID;
-    cooldown.remainingMs = ms;
-    sWorldObjectNotices.SpellCooldownsTold(*player, caster.GetObjectGuid(), 0x0, std::vector<SpellCooldownTime>(1, cooldown));
+void AfterHitContext::StartCooldownOf(uint32 spellId, uint32 ms)
+{
+    StartPlayerCooldown(caster, spellId, ms);
 }
 
 void CastStartContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)

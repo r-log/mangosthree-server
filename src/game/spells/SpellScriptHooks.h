@@ -436,6 +436,18 @@ struct AfterHitContext
     void ShowImmune(Unit& to, uint32 spellId);
     /// Removes every aura of `spellId` from `from`.
     void RemoveAura(Unit& from, uint32 spellId);
+    /// Whether the caster's cooldown store holds `spellId` on cooldown now (a spell cooldown that has not run out, a
+    /// category cooldown too, as the store keeps each as one for every spell it covers). False for a caster that is
+    /// not a player (a creature, a pet, a unit another player has charmed), whose store holds none. Its body sits in
+    /// SpellScriptHooks.cpp.
+    bool OnCooldown(uint32 spellId) const;
+    /// Starts a cooldown of `ms` on `spellId` in the caster's store and tells his client (the cooldown packet
+    /// Player::ProhibitSpellSchool sends, the spell and `ms`), replacing a cooldown the spell holds; `spellId` need
+    /// not be the spell cast (a passive spell's own limiter is kept under its id). The store keeps whole seconds, as a
+    /// cast's own cooldown does: it ends `ms` / 1000 seconds on, so a time under a second is told to the client and
+    /// kept by no store. Nothing for a caster that is not a player and nothing for an `ms` of 0. Its body sits in
+    /// SpellScriptHooks.cpp.
+    void StartCooldownOf(uint32 spellId, uint32 ms);
 
     Unit& caster;                                   ///< the unit that dealt the heal or the damage
     Unit& target;                                   ///< the unit it was dealt to
