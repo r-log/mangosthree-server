@@ -496,6 +496,11 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
 
     // Apply additional spell effects to target
     CastPreCastSpells(unit);
+    if (SpellHandlerRegistry::Game().Find<PreHitHook>(m_spellInfo->ID))
+    {
+        PreHitContext preHit(*m_caster, *unit, *m_spellInfo, m_CastItem);
+        SpellHandlerRegistry::Game().Dispatch<PreHitHook>(m_spellInfo->ID, preHit);
+    }
 
     if (IsSpellAppliesAura(m_spellInfo, effectMask))
     {

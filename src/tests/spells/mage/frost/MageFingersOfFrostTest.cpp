@@ -164,7 +164,7 @@ TEST(MageScripts_ASpellUsesAFingersChargeByTheBuffNotByTheTargetsState)
 TEST(MageScripts_FingersOfFrostsUsersTakeTheChargeAtTheLaunchHookAndNowhereElse)
 {
     // Ice Lance, Deep Freeze, Frostfire Bolt and Fireball share one body at the launch hook, in the game's table too,
-    // and hold no after-cast row; of the other Frost spells only Ice Block holds a launch row, with a body of its own,
+    // and hold no after-cast row; of the other Frost spells only Ice Block and Icy Veins hold a launch row, each with a body of its own,
     // and Blizzard holds Arcane Potency's channel row with Arcane Missiles.
     SpellHandlerRegistry registry;
     RegisterMageScripts(registry);
@@ -182,6 +182,11 @@ TEST(MageScripts_FingersOfFrostsUsersTakeTheChargeAtTheLaunchHookAndNowhereElse)
         CHECK(game.Find<LaunchHook>(spellId) != NULL);
         CHECK(game.Find<LaunchHook>(spellId) != body);
     }
+    for (uint32 spellId : ICY_VEINS_LAUNCH_IDS)
+    {
+        CHECK(game.Find<LaunchHook>(spellId) != NULL);
+        CHECK(game.Find<LaunchHook>(spellId) != body);
+    }
     for (uint32 spellId : ARCANE_POTENCY_CHANNEL_IDS)
     {
         CHECK(game.Find<LaunchHook>(spellId) != NULL);
@@ -189,7 +194,7 @@ TEST(MageScripts_FingersOfFrostsUsersTakeTheChargeAtTheLaunchHookAndNowhereElse)
     }
     CHECK_EQ(registry.CountAt(LaunchHook::Key),
              sizeof(FROST_LAUNCH_IDS) / sizeof(uint32) + sizeof(ICE_BLOCK_LAUNCH_IDS) / sizeof(uint32) +
-             sizeof(ARCANE_POTENCY_CHANNEL_IDS) / sizeof(uint32));
+             sizeof(ICY_VEINS_LAUNCH_IDS) / sizeof(uint32) + sizeof(ARCANE_POTENCY_CHANNEL_IDS) / sizeof(uint32));
     CHECK_EQ(game.CountAt(LaunchHook::Key), SpellHandlerGolden::RowsWithClassScripts(registry, LaunchHook::Key));
     for (uint32 spellId : { kFrostbolt, kDeepFreezeDamage, 120u, 122u, 11113u })
     {

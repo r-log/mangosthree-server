@@ -28,8 +28,14 @@
 /// they name.
 
 #include "TestHarness.h"
+#include "SpellHandlerGolden.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/frost/ColdSnap.h"
+#include "spells/mage/MageTestHelpers.h"
+
+#include <utility>
+
+using namespace MageTests;
 
 TEST(MageScripts_ColdSnapResetsTheFrostSpellsAndTheFrostfireOrb)
 {
@@ -49,4 +55,31 @@ TEST(MageScripts_ColdSnapResetsTheFrostSpellsAndTheFrostfireOrb)
     CHECK(Mage::ColdSnapResets(84721, SPELLFAMILY_MAGE, SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_FROST, 6000));
     CHECK(!Mage::ColdSnapResets(47528, SPELLFAMILY_DEATHKNIGHT, SPELL_SCHOOL_MASK_FROST, 10000));
     CHECK(!Mage::ColdSnapResets(92283, SPELLFAMILY_GENERIC, SPELL_SCHOOL_MASK_FIRE, 60000));
+}
+
+TEST(MageScripts_ColdSnapRunsOnTheDummyEffectHookAndEndsTheEffectForANonPlayer)
+{
+    // Cold Snap holds a dummy-effect row, in the game's table too, and no other hook's row.
+    SpellHandlerRegistry registry;
+    RegisterMageScripts(registry);
+    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
+    CHECK(registry.Find<DummyEffectHook>(11958) != NULL);
+    CHECK(game.Find<DummyEffectHook>(11958) == registry.Find<DummyEffectHook>(11958));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(DummyEffectHook::Key), uint32(11958))));
+    CHECK(game.Find<LaunchHook>(11958) == NULL);
+    CHECK(game.Find<AfterCastHook>(11958) == NULL);
+
+    // For a caster that is not a player the effect ends with nothing changed: the value, the word and the caster.
+    BareCreature caster;
+    SpellRowStorage row;
+    int32 value = 90;
+    int32 word = 3;
+    DummyEffectContext ctx(caster, &caster, NULL, NULL, SpellRow(row, 11958), EFFECT_INDEX_0, value, ObjectGuid(),
+                           &caster, word);
+    SpellHandlerOutcome<void> outcome = registry.Dispatch<DummyEffectHook>(11958, ctx);
+    CHECK(outcome.IsReturn());
+    CHECK(!outcome.IsContinue());
+    CHECK_EQ(value, int32(90));
+    CHECK_EQ(word, int32(3));
+    CHECK(caster.GetSpellAuraHolderMap().empty());
 }

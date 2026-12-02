@@ -26,10 +26,12 @@
 #include "TestHarness.h"
 
 #include "Auth/BigNumber.h"
+#include "Creature.h"
 #include "Group.h"
 #include "Player.h"
 #include "WorldSession.h"
 #include "spells/handlers/SpellEffectDummyHandlers.h"
+#include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 
 #include <set>
@@ -76,7 +78,7 @@ namespace
     {
         return uint32(registry.Find<SpellEffectDummyPriestSite>(spellId) != NULL) +
                uint32(registry.Find<SpellEffectDummyDruidSite>(spellId) != NULL) +
-               uint32(registry.Find<SpellEffectDummyMageSite>(spellId) != NULL) +
+               uint32(registry.Find<DummyEffectHook>(spellId) != NULL) +
                uint32(registry.Find<SpellEffectDummyPaladinSite>(spellId) != NULL);
     }
 }
@@ -130,8 +132,10 @@ TEST(RaidBuff_EachClassFamilysDummySiteReachesTheRaidBuffHandler)
     CHECK(fortitude != NULL);
     CHECK(game.Find<SpellEffectDummyPriestSite>(27683) == fortitude);
     CHECK(game.Find<SpellEffectDummyDruidSite>(1126) != NULL);
-    CHECK(game.Find<SpellEffectDummyMageSite>(1459) != NULL);
-    CHECK(game.Find<SpellEffectDummyMageSite>(61316) == game.Find<SpellEffectDummyMageSite>(1459));
+    CHECK(game.Find<DummyEffectHook>(1459) != NULL);
+    CHECK(game.Find<DummyEffectHook>(61316) == game.Find<DummyEffectHook>(1459));
+    CHECK(game.Find<DummyEffectHook>(21562) == NULL);
+    CHECK(game.Find<DummyEffectHook>(1126) == NULL);
     CHECK(game.Find<SpellEffectDummyPaladinSite>(19740) != NULL);
     CHECK(game.Find<SpellEffectDummyPaladinSite>(20217) == game.Find<SpellEffectDummyPaladinSite>(19740));
     for (RaidBuffSpells const& buff : RaidBuffTable())
@@ -158,11 +162,21 @@ TEST(RaidBuff_EachClassFamilysDummySiteReachesTheRaidBuffHandler)
     CHECK(game.Dispatch<SpellEffectDummyDruidSite>(1126, druid).IsReturn());
     CHECK(game.Dispatch<SpellEffectDummyDruidSite>(48505, druid).IsMiss());
 
+    // The mage's two raid buffs are hook rows over a DummyEffectContext whose target is NULL: they end the effect and
+    // change nothing.
+    Creature mageUnit(CREATURE_SUBTYPE_GENERIC);
+    alignas(SpellEntry) unsigned char spellBytes[sizeof(SpellEntry)] = {};
+    SpellEntry& spellRow = *reinterpret_cast<SpellEntry*>(spellBytes);
     int32 damage = 79057;
-    SpellEffectEntry const* effect = NULL;
-    SpellEffectDummyMageContext mage(spell, caster, target, damage, effect);
-    CHECK(game.Dispatch<SpellEffectDummyMageSite>(1459, mage).IsReturn());
-    CHECK(game.Dispatch<SpellEffectDummyMageSite>(61316, mage).IsReturn());
+    int32 word = 5;
+    spellRow.ID = 1459;
+    DummyEffectContext arcane(mageUnit, NULL, NULL, NULL, spellRow, EFFECT_INDEX_0, damage, ObjectGuid(), NULL, word);
+    CHECK(game.Dispatch<DummyEffectHook>(1459, arcane).IsReturn());
+    spellRow.ID = 61316;
+    DummyEffectContext dalaran(mageUnit, NULL, NULL, NULL, spellRow, EFFECT_INDEX_0, damage, ObjectGuid(), NULL, word);
+    CHECK(game.Dispatch<DummyEffectHook>(61316, dalaran).IsReturn());
+    CHECK(RaidBuffEffect(dalaran).IsReturn());
+    CHECK_EQ(word, int32(5));
 
     SpellEntry const* spellInfo = NULL;
     Spell::TargetList targets;
@@ -173,6 +187,7 @@ TEST(RaidBuff_EachClassFamilysDummySiteReachesTheRaidBuffHandler)
     CHECK(caster == NULL);
     CHECK(target == NULL);
     CHECK_EQ(damage, int32(79057));
+    CHECK(mageUnit.GetSpellAuraHolderMap().empty());
     CHECK(targets.empty());
 }
 

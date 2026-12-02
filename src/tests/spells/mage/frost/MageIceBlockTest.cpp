@@ -28,12 +28,14 @@
 /// they name.
 
 #include "TestHarness.h"
+#include "SpellHandlerGolden.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 
 #include <cstddef>
 #include <ctime>
+#include <utility>
 #include <vector>
 
 using namespace MageTests;
@@ -96,4 +98,41 @@ TEST(MageScripts_GlyphOfIceBlockEndsFrostNovasCooldownWhenIceBlockGoesOff)
             sSpellCategoryStore.erase(kFrostNovaCategory);
         }
     }
+}
+
+TEST(MageScripts_IceBlocksHypothermiaRunsOnThePreHitHookOfEachOfItsThreeIds)
+{
+    // The class's Ice Block and the two creatures' ones (46604, 68252) share one body at the pre-hit hook, in the game's
+    // table and the golden too; the glyph and Hypothermia hold none.
+    SpellHandlerRegistry registry;
+    RegisterMageScripts(registry);
+    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
+    CHECK_EQ(registry.CountAt(PreHitHook::Key), std::size_t(3));
+    CheckRowsInTheGame<PreHitHook>(registry, ICE_BLOCK_PRE_HIT_IDS);
+    for (uint32 spellId : ICE_BLOCK_PRE_HIT_IDS)
+    {
+        CHECK(registry.Find<PreHitHook>(spellId) == registry.Find<PreHitHook>(45438));
+        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(PreHitHook::Key), spellId)));
+    }
+    for (uint32 spellId : { 41425u, 56372u, 122u })
+    {
+        CHECK(game.Find<PreHitHook>(spellId) == NULL);
+    }
+    CHECK_EQ(game.CountAt(PreHitHook::Key), SpellHandlerGolden::RowsWithClassScripts(registry, PreHitHook::Key));
+
+    // A hit of each id reaches the row, which answers Continue: the cast of Hypothermia (41425) at the hit unit is the
+    // body's, and the test's spell store holds no 41425, so nothing lands here; scenarios 1020 and 1116 read it land.
+    // A spell that holds no row is a miss.
+    BareCreature mage;
+    BareCreature target;
+    SpellRowStorage row;
+    for (uint32 spellId : ICE_BLOCK_PRE_HIT_IDS)
+    {
+        PreHitContext hit(mage, target, SpellRow(row, spellId), NULL);
+        CHECK(registry.Dispatch<PreHitHook>(spellId, hit).IsContinue());
+    }
+    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(mage.GetSpellAuraHolderMap().empty());
+    PreHitContext other(mage, target, SpellRow(row, 122), NULL);
+    CHECK(registry.Dispatch<PreHitHook>(122, other).IsMiss());
 }

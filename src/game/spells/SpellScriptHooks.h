@@ -141,9 +141,12 @@ struct SpellEntry;
  *   dismiss sets its corpse state itself) and a pet that is unsummoned in any other way has not died and runs nothing.
  *   The pet is dead, so a body casts from its owner (PetDeathContext::CastTriggered); a pet with no owner found runs
  *   the body with none.
+ * - PreHit: `Spell::DoSpellHitOnUnit`, once per unit hit, after the cast's precast spells and before the unit's aura
+ *   holder and effects. A body may cast at the hit unit (PreHitContext::CastTriggered), from the cast's item, as a
+ *   precast spell is cast: Ice Block's Hypothermia, Power Word: Shield's Weakened Soul.
  *
- * EffectValue, AfterHit, AuraAmount, DamageDone, CritChance, AfterCast, Launch, CastStart and PetDeath read no outcome:
- * a body changes the context's values or casts, and answers Continue(). On a Continue() or a Miss() every hook leaves
+ * EffectValue, AfterHit, AuraAmount, DamageDone, CritChance, AfterCast, Launch, CastStart, PetDeath and PreHit read no
+ * outcome: a body changes the context's values or casts, and answers Continue(). On a Continue() or a Miss() every hook leaves
  * the steps after it as they are.
  *
  * A context holds references to the live objects and to the values a script may change. Built, it checks that this
@@ -170,7 +173,8 @@ enum SpellScriptHook
     SPELL_SCRIPT_HOOK_AFTER_CAST        = 114,
     SPELL_SCRIPT_HOOK_LAUNCH            = 115,
     SPELL_SCRIPT_HOOK_CAST_START        = 116,
-    SPELL_SCRIPT_HOOK_PET_DEATH         = 117
+    SPELL_SCRIPT_HOOK_PET_DEATH         = 117,
+    SPELL_SCRIPT_HOOK_PRE_HIT           = 118
 };
 
 /// What a script may ask of the aura holder it runs for, without the aura headers.
@@ -402,6 +406,14 @@ struct DummyEffectContext
     uint32 CastTriggeredDispel(Unit& to, uint32 spellId);
     /// Removes every aura of `spellId` from `from`.
     void RemoveAura(Unit& from, uint32 spellId);
+    /// Ends the cooldown, and tells the caster's client of it, of every spell on the cooldown map of the caster, when he
+    /// is a player, for which `picks` answers true; nothing for a caster that is no player. Its body sits in
+    /// SpellScriptHooks.cpp.
+    void EndCooldownsWhere(bool (*picks)(SpellEntry const& spell));
+    /// Whether the caster is a player who may use a recharge spell: he holds no item of the limit category
+    /// `limitCategory` with its charges full (one with fewer charges, or none at all, is the recharge's to find). False
+    /// for a caster that is no player. Its body sits in SpellScriptHooks.cpp.
+    bool CasterMayRecharge(uint32 limitCategory) const;
 
     Unit& caster;                                   ///< the caster
     Unit* target;                                   ///< the effect's unit target; NULL when it has none
@@ -826,6 +838,10 @@ struct LaunchContext
         caster.AssertSpellSeamOwner();
     }
 
+    /// Removes from the caster every holder with an aura of `type` whose amount is below 0: the slows of that type, not
+    /// its hastes. Its body sits in SpellScriptHooks.cpp.
+    void RemoveSlowsOf(AuraType type);
+
     Unit& caster;                                   ///< the caster
     SpellEntry const& spell;                        ///< the spell cast
     uint32 castTime;                                ///< the cast time in ms the cast's timer started at, with the
@@ -877,6 +893,26 @@ struct PetDeathContext
     Unit& pet;                                      ///< the pet that died
     Unit* owner;                                    ///< its owner; NULL when none is found
     SpellEntry const& summonSpell;                  ///< the spell that summoned it (its UNIT_CREATED_BY_SPELL)
+};
+
+/// PreHit's context: a unit the cast hits, after the cast's precast spells and before the unit's aura holder and
+/// effects. Value: void.
+struct PreHitContext
+{
+    PreHitContext(Unit& casterUnit, Unit& hitUnit, SpellEntry const& spellEntry, Item* item)
+        : caster(casterUnit), target(hitUnit), spell(spellEntry), castItem(item)
+    {
+        caster.AssertSpellSeamOwner();
+    }
+
+    /// The caster casts `spellId` at `to`, triggered, from the cast's item, with no triggering aura and no trigger spell:
+    /// as the cast's precast spells are cast. Its body sits in SpellScriptHooks.cpp.
+    void CastTriggered(Unit& to, uint32 spellId);
+
+    Unit& caster;                                   ///< the caster
+    Unit& target;                                   ///< the unit hit
+    SpellEntry const& spell;                        ///< the spell cast
+    Item* castItem;                                 ///< the item the spell is cast from; NULL when none
 };
 
 /// `Spell::CheckCast`, after the checks of the spell's aura effects. Return(result) refuses the cast unless the result
@@ -1033,6 +1069,15 @@ struct PetDeathHook
     static constexpr uint32 Key = SPELL_SCRIPT_HOOK_PET_DEATH;
     typedef void Value;
     typedef PetDeathContext Context;
+};
+
+/// `Spell::DoSpellHitOnUnit`, once per unit hit, after the precast spells and before the unit's aura holder and effects.
+/// The outcome is not read: Return() is the same as Continue().
+struct PreHitHook
+{
+    static constexpr uint32 Key = SPELL_SCRIPT_HOOK_PRE_HIT;
+    typedef void Value;
+    typedef PreHitContext Context;
 };
 
 /// Registers `f` for `spellId` on `Hook`; false, and nothing changes, when the key is taken or `f` is NULL. A legacy

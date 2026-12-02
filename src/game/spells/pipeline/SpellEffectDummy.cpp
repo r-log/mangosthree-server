@@ -93,35 +93,6 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
             }
             break;
         }
-        case SPELLFAMILY_MAGE:
-        {
-            SpellEffectDummyMageContext ctx(this, m_caster, unitTarget, damage, effect);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectDummyMageSite>(m_spellInfo->ID, ctx).IsReturn())
-            {
-                return;
-            }
-
-            // Conjure Mana Gem
-            if (effect->EffectIndex == EFFECT_INDEX_1 && m_spellInfo->GetSpellEffectIdByIndex(EFFECT_INDEX_0) == SPELL_EFFECT_CREATE_ITEM)
-            {
-                Player* casterPlayer = m_caster->ToPlayer();
-                if (!casterPlayer)
-                {
-                    return;
-                }
-
-                // checked in create item check, avoid unexpected
-                if (Item* item = casterPlayer->GetInventoryMgr().GetItemByLimitedCategory(ITEM_LIMIT_CATEGORY_MANA_GEM))
-                    if (item->HasMaxCharges())
-                    {
-                        return;
-                    }
-
-                unitTarget->CastSpell( unitTarget, effect->CalculateSimpleValue(), true, m_CastItem);
-                return;
-            }
-            break;
-        }
         case SPELLFAMILY_WARRIOR:
         {
             SpellClassOptionsEntry const* warClassOptions = m_spellInfo->GetSpellClassOptions();

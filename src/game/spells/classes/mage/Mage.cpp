@@ -39,9 +39,9 @@
 
 /// 32826: Polymorph Cast Visual: a creature target casts one of six forms on itself at random (Squirrel, Giraffe,
 /// Serpent, Dragonhawk, Worgen or Sheep Form: 32813, 32816 to 32820); the effect ends
-static SpellHandlerOutcome<void> EffectDummyMagePolymorphCastVisual(SpellEffectDummyMageContext& ctx)
+static SpellHandlerOutcome<void> EffectDummyMagePolymorphCastVisual(DummyEffectContext& ctx)
 {
-    if (ctx.unitTarget && ctx.unitTarget->GetTypeId() == TYPEID_UNIT)
+    if (ctx.target && ctx.target->GetTypeId() == TYPEID_UNIT)
     {
         // Polymorph Cast Visual Rank 1
         const uint32 spell_list[6] =
@@ -53,18 +53,18 @@ static SpellHandlerOutcome<void> EffectDummyMagePolymorphCastVisual(SpellEffectD
             32819,                          // Worgen Form
             32820                           // Sheep Form
         };
-        ctx.unitTarget->CastSpell(ctx.unitTarget, spell_list[urand(0, 5)], true);
+        ctx.target->CastSpell(ctx.target, spell_list[urand(0, 5)], true);
     }
     return SpellHandlerOutcome<void>::Return();
 }
 
 /// 38194: Blink: the caster casts Blink (38203) on the unit target, if any; the effect ends
-static SpellHandlerOutcome<void> EffectDummyMageBlink(SpellEffectDummyMageContext& ctx)
+static SpellHandlerOutcome<void> EffectDummyMageBlink(DummyEffectContext& ctx)
 {
     // Blink
-    if (ctx.unitTarget)
+    if (ctx.target)
     {
-        ctx.m_caster->CastSpell(ctx.unitTarget, 38203, true);
+        ctx.caster.CastSpell(ctx.target, 38203, true);
     }
 
     return SpellHandlerOutcome<void>::Return();
@@ -80,17 +80,13 @@ namespace
     }
 
     uint32 const BLINK[] = { 38194 };
+    uint32 const POLYMORPH_CAST_VISUAL[] = { 32826 };
 }
 
 uint32 Mage::RegisterClassWide(SpellHandlerRegistry& registry)
 {
-    static Row<SpellEffectDummyMageSite> const effectDummyMage[] =
-    {
-        { 32826, &EffectDummyMagePolymorphCastVisual },
-        { 38194, &EffectDummyMageBlink },
-    };
-
-    uint32 rows = RegisterRows(registry, effectDummyMage);
+    uint32 rows = RegisterRanks<DummyEffectHook>(registry, POLYMORPH_CAST_VISUAL, &EffectDummyMagePolymorphCastVisual);
+    rows += RegisterRanks<DummyEffectHook>(registry, BLINK, &EffectDummyMageBlink);
     rows += RegisterRanks<SelectTargetsHook>(registry, BLINK, &BlinkSelectTargets);
     return rows;
 }

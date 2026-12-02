@@ -55,12 +55,32 @@ bool Mage::ColdSnapResets(uint32 spellId, uint32 family, uint32 schoolMask, uint
     return (schoolMask & SPELL_SCHOOL_MASK_FROST) != 0 || spellId == FROSTFIRE_ORB;
 }
 
+namespace
+{
+    /// Whether Cold Snap makes `spell` ready on its caster's cooldown: Mage::ColdSnapResets of the spell's own data.
+    bool ColdSnapPicks(SpellEntry const& spell)
+    {
+        return Mage::ColdSnapResets(spell.ID, spell.GetSpellFamilyName(), GetSpellSchoolMask(&spell),
+                                    GetSpellRecoveryTime(&spell));
+    }
+
+    /// 11958: Cold Snap: for a player caster, every spell on cooldown that Mage::ColdSnapResets names (a frost mage spell
+    /// with a recovery time, but Cold Snap itself, and the Frostfire Orb) is made ready, and his client told; the effect
+    /// ends.
+    SpellHandlerOutcome<void> ColdSnapDummy(DummyEffectContext& ctx)
+    {
+        // immediately finishes the cooldown on Frost spells
+        ctx.EndCooldownsWhere(&ColdSnapPicks);
+        return SpellHandlerOutcome<void>::Return();
+    }
+
+    uint32 const COLD_SNAP_IDS[] = { COLD_SNAP };
+}
+
 namespace Mage
 {
-    /// Cold Snap's dummy-effect row is a handler file's (spells/handlers/SpellEffectDummyHandlers.cpp); this file
-    /// holds the leaf that row reads, and registers nothing.
-    uint32 RegisterColdSnap(SpellHandlerRegistry& /*registry*/)
+    uint32 RegisterColdSnap(SpellHandlerRegistry& registry)
     {
-        return 0;
+        return RegisterRanks<DummyEffectHook>(registry, COLD_SNAP_IDS, &ColdSnapDummy);
     }
 }

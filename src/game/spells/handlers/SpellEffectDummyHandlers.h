@@ -32,6 +32,7 @@
 #include <array>
 
 class Player;
+struct DummyEffectContext;
 
 /**
  * @file SpellEffectDummyHandlers.h
@@ -83,31 +84,6 @@ struct SpellEffectDummyGenericSite
     static constexpr uint32 Key = SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_GENERIC;
     typedef void Value;
     typedef SpellEffectDummyGenericContext Context;
-};
-
-/// What the bodies of `Spell::EffectDummy`'s SPELLFAMILY_MAGE switch read and write: the spell, its caster, its unit
-/// target, the damage (which the spell's item creation reads as the stack size) and the dummy effect.
-struct SpellEffectDummyMageContext
-{
-    SpellEffectDummyMageContext(Spell* thisSpell, Unit*& casterMember, Unit*& targetMember, int32& damageMember,
-                                SpellEffectEntry const* const& effectParameter)
-        : spell(thisSpell), m_caster(casterMember), unitTarget(targetMember), damage(damageMember),
-          effect(effectParameter) {}
-
-    Spell* const spell;                     ///< the spell itself
-    Unit*& m_caster;                        ///< the spell's member `Unit* m_caster;`
-    Unit*& unitTarget;                      ///< the spell's member `Unit* unitTarget;`
-    int32& damage;                          ///< the spell's member `int32 damage;`
-    SpellEffectEntry const* const& effect;  ///< the function's parameter `SpellEffectEntry const* effect`
-};
-
-/// `Spell::EffectDummy`, SPELLFAMILY_MAGE: its `switch (m_spellInfo->ID)`. Every label ends the effect; there is no
-/// `default:`, so a miss goes on to the Conjure Mana Gem check after the switch.
-struct SpellEffectDummyMageSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_MAGE;
-    typedef void Value;
-    typedef SpellEffectDummyMageContext Context;
 };
 
 /// What the bodies of `Spell::EffectDummy`'s SPELLFAMILY_WARRIOR switch read: the spell's caster, its unit target and
@@ -289,6 +265,12 @@ inline SpellHandlerOutcome<void> EffectDummyRaidBuff(Context& ctx)
     }
     return SpellHandlerOutcome<void>::Return();
 }
+
+/// The same raid-buff body over a DummyEffectHook's context, for the classes whose rows are hook rows: with a target,
+/// the caster casts the raid-wide aura of the buff `ctx.spell` names on itself when CastsRaidWideBuff holds for the
+/// target's player, otherwise the single-target aura on the target; no target, or a spell no RaidBuffTable row names,
+/// does nothing; the effect ends. Defined in SpellEffectDummyHandlers.cpp.
+SpellHandlerOutcome<void> RaidBuffEffect(DummyEffectContext& ctx);
 
 /// Registers every `Spell::EffectDummy` handler on `registry` (defined in SpellEffectDummyHandlers.cpp).
 /// Returns the number of rows it registered; a row whose key was taken does not change the table, so a caller

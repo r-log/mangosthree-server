@@ -24,27 +24,19 @@
  */
 
 #include "spells/classes/mage/Mage.h"
-#include "spells/handlers/AurasHandlers.h"
 #include "spells/handlers/SpellEffectDummyHandlers.h"
-#include "spells/handlers/UnitAuraProcHandlerHandlers.h"
-#include "spells/pipeline/Spell.h"
-#include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
-#include "entities/Pet.h"
-#include "DBCStores.h"
-#include "Log.h"
-#include "Utilities/Util.h"
+
+namespace
+{
+    uint32 const ARCANE_BRILLIANCE[] = { 1459, 61316 };
+}
 
 namespace Mage
 {
+    /// 1459: Arcane Brilliance and 61316: Dalaran Brilliance: the raid buff body (RaidBuffEffect).
     uint32 RegisterArcaneBrilliance(SpellHandlerRegistry& registry)
     {
-        static Row<SpellEffectDummyMageSite> const effectDummyMage[] =
-        {
-            { 1459, &EffectDummyRaidBuff<SpellEffectDummyMageContext> },
-            { 61316, &EffectDummyRaidBuff<SpellEffectDummyMageContext> },
-        };
-
-        return RegisterRows(registry, effectDummyMage);
+        return RegisterRanks<DummyEffectHook>(registry, ARCANE_BRILLIANCE, &RaidBuffEffect);
     }
 }

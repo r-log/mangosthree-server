@@ -24,7 +24,7 @@
  */
 
 /// Tests of the mage's spell scripts that belong to no one mechanic: the rows RegisterMageScripts registers
-/// and each file's share of them, the labels of the effect-dummy site, the ids the proc hook holds per proc
+/// and each file's share of them, the ids of the dummy-effect rows that were the mage's legacy site, the ids the proc hook holds per proc
 /// script and the early refusals of the proc scripts, Blink's target count, and the damage-done rows that sit
 /// on a dummy aura. The proc scripts' refusals run on bare Creatures (update fields allocated; no map, template
 /// or AI), with the effect rows the scripts read added to the effect store as the client's data holds them.
@@ -49,9 +49,6 @@ using namespace MageTests;
 
 namespace
 {
-    // The labels the class files register at the mage's one legacy site, in its table's order.
-    uint32 const EFFECT_DUMMY_IDS[] = { 32826, 38194, 42955, 1459, 61316 };
-
     // The ids each proc script holds at the proc hook: every mage spell with the talent's icon (or class mask) and an
     // aura of the type the script stands for, in the client's data.
     uint32 const IGNITE_IDS[] = { 11119, 11120, 12846 };
@@ -72,39 +69,27 @@ namespace
     uint32 const ORB_TARGET_IDS[] = { 82734, 84718 };
 
     uint32 const IMAGE_TARGET_IDS[] = { 58836 };
-
-    // A SpellEffect.dbc row in raw storage, as the loader makes it; zeroed, with the effect index set.
-    struct EffectRow
-    {
-        alignas(SpellEffectEntry) unsigned char bytes[sizeof(SpellEffectEntry)];
-    };
-
-    EffectRow s_effectRow = {};
-
-    SpellEffectEntry const* DummyEffect(uint32 effectIndex)
-    {
-        SpellEffectEntry* row = reinterpret_cast<SpellEffectEntry*>(s_effectRow.bytes);
-        row->EffectIndex = effectIndex;
-        return row;
-    }
 }
 
 TEST(MageScripts_TheTableRegistersEveryRowOnce)
 {
-    // The class-wide file: Polymorph Cast Visual, Blink, Conjure Refreshment and the two raid buffs at the
-    // dummy-effect site; Blink at the target hook, Persistent Shield, Blessing of Ancient Kings (the item spells) and
-    // Offensive State at the proc hook, Invisibility's state (32612) at the aura-apply and aura-remove hooks and its
-    // fade (66) at the periodic-tick hook, and Ritual of Refreshment at the dummy-effect hook. Fire:
+    // The class-wide file: Polymorph Cast Visual and Blink at the dummy-effect hook, Blink at the target hook and
+    // Offensive State at the proc hook; the item file: Persistent Shield and Blessing of Ancient Kings at the proc hook.
+    // Fire:
     // Living Bomb at the dummy aura hook, Hot Streak's buff and Mage Ward at the aura-remove hook, Pyromaniac's eight
     // DoTs and two ranks at the aura-apply and aura-remove hooks, Combustion and Impact's spread at the dummy-effect
-    // hook, Blast Wave at the after-cast hook, and Frostfire Bolt at the after-hit hook. Frost: the 22 spells
+    // hook, Blast Wave at the after-cast hook, and Frostfire Bolt at the after-hit hook. Frost: Cold Snap at the
+    // dummy-effect hook, Ice Block's three ids at the pre-hit hook, the 22 spells
     // Frostburn's mask covers at the damage-done hook, the 26 Shatter's covers at the crit-chance hook, Ice Lance, Deep
-    // Freeze, Frostfire Bolt, Fireball and Ice Block at the launch hook, Frostbolt at the cast-start hook, Frostbolt,
+    // Freeze, Frostfire Bolt, Fireball, Ice Block and Icy Veins at the launch hook, Frostbolt at the cast-start hook, Frostbolt,
     // Cone of Cold and Blizzard's damage at the after-hit hook, Piercing Chill's chill at the target hook, the Water
     // Elemental's Freeze at the after-cast hook, and Ice Barrier at the aura-apply and aura-remove hooks. At the proc
     // hook, Fire: Ignite, Master of Elements, Hot Streak, Blazing Speed and Impact; Frost: Deep Freeze Immunity State,
     // Fingers of Frost, Permafrost's three ranks and Reactive Barrier's two ranks; Arcane: Arcane Potency, Mana Shield,
-    // Nether Vortex and Focus Magic. Arcane also: Mirror Image's tick at the periodic-tick hook, Arcane Missiles! at the aura-apply and aura-remove hooks, Arcane
+    // Nether Vortex and Focus Magic. Arcane also: Mirror Image's tick at the periodic-tick hook, Invisibility's state (32612)
+    // at the aura-apply and aura-remove hooks and its fade (66) at the periodic-tick hook, Ritual of Refreshment, Conjure
+    // Refreshment, Conjure Mana Gem's eight ranks and the two raid buffs at the dummy-effect hook, Arcane Missiles! at
+    // the aura-apply and aura-remove hooks, Arcane
     // Missiles at the aura-apply hook, Torment the Weak's three ranks at the damage-done hook, the seven forms of
     // Polymorph at the aura-apply and aura-remove hooks, Mana Shield at the aura-remove hook, Replenish Mana at the
     // after-cast hook, and Arcane Missiles and Blizzard at the launch hook. The orbs: Flame Orb and Frostfire Orb at the
@@ -150,7 +135,6 @@ TEST(MageScripts_TheTableRegistersEveryRowOnce)
     CHECK_EQ(RegisterMageScripts(registry), answered);
     CHECK_EQ(registry.Count(), keys);
     CHECK_EQ(registry.CountDefaults(), defaults);
-    CHECK_EQ(registry.CountAt(SpellEffectDummyMageSite::Key), std::size_t(5));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(28));
     CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(16));
     CHECK_EQ(registry.CountAt(SelectTargetsHook::Key), std::size_t(6));
@@ -160,26 +144,26 @@ TEST(MageScripts_TheTableRegistersEveryRowOnce)
     CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(21));
     CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(25));
     CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(3));
-    CHECK_EQ(registry.CountAt(DummyEffectHook::Key), std::size_t(9));
+    CHECK_EQ(registry.CountAt(DummyEffectHook::Key), std::size_t(23));
     CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(3));
-    CHECK_EQ(registry.CountAt(LaunchHook::Key), std::size_t(7));
+    CHECK_EQ(registry.CountAt(LaunchHook::Key), std::size_t(8));
+    CHECK_EQ(registry.CountAt(PreHitHook::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(CastStartHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AfterHitHook::Key), std::size_t(4));
-    CHECK(registry.FindDefault<SpellEffectDummyMageSite>() == NULL);
 
     // Registering again on the same table changes nothing: every key and default is taken.
     CHECK_EQ(RegisterMageScripts(registry), answered);
     CHECK_EQ(registry.Count(), keys);
     CHECK_EQ(registry.CountDefaults(), defaults);
 
-    // The game's table holds every one of these keys with the same body, and no default. The handler files hold the
-    // mage's one other legacy row: Cold Snap at the dummy-effect site.
+    // The game's table holds every one of these keys with the same body, and no default.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     std::vector<std::pair<uint32, uint32> > const mine = registry.Keys();
     std::vector<std::pair<uint32, uint32> > const all = game.Keys();
     CHECK(std::includes(all.begin(), all.end(), mine.begin(), mine.end()));
-    CheckRowsInTheGame<SpellEffectDummyMageSite>(registry, EFFECT_DUMMY_IDS);
-    CHECK_EQ(game.CountAt(SpellEffectDummyMageSite::Key), registry.CountAt(SpellEffectDummyMageSite::Key) + 1);
+    CheckRowsInTheGame<DummyEffectHook>(registry, CASTS_DUMMY_IDS);
+    CheckRowsInTheGame<LaunchHook>(registry, ICY_VEINS_LAUNCH_IDS);
+    CheckRowsInTheGame<PreHitHook>(registry, ICE_BLOCK_PRE_HIT_IDS);
     CheckRowsInTheGame<LaunchHook>(registry, FROST_LAUNCH_IDS);
     CheckRowsInTheGame<LaunchHook>(registry, ICE_BLOCK_LAUNCH_IDS);
     CheckRowsInTheGame<LaunchHook>(registry, ARCANE_POTENCY_CHANNEL_IDS);
@@ -189,8 +173,6 @@ TEST(MageScripts_TheTableRegistersEveryRowOnce)
     CheckRowsInTheGame<AuraRemoveHook>(registry, ICE_BARRIER_IDS);
     CheckRowsInTheGame<CheckProcHook>(registry, REACTIVE_BARRIER_IDS);
     CheckRowsInTheGame<DummyEffectHook>(registry, RITUAL_OF_REFRESHMENT_IDS);
-    CHECK(game.Find<SpellEffectDummyMageSite>(11958) != NULL);
-    CHECK(registry.Find<SpellEffectDummyMageSite>(11958) == NULL);
 }
 
 TEST(MageScripts_TheIgniteRanksShareOneBodyAtTheProcHook)
@@ -214,63 +196,67 @@ TEST(MageScripts_TheIgniteRanksShareOneBodyAtTheProcHook)
     }
 }
 
-TEST(MageScripts_TheEffectDummySiteHoldsItsFiveLabelsAndNoDefault)
+TEST(MageScripts_TheCastsDummyEffectRowsHoldTheirIdsAndNoMissingOne)
 {
     SpellHandlerRegistry registry;
     RegisterMageScripts(registry);
-    CHECK_EQ(registry.CountAt(SpellEffectDummyMageSite::Key), std::size_t(5));
 
-    // Five labels, four bodies: the two raid buffs share one; every other label has its own.
-    typedef SpellHandler<SpellEffectDummyMageSite>::Function MageBody;
-    MageBody raidBuff = registry.Find<SpellEffectDummyMageSite>(1459);
+    // Fourteen ids, six bodies: the two raid buffs share one, Conjure Mana Gem's eight ranks share one; Polymorph Cast
+    // Visual, Blink, Conjure Refreshment and Cold Snap each have their own.
+    typedef SpellHandler<DummyEffectHook>::Function Body;
+    Body raidBuff = registry.Find<DummyEffectHook>(1459);
     CHECK(raidBuff != NULL);
-    CHECK(registry.Find<SpellEffectDummyMageSite>(61316) == raidBuff);
-    std::set<MageBody> bodies;
-    for (uint32 spellId : { 32826u, 38194u, 42955u })
+    CHECK(registry.Find<DummyEffectHook>(61316) == raidBuff);
+    Body manaGem = registry.Find<DummyEffectHook>(759);
+    CHECK(manaGem != NULL);
+    for (uint32 spellId : { 3552u, 10053u, 10054u, 27101u, 42985u, 42986u, 74624u })
     {
-        bodies.insert(registry.Find<SpellEffectDummyMageSite>(spellId));
+        CHECK(registry.Find<DummyEffectHook>(spellId) == manaGem);
+    }
+    std::set<Body> bodies;
+    for (uint32 spellId : { 32826u, 38194u, 42955u, 11958u })
+    {
+        bodies.insert(registry.Find<DummyEffectHook>(spellId));
     }
     CHECK(bodies.count(NULL) == 0);
     CHECK(bodies.count(raidBuff) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(3));
+    CHECK(bodies.count(manaGem) == 0);
+    CHECK_EQ(bodies.size(), std::size_t(4));
+    CHECK(raidBuff != manaGem);
 
-    // No default: an id with no row (the warrior's Last Stand) finds nothing, and its dispatch is a miss, so the
-    // family's case goes on to the Conjure Mana Gem check with nothing changed.
-    alignas(16) static unsigned char objects[1][16];
-    Spell* spell = reinterpret_cast<Spell*>(objects[0]);
-    Unit* caster = NULL;
-    Unit* target = NULL;
-    int32 damage = 90;
-    SpellEffectEntry const* effect = DummyEffect(1);
-    SpellEffectDummyMageContext ctx(spell, caster, target, damage, effect);
-    CHECK(registry.FindDefault<SpellEffectDummyMageSite>() == NULL);
-    CHECK(registry.Find<SpellEffectDummyMageSite>(12975) == NULL);
-    SpellHandlerOutcome<void> miss = registry.Dispatch<SpellEffectDummyMageSite>(12975, ctx);
+    // An id with no row (the warrior's Last Stand) finds nothing, and its dispatch is a miss, so the family's case goes
+    // on with nothing changed.
+    BareCreature caster;
+    SpellRowStorage row;
+    int32 value = 90;
+    int32 word = 7;
+    CHECK(registry.Find<DummyEffectHook>(12975) == NULL);
+    DummyEffectContext other(caster, NULL, NULL, NULL, SpellRow(row, 12975), EFFECT_INDEX_1, value, ObjectGuid(), NULL,
+                             word);
+    SpellHandlerOutcome<void> miss = registry.Dispatch<DummyEffectHook>(12975, other);
     CHECK(miss.IsMiss());
     CHECK(!miss.IsReturn());
-    CHECK(ctx.spell == spell);
-    CHECK(caster == NULL);
-    CHECK(target == NULL);
-    CHECK_EQ(damage, int32(90));
-    CHECK_EQ(effect->EffectIndex, uint32(1));
+    CHECK_EQ(value, int32(90));
+    CHECK_EQ(word, int32(7));
 
-    // The bodies that need no live unit end the effect with no unit target: Polymorph Cast Visual, Blink and the raid
-    // buffs. Conjure Refreshment reads the target's level and creates an item through the spell; it needs a live unit
-    // and a spell.
-    for (uint32 spellId : { 32826u, 38194u, 1459u, 61316u })
+    // The bodies that need no live target end the effect with no unit target: Polymorph Cast Visual, Blink, Conjure
+    // Refreshment and the raid buffs; Cold Snap ends it for a caster that is no player. None changes the value, the word
+    // or the caster.
+    for (uint32 spellId : { 32826u, 38194u, 42955u, 1459u, 61316u, 11958u })
     {
-        SpellHandlerOutcome<void> noTarget = registry.Dispatch<SpellEffectDummyMageSite>(spellId, ctx);
+        SpellRowStorage own;
+        DummyEffectContext ctx(caster, NULL, NULL, NULL, SpellRow(own, spellId), EFFECT_INDEX_0, value, ObjectGuid(),
+                               NULL, word);
+        SpellHandlerOutcome<void> noTarget = registry.Dispatch<DummyEffectHook>(spellId, ctx);
         CHECK(noTarget.IsReturn());
         CHECK(!noTarget.IsContinue());
     }
-    CHECK(caster == NULL);
-    CHECK(target == NULL);
-    CHECK_EQ(damage, int32(90));
+    CHECK_EQ(value, int32(90));
+    CHECK_EQ(word, int32(7));
+    CHECK(caster.GetSpellAuraHolderMap().empty());
 
-    // The game's table holds the same bodies, with Cold Snap's row from the handler file, and no default.
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CheckRowsInTheGame<SpellEffectDummyMageSite>(registry, EFFECT_DUMMY_IDS);
-    CHECK(game.FindDefault<SpellEffectDummyMageSite>() == NULL);
+    // The game's table holds the same bodies.
+    CheckRowsInTheGame<DummyEffectHook>(registry, CASTS_DUMMY_IDS);
 }
 
 TEST(MageScripts_TheProcHookHoldsTheIdsOfEachProcTalentOnce)

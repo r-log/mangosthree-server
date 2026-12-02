@@ -25,8 +25,8 @@
 
 #include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "spells/classes/mage/frost/ColdSnap.h"
 #include "spells/pipeline/Spell.h"
+#include "spells/SpellScriptHooks.h"
 #include "maps/CellImpl.h"
 #include "maps/GridMap.h"
 #include "maps/GridNotifiers.h"
@@ -3451,35 +3451,6 @@ static SpellHandlerOutcome<void> EffectDummyGenericConflagration(SpellEffectDumm
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 11958: Cold Snap: for a player caster, every spell on cooldown that Mage::ColdSnapResets names (a frost mage spell
-/// with a recovery time, but Cold Snap itself, and the Frostfire Orb) is made ready; the effect ends
-static SpellHandlerOutcome<void> EffectDummyMageColdSnap(SpellEffectDummyMageContext& ctx)
-{
-    Player* casterPlayer = ctx.m_caster->ToPlayer();
-    if (!casterPlayer)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // immediately finishes the cooldown on Frost spells
-    const SpellCooldowns& cm = casterPlayer->GetSpellCooldownMgr().GetSpellCooldownMap();
-    for (SpellCooldowns::const_iterator itr = cm.begin(); itr != cm.end();)
-    {
-        SpellEntry const* spellInfo = sSpellStore.LookupEntry(itr->first);
-
-        if (spellInfo && Mage::ColdSnapResets(spellInfo->ID, spellInfo->GetSpellFamilyName(),
-                                              GetSpellSchoolMask(spellInfo), GetSpellRecoveryTime(spellInfo)))
-        {
-            ctx.m_caster->RemoveSpellCooldown((itr++)->first, true);
-        }
-        else
-        {
-            ++itr;
-        }
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 21977: Warrior's Wrath: the caster casts Warrior's Wrath (21887) on the unit target, if any; the effect ends
 static SpellHandlerOutcome<void> EffectDummyWarriorWarriorsWrath(SpellEffectDummyWarriorContext& ctx)
 {
@@ -3745,6 +3716,30 @@ RaidBuffSpells const* FindRaidBuff(uint32 spellId)
 bool CastsRaidWideBuff(Player const* caster, Player const* targetPlayer)
 {
     return caster && targetPlayer && caster->GetGroup() && caster->IsInSameRaidWith(targetPlayer);
+}
+
+SpellHandlerOutcome<void> RaidBuffEffect(DummyEffectContext& ctx)
+{
+    if (!ctx.target)
+    {
+        return SpellHandlerOutcome<void>::Return();
+    }
+
+    RaidBuffSpells const* buff = FindRaidBuff(ctx.spell.ID);
+    if (!buff)
+    {
+        return SpellHandlerOutcome<void>::Return();
+    }
+
+    if (CastsRaidWideBuff(ctx.caster.ToPlayer(), ctx.target->GetCharmerOrOwnerPlayerOrPlayerItself()))
+    {
+        ctx.caster.CastSpell(&ctx.caster, buff->raidSpellId, true);
+    }
+    else
+    {
+        ctx.caster.CastSpell(ctx.target, buff->singleSpellId, true);
+    }
+    return SpellHandlerOutcome<void>::Return();
 }
 
 /// 31789: Righteous Defense: for a player caster and an attacked friendly target in its raid (the unit target, or a
@@ -4064,11 +4059,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
         { 74452, &EffectDummyGenericConflagration },
     };
 
-    static SpellEffectDummyRow<SpellEffectDummyMageSite> const mage[] =
-    {
-        { 11958, &EffectDummyMageColdSnap },
-    };
-
     static SpellEffectDummyRow<SpellEffectDummyWarriorSite> const warrior[] =
     {
         { 21977, &EffectDummyWarriorWarriorsWrath },
@@ -4120,7 +4110,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
     };
 
     uint32 rows = RegisterSpellEffectDummyRows(registry, generic);
-    rows += RegisterSpellEffectDummyRows(registry, mage);
     rows += RegisterSpellEffectDummyRows(registry, warrior);
     rows += RegisterSpellEffectDummyRows(registry, rogue);
     rows += RegisterSpellEffectDummyRows(registry, hunter);
