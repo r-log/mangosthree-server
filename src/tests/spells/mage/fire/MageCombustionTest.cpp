@@ -111,7 +111,6 @@ TEST(MageScripts_CombustionRunsOnTheDummyEffectHook)
     {
         CHECK(registry.Find<DummyEffectHook>(spellId) != NULL);
         CHECK(game.Find<DummyEffectHook>(spellId) == registry.Find<DummyEffectHook>(spellId));
-        CHECK(game.Find<AuraBoostMageSite>(spellId) == NULL);
     }
     CHECK_EQ(registry.CountAt(DummyEffectHook::Key),
              sizeof(COMBUSTION_IDS) / sizeof(uint32) + sizeof(IMPACT_SPREAD_IDS) / sizeof(uint32) +
@@ -119,7 +118,6 @@ TEST(MageScripts_CombustionRunsOnTheDummyEffectHook)
                  sizeof(RITUAL_OF_REFRESHMENT_IDS) / sizeof(uint32));
     CHECK_EQ(game.CountAt(DummyEffectHook::Key),
              SpellHandlerGolden::RowsWithClassScripts(registry, DummyEffectHook::Key));
-    CHECK(game.Find<AuraBoostMageSite>(28682) == NULL);
 
     // With no unit target the script casts nothing and ends the effect, so the mage family switch does not run; the
     // effect's value stays as it is.

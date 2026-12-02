@@ -91,17 +91,14 @@ namespace
         return ProcOutcome::Return(Mage::CastProcSpell(ctx, ctx.caster, HOT_STREAK_BUFF));
     }
 
-    uint32 const ITEM_MAGE_T10_2P_BONUS = 70752;
-    uint32 const PUSHING_THE_LIMIT = 70753;
-
     /// 48108: Hot Streak (the buff): when it is used up, removed in the default mode as casting Pyroblast! removes it,
     /// and its caster holds Item - Mage T10 2P Bonus (70752), the mage casts Pushing the Limit (70753) on himself for
     /// that caster. Its running out, a dispel or a cancel gives nothing. The script ends the removal's boosts.
     SpellHandlerOutcome<void> HotStreakBuffRemove(AuraRemoveContext& ctx)
     {
-        if (Mage::PushingTheLimitOnRemove(ctx.mode, ctx.caster && ctx.caster->HasAura(ITEM_MAGE_T10_2P_BONUS)))
+        if (Mage::PushingTheLimitOnRemove(ctx.mode, ctx.caster && ctx.caster->HasAura(Mage::ITEM_MAGE_T10_2P_BONUS)))
         {
-            ctx.CastTriggered(ctx.target, PUSHING_THE_LIMIT);
+            ctx.CastTriggered(ctx.target, Mage::PUSHING_THE_LIMIT);
         }
         return SpellHandlerOutcome<void>::Return();
     }

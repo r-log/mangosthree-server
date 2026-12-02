@@ -29,6 +29,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/mage/Mage.h"
+#include "spells/classes/mage/arcane/FocusMagic.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/data/SpellTables.h"
@@ -41,25 +42,25 @@ TEST(MageScripts_FocusMagicsBuffIsCastByItsMageAtHimself)
     // him and never on the unit Focus Magic is on, whose crit procs it.
     BareCreature mage;
     BareCreature holder;
-    CHECK(FocusMagicBuffCaster(holder, &mage) == &mage);
+    CHECK(Mage::FocusMagicBuffCaster(holder, &mage) == &mage);
 
     // No mage to cast it, or a Focus Magic its holder cast himself: nobody casts the buff and the proc fails.
-    CHECK(FocusMagicBuffCaster(holder, NULL) == NULL);
-    CHECK(FocusMagicBuffCaster(holder, &holder) == NULL);
+    CHECK(Mage::FocusMagicBuffCaster(holder, NULL) == NULL);
+    CHECK(Mage::FocusMagicBuffCaster(holder, &holder) == NULL);
 }
 
-TEST(MageScripts_FocusMagicsProcTriggerEffectCastsNothing)
+TEST(MageScripts_FocusMagicsRowEndsBothOfItsEffectsAndTheBuffNeedsItsMage)
 {
-    // The row: Focus Magic at the proc hook, the same body in the game's table; its crit-chance effect's legacy row,
-    // which casts the buff for the mage, stays in the game's table.
+    // The row: Focus Magic at the proc hook, the same body in the game's table. It is the spell's only row: no legacy
+    // site of the crit-chance procs is left.
     AddProcEffectRows();
     SpellHandlerRegistry registry;
     RegisterMageScripts(registry);
     CheckRowsInTheGame<OnProcHook>(registry, FOCUS_MAGIC_IDS);
-    CHECK(SpellHandlerRegistry::Game().Find<SpellCritChanceAuraProcMageSite>(54646) != NULL);
 
     // A crit of the unit's Fireball: effect 1, the client's trigger of the buff, ends its proc casting nothing; effect
-    // 0, the unit's +3% spell crit, goes on to the crit-chance proc.
+    // 0, the unit's +3% spell crit, ends it too, in the mage's name: with no spell in the event it fails, and so it
+    // does when the mage who cast Focus Magic is the unit himself (a holder his own caster is), who gets no buff.
     BareCreature holderUnit;
     BareCreature camel;
     HolderStorage storage;
@@ -70,7 +71,17 @@ TEST(MageScripts_FocusMagicsProcTriggerEffectCastsNothing)
                                                             PROC_EX_CRITICAL_HIT, 0, &camel, 900);
     CHECK(trigger.IsReturn());
     CHECK_EQ(int(trigger.GetValue()), int(SPELL_AURA_PROC_CANT_TRIGGER));
-    SpellHandlerOutcome<SpellAuraProcResult> crit = Proc(registry, holderUnit, 54646, EFFECT_INDEX_0, holder, &fireball,
-                                                         PROC_EX_CRITICAL_HIT, 3, &camel, 900);
-    CHECK(crit.IsContinue());
+    SpellHandlerOutcome<SpellAuraProcResult> noSpell = Proc(registry, holderUnit, 54646, EFFECT_INDEX_0, holder, NULL,
+                                                            PROC_EX_CRITICAL_HIT, 3, &camel, 900);
+    CHECK(noSpell.IsReturn());
+    CHECK_EQ(int(noSpell.GetValue()), int(SPELL_AURA_PROC_FAILED));
+
+    static StoredAuras rows;
+    SpellEntry const* focusMagic = StoreAuras(rows, 9421646, MAX_EFFECT_INDEX, 3);
+    SpellAuraHolder* own = HolderWithOneAura(focusMagic, holderUnit, EFFECT_INDEX_0, 3);
+    SpellHandlerOutcome<SpellAuraProcResult> noMage = Proc(registry, holderUnit, 54646, EFFECT_INDEX_0, *own, &fireball,
+                                                           PROC_EX_CRITICAL_HIT, 3, &camel, 900);
+    CHECK(noMage.IsReturn());
+    CHECK_EQ(int(noMage.GetValue()), int(SPELL_AURA_PROC_FAILED));
+    delete own;
 }

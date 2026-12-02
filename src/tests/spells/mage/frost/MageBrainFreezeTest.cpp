@@ -92,3 +92,39 @@ TEST(MageScripts_BrainFreezeRefusesFrostArmorsChillAndTheFirstRankOrb)
         }
     }
 }
+
+TEST(MageScripts_BrainFreezesBuffGivesPushingTheLimitOnlyWhenUsedUpWithTheTier10Bonus)
+{
+    // The buff (57761) has a body at the aura-remove hook, on this table and the game's: it casts Pushing the Limit
+    // when the buff is used up by a caster holding Item - Mage T10 2P Bonus (70752), as Hot Streak's buff does
+    // (Mage::PushingTheLimitOnRemove), and ends the removal's boosts every time. It is held at no legacy site.
+    SpellHandlerRegistry registry;
+    RegisterMageScripts(registry);
+    uint32 const buff[] = { 57761 };
+    CheckRowsInTheGame<AuraRemoveHook>(registry, buff);
+
+    // With no caster, a caster without the bonus, or a caster with it and a removal other than the default, nothing is
+    // cast, and each removal ends. (The bodies of this row and Hot Streak's are one code: the linker may fold them.)
+    BareCreature target;
+    BareCreature caster;
+    SpellRowStorage row;
+    HolderStorage storage;
+    SpellAuraHolder& holder = EmptyHolder(storage);
+    AuraRemoveContext noCaster(target, NULL, SpellRow(row, 57761), AuraHandle(holder), AURA_REMOVE_BY_DEFAULT);
+    CHECK(registry.Dispatch<AuraRemoveHook>(57761, noCaster).IsReturn());
+    AuraRemoveContext noBonus(target, &caster, SpellRow(row, 57761), AuraHandle(holder), AURA_REMOVE_BY_DEFAULT);
+    CHECK(registry.Dispatch<AuraRemoveHook>(57761, noBonus).IsReturn());
+    HolderStorage bonusStorage;
+    caster.HoldAura(70752, EmptyHolder(bonusStorage));
+    AuraRemoveMode const silent[] =
+    {
+        AURA_REMOVE_BY_EXPIRE, AURA_REMOVE_BY_DISPEL, AURA_REMOVE_BY_CANCEL, AURA_REMOVE_BY_STACK, AURA_REMOVE_BY_DEATH,
+    };
+    for (AuraRemoveMode mode : silent)
+    {
+        AuraRemoveContext ranOut(target, &caster, SpellRow(row, 57761), AuraHandle(holder), mode);
+        CHECK(registry.Dispatch<AuraRemoveHook>(57761, ranOut).IsReturn());
+    }
+    CHECK(!target.HasAura(70753));
+    CHECK(!caster.HasAura(70753));
+}

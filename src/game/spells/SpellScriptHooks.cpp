@@ -372,6 +372,14 @@ void PeriodicTickContext::CastTriggeredAt(float x, float y, float z, uint32 spel
     }
 }
 
+void PeriodicTickContext::CastTriggeredByAura(Unit& to, uint32 spellId, int32 const* basePoints)
+{
+    if (caster && m_aura)
+    {
+        CastTriggeredSpell(*caster, to, spellId, basePoints, NULL, m_aura, ObjectGuid(), NULL);
+    }
+}
+
 void AfterCastContext::CastTriggeredAt(float x, float y, float z, uint32 spellId)
 {
     caster.CastSpell(x, y, z, spellId, true, NULL, NULL, ObjectGuid(), &spell);
@@ -436,6 +444,11 @@ bool OnProcContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoi
         m_cooldowns.AddSpellCooldown(spellId, 0, time(NULL) + cooldown);
     }
     return true;
+}
+
+void OnProcContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints)
+{
+    CastTriggeredSpell(from, to, spellId, basePoints, NULL, m_triggeredByAura, ObjectGuid(), NULL);
 }
 
 bool OnProcContext::OnCooldown(uint32 spellId) const

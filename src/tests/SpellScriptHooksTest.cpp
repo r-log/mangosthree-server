@@ -1207,6 +1207,68 @@ TEST(SpellScriptHooks_AProcContextCutsItsOwnersCooldownThroughHisCutSinkOnly)
     CHECK_EQ(s_cuts.size(), std::size_t(1));
 }
 
+TEST(SpellScriptHooks_AProcContextCastsFromAnotherUnitAndLeavesItsOwnersCooldownsAlone)
+{
+    BareCreature owner;
+    BareCreature from;
+    BareCreature to;
+    HolderStorage storage;
+    SpellAuraHolder& holder = HolderFilledWith(storage, 0);
+    SpellCooldownMgr cooldowns;
+    OnProcContext ctx(owner, &to, HookSpell(), EFFECT_INDEX_0, AuraHandle(holder), NULL, 0, 0, 0, 0, ObjectGuid(), 0,
+                      NULL, cooldowns);
+    owner.SetUInt32Value(UNIT_FIELD_HEALTH, 700);
+    from.SetUInt32Value(UNIT_FIELD_HEALTH, 800);
+    to.SetUInt32Value(UNIT_FIELD_HEALTH, 900);
+
+    // A cast of spell 0 and of an id the spell store lacks, with and without base points: the unit's own cast returns
+    // on the store miss before it touches a map, so nothing is cast, the three units' fields are as they were, and no
+    // cooldown is recorded.
+    int32 const points[MAX_EFFECT_INDEX] = { 15, 0, 0 };
+    ctx.CastTriggeredFrom(from, to, 0);
+    ctx.CastTriggeredFrom(from, to, 94299);
+    ctx.CastTriggeredFrom(from, from, 94299, points);
+    CHECK_EQ(owner.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(700));
+    CHECK_EQ(from.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(800));
+    CHECK_EQ(to.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(900));
+    CHECK(owner.GetSpellAuraHolderMap().empty());
+    CHECK(from.GetSpellAuraHolderMap().empty());
+    CHECK(to.GetSpellAuraHolderMap().empty());
+    CHECK(cooldowns.GetSpellCooldownMap().empty());
+    CHECK(!ctx.OnCooldown(94299));
+}
+
+TEST(SpellScriptHooks_APeriodicTickContextWithNoAuraOrNoCasterCastsNothingByTheAura)
+{
+    BareCreature caster;
+    BareCreature target;
+    SpellEntry const& spell = HookSpell();
+    HolderStorage storage;
+    SpellAuraHolder& holder = HolderFilledWith(storage, 0);
+    uint32 tick = 100;
+    caster.SetUInt32Value(UNIT_FIELD_HEALTH, 700);
+    target.SetUInt32Value(UNIT_FIELD_HEALTH, 900);
+    int32 const points[MAX_EFFECT_INDEX] = { 15, 0, 0 };
+
+    // Built the tests' way, with no aura: the caster casts nothing, with or without base points, and the tick's
+    // amount and both units stay as they are.
+    PeriodicTickContext noAura(target, &caster, spell, EFFECT_INDEX_2, AuraHandle(holder), tick, true);
+    noAura.CastTriggeredByAura(target, 94299);
+    noAura.CastTriggeredByAura(caster, 94299, points);
+    CHECK_EQ(tick, uint32(100));
+    CHECK_EQ(caster.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(700));
+    CHECK_EQ(target.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(900));
+    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(target.GetSpellAuraHolderMap().empty());
+
+    // An aura whose caster cannot be found casts nothing either.
+    PeriodicTickContext orphan(target, NULL, spell, EFFECT_INDEX_2, AuraHandle(holder), tick, true);
+    orphan.CastTriggeredByAura(target, 94299);
+    CHECK_EQ(tick, uint32(100));
+    CHECK_EQ(target.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(900));
+    CHECK(target.GetSpellAuraHolderMap().empty());
+}
+
 TEST(SpellScriptHooks_TheAuraHandleReadsTheHoldersFields)
 {
     static unsigned char const fills[] = { 0x00, 0xA5 };

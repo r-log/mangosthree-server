@@ -35,6 +35,13 @@
 
 namespace Mage
 {
+    /// Item - Mage T10 2P Bonus: the set bonus whose holder gets Pushing the Limit when his Hot Streak or Brain Freeze
+    /// buff is used up.
+    uint32 const ITEM_MAGE_T10_2P_BONUS = 70752;
+
+    /// Pushing the Limit: the haste buff the set bonus gives.
+    uint32 const PUSHING_THE_LIMIT = 70753;
+
     /// Counts a hit into `crits`, the crits in a row so far: a crit adds one, any other hit sets it to 0. True, with
     /// `crits` set back to 0, when the hit is the second crit in a row. Hot Streak's count; defined in HotStreak.cpp.
     bool CountCritInARow(int32& crits, bool crit);

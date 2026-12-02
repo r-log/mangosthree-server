@@ -37,9 +37,10 @@
  * @brief The mage's spell scripts, registered by spell id in the spell handler registry.
  *
  * Mage.cpp holds the class-wide bodies: the rows of the spells that no mage skill line teaches (Polymorph Cast Visual
- * 32826, Blink 38194, the Scarab Brooch's Persistent Shield 26467 and Blessing of Ancient Kings 64411), the mage sites'
- * defaults, and ProcEffectIs, CastProcSpell, EffectTriggerSpell and CastProcTriggerSpell, which the proc scripts of
- * every file share. Every other .cpp under the folder is a mechanic file in a spec folder, arcane/, fire/ or frost/:
+ * 32826 and Blink 38194), and ProcEffectIs, CastProcSpell, EffectTriggerSpell and CastProcTriggerSpell, which the proc
+ * scripts of every file share. ItemSpells.cpp at the class root holds the item auras' rows (the Scarab Brooch's
+ * Persistent Shield 26467 and Blessing of Ancient Kings 64411). Every other .cpp under the folder is a mechanic file in
+ * a spec folder, arcane/, fire/ or frost/:
  * the talent tree a talent sits in, the skill line a baseline spell is taught by (Talent.dbc and TalentTab.dbc,
  * SkillLineAbility.dbc and SkillLine.dbc). <Mechanic>.cpp, its name unique within the class, holds one mechanic's
  * bodies and the leaves its own header, <Mechanic>.h beside it, declares, and registers its rows through
@@ -67,8 +68,7 @@ namespace Mage
     using ClassScripts::ScriptFile;
     using ClassScripts::RegisterFiles;
 
-    /// Registers the class-wide rows and the defaults of the mage trigger-spell, periodic dummy tick and boost sites.
-    /// Returns the rows and defaults registered.
+    /// Registers the class-wide rows. Returns the rows registered.
     uint32 RegisterClassWide(SpellHandlerRegistry& registry);
 
     /// Every mechanic file, by file name: each .cpp under spells/classes/mage but Mage.cpp, as src/game/CMakeLists.txt

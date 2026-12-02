@@ -76,15 +76,6 @@ struct AuraTriggerSpellGenericSite
     typedef AuraTriggerSpellContext Context;
 };
 
-/// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_MAGE's `switch (auraId)`: the label
-/// returns from the member; the `default:` does nothing.
-struct AuraTriggerSpellMageSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_MAGE;
-    typedef void Value;
-    typedef AuraTriggerSpellContext Context;
-};
-
 /// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_HUNTER's `switch (auraId)`: the label
 /// breaks to the re-read of the trigger spell; the `default:` does nothing.
 struct AuraTriggerSpellHunterSite
@@ -188,15 +179,6 @@ struct AuraPeriodicDummyTickGenericSite
     typedef AuraPeriodicDummyTickContext Context;
 };
 
-/// `Aura::PeriodicDummyTick`, SPELLFAMILY_MAGE's `switch (spell->ID)`: the label returns from the member; the
-/// `default:` does nothing.
-struct AuraPeriodicDummyTickMageSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_TICK_MAGE;
-    typedef void Value;
-    typedef AuraPeriodicDummyTickContext Context;
-};
-
 /// `Aura::PeriodicDummyTick`, SPELLFAMILY_DRUID's `switch (spell->ID)`: each label returns from the member; the
 /// `default:` does nothing.
 struct AuraPeriodicDummyTickDruidSite
@@ -247,15 +229,6 @@ struct AuraBoostContext
 struct AuraBoostGenericSite
 {
     static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_BOOST_GENERIC;
-    typedef void Value;
-    typedef AuraBoostContext Context;
-};
-
-/// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_MAGE's `switch (GetId())` after the Ice Barrier test: a
-/// label that continues goes on to the boost casts; the `default:` returns from the member.
-struct AuraBoostMageSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_BOOST_MAGE;
     typedef void Value;
     typedef AuraBoostContext Context;
 };

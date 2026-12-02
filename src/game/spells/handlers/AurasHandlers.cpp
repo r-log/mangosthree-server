@@ -1784,22 +1784,6 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickGenericDefault(AuraPeriodi
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 55342: Mirror Image: on the aura's first tick its caster casts the effect's trigger spell, Initialize Images (58836)
-static SpellHandlerOutcome<void> AuraPeriodicDummyTickMage55342(AuraPeriodicDummyTickContext& ctx)
-{
-    if (ctx.aura->GetAuraTicks() != 1)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-    SpellEffectEntry const* effect = ctx.aura->GetSpellProto()->GetSpellEffect(ctx.aura->GetEffIndex());
-    Unit* pCaster = ctx.aura->GetCaster();
-    if (pCaster && effect && effect->EffectTriggerSpell)
-    {
-        pCaster->CastSpell(pCaster, effect->EffectTriggerSpell, true, NULL, ctx.aura);
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 22842: Frenzied Regeneration
 static SpellHandlerOutcome<void> AuraPeriodicDummyTickDruid22842(AuraPeriodicDummyTickContext& ctx)
 {
@@ -1986,29 +1970,6 @@ static SpellHandlerOutcome<void> AuraBoostGeneric71905(AuraBoostContext& ctx)
 static SpellHandlerOutcome<void> AuraBoostGenericDefault(AuraBoostContext& /*ctx*/)
 {
     return SpellHandlerOutcome<void>::Return();
-}
-
-/// 57761: Brain Freeze
-static SpellHandlerOutcome<void> AuraBoostMagePushingTheLimit(AuraBoostContext& ctx)
-{
-    // consumed aura (at proc charges 0)
-    if (!ctx.apply && ctx.holder->GetRemoveMode() == AURA_REMOVE_BY_DEFAULT)
-    {
-        Unit* caster = ctx.holder->GetCaster();
-        // Item - Mage T10 2P Bonus
-        if (!caster || !caster->HasAura(70752))
-        {
-            return SpellHandlerOutcome<void>::Return();
-        }
-
-        ctx.cast_at_remove = true;
-        ctx.spellId1 = 70753;                   // Pushing the Limit
-    }
-    else
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-    return SpellHandlerOutcome<void>::Continue();
 }
 
 /// 47585: Dispersion
@@ -2455,11 +2416,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
         { 68876, &AuraPeriodicDummyTickGenericWailingSouls },
     };
 
-    static AurasRow<AuraPeriodicDummyTickMageSite> const periodicDummyTickMage[] =
-    {
-        { 55342, &AuraPeriodicDummyTickMage55342 },
-    };
-
     static AurasRow<AuraPeriodicDummyTickDruidSite> const periodicDummyTickDruid[] =
     {
         { 22842, &AuraPeriodicDummyTickDruid22842 },
@@ -2486,11 +2442,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
         { 58914, &AuraBoostGeneric58914 },
         { 62692, &AuraBoostGeneric62692 },
         { 71905, &AuraBoostGeneric71905 },
-    };
-
-    static AurasRow<AuraBoostMageSite> const boostMage[] =
-    {
-        { 57761, &AuraBoostMagePushingTheLimit },
     };
 
     static AurasRow<AuraBoostPriestSite> const boostPriest[] =
@@ -2524,12 +2475,10 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
     rows += RegisterAurasRows(registry, periodicDamageTick);
     rows += RegisterAurasRows(registry, periodicManaLeechTick);
     rows += RegisterAurasRows(registry, periodicDummyTickGeneric);
-    rows += RegisterAurasRows(registry, periodicDummyTickMage);
     rows += RegisterAurasRows(registry, periodicDummyTickDruid);
     rows += RegisterAurasRows(registry, periodicDummyTickRogue);
     rows += RegisterAurasRows(registry, periodicDummyTickHunter);
     rows += RegisterAurasRows(registry, boostGeneric);
-    rows += RegisterAurasRows(registry, boostMage);
     rows += RegisterAurasRows(registry, boostPriest);
     rows += RegisterAurasRows(registry, boostHunter);
     rows += RegisterAurasRows(registry, boostDeathKnight);

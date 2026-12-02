@@ -569,9 +569,9 @@ struct AuraRemoveContext
 struct PeriodicTickContext
 {
     PeriodicTickContext(Unit& targetUnit, Unit* casterUnit, SpellEntry const& spellEntry, SpellEffectIndex effectIndex,
-                        AuraHandle const& holder, uint32& tickAmount, bool dummyTick)
+                        AuraHandle const& holder, uint32& tickAmount, bool dummyTick, Aura* thisAura = NULL)
         : target(targetUnit), caster(casterUnit), spell(spellEntry), effIndex(effectIndex), aura(holder),
-          amount(tickAmount), dummy(dummyTick)
+          amount(tickAmount), dummy(dummyTick), m_aura(thisAura)
     {
         target.AssertSpellSeamOwner();
     }
@@ -580,6 +580,11 @@ struct PeriodicTickContext
     /// triggering aura, as AfterCastContext::CastTriggeredAt casts: a cast of the caster's own, so its hits start his
     /// procs. Nothing when the aura has no caster.
     void CastTriggeredAt(float x, float y, float z, uint32 spellId);
+    /// The aura's caster casts `spellId` at `to`, triggered by the ticking aura, as `caster->CastSpell(to, spellId,
+    /// true, NULL, aura)` casts: with no item, and the original caster and the triggering spell taken from the aura.
+    /// Nothing when the aura has no caster, and nothing when the context was built with no aura. `basePoints`, when
+    /// given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
+    void CastTriggeredByAura(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
 
     Unit& target;                                   ///< the unit the aura ticks on
     Unit* caster;                                   ///< the aura's caster; NULL when it cannot be found
@@ -589,6 +594,10 @@ struct PeriodicTickContext
     uint32& amount;                                 ///< the tick's damage or heal, which a body may change
     bool dummy;                                     ///< true for the tick of a dummy aura or of a periodic trigger,
                                                     ///< which deal nothing
+
+    private:
+        Aura* m_aura;                               ///< the ticking aura effect, the trigger of CastTriggeredByAura;
+                                                    ///< NULL for a context built with none
 };
 
 /// CheckProc's context. Value: bool.
@@ -639,6 +648,11 @@ struct OnProcContext
     /// player caster with a proc cooldown has `spellId` on cooldown; a player caster then gets that cooldown.
     /// `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
     bool CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+    /// `from` casts `spellId` at `to`, triggered by this aura effect, as `from->CastSpell(to, spellId, true, NULL,
+    /// aura)` casts: with no item, no cooldown bookkeeping and no check of `to` (the caller's own). `basePoints`,
+    /// when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value. The row of a proc that a
+    /// unit other than the aura's holder casts for (the Focus Magic's mage, a Vampiric Touch's priest) uses it.
+    void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints = NULL);
     /// Whether the cooldown store of the unit that holds the aura holds `spellId` on cooldown now: a player's spell
     /// and category cooldowns; a unit that is not a player keeps none there.
     bool OnCooldown(uint32 spellId) const;

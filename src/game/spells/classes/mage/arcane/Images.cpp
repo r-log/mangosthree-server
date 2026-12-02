@@ -138,6 +138,21 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
+    /// 55342: Mirror Image: the tick of its periodic dummy (effect 2, whose trigger spell is Initialize Images): on the
+    /// first tick the mage casts Initialize Images at himself, triggered by the aura; every tick ends here.
+    SpellHandlerOutcome<void> MirrorImageTick(PeriodicTickContext& ctx)
+    {
+        if (!ctx.dummy || ctx.effIndex != EFFECT_INDEX_2)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        if (ctx.aura.Ticks(EFFECT_INDEX_2) == 1 && ctx.caster)
+        {
+            ctx.CastTriggeredByAura(*ctx.caster, INITIALIZE_IMAGES);
+        }
+        return SpellHandlerOutcome<void>::Return();
+    }
+
     /// An image of a mage's Mirror Image, his guardian for the summon's 30 s. On its first update with its mage on its
     /// map it starts: the mage casts Clone Me! (45204) at it, which gives it his look, his name and his weapons, and it
     /// keeps, for its spell and its Fire Blast, 75% of his spell power of that spell's school (Mage::ImageBonusDamage).
@@ -380,7 +395,8 @@ uint32 Mage::RegisterImages(SpellHandlerRegistry& registry)
     }
 
     RegisterScript<DummyEffectHook>(registry, MIRROR_IMAGE, &MirrorImageEffect);
+    RegisterScript<PeriodicTickHook>(registry, MIRROR_IMAGE, &MirrorImageTick);
     RegisterScript<DummyEffectHook>(registry, CLONE_ME, &CloneMeEffect);
     RegisterScript<SelectTargetsHook>(registry, INITIALIZE_IMAGES, &InitializeImagesTargets);
-    return 3;
+    return 4;
 }
