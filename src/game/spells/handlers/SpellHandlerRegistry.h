@@ -164,8 +164,7 @@ enum SpellHandlerSite
     /// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_GENERIC's `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_BOOST_GENERIC = 49,
     // 50 was SpellAuraHolder::HandleSpellSpecificBoosts's SPELLFAMILY_MAGE site: retired with the mage's last case there, never reused.
-    /// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_PRIEST's `switch (GetId())`.
-    SPELL_HANDLER_SITE_AURA_BOOST_PRIEST = 51,
+    // 51 was SpellAuraHolder::HandleSpellSpecificBoosts's SPELLFAMILY_PRIEST site: retired with the priest's last case there, never reused.
     /// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_HUNTER's `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_BOOST_HUNTER = 52,
     /// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_DEATHKNIGHT's `switch (GetId())`.
@@ -194,8 +193,7 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_GENERIC = 64,
     // 65 was Unit::HandleDummyAuraProc's SPELLFAMILY_MAGE site: retired with the mage's last case there, never reused.
     // 66 was Unit::HandleDummyAuraProc's SPELLFAMILY_WARLOCK site: retired with the warlock's last switch case, never reused.
-    /// `Unit::HandleDummyAuraProc`, SPELLFAMILY_PRIEST's `switch (dummySpell->ID)`.
-    SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_PRIEST = 67,
+    // 67 was Unit::HandleDummyAuraProc's SPELLFAMILY_PRIEST site: retired with the priest's last switch case, never reused.
     /// `Unit::HandleDummyAuraProc`, SPELLFAMILY_DRUID's `switch (dummySpell->ID)`.
     SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_DRUID = 68,
     /// `Unit::HandleDummyAuraProc`, SPELLFAMILY_ROGUE's `switch (dummySpell->ID)`.

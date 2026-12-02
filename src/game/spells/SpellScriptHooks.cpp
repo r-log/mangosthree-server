@@ -350,6 +350,12 @@ void AuraApplyContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId)
     CastTriggeredSpell(from, to, spellId, NULL, NULL, NULL, ObjectGuid(), NULL);
 }
 
+void AuraApplyContext::CastTriggeredByAura(Unit& from, Unit& to, uint32 spellId, SpellEffectIndex eff,
+                                           int32 const* basePoints)
+{
+    CastTriggeredSpell(from, to, spellId, basePoints, NULL, aura.Effect(eff), ObjectGuid(), NULL);
+}
+
 void AuraApplyContext::RemoveAura(Unit& from, uint32 spellId)
 {
     from.RemoveAurasDueToSpell(spellId);

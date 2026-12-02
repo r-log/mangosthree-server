@@ -841,61 +841,6 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
             }
             break;
         }
-        case SPELLFAMILY_PRIEST:
-        {
-            // Vampiric Touch
-            if (dummyClassOptions && dummyClassOptions->SpellClassMask & UI64LIT(0x0000040000000000))
-            {
-                if (!pVictim || !pVictim->IsAlive())
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                // pVictim is caster of aura
-                if (triggeredByAura->GetCasterGuid() != pVictim->GetObjectGuid())
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                // 34914 holds two dummy effects (0 and 2) and the dispatcher runs this for each of them: only effect 0
-                // casts, so one Mind Blast gives one Replenishment (a second cast refreshed the first and carried its
-                // next tick into a 16 s holder)
-                if (triggeredByAura->GetEffIndex() != EFFECT_INDEX_0)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                // Replenishment
-                pVictim->CastSpell(pVictim, 57669, true, castItem, triggeredByAura);
-                return SPELL_AURA_PROC_OK;                  // no hidden cooldown
-            }
-
-            switch (dummySpell->SpellIconID)
-            {
-                // Improved Shadowform
-                case 217:
-                {
-                    if (!roll_chance_i(triggerAmount))
-                    {
-                        return SPELL_AURA_PROC_FAILED;
-                    }
-
-                    RemoveSpellsCausingAura(SPELL_AURA_MOD_ROOT);
-                    RemoveSpellsCausingAura(SPELL_AURA_MOD_DECREASE_SPEED);
-                    break;
-                }
-            }
-
-            DummyAuraProcContext ctx(this, m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
-                                     cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
-                                     triggered_spell_id, target, basepoints);
-            SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<DummyAuraProcPriestSite>(dummySpell->ID, ctx);
-            if (outcome.IsReturn())
-            {
-                return outcome.GetValue();
-            }
-            break;
-        }
         case SPELLFAMILY_DRUID:
         {
             DummyAuraProcContext ctx(this, m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
@@ -1690,48 +1635,6 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
                 trigger_spell_id = 50422;
                 target = this;
                 break;
-            }
-            break;
-        }
-        case SPELLFAMILY_PRIEST:
-        {
-            // Greater Heal Refund (Avatar Raiment set)
-            if (auraSpellInfo->ID == 37594)
-            {
-                // Not give if target already have full health
-                if (pVictim->GetHealth() == pVictim->GetMaxHealth())
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                // If your Greater Heal brings the target to full health, you gain $37595s1 mana.
-                if (pVictim->GetMaxHealth() - pVictim->GetHealth() > damage)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                trigger_spell_id = 37595;
-            }
-            // Blessed Recovery
-            else if (auraSpellInfo->SpellIconID == 1875)
-            {
-                uint32 blessedRecovery = GetBlessedRecoveryProcSpell(auraSpellInfo->ID);
-                if (!blessedRecovery)
-                {
-                    sLog.outError("Unit::HandleProcTriggerSpellAuraProc: Spell %u not handled in BR", auraSpellInfo->ID);
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                trigger_spell_id = blessedRecovery;
-                basepoints[0] = damage * triggerAmount / 100 / 3;
-                target = this;
-                // increase healing factor with each critical strike. Patch 3.0.2
-                if (Aura* old_aura = GetAura(trigger_spell_id, EFFECT_INDEX_0))
-                {
-                    basepoints[0] += old_aura->GetModifier()->m_amount;
-                }
-            }
-            // Glyph of Shadow Word: Pain
-            else if (auraSpellInfo->ID == 55681)
-            {
-                basepoints[0] = triggerAmount * GetCreateMana() / 100;
             }
             break;
         }

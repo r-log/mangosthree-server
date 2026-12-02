@@ -241,6 +241,14 @@ TEST(PriestShield_TheGlyphHealIsAFifthOfTheShieldWithNoHealingDoneBonusAndTwiceT
     CHECK(sSpellStore.LookupEntry(GLYPH_HEAL) == NULL);
 }
 
+TEST(PriestShield_HolyWalkCastsForACasterWhoHoldsItAndIsTheShieldsTarget)
+{
+    CHECK(Priest::HolyWalkCasts(true, true));
+    CHECK(!Priest::HolyWalkCasts(true, false));
+    CHECK(!Priest::HolyWalkCasts(false, true));
+    CHECK(!Priest::HolyWalkCasts(false, false));
+}
+
 TEST(PriestShield_RaptureComesFromAShieldUsedUpOrDispelledAlone)
 {
     CHECK(Priest::RaptureFires(AURA_REMOVE_BY_SHIELD_BREAK));
@@ -272,16 +280,27 @@ TEST(PriestShield_RaptureGivesTheRanksPercentOfMaximumMana)
     CHECK_EQ(Priest::RaptureMana(4294967295u, 7), int32(300647710));
 }
 
-TEST(PriestShield_PowerWordShieldHoldsTheAuraAmountAndRemoveScriptsInTheGame)
+TEST(PriestShield_PowerWordShieldHoldsTheAuraAmountRemoveAndApplyScriptsInTheGame)
 {
-    // Two rows on 17, one at each hook, no default.
+    // Two rows on 17, one at the aura-amount and one at the aura-remove hook, and one apply row on each of the eight
+    // shields (17 and the seven others of mask 0x1 with the shield mechanic), one body; no default.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Priest::RegisterShield(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(Priest::RegisterShield(registry), uint32(10));
+    CHECK_EQ(registry.Count(), std::size_t(10));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(8));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
+    for (uint32 spellId : { 17u, 27607u, 44175u, 44291u, 46193u, 71548u, 71780u, 71781u })
+    {
+        CHECK(registry.Find<AuraApplyHook>(spellId) != NULL);
+        CHECK(registry.Find<AuraApplyHook>(spellId) == registry.Find<AuraApplyHook>(POWER_WORD_SHIELD));
+        CHECK(game.Find<AuraApplyHook>(spellId) == registry.Find<AuraApplyHook>(spellId));
+    }
+    // The amount and remove rows are the priest's 17 alone.
+    CHECK(registry.Find<AuraAmountHook>(27607) == NULL);
+    CHECK(registry.Find<AuraRemoveHook>(27607) == NULL);
     CHECK(registry.Find<AuraAmountHook>(POWER_WORD_SHIELD) != NULL);
     CHECK(registry.Find<AuraRemoveHook>(POWER_WORD_SHIELD) != NULL);
     CHECK(game.Find<AuraAmountHook>(POWER_WORD_SHIELD) == registry.Find<AuraAmountHook>(POWER_WORD_SHIELD));
@@ -358,4 +377,31 @@ TEST(PriestShield_TheScriptsChangeNothingAndLetTheBoostsRunOutsideTheirCase)
     CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(1));
     CHECK(!priest.HasAura(47755));
     CHECK(!priest.HasAura(63853));
+
+    // The apply: before the stacking checks (`real` false) nothing is done, whoever the caster is; after them a caster
+    // who cannot be found, and a caster who holds neither Glyph of Power Word: Shield (55672) nor Holy Walk (33333) or
+    // is not the shield's target, cast nothing. A caster whose glyph holder holds no aura casts no heal, and Holy Walk
+    // needs the caster to be the target. Every shield of the eight answers Continue, so that the engine's own boosts
+    // run (they have nothing for a priest spell).
+    BareCreature friendUnit;
+    SpellRowStorage otherRow;
+    for (uint32 spellId : { 17u, 27607u, 44175u, 44291u, 46193u, 71548u, 71780u, 71781u })
+    {
+        SpellEntry const& other = SpellRow(otherRow, spellId);
+        AuraApplyContext early(friendUnit, &priest, other, AuraHandle(holder), false);
+        CHECK(registry.Dispatch<AuraApplyHook>(spellId, early).IsContinue());
+        AuraApplyContext noCaster(friendUnit, NULL, other, AuraHandle(holder), true);
+        CHECK(registry.Dispatch<AuraApplyHook>(spellId, noCaster).IsContinue());
+        AuraApplyContext plain(friendUnit, &priest, other, AuraHandle(holder), true);
+        CHECK(registry.Dispatch<AuraApplyHook>(spellId, plain).IsContinue());
+    }
+    HolderStorage glyphStorage;
+    HolderStorage walkStorage;
+    priest.HoldAura(55672, EmptyHolder(glyphStorage));
+    priest.HoldAura(33333, EmptyHolder(walkStorage));
+    SpellRowStorage twentySevenRow;
+    SpellEntry const& creaturesShield = SpellRow(twentySevenRow, 27607);
+    AuraApplyContext emptyGlyph(friendUnit, &priest, creaturesShield, AuraHandle(holder), true);
+    CHECK(registry.Dispatch<AuraApplyHook>(27607, emptyGlyph).IsContinue());
+    CHECK(friendUnit.GetSpellAuraHolderMap().empty());
 }

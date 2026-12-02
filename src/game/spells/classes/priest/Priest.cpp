@@ -24,6 +24,10 @@
  */
 
 #include "spells/classes/priest/Priest.h"
+#include "spells/data/SpellMgr.h"
+#include "entities/Unit.h"
+#include "DBCStores.h"
+#include "Log.h"
 
 namespace Priest
 {
@@ -47,4 +51,46 @@ std::vector<Priest::ScriptFile> const& Priest::ScriptFiles()
 uint32 RegisterPriestScripts(SpellHandlerRegistry& registry)
 {
     return Priest::RegisterFiles(registry, Priest::ScriptFiles());
+}
+
+bool Priest::ProcEffectIs(OnProcContext const& ctx, uint32 auraType)
+{
+    SpellEffectEntry const* effect = ctx.spell.GetSpellEffect(ctx.effIndex);
+    return effect && effect->EffectAura == auraType;
+}
+
+SpellAuraProcResult Priest::CastProcSpell(OnProcContext& ctx, Unit& to, uint32 spellId, int32 const* basePoints)
+{
+    if (!sSpellStore.LookupEntry(spellId))
+    {
+        sLog.outError("Priest proc script of spell %u: the spell it casts, %u, is not in the spell store", ctx.spell.ID, spellId);
+        return SPELL_AURA_PROC_FAILED;
+    }
+    return ctx.CastTriggered(to, spellId, basePoints) ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED;
+}
+
+SpellAuraProcResult Priest::CastProcTriggerSpell(OnProcContext& ctx, uint32 spellId, Unit* to, int32 const* basePoints)
+{
+    SpellEntry const* entry = sSpellStore.LookupEntry(spellId);
+    if (!entry || (ctx.caster.m_extraAttacks && IsSpellHaveEffect(entry, SPELL_EFFECT_ADD_EXTRA_ATTACKS)))
+    {
+        return SPELL_AURA_PROC_FAILED;
+    }
+    Unit* target = to ? to : !(ctx.procFlag & PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL) && IsPositiveSpell(spellId) ? &ctx.caster : ctx.victim;
+    if (!target)
+    {
+        return SPELL_AURA_PROC_FAILED;
+    }
+    return ctx.CastTriggered(*target, spellId, basePoints) ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED;
+}
+
+bool Priest::HoldsAura(Unit const& unit, uint32 spellId)
+{
+    return unit.GetSpellAuraHolder(spellId) != NULL;
+}
+
+int32 Priest::HeldAmount(Unit const& unit, uint32 spellId, SpellEffectIndex eff)
+{
+    SpellAuraHolder* holder = spellId ? unit.GetSpellAuraHolder(spellId) : NULL;
+    return holder ? AuraHandle(*holder).Amount(eff) : 0;
 }

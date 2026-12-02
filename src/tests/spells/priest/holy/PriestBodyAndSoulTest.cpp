@@ -25,8 +25,8 @@
 
 /// Tests of priest/holy/BodyAndSoul.cpp: the rows the file registers, in the game's table too; the rank a priest
 /// holds, its speed spell and its poison chance, read from the rank's effect 1; the chance's roll, drawn only between
-/// 0 and 100; and the rows' bodies where they cast nothing: Power Word: Shield's before the stacking checks, for a
-/// caster that cannot be found or holds no rank; Leap of Faith's with no unit target, at the priest himself or without
+/// 0 and 100; and the bodies where they cast nothing: the leaf Power Word: Shield's aura-apply row (Shield.cpp) calls,
+/// before the stacking checks, for a caster that cannot be found or holds no rank; Leap of Faith's with no unit target, at the priest himself or without
 /// a rank; Cure Disease's at another unit, with no target, without a rank or at a chance of 0. The scripts run on bare
 /// Creatures (update fields allocated; no world, map, template or AI); a cast needs a world, so no body here reaches
 /// one. The talent's two ranks are put into the spell store with their effect 1 as the client's data holds it, and are
@@ -155,15 +155,15 @@ namespace
         return holder;
     }
 
-    // Power Word: Shield's aura-apply row for a shield on `target` cast by `caster` (NULL: one that cannot be found),
-    // at the call before the stacking checks (`real` false) or after.
-    SpellHandlerOutcome<void> ShieldApplied(SpellHandlerRegistry const& registry, BareCreature& target, Unit* caster,
-                                            bool real)
+    // The leaf Power Word: Shield's aura-apply row calls first (Shield.cpp's row is the game's 17 body) for a shield on
+    // `target` cast by `caster` (NULL: one that cannot be found), at the call before the stacking checks (`real`
+    // false) or after.
+    SpellHandlerOutcome<void> ShieldApplied(BareCreature& target, Unit* caster, bool real)
     {
         HolderStorage storage;
         SpellRowStorage row;
         AuraApplyContext ctx(target, caster, SpellRow(row, POWER_WORD_SHIELD), AuraHandle(EmptyHolder(storage)), real);
-        return registry.Dispatch<AuraApplyHook>(POWER_WORD_SHIELD, ctx);
+        return Priest::BodyAndSoulShieldApplied(ctx);
     }
 
     // The after-cast row of `spellId` for `caster`'s cast at `target` (NULL: a cast with no unit target).
@@ -176,19 +176,19 @@ namespace
     }
 }
 
-TEST(PriestBodyAndSoul_TheFileHoldsItsThreeRowsInTheGame)
+TEST(PriestBodyAndSoul_TheFileHoldsItsTwoRowsInTheGame)
 {
-    // Three rows: Power Word: Shield at the aura-apply hook, Leap of Faith and Cure Disease at the after-cast hook;
-    // no default.
+    // Two rows: Leap of Faith and Cure Disease at the after-cast hook; no default. Power Word: Shield's apply key is
+    // Shield.cpp's, whose body calls this file's leaf first.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Priest::RegisterBodyAndSoul(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(3));
+    CHECK_EQ(Priest::RegisterBodyAndSoul(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(0));
     CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(2));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK(registry.Find<AuraApplyHook>(POWER_WORD_SHIELD) != NULL);
-    CHECK(game.Find<AuraApplyHook>(POWER_WORD_SHIELD) == registry.Find<AuraApplyHook>(POWER_WORD_SHIELD));
+    CHECK(registry.Find<AuraApplyHook>(POWER_WORD_SHIELD) == NULL);
+    CHECK(game.Find<AuraApplyHook>(POWER_WORD_SHIELD) != NULL);
     for (uint32 spellId : { LEAP_OF_FAITH, CURE_DISEASE })
     {
         CHECK(registry.Find<AfterCastHook>(spellId) != NULL);
@@ -317,9 +317,9 @@ TEST(PriestBodyAndSoul_TheRowsCastNothingWithoutARankOrForAnotherUnit)
 
         // Power Word: Shield: nothing before the stacking checks, for a caster that cannot be found, or for a caster
         // without the talent; the holder's boosts run after it.
-        CHECK(ShieldApplied(registry, other, &priest, false).IsContinue());
-        CHECK(ShieldApplied(registry, other, NULL, true).IsContinue());
-        CHECK(ShieldApplied(registry, other, &plain, true).IsContinue());
+        CHECK(ShieldApplied(other, &priest, false).IsContinue());
+        CHECK(ShieldApplied(other, NULL, true).IsContinue());
+        CHECK(ShieldApplied(other, &plain, true).IsContinue());
 
         // Leap of Faith: nothing with no unit target, at the priest himself, or for a caster without the talent.
         CHECK(CastOver(registry, LEAP_OF_FAITH, priest, NULL).IsContinue());

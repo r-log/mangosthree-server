@@ -233,16 +233,6 @@ struct AuraBoostGenericSite
     typedef AuraBoostContext Context;
 };
 
-/// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_PRIEST's `switch (GetId())` after the Shadow Word: Pain
-/// and Power Word: Shield tests: a label that continues goes on to the boost casts; the `default:` returns from the
-/// member.
-struct AuraBoostPriestSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_BOOST_PRIEST;
-    typedef void Value;
-    typedef AuraBoostContext Context;
-};
-
 /// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_HUNTER's `switch (GetId())`: a label that continues goes
 /// on to the boost casts; the `default:` handles the Freezing Trap and Aspect of the Dragonhawk auras, else returns.
 struct AuraBoostHunterSite

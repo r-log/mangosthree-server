@@ -1972,20 +1972,6 @@ static SpellHandlerOutcome<void> AuraBoostGenericDefault(AuraBoostContext& /*ctx
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 47585: Dispersion
-static SpellHandlerOutcome<void> AuraBoostPriest47585(AuraBoostContext& ctx)
-{
-    ctx.spellId1 = 60069;                       // Dispersion
-    ctx.spellId2 = 63230;                       // Dispersion
-    return SpellHandlerOutcome<void>::Continue();
-}
-
-/// every other id: nothing
-static SpellHandlerOutcome<void> AuraBoostPriestDefault(AuraBoostContext& /*ctx*/)
-{
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 34074: absent from the client's spell data
 static SpellHandlerOutcome<void> AuraBoostHunter34074(AuraBoostContext& ctx)
 {
@@ -2444,11 +2430,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
         { 71905, &AuraBoostGeneric71905 },
     };
 
-    static AurasRow<AuraBoostPriestSite> const boostPriest[] =
-    {
-        { 47585, &AuraBoostPriest47585 },
-    };
-
     static AurasRow<AuraBoostHunterSite> const boostHunter[] =
     {
         { 34074, &AuraBoostHunter34074 },
@@ -2479,7 +2460,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
     rows += RegisterAurasRows(registry, periodicDummyTickRogue);
     rows += RegisterAurasRows(registry, periodicDummyTickHunter);
     rows += RegisterAurasRows(registry, boostGeneric);
-    rows += RegisterAurasRows(registry, boostPriest);
     rows += RegisterAurasRows(registry, boostHunter);
     rows += RegisterAurasRows(registry, boostDeathKnight);
     registry.RegisterDefault<AuraTriggerSpellGenericSite>(&AuraTriggerSpellGenericDefault);
@@ -2492,7 +2472,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
     registry.RegisterDefault<AuraPeriodicDummyTickRogueSite>(&AuraPeriodicDummyTickRogueDefault);
     registry.RegisterDefault<AuraPeriodicDummyTickHunterSite>(&AuraPeriodicDummyTickHunterDefault);
     registry.RegisterDefault<AuraBoostGenericSite>(&AuraBoostGenericDefault);
-    registry.RegisterDefault<AuraBoostPriestSite>(&AuraBoostPriestDefault);
     registry.RegisterDefault<AuraBoostHunterSite>(&AuraBoostHunterDefault);
-    return rows + 12;
+    return rows + 11;
 }

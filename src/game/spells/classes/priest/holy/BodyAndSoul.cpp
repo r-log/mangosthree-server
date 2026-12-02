@@ -40,30 +40,8 @@ namespace
     /// The client's Body and Soul dispel: its effect 0 takes one poison (dispel type 4) off its target.
     uint32 const BODY_AND_SOUL_CLEANSE = 64136;
 
-    uint32 const POWER_WORD_SHIELD[] = { 17 };
     uint32 const LEAP_OF_FAITH[] = { 73325 };
     uint32 const CURE_DISEASE[] = { 528 };
-
-    /// 17: Power Word: Shield: once its holder is added to a unit in the world and its auras applied (not while a
-    /// player or a pet loads its saved auras, nor for a shield a hostile unit stole, whose holder names the unit it was
-    /// stolen from as its caster),
-    /// the priest who cast it, when he holds a rank of Body and Soul (Priest::BodyAndSoulRank), casts the rank's speed
-    /// (Priest::BodyAndSoulSpeed: 64128 or 65081, its effect 0 the rank's +30% or +60% run speed, for 4 seconds) at
-    /// that unit, triggered, as his own cast. Nothing at the call before the stacking checks, for a shield whose caster
-    /// cannot be found, or for a caster without the talent. The holder's boosts run after it.
-    SpellHandlerOutcome<void> ShieldApplied(AuraApplyContext& ctx)
-    {
-        if (!ctx.real || !ctx.caster || !ctx.target.IsInWorld() || ctx.caster->IsHostileTo(&ctx.target))
-        {
-            return SpellHandlerOutcome<void>::Continue();
-        }
-        uint32 const speed = Priest::BodyAndSoulSpeed(Priest::BodyAndSoulRank(*ctx.caster));
-        if (speed)
-        {
-            ctx.CastTriggeredFrom(*ctx.caster, ctx.target, speed);
-        }
-        return SpellHandlerOutcome<void>::Continue();
-    }
 
     /// 73325: Leap of Faith: once his cast is over, at the unit it was cast at when that unit is one it pulls
     /// (Priest::LeapOfFaithPulls: not the priest himself), a priest who holds a rank of Body and Soul casts the rank's
@@ -104,10 +82,23 @@ namespace
 
 uint32 Priest::RegisterBodyAndSoul(SpellHandlerRegistry& registry)
 {
-    uint32 rows = RegisterRanks<AuraApplyHook>(registry, POWER_WORD_SHIELD, &ShieldApplied);
-    rows += RegisterRanks<AfterCastHook>(registry, LEAP_OF_FAITH, &LeapOfFaithCast);
+    uint32 rows = RegisterRanks<AfterCastHook>(registry, LEAP_OF_FAITH, &LeapOfFaithCast);
     rows += RegisterRanks<AfterCastHook>(registry, CURE_DISEASE, &CureDiseaseCast);
     return rows;
+}
+
+SpellHandlerOutcome<void> Priest::BodyAndSoulShieldApplied(AuraApplyContext& ctx)
+{
+    if (!ctx.real || !ctx.caster || !ctx.target.IsInWorld() || ctx.caster->IsHostileTo(&ctx.target))
+    {
+        return SpellHandlerOutcome<void>::Continue();
+    }
+    uint32 const speed = Priest::BodyAndSoulSpeed(Priest::BodyAndSoulRank(*ctx.caster));
+    if (speed)
+    {
+        ctx.CastTriggeredFrom(*ctx.caster, ctx.target, speed);
+    }
+    return SpellHandlerOutcome<void>::Continue();
 }
 
 uint32 Priest::BodyAndSoulRank(Unit const& priest)

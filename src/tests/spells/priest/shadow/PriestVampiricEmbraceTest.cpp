@@ -133,14 +133,15 @@ TEST(PriestVampiric_TheFilesHoldTheirSixRowsInTheGame)
 
 TEST(PriestVampiric_TheLegacyDummyProcTableNoLongerHoldsVampiricEmbrace)
 {
-    // Site 67, the priest's dummy-proc site, held 15286; its six other labels stay, and no other legacy site holds the
-    // spell's id: the proc row of VampiricEmbrace.cpp is the only handler.
+    // Site 67, the priest's dummy-proc site, held 15286 and six other labels; it is retired, and no other legacy site
+    // holds the spell's id: the proc row of VampiricEmbrace.cpp is the only handler. The six other ids are proc rows
+    // of the priest's files now (ItemSpells.cpp, PrayerOfHealing.cpp), as is Vampiric Touch's (VampiricTouch.cpp).
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK(game.Find<DummyAuraProcPriestSite>(VAMPIRIC_EMBRACE) == NULL);
     CHECK(game.Find<DummyAuraProcGenericSite>(VAMPIRIC_EMBRACE) == NULL);
-    for (uint32 spellId : { 40438u, 26169u, 39372u, 28809u, 55680u, 70770u })
+    CHECK(game.Find<OnProcHook>(VAMPIRIC_EMBRACE) != NULL);
+    for (uint32 spellId : { 40438u, 26169u, 39372u, 28809u, 55680u, 70770u, 34914u })
     {
-        CHECK(game.Find<DummyAuraProcPriestSite>(spellId) != NULL);
+        CHECK(game.Find<OnProcHook>(spellId) != NULL);
     }
 }
 
