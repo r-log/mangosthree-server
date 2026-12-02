@@ -24,6 +24,7 @@
  */
 
 #include "StagedWarlockScenario.h"
+#include "scenarios/warlock/WarlockScenarioHelpers.h"
 #include "GameObject.h"
 #include "GameTime.h"
 #include "State.h"
@@ -46,6 +47,8 @@
 
 namespace Harness
 {
+    using namespace WarlockScenarios;
+
     namespace
     {
         /**
@@ -871,6 +874,150 @@ namespace Harness
                 reads["speedMs"] = holder ? int64(holder->GetAuraMaxDuration()) : 0;
             }
         };
+
+        /**
+         * S1331 `warlock-soulburn-seed`: Soulburn, then a Seed of Corruption at Camel A with B and C eight yards to either
+         * side of it, and a Shadow Bolt that takes the Seed over its threshold. Steps, each a wait whose act is named:
+         *  1. at 0.3 s: Soulburn (3 shards to 2); read 0.3 s after;                                 the step lasts 1 s;
+         *  2. at 1.3 s: the Seed at A (a cast of 2 s), Soulburn up; read 0.3 s after the cast call;  the step lasts 3.2 s;
+         *  3. at 4.5 s: the Seed has landed (its holder and its mark read, its threshold read), the Camel's health set to
+         *     its maximum by call, then Shadow Bolt at A (3 s and the flight), whose hit takes the Seed over its
+         *     threshold;                                                                              the step lasts 4.5 s;
+         *  4. at 9.0 s: the Seed gone, the mark, the shards, the Corruptions and the detonation's damage logs (which
+         *     fell in step 3's windows) read, 1 s before the end.
+         *
+         * `soulburnseed=cast=<1 when he holds Soulburn>/<1 when he holds 93313>/<his shards>` read 0.3 s after the Seed's
+         * cast call, `landed=<1 when A holds his Seed>/<1 when he holds 93313>` at step 3's act, `after=<the detonation's
+         * damage logs of 27285 in step 3's windows>/<1 when he holds 93313>/<his shards>` at step 4's act, and
+         * `corruption=<A><B><C>`, each 1 when the Camel holds his Corruption. OK at `cast=0/1/2,landed=1/1,after=3/0/3,
+         * corruption=111` (the text: Soulburn is used up as the Seed begins and the client's 93313 marks him; the mark
+         * stays through the landing; the detonation, which the Shadow Bolt starts, takes it, gives the shard back and puts
+         * his Corruption on each of the three Camels, with three damage logs of the detonation). The master keeps Soulburn
+         * up through the cast and the landing and casts no 93313, detonates at three targets and gives neither shard nor
+         * Corruption: `cast=1/0/2,landed=1/0,after=3/0/2,corruption=000` (BUG).
+         */
+        class WarlockSoulburnSeed : public WarlockSoulburnSeedScenario
+        {
+        public:
+            WarlockSoulburnSeed() : WarlockSoulburnSeedScenario("warlock-soulburn-seed", 1331, "soulburnseed") {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kSoulburnMs), Wait(kSeedMs), Wait(kLandedMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override { return SeedPrints(); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    if (k == kSoulburnStep || k == kSeedStep)
+                    {
+                        KeepState(st, k, "read.", p);
+                    }
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == kSoulburnStep)
+                {
+                    reads["cast"] = Cast(p, kSoulburn, p, k);
+                    m_rec.Note("he casts Soulburn: cast " + U(uint32(reads["cast"])));
+                }
+                else if (k == kSeedStep)
+                {
+                    KeepState(st, k, "pre.", p);
+                    reads["cast"] = Cast(p, kSeed, camel, k);
+                    m_rec.Note("he casts Seed of Corruption at A: cast " + U(uint32(reads["cast"])));
+                }
+                else if (k == kLandedStep)
+                {
+                    KeepState(st, k, "landed.", p);
+                    reads["threshold"] = ThresholdOn(camel, p->GetObjectGuid());
+                    camel->SetHealth(camel->GetMaxHealth());
+                    reads["cast"] = Cast(p, kShadowBolt, camel, k);
+                    m_rec.Note("the Seed's threshold on A is " + std::to_string(reads["threshold"]) + " (-1 for no Seed); A's health set to its maximum by call; he casts Shadow Bolt at A: cast " +
+                               U(uint32(reads["cast"])));
+                }
+                else
+                {
+                    KeepState(st, k, "after.", p);
+                    reads["hits"] = int64(HitAmounts(kLandedStep, kDetonation).size());
+                    reads["bolt"] = FirstHit(kLandedStep, kShadowBolt);
+                    reads["alive"] = camel->IsAlive() ? 1 : 0;
+                    m_rec.Note("the detonation's damage logs in step 3's windows: " + std::to_string(reads["hits"]) + "; the Shadow Bolt's hit " + std::to_string(reads["bolt"]) +
+                               " (-1 for none); A " + (reads["alive"] ? "alive" : "dead"));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1;
+                }
+                ran = ran && Kept(st, kSoulburnStep, "cast") == int64(kSoulburn) && Kept(st, kSeedStep, "cast") == int64(kSeed) &&
+                      Kept(st, kLandedStep, "cast") == int64(kShadowBolt) && Kept(st, kEndStep, "alive") == 1;
+
+                // The Soulburn is a proof of the setup: held, and a shard paid for it.
+                bool const setup = Kept(st, kSoulburnStep, "read.soulburn") == 1 && Kept(st, kSoulburnStep, "read.shards") == 2 &&
+                                   Kept(st, kSeedStep, "pre.soulburn") == 1 && Kept(st, kSeedStep, "pre.mark") == 0;
+
+                int64 const castSoulburn = Kept(st, kSeedStep, "read.soulburn");
+                int64 const castMark = Kept(st, kSeedStep, "read.mark");
+                int64 const castShards = Kept(st, kSeedStep, "read.shards");
+                int64 const landedSeed = Kept(st, kLandedStep, "landed.seed");
+                int64 const landedMark = Kept(st, kLandedStep, "landed.mark");
+                int64 const hits = Kept(st, kEndStep, "hits");
+                int64 const afterMark = Kept(st, kEndStep, "after.mark");
+                int64 const afterShards = Kept(st, kEndStep, "after.shards");
+                int64 const cA = Kept(st, kEndStep, "after.cA");
+                int64 const cB = Kept(st, kEndStep, "after.cB");
+                int64 const cC = Kept(st, kEndStep, "after.cC");
+                int64 const threshold = Kept(st, kLandedStep, "threshold");
+                int64 const bolt = Kept(st, kEndStep, "bolt");
+
+                // The Shadow Bolt is the hit that took the Seed over its threshold: it is the larger of the two.
+                bool const over = threshold > 0 && bolt > threshold;
+                bool const detonated = Kept(st, kEndStep, "after.seed") == 0 && hits == 3;
+                bool const ok = ran && setup && over && detonated && castSoulburn == 0 && castMark == 1 && castShards == 2 && landedSeed == 1 && landedMark == 1 &&
+                                Kept(st, kLandedStep, "landed.soulburn") == 0 && afterMark == 0 && afterShards == 3 && cA == 1 && cB == 1 && cC == 1;
+
+                std::string const value = "soulburnseed=cast=" + std::to_string(castSoulburn) + "/" + std::to_string(castMark) + "/" + std::to_string(castShards) +
+                                          ",landed=" + std::to_string(landedSeed) + "/" + std::to_string(landedMark) + ",after=" + std::to_string(hits) + "/" +
+                                          std::to_string(afterMark) + "/" + std::to_string(afterShards) + ",corruption=" + std::to_string(cA) + std::to_string(cB) +
+                                          std::to_string(cC);
+                std::string const detail =
+                    "a Seed of Corruption (" + U(kSeed) + ") cast with Soulburn (" + U(kSoulburn) + ") up and Soulburn: Seed of Corruption (" + U(kSoulburnSeed) +
+                    ") known uses Soulburn up as it begins and puts the hidden self aura " + U(kMark) + " on him, which stays through the landing; the detonation (" +
+                    U(kDetonation) + "), here started by a Shadow Bolt (" + U(kShadowBolt) + ") over the Seed's threshold, takes the mark, gives the Soul Shard back and " +
+                    "puts his Corruption (" + U(kCorruption) + ") on every enemy within 15 yards of the seeded Camel, the three Camels, whose three hits of the " +
+                    "detonation follow; the 3.3.5 code keeps Soulburn up through the cast, puts no mark on him, and the detonation gives neither shard nor Corruption";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kSoulburnMs = 1000;         ///< Soulburn at 0.3 s, no cast time
+            static constexpr uint32 kSeedMs = 3200;             ///< the Seed at 1.3 s: 2 s and the flight, landed by 4.5 s
+            static constexpr uint32 kLandedMs = 4500;           ///< the Shadow Bolt at 4.5 s: 3 s and the flight, landed by 9.0 s
+            static constexpr uint32 kEndMs = 1000;              ///< the Corruptions' first tick comes about 3 s after the detonation, after the end
+            static constexpr size_t kSteps = 4;
+            static constexpr uint32 kSoulburnStep = 0;
+            static constexpr uint32 kSeedStep = 1;
+            static constexpr uint32 kLandedStep = 2;
+            static constexpr uint32 kEndStep = 3;
+        };
     }
 
     void RegisterWarlockSoulburnScenarios(Runner& r)
@@ -878,5 +1025,6 @@ namespace Harness
         r.Register(new WarlockSoulburn());
         r.Register(new WarlockHealthstone());
         r.Register(new WarlockDemonicCircle());
+        r.Register(new WarlockSoulburnSeed());
     }
 }

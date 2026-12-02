@@ -24,6 +24,7 @@
  */
 
 #include "StagedWarlockScenario.h"
+#include "scenarios/warlock/WarlockScenarioHelpers.h"
 
 #include <cstdio>
 #include <map>
@@ -32,212 +33,17 @@
 #include <vector>
 
 /**
- * @file ScenariosWarlockShards.cpp
- * @brief The warlock's Soul Shard scenarios, orders 1300 and 1301: the shards Soul Harvest gives over its channel, and
- * the shards (and the glyph's mana) a kill under Drain Soul or within Shadowburn's five seconds gives.
+ * @file ScenariosWarlockDrainSoul.cpp
+ * @brief Drain Soul's scenario: the Soul Shards a Drain Soul and a Shadowburn kill give at three Camels, with Glyph
+ * of Drain Soul. Order 1301.
  */
 
 namespace Harness
 {
+    using namespace WarlockScenarios;
+
     namespace
     {
-        /**
-         * What the two scenarios share: the Soul Shard spells' fingerprints and the reads of the shards. Each scenario
-         * is a level 85 human warlock (StagedWarlockScenario) whose spell crit is taken to none by Increased Critical
-         * Spell (23434) at -100, so no heal tick or hit crits.
-         */
-        class WarlockShardsScenario : public StagedWarlockScenario
-        {
-        public:
-            WarlockShardsScenario(char const* name, int order) : StagedWarlockScenario(name, order, "shards") {}
-
-        protected:
-            std::vector<SpellPrint> Prints() const override
-            {
-                return {
-                    // 79268: 72 fields, fnv eaefceaf
-                    { 79268, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 226 }, { "eff0.EffectAuraPeriod", 1000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 20 }, { "eff1.EffectAuraPeriod", 1000 }, { "eff1.EffectBasePoints", 5 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.EffectBasePoints", 1 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectIndex", 2 } } },
-                    // 101976: 49 fields, fnv 29512ecd
-                    { 101976, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 226 }, { "eff0.EffectAuraPeriod", 1000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 20 }, { "eff1.EffectAuraPeriod", 1000 }, { "eff1.EffectBasePoints", 5 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-                    // 101977: 26 fields, fnv ff3627c2
-                    { 101977, { { "eff0.present", 1 }, { "eff0.Effect", 30 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-                    // 1120: 49 fields, fnv 5d0fcd98
-                    { 1120, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1052870967 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 1 }, { "eff2.EffectBasePoints", 25 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectIndex", 2 } } },
-                    // 79264: 26 fields, fnv a4190f4c
-                    { 79264, { { "eff0.present", 1 }, { "eff0.Effect", 30 }, { "eff0.EffectBasePoints", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-                    // 58070: 26 fields, fnv 5e749bc5
-                    { 58070, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 12 }, { "eff0.EffectSpellClassMask.Flags", 8 }, { "eff0.EffectSpellClassMask.Flags2", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-                    // 58068: 26 fields, fnv e2f36d6f
-                    { 58068, { { "eff0.present", 1 }, { "eff0.Effect", 137 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-                    // 17877: 49 fields, fnv 57f634b6
-                    { 17877, { { "eff0.present", 1 }, { "eff0.Effect", 64 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 29341 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 2 }, { "eff1.EffectBasePoints", 1 }, { "eff1.EffectBonusCoefficient", 1065822978 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRealPointsPerLevel", 1067030938 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-                    // 29341: 26 fields, fnv 7ffdbc53
-                    { 29341, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-                    // 95810: 26 fields, fnv a4190f4c
-                    { 95810, { { "eff0.present", 1 }, { "eff0.Effect", 30 }, { "eff0.EffectBasePoints", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-                    // 23434: 26 fields, fnv 6bb46cc2
-                    { 23434, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 57 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-                    // 13843: 49 fields, fnv c66a1548
-                    { 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-                };
-            }
-
-            /// No cast crits: his spell crit goes to none by Increased Critical Spell (23434) at -100.
-            int32 NonCritAuraPoints() const override { return -kCritAuraPoints; }
-
-            /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
-            static int64 Kept(St const& st, uint32 k, char const* name)
-            {
-                if (k >= st.seen.size())
-                {
-                    return -2;
-                }
-                std::map<std::string, int64>::const_iterator i = st.seen[k].reads.find(name);
-                return i == st.seen[k].reads.end() ? -2 : i->second;
-            }
-
-            /// The value of effect `index` of `spell` in the client's data; 0 when the store lacks the spell.
-            static int32 DataValue(uint32 spell, SpellEffectIndex index)
-            {
-                SpellEntry const* info = sSpellStore.LookupEntry(spell);
-                return info ? info->CalculateSimpleValue(index) : 0;
-            }
-
-            /// `amounts` ("1+1+1") with "none" for an empty one.
-            static std::string OrNone(std::string const& amounts)
-            {
-                return amounts.empty() ? std::string("none") : amounts;
-            }
-
-            /// `shard` shards as the energize logs of `amounts` joined by `+` would show them: `count` logs of `shard`.
-            static std::string Repeated(int32 shard, uint32 count)
-            {
-                std::string out;
-                for (uint32 i = 0; i < count; ++i)
-                {
-                    out += (i ? "+" : "") + U(uint32(shard));
-                }
-                return out;
-            }
-
-            static constexpr uint32 kShardItem = 6265;      ///< the 3.3.5 Soul Shard item, which no 4.3.4 kill makes
-        };
-
-        /**
-         * S1300 `warlock-soul-harvest`: Soul Harvest (79268) by a level 85 human warlock with no talents, his Soul
-         * Shards at 0 and his health at half by call, out of combat. The spell is a channel of 9 s with a dummy tick
-         * and a health tick (5% of his maximum) every second; it is cast at the next update, so the step is read at
-         * 10 s, after the channel's end. Its text: "regenerating $o2% health and ${$101977m1*3} soul shards over $d".
-         * Steps: 1. Soul Harvest, read kReadMs after it, past its ninth tick.
-         *
-         * `shards`: `shards=<his Soul Shards before the cast>><at the read>,energize=<the amounts of the 101977
-         * SMSG_SPELLENERGIZELOG packets in the step's windows, joined by +>,heal=<health ticks of 79268 in the
-         * windows> ticks +<the sum of their amounts as a whole percent of his maximum health>%`. OK at 0>3, three logs of
-         * the energize's own value (1+1+1) and nine health ticks of 5% each, +45%; the master's tick heals as well
-         * and gives no shard (BUG at 0>0 and none).
-         */
-        class WarlockSoulHarvest : public WarlockShardsScenario
-        {
-        public:
-            WarlockSoulHarvest() : WarlockShardsScenario("warlock-soul-harvest", 1300) {}
-
-        protected:
-            std::vector<std::pair<uint32, uint32> > Talents() const override
-            {
-                return std::vector<std::pair<uint32, uint32> >();
-            }
-            std::vector<uint32> Spells() const override { return { kSoulHarvest }; }
-            bool Heals() const override { return true; }
-            uint32 CastReadMs() const override { return kReadMs; }
-
-            void AfterStage(Player& p) override
-            {
-                StageShards(p, 0);
-                p.SetHealth(p.GetMaxHealth() / 2);
-                m_rec.Note("his shards " + U(Shards(p)) + " of " + U(p.GetMaxPower(POWER_SOUL_SHARDS)) + " and his health " +
-                           U(p.GetHealth()) + " of " + U(p.GetMaxHealth()) + " set by call");
-            }
-
-            std::vector<Step> Steps() const override
-            {
-                return { AuraCast(kSoulHarvest, kStepMs) };
-            }
-
-            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*target*/) override
-            {
-                if (k >= kSteps)
-                {
-                    return;
-                }
-                std::map<std::string, int64>& reads = st.seen[k].reads;
-                if (!atRead)
-                {
-                    reads["ran"] = 1;
-                    reads["shardsBefore"] = Shards(*p);
-                    reads["healthBefore"] = p->GetHealth();
-                    reads["maxHealth"] = p->GetMaxHealth();
-                    m_rec.Note("his shards " + U(Shards(*p)) + ", his health " + U(p->GetHealth()) + " of " + U(p->GetMaxHealth()) +
-                               "; in combat: " + (p->IsInCombat() ? "yes" : "no"));
-                    return;
-                }
-                reads["read"] = 1;
-                reads["shardsAfter"] = Shards(*p);
-                reads["healthAfter"] = p->GetHealth();
-                m_rec.Note("his shards " + U(Shards(*p)) + ", his health " + U(p->GetHealth()) + " of " + U(p->GetMaxHealth()) +
-                           "; his channel spell field " + U(p->GetUInt32Value(UNIT_CHANNEL_SPELL)));
-            }
-
-            std::string Own(St const& st) const override
-            {
-                if (st.steps.size() != kSteps)
-                {
-                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
-                }
-                const bool read = Kept(st, kCast, "ran") == 1 && Kept(st, kCast, "read") == 1;
-                const int64 before = Kept(st, kCast, "shardsBefore");
-                const int64 after = Kept(st, kCast, "shardsAfter");
-                const int64 maxHealth = Kept(st, kCast, "maxHealth");
-
-                // The energize logs of the shard in the step's windows: each of its own value, one for each third tick.
-                const std::string energize = EnergizeAmounts(kCast, kShard);
-                const int32 shardValue = DataValue(kShard, EFFECT_INDEX_0);
-                const std::string wantEnergize = Repeated(shardValue, kShards);
-
-                // The health ticks: the percent of his maximum health the data holds, nine of them, 45% in all.
-                const std::vector<uint32> ticks = TickAmounts(kCast, kSoulHarvest);
-                const uint32 percent = uint32(DataValue(kSoulHarvest, EFFECT_INDEX_1));
-                uint64 sum = 0;
-                bool exact = maxHealth > 0;
-                for (uint32 tick : ticks)
-                {
-                    sum += tick;
-                    exact = exact && tick == uint32(maxHealth) * percent / 100;
-                }
-                // their sum as a whole percent of his maximum health (each tick is cut to a whole number)
-                const uint64 healed = maxHealth > 0 ? (sum * 100 + uint64(maxHealth) / 2) / uint64(maxHealth) : 0;
-
-                const bool ok = read && before == 0 && after == int64(kShards) && energize == wantEnergize &&
-                                ticks.size() == kTicks && exact && healed == uint64(kTicks) * percent;
-                const std::string value = "shards=" + (read ? U(uint64(before)) + ">" + U(uint64(after)) : std::string("unread")) +
-                                          ",energize=" + OrNone(energize) + ",heal=" + U(uint32(ticks.size())) + " ticks +" +
-                                          U(healed) + "%";
-                const std::string detail = U(kShard) + " once on the third, sixth and ninth tick of the dummy effect (" +
-                                           OrNone(wantEnergize) + "), his shards 0 to " + U(uint32(kShards)) + " at the read, and " +
-                                           U(uint32(kTicks)) + " health ticks of " + U(percent) + "% of his maximum health";
-                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
-            }
-
-        private:
-            static constexpr uint32 kSoulHarvest = 79268;
-            static constexpr uint32 kShard = 101977;
-            static constexpr uint32 kShards = 3;            ///< the shards a channel gives: "3 soul shards over 9 sec"
-            static constexpr uint32 kTicks = 9;             ///< its ticks: 9 s at one a second
-            static constexpr uint32 kReadMs = 10000;
-            static constexpr uint32 kStepMs = 11000;
-            static constexpr size_t kSteps = 1;
-            static constexpr uint32 kCast = 0;
-        };
-
         /**
          * S1301 `warlock-shard-kills`: a level 85 human warlock with Bane (Destruction as his primary tree), Drain Soul
          * (1120), Shadowburn (17877) and Glyph of Drain Soul (58070), spell power 3000, Precision (13843) so no cast
@@ -465,9 +271,8 @@ namespace Harness
         };
     }
 
-    void RegisterWarlockShardsScenarios(Runner& r)
+    void RegisterWarlockDrainSoulScenarios(Runner& r)
     {
-        r.Register(new WarlockSoulHarvest());
         r.Register(new WarlockShardKills());
     }
 }

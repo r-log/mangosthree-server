@@ -31,9 +31,9 @@
 #include <vector>
 
 /**
- * @file ScenariosWarlockDemonScaling.cpp
- * @brief The warlock's demon scaling scenarios, orders 1302 and 1303: what a Felhunter takes of its warlock and how it
- * follows him, and what each of the five demons takes of him.
+ * @file ScenariosWarlockPetScaling.cpp
+ * @brief The demons' scaling scenarios: the numbers a Felhunter follows of its warlock, and the five families' demons
+ * built for him in turn. Orders 1302 and 1303.
  */
 
 namespace Harness
@@ -421,7 +421,7 @@ namespace Harness
         };
     }
 
-    void RegisterWarlockDemonScalingScenarios(Runner& r)
+    void RegisterWarlockPetScalingScenarios(Runner& r)
     {
         r.Register(new WarlockDemonScaling());
         r.Register(new WarlockDemonFamilies());

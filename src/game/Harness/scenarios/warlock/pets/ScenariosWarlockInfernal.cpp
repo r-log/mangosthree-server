@@ -24,174 +24,86 @@
  */
 
 #include "StagedWarlockScenario.h"
+#include "scenarios/warlock/WarlockScenarioHelpers.h"
 
-#include <cstdio>
 #include <map>
 #include <string>
 #include <utility>
 #include <vector>
 
 /**
- * @file ScenariosWarlockMastery.cpp
- * @brief The warlock's mastery scenarios, orders 1340 and 1341: the Felguard's done percent following the mastery of its
- * Demonology warlock while it stands, and the Doomguard's, which keeps the mastery it was summoned with. The file includes
- * no class header and calls no leaf of the class files, so it builds on master too: the mastery's coefficient, its class
- * points and its rating a point are typed below, each with its source.
+ * @file ScenariosWarlockInfernal.cpp
+ * @brief The Infernal's and the guardian mastery's scenarios: Summon Infernal (1122) cast at the point of a Camel,
+ * and the Doomguard's Tamed Pet Passive (96101) with the Felguard out. Orders 1322 and 1341.
  */
 
 namespace Harness
 {
+    using namespace WarlockScenarios;
+
     namespace
     {
         /**
-         * What the two scenarios share: a level 85 human warlock whose first talent is Demonic Embrace (18697), which names
-         * the Demonology tree as his primary one and so teaches Master Demonologist (77219), Demonic Knowledge (84740) and
-         * Summon Felguard (30146); no other talent. The warlock's Mastery passive (86478, aura 318 MASTERY, 8 points) comes
-         * from the trainer (87498), which the stage does not reach, so the scenarios teach it: the mastery is its 8 points
-         * and the rating he is given by call. Master Demonologist's effect 0 adds its coefficient (2.3, an ADD_FLAT_MODIFIER of op 8, all effects) a point
-         * of mastery to every spell of the warlock's class mask 0x4000000, which the demons' Tamed Pet Passives hold (30147
-         * and the guardians' 96101: one effect for the physical school and one for the magic schools, or for every school,
-         * at 0 base points), so the amount of such a passive on a pet is its owner's mastery times 2.3, cut to a whole
-         * percent. The reads are the done percent of a unit (the sum of its MOD_DAMAGE_PERCENT_DONE auras that name a
-         * school of the mask asked), and the steps are waits whose acts are in ReadOwn. No pet number and no guid is printed.
-         */
-        class WarlockMasteryScenario : public StagedWarlockScenario
-        {
-        public:
-            WarlockMasteryScenario(char const* name, int order, char const* ownCategory)
-                : StagedWarlockScenario(name, order, ownCategory) {}
-
-        protected:
-            static constexpr uint32 kDemonicEmbraceTalent = 10994;  ///< Talent.dbc id of Demonic Embrace (spell 18697 at rank index 0), the first talent of the Demonology tree
-            static constexpr uint32 kSummonFelguard = 30146;        ///< Summon Felguard: a 6 s cast
-            static constexpr uint32 kSummonDoomguard = 18540;       ///< Summon Doomguard: instant, 10 minutes of cooldown
-            static constexpr uint32 kBaneOfDoom = 603;
-            static constexpr uint32 kGuardianPassive = 96101;       ///< the Tamed Pet Passive of the Doomguard family (19), one effect of misc 127
-            static constexpr uint32 kDoomguardEntry = 11859;
-            static constexpr uint32 kPrecision = 13843;             ///< +6% spell hit, put on him by call so that no hit can miss
-            static constexpr uint32 kMasteryPassive = 86478;        ///< the warlock's Mastery: aura 318 MASTERY, bp 8; learned from the trainer (87498), which the stage does not reach
-            static constexpr int64 kClassMasteryPoints = 8;         ///< 86478's base points: his mastery with no rating
-
-            static constexpr float kMasteryCoefficient = 2.3f;      ///< Master Demonologist 77219, effect 0: the coefficient of its modifier a point of mastery (the 4.3.4 client data)
-            static constexpr int32 kMasteryRating = 1793;           ///< 10.0 mastery points at level 85: gtCombatRatings holds 179.28 rating a point (src/tests/MasteryAmountTest.cpp)
-
-            std::vector<std::pair<uint32, uint32> > Talents() const override
-            {
-                return { { kDemonicEmbraceTalent, 0 } };
-            }
-
-            std::vector<uint32> Spells() const override
-            {
-                return { kSummonFelguard, kMasteryPassive };
-            }
-
-            /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
-            static int64 Kept(St const& st, uint32 k, char const* name)
-            {
-                if (k >= st.seen.size())
-                {
-                    return -2;
-                }
-                std::map<std::string, int64>::const_iterator i = st.seen[k].reads.find(name);
-                return i == st.seen[k].reads.end() ? -2 : i->second;
-            }
-
-            /// 1 when `unit` holds the aura `spell`, else 0.
-            static int64 Holds(Unit const* unit, uint32 spell)
-            {
-                return unit && unit->HasAura(spell) ? 1 : 0;
-            }
-
-            /// The done percent of `unit` in the schools of `schoolMask`: the sum of its MOD_DAMAGE_PERCENT_DONE auras that
-            /// name one of them; -1 for no unit.
-            static int64 DonePercent(Unit const* unit, uint32 schoolMask)
-            {
-                return unit ? int64(unit->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, schoolMask)) : -1;
-            }
-
-            /// His mastery in hundredths of a point, as PLAYER_MASTERY holds it.
-            static int64 MasteryHundredths(Player const& p)
-            {
-                return int64(p.GetFloatValue(PLAYER_MASTERY) * 100.0f + 0.5f);
-            }
-
-            /// The done percent Master Demonologist gives a demon at his mastery now: its coefficient a point, cut to a whole
-            /// percent as the aura's amount is.
-            static int64 WantedPercent(Player const& p)
-            {
-                return int64(kMasteryCoefficient * p.GetFloatValue(PLAYER_MASTERY));
-            }
-
-            /// `values` joined by `/`.
-            static std::string Slashed(std::vector<int64> const& values)
-            {
-                std::string out;
-                for (size_t i = 0; i < values.size(); ++i)
-                {
-                    out += (i ? "/" : "") + std::to_string(values[i]);
-                }
-                return out;
-            }
-
-            /// The fingerprints of the spells his tree teaches, the one he casts and his Mastery passive: Demonic Embrace,
-            /// Master Demonologist, Demonic Knowledge, Summon Felguard and Mastery.
-            static std::vector<SpellPrint> TreePrints()
-            {
-                return {
-                    // 18697: 26 fields, fnv 0281c27e
-                    { 18697, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 137 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.EffectMiscValue_1", 4 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-                    // 77219: 72 fields, fnv 92134683
-                    { 77219, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBonusCoefficient", 1075000115 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 8 }, { "eff0.EffectSpellClassMask.Flags", 67108864 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBonusCoefficient", 1075000115 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 23 }, { "eff1.EffectSpellClassMask.Flags2", 8192 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 4 }, { "eff2.EffectBasePoints", 230 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
-                    // 84740: 26 fields, fnv d34ef956
-                    { 84740, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 36 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-                    // 30146: 26 fields, fnv 3fecf82e
-                    { 30146, { { "eff0.present", 1 }, { "eff0.Effect", 56 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 17252 }, { "eff0.ImplicitTarget_0", 32 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-                    // 86478: 26 fields, fnv d7de8265
-                    { 86478, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 318 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-                };
-            }
-        };
-
-        /**
-         * S1340 `warlock-mastery-follows`: a Demonology warlock's Felguard (Summon Felguard 30146, a 6 s cast) and his
-         * mastery, which changes while the Felguard stands. The Felguard's Tamed Pet Passive (30147) holds one aura for the
-         * physical school and one for the magic schools, both at 0 base points and the class mask Master Demonologist's
-         * modifier reads, so each holds the warlock's mastery times 2.3; no other aura of the fixture's Felguard (its two
-         * other family passives, the two passives every demon shares, the aura of 91702 and the six scaling passives) is of
-         * MOD_DAMAGE_PERCENT_DONE, so the reads are that passive's alone. Steps, each a wait whose act is named:
-         *  1. at 0.3 s: Summon Felguard cast as the cast handler casts it (mana full); the step lasts 7.0 s;
-         *  2. at 7.3 s, a second after the Felguard stood: the reads, then 1793 mastery rating added by call
-         *     (Player::ApplyRatingMod, which reckons his mastery again); the step lasts 1.2 s, a pet update;
-         *  3. at 8.5 s: the reads again, then the rating taken off by call; the step lasts 1.2 s;
-         *  4. at 9.7 s: the reads again, then the Felguard ended (EndSummonedDemon); the step lasts 0.5 s.
-         * Each read is his mastery in hundredths of a point, the done percent it gives (2.3 a point, whole), and the
-         * Felguard's done percent for the physical school (the sum of its MOD_DAMAGE_PERCENT_DONE auras that name it) and
-         * for the fire school (those of the magic schools).
+         * S1322 `warlock-infernal`: Summon Infernal (1122) cast by a level 85 human warlock with no talents, Summon
+         * Infernal and Bane of Agony learned and Precision (13843, by call), at the point of the first of two Camels ten
+         * yards apart, the first ten yards ahead of him and the second ten yards across from it, with his Bane of Agony
+         * (980) on the second. The cast is a ground cast of 1.5 s, as the client sends it (CastAtPoint). Steps, each a
+         * wait whose act is named:
+         *  1. at 0.3 s: his Bane of Agony on the second Camel (a triggered cast), then Summon Infernal at the first
+         *     Camel's point; the step lasts 2.0 s;
+         *  2. at 2.3 s, 0.5 s after the Infernal landed: the Infernals within 60 yards of him are counted, and of the
+         *     first the Immolation it holds (19483, and the old 39007), its owner, its victim and its distance from the
+         *     first Camel's point; when more than one stands they are all ended here; the step lasts 1.5 s;
+         *  3. at 3.8 s: the Infernal's victim is read again; the step lasts 0.5 s;
+         *  4. at 4.3 s: the Infernal ended (Pet::Unsummon, a guardian is never saved).
          *
-         * `mastery-follows`: `mastery-follows=points=<hundredths at the three reads>,want=<the percent at the three
-         * reads>,physical=<the Felguard's at the three reads>,fire=<the same for fire>`. OK when the Felguard stood and the
-         * three reads hold the wanted percent: 8 points at the first (18), 18 at the second (41, 18.0 times 2.3 cut) and 8
-         * again at the third. The master keeps the amount the Felguard was summoned with, 18 at all three (BUG).
+         * `infernal`: `infernal=count=<the Infernals one cast made>,immolation=<holds 19483>/<holds 39007>,owner=<1 when
+         * his>,victim=<at 2.3 s>/<at 3.8 s>,landed=<1 when it stood within 8 yards of the point at 2.3 s>`, a victim
+         * `camel1`, `camel2` (the Bane's), `none` or `other`. OK when the cast made one Infernal that holds the 4.3.4
+         * Immolation and not the old one, his, and attacked the Camel that held his Bane of Agony at both reads, though
+         * the other Camel stood where it landed (the client's text: "drawn to attack targets afflicted by your Bane of
+         * Agony or Bane of Doom"). The master has the effect make one Infernal for each point of its value (the effect's
+         * 50 base points and one for each level above its level 50, 85 at level 85) and the guardian attack the Camel it lands beside (BUG).
          */
-        class WarlockMasteryFollows : public WarlockMasteryScenario
+        class WarlockInfernal : public WarlockGuardiansScenario
         {
         public:
-            WarlockMasteryFollows() : WarlockMasteryScenario("warlock-mastery-follows", 1340, "mastery-follows") {}
+            WarlockInfernal() : WarlockGuardiansScenario("warlock-infernal", 1322, "infernal") {}
 
         protected:
+            std::vector<uint32> Spells() const override { return { kSummonInfernal, kBaneOfAgony }; }
+            std::vector<std::pair<float, float> > ExtraTargets() const override { return { std::make_pair(0.0f, kCamelGap) }; }
+
             std::vector<Step> Steps() const override
             {
-                return { Wait(kSummonMs), Wait(kReadMs), Wait(kReadMs), Wait(kEndMs) };
+                return { Wait(kLandMs), Wait(kFirstReadMs), Wait(kSecondReadMs), Wait(kEndMs) };
             }
 
             std::vector<SpellPrint> Prints() const override
             {
-                std::vector<SpellPrint> prints = TreePrints();
-                AppendDemonPrints(prints, DEMON_FELGUARD);
-                return prints;
+                return {
+                    // 1122: 49 fields, fnv 983ad0ba
+                    { 1122, { { "eff0.present", 1 }, { "eff0.Effect", 28 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 89 }, { "eff0.EffectMiscValue_1", 711 }, { "eff0.EffectRadiusIndex_0", 13 }, { "eff0.EffectRealPointsPerLevel", 1065353216 }, { "eff0.ImplicitTarget_0", 16 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 22703 }, { "eff1.ImplicitTarget_0", 87 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 22703: 49 fields, fnv d9cbf0ce
+                    { 22703, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1061410570 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 13 }, { "eff0.ImplicitTarget_0", 87 }, { "eff0.ImplicitTarget_1", 16 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 12 }, { "eff1.EffectBasePoints", 3 }, { "eff1.EffectBonusCoefficient", 1065353216 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMechanic", 12 }, { "eff1.EffectRadiusIndex_1", 13 }, { "eff1.ImplicitTarget_0", 87 }, { "eff1.ImplicitTarget_1", 16 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 19483: 26 fields, fnv 7a4e3577
+                    { 19483, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 23 }, { "eff0.EffectAuraPeriod", 2000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 20153 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 20153: 26 fields, fnv cf2e1011
+                    { 20153, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 25 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 14 }, { "eff0.EffectRealPointsPerLevel", 1056964608 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 980: 49 fields, fnv 1bdfccfd
+                    { 980, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 2000 }, { "eff0.EffectBasePoints", 7 }, { "eff0.EffectBonusCoefficient", 1035221336 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 13843: 49 fields, fnv c66a1548
+                    { 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                };
             }
 
-            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            void AfterStage(Player& p) override
+            {
+                PutAura(&p, kPrecision);
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
                 if (k >= kSteps)
                 {
@@ -204,38 +116,43 @@ namespace Harness
                     return;
                 }
                 reads["ran"] = 1;
-                if (k == kSummonStep)
+                Creature* second = st.targets.size() > 1 ? Get(st.targets[1]) : NULL;
+                if (k == kLandStep)
                 {
-                    p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
-                    reads["cast"] = int64(CastAsHandler(p, kSummonFelguard, p, uint8(k + 1)));
-                    m_rec.Note("his mastery " + U(uint32(MasteryHundredths(*p))) + " hundredths of a point; he casts Summon Felguard: spell " +
-                               U(uint32(reads["cast"])));
+                    if (!camel || !second)
+                    {
+                        m_rec.Note("the Camels are not both staged");
+                        return;
+                    }
+                    m_point = Geometry::Vector3(camel->Where().X(), camel->Where().Y(), camel->Where().Z());
+                    p->CastSpell(second, kBaneOfAgony, true);
+                    reads["agony"] = second->GetSpellAuraHolder(kBaneOfAgony, p->GetObjectGuid()) ? 1 : 0;
+                    m_rec.Note(std::string("his Bane of Agony on the second Camel: ") + (reads["agony"] ? "held" : "not held"));
+                    reads["cast"] = int64(CastAtPoint(p, kSummonInfernal, m_point.x, m_point.y, m_point.z, uint8(k + 1)));
                     return;
                 }
-
-                Pet* felguard = p->GetPet();
-                reads["stands"] = felguard && felguard->GetEntry() == kFelguardEntry ? 1 : 0;
-                reads["points"] = MasteryHundredths(*p);
-                reads["want"] = WantedPercent(*p);
-                reads["physical"] = DonePercent(felguard, SPELL_SCHOOL_MASK_NORMAL);
-                reads["fire"] = DonePercent(felguard, SPELL_SCHOOL_MASK_FIRE);
-                m_rec.Note(std::string("the Felguard ") + (reads["stands"] ? "stands" : "is not his demon") + "; his mastery " + std::to_string(reads["points"]) +
-                           " hundredths of a point wants " + std::to_string(reads["want"]) + "%; its done percent: physical " + std::to_string(reads["physical"]) +
-                           ", fire " + std::to_string(reads["fire"]));
-                if (k == kFirstReadStep)
+                if (k == kFirstReadStep || k == kSecondReadStep)
                 {
-                    p->ApplyRatingMod(CR_MASTERY, kMasteryRating, true);
-                    m_rec.Note(U(uint32(kMasteryRating)) + " mastery rating added by call: his mastery " + U(uint32(MasteryHundredths(*p))) + " hundredths of a point");
+                    std::vector<Creature*> const infernals = Alive(p, kInfernalEntry);
+                    Pet* first = p->FindGuardianWithEntry(kInfernalEntry);
+                    reads["count"] = int64(infernals.size());
+                    reads["immolation"] = Holds(first, kImmolation);
+                    reads["old"] = Holds(first, kOldImmolation);
+                    reads["owner"] = first && first->GetOwner() == p ? 1 : 0;
+                    reads["victim"] = VictimOf(st, first);
+                    reads["landed"] = first && first->Where().DistanceTo(m_point) <= kLandedYards ? 1 : 0;
+                    m_rec.Note(U(uint32(infernals.size())) + " Infernals within " + U(uint32(kSearchYards)) + " yards of him; the first holds " +
+                               U(kImmolation) + ": " + (reads["immolation"] ? "yes" : "no") + ", " + U(kOldImmolation) + ": " +
+                               (reads["old"] ? "yes" : "no") + "; its victim: " + VictimText(reads["victim"]));
+                    if (k == kFirstReadStep && infernals.size() > 1)
+                    {
+                        m_rec.Note(U(EndGuardians(p, kInfernalEntry)) + " Infernals ended");
+                    }
+                    return;
                 }
-                else if (k == kRaisedReadStep)
+                if (k == kEndStep)
                 {
-                    p->ApplyRatingMod(CR_MASTERY, kMasteryRating, false);
-                    m_rec.Note(U(uint32(kMasteryRating)) + " mastery rating taken off by call: his mastery " + U(uint32(MasteryHundredths(*p))) + " hundredths of a point");
-                }
-                else
-                {
-                    EndSummonedDemon(p);
-                    m_rec.Note("the Felguard ended");
+                    m_rec.Note(U(EndGuardians(p, kInfernalEntry)) + " Infernals ended");
                 }
             }
 
@@ -245,43 +162,48 @@ namespace Harness
                 {
                     return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
                 }
-                bool ok = true;
+                bool ran = true;
                 for (uint32 k = 0; k < kSteps; ++k)
                 {
-                    ok = ok && Kept(st, k, "ran") == 1;
+                    ran = ran && Kept(st, k, "ran") == 1;
                 }
-                ok = ok && Kept(st, kSummonStep, "cast") == int64(kSummonFelguard);
-
-                std::vector<int64> points, want, physical, fire;
-                for (uint32 k = kFirstReadStep; k <= kLoweredReadStep; ++k)
-                {
-                    points.push_back(Kept(st, k, "points"));
-                    want.push_back(Kept(st, k, "want"));
-                    physical.push_back(Kept(st, k, "physical"));
-                    fire.push_back(Kept(st, k, "fire"));
-                    ok = ok && Kept(st, k, "stands") == 1 && physical.back() == want.back() && fire.back() == want.back();
-                }
-                // the first read is the Mastery passive's 8 points; the rating changes what the demon should hold, and taking
-                // it off gives the first amount back
-                ok = ok && points[0] == kClassMasteryPoints * 100 && want[1] > want[0] && want[2] == want[0];
-
-                std::string const value = "mastery-follows=points=" + Slashed(points) + ",want=" + Slashed(want) + ",physical=" + Slashed(physical) +
-                                          ",fire=" + Slashed(fire);
+                ran = ran && Kept(st, kLandStep, "agony") == 1 && Kept(st, kLandStep, "cast") == int64(kSummonInfernal);
+                int64 const count = Kept(st, kFirstReadStep, "count");
+                int64 const victim1 = Kept(st, kFirstReadStep, "victim");
+                int64 const victim2 = count == 1 ? Kept(st, kSecondReadStep, "victim") : -2;
+                std::string const value = "infernal=count=" + std::to_string(count) + ",immolation=" + std::to_string(Kept(st, kFirstReadStep, "immolation")) + "/" +
+                                          std::to_string(Kept(st, kFirstReadStep, "old")) + ",owner=" + std::to_string(Kept(st, kFirstReadStep, "owner")) +
+                                          ",victim=" + VictimText(victim1) + "/" + (victim2 == -2 ? std::string("-") : VictimText(victim2)) +
+                                          ",landed=" + std::to_string(Kept(st, kFirstReadStep, "landed"));
+                bool const ok = ran && count == 1 && Kept(st, kFirstReadStep, "immolation") == 1 && Kept(st, kFirstReadStep, "old") == 0 &&
+                                Kept(st, kFirstReadStep, "owner") == 1 && victim1 == 2 && victim2 == 2 && Kept(st, kFirstReadStep, "landed") == 1;
                 std::string const detail =
-                    "the Felguard's Tamed Pet Passive (30147) holds the warlock's mastery times Master Demonologist's 2.3 for the physical school and the "
-                    "magic schools and follows it as the rating comes and goes, at the Felguard's next update; the master keeps the amount it was summoned with";
+                    "Summon Infernal (" + U(kSummonInfernal) + ") makes one Infernal, which holds the 4.3.4 Immolation (" + U(kImmolation) + ") and attacks the "
+                    "target that holds its owner's Bane of Agony (" + U(kBaneOfAgony) + ") rather than the one it landed beside; the master has the "
+                    "effect make one Infernal for each point of its value and the Infernal attack the Camel it lands beside";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
-            static constexpr uint32 kSummonMs = 7000;
-            static constexpr uint32 kReadMs = 1200;
+            static constexpr uint32 kSummonInfernal = 1122;
+            static constexpr uint32 kBaneOfAgony = 980;
+            static constexpr uint32 kInfernalEntry = 89;
+            static constexpr uint32 kImmolation = 19483;        ///< the Infernal's 4.3.4 Immolation, the aura of creature_template_addon 89
+            static constexpr uint32 kOldImmolation = 39007;     ///< the Infernal's 3.3.5 Immolation, the aura of the world's row before DB-W2
+            static constexpr float kCamelGap = 10.0f;           ///< the second Camel's distance from the first, across his front
+            static constexpr float kLandedYards = 8.0f;
+
+            static constexpr uint32 kLandMs = 2000;             ///< the cast's 1.5 s and the Infernal's first update
+            static constexpr uint32 kFirstReadMs = 1500;
+            static constexpr uint32 kSecondReadMs = 500;
             static constexpr uint32 kEndMs = 500;
-            static constexpr uint32 kSummonStep = 0;
+            static constexpr uint32 kLandStep = 0;
             static constexpr uint32 kFirstReadStep = 1;
-            static constexpr uint32 kRaisedReadStep = 2;
-            static constexpr uint32 kLoweredReadStep = 3;
+            static constexpr uint32 kSecondReadStep = 2;
+            static constexpr uint32 kEndStep = 3;
             static constexpr size_t kSteps = 4;
+
+            Geometry::Vector3 m_point;                          ///< the first Camel's point, where the cast is aimed
         };
 
         /**
@@ -473,9 +395,9 @@ namespace Harness
         };
     }
 
-    void RegisterWarlockMasteryScenarios(Runner& r)
+    void RegisterWarlockInfernalScenarios(Runner& r)
     {
-        r.Register(new WarlockMasteryFollows());
+        r.Register(new WarlockInfernal());
         r.Register(new WarlockGuardianMastery());
     }
 }
