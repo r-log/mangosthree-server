@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/mage/Mage.h"
+#include "spells/classes/mage/arcane/OffensiveState.h"
 #include "spells/handlers/AurasHandlers.h"
 #include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"

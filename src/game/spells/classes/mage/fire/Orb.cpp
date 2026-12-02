@@ -25,6 +25,8 @@
 
 #include "combat/HitInheritance.h"
 #include "spells/classes/mage/Mage.h"
+#include "spells/classes/mage/fire/Orb.h"
+#include "spells/classes/mage/fire/FireShared.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/SpellScriptQueries.h"
 #include "ai/CreatureAI.h"

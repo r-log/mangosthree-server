@@ -25,7 +25,7 @@
 
 #include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "spells/classes/mage/Mage.h"
+#include "spells/classes/mage/frost/ColdSnap.h"
 #include "spells/pipeline/Spell.h"
 #include "maps/CellImpl.h"
 #include "maps/GridMap.h"

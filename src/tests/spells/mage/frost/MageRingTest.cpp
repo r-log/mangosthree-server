@@ -35,6 +35,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/mage/Mage.h"
+#include "spells/classes/mage/frost/Ring.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
@@ -48,6 +49,7 @@
 #include "WorldSession.h"
 #include "data/ServerSpellStore.h"
 
+#include <cstddef>
 #include <list>
 
 namespace

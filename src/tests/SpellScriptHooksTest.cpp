@@ -2041,7 +2041,7 @@ TEST(SpellScriptHooks_CopyAuraHolderKeepsTheSourcesPeriodTickTimeAndAmount)
 TEST(SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow)
 {
     // Every row at a hook is a class script's (RegisterClassScripts: the mage's, the haste spells' and the priest's;
-    // MageScriptsTest, LustLockoutTest and PriestScriptsTest name their ids and bodies): at each hook the class scripts
+    // the class tests under spells/ and LustLockoutTest name their ids and bodies): at each hook the class scripts
     // hold as many rows as goldens/spell_handler_keys.txt lists there, and the game's table no other; every key of
     // theirs is a line of the golden and a key of the game's table.
     uint32 const hooks[] =
