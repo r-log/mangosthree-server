@@ -25,6 +25,7 @@
 
 #include "StagedCasterScenario.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <map>
 #include <string>
@@ -35,6 +36,7 @@
  * @file ScenariosPriestShadowyApparition.cpp
  * @brief The Shadow priest's Shadowy Apparition scenario, order 1240: the apparition his summon makes, how many stand,
  * what each does, and what a hit of his apparition does and does not do to him.
+ * Also order 1446: the apparition's hit on a Camel under Polymorph.
  */
 
 namespace Harness
@@ -543,10 +545,245 @@ namespace Harness
             /// How much nearer the Camel an apparition must be at the next read to have walked, in yards.
             static constexpr float kNearerYards = 1.0f;
         };
+
+        /**
+         * S1446 `priest-apparition-keeps-sheep`: Shadowy Apparition's hit does not break a crowd control that damage
+         * breaks. Claim (#904's close comment): the hit beside a Shadow priest leaves a Polymorph on the Camel. The hit
+         * (87532) is cast by the apparition triggered by its visual (87427), so its spell starts no procs
+         * (`SpellTargetList.cpp:376`, prepareDataForTriggerSystem: a spell triggered by an aura starts none), and the
+         * Camel's Polymorph breaks on damage only through the taken-damage proc of its confuse aura
+         * (`UnitAuraProcHandler.cpp:2552`, HandleRemoveByDamageProc). A control shows the sheep breakable: a Smite cast at
+         * the Camel by call, triggered with no aura behind it, takes the Polymorph off. Staged as 1443 (priest-shadow-orb-rate)
+         * stages him (the Shadow primary tree, kSpellPower spell power) with no apparition talent: the summon (87426) is
+         * cast at the Camel by call, as 1240 casts it. Steps, each a wait that acts by call right after it starts:
+         *  1. his Precision and crit aura put on him, 1 plain damage dealt to the Camel (it starts the Camel's combat;
+         *     a polymorphed creature regenerates in combat too, `Creature.cpp:905`, maxHealth/3 each 2000 ms, so its
+         *     health is not judged) and Polymorph (118) put on the Camel as the GM aura command puts it, he its caster,
+         *     for kLongMs; the Camel's health, the holder and the confuse read;
+         *  2. his 87426 cast at the Camel, triggered: the apparitions standing;
+         *  3. to 5. kReadMs apart: the apparitions standing, the Camel's health and its Polymorph; the last read is
+         *     about 12 s after the summon, past the walk of 20 yards (3.8 yd/s in 1240's recorded reads, 5.3 to 5.8 s);
+         *  6. his Smite (585) cast at the Camel, triggered;
+         *  7. kStepMs later: the Camel's Polymorph.
+         *
+         * `apparitionSheep`: `made=<apparitions standing after the cast>,hit=<87532 damage logs on the Camel in the
+         * windows of steps 2 to 5>,sheep=<its Polymorph held at steps 1 to 5, 1 or 0, joined by />,control=<held at
+         * step 7>`. OK when one apparition stood after the cast, exactly one 87532 damage log with damage above 0 hit
+         * the Camel (the hit landed: judged from its log, not the Camel's health, which regenerates), the sheep was
+         * held at every read of steps 1 to 5 and the control's Smite took it off (control=0). Master reads the same.
+         */
+        class PriestApparitionKeepsSheep : public StagedCasterScenario
+        {
+        public:
+            PriestApparitionKeepsSheep()
+                : StagedCasterScenario("priest-apparition-keeps-sheep", 1446, "apparitionSheep", CLASS_PRIEST) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return { { kVeiledShadows, 1 }, { kImprovedPain, 1 }, { kDarkness, 1 }, { kImprovedScream, 1 },
+                         { kImprovedPlague, 1 } };
+            }
+            int32 SpellPower() const override { return kSpellPower; }
+            int32 NonCritAuraPoints() const override { return -kCritAuraPoints; }
+            float TargetDistance() const override { return kCamelYards; }
+            bool TakesDamage() const override { return true; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kStepMs), Wait(kReadMs), Wait(kReadMs), Wait(kReadMs), Wait(kReadMs), Wait(kStepMs),
+                         Wait(kStepMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 63626: 26 fields, fnv 59879582
+{ 63626, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 27 }, { "eff0.EffectSpellClassMask.Flags", 33554432 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 8092: 26 fields, fnv cbaf368b
+{ 8092, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1066225631 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 73510: 72 fields, fnv 22902289
+{ 73510, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1062593364 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 87178 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectBasePoints", 30 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 87178 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 3 }, { "eff2.EffectBasePoints", 3 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectIndex", 2 } } },
+// 87178: 26 fields, fnv 8fb1fed0
+{ 87178, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 308 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 8192 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 77486: 49 fields, fnv 87660cda
+{ 77486, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBonusCoefficient", 1069128090 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 77487 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 145 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 77487: 26 fields, fnv 8e2712b3
+{ 77487, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 95799: 49 fields, fnv c0ad4575
+{ 95799, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 2257297405411328 }, { "eff0.EffectSpellClassMask.Flags2", 72 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBasePoints", 10 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 22 }, { "eff1.EffectSpellClassMask.Flags", 2256197893783552 }, { "eff1.EffectSpellClassMask.Flags2", 72 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 78228: 49 fields, fnv 083618c9
+{ 78228, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 18 }, { "eff0.EffectSpellClassMask.Flags2", 1048576 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 42 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 4398054932480 }, { "eff1.EffectTriggerSpell", 77487 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 86475: 26 fields, fnv d7de8265
+{ 86475, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 318 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 13843: 49 fields, fnv c66a1548
+{ 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 23434: 26 fields, fnv 6bb46cc2
+{ 23434, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 57 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 589: 26 fields, fnv cb49aeac
+{ 589, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectBonusCoefficient", 1042603311 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 116: 72 fields, fnv e7ba11a7
+{ 116, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 11 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 2 }, { "eff1.EffectBasePoints", 17 }, { "eff1.EffectBonusCoefficient", 1064396915 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectDieSides", 3 }, { "eff1.EffectRealPointsPerLevel", 1056964608 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 118 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+// 15311: 49 fields, fnv 85d89a66
+{ 15311, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", -6000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 11 }, { "eff0.EffectSpellClassMask.Flags", 16384 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", -60000 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 11 }, { "eff1.EffectSpellClassMask.Flags", 1099511627776 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 87426: 26 fields, fnv fe72353c
+{ 87426, { { "eff0.present", 1 }, { "eff0.Effect", 28 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 46954 }, { "eff0.EffectMiscValue_1", 3062 }, { "eff0.EffectRadiusIndex_0", 36 }, { "eff0.ImplicitTarget_0", 48 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 87532: 26 fields, fnv 4ad8f7bc
+{ 87532, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1057216266 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 87213: 26 fields, fnv 4d03c850
+{ 87213, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 247 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 87427: 26 fields, fnv fda3f59a
+{ 87427, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 118: 49 fields, fnv ffbe2272
+{ 118, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 56 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 16372 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 585: 26 fields, fnv 47a76d3f
+{ 585, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 12 }, { "eff0.EffectBonusCoefficient", 1062937297 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 5 }, { "eff0.EffectRealPointsPerLevel", 1056964608 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+            {
+                if (atRead || k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (k == 0)
+                {
+                    if (!p->HasAura(kPrecision))
+                    {
+                        p->CastSpell(p, kPrecision, true);
+                    }
+                    int32 points = NonCritAuraPoints();
+                    p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
+                    p->DealDamage(target, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                    PutReadyAura(target, kPolymorph, kLongMs, p);
+                }
+                else if (k == 1)
+                {
+                    p->CastSpell(target, kSummon, true);
+                    reads["made"] = int64(ApparitionsOf(p).size());
+                    m_rec.Note("his " + U(kSummon) + " cast at the Camel by call: " + Shown(reads["made"]) + " standing");
+                }
+                else if (k == 5)
+                {
+                    p->CastSpell(target, kSmite, true);
+                }
+                reads["sheep"] = target->HasAura(kPolymorph) ? 1 : 0;
+                reads["camel"] = int64(target->GetHealth());
+                reads["standing"] = int64(ApparitionsOf(p).size());
+                m_rec.Note("the Camel's " + U(kPolymorph) + (reads["sheep"] ? " held" : " not held") + ", its health " +
+                           Shown(reads["camel"]) + "; " + Shown(reads["standing"]) + " apparitions standing");
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                const int64 made = Kept(st, 1, "made");
+                const int64 before = Kept(st, 0, "camel");
+                const int64 after = Kept(st, 4, "camel");
+                const int64 lost = before >= 0 && after >= 0 ? before - after : -2;
+                const int64 hit = st.targets.empty() ? -2 : HitsOn(st.targets[0]);
+                bool held = true;
+                std::string sheep;
+                for (uint32 k = 0; k <= 4; ++k)
+                {
+                    held = held && Kept(st, k, "sheep") == 1;
+                    sheep += (k ? "/" : "") + Shown(Kept(st, k, "sheep"));
+                }
+                const int64 control = Kept(st, 6, "sheep");
+                const bool ok = made == 1 && hit == 1 && held && control == 0;
+                const std::string value = "made=" + Shown(made) + ",hit=" + Shown(hit) + ",sheep=" + sheep +
+                                          ",control=" + Shown(control);
+                return value + (ok ? "(OK: " : "(BUG: ") + "one apparition from the cast, one " + U(kHit) + " damage log on the Camel " +
+                       "(its health, lost " + Shown(lost) + ", regenerates and is not judged) and it kept its " + U(kPolymorph) + " at every read, while a Smite cast at it by call took the " +
+                       "Polymorph off (control=0))";
+            }
+
+        private:
+            static constexpr uint32 kVeiledShadows = 9046;
+            static constexpr uint32 kImprovedPain = 9036;
+            static constexpr uint32 kDarkness = 9032;
+            static constexpr uint32 kImprovedScream = 9040;
+            static constexpr uint32 kImprovedPlague = 9062;
+            static constexpr uint32 kPrecision = 13843;
+            static constexpr int32 kSpellPower = 2000;
+            static constexpr uint32 kSummon = 87426;
+            static constexpr uint32 kPolymorph = 118;
+            static constexpr uint32 kSmite = 585;
+            static constexpr float kCamelYards = 20.0f;
+            static constexpr int32 kLongMs = 50000;
+            static constexpr uint32 kStepMs = 800;
+            static constexpr uint32 kReadMs = 3000;
+            static constexpr size_t kSteps = 7;
+            static constexpr uint32 kHit = 87532;
+
+            /// His apparitions: the creatures 46954 alive among his guardians.
+            static std::vector<Unit*> ApparitionsOf(Player* p)
+            {
+                std::vector<Unit*> out;
+                p->CallForAllControlledUnits(
+                    [&out](Unit* unit)
+                    {
+                        if (unit->GetEntry() == kApparition && unit->IsAlive())
+                        {
+                            out.push_back(unit);
+                        }
+                    },
+                    CONTROLLED_GUARDIANS);
+                return out;
+            }
+            static constexpr uint32 kApparition = 46954;
+
+            /// The SMSG_SPELLNONMELEEDAMAGELOG packets of the apparition's hit (87532) at `camel` with damage above 0 in
+            /// the windows of steps 1 to 4 (the reads of steps 2 to 5).
+            int64 HitsOn(ObjectGuid camel) const
+            {
+                std::vector<std::string> windows;
+                for (uint32 k = 1; k <= 4; ++k)
+                {
+                    const std::vector<std::string> one = StepWindows(k);
+                    windows.insert(windows.end(), one.begin(), one.end());
+                }
+                int64 hits = 0;
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = 0; i < packets.size(); ++i)
+                {
+                    Trace::SpellDamageLog log;
+                    if (packets[i].opcode == SMSG_SPELLNONMELEEDAMAGELOG && !packets[i].payload.empty() &&
+                        std::find(windows.begin(), windows.end(), packets[i].window) != windows.end() &&
+                        Trace::ReadSpellDamageLog(&packets[i].payload[0], packets[i].payload.size(), log) &&
+                        log.spell == kHit && log.target == camel.GetRawValue() && log.damage > 0)
+                    {
+                        ++hits;
+                    }
+                }
+                return hits;
+            }
+
+            static int64 Kept(St const& st, uint32 k, char const* name)
+            {
+                if (k >= st.seen.size())
+                {
+                    return -2;
+                }
+                std::map<std::string, int64>::const_iterator i = st.seen[k].reads.find(name);
+                return i == st.seen[k].reads.end() ? -2 : i->second;
+            }
+
+            static std::string Shown(int64 value)
+            {
+                return value == -2 ? std::string("unread") : value == -1 ? std::string("none") : std::to_string(value);
+            }
+        };
     }
 
     void RegisterPriestShadowyApparitionScenarios(Runner& r)
     {
         r.Register(new PriestShadowyApparition());
+        r.Register(new PriestApparitionKeepsSheep());
     }
 }

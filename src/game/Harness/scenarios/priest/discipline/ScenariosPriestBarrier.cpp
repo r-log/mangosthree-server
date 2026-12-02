@@ -37,6 +37,7 @@
  * @brief The priest's Power Word: Barrier scenario, order 1212: his barrier at his feet with a friendly Camel inside
  * it, a Camel's hit on him inside it and outside it, Glyph of Power Word: Barrier's healing inside it, and the
  * barrier's end.
+ * Also order 1442: the dome's UNIT_FIELD_FLAGS_2 and the ward beside Divine Guardian.
  */
 
 namespace Harness
@@ -550,10 +551,211 @@ namespace Harness
                 return text;
             }
         };
+
+        /**
+         * S1442 `priest-barrier-dome`: the Power Word: Barrier dome (creature 33248): its UNIT_FIELD_FLAGS_2, and its
+         * ward (81782) beside Divine Guardian (70940). Claims (#953's Discipline live check): the dome fades in with
+         * UnitFlags2 34 on retail (0 here), and the ward and Divine Guardian stand together on one unit. The fade
+         * itself is a look, which the dev client judges; the field is read here. Staged as PriestPowerWordBarrier
+         * (1212): a level 85 human priest, no talents, Barrier learned, a second Camel kFriendYards in front of him.
+         * Steps, kStepMs apart, each a wait whose own read comes right after it acts:
+         *  1. the second Camel given his faction by call; his 62618 at the point where he stands; the barriers beyond
+         *     the first taken away by call before their first update;
+         *  2. the barrier's UNIT_FIELD_FLAGS_2 and its template's; the second Camel's holders of 81782 and 70940; then
+         *     Divine Guardian put on the second Camel as the GM aura command puts it (PutAura, the Camel its caster),
+         *     and both holders read at once;
+         *  3. both holders read again, kStepMs later: the barrier's channel has cast 81782 again by then.
+         *
+         * `barrierDome`: `flags2=<the barrier's field>/<its template's>,ward=<1 when the Camel held 81782 before>,
+         * put=<81782>/<70940 held on the Camel right after the put, 1 or 0>,settled=<81782>/<70940 at step 3>`. OK
+         * when the barrier's field reads 34 (#953: retail's UnitFlags2 for the dome), the Camel held the ward before,
+         * and the ward and Divine Guardian are both held right after the put and at step 3 (put=1/1,settled=1/1).
+         * The code says otherwise: the two spells share SpellIconID 3837 and no pair rule names them, so the generic
+         * equal-icon rule (`SpellMgr.cpp:2722`, IsNoStackSpellDueToSpell, then Unit::RemoveNoStackAurasDueToAuraHolder,
+         * `UnitAura.cpp:1065`) makes the later holder remove the earlier: put=0/1, then the barrier's next 100 ms cast
+         * of 81782 removes Divine Guardian: settled=1/0; and the dome's template carries unit_flags2 0 of the
+         * database. Two parts, judged apart:
+         *  - (a) the dome's field: the OK line stays 34, retail's per #953 (0x2 plus 0x20, "appears instantly"). It
+         *    reads BUG at world 22.16.029 (the template's UnitFlags2 is 0, `Creature.cpp:527` and `:543`, the script
+         *    sets none) and OK once the world database update 22.16.030 (UnitFlags2 = 34 on creature 33248) is
+         *    applied.
+         *  - (b) the ward beside Divine Guardian: BUG expected on head and on master alike. #953 asks the question;
+         *    #942 lists the pair under "Known clashes left" (the barrier's ward and Divine Guardian 70940, icon 3837)
+         *    and calls the equal-icon rule a Wrath heuristic that 4.3.4's data does not follow (the retail answer
+         *    is not proven, #942 holds the engine item).
+         */
+        class PriestBarrierDome : public StagedCasterScenario
+        {
+        public:
+            PriestBarrierDome() : StagedCasterScenario("priest-barrier-dome", 1442, "barrierDome", CLASS_PRIEST) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return std::vector<std::pair<uint32, uint32> >();
+            }
+            std::vector<uint32> Spells() const override { return { kBarrier }; }
+
+            std::vector<std::pair<float, float> > ExtraTargets() const override
+            {
+                return { std::make_pair(kFriendYards - TargetDistance(), 0.0f) };
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kStepMs), Wait(kStepMs), Wait(kStepMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 62618: 26 fields, fnv 95ee16ea
+{ 62618, { { "eff0.present", 1 }, { "eff0.Effect", 28 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 33248 }, { "eff0.EffectMiscValue_1", 3149 }, { "eff0.EffectRadiusIndex_0", 37 }, { "eff0.ImplicitTarget_0", 31 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 81781: 49 fields, fnv d61a9818
+{ 81781, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 23 }, { "eff0.EffectAuraPeriod", 100 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectRadiusIndex_0", 37 }, { "eff0.EffectTriggerSpell", 81782 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 23 }, { "eff1.EffectAuraPeriod", 100 }, { "eff1.EffectBasePoints", 1 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 90785 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 81782: 49 fields, fnv b01c4305
+{ 81782, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 87 }, { "eff0.EffectBasePoints", -25 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectRadiusIndex_0", 37 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 30 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 149 }, { "eff1.EffectBasePoints", 100 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.EffectMiscValue_1", 15 }, { "eff1.EffectRadiusIndex_0", 37 }, { "eff1.ImplicitTarget_0", 22 }, { "eff1.ImplicitTarget_1", 30 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 90785: 26 fields, fnv 588ebf42
+{ 90785, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 118 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectRadiusIndex_0", 37 }, { "eff0.EffectRadiusIndex_1", 37 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 30 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 70940: 26 fields, fnv f35ef77c
+{ 70940, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectAura", 87 }, { "eff0.EffectBasePoints", -20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectRadiusIndex_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 2048 }, { "eff0.ImplicitTarget_0", 56 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*target*/) override
+            {
+                if (atRead || k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                Creature* friendly = st.targets.size() > 1 ? Get(st.targets[1]) : NULL;
+                if (!friendly)
+                {
+                    m_rec.Note("no second Camel");
+                    return;
+                }
+                if (k == 0)
+                {
+                    friendly->setFaction(p->getFaction());
+                    reads["friendly"] = p->IsFriendlyTo(friendly) ? 1 : 0;
+                    SpellEntry const* info = sSpellStore.LookupEntry(kBarrier);
+                    if (!info || !p->HasActiveSpell(kBarrier))
+                    {
+                        m_rec.Note("his spellbook refuses " + U(kBarrier));
+                        return;
+                    }
+                    p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                    SpellCastTargets targets;
+                    targets.setDestination(p->Where().X(), p->Where().Y(), p->Where().Z());
+                    Spell* spell = new Spell(p, info, false, p->GetObjectGuid(), NULL);
+                    spell->m_cast_count = uint8(k + 1);
+                    spell->m_glyphIndex = 0;
+                    spell->SpellStart(&targets, NULL);
+                    const std::vector<Creature*> barriers = Barriers(p);
+                    for (size_t i = 1; i < barriers.size(); ++i)
+                    {
+                        barriers[i]->ForcedDespawn();
+                    }
+                    reads["summoned"] = int64(barriers.size());
+                    m_rec.Note(U(uint32(barriers.size())) + " live " + U(kBarrierCreature) + " right after the cast");
+                }
+                else if (k == 1)
+                {
+                    const std::vector<Creature*> barriers = Barriers(p);
+                    Creature* dome = barriers.empty() ? NULL : barriers.front();
+                    reads["flags2"] = dome ? int64(dome->GetUInt32Value(UNIT_FIELD_FLAGS_2)) : -1;
+                    reads["template"] = dome ? int64(dome->GetCreatureInfo()->UnitFlags2) : -1;
+                    reads["wardBefore"] = friendly->HasAura(kWard) ? 1 : 0;
+                    PutAura(friendly, kDivineGuardian, friendly);
+                    reads["wardPut"] = friendly->HasAura(kWard) ? 1 : 0;
+                    reads["guardianPut"] = friendly->HasAura(kDivineGuardian) ? 1 : 0;
+                    m_rec.Note("the dome's UNIT_FIELD_FLAGS_2 " + std::to_string(reads["flags2"]) + ", its template's " +
+                               std::to_string(reads["template"]) + "; the Camel's ward before " +
+                               std::to_string(reads["wardBefore"]) + ", after the put " + std::to_string(reads["wardPut"]) +
+                               "; Divine Guardian after the put " + std::to_string(reads["guardianPut"]));
+                }
+                else
+                {
+                    reads["ward"] = friendly->HasAura(kWard) ? 1 : 0;
+                    reads["guardian"] = friendly->HasAura(kDivineGuardian) ? 1 : 0;
+                    m_rec.Note("the Camel's ward " + std::to_string(reads["ward"]) + ", Divine Guardian " +
+                               std::to_string(reads["guardian"]));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                const int64 flags2 = Kept(st, 1, "flags2");
+                const int64 templ = Kept(st, 1, "template");
+                const int64 before = Kept(st, 1, "wardBefore");
+                const int64 wardPut = Kept(st, 1, "wardPut");
+                const int64 guardianPut = Kept(st, 1, "guardianPut");
+                const int64 ward = Kept(st, 2, "ward");
+                const int64 guardian = Kept(st, 2, "guardian");
+                const bool ok = Kept(st, 0, "friendly") == 1 && Kept(st, 0, "summoned") >= 1 && flags2 == kRetailFlags2 &&
+                                before == 1 && wardPut == 1 && guardianPut == 1 && ward == 1 && guardian == 1;
+                const std::string value =
+                    "flags2=" + std::to_string(flags2) + "/" + std::to_string(templ) + ",ward=" + std::to_string(before) +
+                    ",put=" + std::to_string(wardPut) + "/" + std::to_string(guardianPut) + ",settled=" +
+                    std::to_string(ward) + "/" + std::to_string(guardian);
+                return value + (ok ? "(OK: " : "(BUG: ") + "wanted flags2=" + std::to_string(kRetailFlags2) +
+                       " (retail's, #953), the ward held before, and " + U(kWard) + " and " + U(kDivineGuardian) +
+                       " held together right after the put and at step 3: put=1/1,settled=1/1)";
+            }
+
+        private:
+            static constexpr uint32 kBarrier = 62618;
+            static constexpr uint32 kBarrierCreature = 33248;
+            static constexpr uint32 kWard = 81782;
+            static constexpr uint32 kDivineGuardian = 70940;
+            static constexpr int64 kRetailFlags2 = 34;
+            static constexpr float kFriendYards = 3.0f;
+            static constexpr float kSearchYards = 30.0f;
+            static constexpr uint32 kStepMs = 1000;
+            static constexpr size_t kSteps = 3;
+
+            static int64 Kept(St const& st, uint32 k, char const* name)
+            {
+                if (k >= st.seen.size())
+                {
+                    return -2;
+                }
+                std::map<std::string, int64>::const_iterator i = st.seen[k].reads.find(name);
+                return i == st.seen[k].reads.end() ? -2 : i->second;
+            }
+
+            /// Every live creature 33248 within kSearchYards of him.
+            static std::vector<Creature*> Barriers(Player* p)
+            {
+                std::vector<Creature*> out;
+                if (!p || !p->IsInWorld())
+                {
+                    return out;
+                }
+                std::list<Creature*> found;
+                MaNGOS::AllCreaturesOfEntryInRangeCheck check(p, kBarrierCreature, kSearchYards);
+                MaNGOS::CreatureListSearcher<MaNGOS::AllCreaturesOfEntryInRangeCheck> searcher(found, check);
+                Cell::VisitGridObjects(p, searcher, kSearchYards);
+                for (Creature* barrier : found)
+                {
+                    if (barrier->IsAlive())
+                    {
+                        out.push_back(barrier);
+                    }
+                }
+                return out;
+            }
+        };
     }
 
     void RegisterPriestBarrierScenarios(Runner& r)
     {
         r.Register(new PriestPowerWordBarrier());
+        r.Register(new PriestBarrierDome());
     }
 }

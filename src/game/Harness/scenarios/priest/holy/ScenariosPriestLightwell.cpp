@@ -37,6 +37,7 @@
  * @brief The Holy priest's Lightwell scenario, order 1230: his Lightwell with Glyph of Lightwell, its charges, the
  * clicks of a friend, the Lightwell Renew each gives with the priest as its caster, the hits that cancel it and those
  * that do not, the ticks of the Renew a lesser hit left, and the Lightwell's end with its last charge.
+ * Also order 1451: a click in combat, a click with the priest dead, and a second Lightwell.
  */
 
 namespace Harness
@@ -108,6 +109,10 @@ namespace Harness
             PriestLightwell() : StagedCasterScenario("priest-lightwell", 1230, "lightwell", CLASS_PRIEST) {}
 
         protected:
+            /// A scenario of another name and order on the same stage (PriestLightwellEdges).
+            PriestLightwell(char const* name, int order, char const* ownCategory)
+                : StagedCasterScenario(name, order, ownCategory, CLASS_PRIEST) {}
+
             std::vector<std::pair<uint32, uint32> > Talents() const override
             {
                 return std::vector<std::pair<uint32, uint32> >();
@@ -348,7 +353,7 @@ namespace Harness
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
-        private:
+        protected:
             static constexpr uint32 kLightwell = 724;
             static constexpr uint32 kLightwellCreature = 31897;
             static constexpr uint32 kCharges = 59907;
@@ -655,10 +660,202 @@ namespace Harness
                 return value == 1 ? std::string("him") : value == kNone ? std::string("none") : std::string("other");
             }
         };
+
+        /**
+         * S1451 `priest-lightwell-edges`: the Lightwell's three open cases. Claims (#890's close comment): a player in
+         * combat clicking the Lightwell outside a dungeon; a Lightwell whose priest has died; a second Lightwell
+         * replacing the first. Staged as PriestLightwell (1230) stages it: a level 85 human priest, Lightwell learned,
+         * Glyph of Lightwell, the friend a second harness player kFriendSide yards to his side, the Camel in front. The
+         * friend's click is the client's CMSG_SPELLCLICK to the spell-click handler; before each click his health is
+         * set to half and his Lightwell Renew (7001) is taken off him by call, so that each click is read alone. Steps:
+         *  1. his Lightwell at his feet; 2. the Lightwells counted, the first kept and any other taken away by call;
+         *  3. the friend put in combat with the Camel (Unit::SetInCombatState) and his click: the Renew and the
+         *     Lightwell's charges after it;
+         *  4. his combat taken off by call (Unit::CombatStop) and his click: the same;
+         *  5. a blow that kills the priest; at once, with him dead, his Renew taken off by call, the friend's click, and
+         *     whether the Lightwell stands;
+         *  6. the priest brought back by the step's read; his Lightwell cooldown taken off by call; a second Lightwell
+         *     cast kSecondYards yards from the first;
+         *  7. the Lightwells counted, the first's state read, and every Lightwell taken away by call.
+         *
+         * `lightwellEdges`: `combat=<the friend's Renew caster after the click: him, other, none>/<the Lightwell's
+         * charges>/<the friend in combat 1 or 0>,control=<caster>/<charges>,dead=<caster>/<charges>/<the Lightwell
+         * stands 1 or 0>/<the priest dead 1 or 0>,second=<live Lightwells>/<the first stands 1 or 0>`. With C the
+         * charges 59907's data and the glyph hold, two parts are pins of the server and one is the claim.
+         *  - The click in combat (a pin): `SpellHandlers.cpp:844-845` returns for a player in combat outside a dungeon
+         *    (the comment there says the client itself refuses the click), so the friend's click in combat gives
+         *    nothing: combat=none/C/1; the control click then gives the Renew and spends one charge (control=him/C-1),
+         *    and the click with the priest dead gives it too and the Lightwell stands (a dead priest is in the world,
+         *    `Lightwell.cpp:46`): dead=him/C-2/1/1. Retail is unknown (#890 only asks): the dev client answers what
+         *    retail does, and stays open (MANUAL: does the 4.3.4 client offer the Lightwell's click in combat outside
+         *    an instance?).
+         *  - The second cast (the claim): OK is second=1/0, one Lightwell with the first gone, from the client data:
+         *    SummonProperties 1141 (spell 724's) has Slot 1, a totem slot where a new summon replaces the old. BUG
+         *    expected: the summon (`SpellEffectSummonLock.cpp:308`, EffectSummonType, properties 1141, to DoSummonWild
+         *    at `:594-628`) ignores the slot, so two Lightwells stand (second=2/1; filed under #945, the summons).
+         *    Normal play cannot reach it: 724's cooldown and its duration are both 180 s.
+         * OK when combat=none/C/1, control=him/C-1, dead=him/C-2/1/1 and second=1/0. BUG expected on head and on master
+         * alike, for the second part.
+         */
+        class PriestLightwellEdges : public PriestLightwell
+        {
+        public:
+            PriestLightwellEdges() : PriestLightwell("priest-lightwell-edges", 1451, "lightwellEdges") {}
+
+        protected:
+            bool Dies() const override { return true; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kStepMs), Wait(kStepMs), Wait(kStepMs), Wait(kStepMs),
+                         Blow(kKillingBlow, SPELL_SCHOOL_MASK_SHADOW, kStepMs), Wait(kStepMs), Wait(kStepMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override { return PriestLightwell::Prints(); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+            {
+                if (atRead || k >= kEdgeSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                Player* ally = sPlayerRegistry.Find(m_friend);
+                if (!ally || !target)
+                {
+                    m_rec.Note("the friend or the Camel was not spawned");
+                    return;
+                }
+                switch (k)
+                {
+                    case kCast:
+                        ReadTheData(reads, p);
+                        p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                        reads["cast"] = CastAtPoint(p, kLightwell, p->Where().X(), p->Where().Y(), p->Where().Z(),
+                                                    uint8(k + 1)) ? 1 : 0;
+                        break;
+                    case kCount:
+                        reads["wells"] = KeepOneWell(p);
+                        break;
+                    case kCombat:
+                        ally->SetInCombatState(true, target);
+                        reads["allyCombat"] = ally->IsInCombat() ? 1 : 0;
+                        ClickOnce(reads, p, ally);
+                        ally->CombatStop();
+                        break;
+                    case kControl:
+                        reads["allyCombat"] = ally->IsInCombat() ? 1 : 0;
+                        ClickOnce(reads, p, ally);
+                        break;
+                    case kDeath:
+                    {
+                        reads["priestDead"] = p->IsAlive() ? 0 : 1;
+                        ClickOnce(reads, p, ally);
+                        Creature* well = Well(p);
+                        reads["stands"] = well && well->IsAlive() ? 1 : 0;
+                        m_rec.Note(std::string("the priest ") + (reads["priestDead"] ? "dead" : "alive") + "; the Lightwell " +
+                                   (reads["stands"] ? "stands" : "is gone"));
+                        break;
+                    }
+                    case kSecond:
+                        p->RemoveSpellCooldown(kLightwell, true);
+                        p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                        reads["cast"] = CastAtPoint(p, kLightwell, p->Where().X(), p->Where().Y() - kSecondYards,
+                                                    p->Where().Z(), uint8(k + 1)) ? 1 : 0;
+                        break;
+                    default:
+                    {
+                        const std::vector<Creature*> wells = Wells(p);
+                        Creature* first = m_well.IsEmpty() ? NULL : Get(m_well);
+                        reads["wells"] = int64(wells.size());
+                        reads["firstStands"] = first && first->IsAlive() ? 1 : 0;
+                        m_rec.Note(U(uint32(wells.size())) + " live " + U(kLightwellCreature) + "; the first " +
+                                   (reads["firstStands"] ? "stands" : "is gone") + "; every one taken away by call");
+                        for (Creature* well : wells)
+                        {
+                            well->ForcedDespawn();
+                        }
+                        break;
+                    }
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kEdgeSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kEdgeSteps)) + " wanted)";
+                }
+                const int64 chargesData = Kept(st, kCast, "chargesData");
+                const int64 glyphData = Kept(st, kCast, "glyphData");
+                const int64 total = chargesData >= 0 && glyphData >= 0 ? chargesData + glyphData : kUnread;
+                const int64 combatRenew = Kept(st, kCombat, "renew");
+                const int64 combatCharges = Kept(st, kCombat, "charges");
+                const int64 controlRenew = Kept(st, kControl, "renew");
+                const int64 controlCharges = Kept(st, kControl, "charges");
+                const int64 deadRenew = Kept(st, kDeath, "renew");
+                const int64 deadCharges = Kept(st, kDeath, "charges");
+                const int64 stands = Kept(st, kDeath, "stands");
+                const int64 dead = Kept(st, kDeath, "priestDead");
+                const int64 wells = Kept(st, kEnd, "wells");
+                const int64 first = Kept(st, kEnd, "firstStands");
+                const bool ok = !m_friend.IsEmpty() && Kept(st, kCast, "cast") == 1 && total > 0 &&
+                                Kept(st, kCount, "wells") == 1 && Kept(st, kCombat, "allyCombat") == 1 &&
+                                combatRenew == kNone && combatCharges == total && controlRenew == 1 &&
+                                controlCharges == total - 1 && deadRenew == 1 && deadCharges == total - 2 && stands == 1 &&
+                                dead == 1 && wells == 1 && first == 0;
+                const std::string value =
+                    "combat=" + CasterText(combatRenew) + "/" + Shown(combatCharges) + "/" + Shown(Kept(st, kCombat, "allyCombat")) +
+                    ",control=" + CasterText(controlRenew) + "/" + Shown(controlCharges) + ",dead=" + CasterText(deadRenew) + "/" +
+                    Shown(deadCharges) + "/" + Shown(stands) + "/" + Shown(dead) + ",second=" + Shown(wells) + "/" + Shown(first);
+                return value + (ok ? "(OK: " : "(BUG: ") + "with " + Shown(total) + " charges: the friend's click in combat " +
+                       "refused (none/" + Shown(total) + ", the server's own answer), the control then him/" + Shown(total - 1) +
+                       ", the click with the priest dead him/" + Shown(total - 2) + " with the Lightwell standing, and the " +
+                       "second cast leaving one Lightwell with the first gone (1/0, SummonProperties 1141 Slot 1))";
+            }
+
+        private:
+            static constexpr uint32 kCast = 0;
+            static constexpr uint32 kCount = 1;
+            static constexpr uint32 kCombat = 2;
+            static constexpr uint32 kControl = 3;
+            static constexpr uint32 kDeath = 4;
+            static constexpr uint32 kSecond = 5;
+            static constexpr uint32 kEnd = 6;
+            static constexpr size_t kEdgeSteps = 7;
+            static constexpr uint32 kKillingBlow = 2000000000u;
+            static constexpr float kSecondYards = 6.0f;
+
+            /// The friend's click as the client sends it (CMSG_SPELLCLICK) with his health set to half and his Lightwell
+            /// Renew taken off him first, his combat left as it is; kept: the Renew's caster (`renew`) and the
+            /// Lightwell's charges (`charges`).
+            void ClickOnce(std::map<std::string, int64>& reads, Player* p, Player* ally)
+            {
+                Creature* well = Well(p);
+                ally->RemoveAurasDueToSpell(kRenew);
+                ally->SetHealth(ally->GetMaxHealth() / 2);
+                if (!well)
+                {
+                    m_rec.Note("no Lightwell to click");
+                    reads["charges"] = kNone;
+                    reads["renew"] = RenewCaster(p, ally);
+                    return;
+                }
+                WorldPacket packet(CMSG_SPELLCLICK, 8);
+                packet << well->GetObjectGuid();
+                SpellHandlers::HandleSpellClick(*SessionOf(*ally), packet);
+                reads["charges"] = WellCharges(Well(p));
+                reads["renew"] = RenewCaster(p, ally);
+                m_rec.Note(std::string("the friend ") + (ally->IsInCombat() ? "in" : "not in") + " combat clicks: the Lightwell's " +
+                           "charges " + Shown(reads["charges"]) + ", his " + U(kRenew) + " " + HolderOf(ally, kRenew) + ", its caster " +
+                           CasterText(reads["renew"]));
+            }
+        };
     }
 
     void RegisterPriestLightwellScenarios(Runner& r)
     {
         r.Register(new PriestLightwell());
+        r.Register(new PriestLightwellEdges());
     }
 }

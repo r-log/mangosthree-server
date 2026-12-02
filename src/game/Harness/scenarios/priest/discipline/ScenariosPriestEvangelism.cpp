@@ -24,6 +24,7 @@
  */
 
 #include "StagedCasterScenario.h"
+#include "scenarios/priest/PriestScenarioHelpers.h"
 
 #include <algorithm>
 #include <cmath>
@@ -43,10 +44,13 @@
  * cast of his Mind Flay gives him a stack of Dark Evangelism, its ticks give none; Archangel consumes the stacks into
  * Dark Archangel and mana and puts its 90 seconds on him; and a hit of his Smite takes the Dark stacks off him for a
  * stack of Evangelism.
+ * Also order 1440: a dispel that takes Evangelism's marker alone, and Archangel refused until the next stack.
  */
 
 namespace Harness
 {
+    using namespace PriestScenarios;
+
     namespace
     {
         /**
@@ -796,11 +800,151 @@ namespace Harness
                            ", taken off by call: " + (seen.reads["cdAfter"] ? "still on" : "gone"));
             }
         };
+
+        /**
+         * S1440 `priest-evangelism-dispel`: a dispel takes Evangelism's marker (87154) alone, and Archangel (87151,
+         * which asks the marker of its caster: CasterAuraSpell 87154, `SpellChecks.cpp:170`) is refused until the next
+         * stack puts it back. Claim: #953's Discipline live check, "can a dispel take Evangelism's marker 87154 alone?".
+         * Staged as PriestEvangelism (1205): Improved Power Word: Shield 2 first, Evangelism 2, Archangel and Smite
+         * learned, his spell crit at -kCritAuraPoints. Steps:
+         *  1. Smite: one stack of 81661 and the marker; at its read the marker is dispelled by call
+         *     (Unit::RemoveAuraHolderDueToSpellByDispel, the call Dispel Magic's effect makes for the holder it picks);
+         *  2. Archangel with the stack held and no marker: refused;
+         *  3. Smite: the second stack, and the marker is cast again by the proc;
+         *  4. Archangel: cast, the stacks consumed.
+         *
+         * `evangelismDispel`: `data=<87154's dispel type>/<1 when an enemy's Dispel Magic could pick it>/<81661's dispel type>,before=<stacks>
+         * /<marker>,dispelled=<stacks>/<marker>,refused=<result of step 2's SMSG_CAST_FAILED of 87151>,again=<stacks>
+         * /<marker>,archangel=<result of step 4's SMSG_CAST_FAILED; none>/<87152 cast 1 or 0>`. OK when the marker is
+         * a magic dispel type and not SPELL_ATTR_NEGATIVE (the rule `SpellEffectSkillEnchantPet.cpp:97` EffectDispel
+         * filters an enemy's dispel by) and the stack 81661 has no dispel type (0, so the marker is alone by the data: the
+         * by-call dispel is the setup, not the proof), before is 1/1, dispelled is 1/0 (the dispel took the marker alone), step 2 is
+         * refused with CASTER_AURASTATE, again is 2/1, and step 4 raised no refusal and cast 87152. Master reads the
+         * same (this wave changes no engine code).
+         */
+        class PriestEvangelismDispel : public StagedCasterScenario
+        {
+        public:
+            PriestEvangelismDispel() : StagedCasterScenario("priest-evangelism-dispel", 1440, "evangelismDispel", CLASS_PRIEST) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return { { PriestScenarios::kImprovedShieldTalent, PriestScenarios::kImprovedShieldRankIndex } };
+            }
+            std::vector<uint32> Spells() const override { return { kEvangelismRank2, kArchangel, kSmite }; }
+            int32 NonCritAuraPoints() const override { return -kCritAuraPoints; }
+
+            std::vector<Step> Steps() const override
+            {
+                Step refused = AuraCast(kArchangel, 0);
+                refused.refusal = true;
+                return { Cast(kSmite, false), refused, Cast(kSmite, false), AuraCast(kArchangel, 0) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 14768: 49 fields, fnv ffd3938f
+{ 14768, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 8 }, { "eff0.EffectSpellClassMask.Flags", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 30 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 77484: 49 fields, fnv cac7b251
+{ 77484, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBonusCoefficient", 1075838976 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.EffectSpellClassMask.Flags", 33554432 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 250 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 81662: 26 fields, fnv 7ee2c8e9
+{ 81662, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.EffectSpellClassMask.Flags", 422212465066112 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 81661: 72 fields, fnv 61722e99
+{ 81661, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 140737489404032 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBasePoints", -6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 14 }, { "eff1.EffectSpellClassMask.Flags", 36028797020012672 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 108 }, { "eff2.EffectBasePoints", 4 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 22 }, { "eff2.EffectSpellClassMask.Flags", 1048576 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 87154: 26 fields, fnv 0d0f7f9c
+{ 87154, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 87151: 72 fields, fnv c771287c
+{ 87151, { { "eff0.present", 1 }, { "eff0.Effect", 77 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.EffectBasePoints", 30 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.EffectBasePoints", 90 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectIndex", 2 } } },
+// 81700: 26 fields, fnv 0873944e
+{ 81700, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 136 }, { "eff0.EffectBasePoints", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 126 }, { "eff0.EffectMiscValue_1", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 87152: 26 fields, fnv 973fb95b
+{ 87152, { { "eff0.present", 1 }, { "eff0.Effect", 137 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 585: 26 fields, fnv 47a76d3f
+{ 585, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 12 }, { "eff0.EffectBonusCoefficient", 1062937297 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 5 }, { "eff0.EffectRealPointsPerLevel", 1056964608 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 23434: 26 fields, fnv 6bb46cc2
+{ 23434, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 57 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+            {
+                if (!atRead)
+                {
+                    return;
+                }
+                Seen& seen = st.seen[k];
+                SpellAuraHolder* stack = p->GetSpellAuraHolder(kStack, p->GetObjectGuid());
+                seen.reads["stacks"] = stack ? int64(stack->GetStackAmount()) : 0;
+                seen.reads["marker"] = p->HasAura(kMarker) ? 1 : 0;
+                if (k == 0)
+                {
+                    SpellEntry const* marker = sSpellStore.LookupEntry(kMarker);
+                    seen.reads["dispelType"] = marker ? int64(marker->GetDispel()) : -1;
+                    SpellEntry const* stackInfo = sSpellStore.LookupEntry(kStack);
+                    seen.reads["stackDispelType"] = stackInfo ? int64(stackInfo->GetDispel()) : -1;
+                    seen.reads["dispellable"] = marker && marker->GetDispel() == DISPEL_MAGIC &&
+                                                !marker->HasAttribute(SPELL_ATTR_NEGATIVE) ? 1 : 0;
+                    p->RemoveAuraHolderDueToSpellByDispel(kMarker, 1, p->GetObjectGuid(), target);
+                    stack = p->GetSpellAuraHolder(kStack, p->GetObjectGuid());
+                    seen.reads["stacksAfter"] = stack ? int64(stack->GetStackAmount()) : 0;
+                    seen.reads["markerAfter"] = p->HasAura(kMarker) ? 1 : 0;
+                }
+                m_rec.Note("his " + U(kStack) + " " + std::to_string(seen.reads["stacks"]) + " stack(s), the marker " +
+                           (seen.reads["marker"] ? "held" : "not held") +
+                           (k == 0 ? "; dispelled by call: " + std::to_string(seen.reads["stacksAfter"]) +
+                                         " stack(s), the marker " + (seen.reads["markerAfter"] ? "held" : "not held")
+                                   : std::string()));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                const int64 type = PriestScenarios::KeptOf(st, 0, "dispelType");
+                const int64 dispellable = PriestScenarios::KeptOf(st, 0, "dispellable");
+                const int64 stackType = PriestScenarios::KeptOf(st, 0, "stackDispelType");
+                const int64 beforeStacks = PriestScenarios::KeptOf(st, 0, "stacks");
+                const int64 beforeMarker = PriestScenarios::KeptOf(st, 0, "marker");
+                const int64 afterStacks = PriestScenarios::KeptOf(st, 0, "stacksAfter");
+                const int64 afterMarker = PriestScenarios::KeptOf(st, 0, "markerAfter");
+                const int32 refused = CastFailedResult(1, kArchangel);
+                const int64 againStacks = PriestScenarios::KeptOf(st, 2, "stacks");
+                const int64 againMarker = PriestScenarios::KeptOf(st, 2, "marker");
+                const int32 last = CastFailedResult(3, kArchangel);
+                const bool energized = Triggered(st.seen[3], kMana);
+                const bool ok = dispellable == 1 && stackType == 0 && beforeStacks == 1 && beforeMarker == 1 && afterStacks == 1 &&
+                                afterMarker == 0 && refused == int32(SPELL_FAILED_CASTER_AURASTATE) &&
+                                againStacks == 2 && againMarker == 1 && last < 0 && energized;
+                const std::string value =
+                    "data=" + std::to_string(type) + "/" + std::to_string(dispellable) + "/" + std::to_string(stackType) + ",before=" +
+                    std::to_string(beforeStacks) + "/" + std::to_string(beforeMarker) + ",dispelled=" +
+                    std::to_string(afterStacks) + "/" + std::to_string(afterMarker) + ",refused=" +
+                    CastResultName(refused) + ",again=" + std::to_string(againStacks) + "/" +
+                    std::to_string(againMarker) + ",archangel=" + CastResultName(last) + "/" + (energized ? "1" : "0");
+                return value + (ok ? "(OK: " : "(BUG: ") + "wanted data=1/1/0,before=1/1,dispelled=1/0,refused=" +
+                       CastResultName(SPELL_FAILED_CASTER_AURASTATE) + ",again=2/1,archangel=none/1: the dispel takes " +
+                       U(kMarker) + " alone, Archangel is refused until the next stack puts it back)";
+            }
+
+        private:
+            static constexpr uint32 kEvangelismRank2 = 81662;
+            static constexpr uint32 kStack = 81661;
+            static constexpr uint32 kMarker = 87154;
+            static constexpr uint32 kArchangel = 87151;
+            static constexpr uint32 kMana = 87152;
+            static constexpr uint32 kSmite = 585;
+            static constexpr size_t kSteps = 4;
+        };
     }
 
     void RegisterPriestEvangelismScenarios(Runner& r)
     {
         r.Register(new PriestEvangelism());
         r.Register(new PriestDarkEvangelism());
+        r.Register(new PriestEvangelismDispel());
     }
 }
