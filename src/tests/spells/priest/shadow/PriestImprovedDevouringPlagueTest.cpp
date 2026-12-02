@@ -23,15 +23,11 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of priest/shadow/ImprovedDevouringPlague.cpp and Shadowform.cpp: the rows the two files register, in the game's
-/// table too; the instant hit of Improved Devouring Plague for each rank and each tick count, and the ticks a plague has
-/// left, which its time left and its hasted period give; the exits of the plague's proc row that cast nothing (another
-/// effect, no unit hit, no plague of the priest's on it); the look Shadowform shows by glyph and the two Shadowform rows'
-/// calls that cast and remove nothing. The scripts run on bare Creatures (update fields allocated; no map, template or
-/// AI). The casts (the hit at the target, the look at the priest) and the removal of the looks need a map: scenarios 1245
-/// and 1247 record them in play, and 1246 records Mind Sear's target. The tables' rows (Spells::DamageTakesNoDoneBonus,
-/// the triggered cast that starts procs, the pair of the look) are SpellTablesTest's, and AuraHandle::Period is
-/// SpellScriptHooksTest's.
+/// Tests of priest/shadow/ImprovedDevouringPlague.cpp: the rows it registers, with Shadowform's, in the game's table
+/// too; the instant hit of Improved Devouring Plague for each rank and each tick count, and the ticks a plague has
+/// left, which its time left and its hasted period give; and the exits of the plague's proc row that cast nothing
+/// (another effect, no unit hit, no plague of the priest's on it). The scripts run on bare Creatures (update fields
+/// allocated; no map, template or AI). The cast of the hit needs a map: scenario 1245 records it in play.
 
 #include "TestHarness.h"
 #include "spells/classes/priest/shadow/ImprovedDevouringPlague.h"
@@ -41,12 +37,12 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellCooldownMgr.h"
-#include "Creature.h"
-#include "DBCStores.h"
 #include "DBCStructure.h"
+#include "spells/priest/PriestTestHelpers.h"
 
 #include <cstddef>
-#include <cstdint>
+
+using namespace PriestTests;
 
 namespace
 {
@@ -54,70 +50,6 @@ namespace
     uint32 const IMPROVED_DEVOURING_PLAGUE_RANK_2 = 63626;
     uint32 const IMPROVED_DEVOURING_PLAGUE_HIT = 63675;
     uint32 const DEVOURING_PLAGUE = 2944;
-    uint32 const SHADOWFORM = 15473;
-    uint32 const SHADOWFORM_LOOK = 107903;
-    uint32 const SHADOWFORM_GLYPHED_LOOK = 107904;
-    uint32 const GLYPH_OF_SHADOW = 107906;
-
-    /// The flags of a successful negative spell hit, which the talent's proc row names.
-    uint32 const DEALT_HIT = PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT;
-
-    // A creature with its update fields allocated and no world, map, template or AI.
-    class BareCreature : public Creature
-    {
-        public:
-            BareCreature()
-            {
-                _InitValues();
-            }
-
-            // The holders HoldAura put in the map and the engine did not remove are the test's own, and leave the
-            // map first.
-            ~BareCreature()
-            {
-                m_auras.Holders().clear();
-                delete[] m_uint32Values;
-                m_uint32Values = NULL;
-            }
-
-            // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
-            void HoldAura(uint32 spellId, SpellAuraHolder& holder)
-            {
-                m_auras.AddHolder(spellId, &holder);
-            }
-    };
-
-    struct SpellRowStorage
-    {
-        alignas(SpellEntry) unsigned char bytes[sizeof(SpellEntry)];
-    };
-
-    struct HolderStorage
-    {
-        alignas(SpellAuraHolder) unsigned char bytes[sizeof(SpellAuraHolder)];
-    };
-
-    // A Spell.dbc row with only its id, every other field 0; it is not in the spell store.
-    SpellEntry& SpellRow(SpellRowStorage& storage, uint32 spellId)
-    {
-        for (unsigned char& byte : storage.bytes)
-        {
-            byte = 0;
-        }
-        SpellEntry* row = reinterpret_cast<SpellEntry*>(storage.bytes);
-        row->ID = spellId;
-        return *row;
-    }
-
-    // A holder's storage without its constructor, every byte 0: it has no aura and only stands in the contexts.
-    SpellAuraHolder& EmptyHolder(HolderStorage& storage)
-    {
-        for (unsigned char& byte : storage.bytes)
-        {
-            byte = 0;
-        }
-        return *reinterpret_cast<SpellAuraHolder*>(storage.bytes);
-    }
 }
 
 TEST(PriestShadowSpells_TheTwoFilesHoldTheirRowsInTheGame)
@@ -264,41 +196,4 @@ TEST(PriestShadowSpells_TheProcCastsNothingForAnotherEffectOrWithoutAUnitOrThePl
     // Nothing reached either unit.
     CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(0));
     CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(0));
-}
-
-TEST(PriestShadowSpells_ShadowformShowsTheGlyphedLookOnlyToAPriestWhoHoldsTheGlyph)
-{
-    CHECK_EQ(Priest::ShadowformLook(false), SHADOWFORM_LOOK);
-    CHECK_EQ(Priest::ShadowformLook(true), SHADOWFORM_GLYPHED_LOOK);
-    CHECK(Priest::ShadowformLook(false) != Priest::ShadowformLook(true));
-
-    // The two looks are the client's: 107903 for the form, 107904 for the glyphed one.
-    CHECK_EQ(SHADOWFORM_LOOK, uint32(107903));
-    CHECK_EQ(SHADOWFORM_GLYPHED_LOOK, uint32(107904));
-}
-
-TEST(PriestShadowSpells_TheFormsRowsCastAndRemoveNothingAtTheCallsThatAreNotTheirs)
-{
-    SpellHandlerRegistry registry;
-    Priest::RegisterShadowform(registry);
-    BareCreature priest;
-    SpellRowStorage row;
-    HolderStorage storage;
-    SpellAuraHolder& holder = EmptyHolder(storage);
-    SpellEntry const& form = SpellRow(row, SHADOWFORM);
-
-    // The aura-apply row at the call before the holder is added casts no look: the holder is not on the priest yet.
-    AuraApplyContext before(priest, &priest, form, AuraHandle(holder), false);
-    CHECK(registry.Dispatch<AuraApplyHook>(SHADOWFORM, before).IsContinue());
-    CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(0));
-
-    // The aura-remove row on a priest who holds neither look takes nothing off him and leaves his other holders: it
-    // removes by the looks' ids only.
-    HolderStorage otherStorage;
-    SpellAuraHolder& other = EmptyHolder(otherStorage);
-    priest.HoldAura(GLYPH_OF_SHADOW, other);
-    AuraRemoveContext removal(priest, &priest, form, AuraHandle(holder), AURA_REMOVE_BY_DEFAULT);
-    CHECK(registry.Dispatch<AuraRemoveHook>(SHADOWFORM, removal).IsContinue());
-    CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(1));
-    CHECK(priest.HasAura(GLYPH_OF_SHADOW));
 }

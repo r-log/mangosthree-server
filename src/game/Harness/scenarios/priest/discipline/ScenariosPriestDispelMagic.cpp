@@ -31,10 +31,10 @@
 #include <vector>
 
 /**
- * @file ScenariosPriestDispel.cpp
- * @brief The priest's dispel scenario, order 1210: his Dispel Magic, with Glyph of Dispel Magic on him, at a Camel
- * with a magic buff, at himself with a magic debuff and with none, and at another priest with a magic debuff, with
- * Absolution on him and without it.
+ * @file ScenariosPriestDispelMagic.cpp
+ * @brief The priest's Dispel Magic scenario, order 1210: his Dispel Magic, with Glyph of Dispel Magic on him, at a
+ * Camel with a magic buff, at himself with a magic debuff and with none, and at another priest with a magic debuff,
+ * with Absolution on him and without it.
  */
 
 namespace Harness
@@ -411,7 +411,7 @@ namespace Harness
         };
     }
 
-    void RegisterPriestDispelScenarios(Runner& r)
+    void RegisterPriestDispelMagicScenarios(Runner& r)
     {
         r.Register(new PriestDispelMagic());
     }

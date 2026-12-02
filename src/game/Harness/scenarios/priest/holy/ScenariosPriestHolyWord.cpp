@@ -25,6 +25,7 @@
 
 #include "StagedCasterScenario.h"
 #include "DynamicObject.h"
+#include "scenarios/priest/PriestScenarioHelpers.h"
 
 #include <cstdio>
 #include <iterator>
@@ -34,16 +35,159 @@
 #include <vector>
 
 /**
- * @file ScenariosPriestHolyWords.cpp
- * @brief The Holy priest's Holy Word scenario, order 1229: Holy Word: Sanctuary's heal at its area every two seconds
- * and the Echo of Light after each, one Sanctuary at a time, Holy Word: Serenity's heal and crit aura, and the two
- * refusals of a Word cast outside its state or without Revelations.
+ * @file ScenariosPriestHolyWord.cpp
+ * @brief The Holy priest's Holy Word scenarios, orders 1221 and 1229: Holy Word: Serenity's crit aura raises the crit
+ * chance of his own heals on its holder and of nothing else; Holy Word: Sanctuary's heal at its area every two
+ * seconds and the Echo of Light after each, one Sanctuary at a time, Holy Word: Serenity's heal and crit aura, and
+ * the two refusals of a Word cast outside its state or without Revelations.
  */
 
 namespace Harness
 {
+    using namespace PriestScenarios;
+
     namespace
     {
+        /**
+         * S1221 `priest-crit-for-caster`: Holy Word: Serenity's crit aura (88684's effect 1,
+         * SPELL_AURA_MOD_CRIT_FROM_CASTER, its effect 1 value 25 in the client's data) raises the crit chance of the
+         * heals its caster casts at its holder whose class mask fits its own, and nothing else.
+         * Staged: a level 85 human priest (StagedCasterScenario with CLASS_PRIEST) with Improved Power Word: Shield 2
+         * (talent 10736, rank index 1, spell 14768) as his first talent, which makes Discipline his primary tree; the
+         * Camel ten yards in front of him; after the stage a second harness player, a human priest taken to level 85,
+         * kOtherSide yards to his side. Steps, each a wait read right after it acts:
+         *  1. no aura on the Camel;
+         *  2. 88684's aura put on the Camel as the GM aura command puts it (its effect 1 alone, effect 0 being a heal),
+         *     with him as its caster, and taken off after the reads;
+         *  3. the same with the other priest as its caster.
+         * Each crit read is the crit chance Unit::IsSpellCrit computes for his spell at the Camel, a heal for Flash
+         * Heal (2061) and a direct hit for Smite (585), above his crit sheet for its school, in whole percent: the
+         * least b at which kCritRolls rolls with the sheet set to -b by call never crit, the sheet put back after.
+         *
+         * `critFromCaster`: `crit=<Flash Heal at step 2>/<Smite at step 2>/<Flash Heal at step 3>,base=<Flash Heal at
+         * step 1>`. OK at crit=V/0/0,base=0 with V = 88684's effect 1 value, positive.
+         */
+        class PriestCritFromCaster : public StagedCasterScenario
+        {
+        public:
+            PriestCritFromCaster()
+                : StagedCasterScenario("priest-crit-for-caster", 1221, "critFromCaster", CLASS_PRIEST) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return { { kImprovedShieldTalent, kImprovedShieldRankIndex } };
+            }
+
+            void AfterStage(Player& /*p*/) override
+            {
+                m_other = ObjectGuid();
+                const float y = P0.y + kOtherSide;
+                if (Player* other = SpawnPlayer(P0.x, y, Ground(P0.x, y, P0.z), PlayerFacing(), CLASS_PRIEST))
+                {
+                    m_other = other->GetObjectGuid();
+                    other->SetLevel(kOtherLevel);
+                    other->InitStatsForLevel(true);
+                }
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kStepMs), Wait(kStepMs), Wait(kStepMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+                    // 14768: 49 fields, fnv ffd3938f
+                    { 14768, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 8 }, { "eff0.EffectSpellClassMask.Flags", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 30 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 77484: 49 fields, fnv cac7b251
+                    { 77484, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBonusCoefficient", 1075838976 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.EffectSpellClassMask.Flags", 33554432 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 250 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 88684: 49 fields, fnv 955f0e19
+                    { 88684, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1056494846 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 308 }, { "eff1.EffectBasePoints", 25 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 17582530048 }, { "eff1.EffectSpellClassMask.Flags2", 4 }, { "eff1.ImplicitTarget_0", 21 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 2061: 26 fields, fnv b42e3764
+                    { 2061, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectBonusCoefficient", 1060739482 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 3 }, { "eff0.EffectRealPointsPerLevel", 1072902963 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 585: 26 fields, fnv 47a76d3f
+                    { 585, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 12 }, { "eff0.EffectBonusCoefficient", 1062937297 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 5 }, { "eff0.EffectRealPointsPerLevel", 1056964608 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+            {
+                if (atRead || k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                Player* other = m_other ? sPlayerRegistry.Find(m_other) : NULL;
+                std::string note = "his holy crit sheet " +
+                                   std::to_string(p->GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_HOLY));
+                switch (k)
+                {
+                    case 0:
+                        reads["flash"] = CritBonusOf(p, target, kFlashHeal, HEAL);
+                        note += "; no aura on the Camel: Flash Heal +" + Shown(reads["flash"]);
+                        break;
+                    case 1:
+                        PutAura(target, kSerenity, p);
+                        reads["flash"] = CritBonusOf(p, target, kFlashHeal, HEAL);
+                        reads["smite"] = CritBonusOf(p, target, kSmite, SPELL_DIRECT_DAMAGE);
+                        reads["value"] = DataValueOf(kSerenity, EFFECT_INDEX_1);
+                        note += "; his " + U(kSerenity) + " on the Camel (" + HolderOf(target, kSerenity) +
+                                "): Flash Heal +" + Shown(reads["flash"]) + ", Smite +" + Shown(reads["smite"]);
+                        target->RemoveAurasDueToSpell(kSerenity);
+                        break;
+                    default:
+                        if (other)
+                        {
+                            PutAura(target, kSerenity, other);
+                        }
+                        reads["otherHeld"] =
+                            other && target->GetSpellAuraHolder(kSerenity, other->GetObjectGuid()) ? 1 : 0;
+                        reads["flash"] = CritBonusOf(p, target, kFlashHeal, HEAL);
+                        note += "; the other priest's " + U(kSerenity) + " on the Camel (" +
+                                HolderOf(target, kSerenity) + "): Flash Heal +" + Shown(reads["flash"]);
+                        target->RemoveAurasDueToSpell(kSerenity);
+                        break;
+                }
+                m_rec.Note(note);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                const int64 value = KeptOf(st, 1, "value");
+                const int64 own = KeptOf(st, 1, "flash");
+                const int64 smite = KeptOf(st, 1, "smite");
+                const int64 others = KeptOf(st, 2, "flash");
+                const int64 otherHeld = KeptOf(st, 2, "otherHeld");
+                const int64 base = KeptOf(st, 0, "flash");
+                const bool ok = value > 0 && own == value && smite == 0 && otherHeld == 1 && others == 0 && base == 0;
+                const std::string line = "crit=" + Shown(own) + "/" + Shown(smite) + "/" + Shown(others) + ",base=" +
+                                         Shown(base);
+                const std::string detail =
+                    "wanted his Flash Heal's crit chance at the Camel raised by " + Shown(value) + " (" + U(kSerenity) +
+                    "'s effect 1 value) with his " + U(kSerenity) + " on it, his Smite's by nothing, his Flash " +
+                    "Heal's by nothing with the other priest's (held: " + Shown(otherHeld) +
+                    "), and by nothing with none";
+                return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kSerenity = 88684;
+            static constexpr uint32 kFlashHeal = 2061;
+            static constexpr uint32 kSmite = 585;
+            static constexpr uint32 kOtherLevel = 85;
+            static constexpr float kOtherSide = 4.0f;
+            static constexpr uint32 kStepMs = 1000;
+            static constexpr size_t kSteps = 3;
+
+            ObjectGuid m_other;                 ///< the other priest, spawned after the stage
+        };
+
         /**
          * S1229 `priest-holy-words`: Holy Word: Sanctuary (88685) cast at a point makes a dynamic object there that
          * stands for the spell's duration (18 s) and puts its caster aura on him: a dummy tick every two seconds
@@ -675,8 +819,9 @@ namespace Harness
         };
     }
 
-    void RegisterPriestHolyWordsScenarios(Runner& r)
+    void RegisterPriestHolyWordScenarios(Runner& r)
     {
+        r.Register(new PriestCritFromCaster());
         r.Register(new PriestHolyWords());
     }
 }

@@ -33,10 +33,10 @@
 #include <vector>
 
 /**
- * @file ScenariosPriestChannel.cpp
- * @brief The priest's channel object scenario, order 1206: while his Penance at himself channels, his channel object
- * is himself; while his Penance at the Camel channels, it is the Camel; each channel's end clears it, and each
- * channel's bolts land on the channel's unit.
+ * @file ScenariosPriestPenance.cpp
+ * @brief The priest's Penance scenario, order 1206: while his Penance at himself channels, his channel object is
+ * himself; while his Penance at the Camel channels, it is the Camel; each channel's end clears it, and each channel's
+ * bolts land on the channel's unit.
  */
 
 namespace Harness
@@ -260,7 +260,7 @@ namespace Harness
         };
     }
 
-    void RegisterPriestChannelScenarios(Runner& r)
+    void RegisterPriestPenanceScenarios(Runner& r)
     {
         r.Register(new PriestPenanceSelfChannel());
     }
