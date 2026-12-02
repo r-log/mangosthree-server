@@ -57,13 +57,27 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
+    /// Hypothermia, which the caster casts at each unit Ice Block hits.
+    uint32 const HYPOTHERMIA = 41425;
+
+    /// 45438: Ice Block, and the creatures' 46604 and 68252: before each unit the cast hits takes the spell's aura and
+    /// effects, the caster casts Hypothermia (41425) at it, from the cast's item.
+    SpellHandlerOutcome<void> IceBlockPreHit(PreHitContext& ctx)
+    {
+        ctx.CastTriggered(ctx.target, HYPOTHERMIA);
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
     uint32 const ICE_BLOCK[] = { 45438 };
+    uint32 const ICE_BLOCK_PRE_HIT[] = { 45438, 46604, 68252 };
 }
 
 namespace Mage
 {
     uint32 RegisterIceBlock(SpellHandlerRegistry& registry)
     {
-        return RegisterRanks<LaunchHook>(registry, ICE_BLOCK, &IceBlockLaunch);
+        uint32 rows = RegisterRanks<LaunchHook>(registry, ICE_BLOCK, &IceBlockLaunch);
+        rows += RegisterRanks<PreHitHook>(registry, ICE_BLOCK_PRE_HIT, &IceBlockPreHit);
+        return rows;
     }
 }

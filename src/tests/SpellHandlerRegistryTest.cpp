@@ -97,8 +97,6 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheMageSiteHoldsColdSnapAndNoDefault,
-///                            MageScripts_TheEffectDummySiteHoldsItsSixLabelsAndNoDefault (MageScriptsTest.cpp),
 ///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsElevenLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
@@ -145,8 +143,6 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheMageSiteHoldsColdSnapAndNoDefault,
-///                            MageScripts_TheEffectDummySiteHoldsItsSixLabelsAndNoDefault (MageScriptsTest.cpp),
 ///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsElevenLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
@@ -190,8 +186,6 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheMageSiteHoldsColdSnapAndNoDefault,
-///                            MageScripts_TheEffectDummySiteHoldsItsSixLabelsAndNoDefault (MageScriptsTest.cpp),
 ///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsElevenLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
@@ -243,8 +237,6 @@
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsSevenLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheMageSiteHoldsColdSnapAndNoDefault,
-///                            MageScripts_TheEffectDummySiteHoldsItsSixLabelsAndNoDefault (MageScriptsTest.cpp),
 ///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsElevenLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
@@ -294,7 +286,6 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallContextAliasesTheSpell,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostContextAliasesTheCaster,
 ///                            SpellEffectDummyHandlers_TheGenericContextAliasesTheSpell,
-///                            SpellEffectDummyHandlers_TheMageContextAliasesTheSpell,
 ///                            SpellEffectDummyHandlers_TheWarriorContextAliasesTheSpell,
 ///                            SpellEffectDummyHandlers_TheRogueContextAliasesTheSpell,
 ///                            SpellEffectDummyHandlers_TheHunterContextAliasesTheSpell,
@@ -1920,7 +1911,6 @@ namespace
                 registry.Find<SpellEffectTeleportPostSite>(spellId) != NULL) ||
                (skips(SpellEffectDummyGenericSite::Key) &&
                 registry.Find<SpellEffectDummyGenericSite>(spellId) != NULL) ||
-               (skips(SpellEffectDummyMageSite::Key) && registry.Find<SpellEffectDummyMageSite>(spellId) != NULL) ||
                (skips(SpellEffectDummyWarriorSite::Key) &&
                 registry.Find<SpellEffectDummyWarriorSite>(spellId) != NULL) ||
                (skips(SpellEffectDummyRogueSite::Key) && registry.Find<SpellEffectDummyRogueSite>(spellId) != NULL) ||
@@ -3963,21 +3953,16 @@ namespace
         65869, 66312, 66314, 66390, 67019, 69922, 71307, 71445, 71471, 71718, 72040, 71837, 71861, 72202, 72254,
         72261, 72285, 74452
     };
-    // The mage site's labels with a body of their own; Cold Snap's is in this file, the others in RegisterMageScripts.
-    uint32 const DUMMY_MAGE_IDS[] = { 11958, 32826, 38194, 42955 };
     uint32 const DUMMY_WARRIOR_IDS[] = { 21977, 12975, 23881, 30012, 30284, 37144, 37146, 37148, 37151, 37152, 37153 };
     uint32 const DUMMY_ROGUE_IDS[] = { 5938, 14185, 31231, 51662 };
     uint32 const DUMMY_HUNTER_IDS[] = { 23989, 37506, 53478, 53271 };
     uint32 const DUMMY_PALADIN_IDS[] = { 19740, 20217, 31789, 37877 };
 
-    // The mage site's two raid buffs, Arcane Brilliance and Dalaran Brilliance, share one body.
-    uint32 const DUMMY_MAGE_RAID_BUFF_IDS[] = { 1459, 61316 };
-
     // The six chess moves share one body.
     uint32 const DUMMY_CHESS_MOVE_IDS[] = { 37144, 37146, 37148, 37151, 37152, 37153 };
 
-    // The file registers 216 + 1 + 11 + 4 + 4 + 4 + 2 + 1 rows and no default.
-    uint32 const DUMMY_ROWS = 243;
+    // The file registers 216 + 11 + 4 + 4 + 4 + 2 + 1 rows and no default.
+    uint32 const DUMMY_ROWS = 242;
 }
 
 TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
@@ -4295,107 +4280,6 @@ TEST(SpellEffectDummyHandlers_TheGenericContextAliasesTheSpell)
     CHECK(triggeredBy == ObjectCombatSpell(0, 23074));
     triggeredBy = ObjectCombatSpell(1, 26467);
     CHECK(ctx.m_triggeredByAuraSpell == ObjectCombatSpell(1, 26467));
-    effect = WeaponDamageEffect(1, 1);                          // the effect is the member's parameter, read
-    CHECK(ctx.effect == effect);
-    CHECK_EQ(ctx.effect->EffectIndex, uint32(1));
-}
-
-TEST(SpellEffectDummyHandlers_TheMageSiteHoldsColdSnapAndNoDefault)
-{
-    SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
-    CHECK_EQ(registry.Count(), std::size_t(DUMMY_ROWS));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyMageSite::Key), std::size_t(1));
-    CHECK(registry.Find<SpellEffectDummyMageSite>(11958) != NULL);
-
-    // No default: an id with no row (the warrior's Last Stand) finds nothing, and its dispatch is a miss, so the
-    // family's case goes on to the Conjure Mana Gem check with nothing changed.
-    alignas(16) static unsigned char objects[1][16];
-    Spell* spell = reinterpret_cast<Spell*>(objects[0]);
-    Unit* caster = NULL;
-    Unit* target = NULL;
-    int32 damage = 90;
-    SpellEffectEntry const* effect = WeaponDamageEffect(0, 1);
-    SpellEffectDummyMageContext ctx(spell, caster, target, damage, effect);
-    CHECK(registry.FindDefault<SpellEffectDummyMageSite>() == NULL);
-    CHECK(registry.Find<SpellEffectDummyMageSite>(12975) == NULL);
-    SpellHandlerOutcome<void> miss = registry.Dispatch<SpellEffectDummyMageSite>(12975, ctx);
-    CHECK(miss.IsMiss());
-    CHECK(!miss.IsReturn());
-    CHECK(ctx.spell == spell);
-    CHECK(caster == NULL);
-    CHECK(target == NULL);
-    CHECK_EQ(damage, int32(90));
-    CHECK_EQ(effect->EffectIndex, uint32(1));
-
-    // Cold Snap ends the effect for a caster that is not a player.
-    Creature casterUnit(CREATURE_SUBTYPE_GENERIC);
-    caster = &casterUnit;
-    SpellHandlerOutcome<void> coldSnap = registry.Dispatch<SpellEffectDummyMageSite>(11958, ctx);
-    CHECK(coldSnap.IsReturn());
-    CHECK(!coldSnap.IsContinue());
-    CHECK(caster == &casterUnit);
-    CHECK(target == NULL);
-    CHECK_EQ(damage, int32(90));
-
-    // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
-    CHECK_EQ(registry.Count(), std::size_t(DUMMY_ROWS));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyMageSite::Key), std::size_t(1));
-
-    // Keyed on the mage site only: its six labels, Cold Snap's and RegisterMageScripts' five, are no other site's,
-    // and the other sites' are not its; the game's table holds Cold Snap's row as this file registers it, and no
-    // default.
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (uint32 spellId : DUMMY_MAGE_IDS)
-    {
-        CHECK(!HeldByAnotherSite(game, SpellEffectDummyMageSite::Key, spellId));
-        CHECK(game.Find<SpellEffectDummyMageSite>(spellId) != NULL);
-    }
-    for (uint32 spellId : DUMMY_MAGE_RAID_BUFF_IDS)
-    {
-        CHECK(!HeldByAnotherSite(game, SpellEffectDummyMageSite::Key, spellId));
-        CHECK(game.Find<SpellEffectDummyMageSite>(spellId) != NULL);
-    }
-    CHECK(game.Find<SpellEffectDummyMageSite>(11958) == registry.Find<SpellEffectDummyMageSite>(11958));
-    for (uint32 spellId : { 21977u, 5938u, 23989u, 19740u, 24340u, 18461u, 66765u, 8342u, 21562u, 1126u })
-    {
-        CHECK(game.Find<SpellEffectDummyMageSite>(spellId) == NULL);
-    }
-    CHECK_EQ(game.CountAt(SpellEffectDummyMageSite::Key),
-             SpellHandlerGolden::RowsWithClassScripts(registry, SpellEffectDummyMageSite::Key));
-    CHECK(game.FindDefault<SpellEffectDummyMageSite>() == NULL);
-}
-
-TEST(SpellEffectDummyHandlers_TheMageContextAliasesTheSpell)
-{
-    alignas(16) static unsigned char objects[5][16];
-    Spell* spell = reinterpret_cast<Spell*>(objects[0]);
-    Unit* caster = reinterpret_cast<Unit*>(objects[1]);
-    Unit* target = reinterpret_cast<Unit*>(objects[2]);
-    int32 damage = 10;
-    SpellEffectEntry const* effect = WeaponDamageEffect(0, 0);
-    SpellEffectDummyMageContext ctx(spell, caster, target, damage, effect);
-    CHECK(ctx.spell == spell);                                  // the spell itself, whose item creation reads damage
-    CHECK(&ctx.m_caster == &caster);
-    CHECK(&ctx.unitTarget == &target);
-    CHECK(&ctx.damage == &damage);
-    CHECK(&ctx.effect == &effect);
-
-    ctx.m_caster = reinterpret_cast<Unit*>(objects[3]);         // the caster is the spell's member, not a copy
-    CHECK(caster == reinterpret_cast<Unit*>(objects[3]));
-    caster = reinterpret_cast<Unit*>(objects[1]);
-    CHECK(ctx.m_caster == reinterpret_cast<Unit*>(objects[1]));
-    ctx.unitTarget = reinterpret_cast<Unit*>(objects[4]);       // so is the unit target
-    CHECK(target == reinterpret_cast<Unit*>(objects[4]));
-    target = reinterpret_cast<Unit*>(objects[2]);
-    CHECK(ctx.unitTarget == reinterpret_cast<Unit*>(objects[2]));
-    ctx.damage = 20;                                            // and the damage, the stack size the spell reads
-    CHECK_EQ(damage, int32(20));
-    damage = 40;
-    CHECK_EQ(ctx.damage, int32(40));
     effect = WeaponDamageEffect(1, 1);                          // the effect is the member's parameter, read
     CHECK(ctx.effect == effect);
     CHECK_EQ(ctx.effect->EffectIndex, uint32(1));

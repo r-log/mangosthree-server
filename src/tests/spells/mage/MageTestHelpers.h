@@ -63,6 +63,16 @@ namespace MageTests
     // The id the Ice Block launch script holds: Ice Block, whose launch ends Frost Nova's cooldown with its glyph.
     uint32 const ICE_BLOCK_LAUNCH_IDS[] = { 45438 };
 
+    // The id the Icy Veins script holds at the launch hook, and the ids Ice Block's script holds at the pre-hit hook:
+    // the class's Ice Block and the two creatures' ones.
+    uint32 const ICY_VEINS_LAUNCH_IDS[] = { 12472 };
+
+    // The ids the class files register at the dummy-effect hook for the arms that were the mage's legacy site: Polymorph
+    // Cast Visual, Blink, Conjure Refreshment, the two raid buffs, Cold Snap and Conjure Mana Gem's eight ranks.
+    uint32 const CASTS_DUMMY_IDS[] = { 32826, 38194, 42955, 1459, 61316, 11958, 759, 3552, 10053, 10054, 27101, 42985,
+                                       42986, 74624 };
+    uint32 const ICE_BLOCK_PRE_HIT_IDS[] = { 45438, 46604, 68252 };
+
     // The id Ice Barrier's scripts hold at the aura-apply and aura-remove hooks: Ice Barrier, which Glyph of Ice
     // Barrier raises and whose break by damage casts Shattered Barrier's freeze.
     uint32 const ICE_BARRIER_IDS[] = { 11426 };

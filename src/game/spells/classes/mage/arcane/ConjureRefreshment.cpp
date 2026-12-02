@@ -24,73 +24,65 @@
  */
 
 #include "spells/classes/mage/Mage.h"
-#include "spells/handlers/AurasHandlers.h"
-#include "spells/handlers/SpellEffectDummyHandlers.h"
-#include "spells/handlers/UnitAuraProcHandlerHandlers.h"
-#include "spells/pipeline/Spell.h"
-#include "spells/data/SpellMgr.h"
+#include "spells/classes/mage/arcane/ConjureRefreshment.h"
 #include "entities/Unit.h"
-#include "entities/Pet.h"
-#include "DBCStores.h"
-#include "Log.h"
-#include "Utilities/Util.h"
 
-/// 42955: Conjure Refreshment: the damage is set to 20 and the spell creates that many of the conjured food the
-/// target's level calls for; the effect ends
-static SpellHandlerOutcome<void> EffectDummyMageConjureRefreshment(SpellEffectDummyMageContext& ctx)
+namespace
 {
-    uint32 item = 0;
+    /// 42955: Conjure Refreshment: the unit target gets 20 of the conjured food its level calls for, made as the spell's
+    /// own item effect makes it; the effect ends. A cast with no unit target makes nothing.
+    SpellHandlerOutcome<void> ConjureRefreshmentDummy(DummyEffectContext& ctx)
+    {
+        if (!ctx.target)
+        {
+            return SpellHandlerOutcome<void>::Return();
+        }
 
-    uint32 level = ctx.unitTarget->getLevel();
+        ctx.value = 20; // Used to set stack size.
+        ctx.CreateItem(Mage::ConjuredRefreshmentFor(ctx.target->getLevel()));
+        return SpellHandlerOutcome<void>::Return();
+    }
 
+    uint32 const CONJURE_REFRESHMENT[] = { 42955 };
+}
+
+uint32 Mage::ConjuredRefreshmentFor(uint32 level)
+{
     if (level < 44)
     {
-        item = 65500;                                 // Conjured Mana Cookie (lvl 34)
+        return 65500;                                 // Conjured Mana Cookie (lvl 34)
     }
-    else if (level < 54)
+    if (level < 54)
     {
-        item = 65515;                            // Conjured Mana Brownie (lvl 44)
+        return 65515;                                 // Conjured Mana Brownie (lvl 44)
     }
-    else if (level < 64)
+    if (level < 64)
     {
-        item = 65516;                            // Conjured Mana Cupcake (lvl 54)
+        return 65516;                                 // Conjured Mana Cupcake (lvl 54)
     }
-    else if (level < 65)
+    if (level < 65)
     {
-        item = 65517;                            // Conjured Mana Lollipop (lvl 64)
+        return 65517;                                 // Conjured Mana Lollipop (lvl 64)
     }
-    else if (level < 74)
+    if (level < 74)
     {
-        item = 34062;                            // Conjured Mana Biscuit (lvl 65)
+        return 34062;                                 // Conjured Mana Biscuit (lvl 65)
     }
-    else if (level < 80)
+    if (level < 80)
     {
-        item = 43518;                            // Conjured Mana Pie (lvl 74)
+        return 43518;                                 // Conjured Mana Pie (lvl 74)
     }
-    else if (level < 85)
+    if (level < 85)
     {
-        item = 43523;                            // Conjured Mana Strudel (lvl 80)
+        return 43523;                                 // Conjured Mana Strudel (lvl 80)
     }
-    else
-    {
-        item = 65499;                                            // Conjured Mana Cake (lvl 85)
-    }
-
-    ctx.damage = 20; // Used to set stack size.
-    ctx.spell->DoCreateItem(ctx.effect,item);
-
-    return SpellHandlerOutcome<void>::Return();
+    return 65499;                                     // Conjured Mana Cake (lvl 85)
 }
 
 namespace Mage
 {
     uint32 RegisterConjureRefreshment(SpellHandlerRegistry& registry)
     {
-        static Row<SpellEffectDummyMageSite> const effectDummyMage[] =
-        {
-            { 42955, &EffectDummyMageConjureRefreshment },
-        };
-
-        return RegisterRows(registry, effectDummyMage);
+        return RegisterRanks<DummyEffectHook>(registry, CONJURE_REFRESHMENT, &ConjureRefreshmentDummy);
     }
 }

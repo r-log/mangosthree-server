@@ -194,7 +194,7 @@ TEST(MageScripts_ImpactsSpreadEndsItsEffectAndCountsTheLivingBombsOverTheCast)
     CHECK_EQ(registry.CountAt(DummyEffectHook::Key),
              sizeof(COMBUSTION_IDS) / sizeof(uint32) + sizeof(IMPACT_SPREAD_IDS) / sizeof(uint32) +
                  sizeof(ORB_DUMMY_EFFECT_IDS) / sizeof(uint32) + sizeof(IMAGE_DUMMY_EFFECT_IDS) / sizeof(uint32) +
-                 sizeof(RITUAL_OF_REFRESHMENT_IDS) / sizeof(uint32));
+                 sizeof(RITUAL_OF_REFRESHMENT_IDS) / sizeof(uint32) + sizeof(CASTS_DUMMY_IDS) / sizeof(uint32));
     CHECK_EQ(game.CountAt(DummyEffectHook::Key),
              SpellHandlerGolden::RowsWithClassScripts(registry, DummyEffectHook::Key));
 

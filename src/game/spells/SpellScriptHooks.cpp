@@ -251,6 +251,42 @@ void DummyEffectContext::CreateItem(uint32 itemId)
     }
 }
 
+void DummyEffectContext::EndCooldownsWhere(bool (*picks)(SpellEntry const& spell))
+{
+    Player* player = CooldownOwner(caster);
+    if (!player)
+    {
+        return;
+    }
+
+    const SpellCooldowns& cooldowns = player->GetSpellCooldownMgr().GetSpellCooldownMap();
+    for (SpellCooldowns::const_iterator itr = cooldowns.begin(); itr != cooldowns.end();)
+    {
+        SpellEntry const* spellInfo = sSpellStore.LookupEntry(itr->first);
+
+        if (spellInfo && picks(*spellInfo))
+        {
+            caster.RemoveSpellCooldown((itr++)->first, true);
+        }
+        else
+        {
+            ++itr;
+        }
+    }
+}
+
+bool DummyEffectContext::CasterMayRecharge(uint32 limitCategory) const
+{
+    Player* player = CooldownOwner(caster);
+    if (!player)
+    {
+        return false;
+    }
+
+    Item* item = player->GetInventoryMgr().GetItemByLimitedCategory(limitCategory);
+    return !item || !item->HasMaxCharges();
+}
+
 uint32 DummyEffectContext::CastTriggeredDispel(Unit& to, uint32 spellId)
 {
     SpellEntry const* dispel = sSpellStore.LookupEntry(spellId);
@@ -417,6 +453,28 @@ void PetDeathContext::CastTriggered(Unit& to, uint32 spellId, int32 const* baseP
     {
         CastTriggeredSpell(*owner, to, spellId, basePoints, NULL, NULL, ObjectGuid(), NULL);
     }
+}
+
+void LaunchContext::RemoveSlowsOf(AuraType type)
+{
+    Unit::AuraList const& auras = caster.GetAurasByType(type);
+    for (Unit::AuraList::const_iterator itr = auras.begin(); itr != auras.end();)
+    {
+        if ((*itr)->GetModifier()->m_amount < 0)
+        {
+            caster.RemoveSpellAuraHolder((*itr)->GetHolder());
+            itr = auras.begin();
+        }
+        else
+        {
+            ++itr;
+        }
+    }
+}
+
+void PreHitContext::CastTriggered(Unit& to, uint32 spellId)
+{
+    CastTriggeredSpell(caster, to, spellId, NULL, castItem, NULL, ObjectGuid(), NULL);
 }
 
 Item* OnProcContext::CastItem() const

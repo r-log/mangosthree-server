@@ -51,16 +51,11 @@ TEST(MageScripts_RitualOfRefreshmentRankIsTheTableWhoseFoodTheLevelAllows)
 
 TEST(MageScripts_RitualOfRefreshmentRunsOnTheDummyEffectHook)
 {
-    // Ritual of Refreshment holds a dummy-effect row, in the game's table too, and no row at the mage's legacy
-    // dummy-effect site; its three ranks hold none.
+    // Ritual of Refreshment holds a dummy-effect row, in the game's table too; its three ranks hold none.
     SpellHandlerRegistry registry;
     RegisterMageScripts(registry);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CheckRowsInTheGame<DummyEffectHook>(registry, RITUAL_OF_REFRESHMENT_IDS);
-    for (uint32 spellId : RITUAL_OF_REFRESHMENT_IDS)
-    {
-        CHECK(game.Find<SpellEffectDummyMageSite>(spellId) == NULL);
-    }
     for (uint32 rank : { 74650u, 92824u, 92827u })
     {
         CHECK(game.Find<DummyEffectHook>(rank) == NULL);
