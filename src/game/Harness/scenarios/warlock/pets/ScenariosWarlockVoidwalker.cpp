@@ -61,9 +61,11 @@ namespace Harness
          *     the step lasts 0.5 s.
          *
          * `voidwalker-succubus`: `voidwalker-succubus=sacrifice=<the health the Voidwalker lost>/<wanted>,shield=<1 when
-         * he holds 7812>,seduction=<1 when the player holds 6358>,corruption=<1 when the player held it before Seduction
+         * he holds 7812>,seduction=<1 when the player holds 6358>,whole=<its whole duration, ms>,corruption=<1 when the player held it before Seduction
          * landed>/<1 when he holds it after>,periodic=<the player's periodic damage auras after>`. OK when the Voidwalker
-         * lost the 25 percent of its base health, he holds the shield, the player holds Seduction, held Corruption before
+         * lost the 25 percent of its base health, he holds the shield, the player holds Seduction for 8,000 ms (6358's data
+         * says 30,000 ms; the 8 s of a player is the engine's PvP limit, `SpellMgr.cpp:3591-3634`; the issue's claim, #913
+         * To prove 3, names 54075 and 54110), held Corruption before
          * and holds it no more, and holds no periodic damage aura. The master takes the cost the same (a health power
          * cost of 25 percent of the base health, which the cast takes as any power cost) and keeps the player's
          * Corruption (BUG).
@@ -215,9 +217,11 @@ namespace Harness
                         return;
                     }
                     reads["seduced"] = Holds(hostile, kSeduction);
+                    SpellAuraHolder* seduction = hostile->GetSpellAuraHolder(kSeduction);
+                    reads["seductionWhole"] = seduction ? int64(seduction->GetAuraMaxDuration()) : -1;
                     reads["corruptionAfter"] = hostile->GetSpellAuraHolder(kCorruption, p->GetObjectGuid()) ? 1 : 0;
                     reads["periodic"] = int64(hostile->GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE).size());
-                    m_rec.Note(std::string("the player holds Seduction: ") + (reads["seduced"] ? "yes" : "no") + "; his Corruption: " +
+                    m_rec.Note(std::string("the player holds Seduction: ") + (reads["seduced"] ? "yes" : "no") + ", whole " + std::to_string(reads["seductionWhole"]) + " ms; his Corruption: " +
                                (reads["corruptionAfter"] ? "held" : "gone") + "; periodic damage auras " + std::to_string(reads["periodic"]));
                     EndSummonedDemon(p);
                 }
@@ -241,17 +245,18 @@ namespace Harness
                 int64 const wanted = Kept(st, kSacrificeStep, "wanted");
                 int64 const shield = Kept(st, kSacrificeStep, "shield");
                 int64 const seduced = Kept(st, kEndStep, "seduced");
+                int64 const whole = Kept(st, kEndStep, "seductionWhole");
                 int64 const before = Kept(st, kSeduceStep, "corruptionBefore");
                 int64 const after = Kept(st, kEndStep, "corruptionAfter");
                 int64 const periodic = Kept(st, kEndStep, "periodic");
                 std::string const value = "voidwalker-succubus=sacrifice=" + std::to_string(lost) + "/" + std::to_string(wanted) + ",shield=" + std::to_string(shield) +
-                                          ",seduction=" + std::to_string(seduced) + ",corruption=" + std::to_string(before) + "/" + std::to_string(after) +
+                                          ",seduction=" + std::to_string(seduced) + ",whole=" + std::to_string(whole) + ",corruption=" + std::to_string(before) + "/" + std::to_string(after) +
                                           ",periodic=" + std::to_string(periodic);
-                bool const ok = ran && wanted > 0 && lost == wanted && shield == 1 && seduced == 1 && before == 1 && after == 0 && periodic == 0;
+                bool const ok = ran && wanted > 0 && lost == wanted && shield == 1 && seduced == 1 && whole == kSeductionPvpMs && before == 1 && after == 0 && periodic == 0;
                 std::string const detail =
                     "Sacrifice (7812) costs the Voidwalker 25 percent of its base health, the spell's own cost, and gives the warlock a shield; with "
                     "Glyph of Seduction (56250) the Succubus' Seduction (6358) takes the target's damage over time away when it lands, so the "
-                    "target holds Seduction and no Corruption";
+                    "target holds Seduction for 8,000 ms (the issue's 8 s on a player, 54075 and 54110) and no Corruption";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -261,6 +266,7 @@ namespace Harness
             static constexpr uint32 kSeduction = 6358;
             static constexpr uint32 kGlyphOfSeduction = 56250;
             static constexpr float kHostileYards = 8.0f;
+            static constexpr int64 kSeductionPvpMs = 8000;      ///< the engine's PvP limit of the 30,000 ms of 6358 (`SpellMgr.cpp:3591-3634`)
 
             static constexpr uint32 kSetupMs = 500;
             static constexpr uint32 kSettleMs = 1500;
