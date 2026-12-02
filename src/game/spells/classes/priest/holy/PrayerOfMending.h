@@ -41,7 +41,9 @@ class Unit;
  * with Prayer of Mending's heal (33110) for the aura's amount, cast by the holder with the priest as the original caster
  * and no triggering aura, so that the heal starts the priest's procs (Inspiration, Echo of Light); the heal's spell id
  * stays 33110, which Chakra's check-proc refuses, so a bounce never spends Chakra. The first heal of a cast, the one
- * the holder takes while the aura holds its whole count of charges, is raised by the effect 0 amount of the priest's
+ * taken before any other heal of it (the aura's script word, 0 when the priest's cast puts it on, marked at the first
+ * heal and carried by the jump, so that a set piece put on or taken off between the cast and the heal changes
+ * nothing), is raised by the effect 0 amount of the priest's
  * Glyph of Prayer of Mending (55685, 60 in the client's data), as a percent of the aura's amount, the heal's base value;
  * the heal's spell power part (the spell bonus row of 33110) is added after it. While charges remain after the heal,
  * the aura jumps: a new holder with one charge fewer is made for the priest on a member of the holder's group or a pet
@@ -57,11 +59,16 @@ namespace Priest
     /// registered.
     uint32 RegisterPrayerOfMending(SpellHandlerRegistry& registry);
 
+    /// Whether the heal the aura's holder takes now is its cast's first: true when `healed`, the aura's script word, is
+    /// still 0, as the priest's cast puts the aura on; the word is then 1, and the jump carries it to the next holder,
+    /// so every later heal of the cast answers false whatever the priest wears.
+    bool MendingTakeFirstHeal(int32& healed);
+
     /// The amount Prayer of Mending's heal takes: `amount`, the aura's, raised by `glyph` percent of the whole heal,
-    /// `amount` and `spellPower` (the part the priest's spell power adds after it), when the holder's `charges` are all
-    /// of the cast's, `fullCharges`, so that this is the first heal of the cast, held to the largest int32; `amount`
-    /// alone for any later heal, for a glyph of 0 or less, and when `fullCharges` is 0.
-    int32 MendingHealAmount(int32 amount, int32 spellPower, int32 glyph, uint32 charges, uint32 fullCharges);
+    /// `amount` and `spellPower` (the part the priest's spell power adds after it), when `firstHeal` (the cast's first
+    /// heal, Priest::MendingTakeFirstHeal), held to the largest int32; `amount` alone for any later heal and for a
+    /// glyph of 0 or less.
+    int32 MendingHealAmount(int32 amount, int32 spellPower, int32 glyph, bool firstHeal);
 
     /// The charges the aura keeps on its next holder when its holder holding `charges` is hit: one fewer; 0 for 1 or 0
     /// charges, which jump nowhere.

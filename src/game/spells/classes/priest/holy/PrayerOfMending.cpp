@@ -42,6 +42,10 @@ namespace
     /// Glyph of Prayer of Mending: its effect 0, a dummy aura, holds the percent the first heal gains (60).
     uint32 const GLYPH_OF_PRAYER_OF_MENDING = 55685;
 
+    /// The aura's script word that marks its cast's first heal as taken: 0 when the priest's cast puts the aura on, 1
+    /// from the first heal on; the jump carries it to the next holder (OnProcContext::MoveAuraTo).
+    SpellEffectIndex const MENDING_HEALED_WORD = EFFECT_INDEX_0;
+
     typedef SpellHandlerOutcome<SpellAuraProcResult> ProcOutcome;
 
     /// The yards a jump reaches from its holder: the aura's effect radius, else its spell's range, with the priest's
@@ -65,18 +69,6 @@ namespace
         return radius;
     }
 
-    /// The charges Prayer of Mending's aura holds on its first holder: the data's, with the priest's charge modifiers
-    /// (the two pieces of Regalia of Faith, 60154, add one), as the holder's constructor counts them.
-    uint32 MendingFullCharges(SpellEntry const& aura, Unit* priest)
-    {
-        uint32 charges = aura.GetProcCharges();
-        if (SpellModMgr* mods = priest ? priest->GetSpellMods() : NULL)
-        {
-            mods->ApplySpellMod(aura.ID, SPELLMOD_CHARGES, charges);
-        }
-        return charges;
-    }
-
     /// The part of Prayer of Mending's heal that the priest's spell power adds after its amount, as
     /// Unit::SpellHealingBonusDone reckons it (his healing bonus through the heal's coefficient), so that the glyph
     /// raises the whole heal; 0 when the heal's spell is missing.
@@ -96,7 +88,8 @@ namespace
     /// group within its radius (OnProcContext::RandomGroupUnitNear, with the radius the priest's modifiers give), when
     /// there is one (OnProcContext::MoveAuraTo, one charge fewer). Then the holder is healed: it casts Prayer of
     /// Mending's heal at itself, triggered, for the aura's amount,
-    /// raised by the priest's Glyph of Prayer of Mending when this is the cast's first heal, by its percent of the whole
+    /// raised by the priest's Glyph of Prayer of Mending when this is the cast's first heal (the aura's word, marked
+    /// before the jump so that the next holder carries it: Priest::MendingTakeFirstHeal), by its percent of the whole
     /// heal, his spell power's part included (Priest::MendingHealAmount),
     /// with the priest as the original caster and the aura's spell as the trigger, and no triggering aura, so that the
     /// heal starts the priest's procs. OK, so the engine spends the holder's charge (the old holder is gone when the
@@ -109,6 +102,7 @@ namespace
         uint32 const charges = ctx.aura.Charges();
         Unit* priest = ctx.aura.Caster();
         int32 const glyph = priest ? Priest::MendingGlyph(*priest) : 0;
+        bool const firstHeal = Priest::MendingTakeFirstHeal(ctx.aura.ScriptWord(MENDING_HEALED_WORD));
 
         uint32 const jumpCharges = Priest::MendingJumpCharges(charges);
         if (jumpCharges && priest && casterGuid.IsPlayer() && priest->GetTypeId() == TYPEID_PLAYER)
@@ -120,9 +114,8 @@ namespace
             }
         }
 
-        uint32 const fullCharges = MendingFullCharges(ctx.spell, priest);
-        int32 const spellPower = priest && glyph > 0 && charges == fullCharges ? MendingSpellPowerPart(*priest) : 0;
-        int32 const heal = Priest::MendingHealAmount(amount, spellPower, glyph, charges, fullCharges);
+        int32 const spellPower = priest && glyph > 0 && firstHeal ? MendingSpellPowerPart(*priest) : 0;
+        int32 const heal = Priest::MendingHealAmount(amount, spellPower, glyph, firstHeal);
         ctx.caster.CastCustomSpell(&ctx.caster, MENDING_HEAL, &heal, NULL, NULL, true, NULL, NULL, casterGuid,
                                    &ctx.spell);
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
@@ -134,9 +127,16 @@ uint32 Priest::RegisterPrayerOfMending(SpellHandlerRegistry& registry)
     return RegisterRanks<OnProcHook>(registry, MENDING_AURA, &MendingProc);
 }
 
-int32 Priest::MendingHealAmount(int32 amount, int32 spellPower, int32 glyph, uint32 charges, uint32 fullCharges)
+bool Priest::MendingTakeFirstHeal(int32& healed)
 {
-    if (glyph <= 0 || !fullCharges || charges != fullCharges)
+    bool const first = healed == 0;
+    healed = 1;
+    return first;
+}
+
+int32 Priest::MendingHealAmount(int32 amount, int32 spellPower, int32 glyph, bool firstHeal)
+{
+    if (glyph <= 0 || !firstHeal)
     {
         return amount;
     }

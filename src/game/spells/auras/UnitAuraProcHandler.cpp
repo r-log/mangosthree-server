@@ -3066,6 +3066,12 @@ bool OnProcContext::MoveAuraTo(Unit& to, Unit& auraCaster, uint32 charges)
     }
     moved->SetAuraCharges(charges, false);
 
+    // the script's words go with the aura: the moved holder is the same aura on a new unit
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        moved->ScriptWord(SpellEffectIndex(i)) = holder->ScriptWord(SpellEffectIndex(i));
+    }
+
     // the old holder goes when the new one lands; its aura stays valid for the rest of the row
     procAura->SetInUse(true);
     bool const added = to.AddSpellAuraHolder(moved);
