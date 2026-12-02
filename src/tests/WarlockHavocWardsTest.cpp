@@ -178,25 +178,26 @@ namespace
     }
 }
 
-TEST(WarlockHavocWards_TheSixFilesHoldTheirFifteenRowsInTheGameAndTheGolden)
+TEST(WarlockHavocWards_TheSixFilesHoldTheirEighteenRowsInTheGameAndTheGolden)
 {
     // Bane of Havoc: the apply and the removal of the bane, the tracker's on-proc row; Nether Ward: the amount rows of the
     // two armors, the apply and the removal of the talent; Nether Protection: the check-proc and on-proc rows of both
-    // ranks; the Voidwalker, Decimation's two ranks and Cheat Death: a check-proc row each. No default.
+    // ranks; the Voidwalker, Decimation's two ranks and Cheat Death: a check-proc row each; the item spells (WL28) add
+    // the on-proc rows of the three set bonuses. No default.
     SpellHandlerRegistry registry;
     CHECK_EQ(Warlock::RegisterBaneOfHavoc(registry), uint32(3));
     CHECK_EQ(Warlock::RegisterNetherWard(registry), uint32(4));
     CHECK_EQ(Warlock::RegisterNetherProtection(registry), uint32(4));
     CHECK_EQ(Warlock::RegisterVoidwalker(registry), uint32(1));
     CHECK_EQ(Warlock::RegisterDecimation(registry), uint32(2));
-    CHECK_EQ(Warlock::RegisterItemSpells(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(15));
+    CHECK_EQ(Warlock::RegisterItemSpells(registry), uint32(4));
+    CHECK_EQ(registry.Count(), std::size_t(18));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(6));
-    CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(3));
+    CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(6));
 
     struct Key
     {
@@ -220,6 +221,9 @@ TEST(WarlockHavocWards_TheSixFilesHoldTheirFifteenRowsInTheGameAndTheGolden)
         { OnProcHook::Key, HAVOC_TRACKER },
         { OnProcHook::Key, NETHER_PROTECTION_RANK_1 },
         { OnProcHook::Key, NETHER_PROTECTION_RANK_2 },
+        { OnProcHook::Key, 37377 },
+        { OnProcHook::Key, 37381 },
+        { OnProcHook::Key, 39437 },
     };
     std::vector<std::pair<uint32, uint32> > const own = registry.Keys();
     CHECK_EQ(own.size(), sizeof(keys) / sizeof(keys[0]));

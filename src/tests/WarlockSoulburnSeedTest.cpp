@@ -182,15 +182,17 @@ namespace
     }
 }
 
-TEST(WarlockSoulburnSeed_TheFileHoldsItsTwoRowsInTheGameAndTheLegacyRowOf63108IsGone)
+TEST(WarlockSoulburnSeed_TheFileHoldsItsNineRowsInTheGame)
 {
-    // The cast-start row and the aura-remove row of 27243; no default.
+    // The cast-start, aura-remove and on-proc rows of 27243 and the on-proc row of each of the six creatures' Seeds; no
+    // default.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warlock::RegisterSeedOfCorruption(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(Warlock::RegisterSeedOfCorruption(registry), uint32(9));
+    CHECK_EQ(registry.Count(), std::size_t(9));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(CastStartHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(7));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<CastStartHook>(SEED_OF_CORRUPTION) != NULL);
@@ -198,9 +200,12 @@ TEST(WarlockSoulburnSeed_TheFileHoldsItsTwoRowsInTheGameAndTheLegacyRowOf63108Is
     CHECK(registry.Find<AuraRemoveHook>(SEED_OF_CORRUPTION) != NULL);
     CHECK(game.Find<AuraRemoveHook>(SEED_OF_CORRUPTION) == registry.Find<AuraRemoveHook>(SEED_OF_CORRUPTION));
 
-    // The two keys are lines of the golden.
+    // The three keys of the Seed are lines of the golden.
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CastStartHook::Key), SEED_OF_CORRUPTION)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), SEED_OF_CORRUPTION)));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(OnProcHook::Key), SEED_OF_CORRUPTION)));
+    CHECK(registry.Find<OnProcHook>(SEED_OF_CORRUPTION) != NULL);
+    CHECK(game.Find<OnProcHook>(SEED_OF_CORRUPTION) == registry.Find<OnProcHook>(SEED_OF_CORRUPTION));
 
     // No other hook holds the Seed's ids, and the Seed's own detonation, the refund, the mark and the spell that is
     // known hold no row of the file: the engine casts the first, and the others are only cast or learned.
@@ -215,15 +220,8 @@ TEST(WarlockSoulburnSeed_TheFileHoldsItsTwoRowsInTheGameAndTheLegacyRowOf63108Is
     CHECK(game.Find<AfterCastHook>(SEED_OF_CORRUPTION) == NULL);
     CHECK(game.Find<DummyEffectHook>(SEED_OF_CORRUPTION) == NULL);
 
-    // The legacy warlock dummy proc site holds no row of 63108, in the game's table or in the golden; the rows it
-    // still holds are the other nine.
-    CHECK(game.Find<DummyAuraProcWarlockSite>(63108) == NULL);
-    CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(DummyAuraProcWarlockSite::Key), uint32(63108))));
-    for (uint32 spellId : { 18094u, 18095u, 56218u, 30293u, 30295u, 30296u, 37377u, 37381u, 39437u })
-    {
-        CHECK(game.Find<DummyAuraProcWarlockSite>(spellId) != NULL);
-        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(DummyAuraProcWarlockSite::Key), spellId)));
-    }
+    // The legacy warlock dummy proc site is gone (WL28): 63108 holds no on-proc row either.
+    CHECK(game.Find<OnProcHook>(63108) == NULL);
 }
 
 TEST(WarlockSoulburnSeed_ASeedSpendsSoulburnOnlyForAWarlockWhoKnowsTheSpellAndHoldsIt)
@@ -325,17 +323,17 @@ TEST(WarlockSoulburnSeed_TheDeadCasesAreGoneFromTheSourceAndTheSearchIsOneBody)
     CHECK(handlers.find("63108") == std::string::npos);
     CHECK(handlers.find("DummyAuraProcWarlock63108") == std::string::npos);
 
-    // The Seed's detonation case stays in the proc handler: the engine casts the damage after the Seed's removal, which
-    // the removal row's refund and Corruptions come before. The removal passes its mode on (RemoveAurasByCasterSpell
-    // drops the mode it is given), so the removal row sees the detonation's AURA_REMOVE_BY_DAMAGE.
-    CHECK(proc.find("27285") != std::string::npos);
-    CHECK(proc.find("RemoveSpellAuraHolder(triggeredByAura->GetHolder(), AURA_REMOVE_BY_DAMAGE);\n\n"
-                    "                    // Cast finish spell (triggeredByAura already not exist!)\n"
-                    "                    CastSpell(this, 27285, true,") != std::string::npos);
-
-    // The file does not name the client's second detonation row (87385).
+    // The Seed's detonation case has left the proc handler with the warlock's case (WL28): the Seed's own on-proc row takes
+    // the Seed off its unit with the damage's mode (AuraHandle::Remove passes it to Unit::RemoveSpellAuraHolder;
+    // RemoveAurasByCasterSpell drops the mode it is given), so the removal row sees AURA_REMOVE_BY_DAMAGE, and then casts
+    // the detonation: the removal row's refund and Corruptions come before the engine casts the damage.
+    CHECK(proc.find("27285") == std::string::npos);
     std::string const seed = GameFile("spells/classes/warlock/affliction", "SeedOfCorruption.cpp");
     CHECK(!seed.empty());
+    CHECK(seed.find("ctx.aura.Remove(AURA_REMOVE_BY_DAMAGE);\n"
+                    "        ctx.caster.CastSpell(&ctx.caster, SEED_DETONATION,") != std::string::npos);
+
+    // The file does not name the client's second detonation row (87385).
     CHECK(seed.find("87385") == std::string::npos);
 
     // One area search, written once and called by the after-hit and the aura-remove contexts.

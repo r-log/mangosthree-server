@@ -2323,3 +2323,113 @@ TEST(SpellTables_ShadowformAndItsLookStandTogetherInEitherOrder)
     CHECK(sSpellStore.LookupEntry(kShadowform) == NULL);
     CHECK(sSpellStore.LookupEntry(kShadowformLook) == NULL);
 }
+
+namespace
+{
+    const uint32 kAftermathDaze = 18118;
+    const uint32 kAftermathStun = 85387;
+    const uint32 kBaneOfHavoc = 80240;
+    const uint32 kHavocTracker = 85466;
+    const uint32 kOtherIcon11Aura = 94300;
+    const uint32 kOtherIcon5005Aura = 94340;
+    const uint32 kOptionsWarlockPairs = 94341;
+    const uint32 kDazeIcon = 11;
+    const uint32 kHavocIcon = 5005;
+
+    SpellClassOptionsEntry s_optionsWarlockPairs;
+    ServerSpell s_warlockPairRows[6];
+
+    /// Puts the two pairs the warlock's talents add to the stacking table into the spell store, each pair's spells and
+    /// one other aura of their icon beside them: Aftermath's daze and stun (icon 11, no class set), Bane of Havoc (a
+    /// warlock spell) and its tracker (no class set, as the client's data has it) of icon 5005, and a warlock aura of
+    /// icon 5005 the table does not name. None has an effect, so no spell modifier exempts the generic same-icon rule.
+    void StoreWarlockPairRows()
+    {
+        static bool stored = false;
+        if (!stored)
+        {
+            stored = true;
+            s_optionsWarlockPairs.SpellClassSet = SPELLFAMILY_WARLOCK;
+            s_optionsWarlockPairs.SpellClassMask = ClassFamilyMask(UI64LIT(0), 0);
+            sSpellClassOptionsStore.SetEntry(kOptionsWarlockPairs, &s_optionsWarlockPairs);
+        }
+        struct Row
+        {
+            uint32 spellId;
+            uint32 icon;
+            uint32 options;
+        };
+        Row const rows[6] =
+        {
+            { kAftermathDaze, kDazeIcon, 0 }, { kAftermathStun, kDazeIcon, 0 }, { kOtherIcon11Aura, kDazeIcon, 0 },
+            { kBaneOfHavoc, kHavocIcon, kOptionsWarlockPairs }, { kHavocTracker, kHavocIcon, 0 },
+            { kOtherIcon5005Aura, kHavocIcon, kOptionsWarlockPairs },
+        };
+        for (std::size_t i = 0; i < 6; ++i)
+        {
+            SpellEntry& row = s_warlockPairRows[i].Entry();
+            row.ID = rows[i].spellId;
+            row.SpellIconID = rows[i].icon;
+            row.ClassOptionsID = rows[i].options;
+            sSpellStore.SetEntry(rows[i].spellId, &row);
+        }
+    }
+
+    /// Takes them out of the spell store.
+    void ForgetWarlockPairRows()
+    {
+        for (uint32 spellId : { kAftermathDaze, kAftermathStun, kOtherIcon11Aura, kBaneOfHavoc, kHavocTracker,
+                                kOtherIcon5005Aura })
+        {
+            sSpellStore.SetEntry(spellId, NULL);
+        }
+    }
+}
+
+TEST(SpellTables_AftermathsDazeAndStunStandTogetherInEitherOrder)
+{
+    StoreWarlockPairRows();
+
+    // The two share an icon and have no modifier effect, so the generic rule would have either replace the other; the
+    // warlock's table answers first, in either order.
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(kAftermathDaze, kAftermathStun));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(kAftermathStun, kAftermathDaze));
+
+    // The generic rule stands for another aura of their icon, against each of the two, both ways.
+    for (uint32 spellId : { kAftermathDaze, kAftermathStun })
+    {
+        CHECK(sSpellMgr.IsNoStackSpellDueToSpell(kOtherIcon11Aura, spellId));
+        CHECK(sSpellMgr.IsNoStackSpellDueToSpell(spellId, kOtherIcon11Aura));
+    }
+
+    // The table's own answer, both ways.
+    CHECK_EQ(int(Spells::WarlockStackingAnswer(kAftermathDaze, kAftermathStun)), int(Spells::WARLOCK_STACKING_STACK));
+    CHECK_EQ(int(Spells::WarlockStackingAnswer(kAftermathStun, kAftermathDaze)), int(Spells::WARLOCK_STACKING_STACK));
+
+    ForgetWarlockPairRows();
+    CHECK(sSpellStore.LookupEntry(kAftermathDaze) == NULL);
+}
+
+TEST(SpellTables_BaneOfHavocAndItsTrackerStandTogetherInEitherOrder)
+{
+    StoreWarlockPairRows();
+
+    // Bane of Havoc (a warlock spell) and its tracker (no class set) share an icon and are neither passive: another
+    // warlock's Havoc would take his tracker off a warlock, and his own tracker would take an enemy's Havoc off him. The
+    // table answers first, in either order.
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(kBaneOfHavoc, kHavocTracker));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(kHavocTracker, kBaneOfHavoc));
+
+    // The generic rule stands for another aura of their icon, a warlock's too, against each of the two, both ways.
+    for (uint32 spellId : { kBaneOfHavoc, kHavocTracker })
+    {
+        CHECK(sSpellMgr.IsNoStackSpellDueToSpell(kOtherIcon5005Aura, spellId));
+        CHECK(sSpellMgr.IsNoStackSpellDueToSpell(spellId, kOtherIcon5005Aura));
+    }
+
+    CHECK_EQ(int(Spells::WarlockStackingAnswer(kBaneOfHavoc, kHavocTracker)), int(Spells::WARLOCK_STACKING_STACK));
+    CHECK_EQ(int(Spells::WarlockStackingAnswer(kHavocTracker, kBaneOfHavoc)), int(Spells::WARLOCK_STACKING_STACK));
+
+    ForgetWarlockPairRows();
+    CHECK(sSpellStore.LookupEntry(kBaneOfHavoc) == NULL);
+}

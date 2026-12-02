@@ -33,6 +33,11 @@ namespace
     /// Healthstone: the use of the stone, an instant heal of the user.
     uint32 const HEALTHSTONE[] = { 6262 };
 
+    /// Create Healthstone, whose one effect is a script effect, and the stone it makes: the Minor Healthstone, the only
+    /// one the client's data holds (Improved Healthstone, which made the stone of a higher rank, is not in it).
+    uint32 const CREATE_HEALTHSTONE[] = { 6201 };
+    uint32 const HEALTHSTONE_ITEM = 5512;
+
     /// Soulburn: Healthstone, the user's extra maximum health for 8 s, whose first effect holds its percent (20).
     uint32 const SOULBURN_HEALTH[] = { 79437 };
     uint32 const SOULBURN_HEALTH_ID = 79437;
@@ -67,6 +72,23 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
+    /// 6201, effect 0: Create Healthstone's script effect gives the warlock the stone (the effect's own item effect would
+    /// give none: the client's data names no item), as Spell::DoCreateItem stores it: the stack the effect's value makes,
+    /// held to the stone's, in his bags, with the bag-full and unique-item errors sent to him. A cast with no unit target
+    /// ends the effect with nothing made.
+    SpellHandlerOutcome<void> CreateHealthstoneEffect(DummyEffectContext& ctx)
+    {
+        if (ctx.effIndex != EFFECT_INDEX_0)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        if (ctx.target)
+        {
+            ctx.CreateItem(HEALTHSTONE_ITEM);
+        }
+        return SpellHandlerOutcome<void>::Return();
+    }
+
     /// 79437, effect 0: the extra maximum health is its percent (the spell's effect 0, 20) of the maximum health the
     /// target holds when the aura is made.
     SpellHandlerOutcome<void> SoulburnHealthAmount(AuraAmountContext& ctx)
@@ -83,7 +105,8 @@ uint32 Warlock::RegisterHealthstone(SpellHandlerRegistry& registry)
 {
     return RegisterRanks<EffectValueHook>(registry, HEALTHSTONE, &HealthstoneValue) +
            RegisterRanks<CastStartHook>(registry, HEALTHSTONE, &HealthstoneBegins) +
-           RegisterRanks<AuraAmountHook>(registry, SOULBURN_HEALTH, &SoulburnHealthAmount);
+           RegisterRanks<AuraAmountHook>(registry, SOULBURN_HEALTH, &SoulburnHealthAmount) +
+           RegisterRanks<DummyEffectHook>(registry, CREATE_HEALTHSTONE, &CreateHealthstoneEffect);
 }
 
 uint32 Warlock::ClassBaseHealth(uint32 classId, uint32 level)

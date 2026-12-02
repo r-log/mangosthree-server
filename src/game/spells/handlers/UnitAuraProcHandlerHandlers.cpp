@@ -626,59 +626,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric72178(DummyA
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 }
 
-/// one body for 3 labels: 18094, 18095: Nightfall, 56218: Glyph of Corruption: triggers 17941 on the unit
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcWarlock18094(DummyAuraProcContext& ctx)
-{
-    // Nightfall & Glyph of Corruption
-    ctx.target = ctx.unit;
-    ctx.triggered_spell_id = 17941;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Soul Leech
-}
-
-/// one body for 3 labels: 30293, 30295: Soul Leech; 30296: absent from the client's spell data: triggers 30294 on the
-/// unit for the aura's percent of the damage
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcWarlock30293(DummyAuraProcContext& ctx)
-{
-    // health
-    ctx.basepoints[0] = int32(ctx.damage * ctx.triggerAmount / 100);
-    ctx.target = ctx.unit;
-    ctx.triggered_spell_id = 30294;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Shadowflame (Voidheart Raiment set bonus)
-}
-
-/// 37377: Shadowflame: triggers 37379
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcWarlock37377(DummyAuraProcContext& ctx)
-{
-    ctx.triggered_spell_id = 37379;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Pet Healing (Corruptor Raiment or Rift Stalker Armor)
-}
-
-/// 37381: Pet Healing: triggers 37382 on the pet for the aura's percent of the damage
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcWarlock37381(DummyAuraProcContext& ctx)
-{
-    ctx.target = ctx.unit->GetPet();
-    if (!ctx.target)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    // heal amount
-    ctx.basepoints[0] = ctx.damage * ctx.triggerAmount / 100;
-    ctx.triggered_spell_id = 37382;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Shadowflame Hellfire (Voidheart Raiment set bonus)
-}
-
-/// 39437: Shadowflame Hellfire and RoF: triggers 37378
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcWarlock39437(DummyAuraProcContext& ctx)
-{
-    ctx.triggered_spell_id = 37378;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-}
-
 /// 40438: Priest Tier 6 Trinket: triggers 40441 on the unit after Shadow Word: Pain, 40440 after Renew; fails otherwise
 static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPriest40438(DummyAuraProcContext& ctx)
 {
@@ -2411,19 +2358,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 72178, &DummyAuraProcGeneric72178 },
     };
 
-    static ProcRow<DummyAuraProcWarlockSite> const dummyAuraProcWarlock[] =
-    {
-        { 18094, &DummyAuraProcWarlock18094 },
-        { 18095, &DummyAuraProcWarlock18094 },
-        { 56218, &DummyAuraProcWarlock18094 },
-        { 30293, &DummyAuraProcWarlock30293 },
-        { 30295, &DummyAuraProcWarlock30293 },
-        { 30296, &DummyAuraProcWarlock30293 },
-        { 37377, &DummyAuraProcWarlock37377 },
-        { 37381, &DummyAuraProcWarlock37381 },
-        { 39437, &DummyAuraProcWarlock39437 },
-    };
-
     static ProcRow<DummyAuraProcPriestSite> const dummyAuraProcPriest[] =
     {
         { 40438, &DummyAuraProcPriest40438 },
@@ -2557,7 +2491,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
     };
 
     uint32 rows = RegisterProcRows(registry, dummyAuraProcGeneric);
-    rows += RegisterProcRows(registry, dummyAuraProcWarlock);
     rows += RegisterProcRows(registry, dummyAuraProcPriest);
     rows += RegisterProcRows(registry, dummyAuraProcDruid);
     rows += RegisterProcRows(registry, dummyAuraProcRogue);

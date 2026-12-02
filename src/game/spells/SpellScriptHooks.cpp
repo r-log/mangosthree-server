@@ -242,6 +242,15 @@ void DummyEffectContext::CastTriggered(Unit& to, uint32 spellId, int32 const* ba
     CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(), &spell);
 }
 
+void DummyEffectContext::CreateItem(uint32 itemId)
+{
+    SpellEffectEntry const* effect = spell.GetSpellEffect(effIndex);
+    if (m_cast && effect)
+    {
+        m_cast->DoCreateItem(effect, itemId);
+    }
+}
+
 uint32 DummyEffectContext::CastTriggeredDispel(Unit& to, uint32 spellId)
 {
     SpellEntry const* dispel = sSpellStore.LookupEntry(spellId);

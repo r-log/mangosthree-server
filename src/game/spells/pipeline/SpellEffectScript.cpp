@@ -58,7 +58,7 @@ void Spell::EffectScriptEffect(SpellEffectEntry const* effect)
 {
     DummyEffectContext dummyCtx(*m_caster, unitTarget, m_CastItem, gameObjTarget, *m_spellInfo,
                                 SpellEffectIndex(effect->EffectIndex), damage, m_originalCasterGUID,
-                                m_targets.getUnitTarget(), m_scriptWord);
+                                m_targets.getUnitTarget(), m_scriptWord, this);
     if (SpellHandlerRegistry::Game().Dispatch<DummyEffectHook>(m_spellInfo->ID, dummyCtx).IsReturn())
     {
         return;
@@ -72,16 +72,6 @@ void Spell::EffectScriptEffect(SpellEffectEntry const* effect)
             SpellEffectScriptContext ctx(this, m_spellInfo, m_targets, m_caster, m_originalCasterGUID, m_originalCaster,
                                          unitTarget, itemTarget, damage, effect);
             if (SpellHandlerRegistry::Game().Dispatch<SpellEffectScriptGenericSite>(m_spellInfo->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
-        case SPELLFAMILY_WARLOCK:
-        {
-            SpellEffectScriptContext ctx(this, m_spellInfo, m_targets, m_caster, m_originalCasterGUID, m_originalCaster,
-                                         unitTarget, itemTarget, damage, effect);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectScriptWarlockSite>(m_spellInfo->ID, ctx).IsReturn())
             {
                 return;
             }

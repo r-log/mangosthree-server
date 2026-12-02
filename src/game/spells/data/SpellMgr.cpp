@@ -807,6 +807,12 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
     SpellClassOptionsEntry const* classOpt = spellInfo->GetSpellClassOptions();
     SpellInterruptsEntry const* interrupts = spellInfo->GetSpellInterrupts();
 
+    // the warlock's spells by id; every other spell of the family reaches the rules below
+    if (SpellSpecific const specific = Spells::WarlockSpellSpecific(spellId))
+    {
+        return specific;
+    }
+
     switch(spellInfo->GetSpellFamilyName())
     {
         case SPELLFAMILY_GENERIC:
@@ -888,33 +894,6 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
                 return SPELL_POSITIVE_SHOUT;
             }
 
-            break;
-        }
-        case SPELLFAMILY_WARLOCK:
-        {
-            // the banes are warlock spells of the curse type that stand apart from the curses
-            if (Spells::IsWarlockBane(spellInfo->ID))
-            {
-                return SPELL_BANE;
-            }
-
-            // only warlock curses have this
-            if (spellInfo->GetDispel() == DISPEL_CURSE)
-            {
-                return SPELL_CURSE;
-            }
-
-            // Warlock (Demon Armor | Demon Skin | Fel Armor)
-            if (spellInfo->IsFitToFamilyMask(UI64LIT(0x2000002000000000), 0x00000010))
-            {
-                return SPELL_WARLOCK_ARMOR;
-            }
-
-            // Unstable Affliction | Immolate
-            if (spellInfo->IsFitToFamilyMask(UI64LIT(0x0000010000000004)))
-            {
-                return SPELL_UA_IMMOLATE;
-            }
             break;
         }
         // Need Fix
@@ -1847,6 +1826,17 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         return false;
     }
 
+    // The warlock's pairs, which the table names by spell id; every other pair of the family reaches the rules below
+    switch (Spells::WarlockStackingAnswer(spellId_1, spellId_2))
+    {
+        case Spells::WARLOCK_STACKING_STACK:
+            return false;
+        case Spells::WARLOCK_STACKING_NO_STACK:
+            return true;
+        default:
+            break;
+    }
+
     // Specific spell family spells
     switch(spellInfo_1->GetSpellFamilyName())
     {
@@ -2276,64 +2266,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
                 return false;
             }
 
-            break;
-        case SPELLFAMILY_WARLOCK:
-            if ( classOptions2 && classOptions2->SpellClassSet == SPELLFAMILY_WARLOCK )
-            {
-                // Siphon Life and Drain Life
-                if ((spellInfo_1->SpellIconID == 152 && spellInfo_2->SpellIconID == 546) ||
-                    (spellInfo_2->SpellIconID == 152 && spellInfo_1->SpellIconID == 546))
-                {
-                    return false;
-                }
-
-                // Corruption & Seed of corruption
-                if ((spellInfo_1->SpellIconID == 313 && spellInfo_2->SpellIconID == 1932) ||
-                    (spellInfo_2->SpellIconID == 313 && spellInfo_1->SpellIconID == 1932))
-                    if (spellInfo_1->SpellVisualID[0] != 0 && spellInfo_2->SpellVisualID[0] != 0)
-                    {
-                        return true;                         // can't be stacked
-                    }
-
-                // Corruption and Unstable Affliction
-                if ((spellInfo_1->SpellIconID == 313 && spellInfo_2->SpellIconID == 2039) ||
-                        (spellInfo_2->SpellIconID == 313 && spellInfo_1->SpellIconID == 2039))
-                {
-                    return false;
-                }
-
-                // (Corruption or Unstable Affliction) and (Curse of Agony or Curse of Doom)
-                if (((spellInfo_1->SpellIconID == 313 || spellInfo_1->SpellIconID == 2039) && (spellInfo_2->SpellIconID == 544  || spellInfo_2->SpellIconID == 91)) ||
-                        ((spellInfo_2->SpellIconID == 313 || spellInfo_2->SpellIconID == 2039) && (spellInfo_1->SpellIconID == 544  || spellInfo_1->SpellIconID == 91)))
-                {
-                    return false;
-                }
-
-                // Shadowflame and Curse of Agony
-                if ((spellInfo_1->SpellIconID == 544 && spellInfo_2->SpellIconID == 3317) ||
-                        (spellInfo_2->SpellIconID == 544 && spellInfo_1->SpellIconID == 3317))
-                {
-                    return false;
-                }
-
-                // Shadowflame and Curse of Doom
-                if ((spellInfo_1->SpellIconID == 91 && spellInfo_2->SpellIconID == 3317) ||
-                        (spellInfo_2->SpellIconID == 91 && spellInfo_1->SpellIconID == 3317))
-                {
-                    return false;
-                }
-
-                // Metamorphosis, diff effects
-                if (spellInfo_1->SpellIconID == 3314 && spellInfo_2->SpellIconID == 3314)
-                {
-                    return false;
-                }
-            }
-            // Detect Invisibility and Mana Shield (multi-family check)
-            if (spellInfo_1->ID == 132 && spellInfo_2->SpellIconID == 209 && spellInfo_2->SpellVisualID[0] == 968)
-            {
-                return false;
-            }
             break;
         case SPELLFAMILY_WARRIOR:
             if (classOptions2 && classOptions1->SpellClassSet == SPELLFAMILY_WARRIOR )

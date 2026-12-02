@@ -242,18 +242,19 @@ namespace
     }
 }
 
-TEST(WarlockSoulburn_TheFilesHoldTheirFourteenRowsInTheGame)
+TEST(WarlockSoulburn_TheFilesHoldTheirFifteenRowsInTheGame)
 {
     // Soulburn: the after-cast and aura-remove rows of 74434; the summons: five cast-start rows; Soul Fire: one;
-    // Healthstone: effect-value and cast-start rows of 6262 and the aura-amount row of 79437; the circle: the
-    // periodic-tick and aura-remove rows of 48018 and the after-cast row of 48020. No default.
+    // Healthstone: effect-value and cast-start rows of 6262, the aura-amount row of 79437 and the dummy-effect row of
+    // 6201 (WL28); the circle: the periodic-tick and aura-remove rows of 48018 and the after-cast row of 48020. No
+    // default.
     SpellHandlerRegistry registry;
     CHECK_EQ(Warlock::RegisterSoulburn(registry), uint32(2));
     CHECK_EQ(Warlock::RegisterSummonDemon(registry), uint32(5));
     CHECK_EQ(Warlock::RegisterSoulFire(registry), uint32(1));
-    CHECK_EQ(Warlock::RegisterHealthstone(registry), uint32(3));
+    CHECK_EQ(Warlock::RegisterHealthstone(registry), uint32(4));
     CHECK_EQ(Warlock::RegisterDemonicCircle(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(14));
+    CHECK_EQ(registry.Count(), std::size_t(15));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(2));
@@ -261,6 +262,7 @@ TEST(WarlockSoulburn_TheFilesHoldTheirFourteenRowsInTheGame)
     CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(DummyEffectHook::Key), std::size_t(1));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 spellId : { SOULBURN, CIRCLE_TELEPORT })

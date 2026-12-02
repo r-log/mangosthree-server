@@ -1970,8 +1970,6 @@ namespace
                 registry.Find<AuraBoostDeathKnightSite>(spellId) != NULL) ||
                (skips(SpellEffectScriptGenericSite::Key) &&
                 registry.Find<SpellEffectScriptGenericSite>(spellId) != NULL) ||
-               (skips(SpellEffectScriptWarlockSite::Key) &&
-                registry.Find<SpellEffectScriptWarlockSite>(spellId) != NULL) ||
                (skips(SpellEffectScriptPriestSite::Key) &&
                 registry.Find<SpellEffectScriptPriestSite>(spellId) != NULL) ||
                (skips(SpellEffectScriptHunterSite::Key) &&
@@ -1987,8 +1985,6 @@ namespace
                (skips(DummyAuraProcGenericSite::Key) &&
                 registry.Find<DummyAuraProcGenericSite>(spellId) != NULL) ||
                (skips(DummyAuraProcMageSite::Key) && registry.Find<DummyAuraProcMageSite>(spellId) != NULL) ||
-               (skips(DummyAuraProcWarlockSite::Key) &&
-                registry.Find<DummyAuraProcWarlockSite>(spellId) != NULL) ||
                (skips(DummyAuraProcPriestSite::Key) && registry.Find<DummyAuraProcPriestSite>(spellId) != NULL) ||
                (skips(DummyAuraProcDruidSite::Key) && registry.Find<DummyAuraProcDruidSite>(spellId) != NULL) ||
                (skips(DummyAuraProcRogueSite::Key) && registry.Find<DummyAuraProcRogueSite>(spellId) != NULL) ||
@@ -5734,15 +5730,11 @@ namespace
                                                          69147, 69195, 69298, 69377, 69378, 69381, 69828, 71806, 72195,
                                                          72219, 72257, 72409, 72705, 72900, 73142, 74455 };
 
-    // The labels of the five script-effect family sites, each in its switch's order.
-    uint32 const SCRIPT_WARLOCK_IDS[] = { 6201, 6202, 5699, 11729, 11730, 27230, 47871, 47878, 47193, 63521 };
+    // The labels of the four script-effect family sites, each in its switch's order.
     uint32 const SCRIPT_PRIEST_IDS[] = { 47948 };
     uint32 const SCRIPT_HUNTER_IDS[] = { 53209, 53412, 53271 };
     uint32 const SCRIPT_POTION_IDS[] = { 28698, 28702, 28720 };
     uint32 const SCRIPT_DEATH_KNIGHT_IDS[] = { 50842 };
-
-    // The healthstone ranks share the Create Healthstone body.
-    uint32 const SCRIPT_HEALTHSTONE_IDS[] = { 6202, 5699, 11729, 11730, 27230, 47871, 47878 };
 
     // The spell's members and the effect, all empty: no spell, no entry, no caster and no targets.
     struct ScriptMembers
@@ -5776,23 +5768,23 @@ namespace
 
 TEST(SpellEffectScriptHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 301 labels at six sites and two defaults: 303 rows, 301 keys and two defaults, none twice. The generic,
-    // warlock, priest, hunter, potion and death knight switches hold 283, 10, 1, 3, 3 and 1; the priest and hunter
-    // switches have a default.
+    // 291 labels at five sites and two defaults: 293 rows, 291 keys and two defaults, none twice. The generic, priest,
+    // hunter, potion and death knight switches hold 283, 1, 3, 3 and 1; the priest and hunter switches have a default.
+    // The warlock's switch is gone: its ten labels were Create Healthstone's eight (seven of them absent from the client's
+    // data), Demonic Empowerment and 63521 (absent); the warlock files hold the two that exist, 6201 and 47193.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(303));
-    CHECK_EQ(registry.Count(), std::size_t(301));
+    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(293));
+    CHECK_EQ(registry.Count(), std::size_t(291));
     CHECK_EQ(registry.CountDefaults(), std::size_t(2));
     CHECK_EQ(registry.CountAt(SpellEffectScriptGenericSite::Key), std::size_t(283));
-    CHECK_EQ(registry.CountAt(SpellEffectScriptWarlockSite::Key), std::size_t(10));
     CHECK_EQ(registry.CountAt(SpellEffectScriptPriestSite::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(SpellEffectScriptHunterSite::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(SpellEffectScriptPotionSite::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(SpellEffectScriptDeathKnightSite::Key), std::size_t(1));
 
     // Registering again on the same table changes nothing: every key and default is taken.
-    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(303));
-    CHECK_EQ(registry.Count(), std::size_t(301));
+    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(293));
+    CHECK_EQ(registry.Count(), std::size_t(291));
     CHECK_EQ(registry.CountDefaults(), std::size_t(2));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -5800,8 +5792,6 @@ TEST(SpellEffectScriptHandlers_TheTableRegistersEveryRowOnce)
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK_EQ(game.CountAt(SpellEffectScriptGenericSite::Key),
              SpellHandlerGolden::RowsWithClassScripts(registry, SpellEffectScriptGenericSite::Key));
-    CHECK_EQ(game.CountAt(SpellEffectScriptWarlockSite::Key),
-             SpellHandlerGolden::RowsWithClassScripts(registry, SpellEffectScriptWarlockSite::Key));
     CHECK_EQ(game.CountAt(SpellEffectScriptHunterSite::Key),
              SpellHandlerGolden::RowsWithClassScripts(registry, SpellEffectScriptHunterSite::Key));
 }
@@ -5811,25 +5801,11 @@ TEST(SpellEffectScriptHandlers_TheFamilySitesHoldTheirLabelsAndDefaults)
     SpellHandlerRegistry registry;
     RegisterSpellEffectScriptHandlers(registry);
 
-    // The warlock, priest, hunter, potion and death knight switches: 10, 1, 3, 3 and 1 labels in 3, 1, 3, 3 and 1
-    // bodies.
-    CheckSiteLabels<SpellEffectScriptWarlockSite>(registry, SCRIPT_WARLOCK_IDS, 3);
+    // The priest, hunter, potion and death knight switches: 1, 3, 3 and 1 labels in 1, 3, 3 and 1 bodies.
     CheckSiteLabels<SpellEffectScriptPriestSite>(registry, SCRIPT_PRIEST_IDS, 1);
     CheckSiteLabels<SpellEffectScriptHunterSite>(registry, SCRIPT_HUNTER_IDS, 3);
     CheckSiteLabels<SpellEffectScriptPotionSite>(registry, SCRIPT_POTION_IDS, 3);
     CheckSiteLabels<SpellEffectScriptDeathKnightSite>(registry, SCRIPT_DEATH_KNIGHT_IDS, 1);
-
-    // The seven healthstone ranks share the Create Healthstone body; the other warlock labels have their own.
-    typedef SpellHandler<SpellEffectScriptWarlockSite>::Function WarlockBody;
-    WarlockBody healthstone = registry.Find<SpellEffectScriptWarlockSite>(6201);
-    for (uint32 spellId : SCRIPT_HEALTHSTONE_IDS)
-    {
-        CHECK(registry.Find<SpellEffectScriptWarlockSite>(spellId) == healthstone);
-    }
-    for (uint32 spellId : { 47193u, 63521u })
-    {
-        CHECK(registry.Find<SpellEffectScriptWarlockSite>(spellId) != healthstone);
-    }
 
     // Master's Call is a key here and at the hunter dummy-effect site, and at no third site.
     CHECK(SharedWith(53271, SpellEffectScriptHunterSite::Key) == SpellEffectDummyHunterSite::Key);
@@ -5840,17 +5816,15 @@ TEST(SpellEffectScriptHandlers_TheFamilySitesHoldTheirLabelsAndDefaults)
     }
 
     // The priest and hunter switches' `default: break;` answers Continue for an id they never held and leaves the
-    // members as they were; the warlock, potion and death knight switches have none, so there a miss is a miss.
+    // members as they were; the potion and death knight switches have none, so there a miss is a miss.
     ScriptMembers members;
     SpellEffectScriptContext ctx = members.Context();
     CHECK(registry.FindDefault<SpellEffectScriptPriestSite>() != NULL);
     CHECK(registry.FindDefault<SpellEffectScriptHunterSite>() != NULL);
-    CHECK(registry.FindDefault<SpellEffectScriptWarlockSite>() == NULL);
     CHECK(registry.FindDefault<SpellEffectScriptPotionSite>() == NULL);
     CHECK(registry.FindDefault<SpellEffectScriptDeathKnightSite>() == NULL);
     CHECK(registry.Dispatch<SpellEffectScriptPriestSite>(12345, ctx).IsContinue());
     CHECK(registry.Dispatch<SpellEffectScriptHunterSite>(12345, ctx).IsContinue());
-    CHECK(registry.Dispatch<SpellEffectScriptWarlockSite>(12345, ctx).IsMiss());
     CHECK(registry.Dispatch<SpellEffectScriptPotionSite>(12345, ctx).IsMiss());
     CHECK(registry.Dispatch<SpellEffectScriptDeathKnightSite>(12345, ctx).IsMiss());
     CHECK(members.Untouched());
@@ -5941,8 +5915,6 @@ TEST(SpellEffectScriptHandlers_ANullTargetEndsTheEffect)
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     ScriptMembers members;
     SpellEffectScriptContext ctx = members.Context();
-    CHECK(game.Dispatch<SpellEffectScriptWarlockSite>(6201, ctx).IsReturn());
-    CHECK(game.Dispatch<SpellEffectScriptWarlockSite>(47193, ctx).IsReturn());
     CHECK(game.Dispatch<SpellEffectScriptPriestSite>(47948, ctx).IsReturn());
     for (uint32 spellId : SCRIPT_HUNTER_IDS)
     {
@@ -6970,7 +6942,6 @@ namespace
                                               48504, 52723, 60501, 57989, 58914, 63305, 65932, 66063, 66725,
                                               68161, 66808, 68160, 69739, 69755, 71903, 72178 };
     uint32 const DUMMY_PROC_MAGE_IDS[] = { 64411 };
-    uint32 const DUMMY_PROC_WARLOCK_IDS[] = { 18094, 18095, 56218, 30293, 30295, 30296, 37377, 37381, 39437 };
     uint32 const DUMMY_PROC_PRIEST_IDS[] = { 40438, 26169, 39372, 28809, 55680, 70770 };
     uint32 const DUMMY_PROC_DRUID_IDS[] = { 24932, 28719, 28847, 37288, 37295, 40442, 44835, 54754, 54821, 70664,
                                             70723 };
@@ -7070,10 +7041,6 @@ namespace
         {
             return game.Dispatch<DummyAuraProcMageSite>(spellId, ctx);
         }
-        if (site == DummyAuraProcWarlockSite::Key)
-        {
-            return game.Dispatch<DummyAuraProcWarlockSite>(spellId, ctx);
-        }
         if (site == DummyAuraProcPriestSite::Key)
         {
             return game.Dispatch<DummyAuraProcPriestSite>(spellId, ctx);
@@ -7096,34 +7063,36 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 36, 0, 9, 6, 11, 5, 26 and 10 labels at the eight dummy proc sites, 2, 1, 16 and 19 at the haste, crit-chance
-    // and two proc-trigger sites, and no default: 141 rows and 141 keys, none twice. The mage dummy proc site's
-    // row is RegisterMageScripts'.
-    std::size_t const perSite[] = { 36, 0, 9, 6, 11, 5, 26, 10, 2, 1, 16, 19 };
+    // 36, 0, 6, 11, 5, 26 and 10 labels at the seven dummy proc sites, 2, 1, 16 and 19 at the haste, crit-chance and
+    // two proc-trigger sites, and no default: 132 rows and 132 keys, none twice. The mage dummy proc site's row is
+    // RegisterMageScripts'. The warlock's site is gone: its nine labels were Nightfall's three, Soul Leech's three
+    // (dead: aura 231 never reaches a dummy handler; 30296 is absent from the client's data) and the three item set
+    // bonuses, which the warlock files hold.
+    std::size_t const perSite[] = { 36, 0, 6, 11, 5, 26, 10, 2, 1, 16, 19 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key, DummyAuraProcMageSite::Key,
-                                DummyAuraProcWarlockSite::Key, DummyAuraProcPriestSite::Key,
+                                DummyAuraProcPriestSite::Key,
                                 DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
                                 DummyAuraProcPaladinSite::Key, DummyAuraProcShamanSite::Key,
                                 HasteAuraProcRogueSite::Key, SpellCritChanceAuraProcMageSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(141));
-    CHECK_EQ(registry.Count(), std::size_t(141));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(132));
+    CHECK_EQ(registry.Count(), std::size_t(132));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    for (std::size_t k = 0; k < 12; ++k)
+    for (std::size_t k = 0; k < 11; ++k)
     {
         CHECK_EQ(registry.CountAt(siteKeys[k]), perSite[k]);
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(141));
-    CHECK_EQ(registry.Count(), std::size_t(141));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(132));
+    CHECK_EQ(registry.Count(), std::size_t(132));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
     // class scripts' alone (the mage dummy proc site's row among them).
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (std::size_t k = 0; k < 12; ++k)
+    for (std::size_t k = 0; k < 11; ++k)
     {
         CHECK_EQ(game.CountAt(siteKeys[k]), SpellHandlerGolden::RowsWithClassScripts(registry, siteKeys[k]));
     }
@@ -7135,13 +7104,11 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeDummySitesHoldTheirLabelsAndNoDefault)
     RegisterUnitAuraProcHandlerHandlers(registry);
     RegisterMageScripts(registry);                              // the mage dummy proc site's row
 
-    // The generic site's 36 labels in 30 bodies, the mage site's 1 in 1, the warlock site's 9 in 5; no default.
+    // The generic site's 36 labels in 30 bodies and the mage site's 1 in 1; no default.
     CheckSiteLabels<DummyAuraProcGenericSite>(registry, DUMMY_PROC_GENERIC_IDS, 30);
     CheckSiteLabels<DummyAuraProcMageSite>(registry, DUMMY_PROC_MAGE_IDS, 1);
-    CheckSiteLabels<DummyAuraProcWarlockSite>(registry, DUMMY_PROC_WARLOCK_IDS, 5);
     CHECK(registry.FindDefault<DummyAuraProcGenericSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcMageSite>() == NULL);
-    CHECK(registry.FindDefault<DummyAuraProcWarlockSite>() == NULL);
 
     // Each run's labels have one body.
     CHECK(registry.Find<DummyAuraProcGenericSite>(25988) == registry.Find<DummyAuraProcGenericSite>(9799));
@@ -7151,10 +7118,6 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeDummySitesHoldTheirLabelsAndNoDefault)
     CHECK(registry.Find<DummyAuraProcGenericSite>(68161) == registry.Find<DummyAuraProcGenericSite>(66725));
     CHECK(registry.Find<DummyAuraProcGenericSite>(68160) == registry.Find<DummyAuraProcGenericSite>(66808));
     CHECK(registry.Find<DummyAuraProcGenericSite>(63305) != registry.Find<DummyAuraProcGenericSite>(58914));
-    CHECK(registry.Find<DummyAuraProcWarlockSite>(18095) == registry.Find<DummyAuraProcWarlockSite>(18094));
-    CHECK(registry.Find<DummyAuraProcWarlockSite>(56218) == registry.Find<DummyAuraProcWarlockSite>(18094));
-    CHECK(registry.Find<DummyAuraProcWarlockSite>(30295) == registry.Find<DummyAuraProcWarlockSite>(30293));
-    CHECK(registry.Find<DummyAuraProcWarlockSite>(30296) == registry.Find<DummyAuraProcWarlockSite>(30293));
 
     // The three ids another registered site holds too are keys at those two and no other: Unstable Power and Restless
     // Strength at the generic aura dummy apply-and-remove site, 58914 at the generic boost site.
@@ -7181,8 +7144,8 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeDummySitesHoldTheirLabelsAndNoDefault)
     CHECK(game.Find<AuraBoostMageSite>(74396) == NULL);
     CHECK(game.Find<DummyAuraProcMageSite>(74396) == NULL);
 
-    // An id the switch never held answers Miss and leaves the locals: 12345, the other two sites' labels, and a priest
-    // label (40438, the priest tier 6 trinket).
+    // An id the switch never held answers Miss and leaves the locals: 12345, the other site's label, and a priest
+    // label (40438, the priest tier 6 trinket); Nightfall (18094), whose label the warlock's site held, is none now.
     DummyProcLocals locals(NULL);
     for (uint32 spellId : { 12345u, 64411u, 18094u, 40438u })
     {
@@ -7191,10 +7154,6 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeDummySitesHoldTheirLabelsAndNoDefault)
     for (uint32 spellId : { 12345u, 66063u, 18094u, 40438u })
     {
         CHECK(game.Dispatch<DummyAuraProcMageSite>(spellId, locals.ctx).IsMiss());
-    }
-    for (uint32 spellId : { 12345u, 66063u, 64411u, 40438u })
-    {
-        CHECK(game.Dispatch<DummyAuraProcWarlockSite>(spellId, locals.ctx).IsMiss());
     }
     CHECK_EQ(locals.triggered_spell_id, uint32(0));
     CHECK(locals.target == ProcVictim());
@@ -7272,14 +7231,6 @@ TEST(UnitAuraProcHandlerHandlers_TheTriggerLabelsSetWhatTheProcCasts)
         { DummyAuraProcGenericSite::Key, 48504, 48503, true, 15 },       // the aura's amount
         { DummyAuraProcGenericSite::Key, 52723, 52724, true, 500 },      // half the damage
         { DummyAuraProcGenericSite::Key, 60501, 52724, true, 500 },
-        { DummyAuraProcWarlockSite::Key, 18094, 17941, true, 0 },
-        { DummyAuraProcWarlockSite::Key, 18095, 17941, true, 0 },
-        { DummyAuraProcWarlockSite::Key, 56218, 17941, true, 0 },
-        { DummyAuraProcWarlockSite::Key, 30293, 30294, true, 150 },      // the aura's percent of the damage
-        { DummyAuraProcWarlockSite::Key, 30295, 30294, true, 150 },
-        { DummyAuraProcWarlockSite::Key, 30296, 30294, true, 150 },
-        { DummyAuraProcWarlockSite::Key, 37377, 37379, false, 0 },
-        { DummyAuraProcWarlockSite::Key, 39437, 37378, false, 0 },
     };
     for (TriggerCase const& c : cases)
     {

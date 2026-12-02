@@ -193,6 +193,12 @@ class AuraHandle
         /// Writes the amount the holder's aura at `eff` holds before its caster's done-side bonus (what a script reads as
         /// PeriodicDamageView::amountBeforeDone), when there is one; the aura's amount is not changed.
         void SetAmountBeforeDone(SpellEffectIndex eff, int32 amount);
+        /// Takes the holder off its unit now, with `mode` as the reason (Unit::RemoveSpellAuraHolder), so that the holder's
+        /// aura-remove row reads that mode: AURA_REMOVE_BY_DAMAGE is the unit's damage breaking a Seed of Corruption.
+        /// Nothing when the holder has no unit. A holder the unit's proc loop holds in use stays valid for the rest of
+        /// the on-proc row (its deletion waits), so this is safe at the on-proc hook; not at the aura-remove hook, where
+        /// the holder is already off. Its body sits in AuraHandle.cpp.
+        void Remove(AuraRemoveMode mode);
         /// The holder's stack count.
         uint32 Stacks() const;
         /// Sets the holder's stack count to `stacks`, recomputing and re-applying every aura's amount as a stack change
@@ -368,12 +374,14 @@ struct EffectValueContext
 /// DummyEffect's context. Value: void.
 struct DummyEffectContext
 {
+    /// `cast` is the cast the effect belongs to (Spell::EffectDummy and Spell::EffectScriptEffect pass theirs); a context
+    /// built outside a cast has none, and CreateItem makes nothing.
     DummyEffectContext(Unit& casterUnit, Unit* targetUnit, Item* item, GameObject* gameObject,
                        SpellEntry const& spellEntry, SpellEffectIndex effectIndex, int32& effectValue,
-                       ObjectGuid originalCasterGuid, Unit* castTargetUnit, int32& scriptWord)
+                       ObjectGuid originalCasterGuid, Unit* castTargetUnit, int32& scriptWord, Spell* cast = NULL)
         : caster(casterUnit), target(targetUnit), castItem(item), gameObjectTarget(gameObject), spell(spellEntry),
           effIndex(effectIndex), value(effectValue), originalCaster(originalCasterGuid), castTarget(castTargetUnit),
-          word(scriptWord)
+          word(scriptWord), m_cast(cast)
     {
         caster.AssertSpellSeamOwner();
     }
@@ -381,6 +389,11 @@ struct DummyEffectContext
     /// The caster casts `spellId` at `to`, triggered by this spell. `basePoints`, when given, holds
     /// MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
     void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+    /// The effect's unit target, when a player, is given the item `itemId` as the cast's own item effect gives one
+    /// (Spell::DoCreateItem for this effect): the stack the effect's value makes, held to the item's stack size, into
+    /// the target's bags, with the bag-full and the unique-item errors sent to him. Nothing when the context has no cast,
+    /// when the spell has no such effect and when the target is not a player. Its body sits in SpellScriptHooks.cpp.
+    void CreateItem(uint32 itemId);
     /// The caster casts the dispel `spellId` at `to` as CastTriggered casts it, and answers the stacks of `to`'s auras
     /// the cast took off (DispelWatch), of the dispel types its SPELL_EFFECT_DISPEL effects name in the client's data:
     /// the signal that the dispel took something. A cast that lands later than this call, at its own speed or at
@@ -401,6 +414,9 @@ struct DummyEffectContext
     Unit* castTarget;                               ///< the cast's explicit unit target; NULL when it has none
     int32& word;                                    ///< the cast's script word: zero when the cast starts, shared by
                                                     ///< every effect and target of it
+
+private:
+    Spell* m_cast;                                  ///< the cast the effect belongs to; NULL outside a cast
 };
 
 /// AfterHit's context. Value: void.

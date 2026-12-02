@@ -36,6 +36,12 @@ namespace
     /// Seed of Corruption.
     uint32 const SEED_OF_CORRUPTION[] = { 27243 };
 
+    /// The Seeds of Corruption that creatures cast (the client's data gives each the same shape as the player's: a
+    /// periodic damage effect and a dummy effect 1 that holds the damage left to count, 2,500 or, for 38252, 5,000), and
+    /// the damage their detonation does, a hit of 10 yards around the seeded unit.
+    uint32 const CREATURE_SEEDS[] = { 32863, 36123, 38252, 39367, 44141, 70388 };
+    uint32 const CREATURE_SEED_DETONATION = 32865;
+
     /// Soulburn: Seed of Corruption, the spell a warlock knows once Soulburn may be used on his Seeds, and Soulburn.
     uint32 const SOULBURN_SEED = 86664;
     uint32 const SOULBURN = 74434;
@@ -74,6 +80,60 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
+    typedef SpellHandlerOutcome<SpellAuraProcResult> ProcOutcome;
+
+    /// 27243: the damage the seeded unit takes is counted off the Seed's dummy effect (effect 1: the damage the unit may
+    /// still take before the Seed detonates; effect 0 is the periodic damage and is left to the engine). A hit that
+    /// reaches the threshold, or that takes the unit's life, detonates the Seed (Warlock::SeedCountsDown); any other hit
+    /// lowers the effect's amount by its damage. The damage is the event's (no threshold effect counts it otherwise).
+    ProcOutcome SeedProc(OnProcContext& ctx)
+    {
+        if (ctx.effIndex != EFFECT_INDEX_1)
+        {
+            return ProcOutcome::Continue();
+        }
+        Warlock::SeedCount const count = Warlock::SeedCountsDown(ctx.triggerAmount, int32(ctx.damage), ctx.caster.GetHealth());
+        if (!count.detonates)
+        {
+            ctx.aura.SetAmount(EFFECT_INDEX_1, count.amount);
+            return ProcOutcome::Return(SPELL_AURA_PROC_OK);
+        }
+
+        // The Seed is taken off the seeded unit before the detonation is cast, so that the detonation's own damage cannot
+        // reach it again: its removal is the damage's (AURA_REMOVE_BY_DAMAGE, which SeedEnds reads). Then the seeded unit
+        // casts the detonation, triggered, for the Seed's caster (the original caster). It is cast as the engine's proc
+        // of this aura cast it, with no triggering aura: a cast that names the Seed's aura would hand the detonation the
+        // Seed's flight speed (28 yards a second) and its triggering spell, and so delay its hits on the units around.
+        ObjectGuid const seedCaster = ctx.aura.CasterGuid();
+        Item* const item = ctx.CastItem();
+        ctx.aura.Remove(AURA_REMOVE_BY_DAMAGE);
+        ctx.caster.CastSpell(&ctx.caster, SEED_DETONATION, true, item, NULL, seedCaster);
+        return ProcOutcome::Return(SPELL_AURA_PROC_OK);
+    }
+
+    /// The creatures' Seeds: counted as the player's, with no death clause. At the threshold every holder of the spell
+    /// on the unit goes (the engine's removal, AURA_REMOVE_BY_DEFAULT, before the cast), as the old rule took them, and
+    /// the seeded unit casts the creatures' detonation (32865) for the Seed's caster.
+    ProcOutcome CreatureSeedProc(OnProcContext& ctx)
+    {
+        if (ctx.effIndex != EFFECT_INDEX_1)
+        {
+            return ProcOutcome::Continue();
+        }
+        Warlock::SeedCount const count = Warlock::CreatureSeedCountsDown(ctx.triggerAmount, int32(ctx.damage));
+        if (!count.detonates)
+        {
+            ctx.aura.SetAmount(EFFECT_INDEX_1, count.amount);
+            return ProcOutcome::Return(SPELL_AURA_PROC_OK);
+        }
+
+        ObjectGuid const seedCaster = ctx.aura.CasterGuid();
+        Item* const item = ctx.CastItem();
+        ctx.caster.RemoveAurasDueToSpell(ctx.spell.ID);
+        ctx.caster.CastSpell(&ctx.caster, CREATURE_SEED_DETONATION, true, item, NULL, seedCaster);
+        return ProcOutcome::Return(SPELL_AURA_PROC_OK);
+    }
+
     /// 27243: a Seed of Corruption leaves its target. When that is the detonation's removal and the Seed's caster holds
     /// the mark (Warlock::SeedDetonationPays), the mark comes off him first (so that nothing the casts below remove can
     /// pay him twice), then he casts the refund (87388) at himself and, triggered, his own Corruption at each enemy
@@ -102,7 +162,25 @@ namespace
 uint32 Warlock::RegisterSeedOfCorruption(SpellHandlerRegistry& registry)
 {
     return RegisterRanks<CastStartHook>(registry, SEED_OF_CORRUPTION, &SeedBegins) +
-           RegisterRanks<AuraRemoveHook>(registry, SEED_OF_CORRUPTION, &SeedEnds);
+           RegisterRanks<AuraRemoveHook>(registry, SEED_OF_CORRUPTION, &SeedEnds) +
+           RegisterRanks<OnProcHook>(registry, SEED_OF_CORRUPTION, &SeedProc) +
+           RegisterRanks<OnProcHook>(registry, CREATURE_SEEDS, &CreatureSeedProc);
+}
+
+Warlock::SeedCount Warlock::SeedCountsDown(int32 amount, int32 damage, uint32 health)
+{
+    SeedCount count;
+    count.detonates = amount <= damage || health <= uint32(damage);
+    count.amount = count.detonates ? amount : amount - damage;
+    return count;
+}
+
+Warlock::SeedCount Warlock::CreatureSeedCountsDown(int32 amount, int32 damage)
+{
+    SeedCount count;
+    count.detonates = amount <= damage;
+    count.amount = count.detonates ? amount : amount - damage;
+    return count;
 }
 
 bool Warlock::SoulburnSeedArmed(bool knowsSoulburnSeed, bool holdsSoulburn)
