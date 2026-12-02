@@ -570,10 +570,11 @@ namespace Harness
          * power), the charges are C/C+1/C+1 (C the data's, 5), the control heal is B + (B + P) x G / 100 + P within 2
          * (B the amount at k=2, P = 0.318 x his healing done at k=3, G = 60: `Priest::MendingHealAmount` and the bonus
          * row at the heal), and the set-on and the swapped heals equal the control within 1: the glyph's rise on the
-         * first heal does not depend on the set nor on a swap. The code answers heals=H/H/<B + P>: the holder's charges
-         * (6) are compared at the heal with the priest's charge modifiers then (5, `PrayerOfMending.cpp:123-124`,
-         * MendingFullCharges), so the swapped heal is no longer "the full-charge one" and takes no rise. This is a
-         * standing pin of the server (filed as a Priest follow-up); BUG expected on head and on master alike.
+         * first heal does not depend on the set nor on a swap. Prayer of Mending's 10 s cooldown is cleared before each
+         * cast (Player::RemoveSpellCooldown): without it every cast after the first was refused (SPELL_FAILED_NOT_READY),
+         * so no aura stood for the set-on and the swapped heals. Master answered the swap with no rise: it compared the
+         * holder's charges (6) at the heal with the priest's charge modifiers then (5). The first heal is now the aura's
+         * word (Priest::MendingTakeFirstHeal, carried by the jump), so the swapped heal takes the rise: OK expected.
          */
         class PriestMendingSetSwap : public PriestScenarios::PriestAbsorbScenario
         {
@@ -732,11 +733,12 @@ namespace Harness
                 return effect ? effect->EffectBonusCoefficient : 0.0f;
             }
 
-            /// His Prayer of Mending cast at the Camel, triggered, the Camel's health at half; the aura's amount and
-            /// its charges kept as `amount` and `charges`.
+            /// His Prayer of Mending cast at the Camel, triggered, its cooldown cleared first and the Camel's health at
+            /// half; the aura's amount and its charges kept as `amount` and `charges`.
             void Cast(std::map<std::string, int64>& reads, Player* p, Creature* target)
             {
                 target->SetHealth(target->GetMaxHealth() / 2);
+                p->RemoveSpellCooldown(kMending, true);
                 p->CastSpell(target, kMending, true);
                 SpellAuraHolder* holder = target->GetSpellAuraHolder(kAura, p->GetObjectGuid());
                 reads["amount"] = AmountOf(target, kAura);

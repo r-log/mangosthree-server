@@ -131,39 +131,48 @@ TEST(PriestPrayerOfMending_TheFileHoldsOneOnProcRowOnTheAuraInTheGameToo)
 
 TEST(PriestPrayerOfMending_OnlyTheFirstHealOfACastTakesTheGlyphsPercent)
 {
-    // The first heal, the holder's charges all of the cast's, takes the glyph's percent of the amount: 60 percent of
-    // 5000 is 3000, of 7319 is 4391 (4391.4 cut), of 1 is 0.
-    CHECK_EQ(Priest::MendingHealAmount(5000, 0, GLYPH, CHARGES, CHARGES), int32(8000));
-    CHECK_EQ(Priest::MendingHealAmount(7319, 0, GLYPH, CHARGES, CHARGES), int32(11710));
-    CHECK_EQ(Priest::MendingHealAmount(1, 0, GLYPH, CHARGES, CHARGES), int32(1));
+    // The first heal takes the glyph's percent of the amount: 60 percent of 5000 is 3000, of 7319 is 4391 (4391.4
+    // cut), of 1 is 0.
+    CHECK_EQ(Priest::MendingHealAmount(5000, 0, GLYPH, true), int32(8000));
+    CHECK_EQ(Priest::MendingHealAmount(7319, 0, GLYPH, true), int32(11710));
+    CHECK_EQ(Priest::MendingHealAmount(1, 0, GLYPH, true), int32(1));
 
-    // The four heals after it, charges 4, 3, 2 and 1, take the amount alone: the heals of the chain are equal.
-    for (uint32 charges : { uint32(4), uint32(3), uint32(2), uint32(1) })
-    {
-        CHECK_EQ(Priest::MendingHealAmount(5000, 0, GLYPH, charges, CHARGES), int32(5000));
-    }
+    // A later heal takes the amount alone: the heals of the chain are equal.
+    CHECK_EQ(Priest::MendingHealAmount(5000, 0, GLYPH, false), int32(5000));
 
     // No glyph, or an amount of the glyph that is not above 0: the amount alone, the first heal's too.
-    CHECK_EQ(Priest::MendingHealAmount(5000, 0, 0, CHARGES, CHARGES), int32(5000));
-    CHECK_EQ(Priest::MendingHealAmount(5000, 0, -60, CHARGES, CHARGES), int32(5000));
-
-    // A cast whose whole count the data does not hold has no first heal to tell: the amount alone.
-    CHECK_EQ(Priest::MendingHealAmount(5000, 0, GLYPH, 0, 0), int32(5000));
-    CHECK_EQ(Priest::MendingHealAmount(5000, 0, GLYPH, CHARGES, 0), int32(5000));
+    CHECK_EQ(Priest::MendingHealAmount(5000, 0, 0, true), int32(5000));
+    CHECK_EQ(Priest::MendingHealAmount(5000, 0, -60, true), int32(5000));
 
     // The glyph raises the whole heal: with 500 the priest's spell power adds after the amount, 60 percent of 5500 is
     // 3300 more, so the first heal (8300 + 500) is 1.6 times a later one (5000 + 500); a later heal takes no part of it.
-    CHECK_EQ(Priest::MendingHealAmount(5000, 500, GLYPH, CHARGES, CHARGES), int32(8300));
-    CHECK_EQ(Priest::MendingHealAmount(5000, 500, GLYPH, 4, CHARGES), int32(5000));
-
-    // A cast that starts with 6 charges (the two pieces of Regalia of Faith add one) has its first heal at 6 of 6; the
-    // heal at 5 of 6 is a later one.
-    CHECK_EQ(Priest::MendingHealAmount(5000, 0, GLYPH, CHARGES + 1, CHARGES + 1), int32(8000));
-    CHECK_EQ(Priest::MendingHealAmount(5000, 0, GLYPH, CHARGES, CHARGES + 1), int32(5000));
+    CHECK_EQ(Priest::MendingHealAmount(5000, 500, GLYPH, true), int32(8300));
+    CHECK_EQ(Priest::MendingHealAmount(5000, 500, GLYPH, false), int32(5000));
 
     // The percent is the glyph's amount: 100 doubles the amount, and the heal never wraps its 32 bits.
-    CHECK_EQ(Priest::MendingHealAmount(5000, 0, 100, CHARGES, CHARGES), int32(10000));
-    CHECK_EQ(Priest::MendingHealAmount(INT32_MAX, 0, GLYPH, CHARGES, CHARGES), int32(INT32_MAX));
+    CHECK_EQ(Priest::MendingHealAmount(5000, 0, 100, true), int32(10000));
+    CHECK_EQ(Priest::MendingHealAmount(INT32_MAX, 0, GLYPH, true), int32(INT32_MAX));
+}
+
+TEST(PriestPrayerOfMending_TheFirstHealIsTheAurasWordNotThePriestsGear)
+{
+    // A cast puts the aura on with its word at 0: its first heal is the first, and marks the word.
+    int32 healed = 0;
+    CHECK(Priest::MendingTakeFirstHeal(healed));
+    CHECK_EQ(healed, int32(1));
+
+    // The same holder healed again (no unit in reach to jump to) is a later heal.
+    CHECK(!Priest::MendingTakeFirstHeal(healed));
+    CHECK_EQ(healed, int32(1));
+
+    // The jump copies the word to the next holder (OnProcContext::MoveAuraTo), so its heal is a later one whatever
+    // charges it holds: a set piece taken off before the jump no longer makes a 5 of 5 holder look like a new cast.
+    int32 jumped = healed;
+    CHECK(!Priest::MendingTakeFirstHeal(jumped));
+
+    // A new cast puts a new holder on, word 0: its first heal is the first again, whatever the priest wears.
+    int32 recast = 0;
+    CHECK(Priest::MendingTakeFirstHeal(recast));
 }
 
 TEST(PriestPrayerOfMending_ACastGivesFiveHealsAndAJumpLeavesOneChargeFewer)
@@ -189,11 +198,12 @@ TEST(PriestPrayerOfMending_ACastGivesFiveHealsAndAJumpLeavesOneChargeFewer)
         CHECK_EQ(seen[i], CHARGES - i);
     }
 
-    // Only the first of the five is the cast's whole count: the glyph raises one heal in five.
+    // One word goes down the chain, as the jump carries it: the glyph raises one heal in five.
     uint32 raised = 0;
+    int32 healed = 0;
     for (uint32 i = 0; i < 5; ++i)
     {
-        raised += Priest::MendingHealAmount(1000, 0, GLYPH, seen[i], CHARGES) != 1000 ? 1 : 0;
+        raised += Priest::MendingHealAmount(1000, 0, GLYPH, Priest::MendingTakeFirstHeal(healed)) != 1000 ? 1 : 0;
     }
     CHECK_EQ(raised, uint32(1));
 }

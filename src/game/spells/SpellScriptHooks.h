@@ -650,7 +650,7 @@ struct OnProcContext
     /// is not a player, whose store holds none. Answers whether it cut.
     bool ShortenCooldown(uint32 spellId, uint32 ms);
     /// The aura's holder moves to `to`: `to` takes a holder of the aura's spell for `auraCaster`, with this holder's
-    /// auras at their base points and `charges` charges, marked ready to proc as every adder marks the holder it
+    /// auras at their base points, its script words and `charges` charges, marked ready to proc as every adder marks the holder it
     /// puts on (a spell's hit marks its own after its procs; the proc loop passes over a holder that is not marked);
     /// this holder, a single-target aura, is taken off its unit when the new one lands, while the aura this proc is
     /// for is held in use so that it stays valid for the rest of the row. False, and nothing moved, when the unit
