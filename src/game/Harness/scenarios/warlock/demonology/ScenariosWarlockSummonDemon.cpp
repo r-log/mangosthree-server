@@ -24,7 +24,9 @@
  */
 
 #include "StagedWarlockScenario.h"
+#include "entities/player/pets/PlayerPetCache.h"
 #include "scenarios/warlock/WarlockScenarioHelpers.h"
+#include "scenarios/warlock/WarlockSpecProofHelpers.h"
 
 #include <map>
 #include <string>
@@ -33,7 +35,7 @@
 /**
  * @file ScenariosWarlockSummonDemon.cpp
  * @brief Summon Demon's scenario: the pet bar a demon starts with and what it casts out of combat, for the Felhunter,
- * the Imp and the Voidwalker made by their summon spells. Order 1319.
+ * the Imp and the Voidwalker made by their summon spells. Orders 1319 and 1459 (Summoning Disorientation).
  */
 
 namespace Harness
@@ -245,10 +247,147 @@ namespace Harness
 
             uint64 m_demons[3];                 ///< the raw guids of the three demons, for comparing a packet's; never printed
         };
+
+        /**
+         * S1459 `warlock-summoning-disorientation`: Summoning Disorientation (32752: MOD_STUN for 5,000 ms, `spell_info.py
+         * 32752`) when a warlock who has a demon summons another (issue #932, To prove 2: "the old demon stunned at the cast's
+         * start, seen through a hard cast, lost only with Soulburn's instant summon: this corrects the class-wide ledger's
+         * wording", which names the OLD demon, where the brief of this item says "a fresh summon": the old demon is what is
+         * judged, the new demon's holder is read and printed, not judged). A level 85 human warlock with Summon Imp (688,
+         * a cast of 6,000 ms) taught, no talent, his Voidwalker made by its summon spell (SummonDemon) at the start. Steps, each a
+         * wait whose act is named:
+         *  1. at 0.3 s: the Voidwalker summoned (triggered, as the spell's own effect makes it); the step lasts 2 s;
+         *  2. at 2.3 s: his cast of Summon Imp as the cast handler takes it (his mana set to its maximum first); the step lasts
+         *     1 s, so the cast is 1 s old at the next read;
+         *  3. at 3.3 s: the demon he has (still the Voidwalker: the cast is 6 s) read for 32752: held, its whole duration and
+         *     its time left; the step lasts 6 s (the cast's remaining 5 s and a margin);
+         *  4. at 9.3 s: the demon he has now read: its entry and whether it holds 32752; the step marks the end, and the Imp is
+         *     ended.
+         *
+         * `disorientation`: `disorientation=old=<held>/<whole ms>/<left ms to 1,000>,new=<entry>/<held>`. OK at
+         * `old=1/5000/4000,new=416/0` (the time left read 1 s into the cast, rounded to 1,000 ms: a raw read is the run's own map
+         * update, so none is printed) with the cast answered 688: the Voidwalker stands stunned through the hard cast of the
+         * replacement, for the 5 s of the data (a cast of 6 s outlasts it, as the issue says), and the cast made the Imp (416).
+         * Units: milliseconds. `old=0/-1/-1` is the BUG: no stun on the old demon (the engine's code is in
+         * SpellChecks.cpp: the replacement summon's cast check casts 32752 at the old pet only when it runs strict; a check
+         * that runs only at the cast's end would read 0 here). The master reads the same code: the line is the same on both trees.
+         */
+        class WarlockSummoningDisorientation : public WarlockSpecProofScenario
+        {
+        public:
+            WarlockSummoningDisorientation() : WarlockSpecProofScenario("warlock-summoning-disorientation", 1459, "disorientation") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kSummonImp }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kSummonMs), Wait(kCastMs), Wait(kReadMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = StagePrints({
+// 688: 26 fields, fnv 58613417
+{ 688, { { "eff0.present", 1 }, { "eff0.Effect", 56 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 416 }, { "eff0.ImplicitTarget_0", 32 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 697: 26 fields, fnv 4ab8d6e6
+{ 697, { { "eff0.present", 1 }, { "eff0.Effect", 56 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1860 }, { "eff0.ImplicitTarget_0", 32 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 32752: 26 fields, fnv b90b1ba9
+{ 32752, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectAura", 12 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                });
+                AppendDemonPrints(prints, DEMON_VOIDWALKER);
+                AppendDemonPrints(prints, DEMON_IMP);
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == 0)
+                {
+                    Pet* pet = SummonDemon(*p, DEMON_VOIDWALKER);
+                    reads["made"] = pet && pet->GetEntry() == kVoidwalkerEntry ? 1 : 0;
+                    m_voidwalker = pet && pet->GetCharmInfo() ? pet->GetCharmInfo()->GetPetNumber() : 0;
+                    m_rec.Note(std::string("the summon made ") + (reads["made"] ? "the Voidwalker" : "no Voidwalker"));
+                }
+                else if (k == 1)
+                {
+                    reads["cast"] = Cast(p, kSummonImp, p, k);
+                    m_rec.Note("he casts Summon Imp: cast " + U(uint32(reads["cast"])));
+                }
+                else if (k == 2)
+                {
+                    Pet* pet = p->GetPet();
+                    SpellAuraHolder* holder = pet ? pet->GetSpellAuraHolder(kDisorientation) : NULL;
+                    reads["entry"] = pet ? int64(pet->GetEntry()) : 0;
+                    reads["held"] = holder ? 1 : 0;
+                    reads["whole"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
+                    // the time left is the time of the run's own map update: printed rounded to 1,000 ms (no timing-dependent value in a trace)
+                    reads["left"] = holder ? (int64(holder->GetAuraDuration()) + 500) / 1000 * 1000 : -1;
+                    m_rec.Note("the demon he has during the cast: entry " + std::to_string(reads["entry"]) + ", Summoning Disorientation " +
+                               (holder ? "held" : "not held") + ", whole " + std::to_string(reads["whole"]) + " ms, left (to 1,000 ms) " + std::to_string(reads["left"]) + " ms");
+                }
+                else
+                {
+                    Pet* pet = p->GetPet();
+                    reads["entry"] = pet ? int64(pet->GetEntry()) : 0;
+                    reads["held"] = pet && pet->HasAura(kDisorientation) ? 1 : 0;
+                    m_rec.Note("the demon he has after the cast: entry " + std::to_string(reads["entry"]) + ", Summoning Disorientation " +
+                               (reads["held"] ? "held" : "not held"));
+                    EndSummonedDemon(p);
+                    if (m_voidwalker)
+                    {
+                        // the hard-cast Summon Imp unsummoned the Voidwalker with PET_SAVE_NOT_IN_SLOT, which saved a row of it: deleted,
+                        // with the owner's cached rows of it, as demonology/ScenariosWarlockDemonicRebirth.cpp does
+                        Pet::DeleteFromDB(m_voidwalker);
+                        p->GetPetCache().ErasePet(m_voidwalker);
+                        m_rec.Note("the Voidwalker's saved row deleted");
+                    }
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                int64 const held = Kept(st, 2, "held"), whole = Kept(st, 2, "whole"), left = Kept(st, 2, "left");
+                bool const ok = Kept(st, 0, "made") == 1 && Kept(st, 1, "cast") == int64(kSummonImp) && Kept(st, 2, "entry") == int64(kVoidwalkerEntry) &&
+                                held == 1 && whole == 5000 && left == 4000 && Kept(st, 3, "entry") == int64(kImpEntry);
+                std::string const value = "disorientation=old=" + std::to_string(held) + "/" + std::to_string(whole) + "/" + std::to_string(left) +
+                                          ",new=" + std::to_string(Kept(st, 3, "entry")) + "/" + std::to_string(Kept(st, 3, "held"));
+                std::string const detail =
+                    "the Voidwalker he had holds Summoning Disorientation (" + U(kDisorientation) + ") for its 5000 ms through the cast of Summon Imp (" + U(kSummonImp) + ")";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kSummonImp = 688;
+            static constexpr uint32 kDisorientation = 32752;
+            static constexpr uint32 kSummonMs = 2000;
+            static constexpr uint32 kCastMs = 1000;
+            static constexpr uint32 kReadMs = 6000;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr size_t kSteps = 4;
+
+            uint32 m_voidwalker = 0;            ///< the Voidwalker's pet number, whose saved row the summon over it leaves; never printed
+        };
     }
 
     void RegisterWarlockSummonDemonScenarios(Runner& r)
     {
         r.Register(new WarlockPetAutocast());
+        r.Register(new WarlockSummoningDisorientation());
     }
 }

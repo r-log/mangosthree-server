@@ -24,7 +24,7 @@
  */
 
 #include "StagedWarlockScenario.h"
-#include "scenarios/warlock/WarlockScenarioHelpers.h"
+#include "scenarios/warlock/WarlockSpecProofHelpers.h"
 
 #include <cstdio>
 #include <map>
@@ -34,7 +34,7 @@
 /**
  * @file ScenariosWarlockSeedOfCorruption.cpp
  * @brief Seed of Corruption's scenario: a Seed cast with Soulburn up and overwritten by the next Seed before any
- * detonation. Order 1332.
+ * detonation. Orders 1332 and 1436 (the threshold is flat).
  */
 
 namespace Harness
@@ -230,10 +230,114 @@ namespace Harness
             static constexpr uint32 kPlainBoltStep = 5;
             static constexpr uint32 kEndStep = 6;
         };
+        /**
+         * S1436 `warlock-seed-threshold-flat`: the detonation threshold of Seed of Corruption (27243: its second effect is a dummy
+         * aura whose amount is the damage the seeded unit may take; the client's row holds 1 base point and a bonus coefficient of
+         * 0.1716; `spell_info.py 27243`) read on a Seed cast at the Camel six yards ahead by a level 85 human warlock with 3000
+         * spell power and then, after the Seed is taken off and 3000 more spell power is put on him by call
+         * (Player::ApplySpellPowerBonus, as the stage's own spell power is), on a second Seed. His mana is set to its maximum and
+         * the Camel's health to its maximum before each cast. Steps, each a wait whose act is named:
+         *  1. at 0.3 s: Seed of Corruption; the step lasts 4.0 s, which ends before the Seed's first tick (about 5.5 s) so that
+         *     no damage has yet come off the threshold;
+         *  2. at 4.3 s: the first Seed's threshold and his spell power read, the Seed taken off, 3000 spell power put on him,
+         *     then Seed again; 4.0 s;
+         *  3. at 8.3 s: the second Seed's threshold and his spell power read; the step marks the end.
+         *
+         * `seedflat`: `seedflat=threshold=<the first Seed's>/<the second's>,spellpower=<his before>/<after>`. OK when the two
+         * thresholds are equal and above 0 and his spell power grew by 3000: issue #913's claim is "Seed of Corruption's
+         * detonation threshold (a flat amount, as every source reads it)"; the data's coefficient would scale it with spell
+         * power, so a threshold that grows with it is a BUG against the claim (what the line reads is whether the engine
+         * gives the dummy effect that coefficient). Unit: points of damage. The master
+         * reads the same row: the line is the same on both trees.
+         */
+        class WarlockSeedThresholdFlat : public WarlockSpecProofScenario
+        {
+        public:
+            WarlockSeedThresholdFlat() : WarlockSpecProofScenario("warlock-seed-threshold-flat", 1436, "seedflat") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kSeed }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kRunMs), Wait(kRunMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return StagePrints({
+                    // 27243: 49 fields, fnv 9711ed91
+                    { 27243, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1050253722 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 1 }, { "eff1.EffectBonusCoefficient", 1043314665 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 27285: 26 fields, fnv 05a2c036
+                    { 27285, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1047180136 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 18 }, { "eff0.ImplicitTarget_0", 16 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k > 0)
+                {
+                    reads["threshold"] = AmountOf(camel, kSeed, p->GetObjectGuid(), EFFECT_INDEX_1);
+                    reads["power"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
+                    m_rec.Note("the Seed's threshold on the Camel " + std::to_string(reads["threshold"]) + " (-9999 for no Seed of his); his shadow spell power " + std::to_string(reads["power"]));
+                }
+                if (k == kEnd)
+                {
+                    return;
+                }
+                if (k == kSecond)
+                {
+                    camel->RemoveAurasDueToSpell(kSeed);
+                    p->ApplySpellPowerBonus(kMoreSpellPower, true);
+                    m_rec.Note("the Seed taken off; " + std::to_string(kMoreSpellPower) + " spell power put on him by call");
+                }
+                camel->SetHealth(camel->GetMaxHealth());
+                reads["cast"] = Cast(p, kSeed, camel, k);
+                m_rec.Note("he casts Seed of Corruption: cast " + U(uint32(reads["cast"])));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                int64 const first = Kept(st, kSecond, "threshold"), second = Kept(st, kEnd, "threshold");
+                int64 const before = Kept(st, kSecond, "power"), after = Kept(st, kEnd, "power");
+                bool const cast = Kept(st, kFirst, "cast") == int64(kSeed) && Kept(st, kSecond, "cast") == int64(kSeed);
+                bool const ok = cast && first > 0 && first == second && after - before == kMoreSpellPower;
+                std::string const value = "seedflat=threshold=" + std::to_string(first) + "/" + std::to_string(second) + ",spellpower=" + std::to_string(before) + "/" + std::to_string(after);
+                std::string const detail =
+                    "Seed of Corruption's (" + U(kSeed) + ") detonation threshold is the same flat amount at 3000 and at 6000 spell power";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kSeed = 27243;
+            static constexpr int32 kMoreSpellPower = 3000;
+            static constexpr uint32 kRunMs = 4000;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr uint32 kFirst = 0;
+            static constexpr uint32 kSecond = 1;
+            static constexpr uint32 kEnd = 2;
+            static constexpr size_t kSteps = 3;
+        };
     }
 
     void RegisterWarlockSeedOfCorruptionScenarios(Runner& r)
     {
         r.Register(new WarlockSeedOverwritten());
+        r.Register(new WarlockSeedThresholdFlat());
     }
 }

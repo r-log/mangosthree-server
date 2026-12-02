@@ -32,7 +32,7 @@
 
 /**
  * @file ScenariosWarlockSoulSwap.cpp
- * @brief The warlock's Soul Swap scenarios, orders 1333 and 1334: Soul Swap takes the warlock's Corruption, Bane of Agony
+ * @brief The warlock's Soul Swap scenarios, orders 1333, 1334 and 1456 (the window under a dispel): Soul Swap takes the warlock's Corruption, Bane of Agony
  * and Unstable Affliction off the target and gives him the buff that turns his button into Exhale for 20 s, and Exhale
  * puts the three on another target, fresh, at their whole duration (the same target is refused); with Glyph of Soul
  * Swap the three stay on the first target and Soul Swap has a 30 s cooldown. Neither file nor scenario names a warlock
@@ -82,6 +82,9 @@ namespace Harness
             static constexpr uint32 kCamelB = 1;
             static constexpr uint32 kDotSteps = 3;              ///< the first three steps cast his three damage-over-time spells at A
             static constexpr uint32 kGlyphCooldownMs = 30000;   ///< the glyph's 30 s, which his client is told
+            static constexpr uint32 kSwapPercent = 18;          ///< Soul Swap's cost: percent of his base mana
+            static constexpr uint32 kExhalePercent = 6;         ///< Exhale's cost: percent of his base mana
+            static constexpr int64 kSwapGcdMs = 1000;           ///< Soul Swap's global cooldown
 
             std::vector<std::pair<uint32, uint32> > Talents() const override
             {
@@ -172,6 +175,25 @@ namespace Harness
             {
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 return int64(CastAsClient(p, kSoulSwap, unit, uint8(k + 1)));
+            }
+
+            /// ClickAt, with what the click cost kept in `reads` under `prefix`: the mana it took (his mana is full before, and the
+            /// read comes in the same tick, so no regeneration is in it), the percent of his base mana the spell costs
+            /// (`want`, the engine's percent cost: the spell's percent of Unit::GetCreateMana) and the global cooldown left
+            /// of the spell the cast handler chose (`spell`, the one the click is expected to cast) right after the click.
+            int64 ClickPaid(std::map<std::string, int64>& reads, std::string const& prefix, uint32 spell, uint32 percent, Player* p, Unit* unit, uint32 k)
+            {
+                p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                int64 const before = int64(p->GetPower(POWER_MANA));
+                int64 const sent = ClickAt(p, unit, k);
+                reads[prefix + "paid"] = before - int64(p->GetPower(POWER_MANA));
+                reads[prefix + "want"] = int64(p->GetCreateMana()) * int64(percent) / 100;
+                SpellEntry const* info = sSpellStore.LookupEntry(spell);
+                reads[prefix + "gcd"] = info ? int64(p->GetGlobalCooldownMgr().GetGlobalCooldown(info)) : -1;
+                m_rec.Note(prefix + " the click took " + std::to_string(reads[prefix + "paid"]) + " mana (" + std::to_string(percent) + " percent of his base mana " +
+                           std::to_string(p->GetCreateMana()) + " is " + std::to_string(reads[prefix + "want"]) + "); the global cooldown of " + U(spell) + " right after: " +
+                           std::to_string(reads[prefix + "gcd"]) + " ms");
+                return sent;
             }
 
             /// What he holds and what the Camels hold of his, kept in step k's reads under `prefix`: his buff and the free
@@ -347,12 +369,19 @@ namespace Harness
          *     which land within the 3 s of the step;                                                      the step lasts 3 s;
          *  7. at 13.8 s: nothing done; read 0.3 s after: the three on A and on B, 1 s before the end.
          *
+         * Step 4's and step 6's click also read what it cost him (his mana full before it, read in the same tick: Soul Swap's 18
+         * percent and Exhale's 6 percent of his base mana, `Unit::GetCreateMana`, the engine's percent cost,
+         * SpellChecks.cpp:2373-2385) and the global cooldown of the spell it cast right after it (Soul Swap's 1 s; the Exhale's is
+         * printed, not judged).
+         *
          * `soulswap=swap=<1 when he holds 86211>/<the three on A>/<1 when 92795 is among the step's casts>/<damage logs of
          * 86121>,same=<the cast of step 5>/<1 when he holds 86211>,exhale=<the cast of step 6>/<1 when he holds 92794>/<1
          * when he holds 86211>/<the three on B>/<their whole durations>/<1 when each is held for its whole duration less
-         * the moments since the cast>/<damage logs of 86213>,end=<the three on A>/<the three on B>`, the three as digits
-         * of Corruption, Bane of Agony, Unstable Affliction (1 held). OK at `swap=1/000/1/1,same=refused-BAD_TARGETS/1,
-         * exhale=cast-86213/1/0/111/18000:24000:15000/1/1,end=000/111` (the text: the Soul Swap gives him the buff, its
+         * the moments since the cast>/<damage logs of 86213>,end=<the three on A>/<the three on B>,cost=<the mana of the Soul
+         * Swap>/<18 percent of his base mana>:<the mana of the Exhale>/<6 percent>,gcd=<the Soul Swap's global cooldown>/<the
+         * Exhale's>`, the three as digits of Corruption, Bane of Agony, Unstable Affliction (1 held). OK at
+         * `swap=1/000/1/1,same=refused-BAD_TARGETS/1,exhale=cast-86213/1/0/111/18000:24000:15000/1/1,end=000/111,cost=<m>/<m>:
+         * <n>/<n>,gcd=1000/<g>` (the paid and wanted numbers equal; the text: the Soul Swap gives him the buff, its
          * hit has the Camel cast the soul at him and takes his three off the Camel; the Exhale at the unit he swapped from
          * is refused as a bad target and leaves the buff; the Exhale at B is cast, opens the two seconds of free casts, uses
          * the buff up and puts the three on B at their whole durations, 18 s, 24 s and 15 s, fresh and not what time A's
@@ -402,7 +431,7 @@ namespace Harness
                 else if (k == kInhaleStep)
                 {
                     KeepState(st, k, "pre.", p);
-                    reads["cast"] = ClickAt(p, camel, k);
+                    reads["cast"] = ClickPaid(reads, "click.", kSoulSwap, kSwapPercent, p, camel, k);
                     m_rec.Note("he clicks Soul Swap at A: the packet names " + U(uint32(reads["cast"])));
                 }
                 else if (k == kSameStep)
@@ -412,7 +441,7 @@ namespace Harness
                 }
                 else if (k == kExhaleStep)
                 {
-                    reads["cast"] = ClickAt(p, b, k);
+                    reads["cast"] = ClickPaid(reads, "click.", kExhale, kExhalePercent, p, b, k);
                     m_rec.Note("he clicks at B: the packet names " + U(uint32(reads["cast"])));
                 }
             }
@@ -445,8 +474,11 @@ namespace Harness
                 std::string const exhaleB = Digits(st, kExhaleStep, "read.", 'b');
                 bool const fresh = Fresh(st, kExhaleStep, "read.");
 
+                int64 const swapPaid = Kept(st, kInhaleStep, "click.paid"), exhalePaid = Kept(st, kExhaleStep, "click.paid");
+                bool const costs = swapPaid > 0 && swapPaid == Kept(st, kInhaleStep, "click.want") && exhalePaid > 0 && exhalePaid == Kept(st, kExhaleStep, "click.want") &&
+                                   Kept(st, kInhaleStep, "click.gcd") == kSwapGcdMs;
                 bool const refused = same.failed == kExhale && same.result == int32(SPELL_FAILED_BAD_TARGETS) && !same.start && !same.go;
-                bool const ok = ran && setup && Kept(st, kInhaleStep, "read.buff") == 1 && inhaleA == "000" && soul == 1 && inhaleHits == 1 &&
+                bool const ok = ran && setup && costs && Kept(st, kInhaleStep, "read.buff") == 1 && inhaleA == "000" && soul == 1 && inhaleHits == 1 &&
                                 Kept(st, kInhaleStep, "read.cooldown") == 0 && refused && Kept(st, kSameStep, "read.buff") == 1 &&
                                 exhale.start == kExhale && exhale.go == kExhale && Kept(st, kExhaleStep, "read.free") == 1 &&
                                 Kept(st, kExhaleStep, "read.buff") == 0 && exhaleB == "111" && Wholes(st, kExhaleStep, "read.") == "18000:24000:15000" &&
@@ -457,7 +489,9 @@ namespace Harness
                                           ",exhale=" + CastText(exhale) + "/" + std::to_string(Kept(st, kExhaleStep, "read.free")) + "/" +
                                           std::to_string(Kept(st, kExhaleStep, "read.buff")) + "/" + exhaleB + "/" + Wholes(st, kExhaleStep, "read.") + "/" +
                                           (fresh ? "1" : "0") + "/" + std::to_string(exhaleHits) + ",end=" + Digits(st, kEndStep, "end.", 'a') + "/" +
-                                          Digits(st, kEndStep, "end.", 'b');
+                                          Digits(st, kEndStep, "end.", 'b') + ",cost=" + std::to_string(swapPaid) + "/" + std::to_string(Kept(st, kInhaleStep, "click.want")) + ":" +
+                                          std::to_string(exhalePaid) + "/" + std::to_string(Kept(st, kExhaleStep, "click.want")) + ",gcd=" +
+                                          std::to_string(Kept(st, kInhaleStep, "click.gcd")) + "/" + std::to_string(Kept(st, kExhaleStep, "click.gcd"));
                 std::string const detail =
                     "Soul Swap (" + U(kSoulSwap) + ") gives him its buff (" + U(kBuff) + "), has the target cast the soul (" + U(kSoul) + ") at him and takes his " +
                     "Corruption (" + U(kCorruption) + "), Bane of Agony (" + U(kAgony) + ") and Unstable Affliction (" + U(kUnstable) + ") off the target; the Exhale (" +
@@ -499,11 +533,14 @@ namespace Harness
          *     durations and times left, and the Exhale's hit in the step's packets;                     the step lasts 3 s;
          *  6. at 11.8 s: nothing done; read 0.3 s after, 1 s before the end.
          *
+         * Both clicks also read what they cost him and the global cooldown of the spell cast right after (as 1333 does: Soul
+         * Swap's 18 percent and Exhale's 6 percent of his base mana, Soul Swap's 1 s).
+         *
          * `soulswapglyph=inhale=<1 when he holds 86211>/<the three on A>/<1 when Soul Swap is on cooldown for him>/<the
          * cooldown packets naming 86121 and 30000>,exhale=<the cast of step 5>/<1 when he holds 86211>/<1 when he holds
          * 92794>/<the three on A>/<the three on B>/<their whole durations>/<1 when each is held for its whole duration less
-         * the moments since the cast>/<damage logs of 86213>`. OK at `inhale=1/111/1/1,exhale=cast-86213/0/1/111/111/
-         * 18000:24000:15000/1/1` (the text: "leaves your damage-over-time spells behind on the target you Soul Swapped from,
+         * the moments since the cast>/<damage logs of 86213>,cost=<paid>/<wanted>:<paid>/<wanted>,gcd=<Soul Swap's>/<Exhale's>`. OK at `inhale=1/111/1/1,exhale=cast-86213/0/1/111/111/
+         * 18000:24000:15000/1/1,cost=<m>/<m>:<n>/<n>,gcd=1000/<g>` (the text: "leaves your damage-over-time spells behind on the target you Soul Swapped from,
          * but gives Soul Swap a 30 sec cooldown", its first effect 30; the Soul Swap still gives the buff, and the Exhale
          * puts a copy of the three on B). The master has neither the buff nor the cooldown, and the click at B is another
          * Soul Swap: `inhale=0/111/0/0,exhale=cast-86121/0/0/111/000/-1:-1:-1/0/0` (BUG).
@@ -563,12 +600,12 @@ namespace Harness
                 {
                     KeepState(st, k, "pre.", p);
                     reads["glyph"] = Holds(p, kGlyph);
-                    reads["cast"] = ClickAt(p, camel, k);
+                    reads["cast"] = ClickPaid(reads, "click.", kSoulSwap, kSwapPercent, p, camel, k);
                     m_rec.Note("he clicks Soul Swap at A, with the glyph: the packet names " + U(uint32(reads["cast"])));
                 }
                 else if (k == kExhaleStep)
                 {
-                    reads["cast"] = ClickAt(p, b, k);
+                    reads["cast"] = ClickPaid(reads, "click.", kExhale, kExhalePercent, p, b, k);
                     m_rec.Note("he clicks at B, Soul Swap on cooldown: the packet names " + U(uint32(reads["cast"])));
                 }
             }
@@ -600,7 +637,10 @@ namespace Harness
                 std::string const exhaleB = Digits(st, kExhaleStep, "read.", 'b');
                 bool const fresh = Fresh(st, kExhaleStep, "read.");
 
-                bool const ok = ran && setup && Kept(st, kInhaleStep, "read.buff") == 1 && inhaleA == "111" && Kept(st, kInhaleStep, "read.cooldown") == 1 &&
+                int64 const swapPaid = Kept(st, kInhaleStep, "click.paid"), exhalePaid = Kept(st, kExhaleStep, "click.paid");
+                bool const costs = swapPaid > 0 && swapPaid == Kept(st, kInhaleStep, "click.want") && exhalePaid > 0 && exhalePaid == Kept(st, kExhaleStep, "click.want") &&
+                                   Kept(st, kInhaleStep, "click.gcd") == kSwapGcdMs;
+                bool const ok = ran && setup && costs && Kept(st, kInhaleStep, "read.buff") == 1 && inhaleA == "111" && Kept(st, kInhaleStep, "read.cooldown") == 1 &&
                                 Kept(st, kInhaleStep, "told") == 1 && exhale.start == kExhale && exhale.go == kExhale &&
                                 Kept(st, kExhaleStep, "read.buff") == 0 && Kept(st, kExhaleStep, "read.free") == 1 && exhaleA == "111" && exhaleB == "111" &&
                                 Wholes(st, kExhaleStep, "read.") == "18000:24000:15000" && fresh && exhaleHits >= 1 &&
@@ -610,7 +650,10 @@ namespace Harness
                                           std::to_string(Kept(st, kInhaleStep, "read.cooldown")) + "/" + std::to_string(Kept(st, kInhaleStep, "told")) +
                                           ",exhale=" + CastText(exhale) + "/" + std::to_string(Kept(st, kExhaleStep, "read.buff")) + "/" +
                                           std::to_string(Kept(st, kExhaleStep, "read.free")) + "/" + exhaleA + "/" + exhaleB + "/" +
-                                          Wholes(st, kExhaleStep, "read.") + "/" + (fresh ? "1" : "0") + "/" + std::to_string(exhaleHits);
+                                          Wholes(st, kExhaleStep, "read.") + "/" + (fresh ? "1" : "0") + "/" + std::to_string(exhaleHits) +
+                                          ",cost=" + std::to_string(swapPaid) + "/" + std::to_string(Kept(st, kInhaleStep, "click.want")) + ":" + std::to_string(exhalePaid) + "/" +
+                                          std::to_string(Kept(st, kExhaleStep, "click.want")) + ",gcd=" + std::to_string(Kept(st, kInhaleStep, "click.gcd")) + "/" +
+                                          std::to_string(Kept(st, kExhaleStep, "click.gcd"));
                 std::string const detail =
                     "with Glyph of Soul Swap (" + U(kGlyph) + ") the Soul Swap (" + U(kSoulSwap) + ") still gives him its buff (" + U(kBuff) + ") but leaves his Corruption (" +
                     U(kCorruption) + "), Bane of Agony (" + U(kAgony) + ") and Unstable Affliction (" + U(kUnstable) + ") on the target and gets the glyph's cooldown of " +
@@ -635,11 +678,140 @@ namespace Harness
             static constexpr uint32 kExhaleStep = 4;
             static constexpr uint32 kEndStep = 5;
         };
+
+        /**
+         * S1456 `warlock-soul-swap-window-dispel`: "the swap window that cannot be dispelled" (issue #925, To prove 4): Soul
+         * Swap's buff (86211, the 20 s window that turns his button into Exhale) has dispel type 0 in the client's data
+         * (`spell_info.py 86211`: DispelType 0), so a dispel finds nothing of it to take. The same warlock and Camels as 1333
+         * (his Corruption at A, Soul Swap at A as his client clicks it) and then a real dispel by call: the Camel at A casts
+         * Purge (370: DISPEL of one Magic effect, `spell_info.py 370`), triggered, at him, as 1333's neighbours have a Camel cast
+         * a spell at him, while two controls stand on him that a dispel can take, a Power Word: Shield (17, his own, a
+         * beneficial Magic effect) and a Slow (31589, the Camel's, a harmful Magic effect), so that the dispel's side (which
+         * the engine chooses from the caster's faction) does not matter: exactly one control must go, which proves the dispel
+         * ran. Steps, each a wait whose act is named:
+         *  1. at 0.3 s: Corruption at A;                                                              the step lasts 2 s;
+         *  2. at 2.3 s: his click on Soul Swap at A;                                                   the step lasts 2 s;
+         *  3. at 4.3 s: the window read, Hit Me (100446: +20 attacker spell hit, dispel type 0, so the Purge cannot take it, as
+         *     mage/MageScenarioHelpers.h:401-435 uses it) put on him so that the Purge cannot miss (a creature's spell at a level 85
+         *     player hits 96 percent of the time, MeleeChances.cpp:284-300), the two controls put on him (the Slow by call, from
+         *     the Camel: no roll), Purge cast at him by the Camel, the three read; 1 s;
+         *  4. at 5.3 s: the window read again (a removal that came later); the step marks the end.
+         *
+         * `soulswapdispel`: `soulswapdispel=window=<held before>/<held after the dispel>/<held a second later>,controls=<held
+         * before>/<held after>`. OK at `window=1/1/1,controls=2/1`: the window stands through a dispel that took one of the
+         * two controls. A window gone reads `1/0/0` and no dispel that ran reads `controls=2/2` (not a proof: BUG, not
+         * staged). Units: 1 for held, 0 for gone. The master reads the same: the line is the same on both trees.
+         */
+        class WarlockSoulSwapWindowDispel : public WarlockSoulSwapScenario
+        {
+        public:
+            WarlockSoulSwapWindowDispel() : WarlockSoulSwapScenario("warlock-soul-swap-window-dispel", 1456, "soulswapdispel") {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kCorruptionMs), Wait(kInhaleMs), Wait(kDispelMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = SoulSwapPrints();
+                std::vector<SpellPrint> const extra = {
+// 17: 26 fields, fnv bff13de9
+{ 17, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 69 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 31589: 72 fields, fnv b6a65259
+{ 31589, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -60 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 11 }, { "eff0.EffectSpellClassMask.Flags", 14684919 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 218 }, { "eff1.EffectBasePoints", -60 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 12589815 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 216 }, { "eff2.EffectBasePoints", -30 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectSpellClassMask.Flags", 4194437 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+// 370: 26 fields, fnv a50e944d
+{ 370, { { "eff0.present", 1 }, { "eff0.Effect", 38 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+                prints.insert(prints.end(), extra.begin(), extra.end());
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == 0)
+                {
+                    reads["cast"] = CastAt(p, kCorruption, camel, k);
+                    m_rec.Note("he casts Corruption at A: cast " + U(uint32(reads["cast"])));
+                }
+                else if (k == 1)
+                {
+                    reads["cast"] = ClickAt(p, camel, k);
+                    m_rec.Note("his click on Soul Swap at A: spell " + U(uint32(reads["cast"])));
+                }
+                else if (k == 2)
+                {
+                    reads["before"] = Holds(p, kBuff);
+                    PutAura(p, kHitMe);
+                    PutReadyAura(p, kShield, kControlMs, p);
+                    PutAura(p, kSlow, camel);
+                    reads["controlsBefore"] = Holds(p, kShield) + Holds(p, kSlow);
+                    camel->CastSpell(p, kPurge, true);
+                    reads["after"] = Holds(p, kBuff);
+                    reads["controlsAfter"] = Holds(p, kShield) + Holds(p, kSlow);
+                    m_rec.Note("the window " + std::to_string(reads["before"]) + " before; the controls (his shield, the Camel's slow) held " + std::to_string(reads["controlsBefore"]) +
+                               " before the Purge by the Camel and " + std::to_string(reads["controlsAfter"]) + " after; the window " + std::to_string(reads["after"]) + " after");
+                }
+                else
+                {
+                    reads["later"] = Holds(p, kBuff);
+                    p->RemoveAurasDueToSpell(kShield);
+                    p->RemoveAurasDueToSpell(kSlow);
+                    m_rec.Note("the window a second later: " + std::to_string(reads["later"]) + "; the controls taken off by call");
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                bool ran = st.steps.size() == kSteps;
+                for (uint32 k = 0; ran && k < kSteps; ++k)
+                {
+                    ran = Kept(st, k, "ran") == 1;
+                }
+                if (!ran)
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                int64 const before = Kept(st, 2, "before"), after = Kept(st, 2, "after"), later = Kept(st, 3, "later");
+                int64 const controlsBefore = Kept(st, 2, "controlsBefore"), controlsAfter = Kept(st, 2, "controlsAfter");
+                bool const staged = Kept(st, 0, "cast") == int64(kCorruption) && Kept(st, 1, "cast") == int64(kSoulSwap) && controlsBefore == 2 && controlsAfter == 1;
+                bool const ok = staged && before == 1 && after == 1 && later == 1;
+                std::string const value = "soulswapdispel=window=" + std::to_string(before) + "/" + std::to_string(after) + "/" + std::to_string(later) +
+                                          ",controls=" + std::to_string(controlsBefore) + "/" + std::to_string(controlsAfter);
+                std::string const detail =
+                    "Soul Swap's window (" + U(kBuff) + ") stands through a Purge (" + U(kPurge) + ") that took one of two dispellable controls";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kShield = 17;               ///< Power Word: Shield, a beneficial Magic effect
+            static constexpr uint32 kSlow = 31589;              ///< Slow, a harmful Magic effect of 15 s
+            static constexpr uint32 kPurge = 370;               ///< one Magic effect dispelled
+            static constexpr int32 kControlMs = 60000;
+            static constexpr uint32 kCorruptionMs = 2000;
+            static constexpr uint32 kInhaleMs = 2000;
+            static constexpr uint32 kDispelMs = 1000;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr size_t kSteps = 4;
+        };
     }
 
     void RegisterWarlockSoulSwapScenarios(Runner& r)
     {
         r.Register(new WarlockSoulSwap());
         r.Register(new WarlockSoulSwapGlyph());
+        r.Register(new WarlockSoulSwapWindowDispel());
     }
 }

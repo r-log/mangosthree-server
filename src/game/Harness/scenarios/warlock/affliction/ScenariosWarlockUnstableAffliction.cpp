@@ -24,7 +24,7 @@
  */
 
 #include "StagedWarlockScenario.h"
-#include "scenarios/warlock/WarlockScenarioHelpers.h"
+#include "scenarios/warlock/WarlockSpecProofHelpers.h"
 
 #include <map>
 #include <string>
@@ -32,7 +32,7 @@
 
 /**
  * @file ScenariosWarlockUnstableAffliction.cpp
- * @brief Unstable Affliction's scenario: the backlash of a dispelled Unstable Affliction (30108). Order 1326.
+ * @brief Unstable Affliction's scenario: the backlash of a dispelled Unstable Affliction (30108). Orders 1326, 1426 (Glyph of Unstable Affliction) and 1439 (one Unstable Affliction or Immolate per warlock).
  */
 
 namespace Harness
@@ -263,10 +263,204 @@ namespace Harness
             ObjectGuid m_a;
             ObjectGuid m_b;
         };
+        /**
+         * S1426 `warlock-glyph-of-unstable-affliction`: Glyph of Unstable Affliction (56233: ADD_FLAT_MODIFIER of -200 on the
+         * casting time, misc 10, class mask [0, 256, 0], which names Unstable Affliction; `spell_info.py 56233 30108`: a base of
+         * 1500 ms) put on a level 85 human warlock by call with him as its caster (lesson 22), who casts Unstable Affliction
+         * (30108) at the Camel six yards ahead, first with no glyph and then with it, the cast time his client was sent in each
+         * SMSG_SPELL_START read (lesson 14: the level 85 time is not the base). His mana is set to its maximum and the Camel's
+         * health to its maximum before each cast. Steps, each a wait whose act is named:
+         *  1. at 0.3 s: Unstable Affliction; the step lasts 4.0 s;
+         *  2. at 4.3 s: the Unstable Affliction taken off the Camel, the glyph put on him, then the cast again; 4.0 s;
+         *  3. at 8.3 s: the step marks the end.
+         *
+         * `uaglyph`: `uaglyph=cast=<ms with no glyph>/<ms with it>,less=<the first minus the second>`. OK when `less=200` and
+         * both casts were made: the glyph takes 0.2 s off the casting time (the client's data; issue #925's claim records "a
+         * cast at 0.862 of its Haunt's", a ratio of two sniffed times that this line does not reckon). Unit: milliseconds.
+         * The master reads the same modifier: the line is the same on both trees.
+         */
+        class WarlockGlyphOfUnstableAffliction : public WarlockSpecProofScenario
+        {
+        public:
+            WarlockGlyphOfUnstableAffliction() : WarlockSpecProofScenario("warlock-glyph-of-unstable-affliction", 1426, "uaglyph") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kUa }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kRunMs), Wait(kRunMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return StagePrints({
+                    // 30108: 49 fields, fnv b5d76f6a
+                    { 30108, { { "eff0.present", 1 }, { "eff0.Effect", 77 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 3 }, { "eff1.EffectAuraPeriod", 3000 }, { "eff1.EffectBasePoints", 110 }, { "eff1.EffectBonusCoefficient", 1045220557 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 56233: 26 fields, fnv f8102c64
+                    { 56233, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", -200 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 1099511627776 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == kEnd)
+                {
+                    return;
+                }
+                if (k == kWith)
+                {
+                    camel->RemoveAurasDueToSpell(kUa);
+                    PutAura(p, kGlyph, p);
+                    m_rec.Note("Unstable Affliction taken off the Camel; Glyph of Unstable Affliction (" + U(kGlyph) + ") put on him by call: " + HolderOf(p, kGlyph));
+                }
+                camel->SetHealth(camel->GetMaxHealth());
+                reads["cast"] = Cast(p, kUa, camel, k);
+                m_rec.Note("he casts Unstable Affliction: cast " + U(uint32(reads["cast"])));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                bool const cast = Kept(st, kPlain, "cast") == int64(kUa) && Kept(st, kWith, "cast") == int64(kUa);
+                int64 const plain = int64(CastTime(kPlain)), with = int64(CastTime(kWith));
+                bool const ok = cast && plain > 0 && plain - with == 200;
+                std::string const value = "uaglyph=cast=" + std::to_string(plain) + "/" + std::to_string(with) + ",less=" + std::to_string(plain - with);
+                std::string const detail =
+                    "Glyph of Unstable Affliction (" + U(kGlyph) + ") takes 200 ms off Unstable Affliction's (" + U(kUa) + ") casting time";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kUa = 30108;
+            static constexpr uint32 kGlyph = 56233;
+            static constexpr uint32 kRunMs = 4000;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr uint32 kPlain = 0;
+            static constexpr uint32 kWith = 1;
+            static constexpr uint32 kEnd = 2;
+            static constexpr size_t kSteps = 3;
+        };
+
+        /**
+         * S1439 `warlock-unstable-affliction-immolate`: "Only one Unstable Affliction or Immolate per Warlock can be active on any
+         * one target" (the text of Immolate, 348, in the client's data, `spell_info.py 348 30108`; issue #925: "one Unstable
+         * Affliction or Immolate per warlock (18 intervals, no overlap)", which names no overlap, so the claim is that the
+         * second cast REPLACES the first, not that it is refused), by a level 85 human warlock (3000 spell power, no talent
+         * staged, Precision, no crit) at the Camel six yards ahead. His mana is set to its maximum and the Camel's health to its
+         * maximum before each cast. Steps, each a wait whose act is named:
+         *  1. at 0.3 s: Unstable Affliction; the step lasts 3 s (a cast of 1.5 s, the flight);
+         *  2. at 3.3 s: both holders read (after the Unstable Affliction), then Immolate (a cast of 2 s); 3.5 s;
+         *  3. at 6.8 s: both read (after the Immolate), then Unstable Affliction again; 3 s;
+         *  4. at 9.8 s: both read (after the second Unstable Affliction); the step marks the end.
+         * Each read is whether the Camel holds his Unstable Affliction and whether it holds his Immolate (the holders he cast).
+         *
+         * `uaimmolate`: `uaimmolate=after-ua=<ua>/<immolate>,after-immolate=<ua>/<immolate>,after-ua-again=<ua>/<immolate>`,
+         * each a 1 for a holder and a 0 for none. OK at `after-ua=1/0,after-immolate=0/1,after-ua-again=1/0`: each cast leaves
+         * its own holder and takes the other off. The two ends tell the behaviours apart: a refusal reads `1/0` after the
+         * Immolate (it would be 0/1 here), no exclusivity reads `1/1`. Both casts must have answered their own spell. The rule is
+         * SPELL_UA_IMMOLATE (SpellTables.cpp:1305, :1316), one per caster per target (SpellMgr.cpp:1013): the new holder
+         * removes the old one (UnitAura.cpp:993-1001); 1370 pins `uaImmolate=1`. The master reads the same: the line is the same
+         * on both trees.
+         */
+        class WarlockUnstableAfflictionImmolate : public WarlockSpecProofScenario
+        {
+        public:
+            WarlockUnstableAfflictionImmolate() : WarlockSpecProofScenario("warlock-unstable-affliction-immolate", 1439, "uaimmolate") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kUa, kImmolate }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kUaMs), Wait(kImmolateMs), Wait(kUaMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return StagePrints({
+// 30108: 49 fields, fnv b5d76f6a
+{ 30108, { { "eff0.present", 1 }, { "eff0.Effect", 77 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 3 }, { "eff1.EffectAuraPeriod", 3000 }, { "eff1.EffectBasePoints", 110 }, { "eff1.EffectBonusCoefficient", 1045220557 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 348: 72 fields, fnv 2c9c775e
+{ 348, { { "eff0.present", 1 }, { "eff0.Effect", 77 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 2 }, { "eff1.EffectBasePoints", 1 }, { "eff1.EffectBonusCoefficient", 1046562734 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 3 }, { "eff2.EffectAuraPeriod", 3000 }, { "eff2.EffectBasePoints", 1 }, { "eff2.EffectBonusCoefficient", 1043609944 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k > 0)
+                {
+                    reads["ua"] = camel->GetSpellAuraHolder(kUa, p->GetObjectGuid()) ? 1 : 0;
+                    reads["immolate"] = camel->GetSpellAuraHolder(kImmolate, p->GetObjectGuid()) ? 1 : 0;
+                    m_rec.Note("after cast " + U(k) + ": the Camel holds his Unstable Affliction " + std::to_string(reads["ua"]) + ", his Immolate " + std::to_string(reads["immolate"]));
+                }
+                if (k == kEnd)
+                {
+                    return;
+                }
+                uint32 const spell = k == 1 ? kImmolate : kUa;
+                camel->SetHealth(camel->GetMaxHealth());
+                reads["cast"] = Cast(p, spell, camel, k);
+                m_rec.Note("he casts " + U(spell) + ": cast " + U(uint32(reads["cast"])));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                std::string const afterUa = std::to_string(Kept(st, 1, "ua")) + "/" + std::to_string(Kept(st, 1, "immolate"));
+                std::string const afterImmolate = std::to_string(Kept(st, 2, "ua")) + "/" + std::to_string(Kept(st, 2, "immolate"));
+                std::string const afterAgain = std::to_string(Kept(st, 3, "ua")) + "/" + std::to_string(Kept(st, 3, "immolate"));
+                bool const cast = Kept(st, 0, "cast") == int64(kUa) && Kept(st, 1, "cast") == int64(kImmolate) && Kept(st, 2, "cast") == int64(kUa);
+                bool const ok = cast && afterUa == "1/0" && afterImmolate == "0/1" && afterAgain == "1/0";
+                std::string const value = "uaimmolate=after-ua=" + afterUa + ",after-immolate=" + afterImmolate + ",after-ua-again=" + afterAgain;
+                std::string const detail =
+                    "only one of his Unstable Affliction (" + U(kUa) + ") and Immolate (" + U(kImmolate) + ") stands on the Camel: each cast replaces the other";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kUa = 30108;
+            static constexpr uint32 kImmolate = 348;
+            static constexpr uint32 kUaMs = 3000;
+            static constexpr uint32 kImmolateMs = 3500;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr uint32 kEnd = 3;
+            static constexpr size_t kSteps = 4;
+        };
     }
 
     void RegisterWarlockUnstableAfflictionScenarios(Runner& r)
     {
         r.Register(new WarlockUaBacklash());
+        r.Register(new WarlockGlyphOfUnstableAffliction());
+        r.Register(new WarlockUnstableAfflictionImmolate());
     }
 }

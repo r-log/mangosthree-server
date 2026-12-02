@@ -25,6 +25,7 @@
 
 #include "StagedWarlockScenario.h"
 #include "scenarios/warlock/WarlockScenarioHelpers.h"
+#include "scenarios/warlock/WarlockSpecProofHelpers.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -35,7 +36,7 @@
 /**
  * @file ScenariosWarlockFelArmor.cpp
  * @brief Fel Armor's scenario: Fel Armor (28176) healing the warlock for a share of the damage his single-target
- * spells and their ticks deal. Order 1309.
+ * spells and their ticks deal. Orders 1309 and 1462 (Demonic Aegis).
  */
 
 namespace Harness
@@ -283,10 +284,153 @@ namespace Harness
                 m_rec.Note(buf);
             }
         };
+
+        /**
+         * S1462 `warlock-demonic-aegis`: Demonic Aegis (rank 1, 30143, and rank 2, 30144; `spell_info.py 30143 30144 687
+         * 28176`: their first effect is ADD_FLAT_MODIFIER of 5 and 10 on Demon Armor's health effect, their second ADD_PCT_MODIFIER
+         * of 50 and 100 on Fel Armor's heal share) put by call, one rank after the other, on a level 85 human warlock (3000 spell
+         * power, no talent staged, Precision, no crit) with him as their caster (lesson 22), who then holds Demon Armor (687:
+         * MOD_HEALING_PCT of 20, its second effect) and Fel Armor (28176: a heal share of 3 percent in its second effect), each
+         * cast at himself, triggered, after the other taken off by call, so that the amounts are made with the modifiers of that
+         * moment. The claim (issue #932, To prove 3: "Demonic Aegis on Demon Armor (25/30% healing taken)"; Fel Armor's
+         * share is the same talent's second effect): 20 percent become 25 and 30 and the 3 percent of Fel Armor become 6 at rank
+         * 2. Fel Armor at rank 1 (3 times 1.5 is 4.5; issue #932's "left" note says the engine cuts every modifier to a whole
+         * number) is read and noted, not judged: it is a pin of the engine's reading, retail's 4.5 percent being the claim of
+         * the issue's own wording. His health is set to half and Shadow Bolt (686) is cast at the Camel in the last act with
+         * Fel Armor at rank 2, whose heal (SMSG_SPELLHEALLOG of 96379 about him) is judged against the hit's own log. Steps,
+         * each a wait whose act is named:
+         *  1. at 0.3 s: no Aegis: Demon Armor and then Fel Armor made; the amounts read;               the step lasts 0.5 s;
+         *  2. at 0.8 s: rank 1 put on him: both made again, the amounts read;                           0.5 s;
+         *  3. at 1.3 s: rank 1 taken off, rank 2 put on, both made again, the amounts read, his health to half, Shadow Bolt
+         *     at the Camel (a cast of 3 s at level 85, the client scales 1.7 s; the hit lands about 4.6 s);   the step lasts 4 s;
+         *  4. at 5.3 s: the step marks the end.
+         *
+         * `demonicaegis`: `demonicaegis=demon=<20 plain>/<rank 1>/<rank 2>,fel=<plain>/<rank 1>/<rank 2>,heal=<the heal of the
+         * bolt>/<the bolt's damage>`. OK at `demon=20/25/30,fel=3/<4 or 5>/6` and a heal of 6 percent of the hit, the fraction cut
+         * (hit times 6 over 100): the Demon Armor's healing share and the Fel Armor's grow by the rank of the talent. Units:
+         * percent for the amounts, points of damage and of health for the heal. The master has no such modifier on these
+         * auras only if its data lack the talent rows; the same data are read there: the line is the same on both trees.
+         */
+        class WarlockDemonicAegis : public WarlockSpecProofScenario
+        {
+        public:
+            WarlockDemonicAegis() : WarlockSpecProofScenario("warlock-demonic-aegis", 1462, "demonicaegis") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kShadowBolt }; }
+
+            bool Heals() const override { return true; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kShortMs), Wait(kShortMs), Wait(kBoltMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return StagePrints({
+// 686: 26 fields, fnv 6ec63164
+{ 686, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1061226021 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 687: 72 fields, fnv bbe928b8
+{ 687, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 22 }, { "eff0.EffectBasePoints", 90 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 118 }, { "eff1.EffectBasePoints", 20 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 332 }, { "eff2.EffectBasePoints", 6112 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectSpellClassMask.Flags2", 2147483648 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 28176: 72 fields, fnv 19479195
+{ 28176, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 13 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 126 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 3 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 4295491592 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 332 }, { "eff2.EffectBasePoints", 6112 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectSpellClassMask.Flags2", 2147483648 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 30143: 49 fields, fnv 9241556a
+{ 30143, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 12 }, { "eff0.EffectSpellClassMask.Flags", 137438953472 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBasePoints", 50 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 12 }, { "eff1.EffectSpellClassMask.Flags", 2305843009213693952 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 30144: 49 fields, fnv 575f074a
+{ 30144, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 12 }, { "eff0.EffectSpellClassMask.Flags", 137438953472 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBasePoints", 100 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 12 }, { "eff1.EffectSpellClassMask.Flags", 2305843009213693952 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 96379: 26 fields, fnv 9f4b84ba
+{ 96379, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == kEnd)
+                {
+                    return;
+                }
+                if (k == 1)
+                {
+                    PutAura(p, kAegis1, p);
+                    m_rec.Note("Demonic Aegis rank 1 (" + U(kAegis1) + ") put on him by call: " + HolderOf(p, kAegis1));
+                }
+                else if (k == 2)
+                {
+                    p->RemoveAurasDueToSpell(kAegis1);
+                    PutAura(p, kAegis2, p);
+                    m_rec.Note("rank 1 taken off; Demonic Aegis rank 2 (" + U(kAegis2) + ") put on him by call: " + HolderOf(p, kAegis2));
+                }
+                p->RemoveAurasDueToSpell(kDemonArmor);
+                p->RemoveAurasDueToSpell(kFelArmor);
+                p->CastSpell(p, kDemonArmor, true);
+                reads["demon"] = AmountOf(p, kDemonArmor, p->GetObjectGuid(), EFFECT_INDEX_1);
+                p->RemoveAurasDueToSpell(kDemonArmor);
+                p->CastSpell(p, kFelArmor, true);
+                reads["fel"] = AmountOf(p, kFelArmor, p->GetObjectGuid(), EFFECT_INDEX_1);
+                m_rec.Note("Demon Armor's healing share " + std::to_string(reads["demon"]) + " percent; Fel Armor's heal share " + std::to_string(reads["fel"]) + " percent");
+                if (k == 2)
+                {
+                    p->SetHealth(p->GetMaxHealth() / 2);
+                    camel->SetHealth(camel->GetMaxHealth());
+                    reads["cast"] = Cast(p, kShadowBolt, camel, k);
+                    m_rec.Note("his health set to half by call; he casts Shadow Bolt: cast " + U(uint32(reads["cast"])));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                std::vector<HitLog> const hits = HitLogs(2, kShadowBolt);
+                std::vector<uint32> const heals = HealsOnHim(2, kFelArmorHeal);
+                int64 const hit = hits.size() == 1 ? int64(hits[0].damage) : -1;
+                int64 const heal = heals.size() == 1 ? int64(heals[0]) : -1;
+                int64 const fel1 = Kept(st, 1, "fel");
+                bool const rank1 = fel1 == 4 || fel1 == 5;
+                bool const healed = hits.size() == 1 && hits[0].crit == 0 && heals.size() == 1 && hit > 0 && heal == hit * 6 / 100;
+                bool const ok = Kept(st, 2, "cast") == int64(kShadowBolt) && Kept(st, 0, "demon") == 20 && Kept(st, 1, "demon") == 25 && Kept(st, 2, "demon") == 30 &&
+                                Kept(st, 0, "fel") == 3 && rank1 && Kept(st, 2, "fel") == 6 && healed;
+                std::string const value = "demonicaegis=demon=" + std::to_string(Kept(st, 0, "demon")) + "/" + std::to_string(Kept(st, 1, "demon")) + "/" +
+                                          std::to_string(Kept(st, 2, "demon")) + ",fel=" + std::to_string(Kept(st, 0, "fel")) + "/" + std::to_string(fel1) + "/" +
+                                          std::to_string(Kept(st, 2, "fel")) + ",heal=" + std::to_string(heal) + "/" + std::to_string(hit);
+                std::string const detail =
+                    "Demonic Aegis (" + U(kAegis1) + ", " + U(kAegis2) + ") takes Demon Armor's (" + U(kDemonArmor) + ") healing share from 20 to 25 and 30 percent and Fel Armor's (" +
+                    U(kFelArmor) + ") from 3 to 6 at rank 2, and the bolt's heal is 6 percent of its hit";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kShadowBolt = 686;
+            static constexpr uint32 kDemonArmor = 687;
+            static constexpr uint32 kFelArmor = 28176;
+            static constexpr uint32 kFelArmorHeal = 96379;      ///< the heal Fel Armor casts at him, as 1309 reads it
+            static constexpr uint32 kAegis1 = 30143;
+            static constexpr uint32 kAegis2 = 30144;
+            static constexpr uint32 kShortMs = 500;
+            static constexpr uint32 kBoltMs = 4000;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr uint32 kEnd = 3;
+            static constexpr size_t kSteps = 4;
+        };
     }
 
     void RegisterWarlockFelArmorScenarios(Runner& r)
     {
         r.Register(new WarlockFelArmor());
+        r.Register(new WarlockDemonicAegis());
     }
 }

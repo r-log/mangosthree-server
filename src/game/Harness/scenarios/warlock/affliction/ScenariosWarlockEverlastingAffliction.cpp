@@ -25,6 +25,7 @@
 
 #include "StagedWarlockScenario.h"
 #include "scenarios/warlock/WarlockScenarioHelpers.h"
+#include "scenarios/warlock/WarlockSpecProofHelpers.h"
 
 #include <map>
 #include <string>
@@ -32,7 +33,7 @@
 
 /**
  * @file ScenariosWarlockEverlastingAffliction.cpp
- * @brief Everlasting Affliction's scenario: its third rank (47203) refreshing a Corruption at the Camel. Order 1328.
+ * @brief Everlasting Affliction's scenario: its third rank (47203) refreshing a Corruption at the Camel. Orders 1328 and 1458 (the refresh's timeline).
  */
 
 namespace Harness
@@ -219,10 +220,123 @@ namespace Harness
             static constexpr uint32 kSecondTick = 5;
             static constexpr uint32 kEnd = 6;
         };
+
+        /**
+         * S1458 `warlock-everlasting-timeline`: the timeline of Everlasting Affliction's refresh (issue #925, Left: "refresh
+         * timing vs damage lines, read on the box"; the claim of its [x] line: "keeps the Corruption tick that was due and then
+         * runs the whole duration again"), by a level 85 human warlock (3000 spell power, no haste, Precision, no crit) with
+         * Everlasting Affliction rank 3 (47203, put on him by call with him as its caster, lesson 22) who casts Corruption
+         * (172) at the Camel six yards ahead, 18 s whole, a tick every 3 s. The refresh itself is cast by call, as Drain Soul
+         * casts it at each damaging tick: the script spell 47422 at the Camel, triggered (a deterministic stage; no proc is
+         * rolled). Remember lesson 3: a same-caster refresh carries the old holder's time to its next tick
+         * (CarryPeriodicTimers), so the refreshed holder lasts longer than the spell's 18 s. Steps, each a wait whose act is
+         * named; the Camel's health is set to its maximum before the cast:
+         *  1. at 0.3 s: Corruption, whose first tick is due 3 s after (at 3.3 s);                   the step lasts 1.5 s;
+         *  2. at 1.8 s: the holder's time left read, the refresh 47422 cast at the Camel, the time left read again; the step
+         *     lasts 2.4 s and holds the tick due at 3.3 s;
+         *  3. at 4.2 s: the time left read; the step lasts 3 s and holds the tick at 6.3 s;
+         *  4. at 7.2 s: the time left read; the step marks the end.
+         *
+         * `everlastingtimeline`: `everlastingtimeline=ticks=<damage ticks of Corruption in steps 1, 2, 3>,left=<ms left before
+         * the refresh>/<right after it>/<at 4.2 s>/<at 7.2 s>` (times to the nearest 100). OK at `ticks=0/1/1` and a time left
+         * after the refresh between 17,700 and 21,000 (the whole 18,000 less a map update, up to a period more by the carry),
+         * at least 1,000 more than before it, the later reads each a drop of 3,000 within 700 from the one before (the holder
+         * runs on, it is not made whole again): the tick due at 3.3 s lands in the step that holds it (a refresh that drops it
+         * would put the next tick at 4.8 s, so `ticks=0/0/1`) and then one tick every 3 s. Units: ticks as counts, time in
+         * milliseconds. The master holds the row of 47422 (EverlastingAffliction.cpp:33,41) and the same engine: the line is
+         * the same on both trees.
+         */
+        class WarlockEverlastingTimeline : public WarlockSpecProofScenario
+        {
+        public:
+            WarlockEverlastingTimeline() : WarlockSpecProofScenario("warlock-everlasting-timeline", 1458, "everlastingtimeline") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kCorruption }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kBeforeMs), Wait(kTickMs), Wait(kLaterMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return StagePrints({
+// 172: 49 fields, fnv d737c349
+{ 172, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectBonusCoefficient", 1043609944 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 3 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 47203: 49 fields, fnv d133a6ed
+{ 47203, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 47422 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", 15 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 7 }, { "eff1.EffectSpellClassMask.Flags", 141905719459842 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 47422: 26 fields, fnv c8898861
+{ 47422, { { "eff0.present", 1 }, { "eff0.Effect", 77 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == 0)
+                {
+                    PutAura(p, kTalent, p);
+                    camel->SetHealth(camel->GetMaxHealth());
+                    reads["cast"] = Cast(p, kCorruption, camel, k);
+                    m_rec.Note("Everlasting Affliction rank 3 (" + U(kTalent) + ") put on him by call: " + HolderOf(p, kTalent) + "; he casts Corruption: cast " + U(uint32(reads["cast"])));
+                    return;
+                }
+                reads["left"] = LeftOf(camel, kCorruption);
+                m_rec.Note("his Corruption on the Camel: " + HolderOf(camel, kCorruption) + ", left " + std::to_string(reads["left"]) + " ms");
+                if (k == 1)
+                {
+                    camel->SetHealth(camel->GetMaxHealth());
+                    p->CastSpell(camel, kRefresh, true);
+                    reads["after"] = LeftOf(camel, kCorruption);
+                    m_rec.Note("he casts the refresh " + U(kRefresh) + " at the Camel by call: left " + std::to_string(reads["after"]) + " ms");
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                size_t const t0 = TickAmounts(0, kCorruption).size(), t1 = TickAmounts(1, kCorruption).size(), t2 = TickAmounts(2, kCorruption).size();
+                int64 const before = Kept(st, 1, "left"), after = Kept(st, 1, "after"), l2 = Kept(st, 2, "left"), l3 = Kept(st, 3, "left");
+                bool const ticks = t0 == 0 && t1 == 1 && t2 == 1;
+                bool const refreshed = before > 0 && after >= 17700 && after <= 21000 && after - before >= 1000;
+                bool const runs = l2 > 0 && l3 > 0 && after - l2 >= 1700 && after - l2 <= 3100 && l2 - l3 >= 2300 && l2 - l3 <= 3700;
+                bool const ok = Kept(st, 0, "cast") == int64(kCorruption) && ticks && refreshed && runs;
+                std::string const value = "everlastingtimeline=ticks=" + U(uint32(t0)) + "/" + U(uint32(t1)) + "/" + U(uint32(t2)) + ",left=" + std::to_string(before) + "/" +
+                                          std::to_string(after) + "/" + std::to_string(l2) + "/" + std::to_string(l3);
+                std::string const detail =
+                    "the refresh (" + U(kRefresh) + ") keeps the tick of Corruption (" + U(kCorruption) + ") that was due, then runs the whole 18 s again (with the carry) and ticks every 3 s";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kCorruption = 172;
+            static constexpr uint32 kTalent = 47203;            ///< rank 3
+            static constexpr uint32 kRefresh = 47422;           ///< the script spell Drain Soul casts at the target for the refresh
+            static constexpr uint32 kBeforeMs = 1500;
+            static constexpr uint32 kTickMs = 2400;
+            static constexpr uint32 kLaterMs = 3000;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr size_t kSteps = 4;
+        };
     }
 
     void RegisterWarlockEverlastingAfflictionScenarios(Runner& r)
     {
         r.Register(new WarlockEverlastingRefresh());
+        r.Register(new WarlockEverlastingTimeline());
     }
 }
