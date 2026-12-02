@@ -37,24 +37,6 @@
 
 #include <vector>
 
-/// every other id: nothing
-static SpellHandlerOutcome<void> AuraTriggerSpellMageDefault(AuraTriggerSpellContext& /*ctx*/)
-{
-    return SpellHandlerOutcome<void>::Continue();
-}
-
-/// every other id: nothing
-static SpellHandlerOutcome<void> AuraPeriodicDummyTickMageDefault(AuraPeriodicDummyTickContext& /*ctx*/)
-{
-    return SpellHandlerOutcome<void>::Continue();
-}
-
-/// every other id: nothing
-static SpellHandlerOutcome<void> AuraBoostMageDefault(AuraBoostContext& /*ctx*/)
-{
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 32826: Polymorph Cast Visual: a creature target casts one of six forms on itself at random (Squirrel, Giraffe,
 /// Serpent, Dragonhawk, Worgen or Sheep Form: 32813, 32816 to 32820); the effect ends
 static SpellHandlerOutcome<void> EffectDummyMagePolymorphCastVisual(SpellEffectDummyMageContext& ctx)
@@ -88,24 +70,8 @@ static SpellHandlerOutcome<void> EffectDummyMageBlink(SpellEffectDummyMageContex
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 64411: Blessing of Ancient Kings: after a positive spell, triggers 64413 for 15 percent of the damage
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcMage64411(DummyAuraProcContext& ctx)
-{
-    // for DOT procs
-    if (!IsPositiveSpell(ctx.procSpell->ID))
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    ctx.triggered_spell_id = 64413;
-    ctx.basepoints[0] = ctx.damage * 15 / 100;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-}
-
 namespace
 {
-    typedef SpellHandlerOutcome<SpellAuraProcResult> ProcOutcome;
-
     /// 38194: Blink: its effect keeps one of the units its target mode found, as the cut after the hook keeps them.
     SpellHandlerOutcome<void> BlinkSelectTargets(SelectTargetsContext& ctx)
     {
@@ -113,20 +79,7 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// 26467: Persistent Shield, the Scarab Brooch's aura: its proc on a heal casts 26470 instead of its own trigger
-    /// spell, at the unit healed, with 15% of the heal as the shield's amount.
-    ProcOutcome PersistentShieldProc(OnProcContext& ctx)
-    {
-        if (!Mage::ProcEffectIs(ctx, SPELL_AURA_PROC_TRIGGER_SPELL))
-        {
-            return ProcOutcome::Continue();
-        }
-        int32 const basePoints[MAX_EFFECT_INDEX] = { int32(ctx.damage * 15 / 100), 0, 0 };
-        return ProcOutcome::Return(Mage::CastProcTriggerSpell(ctx, 26470, ctx.victim, basePoints));
-    }
-
     uint32 const BLINK[] = { 38194 };
-    uint32 const PERSISTENT_SHIELD[] = { 26467 };
 }
 
 uint32 Mage::RegisterClassWide(SpellHandlerRegistry& registry)
@@ -137,19 +90,9 @@ uint32 Mage::RegisterClassWide(SpellHandlerRegistry& registry)
         { 38194, &EffectDummyMageBlink },
     };
 
-    static Row<DummyAuraProcMageSite> const dummyAuraProcMage[] =
-    {
-        { 64411, &DummyAuraProcMage64411 },
-    };
-
     uint32 rows = RegisterRows(registry, effectDummyMage);
-    rows += RegisterRows(registry, dummyAuraProcMage);
     rows += RegisterRanks<SelectTargetsHook>(registry, BLINK, &BlinkSelectTargets);
-    rows += RegisterRanks<OnProcHook>(registry, PERSISTENT_SHIELD, &PersistentShieldProc);
-    registry.RegisterDefault<AuraTriggerSpellMageSite>(&AuraTriggerSpellMageDefault);
-    registry.RegisterDefault<AuraPeriodicDummyTickMageSite>(&AuraPeriodicDummyTickMageDefault);
-    registry.RegisterDefault<AuraBoostMageSite>(&AuraBoostMageDefault);
-    return rows + 3;
+    return rows;
 }
 
 bool Mage::ProcEffectIs(OnProcContext const& ctx, uint32 auraType)

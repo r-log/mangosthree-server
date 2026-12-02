@@ -171,7 +171,6 @@ TEST(MageScripts_PolymorphsApplyRunsGlyphOfPolymorph)
     {
         CHECK(registry.Find<AuraApplyHook>(spellId) == polymorph);
     }
-    CHECK(game.Find<DummyAuraProcMageSite>(56375) == NULL);
     CHECK(game.Find<OnProcHook>(56375) == NULL);
     CHECK(game.Find<CheckProcHook>(56375) == NULL);
     CHECK(game.Find<AuraApplyHook>(56375) == NULL);

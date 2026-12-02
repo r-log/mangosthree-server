@@ -144,8 +144,14 @@ namespace MageTests
     // The ids Nether Vortex's script holds at the proc hook: its two ranks.
     uint32 const NETHER_VORTEX_IDS[] = { 86181, 86209 };
 
-    // The ids Focus Magic's script holds at the proc hook: the spell, whose proc-trigger effect it ends.
+    // The ids Focus Magic's script holds at the proc hook: the spell, whose proc-trigger effect it ends and whose
+    // crit-chance effect casts the buff for the mage.
     uint32 const FOCUS_MAGIC_IDS[] = { 54646 };
+
+    // The ids the item spells' scripts hold at the proc hook: the Scarab Brooch's Persistent Shield and Val'anyr's
+    // Blessing of Ancient Kings.
+    uint32 const PERSISTENT_SHIELD_IDS[] = { 26467 };
+    uint32 const ANCIENT_KINGS_IDS[] = { 64411 };
 
     // The ids Invocation's script holds at the check-proc hook: its two ranks, whose buff only a Counterspell that
     // interrupted a cast gives.
@@ -319,6 +325,7 @@ namespace MageTests
             { 31641, 0, SPELL_AURA_PROC_TRIGGER_SPELL },
             { 1463, 0, SPELL_AURA_MANA_SHIELD },
             { 26467, 0, SPELL_AURA_PROC_TRIGGER_SPELL },
+            { 64411, 0, SPELL_AURA_DUMMY }, { 64411, 1, SPELL_AURA_PROC_TRIGGER_SPELL },
             { 71761, 0, SPELL_AURA_PROC_TRIGGER_SPELL },
             { 83074, 0, SPELL_AURA_PROC_TRIGGER_SPELL },
             { 86181, 0, SPELL_AURA_DUMMY },

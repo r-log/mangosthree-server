@@ -142,8 +142,7 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_AURA_DUMMY_HUNTER = 36,
     /// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_GENERIC's `switch (auraId)`.
     SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_GENERIC = 37,
-    /// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_MAGE's `switch (auraId)`.
-    SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_MAGE = 38,
+    // 38 was Aura::TriggerSpell's SPELLFAMILY_MAGE site: retired with the mage's last case there, never reused.
     /// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_HUNTER's `switch (auraId)`.
     SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_HUNTER = 39,
     /// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_DRUID's `switch (auraId)`.
@@ -158,16 +157,14 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_AURA_PERIODIC_MANA_LEECH_TICK = 44,
     /// `Aura::PeriodicDummyTick`, SPELLFAMILY_GENERIC's `switch (spell->ID)`.
     SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_TICK_GENERIC = 45,
-    /// `Aura::PeriodicDummyTick`, SPELLFAMILY_MAGE's `switch (spell->ID)`.
-    SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_TICK_MAGE = 46,
+    // 46 was Aura::PeriodicDummyTick's SPELLFAMILY_MAGE site: retired with the mage's last case there, never reused.
     /// `Aura::PeriodicDummyTick`, SPELLFAMILY_DRUID's `switch (spell->ID)`.
     SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_TICK_DRUID = 47,
     /// `Aura::PeriodicDummyTick`, SPELLFAMILY_HUNTER's `switch (spell->ID)`.
     SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_TICK_HUNTER = 48,
     /// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_GENERIC's `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_BOOST_GENERIC = 49,
-    /// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_MAGE's `switch (GetId())`.
-    SPELL_HANDLER_SITE_AURA_BOOST_MAGE = 50,
+    // 50 was SpellAuraHolder::HandleSpellSpecificBoosts's SPELLFAMILY_MAGE site: retired with the mage's last case there, never reused.
     /// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_PRIEST's `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_BOOST_PRIEST = 51,
     /// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_HUNTER's `switch (GetId())`.
@@ -196,8 +193,7 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_UNIT_MELEE_DAMAGE_TAKEN = 63,
     /// `Unit::HandleDummyAuraProc`, SPELLFAMILY_GENERIC's `switch (dummySpell->ID)`.
     SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_GENERIC = 64,
-    /// `Unit::HandleDummyAuraProc`, SPELLFAMILY_MAGE's `switch (dummySpell->ID)`.
-    SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_MAGE = 65,
+    // 65 was Unit::HandleDummyAuraProc's SPELLFAMILY_MAGE site: retired with the mage's last case there, never reused.
     // 66 was Unit::HandleDummyAuraProc's SPELLFAMILY_WARLOCK site: retired with the warlock's last switch case, never reused.
     /// `Unit::HandleDummyAuraProc`, SPELLFAMILY_PRIEST's `switch (dummySpell->ID)`.
     SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_PRIEST = 67,
@@ -211,8 +207,7 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_SHAMAN = 71,
     /// `Unit::HandleHasteAuraProc`, SPELLFAMILY_ROGUE's `switch (hasteSpell->ID)`.
     SPELL_HANDLER_SITE_UNIT_HASTE_AURA_PROC_ROGUE = 72,
-    /// `Unit::HandleSpellCritChanceAuraProc`, SPELLFAMILY_MAGE's `switch (triggeredByAuraSpell->ID)`.
-    SPELL_HANDLER_SITE_UNIT_SPELL_CRIT_CHANCE_AURA_PROC_MAGE = 73,
+    // 73 was Unit::HandleSpellCritChanceAuraProc's SPELLFAMILY_MAGE site: retired with the mage's last case there, never reused.
     /// `Unit::HandleProcTriggerSpellAuraProc`, SPELLFAMILY_GENERIC's `switch (auraSpellInfo->ID)`.
     SPELL_HANDLER_SITE_UNIT_PROC_TRIGGER_SPELL_AURA_PROC_GENERIC = 74,
     /// `Unit::HandleProcTriggerSpellAuraProc`'s `switch (trigger_spell_id)`.

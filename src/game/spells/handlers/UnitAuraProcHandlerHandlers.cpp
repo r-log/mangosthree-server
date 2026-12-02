@@ -1809,29 +1809,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> HasteAuraProcRogue13877(HasteAur
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 }
 
-Unit* FocusMagicBuffCaster(Unit const& holder, Unit* focusCaster)
-{
-    if (!focusCaster || focusCaster == &holder || !focusCaster->IsAlive() || focusCaster->FindMap() != holder.FindMap())
-    {
-        return NULL;
-    }
-    return focusCaster;
-}
-
-/// 54646: Focus Magic: the mage who cast it casts its buff (54648) at himself, triggered by the aura
-/// (FocusMagicBuffCaster), and the proc ends; fails without him
-static SpellHandlerOutcome<SpellAuraProcResult> SpellCritChanceAuraProcMage54646(SpellCritChanceAuraProcContext& ctx)
-{
-    Unit* mage = FocusMagicBuffCaster(*ctx.unit, ctx.triggeredByAura->GetCaster());
-    if (!mage)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    mage->CastSpell(mage, 54648, true, NULL, ctx.triggeredByAura);
-    return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
-}
-
 /// 23780: Aegis of Preservation: triggers 23781
 static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcGeneric23780(ProcTriggerSpellAuraProcContext& ctx)
 {
@@ -2442,11 +2419,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 33735, &HasteAuraProcRogue13877 },
     };
 
-    static ProcRow<SpellCritChanceAuraProcMageSite> const spellCritChanceAuraProcMage[] =
-    {
-        { 54646, &SpellCritChanceAuraProcMage54646 },
-    };
-
     static ProcRow<ProcTriggerSpellAuraProcGenericSite> const procTriggerSpellAuraProcGeneric[] =
     {
         { 23780, &ProcTriggerSpellAuraProcGeneric23780 },
@@ -2497,7 +2469,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
     rows += RegisterProcRows(registry, dummyAuraProcPaladin);
     rows += RegisterProcRows(registry, dummyAuraProcShaman);
     rows += RegisterProcRows(registry, hasteAuraProcRogue);
-    rows += RegisterProcRows(registry, spellCritChanceAuraProcMage);
     rows += RegisterProcRows(registry, procTriggerSpellAuraProcGeneric);
     rows += RegisterProcRows(registry, procTriggerSpellAuraProcTriggered);
     return rows;

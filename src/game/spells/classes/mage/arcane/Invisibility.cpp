@@ -36,21 +36,26 @@
 #include "Log.h"
 #include "Utilities/Util.h"
 
-/// 66: Invisibility
-static SpellHandlerOutcome<void> AuraTriggerSpellMage66(AuraTriggerSpellContext& ctx)
-{
-    // Its trigger spell, 35009, is not in the client's spell data: the tick takes a tenth of the mage's threat from
-    // every enemy's list instead and casts nothing
-    ctx.target->GetHostileRefManager().addThreatPercent(Mage::InvisibilityThreatPercent(ctx.auraId));
-    return SpellHandlerOutcome<void>::Return();
-}
-
 namespace
 {
     /// Invisibility Speed: the mage's run speed raised by its own effect 0 value while Invisibility (32612) holds him.
     uint32 const INVISIBILITY_SPEED = 87833;
     uint32 const INVISIBILITY[] = { 32612 };
     uint32 const PET_INVISIBILITY = 96243;
+    uint32 const FADE[] = { 66 };
+
+    /// 66: Invisibility's fade: the tick of its effect 1 (its only aura), a periodic trigger whose trigger spell,
+    /// 35009, is not in the client's spell data: it takes a tenth of the mage's threat from every enemy's list
+    /// instead and casts nothing.
+    SpellHandlerOutcome<void> InvisibilityFadeTick(PeriodicTickContext& ctx)
+    {
+        if (!ctx.dummy || ctx.effIndex != EFFECT_INDEX_1)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        ctx.target.GetHostileRefManager().addThreatPercent(Mage::InvisibilityThreatPercent(ctx.spell.ID));
+        return SpellHandlerOutcome<void>::Return();
+    }
 
     /// 32612: Invisibility: when it lands on the mage, his living pet casts its own Invisibility (96243) on itself, and
     /// when the holder's third effect holds an amount above 0 (Mage::InvisibilitySpeedFor) he casts Invisibility Speed
@@ -101,12 +106,7 @@ namespace Mage
 {
     uint32 RegisterInvisibility(SpellHandlerRegistry& registry)
     {
-        static Row<AuraTriggerSpellMageSite> const triggerSpellMage[] =
-        {
-            { 66, &AuraTriggerSpellMage66 },
-        };
-
-        uint32 rows = RegisterRows(registry, triggerSpellMage);
+        uint32 rows = RegisterRanks<PeriodicTickHook>(registry, FADE, &InvisibilityFadeTick);
         rows += RegisterRanks<AuraApplyHook>(registry, INVISIBILITY, &InvisibilityAuraApply);
         rows += RegisterRanks<AuraRemoveHook>(registry, INVISIBILITY, &InvisibilityAuraRemove);
         return rows;

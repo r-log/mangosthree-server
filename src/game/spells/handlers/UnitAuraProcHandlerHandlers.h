@@ -90,15 +90,6 @@ struct DummyAuraProcGenericSite
     typedef DummyAuraProcContext Context;
 };
 
-/// `Unit::HandleDummyAuraProc`, SPELLFAMILY_MAGE's `switch (dummySpell->ID)`. A label sets what the proc casts or ends
-/// the proc with its result; a miss goes on to the cast after the family switch.
-struct DummyAuraProcMageSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_MAGE;
-    typedef SpellAuraProcResult Value;
-    typedef DummyAuraProcContext Context;
-};
-
 /// `Unit::HandleDummyAuraProc`, SPELLFAMILY_PRIEST's `switch (dummySpell->ID)`, after the checks by family flag and
 /// spell icon. A label sets what the proc casts or ends the proc with its result; a miss goes on to the cast after the
 /// family switch.
@@ -179,45 +170,6 @@ struct HasteAuraProcRogueSite
     typedef SpellAuraProcResult Value;
     typedef HasteAuraProcContext Context;
 };
-
-/// What the body of `Unit::HandleSpellCritChanceAuraProc`'s per-spell switch reads and sets: the unit, the function's
-/// parameter `triggeredByAura` and two locals. A body sets the triggered spell and its target, or casts by another
-/// unit itself and ends the proc. Built, it checks that this thread owns the unit (`Unit::AssertSpellSeamOwner`); a
-/// context with no unit checks nothing.
-struct SpellCritChanceAuraProcContext
-{
-    SpellCritChanceAuraProcContext(Unit* thisUnit, Aura* const& triggeredByAuraParameter, uint32& triggeredSpellIdLocal,
-                                   Unit*& targetLocal)
-        : unit(thisUnit), triggeredByAura(triggeredByAuraParameter), triggered_spell_id(triggeredSpellIdLocal),
-          target(targetLocal)
-    {
-        if (unit)
-        {
-            unit->AssertSpellSeamOwner();
-        }
-    }
-
-    Unit* const unit;                               ///< `this` in the case bodies
-    Aura* const& triggeredByAura;                   ///< the function's parameter `Aura* triggeredByAura`
-    uint32& triggered_spell_id;                     ///< the function's local `triggered_spell_id`, which the body sets
-    Unit*& target;                                  ///< the function's local `target`, which the body sets
-};
-
-/// `Unit::HandleSpellCritChanceAuraProc`, SPELLFAMILY_MAGE's `switch (triggeredByAuraSpell->ID)`. A label sets what
-/// the proc casts, casts by another unit itself and ends the proc, or fails the proc; a miss goes on after the family
-/// switch.
-struct SpellCritChanceAuraProcMageSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_UNIT_SPELL_CRIT_CHANCE_AURA_PROC_MAGE;
-    typedef SpellAuraProcResult Value;
-    typedef SpellCritChanceAuraProcContext Context;
-};
-
-/// Focus Magic (54646): the unit that casts its buff (54648: +3% spell crit for 10 s) when it procs for `holder`, the
-/// unit Focus Magic is on, and the unit the buff lands on, since 54648's one effect is at its caster: `focusCaster`,
-/// the mage who cast Focus Magic. NULL, so the proc fails and nobody gains the buff, when he cannot be found, is dead,
-/// is on another map than `holder` (whose map's update runs the proc) or is `holder` itself.
-Unit* FocusMagicBuffCaster(Unit const& holder, Unit* focusCaster);
 
 /// What the bodies of `Unit::HandleProcTriggerSpellAuraProc`'s two per-spell switches read and set: the unit, the
 /// function's parameters and locals. The bodies set the spell to trigger, its target and its base points; the second

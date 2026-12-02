@@ -77,7 +77,7 @@
 
 /**
  * @file ScenariosMageBrainFreeze.cpp
- * @brief Scenarios mirroring `spells/classes/mage/frost/BrainFreeze.cpp`: MageFrostBrainFreeze (995).
+ * @brief Scenarios mirroring `spells/classes/mage/frost/BrainFreeze.cpp`: MageFrostBrainFreeze (995) and MageFrostBrainFreezeT10 (1480).
  */
 
 namespace Harness
@@ -495,8 +495,159 @@ namespace Harness
         }
     };
 
+    /**
+     * S1480 `mage-frost-brain-freeze-t10`: Item - Mage T10 2P Bonus (70752) and Brain Freeze's buff (57761) put on a
+     * staged mage by call, as the GM aura command puts them, with himself as their caster, with Fireball (133) learned,
+     * the crit aura at -100 and Precision (13843) put on him, so the Fireball neither crits nor misses a level-85 Camel.
+     * His mana is set to its maximum before each cast, and each read sets the Camel's health back to its maximum. Steps:
+     *  1. a wait at whose act the bonus and the buff are put on him;
+     *  2. a Fireball the buff makes instant, which uses the buff up: at its read he holds Pushing the Limit (70753);
+     *  3. a wait at whose act Pushing the Limit and the bonus are taken off him by call and the buff is put on him
+     *     again;
+     *  4. a Fireball the buff makes instant: no Pushing the Limit follows;
+     *  5. a wait that ends the run.
+     *
+     * `brainFreezeT10`: `first=<step 2: 1 when he held the bonus, 1 when the buff was gone right after the cast's act,
+     * 1 when he held Pushing the Limit at the read>,second=<step 4: 0 when he held the bonus, 1 when the buff was gone
+     * right after the cast's act, 0 when he held Pushing the Limit right after it, 0 at the read>`. OK at
+     * `first=1:1:1,second=0:1:0:0`: the buff used up by a mage holding the bonus gives Pushing the Limit, and the same
+     * buff used up without the bonus gives nothing.
+     */
+    class MageFrostBrainFreezeT10 : public MageProcScenario
+    {
+    public:
+        MageFrostBrainFreezeT10() : MageProcScenario("mage-frost-brain-freeze-t10", 1480, "brainFreezeT10") {}
+
+    protected:
+        std::vector<std::pair<uint32, uint32> > Talents() const override { return std::vector<std::pair<uint32, uint32> >(); }
+        std::vector<uint32> Spells() const override { return { kFireball }; }
+        uint32 Watched() const override { return kPushingTheLimit; }
+        bool NotesBeforeStep() const override { return true; }
+        int32 NonCritAuraPoints() const override { return -100; }
+        uint32 CasterAura() const override { return kPrecision; }
+        bool CasterAuraPut() const override { return true; }
+        uint32 CastEveryMs() const override { return 3800; }
+        uint32 CastReadMs() const override { return 3500; }
+
+        std::vector<Step> Steps() const override
+        {
+            std::vector<Step> steps;
+            steps.push_back(Wait(300));
+            steps.push_back(Cast(kFireball, false));
+            steps.push_back(Wait(300));
+            steps.push_back(Cast(kFireball, false));
+            steps.push_back(Wait(300));
+            return steps;
+        }
+
+        std::vector<SpellPrint> Prints() const override
+        {
+            return {
+                // 133: 26 fields, fnv 81dba6e7
+                { 133, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 13 }, { "eff0.EffectBonusCoefficient", 1067332927 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 9 }, { "eff0.EffectRealPointsPerLevel", 1058642330 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 57761: 49 fields, fnv 704e7b99
+                { 57761, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", -1000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 14 }, { "eff0.EffectSpellClassMask.Flags", 17592186044417 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBasePoints", -100000 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 10 }, { "eff1.EffectSpellClassMask.Flags", 17592186044417 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 13843: 49 fields, fnv c66a1548
+                { 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 70752: Item - Mage T10 2P Bonus
+                { 70752, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 288230376151711744 }, { "eff0.EffectTriggerSpell", 4294967295 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 70753: Pushing the Limit
+                { 70753, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 65 }, { "eff0.EffectBasePoints", 12 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // the holders a staged mage carries that can proc, and what they cast
+                // 79684: 26 fields, fnv 8068d7f8
+                { 79684, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 79683 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 79683: 26 fields, fnv 0d0f7f9c
+                { 79683, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 71761: 26 fields, fnv 6b2bec1a
+                { 71761, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 71757 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 71757: 26 fields, fnv 73f2d232
+                { 71757, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1468 }, { "eff0.EffectBonusCoefficient", 1073985094 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 273 }, { "eff0.EffectRealPointsPerLevel", 1110704128 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 70752's effect 0 trigger: -1 in the client's data, absent from the store
+                { 0xFFFFFFFFu, { { "absent", 1 } } },
+            };
+        }
+
+        /// At a step's act: at the first wait's, the bonus and the buff put on him by call with himself as their
+        /// caster; at the second wait's, Pushing the Limit and the bonus taken off him by call and the buff put on him
+        /// again; then whether he holds the bonus, the buff and Pushing the Limit. At each read: the buff and Pushing
+        /// the Limit, and the Camel's health set back to its maximum.
+        void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+        {
+            Seen& seen = st.seen[k];
+            if (!atRead)
+            {
+                if (k == kPutStep)
+                {
+                    PutAura(p, kT10Bonus, p);
+                    PutAura(p, kBrainFreeze, p);
+                }
+                else if (k == kAgainStep)
+                {
+                    p->RemoveAurasDueToSpell(kPushingTheLimit);
+                    p->RemoveAurasDueToSpell(kT10Bonus);
+                    PutAura(p, kBrainFreeze, p);
+                }
+                seen.reads["bonusAfterAct"] = p->HasAura(kT10Bonus) ? 1 : 0;
+                seen.reads["buffAfterAct"] = p->HasAura(kBrainFreeze) ? 1 : 0;
+                seen.reads["pushingAfterAct"] = p->HasAura(kPushingTheLimit) ? 1 : 0;
+                m_rec.Note(std::string("right after the act: the T10 bonus on him ") +
+                           (seen.reads["bonusAfterAct"] ? "yes" : "no") + ", Brain Freeze's buff " +
+                           (seen.reads["buffAfterAct"] ? "yes" : "no") + ", Pushing the Limit " +
+                           (seen.reads["pushingAfterAct"] ? "yes" : "no"));
+                return;
+            }
+            seen.reads["buffAtRead"] = p->HasAura(kBrainFreeze) ? 1 : 0;
+            seen.reads["pushingAtRead"] = p->HasAura(kPushingTheLimit) ? 1 : 0;
+            target->SetHealth(target->GetMaxHealth());
+        }
+
+        std::string Own(St const& st) const override
+        {
+            const bool firstBonus = Kept(st, kFirstFireball, "bonusAfterAct") == 1;
+            const bool firstUsed = Kept(st, kFirstFireball, "buffAfterAct") == 0;
+            const bool firstPushing = Kept(st, kFirstFireball, "pushingAtRead") == 1;
+            const bool secondBonus = Kept(st, kSecondFireball, "bonusAfterAct") == 1;
+            const bool secondUsed = Kept(st, kSecondFireball, "buffAfterAct") == 0;
+            const bool secondAct = Kept(st, kSecondFireball, "pushingAfterAct") == 1;
+            const bool secondRead = Kept(st, kSecondFireball, "pushingAtRead") == 1;
+            auto flag = [](bool v) { return std::string(v ? "1" : "0"); };
+            const std::string value = "first=" + flag(firstBonus) + ":" + flag(firstUsed) + ":" + flag(firstPushing) +
+                                      ",second=" + flag(secondBonus) + ":" + flag(secondUsed) + ":" +
+                                      flag(secondAct) + ":" + flag(secondRead);
+            const bool ok = firstBonus && firstUsed && firstPushing && !secondBonus && secondUsed && !secondAct &&
+                            !secondRead;
+            const std::string detail = "a Fireball the buff made instant used it up and gave Pushing the Limit to the "
+                                       "mage holding the T10 bonus, and gave none once the bonus was off him)";
+            return ok ? value + "(OK: " + detail : "BUG(" + value + ": " + detail;
+        }
+
+    private:
+        static constexpr uint32 kFireball = 133;
+        static constexpr uint32 kBrainFreeze = 57761;
+        static constexpr uint32 kT10Bonus = 70752;
+        static constexpr uint32 kPushingTheLimit = 70753;
+        static constexpr uint32 kPrecision = 13843;
+        static constexpr uint32 kPutStep = 0;
+        static constexpr uint32 kFirstFireball = 1;
+        static constexpr uint32 kAgainStep = 2;
+        static constexpr uint32 kSecondFireball = 3;
+        static constexpr int64 kNone = -1;
+
+        /// A read kept by ReadOwn for step k, kNone when the step kept none of that name.
+        static int64 Kept(St const& st, uint32 k, char const* name)
+        {
+            if (k >= st.seen.size())
+            {
+                return kNone;
+            }
+            std::map<std::string, int64>::const_iterator i = st.seen[k].reads.find(name);
+            return i == st.seen[k].reads.end() ? kNone : i->second;
+        }
+    };
+
     void RegisterMageBrainFreezeScenarios(Runner& r)
     {
         r.Register(new MageFrostBrainFreeze());
+        r.Register(new MageFrostBrainFreezeT10());
     }
 }

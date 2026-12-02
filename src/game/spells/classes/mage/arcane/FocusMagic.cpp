@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/mage/Mage.h"
+#include "spells/classes/mage/arcane/FocusMagic.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/SpellTables.h"
 #include "spells/SpellScriptQueries.h"
@@ -38,19 +39,47 @@ namespace
 {
     typedef SpellHandlerOutcome<SpellAuraProcResult> ProcOutcome;
 
+    /// Focus Magic's buff: +3% spell crit for 10 seconds, whose one effect is at its caster.
+    uint32 const FOCUS_MAGIC_BUFF = 54648;
+
     /// 54646: Focus Magic: its proc-trigger effect (1, Focus Magic's buff 54648) casts nothing. Cast by the unit Focus
     /// Magic is on, the buff, whose one effect is at its caster, would land on that unit; the mage's own cast of it at
-    /// himself comes from the crit-chance effect's proc (FocusMagicBuffCaster), so effect 0 goes on to it.
+    /// himself comes from the crit-chance effect (0): the mage who cast Focus Magic casts the buff at himself,
+    /// triggered by the aura (Mage::FocusMagicBuffCaster), and the proc ends; it fails without him, and for an event
+    /// with no spell.
     ProcOutcome FocusMagicProc(OnProcContext& ctx)
     {
-        if (!Mage::ProcEffectIs(ctx, SPELL_AURA_PROC_TRIGGER_SPELL))
+        if (Mage::ProcEffectIs(ctx, SPELL_AURA_PROC_TRIGGER_SPELL))
+        {
+            return ProcOutcome::Return(SPELL_AURA_PROC_CANT_TRIGGER);
+        }
+        if (!Mage::ProcEffectIs(ctx, SPELL_AURA_MOD_SPELL_CRIT_CHANCE))
         {
             return ProcOutcome::Continue();
         }
-        return ProcOutcome::Return(SPELL_AURA_PROC_CANT_TRIGGER);
+        if (!ctx.procSpell)
+        {
+            return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
+        }
+        Unit* mage = Mage::FocusMagicBuffCaster(ctx.caster, ctx.aura.Caster());
+        if (!mage)
+        {
+            return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
+        }
+        ctx.CastTriggeredFrom(*mage, *mage, FOCUS_MAGIC_BUFF);
+        return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
 
     uint32 const FOCUS_MAGIC[] = { 54646 };
+}
+
+Unit* Mage::FocusMagicBuffCaster(Unit const& holder, Unit* focusCaster)
+{
+    if (!focusCaster || focusCaster == &holder || !focusCaster->IsAlive() || focusCaster->FindMap() != holder.FindMap())
+    {
+        return NULL;
+    }
+    return focusCaster;
 }
 
 namespace Mage

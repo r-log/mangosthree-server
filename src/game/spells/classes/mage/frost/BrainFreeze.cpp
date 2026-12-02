@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/mage/Mage.h"
+#include "spells/classes/mage/fire/HotStreak.h"
 #include "spells/classes/mage/frost/FrostShared.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/data/SpellMgr.h"
@@ -43,6 +44,20 @@
 namespace
 {
     uint32 const FIREBALL = 133;
+    uint32 const BRAIN_FREEZE_BUFFS[] = { BRAIN_FREEZE_BUFF };
+
+    /// 57761: Brain Freeze (the buff): when it is used up, removed in the default mode as casting a Fireball or a
+    /// Frostfire Bolt removes it, and its caster holds Item - Mage T10 2P Bonus (70752), the mage casts Pushing the
+    /// Limit (70753) on himself for that caster, as Hot Streak's buff does (its body is the same code). Its running
+    /// out, a dispel or a cancel gives nothing. The script ends the removal's boosts.
+    SpellHandlerOutcome<void> BrainFreezeBuffRemove(AuraRemoveContext& ctx)
+    {
+        if (Mage::PushingTheLimitOnRemove(ctx.mode, ctx.caster && ctx.caster->HasAura(Mage::ITEM_MAGE_T10_2P_BONUS)))
+        {
+            ctx.CastTriggered(ctx.target, Mage::PUSHING_THE_LIMIT);
+        }
+        return SpellHandlerOutcome<void>::Return();
+    }
 }
 
 bool Mage::UsesBrainFreeze(Unit const& caster, SpellEntry const& spell, uint32 castTime)
@@ -53,9 +68,9 @@ bool Mage::UsesBrainFreeze(Unit const& caster, SpellEntry const& spell, uint32 c
 namespace Mage
 {
     /// Brain Freeze's check-proc row shares its body with Fingers of Frost's and lives with it, as does the launch
-    /// row that takes the buff (FingersOfFrost.cpp); this file holds UsesBrainFreeze and registers nothing.
-    uint32 RegisterBrainFreeze(SpellHandlerRegistry& /*registry*/)
+    /// row that takes the buff (FingersOfFrost.cpp); this file holds UsesBrainFreeze and the row of the buff's removal.
+    uint32 RegisterBrainFreeze(SpellHandlerRegistry& registry)
     {
-        return 0;
+        return RegisterRanks<AuraRemoveHook>(registry, BRAIN_FREEZE_BUFFS, &BrainFreezeBuffRemove);
     }
 }

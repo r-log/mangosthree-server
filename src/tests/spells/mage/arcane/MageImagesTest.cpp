@@ -34,6 +34,7 @@
 #include "TestHarness.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/arcane/Images.h"
+#include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/SpellScriptQueries.h"
 #include "ai/CreatureAI.h"
@@ -318,11 +319,11 @@ TEST(MageImages_AScriptReadsThePlayersPrimaryTreeAndGlyphs)
 
 TEST(MageImages_TheRowsSitOnTheDummyEffectAndTargetHooksAndTheImagesHaveTheirAI)
 {
-    // Mirror Image and Clone Me! at the dummy-effect hook and Initialize Images at the target hook: three rows, three
-    // keys, each the game's body too.
+    // Mirror Image and Clone Me! at the dummy-effect hook, Mirror Image's tick at the periodic-tick hook and Initialize
+    // Images at the target hook: four rows, four keys, each the game's body too.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Mage::RegisterImages(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(3));
+    CHECK_EQ(Mage::RegisterImages(registry), uint32(4));
+    CHECK_EQ(registry.Count(), std::size_t(4));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK(registry.Find<DummyEffectHook>(55342) != NULL);
     CHECK(registry.Find<DummyEffectHook>(45204) != NULL);
@@ -497,4 +498,38 @@ TEST(MageImages_InitializeImagesKeepsTheCastersOwnImagesAlone)
     CHECK(registry.Dispatch<SelectTargetsHook>(58836, deselect).IsContinue());
     REQUIRE(self.size() == std::size_t(1));
     CHECK(self.front() == &caster);
+}
+
+TEST(MageImages_MirrorImagesTickEndsEveryTickOfItsDummyEffectAndCastsNothingWithoutItsMage)
+{
+    // The periodic dummy of Mirror Image (55342, effect 2) casts Initialize Images at the mage on its first tick: the
+    // row stands at the periodic-tick hook on this table and the game's, and ends every tick of that effect.
+    SpellHandlerRegistry registry;
+    Mage::RegisterImages(registry);
+    CHECK(registry.Find<PeriodicTickHook>(55342) != NULL);
+    CHECK(SpellHandlerRegistry::Game().Find<PeriodicTickHook>(55342) == registry.Find<PeriodicTickHook>(55342));
+
+    // A holder of a spell with an aura at effect 2, whose ticks read 0: a tick with no mage, and one with a mage on
+    // another tick than the first, cast nothing and end the tick.
+    static MageTests::StoredAuras rows;
+    SpellEntry const* holderSpell = MageTests::StoreAuras(rows, 9421055, MAX_EFFECT_INDEX, 0);
+    ImageTestCreature mage;
+    SpellAuraHolder* holder = MageTests::HolderWithOneAura(holderSpell, mage, EFFECT_INDEX_2, 0);
+    CHECK_EQ(AuraHandle(*holder).Ticks(EFFECT_INDEX_2), uint32(0));
+    SpellRowStorage row;
+    uint32 amount = 0;
+    PeriodicTickContext noMage(mage, NULL, SpellRow(row, 55342), EFFECT_INDEX_2, AuraHandle(*holder), amount, true);
+    CHECK(registry.Dispatch<PeriodicTickHook>(55342, noMage).IsReturn());
+    PeriodicTickContext firstOfNone(mage, &mage, SpellRow(row, 55342), EFFECT_INDEX_2, AuraHandle(*holder), amount,
+                                    true);
+    CHECK(registry.Dispatch<PeriodicTickHook>(55342, firstOfNone).IsReturn());
+
+    // Any other effect, or a tick that is not a dummy's, goes on to the engine's own.
+    PeriodicTickContext otherEffect(mage, &mage, SpellRow(row, 55342), EFFECT_INDEX_0, AuraHandle(*holder), amount,
+                                    true);
+    CHECK(registry.Dispatch<PeriodicTickHook>(55342, otherEffect).IsContinue());
+    PeriodicTickContext notDummy(mage, &mage, SpellRow(row, 55342), EFFECT_INDEX_2, AuraHandle(*holder), amount, false);
+    CHECK(registry.Dispatch<PeriodicTickHook>(55342, notDummy).IsContinue());
+    CHECK_EQ(amount, uint32(0));
+    delete holder;
 }

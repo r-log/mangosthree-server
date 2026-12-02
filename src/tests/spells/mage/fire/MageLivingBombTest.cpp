@@ -67,7 +67,8 @@ TEST(MageScripts_LivingBombRunsOnTheDummyAuraHook)
                                                     sizeof(INVISIBILITY_IDS) / sizeof(uint32) +
                                                     sizeof(ICE_BARRIER_IDS) / sizeof(uint32) +
                                                     sizeof(MANA_SHIELD_BREAK_IDS) / sizeof(uint32) +
-                                                    sizeof(RING_FREEZE_IDS) / sizeof(uint32));
+                                                    sizeof(RING_FREEZE_IDS) / sizeof(uint32) +
+                                                    1);         // Brain Freeze's buff (57761)
     CHECK_EQ(game.CountAt(DummyAuraHook::Key), SpellHandlerGolden::RowsWithClassScripts(registry, DummyAuraHook::Key));
     CHECK_EQ(game.CountAt(AuraRemoveHook::Key),
              SpellHandlerGolden::RowsWithClassScripts(registry, AuraRemoveHook::Key));

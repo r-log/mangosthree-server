@@ -49,10 +49,8 @@ using namespace MageTests;
 
 namespace
 {
-    // The labels the class files register at each mage site, in their tables' order.
-    uint32 const TRIGGER_SPELL_IDS[] = { 66 };
+    // The labels the class files register at the mage's one legacy site, in its table's order.
     uint32 const EFFECT_DUMMY_IDS[] = { 32826, 38194, 42955, 1459, 61316 };
-    uint32 const DUMMY_PROC_IDS[] = { 64411 };
 
     // The ids each proc script holds at the proc hook: every mage spell with the talent's icon (or class mask) and an
     // aura of the type the script stands for, in the client's data.
@@ -62,7 +60,6 @@ namespace
     uint32 const HOT_STREAK_IDS[] = { 44445 };
     uint32 const BLAZING_SPEED_IDS[] = { 31641, 31642 };
     uint32 const MANA_SHIELD_IDS[] = { 1463 };
-    uint32 const PERSISTENT_SHIELD_IDS[] = { 26467 };
     uint32 const OFFENSIVE_STATE_IDS[] = { 79684 };
     uint32 const DEEP_FREEZE_IMMUNITY_IDS[] = { 71761 };
 
@@ -94,11 +91,10 @@ namespace
 
 TEST(MageScripts_TheTableRegistersEveryRowOnce)
 {
-    // The class-wide file: Invisibility at the trigger-spell site; Polymorph Cast Visual, Blink, Conjure Refreshment
-    // and the two raid buffs at the dummy-effect site; Blessing of Ancient Kings at the dummy proc site; the defaults
-    // of the trigger-spell, periodic dummy tick and boost sites; Blink at the target hook, Persistent Shield and
-    // Offensive State at the proc hook, Invisibility's state (32612) at the aura-apply and aura-remove hooks, and
-    // Ritual of Refreshment at the dummy-effect hook. Fire:
+    // The class-wide file: Polymorph Cast Visual, Blink, Conjure Refreshment and the two raid buffs at the
+    // dummy-effect site; Blink at the target hook, Persistent Shield, Blessing of Ancient Kings (the item spells) and
+    // Offensive State at the proc hook, Invisibility's state (32612) at the aura-apply and aura-remove hooks and its
+    // fade (66) at the periodic-tick hook, and Ritual of Refreshment at the dummy-effect hook. Fire:
     // Living Bomb at the dummy aura hook, Hot Streak's buff and Mage Ward at the aura-remove hook, Pyromaniac's eight
     // DoTs and two ranks at the aura-apply and aura-remove hooks, Combustion and Impact's spread at the dummy-effect
     // hook, Blast Wave at the after-cast hook, and Frostfire Bolt at the after-hit hook. Frost: the 22 spells
@@ -108,7 +104,7 @@ TEST(MageScripts_TheTableRegistersEveryRowOnce)
     // Elemental's Freeze at the after-cast hook, and Ice Barrier at the aura-apply and aura-remove hooks. At the proc
     // hook, Fire: Ignite, Master of Elements, Hot Streak, Blazing Speed and Impact; Frost: Deep Freeze Immunity State,
     // Fingers of Frost, Permafrost's three ranks and Reactive Barrier's two ranks; Arcane: Arcane Potency, Mana Shield,
-    // Nether Vortex and Focus Magic. Arcane also: Arcane Missiles! at the aura-apply and aura-remove hooks, Arcane
+    // Nether Vortex and Focus Magic. Arcane also: Mirror Image's tick at the periodic-tick hook, Arcane Missiles! at the aura-apply and aura-remove hooks, Arcane
     // Missiles at the aura-apply hook, Torment the Weak's three ranks at the damage-done hook, the seven forms of
     // Polymorph at the aura-apply and aura-remove hooks, Mana Shield at the aura-remove hook, Replenish Mana at the
     // after-cast hook, and Arcane Missiles and Blizzard at the launch hook. The orbs: Flame Orb and Frostfire Orb at the
@@ -116,15 +112,15 @@ TEST(MageScripts_TheTableRegistersEveryRowOnce)
     // periodic-tick hook, and the ring's freeze at the target and aura-remove hooks. The images: Mirror Image and Clone
     // Me! at the dummy-effect hook, and Initialize Images at the target hook. Impact, Clearcasting, Arcane Blast's buff,
     // Arcane Potency's two buffs, Fingers of Frost, Brain Freeze, Invocation's two ranks and Reactive Barrier's two
-    // ranks also at the check-proc hook. Each file on a table of its own: it registers each of its rows once (it
-    // answers its keys and its defaults), every key it registers is a line of goldens/spell_handler_keys.txt, and no
-    // key is two files'; the class-wide file alone holds defaults, the three mage sites'.
+    // ranks also at the check-proc hook; Brain Freeze's buff (57761) at the aura-remove hook. Each file on a table of
+    // its own: it registers each of its rows once (it answers its keys and its defaults), every key it registers is a
+    // line of goldens/spell_handler_keys.txt, and no key is two files'; no file holds a default.
     struct PerFile
     {
         uint32 (*registerRows)(SpellHandlerRegistry&);
         std::size_t defaults;
     };
-    std::vector<PerFile> files = { { &Mage::RegisterClassWide, 3 } };
+    std::vector<PerFile> files = { { &Mage::RegisterClassWide, 0 } };
     for (Mage::ScriptFile const& file : Mage::ScriptFiles())
     {
         files.push_back({ file.registerRows, 0 });
@@ -154,58 +150,36 @@ TEST(MageScripts_TheTableRegistersEveryRowOnce)
     CHECK_EQ(RegisterMageScripts(registry), answered);
     CHECK_EQ(registry.Count(), keys);
     CHECK_EQ(registry.CountDefaults(), defaults);
-    CHECK_EQ(registry.CountAt(AuraTriggerSpellMageSite::Key), std::size_t(1));
-    CHECK_EQ(registry.CountAt(AuraPeriodicDummyTickMageSite::Key), std::size_t(0));
-    CHECK_EQ(registry.CountAt(AuraBoostMageSite::Key), std::size_t(0));
     CHECK_EQ(registry.CountAt(SpellEffectDummyMageSite::Key), std::size_t(5));
-    CHECK_EQ(registry.CountAt(DummyAuraProcMageSite::Key), std::size_t(1));
-    CHECK_EQ(registry.CountAt(SpellCritChanceAuraProcMageSite::Key), std::size_t(0));
-    CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(27));
+    CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(28));
     CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(16));
     CHECK_EQ(registry.CountAt(SelectTargetsHook::Key), std::size_t(6));
     CHECK_EQ(registry.CountAt(DamageDoneHook::Key), std::size_t(25));
     CHECK_EQ(registry.CountAt(CritChanceHook::Key), std::size_t(26));
     CHECK_EQ(registry.CountAt(DummyAuraHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(21));
-    CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(24));
-    CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(25));
+    CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(DummyEffectHook::Key), std::size_t(9));
     CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(LaunchHook::Key), std::size_t(7));
     CHECK_EQ(registry.CountAt(CastStartHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AfterHitHook::Key), std::size_t(4));
-    CHECK(registry.FindDefault<AuraTriggerSpellMageSite>() != NULL);
-    CHECK(registry.FindDefault<AuraPeriodicDummyTickMageSite>() != NULL);
-    CHECK(registry.FindDefault<AuraBoostMageSite>() != NULL);
     CHECK(registry.FindDefault<SpellEffectDummyMageSite>() == NULL);
-    CHECK(registry.FindDefault<DummyAuraProcMageSite>() == NULL);
 
     // Registering again on the same table changes nothing: every key and default is taken.
     CHECK_EQ(RegisterMageScripts(registry), answered);
     CHECK_EQ(registry.Count(), keys);
     CHECK_EQ(registry.CountDefaults(), defaults);
 
-    // The game's table holds every one of these keys with the same body, and the same three defaults. The handler
-    // files hold the mage sites' other rows: Mirror Image at the periodic dummy tick site, Brain Freeze's Pushing the
-    // Limit label (57761) at the boost site, Cold Snap at the dummy-effect site and Focus Magic at the crit-chance proc
-    // site, one row at each. Hot Streak's buff (48108), Combustion (11129), and 28682 and 44401, which the client's
-    // data lacks, are no label of the boost site.
+    // The game's table holds every one of these keys with the same body, and no default. The handler files hold the
+    // mage's one other legacy row: Cold Snap at the dummy-effect site.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     std::vector<std::pair<uint32, uint32> > const mine = registry.Keys();
     std::vector<std::pair<uint32, uint32> > const all = game.Keys();
     CHECK(std::includes(all.begin(), all.end(), mine.begin(), mine.end()));
-    CheckRowsInTheGame<AuraTriggerSpellMageSite>(registry, TRIGGER_SPELL_IDS);
     CheckRowsInTheGame<SpellEffectDummyMageSite>(registry, EFFECT_DUMMY_IDS);
-    CheckRowsInTheGame<DummyAuraProcMageSite>(registry, DUMMY_PROC_IDS);
-    CHECK(game.FindDefault<AuraTriggerSpellMageSite>() == registry.FindDefault<AuraTriggerSpellMageSite>());
-    CHECK(game.FindDefault<AuraPeriodicDummyTickMageSite>() == registry.FindDefault<AuraPeriodicDummyTickMageSite>());
-    CHECK(game.FindDefault<AuraBoostMageSite>() == registry.FindDefault<AuraBoostMageSite>());
-    CHECK_EQ(game.CountAt(AuraTriggerSpellMageSite::Key), registry.CountAt(AuraTriggerSpellMageSite::Key));
-    CHECK_EQ(game.CountAt(AuraPeriodicDummyTickMageSite::Key),
-             registry.CountAt(AuraPeriodicDummyTickMageSite::Key) + 1);
-    CHECK_EQ(game.CountAt(AuraBoostMageSite::Key), registry.CountAt(AuraBoostMageSite::Key) + 1);
     CHECK_EQ(game.CountAt(SpellEffectDummyMageSite::Key), registry.CountAt(SpellEffectDummyMageSite::Key) + 1);
-    CHECK_EQ(game.CountAt(DummyAuraProcMageSite::Key), registry.CountAt(DummyAuraProcMageSite::Key));
     CheckRowsInTheGame<LaunchHook>(registry, FROST_LAUNCH_IDS);
     CheckRowsInTheGame<LaunchHook>(registry, ICE_BLOCK_LAUNCH_IDS);
     CheckRowsInTheGame<LaunchHook>(registry, ARCANE_POTENCY_CHANNEL_IDS);
@@ -215,20 +189,8 @@ TEST(MageScripts_TheTableRegistersEveryRowOnce)
     CheckRowsInTheGame<AuraRemoveHook>(registry, ICE_BARRIER_IDS);
     CheckRowsInTheGame<CheckProcHook>(registry, REACTIVE_BARRIER_IDS);
     CheckRowsInTheGame<DummyEffectHook>(registry, RITUAL_OF_REFRESHMENT_IDS);
-    CHECK_EQ(game.CountAt(SpellCritChanceAuraProcMageSite::Key),
-             registry.CountAt(SpellCritChanceAuraProcMageSite::Key) + 1);
-    CHECK(game.Find<AuraPeriodicDummyTickMageSite>(55342) != NULL);
-    CHECK(registry.Find<AuraPeriodicDummyTickMageSite>(55342) == NULL);
-    CHECK(game.Find<AuraBoostMageSite>(57761) != NULL);
-    CHECK(registry.Find<AuraBoostMageSite>(57761) == NULL);
-    for (uint32 spellId : { 48108u, 11129u, 28682u, 44401u })
-    {
-        CHECK(game.Find<AuraBoostMageSite>(spellId) == NULL);
-    }
     CHECK(game.Find<SpellEffectDummyMageSite>(11958) != NULL);
     CHECK(registry.Find<SpellEffectDummyMageSite>(11958) == NULL);
-    CHECK(game.Find<SpellCritChanceAuraProcMageSite>(54646) != NULL);
-    CHECK(registry.Find<SpellCritChanceAuraProcMageSite>(54646) == NULL);
 }
 
 TEST(MageScripts_TheIgniteRanksShareOneBodyAtTheProcHook)
@@ -245,23 +207,7 @@ TEST(MageScripts_TheIgniteRanksShareOneBodyAtTheProcHook)
         CHECK(key.second != 12847u && key.second != 12848u);
     }
 
-    // Blessing of Ancient Kings has its own body at the dummy proc site: 1 label in 1 body, and no Ignite rank
-    // among the site's labels.
-    typedef SpellHandler<DummyAuraProcMageSite>::Function ProcBody;
-    for (uint32 spellId : IGNITE_IDS)
-    {
-        CHECK(registry.Find<DummyAuraProcMageSite>(spellId) == NULL);
-    }
-    std::set<ProcBody> procBodies;
-    for (uint32 spellId : DUMMY_PROC_IDS)
-    {
-        procBodies.insert(registry.Find<DummyAuraProcMageSite>(spellId));
-    }
-    CHECK(procBodies.count(NULL) == 0);
-    CHECK_EQ(procBodies.size(), std::size_t(1));
-
-    // No mage file holds a label at the boost site; 74396, which the client's data lacks, is a key of no site.
-    CHECK_EQ(registry.CountAt(AuraBoostMageSite::Key), std::size_t(0));
+    // 74396, which the client's data lacks, is a key of no site.
     for (std::pair<uint32, uint32> const& key : SpellHandlerRegistry::Game().Keys())
     {
         CHECK(key.second != 74396u);
@@ -333,7 +279,7 @@ TEST(MageScripts_TheProcHookHoldsTheIdsOfEachProcTalentOnce)
     RegisterMageScripts(registry);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
 
-    // Each talent's ids share one body, and each talent has its own: 27 ids in 15 bodies, the same in the game's table.
+    // Each talent's ids share one body, and each talent has its own: 28 ids in 16 bodies, the same in the game's table.
     std::set<SpellHandler<OnProcHook>::Function> bodies;
     bodies.insert(OneProcBody(registry, IGNITE_IDS));
     bodies.insert(OneProcBody(registry, MASTER_OF_ELEMENTS_IDS));
@@ -342,6 +288,7 @@ TEST(MageScripts_TheProcHookHoldsTheIdsOfEachProcTalentOnce)
     bodies.insert(OneProcBody(registry, BLAZING_SPEED_IDS));
     bodies.insert(OneProcBody(registry, MANA_SHIELD_IDS));
     bodies.insert(OneProcBody(registry, PERSISTENT_SHIELD_IDS));
+    bodies.insert(OneProcBody(registry, ANCIENT_KINGS_IDS));
     bodies.insert(OneProcBody(registry, OFFENSIVE_STATE_IDS));
     bodies.insert(OneProcBody(registry, DEEP_FREEZE_IMMUNITY_IDS));
     bodies.insert(OneProcBody(registry, FINGERS_OF_FROST_IDS));
@@ -350,17 +297,18 @@ TEST(MageScripts_TheProcHookHoldsTheIdsOfEachProcTalentOnce)
     bodies.insert(OneProcBody(registry, PERMAFROST_IDS));
     bodies.insert(OneProcBody(registry, FOCUS_MAGIC_IDS));
     bodies.insert(OneProcBody(registry, REACTIVE_BARRIER_IDS));
-    CHECK_EQ(bodies.size(), std::size_t(15));
+    CHECK_EQ(bodies.size(), std::size_t(16));
     std::size_t const ids = sizeof(IGNITE_IDS) / sizeof(uint32) +
                             sizeof(MASTER_OF_ELEMENTS_IDS) / sizeof(uint32) +
                             sizeof(ARCANE_POTENCY_IDS) / sizeof(uint32) + sizeof(HOT_STREAK_IDS) / sizeof(uint32) +
                             sizeof(BLAZING_SPEED_IDS) / sizeof(uint32) + sizeof(MANA_SHIELD_IDS) / sizeof(uint32) +
-                            sizeof(PERSISTENT_SHIELD_IDS) / sizeof(uint32) + sizeof(OFFENSIVE_STATE_IDS) / sizeof(uint32) +
+                            sizeof(PERSISTENT_SHIELD_IDS) / sizeof(uint32) + sizeof(ANCIENT_KINGS_IDS) / sizeof(uint32) +
+                            sizeof(OFFENSIVE_STATE_IDS) / sizeof(uint32) +
                             sizeof(DEEP_FREEZE_IMMUNITY_IDS) / sizeof(uint32) + sizeof(FINGERS_OF_FROST_IDS) / sizeof(uint32) +
                             sizeof(IMPACT_IDS) / sizeof(uint32) + sizeof(NETHER_VORTEX_IDS) / sizeof(uint32) +
                             sizeof(PERMAFROST_IDS) / sizeof(uint32) + sizeof(FOCUS_MAGIC_IDS) / sizeof(uint32) +
                             sizeof(REACTIVE_BARRIER_IDS) / sizeof(uint32);
-    CHECK_EQ(ids, std::size_t(27));
+    CHECK_EQ(ids, std::size_t(28));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), ids);
     CHECK_EQ(registry.CountAt(CheckProcHook::Key),
              (sizeof(IMPACT_IDS) + sizeof(CLEARCASTING_IDS) + sizeof(ARCANE_BLAST_BUFF_IDS) +
@@ -382,8 +330,8 @@ TEST(MageScripts_TheProcHookHoldsTheIdsOfEachProcTalentOnce)
     }
     CHECK(game.Find<OnProcHook>(36032) == NULL);
 
-    // Improved Hot Streak (44446, 44448) holds no script: its procs reach the mage dummy proc site, which has no row
-    // for them and casts nothing; Hot Streak's script reads its rank from the caster's auras by id.
+    // Improved Hot Streak (44446, 44448) holds no script: its procs cast nothing; Hot Streak's script reads its rank
+    // from the caster's auras by id.
     for (uint32 spellId : { 44446u, 44448u })
     {
         CHECK(game.Find<OnProcHook>(spellId) == NULL);
@@ -401,15 +349,12 @@ TEST(MageScripts_TheProcHookHoldsTheIdsOfEachProcTalentOnce)
     CHECK(game.FindDefault<ProcTriggerSpellAuraProcTriggeredSite>() == NULL);
 
     // Of the holders of icon 32, Ice Barrier (11426) holds a script at the aura-apply and the aura-remove hooks, and
-    // 98864 and Glyph of Ice Barrier (63095) none; no row of the mage boost site names any of them, and the site's
-    // default returns for them.
+    // 98864 and Glyph of Ice Barrier (63095) none.
     for (uint32 spellId : { 11426u, 98864u, 63095u })
     {
-        CHECK(game.Find<AuraBoostMageSite>(spellId) == NULL);
         CHECK((game.Find<AuraApplyHook>(spellId) != NULL) == (spellId == 11426u));
         CHECK((game.Find<AuraRemoveHook>(spellId) != NULL) == (spellId == 11426u));
     }
-    CHECK(game.FindDefault<AuraBoostMageSite>() != NULL);
 }
 
 TEST(MageScripts_TheProcScriptsKeepTheirEarlyRefusals)
@@ -460,11 +405,6 @@ TEST(MageScripts_TheProcScriptsKeepTheirEarlyRefusals)
     SpellHandlerOutcome<SpellAuraProcResult> notPlayer = Proc(registry, owner, 1463, EFFECT_INDEX_0, holder, NULL, PROC_EX_NORMAL_HIT, 0);
     CHECK(notPlayer.IsReturn());
     CHECK_EQ(int(notPlayer.GetValue()), int(SPELL_AURA_PROC_FAILED));
-
-    // Persistent Shield: with no 26470 in the spell store the proc is refused, as the proc-trigger handler refuses.
-    SpellHandlerOutcome<SpellAuraProcResult> noShield = Proc(registry, owner, 26467, EFFECT_INDEX_0, holder, NULL, PROC_EX_NORMAL_HIT, 0);
-    CHECK(noShield.IsReturn());
-    CHECK_EQ(int(noShield.GetValue()), int(SPELL_AURA_PROC_FAILED));
 
     // Deep Freeze Immunity State: an event with no creature victim is refused.
     SpellHandlerOutcome<SpellAuraProcResult> noCreature = Proc(registry, owner, 71761, EFFECT_INDEX_0, holder, NULL, PROC_EX_NORMAL_HIT, 0);

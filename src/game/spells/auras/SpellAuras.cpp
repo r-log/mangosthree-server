@@ -1530,7 +1530,7 @@ void Aura::TriggerSpell()
 
     uint32 tickAmount = m_modifier.m_amount > 0 ? uint32(m_modifier.m_amount) : 0;
     PeriodicTickContext tickCtx(*GetTarget(), GetCaster(), *GetSpellProto(), m_effIndex, AuraHandle(*GetHolder()),
-                                tickAmount, true);
+                                tickAmount, true, this);
     if (SpellHandlerRegistry::Game().Dispatch<PeriodicTickHook>(GetId(), tickCtx).IsReturn())
     {
         return;
@@ -1556,16 +1556,6 @@ void Aura::TriggerSpell()
                 AuraTriggerSpellContext ctx(this, casterGUID, triggerTarget, trigger_spell_id, triggeredSpellInfo,
                                             auraSpellInfo, auraId, target, triggerCaster);
                 if (SpellHandlerRegistry::Game().Dispatch<AuraTriggerSpellGenericSite>(auraId, ctx).IsReturn())
-                {
-                    return;
-                }
-                break;
-            }
-            case SPELLFAMILY_MAGE:
-            {
-                AuraTriggerSpellContext ctx(this, casterGUID, triggerTarget, trigger_spell_id, triggeredSpellInfo,
-                                            auraSpellInfo, auraId, target, triggerCaster);
-                if (SpellHandlerRegistry::Game().Dispatch<AuraTriggerSpellMageSite>(auraId, ctx).IsReturn())
                 {
                     return;
                 }
@@ -1880,7 +1870,7 @@ void Aura::PeriodicTick()
                 pdamage = uint32(target->GetMaxHealth() * amount / 100);
             }
 
-            PeriodicTickContext tickCtx(*target, pCaster, *spellProto, m_effIndex, AuraHandle(*GetHolder()), pdamage, false);
+            PeriodicTickContext tickCtx(*target, pCaster, *spellProto, m_effIndex, AuraHandle(*GetHolder()), pdamage, false, this);
             if (SpellHandlerRegistry::Game().Dispatch<PeriodicTickHook>(GetId(), tickCtx).IsReturn())
             {
                 return;
@@ -2140,7 +2130,7 @@ void Aura::PeriodicTick()
                     }
                 }
 
-                PeriodicTickContext tickCtx(*target, pCaster, *spellProto, m_effIndex, AuraHandle(*GetHolder()), pdamage, false);
+                PeriodicTickContext tickCtx(*target, pCaster, *spellProto, m_effIndex, AuraHandle(*GetHolder()), pdamage, false, this);
                 if (SpellHandlerRegistry::Game().Dispatch<PeriodicTickHook>(GetId(), tickCtx).IsReturn())
                 {
                     return;
@@ -2545,7 +2535,7 @@ void Aura::PeriodicDummyTick()
     Unit *target = GetTarget();
 
     uint32 tickAmount = m_modifier.m_amount > 0 ? uint32(m_modifier.m_amount) : 0;
-    PeriodicTickContext tickCtx(*target, GetCaster(), *spell, m_effIndex, AuraHandle(*GetHolder()), tickAmount, true);
+    PeriodicTickContext tickCtx(*target, GetCaster(), *spell, m_effIndex, AuraHandle(*GetHolder()), tickAmount, true, this);
     if (SpellHandlerRegistry::Game().Dispatch<PeriodicTickHook>(spell->ID, tickCtx).IsReturn())
     {
         return;
@@ -2598,15 +2588,6 @@ void Aura::PeriodicDummyTick()
                 {
                     target->RemoveAurasDueToSpell(58670);
                 }
-            }
-            break;
-        }
-        case SPELLFAMILY_MAGE:
-        {
-            AuraPeriodicDummyTickContext ctx(this, spell, target);
-            if (SpellHandlerRegistry::Game().Dispatch<AuraPeriodicDummyTickMageSite>(spell->ID, ctx).IsReturn())
-            {
-                return;
             }
             break;
         }
@@ -3569,15 +3550,6 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
         {
             AuraBoostContext ctx(this, apply, cast_at_remove, spellId1, spellId2, spellId3, spellId4);
             if (SpellHandlerRegistry::Game().Dispatch<AuraBoostGenericSite>(GetId(), ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
-        case SPELLFAMILY_MAGE:
-        {
-            AuraBoostContext ctx(this, apply, cast_at_remove, spellId1, spellId2, spellId3, spellId4);
-            if (SpellHandlerRegistry::Game().Dispatch<AuraBoostMageSite>(GetId(), ctx).IsReturn())
             {
                 return;
             }

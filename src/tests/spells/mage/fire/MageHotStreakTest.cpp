@@ -130,9 +130,9 @@ TEST(MageScripts_PushingTheLimitComesOnlyWhenHotStreakIsUsedUpWithTheTier10Bonus
         CHECK(!Mage::PushingTheLimitOnRemove(mode, true));
     }
 
-    // The script stands for 48108 at the aura-remove hook, in the game's table too, and ends the removal's boosts (the
-    // Pushing the Limit row of the mage boost site is gone). With no caster, a caster without the bonus, or a caster
-    // with it and a removal other than the default, it casts nothing.
+    // The script stands for 48108 at the aura-remove hook, in the game's table too, and ends the removal's boosts.
+    // With no caster, a caster without the bonus, or a caster with it and a removal other than the default, it casts
+    // nothing.
     SpellHandlerRegistry registry;
     RegisterMageScripts(registry);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
@@ -140,7 +140,6 @@ TEST(MageScripts_PushingTheLimitComesOnlyWhenHotStreakIsUsedUpWithTheTier10Bonus
     {
         CHECK(registry.Find<AuraRemoveHook>(spellId) != NULL);
         CHECK(game.Find<AuraRemoveHook>(spellId) == registry.Find<AuraRemoveHook>(spellId));
-        CHECK(game.Find<AuraBoostMageSite>(spellId) == NULL);
     }
     BareCreature target;
     BareCreature caster;

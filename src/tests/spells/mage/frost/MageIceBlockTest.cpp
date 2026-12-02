@@ -53,7 +53,6 @@ TEST(MageScripts_GlyphOfIceBlockEndsFrostNovasCooldownWhenIceBlockGoesOff)
     CHECK(game.Find<LaunchHook>(kIceBlock) == registry.Find<LaunchHook>(kIceBlock));
     CHECK(game.Find<AfterCastHook>(kIceBlock) == NULL);
     CHECK(game.Find<CastStartHook>(kIceBlock) == NULL);
-    CHECK(game.Find<DummyAuraProcMageSite>(kGlyphOfIceBlock) == NULL);
     CHECK(game.Find<OnProcHook>(kGlyphOfIceBlock) == NULL);
 
     // A player whose Frost Nova (122), of category 35, is on cooldown; what his cooldown sink is told is kept.

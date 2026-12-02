@@ -31,6 +31,7 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/arcane/Invisibility.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/handlers/AuraPeriodicHandlers.h"
 
 using namespace MageTests;
 
@@ -77,6 +78,34 @@ TEST(MageScripts_InvisibilityFadeTakesATenthPerTick)
     CHECK_EQ(Mage::InvisibilityThreatPercent(35009), int32(0));
     CHECK_EQ(Mage::InvisibilityThreatPercent(2136), int32(0));
     CHECK_EQ(Mage::InvisibilityThreatPercent(0), int32(0));
+}
+
+TEST(MageScripts_InvisibilitysFadeTicksAtThePeriodicTickHookForItsDummyEffectOnly)
+{
+    // The fade (66) is a periodic trigger whose trigger spell, 35009, the client's data lacks: its tick takes a tenth of
+    // the mage's threat and casts nothing. Its one aura is effect 1; the row stands at the periodic-tick hook on this
+    // table and the game's, and at no trigger-spell site.
+    SpellHandlerRegistry registry;
+    RegisterMageScripts(registry);
+    uint32 const fade[] = { 66 };
+    CheckRowsInTheGame<PeriodicTickHook>(registry, fade);
+    CHECK(SpellHandlerRegistry::Game().Find<AuraPeriodicTriggerSite>(66) != NULL);
+
+    // The tick of effect 1 ends the trigger: the mage's list is emptied of a tenth of what it holds, here nothing.
+    BareCreature mage;
+    SpellRowStorage row;
+    HolderStorage storage;
+    SpellAuraHolder& holder = EmptyHolder(storage);
+    uint32 amount = 0;
+    PeriodicTickContext tick(mage, &mage, SpellRow(row, 66), EFFECT_INDEX_1, AuraHandle(holder), amount, true);
+    CHECK(registry.Dispatch<PeriodicTickHook>(66, tick).IsReturn());
+
+    // Another effect, and a tick that deals damage or heals (not the dummy tick of a trigger), go on to the engine's own.
+    PeriodicTickContext otherEffect(mage, &mage, SpellRow(row, 66), EFFECT_INDEX_2, AuraHandle(holder), amount, true);
+    CHECK(registry.Dispatch<PeriodicTickHook>(66, otherEffect).IsContinue());
+    PeriodicTickContext damage(mage, &mage, SpellRow(row, 66), EFFECT_INDEX_1, AuraHandle(holder), amount, false);
+    CHECK(registry.Dispatch<PeriodicTickHook>(66, damage).IsContinue());
+    CHECK_EQ(amount, uint32(0));
 }
 
 TEST(MageScripts_InvisibilityRunsOnTheAuraApplyAndRemoveHooksAndActsOnlyForAPetOrItsSpeed)
