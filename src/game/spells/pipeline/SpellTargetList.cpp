@@ -404,27 +404,17 @@ void Spell::prepareDataForTriggerSystem()
         m_canTrigger = true;
     }
 
+    // Arcane Missiles, Blizzard, Clearcasting's triggers and Replenish Mana (cast from a mana gem) start procs when an
+    // aura or an item cast them; the table names them by spell id
+    if (!m_canTrigger && Spells::TriggeredOrItemCastStartsProcs(m_spellInfo->ID))
+    {
+        m_canTrigger = true;
+    }
+
     if (!m_canTrigger)                                      // Exceptions (some periodic triggers)
     {
         switch (m_spellInfo->GetSpellFamilyName())
         {
-            case SPELLFAMILY_MAGE:
-                // Arcane Missles / Blizzard triggers need do it
-                if (m_spellInfo->IsFitToFamilyMask(UI64LIT(0x0000000000200080)))
-                {
-                    m_canTrigger = true;
-                }
-                // Clearcasting trigger need do it
-                else if (m_spellInfo->IsFitToFamilyMask(UI64LIT(0x0000000200000000), 0x00000008))
-                {
-                    m_canTrigger = true;
-                }
-                // Replenish Mana, item spell with triggered cases (Mana Agate, etc mana gems)
-                else if (m_spellInfo->IsFitToFamilyMask(UI64LIT(0x0000010000000000)))
-                {
-                    m_canTrigger = true;
-                }
-                break;
             case SPELLFAMILY_PRIEST:
                 // For Penance,Mind Sear,Mind Flay heal/damage triggers need do it
                 if (m_spellInfo->IsFitToFamilyMask(UI64LIT(0x0001800000800000), 0x00000040))

@@ -285,6 +285,26 @@ namespace Spells
     /// Havoc (80240) with its tracker (85466).
     WarlockStacking WarlockStackingAnswer(uint32 spellId_1, uint32 spellId_2);
 
+    /// What GetSpellSpecific answers for a spell of the mage's family: SPELL_MAGE_ARMOR for the armors (Mage, Frost, Molten
+    /// and Ice Armor and the creatures' copies) and SPELL_MAGE_POLYMORPH for the polymorphs (the sheep, the turtle, the
+    /// pig, the black cat, the rabbit, the penguin, the serpent, the turkeys); SPELL_NORMAL for any other spell, which the
+    /// generic rules of GetSpellSpecific then classify.
+    SpellSpecific MageSpellSpecific(uint32 spellId);
+
+    /// Whether two spells held on one unit stand together by the mage's stacking rules, in either order: a Blizzard with a
+    /// Chilled or Cone of Cold, a Living Bomb with an Ignite, a Fireball with a Pyroblast and an Arcane Brilliance or
+    /// Intellect with Insight (18820). False for every other pair, a spell beside itself and two of one kind included.
+    bool MageSpellsStack(uint32 spellId_1, uint32 spellId_2);
+
+    /// The diminishing-returns group the table names for a spell, DIMINISHING_NONE for any other: Dragon's Breath (31661,
+    /// 35250, 37289) and Glyph of Dragon's Breath (56373) are the disorient group.
+    DiminishingGroup DiminishingGroupOf(uint32 spellId);
+
+    /// Whether a cast of `spellId` that an aura triggered, or that an item cast, starts procs as a cast of the unit does
+    /// though its own flags say it cannot: Arcane Missiles' ticks and Blizzard's, Clearcasting's triggers and Replenish
+    /// Mana from a mana gem. Not TriggeredCastStartsProcs, which is read only for casts that carry no item.
+    bool TriggeredOrItemCastStartsProcs(uint32 spellId);
+
     /// Whether a demon's `spellId` starts with its autocast on when no saved state names one: Shadow Bite (54049), Spell
     /// Lock (19647), Torment (3716), Blood Pact (6307), Fel Intelligence (54424) and Legion Strike (30213). The rule the
     /// other pet spells follow (PetSpellAutocastDefault: harmful, damaging, no cooldown) leaves all six off, for Shadow
