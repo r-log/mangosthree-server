@@ -312,13 +312,15 @@ TEST(SpellTables_TheAuraTargetLimitsAreTheTablesRowsAndNoOther)
     }
 }
 
-TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitAndTheTwoPriestHitsAreTheTriggeredCastsThatStartProcs)
+TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAndTheWarlocksTicksAreTheTriggeredCastsThatStartProcs)
 {
     // Ice Shards' Chilled at both ranks and Piercing Chill's chill, which the talents' auras cast, Living Bomb's
     // explosion, which the bomb's aura casts when it runs out, Molten Armor's hit, Divine Touch's heal, which the
-    // talent's aura casts at the target of the priest's Renew, and Improved Devouring Plague's hit, which the talent's
-    // aura casts at the target of his Devouring Plague
-    for (uint32 spellId : { 12484u, 12485u, 83154u, 44461u, 34913u, 63544u, 63675u })
+    // talent's aura casts at the target of the priest's Renew, Improved Devouring Plague's hit, which the talent's
+    // aura casts at the target of his Devouring Plague, Hellfire's tick (5857) and Rain of Fire's tick (42223), which
+    // the channels' auras cast at each unit around the warlock or in the fire, and Seed of Corruption's detonation
+    // (27285)
+    for (uint32 spellId : { 12484u, 12485u, 83154u, 44461u, 34913u, 63544u, 63675u, 5857u, 42223u, 27285u })
     {
         CHECK(TriggeredCastStartsProcs(spellId));
     }
@@ -337,7 +339,15 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitAndTheTwoPriestHits
         CHECK(!TriggeredCastStartsProcs(spellId));
     }
 
-    // The table holds exactly its seven rows
+    // The channels of Rain of Fire (5740) and Hellfire (1949, and its Destruction copy 85403), which the warlock casts
+    // himself, and the Seed (27243, 32865) do not; nor do the other family spells the old mask of the warlock's case
+    // caught: the creatures' Hellfire Effect (30860), Void Drain (33915) and Immolation (98598)
+    for (uint32 spellId : { 5740u, 1949u, 85403u, 27243u, 32865u, 30860u, 33915u, 98598u })
+    {
+        CHECK(!TriggeredCastStartsProcs(spellId));
+    }
+
+    // The table holds exactly its ten rows
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -346,7 +356,7 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitAndTheTwoPriestHits
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(7));
+    CHECK_EQ(rows, uint32(10));
 }
 
 TEST(SpellTables_MoltenArmorsHitAndTheChillsStartOnlyTheProcsOfAurasThatCanProcFromProcs)
@@ -364,7 +374,7 @@ TEST(SpellTables_MoltenArmorsHitAndTheChillsStartOnlyTheProcsOfAurasThatCanProcF
     CHECK(TriggeredCastStartsProcsOf(83154, 0x04000000));
     // Brain Freeze's Ex3 (44546: 0x04080000) holds the bit too
     CHECK(TriggeredCastStartsProcsOf(12485, 0x04080000));
-    for (uint32 spellId : { 44461u, 63544u, 63675u, 7321u, 83073u, 82739u, 30482u, 12345u, 0u })
+    for (uint32 spellId : { 44461u, 63544u, 63675u, 5857u, 42223u, 27285u, 7321u, 83073u, 82739u, 30482u, 12345u, 0u })
     {
         CHECK(TriggeredCastStartsProcsOf(spellId, 0));
         CHECK(TriggeredCastStartsProcsOf(spellId, SPELL_ATTR_EX3_CAN_PROC_FROM_PROCS));
