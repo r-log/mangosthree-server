@@ -37,6 +37,7 @@
  * @file ScenariosPriestLeapOfFaith.cpp
  * @brief The priest's Leap of Faith scenario, order 1211: his Leap of Faith at a friendly Camel twenty yards in front
  * of him, and where the Camel stands two seconds later.
+ * Also order 1441: Leap of Faith at a rooted and at a mounted friend.
  */
 
 namespace Harness
@@ -328,10 +329,178 @@ namespace Harness
                 return text;
             }
         };
+
+        /**
+         * S1441 `priest-leap-of-faith-states`: Leap of Faith on a rooted friend and on a mounted friend. Claim (#953,
+         * #890): a rooted friend is not pulled but still gets 92572; a mounted friend is pulled as any other. The
+         * Camel stands for the player (a creature, so no taxi: that part of the item is the dev client's). Staged as
+         * PriestLeapOfFaith (1211): a level 85 human priest, no talents, Leap of Faith learned, three Camels at
+         * kCamelYards in front of him, each given his faction by call so it is friendly to him. Steps, kStepMs apart,
+         * each a wait whose own read comes right after it acts:
+         *  1. Camel 1 as it is: his Leap of Faith at it (his cooldown taken off by call first, his mana full);
+         *  2. Camel 2 rooted by Entangling Roots (339) put on it as the GM aura command puts it; the cast; Camel 1's
+         *     distance from him read;
+         *  3. Camel 3 mounted (Unit::Mount, a mount display of kMountDisplay, the state a mount aura leaves); the cast;
+         *     Camel 2's distance read;
+         *  4. Camel 3's distance read.
+         *
+         * `leapStates`: `plain=<start>/<end>/<92572 held at the cast 1 or 0>,rooted=<start>/<end>/<aura>/<rooted
+         * 1 or 0>,mounted=<start>/<end>/<aura>/<mounted 1 or 0 at the read>`, each distance in whole yards from him. OK when
+         * each Camel starts at least kStartYards yards away and was friendly, the plain and the mounted Camel end
+         * within kPulledYards (the jump lands 1 yard ahead of him, `LeapOfFaith.cpp` LandingDistance), the rooted
+         * Camel ends where it started (`MotionMaster.cpp:692`, RequestEffect refuses a jump of a rooted unit), the
+         * rooted one held its root at the cast, the mounted one stays mounted, and all three hold 92572 right after
+         * the cast (the cast's dummy casts it at the unit whether or not the jump was taken: `LeapOfFaith.cpp`
+         * LeapOfFaithEffect). The rooted and the mounted values are pins of the server, not retail claims: #953 lists
+         * them as open items (retail asked there, engine side #941). `Unit::Mount` on a creature only sets the display
+         * and UNIT_FLAG_MOUNT (`Unit.cpp:2226-2237`) and nothing in the jump clears it, so the mounted Camel stands for
+         * a mounted unit's pull as the plain case's; no mount aura is staged. Master reads the same (no engine code
+         * changes in this wave).
+         */
+        class PriestLeapOfFaithStates : public StagedCasterScenario
+        {
+        public:
+            PriestLeapOfFaithStates() : StagedCasterScenario("priest-leap-of-faith-states", 1441, "leapStates", CLASS_PRIEST) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return std::vector<std::pair<uint32, uint32> >();
+            }
+            std::vector<uint32> Spells() const override { return { kLeapOfFaith }; }
+            float TargetDistance() const override { return kCamelYards; }
+            uint32 TargetCount() const override { return 3; }
+
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps;
+                for (uint32 camel : { 0u, 1u, 2u, 2u })
+                {
+                    Step wait = Wait(kStepMs);
+                    wait.target = camel;
+                    steps.push_back(wait);
+                }
+                return steps;
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 73325: 49 fields, fnv c18f422e
+{ 73325, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 57 }, { "eff1.present", 1 }, { "eff1.Effect", 140 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 92572 }, { "eff1.ImplicitTarget_0", 57 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 92572: 26 fields, fnv 94682854
+{ 92572, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 36 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 92832: 26 fields, fnv e4528559
+{ 92832, { { "eff0.present", 1 }, { "eff0.Effect", 42 }, { "eff0.EffectAmplitude", 1077936128 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_1", 150 }, { "eff0.ImplicitTarget_0", 87 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 92833: 26 fields, fnv 644f4b9b
+{ 92833, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectBasePoints", 92832 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 6 }, { "eff0.EffectRadiusIndex_1", 16 }, { "eff0.ImplicitTarget_0", 57 }, { "eff0.ImplicitTarget_1", 47 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 339: 26 fields, fnv 73d36d68
+{ 339, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 26 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+            {
+                if (atRead || k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (k > 0)
+                {
+                    Creature* before = Get(st.targets[k - 1]);
+                    st.seen[k - 1].reads["end"] = before ? Yards(p, before) : -1;
+                    m_rec.Note("the Camel before: " + std::to_string(st.seen[k - 1].reads["end"]) + " yards from him");
+                }
+                if (k == 3)
+                {
+                    return;
+                }
+                target->setFaction(p->getFaction());
+                reads["friendly"] = p->IsFriendlyTo(target) ? 1 : 0;
+                if (k == 1)
+                {
+                    PutReadyAura(target, kRoot, kRootMs, p);
+                }
+                else if (k == 2)
+                {
+                    target->Mount(kMountDisplay);
+                }
+                reads["rooted"] = target->IsRooted() ? 1 : 0;
+                reads["mounted"] = target->IsMounted() ? 1 : 0;
+                reads["start"] = Yards(p, target);
+                p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                p->RemoveSpellCooldown(kLeapOfFaith, true);
+                m_rec.Note("the Camel " + std::string(reads["friendly"] ? "friendly" : "not friendly") + ", " +
+                           (reads["rooted"] ? "rooted" : "not rooted") + ", " + (reads["mounted"] ? "mounted" : "not mounted") +
+                           ", " + std::to_string(reads["start"]) + " yards from him; his " + U(kLeapOfFaith) + " at it");
+                CastAsHandler(p, kLeapOfFaith, target, uint8(k + 1));
+                reads["aura"] = target->HasAura(kJumpAura) ? 1 : 0;
+                m_rec.Note(std::string("after the cast: ") + U(kJumpAura) + (reads["aura"] ? " held" : " not held"));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                bool ok = true;
+                std::string value;
+                const char* names[] = { "plain", "rooted", "mounted" };
+                for (uint32 k = 0; k < 3; ++k)
+                {
+                    const int64 start = Kept(st, k, "start");
+                    const int64 end = Kept(st, k, "end");
+                    const int64 aura = Kept(st, k, "aura");
+                    const bool pulled = end >= 0 && end <= kPulledYards;
+                    ok = ok && Kept(st, k, "friendly") == 1 && start >= kStartYards && aura == 1 &&
+                         (k == 1 ? end == start && Kept(st, k, "rooted") == 1 : pulled) &&
+                         (k == 2 ? Kept(st, k, "mounted") == 1 : true);
+                    value += std::string(k ? "," : "") + names[k] + "=" + std::to_string(start) + "/" +
+                             std::to_string(end) + "/" + std::to_string(aura) +
+                             (k == 1 ? "/" + std::to_string(Kept(st, k, "rooted"))
+                                     : k == 2 ? "/" + std::to_string(Kept(st, k, "mounted")) : std::string());
+                }
+                return value + (ok ? "(OK: " : "(BUG: ") + "each Camel starts at least " + std::to_string(kStartYards) +
+                       " yards away; the plain and the mounted Camel end within " + std::to_string(kPulledYards) +
+                       " yards, the rooted Camel ends where it started, and every one holds " + U(kJumpAura) + ")";
+            }
+
+        private:
+            static constexpr uint32 kLeapOfFaith = 73325;
+            static constexpr uint32 kJumpAura = 92572;
+            static constexpr uint32 kRoot = 339;
+            static constexpr int32 kRootMs = 30000;
+            static constexpr uint32 kMountDisplay = 14337;
+            static constexpr float kCamelYards = 20.0f;
+            static constexpr int64 kStartYards = 15;
+            static constexpr int64 kPulledYards = 5;
+            static constexpr uint32 kStepMs = 2000;
+            static constexpr size_t kSteps = 4;
+
+            static int64 Yards(Unit const* a, Unit const* b)
+            {
+                const float dx = a->Where().X() - b->Where().X();
+                const float dy = a->Where().Y() - b->Where().Y();
+                return int64(std::lround(std::sqrt(dx * dx + dy * dy)));
+            }
+
+            static int64 Kept(St const& st, uint32 k, char const* name)
+            {
+                if (k >= st.seen.size())
+                {
+                    return -2;
+                }
+                std::map<std::string, int64>::const_iterator i = st.seen[k].reads.find(name);
+                return i == st.seen[k].reads.end() ? -2 : i->second;
+            }
+        };
     }
 
     void RegisterPriestLeapOfFaithScenarios(Runner& r)
     {
         r.Register(new PriestLeapOfFaith());
+        r.Register(new PriestLeapOfFaithStates());
     }
 }

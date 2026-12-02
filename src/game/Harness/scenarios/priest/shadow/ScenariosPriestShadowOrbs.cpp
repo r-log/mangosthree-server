@@ -25,6 +25,7 @@
 
 #include "StagedCasterScenario.h"
 
+#include <cmath>
 #include <map>
 #include <string>
 #include <utility>
@@ -35,6 +36,8 @@
  * @brief The Shadow priest's orbs and Mind Spike scenarios, orders 1234 and 1235: the Shadow Orbs a Shadow Word: Pain
  * or Mind Flay tick and a critical hit he takes give, what Mind Blast and Mind Spike do with them and what they give
  * back (Empowered Shadow); and Mind Spike's debuff, the damage over time it puts out, Mind Melt and Paralysis.
+ * Also orders 1443 and 1445: the orb rate over 200 ticks and a three-orb Mind Blast, and aura 308 of Stormstrike
+ * read for the caster's hits.
  */
 
 namespace Harness
@@ -806,11 +809,337 @@ namespace Harness
                 seen.reads["melt"] = StacksOf(p, kMindMeltRank2Buff, p->GetObjectGuid());
             }
         };
+
+        /**
+         * S1443 `priest-shadow-orb-rate`: the rate Shadow Orb Power (77486) gives an orb over 200 ticks of his Shadow
+         * Word: Pain and Mind Flay, and what a three-orb Mind Blast makes of its damage. Claim (#904's close comment):
+         * the orb rate by the proc row's chance over 200 ticks, and a three-orb Mind Blast. Staged as PriestShadowOrbs
+         * (1234) stages him, but for Harnessed Shadows: Veiled Shadows 2, Improved Shadow Word: Pain 2, Darkness 2,
+         * Improved Psychic Scream 2 and Improved Devouring Plague 2 as the filler, the Mastery passive (86475), Mind
+         * Blast and Shadow Word: Pain learned, kSpellPower spell power, Increased Critical Spell (23434) held at -100,
+         * Precision on him for every cast. Steps:
+         *  1. a Mind Blast with no orb (the data the ratio is read from is noted right after it starts);
+         *  2. a wait: three orbs put on him by call as the proc casts them (his Shadow Orb cast at himself, triggered,
+         *     three times);
+         *  3. a Mind Blast, its cooldown taken off him by call: the orbed hit;
+         *  4. a wait: his orbs taken off him, then kTicks ticks of the priest's periodic damage reach his procs, each as
+         *     the call a tick makes on its caster (Unit::ProcDamageAndSpell with PROC_FLAG_ON_DO_PERIODIC,
+         *     `SpellAuras.cpp:1943`): the first half of Shadow Word: Pain's, the second half of Mind Flay's (a damage
+         *     above 0 each); after each the orb he holds is counted and taken off him.
+         *
+         * `orbRate`: `ticks=<orbs counted>/<kTicks>@<the chance in percent>,band=<the least>-<the most counted that
+         * stays within four standard deviations of the chance>,bare=<Mind Blast>,orbed=<Mind Blast>,x=<orbed over
+         * bare in thousandths>/<wanted>`. The chance is the engine's own for the proc (`UnitAuraProcHandler.cpp:643`):
+         * 77486's procChance in the client's data (10), a spell_proc_event row's custom chance when it holds one, then
+         * his chance-of-success modifiers; there is no row for 77486 (`ShadowOrbs.cpp:57-61`) and no modifier staged, so
+         * OK wants the chance at exactly the data's, chanceTenth == 100. OK when the Mind Blasts both landed and none crit, three orbs were held
+         * before the orbed hit, the orbed hit is 1 + 3 X / 100 of the bare one within kRatioSlackMilli thousandths
+         * (X = Empowered Shadow's effect 0 value + Shadow Orb Power's coefficient x his mastery, `ShadowOrbs.cpp`
+         * ShadowOrbPercent) and the count of orbs lies in the band (four standard deviations, 4 to 36 of 200 at 10 percent,
+         * about 1 in 16,000 to fail on a fair stream): the rolls are the seeded run's, deterministic per seed, so the
+         * band only shows a roll per tick; the chance judged from the world is the test of the rate. Master reads the
+         * same.
+         */
+        class PriestShadowOrbRate : public PriestShadowScenario
+        {
+        public:
+            PriestShadowOrbRate() : PriestShadowScenario("priest-shadow-orb-rate", 1443, "orbRate") {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return { { kVeiledShadows, 1 }, { kImprovedPain, 1 }, { kDarkness, 1 }, { kImprovedScream, 1 },
+                         { kImprovedPlague, 1 } };
+            }
+            std::vector<uint32> Spells() const override { return { kMasteryPassive, kMindBlast, kShadowWordPain }; }
+            int32 SpellPower() const override { return kSpellPower; }
+            int32 NonCritAuraPoints() const override { return -kCritAuraPoints; }
+            bool TakesDamage() const override { return true; }
+
+            std::vector<Step> Steps() const override
+            {
+                Step orbed = Cast(kMindBlast, false);
+                orbed.clearCooldown = true;
+                return { Cast(kMindBlast, false), Wait(kSetupMs), orbed, Wait(kSetupMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 63626: 26 fields, fnv 59879582
+{ 63626, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 27 }, { "eff0.EffectSpellClassMask.Flags", 33554432 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 8092: 26 fields, fnv cbaf368b
+{ 8092, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1066225631 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 73510: 72 fields, fnv 22902289
+{ 73510, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1062593364 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 87178 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectBasePoints", 30 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 87178 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 3 }, { "eff2.EffectBasePoints", 3 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectIndex", 2 } } },
+// 87178: 26 fields, fnv 8fb1fed0
+{ 87178, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 308 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 8192 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 77486: 49 fields, fnv 87660cda
+{ 77486, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBonusCoefficient", 1069128090 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 77487 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 145 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 77487: 26 fields, fnv 8e2712b3
+{ 77487, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 95799: 49 fields, fnv c0ad4575
+{ 95799, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 2257297405411328 }, { "eff0.EffectSpellClassMask.Flags2", 72 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBasePoints", 10 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 22 }, { "eff1.EffectSpellClassMask.Flags", 2256197893783552 }, { "eff1.EffectSpellClassMask.Flags2", 72 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 78228: 49 fields, fnv 083618c9
+{ 78228, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 18 }, { "eff0.EffectSpellClassMask.Flags2", 1048576 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 42 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 4398054932480 }, { "eff1.EffectTriggerSpell", 77487 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 86475: 26 fields, fnv d7de8265
+{ 86475, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 318 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 13843: 49 fields, fnv c66a1548
+{ 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 23434: 26 fields, fnv 6bb46cc2
+{ 23434, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 57 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 589: 26 fields, fnv cb49aeac
+{ 589, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectBonusCoefficient", 1042603311 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 116: 72 fields, fnv e7ba11a7
+{ 116, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 11 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 2 }, { "eff1.EffectBasePoints", 17 }, { "eff1.EffectBonusCoefficient", 1064396915 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectDieSides", 3 }, { "eff1.EffectRealPointsPerLevel", 1056964608 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 118 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+// 15311: 49 fields, fnv 85d89a66
+{ 15311, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", -6000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 11 }, { "eff0.EffectSpellClassMask.Flags", 16384 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", -60000 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 11 }, { "eff1.EffectSpellClassMask.Flags", 1099511627776 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+            {
+                if (atRead || k >= kSteps)
+                {
+                    return;
+                }
+                Seen& seen = st.seen[k];
+                if (k == 0)
+                {
+                    const float mastery = p->GetFloatValue(PLAYER_MASTERY);
+                    const float percent = float(DataValue(kEmpoweredShadow, EFFECT_INDEX_0)) +
+                                          CoefficientOf(kShadowOrbPower) * mastery;
+                    seen.reads["mastery"] = int64(mastery * 1000.0f + 0.5f);
+                    seen.reads["ratio"] = int64(1000.0f + float(kOrbs) * percent * 10.0f + 0.5f);
+                    m_rec.Note("his mastery " + Shown(seen.reads["mastery"]) + "/1000: an orb adds " +
+                               std::to_string(percent) + "%, three orbs " + Shown(seen.reads["ratio"]) + "/1000");
+                }
+                else if (k == 1)
+                {
+                    for (uint32 orb = 0; orb < kOrbs; ++orb)
+                    {
+                        p->CastSpell(p, kShadowOrb, true);
+                    }
+                    seen.reads["given"] = StacksOf(p, kShadowOrb, p->GetObjectGuid());
+                    m_rec.Note("his " + U(kShadowOrb) + " cast at himself " + U(kOrbs) + " times, triggered: " +
+                               HolderOf(p, kShadowOrb));
+                }
+                else if (k == 3)
+                {
+                    p->RemoveAurasDueToSpell(kShadowOrb);
+                    p->RemoveAurasDueToSpell(kEmpoweredShadow);
+                    float chance = float(sSpellStore.LookupEntry(kShadowOrbPower)->GetProcChance());
+                    if (SpellProcEventEntry const* row = sSpellMgr.GetSpellProcEvent(kShadowOrbPower))
+                    {
+                        chance = row->customChance ? row->customChance : chance;
+                    }
+                    if (SpellModMgr* mods = p->GetSpellMods())
+                    {
+                        mods->ApplySpellMod(kShadowOrbPower, SPELLMOD_CHANCE_OF_SUCCESS, chance);
+                        mods->ApplySpellMod(kShadowOrbPower, SPELLMOD_FREQUENCY_OF_SUCCESS, chance);
+                    }
+                    int64 orbs = 0;
+                    const uint32 damage = p->GetMaxHealth() / 20;
+                    for (uint32 tick = 0; tick < kTicks; ++tick)
+                    {
+                        p->ProcDamageAndSpell(target, PROC_FLAG_ON_DO_PERIODIC,
+                                              PROC_FLAG_ON_TAKE_PERIODIC | PROC_FLAG_TAKEN_ANY_DAMAGE, PROC_EX_NORMAL_HIT,
+                                              damage, BASE_ATTACK,
+                                              sSpellStore.LookupEntry(tick < kTicks / 2 ? kShadowWordPain : kMindFlay), 0);
+                        if (StacksOf(p, kShadowOrb, p->GetObjectGuid()) > 0)
+                        {
+                            ++orbs;
+                            p->RemoveAurasDueToSpell(kShadowOrb);
+                        }
+                    }
+                    seen.reads["orbs"] = orbs;
+                    seen.reads["chanceTenth"] = int64(chance * 10.0f + 0.5f);
+                    m_rec.Note(U(kTicks) + " ticks at a chance of " + std::to_string(chance) + "%: " + U(uint32(orbs)) +
+                               " orbs");
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                const int64 bare = st.seen[0].amount;
+                const int64 orbed = st.seen[2].amount;
+                const int64 ratio = bare > 0 ? orbed * 1000 / bare : -1;
+                const int64 wantedRatio = Kept(st, 0, "ratio");
+                const int64 orbs = Kept(st, 3, "orbs");
+                const int64 chanceTenth = Kept(st, 3, "chanceTenth");
+                const double q = double(chanceTenth) / 1000.0;
+                const double mean = double(kTicks) * q;
+                const double band = 4.0 * std::sqrt(double(kTicks) * q * (1.0 - q));
+                const int64 least = int64(std::ceil(mean - band));
+                const int64 most = int64(std::floor(mean + band));
+                bool crit = false;
+                for (uint32 k : { 0u, 2u })
+                {
+                    crit = crit || st.seen[k].crit;
+                }
+                const bool landed = st.seen[0].logRead && !st.seen[0].missed && st.seen[0].amount > 0 &&
+                                    st.seen[2].logRead && !st.seen[2].missed && st.seen[2].amount > 0;
+                const bool ok = landed && !crit && Kept(st, 1, "given") == int64(kOrbs) &&
+                                chanceTenth == int64(sSpellStore.LookupEntry(kShadowOrbPower)->GetProcChance()) * 10 &&
+                                ratio >= wantedRatio - kRatioSlackMilli && ratio <= wantedRatio + kRatioSlackMilli &&
+                                orbs >= least && orbs <= most;
+                const std::string value =
+                    "ticks=" + Shown(orbs) + "/" + U(kTicks) + "@" + Shown(chanceTenth) + "/10%,band=" +
+                    std::to_string(least) + "-" + std::to_string(most) + ",bare=" + Shown(bare) + ",orbed=" +
+                    Shown(orbed) + ",x=" + Shown(ratio) + "/" + Shown(wantedRatio);
+                return value + (ok ? "(OK: " : "(BUG: ") + "the count of orbs in " + U(kTicks) + " ticks within four " +
+                       "standard deviations of the proc's chance (" + Shown(chanceTenth) + " tenths of a percent, the data's), " +
+                       "three orbs held, the orbed Mind Blast at " + Shown(wantedRatio) + "/1000 of the bare one within " +
+                       U(uint32(kRatioSlackMilli)) + "; the hits " + (landed ? "landed" : "did not all land") +
+                       (crit ? ", one crit" : ", none crit") + ")";
+            }
+
+        private:
+            static constexpr uint32 kMasteryPassive = 86475;
+            static constexpr uint32 kMindFlay = 15407;
+            static constexpr uint32 kOrbs = 3;
+            static constexpr uint32 kTicks = 200;
+            static constexpr uint32 kSetupMs = 600;
+            static constexpr int64 kRatioSlackMilli = 150;
+            static constexpr size_t kSteps = 4;
+        };
+
+        /**
+         * S1445 `priest-stormstrike-crit`: aura 308 (SPELL_AURA_MOD_CRIT_FROM_CASTER) of Stormstrike (17364) on a Camel,
+         * read for the caster's hits. Claim (#906, #904's close comment): the read that gives Mind Spike's debuff its
+         * 30% on Mind Blast reaches Stormstrike's 25% on a shaman's Nature spells, and no spell of another family. Staged
+         * as PriestShadowOrbRate stages him (the Shadow primary tree, Mind Blast learned); one step, a wait, the whole
+         * run in its own act. The crit chance Unit::IsSpellCrit computes for his direct hit at the Camel is read as 1445
+         * of 1235 reads it (CritBonusOf: the least b at which no roll of 2000 crits with his sheet at -b), for Mind Blast
+         * (a priest spell) and for Lightning Bolt (403, a shaman's Nature spell: the read is a computation, so no shaman
+         * is staged), each with no aura and with Stormstrike put on the Camel as the GM aura command puts it, the priest
+         * its caster; then Lightning Bolt with Stormstrike put by another caster (the Camel's own).
+         *
+         * `stormstrikeCrit`: `mindBlast=<bonus before>/<with the priest's Stormstrike>,lightning=<before>/<with>/<with
+         * the Camel's Stormstrike>,amount=<effect 0 amount of the held aura>`. With V Stormstrike's effect 0 value (25,
+         * the client's data) OK when the Lightning Bolt bonus with the priest's aura is V more than without it, the
+         * Mind Blast bonus and the Lightning Bolt bonus with another caster's aura are unchanged, and the held amount
+         * is V. The code (`UnitSpellBonus.cpp:731`, `SpellAuras.cpp:1356`) reads the aura's caster and its class mask
+         * under its own family, shaman. Master reads the same.
+         */
+        class PriestStormstrikeCrit : public PriestShadowScenario
+        {
+        public:
+            PriestStormstrikeCrit() : PriestShadowScenario("priest-stormstrike-crit", 1445, "stormstrikeCrit") {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return { { kVeiledShadows, 1 }, { kImprovedPain, 1 }, { kDarkness, 1 }, { kImprovedScream, 1 },
+                         { kImprovedPlague, 1 } };
+            }
+            std::vector<uint32> Spells() const override { return { kMindBlast }; }
+            std::vector<Step> Steps() const override { return { Wait(kSetupMs) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 63626: 26 fields, fnv 59879582
+{ 63626, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 27 }, { "eff0.EffectSpellClassMask.Flags", 33554432 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 8092: 26 fields, fnv cbaf368b
+{ 8092, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1066225631 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 73510: 72 fields, fnv 22902289
+{ 73510, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1062593364 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 87178 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectBasePoints", 30 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 87178 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 3 }, { "eff2.EffectBasePoints", 3 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectIndex", 2 } } },
+// 87178: 26 fields, fnv 8fb1fed0
+{ 87178, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 308 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 8192 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 77486: 49 fields, fnv 87660cda
+{ 77486, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBonusCoefficient", 1069128090 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 77487 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 145 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 77487: 26 fields, fnv 8e2712b3
+{ 77487, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 95799: 49 fields, fnv c0ad4575
+{ 95799, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 2257297405411328 }, { "eff0.EffectSpellClassMask.Flags2", 72 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBasePoints", 10 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 22 }, { "eff1.EffectSpellClassMask.Flags", 2256197893783552 }, { "eff1.EffectSpellClassMask.Flags2", 72 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 78228: 49 fields, fnv 083618c9
+{ 78228, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 18 }, { "eff0.EffectSpellClassMask.Flags2", 1048576 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 42 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 4398054932480 }, { "eff1.EffectTriggerSpell", 77487 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 86475: 26 fields, fnv d7de8265
+{ 86475, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 318 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 13843: 49 fields, fnv c66a1548
+{ 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 23434: 26 fields, fnv 6bb46cc2
+{ 23434, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 57 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 589: 26 fields, fnv cb49aeac
+{ 589, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectBonusCoefficient", 1042603311 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 116: 72 fields, fnv e7ba11a7
+{ 116, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 11 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 2 }, { "eff1.EffectBasePoints", 17 }, { "eff1.EffectBonusCoefficient", 1064396915 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectDieSides", 3 }, { "eff1.EffectRealPointsPerLevel", 1056964608 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 118 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+// 15311: 49 fields, fnv 85d89a66
+{ 15311, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", -6000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 11 }, { "eff0.EffectSpellClassMask.Flags", 16384 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", -60000 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 11 }, { "eff1.EffectSpellClassMask.Flags", 1099511627776 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 17364: 72 fields, fnv 1dd9e448
+{ 17364, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 308 }, { "eff0.EffectBasePoints", 25 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 8 }, { "eff0.EffectSpellClassMask.Flags", 1049603 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 32175 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 64 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectTriggerSpell", 32176 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+// 32175: 26 fields, fnv b4df0a15
+{ 32175, { { "eff0.present", 1 }, { "eff0.Effect", 31 }, { "eff0.EffectBasePoints", 225 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 32176: 26 fields, fnv b4df0a15
+{ 32176, { { "eff0.present", 1 }, { "eff0.Effect", 31 }, { "eff0.EffectBasePoints", 225 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+            {
+                if (atRead || k != 0)
+                {
+                    return;
+                }
+                Seen& seen = st.seen[k];
+                seen.reads["mb0"] = CritBonusOf(p, target, kMindBlast);
+                seen.reads["bolt0"] = CritBonusOf(p, target, kLightningBolt);
+                PutAura(target, kStormstrike, p);
+                SpellAuraHolder* holder = target->GetSpellAuraHolder(kStormstrike, p->GetObjectGuid());
+                seen.reads["amount"] = AmountOf(holder, EFFECT_INDEX_0);
+                seen.reads["mb1"] = CritBonusOf(p, target, kMindBlast);
+                seen.reads["bolt1"] = CritBonusOf(p, target, kLightningBolt);
+                target->RemoveAurasDueToSpell(kStormstrike);
+                PutAura(target, kStormstrike, target);
+                seen.reads["bolt2"] = CritBonusOf(p, target, kLightningBolt);
+                target->RemoveAurasDueToSpell(kStormstrike);
+                m_rec.Note("Mind Blast's crit bonus " + Shown(seen.reads["mb0"]) + " then " + Shown(seen.reads["mb1"]) +
+                           "; Lightning Bolt's " + Shown(seen.reads["bolt0"]) + ", then " + Shown(seen.reads["bolt1"]) +
+                           " with his Stormstrike, " + Shown(seen.reads["bolt2"]) + " with the Camel's; the held amount " +
+                           Shown(seen.reads["amount"]));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                const int64 wanted = DataValue(kStormstrike, EFFECT_INDEX_0);
+                const int64 mb0 = Kept(st, 0, "mb0");
+                const int64 mb1 = Kept(st, 0, "mb1");
+                const int64 bolt0 = Kept(st, 0, "bolt0");
+                const int64 bolt1 = Kept(st, 0, "bolt1");
+                const int64 bolt2 = Kept(st, 0, "bolt2");
+                const int64 amount = Kept(st, 0, "amount");
+                const bool ok = wanted > 0 && mb0 >= 0 && bolt0 >= 0 && mb1 == mb0 && bolt1 == bolt0 + wanted &&
+                                bolt2 == bolt0 && amount == wanted;
+                const std::string value =
+                    "mindBlast=" + Shown(mb0) + "/" + Shown(mb1) + ",lightning=" + Shown(bolt0) + "/" + Shown(bolt1) + "/" +
+                    Shown(bolt2) + ",amount=" + Shown(amount);
+                return value + (ok ? "(OK: " : "(BUG: ") + "Stormstrike's " + Shown(wanted) + " reaches Lightning Bolt when " +
+                       "its caster is the caster of the hit and no other spell: wanted lightning=" + Shown(bolt0) + "/" +
+                       Shown(bolt0 + wanted) + "/" + Shown(bolt0) + ", Mind Blast unchanged)";
+            }
+
+        private:
+            static constexpr uint32 kStormstrike = 17364;
+            static constexpr uint32 kLightningBolt = 403;
+            static constexpr uint32 kSetupMs = 600;
+            static constexpr size_t kSteps = 1;
+        };
     }
 
     void RegisterPriestShadowOrbsScenarios(Runner& r)
     {
         r.Register(new PriestShadowOrbs());
         r.Register(new PriestMindSpike());
+        r.Register(new PriestShadowOrbRate());
+        r.Register(new PriestStormstrikeCrit());
     }
 }

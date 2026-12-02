@@ -24,6 +24,7 @@
  */
 
 #include "StagedCasterScenario.h"
+#include "scenarios/priest/PriestScenarioHelpers.h"
 #include "Group.h"
 
 #include <algorithm>
@@ -38,10 +39,13 @@
  * @file ScenariosPriestPrayerOfMending.cpp
  * @brief The Holy priest's Prayer of Mending scenario, order 1231: the aura's holders on a friend and his pet, the
  * heals each holder takes and the first heal's rise with Glyph of Prayer of Mending.
+ * Also order 1453: the first heal's spell power and a set piece swapped between the cast and the first heal.
  */
 
 namespace Harness
 {
+    using namespace PriestScenarios;
+
     namespace
     {
         /**
@@ -533,10 +537,250 @@ namespace Harness
                 return text;
             }
         };
+
+        /**
+         * S1453 `priest-mending-set-swap`: Prayer of Mending's first heal takes Glyph of Prayer of Mending's rise and
+         * the heal's 0.318 x spell power, and a set piece swapped between the cast and the first heal. Claims (#890's
+         * close comment, #874): the heal takes the bonus row's 0.318 x spell power (`spell_bonus_data` row 33110, taken
+         * at the heal's cast); the first heal, the one the aura makes with all the charges it was cast with, takes the
+         * glyph's rise whatever the set does between the cast and that heal (55685's tooltip: "The first charge of your
+         * Prayer of Mending heals for an additional 60%"). The two pieces of Regalia of Faith (60154, put on him as the
+         * GM aura command puts it) add one charge to the aura (`PrayerOfMending.cpp:69`, SPELLMOD_CHARGES). The aura's
+         * amount (41635) is 33076's effect value with no spell power (`SpellEffectDamageTeleport.cpp:384`, no hook on
+         * 41635), so it is not judged against spell power: the spell power is added at the heal. Staged: a level 85 human
+         * priest with no talents, Glyph of Prayer of Mending (glyph 271) and kSpellPower spell power; the Camel ten yards
+         * in front of him, given his faction by call and held by the aura (no group, so no jump); his Holy spell crit
+         * set to -100 by call at each step, so no heal crits. A hit is the proc call a melee hit makes on its victim
+         * (Unit::ProcDamageAndSpell, the priest's normal hit of kHitDamage at the Camel), the Camel's health set to half
+         * first. Eight steps (k = 0 to 7 in the value lines), kStepMs apart:
+         *  1. (k=0) the data read: 33076's coefficient and the glyph held;
+         *  2. (k=1) his Prayer of Mending (33076) cast at the Camel, triggered; the aura's amount and charges read;
+         *  3. (k=2) Increase Healing (32701, kExtraPower healing done, put on him with that amount by call), the cast
+         *     again: the aura's amount (B) and charges read;
+         *  4. (k=3) his healing done (the spell power, P = 0.318 x it) and the glyph's amount (G) read, then a hit: the
+         *     first heal, with the set off (the control); the aura then taken off the Camel by call;
+         *  5. (k=4) the set put on him; the cast: the charges read;
+         *  6. (k=5) a hit with the set on: the first heal; the aura then taken off by call;
+         *  7. (k=6) the cast again, the set on: the charges read;
+         *  8. (k=7) the set taken off him by call, then a hit: the first heal after the swap.
+         *
+         * `mendingSwap`: `amount=<k=1's aura amount>/<k=2's>/<the rise>,charges=<k=1's>/<k=4's>/<k=6's>,
+         * heals=<control>/<set on>/<after the swap>`. With D the coefficient of 33076 in the client's data (0.318), OK
+         * when D is 0.318 within a thousandth, the aura's amount is the same at k=1 and k=2 (rise 0: it holds no spell
+         * power), the charges are C/C+1/C+1 (C the data's, 5), the control heal is B + (B + P) x G / 100 + P within 2
+         * (B the amount at k=2, P = 0.318 x his healing done at k=3, G = 60: `Priest::MendingHealAmount` and the bonus
+         * row at the heal), and the set-on and the swapped heals equal the control within 1: the glyph's rise on the
+         * first heal does not depend on the set nor on a swap. The code answers heals=H/H/<B + P>: the holder's charges
+         * (6) are compared at the heal with the priest's charge modifiers then (5, `PrayerOfMending.cpp:123-124`,
+         * MendingFullCharges), so the swapped heal is no longer "the full-charge one" and takes no rise. This is a
+         * standing pin of the server (filed as a Priest follow-up); BUG expected on head and on master alike.
+         */
+        class PriestMendingSetSwap : public PriestScenarios::PriestAbsorbScenario
+        {
+        public:
+            PriestMendingSetSwap() : PriestAbsorbScenario("priest-mending-set-swap", 1453, "mendingSwap") {}
+
+        protected:
+            std::vector<uint32> Glyphs() const override { return { kGlyphId }; }
+            int32 SpellPower() const override { return kSpellPower; }
+            bool Heals() const override { return true; }
+
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps;
+                for (size_t k = 0; k < kSteps; ++k)
+                {
+                    steps.push_back(Wait(kStepMs));
+                }
+                return steps;
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 33076: 49 fields, fnv 50662b21
+{ 33076, { { "eff0.present", 1 }, { "eff0.Effect", 142 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1050857701 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 41635 }, { "eff0.ImplicitTarget_0", 57 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 41637 }, { "eff1.ImplicitTarget_0", 57 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 41635: 26 fields, fnv f0a114db
+{ 41635, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 225 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 9 }, { "eff0.EffectRadiusIndex_1", 36 }, { "eff0.ImplicitTarget_0", 57 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 41637: 26 fields, fnv ece5df3e
+{ 41637, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 33110: 26 fields, fnv 2513547f
+{ 33110, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 55685: 26 fields, fnv ada06a46
+{ 55685, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 60 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.EffectSpellClassMask.Flags", 64 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 60154: 26 fields, fnv 37983bd8
+{ 60154, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 4 }, { "eff0.EffectSpellClassMask.Flags", 137438953472 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 32701: 26 fields, fnv daec1c65
+{ 32701, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 135 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 126 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+            {
+                if (atRead || k >= kSteps || !target)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                p->SetFloatValue(kHolyCrit, -100.0f);
+                switch (k)
+                {
+                    case 0:
+                    {
+                        target->setFaction(p->getFaction());
+                        reads["coefficient"] = int64(CoefficientOf(kMending) * 1000.0f + 0.5f);
+                        reads["glyph"] = p->GetDummyAura(kGlyph) ? 1 : 0;
+                        m_rec.Note("33076's coefficient in the data " + Shown(reads["coefficient"]) + "/1000; Glyph of Prayer of " +
+                                   "Mending held " + Shown(reads["glyph"]));
+                        break;
+                    }
+                    case 1:
+                        Cast(reads, p, target);
+                        break;
+                    case 2:
+                        PutWithAmount(p, kHealingAura, kAuraMs, kExtraPower);
+                        reads["healingAdded"] = AmountOf(p, kHealingAura);
+                        Cast(reads, p, target);
+                        break;
+                    case 3:
+                        reads["power"] = p->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY);
+                        reads["glyphAmount"] = AmountOf(p, kGlyph);
+                        Hit(p, target);
+                        break;
+                    case 4:
+                        PutAura(p, kSet);
+                        reads["set"] = p->HasAura(kSet) ? 1 : 0;
+                        Cast(reads, p, target);
+                        break;
+                    case 5:
+                        Hit(p, target);
+                        break;
+                    case 6:
+                        Cast(reads, p, target);
+                        break;
+                    default:
+                        p->RemoveAurasDueToSpell(kSet);
+                        reads["setGone"] = p->HasAura(kSet) ? 0 : 1;
+                        Hit(p, target);
+                        break;
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                const int64 coefficient = Kept(st, 0, "coefficient");
+                const int64 one = Kept(st, 1, "amount");
+                const int64 two = Kept(st, 2, "amount");
+                const int64 rise = one >= 0 && two >= 0 ? two - one : -2;
+                const int64 power = Kept(st, 3, "power");
+                const int64 glyphAmount = Kept(st, 3, "glyphAmount");
+                const int64 spellPart = int64(float(power) * kCoefficient);
+                const int64 wantedControl = two + (two + spellPart) * glyphAmount / 100 + spellPart;
+                const int64 charges1 = Kept(st, 1, "charges");
+                const int64 charges4 = Kept(st, 4, "charges");
+                const int64 charges6 = Kept(st, 6, "charges");
+                const int64 control = HealIn(3);
+                const int64 withSet = HealIn(5);
+                const int64 swapped = HealIn(7);
+                auto within = [](int64 a, int64 b, int64 slack) { return a >= b - slack && a <= b + slack; };
+                const bool ok = Kept(st, 0, "glyph") == 1 && Kept(st, 4, "set") == 1 && Kept(st, 7, "setGone") == 1 &&
+                                coefficient >= 317 && coefficient <= 319 && rise == 0 && glyphAmount > 0 && within(control, wantedControl, 2) &&
+                                charges1 > 0 && charges4 == charges1 + 1 && charges6 == charges4 && control > 0 &&
+                                within(withSet, control, 1) && within(swapped, control, 1);
+                const std::string value =
+                    "amount=" + Shown(one) + "/" + Shown(two) + "/" + Shown(rise) + ",charges=" + Shown(charges1) + "/" +
+                    Shown(charges4) + "/" + Shown(charges6) + ",heals=" + Shown(control) + "/" + Shown(withSet) + "/" +
+                    Shown(swapped);
+                return value + (ok ? "(OK: " : "(BUG: ") + "the coefficient " + Shown(coefficient) + "/1000 (0.318), the " +
+                       "aura's amount the same with " + U(uint32(kExtraPower)) + " more healing, the control heal " + Shown(control) +
+                       " at " + Shown(wantedControl) + " within 2 (B + (B + P) x " + Shown(glyphAmount) + "/100 + P, P " +
+                       Shown(spellPart) + "), one charge more with the set, and the first heal the same within 1 with the " +
+                       "set off, on and swapped off between the cast and the heal)";
+            }
+
+        private:
+            static constexpr uint32 kMending = 33076;
+            static constexpr uint32 kAura = 41635;
+            static constexpr uint32 kHeal = 33110;
+            static constexpr uint32 kGlyph = 55685;
+            static constexpr uint32 kGlyphId = 271;
+            static constexpr uint32 kSet = 60154;
+            static constexpr uint32 kHealingAura = 32701;
+            static constexpr int32 kExtraPower = 1000;
+            static constexpr float kCoefficient = 0.318f;
+            static constexpr int32 kSpellPower = 3000;
+            static constexpr uint32 kHitDamage = 1000;
+            static constexpr uint16 kHolyCrit = uint16(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_HOLY);
+            static constexpr uint32 kStepMs = 1000;
+            static constexpr size_t kSteps = 8;
+
+            /// `value` as text: unread for -2, none for -1.
+            static std::string Shown(int64 value)
+            {
+                return value == -2 ? std::string("unread") : value == -1 ? std::string("none") : std::to_string(value);
+            }
+
+            /// The bonus coefficient of effect 0 of `spell` in the client's data; 0 when there is none.
+            static float CoefficientOf(uint32 spell)
+            {
+                SpellEntry const* info = sSpellStore.LookupEntry(spell);
+                SpellEffectEntry const* effect = info ? info->GetSpellEffect(EFFECT_INDEX_0) : NULL;
+                return effect ? effect->EffectBonusCoefficient : 0.0f;
+            }
+
+            /// His Prayer of Mending cast at the Camel, triggered, the Camel's health at half; the aura's amount and
+            /// its charges kept as `amount` and `charges`.
+            void Cast(std::map<std::string, int64>& reads, Player* p, Creature* target)
+            {
+                target->SetHealth(target->GetMaxHealth() / 2);
+                p->CastSpell(target, kMending, true);
+                SpellAuraHolder* holder = target->GetSpellAuraHolder(kAura, p->GetObjectGuid());
+                reads["amount"] = AmountOf(target, kAura);
+                reads["charges"] = holder ? int64(holder->GetAuraCharges()) : -1;
+                m_rec.Note("his " + U(kMending) + " cast at the Camel: the aura's amount " + Shown(reads["amount"]) +
+                           ", charges " + Shown(reads["charges"]) + "; his healing done " +
+                           Shown(p->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)));
+            }
+
+            /// The priest's normal hit at the Camel (the proc call), the Camel's health at half first; the first heal log
+            /// of 33110 in the step's windows is read at the step's read; the aura is then taken off the Camel.
+            void Hit(Player* p, Creature* target)
+            {
+                target->SetHealth(target->GetMaxHealth() / 2);
+                p->ProcDamageAndSpell(target, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
+                                      PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE, PROC_EX_NORMAL_HIT, kHitDamage,
+                                      BASE_ATTACK, NULL, 0);
+                m_rec.Note("a normal hit of " + U(kHitDamage) + " reaches the Camel's procs; his " + U(kAura) + " " +
+                           HolderOf(target, kAura));
+                target->RemoveAurasDueToSpell(kAura);
+            }
+
+            /// The first heal log of 33110 in step k's windows: its whole heal (the absorbed part included); -1 for none.
+            int64 HealIn(uint32 k) const
+            {
+                std::vector<Recorder::Seen const*> packets = StepPackets(k);
+                for (size_t i = 0; i < packets.size(); ++i)
+                {
+                    Trace::SpellHealLog log;
+                    if (packets[i]->opcode == SMSG_SPELLHEALLOG && !packets[i]->payload.empty() &&
+                        Trace::ReadSpellHealLog(&packets[i]->payload[0], packets[i]->payload.size(), log) &&
+                        log.spell == kHeal)
+                    {
+                        return int64(log.heal) + int64(log.absorb);
+                    }
+                }
+                return -1;
+            }
+        };
     }
 
     void RegisterPriestPrayerOfMendingScenarios(Runner& r)
     {
         r.Register(new PriestPrayerOfMending());
+        r.Register(new PriestMendingSetSwap());
     }
 }

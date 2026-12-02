@@ -24,6 +24,7 @@
  */
 
 #include "StagedCasterScenario.h"
+#include "scenarios/priest/PriestScenarioHelpers.h"
 
 #include <algorithm>
 #include <map>
@@ -35,10 +36,13 @@
  * @file ScenariosPriestChakra.cpp
  * @brief The Holy priest's Chakra scenario, order 1228: the state each spell Chakra names puts him into, the Renew a
  * direct heal of his refreshes in Serenity, and the Prayer of Mending heal that leaves Chakra as it is.
+ * Also order 1450: Serenity's refresh of Renew against a recast, by the ticks each gives.
  */
 
 namespace Harness
 {
+    using namespace PriestScenarios;
+
     namespace
     {
         /**
@@ -524,10 +528,187 @@ namespace Harness
                 return read;
             }
         };
+
+        /**
+         * S1450 `priest-serenity-refresh-ticks`: Serenity's refresh of his Renew against a recast of it. Claim (#890's
+         * close comment): does the refresh lose a tick compared with a recast? The refresh is Serenity's effect 1 cast
+         * (81585, a script effect: `Chakra.cpp` SerenityRefreshEffect, Priest::SerenityRefreshesRenew, which sets the
+         * holder's stacks to its own and so puts its duration back to the whole); it is cast at the Camel by call
+         * as the effect casts it. Staged: a level 85 human priest with no talents; two Camels ten yards in front of
+         * him, given his faction by call, at half health, and put in combat by call (they run no AI, so they stay in
+         * it): out of combat a Camel regains a third of its health every two seconds (Creature::RegenerateHealth), and
+         * a tick on a unit at its maximum health sends no log. Steps:
+         *  1. his Renew (139, 12 s, a tick every 3 s) cast at each Camel, triggered;
+         *  2. kLeadMs later (two ticks and a third of the next gone): the Renew's timing on each read, then the
+         *     refresh (81585) cast at Camel 1 and the Renew cast at Camel 2 again (the recast); the timing read again,
+         *     and the ticks of each Camel's Renew counted in the windows to the next step;
+         *  3. kAfterMs later: nothing, the ticks read.
+         *
+         * `serenityRefresh`: `refresh=<next tick in ms>/<duration left in ms>/<ticks counted>,recast=<the same>,
+         * whole=<Renew's duration>/<its period>`. A same-caster recast goes through CarryPeriodicTimers
+         * (`UnitAura.cpp:419-449`, called at `:615`): the new holder keeps the old one's time to its next tick (T) and
+         * its duration grows by T. The refresh puts the duration back to the whole and keeps T. OK when the refresh
+         * reads refreshTimer == bTimer (the timer read before the cast) and refreshLeft == whole, the recast reads
+         * recastTimer == cTimer and recastLeft == whole + cTimer, and the ticks over each holder's whole life are the
+         * ones that timing gives: refresh (whole - T) / period + 1, recast whole / period + 1. This server's answer to
+         * #890's question is therefore "the refresh loses a tick against a recast": 4 against 5 with T = 2000. The tick
+         * comparison is a pin of that line: retail is unknown (#890 only asks). kAfterMs lets both holders end inside
+         * step 2's windows. Master reads the same.
+         */
+        class PriestSerenityRefreshTicks : public PriestScenarios::PriestAbsorbScenario
+        {
+        public:
+            PriestSerenityRefreshTicks()
+                : PriestAbsorbScenario("priest-serenity-refresh-ticks", 1450, "serenityRefresh") {}
+
+        protected:
+            bool Heals() const override { return true; }
+            uint32 TargetCount() const override { return 2; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kLeadMs), Wait(kAfterMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 139: 26 fields, fnv 96b2b033
+{ 139, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 8 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1040590045 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 81585: 26 fields, fnv 2b309a2c
+{ 81585, { { "eff0.present", 1 }, { "eff0.Effect", 77 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 1024 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*target*/) override
+            {
+                if (atRead || k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                Creature* first = st.targets.size() > 0 ? Get(st.targets[0]) : NULL;
+                Creature* second = st.targets.size() > 1 ? Get(st.targets[1]) : NULL;
+                if (!first || !second)
+                {
+                    m_rec.Note("no two Camels");
+                    return;
+                }
+                if (k == 0)
+                {
+                    for (Creature* camel : { first, second })
+                    {
+                        camel->setFaction(p->getFaction());
+                        camel->SetHealth(camel->GetMaxHealth() / 2);
+                        camel->SetInCombatState(false);
+                        p->CastSpell(camel, kRenew, true);
+                    }
+                    ReadTiming(reads, "a", first);
+                    m_rec.Note("his Renew cast at both Camels: " + HolderOf(first, kRenew) + " / " + HolderOf(second, kRenew));
+                }
+                else if (k == 1)
+                {
+                    ReadTiming(reads, "b", first);
+                    ReadTiming(reads, "c", second);
+                    p->CastSpell(first, kRefresh, true);
+                    p->CastSpell(second, kRenew, true);
+                    ReadTiming(reads, "refresh", first);
+                    ReadTiming(reads, "recast", second);
+                    m_rec.Note("before: " + Shown(reads["bTimer"]) + "/" + Shown(reads["bLeft"]) + " and " +
+                               Shown(reads["cTimer"]) + "/" + Shown(reads["cLeft"]) + "; after the refresh at Camel 1 " +
+                               Shown(reads["refreshTimer"]) + "/" + Shown(reads["refreshLeft"]) + ", after the recast at Camel 2 " +
+                               Shown(reads["recastTimer"]) + "/" + Shown(reads["recastLeft"]));
+                }
+                else
+                {
+                    reads["refreshTicks"] = TicksOn(1, st.targets[0], p);
+                    reads["recastTicks"] = TicksOn(1, st.targets[1], p);
+                    m_rec.Note("the ticks of his Renew counted since the refresh: Camel 1 " + Shown(reads["refreshTicks"]) +
+                               ", Camel 2 " + Shown(reads["recastTicks"]));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                SpellEntry const* info = sSpellStore.LookupEntry(kRenew);
+                const int64 whole = info ? int64(GetSpellDuration(info)) : 0;
+                SpellEffectEntry const* effect = info ? info->GetSpellEffect(EFFECT_INDEX_0) : NULL;
+                const int64 period = effect ? int64(effect->EffectAuraPeriod) : 0;
+                const int64 refreshTimer = Kept(st, 1, "refreshTimer");
+                const int64 refreshLeft = Kept(st, 1, "refreshLeft");
+                const int64 recastTimer = Kept(st, 1, "recastTimer");
+                const int64 recastLeft = Kept(st, 1, "recastLeft");
+                const int64 refreshTicks = Kept(st, 2, "refreshTicks");
+                const int64 recastTicks = Kept(st, 2, "recastTicks");
+                const int64 bTimer = Kept(st, 1, "bTimer");
+                const int64 cTimer = Kept(st, 1, "cTimer");
+                const int64 wantedRefresh = period > 0 && bTimer > 0 ? (whole - bTimer) / period + 1 : -1;
+                const int64 wantedRecast = period > 0 ? whole / period + 1 : -1;
+                const bool ok = whole > 0 && period > 0 && bTimer > 0 && cTimer > 0 && refreshLeft == whole &&
+                                refreshTimer == bTimer && recastTimer == cTimer && recastLeft == whole + cTimer &&
+                                refreshTicks == wantedRefresh && recastTicks == wantedRecast;
+                const std::string value =
+                    "refresh=" + Shown(refreshTimer) + "/" + Shown(refreshLeft) + "/" + Shown(refreshTicks) + ",recast=" +
+                    Shown(recastTimer) + "/" + Shown(recastLeft) + "/" + Shown(recastTicks) + ",whole=" + Shown(whole) +
+                    "/" + Shown(period);
+                return value + (ok ? "(OK: " : "(BUG: ") + "the refresh back to the whole " + Shown(whole) + " ms with its " +
+                       "timer kept (" + Shown(bTimer) + "), the recast carrying its timer (" + Shown(cTimer) + ") and " +
+                       "growing by it, the ticks " + Shown(wantedRefresh) + " for the refresh and " + Shown(wantedRecast) +
+                       " for the recast: a pin, retail unknown)";
+            }
+
+        private:
+            static constexpr uint32 kRenew = 139;
+            static constexpr uint32 kRefresh = 81585;
+            static constexpr uint32 kLeadMs = 7000;
+            static constexpr uint32 kAfterMs = 15000;
+            static constexpr uint32 kEndMs = 600;
+            static constexpr size_t kSteps = 3;
+
+            /// `value` as text: unread for -2, none for -1.
+            static std::string Shown(int64 value)
+            {
+                return value == -2 ? std::string("unread") : value == -1 ? std::string("none") : std::to_string(value);
+            }
+
+            /// `unit`'s holder of his Renew: the time to its next tick and its duration left, kept under `tag`Timer and
+            /// `tag`Left; -1 for none.
+            void ReadTiming(std::map<std::string, int64>& reads, char const* tag, Creature* unit)
+            {
+                int32 period = 0, timer = 0, duration = 0, maxDuration = 0;
+                const bool read = PeriodicOf(unit, kRenew, period, timer, duration, maxDuration);
+                reads[std::string(tag) + "Timer"] = read ? int64(timer) : -1;
+                reads[std::string(tag) + "Left"] = read ? int64(duration) : -1;
+            }
+
+            /// The SMSG_PERIODICAURALOG logs of his Renew on `camel` in step k's windows.
+            int64 TicksOn(uint32 k, ObjectGuid camel, Player* p) const
+            {
+                int64 ticks = 0;
+                std::vector<Recorder::Seen const*> packets = StepPackets(k);
+                for (size_t i = 0; i < packets.size(); ++i)
+                {
+                    Trace::PeriodicAuraLog log;
+                    if (packets[i]->opcode == SMSG_PERIODICAURALOG && !packets[i]->payload.empty() &&
+                        Trace::ReadPeriodicAuraLog(&packets[i]->payload[0], packets[i]->payload.size(), log) &&
+                        log.spell == kRenew && log.caster == p->GetObjectGuid().GetRawValue() &&
+                        log.target == camel.GetRawValue())
+                    {
+                        ++ticks;
+                    }
+                }
+                return ticks;
+            }
+        };
     }
 
     void RegisterPriestChakraScenarios(Runner& r)
     {
         r.Register(new PriestChakra());
+        r.Register(new PriestSerenityRefreshTicks());
     }
 }

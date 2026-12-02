@@ -36,6 +36,7 @@
  * @file ScenariosPriestBodyAndSoul.cpp
  * @brief The Holy priest's Body and Soul scenario, order 1226: the speed his Power Word: Shield and his Leap of Faith
  * give a friend, and the poison his Cure Disease at himself takes off him.
+ * Also order 1454: rank 1's speed at a second self-shield within its 4 seconds.
  */
 
 namespace Harness
@@ -389,10 +390,153 @@ namespace Harness
                 return info ? int64(info->CalculateSimpleValue(index)) : 0;
             }
         };
+
+        /**
+         * S1454 `priest-body-and-soul-rank-1`: the first rank's speed after a second shield on himself within the
+         * 4 seconds of the first. Claim (#890's close comment): rank 1 Body and Soul within 4 s of a self-shield. The
+         * rank's speed (64128, +30% for 4 s) names the Run Speed Marker (96223) in its aura restrictions row as the aura
+         * its caster must not hold (`SpellTables.cpp:1756`, CarriesSpeedBuffMarker; `SpellChecks.cpp:174`, the cast
+         * check), and a holder of such a buff puts the marker on its unit for 30 s (`SpellAuras.cpp:3544`): a priest who
+         * shields himself holds the marker, so his speed spell is refused at the second shield. The second rank's speed
+         * (65081) has no such row. The value no source fixes: the line pins the server's answer against its own data.
+         * Staged as PriestBodyAndSoul (1226) stages him, but for the rank: Divine Fury 1 (talent 9549) first, which makes
+         * Holy his primary tree, Body and Soul 1 (64127), Power Word: Shield and Cure Disease learned as spells; the Camel
+         * ten yards in front of him. Steps, each read right after it acts (a shield's step read kReadMs after it, inside
+         * the kGapMs before the next step, so the last one is read before the scenario ends):
+         *  1. his Power Word: Shield cast at himself, triggered: his speed holder (64128, his own) and the marker read;
+         *  2. a wait, kGapMs: the speed's time left read; his Weakened Soul taken off by call;
+         *  3. his shield again, triggered, kGapMs after the wait, its cooldown taken off him by call first (the
+         *     shield's own cooldown would refuse it, SPELL_FAILED_NOT_READY): the speed's time left and the marker read.
+         *
+         * `rankOne`: `first=<64128's time left at step 2 in ms>/<the marker held 1 or 0>,second=<its time left right
+         * after the second shield>/<the marker held>,shield=<1 when he holds a shield>,data=<64128's excluded caster
+         * aura>`. OK when the first shield gave the speed (a holder of 64128, 4000 ms in the data's duration) and the
+         * marker, the data's row names the marker (data=96223), and the second shield left the speed as it was (its time
+         * left under the first read: the cast was refused, no refresh) and the marker held, with the shield standing.
+         * The line is the server's value; the retail answer for rank 1 is not provable here. Master reads the same.
+         */
+        class PriestBodyAndSoulRankOne : public StagedCasterScenario
+        {
+        public:
+            PriestBodyAndSoulRankOne()
+                : StagedCasterScenario("priest-body-and-soul-rank-1", 1454, "rankOne", CLASS_PRIEST) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return { { kDivineFuryTalent, 0 } };
+            }
+            std::vector<uint32> Spells() const override { return { kRankOne, kShield }; }
+            uint32 CastReadMs() const override { return kReadMs; }
+
+            std::vector<Step> Steps() const override
+            {
+                Step again = SelfAura(kShield, kGapMs);
+                again.clearCooldown = true;
+                return { SelfAura(kShield, kGapMs), Wait(kGapMs), again };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 18530: 26 fields, fnv 69eb66b4
+{ 18530, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", -150 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 1053824 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 77485: 49 fields, fnv de69c3e8
+{ 77485, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBonusCoefficient", 1067450368 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.EffectSpellClassMask.Flags", 33554432 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 125 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 64127: 49 fields, fnv bee4abef
+{ 64127, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 14 }, { "eff0.EffectSpellClassMask.Flags", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 50 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags2", 4 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 64128: 26 fields, fnv e29dd012
+{ 64128, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 31 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 17582522880 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 96223: 26 fields, fnv ba87eed9
+{ 96223, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 17: 26 fields, fnv bff13de9
+{ 17, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 69 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 6788: 26 fields, fnv 1bb0030d
+{ 6788, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 77 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 19 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*target*/) override
+            {
+                if (atRead || k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (k == 1)
+                {
+                    p->RemoveAurasDueToSpell(kWeakenedSoul);
+                }
+                SpellAuraHolder* speed = p->GetSpellAuraHolder(kSpeed, p->GetObjectGuid());
+                reads["left"] = speed ? int64(speed->GetAuraDuration()) : -1;
+                reads["max"] = speed ? int64(speed->GetAuraMaxDuration()) : -1;
+                reads["marker"] = p->HasAura(kMarker) ? 1 : 0;
+                reads["shield"] = p->HasAura(kShield) ? 1 : 0;
+                if (k == 0)
+                {
+                    SpellEntry const* info = sSpellStore.LookupEntry(kSpeed);
+                    SpellAuraRestrictionsEntry const* restrictions = info ? info->GetSpellAuraRestrictions() : NULL;
+                    reads["data"] = restrictions ? int64(restrictions->ExcludeCasterAuraSpell) : -1;
+                }
+                m_rec.Note("his " + U(kSpeed) + " " + Shown(reads["left"]) + " ms left of " + Shown(reads["max"]) +
+                           "; the marker " + Shown(reads["marker"]) + ", his shield " + Shown(reads["shield"]));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                const int64 firstMax = Kept(st, 0, "max");
+                const int64 firstMarker = Kept(st, 0, "marker");
+                const int64 left = Kept(st, 1, "left");
+                const int64 leftMarker = Kept(st, 1, "marker");
+                const int64 second = Kept(st, 2, "left");
+                const int64 secondMarker = Kept(st, 2, "marker");
+                const int64 shield = Kept(st, 2, "shield");
+                const int64 data = Kept(st, 0, "data");
+                const bool ok = firstMax == 4000 && firstMarker == 1 && data == int64(kMarker) && left > 0 &&
+                                leftMarker == 1 && second >= 0 && second < left && secondMarker == 1 && shield == 1;
+                const std::string value = "first=" + Shown(left) + "/" + Shown(leftMarker) + ",second=" + Shown(second) + "/" +
+                                          Shown(secondMarker) + ",shield=" + Shown(shield) + ",data=" + Shown(data);
+                return value + (ok ? "(OK: " : "(BUG: ") + "the first shield gave " + U(kSpeed) + " for " + Shown(firstMax) +
+                       " ms and the marker, the data's row names " + U(kMarker) + ", and the second shield, " + U(kGapMs) +
+                       " ms later, left the speed's time under " + Shown(left) + " with the marker held and the shield " +
+                       "standing)";
+            }
+
+        private:
+            static constexpr uint32 kDivineFuryTalent = 9549;
+            static constexpr uint32 kRankOne = 64127;
+            static constexpr uint32 kSpeed = 64128;
+            static constexpr uint32 kMarker = 96223;
+            static constexpr uint32 kShield = 17;
+            static constexpr uint32 kWeakenedSoul = 6788;
+            static constexpr uint32 kGapMs = 1200;
+            static constexpr uint32 kReadMs = 600;
+            static constexpr size_t kSteps = 3;
+
+            static int64 Kept(St const& st, uint32 k, char const* name)
+            {
+                if (k >= st.seen.size())
+                {
+                    return -2;
+                }
+                std::map<std::string, int64>::const_iterator i = st.seen[k].reads.find(name);
+                return i == st.seen[k].reads.end() ? -2 : i->second;
+            }
+
+            static std::string Shown(int64 value)
+            {
+                return value == -2 ? std::string("unread") : value == -1 ? std::string("none") : std::to_string(value);
+            }
+        };
     }
 
     void RegisterPriestBodyAndSoulScenarios(Runner& r)
     {
         r.Register(new PriestBodyAndSoul());
+        r.Register(new PriestBodyAndSoulRankOne());
     }
 }

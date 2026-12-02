@@ -35,6 +35,7 @@
  * @file ScenariosPriestShadowWordDeath.cpp
  * @brief The Shadow priest's Shadow Word: Death and Masochism scenarios, orders 1236 and 1237: what the spell deals
  * below 25% of its target's health, the damage it deals the priest back, its glyphs, and the mana Masochism gives.
+ * Also order 1444: the hit just above and just below 25% and the recoil under Dispersion.
  */
 
 namespace Harness
@@ -675,11 +676,134 @@ namespace Harness
                            U(p->GetPower(POWER_MANA)) + ", " + Shown(seen.reads["gain"]) + "/1000 of his maximum gained");
             }
         };
+
+        /**
+         * S1444 `priest-shadow-word-death-edges`: Shadow Word: Death's hit on a Camel just above and just below 25% of
+         * its health, and its recoil while he is in Dispersion. Claim (#904's close comment): a target above and below
+         * 25%, and the recoil in Dispersion. Staged as PriestShadowDeathScenario stages him, with the filler only, no
+         * glyph, no Mind Melt and no Pain and Suffering, so the hit is the spell's own and the recoil the whole hit.
+         * Steps, each cast a Cast step of the engine's cast handler, its cooldown taken off him by call, each wait a
+         * Camel health step:
+         *  1. the Camel's health at 26%; 2. Shadow Word: Death: the hit above 25%, then the recoil's one tick;
+         *  3. the Camel's health at 24%; 4. Shadow Word: Death: the hit below 25%, then its recoil's tick;
+         *  5. the Camel's health at 26%; 6. Shadow Word: Death, with Dispersion (47585) put on him right after the cast
+         *     (PutReadyAura, as the proc and the GM aura command put an aura), so before the recoil's tick: the hit and
+         *     the tick taken under Dispersion.
+         *
+         * `swdEdges`: `above=<hit at 26%>,below=<hit at 24%>,x=<below over above in thousandths>,ticks=<recoil tick
+         * after step 2>/<4>/<6>,under=<the Dispersion tick over the hit of step 6 in thousandths>`. With T the multiple
+         * of the text (3, `ShadowWordDeath.cpp:178`, a health at or above 25% takes none) and D Dispersion's effect 0
+         * value (-90, the client's data): OK when every cast landed and none crit, x is T times 1000 within 30
+         * thousandths, each of the first two recoil ticks is the hit it follows within 1 (the recoil is cast with the
+         * whole hit, no Pain and Suffering), and the third tick is its hit x (100 + D) / 100 within 1 (his
+         * damage-taken auras still apply at the tick, `ShadowWordDeath.cpp:89`). Master reads the same.
+         */
+        class PriestShadowWordDeathEdges : public PriestShadowDeathScenario
+        {
+        public:
+            PriestShadowWordDeathEdges()
+                : PriestShadowDeathScenario("priest-shadow-word-death-edges", 1444, "swdEdges") {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override { return Filler(); }
+
+            std::vector<Step> Steps() const override
+            {
+                Step above = Cast(kShadowWordDeath, false);
+                above.clearCooldown = true;
+                Step below = above;
+                Step under = above;
+                return { TargetHealth(kAbovePercent, kSetupMs), above, TargetHealth(kBelowPercent, kSetupMs), below,
+                         TargetHealth(kAbovePercent, kSetupMs), under };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = CommonPrints();
+                std::vector<SpellPrint> own = {
+// 47585: 72 fields, fnv c022e2ad
+{ 47585, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 87 }, { "eff0.EffectBasePoints", -90 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 60 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+                };
+                prints.insert(prints.end(), own.begin(), own.end());
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*target*/) override
+            {
+                if (k != kAbove && k != kBelow && k != kUnder)
+                {
+                    return;
+                }
+                Seen& seen = st.seen[k];
+                if (!atRead)
+                {
+                    if (k == kUnder)
+                    {
+                        PutReadyAura(p, kDispersion, kDispersionMs);
+                        m_rec.Note("his " + U(kDispersion) + " put on him: " + HolderOf(p, kDispersion));
+                    }
+                    return;
+                }
+                const std::vector<uint32> ticks = PeriodicAmounts(k, kRecoil, SPELL_AURA_PERIODIC_DAMAGE);
+                seen.reads["ticks"] = int64(ticks.size());
+                seen.reads["tick"] = ticks.empty() ? -1 : int64(ticks[0]);
+                m_rec.Note("his " + U(kRecoil) + " ticks in the step's windows: " + Shown(seen.reads["ticks"]) +
+                           ", the first " + Shown(seen.reads["tick"]));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                const int64 above = st.seen[kAbove].amount;
+                const int64 below = st.seen[kBelow].amount;
+                const int64 under = st.seen[kUnder].amount;
+                const int64 tickAbove = Kept(st, kAbove, "tick");
+                const int64 tickBelow = Kept(st, kBelow, "tick");
+                const int64 tickUnder = Kept(st, kUnder, "tick");
+                const int64 x = PerMille(below, above);
+                const int64 dispersion = DataValue(kDispersion, EFFECT_INDEX_0);
+                const int64 wantedUnder = under * (100 + dispersion) / 100;
+                bool crit = false;
+                for (uint32 k : { kAbove, kBelow, kUnder })
+                {
+                    crit = crit || st.seen[k].crit;
+                }
+                auto within = [](int64 a, int64 b) { return a >= b - 1 && a <= b + 1; };
+                const bool ok = Landed(st, kAbove) && Landed(st, kBelow) && Landed(st, kUnder) && !crit &&
+                                x >= kTimes * 1000 - 30 && x <= kTimes * 1000 + 30 && within(tickAbove, above) &&
+                                within(tickBelow, below) && dispersion < 0 && tickUnder >= 0 &&
+                                within(tickUnder, wantedUnder);
+                const std::string value =
+                    "above=" + Shown(above) + ",below=" + Shown(below) + ",x=" + Shown(x) + ",ticks=" + Shown(tickAbove) +
+                    "/" + Shown(tickBelow) + "/" + Shown(tickUnder) + ",under=" + Shown(PerMille(tickUnder, under));
+                return value + (ok ? "(OK: " : "(BUG: ") + "the hit below 25% is " + U(uint32(kTimes)) +
+                       " times the hit above (x " + U(uint32(kTimes * 1000)) + " within 30), each recoil tick is its hit" +
+                       ", and under Dispersion (" + Shown(dispersion) + "%) the tick is " + Shown(wantedUnder) +
+                       " within 1; the hits " + (Landed(st, kAbove) && Landed(st, kBelow) && Landed(st, kUnder)
+                                                      ? "landed" : "did not all land") + (crit ? ", one crit" : ", none crit") + ")";
+            }
+
+        private:
+            static constexpr uint32 kDispersion = 47585;
+            static constexpr int32 kDispersionMs = 6000;
+            static constexpr uint32 kAbovePercent = 26;
+            static constexpr uint32 kBelowPercent = 24;
+            static constexpr uint32 kSetupMs = 600;
+            static constexpr int64 kTimes = 3;
+            static constexpr uint32 kAbove = 1;
+            static constexpr uint32 kBelow = 3;
+            static constexpr uint32 kUnder = 5;
+            static constexpr size_t kSteps = 6;
+        };
     }
 
     void RegisterPriestShadowWordDeathScenarios(Runner& r)
     {
         r.Register(new PriestShadowWordDeath());
         r.Register(new PriestMasochism());
+        r.Register(new PriestShadowWordDeathEdges());
     }
 }

@@ -24,6 +24,7 @@
  */
 
 #include "StagedCasterScenario.h"
+#include "scenarios/priest/PriestScenarioHelpers.h"
 
 #include <algorithm>
 #include <map>
@@ -37,10 +38,14 @@
  * (77489) on the unit healed, his heal mastery's percent of the heal over six ticks; a heal on a unit that holds his
  * Echo adds what its ticks still due heal and spreads the sum over seven ticks at the old phase; the ticks keep their
  * amount under a healing-taken aura and never crit; a heal over time's tick and a critical heal's whole amount.
+ * Also order 1452: two priests' Echoes and Renews on one target; order 1455: Echo of Light beside the five other
+ * auras of its icon.
  */
 
 namespace Harness
 {
+    using namespace PriestScenarios;
+
     namespace
     {
         /**
@@ -584,10 +589,297 @@ namespace Harness
                 return ticks;
             }
         };
+
+        /**
+         * S1452 `priest-two-casters`: two Holy priests' Echoes of Light on one target, and a second caster's Renew
+         * beside the first's. Claim (#890's close comment, #874's follow-ups): each Holy priest's Echo of Light heal over
+         * time (77489) on a unit is his own, and so is each priest's Renew, as 4.3.4 keeps every caster's heal over time
+         * apart; the other caster's cast must not remove the first's. The server exempts three spells by id from the
+         * rule that a second caster's aura of a spell replaces the first's (`UnitAura.cpp:463`, StandsPerCaster: 47753,
+         * 77489 and 85421); Renew is not one of them. Staged: a level 85 human priest (the first caster) with no talents;
+         * the second caster a second harness player, a human priest taken to level 85 with that level's stats, kSideYards
+         * yards to his side, as 1230 stages its friend; the Camel ten yards in front of him, given his faction by call
+         * and set to half health. The casts are the casters' own, triggered: Echo of Light's heal is cast without the
+         * mastery's proc chain, since the stacking is the point. Steps, each a wait read right after it acts:
+         *  1. his Echo of Light heal (77489) and the second priest's cast at the Camel; both holders read;
+         *  2. his Renew (139) cast at the Camel and read; then the second priest's Renew cast and both read;
+         *  3. kLateMs later: both Renew holders read again.
+         *
+         * `twoCasters`: `echoes=<his holder held>/<the second priest's>,renew=<his holder after his cast>/<his after
+         * the second priest's cast>/<the second priest's after his own>,late=<his>/<the second's>`. OK when both Echo
+         * holders stand (1/1), his Renew stands after his cast and after the second priest's, and the second priest's
+         * stands (renew=1/1/1, late=1/1). The code answers renew=1/0/1 and late=0/1: the stacking check
+         * (`SpellMgr.cpp:2722`, the generic equal-icon rule, which has no answer for one spell against itself) and
+         * Unit::RemoveNoStackAurasDueToAuraHolder (`UnitAura.cpp:1065`) take the first caster's Renew off the Camel when
+         * the second's lands; the Echoes stand together. BUG expected on head and on master alike: this is #942's "two Holy
+         * priests" item, whose named live check is exactly this staging (#874 holds the earlier follow-up).
+         */
+        class PriestTwoCasters : public PriestScenarios::PriestAbsorbScenario
+        {
+        public:
+            PriestTwoCasters() : PriestAbsorbScenario("priest-two-casters", 1452, "twoCasters") {}
+
+        protected:
+            bool Heals() const override { return true; }
+
+            void AfterStage(Player& /*p*/) override
+            {
+                m_second = ObjectGuid();
+                const float y = P0.y + kSideYards;
+                Load(P0.x, y);
+                if (Player* ally = SpawnPlayer(P0.x, y, Ground(P0.x, y, P0.z), PlayerFacing(), CLASS_PRIEST))
+                {
+                    ally->SetLevel(kSecondLevel);
+                    ally->InitStatsForLevel(true);
+                    m_second = ally->GetObjectGuid();
+                }
+            }
+
+            std::vector<Step> Steps() const override { return { Wait(kStepMs), Wait(kStepMs), Wait(kLateMs) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 77489: 26 fields, fnv 6815d6b0
+{ 77489, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 8 }, { "eff0.EffectAuraPeriod", 1000 }, { "eff0.EffectBasePoints", 217 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 13 }, { "eff0.EffectSpellClassMask.Flags", 17592186044416 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 139: 26 fields, fnv 96b2b033
+{ 139, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 8 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1040590045 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+            {
+                if (atRead || k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                Player* second = sPlayerRegistry.Find(m_second);
+                if (!second || !target)
+                {
+                    m_rec.Note("the second priest or the Camel was not spawned");
+                    return;
+                }
+                if (k == 0)
+                {
+                    target->setFaction(p->getFaction());
+                    target->SetHealth(target->GetMaxHealth() / 2);
+                    p->CastSpell(target, kEcho, true);
+                    second->CastSpell(target, kEcho, true);
+                    reads["echoA"] = Held(target, kEcho, p);
+                    reads["echoB"] = Held(target, kEcho, second);
+                    m_rec.Note("the Camel's Echo holders: his " + Shown(reads["echoA"]) + ", the second priest's " + Shown(reads["echoB"]));
+                }
+                else if (k == 1)
+                {
+                    p->CastSpell(target, kRenew, true);
+                    reads["renewAfterA"] = Held(target, kRenew, p);
+                    second->CastSpell(target, kRenew, true);
+                    reads["renewA"] = Held(target, kRenew, p);
+                    reads["renewB"] = Held(target, kRenew, second);
+                    m_rec.Note("his Renew " + Shown(reads["renewAfterA"]) + " after his cast; after the second priest's " +
+                               "cast his " + Shown(reads["renewA"]) + ", the second priest's " + Shown(reads["renewB"]));
+                }
+                else
+                {
+                    reads["renewA"] = Held(target, kRenew, p);
+                    reads["renewB"] = Held(target, kRenew, second);
+                    m_rec.Note("later: his Renew " + Shown(reads["renewA"]) + ", the second priest's " + Shown(reads["renewB"]));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                const int64 echoA = Kept(st, 0, "echoA");
+                const int64 echoB = Kept(st, 0, "echoB");
+                const int64 afterA = Kept(st, 1, "renewAfterA");
+                const int64 renewA = Kept(st, 1, "renewA");
+                const int64 renewB = Kept(st, 1, "renewB");
+                const int64 lateA = Kept(st, 2, "renewA");
+                const int64 lateB = Kept(st, 2, "renewB");
+                const bool ok = !m_second.IsEmpty() && echoA == 1 && echoB == 1 && afterA == 1 && renewA == 1 &&
+                                renewB == 1 && lateA == 1 && lateB == 1;
+                const std::string value =
+                    "echoes=" + Shown(echoA) + "/" + Shown(echoB) + ",renew=" + Shown(afterA) + "/" + Shown(renewA) + "/" +
+                    Shown(renewB) + ",late=" + Shown(lateA) + "/" + Shown(lateB);
+                return value + (ok ? "(OK: " : "(BUG: ") + "wanted the second priest spawned, both Echo holders standing " +
+                       "(1/1), and each priest's Renew standing beside the other's after both casts " +
+                       "(renew=1/1/1, late=1/1))";
+            }
+
+        private:
+            static constexpr uint32 kEcho = 77489;
+            static constexpr uint32 kRenew = 139;
+            static constexpr uint32 kSecondLevel = 85;
+            static constexpr float kSideYards = 3.0f;
+            static constexpr uint32 kStepMs = 1000;
+            static constexpr uint32 kLateMs = 1000;
+            static constexpr size_t kSteps = 3;
+
+            ObjectGuid m_second;                ///< the second priest, spawned after the stage
+
+            /// 1 when `unit` holds `spell` cast by `caster`, else 0.
+            static int64 Held(Unit* unit, uint32 spell, Unit* caster)
+            {
+                return unit->GetSpellAuraHolder(spell, caster->GetObjectGuid()) ? 1 : 0;
+            }
+
+            /// `value` as text: unread for -2.
+            static std::string Shown(int64 value)
+            {
+                return value == -2 ? std::string("unread") : std::to_string(value);
+            }
+        };
+
+        /**
+         * S1455 `priest-icon-2821-stacking`: Echo of Light (77489, SpellIconID 2821) beside the five other auras of
+         * its icon that the Holy round left under the generic no-stack rule (#890's close comment, #892's icon 2821
+         * sweep): The Light of Dawn (53658), Star of Light (54739), Restore Soul (72595 and 73650) and Resurrection
+         * (81975). The question is whether each of them, on a unit that holds a priest's Echo, removes the Echo or is
+         * removed by it. For each X of the five, with 77489 and the five taken off the Camel before each order, the two
+         * are put on it as the GM aura command puts them (PutAura, the priest the caster): Echo then X, read; and X
+         * then Echo, read. The rule is also asked both ways (`SpellMgr::IsNoStackSpellDueToSpell(77489, X)` and
+         * `(X, 77489)`). Staged: a level 85 human priest with no talents; the Camel ten yards in front of him. One
+         * step, a wait, the whole run in its own read right after it acts.
+         *
+         * `echoIcon`: `<X>=<older held>/<newer held>|<older held>/<newer held>,...` for X in 53658, 54739, 72595,
+         * 73650, 81975 (the first pair with Echo the older, the second with X the older); then `rule=<count of X for
+         * which the rule answers true both ways>/5`. OK when every pair reads 0/1 (the newer holder removes the older,
+         * Unit::RemoveNoStackAurasDueToAuraHolder, `UnitAura.cpp:1065`) in both orders and the rule answers true for
+         * all five both ways (the generic equal-icon branch, `SpellMgr.cpp:2722`: the six share the icon, none carries
+         * a modifier aura, none is passive). The OK lines are this server's generic rule (a pin): retail's answer for
+         * these pairs is not provable here. Master reads the same.
+         */
+        class PriestEchoIconPartners : public StagedCasterScenario
+        {
+        public:
+            PriestEchoIconPartners() : StagedCasterScenario("priest-icon-2821-stacking", 1455, "echoIcon", CLASS_PRIEST) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return std::vector<std::pair<uint32, uint32> >();
+            }
+
+            std::vector<Step> Steps() const override { return { Wait(kStepMs) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 77489: 26 fields, fnv 6815d6b0
+{ 77489, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 8 }, { "eff0.EffectAuraPeriod", 1000 }, { "eff0.EffectBasePoints", 217 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 13 }, { "eff0.EffectSpellClassMask.Flags", 17592186044416 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 53658: 26 fields, fnv 0d0f7f9c
+{ 53658, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 54739: 26 fields, fnv ae4ba59a
+{ 54739, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 189 }, { "eff0.EffectBasePoints", 167 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1792 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 72595: 26 fields, fnv 60c5d2ea
+{ 72595, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 12 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 7 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 73650: 26 fields, fnv 5b1eff5d
+{ 73650, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 48 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 7 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 81975: 26 fields, fnv 29df0883
+{ 81975, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1084227584 }, { "eff0.EffectChainTargets", 1 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+            {
+                if (atRead || k != 0)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                int64 evicted = 0, rule = 0;
+                const std::vector<uint32> partners = Partners();
+                for (size_t i = 0; i < partners.size(); ++i)
+                {
+                    const uint32 other = partners[i];
+                    // Echo first, then the partner
+                    Clear(target);
+                    PutAura(target, kEcho, p);
+                    PutAura(target, other, p);
+                    const bool echoOlder = target->HasAura(kEcho);
+                    const bool otherNewer = target->HasAura(other);
+                    // the partner first, then Echo
+                    Clear(target);
+                    PutAura(target, other, p);
+                    PutAura(target, kEcho, p);
+                    const bool otherOlder = target->HasAura(other);
+                    const bool echoNewer = target->HasAura(kEcho);
+                    reads["pair" + U(uint32(i))] =
+                        (echoOlder ? 8 : 0) + (otherNewer ? 4 : 0) + (otherOlder ? 2 : 0) + (echoNewer ? 1 : 0);
+                    evicted += !echoOlder && otherNewer && !otherOlder && echoNewer ? 1 : 0;
+                    rule += sSpellMgr.IsNoStackSpellDueToSpell(kEcho, other) &&
+                            sSpellMgr.IsNoStackSpellDueToSpell(other, kEcho) ? 1 : 0;
+                }
+                Clear(target);
+                reads["evicted"] = evicted;
+                reads["rule"] = rule;
+                m_rec.Note("Echo of Light and each of the five put in both orders; the rule answers true both ways for " +
+                           std::to_string(rule));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                const int64 evicted = Kept(st, 0, "evicted");
+                const int64 rule = Kept(st, 0, "rule");
+                const bool ok = evicted == 5 && rule == 5;
+                const std::vector<uint32> partners = Partners();
+                std::string text;
+                for (size_t i = 0; i < partners.size(); ++i)
+                {
+                    const int64 bits = Kept(st, 0, ("pair" + U(uint32(i))).c_str());
+                    text += (text.empty() ? "" : ",") + U(partners[i]) + "=" + std::to_string((bits >> 3) & 1) + "/" +
+                            std::to_string((bits >> 2) & 1) + "|" + std::to_string((bits >> 1) & 1) + "/" +
+                            std::to_string(bits & 1);
+                }
+                return text + ",rule=" + std::to_string(rule) + "/5" + (ok ? "(OK: " : "(BUG: ") +
+                       "each of the five and Echo of Light read 0/1 in both orders, the newer holder removing the older, " +
+                       "and the generic equal-icon rule answers true both ways for all five: wanted evicted 5/5, rule " +
+                       "5/5, read " + std::to_string(evicted) + "/" + std::to_string(rule) + ")";
+            }
+
+        private:
+            /// The five other auras of icon 2821.
+            static std::vector<uint32> Partners() { return { 53658, 54739, 72595, 73650, 81975 }; }
+
+            /// Takes Echo of Light and the five off `target`.
+            static void Clear(Creature* target)
+            {
+                target->RemoveAurasDueToSpell(kEcho);
+                for (uint32 spell : Partners())
+                {
+                    target->RemoveAurasDueToSpell(spell);
+                }
+            }
+
+            static constexpr uint32 kEcho = 77489;
+            static constexpr uint32 kStepMs = 1000;
+            static constexpr size_t kSteps = 1;
+
+            static int64 Kept(St const& st, uint32 k, char const* name)
+            {
+                if (k >= st.seen.size())
+                {
+                    return -2;
+                }
+                std::map<std::string, int64>::const_iterator i = st.seen[k].reads.find(name);
+                return i == st.seen[k].reads.end() ? -2 : i->second;
+            }
+        };
     }
 
     void RegisterPriestEchoOfLightScenarios(Runner& r)
     {
         r.Register(new PriestEchoOfLight());
+        r.Register(new PriestTwoCasters());
+        r.Register(new PriestEchoIconPartners());
     }
 }
