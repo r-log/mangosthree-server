@@ -641,6 +641,11 @@ struct OnProcContext
     /// holds no such holder, when the aura's spell is not a single-target one (the old holder would stay), or when
     /// `to` refuses the new one. Its body sits in UnitAuraProcHandler.cpp.
     bool MoveAuraTo(Unit& to, Unit& auraCaster, uint32 charges);
+    /// The unit the unit that holds the aura has its single-target aura `spellId` on: the entry of its tracked
+    /// single-target list (Unit::GetTrackedAuraTargets) whose spell is `spellId`, its guid resolved on the map the
+    /// holder's unit is on; NULL when the list holds no such spell, when that unit is not found there (another map, or
+    /// no map) and when it is not alive. Its body sits in UnitAuraProcHandler.cpp.
+    Unit* TrackedSingleTarget(uint32 spellId) const;
     /// A unit at random of the group of the unit that holds the aura, or of its owner's when it is a pet: of the
     /// members and their pets, one that may take a jumping aura from it (GroupUnitMayTake) within `radius` yards of it;
     /// NULL when there is none, when there is no group, and when the unit is neither a player nor a pet. Its body sits

@@ -1837,66 +1837,6 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
             }
             break;
         }
-        case SPELLFAMILY_WARLOCK:
-        {
-            // Consume Shadows
-            if (auraSpellInfo->IsFitToFamilyMask(UI64LIT(0x0000000002000000)))
-            {
-                Aura* heal = triggeredByAura->GetHolder()->GetAuraByEffectIndex(EFFECT_INDEX_0);
-                if (!heal || heal->GetAuraTicks() > 1)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-            }
-            // Nether Protection
-            else if (auraSpellInfo->SpellIconID == 1985)
-            {
-                if (!procSpell)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                switch (GetFirstSchoolInMask(GetSpellSchoolMask(procSpell)))
-                {
-                    case SPELL_SCHOOL_HOLY:   trigger_spell_id = 54370; break;
-                    case SPELL_SCHOOL_FIRE:   trigger_spell_id = 54371; break;
-                    case SPELL_SCHOOL_NATURE: trigger_spell_id = 54375; break;
-                    case SPELL_SCHOOL_FROST:  trigger_spell_id = 54372; break;
-                    case SPELL_SCHOOL_SHADOW: trigger_spell_id = 54374; break;
-                    case SPELL_SCHOOL_ARCANE: trigger_spell_id = 54373; break;
-                    case SPELL_SCHOOL_NORMAL:               // ignore
-                    default:
-                        return SPELL_AURA_PROC_FAILED;
-                }
-            }
-            // Cheat Death
-            else if (auraSpellInfo->ID == 28845)
-            {
-                // When your health drops below 20% ....
-                int32 health20 = int32(GetMaxHealth()) / 5;
-                if (int32(GetHealth()) - int32(damage) >= health20 || int32(GetHealth()) < health20)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-            }
-            // Decimation
-            else if (auraSpellInfo->ID == 63156 || auraSpellInfo->ID == 63158)
-            {
-                // Looking for dummy effect
-                Aura* aur = GetAura(auraSpellInfo->ID, EFFECT_INDEX_1);
-                if (!aur)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                // If target's health is not below equal certain value (35%) not proc
-                if (!pVictim->GetMaxHealth() || int32(pVictim->GetHealth() * 100 / pVictim->GetMaxHealth()) > aur->GetModifier()->m_amount)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-            }
-            break;
-        }
         case SPELLFAMILY_PRIEST:
         {
             // Greater Heal Refund (Avatar Raiment set)
@@ -3207,6 +3147,26 @@ bool OnProcContext::MoveAuraTo(Unit& to, Unit& auraCaster, uint32 charges)
         moved->SetState(SPELLAURAHOLDER_STATE_READY);
     }
     return added;
+}
+
+Unit* OnProcContext::TrackedSingleTarget(uint32 spellId) const
+{
+    Unit::TrackedAuraTargetMap const& tracked = caster.GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
+    for (Unit::TrackedAuraTargetMap::const_iterator i = tracked.begin(); i != tracked.end(); ++i)
+    {
+        if (!i->first || i->first->ID != spellId)
+        {
+            continue;
+        }
+        // a unit in no world has no map to look on; the target is looked for on the map the holder's unit is on
+        if (!caster.IsInWorld())
+        {
+            return NULL;
+        }
+        Unit* const unit = caster.GetMap()->GetUnit(i->second);
+        return unit && unit->IsAlive() ? unit : NULL;
+    }
+    return NULL;
 }
 
 Unit* OnProcContext::RandomGroupUnitNear(float radius) const
