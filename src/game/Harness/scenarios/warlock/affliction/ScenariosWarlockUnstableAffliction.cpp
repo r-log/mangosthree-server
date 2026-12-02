@@ -32,7 +32,7 @@
 
 /**
  * @file ScenariosWarlockUnstableAffliction.cpp
- * @brief Unstable Affliction's scenario: the backlash of a dispelled Unstable Affliction (30108). Orders 1326, 1426 (Glyph of Unstable Affliction) and 1439 (one Unstable Affliction or Immolate per warlock).
+ * @brief Unstable Affliction's scenario: the backlash of a dispelled Unstable Affliction (30108). Orders 1326, 1426 (Glyph of Unstable Affliction) and 1439 (one Unstable Affliction or Immolate per warlock) and 1491 (its cast and ticks under haste).
  */
 
 namespace Harness
@@ -455,6 +455,154 @@ namespace Harness
             static constexpr uint32 kEnd = 3;
             static constexpr size_t kSteps = 4;
         };
+
+        /**
+         * S1491 `warlock-unstable-affliction-haste`: Unstable Affliction's (30108) cast and its damage over time under haste. The
+         * spell has a cast of 1,500 ms, a periodic effect (effect 1) of 3,000 ms, a duration of 15,000 ms, Attr5 0x2000 (haste
+         * affects the periodic effect) and no Attr8 0x20000, so that the hasted period is the plain one over the haste factor and
+         * the duration is rounded to whole periods (`SpellRules.cpp` HastedDuration, as 1372 reads it for Drain Soul;
+         * `spell_info.py 30108`). A level 85 human warlock (3000 spell power, Precision, no crit, no talent) casts it at the
+         * Camel six yards ahead three times: plain; after 866 haste rating put on him by call as an item's is (`ApplyHasteRating`:
+         * 866 / 128.05716 rating a percent at level 85 is 6.763 percent); after the 866 taken off and 2178 put on as one source
+         * (17.008 percent: the engine compounds separate rating sources, 866 then 1312 more read 17.70 percent on the box). His mana
+         * is set to its maximum and the Camel's health to its maximum before each cast; the holder is taken off before the next.
+         * Each cast is two steps, a wait of 4 s whose act is the cast (which holds the cast and the first flight) and a wait of
+         * 14 s whose act is the read of the holder (past its application, before its end), so a cast lasts 18 s in all, which holds
+         * every tick (the last at the duration's end), and the ticks of a cast are counted over both steps' windows:
+         *  1. 0.3 s: UA plain;              2. 4.3 s: the holder read;
+         *  3. 18.3 s: 866 rating, UA;       4. 22.3 s: the holder read;
+         *  5. 36.3 s: 2178 rating, UA;      6. 40.3 s: the holder read;     7. 54.3 s: the step marks the end.
+         *
+         * `uahaste`: `uahaste=haste=<his haste in hundredths of a percent at the three casts>,cast=<the cast time of the SMSG_SPELL_
+         * START at the three casts, ms>,period=<the periodic aura's period at the three, ms>,whole=<the holder's maximum duration at
+         * the three, ms>,ticks=<the periodic logs of each cast>`. OK at `haste=0/676x/1700x,cast=<c>/<c/1.0676>/<c/1.1701>,
+         * period=3000/2810/2564,whole=15000/14050/15384,ticks=5/5/6` (the claim of issue #925 To prove 2: "UA's cast and ticks under
+         * haste (14,050 ms = 5 x 2,810)"): the two hasted hastes within 3 hundredths of a percent of 676 and 1700 (the rating
+         * rounds), each hasted cast within 1 ms of the plain cast over the measured haste factor, each period within 1 ms of 3000
+         * over it, the duration exactly the ticks times the period (15000 / 2810 = 5.34 rounds to 5, 15000 / 2564 = 5.85 to 6, so
+         * 14,050 and 15,384), and as many periodic logs. Units: haste in hundredths of a percent, times in milliseconds. A
+         * duration that stays 15,000 under haste (the hasted period's ticks shorter than the whole) or a cast that does not shorten
+         * is a BUG. The master reads the same pipeline: the line is the same on both trees.
+         */
+        class WarlockUnstableAfflictionHaste : public WarlockSpecProofScenario
+        {
+        public:
+            WarlockUnstableAfflictionHaste() : WarlockSpecProofScenario("warlock-unstable-affliction-haste", 1491, "uahaste") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kUa }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kCastMs), Wait(kReadMs), Wait(kCastMs), Wait(kReadMs), Wait(kCastMs), Wait(kReadMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return StagePrints({
+// 30108: 49 fields, fnv b5d76f6a
+{ 30108, { { "eff0.present", 1 }, { "eff0.Effect", 77 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 3 }, { "eff1.EffectAuraPeriod", 3000 }, { "eff1.EffectBasePoints", 110 }, { "eff1.EffectBonusCoefficient", 1045220557 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == kEnd)
+                {
+                    return;
+                }
+                if (k % 2 == 1)
+                {
+                    SpellAuraHolder* holder = camel->GetSpellAuraHolder(kUa, p->GetObjectGuid());
+                    Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_1) : NULL;
+                    reads["period"] = aura ? int64(aura->GetModifier()->periodictime) : -1;
+                    reads["whole"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
+                    m_rec.Note("Unstable Affliction's periodic aura on the Camel: period " + std::to_string(reads["period"]) + " ms, maximum duration " +
+                               std::to_string(reads["whole"]) + " ms (-1 for no holder)");
+                    return;
+                }
+                camel->RemoveAurasDueToSpell(kUa);
+                if (k == 2)
+                {
+                    ApplyHasteRating(p, kFirstRating);
+                }
+                else if (k == 4)
+                {
+                    // the 866 taken off and 2178 put on as one source: the engine applies each rating source as its own
+                    // multiplicative percent (Player::ApplyRatingMod, PlayerStats.cpp:370-374; Unit::ApplyCastTimePercentMod),
+                    // so 866 then 1312 more read 17.70 percent where one rating of 2178 reads 17.008 (box run lc2c-030)
+                    p->ApplyRatingMod(CR_HASTE_MELEE, kFirstRating, false);
+                    p->ApplyRatingMod(CR_HASTE_RANGED, kFirstRating, false);
+                    p->ApplyRatingMod(CR_HASTE_SPELL, kFirstRating, false);
+                    ApplyHasteRating(p, kTotalRating);
+                }
+                float const castHaste = p->GetFloatValue(UNIT_MOD_CAST_HASTE);
+                reads["haste"] = castHaste > 0.0f ? int64((1.0 / double(castHaste) - 1.0) * 10000.0 + 0.5) : -1;
+                m_rec.Note("his haste " + std::to_string(reads["haste"]) + " hundredths of a percent");
+                camel->SetHealth(camel->GetMaxHealth());
+                reads["cast"] = Cast(p, kUa, camel, k);
+                m_rec.Note("he casts Unstable Affliction: cast " + U(uint32(reads["cast"])));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                int64 haste[3], cast[3], period[3], whole[3], ticks[3];
+                bool ok = true;
+                for (uint32 i = 0; i < 3; ++i)
+                {
+                    haste[i] = Kept(st, 2 * i, "haste");
+                    cast[i] = int64(CastTime(2 * i));
+                    period[i] = Kept(st, 2 * i + 1, "period");
+                    whole[i] = Kept(st, 2 * i + 1, "whole");
+                    ticks[i] = int64(TickAmounts(2 * i, kUa).size() + TickAmounts(2 * i + 1, kUa).size());
+                    ok = ok && Kept(st, 2 * i, "cast") == int64(kUa) && cast[i] > 0 && period[i] > 0 && whole[i] > 0;
+                }
+                bool const wantTicks = ticks[0] == 5 && ticks[1] == 5 && ticks[2] == 6;
+                bool const hastes = haste[0] == 0 && Near(haste[1], 676, 3) && Near(haste[2], 1700, 3);
+                bool const casts = Near(cast[1], (cast[0] * 10000 + (10000 + haste[1]) / 2) / (10000 + haste[1]), 1) &&
+                                   Near(cast[2], (cast[0] * 10000 + (10000 + haste[2]) / 2) / (10000 + haste[2]), 1);
+                bool const periods = period[0] == 3000 && Near(period[1], (3000 * 10000 + (10000 + haste[1]) / 2) / (10000 + haste[1]), 1) &&
+                                     Near(period[2], (3000 * 10000 + (10000 + haste[2]) / 2) / (10000 + haste[2]), 1);
+                bool const wholes = whole[0] == 15000 && whole[1] == period[1] * 5 && whole[2] == period[2] * 6;
+                ok = ok && wantTicks && hastes && casts && periods && wholes;
+                std::string const value = "uahaste=haste=" + std::to_string(haste[0]) + "/" + std::to_string(haste[1]) + "/" + std::to_string(haste[2]) +
+                                          ",cast=" + std::to_string(cast[0]) + "/" + std::to_string(cast[1]) + "/" + std::to_string(cast[2]) +
+                                          ",period=" + std::to_string(period[0]) + "/" + std::to_string(period[1]) + "/" + std::to_string(period[2]) +
+                                          ",whole=" + std::to_string(whole[0]) + "/" + std::to_string(whole[1]) + "/" + std::to_string(whole[2]) +
+                                          ",ticks=" + std::to_string(ticks[0]) + "/" + std::to_string(ticks[1]) + "/" + std::to_string(ticks[2]);
+                std::string const detail =
+                    "Unstable Affliction (" + U(kUa) + ") casts and ticks faster under haste and its duration is whole periods: 5 ticks of 2810 ms (14,050 ms) at 6.76 percent, "
+                    "6 of 2564 ms at 17 percent";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static bool Near(int64 got, int64 want, int64 slack) { return got >= want - slack && got <= want + slack; }
+
+            static constexpr uint32 kUa = 30108;
+            static constexpr int32 kFirstRating = 866;          ///< 866 / 128.05716 = 6.763 percent at level 85
+            static constexpr int32 kTotalRating = 2178;         ///< one source: 2178 / 128.05716 = 17.008 percent
+            static constexpr uint32 kCastMs = 4000;
+            static constexpr uint32 kReadMs = 14000;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr uint32 kEnd = 6;
+            static constexpr size_t kSteps = 7;
+        };
     }
 
     void RegisterWarlockUnstableAfflictionScenarios(Runner& r)
@@ -462,5 +610,6 @@ namespace Harness
         r.Register(new WarlockUaBacklash());
         r.Register(new WarlockGlyphOfUnstableAffliction());
         r.Register(new WarlockUnstableAfflictionImmolate());
+        r.Register(new WarlockUnstableAfflictionHaste());
     }
 }
