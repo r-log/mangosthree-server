@@ -24,7 +24,7 @@
  */
 
 #include "StagedWarlockScenario.h"
-#include "scenarios/warlock/WarlockScenarioHelpers.h"
+#include "scenarios/warlock/WarlockSpecProofHelpers.h"
 
 #include <map>
 #include <string>
@@ -32,7 +32,7 @@
 
 /**
  * @file ScenariosWarlockHaunt.cpp
- * @brief Haunt's scenario: Haunt (48181) cast at the Camel, and the heal it gives back. Order 1325.
+ * @brief Haunt's scenario: Haunt (48181) cast at the Camel, and the heal it gives back. Orders 1325, 1425 (Glyph of Haunt) and 1438 (its spell power share).
  */
 
 namespace Harness
@@ -261,10 +261,225 @@ namespace Harness
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }
         };
+        /**
+         * S1425 `warlock-glyph-of-haunt`: Glyph of Haunt (63302: ADD_FLAT_MODIFIER of 3 on the third effect, misc 23, class mask
+         * [0, 262144, 0], which names Haunt; `spell_info.py 63302 48181`: Haunt's third effect, MOD_DAMAGE_FROM_CASTER, holds 20
+         * points: the damage over time of the caster's Shadow effects +20 percent) put on a level 85 human warlock by call
+         * with him as its caster (lesson 22), who casts Haunt (48181) at the Camel six yards ahead, first with no glyph and then
+         * with it. His mana is set to its maximum and the Camel's health to its maximum before each cast (Haunt's cooldown of
+         * 8 s taken off by call before the second). Steps, each a wait whose act is named:
+         *  1. at 0.3 s: Haunt; the step lasts 4.5 s (a cast of 1.5 s and more at level 85, the flight, the margin);
+         *  2. at 4.8 s: the third effect's amount of his Haunt on the Camel read, Haunt taken off the Camel, the glyph put on
+         *     him, then Haunt again; 4.5 s;
+         *  3. at 9.3 s: the amount read again; the step marks the end.
+         * Taking Haunt off the Camel is a default-mode removal, so HauntRemoved (haunt/Haunt.cpp:67-86) casts the soul's heal
+         * (48210) at him: his healing is declared (`Heals()`), as 1325 declares it.
+         *
+         * `glyphhaunt`: `glyphhaunt=amount=<points with no glyph>/<with it>`. OK at `amount=20/23`: the client's 20 and the
+         * glyph's 3 more (issue #925's claim: "the bonus damage granted by your Haunt spell is increased by an additional
+         * 3 percent"). Unit: percent of the damage over time. The master reads the same modifier on the same aura:
+         * the line is the same on both trees.
+         */
+        class WarlockGlyphOfHaunt : public WarlockSpecProofScenario
+        {
+        public:
+            WarlockGlyphOfHaunt() : WarlockSpecProofScenario("warlock-glyph-of-haunt", 1425, "glyphhaunt") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kHaunt }; }
+            bool Heals() const override { return true; }    ///< removing Haunt from the Camel casts the soul's heal 48210 at him
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kRunMs), Wait(kRunMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return StagePrints({
+                    // 48181: 72 fields, fnv 4258b409
+                    { 48181, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 100 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 271 }, { "eff2.EffectBasePoints", 20 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectSpellClassMask.Flags", 1181116023818 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+                    // 63302: 26 fields, fnv 9b7aa16b
+                    { 63302, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 23 }, { "eff0.EffectSpellClassMask.Flags", 1125899906842624 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 48210: 26 fields, fnv 8eea3265
+                    { 48210, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k > 0)
+                {
+                    reads["amount"] = AmountOf(camel, kHaunt, p->GetObjectGuid(), EFFECT_INDEX_2);
+                    m_rec.Note("his Haunt on the Camel after cast " + U(k) + ": " + HolderOf(camel, kHaunt) + ", third effect amount " + std::to_string(reads["amount"]));
+                }
+                if (k == kEnd)
+                {
+                    return;
+                }
+                if (k == kWith)
+                {
+                    camel->RemoveAurasDueToSpell(kHaunt);
+                    p->RemoveSpellCooldown(kHaunt, true);
+                    PutAura(p, kGlyph, p);
+                    m_rec.Note("Haunt taken off the Camel, its cooldown taken off him; Glyph of Haunt (" + U(kGlyph) + ") put on him by call: " + HolderOf(p, kGlyph));
+                }
+                camel->SetHealth(camel->GetMaxHealth());
+                reads["cast"] = Cast(p, kHaunt, camel, k);
+                m_rec.Note("he casts Haunt: cast " + U(uint32(reads["cast"])));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                bool const cast = Kept(st, kPlain, "cast") == int64(kHaunt) && Kept(st, kWith, "cast") == int64(kHaunt);
+                int64 const plain = Kept(st, kWith, "amount"), with = Kept(st, kEnd, "amount");
+                bool const ok = cast && plain == 20 && with == 23;
+                std::string const value = "glyphhaunt=amount=" + std::to_string(plain) + "/" + std::to_string(with);
+                std::string const detail =
+                    "Haunt's (" + U(kHaunt) + ") third effect holds 20 percent and, with Glyph of Haunt (" + U(kGlyph) + "), 23";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kHaunt = 48181;
+            static constexpr uint32 kGlyph = 63302;
+            static constexpr uint32 kRunMs = 4500;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr uint32 kPlain = 0;
+            static constexpr uint32 kWith = 1;
+            static constexpr uint32 kEnd = 2;
+            static constexpr size_t kSteps = 3;
+        };
+
+        /**
+         * S1438 `warlock-haunt-spell-power-share`: Haunt's (48181) direct hit and the spell power it takes, by a level 85 human
+         * warlock (3000 spell power staged, no talent, Precision, no crit) at the Camel six yards ahead, cast twice, the second
+         * time with 3000 more spell power put on him by call (Player::ApplySpellPowerBonus, as 1436 puts it). His mana is set to
+         * its maximum and the Camel's health to its maximum before each cast; Haunt is taken off the Camel and its cooldown off
+         * him before the second. Steps, each a wait whose act is named:
+         *  1. at 0.3 s: his shadow spell power read, Haunt; the step lasts 4.5 s (a cast of 1.5 s and more, the flight);
+         *  2. at 4.8 s: Haunt off the Camel, 3000 spell power put on him, the power read, Haunt again; 4.5 s;
+         *  3. at 9.3 s: the step marks the end.
+         * Taking Haunt off the Camel heals him (HauntRemoved casts 48210 at him), so his healing is declared (`Heals()`).
+         *
+         * `hauntshare`: `hauntshare=hit=<damage of the first>/<of the second>,power=<his spell power at the casts>,share=<the
+         * rise of the hit over the rise of the power, in ten-thousandths>`. OK when each step holds one hit log that nothing
+         * absorbed or resisted and the share lies in 6871 to 7071 ten-thousandths: Haunt's spell power share of 0.6971 (issue
+         * #925: "Haunt's spell power share: 0.6971 from the 4.3.3 tooltip, not measured; the world row stays"; the client's
+         * own EffectBonusCoefficient of Haunt's first effect is 0, SpellEffect row 40331, so the 4.3.3 tooltip is the only
+         * source and the world row is what is read: a pin of the world row, `spell_bonus_data.sql:59`, 48181 at 0.6971; retail
+         * unknown, #925 Left: not measured), within 0.01 for the whole-number rounding of two hits. Units: the hit in
+         * points of damage, the power in points of spell power, the share in ten-thousandths of a point of damage per point
+         * of spell power. A share of 0 (the row missing) is a BUG against the claim. The master reads the same row: the line
+         * is the same on both trees.
+         */
+        class WarlockHauntSpellPowerShare : public WarlockSpecProofScenario
+        {
+        public:
+            WarlockHauntSpellPowerShare() : WarlockSpecProofScenario("warlock-haunt-spell-power-share", 1438, "hauntshare") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kHaunt }; }
+            bool Heals() const override { return true; }    ///< taking Haunt off the Camel casts the soul's heal 48210 at him
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kRunMs), Wait(kRunMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return StagePrints({
+// 48181: 72 fields, fnv 4258b409
+{ 48181, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 100 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 271 }, { "eff2.EffectBasePoints", 20 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectSpellClassMask.Flags", 1181116023818 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+// 48210: 26 fields, fnv 8eea3265
+{ 48210, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == kEnd)
+                {
+                    return;
+                }
+                if (k == 1)
+                {
+                    camel->RemoveAurasDueToSpell(kHaunt);
+                    p->RemoveSpellCooldown(kHaunt, true);
+                    p->ApplySpellPowerBonus(kMoreSpellPower, true);
+                    m_rec.Note("Haunt taken off the Camel, its cooldown off him; " + std::to_string(kMoreSpellPower) + " spell power put on him by call");
+                }
+                reads["power"] = p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
+                m_rec.Note("his shadow spell power " + std::to_string(reads["power"]));
+                camel->SetHealth(camel->GetMaxHealth());
+                reads["cast"] = Cast(p, kHaunt, camel, k);
+                m_rec.Note("he casts Haunt: cast " + U(uint32(reads["cast"])));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                std::vector<HitLog> const first = HitLogs(0, kHaunt);
+                std::vector<HitLog> const second = HitLogs(1, kHaunt);
+                bool const logged = first.size() == 1 && second.size() == 1 && first[0].absorb + first[0].resist + second[0].absorb + second[0].resist == 0 &&
+                                    first[0].crit == 0 && second[0].crit == 0;
+                int64 const a = logged ? int64(first[0].damage) : 0;
+                int64 const b = logged ? int64(second[0].damage) : 0;
+                int64 const power = Kept(st, 1, "power") - Kept(st, 0, "power");
+                int64 const share = power > 0 ? ((b - a) * 10000 + power / 2) / power : 0;
+                bool const ok = Kept(st, 0, "cast") == int64(kHaunt) && Kept(st, 1, "cast") == int64(kHaunt) && logged && power == kMoreSpellPower &&
+                                share >= 6871 && share <= 7071;
+                std::string const value = "hauntshare=hit=" + std::to_string(a) + "/" + std::to_string(b) + ",power=" + std::to_string(Kept(st, 0, "power")) + "/" +
+                                          std::to_string(Kept(st, 1, "power")) + ",share=" + std::to_string(share);
+                std::string const detail =
+                    "Haunt's (" + U(kHaunt) + ") hit grows 0.6971 points of damage for each point of spell power (6871 to 7071 ten-thousandths)";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kHaunt = 48181;
+            static constexpr int32 kMoreSpellPower = 3000;
+            static constexpr uint32 kRunMs = 4500;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr uint32 kEnd = 2;
+            static constexpr size_t kSteps = 3;
+        };
     }
 
     void RegisterWarlockHauntScenarios(Runner& r)
     {
         r.Register(new WarlockHauntHeal());
+        r.Register(new WarlockGlyphOfHaunt());
+        r.Register(new WarlockHauntSpellPowerShare());
     }
 }

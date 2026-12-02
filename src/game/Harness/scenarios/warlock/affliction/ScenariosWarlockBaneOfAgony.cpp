@@ -24,7 +24,7 @@
  */
 
 #include "StagedWarlockScenario.h"
-#include "scenarios/warlock/WarlockScenarioHelpers.h"
+#include "scenarios/warlock/WarlockSpecProofHelpers.h"
 
 #include <map>
 #include <string>
@@ -33,7 +33,7 @@
 /**
  * @file ScenariosWarlockBaneOfAgony.cpp
  * @brief Bane of Agony's scenario: its ramp, cast twice at the Camel, the second time with Glyph of Bane of Agony.
- * Order 1311.
+ * Orders 1311 and 1424 (Doom and Gloom's crit modifiers).
  */
 
 namespace Harness
@@ -200,10 +200,97 @@ namespace Harness
             static constexpr size_t kGlyphTicks = 14;           ///< 28 s every 2 s
             static constexpr size_t kMiddleTick = 4;            ///< tick 5, by index
         };
+        /**
+         * S1424 `warlock-doom-and-gloom`: Doom and Gloom (18827 rank 1, 18829 rank 2: ADD_FLAT_MODIFIER of 4 and 8 on the critical
+         * strike chance, misc 7, class mask [1024, 2, 0], which names Bane of Agony (980, mask [1024, 0, 0]) and Bane of Doom
+         * (603, mask [0, 2, 0]); `spell_info.py 18827 18829 980 603`), put on a level 85 human warlock by call with him as the
+         * aura's caster (lesson 22; not taught), the percentage points his spell modifiers add to the critical strike chance
+         * of Bane of Agony and of Bane of Doom read through SpellModMgr::ApplySpellMod, the call the engine's own crit step
+         * makes. No cast (the issue's claim is "Bane of Agony ticks crit, 15 of 81"). Steps, each a wait whose act is named:
+         *  1. at 0.3 s: the modifiers read with no talent;
+         *  2. at 0.8 s: rank 1 put on him, the modifiers read;
+         *  3. at 1.3 s: rank 1 taken off, rank 2 put on him, the modifiers read.
+         *
+         * `doomgloom`: `doomgloom=none=<Agony>/<Doom>,rank1=<Agony>/<Doom>,rank2=<Agony>/<Doom>`, each the points of crit chance
+         * added (percentage points, whole numbers). OK at `none=0/0,rank1=4/4,rank2=8/8`: the data's 4 and 8 on both banes. The
+         * master reads the same modifier rows: the line is the same on both trees.
+         */
+        class WarlockDoomAndGloom : public WarlockSpecProofScenario
+        {
+        public:
+            WarlockDoomAndGloom() : WarlockSpecProofScenario("warlock-doom-and-gloom", 1424, "doomgloom") {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kWaitMs), Wait(kWaitMs), Wait(kWaitMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return StagePrints({
+                    // 18827: 26 fields, fnv 13bba1d2
+                    { 18827, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.EffectSpellClassMask.Flags", 8589935616 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 18829: 26 fields, fnv af9ffd16
+                    { 18829, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.EffectSpellClassMask.Flags", 8589935616 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == 1)
+                {
+                    PutAura(p, kRank1, p);
+                }
+                else if (k == 2)
+                {
+                    p->RemoveAurasDueToSpell(kRank1);
+                    PutAura(p, kRank2, p);
+                }
+                reads["agony"] = ModifiedBy(p, kAgony, SPELLMOD_CRITICAL_CHANCE, 0.0f);
+                reads["doom"] = ModifiedBy(p, kDoom, SPELLMOD_CRITICAL_CHANCE, 0.0f);
+                m_rec.Note("the crit chance his modifiers add to Bane of Agony " + std::to_string(reads["agony"]) + " and to Bane of Doom " + std::to_string(reads["doom"]) +
+                           " (rank 1 held " + std::to_string(Holds(p, kRank1)) + ", rank 2 held " + std::to_string(Holds(p, kRank2)) + ")");
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                auto pair = [&st](uint32 k) { return std::to_string(Kept(st, k, "agony")) + "/" + std::to_string(Kept(st, k, "doom")); };
+                bool const ok = pair(0) == "0/0" && pair(1) == "4/4" && pair(2) == "8/8";
+                std::string const value = "doomgloom=none=" + pair(0) + ",rank1=" + pair(1) + ",rank2=" + pair(2);
+                std::string const detail =
+                    "Doom and Gloom (" + U(kRank1) + ", " + U(kRank2) + ") adds 4 and 8 points of critical strike chance to Bane of Agony (" + U(kAgony) + ") and Bane of Doom (" + U(kDoom) + ")";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kRank1 = 18827;
+            static constexpr uint32 kRank2 = 18829;
+            static constexpr uint32 kAgony = 980;
+            static constexpr uint32 kDoom = 603;
+            static constexpr uint32 kWaitMs = 500;
+            static constexpr size_t kSteps = 3;
+        };
     }
 
     void RegisterWarlockBaneOfAgonyScenarios(Runner& r)
     {
         r.Register(new WarlockBaneOfAgony());
+        r.Register(new WarlockDoomAndGloom());
     }
 }

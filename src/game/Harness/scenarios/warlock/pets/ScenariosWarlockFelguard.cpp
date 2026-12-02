@@ -24,6 +24,7 @@
  */
 
 #include "StagedWarlockScenario.h"
+#include "scenarios/warlock/WarlockSpecProofHelpers.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -34,7 +35,7 @@
 
 /**
  * @file ScenariosWarlockFelguard.cpp
- * @brief The Felguard's scenarios, orders 1342 and 1343: one Legion Strike at one Camel, with the attack power share it
+ * @brief The Felguard's scenarios, orders 1342, 1343, 1430 (Glyph of Felguard), 1431 (Axe Toss and Pursuit), 1461 (Dark Arts on Legion Strike) and 1464 (Felstorm lets no other ability through); 1342 and 1343 are one Legion Strike at one Camel, with the attack power share it
  * adds to the Felguard's weapon damage, and one at three Camels within its six yards, whose added part is divided among
  * them while its weapon damage lands whole on each. The file includes no class header and calls no leaf of the class
  * files, so it builds on master too: the attack power shares (0.264 and 0.231) and the six yards are typed below, each
@@ -337,6 +338,18 @@ namespace Harness
             /// cast made, lesson 13) is kept under `cast`.
             void StrikeAt(Player* p, Pet* pet, Creature* aimed, uint32 step, std::map<std::string, int64>& reads)
             {
+                // Legion Strike's own cooldown (6 s from the first cast) still runs at the second strike of 1430 and 1461
+                // (SPELL_FAILED_NOT_READY, 69, in the box run): taken off by call, as the Improved Freeze scenario does for
+                // Freeze, so that the cast reaches the claim. A strike never made before holds none: no note, no change.
+                if (pet->HasSpellCooldown(kLegionStrike))
+                {
+                    pet->m_CreatureSpellCooldowns.erase(kLegionStrike);
+                    if (SpellEntry const* strikeInfo = sSpellStore.LookupEntry(kLegionStrike))
+                    {
+                        pet->m_CreatureCategoryCooldowns.erase(strikeInfo->GetCategory());
+                    }
+                    m_rec.Note("the Felguard's cooldown of " + U(kLegionStrike) + " taken off by call");
+                }
                 reads["cast"] = int64(PetCastAsHandler(p, pet, kLegionStrike, aimed, uint8(step + 1)));
                 m_rec.Note("the Felguard strikes: the pet cast handler answers " + std::to_string(reads["cast"]));
             }
@@ -657,11 +670,527 @@ namespace Harness
         private:
             static constexpr float kAcross = 3.0f;             ///< B and C stand this many yards either side of A, across the line from the warlock
         };
+        /**
+         * S1430 `warlock-glyph-of-felguard`: Glyph of Felguard (56246: ADD_PCT_MODIFIER of 5 on the damage, misc 0, class mask
+         * [0, 0, 67108864], which names Legion Strike's second effect; `spell_info.py 56246 30213`) put by call on the warlock of
+         * the base above (the glyph's aura 56246 on him, him as its caster; lesson 22) whose Felguard (SummonDemon) strikes the
+         * Camel twice with Legion Strike (30213) through the pet cast handler, with no glyph and then with it. The weapon damage
+         * the roll is made of is pinned: the Felguard's UNIT_FIELD_MINDAMAGE and MAXDAMAGE are both set to the maximum by call
+         * right before each strike (after the glyph is put on, which updates the pet), so that the two hits differ by the glyph
+         * alone; the Camel is stunned for each strike as 1342 does and the Felguard holds Precision and Denounce. Steps, each a
+         * wait whose act is named:
+         *  1. at 0.3 s: the Felguard summoned; the step lasts 2.5 s;
+         *  2. at 2.8 s: the strike made ready, the weapon pinned, Legion Strike; 3.0 s;
+         *  3. at 5.8 s: the glyph put on him, the strike made ready, the weapon pinned, Legion Strike; 3.0 s;
+         *  4. at 8.8 s: the Felguard ended.
+         *
+         * `felguardglyph`: `felguardglyph=hit=<the first hit>/<the second>,ratio=<the second over the first, in thousandths>`.
+         * OK when each step has one damage log of 30213 about the Camel and no crit, both casts answered 255 and the ratio is
+         * from 1045 to 1055: the glyph makes Legion Strike deal 5 percent more (issue #913's claim: "Glyph of Felguard"; the
+         * client's text: "Increases the damage done by your Felguard's Legion Strike by 5%"), the rest of the hit equal. Units:
+         * points of damage, thousandths. If the engine ignores the glyph the ratio is 1000: BUG.
+         */
+        class WarlockGlyphOfFelguard : public WarlockFelguardScenario
+        {
+        public:
+            WarlockGlyphOfFelguard() : WarlockFelguardScenario("warlock-glyph-of-felguard", 1430, "felguardglyph") {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kSummonMs), Wait(kStrikeMs), Wait(kStrikeMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = WarlockFelguardScenario::Prints();
+                std::vector<SpellPrint> const more = {
+                    // 56246: 26 fields, fnv 44408279
+                    { 56246, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags2", 67108864 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+                prints.insert(prints.end(), more.begin(), more.end());
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kGlyphSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == kSummon)
+                {
+                    SummonStep(p, reads);
+                    return;
+                }
+                if (k == kEnd)
+                {
+                    EndSummonedDemon(p);
+                    m_rec.Note("the Felguard ended");
+                    return;
+                }
+                if (k == kSecond)
+                {
+                    PutAura(p, kGlyph, p);
+                    reads["glyph"] = Holds(p, kGlyph);
+                    m_rec.Note("Glyph of Felguard (" + U(kGlyph) + ") put on him by call: " + HolderOf(p, kGlyph));
+                }
+                StrikeReads strike;
+                Pet* pet = ReadyStrike(p, camel, std::vector<Creature*>(1, camel), strike, reads);
+                if (!pet)
+                {
+                    return;
+                }
+                float const pinned = pet->GetFloatValue(UNIT_FIELD_MAXDAMAGE);
+                pet->SetFloatValue(UNIT_FIELD_MINDAMAGE, pinned);
+                pet->SetFloatValue(UNIT_FIELD_MAXDAMAGE, pinned);
+                reads["camel"] = int64(RawOf(camel));
+                m_rec.Note("the Felguard's weapon damage pinned to " + std::to_string(int64(pinned)) + " by call");
+                StrikeAt(p, pet, camel, k, reads);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kGlyphSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kGlyphSteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kGlyphSteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1;
+                }
+                ran = ran && Kept(st, kFirst, "cast") == int64(SPELL_CAST_OK) && Kept(st, kSecond, "cast") == int64(SPELL_CAST_OK) && Kept(st, kSecond, "glyph") == 1;
+                std::vector<DamageLine> const first = DamageLogs(kFirst, kLegionStrike);
+                std::vector<DamageLine> const second = DamageLogs(kSecond, kLegionStrike);
+                bool const one = first.size() == 1 && second.size() == 1 && !first[0].crit && !second[0].crit &&
+                                 first[0].target == uint64(Kept(st, kFirst, "camel")) && second[0].target == uint64(Kept(st, kSecond, "camel"));
+                int64 const a = one ? int64(first[0].Whole()) : -1;
+                int64 const b = one ? int64(second[0].Whole()) : -1;
+                int64 const ratio = a > 0 ? (b * 1000 + a / 2) / a : 0;
+                bool const ok = ran && one && a > 0 && ratio >= 1045 && ratio <= 1055;
+                std::string const value = "felguardglyph=hit=" + (one ? std::to_string(a) : std::string("none")) + "/" + (one ? std::to_string(b) : std::string("none")) +
+                                          ",ratio=" + std::to_string(ratio);
+                std::string const detail =
+                    "Glyph of Felguard (" + U(kGlyph) + ") makes Legion Strike's (" + U(kLegionStrike) + ") hit 5 percent larger with the weapon damage pinned equal";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kGlyph = 56246;
+            static constexpr uint32 kSummon = 0;
+            static constexpr uint32 kFirst = 1;
+            static constexpr uint32 kSecond = 2;
+            static constexpr uint32 kEnd = 3;
+            static constexpr size_t kGlyphSteps = 4;
+        };
+
+        /**
+         * S1431 `warlock-felguard-axe-toss-pursuit`: the Felguard's Axe Toss (89766: MOD_STUN for 4,000 ms; `spell_info.py
+         * 89766`) and Pursuit (30151: a charge, a weapon-damage trigger 30153 and MOD_INCREASE_SPEED of 30 on the Felguard for
+         * 6,000 ms) cast at the Camel through the pet cast handler by the Felguard of the base above (SummonDemon; it holds
+         * Precision by call), the Camel not otherwise stunned. Steps, each a wait whose act is named:
+         *  1. at 0.3 s: the Felguard summoned; the step lasts 2.5 s;
+         *  2. at 2.8 s: the Felguard set down two yards from the Camel and made to cast Axe Toss; the step lasts 1.0 s;
+         *  3. at 3.8 s: the Camel's stun read; the Felguard set down eighteen yards from the Camel and made to cast Pursuit;
+         *     the step lasts 1.5 s;
+         *  4. at 5.3 s: the Felguard's speed holder read; the step marks the end.
+         *  5. at 5.8 s: the Felguard ended.
+         *
+         * `felguardspecials`: `felguardspecials=axe=<cast>/<the stun's whole duration in ms>/<held>,pursuit=<cast>/<its speed
+         * amount>/<its whole duration in ms>`. OK at `axe=255/4000/1,pursuit=255/30/6000` (255 is SPELL_CAST_OK, lesson 13):
+         * the stun lasts 4 s (issue #932 "Axe Toss 4 s stun") and Pursuit's speed aura holds 30 percent for 6 s (the
+         * client's data; the issue lists Pursuit). The charge's displacement is not read. The master reads the same pet spells:
+         * the line is the same on both trees.
+         */
+        class WarlockFelguardAxeTossPursuit : public WarlockFelguardScenario
+        {
+        public:
+            WarlockFelguardAxeTossPursuit() : WarlockFelguardScenario("warlock-felguard-axe-toss-pursuit", 1431, "felguardspecials") {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kSummonMs), Wait(kTossMs), Wait(kPursuitMs), Wait(kReadMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = WarlockFelguardScenario::Prints();
+                std::vector<SpellPrint> const more = {
+                    // 89766: 26 fields, fnv 8e0a4500
+                    { 89766, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 12 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 12 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 30151: 72 fields, fnv f3765307
+                    { 30151, { { "eff0.present", 1 }, { "eff0.Effect", 96 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 30153 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 31 }, { "eff2.EffectBasePoints", 30 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+                    // 30153: 26 fields, fnv 394c6047
+                    { 30153, { { "eff0.present", 1 }, { "eff0.Effect", 58 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+                prints.insert(prints.end(), more.begin(), more.end());
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSpecialSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == kSummon)
+                {
+                    SummonStep(p, reads);
+                    return;
+                }
+                if (k == kEnd)
+                {
+                    EndSummonedDemon(p);
+                    m_rec.Note("the Felguard ended");
+                    return;
+                }
+                Pet* pet = p->GetPet();
+                if (k == kRead)
+                {
+                    SpellAuraHolder* holder = pet ? pet->GetSpellAuraHolder(kPursuit) : NULL;
+                    Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_2) : NULL;
+                    reads["speed"] = aura ? int64(aura->GetModifier()->m_amount) : -1;
+                    reads["whole"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
+                    m_rec.Note("the Felguard's Pursuit aura: amount " + std::to_string(reads["speed"]) + ", whole duration " + std::to_string(reads["whole"]) + " ms");
+                    return;
+                }
+                if (!pet || !camel)
+                {
+                    m_rec.Note("he has no Felguard, or no Camel; nothing is cast");
+                    return;
+                }
+                if (k == kPursuitStep)
+                {
+                    SpellAuraHolder* stun = camel->GetSpellAuraHolder(kAxeToss);
+                    reads["stun"] = stun ? int64(stun->GetAuraMaxDuration()) : -1;
+                    reads["held"] = stun ? 1 : 0;
+                    m_rec.Note("the Camel's Axe Toss stun: whole duration " + std::to_string(reads["stun"]) + " ms");
+                }
+                PutAura(pet, kPrecision);
+                pet->SetPower(POWER_MANA, pet->GetMaxPower(POWER_MANA));
+                float const away = k == kTossStep ? kBiteYards : kChargeYards;
+                float const x = camel->Where().X() - away;
+                float const y = camel->Where().Y();
+                pet->NearTeleportTo(x, y, Ground(x, y, camel->Where().Z()), 0.0f);
+                uint32 const spell = k == kTossStep ? kAxeToss : kPursuit;
+                reads["knows"] = pet->HasSpell(spell) ? 1 : 0;
+                reads["cast"] = int64(PetCastAsHandler(p, pet, spell, camel, uint8(k + 1)));
+                m_rec.Note("the Felguard knows " + U(spell) + ": " + std::to_string(reads["knows"]) + "; it casts it at the Camel: the pet cast handler answers " + std::to_string(reads["cast"]));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSpecialSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSpecialSteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kSpecialSteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1;
+                }
+                std::string const value = "felguardspecials=axe=" + std::to_string(Kept(st, kTossStep, "cast")) + "/" + std::to_string(Kept(st, kPursuitStep, "stun")) + "/" +
+                                          std::to_string(Kept(st, kPursuitStep, "held")) + ",pursuit=" + std::to_string(Kept(st, kPursuitStep, "cast")) + "/" +
+                                          std::to_string(Kept(st, kRead, "speed")) + "/" + std::to_string(Kept(st, kRead, "whole"));
+                bool const ok = ran && Kept(st, kTossStep, "knows") == 1 && Kept(st, kPursuitStep, "knows") == 1 && Kept(st, kTossStep, "cast") == int64(SPELL_CAST_OK) &&
+                                Kept(st, kPursuitStep, "stun") == 4000 && Kept(st, kPursuitStep, "held") == 1 && Kept(st, kPursuitStep, "cast") == int64(SPELL_CAST_OK) &&
+                                Kept(st, kRead, "speed") == 30 && Kept(st, kRead, "whole") == 6000;
+                std::string const detail =
+                    "the Felguard's Axe Toss (" + U(kAxeToss) + ") stuns the Camel for 4000 ms and its Pursuit (" + U(kPursuit) + ") puts 30 percent speed on it for 6000 ms";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kAxeToss = 89766;
+            static constexpr uint32 kPursuit = 30151;
+            static constexpr float kChargeYards = 18.0f;   ///< Pursuit's range is 8 to 25 yards (range index 95) between the bodies' edges (CombatDistanceBetween): 12 read 130, TOO_CLOSE
+            static constexpr uint32 kTossMs = 1000;
+            static constexpr uint32 kPursuitMs = 1500;
+            static constexpr uint32 kReadMs = 500;
+            static constexpr uint32 kSummon = 0;
+            static constexpr uint32 kTossStep = 1;
+            static constexpr uint32 kPursuitStep = 2;
+            static constexpr uint32 kRead = 3;
+            static constexpr uint32 kEnd = 4;
+            static constexpr size_t kSpecialSteps = 5;
+        };
+
+        /**
+         * S1461 `warlock-dark-arts-legion-strike`: Dark Arts rank 3 (85284: its second effect is ADD_PCT_MODIFIER of 15 on the
+         * damage, misc 0, class mask [0, 0, 67108864], the mask of Glyph of Felguard's modifier, which names Legion Strike's
+         * second effect; `spell_info.py 85284 30213`; issue #932: "Legion Strike ... +15% at rank 3") put by call on the warlock
+         * of the base above (the aura 85284 on him, him as its caster; lesson 22) whose Felguard (SummonDemon) strikes the Camel
+         * twice with Legion Strike (30213) through the pet cast handler, with no Dark Arts and then with it, as 1430 does with the
+         * glyph: the Felguard's weapon damage pinned to its maximum by call before each strike, the Camel stunned, Precision and
+         * Denounce on the Felguard. Lesson 5: the bonus is the pet's own, so before each strike the Felguard's own damage bonus of
+         * a base of 1000 for Legion Strike (Unit::SpellDamageBonusDone of the Felguard at the Camel, which takes the owner's
+         * modifiers through the spell-modifier owner) is read as well as the hit. Steps, each a wait whose act is named:
+         *  1. at 0.3 s: the Felguard summoned; the step lasts 2.5 s;
+         *  2. at 2.8 s: the strike made ready, the weapon pinned, the bonus read, Legion Strike; 3.0 s;
+         *  3. at 5.8 s: Dark Arts put on him, the strike made ready, the weapon pinned, the bonus read, Legion Strike; 3.0 s;
+         *  4. at 8.8 s: the Felguard ended.
+         *
+         * `darkartsstrike`: `darkartsstrike=hit=<the first hit>/<the second>,ratio=<the second over the first, in thousandths>,
+         * done=<the bonus of 1000 without>/<with>`. OK when each step has one damage log of 30213 about the Camel and no crit,
+         * both casts answered 255, the hit ratio lies in 1140 to 1160 thousandths and the pet's own bonus rises by the same ratio
+         * (the second over the first of the two bonuses within 1140 to 1160): Dark Arts makes Legion Strike deal 15 percent
+         * more. Units: points of damage, thousandths. A ratio of 1000 is the BUG (the modifier does not reach the Felguard).
+         */
+        class WarlockDarkArtsLegionStrike : public WarlockFelguardScenario
+        {
+        public:
+            WarlockDarkArtsLegionStrike() : WarlockFelguardScenario("warlock-dark-arts-legion-strike", 1461, "darkartsstrike") {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kSummonMs), Wait(kStrikeMs), Wait(kStrikeMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = WarlockFelguardScenario::Prints();
+                std::vector<SpellPrint> const more = {
+// 85284: 72 fields, fnv 6855e4da
+{ 85284, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", -750 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 4096 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBasePoints", 15 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags2", 67108864 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 108 }, { "eff2.EffectBasePoints", 15 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectSpellClassMask.Flags", 18014398509481984 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+                };
+                prints.insert(prints.end(), more.begin(), more.end());
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kDarkSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == kSummon)
+                {
+                    SummonStep(p, reads);
+                    return;
+                }
+                if (k == kEnd)
+                {
+                    EndSummonedDemon(p);
+                    m_rec.Note("the Felguard ended");
+                    return;
+                }
+                if (k == kSecond)
+                {
+                    PutAura(p, kDarkArts, p);
+                    reads["aura"] = Holds(p, kDarkArts);
+                    m_rec.Note("Dark Arts rank 3 (" + U(kDarkArts) + ") put on him by call: " + HolderOf(p, kDarkArts));
+                }
+                StrikeReads strike;
+                Pet* pet = ReadyStrike(p, camel, std::vector<Creature*>(1, camel), strike, reads);
+                if (!pet)
+                {
+                    return;
+                }
+                float const pinned = pet->GetFloatValue(UNIT_FIELD_MAXDAMAGE);
+                pet->SetFloatValue(UNIT_FIELD_MINDAMAGE, pinned);
+                pet->SetFloatValue(UNIT_FIELD_MAXDAMAGE, pinned);
+                SpellEntry const* info = sSpellStore.LookupEntry(kLegionStrike);
+                reads["done"] = info ? int64(pet->SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
+                reads["camel"] = int64(RawOf(camel));
+                m_rec.Note("the Felguard's weapon damage pinned to " + std::to_string(int64(pinned)) + " by call; its own damage bonus of 1000 for Legion Strike: " +
+                           std::to_string(reads["done"]));
+                StrikeAt(p, pet, camel, k, reads);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kDarkSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kDarkSteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kDarkSteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1;
+                }
+                ran = ran && Kept(st, kFirst, "cast") == int64(SPELL_CAST_OK) && Kept(st, kSecond, "cast") == int64(SPELL_CAST_OK) && Kept(st, kSecond, "aura") == 1;
+                std::vector<DamageLine> const first = DamageLogs(kFirst, kLegionStrike);
+                std::vector<DamageLine> const second = DamageLogs(kSecond, kLegionStrike);
+                bool const one = first.size() == 1 && second.size() == 1 && !first[0].crit && !second[0].crit &&
+                                 first[0].target == uint64(Kept(st, kFirst, "camel")) && second[0].target == uint64(Kept(st, kSecond, "camel"));
+                int64 const a = one ? int64(first[0].Whole()) : -1;
+                int64 const b = one ? int64(second[0].Whole()) : -1;
+                int64 const ratio = a > 0 ? (b * 1000 + a / 2) / a : 0;
+                int64 const doneA = Kept(st, kFirst, "done"), doneB = Kept(st, kSecond, "done");
+                int64 const doneRatio = doneA > 0 ? (doneB * 1000 + doneA / 2) / doneA : 0;
+                bool const ok = ran && one && a > 0 && ratio >= 1140 && ratio <= 1160 && doneRatio >= 1140 && doneRatio <= 1160;
+                std::string const value = "darkartsstrike=hit=" + (one ? std::to_string(a) : std::string("none")) + "/" + (one ? std::to_string(b) : std::string("none")) +
+                                          ",ratio=" + std::to_string(ratio) + ",done=" + std::to_string(doneA) + "/" + std::to_string(doneB);
+                std::string const detail =
+                    "Dark Arts rank 3 (" + U(kDarkArts) + ") makes Legion Strike's (" + U(kLegionStrike) + ") hit and the Felguard's own damage bonus 15 percent larger (1140 to 1160 thousandths)";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kDarkArts = 85284;
+            static constexpr uint32 kSummon = 0;
+            static constexpr uint32 kFirst = 1;
+            static constexpr uint32 kSecond = 2;
+            static constexpr uint32 kEnd = 3;
+            static constexpr size_t kDarkSteps = 4;
+        };
+
+        /**
+         * S1464 `warlock-felstorm-only`: Felstorm's "no other abilities" aura (89751: its second effect is ALLOW_ONLY_ABILITY, aura
+         * 263, with a class mask of its own, `spell_info.py 89751`; issue #932, L16: the Felguard may use no other ability while it
+         * whirls; Spell::CheckCasterAuras, SpellChecks.cpp:2094-2105, refuses a spell the aura's mask does not name with
+         * SPELL_FAILED_CASTER_AURASTATE) put by call on the Felguard of the base above (SummonDemon; Precision by call), the Camel
+         * not otherwise stunned. Steps, each a wait whose act is named:
+         *  1. at 0.3 s: the Felguard summoned; the step lasts 2.5 s;
+         *  2. at 2.8 s: the control: the Felguard set down two yards from the Camel and made to cast Axe Toss (89766; no global
+         *     cooldown, so a second spell may follow at once); the step lasts 1.0 s;
+         *  3. at 3.8 s: Felstorm put on the Felguard by call (its holder read), then the Felguard made to cast Legion Strike (30213,
+         *     never cast before, so no cooldown comes before the aura's check); the step lasts 1.0 s;
+         *  4. at 4.8 s: the Felguard ended.
+         *
+         * `felstormonly`: `felstormonly=control=<the pet cast handler's answer to Axe Toss>,held=<1 when the Felguard holds 89751>/
+         * <the aura type of its second effect>,locked=<the answer to Legion Strike under Felstorm>`. OK at `control=255,held=1/263,
+         * locked=23` (255 is SPELL_CAST_OK, 23 SPELL_FAILED_CASTER_AURASTATE): the ability outside Felstorm's mask is refused
+         * while it runs. An answer of 255 under Felstorm is the BUG (the aura does not limit the pet's casts). The master reads the
+         * same engine: the line is the same on both trees.
+         */
+        class WarlockFelstormOnly : public WarlockFelguardScenario
+        {
+        public:
+            WarlockFelstormOnly() : WarlockFelguardScenario("warlock-felstorm-only", 1464, "felstormonly") {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kSummonMs), Wait(kCastMs), Wait(kCastMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = WarlockFelguardScenario::Prints();
+                std::vector<SpellPrint> const more = {
+                    // 89766: 26 fields, fnv 8e0a4500
+                    { 89766, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 12 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 12 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+                prints.insert(prints.end(), more.begin(), more.end());
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kOnlySteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == kSummon)
+                {
+                    SummonStep(p, reads);
+                    return;
+                }
+                if (k == kEnd)
+                {
+                    EndSummonedDemon(p);
+                    m_rec.Note("the Felguard ended");
+                    return;
+                }
+                Pet* pet = p->GetPet();
+                if (!pet || !camel)
+                {
+                    m_rec.Note("he has no Felguard, or no Camel; nothing is cast");
+                    return;
+                }
+                PutAura(pet, kPrecision);
+                pet->SetPower(POWER_MANA, pet->GetMaxPower(POWER_MANA));
+                float const x = camel->Where().X() - kBiteYards;
+                float const y = camel->Where().Y();
+                pet->NearTeleportTo(x, y, Ground(x, y, camel->Where().Z()), 0.0f);
+                if (k == kLocked)
+                {
+                    PutAura(pet, kFelstorm, pet);
+                    SpellAuraHolder* holder = pet->GetSpellAuraHolder(kFelstorm);
+                    Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_1) : NULL;
+                    reads["held"] = holder ? 1 : 0;
+                    reads["type"] = aura ? int64(aura->GetModifier()->m_auraname) : -1;
+                    m_rec.Note("Felstorm (" + U(kFelstorm) + ") put on the Felguard by call: " + (holder ? "held" : "not held") + ", its second effect's aura type " +
+                               std::to_string(reads["type"]));
+                }
+                uint32 const spell = k == kControl ? kAxeToss : kLegionStrike;
+                reads["knows"] = pet->HasSpell(spell) ? 1 : 0;
+                reads["cast"] = int64(PetCastAsHandler(p, pet, spell, camel, uint8(k + 1)));
+                m_rec.Note("the Felguard knows " + U(spell) + ": " + std::to_string(reads["knows"]) + "; it casts it at the Camel: the pet cast handler answers " + std::to_string(reads["cast"]));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kOnlySteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kOnlySteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kOnlySteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1;
+                }
+                std::string const value = "felstormonly=control=" + std::to_string(Kept(st, kControl, "cast")) + ",held=" + std::to_string(Kept(st, kLocked, "held")) + "/" +
+                                          std::to_string(Kept(st, kLocked, "type")) + ",locked=" + std::to_string(Kept(st, kLocked, "cast"));
+                bool const ok = ran && Kept(st, kControl, "knows") == 1 && Kept(st, kLocked, "knows") == 1 && Kept(st, kControl, "cast") == int64(SPELL_CAST_OK) &&
+                                Kept(st, kLocked, "held") == 1 && Kept(st, kLocked, "type") == int64(SPELL_AURA_ALLOW_ONLY_ABILITY) &&
+                                Kept(st, kLocked, "cast") == int64(SPELL_FAILED_CASTER_AURASTATE);
+                std::string const detail =
+                    "while Felstorm (" + U(kFelstorm) + ") runs the Felguard may cast no ability its aura's mask does not name: Legion Strike (" + U(kLegionStrike) +
+                    ") is refused with SPELL_FAILED_CASTER_AURASTATE, where Axe Toss (" + U(kAxeToss) + ") was cast before it";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kAxeToss = 89766;
+            static constexpr uint32 kCastMs = 1000;
+            static constexpr uint32 kSummon = 0;
+            static constexpr uint32 kControl = 1;
+            static constexpr uint32 kLocked = 2;
+            static constexpr uint32 kEnd = 3;
+            static constexpr size_t kOnlySteps = 4;
+        };
     }
 
     void RegisterWarlockFelguardScenarios(Runner& r)
     {
         r.Register(new WarlockLegionStrikeOne());
         r.Register(new WarlockLegionStrikePack());
+        r.Register(new WarlockGlyphOfFelguard());
+        r.Register(new WarlockFelguardAxeTossPursuit());
+        r.Register(new WarlockDarkArtsLegionStrike());
+        r.Register(new WarlockFelstormOnly());
     }
 }

@@ -25,7 +25,7 @@
 
 #include "StagedWarlockScenario.h"
 #include "Group.h"
-#include "scenarios/warlock/WarlockScenarioHelpers.h"
+#include "scenarios/warlock/WarlockSpecProofHelpers.h"
 
 #include <map>
 #include <memory>
@@ -35,7 +35,7 @@
 /**
  * @file ScenariosWarlockDemonicPact.cpp
  * @brief Demonic Pact's scenario: the talent (47236) and the aura (53646) it gives every demon of the warlock, for a
- * friend in his group. Order 1352.
+ * friend in his group. Orders 1352 and 1433 (the Pact beside Totemic Wrath and Flametongue).
  */
 
 namespace Harness
@@ -47,7 +47,7 @@ namespace Harness
         /**
          * S1352 `warlock-demonic-pact`: Demonic Pact (47236, put on him by call as a passive aura: a dummy aura whose pet
          * aura, 53646, the world's `spell_pet_auras` row of 22.16.027 gives every demon of his) with a level 85 human mage,
-         * the friend, 4 yards to his side and in his group (linked to an in-memory Group by Player::SetGroup), the Camel ten
+         * the friend, 4 yards to his side and in his group (linked to an in-memory Group by Player::SetGroup), the Camel six
          * yards ahead and Precision (13843, by call). The Voidwalker is made by its summon spell (the fixture's SummonDemon)
          * and given the pet aura as a demon is given it; 53646 is an area aura of its owner's raid (MOD_SPELL_POWER_PCT, 10, 100
          * yards). Steps, each a wait whose act is named:
@@ -57,8 +57,10 @@ namespace Harness
          *  3. at 4.8 s: who holds 53646 is read; he and the friend leave the group; the step lasts 1.0 s.
          *
          * `pact`: `pact=held=<1 when the Voidwalker held 53646>/<he>/<the friend>,friend=<the aura type of the friend's
-         * 53646>/<its amount>,after=<1 when the Voidwalker still held it>/<he>/<the friend>` (the demon read after it is
-         * gone: 0). OK at `held=1/1/1,friend=317/10,after=0/0/0` (the text: "your summoned demon grants the Demonic Pact
+         * 53646>/<its amount>,after=<1 when the Voidwalker still held it>/<he>/<the friend>,own=<his damage done percent of
+         * the talent's own effect>` (the demon read after it is gone: 0). OK at `held=1/1/1,friend=317/10,after=0/0/0,own=2`
+         * (own: the amount of 47236's own third effect on him, MOD_DAMAGE_PERCENT_DONE of misc 36, +2 percent; read at step 2.
+         * Not the sum of the type: Demonic Knowledge (84740, +15 on Fire and Shadow) is in that sum and made it 17) (the text: "your summoned demon grants the Demonic Pact
          * effect to all nearby friendly party and raid members. The Demonic Pact effect increases spell power by $53646s1%",
          * 10; the area aura of a pet reads its owner's group, and the holders of the owner and the friend end with the
          * demon). The master at the same world agrees: a proof line of the world's row.
@@ -135,6 +137,12 @@ namespace Harness
                 m_rec.Note("53646 held by the Voidwalker " + std::to_string(reads["onDemon"]) + ", by him " + std::to_string(reads["onHim"]) +
                            ", by the friend " + std::to_string(reads["onFriend"]) + "; the friend's aura type " + std::to_string(reads["friendType"]) +
                            ", amount " + std::to_string(reads["friendAmount"]));
+                // The talent's own third effect alone: the sum over every MOD_DAMAGE_PERCENT_DONE of misc 36 also holds Demonic
+                // Knowledge's (84740, +15 on Fire and Shadow, the Demonology passive), which read 17 in the box run.
+                Aura const* ownAura = p->GetAura(kDemonicPact, EFFECT_INDEX_2);
+                reads["own"] = ownAura && ownAura->GetModifier()->m_auraname == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE && ownAura->GetModifier()->m_miscvalue == int32(kOwnMask)
+                                   ? int64(ownAura->GetModifier()->m_amount) : -1;
+                m_rec.Note("his own damage done percent from the talent (47236's third effect, aura 79, misc 36): " + std::to_string(reads["own"]));
                 if (k == kDismiss)
                 {
                     EndSummonedDemon(p);
@@ -161,14 +169,15 @@ namespace Harness
                 std::string const value = "pact=held=" + std::to_string(Kept(st, kDismiss, "onDemon")) + "/" + std::to_string(Kept(st, kDismiss, "onHim")) + "/" +
                                           std::to_string(Kept(st, kDismiss, "onFriend")) + ",friend=" + std::to_string(Kept(st, kDismiss, "friendType")) + "/" +
                                           std::to_string(Kept(st, kDismiss, "friendAmount")) + ",after=" + std::to_string(Kept(st, kEnd, "onDemon")) + "/" +
-                                          std::to_string(Kept(st, kEnd, "onHim")) + "/" + std::to_string(Kept(st, kEnd, "onFriend"));
-                bool const ok = ran && Kept(st, kDismiss, "onDemon") == 1 && Kept(st, kDismiss, "onHim") == 1 && Kept(st, kDismiss, "onFriend") == 1 &&
+                                          std::to_string(Kept(st, kEnd, "onHim")) + "/" + std::to_string(Kept(st, kEnd, "onFriend")) + ",own=" +
+                                          std::to_string(Kept(st, kDismiss, "own"));
+                bool const ok = ran && Kept(st, kDismiss, "own") == kOwnPercent && Kept(st, kDismiss, "onDemon") == 1 && Kept(st, kDismiss, "onHim") == 1 && Kept(st, kDismiss, "onFriend") == 1 &&
                                 Kept(st, kDismiss, "friendType") == kAuraType && Kept(st, kDismiss, "friendAmount") == kPercent &&
                                 Kept(st, kEnd, "onDemon") == 0 && Kept(st, kEnd, "onHim") == 0 && Kept(st, kEnd, "onFriend") == 0;
                 std::string const detail =
                     "Demonic Pact (" + U(kDemonicPact) + ") gives the Voidwalker " + U(kDemonicPactAura) + " (the world's pet aura row), which the demon spreads "
                     "to his group as +10 percent spell power (aura type 317, the text \"your summoned demon grants the Demonic Pact effect to all nearby "
-                    "friendly party and raid members\"), and which leaves all three with the demon";
+                    "friendly party and raid members\"), and which leaves all three with the demon; the talent's own effect gives him 2 percent damage done";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -177,6 +186,8 @@ namespace Harness
             static constexpr uint32 kDemonicPactAura = 53646;
             static constexpr int64 kAuraType = 317;             ///< SPELL_AURA_MOD_SPELL_POWER_PCT: the aura of 53646's first effect
             static constexpr int64 kPercent = 10;               ///< its amount: the spell power the Demonic Pact effect gives (the text "increases spell power by $53646s1%")
+            static constexpr int64 kOwnPercent = 2;             ///< the talent's own effect (47236, MOD_DAMAGE_PERCENT_DONE, 2 points, misc 36): the damage done percent it gives him
+            static constexpr uint32 kOwnMask = 36;              ///< that effect's misc value (Fire and Shadow)
             static constexpr uint32 kFriendLevel = 85;
             static constexpr float kFriendSide = 4.0f;
             static constexpr uint32 kSummonMs = 3000;
@@ -209,10 +220,128 @@ namespace Harness
             ObjectGuid m_friend;
             std::unique_ptr<Group> m_group;     ///< the group he and the friend are linked to; never stored
         };
+        /**
+         * S1433 `warlock-demonic-pact-exclusive`: Demonic Pact's aura (53646: APPLY_AREA_AURA_RAID, MOD_SPELL_POWER_PCT of 10), the
+         * shaman's Totemic Wrath (77747: the same aura type, 10) and Flametongue Totem's (52109: 6, misc 126), put on one level 85
+         * human warlock by call (each as the GM aura command puts it, the warlock as caster; `spell_info.py 53646 77747 52109`)
+         * in turn and together, the total of SPELL_AURA_MOD_SPELL_POWER_PCT he holds read after each (an area aura of its
+         * caster lands on him at the aura's own update, so each read comes at the next step's act). Steps, each a wait of
+         * 1.5 s whose act is named:
+         *  1. the base read; Demonic Pact put on him;
+         *  2. Demonic Pact read; Totemic Wrath put on him;
+         *  3. both read; both taken off, Flametongue Totem put on him;
+         *  4. Flametongue read; Demonic Pact put on him;
+         *  5. Demonic Pact and Flametongue read; both taken off; the step marks the end.
+         *
+         * `pactexclusive`: `pactexclusive=base=<total>,pact=<total>,pact+wrath=<total>/<holders of 53646 and 77747>,flame=<total>,
+         * pact+flame=<total>/<holders of 53646 and 52109>,power=<his shadow spell power at the five reads>` (percent; the power
+         * in points). A PIN of the engine's values, not a claim: the three auras stand together (SpellMgr.cpp:1823-1827: 52109
+         * is passive and 53646 is not; SpellMgr.cpp:2745-2748: 77747 has no class options, so it stands beside 53646) and each
+         * aura 317 multiplies spell power (UnitSpellBonus.cpp:629-636). Retail's rule is unknown (#932 Left: "whether the
+         * engine keeps them exclusive is read on the live round first"). OK at `base=0,pact=10,pact+wrath=20/11,flame=6,
+         * pact+flame=16/11,power=<about 3000/3300/3630/3180/3498>`: each alone gives its own amount and together the amounts
+         * add (20, 16), both holders held; the power read is what the engine uses (each aura multiplies; the sum of
+         * amounts is not the effect). The master reads the same aura rules: the line is the same on both trees.
+         */
+        class WarlockDemonicPactExclusive : public WarlockSpecProofScenario
+        {
+        public:
+            WarlockDemonicPactExclusive() : WarlockSpecProofScenario("warlock-demonic-pact-exclusive", 1433, "pactexclusive") {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kWaitMs), Wait(kWaitMs), Wait(kWaitMs), Wait(kWaitMs), Wait(kWaitMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return StagePrints({
+                    // 53646: 49 fields, fnv fbce7724
+                    { 53646, { { "eff0.present", 1 }, { "eff0.Effect", 65 }, { "eff0.EffectAura", 317 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 12 }, { "eff0.EffectSpellClassMask.Flags", 67108864 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.EffectBasePoints", 20 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 77747: 26 fields, fnv 5a5a083f
+                    { 77747, { { "eff0.present", 1 }, { "eff0.Effect", 65 }, { "eff0.EffectAura", 317 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 12 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 52109: 26 fields, fnv 76cd4814
+                    { 52109, { { "eff0.present", 1 }, { "eff0.Effect", 65 }, { "eff0.EffectAura", 317 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 126 }, { "eff0.EffectRadiusIndex_0", 23 }, { "eff0.EffectRadiusIndex_1", 23 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                reads["total"] = int64(p->GetTotalAuraModifier(AuraType(kSpellPowerPct)));
+                reads["power"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
+                reads["pact"] = Holds(p, kPact);
+                reads["wrath"] = Holds(p, kWrath);
+                reads["flame"] = Holds(p, kFlame);
+                m_rec.Note("his spell power percent total " + std::to_string(reads["total"]) + "; holds Demonic Pact " + std::to_string(reads["pact"]) + ", Totemic Wrath " +
+                           std::to_string(reads["wrath"]) + ", Flametongue " + std::to_string(reads["flame"]));
+                if (k == 0 || k == 3)
+                {
+                    PutAura(p, kPact, p);
+                }
+                else if (k == 1)
+                {
+                    PutAura(p, kWrath, p);
+                }
+                else if (k == 2)
+                {
+                    p->RemoveAurasDueToSpell(kPact);
+                    p->RemoveAurasDueToSpell(kWrath);
+                    PutAura(p, kFlame, p);
+                }
+                else
+                {
+                    p->RemoveAurasDueToSpell(kPact);
+                    p->RemoveAurasDueToSpell(kFlame);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                // The step after a put reads it: base at step 1's act (before the first put lands the read is step 0's own), so
+                // the reads are: base = step 0, pact = step 1, pact+wrath = step 2, flame = step 3, pact+flame = step 4.
+                int64 const base = Kept(st, 0, "total"), pact = Kept(st, 1, "total"), both = Kept(st, 2, "total"), flame = Kept(st, 3, "total"), flames = Kept(st, 4, "total");
+                std::string const bothHeld = std::to_string(Kept(st, 2, "pact")) + std::to_string(Kept(st, 2, "wrath"));
+                std::string const flamesHeld = std::to_string(Kept(st, 4, "pact")) + std::to_string(Kept(st, 4, "flame"));
+                bool const ok = base == 0 && pact == 10 && both == 20 && flame == 6 && flames == 16 && bothHeld == "11" && flamesHeld == "11";
+                std::string const value = "pactexclusive=base=" + std::to_string(base) + ",pact=" + std::to_string(pact) + ",pact+wrath=" + std::to_string(both) + "/" + bothHeld +
+                                          ",flame=" + std::to_string(flame) + ",pact+flame=" + std::to_string(flames) + "/" + flamesHeld +
+                                          ",power=" + std::to_string(Kept(st, 0, "power")) + "/" + std::to_string(Kept(st, 1, "power")) + "/" + std::to_string(Kept(st, 2, "power")) + "/" +
+                                          std::to_string(Kept(st, 3, "power")) + "/" + std::to_string(Kept(st, 4, "power"));
+                std::string const detail =
+                    "Demonic Pact (" + U(kPact) + ") gives 10 percent spell power and, beside Totemic Wrath (" + U(kWrath) + ") or Flametongue Totem (" + U(kFlame) +
+                    "), the amounts add (a pin of the engine: the three stand together, SpellMgr.cpp:1823 and :2745, and each multiplies spell power, UnitSpellBonus.cpp:630; retail's rule is unknown, #932 Left: read on the live round)";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kPact = 53646;
+            static constexpr uint32 kWrath = 77747;
+            static constexpr uint32 kSpellPowerPct = 317;       ///< SPELL_AURA_MOD_SPELL_POWER_PCT, the aura type of the three auras' first effect
+            static constexpr uint32 kFlame = 52109;
+            static constexpr uint32 kWaitMs = 1500;
+            static constexpr size_t kSteps = 5;
+        };
     }
 
     void RegisterWarlockDemonicPactScenarios(Runner& r)
     {
         r.Register(new WarlockDemonicPact());
+        r.Register(new WarlockDemonicPactExclusive());
     }
 }

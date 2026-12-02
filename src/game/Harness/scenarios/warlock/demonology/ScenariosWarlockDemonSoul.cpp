@@ -26,6 +26,7 @@
 #include "StagedWarlockScenario.h"
 #include "scenarios/warlock/WarlockScenarioHelpers.h"
 
+#include <cmath>
 #include <map>
 #include <string>
 #include <vector>
@@ -33,7 +34,7 @@
 /**
  * @file ScenariosWarlockDemonSoul.cpp
  * @brief Demon Soul's scenarios: Demon Soul (77801) with a Felhunter and then an Imp out, and with a Voidwalker out,
- * whose power (79464) redirects the warlock's threat. Orders 1318 and 1351.
+ * whose power (79464) redirects the warlock's threat. Orders 1318, 1351 and 1463 (the Doomguard's Doom Bolt under Demon Soul: Imp).
  */
 
 namespace Harness
@@ -349,11 +350,200 @@ namespace Harness
             static constexpr uint32 kEnd = 3;
             static constexpr size_t kSteps = 4;
         };
+
+        /**
+         * S1463 `warlock-doom-bolt-demon-soul`: Doom Bolt (85692) untouched by Demon Soul: Imp (79459: ADD_FLAT_MODIFIER of 30 on
+         * the critical chance, misc 7, class mask [261, 131264, 0], the cast-time Destruction spells; `spell_info.py 79459
+         * 85692`: Doom Bolt's class mask is empty; issue #932, To prove 4 and #960: "Doom Bolt untouched by Demon Soul: Imp (a
+         * guardian has no spell modifiers; the 4.3.4 data gives Doom Bolt an empty class mask)"). A level 85 human warlock with
+         * no talent, Summon Doomguard (18540) and Bane of Doom (603) learned and Precision by call, as 1323 stages him, who
+         * summons the Doomguard (creature 11859) as the cast handler takes the cast, with his Bane of Doom on the Camel. The
+         * Doomguard's own damage bonus of 1000 for Doom Bolt at the Camel (Unit::SpellDamageBonusDone of the guardian; a
+         * guardian takes its owner's spell modifiers through the spell-modifier owner, as 1378 reads the Imp) and the critical
+         * chance his modifiers give Doom Bolt are read with no Demon Soul and with Demon Soul: Imp put on him by call (him as its
+         * caster, lesson 22). The control is Shadow Bolt (686, whose class mask the aura names): his modifiers must give it
+         * the 30 points while Doom Bolt gets none, or the aura did not stand. Steps, each a wait whose act is named:
+         *  1. at 0.3 s: Bane of Doom at the Camel, Summon Doomguard (a guardian is there at the next step);   the step lasts 2 s;
+         *  2. at 2.3 s: the Doomguard counted, the reads with no Demon Soul, the aura put on him, the reads again; the step lasts
+         *     0.5 s;
+         *  3. at 2.8 s: the Doomguards ended; the step marks the end.
+         *
+         * `doomboltsoul`: `doomboltsoul=count=<Doomguards>,done=<the bonus of 1000 without>/<with>,crit=<Doom Bolt's critical
+         * points without>/<with>,control=<Shadow Bolt's critical points without>/<with>`. OK at `count=1,done=<d>/<d>,crit=0/0,
+         * control=0/30`: Doom Bolt reads the same with and without Demon Soul: Imp (equal bonuses, no critical points) while the
+         * aura gives the control its 30; a third read with Demon Soul taken off and Metamorphosis (47241: form 22, MOD_DAMAGE_PERCENT_DONE
+         * of 20 on him) put on him by call gives `meta=<the bonus of 1000>/<the critical points>`, OK at `meta=<d>/0` with the bonus equal to
+         * the first read (the Doomguard is untouched by his Metamorphosis, L16 of issue #932). The critical points are read through the Doomguard's own modifier owner (`guard->GetSpellMods()`:
+         * its owner's for a Pet-class guardian, none otherwise, which reads -1: BUG), not through his. `done` is a print, not a proof:
+         * Demon Soul: Imp holds no damage modifier, so the bonus is equal with or without it whatever the engine does. Units: points
+         * of damage for the bonus of 1000 and percentage points for the critical chance. The master reads the same rows: the line is the same on both trees.
+         */
+        class WarlockDoomBoltDemonSoul : public WarlockGuardiansScenario
+        {
+        public:
+            WarlockDoomBoltDemonSoul() : WarlockGuardiansScenario("warlock-doom-bolt-demon-soul", 1463, "doomboltsoul") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kSummonDoomguard, kBaneOfDoom }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kSummonMs), Wait(kReadMs), Wait(kEndMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 18540: 26 fields, fnv 813665b7
+{ 18540, { { "eff0.present", 1 }, { "eff0.Effect", 64 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 8 }, { "eff0.EffectTriggerSpell", 60478 }, { "eff0.ImplicitTarget_0", 47 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 60478: 26 fields, fnv c963618d
+{ 60478, { { "eff0.present", 1 }, { "eff0.Effect", 28 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 11859 }, { "eff0.EffectMiscValue_1", 61 }, { "eff0.ImplicitTarget_0", 18 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 603: 49 fields, fnv 410f86f8
+{ 603, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 15000 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1063339950 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.EffectBasePoints", 20 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 17941: 26 fields, fnv c414789c
+{ 17941, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", -100 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 13843: 49 fields, fnv c66a1548
+{ 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 85692: 26 fields, fnv ef715569
+{ 85692, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1067748164 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 47241: 72 fields, fnv 7283bd5c
+{ 47241, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 36 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 22 }, { "eff0.EffectSpellClassMask.Flags", 67108864 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 142 }, { "eff1.EffectBasePoints", 600 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 1 }, { "eff1.EffectSpellClassMask.Flags", 70368744177664 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 79 }, { "eff2.EffectBasePoints", 20 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 79459: 26 fields, fnv 16a36c1f
+{ 79459, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.EffectSpellClassMask.Flags", 563774587142405 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 686: 26 fields, fnv 6ec63164
+{ 686, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1061226021 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void AfterStage(Player& p) override
+            {
+                PutAura(&p, kPrecision);
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == 0)
+                {
+                    if (!camel)
+                    {
+                        m_rec.Note("the Camel is not staged");
+                        return;
+                    }
+                    p->CastSpell(camel, kBaneOfDoom, true);
+                    reads["doom"] = camel->GetSpellAuraHolder(kBaneOfDoom, p->GetObjectGuid()) ? 1 : 0;
+                    p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                    reads["cast"] = int64(CastAsHandler(p, kSummonDoomguard, p, uint8(k + 1)));
+                    m_rec.Note(std::string("his Bane of Doom on the Camel: ") + (reads["doom"] ? "held" : "not held") + "; Summon Doomguard cast " + U(uint32(reads["cast"])));
+                    return;
+                }
+                if (k == 2)
+                {
+                    EndGuardians(p, kDoomguardEntry);
+                    m_rec.Note("the Doomguards ended");
+                    return;
+                }
+                std::vector<Creature*> const guards = Alive(p, kDoomguardEntry);
+                reads["count"] = int64(guards.size());
+                Creature* guard = guards.empty() ? NULL : guards[0];
+                for (uint32 pass = 0; pass < 3; ++pass)
+                {
+                    if (pass == 1)
+                    {
+                        PutAura(p, kDemonSoulImp, p);
+                        reads["aura"] = Holds(p, kDemonSoulImp);
+                        m_rec.Note("Demon Soul: Imp (" + U(kDemonSoulImp) + ") put on him by call: " + HolderOf(p, kDemonSoulImp));
+                    }
+                    else if (pass == 2)
+                    {
+                        p->RemoveAurasDueToSpell(kDemonSoulImp);
+                        PutAura(p, kMetamorphosis, p);
+                        reads["form"] = p->GetShapeshiftForm();
+                        m_rec.Note("Demon Soul taken off, Metamorphosis (" + U(kMetamorphosis) + ") put on him by call: " + HolderOf(p, kMetamorphosis) + ", his form " +
+                                   std::to_string(reads["form"]));
+                    }
+                    SpellEntry const* info = sSpellStore.LookupEntry(kDoomBolt);
+                    std::string const tag = pass == 2 ? "meta" : (pass ? "with" : "without");
+                    reads[tag + ".done"] = guard && info && camel ? int64(guard->SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
+                    reads[tag + ".crit"] = CriticalPoints(guard, kDoomBolt);
+                    reads[tag + ".control"] = CriticalPoints(guard, kShadowBolt);
+                    m_rec.Note("Doom Bolt " + tag + " Demon Soul: the Doomguard's bonus of 1000 " + std::to_string(reads[tag + ".done"]) + ", his critical points for Doom Bolt " +
+                               std::to_string(reads[tag + ".crit"]) + ", for Shadow Bolt " + std::to_string(reads[tag + ".control"]));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1;
+                }
+                int64 const without = Kept(st, 1, "without.done"), with = Kept(st, 1, "with.done");
+                int64 const meta = Kept(st, 1, "meta.done");
+                bool const ok = ran && meta == without && Kept(st, 1, "meta.crit") == 0 && Kept(st, 1, "form") == 22 && Kept(st, 0, "doom") == 1 && Kept(st, 0, "cast") == int64(kSummonDoomguard) && Kept(st, 1, "count") == 1 && Kept(st, 1, "aura") == 1 &&
+                                without > 0 && without == with && Kept(st, 1, "without.crit") == 0 && Kept(st, 1, "with.crit") == 0 &&
+                                Kept(st, 1, "without.control") == 0 && Kept(st, 1, "with.control") == 30;
+                std::string const value = "doomboltsoul=count=" + std::to_string(Kept(st, 1, "count")) + ",done=" + std::to_string(without) + "/" + std::to_string(with) +
+                                          ",crit=" + std::to_string(Kept(st, 1, "without.crit")) + "/" + std::to_string(Kept(st, 1, "with.crit")) +
+                                          ",control=" + std::to_string(Kept(st, 1, "without.control")) + "/" + std::to_string(Kept(st, 1, "with.control")) +
+                                          ",meta=" + std::to_string(meta) + "/" + std::to_string(Kept(st, 1, "meta.crit"));
+                std::string const detail =
+                    "Demon Soul: Imp (" + U(kDemonSoulImp) + ") leaves the Doomguard's Doom Bolt (" + U(kDoomBolt) + ") as it was and gives Shadow Bolt (" + U(kShadowBolt) +
+                    ") its 30 critical points";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            /// What the spell modifiers of the critical chance of `unit` (the Doomguard) make of 0 for `spell`
+            /// (SpellModMgr::ApplySpellMod through the guardian's own modifier owner, as Unit::IsSpellCrit takes them:
+            /// UnitSpellBonus.cpp:825-828), rounded; -1 when it has none (a guardian that is not of the Pet class has no owner of
+            /// modifiers, and a read on his own would not be the guardian's).
+            static int64 CriticalPoints(Unit* unit, uint32 spell)
+            {
+                float value = 0.0f;
+                SpellModMgr* mods = unit ? unit->GetSpellMods() : NULL;
+                if (!mods)
+                {
+                    return -1;
+                }
+                mods->ApplySpellMod(spell, SPELLMOD_CRITICAL_CHANCE, value);
+                return int64(std::lround(value));
+            }
+
+            static constexpr uint32 kSummonDoomguard = 18540;
+            static constexpr uint32 kBaneOfDoom = 603;
+            static constexpr uint32 kDoomBolt = 85692;
+            static constexpr uint32 kShadowBolt = 686;
+            static constexpr uint32 kDemonSoulImp = 79459;
+            static constexpr uint32 kMetamorphosis = 47241;     ///< the form: +20 percent damage done to him, which the Doomguard does not take
+            static constexpr uint32 kDoomguardEntry = 11859;
+            static constexpr uint32 kSummonMs = 2000;
+            static constexpr uint32 kReadMs = 500;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr size_t kSteps = 3;
+        };
     }
 
     void RegisterWarlockDemonSoulScenarios(Runner& r)
     {
         r.Register(new WarlockDemonSoul());
         r.Register(new WarlockDemonSoulVoidwalker());
+        r.Register(new WarlockDoomBoltDemonSoul());
     }
 }
