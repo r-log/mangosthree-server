@@ -170,8 +170,7 @@ enum SpellHandlerSite
     /// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_DEATHKNIGHT's `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_BOOST_DEATH_KNIGHT = 53,
     // 54 was Spell::EffectScriptEffect's SPELLFAMILY_WARLOCK site: retired with the warlock's last switch case, never reused.
-    /// `Spell::EffectScriptEffect`, SPELLFAMILY_PRIEST's `switch (m_spellInfo->ID)`.
-    SPELL_HANDLER_SITE_SPELL_EFFECT_SCRIPT_PRIEST = 55,
+    // 55 was Spell::EffectScriptEffect's SPELLFAMILY_PRIEST site: retired with the priest's last switch case, never reused.
     /// `Spell::EffectScriptEffect`, SPELLFAMILY_HUNTER's `switch (m_spellInfo->ID)`.
     SPELL_HANDLER_SITE_SPELL_EFFECT_SCRIPT_HUNTER = 56,
     /// `Spell::EffectScriptEffect`, SPELLFAMILY_POTION's `switch (m_spellInfo->ID)`.
@@ -225,8 +224,7 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_SPELL_TARGET_ALL_FRIENDLY_UNITS_AROUND_CASTER = 82,
     /// `Spell::EffectQuestComplete`'s `switch (m_spellInfo->ID)`.
     SPELL_HANDLER_SITE_SPELL_EFFECT_QUEST_COMPLETE = 83,
-    /// `Spell::EffectDummy`, SPELLFAMILY_PRIEST: its `switch (m_spellInfo->ID)`.
-    SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_PRIEST = 84,
+    // 84 was Spell::EffectDummy's SPELLFAMILY_PRIEST site: retired with the priest's last case there, never reused.
     /// `Spell::EffectDummy`, SPELLFAMILY_DRUID: its `switch (m_spellInfo->ID)`.
     SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_DRUID = 85
 };

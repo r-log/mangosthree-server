@@ -181,47 +181,6 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
             }
             break;
         }
-        case SPELLFAMILY_PRIEST:
-        {
-            SpellClassOptionsEntry const* prtsClassOptions = m_spellInfo->GetSpellClassOptions();
-            // Penance
-            if (prtsClassOptions && prtsClassOptions->SpellClassMask & UI64LIT(0x0080000000000000))
-            {
-                if (!unitTarget)
-                {
-                    return;
-                }
-
-                SpellHurtHeal const* penance = FindPenanceSpells(m_spellInfo->ID);
-                if (!penance)
-                {
-                    sLog.outError("Spell::EffectDummy: Spell %u Penance need set correct heal/damage spell", m_spellInfo->ID);
-                    return;
-                }
-
-                // prevent interrupted message for main spell
-                finish(true);
-
-                // replace cast by selected spell, this also make it interruptible including target death case
-                if (m_caster->IsFriendlyTo(unitTarget))
-                {
-                    m_caster->CastSpell(unitTarget, penance->heal, false);
-                }
-                else
-                {
-                    m_caster->CastSpell(unitTarget, penance->hurt, false);
-                }
-
-                return;
-            }
-
-            SpellEffectDummyPriestContext ctx(this, m_caster, unitTarget);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectDummyPriestSite>(m_spellInfo->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
         case SPELLFAMILY_DRUID:
         {
             // Starfall

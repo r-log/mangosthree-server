@@ -458,24 +458,6 @@ void Spell::cast(bool skipCheck)
                     }
             break;
         }
-        case SPELLFAMILY_PRIEST:
-        {
-            // Power Word: Shield
-            if (m_spellInfo->GetMechanic() == MECHANIC_SHIELD &&
-                (classOpt && classOpt->SpellClassMask & UI64LIT(0x0000000000000001)))
-                AddPrecastSpell(6788);                      // Weakened Soul
-            // Prayer of Mending (jump animation), we need formal caster instead original for correct animation
-            else if (classOpt && classOpt->SpellClassMask & UI64LIT(0x0000002000000000))
-            {
-                AddTriggeredSpell(41637);
-            }
-
-            if (uint32 holyNovaHeal = GetHolyNovaHealSpell(m_spellInfo->ID))
-            {
-                AddTriggeredSpell(holyNovaHeal);
-            }
-            break;
-        }
         case SPELLFAMILY_DRUID:
         {
             // Faerie Fire (Feral)
@@ -1147,7 +1129,7 @@ void Spell::finish(bool ok)
             m_targets.getDestination(destX, destY, destZ);
         }
         AfterCastContext afterCast(*m_caster, *m_spellInfo, enemiesHit, explicitTarget, hasDestination, destX, destY,
-                                   destZ, m_castItemEntry);
+                                   destZ, m_castItemEntry, this);
         SpellHandlerRegistry::Game().Dispatch<AfterCastHook>(m_spellInfo->ID, afterCast);
     }
 

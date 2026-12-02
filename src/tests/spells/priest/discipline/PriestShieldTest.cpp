@@ -282,22 +282,30 @@ TEST(PriestShield_RaptureGivesTheRanksPercentOfMaximumMana)
 
 TEST(PriestShield_PowerWordShieldHoldsTheAuraAmountRemoveAndApplyScriptsInTheGame)
 {
-    // Two rows on 17, one at the aura-amount and one at the aura-remove hook, and one apply row on each of the eight
-    // shields (17 and the seven others of mask 0x1 with the shield mechanic), one body; no default.
+    // Two rows on 17, one at the aura-amount and one at the aura-remove hook, and one apply row and one pre-hit row on
+    // each of the eight shields (17 and the seven others of mask 0x1 with the shield mechanic), one body each; no
+    // default.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Priest::RegisterShield(registry), uint32(10));
-    CHECK_EQ(registry.Count(), std::size_t(10));
+    CHECK_EQ(Priest::RegisterShield(registry), uint32(18));
+    CHECK_EQ(registry.Count(), std::size_t(18));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(8));
+    CHECK_EQ(registry.CountAt(PreHitHook::Key), std::size_t(8));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 spellId : { 17u, 27607u, 44175u, 44291u, 46193u, 71548u, 71780u, 71781u })
     {
         CHECK(registry.Find<AuraApplyHook>(spellId) != NULL);
         CHECK(registry.Find<AuraApplyHook>(spellId) == registry.Find<AuraApplyHook>(POWER_WORD_SHIELD));
         CHECK(game.Find<AuraApplyHook>(spellId) == registry.Find<AuraApplyHook>(spellId));
+        CHECK(registry.Find<PreHitHook>(spellId) != NULL);
+        CHECK(registry.Find<PreHitHook>(spellId) == registry.Find<PreHitHook>(POWER_WORD_SHIELD));
+        CHECK(game.Find<PreHitHook>(spellId) == registry.Find<PreHitHook>(spellId));
     }
+    // Weakened Soul (6788) and Divine Protection (27779, an absorb with no shield mechanic) hold no pre-hit row.
+    CHECK(game.Find<PreHitHook>(6788) == NULL);
+    CHECK(game.Find<PreHitHook>(27779) == NULL);
     // The amount and remove rows are the priest's 17 alone.
     CHECK(registry.Find<AuraAmountHook>(27607) == NULL);
     CHECK(registry.Find<AuraRemoveHook>(27607) == NULL);
@@ -404,4 +412,15 @@ TEST(PriestShield_TheScriptsChangeNothingAndLetTheBoostsRunOutsideTheirCase)
     AuraApplyContext emptyGlyph(friendUnit, &priest, creaturesShield, AuraHandle(holder), true);
     CHECK(registry.Dispatch<AuraApplyHook>(27607, emptyGlyph).IsContinue());
     CHECK(friendUnit.GetSpellAuraHolderMap().empty());
+
+    // The pre-hit row answers Continue for each of the eight, so that the engine goes on to the unit's aura holder;
+    // with no 6788 in the spell store its cast ends at the store, and nothing lands on either unit. The landing of
+    // Weakened Soul with the shield is scenarios 1209's and 1207's reading of 6788.
+    for (uint32 spellId : { 17u, 27607u, 44175u, 44291u, 46193u, 71548u, 71780u, 71781u })
+    {
+        PreHitContext hit(priest, friendUnit, SpellRow(otherRow, spellId), NULL);
+        CHECK(registry.Dispatch<PreHitHook>(spellId, hit).IsContinue());
+    }
+    CHECK(friendUnit.GetSpellAuraHolderMap().empty());
+    CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(3));
 }

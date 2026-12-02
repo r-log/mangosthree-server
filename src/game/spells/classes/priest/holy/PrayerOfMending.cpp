@@ -36,6 +36,10 @@ namespace
     /// Prayer of Mending's aura (41635): aura type 225, which no other spell uses.
     uint32 const MENDING_AURA[] = { 41635 };
 
+    /// Every spell of Prayer of Mending's class mask (0x2000000000): the priest's two ranks, the aura and the two
+    /// others of the 4.3.4 data.
+    uint32 const MENDING_CASTS[] = { 33076, 33110, 41635, 93092, 93093 };
+
     /// Prayer of Mending's heal: a cast of the holder's, for the priest, that the aura's holder takes when hit.
     uint32 const MENDING_HEAL = 33110;
 
@@ -83,6 +87,18 @@ namespace
                                            true, SPELL_BONUS_KIND_HEAL);
     }
 
+    /// Prayer of Mending's jump missile.
+    uint32 const MENDING_JUMP = 41637;
+
+    /// Prayer of Mending's casts (33076, 33110, 41635, 93092, 93093): once the cast is over, the jump (41637) is cast
+    /// at the cast's own targets, for its original caster, triggered (AfterCastContext::CastTriggeredAtOwnTargets):
+    /// the cast's caster is the jump's formal caster (its animation), the cast's original caster its source.
+    SpellHandlerOutcome<void> MendingJump(AfterCastContext& ctx)
+    {
+        ctx.CastTriggeredAtOwnTargets(MENDING_JUMP);
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
     /// 41635: Prayer of Mending's aura, when its holder is hit: the proc handler of aura type 225. While the holder
     /// keeps more than one charge and its caster is a player in the world, the aura jumps to a unit of the holder's
     /// group within its radius (OnProcContext::RandomGroupUnitNear, with the radius the priest's modifiers give), when
@@ -124,7 +140,9 @@ namespace
 
 uint32 Priest::RegisterPrayerOfMending(SpellHandlerRegistry& registry)
 {
-    return RegisterRanks<OnProcHook>(registry, MENDING_AURA, &MendingProc);
+    uint32 rows = RegisterRanks<OnProcHook>(registry, MENDING_AURA, &MendingProc);
+    rows += RegisterRanks<AfterCastHook>(registry, MENDING_CASTS, &MendingJump);
+    return rows;
 }
 
 bool Priest::MendingTakeFirstHeal(int32& healed)

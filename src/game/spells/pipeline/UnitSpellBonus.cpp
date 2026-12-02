@@ -427,21 +427,6 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
     // Custom scripted damage
     switch(spellProto->GetSpellFamilyName())
     {
-        case SPELLFAMILY_PRIEST:
-        {
-            // Smite
-            if (spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000000080)))
-            {
-                // Holy Fire
-                if (pVictim->GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_PRIEST, UI64LIT(0x00100000)))
-                    // Glyph of Smite
-                    if (Aura* aur = GetAura(55692, EFFECT_INDEX_0))
-                    {
-                        DoneTotalMod *= (aur->GetModifier()->m_amount + 100.0f) / 100.0f;
-                    }
-            }
-            break;
-        }
         case SPELLFAMILY_DRUID:
         {
             // Improved Insect Swarm (Wrath part)

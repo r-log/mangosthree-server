@@ -66,8 +66,8 @@ struct SpellEntry;
  * - DummyEffect: `Spell::EffectDummy` and `Spell::EffectScriptEffect`, before their family switches. Return() ends the
  *   effect; otherwise the family switches and the script library run. A body may cast, remove auras and shorten the
  *   time a unit's aura has left (AuraHandle::Shorten), cast a dispel and learn what it took off
- *   (DummyEffectContext::CastTriggeredDispel), and keep a count across the cast's effects and targets in the cast's
- *   script word.
+ *   (DummyEffectContext::CastTriggeredDispel), end its cast (DummyEffectContext::FinishCast), and keep a count
+ *   across the cast's effects and targets in the cast's script word.
  * - AfterHit: `Spell::DoAllEffectOnTarget`, after the heal or the damage is dealt; the target may be dead. A body may
  *   cast and remove auras, and set the stacks and amounts of a holder through AuraHandle.
  * - AuraAmount: the `Aura` constructor, after the effect's amount is calculated, before the stack multiplies it. A
@@ -273,6 +273,10 @@ class AuraHandle
         /// no duration, is refreshed to its current maximum alone (SpellAuraHolder::RefreshHolder). Tells the clients.
         /// Nothing for a holder that does not run out. Its body sits in AuraHandle.cpp.
         void Refresh();
+        /// Makes the holder's time left its current maximum duration and tells the clients (SpellAuraHolder::
+        /// RefreshHolder): the whole duration is not reckoned again, and the amounts, the periods and the tick counts stay.
+        /// Not Refresh, which reckons them for the caster as a re-application does. Its body sits in AuraHandle.cpp.
+        void ResetDuration();
 
     private:
         /// The holder's aura at `eff`; NULL when it has none there. Its body sits in AuraHandle.cpp.
@@ -421,6 +425,10 @@ struct DummyEffectContext
     /// `limitCategory` with its charges full (one with fewer charges, or none at all, is the recharge's to find). False
     /// for a caster that is no player. Its body sits in SpellScriptHooks.cpp.
     bool CasterMayRecharge(uint32 limitCategory) const;
+    /// Ends the cast the effect belongs to as a successful one (Spell::finish(true)), so that no interrupt message
+    /// follows when the body then casts a spell in its place (Penance's heal or hurt). Nothing when the context has no
+    /// cast. Its body sits in SpellScriptHooks.cpp.
+    void FinishCast();
 
     Unit& caster;                                   ///< the caster
     Unit* target;                                   ///< the effect's unit target; NULL when it has none
@@ -807,10 +815,12 @@ struct DummyAuraContext
 /// Value: void.
 struct AfterCastContext
 {
+    /// `cast` is the cast that finished (Spell::finish passes this one); a context built outside a cast has none, and
+    /// CastTriggeredAtOwnTargets casts nothing.
     AfterCastContext(Unit& casterUnit, SpellEntry const& spellEntry, uint32 enemies, Unit* explicitTarget,
-                     bool destinationSet, float x, float y, float z, uint32 itemEntry)
+                     bool destinationSet, float x, float y, float z, uint32 itemEntry, Spell* cast = NULL)
         : caster(casterUnit), spell(spellEntry), enemiesHit(enemies), target(explicitTarget),
-          hasDestination(destinationSet), destX(x), destY(y), destZ(z), castItemEntry(itemEntry)
+          hasDestination(destinationSet), destX(x), destY(y), destZ(z), castItemEntry(itemEntry), m_cast(cast)
     {
         caster.AssertSpellSeamOwner();
     }
@@ -827,6 +837,12 @@ struct AfterCastContext
     /// to the client and kept by no store. Nothing for a caster that is not a player (a creature, a pet, a unit
     /// another player has charmed) and nothing for an `ms` of 0. Its body sits in SpellScriptHooks.cpp.
     void StartCooldown(uint32 ms);
+    /// The caster casts `spellId`, triggered, at this cast's own targets and for its original caster, as
+    /// Spell::CastTriggerSpells cast what the cast queued: a new spell started with the cast's targets, no trigger
+    /// spell and no triggering aura, so that Prayer of Mending's jump is cast by the holder for the priest. A spell the
+    /// store lacks is refused with an error line, as Spell::AddTriggeredSpell refused it. Nothing when the context was
+    /// built without the cast. Its body sits in SpellScriptHooks.cpp.
+    void CastTriggeredAtOwnTargets(uint32 spellId);
 
     Unit& caster;                                   ///< the caster
     SpellEntry const& spell;                        ///< the spell cast
@@ -839,6 +855,9 @@ struct AfterCastContext
                                                     ///< position otherwise; else the caster's
     uint32 castItemEntry;                           ///< the entry of the item the cast started from, kept when a
                                                     ///< spent last charge destroyed it; 0 for a cast from no item
+
+private:
+    Spell* m_cast;                                  ///< the cast that finished; NULL outside a cast
 };
 
 /// Launch's context: the cast that goes off. Value: void.

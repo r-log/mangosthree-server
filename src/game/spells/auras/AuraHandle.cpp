@@ -201,6 +201,11 @@ void AuraHandle::Prolong(int32 ms)
     m_holder.SendAuraUpdate(false);
 }
 
+void AuraHandle::ResetDuration()
+{
+    m_holder.RefreshHolder();
+}
+
 void AuraHandle::Refresh()
 {
     int32 const left = m_holder.GetAuraDuration();

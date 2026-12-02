@@ -465,7 +465,7 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
     // raises the damage of its own spell only (and runs once for it: the loop skips a dummy aura of the spell being
     // dealt), and Fire and Brimstone's three ranks 47266 to 47268 (a dummy aura and a spell modifier each), whose row
     // tests the damage spell itself (Incinerate's and Chaos Bolt's direct hit at a target that holds the caster's
-    // Immolate). A new key fails here until its auras are listed.
+    // Immolate). Smite's row (585, Glyph of Smite) applies no aura. A new key fails here until its auras are listed.
     struct KeyAuras
     {
         uint32 spellId;
@@ -474,18 +474,18 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
     KeyAuras const keys[] =
     {
         { 116, { 33, 118 } },   { 120, { 33, 118 } },   { 122, { 26, 0 } },     { 133, { 0, 0 } },
-        { 172, { 3, 0 } },      { 603, { 3, 0 } },      { 686, { 0, 0 } },      { 689, { 3, 0 } },
-        { 980, { 3, 4 } },      { 1120, { 3, 0 } },     { 1449, { 0, 0 } },     { 2120, { 3, 0 } },
-        { 2136, { 0, 0 } },     { 2948, { 0, 0 } },     { 6789, { 7, 0 } },     { 7268, { 0, 0 } },
-        { 7814, { 0, 0 } },     { 11113, { 33, 0 } },   { 11366, { 3, 0 } },    { 14910, { 4, 42 } },
-        { 17877, { 0, 0 } },    { 27243, { 3, 4 } },    { 27285, { 0, 0 } },    { 29447, { 4, 0 } },
-        { 30108, { 3, 0 } },    { 30283, { 12, 0 } },   { 30451, { 0, 0 } },    { 30455, { 0, 0 } },
-        { 31661, { 5, 0 } },    { 32379, { 0, 0 } },    { 32409, { 3, 0 } },    { 33371, { 4, 231 } },
-        { 34913, { 0, 0 } },    { 42208, { 0, 0 } },    { 44425, { 0, 0 } },    { 44461, { 0, 0 } },
-        { 44614, { 33, 3 } },   { 47266, { 4, 107 } },  { 47267, { 4, 107 } },  { 47268, { 4, 107 } },
-        { 47897, { 0, 0 } },    { 48181, { 4, 271 } },  { 54049, { 0, 0 } },    { 55339, { 4, 0 } },
-        { 55340, { 4, 0 } },    { 71757, { 0, 0 } },    { 77487, { 4, 0 } },    { 87385, { 0, 0 } },
-        { 88148, { 3, 0 } },    { 89420, { 3, 0 } },    { 92315, { 3, 0 } },
+        { 172, { 3, 0 } },      { 585, { 0, 0 } },      { 603, { 3, 0 } },      { 686, { 0, 0 } },
+        { 689, { 3, 0 } },      { 980, { 3, 4 } },      { 1120, { 3, 0 } },     { 1449, { 0, 0 } },
+        { 2120, { 3, 0 } },     { 2136, { 0, 0 } },     { 2948, { 0, 0 } },     { 6789, { 7, 0 } },
+        { 7268, { 0, 0 } },     { 7814, { 0, 0 } },     { 11113, { 33, 0 } },   { 11366, { 3, 0 } },
+        { 14910, { 4, 42 } },   { 17877, { 0, 0 } },    { 27243, { 3, 4 } },    { 27285, { 0, 0 } },
+        { 29447, { 4, 0 } },    { 30108, { 3, 0 } },    { 30283, { 12, 0 } },   { 30451, { 0, 0 } },
+        { 30455, { 0, 0 } },    { 31661, { 5, 0 } },    { 32379, { 0, 0 } },    { 32409, { 3, 0 } },
+        { 33371, { 4, 231 } },  { 34913, { 0, 0 } },    { 42208, { 0, 0 } },    { 44425, { 0, 0 } },
+        { 44461, { 0, 0 } },    { 44614, { 33, 3 } },   { 47266, { 4, 107 } },  { 47267, { 4, 107 } },
+        { 47268, { 4, 107 } },  { 47897, { 0, 0 } },    { 48181, { 4, 271 } },  { 54049, { 0, 0 } },
+        { 55339, { 4, 0 } },    { 55340, { 4, 0 } },    { 71757, { 0, 0 } },    { 77487, { 4, 0 } },
+        { 87385, { 0, 0 } },    { 88148, { 3, 0 } },    { 89420, { 3, 0 } },    { 92315, { 3, 0 } },
     };
     uint32 const dummyAuraKeys[] = { 14910, 33371, 77487, 980, 27243, 48181, 47266, 47267, 47268 };
     std::set<uint32> listed;
@@ -513,6 +513,6 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
             registered.insert(key.second);
         }
     }
-    CHECK_EQ(registered.size(), std::size_t(51));
+    CHECK_EQ(registered.size(), std::size_t(52));
     CHECK(registered == listed);
 }

@@ -2640,3 +2640,60 @@ TEST(SpellScriptHooks_TheDummyEffectContextMakesNoItemWithoutACast)
     CHECK_EQ(value, int32(45));
     CHECK_EQ(word, int32(0));
 }
+
+TEST(SpellScriptHooks_AnAfterCastContextCastsNothingAtItsOwnTargetsWithoutACast)
+{
+    // A context built outside a cast (the tests', which pass none) has no cast whose targets and original caster the
+    // triggered spell would take: nothing is cast, for Prayer of Mending's jump (41637) and for a spell the store lacks,
+    // which is refused with no cast to refuse it for. The cast it is built with in the engine, Spell::finish's, is
+    // scenarios 1231 and 1522's reading of 41637 and of Holy Nova's heal.
+    BareCreature caster;
+    SpellEntry const& spell = HookSpell();
+    AfterCastContext ctx(caster, spell, 3, NULL, false, 1.0f, 2.0f, 3.0f, 0);
+    ctx.CastTriggeredAtOwnTargets(41637);
+    ctx.CastTriggeredAtOwnTargets(0xFFFFFFF0u);
+    CHECK_EQ(ctx.enemiesHit, uint32(3));
+    CHECK(ctx.target == NULL);
+    CHECK(!ctx.hasDestination);
+    CHECK_EQ(ctx.castItemEntry, uint32(0));
+    CHECK(caster.GetSpellAuraHolderMap().empty());
+}
+
+TEST(SpellScriptHooks_TheDummyEffectContextFinishesNoCastWithoutOne)
+{
+    // A context built outside a cast holds no cast to finish: FinishCast does nothing and touches nothing. The cast it
+    // is built with in the engine is the one scenario 1206 finishes before Penance's channel.
+    BareCreature caster;
+    BareCreature target;
+    int32 value = 45;
+    int32 word = 0;
+    DummyEffectContext ctx(caster, &target, NULL, NULL, HookSpell(), EFFECT_INDEX_0, value, ObjectGuid(), &target, word);
+    ctx.FinishCast();
+    CHECK_EQ(value, int32(45));
+    CHECK_EQ(word, int32(0));
+    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(target.GetSpellAuraHolderMap().empty());
+}
+
+TEST(SpellScriptHooks_TheAuraHandleResetsAHoldersTimeToItsCurrentWholeDuration)
+{
+    // A holder of no unit (its target pointer 0), so the update sent reaches no client: 15 s whole, 5 s left.
+    HolderStorage storage;
+    SpellAuraHolder& holder = HolderFilledWith(storage, 0);
+    holder.SetAuraMaxDuration(15000);
+    holder.SetAuraDuration(5000);
+    AuraHandle handle(holder);
+
+    // The time left is the whole duration again; the whole duration, which no reckoning touches, is as it was.
+    handle.ResetDuration();
+    CHECK_EQ(holder.GetAuraDuration(), int32(15000));
+    CHECK_EQ(holder.GetAuraMaxDuration(), int32(15000));
+
+    // A whole duration that a cut shortened is the one it is reset to (not the spell's): 4 s off leaves 11 s whole.
+    handle.Shorten(4000);
+    CHECK_EQ(holder.GetAuraMaxDuration(), int32(11000));
+    holder.SetAuraDuration(2000);
+    handle.ResetDuration();
+    CHECK_EQ(holder.GetAuraDuration(), int32(11000));
+    CHECK_EQ(holder.GetAuraMaxDuration(), int32(11000));
+}
