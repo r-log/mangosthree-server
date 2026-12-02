@@ -477,6 +477,15 @@ the code; each one is applied to the code a PR touches, never as a sweep of its 
   `spells/classes/` (`arms_<class>`), and a class campaign is finished when its counter reads 0. `spells/handlers/`
   keeps the hook-type files for spells that belong to no class: items, creatures and quests, whose rows move in the
   content campaigns.
+- **A class's tests and scenarios mirror its scripts.** `src/tests/spells/<class>/<spec>/<Class><Mechanic>Test.cpp`
+  tests the mechanic file `spells/classes/<class>/<spec>/<Mechanic>.cpp`, and
+  `src/game/Harness/scenarios/<class>/<spec>/Scenarios<Class><Mechanic>.cpp` holds its scenarios: one file each per
+  mechanic, the class prefix kept so test and topic names stay unique across classes. A class spell with no mechanic
+  file is placed by the same client data and named after the spell; tests and scenarios of the class-wide file or of
+  the engine's handling of the class sit in the class folder. Helpers shared by a class's files live once, in
+  `<Class>TestHelpers.h` and `<Class>ScenarioHelpers.h` in the class folder; the harness fixtures every class uses
+  (`StagedCasterScenario.h` and the like) stay in `Harness/`. CMake finds the files by name, so a new one edits no
+  list, and configure stops on a class test or scenario file left at the old flat place.
 - **The client's files are the source of truth for the data the client reads.** A value the 4.3.4 client takes
   from its own DBC or DB2 files comes from those files on the server too. The world database holds only what the
   client does not have: server-only fields, records the client lacks, and, for the five item DB2 tables the client

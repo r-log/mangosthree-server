@@ -38,8 +38,8 @@
  * @file StagedWarlockScenario.h
  * @brief StagedWarlockScenario, the base of every warlock scenario: a StagedCasterScenario that stages a human warlock
  * (CLASS_WARLOCK), with his Soul Shards, the demons' creature entries, the fingerprints of what a demon casts or
- * carries and the reads of what a demon takes of its warlock. Harness/ScenariosWarlock<Topic>.cpp derives from it; the
- * demon waves extend it.
+ * carries and the reads of what a demon takes of its warlock. Every ScenariosWarlock<Topic>.cpp under
+ * Harness/scenarios/warlock/ derives from it; the demon waves extend it.
  */
 
 namespace Harness

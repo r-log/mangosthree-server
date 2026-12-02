@@ -304,7 +304,7 @@ state_allow(cooldown src/game/Harness/Trace.cpp
 state_allow(cooldown src/game/Harness/ScenariosSpell.cpp
     WHY "harness spell scenarios (decoupling D11 PR 2): read the recorded packets by opcode for their categories, build nothing"
     NAMES SMSG_COOLDOWN_EVENT SMSG_CLEAR_COOLDOWNS)
-state_allow(cooldown src/game/Harness/ScenariosPriestInnerFocus.cpp
+state_allow(cooldown src/game/Harness/scenarios/priest/discipline/ScenariosPriestInnerFocus.cpp
     WHY "harness priest scenario 1207: reads Inner Focus's cooldown event and its cut from the recorded packets by opcode for its category, builds nothing"
     NAMES SMSG_COOLDOWN_EVENT SMSG_MODIFY_COOLDOWN)
 state_allow(cooldown src/tests/HarnessTest.cpp
@@ -387,10 +387,10 @@ state_allow(pet src/game/Harness/Trace.cpp
 state_allow(pet src/tests/HarnessTest.cpp
     WHY "unit test of the harness decoders: hand-builds the packet's bytes as its writers lay them out and checks the decoded record, sends nothing"
     NAMES SMSG_PET_SPELLS)
-state_allow(pet src/game/Harness/ScenariosPriestShadowControl.cpp
+state_allow(pet src/game/Harness/scenarios/priest/ScenariosPriestShadowControl.cpp
     WHY "harness scenario 1244: finds the Shadowfiend's pet bar among the recorded packets by opcode and reads its react state, builds and sends nothing"
     NAMES SMSG_PET_SPELLS)
-state_allow(pet src/game/Harness/ScenariosWarlockDemonAbilities.cpp
+state_allow(pet src/game/Harness/scenarios/warlock/ScenariosWarlockDemonAbilities.cpp
     WHY "harness scenario 1319: finds a demon's pet bar among the recorded packets by opcode and reads the autocast state byte of each spell, builds and sends nothing"
     NAMES SMSG_PET_SPELLS)
 

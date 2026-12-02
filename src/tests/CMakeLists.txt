@@ -170,11 +170,7 @@ set(SRC_GRP_TESTS
     SpellHandlerRegistryTest.cpp
     SpellHandlerGolden.h
     SpellScriptHooksTest.cpp
-    MageScriptsTest.cpp
-    MageOrbTest.cpp
     PetAssistTest.cpp
-    MageRingTest.cpp
-    MageImagesTest.cpp
     LustLockoutTest.cpp
     CreatureHoverTest.cpp
     SpellProcEventRowsTest.cpp
@@ -333,15 +329,21 @@ set(SRC_GRP_TESTS
     OpcodeDispatchTest.cpp
 )
 
-# The priest's tests, PriestScriptsTest.cpp and one Priest<Mechanic>Test.cpp per mechanic file under
-# src/game/spells/classes/priest, are found by their names, so a PR that adds one edits no list.
-file(GLOB SRC_GRP_TESTS_PRIEST Priest*Test.cpp)
-list(APPEND SRC_GRP_TESTS ${SRC_GRP_TESTS_PRIEST})
+# Each class's tests live under spells/<class>/, mirroring the class's scripts (design/architecture.md section 9):
+# <Class><Mechanic>Test.cpp in the spec folder of the mechanic file it tests, the class-wide ones in the class folder,
+# a class's shared test helpers in <Class>TestHelpers.h there. They are found by their names, so a PR that adds one
+# edits no list.
+file(GLOB_RECURSE SRC_GRP_TESTS_CLASSES spells/*Test.cpp spells/*.h)
+list(APPEND SRC_GRP_TESTS ${SRC_GRP_TESTS_CLASSES})
 
-# The warlock's tests, WarlockScriptsTest.cpp and one Warlock<Mechanic>Test.cpp per mechanic (a file or a group of
-# files) under src/game/spells/classes/warlock, are found by their names, so a PR that adds one edits no list.
-file(GLOB SRC_GRP_TESTS_WARLOCK Warlock*Test.cpp)
-list(APPEND SRC_GRP_TESTS ${SRC_GRP_TESTS_WARLOCK})
+# A class test at the old flat place would match no list and silently not build: configure stops on it.
+file(GLOB STRAY_CLASS_TESTS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
+     Mage*Test.cpp Warrior*Test.cpp Warlock*Test.cpp Priest*Test.cpp Druid*Test.cpp Rogue*Test.cpp Hunter*Test.cpp
+     Paladin*Test.cpp Shaman*Test.cpp DeathKnight*Test.cpp)
+if(STRAY_CLASS_TESTS)
+    message(FATAL_ERROR "Class tests belong under src/tests/spells/<class>/ (design/architecture.md section 9), "
+                        "not in src/tests: ${STRAY_CLASS_TESTS}")
+endif()
 
 if(WITH_NET_TESTS)
     list(APPEND SRC_GRP_TESTS GracefulCloseTest.cpp)
@@ -374,6 +376,8 @@ add_executable(mangos_tests ${SRC_GRP_TESTS})
 
 target_include_directories(mangos_tests
     PRIVATE
+        # src/tests itself: the tests under spells/ include TestHarness.h and the other shared test headers by name.
+        ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_SOURCE_DIR}/src/motion/movement
         ${CMAKE_SOURCE_DIR}/src/realmd
         ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src)

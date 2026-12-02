@@ -1618,16 +1618,16 @@ TEST(HarnessStage_a_glyph_takes_the_first_open_free_slot_of_its_type)
 
 TEST(HarnessScenarioFiles_the_list_is_every_scenario_file_of_the_folder_by_file_name)
 {
-    // src/game/CMakeLists.txt lists every Harness/Scenarios<Topic>.cpp by file name, and the runner registers each
-    // file's scenarios from the list. A file the list lacks (CMake not run since the file was added, or a topic that
-    // is no C++ name) would have none of its scenarios registered.
+    // src/game/CMakeLists.txt lists every Scenarios<Topic>.cpp under Harness/, in any folder below it, by file name,
+    // and the runner registers each file's scenarios from the list. A file the list lacks (CMake not run since the
+    // file was added, or a topic that is no C++ name) would have none of its scenarios registered.
     std::filesystem::path const folder =
         std::filesystem::path(MANGOS_TEST_DATA_DIR) / ".." / ".." / "game" / "Harness";
     REQUIRE(std::filesystem::is_directory(folder));
     std::string const prefix = "Scenarios";
     std::string const suffix = ".cpp";
     std::vector<std::string> onDisk;
-    for (std::filesystem::directory_entry const& entry : std::filesystem::directory_iterator(folder))
+    for (std::filesystem::directory_entry const& entry : std::filesystem::recursive_directory_iterator(folder))
     {
         std::string const name = entry.path().filename().string();
         if (entry.is_regular_file() && name.size() > prefix.size() + suffix.size() &&
