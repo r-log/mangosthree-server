@@ -561,7 +561,7 @@ TEST(SpellProcEventRows_OffensiveStatesRowTakesTheEndOfAHarmfulMageCastAndNoHit)
     CHECK(!PassesGate(kOffensiveState, kLightningBolt, PROC_EX_CAST_END));
 
     // The chills and freezes cast for the mage are mage spells whose cast ends the row takes as well; Offensive
-    // State's script refuses them by id (MageScriptsTest).
+    // State's script refuses them by id (MageOffensiveStateTest).
     for (ProcSpell const& spell : { kFrostArmorChill, kBlizzardChill, kBlizzardChillRankTwo, kPiercingChill,
                                     kRingFreeze })
     {
@@ -600,7 +600,7 @@ TEST(SpellProcEventRows_FingersOfFrostRollsAtTheHitsOfItsChillsAndNeverAtTheEndO
     }
 
     // Frost Armor's Chilled shares Ice Shards' Chilled's bit, so the row takes its hit; Fingers of Frost's script
-    // refuses it by id, as it refuses the orb's first-rank hit (MageScriptsTest).
+    // refuses it by id, as it refuses the orb's first-rank hit (MageFingersOfFrostTest).
     CHECK(Takes(kFingersOfFrost, kFrostArmorChill, PROC_EX_NORMAL_HIT));
 }
 

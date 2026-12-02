@@ -49,6 +49,7 @@
 #include "WorldSession.h"
 #include "data/ServerSpellStore.h"
 
+#include <cstddef>
 #include <list>
 
 namespace

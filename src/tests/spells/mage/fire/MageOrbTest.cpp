@@ -36,6 +36,7 @@
 #include "TestHarness.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/fire/Orb.h"
+#include "spells/classes/mage/fire/FireShared.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellScriptQueries.h"
@@ -47,6 +48,7 @@
 #include "data/ServerSpellStore.h"
 
 #include <cmath>
+#include <cstddef>
 #include <list>
 #include <optional>
 #include <vector>

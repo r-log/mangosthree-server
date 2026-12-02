@@ -43,6 +43,7 @@
 #include "Auth/BigNumber.h"
 #include "DBCStructure.h"
 
+#include <cstddef>
 #include <list>
 #include <set>
 
