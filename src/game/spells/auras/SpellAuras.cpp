@@ -3004,10 +3004,10 @@ void SpellAuraHolder::_AddSpellAuraHolder()
             m_target->ModifyAuraState(AURA_STATE_JUDGEMENT, true);
         }
 
-        // Conflagrate aura state on Immolate and Shadowflame
-        if (m_spellProto->IsFitToFamily(SPELLFAMILY_WARLOCK, UI64LIT(0x0000000000000004), 0x00000002))
+        // The aura state the holder table gives the spell (Conflagrate's, on Immolate)
+        if (AuraState const state = Spells::HolderAuraState(GetId()))
         {
-            m_target->ModifyAuraState(AURA_STATE_CONFLAGRATE, true);
+            m_target->ModifyAuraState(state, true);
         }
 
         // Faerie Fire (druid versions)
@@ -3147,7 +3147,9 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
             }
         }
 
-        uint32 removeState = 0;
+        // The aura state the holder table gives the spell: kept by any holder of a spell the table gives the same state
+        AuraState const tableState = Spells::HolderAuraState(GetId());
+        uint32 removeState = tableState;
         SpellClassOptionsEntry const* classOptions = m_spellProto->GetSpellClassOptions();
         ClassFamilyMask removeFamilyFlag = classOptions ? classOptions->SpellClassMask : ClassFamilyMask();
         switch(m_spellProto->GetSpellFamilyName())
@@ -3156,14 +3158,6 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
                 if (IsSealSpell(m_spellProto))
                 {
                     removeState = AURA_STATE_JUDGEMENT;      // Update Seals information
-                }
-                break;
-            case SPELLFAMILY_WARLOCK:
-                // Conflagrate aura state on Immolate and Shadowflame,
-                if (m_spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000000004), 0x00000002))
-                {
-                    removeFamilyFlag = ClassFamilyMask(UI64LIT(0x0000000000000004), 0x00000002);
-                    removeState = AURA_STATE_CONFLAGRATE;
                 }
                 break;
             case SPELLFAMILY_DRUID:
@@ -3198,6 +3192,11 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
             default:
                 break;
         }
+        // The table's state wins over a family case: the scan below reads the table for it
+        if (tableState)
+        {
+            removeState = tableState;
+        }
 
         // Remove state (but need check other auras for it)
         if (removeState)
@@ -3207,7 +3206,8 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
             for (Unit::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
             {
                 SpellEntry const* auraSpellInfo = (*i).second->GetSpellProto();
-                if (auraSpellInfo->IsFitToFamily(SpellFamily(m_spellProto->GetSpellFamilyName()), removeFamilyFlag))
+                if (tableState ? Spells::HolderAuraState(auraSpellInfo->ID) == tableState
+                               : auraSpellInfo->IsFitToFamily(SpellFamily(m_spellProto->GetSpellFamilyName()), removeFamilyFlag))
                 {
                     found = true;
                     break;
@@ -3603,67 +3603,6 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
 
                 spellId1 = 30069;                           // Blood Frenzy (Rank 1)
                 spellId2 = 30070;                           // Blood Frenzy (Rank 2)
-            }
-            break;
-        }
-        case SPELLFAMILY_WARLOCK:
-        {
-            // Fear (non stacking)
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000040000000000))
-            {
-                if (!apply)
-                {
-                    Unit* caster = GetCaster();
-                    if (!caster)
-                    {
-                        return;
-                    }
-
-                    Unit::AuraList const& dummyAuras = caster->GetAurasByType(SPELL_AURA_DUMMY);
-                    for (Unit::AuraList::const_iterator itr = dummyAuras.begin(); itr != dummyAuras.end(); ++itr)
-                    {
-                        SpellEntry const* dummyEntry = (*itr)->GetSpellProto();
-                        // Improved Fear
-                        if (dummyEntry->GetSpellFamilyName() == SPELLFAMILY_WARLOCK && dummyEntry->SpellIconID == 98)
-                        {
-                            cast_at_remove = true;
-                            switch ((*itr)->GetModifier()->m_amount)
-                            {
-                                    // Rank 1
-                                case 0: spellId1 = 60946; break;
-                                    // Rank 1
-                                case 1: spellId1 = 60947; break;
-                            }
-                            break;
-                        }
-                    }
-                }
-                else
-                {
-                    return;
-                }
-            }
-            // Shadowflame (DoT)
-            else if (m_spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000000000), 0x00000002))
-            {
-                // Glyph of Shadowflame
-                Unit* caster;
-                if (!apply)
-                {
-                    spellId1 = 63311;
-                }
-                else if (((caster = GetCaster())) && caster->HasAura(63310))
-                {
-                    spellId1 = 63311;
-                }
-                else
-                {
-                    return;
-                }
-            }
-            else
-            {
-                return;
             }
             break;
         }

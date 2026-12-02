@@ -153,6 +153,11 @@ int32 AuraHandle::Duration() const
     return m_holder.GetAuraDuration();
 }
 
+int32 AuraHandle::MaxDuration() const
+{
+    return m_holder.GetAuraMaxDuration();
+}
+
 int32 AuraHandle::Period(SpellEffectIndex eff) const
 {
     Aura const* aura = m_holder.GetAuraByEffectIndex(eff);

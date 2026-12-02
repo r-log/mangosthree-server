@@ -481,11 +481,6 @@ namespace
         return true;
     }
 
-    constexpr SpellAnswer SHADOWFLAME_DOT[] =
-    {
-        { 47897, 47960 },
-    };
-
     constexpr SpellAnswer STARFALL_STAR[] =
     {
         { 50286, 50288 },
@@ -747,7 +742,6 @@ namespace
     static_assert(SortedBySpellId(BLAZING_SPEED_RANKS), "Blazing Speed ranks are sorted, each once");
     static_assert(SortedBySpellId(INCANTERS_ABSORPTION_SHIELDS), "Incanter's Absorption shields are sorted, each once");
     static_assert(SortedBySpellId(DEATH_PREVENTION), "death-prevention rows are sorted, each once");
-    static_assert(SortedBySpellId(SHADOWFLAME_DOT), "Shadowflame rows are sorted, each once");
     static_assert(SortedBySpellId(STARFALL_STAR), "Starfall rows are sorted, each once");
     static_assert(SortedBySpellId(DISENGAGE), "Disengage rows are sorted, each once");
     static_assert(SortedBySpellId(FIRE_NOVA), "Fire Nova rows are sorted, each once");
@@ -1021,6 +1015,7 @@ namespace
     /// The damage spells that take none of their caster's damage-done bonus.
     constexpr uint32 DAMAGE_WITHOUT_DONE_BONUS[] =
     {
+        17962,  // Conflagrate's hit (a share of the Immolate tick, which holds the done bonus)
         63675,  // Improved Devouring Plague's hit
     };
 
@@ -1030,6 +1025,46 @@ namespace
 bool Spells::DamageTakesNoDoneBonus(uint32 spellId)
 {
     return Holds(DAMAGE_WITHOUT_DONE_BONUS, spellId);
+}
+
+namespace
+{
+    /// A spell whose holder sets an aura state on the unit that holds it.
+    struct HolderAuraStateRow
+    {
+        uint32 spellId;
+        AuraState state;
+    };
+
+    template <std::size_t N>
+    constexpr bool SortedBySpellId(HolderAuraStateRow const (&rows)[N])
+    {
+        for (std::size_t i = 1; i < N; ++i)
+        {
+            if (!(rows[i - 1].spellId < rows[i].spellId))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// The warlock spells whose holders set an aura state on their target. The state is per caster
+    /// (Unit::HasAuraStateForCaster): Conflagrate's cast check asks for the warlock's own Immolate.
+    constexpr HolderAuraStateRow HOLDER_AURA_STATES[] =
+    {
+        { 348, AURA_STATE_CONFLAGRATE },    // Immolate
+    };
+
+    static_assert(SortedBySpellId(HOLDER_AURA_STATES), "holder aura state rows are sorted by spell id, each once");
+}
+
+AuraState Spells::HolderAuraState(uint32 spellId)
+{
+    HolderAuraStateRow const* end = std::end(HOLDER_AURA_STATES);
+    HolderAuraStateRow const* row = std::lower_bound(std::begin(HOLDER_AURA_STATES), end, spellId,
+                                                     [](HolderAuraStateRow const& r, uint32 id) { return r.spellId < id; });
+    return row != end && row->spellId == spellId ? row->state : NoAuraState;
 }
 
 namespace
@@ -1326,11 +1361,6 @@ SpellHurtHeal const* FindPenanceSpells(uint32 spellId)
 SpellHurtHeal const* FindHolyShockSpells(uint32 spellId)
 {
     return SpellsOf(HOLY_SHOCK, spellId);
-}
-
-uint32 GetShadowflameDotSpell(uint32 spellId)
-{
-    return AnswerOf(SHADOWFLAME_DOT, spellId);
 }
 
 uint32 GetStarfallStarSpell(uint32 spellId)

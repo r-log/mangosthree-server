@@ -184,64 +184,6 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
                 }
                 break;
             }
-            case SPELLFAMILY_WARLOCK:
-            {
-                // Shadowflame
-                if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0001000000000000))
-                {
-                    // Apply DOT part
-                    if (uint32 dot = GetShadowflameDotSpell(m_spellInfo->ID))
-                    {
-                        m_caster->CastSpell(unitTarget, dot, true);
-                    }
-                    else
-                    {
-                        sLog.outError("Spell::EffectDummy: Unhandeled Shadowflame spell rank %u", m_spellInfo->ID);
-                    }
-                }
-                // Conflagrate - consumes Immolate or Shadowflame
-                else if (m_spellInfo->GetTargetAuraState() == AURA_STATE_CONFLAGRATE)
-                {
-                    Aura const* aura = NULL;                // found req. aura for damage calculation
-
-                    Unit::AuraList const& mPeriodic = unitTarget->GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE);
-                    for (Unit::AuraList::const_iterator i = mPeriodic.begin(); i != mPeriodic.end(); ++i)
-                    {
-                        // for caster applied auras only
-                        if ((*i)->GetSpellProto()->GetSpellFamilyName() != SPELLFAMILY_WARLOCK ||
-                            (*i)->GetCasterGuid() != m_caster->GetObjectGuid())
-                            continue;
-
-                        // Immolate
-                        if ((*i)->GetSpellProto()->IsFitToFamilyMask(UI64LIT(0x0000000000000004)))
-                        {
-                            aura = *i;                      // it selected always if exist
-                            break;
-                        }
-
-                        // Shadowflame
-                        if ((*i)->GetSpellProto()->IsFitToFamilyMask(UI64LIT(0x0000000000000000), 0x00000002))
-                        {
-                            aura = *i;                      // remember but wait possible Immolate as primary priority
-                        }
-                    }
-
-                    // found Immolate or Shadowflame
-                    if (aura)
-                    {
-                        int32 damagetick = aura->GetModifier()->m_amount;
-                        damage += damagetick * 4;
-
-                        // Glyph of Conflagrate
-                        if (!m_caster->HasAura(56235))
-                        {
-                            unitTarget->RemoveAurasByCasterSpell(aura->GetId(), m_caster->GetObjectGuid());
-                        }
-                        break;
-                    }
-                }
-                break;
-            }
             case SPELLFAMILY_PRIEST:
             {
                 // Improved Mind Blast (Mind Blast in shadow form bonus)

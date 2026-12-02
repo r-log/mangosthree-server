@@ -1043,6 +1043,44 @@ TEST(SpellScriptHooks_AnAuraRemoveContextNamesNoDispellerOutsideADispel)
     CHECK(s_seen.dispeller == &dispeller);
 }
 
+TEST(SpellScriptHooks_AnAuraRemoveContextRemovesTheRemovedAurasCastersHolderAndNoOtherCastersOnAUnit)
+{
+    // Two casters' holders of one spell on one unit, as two warlocks' Shadowsnares are: the removed aura is the first
+    // one's, so the service takes his holder off the unit and leaves the second's.
+    BareCreature target;
+    ObjectGuid const first(HIGHGUID_UNIT, uint32(2961), uint32(400381));
+    ObjectGuid const second(HIGHGUID_UNIT, uint32(2961), uint32(400382));
+    SpellEntry const* spell = StoredHolderSpell();
+    SpellAuraHolder* firstHolder = new SpellAuraHolder(spell, &target, NULL, NULL, NULL);
+    firstHolder->SetCasterGuid(first);
+    target.HoldAura(kStoredHolderSpell, *firstHolder);
+    SpellAuraHolder* secondHolder = new SpellAuraHolder(spell, &target, NULL, NULL, NULL);
+    secondHolder->SetCasterGuid(second);
+    target.HoldAura(kStoredHolderSpell, *secondHolder);
+    CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(2));
+
+    HolderStorage removedStorage;
+    SpellAuraHolder& removed = HolderFilledWith(removedStorage, 0);
+    removed.SetCasterGuid(first);
+    AuraRemoveContext ctx(target, NULL, HookSpell(), AuraHandle(removed), AURA_REMOVE_BY_EXPIRE);
+    ctx.RemoveAuraOfCaster(target, kStoredHolderSpell);
+    CHECK(target.GetSpellAuraHolder(kStoredHolderSpell, first) == NULL);
+    CHECK(target.GetSpellAuraHolder(kStoredHolderSpell, second) == secondHolder);
+    CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(1));
+
+    // Again, and for a spell the unit does not hold: nothing more comes off.
+    ctx.RemoveAuraOfCaster(target, kStoredHolderSpell);
+    ctx.RemoveAuraOfCaster(target, kNotHeldSpell);
+    CHECK(target.GetSpellAuraHolder(kStoredHolderSpell, second) == secondHolder);
+    CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(1));
+
+    // The second caster's aura removed in its turn takes his holder: the unit holds none.
+    removed.SetCasterGuid(second);
+    ctx.RemoveAuraOfCaster(target, kStoredHolderSpell);
+    CHECK(target.GetSpellAuraHolder(kStoredHolderSpell, second) == NULL);
+    CHECK(target.GetSpellAuraHolderMap().empty());
+}
+
 namespace
 {
     // The cut cooldowns reported, in order.
@@ -1220,6 +1258,32 @@ TEST(SpellScriptHooks_TheAuraHandleCutsAHoldersTimeAndItsWholeDurationTogether)
     AuraHandle(permanent).Shorten(4000);
     CHECK_EQ(permanent.GetAuraDuration(), int32(-1));
     CHECK_EQ(permanent.GetAuraMaxDuration(), int32(-1));
+}
+
+TEST(SpellScriptHooks_TheAuraHandleReadsTheWholeDurationAndMinusOneForAHolderThatDoesNotRunOut)
+{
+    // A holder of no unit: 15 s whole, 4.5 s left. The whole duration is the holder's maximum, which the time left runs
+    // down from and a carry or a prolonging may move.
+    HolderStorage storage;
+    SpellAuraHolder& holder = HolderFilledWith(storage, 0);
+    holder.SetAuraMaxDuration(15000);
+    holder.SetAuraDuration(4500);
+    AuraHandle handle(holder);
+    CHECK_EQ(handle.MaxDuration(), 15000);
+    CHECK_EQ(handle.Duration(), 4500);
+    holder.SetAuraDuration(0);
+    CHECK_EQ(handle.MaxDuration(), 15000);
+    holder.SetAuraMaxDuration(21000);
+    CHECK_EQ(handle.MaxDuration(), 21000);
+
+    // A holder that does not run out holds -1, as its time left is.
+    HolderStorage lasting;
+    SpellAuraHolder& permanent = HolderFilledWith(lasting, 0);
+    permanent.SetAuraMaxDuration(-1);
+    permanent.SetAuraDuration(-1);
+    AuraHandle passive(permanent);
+    CHECK_EQ(passive.MaxDuration(), -1);
+    CHECK_EQ(passive.Duration(), -1);
 }
 
 TEST(SpellScriptHooks_TheAuraHandleAddsTimeToAHolderUpToItsWholeDurationAndSendsIt)
