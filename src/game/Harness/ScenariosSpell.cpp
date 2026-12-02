@@ -300,8 +300,8 @@
 // random-pick labels, the random chain targets and any script binding. A scenario is guarded because its Prepare
 // calls the guard; no list names them.
 // WHERE THEY ARE. This file holds 930-939 and the attack power scenarios 958-961; the mage's scenarios are in
-// ScenariosMageFire.cpp, ScenariosMageFrost.cpp and ScenariosMageArcane.cpp, each registered by its own
-// Register<Topic>Scenarios. The numbers above are the family's, wherever the scenario's file.
+// scenarios/mage/[<spec>/]ScenariosMage<Mechanic>.cpp, one file per mechanic, each registered by its own
+// Register<Stem>Scenarios. The numbers above are the family's, wherever the scenario's file.
 namespace Harness
 {
     /**
