@@ -32,16 +32,25 @@ namespace
 
     uint32 const LIGHTNING_SHIELD = 324;
     uint32 const GLYPH_OF_LIGHTNING_SHIELD = 55448;
+    uint32 const LIGHTNING_SHIELD_DAMAGE = 26364;
 
     /// The charges Lightning Shield is cast with (324's proc charges): the glyph keeps this many.
     uint32 const SHIELD_CHARGES = 3;
 
     /// 324 effect 0: the proc of the shield. With the glyph the shield is given one charge here, before the engine's drop
-    /// after the proc, so that it holds 3 charges after each proc. The row ends nothing: the proc goes on as the aura
-    /// type's own handler runs it.
+    /// after the proc, so that it holds 3 charges after each proc. No charge is given when the ball will not fire (the
+    /// proc's cooldown, no living attacker), since the engine then drops none. The row ends nothing: the proc goes on
+    /// as the aura type's own handler runs it.
     ProcOutcome LightningShieldProc(OnProcContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
+        {
+            return ProcOutcome::Continue();
+        }
+        // The proc-trigger arm that runs after the row fails, and the engine then drops no charge, when the attacker is
+        // gone or dead or the ball is on the proc's cooldown (324's 3 s): the shield is given nothing then, or it would
+        // keep a fourth charge.
+        if (!ctx.victim || !ctx.victim->IsAlive() || (ctx.cooldown && ctx.OnCooldown(LIGHTNING_SHIELD_DAMAGE)))
         {
             return ProcOutcome::Continue();
         }

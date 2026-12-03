@@ -447,7 +447,7 @@ struct DummyEffectContext
 
     Unit& caster;                                   ///< the caster
     Unit* target;                                   ///< the effect's unit target; NULL when it has none
-    Item* castItem;                                ///< the item the spell is cast from; NULL when none
+    Item* castItem;                                 ///< the item the spell is cast from; NULL when none
     GameObject* gameObjectTarget;                   ///< the effect's game object target; NULL when it has none
     SpellEntry const& spell;                        ///< the spell cast
     SpellEffectIndex effIndex;                      ///< the effect handled

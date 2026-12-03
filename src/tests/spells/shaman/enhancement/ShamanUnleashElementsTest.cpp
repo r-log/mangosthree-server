@@ -77,6 +77,16 @@ TEST(ShamanUnleashElements_OnlyUnleashLifeIsCastAtAFriend)
     }
 }
 
+TEST(ShamanUnleashElements_TheStrikingUnleashesGoToANeutralOrHostileCreatureAndToAPlayerOnlyWhenHostile)
+{
+    CHECK(Shaman::UnleashStrikes(true, false, false, false));     // a neutral creature (the Camel's faction 7)
+    CHECK(Shaman::UnleashStrikes(true, false, true, false));      // a hostile creature
+    CHECK(!Shaman::UnleashStrikes(true, false, false, true));     // a friendly creature
+    CHECK(!Shaman::UnleashStrikes(true, true, false, false));     // a player of the other faction, no PvP
+    CHECK(Shaman::UnleashStrikes(true, true, true, false));       // a duel or PvP opponent
+    CHECK(!Shaman::UnleashStrikes(false, false, true, false));    // a unit he may not attack
+}
+
 TEST(ShamanUnleashElements_TwoDifferentImbuesGiveTwoSpellsMainHandFirstAndTheSameImbueGivesOne)
 {
     uint32 spells[2] = { 0, 0 };

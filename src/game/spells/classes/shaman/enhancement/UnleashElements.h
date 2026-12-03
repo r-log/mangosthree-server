@@ -50,8 +50,14 @@ namespace Shaman
     uint32 UnleashSpellOf(uint32 enchantment);
 
     /// Whether the unleash spell `spell` is cast at a friend: Unleash Life (73685), which heals. Every other unleash
-    /// is cast at an enemy.
+    /// strikes (UnleashStrikes).
     bool UnleashIsFriendly(uint32 spell);
+
+    /// Whether an unleash that strikes (every one but Unleash Life) goes to the unit Unleash Elements was cast at: a
+    /// unit he may attack (`attackable`: Unit::IsTargetableForAttack, not himself) that, when a player controls it
+    /// (`playerControlled`), is hostile to him (`hostile`: a duel, PvP), and otherwise is not his friend
+    /// (`friendly`), as the cast checks read an enemy target; so a neutral creature is struck.
+    bool UnleashStrikes(bool attackable, bool playerControlled, bool hostile, bool friendly);
 
     /// The unleash spells of a shaman whose main hand and off hand hold the temporary enchantments `mainHand` and
     /// `offHand` (0 for none), main hand first, written to `spells`: one for each distinct imbue, so the same imbue in
