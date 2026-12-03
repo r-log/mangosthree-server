@@ -90,7 +90,7 @@ namespace Harness
          * follows a proc. Steps:
          *  1. Lightning Shield (324) cast at himself, three charges;
          *  2-11. ten Lightning Bolts at A, one a step;
-         *  12. a settle, 1.6 s, at whose act the shield's charges are read;
+         *  12. a settle, 1.6 s, at whose read (after its tick) the shield's charges are read;
          *  13. the shield taken off him;
          *  14-23. ten Lightning Bolts at A;
          *  24. a settle, whose act reads that he holds no shield;
@@ -98,10 +98,10 @@ namespace Harness
          *      learned, then kMasteryRatingStaged (8000) mastery rating added, so that the overload's chance (2.0 x the
          *      mastery points, 104 percent) makes a copy of every bolt (Chain Lightning's copy rolls a third of it);
          *  26-30. five Lightning Bolts at A, each with its copy (45284);
-         *  31. a settle, at whose act the shield's charges are read;
+         *  31. a settle, at whose read (after its tick) the shield's charges are read;
          *  32. the shield taken off him and cast again, three charges;
          *  33. Chain Lightning (421) at A, which jumps to B and C;
-         *  34. a settle, at whose act the shield's charges are read.
+         *  34. a settle, at whose read (after its tick) the shield's charges are read.
          * The restore of 88765 sends no SPELL_GO (a triggered cast with no visual), so each proc is counted from its
          * SMSG_SPELLENERGIZELOG packet in the windows of the steps of the part.
          *
@@ -157,9 +157,17 @@ namespace Harness
                     return;
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
+                bool const settle = k == kSettleA || k == kSettleB || k == kSettleC || k == kSettleD;
                 if (atRead)
                 {
                     reads["read"] = 1;
+                    // A settle's charges are read here, after its tick: an overload copy cast at the last bolt's hit
+                    // travels and lands in the settle's tick, and its proc's charge with it (the W3 box, try 3).
+                    if (settle)
+                    {
+                        reads["charges"] = ElementalChargesOf(p, kLightningShieldAura);
+                        m_rec.Note("Lightning Shield holds " + std::to_string(reads["charges"]) + " charges at the settle's read");
+                    }
                     return;
                 }
                 reads["ran"] = 1;
@@ -194,10 +202,10 @@ namespace Harness
                                " hundredths of a point, the overload's amount " + std::to_string(reads["amount"]));
                     return;
                 }
-                if (k == kSettleA || k == kSettleB || k == kSettleC || k == kSettleD)
+                if (settle)
                 {
-                    reads["charges"] = ElementalChargesOf(p, kLightningShieldAura);
-                    m_rec.Note("Lightning Shield holds " + std::to_string(reads["charges"]) + " charges");
+                    m_rec.Note("Lightning Shield holds " + std::to_string(ElementalChargesOf(p, kLightningShieldAura)) +
+                               " charges at the settle's act");
                     return;
                 }
                 // The other steps are a bolt or the Chain Lightning, cast at A with the mana and the Camel's health made ready.
