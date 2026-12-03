@@ -44,8 +44,9 @@ namespace
     /// Stormstrike: the aura its target holds from the shaman.
     uint32 const STORMSTRIKE = 17364;
 
-    /// A unit the totem may attack within `range` yards: targetable, in reach, no friend of the totem and visible to it,
-    /// as the nearest-unit search of TotemAI asks.
+    /// A unit the totem may attack within `range` yards: targetable, in reach, no friend of the totem, visible to it, as
+    /// the nearest-unit search of TotemAI asks, and in its line of sight, as its bolt's cast checks: a holder behind a
+    /// wall would be picked every update and never hit.
     class AttackableInReach
     {
         public:
@@ -56,7 +57,7 @@ namespace
             bool operator()(Unit* unit)
             {
                 return unit->IsTargetableForAttack() && InReach(m_totem, *unit, m_range) && !m_totem.IsFriendlyTo(unit) &&
-                       unit->IsVisibleForOrDetect(&m_totem, &m_totem, false);
+                       unit->IsVisibleForOrDetect(&m_totem, &m_totem, false) && HasLineOfSight(m_totem, *unit);
             }
 
         private:
@@ -66,10 +67,11 @@ namespace
 
     /// The victim of a Searing Totem (TotemAI::VictimPick): the units it may attack within `range` yards, nearest
     /// first (a tie keeps the order the search found them in), handed to Shaman::ChooseSearingVictim with the owner's
-    /// combat state. A totem whose owner is out of combat searches no one.
+    /// combat state or its own: a totem whose owner is out of combat and that is out of combat itself searches no one.
+    /// Once a creature holds the totem it keeps bolting, though the creatures that held the shaman are gone.
     Unit* PickSearingVictim(Creature& totem, Unit& owner, float range, Unit* current)
     {
-        bool const inCombat = owner.IsInCombat();
+        bool const inCombat = owner.IsInCombat() || totem.IsInCombat();
         std::vector<Unit*> candidates;
         if (inCombat)
         {
