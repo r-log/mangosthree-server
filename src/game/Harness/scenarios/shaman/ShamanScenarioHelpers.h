@@ -238,6 +238,88 @@ namespace Harness
                 return int64(p.SpellHealingBonusDone(friendUnit, stream, base + share, HEAL));
             }
 
+            /// The weapon he swings with in his main hand (the one a start outfit puts there, or the one GiveItem puts there
+            /// when the outfit gave none); NULL for none.
+            Item* MainHandWeapon(Player& p)
+            {
+                Item* weapon = p.GetWeaponForAttack(BASE_ATTACK, true, true);
+                return weapon ? weapon : GiveItem(&p, kWornMace);
+            }
+
+            /// `item` enchanted by the weapon imbue `imbue` (Flametongue Weapon, Windfury Weapon, Rockbiter Weapon,
+            /// Earthliving Weapon: an ENCHANT_ITEM_TEMPORARY spell): a triggered cast of the spell with the item as its
+            /// target, through the cast pipeline as the client's cast at the weapon goes, without the spellbook's checks.
+            /// Answers whether the cast was started.
+            bool Imbue(Player& p, Item* item, uint32 imbue)
+            {
+                SpellEntry const* info = sSpellStore.LookupEntry(imbue);
+                if (!info || !item)
+                {
+                    return false;
+                }
+                SpellCastTargets targets;
+                targets.setItemTarget(item);
+                Spell* spell = new Spell(&p, info, true, p.GetObjectGuid(), NULL);
+                spell->SpellStart(&targets, NULL);
+                return true;
+            }
+
+            /// The temporary enchantment of `item`; 0 for none.
+            static int64 TemporaryEnchantOf(Item const* item)
+            {
+                return item ? int64(item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT)) : 0;
+            }
+
+            /// How many of `spells` are `spell`.
+            static uint32 CountOf(std::vector<uint32> const& spells, uint32 spell)
+            {
+                return uint32(std::count(spells.begin(), spells.end(), spell));
+            }
+
+            /// One damage log of his, as the log reader gives it: the damage, whether it crit, what was absorbed and resisted.
+            struct HitLog
+            {
+                uint32 damage = 0;
+                bool crit = false;
+                uint32 absorbed = 0;
+                uint32 resisted = 0;
+            };
+
+            /// The damage logs of `spell` he dealt in step k's windows, in order.
+            std::vector<HitLog> HitLogsOf(uint32 k, uint32 spell) const
+            {
+                std::vector<HitLog> hits;
+                std::string const head = "hit self.hit." + U(spell) + "=";
+                std::vector<std::string> const windows = StepWindows(k);
+                for (size_t w = 0; w < windows.size(); ++w)
+                {
+                    std::vector<Recorder::Seen const*> logs = m_rec.SeenIn(windows[w], SMSG_SPELLNONMELEEDAMAGELOG);
+                    for (size_t i = 0; i < logs.size(); ++i)
+                    {
+                        if (logs[i]->payload.empty())
+                        {
+                            continue;
+                        }
+                        std::vector<std::string> const fields = Trace::CombatLogFields(SMSG_SPELLNONMELEEDAMAGELOG, &logs[i]->payload[0],
+                                                                                       logs[i]->payload.size(), m_rec.Roles());
+                        unsigned damage = 0, crit = 0, absorbed = 0, resisted = 0;
+                        if (fields.size() == 1 && fields[0].compare(0, head.size(), head) == 0 &&
+                            sscanf(fields[0].c_str() + head.size(), "%u/%u/%u/%u", &damage, &crit, &absorbed, &resisted) == 4)
+                        {
+                            HitLog hit;
+                            hit.damage = damage;
+                            hit.crit = crit != 0;
+                            hit.absorbed = absorbed;
+                            hit.resisted = resisted;
+                            hits.push_back(hit);
+                        }
+                    }
+                }
+                return hits;
+            }
+
+            static constexpr uint32 kWornMace = 36;                    ///< the main-hand weapon of a dwarf shaman's start outfit (speed 1.9)
+
             ObjectGuid m_friend;
             std::unique_ptr<Group> m_group;     ///< the group he and the friend are linked to; never stored
         };

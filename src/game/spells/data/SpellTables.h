@@ -139,7 +139,6 @@ uint32 ThresholdDamage(uint32 damage, uint32 absorbed, float reductionMultiplier
 uint32 GetArcanePotencyProcSpell(uint32 rankSpellId);
 uint32 GetSecondWindProcSpell(uint32 rankSpellId);
 uint32 GetRapidRecuperationProcSpell(uint32 rankSpellId);
-uint32 GetFlametongueWeaponProcSpell(uint32 rankSpellId);
 uint32 GetBlessedRecoveryProcSpell(uint32 rankSpellId);
 /// The hidden Arcane Potency aura that carries a buff's crit to Arcane Missiles' missiles and Blizzard's ticks:
 /// 33421 for 57529, 33713 for 57531; 0 for any other spell.
