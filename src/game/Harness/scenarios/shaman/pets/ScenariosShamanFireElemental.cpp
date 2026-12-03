@@ -26,6 +26,7 @@
 #include "scenarios/shaman/ShamanScenarioHelpers.h"
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <string>
 #include <vector>
@@ -80,12 +81,12 @@ namespace Harness
          * the numbers of his snapshot at its first update, attacks his victim, and casts Fire Blast (57984) at it. Steps, each
          * a wait whose act is named:
          *  1. at 0.3 s: his stamina, his intellect and his fire spell power read (the numbers the elemental takes), his attack
-         *     on the Camel (his victim, Unit::Attack with no melee swing), Fire Elemental Totem dropped; the step lasts 8.0 s
-         *     (the elemental's first update within a tick of the summon, a Fire Blast at it, the next 6 s on);
-         *  2. at 8.3 s: the elemental read (its owner, its level, its maximum health and mana, its weapon, its swing, its
+         *     on the Camel (his victim, Unit::Attack with no melee swing), Fire Elemental Totem dropped; the step lasts 9.5 s
+         *     (Fire Nova at once, the Camel being within its 10 yards, then Fire Blast at about 2.4 s and 8.4 s);
+         *  2. at 9.8 s: the elemental read (its owner, its level, its maximum health and mana, its weapon, its swing, its
          *     bonus damage) and the Fire Blasts of step 1 read; Totemic Recall cast (his triggered cast of 36936: it ends the
          *     totem); the step lasts 1.0 s;
-         *  3. at 9.3 s: the elementals within 60 yards of him are counted, and the elemental and the totem ended.
+         *  3. at 10.8 s: the elementals within 60 yards of him are counted, and the elemental and the totem ended.
          *
          * `fire`: `fire=totem=<the totem's creature entry in his fire slot>,count=<the Fire Elementals at step 2>,his=<1 when its
          * owner is him>,health=<its maximum health>/<wanted>,mana=<its maximum mana>/<wanted>,weapon=<minimum>..<maximum>,
@@ -93,10 +94,11 @@ namespace Harness
          * want=<lowest>..<highest>,after=<the Fire Elementals at step 3>`. The wants are from his staged values and the
          * rulings: health 4,643 + 7.5 x his stamina and mana 8,508 + 4.5 x his intellect (each truncated), the weapon 427 to 461
          * at 2.0 s, bonus damage 55 percent of his fire spell power (truncated; patch 4.3.0). A Fire Blast's want is the client's
-         * number: its effect's base 23 with a die of 6 (24 to 29) and its coefficient 0.429 of that bonus damage, truncated, a
+         * number: its effect's value at the elemental's level (the base 23 and a die of 6 by the level rule of 57984's attribute,
+         * x 6.4476: 148 to 186) and its coefficient 0.429 of that bonus damage, truncated, a
          * few points of room; the hits are what the logs held before absorb and resist, the critical ones left out (the
          * elemental rolls a creature's own chance); a hit must be over the bare base. OK at `fire=totem=15439,count=1,his=1,`
-         * the numbers equal, `blast=<n>/0` with n at least 1 (about 2) and `after=0`: the Greater Fire Elemental is his, takes his
+         * the numbers equal, `blast=<n>/0` with n at least 1 (2: one crit of the elemental's own 5 percent still leaves one) and `after=0`: the Greater Fire Elemental is his, takes his
          * numbers, casts, and leaves with its totem. The master has no elemental (its totem's 3.3.5 summon row is gone): BUG at
          * `count=0`.
          */
@@ -173,7 +175,7 @@ namespace Harness
                     int64 bare = 0;
                     int64 low = 0;
                     int64 high = 0;
-                    reads["want"] = Want(Kept(st, kDropStep, "power"), bare, low, high) ? 1 : 0;
+                    reads["want"] = Want(Kept(st, kDropStep, "power"), kLevel, bare, low, high) ? 1 : 0;
                     reads["bare"] = bare;
                     reads["low"] = low;
                     reads["high"] = high;
@@ -243,11 +245,14 @@ namespace Harness
             }
 
         private:
-            /// The least and the greatest hit a Fire Blast may deal, from the client's data: its effect's base points and
-            /// die (the base 23 and a die of 6 hit for 24 to 29) with its bonus coefficient of the elemental's bonus damage,
-            /// 55 percent of `power`, truncated, a few points either side. `bare` is the greatest hit with no share. False
-            /// when the data is not there.
-            static bool Want(int64 power, int64& bare, int64& low, int64& high)
+            /// The least and the greatest hit a Fire Blast may deal. Its effect's value as the elemental's cast reckons it
+            /// (Unit::CalculateSpellDamage with the cast's points: the base 23 and a die of 6, 23 to 28; the client's rule
+            /// reads 24 to 29, so the span is 23 to 29), times the level rule of SPELL_ATTR_LEVEL_DAMAGE_CALCULATION, which
+            /// 57984 holds (0.25 x e^(L x (70 - S) / 1000), S the spell's level 20, L the caster's level above it, 85 - 20:
+            /// x 6.4476, truncated, 148 to 186), plus its bonus coefficient of the elemental's bonus damage, 55 percent of
+            /// `power`, truncated; a few points either side. `bare` is the greatest hit with no share. False when the data is
+            /// not there.
+            static bool Want(int64 power, int64 casterLevel, int64& bare, int64& low, int64& high)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(kFireBlast);
                 SpellEffectEntry const* effect = info ? info->GetSpellEffect(EFFECT_INDEX_0) : NULL;
@@ -255,10 +260,20 @@ namespace Harness
                 {
                     return false;
                 }
+                float scale = 1.0f;
+                int64 const spellLevel = int64(info->GetSpellLevel());
+                if ((info->Attributes & SPELL_ATTR_LEVEL_DAMAGE_CALCULATION) && spellLevel > 0)
+                {
+                    int64 const baseLevel = int64(info->GetBaseLevel());
+                    int64 level = casterLevel > baseLevel ? casterLevel : baseLevel;
+                    level = (level > spellLevel ? level : spellLevel) - spellLevel;
+                    scale = 0.25f * float(std::exp(float(level * (70 - spellLevel)) / 1000.0f));
+                }
                 int64 const bonus = power > 0 ? power * kSharePercent / 100 : 0;
                 int64 const share = int64(int32(float(bonus) * effect->EffectBonusCoefficient));
-                int64 const first = int64(effect->EffectBasePoints) + 1;
-                int64 const last = int64(effect->EffectBasePoints) + (effect->EffectDieSides > 1 ? int64(effect->EffectDieSides) : 1);
+                int64 const die = effect->EffectDieSides > 1 ? int64(effect->EffectDieSides) : 1;
+                int64 const first = int64(int32(float(effect->EffectBasePoints) * scale));
+                int64 const last = int64(int32(float(int64(effect->EffectBasePoints) + die) * scale));
                 bare = last;
                 low = first + share - kRoom;
                 high = last + share + kRoom;
@@ -343,7 +358,7 @@ namespace Harness
             static constexpr int64 kSharePercent = 55;
             static constexpr int64 kRoom = 2;                       ///< points of room for the whole numbers of a hit
             static constexpr int64 kMinBlasts = 1;
-            static constexpr uint32 kRunMs = 8000;
+            static constexpr uint32 kRunMs = 9500;
             static constexpr uint32 kRecallMs = 1000;
             static constexpr uint32 kEndMs = 500;
             static constexpr uint32 kDropStep = 0;

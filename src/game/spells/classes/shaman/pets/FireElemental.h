@@ -133,7 +133,8 @@ namespace Shaman
 
     /// Whether a guardian that lives with a totem stays: the totem in its owner's slot (`slotTotemEntry`, 0 for none) is
     /// its own totem's entry (`ownTotemEntry`). It leaves at its first update that this answers false: the totem is
-    /// gone, replaced by another of the slot, or never stood.
+    /// gone, replaced by another of the slot, or never stood; AssistGuardianAI also leaves when the totem of its first
+    /// update was replaced by another of the same entry.
     bool ElementalStays(uint32 slotTotemEntry, uint32 ownTotemEntry);
 
     /// Whether a guardian takes the unit its owner fights: it has no victim of its own (`hasVictim` false) and its owner
@@ -212,6 +213,7 @@ namespace Shaman
             void TakeOwnersVictim(Unit& owner);
 
             bool m_started;                                 ///< the first update while alive has run
+            ObjectGuid m_totem;                             ///< the totem of its slot at its first update
     };
 }
 

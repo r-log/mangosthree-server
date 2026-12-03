@@ -103,7 +103,8 @@ namespace
                 m_lookMs = m_lookMs > diff ? m_lookMs - diff : 0;
 
                 bool const casting = m_creature->IsNonMeleeSpellCasted(false);
-                if (casting)
+                // a stunned, feared or confused elemental keeps its cadences: none restarts on a cast it cannot make
+                if (casting || m_creature->CannotReact())
                 {
                     return;
                 }
@@ -275,11 +276,13 @@ void Shaman::AssistGuardianAI::UpdateAI(uint32 const diff)
         if (guardian && LivesWithTotem(slot, entry))
         {
             Totem* totem = owner->GetTotem(TotemSlot(slot));
-            if (!ElementalStays(totem ? totem->GetEntry() : 0, entry))
+            bool const ownTotem = totem && (m_totem.IsEmpty() || totem->GetObjectGuid() == m_totem);
+            if (!ElementalStays(totem ? totem->GetEntry() : 0, entry) || !ownTotem)
             {
                 guardian->Unsummon(PET_SAVE_AS_DELETED, owner);
                 return;
             }
+            m_totem = totem->GetObjectGuid();
         }
         if (guardian && !m_started)
         {
