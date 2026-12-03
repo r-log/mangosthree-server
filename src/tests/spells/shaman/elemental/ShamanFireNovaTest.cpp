@@ -63,7 +63,7 @@ TEST(ShamanFireNova_TheFileHoldsItsThreeRowsInTheGame)
     CHECK(game.Find<SelectTargetsHook>(FIRE_NOVA_WAVE) == registry.Find<SelectTargetsHook>(FIRE_NOVA_WAVE));
 }
 
-TEST(ShamanFireNova_OnlyTheEnemiesHoldingTheShamansFlameShockStay)
+TEST(ShamanFireNova_TheEnemiesHoldingNoFlameShockOfHisGo)
 {
     BareCreature shaman;
     shaman.Be(50249, 1);

@@ -4731,13 +4731,13 @@ namespace
 
 TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 141 labels at thirteen sites and ten defaults: 152 rows, 141 keys and ten defaults, none twice. The
+    // 141 labels at thirteen sites and ten defaults: 151 rows, 141 keys and ten defaults, none twice. The
     // generic, hunter, druid and custom trigger-spell switches hold 45, 3, 5 and 11; the damage tick's 8
     // and the mana leech's 3; the generic, druid, rogue and hunter periodic dummy tick switches 44, 2, 1 and 2; the
     // generic, hunter and death knight boost switches 7, 6 and 4; the custom, mana-leech and death knight
     // boost switches have no default. The mage and the priest have no site here: their rows are hook rows.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(152));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(151));
     CHECK_EQ(registry.Count(), std::size_t(141));
     CHECK_EQ(registry.CountDefaults(), std::size_t(10));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellGenericSite::Key), std::size_t(45));
@@ -4755,7 +4755,7 @@ TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
     CHECK_EQ(registry.CountAt(AuraBoostDeathKnightSite::Key), std::size_t(4));
 
     // Registering again on the same table changes nothing: every key and default is taken.
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(152));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(151));
     CHECK_EQ(registry.Count(), std::size_t(141));
     CHECK_EQ(registry.CountDefaults(), std::size_t(10));
 

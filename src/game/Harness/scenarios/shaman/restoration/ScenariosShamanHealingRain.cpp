@@ -41,7 +41,8 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of Healing Rain (73920) and its heal (73921), as prints.py writes them from the client data.
+        /// The fingerprints of Healing Rain (73920), its heal (73921) and Darkglow (75173), as prints.py writes them from the
+        /// client data.
         std::vector<SpellPrint> const& HealingRainPrints()
         {
             static std::vector<SpellPrint> const prints =
@@ -50,27 +51,31 @@ namespace Harness
                 { 73920, { { "eff0.present", 1 }, { "eff0.Effect", 27 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 13 }, { "eff0.ImplicitTarget_0", 87 }, { "eff0.ImplicitTarget_1", 88 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 226 }, { "eff1.EffectAuraPeriod", 2000 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
                 // 73921: 26 fields, fnv 3ff05ca7
                 { 73921, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 1826 }, { "eff0.EffectBonusCoefficient", 1033610723 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 347 }, { "eff0.EffectRadiusIndex_1", 13 }, { "eff0.ImplicitTarget_0", 87 }, { "eff0.ImplicitTarget_1", 31 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 75173: 26 fields, fnv 1c8636fb
+                { 75173, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 29 }, { "eff0.EffectBasePoints", 580 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 4 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             };
             return prints;
         }
 
         /**
          * S1662 `shaman-healing-rain`: a level 85 dwarf shaman at 3000 spell power (the crit aura at -100) who knows Healing
-         * Rain (73920) and twelve level 85 human mages as his friends, each at half health before its step: friends 1 to 3
-         * 3 yards from the first area's point and friend 4 16 yards from it (outside its 10 yards), and friends 5 to 12 in a
-         * ring 5 yards around the second area's point, 30 yards from the first (the eight of the step that has more than
-         * six allies in the area; the falloff past six is not built). Two steps of 12.5 s, each casting Healing Rain at its
-         * point, triggered, at the step's start, and reading the heal logs of 73921 in its windows:
-         *  1. the first point: friends 1 to 3 inside, friend 4 outside;
-         *  2. the second point: friends 5 to 12 inside.
+         * Rain (73920) and seven level 85 human mages as his friends (the harness holds eight player guids, his the first),
+         * each at half health before its step: friends 1 to 3 within 5 yards of both points, friends 4 to 7 13.6 yards or more
+         * from the first point (outside its 10 yards) and within 7 yards of the second, 9 yards east of the first. Two steps
+         * of 12.5 s, each casting Healing Rain at its point, triggered, at the step's start, and reading the heal logs of 73921
+         * in its windows:
+         *  1. the first point: friends 1 to 3 inside, 4 to 7 outside. Right after the cast Darkglow (75173, the tailoring
+         *     cloak's Spirit proc, which shares Healing Rain's icon 2011) is put on him by call; Healing Rain's caster aura
+         *     must stay beside it, or its ticks end;
+         *  2. the second point: all seven inside (more than the six its text names; the falloff past six is not built).
          *
-         * `healingRain`: `healingRain=first=<ticks of friends 1 to 4>,second=<ticks of friends 5 to 12>,healed=<friends healed in
-         * step 2>`. OK when each friend inside the first area takes five heals and friend 4 none, every friend inside the second
-         * is healed (the count is printed with each heal's amount in the detail), and each heal of 73921 deals (its
-         * heal and what was absorbed, the heals that did not crit) 73921's range of the client's rule, 0.752 x the level's scaling
-         * 1004.4879 less or plus half 0.173 of it, with 0.076 of his healing power through his done percents. The twelve friends
-         * stand wherever the fixture puts them; if a spawn fails the line reads BUG (staging). The master has no row on 73920's
-         * tick: BUG at `first=0/0/0/0`.
+         * `healingRain`: `healingRain=first=<ticks of friends 1 to 7>,second=<ticks of friends 1 to 7>,healed=<friends healed in
+         * step 2>,darkglow=<1 when both auras stood after the put>`. OK when each friend inside an area takes six heals (73920
+         * ticks at the apply, Ex5 0x200, and every 2 s to its 10 s) and each friend outside none, Darkglow and Healing Rain's
+         * aura stand together, and each heal of 73921 deals (its heal and what was absorbed, the heals that did not crit)
+         * 73921's range of the client's rule, 0.752 x the level's scaling 1004.4879 less or plus half 0.173 of it, with 0.076
+         * of his healing power through his done percents. If a spawn fails the line reads BUG (staging). The master has no row
+         * on 73920's tick, and its icon rule takes the caster aura off for Darkglow: BUG at `first=0/0/0/0/0/0/0`.
          */
         class ShamanHealingRain : public ShamanProofScenario
         {
@@ -158,6 +163,14 @@ namespace Harness
                 float const y = P0.y + (k == 0 ? kFirstPoint.second : kSecondPoint.second);
                 m_rec.Note(std::string("he casts Healing Rain at the ") + (k == 0 ? "first" : "second") + " point");
                 p->CastSpell(x, y, Ground(x, y, P0.z), kHealingRain, true);
+                if (k == 0)
+                {
+                    bool const rainBefore = p->HasAura(kHealingRain);
+                    PutAura(p, kDarkglow, p);
+                    reads["darkglow"] = rainBefore && p->HasAura(kHealingRain) && p->HasAura(kDarkglow) ? 1 : 0;
+                    m_rec.Note("Darkglow (75173) put on him after the cast: Healing Rain's aura " + HolderOf(p, kHealingRain) +
+                               " (held before the put: " + (rainBefore ? "yes" : "no") + "), Darkglow " + HolderOf(p, kDarkglow));
+                }
             }
 
             std::string Own(St const& st) const override
@@ -169,19 +182,18 @@ namespace Harness
                 std::vector<Heal> const logs = HealLogs(st.player.GetRawValue());
                 int64 const low = Kept(st, 0, "low");
                 int64 const high = Kept(st, 0, "high");
-                uint32 ticks[kFriends];
+                uint32 ticks[kSteps][kFriends] = {};
                 bool rangeOk = low > 0 && high >= low;
                 std::string amounts;
                 for (size_t i = 0; i < kFriends; ++i)
                 {
-                    ticks[i] = 0;
                     for (size_t h = 0; h < logs.size(); ++h)
                     {
-                        if (logs[h].target != m_friends[i].GetRawValue())
+                        if (logs[h].target != m_friends[i].GetRawValue() || logs[h].step >= kSteps)
                         {
                             continue;
                         }
-                        ++ticks[i];
+                        ++ticks[logs[h].step][i];
                         if (!logs[h].crit)
                         {
                             rangeOk = rangeOk && logs[h].amount + kSlack >= low && logs[h].amount <= high + kSlack;
@@ -190,45 +202,42 @@ namespace Harness
                     }
                 }
                 std::string first;
-                bool firstOk = true;
-                for (size_t i = kFirstInside; i < kFirstInside + kInsideFirst + 1; ++i)
-                {
-                    first += (i ? "/" : "") + U(ticks[i]);
-                    firstOk = firstOk && ticks[i] == (i == kOutsideFirst ? 0u : kTicks);
-                }
                 std::string second;
-                uint32 healed = 0;
+                bool firstOk = true;
                 bool secondOk = true;
-                for (size_t i = kFirstSecond; i < kFriends; ++i)
+                uint32 healed = 0;
+                for (size_t i = 0; i < kFriends; ++i)
                 {
-                    second += (i > kFirstSecond ? "/" : "") + U(ticks[i]);
-                    healed += ticks[i] > 0 ? 1 : 0;
-                    secondOk = secondOk && ticks[i] > 0;
+                    first += (i ? "/" : "") + U(ticks[0][i]);
+                    second += (i ? "/" : "") + U(ticks[1][i]);
+                    firstOk = firstOk && ticks[0][i] == (i < kInsideFirst ? kTicks : 0u);
+                    secondOk = secondOk && ticks[1][i] == kTicks;   // a positive spell cannot miss
+                    healed += ticks[1][i] > 0 ? 1 : 0;
                 }
-                bool const ok = firstOk && secondOk && rangeOk;
-                std::string const line = "first=" + first + ",second=" + second + ",healed=" + U(healed);
+                bool const darkglow = Kept(st, 0, "darkglow") == 1;
+                bool const ok = firstOk && secondOk && darkglow && rangeOk;
+                std::string const line = "first=" + first + ",second=" + second + ",healed=" + U(healed) + ",darkglow=" + U(darkglow ? 1 : 0);
                 std::string const detail =
-                    "Healing Rain (73920), cast at a point with three friends 3 yards from it and one 16 yards from it, heals each of the three " +
-                    U(kTicks) + " times and the far one never (" + (firstOk ? "so it did" : "it did not") + "); cast at another point with " +
-                    U(uint32(kFriends - kFirstSecond)) + " friends in a ring 5 yards around it (more than the six its text names, the falloff not built), it heals " +
-                    U(healed) + " of them (every one is wanted: " + (secondOk ? "yes" : "no") + "); each heal that did not crit dealt within " +
-                    std::to_string(low) + " to " + std::to_string(high) + " (" + (rangeOk ? "all did" : "not all did") +
-                    "); the heals by friend and step: " + (amounts.empty() ? std::string("none") : amounts);
+                    "Healing Rain (73920), cast at a point with friends 1 to 3 within 5 yards of it and 4 to 7 13.6 yards or more from it, heals each "
+                    "of the three " + U(kTicks) + " times (its tick at the apply and one every 2 s to its 10 s) and the four outside never (" +
+                    (firstOk ? "so it did" : "it did not") + "); Darkglow (75173), put on him after that cast, stood beside Healing Rain's aura: " +
+                    (darkglow ? "yes" : "no") + "; cast at a second point 9 yards east with all seven within 7 yards of it (more than the six its "
+                    "text names, the falloff not built), it heals each " + U(kTicks) + " times (" + (secondOk ? "so it did" : "it did not") + ", " +
+                    U(healed) + " healed); each heal that did not crit dealt within " + std::to_string(low) + " to " + std::to_string(high) + " (" +
+                    (rangeOk ? "all did" : "not all did") + "); the heals by friend and step: " + (amounts.empty() ? std::string("none") : amounts);
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
             static constexpr uint32 kHealingRain = 73920;
             static constexpr uint32 kHeal = 73921;
+            static constexpr uint32 kDarkglow = 75173;
             static constexpr uint32 kRainMs = 12500;
             static constexpr uint32 kSteps = 2;
-            static constexpr uint32 kTicks = 5;                    ///< 73920's 10 s at one every 2 s
+            static constexpr uint32 kTicks = 6;                    ///< 73920's tick at the apply (Ex5 0x200) and every 2 s to its 10 s: six
             static constexpr uint32 kFriendLevel = 85;
-            static constexpr size_t kFriends = 12;
-            static constexpr size_t kFirstInside = 0;
-            static constexpr size_t kInsideFirst = 3;              ///< friends 1 to 3 inside the first area; friend 4 outside it
-            static constexpr size_t kOutsideFirst = 3;
-            static constexpr size_t kFirstSecond = 4;              ///< friends 5 to 12 around the second point
+            static constexpr size_t kFriends = 7;                  ///< the harness's eight player guids, his the first
+            static constexpr size_t kInsideFirst = 3;              ///< friends 1 to 3 inside the first area; friends 4 to 7 outside it
             static constexpr int64 kSlack = 3;
             /// 73921's effect 0 as the client's scaling gives it (spell scaling class 7, coefficient 0.752, variance 0.173): the
             /// level 85 value of the class's table is 1004.4879, the base points are the coefficient times it and the roll is up
@@ -239,29 +248,22 @@ namespace Harness
 
             /// The two points the areas are cast at, in yards from him (east, north).
             static constexpr std::pair<float, float> kFirstPoint = { 0.0f, 20.0f };
-            static constexpr std::pair<float, float> kSecondPoint = { 30.0f, 20.0f };
+            static constexpr std::pair<float, float> kSecondPoint = { 9.0f, 20.0f };
 
             static int32 ScaledBase() { return int32(kCoefficient * kLevelScale); }
             static int32 ScaledRandom() { return int32(kCoefficient * kLevelScale * kVariance); }
             static int32 ScaledLow() { return ScaledBase() + (-ScaledRandom()) / 2; }
             static int32 ScaledHigh() { return ScaledBase() + ScaledRandom() / 2; }
 
-            /// Where friend `i` stands, in yards from him (east, north): friends 1 to 3 around the first point, friend 4 16 yards
-            /// from it, friends 5 to 12 in a ring of 5 yards around the second.
+            /// Where friend `i` stands, in yards from him (east, north): friends 1 to 3 within 5 yards of both points (3, 4.2
+            /// and 4.2 from the first; 6, 6.7 and 6.7 from the second); friends 4 to 7 13.6 yards or more from the first point
+            /// (14, 13.6, 13.6 and 16: outside its 10) and within 7 yards of the second (5, 5.7, 5.7 and 7). He stands 20 and 22
+            /// yards from the two points.
             static std::pair<float, float> Spot(size_t i)
             {
-                static float const ring[8][2] = { { 5.0f, 0.0f }, { 3.5f, 3.5f }, { 0.0f, 5.0f }, { -3.5f, 3.5f },
-                                                  { -5.0f, 0.0f }, { -3.5f, -3.5f }, { 0.0f, -5.0f }, { 3.5f, -3.5f } };
-                static float const inside[3][2] = { { 3.0f, 0.0f }, { -3.0f, 0.0f }, { 0.0f, 3.0f } };
-                if (i < 3)
-                {
-                    return std::make_pair(kFirstPoint.first + inside[i][0], kFirstPoint.second + inside[i][1]);
-                }
-                if (i == 3)
-                {
-                    return std::make_pair(kFirstPoint.first, kFirstPoint.second + 16.0f);
-                }
-                return std::make_pair(kSecondPoint.first + ring[i - 4][0], kSecondPoint.second + ring[i - 4][1]);
+                static float const spots[kFriends][2] = { { 3.0f, 20.0f }, { 3.0f, 23.0f }, { 3.0f, 17.0f },
+                                                          { 14.0f, 20.0f }, { 13.0f, 24.0f }, { 13.0f, 16.0f }, { 16.0f, 20.0f } };
+                return std::make_pair(spots[i][0], spots[i][1]);
             }
 
             std::vector<ObjectGuid> m_friends;

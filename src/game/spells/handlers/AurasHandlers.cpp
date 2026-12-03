@@ -2428,5 +2428,5 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
     registry.RegisterDefault<AuraPeriodicDummyTickHunterSite>(&AuraPeriodicDummyTickHunterDefault);
     registry.RegisterDefault<AuraBoostGenericSite>(&AuraBoostGenericDefault);
     registry.RegisterDefault<AuraBoostHunterSite>(&AuraBoostHunterDefault);
-    return rows + 11;
+    return rows + 10;
 }

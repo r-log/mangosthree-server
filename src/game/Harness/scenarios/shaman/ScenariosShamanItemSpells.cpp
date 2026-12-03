@@ -84,6 +84,8 @@ namespace Harness
                 { 55277, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 69 }, { "eff0.EffectBasePoints", 450 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 63298: 26 fields, fnv b20d45bb
                 { 63298, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7801 }, { "eff0.EffectSpellClassMask.Flags", 140737488355328 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 18350: 28820's and 38443's trigger, absent from the 4.3.4 data
+                { 18350, { { "absent", 1 } } },
             };
             return prints;
         }
@@ -197,7 +199,7 @@ namespace Harness
                     "the set spell Lightning Shield (28820) takes itself off its holder at its tick when he holds no Lightning Shield (324) "
                     "and stays when he holds one; Totemic Mastery (38443) casts 38437 on its holder while all four of his totem slots are used" +
                     std::string(staged ? "" : "; the staging did not hold (an aura was not put on him)");
-                return "itemSpells=" + line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+                return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:

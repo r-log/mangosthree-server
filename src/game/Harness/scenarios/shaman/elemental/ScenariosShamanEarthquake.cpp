@@ -42,8 +42,8 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of Earthquake (61882), its shake (77478) and its knock-down (77505), as prints.py writes them from
-        /// the client data.
+        /// The fingerprints of Earthquake (61882), its shake (77478), its knock-down (77505) and Precision (13843), as
+        /// prints.py writes them from the client data.
         std::vector<SpellPrint> const& EarthquakePrints()
         {
             static std::vector<SpellPrint> const prints =
@@ -54,6 +54,8 @@ namespace Harness
                 { 77478, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 36 }, { "eff0.EffectBonusCoefficient", 1038174126 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 14 }, { "eff0.EffectRealPointsPerLevel", 1036831949 }, { "eff0.ImplicitTarget_0", 87 }, { "eff0.ImplicitTarget_1", 16 }, { "eff1.present", 1 }, { "eff1.Effect", 77 }, { "eff1.EffectBasePoints", 10 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRadiusIndex_1", 14 }, { "eff1.ImplicitTarget_0", 87 }, { "eff1.ImplicitTarget_1", 16 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
                 // 77505: 26 fields, fnv 951f5690
                 { 77505, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 12 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 13843: 49 fields, fnv c66a1548
+                { 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
             };
             return prints;
         }
@@ -62,16 +64,18 @@ namespace Harness
          * S1661 `shaman-earthquake`: a level 85 dwarf shaman at 3000 spell power (the crit aura at -100) who knows Earthquake
          * (61882), and three Camels: A 10 yards ahead of him, B 4 yards beside it (so within the area's 8 yards of A's feet)
          * and C 25 yards beyond A. One step of 12.5 s whose act casts Earthquake at A's feet, triggered (the 2.5 s cast
-         * and the talent are the cast's checks, which a triggered cast leaves). Each shake (77478) is read as its SPELL_GO and
-         * the damage logs that follow it before the next SPELL_GO; each knock-down (77505) as its SPELL_GO.
+         * and the talent are the cast's checks, which a triggered cast leaves). Before the cast Precision (13843, +6% spell
+         * hit) is put on him by call, so that no shake misses a level 85 Camel. The shake (77478) is a triggered cast with no
+         * visual and sends no SPELL_GO (Spell::IsNeedSendToClient), so the shakes are counted from its damage logs; each
+         * knock-down (77505) is read as its SPELL_GO.
          *
-         * `earthquake`: `earthquake=shakes=<count>,named=<A, B, C: whether any shake named it>,knocks=<count>`. OK when ten
-         * shakes come (the area's 10 s at one every second), every one names A and B and none names C, each landed hit that
-         * did not crit deals at most the shake's range of the client's rule (the scaling class 7 coefficient 0.324 x the
-         * level's 1004.4879, no variance, 0.11 of his spell power through his done percents; the physical school is reduced
-         * by the Camel's armor, so a hit is judged to deal something and at most that) and every knock-down names A or B.
-         * The knock-down's 10 percent is counted, not judged. The master's 61882 ticks a dummy aura that does nothing, BUG at
-         * `shakes=0`.
+         * `earthquake`: `earthquake=shakes=<damage logs at A>/<at B>/<at C>,knocks=<count>`. OK when A and B each take ten
+         * hits (the area's 10 s at one every second) and C none, each hit that did not crit deals at most the shake's value
+         * of the client's rule (the scaling class 7 coefficient 0.324 x the level's 1004.4879, no variance, 0.11 of his spell
+         * power through his done percents, which the engine's number must hold above the bare base; the physical school is
+         * reduced by the Camel's armor, so a hit is judged to deal something and at most that) and every knock-down names A
+         * or B. The knock-down's 10 percent is counted, not judged. The master's 61882 ticks a dummy aura that does nothing,
+         * BUG at `shakes=0/0/0`.
          */
         class ShamanEarthquake : public ShamanProofScenario
         {
@@ -124,6 +128,9 @@ namespace Harness
                     m_rec.Note("the three Camels were not all spawned");
                     return;
                 }
+                PutAura(p, kPrecision, p);
+                reads["precision"] = p->HasAura(kPrecision) ? 1 : 0;
+                m_rec.Note("Precision (13843, +6% spell hit) put on him, so that no shake misses a level 85 Camel: " + HolderOf(p, kPrecision));
                 SpellEntry const* shake = sSpellStore.LookupEntry(kShake);
                 if (shake)
                 {
@@ -140,52 +147,41 @@ namespace Harness
 
             std::string Own(St const& st) const override
             {
-                if (!AllStepsRan(st, kSteps) || Kept(st, 0, "camels") != 1)
+                if (!AllStepsRan(st, kSteps) || Kept(st, 0, "camels") != 1 || Kept(st, 0, "precision") != 1)
                 {
-                    return "BUG(the step did not run or the Camels were not spawned)";
+                    return "BUG(staging: the step did not run, the Camels were not spawned or Precision was not on him)";
                 }
-                std::vector<Emission> const shakes = EmissionsOf(st, 0, kShake);
+                std::vector<Hurt> const logs = ShakeLogs(st, 0);
                 std::vector<Emission> const knocks = EmissionsOf(st, 0, kKnockDown);
-                bool named[kCamels] = { false, false, false };
-                bool every = true;
-                for (size_t i = 0; i < shakes.size(); ++i)
+                uint32 hits[kCamels] = { 0, 0, 0 };
+                int64 const high = Kept(st, 0, "high");
+                bool amountsOk = high > int64(Scaled());           // the engine's number holds the 0.11 share
+                std::string amounts;
+                for (size_t i = 0; i < logs.size(); ++i)
                 {
-                    every = every && shakes[i].named[kCamelA] && shakes[i].named[kCamelB] && !shakes[i].named[kCamelC];
-                    for (size_t c = 0; c < kCamels; ++c)
+                    ++hits[logs[i].camel];
+                    if (!logs[i].crit)
                     {
-                        named[c] = named[c] || shakes[i].named[c];
+                        amountsOk = amountsOk && logs[i].total > 0 && logs[i].total <= high + kSlack;
                     }
+                    amounts += (amounts.empty() ? "" : ",") + std::string(1, char('A' + logs[i].camel)) + "=" + std::to_string(logs[i].total);
                 }
                 bool knockedInside = true;
                 for (size_t i = 0; i < knocks.size(); ++i)
                 {
                     knockedInside = knockedInside && (knocks[i].from == int(kCamelA) || knocks[i].from == int(kCamelB));
                 }
-                int64 const high = Kept(st, 0, "high");
-                bool amountsOk = high > 0;
-                std::string hits;
-                for (size_t i = 0; i < shakes.size(); ++i)
-                {
-                    for (size_t h = 0; h < shakes[i].logs.size(); ++h)
-                    {
-                        Hurt const& log = shakes[i].logs[h];
-                        if (!log.crit)
-                        {
-                            amountsOk = amountsOk && log.total > 0 && log.total <= high + kSlack;
-                        }
-                        amountsOk = amountsOk && log.camel != kCamelC;
-                        hits += (hits.empty() ? "" : ",") + std::string(1, char('A' + log.camel)) + "=" + std::to_string(log.total);
-                    }
-                }
-                bool const ok = shakes.size() == kShakes && every && knockedInside && amountsOk;
-                std::string const line = "shakes=" + U(uint32(shakes.size())) + ",named=" + std::string(named[0] ? "A" : "-") +
-                                         (named[1] ? "B" : "-") + (named[2] ? "C" : "-") + ",knocks=" + U(uint32(knocks.size()));
+                bool const ok = hits[kCamelA] == kShakes && hits[kCamelB] == kShakes && hits[kCamelC] == 0 && knockedInside && amountsOk;
+                std::string const line = "shakes=" + U(hits[kCamelA]) + "/" + U(hits[kCamelB]) + "/" + U(hits[kCamelC]) +
+                                         ",knocks=" + U(uint32(knocks.size()));
                 std::string const detail =
-                    "Earthquake (61882), cast at A's feet, shakes (77478) once a second for 10 s: " + U(uint32(shakes.size())) + " shakes (wanted " +
-                    U(uint32(kShakes)) + "), each naming A and B (within 8 yards of it) and not C (25 yards away): " + (every ? "all did" : "not all did") +
-                    "; each landed hit that did not crit dealt something and at most " + std::to_string(high) + " (" + (amountsOk ? "all did" : "not all did") +
+                    "Earthquake (61882), cast at A's feet with Precision (13843) on him so that no shake misses, shakes (77478) once a second "
+                    "for 10 s; its damage logs (the shake sends no SPELL_GO) hurt A " + U(hits[kCamelA]) + " times and B " + U(hits[kCamelB]) +
+                    " times (both within 8 yards of A's feet; wanted " + U(uint32(kShakes)) + " each) and C, 25 yards away, " + U(hits[kCamelC]) +
+                    " times (wanted none); each hit that did not crit dealt something and at most " + std::to_string(high) + ", which must exceed the bare " +
+                    U(uint32(Scaled())) + " by the 0.11 share (" + (amountsOk ? "all did" : "not all did") +
                     "); the knock-downs (77505, 10 percent of the hits, counted and not judged) numbered " + U(uint32(knocks.size())) +
-                    ", each at A or B: " + (knockedInside ? "yes" : "no") + "; the damage logs by Camel: " + (hits.empty() ? std::string("none") : hits);
+                    ", each at A or B: " + (knockedInside ? "yes" : "no") + "; the damage logs by Camel: " + (amounts.empty() ? std::string("none") : amounts);
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -193,6 +189,7 @@ namespace Harness
             static constexpr uint32 kEarthquake = 61882;
             static constexpr uint32 kShake = 77478;
             static constexpr uint32 kKnockDown = 77505;
+            static constexpr uint32 kPrecision = 13843;            ///< +6% spell hit (aura 55): no shake misses a level 85 Camel
             static constexpr uint32 kQuakeMs = 12500;
             static constexpr uint32 kSteps = 1;
             static constexpr size_t kShakes = 10;
@@ -236,6 +233,38 @@ namespace Harness
                 size_t const from = at + strlen(open);
                 size_t const close = go.find(']', from);
                 return close != std::string::npos && go.substr(from, close - from).find("target") != std::string::npos;
+            }
+
+            /// The damage logs of the shake (77478) at the Camels in step k's windows, in order. The shake is a triggered cast
+            /// with no visual and sends no SPELL_GO (Spell::IsNeedSendToClient), so it is counted from its logs.
+            std::vector<Hurt> ShakeLogs(St const& st, uint32 k) const
+            {
+                std::vector<Hurt> logs;
+                std::vector<std::string> const windows = StepWindows(k);
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = 0; i < packets.size(); ++i)
+                {
+                    Recorder::Seen const& packet = packets[i];
+                    Trace::SpellDamageLog log;
+                    if (packet.opcode != SMSG_SPELLNONMELEEDAMAGELOG || packet.payload.empty() ||
+                        std::find(windows.begin(), windows.end(), packet.window) == windows.end() ||
+                        !Trace::ReadSpellDamageLog(&packet.payload[0], packet.payload.size(), log) || log.spell != kShake)
+                    {
+                        continue;
+                    }
+                    for (size_t c = 0; c < kCamels && c < st.targets.size(); ++c)
+                    {
+                        if (st.targets[c].GetRawValue() == log.target)
+                        {
+                            Hurt hurt;
+                            hurt.camel = c;
+                            hurt.total = int64(log.damage) + int64(log.absorb) + int64(log.resist);
+                            hurt.crit = (log.hitInfo & 0x2) != 0;
+                            logs.push_back(hurt);
+                        }
+                    }
+                }
+                return logs;
             }
 
             /// The SPELL_GOs of `spell` in step k's windows, in order, each with the damage logs of that spell after it.
