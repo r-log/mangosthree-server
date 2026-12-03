@@ -327,14 +327,15 @@ void AfterHitContext::CastTriggered(Unit& to, uint32 spellId, int32 const* baseP
     CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(), &spell);
 }
 
-bool AfterHitContext::CastTriggeredByAura(Unit& to, uint32 spellId, uint32 auraSpellId, SpellEffectIndex auraEffect)
+bool AfterHitContext::CastTriggeredByAura(Unit& to, uint32 spellId, uint32 auraSpellId, SpellEffectIndex auraEffect,
+                                          int32 const* basePoints)
 {
     Aura* aura = caster.GetAura(auraSpellId, auraEffect);
     if (!aura)
     {
         return false;
     }
-    CastTriggeredSpell(caster, to, spellId, NULL, NULL, aura, ObjectGuid(), NULL);
+    CastTriggeredSpell(caster, to, spellId, basePoints, NULL, aura, ObjectGuid(), NULL);
     return true;
 }
 
@@ -453,6 +454,35 @@ void AfterCastContext::CastTriggered(Unit& to, uint32 spellId, int32 const* base
 void AfterCastContext::StartCooldown(uint32 ms)
 {
     StartPlayerCooldown(caster, spell.ID, ms);
+}
+
+bool AfterCastContext::ShortenCooldown(uint32 spellId, uint32 ms)
+{
+    Player* player = CooldownOwner(caster);
+    if (!player || !ms)
+    {
+        return false;
+    }
+
+    SpellCooldownMgr& store = player->GetSpellCooldownMgr();
+    time_t const now = time(NULL);
+    SpellCooldowns::const_iterator const held = store.GetSpellCooldownMap().find(spellId);
+    if (held == store.GetSpellCooldownMap().end() || held->second.end <= now)
+    {
+        return false;
+    }
+
+    // the time the client has left after the cut: what the store holds, its carried part included, less `ms`
+    int64 const leftMs = int64(held->second.end - now) * IN_MILLISECONDS + held->second.lagMs;
+    SpellCooldownTime cooldown;
+    cooldown.spellId = spellId;
+    cooldown.remainingMs = leftMs > int64(ms) ? uint32(leftMs - int64(ms)) : 0;
+
+    ObjectGuid const owner = caster.GetObjectGuid();
+    return store.ShortenCooldown(spellId, ms, now, owner, [player, owner, cooldown](CooldownModifiedFact const&)
+    {
+        sWorldObjectNotices.SpellCooldownsTold(*player, owner, 0x0, std::vector<SpellCooldownTime>(1, cooldown));
+    });
 }
 
 void AfterCastContext::CastTriggeredAtOwnTargets(uint32 spellId)
