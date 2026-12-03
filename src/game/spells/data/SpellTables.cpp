@@ -991,6 +991,42 @@ bool Spells::HealTakesNoDoneBonus(uint32 spellId)
            std::end(HEALS_WITHOUT_DONE_BONUS);
 }
 
+bool Spells::ZeroDispelTakesNone(uint32 spellId)
+{
+    return spellId == 51886;
+}
+
+int Spells::ChainHealNextJump(std::vector<Spells::ChainHealCandidate> const& candidates)
+{
+    int best = -1;
+    for (size_t i = 0; i < candidates.size(); ++i)
+    {
+        Spells::ChainHealCandidate const& c = candidates[i];
+        if (!c.inGroup || !c.withinJump || !c.inSight || c.maxHealth == 0 || c.health >= c.maxHealth)
+        {
+            continue;
+        }
+        if (best >= 0)
+        {
+            Spells::ChainHealCandidate const& b = candidates[size_t(best)];
+            // c's percent against b's, by cross multiplication: c.health / c.maxHealth against b.health / b.maxHealth
+            uint64 const left = uint64(c.health) * b.maxHealth;
+            uint64 const right = uint64(b.health) * c.maxHealth;
+            if (left > right || (left == right && c.distance >= b.distance))
+            {
+                continue;
+            }
+        }
+        best = int(i);
+    }
+    return best;
+}
+
+bool Spells::InterruptStopsCast(uint32 preventionType, uint32 attributesEx7)
+{
+    return preventionType == SPELL_PREVENTION_TYPE_SILENCE || (attributesEx7 & SPELL_ATTR_EX7_UNK13) != 0;
+}
+
 namespace
 {
     /// The damage spells that take none of their caster's damage-done bonus.

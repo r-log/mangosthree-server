@@ -62,6 +62,7 @@
 #include "Unit.h"
 #include "DynamicObject.h"
 #include "Group.h"
+#include "spells/data/SpellTables.h"
 #include "MapManager.h"
 #include "PlayerRegistry.h"
 #include "ObjectLookup.h"
@@ -1230,48 +1231,48 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
                     tempTargetUnitMap.push_front(m_caster);
                 }
 
-                tempTargetUnitMap.sort(TargetDistanceOrderNear(pUnitTarget));
+                // The first target's group (a pet counts with its owner): when he is in one, every jump stays in it
+                Player const* firstPlayer = pUnitTarget->GetCharmerOrOwnerPlayerOrPlayerItself();
+                Group const* firstGroup = firstPlayer ? firstPlayer->GetGroup() : NULL;
 
-                if (tempTargetUnitMap.empty())
-                {
-                    break;
-                }
-
-                if (*tempTargetUnitMap.begin() == pUnitTarget)
-                {
-                    tempTargetUnitMap.erase(tempTargetUnitMap.begin());
-                }
+                tempTargetUnitMap.remove(pUnitTarget);
 
                 targetUnitMap.push_back(pUnitTarget);
                 uint32 t = unMaxTargets - 1;
                 Unit* prev = pUnitTarget;
-                UnitList::iterator next = tempTargetUnitMap.begin();
 
-                while (t && next != tempTargetUnitMap.end())
+                // Each jump takes, among the candidates within the jump radius of the previous target, in its sight
+                // and hurt, the one of lowest health percent (Spells::ChainHealNextJump); the nearer one wins a tie.
+                while (t)
                 {
-                    if (!prev->Where().WithinDist((*next)->Where(), CHAIN_SPELL_JUMP_RADIUS))
+                    std::vector<Spells::ChainHealCandidate> candidates;
+                    std::vector<UnitList::iterator> places;
+                    for (UnitList::iterator it = tempTargetUnitMap.begin(); it != tempTargetUnitMap.end(); ++it)
+                    {
+                        Unit* candidate = *it;
+                        Player const* member = candidate->GetCharmerOrOwnerPlayerOrPlayerItself();
+                        Spells::ChainHealCandidate row;
+                        row.health = candidate->GetHealth();
+                        row.maxHealth = candidate->GetMaxHealth();
+                        row.inGroup = !firstGroup || (member && member->GetGroup() == firstGroup);
+                        row.withinJump = prev->Where().WithinDist(candidate->Where(), CHAIN_SPELL_JUMP_RADIUS);
+                        row.inSight = row.withinJump && (DisableMgr::IsLineOfSightIgnoredFor(m_spellInfo->ID) || HasLineOfSight(*prev, *candidate));
+                        row.distance = row.withinJump ? prev->Where().DistanceTo(candidate->Where()) : 0.0f;
+                        candidates.push_back(row);
+                        places.push_back(it);
+                    }
+
+                    int const pick = Spells::ChainHealNextJump(candidates);
+                    UnitList::iterator best = pick < 0 ? tempTargetUnitMap.end() : places[size_t(pick)];
+
+                    if (best == tempTargetUnitMap.end())
                     {
                         break;
                     }
 
-                    if (!DisableMgr::IsLineOfSightIgnoredFor(m_spellInfo->ID) && !HasLineOfSight(*prev, **next))
-                    {
-                        ++next;
-                        continue;
-                    }
-
-                    if ((*next)->GetHealth() == (*next)->GetMaxHealth())
-                    {
-                        next = tempTargetUnitMap.erase(next);
-                        continue;
-                    }
-
-                    prev = *next;
+                    prev = *best;
                     targetUnitMap.push_back(prev);
-                    tempTargetUnitMap.erase(next);
-                    tempTargetUnitMap.sort(TargetDistanceOrderNear(prev));
-                    next = tempTargetUnitMap.begin();
-
+                    tempTargetUnitMap.erase(best);
                     --t;
                 }
             }
