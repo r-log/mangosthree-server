@@ -71,22 +71,21 @@ TEST(ShamanWindfuryWeapon_AnAttackCarriesTheBonusAsDamageOfTheHandsSwingTime)
     {
         int32 bonusAttackPower;
         uint32 attackTimeMs;
-        bool offHand;
         int32 damage;
     };
-    // 4,430 over 14 is 316.43 a second of swing: 632.857 at 2.0 s, 601.214 at 1.9 s and 822.714 at 2.6 s for the main
-    // hand; the off hand's 474.643 at 1.5 s is halved to 237.32.
+    // 4,430 over 14 is 316.43 a second of swing: 632.857 at 2.0 s, 601.214 at 1.9 s, 822.714 at 2.6 s and 474.643 at
+    // 1.5 s; the off hand's half is the engine's off-hand penalty in the attack itself, not the row's.
     Vector const vectors[] =
     {
-        { 4430, 2000, false, 632 }, { 4430, 1900, false, 601 }, { 4430, 2600, false, 822 }, { 4430, 1500, true, 237 },
+        { 4430, 2000, 632 }, { 4430, 1900, 601 }, { 4430, 2600, 822 }, { 4430, 1500, 474 },
         // Whole numbers: 28 over 14 is 2 a second.
-        { 28, 1000, false, 2 }, { 28, 1000, true, 1 },
+        { 28, 1000, 2 },
         // No bonus, no damage.
-        { 0, 2000, false, 0 }, { 0, 1500, true, 0 },
+        { 0, 2000, 0 },
     };
     for (Vector const& v : vectors)
     {
-        CHECK_EQ(Shaman::WindfuryBonusDamage(v.bonusAttackPower, v.attackTimeMs, v.offHand), v.damage);
+        CHECK_EQ(Shaman::WindfuryBonusDamage(v.bonusAttackPower, v.attackTimeMs), v.damage);
     }
 }
 

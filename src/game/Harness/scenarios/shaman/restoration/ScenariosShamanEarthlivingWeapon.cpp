@@ -87,9 +87,10 @@ namespace Harness
          * step's windows. OK when the weapon holds enchantment 3345 and he holds 52007, each of the ten Healing Waves and the
          * Chain Heal landed, the totem healed the friend at least once, and no proc came in the totem's step. The procs of the
          * waves and of the Chain Heal are printed and not judged (the proc is 20 percent a heal and a quarter of that for the
-         * Chain Heal's heal, rolled under the seeded RNG). The master's proc rolls for every heal he is credited with, a
-         * totem's among them (the heal's original caster is the shaman): its totem step is BUG when a tick procs (with a chance
-         * of about 93 percent over the step's ten heals), and reads as OK when none does.
+         * Chain Heal's heal, rolled under the seeded RNG). The master reads the same: a totem's heal is the totem's own
+         * cast (Healing Stream's tick casts 52042 from the totem with no original caster), so its procs are the
+         * totem's and never reach 52007 on either build. The filter of the shaman's heals is a roll:
+         * ShamanEarthlivingWeaponTest proves it (a random proc is not a record line).
          */
         class ShamanEarthlivingWeapon : public ShamanProofScenario
         {
@@ -204,7 +205,7 @@ namespace Harness
                                           U(chainProcs) + ",totem=heals" + U(totemHeals) + ":procs" + U(totemProcs);
                 std::string const detail =
                     std::string("his direct heals roll Earthliving's proc (") + U(kEarthliving) + ", a heal over time on the healed unit) and a totem's heals never do; "
-                    "the master rolls it for the totem's ticks too" +
+                    "a totem's heal is the totem's own cast, on either build" +
                     (staged ? std::string() : std::string("; the staging did not hold (the weapon, the imbue, the friend or the totem)"));
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
