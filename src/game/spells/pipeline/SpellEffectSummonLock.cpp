@@ -58,6 +58,19 @@ namespace
     /// The summon properties (SummonProperties.dbc) of Mirror Image's images: friendly, with no title. The client's
     /// data gives them to four other copies too (Hallucination, Voodoo Illusion and two Doppelgangers).
     uint32 const MIRROR_IMAGE_SUMMON_PROPERTIES = 1021;
+
+    /// The summon properties of the two spells of the pets group that make guardians of the caster, not the pet he saves:
+    /// Force of Nature's three treants (1562) and Feral Spirit's two Spirit Wolves (1161).
+    uint32 const FORCE_OF_NATURE_SUMMON_PROPERTIES = 1562;
+    uint32 const FERAL_SPIRIT_SUMMON_PROPERTIES = 1161;
+
+    /// Whether a summon of the pets group (SUMMON_PROP_GROUP_PETS) with these properties makes guardians (DoSummonGuardian:
+    /// no pet slot, no `character_pet` row, one guardian for each of its positions) rather than the caster's pet
+    /// (DoSummonPet).
+    bool PetsGroupMakesGuardians(uint32 propertiesId)
+    {
+        return propertiesId == FORCE_OF_NATURE_SUMMON_PROPERTIES || propertiesId == FERAL_SPIRIT_SUMMON_PROPERTIES;
+    }
 }
 
 static_assert(Spells::kTotemSummonTitle == UNITNAME_SUMMON_TITLE_TOTEM, "the leaf's totem title is the client's");
@@ -335,7 +348,7 @@ void Spell::EffectSummonType(SpellEffectEntry const* effect)
     }
 
     // Pet's are atm handled differently
-    if (summon_prop->Control == SUMMON_PROP_GROUP_PETS && prop_id != 1562)
+    if (summon_prop->Control == SUMMON_PROP_GROUP_PETS && !PetsGroupMakesGuardians(prop_id))
     {
         DoSummonPet(effect);
     }
@@ -539,7 +552,7 @@ void Spell::EffectSummonType(SpellEffectEntry const* effect)
             // FIXME : multiple summons -  not yet supported as pet
             // 1562 - force of nature  - sid 33831
             // 1161 - feral spirit - sid 51533
-            if (prop_id == 1562)                            // 3 uncontrolable instead of one controllable :/
+            if (PetsGroupMakesGuardians(prop_id))           // 3 or 2 uncontrolable instead of one controllable :/
             {
                 summonResult = DoSummonGuardian(summonPositions, summon_prop, effect, level);
             }
