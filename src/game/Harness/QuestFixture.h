@@ -46,11 +46,19 @@ class Quest;
  */
 namespace Harness
 {
+    /// The race the harness stages a class as: a human, and a dwarf for the shaman, whom the human race cannot be (the
+    /// world has no playercreateinfo row for a human shaman). Both are Alliance, so a human friend stands beside him as
+    /// a friend.
+    inline uint8 StagedRace(uint8 classId)
+    {
+        return classId == CLASS_SHAMAN ? uint8(RACE_DWARF) : uint8(RACE_HUMAN);
+    }
+
     /// How a scenario uses its quest. The pre-checks read everything else from the quest itself.
     struct QuestPlan
     {
         uint32 quest = 0;                   ///< 0: no quest (926); the rest of the plan is still checked
-        uint8  classId = CLASS_WARRIOR;     ///< the human's class SpawnPlayer builds
+        uint8  classId = CLASS_WARRIOR;     ///< the class SpawnPlayer builds, as a human (StagedRace)
         uint32 level = 0;                   ///< the level the scenario sets by the `.reset level` sequence; 0 = the class's created level
         uint32 giverEntry = 0;              ///< the spawned creature giver; 0 = the player is the giver
         uint32 choice = 0;                  ///< the reward index RewardQuest is handed

@@ -344,60 +344,6 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
         case SPELLFAMILY_SHAMAN:
         {
             SpellClassOptionsEntry const* shamClassOptions = m_spellInfo->GetSpellClassOptions();
-            // Cleansing Totem
-            if (shamClassOptions && (shamClassOptions->SpellClassMask & UI64LIT(0x0000000004000000)) && m_spellInfo->SpellIconID==1673)
-            {
-                if (unitTarget)
-                {
-                    m_caster->CastSpell(unitTarget, 52025, true);
-                }
-                return;
-            }
-            // Healing Stream Totem
-            if (shamClassOptions && shamClassOptions->SpellClassMask & UI64LIT(0x0000000000002000))
-            {
-                if (unitTarget)
-                {
-                    if (Unit* owner = m_caster->GetOwner())
-                    {
-                        // spell have SPELL_DAMAGE_CLASS_NONE and not get bonuses from owner, use main spell for bonuses
-                        if (m_triggeredBySpellInfo)
-                        {
-                            damage = int32(owner->SpellHealingBonusDone(unitTarget, m_triggeredBySpellInfo, damage, HEAL));
-                            damage = int32(unitTarget->SpellHealingBonusTaken(owner, m_triggeredBySpellInfo, damage, HEAL));
-                        }
-
-                        // Restorative Totems
-                        Unit::AuraList const& mDummyAuras = owner->GetAurasByType(SPELL_AURA_DUMMY);
-                        for (Unit::AuraList::const_iterator i = mDummyAuras.begin(); i != mDummyAuras.end(); ++i)
-                        {
-                            // only its have dummy with specific icon
-                            if ((*i)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_SHAMAN && (*i)->GetSpellProto()->SpellIconID == 338)
-                            {
-                                damage += (*i)->GetModifier()->m_amount * damage / 100;
-                            }
-                        }
-
-                        // Glyph of Healing Stream Totem
-                        if (Aura* dummy = owner->GetDummyAura(55456))
-                        {
-                            damage += dummy->GetModifier()->m_amount * damage / 100;
-                        }
-                    }
-                    m_caster->CastCustomSpell(unitTarget, 52042, &damage, NULL, NULL, true, 0, 0, m_originalCasterGUID);
-                }
-                return;
-            }
-            // Mana Spring Totem
-            if (shamClassOptions && shamClassOptions->SpellClassMask & UI64LIT(0x0000000000004000))
-            {
-                if (!unitTarget || unitTarget->GetPowerType() != POWER_MANA)
-                {
-                    return;
-                }
-                m_caster->CastCustomSpell(unitTarget, 52032, &damage, 0, 0, true, 0, 0, m_originalCasterGUID);
-                return;
-            }
             // Flametongue Weapon Proc, Ranks
             if (shamClassOptions && shamClassOptions->SpellClassMask & UI64LIT(0x0000000000200000))
             {
@@ -413,24 +359,6 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
                 int32 totalDamage = int32((damage + 3.85f * spellDamage) * 0.01 * weaponSpeed);
 
                 m_caster->CastCustomSpell(unitTarget, 10444, &totalDamage, NULL, NULL, true, m_CastItem);
-                return;
-            }
-            if (m_spellInfo->ID == 39610)                   // Mana Tide Totem effect
-            {
-                if (!unitTarget || unitTarget->GetPowerType() != POWER_MANA)
-                {
-                    return;
-                }
-
-                // Glyph of Mana Tide
-                if (Unit* owner = m_caster->GetOwner())
-                    if (Aura* dummy = owner->GetDummyAura(55441))
-                    {
-                        damage += dummy->GetModifier()->m_amount;
-                    }
-                // Regenerate 6% of Total Mana Every 3 secs
-                int32 EffectBasePoints0 = unitTarget->GetMaxPower(POWER_MANA)  * damage / 100;
-                m_caster->CastCustomSpell(unitTarget, 39609, &EffectBasePoints0, NULL, NULL, true, NULL, NULL, m_originalCasterGUID);
                 return;
             }
             // Lava Lash

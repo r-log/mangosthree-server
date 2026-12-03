@@ -34,6 +34,7 @@
 #include "ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/SpellTables.h"
+#include "spells/pipeline/SummonRules.h"
 #include "Player.h"
 #include "Unit.h"
 #include "spells/pipeline/Spell.h"
@@ -57,6 +58,18 @@ namespace
     /// The summon properties (SummonProperties.dbc) of Mirror Image's images: friendly, with no title. The client's
     /// data gives them to four other copies too (Hallucination, Voodoo Illusion and two Doppelgangers).
     uint32 const MIRROR_IMAGE_SUMMON_PROPERTIES = 1021;
+}
+
+static_assert(Spells::kTotemSummonTitle == UNITNAME_SUMMON_TITLE_TOTEM, "the leaf's totem title is the client's");
+
+uint32 Spells::SummonPositionCount(int32 value, uint32 title, uint32 propertiesId)
+{
+    if (title == kTotemSummonTitle || propertiesId == kTotemSummonPropertiesBattlestand ||
+        propertiesId == kTotemSummonPropertiesAntiMagicZone)
+    {
+        return 1;
+    }
+    return value > 0 ? uint32(value) : 1;
 }
 
 /**
@@ -327,8 +340,8 @@ void Spell::EffectSummonType(SpellEffectEntry const* effect)
         DoSummonPet(effect);
     }
 
-    // Expected Amount: TODO - there are quite some exceptions (like totems, engineering dragonlings..)
-    uint32 amount = damage > 0 ? damage : 1;
+    // Expected Amount: TODO - there are quite some exceptions (like engineering dragonlings..); a totem is one
+    uint32 amount = Spells::SummonPositionCount(damage, summon_prop->Title, prop_id);
 
     // basepoints of SUMMON_PROP_GROUP_VEHICLE is often a spellId, set amount to 1
     if ((summon_prop->Control == SUMMON_PROP_GROUP_VEHICLE || (prop_id == 1961)) || summon_prop->Control == SUMMON_PROP_GROUP_UNCONTROLLABLE_VEHICLE || summon_prop->Control == SUMMON_PROP_GROUP_CONTROLLABLE)

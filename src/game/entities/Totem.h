@@ -45,6 +45,12 @@ class Totem : public Creature
         void Summon(Unit* owner);
         void UnSummon();
         uint32 GetSpell() const { return m_spells[0]; }
+        /// The template's second spell (creature_template_spells, spell 2); 0 when it has none.
+        uint32 GetSecondSpell() const { return m_spells[1]; }
+        /// Whether a totem casts its second spell at itself when it is summoned: the template has one and its owner is
+        /// a player. A totem of any other owner keeps its second spell as data: the six NPC totems that carry one hold
+        /// a difficulty copy or a script's spell there.
+        static bool CastsSecondSpell(uint32 secondSpell, bool ownerIsPlayer) { return secondSpell != 0 && ownerIsPlayer; }
         uint32 GetTotemDuration() const { return m_duration; }
         Unit* GetOwner();
         TotemType GetTotemType() const { return m_type; }

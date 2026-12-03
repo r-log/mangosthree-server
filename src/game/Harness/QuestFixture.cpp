@@ -740,10 +740,10 @@ namespace Harness
         }
 
         // 5. the levels the rewards can cross
-        PlayerInfo const* info = sObjectMgr.GetPlayerInfo(RACE_HUMAN, plan.classId);
+        PlayerInfo const* info = sObjectMgr.GetPlayerInfo(StagedRace(plan.classId), plan.classId);
         if (!info)
         {
-            snprintf(buf, sizeof(buf), "no playercreateinfo for race %u class %u", uint32(RACE_HUMAN), uint32(plan.classId));
+            snprintf(buf, sizeof(buf), "no playercreateinfo for race %u class %u", uint32(StagedRace(plan.classId)), uint32(plan.classId));
             r.refusal = buf;
             return r;
         }
@@ -759,7 +759,7 @@ namespace Harness
             {
                 xp -= sObjectMgr.GetXPForLevel(level);
                 ++level;
-                if (sObjectMgr.GetMailLevelReward(level, 1u << (RACE_HUMAN - 1)))
+                if (sObjectMgr.GetMailLevelReward(level, 1u << (StagedRace(plan.classId) - 1)))
                 {
                     snprintf(buf, sizeof(buf), "the rewards' XP (up to %u) can take level %u to %u, and GiveLevel(%u) mails the level reward",
                              r.xpBound, r.startLevel, level, level);
@@ -772,7 +772,7 @@ namespace Harness
 
         // 6. the achievement closure
         Touch t;
-        t.team = ALLIANCE;                     // a human
+        t.team = ALLIANCE;                     // a human, or a dwarf for the shaman: both Alliance
         // REACH_LEVEL fires from GiveLevel alone. A spawned player's Create level counts (the
         // bound is the loosest reading of it); a level set by the `.reset level` sequence reaches
         // no REACH_LEVEL criteria, so a set level counts only when the rewards' XP can take it
@@ -787,7 +787,7 @@ namespace Harness
         {
             AddItem(t, i->item_id, i->item_amount);
         }
-        const uint32 raceClassGender = uint32(RACE_HUMAN) | (uint32(plan.classId) << 8) | (uint32(GENDER_MALE) << 16);
+        const uint32 raceClassGender = uint32(StagedRace(plan.classId)) | (uint32(plan.classId) << 8) | (uint32(GENDER_MALE) << 16);
         for (uint32 row = 1; row < sCharStartOutfitStore.GetNumRows(); ++row)
         {
             CharStartOutfitEntry const* outfit = sCharStartOutfitStore.LookupEntry(row);

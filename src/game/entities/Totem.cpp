@@ -140,7 +140,7 @@ void Totem::Update(uint32 update_diff, uint32 time)
  * @brief Finalizes a totem summon.
  *
  * Adds the totem to the map, initializes AI, sends spawn animation data, and casts
- * the configured spell for passive or statue totems.
+ * the configured spell for passive or statue totems, then the second spell of a totem a player owns.
  *
  * @param owner The unit that summoned the totem.
  */
@@ -155,20 +155,25 @@ void Totem::Summon(Unit* owner)
     }
 
     // there are some totems, which exist just for their visual appeareance
-    if (!GetSpell())
+    if (GetSpell())
     {
-        return;
+        switch (m_type)
+        {
+            case TOTEM_PASSIVE:
+                CastSpell(this, GetSpell(), true);
+                break;
+            case TOTEM_STATUE:
+                CastSpell(owner, GetSpell(), true);
+                break;
+            default: break;
+        }
     }
 
-    switch (m_type)
+    // the second spell is the totem's own aura or effect, whatever its type (an active totem's second spell is not
+    // cast by its AI); a spell that applies only under a condition of the owner is refused by its own check-cast row
+    if (CastsSecondSpell(GetSecondSpell(), owner->GetTypeId() == TYPEID_PLAYER))
     {
-        case TOTEM_PASSIVE:
-            CastSpell(this, GetSpell(), true);
-            break;
-        case TOTEM_STATUE:
-            CastSpell(owner, GetSpell(), true);
-            break;
-        default: break;
+        CastSpell(this, GetSecondSpell(), true);
     }
 }
 
@@ -187,6 +192,13 @@ void Totem::UnSummon()
     {
         owner->_RemoveTotem(this);
         owner->RemoveAurasDueToSpell(GetSpell());
+        uint32 const secondSpell = CastsSecondSpell(GetSecondSpell(), owner->GetTypeId() == TYPEID_PLAYER) ? GetSecondSpell() : 0;
+        if (secondSpell)
+        {
+            RemoveAurasDueToSpell(secondSpell);
+            // only this totem's copies: another shaman's totem may hold the same spell on them
+            owner->RemoveAurasByCasterSpell(secondSpell, GetObjectGuid());
+        }
 
         // remove aura all party members too
         if (Player* ownerPlayer = owner->ToPlayer())
@@ -202,6 +214,10 @@ void Totem::UnSummon()
                     if (Target && pGroup->SameSubGroup(ownerPlayer, Target))
                     {
                         Target->RemoveAurasDueToSpell(GetSpell());
+                        if (secondSpell)
+                        {
+                            Target->RemoveAurasByCasterSpell(secondSpell, GetObjectGuid());
+                        }
                     }
                 }
             }
