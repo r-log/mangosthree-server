@@ -218,7 +218,7 @@ namespace Harness
                                          std::to_string(high);
                 std::string const detail =
                     "Fire Nova (1535), cast at A with only A holding his Flame Shock (8050), sends one wave (8349) from A that names B and C "
-                    "(within 10 yards of A) and not the far D, and no log of it hurts A (" + std::string(firstOk ? "so it did" : "it did not") +
+                    "(within 10 yards of A) and not D, 20 yards beyond A, and no log of it hurts A (" + std::string(firstOk ? "so it did" : "it did not") +
                     "); with A, B and C holding it, it sends three waves, one from each, each naming the other two and not D, none hurting "
                     "the Camel it comes from (" + (secondOk ? "so they did" : "they did not") + "); each landed hit that did not crit dealt "
                     "within " + std::to_string(low) + " to " + std::to_string(high) + " (" + (rangeOk ? "all did" : "not all did") +
