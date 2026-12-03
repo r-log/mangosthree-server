@@ -37,7 +37,7 @@
 
 TEST(ShamanTotemEngine_ATotemSummonIsOnePositionWhateverItsValueIs)
 {
-    // The values of the effects of Searing Totem (2894), Earth Elemental Totem (2062) and Stoneclaw Totem (5730) in the
+    // The values of the effects of Fire Elemental Totem (2894), Earth Elemental Totem (2062) and Stoneclaw Totem (5730) in the
     // client's data: the totems' health, which the position list used to take for a count.
     for (int32 health : { 3888, 7400, 50, 5, 1 })
     {
