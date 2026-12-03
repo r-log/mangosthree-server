@@ -95,15 +95,22 @@ namespace Harness
          *  8. his charges read.
          * Each spell's cost is read at its act as the engine reckons it for the cast: the spell's base mana (its mana cost and
          * its percent of his base mana) through his spell modifiers of the cost (SpellModMgr::ApplySpellMod, SPELLMOD_COST),
-         * against the base itself (the client's rule: Clearcasting's effect 0 is -40 percent).
+         * against the base itself (the client's rule: Clearcasting's effect 0 is -40 percent). The acts are triggered casts,
+         * which spend no mana, so this is the discount's reach (a staging check, the same on the master), not a spent cost.
+         * At each act his charges are read again right after the crit aura is set (23434, a cast the discount does not
+         * reduce: it has no class options): unchanged.
          *
-         * `clearcasting`: `gain=<charges after step 1>,lavaBurst=<after step 2>,earthquake=<after step 3>,chain=<after step 5>,
-         * shield=<after step 7>`. OK at `gain=2,lavaBurst=1,earthquake=0,chain=1,shield=2` with the cost of Lava Burst, Earthquake and
+         * `clearcasting`: `gain=<charges after step 1>,outside=<charges after the crit aura's cast at step 2's act>,lavaBurst=<after
+         * step 2>,earthquake=<after step 3>,chain=<after step 5>,shield=<after step 7>`. OK at
+         * `gain=2,outside=2,lavaBurst=1,earthquake=0,chain=1,shield=2`, the charges unchanged by the crit aura's cast at every act,
+         * with the cost of Lava Burst, Earthquake and
          * Chain Lightning 60 percent of the spell's base (within one point) while he held Clearcasting, the bolt's cost at step
          * 1 and Lightning Shield's at step 7 the spell's base (Lightning Shield has no mana cost and is not in the discount's mask: it spends
          * no charge), and each bolt's gain 2 (steps 4 and 6 gain it again, 2 after each). On the master with the world at 032 (the
-         * 3.3.5 row of 16246 gone), the aura's second effect (its mask holds the bolt and Lava Burst) takes a charge at each hit
-         * as well as the cast's end takes one: BUG at one of the charge reads (the note names which).
+         * 3.3.5 row of 16246 gone), a damage spell's hit already spends no charge (the engine counts all three effects as
+         * cast-end modifiers for a spell with a damage effect), but the cast end of a spell the discount does not reduce spends
+         * one: the crit aura's cast (23434: no class options) and Earthquake's ticks (77478: no cost, in effect 0's mask). BUG
+         * at `gain=2,outside=1,lavaBurst=0,earthquake=0,chain=0`, the shield read 0 or 1.
          */
         class ShamanClearcastingCharge : public ElementalProofScenario
         {
@@ -166,6 +173,13 @@ namespace Harness
                 uint32 const spell = SpellOf(k);
                 bool const crit = spell == kLightningBolt;
                 SetCrit(*p, crit);
+                // The crit aura's cast (23434) is one the discount does not reduce: it must leave the charges as they were.
+                reads["afterCrit"] = ElementalChargesOf(p, kClearcastingAura);
+                if (reads["afterCrit"] != reads["charges"])
+                {
+                    m_rec.Note("the crit aura's cast took Clearcasting from " + std::to_string(reads["charges"]) + " to " +
+                               std::to_string(reads["afterCrit"]) + " charges");
+                }
                 reads["cost"] = CostOf(*p, spell, true);
                 reads["base"] = CostOf(*p, spell, false);
                 p->RemoveSpellCooldown(spell, true);
@@ -199,6 +213,13 @@ namespace Harness
                 int64 const chain = Kept(st, 5, "charges");
                 int64 const gainThird = Kept(st, 6, "charges");
                 int64 const shield = Kept(st, 7, "charges");
+                int64 const outside = Kept(st, 1, "afterCrit");
+                // At every act the crit aura's cast leaves the charges as they were.
+                bool untouched = true;
+                for (uint32 k = 1; k < kLastStep; ++k)
+                {
+                    untouched = untouched && Kept(st, k, "afterCrit") == Kept(st, k, "charges");
+                }
                 // The costs: at step 1 and step 6 (bolts, with no Clearcasting up before step 4 reads; the bolt at step 6 runs with
                 // none left or one), only the first is judged; at steps 2, 3 and 5 the discount holds; at step 7 none.
                 bool const plainBolt = Kept(st, 0, "cost") == Kept(st, 0, "base") && Kept(st, 0, "base") > 0;
@@ -206,16 +227,18 @@ namespace Harness
                 bool const quakeCost = Discounted(st, 2);
                 bool const chainCost = Discounted(st, 4);
                 bool const shieldCost = Kept(st, 6, "cost") == Kept(st, 6, "base") && Kept(st, 6, "base") >= 0;
-                bool const ok = gain == 2 && lavaBurst == 1 && earthquake == 0 && gainAgain == 2 && chain == 1 && gainThird == 2 && shield == 2 &&
+                bool const ok = gain == 2 && outside == 2 && untouched && lavaBurst == 1 && earthquake == 0 && gainAgain == 2 && chain == 1 && gainThird == 2 && shield == 2 &&
                                 plainBolt && lavaCost && quakeCost && chainCost && shieldCost;
-                std::string const line = "gain=" + std::to_string(gain) + ",lavaBurst=" + std::to_string(lavaBurst) + ",earthquake=" +
+                std::string const line = "gain=" + std::to_string(gain) + ",outside=" + std::to_string(outside) + ",lavaBurst=" + std::to_string(lavaBurst) + ",earthquake=" +
                                          std::to_string(earthquake) + ",chain=" + std::to_string(chain) + ",shield=" + std::to_string(shield);
                 std::string const detail =
                     "Clearcasting (16246: two charges, -40 percent mana cost) gives him two charges at the crit of a bolt (" + std::to_string(gain) +
                     "; the next bolt " + std::to_string(gainAgain) + ", the third " + std::to_string(gainThird) + "), spends one at the cast of Lava Burst (" +
                     std::to_string(lavaBurst) + ", wanted 1), the last at the cast of Earthquake (" + std::to_string(earthquake) + ", wanted 0), and one at a Chain "
                     "Lightning that hits three (" + std::to_string(chain) + ", wanted 1) and none at Lightning Shield, which its mask does not hold (" +
-                    std::to_string(shield) + ", wanted 2); the costs read at the acts: the first bolt's the spell's base (" + (plainBolt ? "yes" : "no") +
+                    std::to_string(shield) + ", wanted 2); a cast the discount does not reduce (the crit aura, 23434) spends no charge (" +
+                    std::to_string(outside) + " after it at Lava Burst's act, wanted 2; unchanged at every act: " + (untouched ? "yes" : "no") +
+                    "); the discount's reach read by call at the acts (a staging check): the first bolt's the spell's base (" + (plainBolt ? "yes" : "no") +
                     "), Lava Burst's (" + std::to_string(Kept(st, 1, "cost")) + " of " + std::to_string(Kept(st, 1, "base")) + "), Earthquake's (" +
                     std::to_string(Kept(st, 2, "cost")) + " of " + std::to_string(Kept(st, 2, "base")) + ") and Chain Lightning's (" +
                     std::to_string(Kept(st, 4, "cost")) + " of " + std::to_string(Kept(st, 4, "base")) + ") 60 percent of the base: " +

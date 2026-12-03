@@ -37,8 +37,9 @@
  * lowers the mana cost of the spells of its mask, its second adds the Oath's percent to the shaman's Fire, Frost and
  * Nature damage, and its third the same to Earthquake. ElementalFocus.cpp registers three rows:
  *  - on Clearcasting, a check-proc row that lets a charge fall only at the cast end of a spell the cost modifier makes
- *    cheaper, one charge for each cast: the aura's second effect would otherwise drop a charge at the hit as well. It
- *    answers Continue for what it admits, so the engine's own masks still run;
+ *    cheaper, one charge for each cast. It refuses the hits, and the cast ends of the spells the discount does not reduce
+ *    (a spell with no class options, or with no cost, as Earthquake's tick), each of which spends a charge through the
+ *    first effect on the engine's own path. It answers Continue for what it admits, so the engine's own masks still run;
  *  - on Clearcasting, an aura-amount row that gives the second and third effects the amount of the Elemental Oath rank
  *    the shaman holds (51466, 51470): the effects hold 0 in the data, so Clearcasting raises nothing without the talent;
  *  - on Elemental Focus, a check-proc row that refuses the overload copies by id (an overload never gives Clearcasting)
@@ -58,6 +59,10 @@ namespace Shaman
     /// else `pointsOne` for the first (`rank1`), else 0. The points are the ranks' own, read from the client's data by
     /// the row.
     int32 ElementalOathBonus(bool rank1, bool rank2, int32 pointsOne, int32 pointsTwo);
+
+    /// Whether `shaman` holds the Elemental Oath rank `rank` as his own talent: a holder of it whose caster is himself. A
+    /// raid member holds another shaman's rank through its raid aura (effect 0), which gives him no damage.
+    bool HoldsOwnOath(Unit const& shaman, uint32 rank);
 
     /// Whether Elemental Focus takes an event whose spell is `procSpell`: every spell but the overload copies of
     /// Lightning Bolt (45284), Chain Lightning (45297) and Lava Burst (77451).

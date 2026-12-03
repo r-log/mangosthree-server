@@ -104,8 +104,8 @@ TEST(ShamanElementalFocus_AChargeFallsOnlyAtTheEndOfACastTheDiscountMakesCheaper
 {
     // The end of a cast of a spell the discount reduces: the one charge of the cast.
     CHECK(Shaman::ClearcastingSpends(true, true));
-    // The hit of that spell (effect 1 of the aura would drop a charge there), the end of a cast of a spell with no cost
-    // or outside the mask, and a hit of such a spell: no charge.
+    // The hit of that spell, the end of a cast of a spell with no cost or outside the mask (the engine's own path would
+    // spend a charge at the cast end of a spell with no class options), and a hit of such a spell: no charge.
     CHECK(!Shaman::ClearcastingSpends(false, true));
     CHECK(!Shaman::ClearcastingSpends(true, false));
     CHECK(!Shaman::ClearcastingSpends(false, false));
@@ -115,7 +115,7 @@ TEST(ShamanElementalFocus_TheClearcastingRowRefusesAHitAndAnEventWithNoSpell)
 {
     SpellHandlerRegistry registry;
     Shaman::RegisterElementalFocus(registry);
-    // A hit, whatever the spell, is refused (Return(false)): a hit would drop a charge through effect 1 of the aura.
+    // A hit, whatever the spell, is refused (Return(false)): a charge falls only at a cast's end.
     CHECK_EQ(CheckAnswer(registry, CLEARCASTING, 403, PROC_EX_NORMAL_HIT), 0);
     CHECK_EQ(CheckAnswer(registry, CLEARCASTING, 51505, PROC_EX_CRITICAL_HIT), 0);
     // An event with no spell is refused at its cast end too.
@@ -132,6 +132,26 @@ TEST(ShamanElementalFocus_TheOathGivesFiveAndTenPercentByRankAndNothingWithoutIt
     CHECK_EQ(Shaman::ElementalOathBonus(true, true, 5, 10), 10);
     // None: nothing.
     CHECK_EQ(Shaman::ElementalOathBonus(false, false, 5, 10), 0);
+}
+
+TEST(ShamanElementalFocus_OnlyHisOwnOathCountsNotAnotherShamansRaidAura)
+{
+    // A holder of rank 2 whose caster is himself (a bare holder's caster guid is empty, as is an unnamed creature's guid):
+    // his talent.
+    BareCreature talented;
+    HolderStorage ownStorage;
+    talented.HoldAura(51470, EmptyHolder(ownStorage));
+    CHECK(Shaman::HoldsOwnOath(talented, 51470));
+    CHECK(!Shaman::HoldsOwnOath(talented, 51466));
+    // A raid member holding another shaman's rank 2 through its raid aura (effect 0): the holder's caster is not him, so
+    // his Clearcasting takes nothing from it, though a holder of the id is on him.
+    BareCreature member;
+    member.Be(50249, 4);
+    HolderStorage foreignStorage;
+    member.HoldAura(51470, EmptyHolder(foreignStorage));
+    CHECK(member.HasAura(51470));
+    CHECK(!Shaman::HoldsOwnOath(member, 51470));
+    CHECK(!Shaman::HoldsOwnOath(member, 51466));
 }
 
 TEST(ShamanElementalFocus_TheAmountRowLeavesTheCostEffectAloneAndSetsTheDamageEffects)

@@ -52,7 +52,8 @@ namespace
 
     /// 16246: a charge falls only at the end of a cast of a spell the cost modifier (effect 0) makes cheaper, one for
     /// each cast; every other event is refused. A spell with no cost, a spell outside the mask and a hit leave the
-    /// charges as they are. The row answers Continue for what it admits, so the engine's own checks still run.
+    /// charges as they are (on the engine's own path the cast end of a spell with no class options, or of a tick with no
+    /// cost inside effect 0's mask, spends one). The row answers Continue for what it admits, so the engine's own checks still run.
     SpellHandlerOutcome<bool> ClearcastingCheck(CheckProcContext& ctx)
     {
         bool const castEnd = (ctx.procEx & PROC_EX_CAST_END) != 0;
@@ -64,14 +65,16 @@ namespace
         return SpellHandlerOutcome<bool>::Return(false);
     }
 
-    /// 16246 effects 1 and 2: the amount is the percent of the Elemental Oath rank the shaman holds, 0 with none.
+    /// 16246 effects 1 and 2: the amount is the percent of the Elemental Oath rank the shaman holds as his own talent, 0
+    /// with none. A raid member's holder of another shaman's Oath (its effect 0 is a raid aura) gives nothing.
     SpellHandlerOutcome<void> ClearcastingAmount(AuraAmountContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_1 && ctx.effIndex != EFFECT_INDEX_2)
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        ctx.amount = Shaman::ElementalOathBonus(ctx.target.HasAura(ELEMENTAL_OATH_RANK_ONE), ctx.target.HasAura(ELEMENTAL_OATH_RANK_TWO),
+        ctx.amount = Shaman::ElementalOathBonus(Shaman::HoldsOwnOath(ctx.target, ELEMENTAL_OATH_RANK_ONE),
+                                                Shaman::HoldsOwnOath(ctx.target, ELEMENTAL_OATH_RANK_TWO),
                                                 OathPoints(ELEMENTAL_OATH_RANK_ONE), OathPoints(ELEMENTAL_OATH_RANK_TWO));
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -104,6 +107,11 @@ bool Shaman::ClearcastingSpends(bool castEnd, bool costReduced)
 int32 Shaman::ElementalOathBonus(bool rank1, bool rank2, int32 pointsOne, int32 pointsTwo)
 {
     return rank2 ? pointsTwo : rank1 ? pointsOne : 0;
+}
+
+bool Shaman::HoldsOwnOath(Unit const& shaman, uint32 rank)
+{
+    return shaman.GetSpellAuraHolder(rank, shaman.GetObjectGuid()) != NULL;
 }
 
 bool Shaman::ElementalFocusProcs(uint32 procSpell)
