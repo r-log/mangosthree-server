@@ -250,6 +250,16 @@ void DummyEffectContext::FinishCast()
     }
 }
 
+uint32 DummyEffectContext::TemporaryEnchantOf(WeaponAttackType hand) const
+{
+    if (caster.GetTypeId() != TYPEID_PLAYER)
+    {
+        return 0;
+    }
+    Item const* weapon = caster.GetWeaponForAttack(hand, true, true);
+    return weapon ? weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT) : 0;
+}
+
 void DummyEffectContext::CreateItem(uint32 itemId)
 {
     SpellEffectEntry const* effect = spell.GetSpellEffect(effIndex);

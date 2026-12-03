@@ -61,8 +61,11 @@
 #include "spells/SpellScriptQueries.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/Spell.h"
+#include "Auth/BigNumber.h"
 #include "Creature.h"
 #include "DBCStores.h"
+#include "Player.h"
+#include "WorldSession.h"
 #include "data/ServerSpellStore.h"
 
 #include <algorithm>
@@ -87,6 +90,22 @@ namespace
     const uint32 kStackedAuraSpell = 94252;
     const uint32 kCappedAuraSpell = 94253;
     const uint32 kCappedAuraOptions = 94253;    // a SpellAuraOptions row of three stacks
+
+    // A player with his update fields allocated, in no world and with no item on him.
+    class BarePlayer : public Player
+    {
+        public:
+            BarePlayer(WorldSession& session, uint32 guidLow) : Player(&session)
+            {
+                Object::_Create(guidLow, 0, HIGHGUID_PLAYER);
+            }
+
+            ~BarePlayer()
+            {
+                delete[] m_uint32Values;
+                m_uint32Values = NULL;
+            }
+    };
 
     // A creature with its update fields allocated and no world, map, template or AI.
     class BareCreature : public Creature
@@ -2813,4 +2832,44 @@ TEST(SpellScriptHooks_TheAuraHandleResetsAHoldersTimeToItsCurrentWholeDuration)
     handle.ResetDuration();
     CHECK_EQ(holder.GetAuraDuration(), int32(11000));
     CHECK_EQ(holder.GetAuraMaxDuration(), int32(11000));
+}
+
+TEST(SpellScriptHooks_TheAuraHandleSetsAHoldersChargesAndLeavesAnEmptyCountAlone)
+{
+    // A holder of no unit (its target pointer 0), so the update sent reaches no client, with no charges: a count sets
+    // them, another count replaces them, and 0 changes nothing (a holder is emptied by DropCharge and the engine's drop).
+    HolderStorage storage;
+    SpellAuraHolder& holder = HolderFilledWith(storage, 0);
+    AuraHandle handle(holder);
+    CHECK_EQ(handle.Charges(), uint32(0));
+
+    handle.SetCharges(4);
+    CHECK_EQ(handle.Charges(), uint32(4));
+    CHECK_EQ(holder.GetAuraCharges(), uint32(4));
+
+    handle.SetCharges(0);
+    CHECK_EQ(handle.Charges(), uint32(4));
+
+    handle.SetCharges(1);
+    CHECK_EQ(handle.Charges(), uint32(1));
+}
+
+TEST(SpellScriptHooks_TheDummyEffectContextReadsNoTemporaryEnchantmentOfACasterThatHoldsNoWeapon)
+{
+    // A caster that is no player, and a player with nothing in his hands, have no weapon whose temporary enchantment is
+    // read: 0 for each hand. A weapon's enchantment is scenario 1650's to read in play.
+    BareCreature creature;
+    BareCreature target;
+    int32 value = 0;
+    int32 word = 0;
+    DummyEffectContext ofCreature(creature, &target, NULL, NULL, HookSpell(), EFFECT_INDEX_0, value, ObjectGuid(), &target, word);
+    CHECK_EQ(ofCreature.TemporaryEnchantOf(BASE_ATTACK), uint32(0));
+    CHECK_EQ(ofCreature.TemporaryEnchantOf(OFF_ATTACK), uint32(0));
+
+    WorldSession session(94261, "enchant", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
+    BarePlayer player(session, 94261);
+    DummyEffectContext ofPlayer(player, &target, NULL, NULL, HookSpell(), EFFECT_INDEX_0, value, ObjectGuid(), &target, word);
+    CHECK_EQ(ofPlayer.TemporaryEnchantOf(BASE_ATTACK), uint32(0));
+    CHECK_EQ(ofPlayer.TemporaryEnchantOf(OFF_ATTACK), uint32(0));
+    CHECK_EQ(ofPlayer.TemporaryEnchantOf(RANGED_ATTACK), uint32(0));
 }

@@ -197,6 +197,10 @@ class AuraHandle
 
         /// The holder's charges; 0 when it has none.
         uint32 Charges() const;
+        /// Sets the holder's charges to `charges` and tells the clients; nothing for 0 (a holder is not emptied here:
+        /// DropCharge takes one away, and the engine removes a holder whose last charge went). Its body sits in
+        /// AuraHandle.cpp.
+        void SetCharges(uint32 charges);
         /// Drops one charge and tells the clients; true when that was the last one.
         bool DropCharge();
         /// The amount of the holder's aura at `eff`; 0 when the holder has no aura there.
@@ -437,6 +441,9 @@ struct DummyEffectContext
     /// follows when the body then casts a spell in its place (Penance's heal or hurt). Nothing when the context has no
     /// cast. Its body sits in SpellScriptHooks.cpp.
     void FinishCast();
+    /// The temporary enchantment on the caster's equipped, usable weapon in `hand`: its enchantment id; 0 for none, for
+    /// a caster that is no player and for a broken weapon. Its body sits in SpellScriptHooks.cpp.
+    uint32 TemporaryEnchantOf(WeaponAttackType hand) const;
 
     Unit& caster;                                   ///< the caster
     Unit* target;                                   ///< the effect's unit target; NULL when it has none
