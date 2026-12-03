@@ -390,7 +390,6 @@ uint32 GetStarfallStarSpell(uint32 spellId);
 uint32 GetDisengageSpell(uint32 spellId);
 uint32 GetFireNovaSpell(uint32 spellId);
 uint32 GetWyvernStingDotSpell(uint32 spellId);
-uint32 GetHolyNovaHealSpell(uint32 spellId);
 /// The debuff a Judgement of Vengeance or of Corruption counts; 0 for any other spell.
 uint32 GetJudgementDebuffSpell(uint32 spellId);
 /// The spell a seal's Judgement casts on its caster; 0 for any other spell.

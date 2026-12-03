@@ -137,7 +137,7 @@ uint32 Unit::CalcArmorReducedDamage(Unit* pVictim, const uint32 damage)
  * @param damage The incoming damage amount.
  * @param absorb Output absorbed amount.
  * @param resist Output resisted amount.
- * @param canReflect Unused reflection flag placeholder.
+ * @param canReflect Whether the absorb loop may reflect the damage back at the caster.
  */
 void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolMask, DamageEffectType damagetype, const uint32 damage, uint32* absorb, uint32* resist, bool canReflect)
 {
