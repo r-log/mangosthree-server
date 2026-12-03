@@ -42,6 +42,7 @@
 Totem::Totem() : Creature(CREATURE_SUBTYPE_TOTEM)
 {
     m_duration = 0;
+    m_summonCost = 0;
     m_type = TOTEM_PASSIVE;
 }
 

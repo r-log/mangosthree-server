@@ -163,7 +163,11 @@ void Spell::EffectSummonAllTotems(SpellEffectEntry const* effect)
 }
 
 /**
- * @brief Unsummons all totems currently owned by the caster.
+ * @brief Unsummons all totems currently owned by the caster and gives back a share of the mana each one cost.
+ *
+ * The share is the effect's value in percent of the mana the cast that summoned the totem took (Totem::SummonCost: the
+ * cost the cast reckoned, its modifiers applied, which a totem put down by a triggered cast has none of), for each
+ * totem, the whole division truncated per totem.
  *
  * @param effect Unused effect index.
  */
@@ -174,15 +178,7 @@ void Spell::EffectDestroyAllTotems(SpellEffectEntry const* /*effect*/)
     {
         if (Totem* totem = m_caster->GetTotem(TotemSlot(slot)))
         {
-            if (damage)
-            {
-                uint32 spell_id = totem->GetUInt32Value(UNIT_CREATED_BY_SPELL);
-                if (SpellEntry const* spellInfo = sSpellStore.LookupEntry(spell_id))
-                {
-                    uint32 manacost = m_caster->GetCreateMana() * spellInfo->GetManaCostPercentage() / 100;
-                    mana += manacost * damage / 100;
-                }
-            }
+            mana += int32(Totem::RecallRefund(totem->SummonCost(), damage));
             totem->UnSummon();
         }
     }
