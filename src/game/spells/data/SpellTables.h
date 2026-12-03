@@ -30,6 +30,8 @@
 #include "data/dbc/SharedDefines.h"
 #include "spells/data/SpellMgr.h"
 
+#include <vector>
+
 /**
  * @file SpellTables.h
  * @brief What the spell pipeline looks up by spell id: one named lookup per table, each table sorted by spell id in
@@ -173,6 +175,33 @@ namespace Spells
     /// (56160), whose retail heals are a fifth of the shield and twice that on a crit, and Divine Touch's heal (63544),
     /// cast for a share of a Renew tick that already holds the done bonus.
     bool HealTakesNoDoneBonus(uint32 spellId);
+
+    /// Whether a dispel of `spellId` whose effect value is 0 takes nothing (Spell::EffectDispel reads a 0 as 1 for every
+    /// other spell): Cleanse Spirit (51886), whose second effect, the Magic dispel, holds 0 until Improved Cleanse
+    /// Spirit (77130) adds one.
+    bool ZeroDispelTakesNone(uint32 spellId);
+
+    /// One unit a jump of Chain Heal may go to, as the pick reads it.
+    struct ChainHealCandidate
+    {
+        uint32 health;              ///< its health
+        uint32 maxHealth;           ///< its maximum health
+        bool inGroup;               ///< it may be picked by group: the first target is not in his group, or it is of that group
+        bool withinJump;            ///< it is within the jump radius of the unit the jump leaves
+        bool inSight;               ///< it is in line of sight of that unit
+        float distance;             ///< its distance from that unit, in yards
+    };
+
+    /// The index in `candidates` of the unit the next jump of Chain Heal takes, -1 for none: among those in his group
+    /// (when the first target is in it), within the jump radius, in sight and not at full health, the one of lowest
+    /// health percent; the nearer wins a tie.
+    int ChainHealNextJump(std::vector<ChainHealCandidate> const& candidates);
+
+    /// Whether an interrupt stops a cast of the given prevention type and attribute Ex7 word. The 4.3.4 client's test
+    /// (CGUnit_C::ProcessCastNotInterruptible) shows a cast as interruptible when its prevention type holds the silence
+    /// bit (0x1; the data also holds 3 and 7) or it holds Ex7 0x2000 (a cast it never shows with the shield), and reads
+    /// no interrupt flag of the spell: neither does this.
+    bool InterruptStopsCast(uint32 preventionType, uint32 attributesEx7);
 
     /// Whether a hit or tick of `spellId` takes none of its caster's damage-done bonus (Unit::SpellDamageBonusDone):
     /// the amount it was cast with deals, before the target's taken side and a crit. Improved Devouring Plague's hit

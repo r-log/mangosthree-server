@@ -38,6 +38,7 @@
 #include "data/GameConfig.h"
 #include "ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/data/SpellTables.h"
 #include "Player.h"
 #include "Unit.h"
 #include "spells/pipeline/Spell.h"
@@ -148,9 +149,13 @@ void Spell::EffectDispel(SpellEffectEntry const* effect)
         std::list<std::pair<SpellAuraHolder* , uint32> > success_list; // (spell_id,casterGuid)
         std::vector<uint32> fail_list;                      // spell_id
 
-        // some spells have effect value = 0 and all from its by meaning expect 1
+        // some spells have effect value = 0 and all from its by meaning expect 1; a spell the table names takes none
         if (!damage)
         {
+            if (Spells::ZeroDispelTakesNone(m_spellInfo->ID))
+            {
+                return;
+            }
             damage = 1;
         }
 

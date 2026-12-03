@@ -33,6 +33,7 @@
 #include "data/GameConfig.h"
 #include "ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/data/SpellTables.h"
 #include "Player.h"
 #include "Unit.h"
 #include "spells/pipeline/Spell.h"
@@ -124,14 +125,19 @@ void Spell::EffectInterruptCast(SpellEffectEntry const* /*effect*/)
         if (Spell* spell = unitTarget->GetCurrentSpell(CurrentSpellTypes(i)))
         {
             SpellEntry const* curSpellInfo = spell->m_spellInfo;
-            // check if we can interrupt spell
-            if ((curSpellInfo->GetInterruptFlags() & SPELL_INTERRUPT_FLAG_INTERRUPT) && curSpellInfo->GetPreventionType() == SPELL_PREVENTION_TYPE_SILENCE )
+            // check if we can interrupt spell: the client's test (CGUnit_C::ProcessCastNotInterruptible) reads the
+            // prevention type and Ex7 0x2000 (a cast it never shows as uninterruptible), no interrupt flag
+            if (Spells::InterruptStopsCast(curSpellInfo->GetPreventionType(), curSpellInfo->AttributesExG))
             {
+                // a cast already released (in flight, SPELL_STATE_DELAYED) is not interrupted, and its school is not locked
                 bool const inProgress =
                     spell->getState() == SPELL_STATE_PREPARING || spell->getState() == SPELL_STATE_CASTING;
-                unitTarget->ProhibitSpellSchool(GetSpellSchoolMask(curSpellInfo), GetSpellDuration(m_spellInfo));
-                unitTarget->InterruptSpell(CurrentSpellTypes(i), false);
-                m_hitInterruptedCast = m_hitInterruptedCast || inProgress;
+                if (inProgress)
+                {
+                    unitTarget->ProhibitSpellSchool(GetSpellSchoolMask(curSpellInfo), GetSpellDuration(m_spellInfo));
+                    unitTarget->InterruptSpell(CurrentSpellTypes(i), false);
+                    m_hitInterruptedCast = true;
+                }
             }
         }
     }
