@@ -942,11 +942,12 @@ struct PetDeathContext
 };
 
 /// PreHit's context: a unit the cast hits, after the cast's precast spells and before the unit's aura holder and
-/// effects. Value: void.
+/// effects. Value: void. `hitEffects`, when given, is the hit's effect mask on this unit (Spell::DoSpellHitOnUnit's),
+/// which SkipEffect narrows; a context built without it (a unit test's) skips nothing.
 struct PreHitContext
 {
-    PreHitContext(Unit& casterUnit, Unit& hitUnit, SpellEntry const& spellEntry, Item* item)
-        : caster(casterUnit), target(hitUnit), spell(spellEntry), castItem(item)
+    PreHitContext(Unit& casterUnit, Unit& hitUnit, SpellEntry const& spellEntry, Item* item, uint32* hitEffects = NULL)
+        : caster(casterUnit), target(hitUnit), spell(spellEntry), castItem(item), m_hitEffects(hitEffects)
     {
         caster.AssertSpellSeamOwner();
     }
@@ -954,11 +955,19 @@ struct PreHitContext
     /// The caster casts `spellId` at `to`, triggered, from the cast's item, with no triggering aura and no trigger spell:
     /// as the cast's precast spells are cast. Its body sits in SpellScriptHooks.cpp.
     void CastTriggered(Unit& to, uint32 spellId);
+    /// Takes the effect `effIndex` off this unit's hit: the engine handles the cast's other effects on it as before, and
+    /// on the other units the cast hits as their own hits say. An effect that shares its target list with another (the
+    /// engine fills such a list once, Spell::FillTargetMap) is skipped here, per unit, where a target row cannot reach
+    /// it. Nothing for a context built without the hit's effect mask. Its body sits in SpellScriptHooks.cpp.
+    void SkipEffect(SpellEffectIndex effIndex);
 
     Unit& caster;                                   ///< the caster
     Unit& target;                                   ///< the unit hit
     SpellEntry const& spell;                        ///< the spell cast
     Item* castItem;                                 ///< the item the spell is cast from; NULL when none
+
+private:
+    uint32* m_hitEffects;                           ///< the hit's effect mask on this unit; NULL outside a hit
 };
 
 /// Absorb's context: a school-absorb aura of the unit hit that the blow reaches, before the shield is spent. Value:
