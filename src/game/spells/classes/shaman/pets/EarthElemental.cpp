@@ -65,6 +65,11 @@ namespace
             {
                 m_taunt.Tick(diff);
                 bool const casting = m_creature->IsNonMeleeSpellCasted(false);
+                // a stunned, feared or confused elemental keeps its cadence: it does not restart on a cast it cannot make
+                if (casting || m_creature->CannotReact())
+                {
+                    return;
+                }
                 bool const victimInRange = victim && victim->IsAlive() && InReach(*m_creature, *victim, Shaman::ANGERED_EARTH_RADIUS);
                 if (Shaman::CastsAngeredEarth(casting, victimInRange, m_taunt.Ready()))
                 {
