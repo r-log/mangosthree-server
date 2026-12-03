@@ -42,7 +42,7 @@ namespace Spells
 
     /// How many positions a summon lays out: the value of its effect, one at least, except for a totem. A totem is one
     /// creature whatever its effect says: a summon of the totem title, and of summon properties 121 and 647 (title
-    /// none), carries the totem's health in its value, 3,888 for Searing Totem and 7,400 for Earth Elemental Totem, not
+    /// none), carries the totem's health in its value, 3,888 for Fire Elemental Totem and 7,400 for Earth Elemental Totem, not
     /// a count. Properties 61 (guardians, totems and statues mixed) keep the value: the engine reads that summon's
     /// creature to tell a totem from a guardian after the list is laid out.
     /// `value` is the effect's value, `title` the properties' title and `propertiesId` their id.

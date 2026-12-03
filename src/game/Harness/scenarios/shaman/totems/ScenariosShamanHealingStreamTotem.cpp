@@ -147,7 +147,7 @@ namespace Harness
                 int64 const want = Kept(st, 1, "want");
                 int64 const rains = Kept(st, 1, "rains");
                 int64 const wantRaised = want * (100 + rains) / 100;
-                bool const ran = Kept(st, 0, "friend") == 1 && Kept(st, 0, "totem") == 1 && want > 0 && rains == kRainsPercent;
+                bool const ran = Kept(st, 0, "friend") == 1 && Kept(st, 0, "totem") == 1 && want > kTickBase && rains == kRainsPercent;
                 bool const ok = ran && AllTicks(st, 1, want) && AllTicks(st, 2, wantRaised) && Kept(st, 0, "own") == kTickBase;
                 std::string const value = "tick=" + TicksText(st, 1) + "/" + TicksText(st, 2) + ",want=" + std::to_string(want) + "/" +
                                           std::to_string(wantRaised) + ",own=" + std::to_string(Kept(st, 0, "own")) +
@@ -312,7 +312,7 @@ namespace Harness
                 }
                 int64 const want = Kept(st, kSecondRead, "want");
                 bool const ran = Kept(st, kFirstDrop, "friend") == 1 && Kept(st, kFirstDrop, "totem") == 1 && Kept(st, kSecondDrop, "totem") == 1 &&
-                                 Kept(st, kSecondDrop, "glyph") == 1 && want > 0;
+                                 Kept(st, kSecondDrop, "glyph") == 1 && want > kTickBase;
                 bool const without = Kept(st, kFirstRead, "him") == 0 && Kept(st, kFirstRead, "friendHolds") == 0;
                 bool const with = Kept(st, kSecondRead, "him") == 1 && Kept(st, kSecondRead, "friendHolds") == 1;
                 bool const amounts = Kept(st, kSecondRead, "himAmount") == kResistance && Kept(st, kSecondRead, "friendAmount") == kResistance;

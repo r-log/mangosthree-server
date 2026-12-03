@@ -222,13 +222,20 @@ namespace Harness
                 return amounts;
             }
 
-            /// What he heals for with Healing Stream Totem's base `base` through the aura of the totem (5672): his
-            /// healing bonus for that spell on the friend, as the engine reckons it (Unit::SpellHealingBonusDone, the
-            /// call a tick makes), never below 0.
+            /// What he heals for with Healing Stream Totem's base `base` (the client text's $5672m1+($SP*0.0827)): the
+            /// base plus 0.0827 of his nature healing power (5672 effect 0's coefficient; the client's spell scaling
+            /// is 1 at his level 85), with his healing-done percents on the friend on the sum
+            /// (Unit::SpellHealingBonusDone for 5672, which reads no coefficient of its own for a periodic trigger).
             static int64 TickWith(Player& p, Unit* friendUnit, int32 base)
             {
                 SpellEntry const* stream = sSpellStore.LookupEntry(kHealingStream);
-                return stream && friendUnit ? int64(p.SpellHealingBonusDone(friendUnit, stream, base, HEAL)) : -1;
+                SpellEffectEntry const* effect = stream ? stream->GetSpellEffect(EFFECT_INDEX_0) : NULL;
+                if (!effect || !friendUnit)
+                {
+                    return -1;
+                }
+                int32 const share = int32(p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE) * effect->EffectBonusCoefficient);
+                return int64(p.SpellHealingBonusDone(friendUnit, stream, base + share, HEAL));
             }
 
             ObjectGuid m_friend;

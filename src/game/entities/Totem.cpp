@@ -196,7 +196,8 @@ void Totem::UnSummon()
         if (secondSpell)
         {
             RemoveAurasDueToSpell(secondSpell);
-            owner->RemoveAurasDueToSpell(secondSpell);
+            // only this totem's copies: another shaman's totem may hold the same spell on them
+            owner->RemoveAurasByCasterSpell(secondSpell, GetObjectGuid());
         }
 
         // remove aura all party members too
@@ -215,7 +216,7 @@ void Totem::UnSummon()
                         Target->RemoveAurasDueToSpell(GetSpell());
                         if (secondSpell)
                         {
-                            Target->RemoveAurasDueToSpell(secondSpell);
+                            Target->RemoveAurasByCasterSpell(secondSpell, GetObjectGuid());
                         }
                     }
                 }

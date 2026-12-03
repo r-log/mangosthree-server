@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/shaman/totems/HealingStreamTotem.h"
+#include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
 #include "DBCStores.h"
 
@@ -55,7 +56,8 @@ namespace
 
     /// 52041 effect 0: the totem casts the heal 52042 at the party member it hit, for the tick's amount
     /// (Shaman::HealingStreamAmount): the base is the amount of the totem's own 5672 aura (52041's own value, 6, when it
-    /// holds none), the shaman's healing bonus is reckoned as for 5672, and Soothing Rains raises the sum. The heal's
+    /// holds none), plus 0.0827 of the shaman's healing power (Shaman::HealingStreamShare), with his healing-done
+    /// percents on the sum (Unit::SpellHealingBonusDone for 5672), and Soothing Rains raises the whole. The heal's
     /// own spell is of no damage class and takes no bonus of its own. A totem with no owner heals for the base alone.
     /// Return(): the effect is the script's.
     SpellHandlerOutcome<void> HealingStreamTick(DummyEffectContext& ctx)
@@ -75,7 +77,12 @@ namespace
         {
             if (SpellEntry const* stream = sSpellStore.LookupEntry(HEALING_STREAM_AURA))
             {
-                withBonus = int32(owner->SpellHealingBonusDone(ctx.target, stream, base, HEAL));
+                // The spell power share (5672 effect 0's coefficient, 0.0827: the text's $SP*0.0827) sits on a
+                // periodic-trigger effect, which Unit::SpellHealingBonusDone does not read (EffectBonusCoefficient
+                // counts heal effects only; 5672 has no spell_bonus_data row since 22.16.004): it is added to the base
+                // here, scaled as the engine scales a coefficient, and the done call puts the shaman's healing-done
+                // percents on the sum.
+                withBonus = int32(owner->SpellHealingBonusDone(ctx.target, stream, base + Shaman::HealingStreamShare(*owner, *stream), HEAL));
             }
             soothing = SoothingRainsPercent(*owner);
         }
@@ -88,6 +95,22 @@ namespace
 uint32 Shaman::RegisterHealingStreamTotem(SpellHandlerRegistry& registry)
 {
     return RegisterRanks<DummyEffectHook>(registry, HEALING_STREAM_TICK, &HealingStreamTick);
+}
+
+int32 Shaman::HealingStreamShare(Unit& owner, SpellEntry const& stream)
+{
+    SpellEffectEntry const* effect = stream.GetSpellEffect(EFFECT_INDEX_0);
+    if (!effect)
+    {
+        return 0;
+    }
+    float coefficient = effect->EffectBonusCoefficient;
+    SpellScalingEntry const* scaling = stream.GetSpellScaling();
+    if (scaling && scaling->IsScalableEffect(EFFECT_INDEX_0))
+    {
+        coefficient *= SpellScalingMultiplier(scaling, owner.getLevel());
+    }
+    return int32(owner.SpellBaseHealingBonusDone(SpellSchoolMask(stream.SchoolMask)) * coefficient);
 }
 
 int32 Shaman::HealingStreamAmount(int32 withBonus, int32 soothingRainsPercent)
