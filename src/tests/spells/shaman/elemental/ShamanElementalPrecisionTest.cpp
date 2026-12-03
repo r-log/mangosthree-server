@@ -44,10 +44,11 @@ TEST(ShamanElementalPrecision_NothingGainedGivesNoRating)
     CHECK_EQ(Combat::RatingFromGainedStat(0.0f, 0.0f, 33), 0);
 }
 
-TEST(ShamanElementalPrecision_ASpiritBelowTheBaseGivesANegativeAmountForTheCallersFloor)
+TEST(ShamanElementalPrecision_ASpiritBelowTheBaseGivesNothing)
 {
-    CHECK_EQ(Combat::RatingFromGainedStat(150.0f, 160.0f, 100), -10);
-    CHECK_EQ(Combat::RatingFromGainedStat(150.0f, 160.0f, 50), -5);
+    // A Spirit lowered below the base gains nothing, and takes no hit rating the holder has from his gear.
+    CHECK_EQ(Combat::RatingFromGainedStat(150.0f, 160.0f, 100), 0);
+    CHECK_EQ(Combat::RatingFromGainedStat(150.0f, 160.0f, 50), 0);
 }
 
 TEST(ShamanElementalPrecision_EachRankTakesItsPercentOfTheGain)

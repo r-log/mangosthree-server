@@ -50,12 +50,12 @@ namespace Combat
      * @param total The holder's total value of the stat (Unit::GetStat).
      * @param base The value the level's class and race give (Unit::GetCreateStat).
      * @param percent The aura's amount, a percent of the gain.
-     * @return (total - base) * percent / 100, cut toward zero as the rating sum cuts it; negative when the stat stands
-     *         below its base (the caller's sum floors at 0).
+     * @return (total - base) * percent / 100, cut toward zero as the rating sum cuts it; 0 when the stat stands at or
+     *         below its base: nothing was gained, and a lowered stat takes no rating the holder has from elsewhere.
      */
     inline int32 RatingFromGainedStat(float total, float base, int32 percent)
     {
-        return int32((total - base) * percent / 100.0f);
+        return total > base ? int32((total - base) * percent / 100.0f) : 0;
     }
 }
 
