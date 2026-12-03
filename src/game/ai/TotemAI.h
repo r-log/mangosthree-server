@@ -31,11 +31,28 @@
 #include "Timer.h"
 
 class Creature;
+class SpellModMgr;
 class Totem;
+class Unit;
 
 class TotemAI : public CreatureAI
 {
     public:
+        /// What chooses the victim of the totems of one creature entry, in place of the nearest attackable unit: the
+        /// totem, its owner, the range its spell reaches (the owner's range modifiers applied), and the victim it has
+        /// now (NULL when it has none or the one it had is no longer valid). A NULL answer is no victim.
+        typedef Unit* (*VictimPick)(Creature& totem, Unit& owner, float range, Unit* current);
+
+        /// Makes `pick` the choice of every totem of creature entry `entry` that has an owner; a NULL pick takes it
+        /// back. Meant for boot, from a class script's registration: the table is read by every map thread after.
+        static void SetVictimPick(uint32 entry, VictimPick pick);
+
+        /// The pick of creature entry `entry`; NULL when the entry has none.
+        static VictimPick GetVictimPick(uint32 entry);
+
+        /// The yards a totem's spell `spellId` reaches from `baseRange` yards: the range modifiers of `mods` (the
+        /// owner's, Unit::GetSpellMods) applied to the spell; `baseRange` for no modifiers.
+        static float SearchRange(float baseRange, SpellModMgr* mods, uint32 spellId);
 
         explicit TotemAI(Creature* c);
 
