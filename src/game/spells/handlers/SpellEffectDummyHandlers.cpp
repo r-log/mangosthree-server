@@ -4098,12 +4098,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
         { 37877, &EffectDummyPaladinBlessingOfFaith },
     };
 
-    static SpellEffectDummyRow<SpellEffectDummyPriestSite> const priest[] =
-    {
-        { 21562, &EffectDummyRaidBuff<SpellEffectDummyPriestContext> },
-        { 27683, &EffectDummyRaidBuff<SpellEffectDummyPriestContext> },
-    };
-
     static SpellEffectDummyRow<SpellEffectDummyDruidSite> const druid[] =
     {
         { 1126, &EffectDummyRaidBuff<SpellEffectDummyDruidContext> },
@@ -4114,7 +4108,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
     rows += RegisterSpellEffectDummyRows(registry, rogue);
     rows += RegisterSpellEffectDummyRows(registry, hunter);
     rows += RegisterSpellEffectDummyRows(registry, paladin);
-    rows += RegisterSpellEffectDummyRows(registry, priest);
     rows += RegisterSpellEffectDummyRows(registry, druid);
     return rows;
 }

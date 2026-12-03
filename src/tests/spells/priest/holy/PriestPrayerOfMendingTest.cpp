@@ -106,20 +106,39 @@ namespace
     }
 }
 
-TEST(PriestPrayerOfMending_TheFileHoldsOneOnProcRowOnTheAuraInTheGameToo)
+TEST(PriestPrayerOfMending_TheFileHoldsTheOnProcRowOnTheAuraAndTheAfterCastRowOnItsFiveSpellsInTheGameToo)
 {
-    // The proc of aura type 225, which only 41635 uses: one row, one key, no default.
+    // The proc of aura type 225, which only 41635 uses: one row; and the jump's cast, one after-cast row on each of
+    // the five spells of the class mask, one body: six rows, six keys, no default.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Priest::RegisterPrayerOfMending(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Priest::RegisterPrayerOfMending(registry), uint32(6));
+    CHECK_EQ(registry.Count(), std::size_t(6));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(5));
     CHECK(registry.Find<OnProcHook>(MENDING_AURA) != NULL);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<OnProcHook>(MENDING_AURA) == registry.Find<OnProcHook>(MENDING_AURA));
+    for (uint32 spellId : { 33076u, 33110u, 41635u, 93092u, 93093u })
+    {
+        CHECK(registry.Find<AfterCastHook>(spellId) != NULL);
+        CHECK(registry.Find<AfterCastHook>(spellId) == registry.Find<AfterCastHook>(PRAYER_OF_MENDING));
+        CHECK(game.Find<AfterCastHook>(spellId) == registry.Find<AfterCastHook>(spellId));
+    }
+    CHECK(registry.Find<AfterCastHook>(MENDING_JUMP_VISUAL) == NULL);
 
-    // The cast, the heal, the jump's visual, the glyph and Chakra hold no row of the file: the heal keeps its id and
-    // reaches the priest's procs as before, and Chakra's refusal of it stays Chakra's.
+    // The row answers Continue for a cast built with no cast behind it, and casts nothing.
+    {
+        BareCreature priest;
+        SpellRowStorage row;
+        AfterCastContext ctx(priest, SpellRow(row, PRAYER_OF_MENDING), 0, NULL, false, 0.0f, 0.0f, 0.0f, 0);
+        CHECK(registry.Dispatch<AfterCastHook>(PRAYER_OF_MENDING, ctx).IsContinue());
+        CHECK(priest.GetSpellAuraHolderMap().empty());
+    }
+
+    // The cast, the heal, the jump's visual, the glyph and Chakra hold no on-proc, check-proc or dummy-effect row of
+    // the file (33076 and 33110 hold its after-cast row): the heal keeps its id and reaches the priest's procs as
+    // before, and Chakra's refusal of it stays Chakra's.
     for (uint32 spellId : { PRAYER_OF_MENDING, MENDING_HEAL, MENDING_JUMP_VISUAL, GLYPH_OF_PRAYER_OF_MENDING, CHAKRA })
     {
         CHECK(registry.Find<OnProcHook>(spellId) == NULL);

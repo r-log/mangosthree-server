@@ -242,6 +242,14 @@ void DummyEffectContext::CastTriggered(Unit& to, uint32 spellId, int32 const* ba
     CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(), &spell);
 }
 
+void DummyEffectContext::FinishCast()
+{
+    if (m_cast)
+    {
+        m_cast->finish(true);
+    }
+}
+
 void DummyEffectContext::CreateItem(uint32 itemId)
 {
     SpellEffectEntry const* effect = spell.GetSpellEffect(effIndex);
@@ -435,6 +443,23 @@ void AfterCastContext::CastTriggered(Unit& to, uint32 spellId, int32 const* base
 void AfterCastContext::StartCooldown(uint32 ms)
 {
     StartPlayerCooldown(caster, spell.ID, ms);
+}
+
+void AfterCastContext::CastTriggeredAtOwnTargets(uint32 spellId)
+{
+    if (!m_cast)
+    {
+        return;
+    }
+    SpellEntry const* info = sSpellStore.LookupEntry(spellId);
+    if (!info)
+    {
+        sLog.outError("Spell::AddTriggeredSpell: unknown spell id %u used as triggred spell for spell %u)", spellId,
+                      spell.ID);
+        return;
+    }
+    Spell* triggered = new Spell(&caster, info, true, m_cast->GetOriginalCasterGuid());
+    triggered->SpellStart(&m_cast->m_targets);
 }
 
 bool AfterHitContext::OnCooldown(uint32 spellId) const

@@ -50,13 +50,15 @@ class Unit;
  * of a member (OnProcContext::RandomGroupUnitNear), chosen at random, never the holder, and marked ready to proc
  * (OnProcContext::MoveAuraTo); the old holder, a single-target aura of the priest's, goes when the new one lands. A
  * holder with no group, or with no unit of its group in reach, keeps the aura and spends a charge. A jump needs a
- * player holder or a pet holder and a player priest.
+ * player holder or a pet holder and a player priest. The jump's missile (41637) is cast as before, at the cast's own
+ * targets, for the cast's original caster: after each cast of the five spells of the class mask (33076, 33110, 41635,
+ * 93092, 93093) an after-cast row casts it (AfterCastContext::CastTriggeredAtOwnTargets).
  */
 
 namespace Priest
 {
-    /// Registers Prayer of Mending's row on `registry`: the on-proc row of its aura (41635); answers 1, the rows
-    /// registered.
+    /// Registers Prayer of Mending's rows on `registry`: the on-proc row of its aura (41635) and the after-cast row of
+    /// its five spells (33076, 33110, 41635, 93092, 93093); answers 6, the rows registered.
     uint32 RegisterPrayerOfMending(SpellHandlerRegistry& registry);
 
     /// Whether the heal the aura's holder takes now is its cast's first: true when `healed`, the aura's script word, is

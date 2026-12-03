@@ -33,7 +33,8 @@
  * @brief Power Word: Shield's amount and what its end gives its caster: the leaves of Shield.cpp.
  *
  * Shield.cpp registers two rows on Power Word: Shield (17) and one on each of the eight shields (17, 27607, 44175,
- * 44291, 46193, 71548, 71780, 71781): at the aura-apply hook the Body and Soul speed for 17 and the boosts of the
+ * 44291, 46193, 71548, 71780, 71781): at the pre-hit hook the caster casts Weakened Soul (6788) at each unit the cast
+ * hits, before the shield's aura and effects; at the aura-apply hook the Body and Soul speed for 17 and the boosts of the
  * apply (Glyph of Power Word: Shield's heal, Holy Walk's cast); at the aura-amount hook its whole amount is reckoned,
  * raised by Improved Power Word: Shield, Twin Disciplines and the Shield Discipline mastery (ShieldAmount,
  * AbsorbMastery), and at the aura-remove hook a shield used up or dispelled gives its caster Rapture's mana
@@ -42,8 +43,8 @@
 
 namespace Priest
 {
-    /// Registers Power Word: Shield's aura-amount and aura-remove rows and the aura-apply row of its eight ids on
-    /// `registry`; answers 10, the rows registered.
+    /// Registers Power Word: Shield's aura-amount and aura-remove rows and the aura-apply and pre-hit rows of its eight
+    /// ids on `registry`; answers 18, the rows registered.
     uint32 RegisterShield(SpellHandlerRegistry& registry);
 
     /// Whether the apply of a Power Word: Shield casts Holy Walk's 96219: its caster is the shield's target

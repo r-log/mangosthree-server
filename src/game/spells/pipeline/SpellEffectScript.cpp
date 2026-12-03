@@ -77,16 +77,6 @@ void Spell::EffectScriptEffect(SpellEffectEntry const* effect)
             }
             break;
         }
-        case SPELLFAMILY_PRIEST:
-        {
-            SpellEffectScriptContext ctx(this, m_spellInfo, m_targets, m_caster, m_originalCasterGUID, m_originalCaster,
-                                         unitTarget, itemTarget, damage, effect);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectScriptPriestSite>(m_spellInfo->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
         case SPELLFAMILY_HUNTER:
         {
             SpellEffectScriptContext ctx(this, m_spellInfo, m_targets, m_caster, m_originalCasterGUID, m_originalCaster,

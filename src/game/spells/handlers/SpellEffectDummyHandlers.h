@@ -176,27 +176,6 @@ struct SpellEffectDummyPaladinSite
     typedef SpellEffectDummyPaladinContext Context;
 };
 
-/// What the bodies of `Spell::EffectDummy`'s SPELLFAMILY_PRIEST switch read: the spell, its caster and its unit target.
-struct SpellEffectDummyPriestContext
-{
-    SpellEffectDummyPriestContext(Spell* thisSpell, Unit*& casterMember, Unit*& targetMember)
-        : spell(thisSpell), m_caster(casterMember), unitTarget(targetMember) {}
-
-    Spell* const spell;  ///< the spell itself
-    Unit*& m_caster;     ///< the spell's member `Unit* m_caster;`
-    Unit*& unitTarget;   ///< the spell's member `Unit* unitTarget;`
-};
-
-/// `Spell::EffectDummy`, SPELLFAMILY_PRIEST, after the Penance check: its `switch (m_spellInfo->ID)`. Every label ends
-/// the effect; there is no `default:`, so a miss leaves the family case for the pet aura, script and database script
-/// steps.
-struct SpellEffectDummyPriestSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_PRIEST;
-    typedef void Value;
-    typedef SpellEffectDummyPriestContext Context;
-};
-
 /// What the bodies of `Spell::EffectDummy`'s SPELLFAMILY_DRUID switch read: the spell, its caster and its unit target.
 struct SpellEffectDummyDruidContext
 {

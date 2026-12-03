@@ -3405,37 +3405,6 @@ static SpellHandlerOutcome<void> EffectScriptGeneric74455(SpellEffectScriptConte
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 47948: Pain and Suffering
-static SpellHandlerOutcome<void> EffectScriptPriest47948(SpellEffectScriptContext& ctx)
-{
-    if (!ctx.unitTarget)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // Refresh Shadow Word: Pain on target
-    Unit::SpellAuraHolderMap& auras = ctx.unitTarget->GetSpellAuraHolderMap();
-    for (Unit::SpellAuraHolderMap::iterator itr = auras.begin(); itr != auras.end(); ++itr)
-    {
-        SpellEntry const *spellInfo = (*itr).second->GetSpellProto();
-        SpellClassOptionsEntry const* swpClassOptions = spellInfo->GetSpellClassOptions();
-        if (swpClassOptions && swpClassOptions->SpellClassSet == SPELLFAMILY_PRIEST &&
-            (swpClassOptions->SpellClassMask & UI64LIT(0x0000000000008000)) &&
-            (*itr).second->GetCasterGuid() == ctx.m_caster->GetObjectGuid())
-        {
-            (*itr).second->RefreshHolder();
-            return SpellHandlerOutcome<void>::Return();
-        }
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// every other id: nothing
-static SpellHandlerOutcome<void> EffectScriptPriestDefault(SpellEffectScriptContext& /*ctx*/)
-{
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// 53209: Chimera Shot
 static SpellHandlerOutcome<void> EffectScriptHunter53209(SpellEffectScriptContext& ctx)
 {
@@ -3974,11 +3943,6 @@ uint32 RegisterSpellEffectScriptHandlers(SpellHandlerRegistry& registry)
         { 74455, &EffectScriptGeneric74455 },
     };
 
-    static SpellEffectScriptRow<SpellEffectScriptPriestSite> const priest[] =
-    {
-        { 47948, &EffectScriptPriest47948 },
-    };
-
     static SpellEffectScriptRow<SpellEffectScriptHunterSite> const hunter[] =
     {
         { 53209, &EffectScriptHunter53209 },
@@ -3999,11 +3963,9 @@ uint32 RegisterSpellEffectScriptHandlers(SpellHandlerRegistry& registry)
     };
 
     uint32 rows = RegisterSpellEffectScriptRows(registry, generic);
-    rows += RegisterSpellEffectScriptRows(registry, priest);
     rows += RegisterSpellEffectScriptRows(registry, hunter);
     rows += RegisterSpellEffectScriptRows(registry, potion);
     rows += RegisterSpellEffectScriptRows(registry, deathKnight);
-    registry.RegisterDefault<SpellEffectScriptPriestSite>(&EffectScriptPriestDefault);
     registry.RegisterDefault<SpellEffectScriptHunterSite>(&EffectScriptHunterDefault);
-    return rows + 2;
+    return rows + 1;
 }

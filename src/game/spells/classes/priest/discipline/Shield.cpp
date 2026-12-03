@@ -39,6 +39,7 @@ namespace
     uint32 const GLYPH_HEAL = 56160;
     uint32 const HOLY_WALK = 33333;
     uint32 const HOLY_WALK_EFFECT = 96219;
+    uint32 const WEAKENED_SOUL = 6788;
 
     /// The id the shield's scripts hold at the aura-amount and aura-remove hooks.
     uint32 const SHIELD_IDS[] = { POWER_WORD_SHIELD };
@@ -117,6 +118,14 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
+    /// The eight Power Word: Shield ids: before each unit the cast hits takes the shield's aura and effects, the caster
+    /// casts Weakened Soul (6788) at it, triggered, from the cast's item (the engine's precast spell of the shield).
+    SpellHandlerOutcome<void> ShieldWeakenedSoul(PreHitContext& ctx)
+    {
+        ctx.CastTriggered(ctx.target, WEAKENED_SOUL);
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
     /// 17: Power Word: Shield: when damage used up its last point or it was dispelled (Priest::RaptureFires), a caster
     /// who knows Rapture casts at himself the energize (47755) for the effect 0 percent of his rank of his maximum mana
     /// (Priest::RaptureMana), triggered by his rank's effect 0 aura. The lockout is the energize's own recovery time
@@ -151,6 +160,7 @@ uint32 Priest::RegisterShield(SpellHandlerRegistry& registry)
     uint32 rows = RegisterRanks<AuraAmountHook>(registry, SHIELD_IDS, &ShieldAuraAmount);
     rows += RegisterRanks<AuraRemoveHook>(registry, SHIELD_IDS, &ShieldAuraRemove);
     rows += RegisterRanks<AuraApplyHook>(registry, SHIELD_APPLY_IDS, &ShieldApplied);
+    rows += RegisterRanks<PreHitHook>(registry, SHIELD_APPLY_IDS, &ShieldWeakenedSoul);
     return rows;
 }
 
