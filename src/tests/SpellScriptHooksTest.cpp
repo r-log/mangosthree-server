@@ -1458,7 +1458,8 @@ TEST(SpellScriptHooks_AnAuraRemoveContextCastsFromAUnitWithAndWithoutBasePointsA
 
     // The cast with no points, then the same cast with points that keep one effect's own value (a zero) and give
     // another its own: the unit's cast returns on the store miss before it touches a map, so nothing is cast and the
-    // three units' fields are as they were.
+    // three units' fields are as they were. This test cannot see the points reach a cast (the test store holds no
+    // spell); scenario 1687 proves they do (Lava Flows' 65264 at 90 / 60 / 30 on the head, 10 on the master).
     int32 const points[MAX_EFFECT_INDEX] = { 90, 0, 0 };
     ctx.CastTriggeredFrom(from, to, 0);
     ctx.CastTriggeredFrom(from, to, 94299);
