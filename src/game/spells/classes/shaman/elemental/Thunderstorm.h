@@ -33,15 +33,17 @@
  * @brief Thunderstorm (51490), the Elemental talent spell, and the glyph that changes it: the leaves of Thunderstorm.cpp.
  *
  * The cast (45 s) damages the enemies within 10 yards of the shaman (effect 0), restores his mana (effect 1, 8 percent
- * of his maximum) and knocks those enemies back (effect 2). The 4.3.4 text reads "Slows the movement speed of enemies
- * hit by 40% for 5 sec": each enemy the damage hits takes Thunderstorm's slow (100955, 40 percent for 5 s), cast by the
- * shaman. The Glyph of Thunderstorm (62132) "no longer knocks enemies back or reduces their movement speed": with it
- * held the knock-back has no targets and the slow is not cast. The glyph's mana half (+2 on effect 1) is the engine's.
+ * of his maximum) and knocks those enemies back (effect 2). The 4.3.4 text of 51490 reads "reducing their movement
+ * speed by $100955s1% for $100955d$?s62132[][ and knocking them back 20 yards]", and 100955's "Enemies knocked back by
+ * the Shaman's Thunderstorm have their movement speed reduced by $s1% for $d.": each enemy the damage hits takes
+ * Thunderstorm's slow (100955, 40 percent for 5 s), cast by the shaman. The Glyph of Thunderstorm (62132) "no longer
+ * knocks enemies back or reduces their movement speed": with it held the knock-back is taken off each enemy's hit and
+ * the slow is not cast. The glyph's mana half (+2 on effect 1) is the engine's.
  */
 
 namespace Shaman
 {
-    /// Registers Thunderstorm's two rows on `registry`: the after-hit row (the slow) and the target row (the knock-back,
+    /// Registers Thunderstorm's two rows on `registry`: the after-hit row (the slow) and the pre-hit row (the knock-back,
     /// effect 2) of 51490; answers 2, the rows registered.
     uint32 RegisterThunderstorm(SpellHandlerRegistry& registry);
 

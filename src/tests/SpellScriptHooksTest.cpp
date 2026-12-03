@@ -717,6 +717,31 @@ TEST(SpellScriptHooks_ThePreHitHookCarriesTheCasterTheHitUnitTheSpellAndTheItem)
     CHECK(s_seen.castTarget == NULL);
 }
 
+TEST(SpellScriptHooks_APreHitBodySkipsAnEffectOfTheHitOnlyWhereTheContextHoldsTheHitsMask)
+{
+    BareCreature caster;
+    BareCreature target;
+    SpellEntry const& spell = HookSpell();
+
+    // The hit's mask on this unit, as Spell::DoSpellHitOnUnit passes it: a skip takes one effect off and leaves the
+    // others; skipping it again changes nothing, and an index past the last effect is ignored.
+    uint32 effects = (1u << EFFECT_INDEX_0) | (1u << EFFECT_INDEX_1) | (1u << EFFECT_INDEX_2);
+    PreHitContext hit(caster, target, spell, NULL, &effects);
+    hit.SkipEffect(EFFECT_INDEX_2);
+    CHECK_EQ(effects, uint32((1u << EFFECT_INDEX_0) | (1u << EFFECT_INDEX_1)));
+    hit.SkipEffect(EFFECT_INDEX_2);
+    CHECK_EQ(effects, uint32((1u << EFFECT_INDEX_0) | (1u << EFFECT_INDEX_1)));
+    hit.SkipEffect(EFFECT_INDEX_0);
+    CHECK_EQ(effects, uint32(1u << EFFECT_INDEX_1));
+    hit.SkipEffect(SpellEffectIndex(MAX_EFFECT_INDEX));
+    CHECK_EQ(effects, uint32(1u << EFFECT_INDEX_1));
+
+    // A context built without the mask (a unit test's) skips nothing and touches nothing.
+    PreHitContext bare(caster, target, spell, NULL);
+    bare.SkipEffect(EFFECT_INDEX_1);
+    CHECK_EQ(effects, uint32(1u << EFFECT_INDEX_1));
+}
+
 TEST(SpellScriptHooks_TheAbsorbHookCarriesTheHitUnitTheAttackerTheShieldAndTheBlow)
 {
     BareCreature target;

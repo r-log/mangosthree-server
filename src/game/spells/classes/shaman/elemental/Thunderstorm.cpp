@@ -46,16 +46,14 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// 51490 effect 2 (the knock-back): with the glyph held no unit is knocked back; effects 0 and 1 are left alone.
-    SpellHandlerOutcome<void> ThunderstormKnockBack(SelectTargetsContext& ctx)
+    /// 51490, before each unit's hit: with the glyph held the knock-back (effect 2) is taken off the hit; the damage and
+    /// the energize go on. Effect 2 shares effect 0's target list (both target the enemies around him), which the engine
+    /// fills once, so the knock-back is skipped per unit here and not by a target row.
+    SpellHandlerOutcome<void> ThunderstormKnockBack(PreHitContext& ctx)
     {
-        if (ctx.effIndex != EFFECT_INDEX_2)
-        {
-            return SpellHandlerOutcome<void>::Continue();
-        }
         if (!Shaman::ThunderstormKnocks(ctx.caster.HasAura(THUNDERSTORM_GLYPH)))
         {
-            ctx.targets.clear();
+            ctx.SkipEffect(EFFECT_INDEX_2);
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -65,7 +63,7 @@ uint32 Shaman::RegisterThunderstorm(SpellHandlerRegistry& registry)
 {
     uint32 rows = 0;
     rows += RegisterScript<AfterHitHook>(registry, THUNDERSTORM, &ThunderstormSlow) ? 1 : 0;
-    rows += RegisterScript<SelectTargetsHook>(registry, THUNDERSTORM, &ThunderstormKnockBack) ? 1 : 0;
+    rows += RegisterScript<PreHitHook>(registry, THUNDERSTORM, &ThunderstormKnockBack) ? 1 : 0;
     return rows;
 }
 

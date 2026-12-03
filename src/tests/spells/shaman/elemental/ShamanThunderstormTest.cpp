@@ -24,7 +24,7 @@
  */
 
 /// Tests of spells/classes/shaman/elemental/Thunderstorm.cpp: the two rows it registers, in the game's table too; the two
-/// leaves that read the glyph; and what the rows do for a shaman without the glyph and for a heal. Scenario 1683 records
+/// leaves that read the glyph; and what the rows do for a shaman with and without the glyph and for a heal. Scenario 1683 records
 /// the knock-back, the slow and the mana of Thunderstorm with and without the glyph in play.
 
 #include "TestHarness.h"
@@ -34,7 +34,6 @@
 #include "spells/shaman/ShamanTestHelpers.h"
 
 #include <cstddef>
-#include <list>
 
 using namespace ShamanTests;
 
@@ -42,6 +41,19 @@ namespace
 {
     uint32 const THUNDERSTORM = 51490;
     uint32 const THUNDERSTORM_SLOW = 100955;
+    uint32 const THUNDERSTORM_GLYPH = 62132;
+    uint32 const ALL_THREE = (1u << EFFECT_INDEX_0) | (1u << EFFECT_INDEX_1) | (1u << EFFECT_INDEX_2);
+
+    /// The effect mask a unit's hit keeps after the pre-hit row of 51490, cast by `shaman`, starting from all three.
+    uint32 HitEffectsAfterRow(BareCreature& shaman, BareCreature& hit)
+    {
+        SpellRowStorage spellStorage;
+        SpellEntry const& storm = SpellRow(spellStorage, THUNDERSTORM);
+        uint32 effects = ALL_THREE;
+        PreHitContext ctx(shaman, hit, storm, NULL, &effects);
+        CHECK(SpellHandlerRegistry::Game().Dispatch<PreHitHook>(THUNDERSTORM, ctx).IsContinue());
+        return effects;
+    }
 }
 
 TEST(ShamanThunderstorm_TheFileHoldsItsTwoRowsInTheGame)
@@ -51,15 +63,17 @@ TEST(ShamanThunderstorm_TheFileHoldsItsTwoRowsInTheGame)
     CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AfterHitHook::Key), std::size_t(1));
-    CHECK_EQ(registry.CountAt(SelectTargetsHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(PreHitHook::Key), std::size_t(1));
     CHECK(registry.Find<AfterHitHook>(THUNDERSTORM) != NULL);
-    CHECK(registry.Find<SelectTargetsHook>(THUNDERSTORM) != NULL);
+    CHECK(registry.Find<PreHitHook>(THUNDERSTORM) != NULL);
+    // No target row: effect 2 shares effect 0's list, which a target row of effect 2 never reaches.
+    CHECK(registry.Find<SelectTargetsHook>(THUNDERSTORM) == NULL);
     // The slow is a spell the rows cast, not one they are keyed on.
     CHECK(registry.Find<AfterHitHook>(THUNDERSTORM_SLOW) == NULL);
-    CHECK(registry.Find<SelectTargetsHook>(THUNDERSTORM_SLOW) == NULL);
+    CHECK(registry.Find<PreHitHook>(THUNDERSTORM_SLOW) == NULL);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<AfterHitHook>(THUNDERSTORM) == registry.Find<AfterHitHook>(THUNDERSTORM));
-    CHECK(game.Find<SelectTargetsHook>(THUNDERSTORM) == registry.Find<SelectTargetsHook>(THUNDERSTORM));
+    CHECK(game.Find<PreHitHook>(THUNDERSTORM) == registry.Find<PreHitHook>(THUNDERSTORM));
 }
 
 TEST(ShamanThunderstorm_TheGlyphTakesBothTheSlowAndTheKnockBack)
@@ -79,21 +93,30 @@ TEST(ShamanThunderstorm_TheRowsLeaveEveryEffectAloneForAShamanWithoutTheGlyph)
     shaman.Be(50249, 1);
     BareCreature a;
     a.Be(50249, 2);
-    BareCreature b;
-    b.Be(50249, 3);
-    uint32 maxTargets = 0;
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
 
-    // He holds no glyph: the lists of the damage, the energize and the knock-back keep their units.
-    for (int eff = EFFECT_INDEX_0; eff <= EFFECT_INDEX_2; ++eff)
-    {
-        std::list<Unit*> list = { &a, &b };
-        SelectTargetsContext ctx(shaman, storm, SpellEffectIndex(eff), 22, list, maxTargets, NULL);
-        CHECK(game.Dispatch<SelectTargetsHook>(THUNDERSTORM, ctx).IsContinue());
-        CHECK_EQ(list.size(), std::size_t(2));
-    }
+    // He holds no glyph: each unit's hit keeps the damage, the energize and the knock-back.
+    CHECK_EQ(HitEffectsAfterRow(shaman, a), ALL_THREE);
 
     // A heal of the spell's id casts no slow: the row answers at once.
     AfterHitContext heal(shaman, a, storm, 100, false, 0, 0, true);
-    CHECK(game.Dispatch<AfterHitHook>(THUNDERSTORM, heal).IsContinue());
+    CHECK(SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(THUNDERSTORM, heal).IsContinue());
+}
+
+TEST(ShamanThunderstorm_WithTheGlyphEachHitLosesTheKnockBackAndKeepsTheDamageAndTheMana)
+{
+    BareCreature shaman;
+    shaman.Be(50249, 1);
+    HolderStorage glyphStorage;
+    shaman.HoldAura(THUNDERSTORM_GLYPH, EmptyHolder(glyphStorage));
+    BareCreature a;
+    a.Be(50249, 2);
+    BareCreature b;
+    b.Be(50249, 3);
+
+    // Every enemy hit loses effect 2 (the knock-back) and keeps effect 0 (the damage); his own hit (the energize) keeps
+    // effect 1.
+    uint32 const kept = (1u << EFFECT_INDEX_0) | (1u << EFFECT_INDEX_1);
+    CHECK_EQ(HitEffectsAfterRow(shaman, a), kept);
+    CHECK_EQ(HitEffectsAfterRow(shaman, b), kept);
+    CHECK_EQ(HitEffectsAfterRow(shaman, shaman), kept);
 }

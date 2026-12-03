@@ -518,6 +518,14 @@ void PreHitContext::CastTriggered(Unit& to, uint32 spellId)
     CastTriggeredSpell(caster, to, spellId, NULL, castItem, NULL, ObjectGuid(), NULL);
 }
 
+void PreHitContext::SkipEffect(SpellEffectIndex effIndex)
+{
+    if (m_hitEffects && effIndex < MAX_EFFECT_INDEX)
+    {
+        *m_hitEffects &= ~(1u << effIndex);
+    }
+}
+
 void AbsorbContext::Reflect(uint32 spellId, int32 damage)
 {
     if (!canReflect || ReflectTaken())

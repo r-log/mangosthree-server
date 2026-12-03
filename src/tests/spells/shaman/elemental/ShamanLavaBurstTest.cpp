@@ -87,3 +87,39 @@ TEST(ShamanLavaBurst_AVictimWithNoFlameShockOfHisKeepsTheChance)
         }
     }
 }
+
+TEST(ShamanLavaBurst_HisOwnFlameShockMakesASureCritAndAnotherShamansDoesNot)
+{
+    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
+    uint32 const ids[] = { LAVA_BURST, LAVA_BURST_COPY };
+
+    // His own Flame Shock on the victim (a bare holder's caster guid is empty, as is an unnamed creature's guid): the
+    // hit of Lava Burst and of its copy is a sure crit.
+    BareCreature shaman;
+    BareCreature victim;
+    victim.Be(50249, 2);
+    HolderStorage shockStorage;
+    victim.HoldAura(8050, EmptyHolder(shockStorage));
+    for (size_t i = 0; i < 2; ++i)
+    {
+        SpellRowStorage spellStorage;
+        SpellEntry const& spell = SpellRow(spellStorage, ids[i]);
+        float chance = 12.5f;
+        CritChanceContext ctx(shaman, victim, spell, SPELL_DIRECT_DAMAGE, chance);
+        CHECK(game.Dispatch<CritChanceHook>(ids[i], ctx).IsContinue());
+        CHECK(chance == 100.0f);
+    }
+
+    // Another shaman's Flame Shock on the same victim: his chance stays, as the engine's rule kept it (it read his guid).
+    BareCreature other;
+    other.Be(50249, 1);
+    for (size_t i = 0; i < 2; ++i)
+    {
+        SpellRowStorage spellStorage;
+        SpellEntry const& spell = SpellRow(spellStorage, ids[i]);
+        float chance = 12.5f;
+        CritChanceContext ctx(other, victim, spell, SPELL_DIRECT_DAMAGE, chance);
+        CHECK(game.Dispatch<CritChanceHook>(ids[i], ctx).IsContinue());
+        CHECK(chance == 12.5f);
+    }
+}
