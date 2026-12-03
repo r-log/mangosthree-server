@@ -24,6 +24,7 @@
  */
 
 #include "Scenario.h"
+#include "QuestFixture.h"
 #include "Harness.h"
 #include "HarnessAI.h"
 #include "Creature.h"
@@ -244,7 +245,8 @@ namespace Harness
         }
         const uint32 guidlow = kHarnessPlayerGuidFirst + uint32(m_players.size());
 
-        // The body is a human of the scenario's class, a warrior unless it asks for another
+        // The body is a human of the scenario's class (a dwarf for the shaman, whom the human race cannot be:
+        // StagedRace), a warrior unless it asks for another
         // (decoupling D4f0: a death knight is the one class that turns a quest's bonus talent into
         // a free point). The race and class are load-bearing, so they are checked rather than
         // trusted: Create fires REPLACE INTO character_phase_data for any race/class whose
@@ -254,7 +256,7 @@ namespace Harness
         // the "the harness never writes to the character database" constraint enforces itself
         // here instead of resting on what one database happens to hold -- for any class. Refused
         // before the session exists, so there is nothing to unwind.
-        const uint8 race = RACE_HUMAN;
+        const uint8 race = StagedRace(classId);
         const uint8 class_ = classId;
         PlayerInfo const* pInfo = sObjectMgr.GetPlayerInfo(race, class_);
         if (!pInfo)
