@@ -408,12 +408,6 @@ namespace
         { 27816, 27818 },
     };
 
-    constexpr SpellAnswer LIGHTNING_OVERLOAD[] =
-    {
-        { 403, 45284 },     // Lightning Bolt
-        { 421, 45297 },     // Chain Lightning
-    };
-
     constexpr SpellAnswer LIGHTNING_SHIELD_DAMAGE[] =
     {
         { 324, 26364 },
@@ -508,13 +502,6 @@ namespace
     {
         { 20271, 20185 },   // Judgement of Light
         { 57774, 20185 },   // Judgement of Light
-    };
-
-    constexpr SpellAnswer LAVA_FLOWS_HASTE[] =
-    {
-        { 51480, 64694 },
-        { 51481, 65263 },
-        { 51482, 65264 },
     };
 
     constexpr SpellAnswer REQUIRED_AREA[] =
@@ -724,7 +711,6 @@ namespace
     static_assert(SortedBySpellId(SECOND_WIND), "Second Wind rows are sorted, each once");
     static_assert(SortedBySpellId(RAPID_RECUPERATION), "Rapid Recuperation rows are sorted, each once");
     static_assert(SortedBySpellId(BLESSED_RECOVERY), "Blessed Recovery rows are sorted, each once");
-    static_assert(SortedBySpellId(LIGHTNING_OVERLOAD), "Lightning Overload rows are sorted, each once");
     static_assert(SortedBySpellId(LIGHTNING_SHIELD_DAMAGE), "Lightning Shield rows are sorted, each once");
     static_assert(SortedBySpellId(THREAT_OF_THASSARIAN), "Threat of Thassarian rows are sorted, each once");
     static_assert(SortedBySpellId(HOLY_SHOCK_OF_HEAL), "Holy Shock rows are sorted, each once");
@@ -737,7 +723,6 @@ namespace
     static_assert(SortedBySpellId(WYVERN_STING_DOT), "Wyvern Sting rows are sorted, each once");
     static_assert(SortedBySpellId(JUDGEMENT_DEBUFF), "Judgement debuff rows are sorted, each once");
     static_assert(SortedBySpellId(JUDGEMENT_SELF), "Judgement self rows are sorted, each once");
-    static_assert(SortedBySpellId(LAVA_FLOWS_HASTE), "Lava Flows rows are sorted, each once");
     static_assert(SortedBySpellId(REQUIRED_AREA), "required area rows are sorted, each once");
     static_assert(SortedBySpellId(PENANCE), "Penance rows are sorted, each once");
     static_assert(SortedBySpellId(HOLY_SHOCK), "Holy Shock rows are sorted, each once");
@@ -917,11 +902,6 @@ uint32 GetRapidRecuperationProcSpell(uint32 rankSpellId)
 uint32 GetBlessedRecoveryProcSpell(uint32 rankSpellId)
 {
     return AnswerOf(BLESSED_RECOVERY, rankSpellId);
-}
-
-uint32 GetLightningOverloadSpell(uint32 procSpellId)
-{
-    return AnswerOf(LIGHTNING_OVERLOAD, procSpellId);
 }
 
 uint32 GetLightningShieldDamageSpell(uint32 rankSpellId)
@@ -2285,11 +2265,6 @@ uint32 GetJudgementDebuffSpell(uint32 spellId)
 uint32 GetJudgementSelfSpell(uint32 spellId)
 {
     return AnswerOf(JUDGEMENT_SELF, spellId);
-}
-
-uint32 GetLavaFlowsHasteSpell(uint32 rankSpellId)
-{
-    return AnswerOf(LAVA_FLOWS_HASTE, rankSpellId);
 }
 
 uint32 GetSpellRequiredAreaId(uint32 spellId)

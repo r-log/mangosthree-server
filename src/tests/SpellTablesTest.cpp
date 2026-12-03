@@ -59,13 +59,13 @@ TEST(SpellTables_FerociousInspirationAnswersItsPetAuraAndNothingElse)
     CHECK_EQ(GetFerociousInspirationPetAura(12345), uint32(0));
 }
 
-TEST(SpellTables_TheFiveCoreHandledMasteryProcsAreTheSetAndNoOther)
+TEST(SpellTables_TheFourCoreHandledMasteryProcsAreTheSetAndNoOther)
 {
-    for (uint32 spellId : { 76659u, 76669u, 76672u, 76838u, 77222u })
+    for (uint32 spellId : { 76659u, 76669u, 76672u, 76838u })
     {
         CHECK(IsCoreHandledMasteryProc(spellId));
     }
-    for (uint32 spellId : { 0u, 76658u, 76671u, 77223u, 12345u })
+    for (uint32 spellId : { 0u, 76658u, 76671u, 77222u, 77223u, 12345u })
     {
         CHECK(!IsCoreHandledMasteryProc(spellId));
     }
@@ -696,8 +696,6 @@ TEST(SpellTables_TheProcRankTablesAnswerTheirSwitchesLiveRowsAndNoOthers)
     CHECK_EQ(GetBlessedRecoveryProcSpell(27811), uint32(27813));
     CHECK_EQ(GetBlessedRecoveryProcSpell(27815), uint32(27817));
     CHECK_EQ(GetBlessedRecoveryProcSpell(27816), uint32(27818));
-    CHECK_EQ(GetLightningOverloadSpell(403), uint32(45284));
-    CHECK_EQ(GetLightningOverloadSpell(421), uint32(45297));
     CHECK_EQ(GetLightningShieldDamageSpell(324), uint32(26364));
     CHECK_EQ(GetThreatOfThassarianOffHandSpell(49020), uint32(66198));
     CHECK_EQ(GetThreatOfThassarianOffHandSpell(49143), uint32(66196));
@@ -713,8 +711,6 @@ TEST(SpellTables_TheProcRankTablesAnswerTheirSwitchesLiveRowsAndNoOthers)
     CHECK(IsBlazingSpeedRank(31642));
 
     // Ranks that are not 4.3.4 spells answer nothing, and neither does an id no switch held.
-    CHECK_EQ(GetLightningOverloadSpell(529), uint32(0));
-    CHECK_EQ(GetLightningOverloadSpell(930), uint32(0));
     CHECK_EQ(GetLightningShieldDamageSpell(325), uint32(0));
     CHECK_EQ(GetLightningShieldDamageSpell(49281), uint32(0));
     CHECK_EQ(GetThreatOfThassarianOffHandSpell(51423), uint32(0));
@@ -905,9 +901,6 @@ TEST(SpellTables_TheEffectCastAuraAndPacketTablesAnswerTheirSwitchesLiveRows)
     CHECK_EQ(GetJudgementDebuffSpell(53733), uint32(53742));
     CHECK_EQ(GetJudgementSelfSpell(20271), uint32(20185));
     CHECK_EQ(GetJudgementSelfSpell(57774), uint32(20185));
-    CHECK_EQ(GetLavaFlowsHasteSpell(51480), uint32(64694));
-    CHECK_EQ(GetLavaFlowsHasteSpell(51481), uint32(65263));
-    CHECK_EQ(GetLavaFlowsHasteSpell(51482), uint32(65264));
     CHECK_EQ(GetSpellRequiredAreaId(41617), uint32(3905));
     CHECK_EQ(GetSpellRequiredAreaId(41619), uint32(3905));
     CHECK_EQ(GetSpellRequiredAreaId(41618), uint32(3842));
@@ -922,7 +915,6 @@ TEST(SpellTables_TheEffectCastAuraAndPacketTablesAnswerTheirSwitchesLiveRows)
     CHECK_EQ(GetJudgementSelfSpell(53407), uint32(0));
     CHECK_EQ(GetJudgementSelfSpell(53408), uint32(0));
     CHECK_EQ(GetSpellRequiredAreaId(12345), uint32(0));
-    CHECK_EQ(GetLavaFlowsHasteSpell(12345), uint32(0));
     CHECK_EQ(GetDisengageSpell(12345), uint32(0));
     CHECK_EQ(GetJudgementDebuffSpell(12345), uint32(0));
 }

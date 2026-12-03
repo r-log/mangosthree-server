@@ -146,8 +146,6 @@ uint32 GetBlessedRecoveryProcSpell(uint32 rankSpellId);
 /// The hidden Arcane Potency aura that carries a buff's crit to Arcane Missiles' missiles and Blizzard's ticks:
 /// 33421 for 57529, 33713 for 57531; 0 for any other spell.
 uint32 GetArcanePotencyHiddenAura(uint32 buffSpellId);
-/// The overload copy of a Lightning Bolt or Chain Lightning; 0 for any other spell.
-uint32 GetLightningOverloadSpell(uint32 procSpellId);
 /// The damage spell of a Lightning Shield rank; 0 for any other spell.
 uint32 GetLightningShieldDamageSpell(uint32 rankSpellId);
 /// The off-hand strike Threat of Thassarian adds to a death knight strike; 0 for any other spell.
@@ -422,8 +420,6 @@ uint32 GetWyvernStingDotSpell(uint32 spellId);
 uint32 GetJudgementDebuffSpell(uint32 spellId);
 /// The spell a seal's Judgement casts on its caster; 0 for any other spell.
 uint32 GetJudgementSelfSpell(uint32 spellId);
-/// The haste spell a Lava Flows rank casts when its Flame Shock is dispelled; 0 for any other spell.
-uint32 GetLavaFlowsHasteSpell(uint32 rankSpellId);
 /// The area a spell's SPELL_FAILED_REQUIRES_AREA names; 0 for a spell the table does not hold.
 uint32 GetSpellRequiredAreaId(uint32 spellId);
 
