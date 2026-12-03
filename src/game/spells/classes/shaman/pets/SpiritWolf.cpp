@@ -36,7 +36,15 @@ namespace
     class SpiritWolfAI : public Shaman::AssistGuardianAI
     {
         public:
-            explicit SpiritWolfAI(Creature* wolf) : AssistGuardianAI(wolf) {}
+            explicit SpiritWolfAI(Creature* wolf) : AssistGuardianAI(wolf)
+            {
+                // no pet bar until the Enhancement wave: the wolves take the unit their shaman fights (AssistGuardianAI) and
+                // pull nothing that comes in sight, as the single wolf did in its Defensive stance
+                if (CharmInfo* charmInfo = wolf->GetCharmInfo())
+                {
+                    charmInfo->SetReactState(REACT_DEFENSIVE);
+                }
+            }
 
             static int Permissible(Creature const* creature)
             {

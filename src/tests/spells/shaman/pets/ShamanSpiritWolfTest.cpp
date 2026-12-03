@@ -82,7 +82,7 @@ TEST(ShamanSpiritWolf_SpiritWalkHoldsOnePreHitRowInTheGameAndTheGolden)
     CHECK_EQ(game.CountAt(PreHitHook::Key), SpellHandlerGolden::RowsWithClassScripts(registry, PreHitHook::Key));
 }
 
-TEST(ShamanSpiritWolf_TheRowCastsSpiritWalksImmunityAtTheHitUnitAndAnswersContinue)
+TEST(ShamanSpiritWolf_TheRowAnswersContinueForEachUnitSpiritWalkHitsAndMissesAnotherSpell)
 {
     // The class's table and the game's answer Continue for a hit of Spirit Walk; the cast of 58876 at the hit unit is the
     // body's, and the test's spell store holds no 58876, so nothing lands here (scenario 1636 reads it land on the wolf).

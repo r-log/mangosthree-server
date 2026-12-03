@@ -319,10 +319,11 @@ namespace Harness
                     m_rec.Note("Feral Spirit cast: " + U(uint32(reads["cast"])));
                     return;
                 }
-                std::vector<Creature*> const wolves = Alive(p, kSpiritWolf);
-                Creature* wolf = wolves.empty() ? NULL : wolves[0];
                 if (k == kWalkStep)
                 {
+                    std::vector<Creature*> const wolves = Alive(p, kSpiritWolf);
+                    Creature* wolf = wolves.empty() ? NULL : wolves[0];
+                    m_walker = wolf ? wolf->GetObjectGuid() : ObjectGuid();   // the wolf read again at step 3; never printed
                     reads["wolves"] = int64(wolves.size());
                     reads["before"] = Holds(p, kSpiritWalk);
                     reads["speedBefore"] = int64(std::lround(p->GetSpeedRate(MOVE_RUN) * 100.0f));
@@ -335,6 +336,8 @@ namespace Harness
                                " hundredths of the base");
                     return;
                 }
+                // the wolf that cast Spirit Walk, found again by its guid (with two wolves, Alive's order is the grid's)
+                Pet* wolf = m_walker.IsEmpty() ? NULL : p->GetMap()->GetPet(m_walker);
                 reads["wolfImmune"] = Holds(wolf, kSpiritWalkImmunity);
                 reads["wolfWalk"] = Holds(wolf, kSpiritWalk);
                 SpellAuraHolder* immunity = wolf ? wolf->GetSpellAuraHolder(kSpiritWalkImmunity) : NULL;
@@ -385,6 +388,8 @@ namespace Harness
             static constexpr uint32 kWalkStep = 1;
             static constexpr uint32 kReadStep = 2;
             static constexpr size_t kSteps = 3;
+
+            ObjectGuid m_walker;                            ///< the wolf that cast Spirit Walk at step 2; never printed
         };
     }
 
