@@ -100,8 +100,8 @@ namespace Harness
          * `clearcasting`: `gain=<charges after step 1>,lavaBurst=<after step 2>,earthquake=<after step 3>,chain=<after step 5>,
          * shield=<after step 7>`. OK at `gain=2,lavaBurst=1,earthquake=0,chain=1,shield=2` with the cost of Lava Burst, Earthquake and
          * Chain Lightning 60 percent of the spell's base (within one point) while he held Clearcasting, the bolt's cost at step
-         * 1 and Lightning Shield's at step 7 the spell's base (Lightning Shield is not in the discount's mask: it spends no
-         * charge), and each bolt's gain 2 (steps 4 and 6 gain it again, 2 after each). On the master with the world at 032 (the
+         * 1 and Lightning Shield's at step 7 the spell's base (Lightning Shield has no mana cost and is not in the discount's mask: it spends
+         * no charge), and each bolt's gain 2 (steps 4 and 6 gain it again, 2 after each). On the master with the world at 032 (the
          * 3.3.5 row of 16246 gone), the aura's second effect (its mask holds the bolt and Lava Burst) takes a charge at each hit
          * as well as the cast's end takes one: BUG at one of the charge reads (the note names which).
          */
@@ -205,7 +205,7 @@ namespace Harness
                 bool const lavaCost = Discounted(st, 1);
                 bool const quakeCost = Discounted(st, 2);
                 bool const chainCost = Discounted(st, 4);
-                bool const shieldCost = Kept(st, 6, "cost") == Kept(st, 6, "base") && Kept(st, 6, "base") > 0;
+                bool const shieldCost = Kept(st, 6, "cost") == Kept(st, 6, "base") && Kept(st, 6, "base") >= 0;
                 bool const ok = gain == 2 && lavaBurst == 1 && earthquake == 0 && gainAgain == 2 && chain == 1 && gainThird == 2 && shield == 2 &&
                                 plainBolt && lavaCost && quakeCost && chainCost && shieldCost;
                 std::string const line = "gain=" + std::to_string(gain) + ",lavaBurst=" + std::to_string(lavaBurst) + ",earthquake=" +
