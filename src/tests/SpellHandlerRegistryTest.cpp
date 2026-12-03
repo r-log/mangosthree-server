@@ -893,11 +893,11 @@ TEST(AuraDummyHandlers_TheTableRegistersEveryRowOnce)
     // (RegisterClassScripts); goldens/spell_handler_keys.txt lists each of its keys and
     // SpellHandlerRegistry_TheGameTableMatchesItsGolden counts them. Its defaults are the transform site's, the
     // transmitted-object site's, the periodic auras' four, the energize site's, the resurrect site's, the targeting
-    // sites' two, the cast-check site's, the target-check site's, the five trigger-spell aura sites' four, the
+    // sites' two, the cast-check site's, the target-check site's, the four trigger-spell aura sites' three, the
     // damage-tick site's, the four periodic dummy tick sites' four, the three boost sites' two and the script-effect
-    // family site's one: 24.
+    // family site's one: 23.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK_EQ(game.CountDefaults(), std::size_t(24));
+    CHECK_EQ(game.CountDefaults(), std::size_t(23));
     CHECK_EQ(game.CountAt(AuraDummyRemoveSite::Key),
              SpellHandlerGolden::RowsWithClassScripts(registry, AuraDummyRemoveSite::Key));
 }
@@ -1929,8 +1929,6 @@ namespace
                (skips(AuraTriggerSpellHunterSite::Key) &&
                 registry.Find<AuraTriggerSpellHunterSite>(spellId) != NULL) ||
                (skips(AuraTriggerSpellDruidSite::Key) && registry.Find<AuraTriggerSpellDruidSite>(spellId) != NULL) ||
-               (skips(AuraTriggerSpellShamanSite::Key) &&
-                registry.Find<AuraTriggerSpellShamanSite>(spellId) != NULL) ||
                (skips(AuraTriggerSpellCustomSite::Key) &&
                 registry.Find<AuraTriggerSpellCustomSite>(spellId) != NULL) ||
                (skips(AuraPeriodicDamageTickSite::Key) &&
@@ -4733,19 +4731,18 @@ namespace
 
 TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 143 labels at fourteen sites and eleven defaults: 154 rows, 143 keys and eleven defaults, none twice. The
-    // generic, hunter, druid, shaman and custom trigger-spell switches hold 45, 3, 5, 2 and 11; the damage tick's 8
+    // 141 labels at thirteen sites and ten defaults: 152 rows, 141 keys and ten defaults, none twice. The
+    // generic, hunter, druid and custom trigger-spell switches hold 45, 3, 5 and 11; the damage tick's 8
     // and the mana leech's 3; the generic, druid, rogue and hunter periodic dummy tick switches 44, 2, 1 and 2; the
     // generic, hunter and death knight boost switches 7, 6 and 4; the custom, mana-leech and death knight
     // boost switches have no default. The mage and the priest have no site here: their rows are hook rows.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(154));
-    CHECK_EQ(registry.Count(), std::size_t(143));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(11));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(152));
+    CHECK_EQ(registry.Count(), std::size_t(141));
+    CHECK_EQ(registry.CountDefaults(), std::size_t(10));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellGenericSite::Key), std::size_t(45));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellHunterSite::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellDruidSite::Key), std::size_t(5));
-    CHECK_EQ(registry.CountAt(AuraTriggerSpellShamanSite::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellCustomSite::Key), std::size_t(11));
     CHECK_EQ(registry.CountAt(AuraPeriodicDamageTickSite::Key), std::size_t(8));
     CHECK_EQ(registry.CountAt(AuraPeriodicManaLeechTickSite::Key), std::size_t(3));
@@ -4758,9 +4755,9 @@ TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
     CHECK_EQ(registry.CountAt(AuraBoostDeathKnightSite::Key), std::size_t(4));
 
     // Registering again on the same table changes nothing: every key and default is taken.
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(154));
-    CHECK_EQ(registry.Count(), std::size_t(143));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(11));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(152));
+    CHECK_EQ(registry.Count(), std::size_t(141));
+    CHECK_EQ(registry.CountDefaults(), std::size_t(10));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
     // class scripts' alone.
@@ -4913,10 +4910,9 @@ TEST(AurasHandlers_FeedCapturedAnimalSetsTheTriggerSpell)
 
 namespace
 {
-    // The labels of the four trigger-spell branch sites and the two tick sites, each in its switch's order.
+    // The labels of the three trigger-spell branch sites and the two tick sites, each in its switch's order.
     uint32 const TRIGGER_SPELL_HUNTER_IDS[] = { 53302, 53303, 53304 };
     uint32 const TRIGGER_SPELL_DRUID_IDS[] = { 768, 22842, 22895, 22896, 26999 };
-    uint32 const TRIGGER_SPELL_SHAMAN_IDS[] = { 28820, 38443 };
     uint32 const TRIGGER_SPELL_CUSTOM_IDS[] = { 9347, 1010, 16191, 33525, 38736, 43149, 44883, 56505, 53563, 56654,
                                                 58882 };
     uint32 const PERIODIC_DAMAGE_TICK_IDS[] = { 43093, 31956, 38801, 35321, 38363, 39215, 48920, 38772 };
@@ -4964,10 +4960,9 @@ TEST(AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults)
     SpellHandlerRegistry registry;
     RegisterAurasHandlers(registry);
 
-    // The hunter, druid, shaman and custom switches: 3, 5, 2 and 11 labels in 1, 2, 2 and 9 bodies.
+    // The hunter, druid and custom switches: 3, 5 and 11 labels in 1, 2 and 9 bodies.
     CheckSiteLabels<AuraTriggerSpellHunterSite>(registry, TRIGGER_SPELL_HUNTER_IDS, 1);
     CheckSiteLabels<AuraTriggerSpellDruidSite>(registry, TRIGGER_SPELL_DRUID_IDS, 2);
-    CheckSiteLabels<AuraTriggerSpellShamanSite>(registry, TRIGGER_SPELL_SHAMAN_IDS, 2);
     CheckSiteLabels<AuraTriggerSpellCustomSite>(registry, TRIGGER_SPELL_CUSTOM_IDS, 9);
 
     // The shared bodies: the three Sniper Training ranks, the four Frenzied Regeneration labels, Encapsulate with
@@ -4987,13 +4982,12 @@ TEST(AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults)
     CHECK(SpellHandlerRegistry::Game().Find<AuraPeriodicTriggerSite>(66) != NULL);
     CHECK(registry.Find<AuraTriggerSpellGenericSite>(66) == NULL);
 
-    // The three family switches' `default: break;` answers Continue for an id they never held and leaves the locals
+    // The two family switches' `default: break;` answers Continue for an id they never held and leaves the locals
     // as they were; the custom switch has none, so there a miss is a miss.
     TriggerSpellLocals locals(12345);
     AuraTriggerSpellContext ctx = locals.Context(NULL);
     CHECK(registry.Dispatch<AuraTriggerSpellHunterSite>(12345, ctx).IsContinue());
     CHECK(registry.Dispatch<AuraTriggerSpellDruidSite>(12345, ctx).IsContinue());
-    CHECK(registry.Dispatch<AuraTriggerSpellShamanSite>(12345, ctx).IsContinue());
     CHECK(registry.Dispatch<AuraTriggerSpellCustomSite>(12345, ctx).IsMiss());
     CHECK(registry.FindDefault<AuraTriggerSpellCustomSite>() == NULL);
     CHECK_EQ(locals.triggerSpellId, uint32(0));

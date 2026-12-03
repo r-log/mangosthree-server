@@ -491,11 +491,6 @@ namespace
         { 61507, 61508 },
     };
 
-    constexpr SpellAnswer FIRE_NOVA[] =
-    {
-        { 1535, 8349 },
-    };
-
     constexpr SpellAnswer WYVERN_STING_DOT[] =
     {
         { 19386, 24131 },
@@ -737,7 +732,6 @@ namespace
     static_assert(SortedBySpellId(DEATH_PREVENTION), "death-prevention rows are sorted, each once");
     static_assert(SortedBySpellId(STARFALL_STAR), "Starfall rows are sorted, each once");
     static_assert(SortedBySpellId(DISENGAGE), "Disengage rows are sorted, each once");
-    static_assert(SortedBySpellId(FIRE_NOVA), "Fire Nova rows are sorted, each once");
     static_assert(SortedBySpellId(WYVERN_STING_DOT), "Wyvern Sting rows are sorted, each once");
     static_assert(SortedBySpellId(JUDGEMENT_DEBUFF), "Judgement debuff rows are sorted, each once");
     static_assert(SortedBySpellId(JUDGEMENT_SELF), "Judgement self rows are sorted, each once");
@@ -2238,11 +2232,6 @@ uint32 GetStarfallStarSpell(uint32 spellId)
 uint32 GetDisengageSpell(uint32 spellId)
 {
     return AnswerOf(DISENGAGE, spellId);
-}
-
-uint32 GetFireNovaSpell(uint32 spellId)
-{
-    return AnswerOf(FIRE_NOVA, spellId);
 }
 
 uint32 GetWyvernStingDotSpell(uint32 spellId)

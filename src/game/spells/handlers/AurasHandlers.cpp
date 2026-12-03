@@ -976,43 +976,6 @@ static SpellHandlerOutcome<void> AuraTriggerSpellDruidDefault(AuraTriggerSpellCo
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 28820: Lightning Shield
-static SpellHandlerOutcome<void> AuraTriggerSpellShaman28820(AuraTriggerSpellContext& ctx)
-{
-    // Need remove self if Lightning Shield not active
-    Unit::SpellAuraHolderMap const& auras = ctx.triggerTarget->GetSpellAuraHolderMap();
-    for (Unit::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
-    {
-        SpellEntry const* spell = itr->second->GetSpellProto();
-        if (spell->IsFitToFamily(SPELLFAMILY_SHAMAN, UI64LIT(0x0000000000000400)))
-        {
-            return SpellHandlerOutcome<void>::Return();
-        }
-    }
-    ctx.triggerTarget->RemoveAurasDueToSpell(28820);
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// 38443: Totemic Mastery
-static SpellHandlerOutcome<void> AuraTriggerSpellShaman38443(AuraTriggerSpellContext& ctx)
-{
-    if (ctx.triggerTarget->IsAllTotemSlotsUsed())
-    {
-        ctx.triggerTarget->CastSpell(ctx.triggerTarget, 38437, true, NULL, ctx.aura);
-    }
-    else
-    {
-        ctx.triggerTarget->RemoveAurasDueToSpell(38437);
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// every other id: nothing
-static SpellHandlerOutcome<void> AuraTriggerSpellShamanDefault(AuraTriggerSpellContext& /*ctx*/)
-{
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// 9347: Mortal Strike
 static SpellHandlerOutcome<void> AuraTriggerSpellCustom9347(AuraTriggerSpellContext& ctx)
 {
@@ -2314,12 +2277,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
         { 26999, &AuraTriggerSpellDruidFrenziedRegeneration },
     };
 
-    static AurasRow<AuraTriggerSpellShamanSite> const triggerSpellShaman[] =
-    {
-        { 28820, &AuraTriggerSpellShaman28820 },
-        { 38443, &AuraTriggerSpellShaman38443 },
-    };
-
     static AurasRow<AuraTriggerSpellCustomSite> const triggerSpellCustom[] =
     {
         { 9347, &AuraTriggerSpellCustom9347 },
@@ -2451,7 +2408,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
     uint32 rows = RegisterAurasRows(registry, triggerSpellGeneric);
     rows += RegisterAurasRows(registry, triggerSpellHunter);
     rows += RegisterAurasRows(registry, triggerSpellDruid);
-    rows += RegisterAurasRows(registry, triggerSpellShaman);
     rows += RegisterAurasRows(registry, triggerSpellCustom);
     rows += RegisterAurasRows(registry, periodicDamageTick);
     rows += RegisterAurasRows(registry, periodicManaLeechTick);
@@ -2465,7 +2421,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
     registry.RegisterDefault<AuraTriggerSpellGenericSite>(&AuraTriggerSpellGenericDefault);
     registry.RegisterDefault<AuraTriggerSpellHunterSite>(&AuraTriggerSpellHunterDefault);
     registry.RegisterDefault<AuraTriggerSpellDruidSite>(&AuraTriggerSpellDruidDefault);
-    registry.RegisterDefault<AuraTriggerSpellShamanSite>(&AuraTriggerSpellShamanDefault);
     registry.RegisterDefault<AuraPeriodicDamageTickSite>(&AuraPeriodicDamageTickDefault);
     registry.RegisterDefault<AuraPeriodicDummyTickGenericSite>(&AuraPeriodicDummyTickGenericDefault);
     registry.RegisterDefault<AuraPeriodicDummyTickDruidSite>(&AuraPeriodicDummyTickDruidDefault);

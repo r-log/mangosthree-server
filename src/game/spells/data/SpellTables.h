@@ -387,7 +387,6 @@ SpellHurtHeal const* FindHolyShockSpells(uint32 spellId);
 /// The spell a spell casts for its effect; 0 for a spell the table does not hold.
 uint32 GetStarfallStarSpell(uint32 spellId);
 uint32 GetDisengageSpell(uint32 spellId);
-uint32 GetFireNovaSpell(uint32 spellId);
 uint32 GetWyvernStingDotSpell(uint32 spellId);
 /// The debuff a Judgement of Vengeance or of Corruption counts; 0 for any other spell.
 uint32 GetJudgementDebuffSpell(uint32 spellId);

@@ -899,15 +899,6 @@ SpellCastResult Spell::CheckCast(bool strict)
                         return SPELL_FAILED_UNIT_NOT_INFRONT;
                     }
                 }
-                // Fire Nova
-                if (m_spellInfo->GetSpellFamilyName() == SPELLFAMILY_SHAMAN && m_spellInfo->SpellIconID == 33)
-                {
-                    // fire totems slot
-                    if (!m_caster->GetTotemGuid(TOTEM_SLOT_FIRE))
-                    {
-                        return SPELL_FAILED_TOTEMS;
-                    }
-                }
                 break;
             }
             case SPELL_EFFECT_DISTRACT:                     // All nearby enemies must not be in combat

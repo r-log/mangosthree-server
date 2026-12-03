@@ -94,15 +94,6 @@ struct AuraTriggerSpellDruidSite
     typedef AuraTriggerSpellContext Context;
 };
 
-/// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_SHAMAN's `switch (auraId)`: each label
-/// returns from the member; the `default:` does nothing.
-struct AuraTriggerSpellShamanSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_SHAMAN;
-    typedef void Value;
-    typedef AuraTriggerSpellContext Context;
-};
-
 /// `Aura::TriggerSpell`, a trigger spell that needs custom code, its `switch (auraId)`: no `default:`; a label that
 /// breaks goes on to the default cast.
 struct AuraTriggerSpellCustomSite

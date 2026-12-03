@@ -146,8 +146,7 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_HUNTER = 39,
     /// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_DRUID's `switch (auraId)`.
     SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_DRUID = 40,
-    /// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_SHAMAN's `switch (auraId)`.
-    SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_SHAMAN = 41,
+    // 41 was Aura::TriggerSpell's SPELLFAMILY_SHAMAN site: retired with the shaman's last case there, never reused.
     /// `Aura::TriggerSpell`, a trigger spell that needs custom code: its `switch (auraId)`.
     SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_CUSTOM = 42,
     /// `Aura::PeriodicTick`, a periodic damage tick, the health-level removals: its `switch (GetId())`.
