@@ -177,6 +177,9 @@ namespace Harness
         protected:
             std::vector<uint32> Spells() const override { return { kDualWield }; }
 
+            /// Unleash Life (73685) heals him at the `life` step, and Earthliving's 51945 may follow it.
+            bool Heals() const override { return true; }
+
             std::vector<Step> Steps() const override
             {
                 std::vector<Step> steps;

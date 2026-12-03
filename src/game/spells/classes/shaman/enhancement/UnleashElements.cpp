@@ -31,6 +31,7 @@ namespace
     typedef SpellHandlerOutcome<void> DummyOutcome;
 
     uint32 const UNLEASH_ELEMENTS = 73680;
+    uint32 const UNLEASH_EARTH = 73684;
     uint32 const UNLEASH_LIFE = 73685;
 
     /// One imbue's unleash: the enchantment its imbue spell puts on the weapon and the spell Unleash Elements casts for it.
@@ -51,9 +52,9 @@ namespace
 
     /// 73680 effect 0: for the weapon in each hand, main hand first, the caster casts the unleash of its imbue, each
     /// distinct imbue once, triggered. Unleash Life goes to the effect's target when it is a friend and to the caster
-    /// otherwise; every other unleash goes to the effect's target when it is an enemy, and is not cast when there is
-    /// none. A triggered cast starts the spell's own recovery (Unleash Earth and Unleash Life hold 15 s), which the
-    /// caster does not keep: it is taken off him again.
+    /// otherwise; every other unleash goes to the effect's target when he may strike it (UnleashStrikes: a neutral
+    /// creature too), and is not cast when there is none. A triggered cast starts the spell's own recovery (only
+    /// Unleash Earth and Unleash Life hold one, 15 s), which the caster does not keep: it is taken off him again.
     DummyOutcome UnleashDummy(DummyEffectContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
@@ -63,7 +64,16 @@ namespace
         uint32 spells[2];
         uint32 const count = Shaman::UnleashSpellsFor(ctx.TemporaryEnchantOf(BASE_ATTACK), ctx.TemporaryEnchantOf(OFF_ATTACK),
                                                       spells);
-        Unit* const enemy = ctx.target && ctx.target->IsAlive() && ctx.caster.IsHostileTo(ctx.target) ? ctx.target : NULL;
+        if (!count)
+        {
+            return DummyOutcome::Continue();
+        }
+        Unit* const other = ctx.target && ctx.target != &ctx.caster && ctx.target->IsAlive() ? ctx.target : NULL;
+        bool const strikes = other && Shaman::UnleashStrikes(other->IsTargetableForAttack(),
+                                                             other->GetCharmerOrOwnerPlayerOrPlayerItself() != NULL,
+                                                             ctx.caster.IsHostileTo(other),
+                                                             ctx.caster.IsFriendlyTo(other));
+        Unit* const enemy = strikes ? other : NULL;
         Unit& friendly = ctx.target && ctx.target->IsAlive() && ctx.caster.IsFriendlyTo(ctx.target) ? *ctx.target : ctx.caster;
         for (uint32 i = 0; i < count; ++i)
         {
@@ -73,7 +83,10 @@ namespace
                 continue;
             }
             ctx.CastTriggered(*to, spells[i]);
-            ctx.caster.RemoveSpellCooldown(spells[i], true);
+            if (spells[i] == UNLEASH_EARTH || spells[i] == UNLEASH_LIFE)
+            {
+                ctx.caster.RemoveSpellCooldown(spells[i], true);
+            }
         }
         return DummyOutcome::Continue();
     }
@@ -99,6 +112,11 @@ uint32 Shaman::UnleashSpellOf(uint32 enchantment)
 bool Shaman::UnleashIsFriendly(uint32 spell)
 {
     return spell == UNLEASH_LIFE;
+}
+
+bool Shaman::UnleashStrikes(bool attackable, bool playerControlled, bool hostile, bool friendly)
+{
+    return attackable && (playerControlled ? hostile : !friendly);
 }
 
 uint32 Shaman::UnleashSpellsFor(uint32 mainHand, uint32 offHand, uint32 (&spells)[2])

@@ -37,6 +37,7 @@
 #include "spells/shaman/ShamanTestHelpers.h"
 
 #include <cstddef>
+#include <ctime>
 
 using namespace ShamanTests;
 
@@ -56,13 +57,17 @@ namespace
     };
 
     /// Whether the row, run for the shield `shield` of `owner` at effect `eff`, lets the proc go on (Continue).
-    bool ProcContinues(SpellHandlerRegistry& registry, GlyphUnit& owner, GlyphUnit& victim, SpellEffectIndex eff,
-                       SpellAuraHolder& shield)
+    bool ProcContinues(SpellHandlerRegistry& registry, GlyphUnit& owner, GlyphUnit* victim, SpellEffectIndex eff,
+                       SpellAuraHolder& shield, bool ballOnCooldown = false)
     {
         SpellRowStorage rowStorage;
         SpellEntry const& spell = SpellRow(rowStorage, LIGHTNING_SHIELD);
         SpellCooldownMgr cooldowns;
-        OnProcContext ctx(owner, &victim, spell, eff, AuraHandle(shield), NULL, PROC_FLAG_TAKEN_MELEE_HIT,
+        if (ballOnCooldown)
+        {
+            cooldowns.AddSpellCooldown(26364, 0, time(NULL) + 3);
+        }
+        OnProcContext ctx(owner, victim, spell, eff, AuraHandle(shield), NULL, PROC_FLAG_TAKEN_MELEE_HIT,
                           PROC_EX_NORMAL_HIT, 100, 0, ObjectGuid(), 3, NULL, cooldowns);
         return registry.Dispatch<OnProcHook>(LIGHTNING_SHIELD, ctx).IsContinue();
     }
@@ -112,22 +117,29 @@ TEST(ShamanLightningShield_TheRowRaisesAGlyphedShieldAndMovesNothingForAShieldWi
     shield.SetAuraCharges(3, false);
 
     // A shield with no glyph (record 933's priest): the proc goes on and the charges are as they were.
-    CHECK(ProcContinues(registry, owner, victim, EFFECT_INDEX_0, shield));
+    CHECK(ProcContinues(registry, owner, &victim, EFFECT_INDEX_0, shield));
     CHECK_EQ(shield.GetAuraCharges(), uint32(3));
 
     // With the glyph the shield holds one more, which the engine's drop after the proc takes again.
     HolderStorage glyphStorage;
     owner.HoldAura(GLYPH_OF_LIGHTNING_SHIELD, EmptyHolder(glyphStorage));
-    CHECK(ProcContinues(registry, owner, victim, EFFECT_INDEX_0, shield));
+    CHECK(ProcContinues(registry, owner, &victim, EFFECT_INDEX_0, shield));
     CHECK_EQ(shield.GetAuraCharges(), uint32(4));
 
     // Four charges are not raised; a second effect is not the row's; a shield with no charges is left with none.
-    CHECK(ProcContinues(registry, owner, victim, EFFECT_INDEX_0, shield));
+    CHECK(ProcContinues(registry, owner, &victim, EFFECT_INDEX_0, shield));
     CHECK_EQ(shield.GetAuraCharges(), uint32(4));
     shield.SetAuraCharges(2, false);
-    CHECK(ProcContinues(registry, owner, victim, EFFECT_INDEX_1, shield));
+    CHECK(ProcContinues(registry, owner, &victim, EFFECT_INDEX_1, shield));
     CHECK_EQ(shield.GetAuraCharges(), uint32(2));
     shield.SetAuraCharges(0, false);
-    CHECK(ProcContinues(registry, owner, victim, EFFECT_INDEX_0, shield));
+    CHECK(ProcContinues(registry, owner, &victim, EFFECT_INDEX_0, shield));
     CHECK_EQ(shield.GetAuraCharges(), uint32(0));
+
+    // The ball on its cooldown, or no attacker: the arm drops nothing, so the row gives nothing.
+    shield.SetAuraCharges(3, false);
+    CHECK(ProcContinues(registry, owner, &victim, EFFECT_INDEX_0, shield, true));
+    CHECK_EQ(shield.GetAuraCharges(), uint32(3));
+    CHECK(ProcContinues(registry, owner, NULL, EFFECT_INDEX_0, shield));
+    CHECK_EQ(shield.GetAuraCharges(), uint32(3));
 }
