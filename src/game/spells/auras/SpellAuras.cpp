@@ -1630,16 +1630,6 @@ void Aura::TriggerSpell()
 //                }
 //                break;
 //            }
-            case SPELLFAMILY_SHAMAN:
-            {
-                AuraTriggerSpellContext ctx(this, casterGUID, triggerTarget, trigger_spell_id, triggeredSpellInfo,
-                                            auraSpellInfo, auraId, target, triggerCaster);
-                if (SpellHandlerRegistry::Game().Dispatch<AuraTriggerSpellShamanSite>(auraId, ctx).IsReturn())
-                {
-                    return;
-                }
-                break;
-            }
             default:
                 break;
         }
@@ -2607,20 +2597,6 @@ void Aura::PeriodicDummyTick()
             AuraPeriodicDummyTickContext ctx(this, spell, target);
             if (SpellHandlerRegistry::Game().Dispatch<AuraPeriodicDummyTickHunterSite>(spell->ID, ctx).IsReturn())
             {
-                return;
-            }
-            break;
-        }
-        case SPELLFAMILY_SHAMAN:
-        {
-            // Astral Shift
-            if (spell->ID == 52179)
-            {
-                // Periodic need for remove visual on stun/fear/silence lost
-                if (!target->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_STUNNED | UNIT_FLAG_FLEEING | UNIT_FLAG_SILENCED))
-                {
-                    target->RemoveAurasDueToSpell(52179);
-                }
                 return;
             }
             break;

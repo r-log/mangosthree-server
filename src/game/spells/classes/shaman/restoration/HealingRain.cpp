@@ -1,0 +1,56 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#include "spells/classes/shaman/restoration/HealingRain.h"
+#include "entities/DynamicObject.h"
+#include "entities/Unit.h"
+
+namespace
+{
+    /// Healing Rain: effect 0 is the ground area, effect 1 the dummy aura that ticks every 2 s.
+    uint32 const HEALING_RAIN = 73920;
+    /// Healing Rain's heal, cast at the point of the area every tick.
+    uint32 const HEALING_RAIN_HEAL = 73921;
+
+    /// 73920 effect 1: the shaman casts the heal at the point of his Healing Rain area, with no triggering aura; the tick
+    /// is the script's. With no area standing nothing is cast.
+    SpellHandlerOutcome<void> HealingRainTick(PeriodicTickContext& ctx)
+    {
+        if (ctx.effIndex != EFFECT_INDEX_1 || !ctx.caster)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        if (DynamicObject* area = ctx.caster->GetDynObject(HEALING_RAIN, EFFECT_INDEX_0))
+        {
+            ctx.CastTriggeredAt(area->Where().X(), area->Where().Y(), area->Where().Z(), HEALING_RAIN_HEAL);
+        }
+        return SpellHandlerOutcome<void>::Return();
+    }
+}
+
+uint32 Shaman::RegisterHealingRain(SpellHandlerRegistry& registry)
+{
+    return RegisterScript<PeriodicTickHook>(registry, HEALING_RAIN, &HealingRainTick) ? 1 : 0;
+}

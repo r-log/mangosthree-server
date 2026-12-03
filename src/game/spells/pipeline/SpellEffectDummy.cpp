@@ -368,28 +368,6 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
                 }
                 return;
             }
-            // Fire Nova
-            if (m_spellInfo->SpellIconID == 33)
-            {
-                // fire totems slot
-                Totem* totem = m_caster->GetTotem(TOTEM_SLOT_FIRE);
-                if (!totem)
-                {
-                    return;
-                }
-
-                uint32 triggered_spell_id = GetFireNovaSpell(m_spellInfo->ID);
-                if (!triggered_spell_id)
-                {
-                    return;
-                }
-
-                totem->CastSpell(totem, triggered_spell_id, true, NULL, NULL, m_caster->GetObjectGuid());
-
-                // Fire Nova Visual
-                totem->CastSpell(totem, 19823, true, NULL, NULL, m_caster->GetObjectGuid());
-                return;
-            }
             break;
         }
         case SPELLFAMILY_DEATHKNIGHT:
