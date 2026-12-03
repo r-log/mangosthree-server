@@ -33,9 +33,9 @@
 
 TEST(ShamanElementalPrecision_TheRatingIsThePercentOfTheSpiritAboveTheBase)
 {
-    // A level 85 dwarf shaman: 160 base Spirit and 100 gained; the top rank counts the 100 and not the 260.
-    CHECK_EQ(Combat::RatingFromGainedStat(260.0f, 160.0f, 100), 100);
-    CHECK(Combat::RatingFromGainedStat(260.0f, 160.0f, 100) != 260);
+    // A level 85 dwarf shaman: 155 base Spirit and 100 gained; the top rank counts the 100 and not the 255.
+    CHECK_EQ(Combat::RatingFromGainedStat(255.0f, 155.0f, 100), 100);
+    CHECK(Combat::RatingFromGainedStat(255.0f, 155.0f, 100) != 255);
 }
 
 TEST(ShamanElementalPrecision_NothingGainedGivesNoRating)
@@ -63,5 +63,5 @@ TEST(ShamanElementalPrecision_EachRankTakesItsPercentOfTheGain)
 TEST(ShamanElementalPrecision_AFractionIsCutTowardZero)
 {
     CHECK_EQ(Combat::RatingFromGainedStat(261.0f, 160.0f, 33), 33);
-    CHECK_EQ(Combat::RatingFromGainedStat(160.0f, 161.0f, 33), 0);
+    CHECK_EQ(Combat::RatingFromGainedStat(163.0f, 160.0f, 33), 0);
 }

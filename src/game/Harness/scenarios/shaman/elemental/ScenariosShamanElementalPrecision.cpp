@@ -150,7 +150,7 @@ namespace Harness
                 bool const reached = total2 > total1 && base1 > 0 && base1 == base2;
                 bool const refused = want1 != old1 && want2 != old2;
                 bool const ok = standing && reached && refused && hit1 == want1 && hit2 == want2;
-                std::string const line = "hit=" + std::to_string(hit1) + "/" + std::to_string(hit2);
+                std::string const line = std::to_string(hit1) + "/" + std::to_string(hit2);
                 std::string const detail =
                     "Elemental Precision (30674: " + std::to_string(percent) + " percent, spell hit from Spirit) gives the percent of the Spirit gained, his "
                     "total less his create Spirit, on top of the " + std::to_string(m_before) + " he held before it: wanted " + std::to_string(want1) + "/" +
@@ -162,10 +162,12 @@ namespace Harness
             }
 
         private:
-            /// What the rule wants: the hit he held before the talent plus the percent of the Spirit gained, floored at 0 as the rating sum is.
+            /// What the rule wants: the hit he held before the talent plus the percent of the Spirit gained (none at or below his
+            /// create Spirit), floored at 0 as the rating sum is.
             int64 Wanted(int64 total, int64 base, int64 percent) const
             {
-                int64 const sum = m_before + (total - base) * percent / 100;
+                int64 const gained = total > base ? total - base : 0;
+                int64 const sum = m_before + gained * percent / 100;
                 return sum < 0 ? 0 : sum;
             }
 

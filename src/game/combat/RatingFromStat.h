@@ -38,7 +38,7 @@
  *   33592, 33596         Balance of Power (druid), effect 1, 50 / 100 percent, spell hit, Spirit
  *   53556, 53557         Enlightened Judgements (paladin), effect 2, 50 / 100 percent, melee, ranged and spell hit, Spirit
  *   47573, 47577         Twisted Faith (shadow priest), effect 0, 50 / 100 percent, spell hit, Spirit
- *   49410                Forceful Deflection (death knight), effect 0, 28 percent, parry, Strength: "of your total
+ *   49410                Forceful Deflection (death knight), effect 0, 27 percent, parry, Strength: "of your total
  *                        Strength", so it keeps the whole stat and does not use this rule
  * Player::UpdateRating applies this rule to the Spirit holders (misc value B 4) and the whole stat to the others.
  */
