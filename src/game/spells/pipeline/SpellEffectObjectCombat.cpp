@@ -129,11 +129,15 @@ void Spell::EffectInterruptCast(SpellEffectEntry const* /*effect*/)
             // prevention type and Ex7 0x2000 (a cast it never shows as uninterruptible), no interrupt flag
             if (Spells::InterruptStopsCast(curSpellInfo->GetPreventionType(), curSpellInfo->AttributesExG))
             {
+                // a cast already released (in flight, SPELL_STATE_DELAYED) is not interrupted, and its school is not locked
                 bool const inProgress =
                     spell->getState() == SPELL_STATE_PREPARING || spell->getState() == SPELL_STATE_CASTING;
-                unitTarget->ProhibitSpellSchool(GetSpellSchoolMask(curSpellInfo), GetSpellDuration(m_spellInfo));
-                unitTarget->InterruptSpell(CurrentSpellTypes(i), false);
-                m_hitInterruptedCast = m_hitInterruptedCast || inProgress;
+                if (inProgress)
+                {
+                    unitTarget->ProhibitSpellSchool(GetSpellSchoolMask(curSpellInfo), GetSpellDuration(m_spellInfo));
+                    unitTarget->InterruptSpell(CurrentSpellTypes(i), false);
+                    m_hitInterruptedCast = true;
+                }
             }
         }
     }

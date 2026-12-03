@@ -1231,9 +1231,11 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
                     tempTargetUnitMap.push_front(m_caster);
                 }
 
-                // The first target's group (a pet counts with its owner): when he is in one, every jump stays in it
+                // His group (a pet counts with its owner), when the first target is in it: every jump stays in it
+                Player const* casterPlayer = m_caster->GetCharmerOrOwnerPlayerOrPlayerItself();
+                Group const* casterGroup = casterPlayer ? casterPlayer->GetGroup() : NULL;
                 Player const* firstPlayer = pUnitTarget->GetCharmerOrOwnerPlayerOrPlayerItself();
-                Group const* firstGroup = firstPlayer ? firstPlayer->GetGroup() : NULL;
+                Group const* firstGroup = casterGroup && firstPlayer && firstPlayer->GetGroup() == casterGroup ? casterGroup : NULL;
 
                 tempTargetUnitMap.remove(pUnitTarget);
 
@@ -1250,13 +1252,19 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
                     for (UnitList::iterator it = tempTargetUnitMap.begin(); it != tempTargetUnitMap.end(); ++it)
                     {
                         Unit* candidate = *it;
+                        // A totem holds a handful of health: a hurt one would win the percent pick
+                        if (candidate->IsTotem())
+                        {
+                            continue;
+                        }
                         Player const* member = candidate->GetCharmerOrOwnerPlayerOrPlayerItself();
                         Spells::ChainHealCandidate row;
                         row.health = candidate->GetHealth();
                         row.maxHealth = candidate->GetMaxHealth();
                         row.inGroup = !firstGroup || (member && member->GetGroup() == firstGroup);
                         row.withinJump = prev->Where().WithinDist(candidate->Where(), CHAIN_SPELL_JUMP_RADIUS);
-                        row.inSight = row.withinJump && (DisableMgr::IsLineOfSightIgnoredFor(m_spellInfo->ID) || HasLineOfSight(*prev, *candidate));
+                        bool const eligible = row.inGroup && row.withinJump && row.maxHealth != 0 && row.health < row.maxHealth;
+                        row.inSight = eligible && (DisableMgr::IsLineOfSightIgnoredFor(m_spellInfo->ID) || HasLineOfSight(*prev, *candidate));
                         row.distance = row.withinJump ? prev->Where().DistanceTo(candidate->Where()) : 0.0f;
                         candidates.push_back(row);
                         places.push_back(it);

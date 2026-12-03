@@ -73,8 +73,10 @@ namespace Harness
          *
          * `windShear`: `windShear=lizard=<result>,spark=<result>,lockMs=<Wind Shear's duration in the client data>`, each result
          * `stopped` when the Camel cast the spell before the Wind Shear, casts nothing after it, no SMSG_SPELL_GO of the spell came
-         * in the two steps' windows and the Camel's Nature school is locked; `through` when the Camel still casts it; `unlocked`
-         * when it stopped with no lock; `missed` when the interrupt missed; `unstarted` when the Camel never began the cast.
+         * in the two steps' windows, the Camel's Nature school is locked right after the Wind Shear and free again at the step's
+         * read 2.2 s later (Wind Shear's 2 s); `through` when the Camel still casts it; `unlocked` when it stopped with no lock;
+         * `held` when the lock outlasts the read; `missed` when the interrupt missed; `unstarted` when the Camel never began
+         * the cast.
          * OK at `lizard=stopped,spark=stopped,lockMs=2000`: the interrupt stops every silence-preventable cast. The master stops
          * a cast only when its interrupt flags hold 0x04, so Lizard Bolt (0x9) goes through: BUG at `lizard=through`.
          */
@@ -105,8 +107,16 @@ namespace Harness
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
-                if (k >= kSteps || atRead)
+                if (k >= kSteps)
                 {
+                    return;
+                }
+                if (atRead)
+                {
+                    if ((k == kShearA || k == kShearB) && camel)
+                    {
+                        st.seen[k].reads["lockedAtRead"] = camel->IsSpellSchoolLocked(SPELL_SCHOOL_MASK_NATURE) ? 1 : 0;
+                    }
                     return;
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
@@ -195,7 +205,7 @@ namespace Harness
                 {
                     return "through";
                 }
-                return Kept(st, shear, "locked") == 1 ? "stopped" : "unlocked";
+                return Kept(st, shear, "locked") != 1 ? "unlocked" : Kept(st, shear, "lockedAtRead") != 0 ? "held" : "stopped";
             }
         };
     }

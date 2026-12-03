@@ -34,7 +34,7 @@
 
 /**
  * @file ScenariosShamanChainHeal.cpp
- * @brief Chain Heal (1670): the jumps go to the most injured nearby members of the first target's group.
+ * @brief Chain Heal (1670): the jumps go to the most injured nearby members of his group, which the first target is in.
  */
 
 namespace Harness
@@ -61,7 +61,7 @@ namespace Harness
          * Heal (1064), in a group (an in-memory Group, linked by Player::SetGroup) with four level 85 human mage friends: A
          * (the first target, 15 yards ahead of him, at 50 percent), B (5 yards from A, at 90 percent), C (8 yards from A on
          * another side, so that B and C are 9.4 yards apart, at 40 percent) and D (full health, 14 yards from A), and a
-         * fifth mage X outside the group, 6 yards from A at 20 percent. Two steps of 5 s, each setting the healths, taking
+         * fifth mage X outside the group, 6.3 yards from A (11.2 from B and 11.7 from C) at 20 percent. Two steps of 5 s, each setting the healths, taking
          * Chain Heal's cooldown off him by call and casting it at A, triggered, at the step's start, and reading the heal
          * logs of 1064 in its windows (no health is judged: the order of the logs is the order of the targets):
          *  1. the group as it stands;
@@ -195,7 +195,7 @@ namespace Harness
                 std::string const line = "group=" + group + ",subgroup=" + subgroup + ",outsider=" + U(outsider);
                 std::string const detail =
                     "Chain Heal (1064) cast at A, who is at 50 percent in a group with B (90 percent, 5 yards from A), C (40 percent, 8 yards from A) "
-                    "and D (full health), while X (20 percent, 6 yards from A) is outside the group, heals A, then the lowest percent of the group "
+                    "and D (full health), while X (20 percent, 6.3 yards from A) is outside the group, heals A, then the lowest percent of the group "
                     "within 10 yards of A (C, not the nearer B), then B, and never X (" + std::string(ok ? "so it did" : "it did not") +
                     "); the same with C in the group's subgroup 1";
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
@@ -213,7 +213,7 @@ namespace Harness
             /// Where B, C, D and X stand, in yards from A (east, north).
             static std::pair<float, float> Spot(size_t i)
             {
-                static float const spots[kOthers][2] = { { 5.0f, 0.0f }, { 0.0f, 8.0f }, { 8.0f, -12.0f }, { -6.0f, 0.0f } };
+                static float const spots[kOthers][2] = { { 5.0f, 0.0f }, { 0.0f, 8.0f }, { 8.0f, -12.0f }, { -6.0f, -2.0f } };
                 return std::make_pair(spots[i][0], spots[i][1]);
             }
 

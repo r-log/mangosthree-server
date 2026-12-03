@@ -24,8 +24,8 @@
  */
 
 /// Tests of the pick of Chain Heal's jumps (Spells::ChainHealNextJump): the lowest health percent among the hurt units
-/// within the jump radius and in sight of the unit the jump leaves, only members of the first target's group when he has
-/// one, the nearer one on a tie. Scenario 1670 runs the cast.
+/// within the jump radius and in sight of the unit the jump leaves, only members of his group when the first target is
+/// in it, the nearer one on a tie. Scenario 1670 runs the cast.
 
 #include "TestHarness.h"
 #include "spells/data/SpellTables.h"
@@ -78,7 +78,7 @@ TEST(ShamanChainHeal_AUnitAtFullHealthOrWithNoMaximumIsNeverPicked)
     CHECK_EQ(Spells::ChainHealNextJump(candidates), -1);
 }
 
-TEST(ShamanChainHeal_OnlyTheFirstTargetsGroupIsPickedWhenHeHasOne)
+TEST(ShamanChainHeal_OnlyHisGroupIsPickedWhenTheFirstTargetIsInIt)
 {
     // The outsider is the lowest percent and the nearest, and not in the group: the group's 40 percent one is taken
     std::vector<Spells::ChainHealCandidate> candidates = { Candidate(20, 100, 6.0f), Candidate(40, 100, 8.0f), Candidate(90, 100, 5.0f) };

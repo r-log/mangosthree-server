@@ -1024,7 +1024,7 @@ int Spells::ChainHealNextJump(std::vector<Spells::ChainHealCandidate> const& can
 
 bool Spells::InterruptStopsCast(uint32 preventionType, uint32 attributesEx7)
 {
-    return preventionType == SPELL_PREVENTION_TYPE_SILENCE || (attributesEx7 & SPELL_ATTR_EX7_UNK13) != 0;
+    return (preventionType & SPELL_PREVENTION_TYPE_SILENCE) != 0 || (attributesEx7 & SPELL_ATTR_EX7_UNK13) != 0;
 }
 
 namespace

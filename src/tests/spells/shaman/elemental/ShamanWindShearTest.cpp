@@ -54,6 +54,8 @@ namespace
         { "a cast of another prevention type holding Ex7 0x2000", 0, SPELL_PREVENTION_TYPE_PACIFY, 0x2000, true },
         { "a silence cast holding Ex7 0x2000", 0, SPELL_PREVENTION_TYPE_SILENCE, 0x2000, true },
         { "a cast holding other Ex7 bits only", 15, SPELL_PREVENTION_TYPE_NONE, 0xFFFFDFFF, false },
+        { "a cast of silence and pacify prevention (3), flags 9", 0x9, SPELL_PREVENTION_TYPE_SILENCE | SPELL_PREVENTION_TYPE_PACIFY, 0, true },
+        { "a cast of prevention 4 (no silence bit), flags 15", 15, 4, 0, false },
     };
 }
 
