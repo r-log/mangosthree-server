@@ -1132,29 +1132,6 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
                 target = this;
                 break;
             }
-            // Flametongue Weapon (Passive), Ranks
-            if (dummyClassOptions && dummyClassOptions->SpellClassMask & UI64LIT(0x0000000000200000))
-            {
-                if (GetTypeId() != TYPEID_PLAYER || !castItem)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                // Only proc for enchanted weapon
-                Item* usedWeapon = GetWeaponForAttack(procFlag & PROC_FLAG_SUCCESSFUL_OFFHAND_HIT ? OFF_ATTACK : BASE_ATTACK, true, true);
-                if (usedWeapon != castItem)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                uint32 flametongue = GetFlametongueWeaponProcSpell(dummySpell->ID);
-                if (!flametongue)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                triggered_spell_id = flametongue;
-                break;
-            }
             // Elemental Overload (Elemental Shaman mastery — spell 77222).
             // procSpell-filtered: triggers an "overload" copy of Lightning
             // Bolt (any rank), Chain Lightning (any rank), or Lava Burst.

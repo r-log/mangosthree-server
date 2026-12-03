@@ -1490,94 +1490,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcShaman28849(DummyAu
     ctx.target = ctx.unit;
     ctx.triggered_spell_id = 28850;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Windfury Weapon (Passive) 1-5 Ranks
-}
-
-/// 33757: Windfury Weapon (Passive): a player's equipped weapon off the aura's cooldown adds that cooldown and attacks
-/// the victim twice with 33750 (off hand) or 25504 (main hand) for the enchantment rank's attack power, and the proc
-/// ends; fails otherwise
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcShaman33757(DummyAuraProcContext& ctx)
-{
-    if (ctx.unit->GetTypeId() != TYPEID_PLAYER)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    if (!ctx.castItem || !ctx.castItem->IsEquipped())
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    // custom cooldown processing case
-    if (ctx.cooldown && ctx.m_spellCooldownMgr.HasSpellCooldown(ctx.dummySpell->ID, time(NULL)))
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    // Now amount of extra power stored in 1 effect of Enchant spell
-    // Get it by item enchant id
-    uint32 spellId;
-    switch (ctx.castItem->GetEnchantmentId(EnchantmentSlot(TEMP_ENCHANTMENT_SLOT)))
-    {
-        case 283: spellId =  8232; break;   // 1 Rank
-        case 284: spellId =  8235; break;   // 2 Rank
-        case 525: spellId = 10486; break;   // 3 Rank
-        case 1669: spellId = 16362; break;  // 4 Rank
-        case 2636: spellId = 25505; break;  // 5 Rank
-        case 3785: spellId = 58801; break;  // 6 Rank
-        case 3786: spellId = 58803; break;  // 7 Rank
-        case 3787: spellId = 58804; break;  // 8 Rank
-        default:
-        {
-            sLog.outError("Unit::HandleDummyAuraProc: non handled item enchantment (rank?) %u for spell id: %u (Windfury)",
-                          ctx.castItem->GetEnchantmentId(EnchantmentSlot(TEMP_ENCHANTMENT_SLOT)), ctx.dummySpell->ID);
-            return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-        }
-    }
-
-    SpellEntry const* windfurySpellEntry = sSpellStore.LookupEntry(spellId);
-    if (!windfurySpellEntry)
-    {
-        sLog.outError("Unit::HandleDummyAuraProc: nonexistent spell id: %u (Windfury)", spellId);
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    int32 extra_attack_power = ctx.unit->CalculateSpellDamage(ctx.pVictim, windfurySpellEntry, EFFECT_INDEX_1);
-
-    // Totem of Splintering
-    if (Aura* aura = ctx.unit->GetAura(60764, EFFECT_INDEX_0))
-    {
-        extra_attack_power += aura->GetModifier()->m_amount;
-    }
-
-    // Off-Hand case
-    if (ctx.castItem->GetSlot() == EQUIPMENT_SLOT_OFFHAND)
-    {
-        // Value gained from additional AP
-        ctx.basepoints[0] = int32(extra_attack_power / 14.0f * ctx.unit->GetAttackTime(OFF_ATTACK) / 1000 / 2);
-        ctx.triggered_spell_id = 33750;
-    }
-    // Main-Hand case
-    else
-    {
-        // Value gained from additional AP
-        ctx.basepoints[0] = int32(extra_attack_power / 14.0f * ctx.unit->GetAttackTime(BASE_ATTACK) / 1000);
-        ctx.triggered_spell_id = 25504;
-    }
-
-    // apply cooldown before cast to prevent processing itself
-    if (ctx.cooldown)
-    {
-        ctx.m_spellCooldownMgr.AddSpellCooldown(ctx.dummySpell->ID, 0, time(NULL) + ctx.cooldown);
-    }
-
-    // Attack Twice
-    for (uint32 i = 0; i < 2; ++i)
-    {
-        ctx.unit->CastCustomSpell(ctx.pVictim, ctx.triggered_spell_id, &ctx.basepoints[0], NULL, NULL, true, ctx.castItem, ctx.triggeredByAura);
-    }
-
-    return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
 // Shaman Tier 6 Trinket
 }
 
@@ -2317,7 +2229,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
     {
         { 28823, &DummyAuraProcShaman28823 },
         { 28849, &DummyAuraProcShaman28849 },
-        { 33757, &DummyAuraProcShaman33757 },
         { 40463, &DummyAuraProcShaman40463 },
         { 55440, &DummyAuraProcShaman55440 },
         { 58877, &DummyAuraProcShaman58877 },

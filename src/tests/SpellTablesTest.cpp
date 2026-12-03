@@ -691,7 +691,6 @@ TEST(SpellTables_TheProcRankTablesAnswerTheirSwitchesLiveRowsAndNoOthers)
     CHECK_EQ(GetSecondWindProcSpell(42770), uint32(42771));
     CHECK_EQ(GetRapidRecuperationProcSpell(53228), uint32(56654));
     CHECK_EQ(GetRapidRecuperationProcSpell(53232), uint32(58882));
-    CHECK_EQ(GetFlametongueWeaponProcSpell(10400), uint32(8026));
     CHECK_EQ(GetBlessedRecoveryProcSpell(27811), uint32(27813));
     CHECK_EQ(GetBlessedRecoveryProcSpell(27815), uint32(27817));
     CHECK_EQ(GetBlessedRecoveryProcSpell(27816), uint32(27818));
@@ -712,7 +711,6 @@ TEST(SpellTables_TheProcRankTablesAnswerTheirSwitchesLiveRowsAndNoOthers)
     CHECK(IsBlazingSpeedRank(31642));
 
     // Ranks that are not 4.3.4 spells answer nothing, and neither does an id no switch held.
-    CHECK_EQ(GetFlametongueWeaponProcSpell(15567), uint32(0));
     CHECK_EQ(GetLightningOverloadSpell(529), uint32(0));
     CHECK_EQ(GetLightningOverloadSpell(930), uint32(0));
     CHECK_EQ(GetLightningShieldDamageSpell(325), uint32(0));

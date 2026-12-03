@@ -6756,7 +6756,7 @@ namespace
     uint32 const DUMMY_PROC_PALADIN_IDS[] = { 20185, 20186, 20335, 20336, 20337, 20911, 25899, 28789, 31785, 33776,
                                               31801, 31876, 31877, 31878, 40470, 53651, 53736, 54937, 58597, 53601,
                                               64890, 71406, 71545, 71880, 76669, 71892 };
-    uint32 const DUMMY_PROC_SHAMAN_IDS[] = { 28823, 28849, 33757, 40463, 55440, 58877, 63280, 64928, 67228, 70808 };
+    uint32 const DUMMY_PROC_SHAMAN_IDS[] = { 28823, 28849, 40463, 55440, 58877, 63280, 64928, 67228, 70808 };
 
     // Spell rows with only their id and school mask set, for the bodies that read the proc spell or the aura's spell.
     alignas(SpellEntry) unsigned char s_procSpellBytes[2][sizeof(SpellEntry)] = {};
@@ -6862,20 +6862,21 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 36, 11, 5, 26 and 10 labels at the five dummy proc sites, 2, 16 and 19 at the haste and two proc-trigger
-    // sites, and no default: 125 rows and 125 keys, none twice. The mage's two sites are gone (Blessing of Ancient
+    // 36, 11, 5, 26 and 9 labels at the five dummy proc sites, 2, 16 and 19 at the haste and two proc-trigger
+    // sites, and no default: 124 rows and 124 keys, none twice. The shaman site's Windfury Weapon label (33757) is a
+    // hook row of the shaman's files. The mage's two sites are gone (Blessing of Ancient
     // Kings and Focus Magic are hook rows), and so is the priest's (its six labels are hook rows). The warlock's site is gone: its nine labels were Nightfall's three, Soul Leech's three
     // (dead: aura 231 never reaches a dummy handler; 30296 is absent from the client's data) and the three item set
     // bonuses, which the warlock files hold.
-    std::size_t const perSite[] = { 36, 11, 5, 26, 10, 2, 16, 19 };
+    std::size_t const perSite[] = { 36, 11, 5, 26, 9, 2, 16, 19 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key,
                                 DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
                                 DummyAuraProcPaladinSite::Key, DummyAuraProcShamanSite::Key,
                                 HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(125));
-    CHECK_EQ(registry.Count(), std::size_t(125));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(124));
+    CHECK_EQ(registry.Count(), std::size_t(124));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < 8; ++k)
     {
@@ -6883,8 +6884,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(125));
-    CHECK_EQ(registry.Count(), std::size_t(125));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(124));
+    CHECK_EQ(registry.Count(), std::size_t(124));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -7097,11 +7098,11 @@ TEST(UnitAuraProcHandlerHandlers_TheFourFamilySitesHoldTheirLabelsAndNoDefault)
     RegisterUnitAuraProcHandlerHandlers(registry);
 
     // The druid site's 11 labels in 10 bodies, the rogue site's 5 in 5, the paladin site's 26 in 21 and the shaman
-    // site's 10 in 10; no default.
+    // site's 9 in 9; no default.
     CheckSiteLabels<DummyAuraProcDruidSite>(registry, DUMMY_PROC_DRUID_IDS, 10);
     CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 5);
     CheckSiteLabels<DummyAuraProcPaladinSite>(registry, DUMMY_PROC_PALADIN_IDS, 21);
-    CheckSiteLabels<DummyAuraProcShamanSite>(registry, DUMMY_PROC_SHAMAN_IDS, 10);
+    CheckSiteLabels<DummyAuraProcShamanSite>(registry, DUMMY_PROC_SHAMAN_IDS, 9);
     CHECK(registry.FindDefault<DummyAuraProcDruidSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcRogueSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcPaladinSite>() == NULL);

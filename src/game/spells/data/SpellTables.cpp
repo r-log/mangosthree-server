@@ -399,11 +399,6 @@ namespace
         { 53232, 58882 },
     };
 
-    constexpr SpellAnswer FLAMETONGUE_WEAPON[] =
-    {
-        { 10400, 8026 },
-    };
-
     constexpr SpellAnswer BLESSED_RECOVERY[] =
     {
         { 27811, 27813 },
@@ -731,7 +726,6 @@ namespace
     static_assert(SortedBySpellId(ARCANE_POTENCY_HIDDEN), "Arcane Potency hidden aura rows are sorted, each once");
     static_assert(SortedBySpellId(SECOND_WIND), "Second Wind rows are sorted, each once");
     static_assert(SortedBySpellId(RAPID_RECUPERATION), "Rapid Recuperation rows are sorted, each once");
-    static_assert(SortedBySpellId(FLAMETONGUE_WEAPON), "Flametongue Weapon rows are sorted, each once");
     static_assert(SortedBySpellId(BLESSED_RECOVERY), "Blessed Recovery rows are sorted, each once");
     static_assert(SortedBySpellId(LIGHTNING_OVERLOAD), "Lightning Overload rows are sorted, each once");
     static_assert(SortedBySpellId(LIGHTNING_SHIELD_DAMAGE), "Lightning Shield rows are sorted, each once");
@@ -922,11 +916,6 @@ uint32 GetSecondWindProcSpell(uint32 rankSpellId)
 uint32 GetRapidRecuperationProcSpell(uint32 rankSpellId)
 {
     return AnswerOf(RAPID_RECUPERATION, rankSpellId);
-}
-
-uint32 GetFlametongueWeaponProcSpell(uint32 rankSpellId)
-{
-    return AnswerOf(FLAMETONGUE_WEAPON, rankSpellId);
 }
 
 uint32 GetBlessedRecoveryProcSpell(uint32 rankSpellId)

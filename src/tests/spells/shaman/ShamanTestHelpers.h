@@ -29,6 +29,7 @@
 #include "TestHarness.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/auras/SpellAuras.h"
 #include "Creature.h"
 #include "DBCStructure.h"
 #include "ObjectGuid.h"
@@ -122,6 +123,26 @@ namespace ShamanTests
         SpellEntry* row = reinterpret_cast<SpellEntry*>(storage.bytes);
         row->ID = spellId;
         return *row;
+    }
+
+    // The equip spells of the weapon imbues (Flametongue Weapon, Windfury Weapon, Earthliving Weapon): the proc holders.
+    uint32 const FLAMETONGUE_WEAPON_PASSIVE = 10400;
+    uint32 const WINDFURY_WEAPON_PASSIVE = 33757;
+    uint32 const EARTHLIVING_WEAPON_PASSIVE = 52007;
+
+    struct HolderStorage
+    {
+        alignas(SpellAuraHolder) unsigned char bytes[sizeof(SpellAuraHolder)];
+    };
+
+    // A holder's storage without its constructor, every byte 0: it has no aura and only stands in the contexts.
+    inline SpellAuraHolder& EmptyHolder(HolderStorage& storage)
+    {
+        for (unsigned char& byte : storage.bytes)
+        {
+            byte = 0;
+        }
+        return *reinterpret_cast<SpellAuraHolder*>(storage.bytes);
     }
 }
 
