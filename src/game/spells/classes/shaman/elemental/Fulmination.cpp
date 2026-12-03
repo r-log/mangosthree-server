@@ -52,8 +52,8 @@ namespace
     uint32 const SURPLUS_MOST = 6;
 
     /// One orb: the shield's own hit at the shaman's spell power now, the scaled base of its first effect (the effect's
-    /// own points, as a cast passes them) plus its bonus coefficient times his Nature spell power; 0 when the client's
-    /// data lacks the spell or the effect.
+    /// own points, as a cast passes them) plus its bonus coefficient times his Nature spell power, rounded to the nearest;
+    /// 0 when the client's data lacks the spell or the effect.
     int32 OrbOf(Unit& shaman, Unit& target)
     {
         SpellEntry const* orb = sSpellStore.LookupEntry(LIGHTNING_SHIELD_ORB);
@@ -66,7 +66,7 @@ namespace
         int32 const scaledBase = shaman.CalculateSpellDamage(&target, orb, EFFECT_INDEX_0, &points);
         int32 const power = shaman.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE);
         double const share = power > 0 ? double(effect->EffectBonusCoefficient) * double(power) : 0.0;
-        return scaledBase + int32(share);
+        return scaledBase + int32(share + 0.5);
     }
 
     /// 8042: a hit that leaves a living target while he holds Fulmination and a Lightning Shield with surplus charges
