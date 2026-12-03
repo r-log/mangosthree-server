@@ -1444,6 +1444,33 @@ TEST(SpellScriptHooks_AProcContextCastsFromAnotherUnitAndLeavesItsOwnersCooldown
     CHECK(!ctx.OnCooldown(94299));
 }
 
+TEST(SpellScriptHooks_AnAuraRemoveContextCastsFromAUnitWithAndWithoutBasePointsAndCastsNothingForAMissingSpell)
+{
+    BareCreature owner;
+    BareCreature from;
+    BareCreature to;
+    HolderStorage storage;
+    SpellAuraHolder& holder = HolderFilledWith(storage, 0);
+    AuraRemoveContext ctx(owner, NULL, HookSpell(), AuraHandle(holder), AURA_REMOVE_BY_DISPEL);
+    owner.SetUInt32Value(UNIT_FIELD_HEALTH, 700);
+    from.SetUInt32Value(UNIT_FIELD_HEALTH, 800);
+    to.SetUInt32Value(UNIT_FIELD_HEALTH, 900);
+
+    // The cast with no points, then the same cast with points that keep one effect's own value (a zero) and give
+    // another its own: the unit's cast returns on the store miss before it touches a map, so nothing is cast and the
+    // three units' fields are as they were.
+    int32 const points[MAX_EFFECT_INDEX] = { 90, 0, 0 };
+    ctx.CastTriggeredFrom(from, to, 0);
+    ctx.CastTriggeredFrom(from, to, 94299);
+    ctx.CastTriggeredFrom(from, from, 94299, points);
+    CHECK_EQ(owner.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(700));
+    CHECK_EQ(from.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(800));
+    CHECK_EQ(to.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(900));
+    CHECK(owner.GetSpellAuraHolderMap().empty());
+    CHECK(from.GetSpellAuraHolderMap().empty());
+    CHECK(to.GetSpellAuraHolderMap().empty());
+}
+
 TEST(SpellScriptHooks_AnAuraApplyContextCastsFromAUnitByTheHoldersAuraAndCastsNothingForAMissingSpell)
 {
     BareCreature from;

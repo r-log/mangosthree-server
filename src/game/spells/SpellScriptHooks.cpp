@@ -384,9 +384,9 @@ void AuraRemoveContext::CastTriggered(Unit& to, uint32 spellId, int32 const* bas
     CastTriggeredSpell(target, to, spellId, basePoints, NULL, NULL, aura.CasterGuid(), NULL);
 }
 
-void AuraRemoveContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId)
+void AuraRemoveContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints)
 {
-    CastTriggeredSpell(from, to, spellId, NULL, NULL, NULL, aura.CasterGuid(), NULL);
+    CastTriggeredSpell(from, to, spellId, basePoints, NULL, NULL, aura.CasterGuid(), NULL);
 }
 
 void AuraRemoveContext::EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const
