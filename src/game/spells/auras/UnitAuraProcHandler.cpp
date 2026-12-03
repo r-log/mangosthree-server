@@ -1850,19 +1850,8 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
         }
         case SPELLFAMILY_SHAMAN:
         {
-            // Lightning Shield (overwrite non existing triggered spell call in spell.dbc
-            if (auraClassOptions && auraClassOptions->SpellClassMask & UI64LIT(0x0000000000000400))
-            {
-                uint32 lightningShield = GetLightningShieldDamageSpell(auraSpellInfo->ID);
-                if (!lightningShield)
-                {
-                    sLog.outError("Unit::HandleProcTriggerSpellAuraProc: Spell %u not handled in LShield", auraSpellInfo->ID);
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                trigger_spell_id = lightningShield;
-            }
             // Lightning Shield (The Ten Storms set)
-            else if (auraSpellInfo->ID == 23551)
+            if (auraSpellInfo->ID == 23551)
             {
                 trigger_spell_id = 23552;
                 target = pVictim;

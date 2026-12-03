@@ -49,6 +49,14 @@ uint32 AuraHandle::Charges() const
     return m_holder.GetAuraCharges();
 }
 
+void AuraHandle::SetCharges(uint32 charges)
+{
+    if (charges)
+    {
+        m_holder.SetAuraCharges(charges);
+    }
+}
+
 bool AuraHandle::DropCharge()
 {
     return m_holder.DropAuraCharge();
