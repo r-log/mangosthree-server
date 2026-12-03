@@ -62,7 +62,8 @@
  * holder goes, whatever the effect's value: a mount dispel always dismounts. For any other mechanic at most as many go
  * as the effect's value (after the caster's spell modifiers) says, and a value of 0 removes none. The holders go one at
  * a time, in the order of the target's holder map. Blazing Speed removes up to 100 roots and, with Molten Shields'
- * modifier on its third effect, up to 100 snares; Tremor Totem removes one fear, one charm and one sleep a pulse.
+ * modifier on its third effect, up to 100 snares; Tremor Totem's pulse (8146) and Earthen Power (59566) take every
+ * holder of their mechanics through their effect-value rows (shaman/totems/TremorTotem.cpp, EarthbindTotem.cpp).
  *
  * @param effect The effect, whose misc value is the mechanic.
  */
