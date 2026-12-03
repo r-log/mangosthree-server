@@ -296,13 +296,26 @@ namespace Spells
     /// Intellect with Insight (18820). False for every other pair, a spell beside itself and two of one kind included.
     bool MageSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
+    /// What GetSpellSpecific answers for a spell of the priest's family: SPELL_WELL_FED for the foods' buff (Blessed
+    /// Sunfruit 18125, Blessed Sunfruit Juice 18141, Alterac Spring Water 23697); SPELL_NORMAL for any other spell, which
+    /// the generic rules of GetSpellSpecific then classify.
+    SpellSpecific PriestSpellSpecific(uint32 spellId);
+
+    /// Whether two spells held on one unit stand together by the priest's stacking rules, in either order: a Devouring
+    /// Plague with a Chakra, a Starshards or a Holy Word with a Shadow Word: Pain, and a Dispersion with its mana
+    /// regeneration (60069). False for every other pair, a spell beside itself and two of one kind included.
+    bool PriestSpellsStack(uint32 spellId_1, uint32 spellId_2);
+
     /// The diminishing-returns group the table names for a spell, DIMINISHING_NONE for any other: Dragon's Breath (31661,
-    /// 35250, 37289) and Glyph of Dragon's Breath (56373) are the disorient group.
+    /// 35250, 37289) and Glyph of Dragon's Breath (56373), Shackle Undead (9484, 40135) and Glyph of Shackle Undead
+    /// (57986) are the disorient group.
     DiminishingGroup DiminishingGroupOf(uint32 spellId);
 
     /// Whether a cast of `spellId` that an aura triggered, or that an item cast, starts procs as a cast of the unit does
     /// though its own flags say it cannot: Arcane Missiles' ticks and Blizzard's, Clearcasting's triggers and Replenish
-    /// Mana from a mana gem. Not TriggeredCastStartsProcs, which is read only for casts that carry no item.
+    /// Mana from a mana gem, and the priest's Mind Flay (15407), Pain and Suffering (47581), Penance's bolts and Holy
+    /// Word: Serenity, with the creatures' Mind Flays, Mind Sears and beams (not the player's Mind Sear tick, 49821).
+    /// Not TriggeredCastStartsProcs, which is read only for casts that carry no item.
     bool TriggeredOrItemCastStartsProcs(uint32 spellId);
 
     /// Whether a demon's `spellId` starts with its autocast on when no saved state names one: Shadow Bite (54049), Spell

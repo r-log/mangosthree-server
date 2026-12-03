@@ -1766,6 +1766,88 @@ namespace
                pair(MAGE_KIND_FIREBALL, MAGE_KIND_PYROBLAST) || pair(MAGE_KIND_ARCANE_BRILLIANCE, MAGE_KIND_INSIGHT);
     }
 
+    /// The spells of the priest's family that the client's data gives a SpellSpecific by the old test of the family's case
+    /// of GetSpellSpecific: the foods' Well Fed (castable while sitting, broken by an auto attack, icon 52 or 79).
+    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/priest_ids.py wellfed
+    constexpr SpecificRow PRIEST_SPELL_SPECIFICS[] =
+    {
+        { 18125, SPELL_WELL_FED },       // Blessed Sunfruit [other]
+        { 18141, SPELL_WELL_FED },       // Blessed Sunfruit Juice [other]
+        { 23697, SPELL_WELL_FED },       // Alterac Spring Water [other]
+    };
+
+    static_assert(SortedBySpellId(PRIEST_SPELL_SPECIFICS), "priest spell specific rows are sorted by spell id, each once");
+
+    /// The kinds of aura the old stacking case of the priest's family told apart, as bits: Devouring Plague, Chakra (the
+    /// bit the old rule read as Shadow Vulnerability), the Starshards and the Holy Words (the mask 0x200000), Shadow
+    /// Word: Pain (the mask 0x8000), Dispersion and its mana regeneration.
+    enum PriestKind
+    {
+        PRIEST_KIND_DEVOURING_PLAGUE = 0x01,
+        PRIEST_KIND_CHAKRA = 0x02,
+        PRIEST_KIND_STARSHARDS = 0x04,
+        PRIEST_KIND_SHADOW_WORD_PAIN = 0x08,
+        PRIEST_KIND_DISPERSION = 0x10,
+        PRIEST_KIND_DISPERSION_REGEN = 0x20
+    };
+
+    /// A spell and the kinds it is, as PriestKind bits.
+    struct PriestKindRow
+    {
+        uint32 spellId;
+        uint32 kinds;
+    };
+
+    template <std::size_t N>
+    constexpr bool SortedBySpellId(PriestKindRow const (&rows)[N])
+    {
+        for (std::size_t i = 1; i < N; ++i)
+        {
+            if (!(rows[i - 1].spellId < rows[i].spellId))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// The spells of the priest's family the old stacking rules named by mask or id. The rules read the pair in either
+    /// order, so the kinds are asked of each spell alone.
+    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/priest_ids.py dp shadowvuln starshards swp (the ids of the stacking kinds)
+    constexpr PriestKindRow PRIEST_STACKING_KINDS[] =
+    {
+        { 589, PRIEST_KIND_SHADOW_WORD_PAIN },          // Shadow Word: Pain [class]
+        { 2944, PRIEST_KIND_DEVOURING_PLAGUE },         // Devouring Plague [class]
+        { 14751, PRIEST_KIND_CHAKRA },                  // Chakra [class]
+        { 27605, PRIEST_KIND_SHADOW_WORD_PAIN },        // Shadow Word: Pain Rank 8 [other]
+        { 27636, PRIEST_KIND_STARSHARDS },              // Starshards [other]
+        { 47585, PRIEST_KIND_DISPERSION },              // Dispersion [class]
+        { 60069, PRIEST_KIND_DISPERSION_REGEN },        // Dispersion [other]
+        { 88625, PRIEST_KIND_STARSHARDS },              // Holy Word: Chastise [class]
+        { 88684, PRIEST_KIND_STARSHARDS },              // Holy Word: Serenity [other]
+        { 88685, PRIEST_KIND_STARSHARDS },              // Holy Word: Sanctuary [other]
+        { 88686, PRIEST_KIND_STARSHARDS },              // Holy Word: Sanctuary [other]
+    };
+
+    static_assert(SortedBySpellId(PRIEST_STACKING_KINDS), "priest stacking kind rows are sorted by spell id, each once");
+
+    uint32 PriestKindsOf(uint32 spellId)
+    {
+        PriestKindRow const* end = std::end(PRIEST_STACKING_KINDS);
+        PriestKindRow const* row = std::lower_bound(std::begin(PRIEST_STACKING_KINDS), end, spellId,
+                                                    [](PriestKindRow const& r, uint32 id) { return r.spellId < id; });
+        return row != end && row->spellId == spellId ? row->kinds : 0;
+    }
+
+    /// Whether the kinds of two spells make one of the three pairs that stand together, in either order.
+    bool PriestKindsStandTogether(uint32 a, uint32 b)
+    {
+        auto pair = [a, b](uint32 x, uint32 y) { return ((a & x) && (b & y)) || ((a & y) && (b & x)); };
+        return pair(PRIEST_KIND_DEVOURING_PLAGUE, PRIEST_KIND_CHAKRA) ||
+               pair(PRIEST_KIND_STARSHARDS, PRIEST_KIND_SHADOW_WORD_PAIN) ||
+               pair(PRIEST_KIND_DISPERSION, PRIEST_KIND_DISPERSION_REGEN);
+    }
+
     /// A spell and the diminishing-returns group its control effect belongs to.
     struct DiminishingRow
     {
@@ -1786,25 +1868,34 @@ namespace
         return true;
     }
 
-    /// The spells the old test of the mage's case of GetDiminishingReturnsGroupForSpell gave the disorient group: the
-    /// icon 1548 of Dragon's Breath and of its glyph's passive.
+    /// The spells the old tests of the mage's and the priest's cases of GetDiminishingReturnsGroupForSpell gave the
+    /// disorient group: the icon 1548 of Dragon's Breath and of its glyph's passive, and the icon 27 of Shackle Undead
+    /// and of its glyph's passive.
     // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/mage_ids.py dragonsbreath
-    constexpr DiminishingRow MAGE_DIMINISHING_GROUPS[] =
+    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/priest_ids.py shackle
+    constexpr DiminishingRow DIMINISHING_GROUPS[] =
     {
+        { 9484, DIMINISHING_DISORIENT },        // Shackle Undead [class]
         { 31661, DIMINISHING_DISORIENT },       // Dragon's Breath [class]
         { 35250, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
         { 37289, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
+        { 40135, DIMINISHING_DISORIENT },       // Shackle Undead [other]
         { 56373, DIMINISHING_DISORIENT },       // Glyph of Dragon's Breath [class]
+        { 57986, DIMINISHING_DISORIENT },       // Glyph of Shackle Undead [class]
     };
 
-    static_assert(SortedBySpellId(MAGE_DIMINISHING_GROUPS), "mage diminishing rows are sorted by spell id, each once");
+    static_assert(SortedBySpellId(DIMINISHING_GROUPS), "diminishing rows are sorted by spell id, each once");
 
     /// The spells the old exceptions of the mage's family in the trigger system let start procs when an aura triggered
     /// their cast or an item cast them: Arcane Missiles and Blizzard (the mask 0x200080: the ids of trigger-a),
     /// Clearcasting's triggers (the mask 0x200000000 or the third word 0x8, and the family's other spells of those
     /// bits: trigger-b) and Replenish Mana (the mask 0x10000000000, cast from a mana gem: replenish). Written once
-    /// each, as the union of the three.
+    /// each, as the union of the three. The priest's are Mind Flay (15407), Pain and Suffering (47581), Penance's bolts
+    /// (47666, 47750, 47757) and Holy Word: Serenity (88684) (the masks 0x1800000800000 and, in the third word, 0x40),
+    /// with the creatures' Mind Flays, Mind Sears and beams the two masks match; the player's Mind Sear tick (49821) is
+    /// not one.
     // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/mage_ids.py trigger-a, trigger-b and replenish (the union, each id once)
+    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/priest_ids.py trigger
     constexpr uint32 TRIGGERED_OR_ITEM_CASTS_STARTING_PROCS[] =
     {
         10,     // Blizzard [class]
@@ -1827,23 +1918,134 @@ namespace
         12472,  // Icy Veins [class]
         12536,  // Clearcasting [other]
         12654,  // Ignite [class]
+        15407,  // Mind Flay [class]
+        16568,  // Mind Flay [other]
+        17165,  // Mind Flay [other]
+        22203,  // Blue Beam [other]
+        22205,  // Trigger Blue Beam [other]
+        22313,  // Purple Hands [other]
+        22800,  // Entangling Roots [other]
+        22802,  // Choking Spores [other]
+        23642,  // Corruption [other]
+        23953,  // Mind Flay [other]
+        26044,  // Mind Flay [other]
+        26143,  // Mind Flay [other]
         27103,  // Replenish Mana Rank 5 [other]
+        27286,  // Shadow Wrath [other]
         27618,  // Blizzard Rank 6 [other]
+        27640,  // Baron Rivendare's Soul Drain [other]
+        28309,  // Purple Beam [other]
+        28310,  // Mind Flay [other]
+        28516,  // Sunwell Torrent [other]
+        29420,  // Wretched Tap [other]
+        29570,  // Mind Flay [other]
         30539,  // Void Zone [other]
         30744,  // Lesser Shadow Fissure [other]
         31643,  // Blazing Speed [class]
         31751,  // Arcane Missiles [other]
+        31806,  // Blue Beam [other]
+        31902,  // Purple Beam [other]
+        32000,  // Mind Sear [other]
+        32024,  // Soul Sear [other]
         32224,  // Zangarmarsh Arcane Missiles Rank 9 [other]
         32366,  // Summon Void Zone [other]
+        32417,  // Mind Flay [other]
+        32445,  // Holy Wrath [other]
         32612,  // Invisibility [other]
+        32638,  // Divide Spirit [other]
+        32862,  // Drain Soul [other]
+        32930,  // Blue Beam [other]
+        33628,  // Lightning Tether [other]
+        34209,  // Blue Beam [other]
+        34211,  // Blue Beam [other]
+        34212,  // Blue Beam [other]
+        34223,  // Fiery Hands [other]
+        34224,  // Shadowy Hands [other]
+        34225,  // Frosty Hands [other]
+        34226,  // Charged Hands [other]
+        34227,  // Magic Hands [other]
+        34228,  // Holy Hands [other]
+        34303,  // Nether Charge [other]
+        34373,  // Flame Reflection [other]
+        34374,  // Frost Reflection [other]
+        34375,  // Nature Reflection [other]
+        34376,  // Shadow Reflection [other]
+        34380,  // Arcane Reflection [other]
+        34381,  // Holy Reflection [other]
+        34398,  // Flame Energy [other]
+        34399,  // Shadow Energy [other]
+        34401,  // Arcane Energy [other]
+        34402,  // Nature Energy [other]
+        34403,  // Holy Energy [other]
+        34404,  // Frost Energy [other]
+        34430,  // Purple Beam [other]
+        35424,  // Soul Shadows [other]
+        35427,  // Blade's Edge Purple Beam [other]
+        35460,  // Fury of the Dreghood Elders [other]
+        35493,  // Forked Lightning Tether [other]
+        35507,  // Mind Flay [other]
+        35839,  // Drain Soul [other]
+        35919,  // Welding Beam [other]
+        35960,  // Blade's Edge Multi Gold Beam [other]
+        35961,  // Blade's Edge Multi Gold Beam (02) [other]
+        35962,  // Blade's Edge Multi Gold Beam (03) [other]
+        36000,  // Blade's Edge Purple Beam (02) [other]
         36032,  // Arcane Blast [other]
         36119,  // Void Zone [other]
+        36314,  // The Seer's Presence [other]
+        36384,  // Skartax Purple Beam [other]
+        36415,  // Arcane Glare [other]
+        36416,  // Shadow Glare [other]
+        36417,  // Fiery Glare [other]
+        36447,  // Mind Sear [other]
+        36452,  // Blade's Edge Arakkoa Mind Control Beam [other]
+        36457,  // Random Bursts [other]
+        36458,  // Random Bursts [other]
+        36475,  // Focused Bursts [other]
+        36508,  // Energy Surge [other]
+        36580,  // Warp Storm [other]
+        36692,  // Blade's Edge Arakkoa Mind Control Beam 02 [other]
+        36859,  // Mind Rend [other]
+        36924,  // Mind Rend [other]
+        36927,  // Bone Wastes - Tomb Event Purple Beam [other]
+        36929,  // Mind Rend [other]
         37014,  // Void Zone [other]
         37063,  // Void Zone [other]
+        37199,  // Dertrok Mind Control [other]
+        37216,  // Crystal Control [other]
+        37276,  // Mind Flay [other]
+        37330,  // Mind Flay [other]
+        37372,  // Shadow Wrath [other]
+        37621,  // Mind Flay [other]
+        37654,  // Lightning Tether [other]
+        37986,  // Ancient Fire [other]
+        38015,  // Blue Beam [other]
+        38034,  // Blue Beam [other]
+        38243,  // Mind Flay [other]
+        38444,  // Energize Headpiece [other]
+        38482,  // Disrupt Dark Conclave Ritual [other]
+        38632,  // Cosmetic Purple Beam [other]
+        38821,  // Lightning Tether [other]
+        38822,  // Lightning Tether [other]
+        38880,  // Forked Lightning Tether [other]
+        38985,  // Focused Bursts [other]
+        38987,  // Focused Bursts [other]
+        38988,  // Fiery Glare [other]
+        38989,  // Arcane Glare [other]
+        38990,  // Shadow Glare [other]
+        39017,  // Mind Rend [other]
+        39021,  // Mind Rend [other]
+        39538,  // ZapTemp [other]
         39893,  // Ron's Test Spell #3 [other]
+        40225,  // Blue Beam [other]
+        40842,  // Mind Flay [other]
+        40954,  // TEST - LAB - Shade of Akama Rank 7 [other]
+        41264,  // Energy Surge [other]
         42208,  // Blizzard [class]
+        42396,  // Mind Flay [other]
         42987,  // Replenish Mana Rank 6 [other]
         42988,  // Replenish Mana Rank 7 [other]
+        43512,  // Mind Flay [other]
         44178,  // Blizzard [other]
         44413,  // Incanter's Absorption [class]
         44457,  // Living Bomb [class]
@@ -1853,27 +2055,55 @@ namespace
         46195,  // Blizzard [other]
         46989,  // Improved Blink [other]
         47000,  // Improved Blink [other]
+        47581,  // Pain and Suffering Rank 2 [class]
+        47666,  // Penance [other]
+        47750,  // Penance [other]
+        47757,  // Penance [other]
+        52292,  // Pestilience Test [other]
+        52778,  // Welding Beam [other]
+        53638,  // Holy Wrath [other]
         54408,  // Conjure Mana Gem [other]
         54646,  // Focus Magic [class]
         54648,  // Focus Magic [class]
         57529,  // Arcane Potency [other]
         57531,  // Arcane Potency [other]
         57761,  // Brain Freeze [other]
+        57941,  // Mind Flay [other]
+        59166,  // Welding Beam [other]
+        59367,  // Mind Flay [other]
+        59974,  // Mind Flay [other]
+        60181,  // Arcane Stream [other]
+        60472,  // Mind Flay [other]
+        61978,  // Ron's Test Spell #5 Rank 9 [other]
+        61998,  // Welding Beam [other]
         69608,  // Fireball Rank 1 [other]
         71023,  // Languish [other]
         73910,  // Ron's Test Fireball [other]
+        74402,  // Drain Soul [other]
         76027,  // Invisibility (DND) [other]
+        78751,  // Mind Flay [other]
         79057,  // Arcane Brilliance [other]
         79058,  // Arcane Brilliance [other]
+        79094,  // Drain Soul [other]
+        79541,  // Mind Flay [other]
         79579,  // Ron's Test Arcane Intellect [other]
+        79711,  // Mind Flay [other]
+        80819,  // Burning Hatred [other]
+        82664,  // Burning Hatred [other]
         82886,  // Living Bomb [other]
+        83657,  // Hellgaze [other]
         83853,  // Combustion [other]
+        86572,  // Crimson Glare [other]
         87098,  // Invocation [other]
+        88684,  // Holy Word: Serenity [other]
+        89032,  // Mind Flay [other]
+        91134,  // Mind Flay [other]
         92315,  // Pyroblast! [class]
         95917,  // Test Fireball [other]
         96243,  // Invisibility [other]
         97069,  // Blizzard TEST [other]
         98864,  // Ice Barrier [other]
+        103024, // Mind Flay [other]
         105040, // Ron's Test Blizzard [other]
         107082, // Embrace of the Destroyer [other]
     };
@@ -1894,10 +2124,23 @@ bool Spells::MageSpellsStack(uint32 spellId_1, uint32 spellId_2)
     return MageKindsStandTogether(MageKindsOf(spellId_1), MageKindsOf(spellId_2));
 }
 
+bool Spells::PriestSpellsStack(uint32 spellId_1, uint32 spellId_2)
+{
+    return PriestKindsStandTogether(PriestKindsOf(spellId_1), PriestKindsOf(spellId_2));
+}
+
+SpellSpecific Spells::PriestSpellSpecific(uint32 spellId)
+{
+    SpecificRow const* end = std::end(PRIEST_SPELL_SPECIFICS);
+    SpecificRow const* row = std::lower_bound(std::begin(PRIEST_SPELL_SPECIFICS), end, spellId,
+                                              [](SpecificRow const& r, uint32 id) { return r.spellId < id; });
+    return row != end && row->spellId == spellId ? row->specific : SPELL_NORMAL;
+}
+
 DiminishingGroup Spells::DiminishingGroupOf(uint32 spellId)
 {
-    DiminishingRow const* end = std::end(MAGE_DIMINISHING_GROUPS);
-    DiminishingRow const* row = std::lower_bound(std::begin(MAGE_DIMINISHING_GROUPS), end, spellId,
+    DiminishingRow const* end = std::end(DIMINISHING_GROUPS);
+    DiminishingRow const* row = std::lower_bound(std::begin(DIMINISHING_GROUPS), end, spellId,
                                                  [](DiminishingRow const& r, uint32 id) { return r.spellId < id; });
     return row != end && row->spellId == spellId ? row->group : DIMINISHING_NONE;
 }

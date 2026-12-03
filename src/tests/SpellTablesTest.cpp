@@ -359,7 +359,7 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
     CHECK_EQ(rows, uint32(10));
 }
 
-TEST(SpellTables_TheMagesArcaneMissilesBlizzardClearcastingTriggersAndReplenishManaStartProcsWhenAnAuraOrAnItemCastsThem)
+TEST(SpellTables_TheMagesAndPriestsTriggeredCastsStartProcsWhenAnAuraOrAnItemCastsThem)
 {
     // Arcane Missiles' and Blizzard's ids (the old mask 0x200080), Clearcasting's triggers and the family's other spells
     // of that mask (0x200000000 or the third word 0x8) and Replenish Mana (0x10000000000), each rank
@@ -383,6 +383,35 @@ TEST(SpellTables_TheMagesArcaneMissilesBlizzardClearcastingTriggersAndReplenishM
         CHECK(Spells::TriggeredOrItemCastStartsProcs(spellId));
     }
 
+    // The priest's: Mind Flay, Pain and Suffering, Penance's bolts, Holy Word: Serenity and the creatures' Mind Flays,
+    // Mind Sears and beams the masks 0x1800000800000 and the third word 0x40 matched (139 ids; not the Mind Sear
+    // tick 49821)
+    const uint32 PRIEST_TRIGGERED[] = { 15407, 16568, 17165, 22203, 22205, 22313, 22800, 22802, 23642, 23953,
+                                        26044, 26143, 27286, 27640, 28309, 28310, 28516, 29420, 29570, 31806,
+                                        31902, 32000, 32024, 32417, 32445, 32638, 32862, 32930, 33628, 34209,
+                                        34211, 34212, 34223, 34224, 34225, 34226, 34227, 34228, 34303, 34373,
+                                        34374, 34375, 34376, 34380, 34381, 34398, 34399, 34401, 34402, 34403,
+                                        34404, 34430, 35424, 35427, 35460, 35493, 35507, 35839, 35919, 35960,
+                                        35961, 35962, 36000, 36314, 36384, 36415, 36416, 36417, 36447, 36452,
+                                        36457, 36458, 36475, 36508, 36580, 36692, 36859, 36924, 36927, 36929,
+                                        37199, 37216, 37276, 37330, 37372, 37621, 37654, 37986, 38015, 38034,
+                                        38243, 38444, 38482, 38632, 38821, 38822, 38880, 38985, 38987, 38988,
+                                        38989, 38990, 39017, 39021, 39538, 40225, 40842, 40954, 41264, 42396,
+                                        43512, 47581, 47666, 47750, 47757, 52292, 52778, 53638, 57941, 59166,
+                                        59367, 59974, 60181, 60472, 61978, 61998, 74402, 78751, 79094, 79541,
+                                        79711, 80819, 82664, 83657, 86572, 88684, 89032, 91134, 103024};
+    for (uint32 spellId : PRIEST_TRIGGERED)
+    {
+        CHECK(Spells::TriggeredOrItemCastStartsProcs(spellId));
+    }
+
+    // Penance itself, Devouring Plague, Shadow Word: Pain, Mind Blast, Shadow Word: Death, Mind Spike and Holy Word:
+    // Chastise are of the family but not of the masks
+    for (uint32 spellId : { 47540u, 2944u, 589u, 8092u, 32379u, 73510u, 88625u })
+    {
+        CHECK(!Spells::TriggeredOrItemCastStartsProcs(spellId));
+    }
+
     // Ice Shards' Chilled (12484, 12485) has a table of its own, Molten Armor, Frost's Chilled (7321), Blink, and an id no
     // table holds do not
     for (uint32 spellId : { 12484u, 12485u, 30482u, 7321u, 1953u, 0u, 12345u })
@@ -401,7 +430,7 @@ TEST(SpellTables_TheMagesArcaneMissilesBlizzardClearcastingTriggersAndReplenishM
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(69));
+    CHECK_EQ(rows, uint32(208));
 }
 
 TEST(SpellTables_MoltenArmorsHitAndTheChillsStartOnlyTheProcsOfAurasThatCanProcFromProcs)
@@ -2553,15 +2582,90 @@ TEST(SpellTables_TheMagesBlizzardChilledLivingBombIgnitePyroblastAndIntellectPai
     }
 }
 
-TEST(SpellTables_DragonsBreathAndItsGlyphAreTheDisorientGroup)
+TEST(SpellTables_ThePriestsWellFedFoodsAreClassifiedById)
 {
-    for (uint32 spellId : { 31661u, 35250u, 37289u, 56373u })
+    // Blessed Sunfruit, Blessed Sunfruit Juice and Alterac Spring Water
+    for (uint32 spellId : { 18125u, 18141u, 23697u })
+    {
+        CHECK_EQ(int(Spells::PriestSpellSpecific(spellId)), int(SPELL_WELL_FED));
+    }
+
+    // Mage Armor (the mage's table) and ids no table holds are normal
+    for (uint32 spellId : { 0u, 12345u, 17u, 585u, 6117u })
+    {
+        CHECK_EQ(int(Spells::PriestSpellSpecific(spellId)), int(SPELL_NORMAL));
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::PriestSpellSpecific(spellId) != SPELL_NORMAL)
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(3));
+}
+
+TEST(SpellTables_ThePriestsDevouringPlagueChakraStarshardsShadowWordPainAndDispersionPairsStandTogetherInEitherOrder)
+{
+    // Devouring Plague and Chakra, a Starshards or a Holy Word and Shadow Word: Pain, Dispersion and its regeneration
+    const uint32 pairs[][2] =
+    {
+        { 2944, 14751 }, { 27636, 589 }, { 88625, 27605 }, { 88684, 589 }, { 88685, 589 }, { 88686, 27605 },
+        { 47585, 60069 },
+    };
+    for (auto const& pair : pairs)
+    {
+        CHECK(Spells::PriestSpellsStack(pair[0], pair[1]));
+        CHECK(Spells::PriestSpellsStack(pair[1], pair[0]));
+    }
+
+    // A spell beside itself, two kinds that no rule pairs, two spells of one kind, Dispersion and Power Word: Shield's
+    // Weakened Soul (6788 is not a row), Chakra and Shadow Word: Pain, 0, and the mage's Blizzard and Chilled (this
+    // table says false) do not
+    const uint32 apart[][2] =
+    {
+        { 2944, 2944 }, { 2944, 589 }, { 589, 27605 }, { 88625, 88684 }, { 47585, 63230 }, { 14751, 589 }, { 0, 2944 },
+        { 10, 12485 },
+    };
+    for (auto const& pair : apart)
+    {
+        CHECK(!Spells::PriestSpellsStack(pair[0], pair[1]));
+        CHECK(!Spells::PriestSpellsStack(pair[1], pair[0]));
+    }
+
+    // Each kind's partners, counted against one id of the partner kind: the table's 11 rows, each of one kind
+    const uint32 probes[][2] =
+    {
+        { 14751, 1 }, { 2944, 1 }, { 589, 5 }, { 27636, 2 }, { 60069, 1 }, { 47585, 1 },
+    };
+    uint32 sum = 0;
+    for (auto const& probe : probes)
+    {
+        uint32 rows = 0;
+        for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+        {
+            if (Spells::PriestSpellsStack(spellId, probe[0]))
+            {
+                ++rows;
+            }
+        }
+        CHECK_EQ(rows, probe[1]);
+        sum += rows;
+    }
+    CHECK_EQ(sum, uint32(11));
+}
+
+TEST(SpellTables_DragonsBreathShackleUndeadAndTheirGlyphsAreTheDisorientGroup)
+{
+    for (uint32 spellId : { 31661u, 35250u, 37289u, 56373u, 9484u, 40135u, 57986u })
     {
         CHECK_EQ(int(Spells::DiminishingGroupOf(spellId)), int(DIMINISHING_DISORIENT));
     }
 
-    // Deep Freeze, Shackle Undead and ids no table holds have none
-    for (uint32 spellId : { 0u, 12345u, 44572u, 9484u })
+    // Deep Freeze, Mind Control, Psychic Scream and ids no table holds have none
+    for (uint32 spellId : { 0u, 12345u, 44572u, 605u, 8122u })
     {
         CHECK_EQ(int(Spells::DiminishingGroupOf(spellId)), int(DIMINISHING_NONE));
     }
@@ -2574,5 +2678,5 @@ TEST(SpellTables_DragonsBreathAndItsGlyphAreTheDisorientGroup)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(4));
+    CHECK_EQ(rows, uint32(7));
 }

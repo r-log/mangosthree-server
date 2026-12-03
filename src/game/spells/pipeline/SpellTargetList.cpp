@@ -404,8 +404,9 @@ void Spell::prepareDataForTriggerSystem()
         m_canTrigger = true;
     }
 
-    // Arcane Missiles, Blizzard, Clearcasting's triggers and Replenish Mana (cast from a mana gem) start procs when an
-    // aura or an item cast them; the table names them by spell id
+    // Arcane Missiles, Blizzard, Clearcasting's triggers and Replenish Mana (cast from a mana gem), and the priest's
+    // Mind Flay, Pain and Suffering, Penance bolts and Holy Word: Serenity (and the creatures' Mind Flays, Mind Sears
+    // and beams), start procs when an aura or an item cast them; the table names them by spell id
     if (!m_canTrigger && Spells::TriggeredOrItemCastStartsProcs(m_spellInfo->ID))
     {
         m_canTrigger = true;
@@ -415,13 +416,6 @@ void Spell::prepareDataForTriggerSystem()
     {
         switch (m_spellInfo->GetSpellFamilyName())
         {
-            case SPELLFAMILY_PRIEST:
-                // For Penance,Mind Sear,Mind Flay heal/damage triggers need do it
-                if (m_spellInfo->IsFitToFamilyMask(UI64LIT(0x0001800000800000), 0x00000040))
-                {
-                    m_canTrigger = true;
-                }
-                break;
             case SPELLFAMILY_ROGUE:
                 // For poisons need do it
                 if (m_spellInfo->IsFitToFamilyMask(UI64LIT(0x000000101001E000)))
