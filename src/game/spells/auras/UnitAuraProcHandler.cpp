@@ -1124,23 +1124,6 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
             {
                 return outcome.GetValue();
             }
-            // Storm, Earth and Fire
-            if (dummySpell->SpellIconID == 3063)
-            {
-                // Earthbind Totem summon only
-                if (procSpell->ID != 2484)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                if (!roll_chance_i(triggerAmount))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                triggered_spell_id = 64695;
-                break;
-            }
             // Ancestral Awakening
             if (dummySpell->SpellIconID == 3065)
             {

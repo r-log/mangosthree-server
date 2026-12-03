@@ -54,6 +54,23 @@ namespace ShamanTests
 
     uint32 const MANA_TIDE_TOTEM = 16190;
 
+    // The creature entries of Stoneclaw Totem, Grounding Totem, Tremor Totem and Earthbind Totem.
+    uint32 const STONECLAW_TOTEM_ENTRY = 3579;
+    uint32 const GROUNDING_TOTEM_ENTRY = 5925;
+    uint32 const TREMOR_TOTEM_ENTRY = 5913;
+    uint32 const EARTHBIND_TOTEM_ENTRY = 2630;
+
+    // The spells of Stoneclaw Totem (the totem's shield), Grounding Totem (the magnet and the reflect, the glyph), Tremor
+    // Totem (its pulse), Earthen Power and Totemic Recall (the spell and the glyph).
+    uint32 const STONECLAW_TOTEM_SHIELD = 55328;
+    uint32 const GROUNDING_MAGNET = 8178;
+    uint32 const GROUNDING_REFLECT = 89523;
+    uint32 const GLYPH_OF_GROUNDING_TOTEM = 55441;
+    uint32 const TREMOR_TOTEM_EFFECT = 8146;
+    uint32 const EARTHEN_POWER = 59566;
+    uint32 const TOTEMIC_RECALL = 36936;
+    uint32 const GLYPH_OF_TOTEMIC_RECALL = 55438;
+
     // A creature with its update fields allocated and no world, map, template or AI.
     class BareCreature : public Creature
     {
