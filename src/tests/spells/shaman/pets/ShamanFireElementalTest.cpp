@@ -193,7 +193,7 @@ TEST(ShamanFireElemental_ACadenceIsReadyFromTheStartAndAPeriodAfterACast)
     CHECK_EQ(blast.LeftMs(), uint32(6000));
     blast.Tick(100);
     CHECK_EQ(blast.LeftMs(), uint32(5900));
-    blast.Tick(5799);
+    blast.Tick(5899);
     CHECK_EQ(blast.LeftMs(), uint32(1));
     CHECK(!blast.Ready());
     blast.Tick(1);
