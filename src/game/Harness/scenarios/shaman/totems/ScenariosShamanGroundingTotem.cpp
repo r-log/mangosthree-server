@@ -73,9 +73,10 @@ namespace Harness
          *     for the totem's two spells and the party aura to land;
          *  2. at 3.3 s: his 89523 and 8178, the cooldown of 8177 and the totem read; the Camel casts Spark at him; the step
          *     lasts 3.5 s;
-         *  3. at 6.8 s: the health of him and of the Camel and the totem read, Spark having landed 2.0 s after the act; the
-         *     totems ended and the glyph taken off him by call, his cooldown of 8177 taken off by call, and Grounding
-         *     Totem dropped again by his triggered cast; the step lasts 3.0 s;
+         *  3. at 6.8 s: Spark's damage logs of the Spark step read (him and the Camel as its targets) and the totem read,
+         *     Spark having landed 2.0 s after the act; the totems ended and the glyph taken off him by call, his
+         *     cooldown of 8177 taken off by call, and Grounding Totem dropped again by his triggered cast; the step lasts
+         *     3.0 s;
          *  4. at 9.8 s: his 89523 and 8178 read for the totem of a shaman with no glyph; the totem ended; the step lasts 1.0 s.
          *
          * `grounding`: `grounding=glyph:<89523 on him>/<8178 on him>,spark:<the Camel's health fell>/<his fell>,totem:<dead
@@ -142,8 +143,6 @@ namespace Harness
                     time_t const left = p->GetSpellCooldownDelay(kGroundingTotemSpell);
                     reads["cooldown"] = left >= kLongCooldownSeconds ? 2 : left > 0 ? 1 : 0;
                     reads["alive"] = FirstTotem(*p) ? 1 : 0;
-                    reads["healthBefore"] = int64(p->GetHealth());
-                    reads["camelBefore"] = int64(camel->GetHealth());
                     camel->CastSpell(p, kSpark, false);
                     Spell const* cast = camel->GetCurrentSpell(CURRENT_GENERIC_SPELL);
                     reads["casting"] = cast && cast->m_spellInfo->ID == kSpark ? 1 : 0;
@@ -153,18 +152,22 @@ namespace Harness
                 }
                 else if (k == kEndStep)
                 {
-                    std::map<std::string, int64> const& before = st.seen[kSparkStep].reads;
-                    reads["himHurt"] = int64(p->GetHealth()) < before.at("healthBefore") ? 1 : 0;
-                    reads["camelHurt"] = int64(camel->GetHealth()) < before.at("camelBefore") ? 1 : 0;
+                    // Spark's hit is read from its damage logs in the Spark step's windows, not from health: out of combat
+                    // the Camel regains a third of its health every 2 s (Creature::RegenerateHealth), before this read
+                    reads["himHurt"] = SparkHits(kSparkStep, camel->GetObjectGuid(), p->GetObjectGuid()) > 0 ? 1 : 0;
+                    reads["camelHurt"] = SparkHits(kSparkStep, camel->GetObjectGuid(), camel->GetObjectGuid()) > 0 ? 1 : 0;
                     reads["totemGone"] = FirstTotem(*p) ? 0 : 1;
-                    m_rec.Note(std::string("Spark landed: he ") + (reads["himHurt"] ? "lost" : "kept") + " his health, the Camel " +
-                               (reads["camelHurt"] ? "lost" : "kept") + " its health, the totem " + (reads["totemGone"] ? "is gone" : "stands"));
+                    m_rec.Note(std::string("Spark's log: it ") + (reads["himHurt"] ? "hit" : "did not hit") + " him, it " +
+                               (reads["camelHurt"] ? "hit" : "did not hit") + " the Camel, the totem " + (reads["totemGone"] ? "is gone" : "stands"));
                     EndTotems(p);
                     p->RemoveAurasDueToSpell(kGlyph);
                     p->RemoveSpellCooldown(kGroundingTotemSpell, true);
                     DropTotem(*p, kGroundingTotemSpell);
                     Totem* plain = FirstTotem(*p);
                     reads["plainTotem"] = plain && plain->GetEntry() == kGroundingTotem ? 1 : 0;
+                    // the template DB-SW1 gives it: the magnet first, the glyph's reflect second, so 8178 is cast once
+                    TotemRead const plainRead = ReadTotem(plain);
+                    reads["plainSpells"] = plainRead.spell1 == kMagnet && plainRead.spell2 == kReflect ? 1 : 0;
                     m_rec.Note("his " + U(kGlyph) + " taken off by call: " + HolderOf(p, kGlyph) + "; Grounding Totem dropped again: " + TotemText(ReadTotem(plain)));
                 }
                 else if (k == kPlainStep)
@@ -183,7 +186,8 @@ namespace Harness
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
                 }
                 bool const staged = Kept(st, kCastStep, "cast") == int64(kGroundingTotemSpell) && Kept(st, kCastStep, "totem") == 1 &&
-                                    Kept(st, kSparkStep, "casting") == 1 && Kept(st, kSparkStep, "alive") == 1 && Kept(st, kEndStep, "plainTotem") == 1;
+                                    Kept(st, kSparkStep, "casting") == 1 && Kept(st, kSparkStep, "alive") == 1 && Kept(st, kEndStep, "plainTotem") == 1 &&
+                                    Kept(st, kEndStep, "plainSpells") == 1;
                 bool const ok = staged && Kept(st, kSparkStep, "reflect") == 1 && Kept(st, kSparkStep, "magnet") == 0 &&
                                 Kept(st, kEndStep, "camelHurt") == 1 && Kept(st, kEndStep, "himHurt") == 0 && Kept(st, kEndStep, "totemGone") == 1 &&
                                 Kept(st, kSparkStep, "cooldown") == 2 && Kept(st, kPlainStep, "plainMagnet") == 1 && Kept(st, kPlainStep, "plainReflect") == 0;
@@ -205,6 +209,26 @@ namespace Harness
             static std::string CooldownWord(int64 kind)
             {
                 return kind == 2 ? "long" : kind == 1 ? "short" : "none";
+            }
+
+            /// How many damage logs of Spark (SMSG_SPELLNONMELEEDAMAGELOG) step k's windows hold whose attacker is
+            /// `attacker` and whose target is `target`.
+            int64 SparkHits(uint32 k, ObjectGuid const& attacker, ObjectGuid const& target) const
+            {
+                int64 hits = 0;
+                for (std::string const& window : StepWindows(k))
+                {
+                    for (Recorder::Seen const* seen : m_rec.SeenIn(window, SMSG_SPELLNONMELEEDAMAGELOG))
+                    {
+                        Trace::SpellDamageLog log;
+                        if (!seen->payload.empty() && Trace::ReadSpellDamageLog(&seen->payload[0], seen->payload.size(), log) &&
+                            log.spell == kSpark && log.attacker == attacker.GetRawValue() && log.target == target.GetRawValue())
+                        {
+                            ++hits;
+                        }
+                    }
+                }
+                return hits;
             }
 
             static constexpr uint32 kGroundingTotemSpell = 8177;

@@ -2626,6 +2626,19 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         return false;
     }
 
+    // Grounding Totem's magnet (8178) and its glyph's reflect (89523) share an icon and stand together on one unit (two
+    // shamans' totems, one glyphed)
+    if ((spellId_1 == 8178 && spellId_2 == 89523) || (spellId_1 == 89523 && spellId_2 == 8178))
+    {
+        return false;
+    }
+
+    // Stoneclaw Totem's absorb (55277) stacks with every other aura of its icon (the scrolls' Armor, Defensive Stance)
+    if ((spellId_1 == 55277) != (spellId_2 == 55277))
+    {
+        return false;
+    }
+
     // more generic checks
     if (spellInfo_1->SpellIconID == spellInfo_2->SpellIconID &&
         spellInfo_1->SpellIconID != 0 && spellInfo_2->SpellIconID != 0)
