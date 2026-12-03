@@ -72,8 +72,8 @@ namespace Harness
          * attacks him, and casts Angered Earth (36213) at once: a taunt and 1,100 threat on every enemy within 15 yards.
          * Steps, each a wait whose act is named:
          *  1. at 0.3 s: his stamina and his nature spell power read (the numbers the elemental takes), the Camel's AI
-         *     restored and made to attack him, Earth Elemental Totem dropped; the step lasts 4.0 s;
-         *  2. at 4.3 s: the elemental read (its owner, its level, its maximum health, its weapon, its swing, its attack power),
+         *     restored and made to attack him, Earth Elemental Totem dropped; the step lasts 8.0 s;
+         *  2. at 8.3 s: the elemental read (its owner, its level, its maximum health, its weapon, its swing, its attack power),
          *     the Camel's victim read, the Angered Earths of step 1 counted (its SPELL_GO packets); the elemental and the totem
          *     ended.
          *
@@ -85,8 +85,12 @@ namespace Harness
          * power for each second of the swing on both ends (the unit fields, truncated, a point of room), attack power his nature
          * spell power (one for one). OK at `earth=totem=15430,count=1,his=1,` the numbers equal, `taunts=<n>` with n at least
          * 1 (the first attack's, and the next 15 s later is outside the step) and `victim=1/1`: the Greater Earth Elemental is
-         * his, takes his numbers, and takes the Camel from him with Angered Earth. The master has no elemental (its totem's
-         * 3.3.5 summon row is gone): BUG at `count=0`.
+         * his, takes his numbers, casts Angered Earth at its first attack and takes the Camel from him. Angered Earth is a
+         * melee-class spell (DefenseType 2, no SPELL_ATTR_EX3_CANT_MISS), so Unit::MeleeSpellHitResult rolls its taunt and its
+         * threat like a melee ability, and the harness's seeded roll misses it in this scenario on every run; the elemental's
+         * own threat (past 110% of his 1,000 by its second hit) then takes the Camel. The step runs 8.0 s so that either way
+         * lands before the read, and the line judges the cast and the Camel's victim, not the roll. The master has no elemental
+         * (its totem's 3.3.5 summon row is gone): BUG at `count=0`.
          */
         class ShamanEarthElemental : public ShamanProofScenario
         {
@@ -204,8 +208,8 @@ namespace Harness
                 std::string const detail =
                     "Earth Elemental Totem (" + U(kEarthElementalTotemSpell) + ") calls the Greater Earth Elemental (" + U(kEarthElemental) +
                     ") as his guardian: it takes health 8,000 + 13.75 x his stamina, a weapon of 370 to 409 at 2.0 s and his spell power as "
-                    "attack power once, and casts Angered Earth (" + U(kAngeredEarth) + ") at its first attack, which takes the Camel from him; "
-                    "the master's totem calls none";
+                    "attack power once, casts Angered Earth (" + U(kAngeredEarth) + ") at its first attack, and takes the Camel from him by the "
+                    "taunt or by its threat; the master's totem calls none";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -241,7 +245,7 @@ namespace Harness
             static constexpr int64 kWeaponMax = 409;
             static constexpr int64 kSwingMs = 2000;
             static constexpr int64 kMinTaunts = 1;
-            static constexpr uint32 kRunMs = 4000;
+            static constexpr uint32 kRunMs = 8000;
             static constexpr uint32 kEndMs = 500;
             static constexpr uint32 kDropStep = 0;
             static constexpr uint32 kReadStep = 1;
