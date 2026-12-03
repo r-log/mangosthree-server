@@ -152,7 +152,10 @@ namespace Harness
          * given to him for his off hand, and a Camel 10 yards ahead. Each step is a wait whose act is named; the unleash is
          * Unleash Elements (73680) cast by him at the Camel, triggered, its cooldown taken off by call first, and each
          * imbue is cast at the weapon (a triggered cast with the item as its target) at the step's start:
-         *  1. at 0.3 s: the staging: both weapons, the main hand's swing time;
+         *  1. at 0.3 s: the staging: both weapons, the main hand's swing time. Whether the learnt Dual Wield lets him dual
+         *     wield (Player::CanDualWield) is read and noted first; when it does not, the stage lets him by call
+         *     (Player::SetCanDualWield), so that the second mace goes to the off hand and the steps with both hands read
+         *     the unleash, not the staging;
          *  2-6. Windfury, Frostbrand, Flametongue, Rockbiter and Earthliving Weapon on the main hand, one by one, each
          *       followed by the unleash;
          *  7. Windfury Weapon on the main hand and Flametongue Weapon on the off hand, then the unleash;
@@ -214,6 +217,12 @@ namespace Harness
                 if (k == kStageStep)
                 {
                     Item* main = MainHandWeapon(*p);
+                    bool const learnt = p->CanDualWield();
+                    m_rec.Note(std::string("the learnt Dual Wield (86629) ") + (learnt ? "lets him dual wield" : "does not let him dual wield; the stage lets him by call"));
+                    if (!learnt)
+                    {
+                        p->SetCanDualWield(true);
+                    }
                     GiveItem(p, kSecondMace);
                     Item* off = p->GetWeaponForAttack(OFF_ATTACK, true, true);
                     reads["main"] = main ? 1 : 0;
