@@ -667,12 +667,20 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
     }
 
     // Creatures do not crit with their spells or abilities, unless it is owned by a player (pet, totem, etc)
+    Unit* critSheetOwner = NULL;
     if (GetTypeId() != TYPEID_PLAYER)
     {
         Unit* owner = GetOwner();
         if (!owner || owner->GetTypeId() != TYPEID_PLAYER)
         {
             return false;
+        }
+
+        // a totem of a player (a statue too; none casts a spell that can crit) crits at its owner's spell crit chance,
+        // not at a creature's own
+        if (IsTotem())
+        {
+            critSheetOwner = owner;
         }
     }
 
@@ -692,6 +700,11 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
             else if (GetTypeId() == TYPEID_PLAYER)
             {
                 crit_chance = GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + GetFirstSchoolInMask(schoolMask));
+            }
+            else if (critSheetOwner)
+            {
+                // the owner's sheet in place of the creature's base chance; the victim's part is added below as for any caster
+                crit_chance = critSheetOwner->GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + GetFirstSchoolInMask(schoolMask));
             }
             else
             {

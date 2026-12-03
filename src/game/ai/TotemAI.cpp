@@ -27,11 +27,52 @@
 #include "Totem.h"
 #include "Creature.h"
 #include "DBCStores.h"
+#include "spells/SpellModMgr.h"
 #include "spells/data/SpellMgr.h"
 
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "CellImpl.h"
+
+#include <map>
+
+namespace
+{
+    /// The picks by creature entry. Written at boot by SetVictimPick, read by every map thread after.
+    std::map<uint32, TotemAI::VictimPick>& VictimPicks()
+    {
+        static std::map<uint32, TotemAI::VictimPick> picks;
+        return picks;
+    }
+}
+
+void TotemAI::SetVictimPick(uint32 entry, VictimPick pick)
+{
+    if (pick)
+    {
+        VictimPicks()[entry] = pick;
+    }
+    else
+    {
+        VictimPicks().erase(entry);
+    }
+}
+
+TotemAI::VictimPick TotemAI::GetVictimPick(uint32 entry)
+{
+    std::map<uint32, VictimPick> const& picks = VictimPicks();
+    std::map<uint32, VictimPick>::const_iterator found = picks.find(entry);
+    return found != picks.end() ? found->second : NULL;
+}
+
+float TotemAI::SearchRange(float baseRange, SpellModMgr* mods, uint32 spellId)
+{
+    if (mods)
+    {
+        mods->ApplySpellMod(spellId, SPELLMOD_RANGE, baseRange);
+    }
+    return baseRange;
+}
 
 /**
  * @brief Determines whether TotemAI can control the given creature.
@@ -102,22 +143,36 @@ void TotemAI::UpdateAI(const uint32 /*diff*/)
         return;
     }
 
-    // Get spell rangy
+    // Get spell range, with the range modifiers of the totem's owner (Elemental Reach, Totemic Reach): the cast reads
+    // the same ones, so a victim found in this range is in the range the cast checks
     SpellRangeEntry const* srange = sSpellRangeStore.LookupEntry(spellInfo->RangeIndex);
-    float max_range = GetSpellMaxRange(srange);
+    float const max_range = SearchRange(GetSpellMaxRange(srange), m_creature->GetSpellMods(), spellInfo->ID);
 
-    // SPELLMOD_RANGE not applied in this place just because nonexistent range mods for attacking totems
-
-    // pointer to appropriate target if found any
-    Unit* victim = m_creature->GetMap()->GetUnit(i_victimGuid);
-
-    // Search victim if no, not attackable, or out of range, or friendly (possible in case duel end)
-    if (!victim ||
-        !victim->IsTargetableForAttack() || !InReach(*m_creature, *victim, max_range) ||
-        m_creature->IsFriendlyTo(victim) || !victim->IsVisibleForOrDetect(m_creature, m_creature, false))
+    // pointer to the victim it has, if it is still one: attackable, in reach, not friendly (possible in case duel
+    // end) and visible
+    Unit* current = m_creature->GetMap()->GetUnit(i_victimGuid);
+    if (current &&
+        (!current->IsTargetableForAttack() || !InReach(*m_creature, *current, max_range) ||
+         m_creature->IsFriendlyTo(current) || !current->IsVisibleForOrDetect(m_creature, m_creature, false)))
     {
-        victim = NULL;
+        current = NULL;
+    }
 
+    Unit* victim = NULL;
+    if (VictimPick const pick = GetVictimPick(m_creature->GetEntry()))
+    {
+        // the entry names its own choice: the owner's rules decide, the nearest attackable unit never does
+        if (Unit* owner = getTotem().GetOwner())
+        {
+            victim = pick(*m_creature, *owner, max_range, current);
+        }
+    }
+    else if (current)
+    {
+        victim = current;
+    }
+    else
+    {
         MaNGOS::NearestAttackableUnitInObjectRangeCheck u_check(m_creature, m_creature, max_range);
         MaNGOS::UnitLastSearcher<MaNGOS::NearestAttackableUnitInObjectRangeCheck> checker(victim, u_check);
         Cell::VisitAllObjects(m_creature, checker, max_range);
