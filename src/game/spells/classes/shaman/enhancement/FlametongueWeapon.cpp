@@ -52,7 +52,9 @@ namespace
 
     /// 10400 effect 0: the proc of the imbue (the holder's other effects are its damage and crit auras). The hit's
     /// weapon is the one of the swinging hand, which must hold the enchantment: a swing of the other hand deals nothing
-    /// when only one hand is imbued, and each hand's own speed sets its own hit. A player's proc only; it casts
+    /// when only one hand is imbued, and each hand's own speed sets its own hit. Each imbued weapon holds its own copy
+    /// of the equip spell (passive holders of two items stand side by side), so the swinging weapon must also be this
+    /// holder's cast item. A player's proc only; it casts
     /// Flametongue Attack at the victim for the hit's amount and ends the proc.
     ProcOutcome FlametongueProc(OnProcContext& ctx)
     {
@@ -65,7 +67,8 @@ namespace
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
         Item* weapon = ctx.caster.GetWeaponForAttack(Shaman::FlametongueHand(ctx.procFlag), true, true);
-        if (!weapon || weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT) != FLAMETONGUE_ENCHANTMENT)
+        if (!weapon || weapon != ctx.CastItem() ||
+            weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT) != FLAMETONGUE_ENCHANTMENT)
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }

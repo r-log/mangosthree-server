@@ -48,8 +48,9 @@ namespace Shaman
     uint32 WindfuryAttackCount();
 
     /// The bonus damage of one extra attack of a hand whose swing takes `attackTimeMs`: `bonusAttackPower` over 14,
-    /// times the swing time in seconds, halved for the off hand; the whole damage rounded down.
-    int32 WindfuryBonusDamage(int32 bonusAttackPower, uint32 attackTimeMs, bool offHand);
+    /// times the swing time in seconds, rounded down. The off hand's half is the engine's: Spell::EffectWeaponDmg
+    /// multiplies the bonus by the hand's damage percent, 0.5 for the off hand.
+    int32 WindfuryBonusDamage(int32 bonusAttackPower, uint32 attackTimeMs);
 
     /// The spell of one extra attack: Windfury Attack, 33750 for the off hand and 25504 for the main hand.
     uint32 WindfuryAttackSpell(bool offHand);

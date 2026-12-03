@@ -50,9 +50,11 @@ namespace
     uint32 const TOTEM_OF_SPLINTERING = 60764;
 
     /// 33757 effect 0: the proc of the imbue. The swinging hand's weapon must hold the enchantment, so a swing of the
-    /// other hand does not proc a main hand imbue; the proc's cooldown (3 seconds) is shared by the two hands, kept on
-    /// the attack spells, and a proc that finds it running ends at once. A player's proc only. It casts the hand's
-    /// Windfury Attack at the victim three times with the bonus damage, then ends the proc.
+    /// other hand does not proc a main hand imbue; each imbued weapon holds its own copy of the equip spell (passive
+    /// holders of two items stand side by side), so the swinging weapon must also be this holder's cast item. The
+    /// proc's cooldown (3 seconds) is shared by the two hands, stored on the hand's attack spell by the last of the
+    /// three attacks, and a proc that finds it running ends at once. A player's proc only. It casts the hand's Windfury
+    /// Attack at the victim three times with the bonus damage, then ends the proc.
     ProcOutcome WindfuryProc(OnProcContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
@@ -65,7 +67,8 @@ namespace
         }
         WeaponAttackType const hand = Shaman::WindfuryHand(ctx.procFlag);
         Item* weapon = ctx.caster.GetWeaponForAttack(hand, true, true);
-        if (!weapon || weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT) != WINDFURY_ENCHANTMENT)
+        if (!weapon || weapon != ctx.CastItem() ||
+            weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT) != WINDFURY_ENCHANTMENT)
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
@@ -89,18 +92,22 @@ namespace
 
         bool const offHand = hand == OFF_ATTACK;
         uint32 const attack = Shaman::WindfuryAttackSpell(offHand);
-        int32 const bonus = Shaman::WindfuryBonusDamage(bonusAttackPower, ctx.caster.GetAttackTime(hand), offHand);
+        int32 const bonus = Shaman::WindfuryBonusDamage(bonusAttackPower, ctx.caster.GetAttackTime(hand));
         int32 const basePoints[MAX_EFFECT_INDEX] = { bonus, 0, 0 };
+        // The proc's cooldown is stored on the attack spell with the last attack: a player's cast of a spell he holds
+        // on cooldown fails in Spell::CheckCast, triggered or not, so a cooldown stored by the first attack would
+        // refuse the other two.
+        uint32 const procCooldown = ctx.cooldown;
+        uint32 const attacks = Shaman::WindfuryAttackCount();
         uint32 cast = 0;
-        for (uint32 i = 0; i < Shaman::WindfuryAttackCount(); ++i)
+        for (uint32 i = 0; i < attacks; ++i)
         {
+            ctx.cooldown = i + 1 == attacks ? procCooldown : 0;
             if (!ctx.CastTriggered(*ctx.victim, attack, basePoints))
             {
                 break;
             }
             ++cast;
-            // The first cast started the proc's cooldown on the attack spell; the other two belong to the same proc.
-            ctx.cooldown = 0;
         }
         return ProcOutcome::Return(cast ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED);
     }
@@ -116,14 +123,9 @@ uint32 Shaman::WindfuryAttackCount()
     return EXTRA_ATTACKS;
 }
 
-int32 Shaman::WindfuryBonusDamage(int32 bonusAttackPower, uint32 attackTimeMs, bool offHand)
+int32 Shaman::WindfuryBonusDamage(int32 bonusAttackPower, uint32 attackTimeMs)
 {
-    float bonus = float(bonusAttackPower) / 14.0f * float(attackTimeMs) / 1000.0f;
-    if (offHand)
-    {
-        bonus /= 2.0f;
-    }
-    return int32(bonus);
+    return int32(float(bonusAttackPower) / 14.0f * float(attackTimeMs) / 1000.0f);
 }
 
 uint32 Shaman::WindfuryAttackSpell(bool offHand)
