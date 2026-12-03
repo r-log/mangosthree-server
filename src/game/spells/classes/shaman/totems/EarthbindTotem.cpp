@@ -24,12 +24,20 @@
  */
 
 #include "spells/classes/shaman/totems/EarthbindTotem.h"
+#include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
+#include "DBCStores.h"
 
 #include <cstdint>
 
 namespace
 {
+    /// Earth's Grasp, ranks 1 and 2: effect 1 holds the percent chance that Earthbind Totem roots when it is set down.
+    uint32 const EARTHS_GRASP_RANK_ONE = 51483;
+    uint32 const EARTHS_GRASP_RANK_TWO = 51485;
+    /// The root Earth's Grasp gives the totem (a root of the enemies within 10 yards of the caster), the totem's second
+    /// spell, cast once when it is set down.
+    uint32 const EARTHS_GRASP_ROOT = 64695;
     /// Earthen Power: the dispel of snares (mechanic 11) at the caster's allies within 10 yards.
     uint32 const EARTHEN_POWER = 59566;
     /// "Every holder": a count no unit holds that many snares to reach (the engine's dispel stops when the target holds
@@ -42,11 +50,43 @@ namespace
         ctx.value = Shaman::EarthenPowerDispelCount(ctx.effIndex, ctx.value);
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// The percent chance rank 1 of Earth's Grasp holds in its effect 1; 0 when the spell is not in the client's data.
+    int32 RankOnePercent()
+    {
+        SpellEntry const* spell = sSpellStore.LookupEntry(EARTHS_GRASP_RANK_ONE);
+        return spell ? spell->CalculateSimpleValue(EFFECT_INDEX_1) : 0;
+    }
+
+    /// 64695: the totem's root passes for its owner's rank 2, on the rank 1 chance for his rank 1, and is refused
+    /// without a report (no client is told of it) for an owner with neither or a totem with no owner.
+    SpellHandlerOutcome<SpellCastResult> EarthsGraspCheck(CheckCastContext& ctx)
+    {
+        Unit* owner = ctx.caster.GetOwner();
+        bool const rankTwo = owner && owner->HasAura(EARTHS_GRASP_RANK_TWO);
+        bool const rankOne = owner && owner->HasAura(EARTHS_GRASP_RANK_ONE);
+        if (!Shaman::EarthsGraspRoots(rankOne, rankTwo, irand(0, 99), RankOnePercent()))
+        {
+            return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_DONT_REPORT);
+        }
+        return SpellHandlerOutcome<SpellCastResult>::Continue();
+    }
 }
 
 uint32 Shaman::RegisterEarthbindTotem(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<EffectValueHook>(registry, EARTHEN_POWER, &EarthenPowerValue) ? 1 : 0;
+    uint32 rows = RegisterScript<EffectValueHook>(registry, EARTHEN_POWER, &EarthenPowerValue) ? 1 : 0;
+    rows += RegisterScript<CheckCastHook>(registry, EARTHS_GRASP_ROOT, &EarthsGraspCheck) ? 1 : 0;
+    return rows;
+}
+
+bool Shaman::EarthsGraspRoots(bool rankOne, bool rankTwo, int32 roll, int32 rankOnePercent)
+{
+    if (rankTwo)
+    {
+        return true;
+    }
+    return rankOne && roll < rankOnePercent;
 }
 
 int32 Shaman::EarthenPowerDispelCount(SpellEffectIndex effIndex, int32 value)
