@@ -111,9 +111,11 @@ namespace Harness
          * 1 and Lightning Shield's at step 7 the spell's base (Lightning Shield has no mana cost and is not in the discount's mask: it spends
          * no charge), and each bolt's gain 2 (steps 4 and 6 gain it again, 2 after each). On the master with the world at 032 (the
          * 3.3.5 row of 16246 gone), a damage spell's hit already spends no charge (the engine counts all three effects as
-         * cast-end modifiers for a spell with a damage effect), but the cast end of a spell the discount does not reduce spends
-         * one: the crit aura's cast (23434: no class options) and Earthquake's ticks (77478: no cost, in effect 0's mask). BUG
-         * at `gain=2,outside=1,lavaBurst=0,earthquake=0,chain=0`, the shield read 0 or 1.
+         * cast-end modifiers for a spell with a damage effect), but a spell the discount does not reduce spends charges: the
+         * crit aura's cast (23434: no class options, a positive aura on him) one at its cast end through effect 0 and one at
+         * its hit on him through effect 1 (aura 79 is no cast-end modifier for a spell with no damage effect), and
+         * Earthquake's ticks (77478: no cost, in effect 0's mask) one at each cast end. BUG at
+         * `gain=2,outside=0,lavaBurst=0,earthquake=0,chain=0,shield=0` (the W3 box, try 2).
          */
         class ShamanClearcastingCharge : public ElementalProofScenario
         {

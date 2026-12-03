@@ -38,8 +38,9 @@
  * Nature damage, and its third the same to Earthquake. ElementalFocus.cpp registers three rows:
  *  - on Clearcasting, a check-proc row that lets a charge fall only at the cast end of a spell the cost modifier makes
  *    cheaper, one charge for each cast. It refuses the hits, and the cast ends of the spells the discount does not reduce
- *    (a spell with no class options, or with no cost, as Earthquake's tick), each of which spends a charge through the
- *    first effect on the engine's own path. It answers Continue for what it admits, so the engine's own masks still run;
+ *    (a spell with no class options, or with no cost, as Earthquake's tick). On the engine's own path such a cast end
+ *    spends a charge through the first effect, and the hit of a spell with no damage effect (a positive aura's) another
+ *    through the second. It answers Continue for what it admits, so the engine's own masks still run;
  *  - on Clearcasting, an aura-amount row that gives the second and third effects the amount of the Elemental Oath rank
  *    the shaman holds (51466, 51470): the effects hold 0 in the data, so Clearcasting raises nothing without the talent;
  *  - on Elemental Focus, a check-proc row that refuses the overload copies by id (an overload never gives Clearcasting)
