@@ -676,7 +676,8 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
             return false;
         }
 
-        // a totem of a player crits at its owner's spell crit chance, not at a creature's own
+        // a totem of a player (a statue too; none casts a spell that can crit) crits at its owner's spell crit chance,
+        // not at a creature's own
         if (IsTotem())
         {
             critSheetOwner = owner;

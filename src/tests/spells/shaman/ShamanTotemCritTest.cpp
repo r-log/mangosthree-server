@@ -131,6 +131,13 @@ namespace
                 }
             }
 
+            /// His update field `index` set to `value` as a stat recompute leaves it, without marking him for a client
+            /// update: an arrived test player has no map, and SetFloatValue would reach GetMap's assert.
+            void Sheet(uint16 index, float value)
+            {
+                m_floatValues[index] = value;
+            }
+
         private:
             bool m_arrived;
     };
@@ -224,28 +231,28 @@ TEST(ShamanTotemCrit_ATotemOfAPlayerCritsAtItsOwnersSpellCritChanceForTheSchoolA
 
         // The owner's fire field at 100: every bolt crits, whatever the totem's own chance is (0 here).
         totem.BaseChance(0);
-        owner.SetFloatValue(kFireSheet, 100.0f);
+        owner.Sheet(kFireSheet, 100.0f);
         CHECK_EQ(Crits(totem, NULL, SPELL_SCHOOL_MASK_FIRE, kRolls), kRolls);
 
         // The field at 0 and the totem's own chance at 100: none crits, the owner's field is read in place of the totem's.
-        owner.SetFloatValue(kFireSheet, 0.0f);
+        owner.Sheet(kFireSheet, 0.0f);
         totem.BaseChance(100);
         CHECK_EQ(Crits(totem, NULL, SPELL_SCHOOL_MASK_FIRE, kRolls), 0);
 
         // The field below 0 (the crit aura at -100 leaves a school close to -90): none crits.
-        owner.SetFloatValue(kFireSheet, -90.0f);
+        owner.Sheet(kFireSheet, -90.0f);
         CHECK_EQ(Crits(totem, NULL, SPELL_SCHOOL_MASK_FIRE, kRolls), 0);
 
         // The school of the spell picks the field: frost at 100 and fire at 0, a frost hit crits and a fire hit does not.
-        owner.SetFloatValue(kFireSheet, 0.0f);
-        owner.SetFloatValue(kFrostSheet, 100.0f);
+        owner.Sheet(kFireSheet, 0.0f);
+        owner.Sheet(kFrostSheet, 100.0f);
         CHECK_EQ(Crits(totem, NULL, SPELL_SCHOOL_MASK_FROST, kRolls), kRolls);
         CHECK_EQ(Crits(totem, NULL, SPELL_SCHOOL_MASK_FIRE, kRolls), 0);
 
         // A player's own spell is his field as before: 100 crits, 0 does not.
-        owner.SetFloatValue(kFireSheet, 100.0f);
+        owner.Sheet(kFireSheet, 100.0f);
         CHECK_EQ(Crits(owner, NULL, SPELL_SCHOOL_MASK_FIRE, kRolls), kRolls);
-        owner.SetFloatValue(kFireSheet, 0.0f);
+        owner.Sheet(kFireSheet, 0.0f);
         CHECK_EQ(Crits(owner, NULL, SPELL_SCHOOL_MASK_FIRE, kRolls), 0);
     }
     ForgetRows();
@@ -258,7 +265,7 @@ TEST(ShamanTotemCrit_ATotemWithNoPlayerOwnerOnTheMapNeverCrits)
     {
         WorldSession session(94282, "totem crit", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
         OwnerPlayer owner(session, 94282);
-        owner.SetFloatValue(kFireSheet, 100.0f);
+        owner.Sheet(kFireSheet, 100.0f);
         CritTotem totem(2523, 94282);
         totem.BaseChance(100);
 
@@ -269,7 +276,7 @@ TEST(ShamanTotemCrit_ATotemWithNoPlayerOwnerOnTheMapNeverCrits)
         totem.SetOwnerGuid(owner.GetObjectGuid());
         CHECK_EQ(Crits(totem, NULL, SPELL_SCHOOL_MASK_FIRE, kRolls), 0);
 
-        // A creature owner (a unit guid; no world to find it in): nothing either.
+        // A unit guid the lookup cannot find (the totem is in no world): nothing either.
         totem.SetOwnerGuid(ObjectGuid(HIGHGUID_UNIT, uint32(50249), uint32(94282)));
         CHECK_EQ(Crits(totem, NULL, SPELL_SCHOOL_MASK_FIRE, kRolls), 0);
 
@@ -296,7 +303,7 @@ TEST(ShamanTotemCrit_TheVictimsPartIsAddedToTheOwnersFieldAsForAnyCaster)
         SpellEntry const* auraSpell = &s_aura.Entry();
 
         // A victim with nothing on it and the field at 0: nothing crits.
-        owner.SetFloatValue(kFireSheet, 0.0f);
+        owner.Sheet(kFireSheet, 0.0f);
         CHECK_EQ(Crits(totem, &victim, SPELL_SCHOOL_MASK_FIRE, kRolls), 0);
 
         // A victim that holds an aura of +100 to the crit chance of every spell cast at it: every bolt crits, the field

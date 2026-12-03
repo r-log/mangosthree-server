@@ -38,7 +38,8 @@
  * nearest attackable unit for a totem that names no choice of its own (TotemAI::SetVictimPick). SearingTotem.cpp
  * registers one for entry 2523 and no handler key. The client's text of the totem (3599): "The totem will prefer to
  * target enemies that are afflicted by your Flame Shock or Stormstrike effects" (patch 4.0.1). That it fires only once
- * its owner is in combat is a ruling, the evidence medium. No order between the two auras is settled, so the nearest
+ * its owner is in combat (or, once it has fought, while a creature holds the totem itself) is a ruling, the evidence
+ * medium. No order between the two auras is settled, so the nearest
  * holder of either is the victim.
  */
 
