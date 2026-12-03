@@ -24,6 +24,7 @@
  */
 
 #include "Player.h"
+#include "combat/RatingFromStat.h"
 #include "data/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log.h"
@@ -389,7 +390,16 @@ void Player::UpdateRating(CombatRating cr)
     for (AuraList::const_iterator i = modRatingFromStat.begin(); i != modRatingFromStat.end(); ++i)
         if ((*i)->GetMiscValue() & (1 << cr))
         {
-            amount += int32(GetStat(Stats((*i)->GetMiscBValue())) * (*i)->GetModifier()->m_amount / 100.0f);
+            Stats const stat = Stats((*i)->GetMiscBValue());
+            // The Spirit-to-hit talents count the Spirit gained from items and effects; the rest count the whole stat.
+            if (stat == STAT_SPIRIT)
+            {
+                amount += Combat::RatingFromGainedStat(GetStat(stat), GetCreateStat(stat), (*i)->GetModifier()->m_amount);
+            }
+            else
+            {
+                amount += int32(GetStat(stat) * (*i)->GetModifier()->m_amount / 100.0f);
+            }
         }
     if (amount < 0)
     {
