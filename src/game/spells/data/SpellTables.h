@@ -93,7 +93,8 @@ uint32 AuraTargetLimit(uint32 spellId);
 
 /// Whether a cast of `spellId` that an aura triggered still starts procs as a cast of the unit it is cast for does:
 /// the procs of that unit and of the units it hits. Ice Shards' Chilled (12484, 12485), Molten Armor's hit (34913),
-/// Living Bomb's explosion (44461), Divine Touch's heal (63544) and Piercing Chill's chill (83154).
+/// Living Bomb's explosion (44461), Divine Touch's heal (63544), Piercing Chill's chill (83154) and the shaman's
+/// overload copies of Lightning Bolt (45284) and Chain Lightning (45297).
 bool TriggeredCastStartsProcs(uint32 spellId);
 
 /// Whether a cast of `castSpellId` that an aura triggered starts the procs of an aura whose Ex3 attributes are

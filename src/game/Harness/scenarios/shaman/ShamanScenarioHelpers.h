@@ -323,6 +323,115 @@ namespace Harness
             ObjectGuid m_friend;
             std::unique_ptr<Group> m_group;     ///< the group he and the friend are linked to; never stored
         };
+
+        /**
+         * What the Elemental scenarios share: the proof scenario's shaman with one point in the Elemental tree (Acuity, the
+         * tree's first talent, which makes it his primary tree and adds 1 percent to his spell crit), Precision (13843,
+         * +6 percent spell hit) put on him by call so that no spell of his misses a level 85 Camel, and his spell crit kept
+         * at -100 for a cast that must not crit (the crit aura at +100 for one that must: SetCrit). The acts are his
+         * triggered casts (a triggered cast with no triggering aura starts procs and has a cast's end, as a cast does), each
+         * in the act of a wait step; what an act did is read in the act of the step after it, where the hits have landed.
+         * Every spell and aura id the Elemental scenarios name is typed here once, as the client's data gives it.
+         */
+        class ElementalProofScenario : public ShamanProofScenario
+        {
+        public:
+            ElementalProofScenario(char const* name, int order, char const* ownCategory)
+                : ShamanProofScenario(name, order, ownCategory) {}
+
+        protected:
+            static constexpr uint32 kAcuityTalent = 11218;             ///< the Elemental tree's first talent (rank spells 17485, 17486)
+            static constexpr uint32 kPrecision = 13843;                ///< +6% spell hit
+            static constexpr uint32 kLightningShieldAura = 324;        ///< 3 charges; its proc casts 26364
+            static constexpr uint32 kLightningBolt = 403;
+            static constexpr uint32 kChainLightning = 421;
+            static constexpr uint32 kLavaBurstSpell = 51505;
+            static constexpr uint32 kEarthquakeSpell = 61882;
+            static constexpr uint32 kElementalFocusAura = 16164;       ///< triggers Clearcasting on a crit of its row
+            static constexpr uint32 kClearcastingAura = 16246;         ///< 2 charges: -40% mana cost, the Oath's damage
+            static constexpr uint32 kOathRankOne = 51466;              ///< effect 1: 5 percent
+            static constexpr uint32 kOathRankTwo = 51470;              ///< effect 1: 10 percent
+            static constexpr uint32 kRollingThunderRankTwo = 88764;    ///< 60 percent; effect 0 holds the cap, 9
+            static constexpr uint32 kRollingThunderMana = 88765;       ///< the 2 percent mana restore a proc casts
+            static constexpr uint32 kOverloadMastery = 77222;          ///< the Elemental mastery: effect 0 holds the overload chance
+            static constexpr uint32 kMasteryPassiveSpell = 86478;      ///< the shaman's Mastery passive, which the stage does not teach
+            static constexpr uint32 kBoltCopy = 45284;
+            static constexpr uint32 kChainCopy = 45297;
+            static constexpr int32 kMasteryRatingStaged = 8000;        ///< 44 points at 179.28 a point, 2.0 x (8 + 44) = 104 percent
+
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return { { kAcuityTalent, 0 } };
+            }
+            int32 NonCritAuraPoints() const override { return -kCritAuraPoints; }
+
+            /// His spell crit set to certain (`crit`) or to none, by taking the crit aura off him and putting it back at the
+            /// points the wanted side needs.
+            static void SetCrit(Player& p, bool crit)
+            {
+                p.RemoveAurasDueToSpell(kCritAura);
+                int32 points = crit ? kCritAuraPoints : -kCritAuraPoints;
+                p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
+            }
+
+            /// Precision put on him by call when he does not hold it.
+            static void PutPrecision(Player& p)
+            {
+                if (!p.HasAura(kPrecision))
+                {
+                    PutAura(&p, kPrecision, &p);
+                }
+            }
+
+            /// His mana set to half its maximum, so that a restore of it is never held back by a full bar.
+            static void HalfMana(Player& p)
+            {
+                p.SetPower(POWER_MANA, p.GetMaxPower(POWER_MANA) / 2);
+            }
+
+            /// The charges of the holder of `spell` on `unit`; 0 for none.
+            static int64 ElementalChargesOf(Unit* unit, uint32 spell)
+            {
+                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                return holder ? int64(holder->GetAuraCharges()) : 0;
+            }
+
+            /// How many SMSG_SPELLENERGIZELOG packets of `spell` landed in the windows of steps `from` to `to`, both 0-based
+            /// and inclusive.
+            uint32 EnergizesIn(uint32 from, uint32 to, uint32 spell) const
+            {
+                uint32 count = 0;
+                for (uint32 k = from; k <= to; ++k)
+                {
+                    std::string const amounts = EnergizeAmounts(k, spell);
+                    if (!amounts.empty())
+                    {
+                        count += 1 + uint32(std::count(amounts.begin(), amounts.end(), '+'));
+                    }
+                }
+                return count;
+            }
+
+            /// How many damage logs of `spell` he dealt in the windows of steps `from` to `to`, both 0-based and inclusive.
+            uint32 HitsIn(uint32 from, uint32 to, uint32 spell) const
+            {
+                uint32 count = 0;
+                for (uint32 k = from; k <= to; ++k)
+                {
+                    count += uint32(HitLogsOf(k, spell).size());
+                }
+                return count;
+            }
+
+            /// His Elemental mastery put on by call: the Elemental overload (77222) and the Mastery passive (86478) learned,
+            /// then `rating` mastery rating added, which reckons his mastery and the overload's chance again.
+            static void StageElementalMastery(Player& p, int32 rating)
+            {
+                p.learnSpell(kOverloadMastery, false);
+                p.learnSpell(kMasteryPassiveSpell, false);
+                p.ApplyRatingMod(CR_MASTERY, rating, true);
+            }
+        };
     }
 }
 

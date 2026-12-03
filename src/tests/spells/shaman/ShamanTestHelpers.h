@@ -106,6 +106,12 @@ namespace ShamanTests
             {
                 SetUInt32Value(UNIT_FIELD_MAXHEALTH, maxHealth);
             }
+
+            // Puts `holder` in his holder map under `spellId`; the test keeps the holder, and his destructor clears the map.
+            void HoldAura(uint32 spellId, SpellAuraHolder& holder)
+            {
+                m_auras.AddHolder(spellId, &holder);
+            }
     };
 
     struct SpellRowStorage
