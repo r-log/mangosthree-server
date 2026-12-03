@@ -550,20 +550,6 @@ void Spell::cast(bool skipCheck)
             }
             break;
         }
-        case SPELLFAMILY_SHAMAN:
-        {
-            SpellEffectEntry const* spellEffect = m_spellInfo->GetSpellEffect(EFFECT_INDEX_0);
-            // Spirit Walk
-            if (m_spellInfo->ID == 58875)
-            {
-                AddPrecastSpell(58876);
-            }
-            // Totem of Wrath
-            else if (spellEffect && spellEffect->Effect==SPELL_EFFECT_APPLY_AREA_AURA_RAID && classOpt && classOpt->SpellClassMask & UI64LIT(0x0000000004000000))
-                // only for main totem spell cast
-                AddTriggeredSpell(30708);                   // Totem of Wrath
-            break;
-        }
         case SPELLFAMILY_DEATHKNIGHT:
         {
             // Chains of Ice
