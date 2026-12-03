@@ -91,7 +91,8 @@ namespace Harness
          * times the speed before it (the 9.1 of the retail 4.3.4 sniff, build 15595, from 7.0), it stays at the speed before
          * the form under the 50 and the 70 percent snares (the floor of 67116, which the speed update reads as the least a slowed
          * unit runs at), and with the form gone and the snare still on him it is 0.30 times that speed and he holds no 67116.
-         * The master's form casts 67116 itself (Aura::HandleShapeshiftBoosts), so this line may read OK there too.
+         * The master's form casts 67116 itself (Aura::HandleShapeshiftBoosts), so the line reads OK there too: the record
+         * holds the floor under a 70 percent snare.
          */
         class ShamanGhostWolf : public ShamanProofScenario
         {
