@@ -144,6 +144,13 @@ struct SpellEntry;
  * - PreHit: `Spell::DoSpellHitOnUnit`, once per unit hit, after the cast's precast spells and before the unit's aura
  *   holder and effects. A body may cast at the hit unit (PreHitContext::CastTriggered), from the cast's item, as a
  *   precast spell is cast: Ice Block's Hypothermia, Power Word: Shield's Weakened Soul.
+ * - Absorb: `Unit::CalculateDamageAbsorbAndResist`, for each school-absorb aura of the unit hit that the blow reaches,
+ *   keyed by the shield's spell, before the shield is spent, where the family switch's custom absorbs ran. A body may
+ *   lower the blow's remaining damage and the shield's absorb (AbsorbContext::remaining, ::absorb) and ask for a
+ *   reflect (AbsorbContext::Reflect). Return(): the generic step does not spend this shield (the body took its part of
+ *   the blow itself: the old `continue`); Continue(): the shield is spent as any (the old `break`). The Druid, Shaman
+ *   and Death Knight arms of the same switch are the next users: their `RemainingDamage -= ...; continue` becomes
+ *   `ctx.remaining -= ...; Return()`.
  *
  * EffectValue, AfterHit, AuraAmount, DamageDone, CritChance, AfterCast, Launch, CastStart, PetDeath and PreHit read no
  * outcome: a body changes the context's values or casts, and answers Continue(). On a Continue() or a Miss() every hook leaves
@@ -174,7 +181,8 @@ enum SpellScriptHook
     SPELL_SCRIPT_HOOK_LAUNCH            = 115,
     SPELL_SCRIPT_HOOK_CAST_START        = 116,
     SPELL_SCRIPT_HOOK_PET_DEATH         = 117,
-    SPELL_SCRIPT_HOOK_PRE_HIT           = 118
+    SPELL_SCRIPT_HOOK_PRE_HIT           = 118,
+    SPELL_SCRIPT_HOOK_ABSORB            = 119
 };
 
 struct AuraApplyContext;
@@ -946,6 +954,51 @@ struct PreHitContext
     Item* castItem;                                 ///< the item the spell is cast from; NULL when none
 };
 
+/// Absorb's context: a school-absorb aura of the unit hit that the blow reaches, before the shield is spent. Value:
+/// void. The outputs are the engine's locals: the blow's remaining damage, the shield's absorb and the reflect the
+/// engine casts back once its loop is over. The engine builds it with the shield's aura as `thisAura`; a context
+/// without one is for unit tests: its Reflect records no trigger, and the engine's cast-back needs one.
+struct AbsorbContext
+{
+    AbsorbContext(Unit& hitUnit, Unit& attackerUnit, SpellEntry const& shieldSpell, SpellEffectIndex effectIndex,
+                  AuraHandle const& holder, int32& remainingDamage, int32& absorbAmount, bool reflectAllowed,
+                  uint32& reflectSpellId, int32& reflectAmount, Aura*& reflectAura, Aura* thisAura = NULL)
+        : target(hitUnit), attacker(attackerUnit), spell(shieldSpell), effIndex(effectIndex), aura(holder),
+          remaining(remainingDamage), absorb(absorbAmount), canReflect(reflectAllowed),
+          m_reflectSpell(reflectSpellId), m_reflectDamage(reflectAmount), m_reflectAura(reflectAura), m_aura(thisAura)
+    {
+        target.AssertSpellSeamOwner();
+    }
+
+    /// Whether a reflect is already recorded: the engine's reflect aura is set (when the context was built with the
+    /// shield's aura), else its reflect spell is.
+    bool ReflectTaken() const
+    {
+        return m_aura ? m_reflectAura != NULL : m_reflectSpell != 0;
+    }
+
+    /// Records the engine's reflect: the spell `spellId` cast back at the attacker for `damage`. Nothing when the blow
+    /// cannot be reflected or a reflect is recorded. When the context was built with the shield's aura it becomes the
+    /// reflect's trigger, and it and its holder are locked in use until the engine's cast is over (the engine unlocks
+    /// them). Its body sits in SpellScriptHooks.cpp.
+    void Reflect(uint32 spellId, int32 damage);
+
+    Unit& target;                                   ///< the unit hit
+    Unit& attacker;                                 ///< the attacker
+    SpellEntry const& spell;                        ///< the shield's spell
+    SpellEffectIndex effIndex;                      ///< the shield's effect
+    AuraHandle aura;                                ///< the shield's holder
+    int32& remaining;                               ///< the blow's remaining damage, which a body may lower
+    int32& absorb;                                  ///< what the shield can absorb, which a body may lower
+    bool const canReflect;                          ///< whether the blow may be reflected (set by the engine only)
+
+    private:
+        uint32& m_reflectSpell;                     ///< the engine's reflect spell
+        int32& m_reflectDamage;                     ///< the engine's reflect damage
+        Aura*& m_reflectAura;                       ///< the engine's reflect trigger aura
+        Aura* m_aura;                               ///< the shield's aura; NULL for a context built by a unit test
+};
+
 /// `Spell::CheckCast`, after the checks of the spell's aura effects. Return(result) refuses the cast unless the result
 /// is SPELL_CAST_OK.
 struct CheckCastHook
@@ -1109,6 +1162,16 @@ struct PreHitHook
     static constexpr uint32 Key = SPELL_SCRIPT_HOOK_PRE_HIT;
     typedef void Value;
     typedef PreHitContext Context;
+};
+
+/// `Unit::CalculateDamageAbsorbAndResist`, for each school-absorb aura of the unit hit that the blow reaches, keyed by
+/// the shield's spell, before the shield is spent. Return(): the generic step does not spend this shield (the body
+/// took its part of the blow itself: the old `continue`); Continue(): the shield is spent as any (the old `break`).
+struct AbsorbHook
+{
+    static constexpr uint32 Key = SPELL_SCRIPT_HOOK_ABSORB;
+    typedef void Value;
+    typedef AbsorbContext Context;
 };
 
 /// Registers `f` for `spellId` on `Hook`; false, and nothing changes, when the key is taken or `f` is NULL. A legacy

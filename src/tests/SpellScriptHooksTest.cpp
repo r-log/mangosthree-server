@@ -537,16 +537,16 @@ namespace
     }
 }
 
-TEST(SpellScriptHooks_TheNineteenKeysAre100To118AboveEveryLegacySite)
+TEST(SpellScriptHooks_TheTwentyKeysAre100To119AboveEveryLegacySite)
 {
     uint32 const keys[] =
     {
         CheckCastHook::Key, SelectTargetsHook::Key, EffectValueHook::Key, DummyEffectHook::Key, AfterHitHook::Key,
         AuraAmountHook::Key, AuraApplyHook::Key, AuraRemoveHook::Key, PeriodicTickHook::Key, CheckProcHook::Key,
         OnProcHook::Key, DamageDoneHook::Key, CritChanceHook::Key, DummyAuraHook::Key, AfterCastHook::Key,
-        LaunchHook::Key, CastStartHook::Key, PetDeathHook::Key, PreHitHook::Key,
+        LaunchHook::Key, CastStartHook::Key, PetDeathHook::Key, PreHitHook::Key, AbsorbHook::Key,
     };
-    CHECK_EQ(sizeof(keys) / sizeof(keys[0]), std::size_t(19));
+    CHECK_EQ(sizeof(keys) / sizeof(keys[0]), std::size_t(20));
     for (std::size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i)
     {
         CHECK_EQ(keys[i], uint32(100 + i));
@@ -558,8 +558,9 @@ TEST(SpellScriptHooks_TheNineteenKeysAre100To118AboveEveryLegacySite)
     CHECK(CastStartHook::Key > LaunchHook::Key);
     CHECK(PetDeathHook::Key > CastStartHook::Key);
     CHECK(PreHitHook::Key > PetDeathHook::Key);
+    CHECK(AbsorbHook::Key > PreHitHook::Key);
 
-    // Every key the game registers sits at a legacy site, below the first hook, or at one of the nineteen hooks,
+    // Every key the game registers sits at a legacy site, below the first hook, or at one of the twenty hooks,
     // where the class scripts' rows are (SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow).
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     std::size_t belowHooks = 0;
@@ -695,6 +696,122 @@ TEST(SpellScriptHooks_ThePreHitHookCarriesTheCasterTheHitUnitTheSpellAndTheItem)
     CHECK(registry.Dispatch<PreHitHook>(kOtherSpell, fromItem).IsMiss());
     CHECK_EQ(s_seen.amount, uint32(0));
     CHECK(s_seen.castTarget == NULL);
+}
+
+TEST(SpellScriptHooks_TheAbsorbHookCarriesTheHitUnitTheAttackerTheShieldAndTheBlow)
+{
+    BareCreature target;
+    BareCreature attacker;
+    SpellEntry const& spell = HookSpell();
+    HolderStorage storage;
+    int32 remaining = 1000;
+    int32 absorb = 400;
+    uint32 reflectSpell = 0;
+    int32 reflectDamage = 0;
+    Aura* reflectAura = NULL;
+    static int32 s_seenRemaining = 0;
+    static bool s_seenReflect = false;
+
+    // The body notes the unit hit, the attacker, the shield's spell, the effect and the blow it was given, lowers the
+    // blow and the absorb, and answers Return(); a fresh registry reaches it for its spell and misses another.
+    SpellHandlerRegistry registry;
+    CHECK(registry.Register<AbsorbHook>(kHookSpell, [](AbsorbContext& ctx)
+    {
+        s_seen.castTarget = &ctx.target;
+        s_seen.dispeller = &ctx.attacker;           // the record's second unit holds the attacker
+        s_seen.amount = ctx.spell.ID;
+        s_seenRemaining = ctx.remaining;
+        s_seenReflect = ctx.canReflect;
+        s_seen.word = int32(ctx.effIndex);
+        ctx.remaining -= 100;
+        ctx.absorb -= 50;
+        return SpellHandlerOutcome<void>::Return();
+    }));
+    CHECK_EQ(registry.CountAt(AbsorbHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(PreHitHook::Key), std::size_t(0));
+
+    Forget();
+    AbsorbContext ctx(target, attacker, spell, EFFECT_INDEX_1, AuraHandle(HolderFilledWith(storage, 0)),
+                      remaining, absorb,
+                      true, reflectSpell, reflectDamage, reflectAura);
+    CHECK(registry.Dispatch<AbsorbHook>(kHookSpell, ctx).IsReturn());
+    CHECK(s_seen.castTarget == &target);
+    CHECK(s_seen.dispeller == &attacker);
+    CHECK_EQ(s_seen.amount, kHookSpell);
+    CHECK_EQ(s_seen.word, int32(EFFECT_INDEX_1));
+    CHECK_EQ(s_seenRemaining, int32(1000));
+    CHECK(s_seenReflect);
+
+    // The body's changes are the engine's locals.
+    CHECK_EQ(remaining, int32(900));
+    CHECK_EQ(absorb, int32(350));
+
+    // Another spell's shield reaches no body.
+    Forget();
+    CHECK(registry.Dispatch<AbsorbHook>(kOtherSpell, ctx).IsMiss());
+    CHECK_EQ(s_seen.amount, uint32(0));
+    CHECK(s_seen.castTarget == NULL);
+    CHECK_EQ(remaining, int32(900));
+}
+
+TEST(SpellScriptHooks_AnAbsorbContextRecordsOneReflectAndNoneWhenItMayNot)
+{
+    BareCreature target;
+    BareCreature attacker;
+    SpellEntry const& spell = HookSpell();
+    HolderStorage storage;
+    int32 remaining = 1000;
+    int32 absorb = 400;
+
+    // A blow that may not be reflected records nothing.
+    {
+        uint32 reflectSpell = 0;
+        int32 reflectDamage = 0;
+        Aura* reflectAura = NULL;
+        AbsorbContext none(target, attacker, spell, EFFECT_INDEX_0, AuraHandle(HolderFilledWith(storage, 0)),
+                           remaining, absorb,
+                           false, reflectSpell, reflectDamage, reflectAura);
+        CHECK(!none.ReflectTaken());
+        none.Reflect(33619, 7);
+        CHECK(!none.ReflectTaken());
+        CHECK_EQ(reflectSpell, uint32(0));
+        CHECK_EQ(reflectDamage, int32(0));
+    }
+
+    // One that may records the spell and the damage, once; with no aura given the aura output stays NULL.
+    {
+        uint32 reflectSpell = 0;
+        int32 reflectDamage = 0;
+        Aura* reflectAura = NULL;
+        AbsorbContext some(target, attacker, spell, EFFECT_INDEX_0, AuraHandle(HolderFilledWith(storage, 0)),
+                           remaining, absorb,
+                           true, reflectSpell, reflectDamage, reflectAura);
+        CHECK(!some.ReflectTaken());
+        some.Reflect(33619, 7);
+        CHECK(some.ReflectTaken());
+        CHECK_EQ(reflectSpell, uint32(33619));
+        CHECK_EQ(reflectDamage, int32(7));
+        some.Reflect(12345, 99);
+        CHECK_EQ(reflectSpell, uint32(33619));
+        CHECK_EQ(reflectDamage, int32(7));
+        CHECK(reflectAura == NULL);
+        CHECK_EQ(remaining, int32(1000));
+        CHECK_EQ(absorb, int32(400));
+    }
+
+    // A reflect the engine already recorded is kept.
+    {
+        uint32 reflectSpell = 5;
+        int32 reflectDamage = 3;
+        Aura* reflectAura = NULL;
+        AbsorbContext taken(target, attacker, spell, EFFECT_INDEX_0, AuraHandle(HolderFilledWith(storage, 0)),
+                            remaining, absorb,
+                            true, reflectSpell, reflectDamage, reflectAura);
+        CHECK(taken.ReflectTaken());
+        taken.Reflect(33619, 7);
+        CHECK_EQ(reflectSpell, uint32(5));
+        CHECK_EQ(reflectDamage, int32(3));
+    }
 }
 
 TEST(SpellScriptHooks_TheLaunchHookCarriesTheCasterTheSpellAndTheCastTime)
@@ -2179,7 +2296,7 @@ TEST(SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow)
         CheckCastHook::Key, SelectTargetsHook::Key, EffectValueHook::Key, DummyEffectHook::Key, AfterHitHook::Key,
         AuraAmountHook::Key, AuraApplyHook::Key, AuraRemoveHook::Key, PeriodicTickHook::Key, CheckProcHook::Key,
         OnProcHook::Key, DamageDoneHook::Key, CritChanceHook::Key, DummyAuraHook::Key, AfterCastHook::Key,
-        LaunchHook::Key, CastStartHook::Key, PetDeathHook::Key, PreHitHook::Key,
+        LaunchHook::Key, CastStartHook::Key, PetDeathHook::Key, PreHitHook::Key, AbsorbHook::Key,
     };
     SpellHandlerRegistry const& classes = SpellHandlerGolden::ClassScripts();
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
