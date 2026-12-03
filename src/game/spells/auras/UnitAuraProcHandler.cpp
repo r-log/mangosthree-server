@@ -2243,8 +2243,9 @@ SpellAuraProcResult Unit::HandleAddFlatModifierAuraProc(Unit* pVictim, uint32 /*
             return SPELL_AURA_PROC_FAILED;
         }
 
-        int bp = triggeredByAura->GetModifier()->m_amount;
-        CastCustomSpell(pVictim, 68055, &bp, NULL, NULL, true, NULL, triggeredByAura);
+        // 68055's slow is 0 in the data: the talent's own flat modifier on it (effect 0) gives the -10 or -20; a
+        // custom amount of the talent's would count it twice
+        CastSpell(pVictim, 68055, true, NULL, triggeredByAura);
     }
 
     return SPELL_AURA_PROC_OK;
