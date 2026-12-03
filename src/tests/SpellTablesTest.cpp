@@ -902,7 +902,6 @@ TEST(SpellTables_TheEffectCastAuraAndPacketTablesAnswerTheirSwitchesLiveRows)
     CHECK_EQ(GetDisengageSpell(61507), uint32(61508));
     CHECK_EQ(GetFireNovaSpell(1535), uint32(8349));
     CHECK_EQ(GetWyvernStingDotSpell(19386), uint32(24131));
-    CHECK_EQ(GetHolyNovaHealSpell(15237), uint32(23455));
     CHECK_EQ(GetJudgementDebuffSpell(31804), uint32(31803));
     CHECK_EQ(GetJudgementDebuffSpell(53733), uint32(53742));
     CHECK_EQ(GetJudgementSelfSpell(20271), uint32(20185));
@@ -922,7 +921,6 @@ TEST(SpellTables_TheEffectCastAuraAndPacketTablesAnswerTheirSwitchesLiveRows)
     CHECK_EQ(GetStarfallStarSpell(53196), uint32(0));
     CHECK_EQ(GetFireNovaSpell(8498), uint32(0));
     CHECK_EQ(GetWyvernStingDotSpell(24132), uint32(0));
-    CHECK_EQ(GetHolyNovaHealSpell(15430), uint32(0));
     CHECK_EQ(GetJudgementSelfSpell(53407), uint32(0));
     CHECK_EQ(GetJudgementSelfSpell(53408), uint32(0));
     CHECK_EQ(GetSpellRequiredAreaId(12345), uint32(0));

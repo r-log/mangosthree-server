@@ -506,11 +506,6 @@ namespace
         { 19386, 24131 },
     };
 
-    constexpr SpellAnswer HOLY_NOVA_HEAL[] =
-    {
-        { 15237, 23455 },
-    };
-
     constexpr SpellAnswer JUDGEMENT_DEBUFF[] =
     {
         { 31804, 31803 },   // Judgement of Vengeance: Holy Vengeance
@@ -750,7 +745,6 @@ namespace
     static_assert(SortedBySpellId(DISENGAGE), "Disengage rows are sorted, each once");
     static_assert(SortedBySpellId(FIRE_NOVA), "Fire Nova rows are sorted, each once");
     static_assert(SortedBySpellId(WYVERN_STING_DOT), "Wyvern Sting rows are sorted, each once");
-    static_assert(SortedBySpellId(HOLY_NOVA_HEAL), "Holy Nova rows are sorted, each once");
     static_assert(SortedBySpellId(JUDGEMENT_DEBUFF), "Judgement debuff rows are sorted, each once");
     static_assert(SortedBySpellId(JUDGEMENT_SELF), "Judgement self rows are sorted, each once");
     static_assert(SortedBySpellId(LAVA_FLOWS_HASTE), "Lava Flows rows are sorted, each once");
@@ -1555,7 +1549,7 @@ namespace
     /// of GetSpellSpecific: the armor mask (the family bits of Mage, Frost and Molten Armor, 0x12040000) and the
     /// polymorph test (the bit 0x1000000 with a confuse aura at effect 0). Each row is a spell of that family that a
     /// test caught; the confuse test is part of the list, no longer a test.
-    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/mage_ids.py armor, then polymorph
+    // generated from the 4.3.4 client data (armor, then polymorph)
     constexpr SpecificRow MAGE_SPELL_SPECIFICS[] =
     {
         { 118, SPELL_MAGE_POLYMORPH },          // Polymorph [class]
@@ -1617,7 +1611,7 @@ namespace
 
     /// The spells of the mage's family (and Insight) the old stacking rules named by mask, icon or id. The rules read
     /// the pair in either order, so the kinds are asked of each spell alone.
-    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/mage_ids.py blizzard chill livingbomb ignite fireball pyroblast icon125 (one query each)
+    // generated from the 4.3.4 client data (blizzard chill livingbomb ignite fireball pyroblast icon125, one query each)
     constexpr MageKindRow MAGE_STACKING_KINDS[] =
     {
         { 10, MAGE_KIND_BLIZZARD },                     // Blizzard [class]
@@ -1768,7 +1762,7 @@ namespace
 
     /// The spells of the priest's family that the client's data gives a SpellSpecific by the old test of the family's case
     /// of GetSpellSpecific: the foods' Well Fed (castable while sitting, broken by an auto attack, icon 52 or 79).
-    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/priest_ids.py wellfed
+    // generated from the 4.3.4 client data (wellfed)
     constexpr SpecificRow PRIEST_SPELL_SPECIFICS[] =
     {
         { 18125, SPELL_WELL_FED },       // Blessed Sunfruit [other]
@@ -1813,7 +1807,7 @@ namespace
 
     /// The spells of the priest's family the old stacking rules named by mask or id. The rules read the pair in either
     /// order, so the kinds are asked of each spell alone.
-    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/priest_ids.py dp shadowvuln starshards swp (the ids of the stacking kinds)
+    // generated from the 4.3.4 client data (dp shadowvuln starshards swp: the ids of the stacking kinds)
     constexpr PriestKindRow PRIEST_STACKING_KINDS[] =
     {
         { 589, PRIEST_KIND_SHADOW_WORD_PAIN },          // Shadow Word: Pain [class]
@@ -1871,8 +1865,8 @@ namespace
     /// The spells the old tests of the mage's and the priest's cases of GetDiminishingReturnsGroupForSpell gave the
     /// disorient group: the icon 1548 of Dragon's Breath and of its glyph's passive, and the icon 27 of Shackle Undead
     /// and of its glyph's passive.
-    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/mage_ids.py dragonsbreath
-    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/priest_ids.py shackle
+    // generated from the 4.3.4 client data (dragonsbreath)
+    // generated from the 4.3.4 client data (shackle)
     constexpr DiminishingRow DIMINISHING_GROUPS[] =
     {
         { 9484, DIMINISHING_DISORIENT },        // Shackle Undead [class]
@@ -1894,8 +1888,8 @@ namespace
     /// (47666, 47750, 47757) and Holy Word: Serenity (88684) (the masks 0x1800000800000 and, in the third word, 0x40),
     /// with the creatures' Mind Flays, Mind Sears and beams the two masks match; the player's Mind Sear tick (49821) is
     /// not one.
-    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/mage_ids.py trigger-a, trigger-b and replenish (the union, each id once)
-    // generated: py -3 -I tools-private/.superpowers/sdd/cleanup/priest_ids.py trigger
+    // generated from the 4.3.4 client data (trigger-a, trigger-b and replenish: the union, each id once)
+    // generated from the 4.3.4 client data (trigger)
     constexpr uint32 TRIGGERED_OR_ITEM_CASTS_STARTING_PROCS[] =
     {
         10,     // Blizzard [class]
@@ -2265,11 +2259,6 @@ uint32 GetFireNovaSpell(uint32 spellId)
 uint32 GetWyvernStingDotSpell(uint32 spellId)
 {
     return AnswerOf(WYVERN_STING_DOT, spellId);
-}
-
-uint32 GetHolyNovaHealSpell(uint32 spellId)
-{
-    return AnswerOf(HOLY_NOVA_HEAL, spellId);
 }
 
 uint32 GetJudgementDebuffSpell(uint32 spellId)

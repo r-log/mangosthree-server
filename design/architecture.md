@@ -320,14 +320,14 @@ none.
   the thread owns their caster at the spell seam; harness scenario 939 runs an aura whose caster changed map, with no
   violation (#599).
 - Ownership is checked at two seams, the movement kernel (`Unit::AssertMotionOwner`) and the spell seam
-  (`Unit::AssertSpellSeamOwner`), where a unit's per-spell handlers enter the registry: each of the 12 dispatches of
+  (`Unit::AssertSpellSeamOwner`), where a unit's per-spell handlers enter the registry: each of the 11 dispatches of
   a `Unit` site builds one of the six contexts that hold the unit, and building it checks the unit. Both checks
   count by the one-world rule (`Unit::IsOwnedByThisThread`): a world map and the
   decks of the vessels sailing it are updated on one thread, each deck's update nested inside the world map's, so the
   update of either owns the units of both. Every other touch is counted: a unit on another world map or an instance
   and, once a vessel has crossed to another map, a unit on the map it left, touched from its deck's update, or a unit
   on its deck, touched from that map's update. Every other part of a map's state (its grids, its object stores, the
-  spell and aura code outside those 13 dispatches) relies on the phase structure and on nobody reaching across.
+  spell and aura code outside those 11 dispatches) relies on the phase structure and on nobody reaching across.
 - The network pool is sized by `hardware_concurrency()` (`net/reactor/ReactorServer.cpp:110`), not by the
   configuration. `Network.Threads` said otherwise and was read by no source file; it was removed from
   `mangosd.conf.dist.in` on 2026-09-29. `Network.OutKBuff`, `Network.OutUBuff` and `Network.TcpNodelay` were read by
@@ -435,7 +435,7 @@ named in row 13 and section 3); #497 lists what was left for after the epic.
 | 16 | `AchievementMgr` is in `entities/player/achievements/` (#716); `SocialMgr` stays under `entities/player/` | closed (phase 7); `SocialMgr`'s move to `social/` is in #497 |
 | 17 | 2,356 cross lines inside the domain tier have no ratchet yet | built (#179); re-keyed per includer directory, peer and header on 2026-09-29 |
 | 18 | No `CheckLayout`, and no gate for `*Database.` outside persistence | built (#179) (the ratchet; sideways edges counted, not gated, since 2026-11-02); the database gate built (`CheckDatabaseCalls`, #144) |
-| 19 | Thread ownership is checked at the movement kernel and at the spell seam, both by the one-world rule (`Unit::IsOwnedByThisThread`: `MapPhase::Owns` for the unit's map and, for a unit on a deck, for the map its vessel sails too): each of the six registry contexts of a `Unit` site holds the unit and checks it when built (`Unit::AssertSpellSeamOwner`), so all 15 dispatches of a `Unit` site check the unit they run for; the `Aura`, `SpellAuraHolder`, `Spell` and `SpellMgr` sites are not checked | closed (the `Unit` sites; the other sites' check is in #497) |
+| 19 | Thread ownership is checked at the movement kernel and at the spell seam, both by the one-world rule (`Unit::IsOwnedByThisThread`: `MapPhase::Owns` for the unit's map and, for a unit on a deck, for the map its vessel sails too): each of the six registry contexts of a `Unit` site holds the unit and checks it when built (`Unit::AssertSpellSeamOwner`), so all 11 dispatches of a `Unit` site check the unit they run for; the `Aura`, `SpellAuraHolder`, `Spell` and `SpellMgr` sites are not checked | closed (the `Unit` sites; the other sites' check is in #497) |
 | 20 | `Network.OutKBuff`, `Network.OutUBuff` and `Network.TcpNodelay`, which no source file read, are gone from `mangosd.conf.dist.in`, as `Network.Threads` is. The engine sets its own socket options: the reactor and io_uring servers set `TCP_NODELAY`, the Windows IOCP server sets none (a behaviour question for the owner) | closed (#143) |
 | 21 | 7 raw `rand()` draws in 5 `src/game` files, seeded by `World.cpp`'s `srand`, share one generator across the map workers | closed on 2026-09-30 by D11's named change: the 7 draws use the seeded `RNG`, and `CheckRawRand` keeps `src/game` at 0 draws. The one generator held on glibc only: the Windows UCRT keeps `rand()` state per thread, so `World.cpp:242`'s `srand` seeded the main thread and the pooled map workers drew from an unseeded stream (seed 1). The `srand` stays for glibc, where SD3's draws share its wall-clock-seeded stream; #83 removes it with SD3's draws and drops the gate's allowance to 0 |
 | 22 | every layer is its own target (`data`, `domain`, `session`, `scripts`, `world`, below them `motion`, `proto`, `persistence` and `shared`), and the linker checks each boundary | closed (phase 5) |
