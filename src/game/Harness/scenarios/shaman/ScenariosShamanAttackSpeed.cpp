@@ -106,8 +106,9 @@ namespace Harness
 
         /**
          * S1610 `shaman-windfury-totem-haste`: a level 85 dwarf shaman at 3000 spell power and a level 85 human warrior,
-         * the friend, 30 yards from him in his group with a two-hand sword in his main hand (Bastard Sword, 1194, whose
-         * delay is 3000 ms; a warrior has no ranged weapon, so his ranged time is the player's default). Windfury Totem
+         * the friend, 30 yards from him in his group with the two-hand sword of his start outfit in his main hand (Worn
+         * Greatsword, 49778, delay 2900 ms: the human warrior's CharStartOutfit row, equipped by Player::Create; a warrior
+         * has no ranged weapon, so his ranged time is the player's default). Windfury Totem
          * (8512, his triggered cast at himself) is dropped; the totem casts Windfury Totem's aura (8515: an area aura of
          * the raid within 40 yards, aura 319 +10 at effect 0 and aura 320 +10 at effect 1) at itself, and the friend takes
          * it. Steps, each a wait whose act is named:
@@ -120,8 +121,8 @@ namespace Harness
          * <eff 1>,weapon=<the delay of his main-hand weapon>`, the times in whole milliseconds as the unit fields the client
          * shows hold them. OK when he holds 8515 at +10 / +10 with the totem and not after it, and each of the three times
          * with the totem is the time before it divided by 1.10 (the engine's Unit::ApplyAttackTimePercentMod at +10:
-         * 3000 -> 2727 and 2000 -> 1818 for the sword and the default ranged time) and each after the totem is the one
-         * before. The master keeps the aura without a handler, so the times do not move: BUG at `main:3000/3000/3000`.
+         * 2900 -> 2636 and 2000 -> 1818 for the sword and the default ranged time) and each after the totem is the one
+         * before. The master keeps the aura without a handler, so the times do not move: BUG at `main:2900/2900/2900`.
          */
         class ShamanWindfuryTotemHaste : public ShamanProofScenario
         {
@@ -142,7 +143,7 @@ namespace Harness
             }
 
             /// The friend: a warrior of the group (his own helper, ShamanProofScenario's friend being a mage) with a
-            /// two-hand sword given and equipped.
+            /// two-hand sword of his start outfit in his main hand.
             void AfterStage(Player& p) override
             {
                 ShamanProofScenario::AfterStage(p);
@@ -151,7 +152,7 @@ namespace Harness
                 Item* weapon = warrior ? warrior->GetWeaponForAttack(BASE_ATTACK, true, false) : NULL;
                 m_rec.Note(std::string("the friend, a level ") + U(kFriendLevel) + " warrior, " + (staged ? "spawned" : "was not spawned") +
                            " in his group, " + std::to_string(int(kFriendYards)) + " yards away; his main hand holds " +
-                           (weapon ? "the " + U(kTwoHandSword) + " he was given" : std::string("no weapon")));
+                           (weapon ? "item " + U(weapon->GetEntry()) + ", delay " + U(weapon->GetProto()->Delay) : std::string("no weapon")));
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
@@ -207,7 +208,8 @@ namespace Harness
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
                 }
                 bool const staged = Kept(st, kBeforeStep, "friend") == 1 && Kept(st, kBeforeStep, "grouped") == 1 && Kept(st, kDropStep, "totem") == 1 &&
-                                    Kept(st, kBeforeStep, "main") > 0 && Kept(st, kBeforeStep, "ranged") > 0;
+                                    Kept(st, kBeforeStep, "main") > 0 && Kept(st, kBeforeStep, "ranged") > 0 &&
+                                    Kept(st, kBeforeStep, "weapon") > 0;
                 bool ok = staged && Kept(st, kWithStep, "holds") == 1 && Kept(st, kAfterStep, "holds") == 0 &&
                           Kept(st, kWithStep, "amount0") == kHaste && Kept(st, kWithStep, "amount1") == kHaste;
                 for (char const* attack : { "main", "off", "ranged" })
@@ -252,13 +254,11 @@ namespace Harness
                 warrior->SetLevel(kFriendLevel);
                 warrior->InitStatsForLevel(true);
                 warrior->SetGroup(m_group.get(), 0);
-                GiveItem(warrior, kTwoHandSword);
                 return true;
             }
 
             static constexpr uint32 kWindfuryTotemSpell = 8512;    ///< the summon he casts at himself
             static constexpr uint32 kWindfuryAura = 8515;          ///< what the totem casts: aura 319 and aura 320, +10 each
-            static constexpr uint32 kTwoHandSword = 1194;          ///< Bastard Sword: a two-hand sword of delay 3000, level 1
             static constexpr int32 kHaste = 10;                    ///< the percent of both amounts
             static constexpr float kFriendYards = 30.0f;
             static constexpr uint32 kBeforeMs = 1500;
@@ -382,7 +382,7 @@ namespace Harness
 
             static constexpr uint32 kEarthShock = 8042;
             static constexpr uint32 kPrecision = 13843;            ///< +6% spell hit: the cast cannot miss
-            static constexpr int32 kSlow = 20;                     ///< the percent of effect 0's -20
+            static constexpr int32 kSlow = -20;                    ///< effect 0's amount, -20 percent
             static constexpr uint32 kFirstMs = 1000;
             static constexpr uint32 kCastReadMsOwn = 1500;
             static constexpr uint32 kLastMs = 9500;                ///< from the cast's act to the last read's: 8 s of aura and 1.5 s over
