@@ -77,7 +77,8 @@
 
 /**
  * @file ScenariosMageFrostbolt.cpp
- * @brief Scenarios mirroring `spells/classes/mage/frost/Frostbolt.cpp`: MageFrostEarlyFrost (1011).
+ * @brief Scenarios mirroring `spells/classes/mage/frost/Frostbolt.cpp`: MageFrostEarlyFrost (1011),
+ * MageFrostEarlyFrostTriggered (1475).
  */
 
 namespace Harness
@@ -125,6 +126,10 @@ namespace Harness
         MageFrostEarlyFrost() : MageProcScenario("mage-frost-early-frost", 1011, "earlyFrost") {}
 
     protected:
+        /// For the scenario that stages him as 1011 does (1475).
+        MageFrostEarlyFrost(char const* name, int order, char const* ownCategory)
+            : MageProcScenario(name, order, ownCategory) {}
+
         std::vector<std::pair<uint32, uint32> > Talents() const override { return { { kEarlyFrostTalent, 0 } }; }
         std::vector<uint32> Spells() const override { return { kFrostbolt, kIcyVeins }; }
         std::vector<uint32> SpellsLearnedLater() const override { return { kRankTwo }; }
@@ -269,7 +274,7 @@ namespace Harness
             return (ok ? "OK(" : "BUG(") + value + "; " + detail + ")";
         }
 
-    private:
+    protected:
         static constexpr uint32 kEarlyFrostTalent = 9862;
         static constexpr uint32 kRankOne = 83049;
         static constexpr uint32 kRankTwo = 83050;
@@ -393,8 +398,81 @@ namespace Harness
         }
     };
 
+    /**
+     * S1475 `mage-frost-early-frost-triggered`: Early Frost's lockout on a triggered Frostbolt, staged as 1011 stages
+     * him (Early Frost 1, Frostbolt learned, Precision on him before his cast). The claim (frost-mage/pr8-report.md:119):
+     * "A triggered Frostbolt starts no lockout (none exists for players in 4.3.4): INFERRED (plan divergence 7)". The
+     * cast-start hook that casts the lockout is dispatched inside `if (!m_IsTriggeredSpell)` (SpellCast.cpp:193-215,
+     * the hook :204-208; Frostbolt.cpp:55-66), so a triggered cast never reaches it. Steps:
+     *  1. a wait, at whose act he casts Frostbolt at the Camel, triggered (Unit::CastSpell with triggered true); right
+     *     after it the scenario keeps the lockout he holds (1011's read);
+     *  2. Frostbolt at the Camel as a player casts it; right after it starts the scenario keeps the lockout he holds.
+     *
+     * `earlyFrostTriggered`: `triggered=<the lockout after step 1>,cast=<the lockout after step 2>`, each `<id>+` when it
+     * holds its full time, `<id>~` when it holds less, `-` for none. OK at `triggered=-,cast=83162+`: the triggered
+     * Frostbolt starts no lockout and the cast that follows it starts the first rank's. A pin (the doc says INFERRED).
+     * On master, without the Mage stack's Frostbolt hook, no lockout comes and the record reads `triggered=-,cast=-` (from
+     * the code, not run).
+     */
+    class MageFrostEarlyFrostTriggered : public MageFrostEarlyFrost
+    {
+    public:
+        MageFrostEarlyFrostTriggered()
+            : MageFrostEarlyFrost("mage-frost-early-frost-triggered", 1475, "earlyFrostTriggered") {}
+
+    protected:
+        std::vector<uint32> Spells() const override { return { kFrostbolt }; }
+        std::vector<uint32> SpellsLearnedLater() const override { return std::vector<uint32>(); }
+        std::vector<uint32> Glyphs() const override { return std::vector<uint32>(); }
+
+        std::vector<Step> Steps() const override
+        {
+            return { Wait(kShortMs), Bolt() };
+        }
+
+        void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+        {
+            if (atRead)
+            {
+                return;
+            }
+            std::map<std::string, int64>& reads = st.seen[k].reads;
+            if (k == kTriggeredStep)
+            {
+                p->CastSpell(target, kFrostbolt, true);
+                ReadLockout(reads, "", p);
+                m_rec.Note("a Frostbolt cast at the Camel, triggered; " + LockoutText(reads, ""));
+            }
+            else
+            {
+                ReadBolt(reads, "", p);
+            }
+        }
+
+        std::string Own(St const& st) const override
+        {
+            if (st.steps.size() != kTwoSteps || st.seen.size() != kTwoSteps)
+            {
+                return "BUG(the steps did not run)";
+            }
+            const std::string triggered = LockoutWord(st, kTriggeredStep, "");
+            const std::string cast = LockoutWord(st, kCastStep, "");
+            const std::string value = "triggered=" + triggered + ",cast=" + cast;
+            const bool ok = triggered == "-" && cast == "83162+";
+            const std::string detail = "wanted no lockout right after the triggered Frostbolt and the first rank's, "
+                                       "with its full time, right after the cast that began as a player's)";
+            return ok ? value + "(OK: " + detail : "BUG(" + value + ": " + detail;
+        }
+
+    private:
+        static constexpr uint32 kTriggeredStep = 0;
+        static constexpr uint32 kCastStep = 1;
+        static constexpr size_t kTwoSteps = 2;
+    };
+
     void RegisterMageFrostboltScenarios(Runner& r)
     {
         r.Register(new MageFrostEarlyFrost());
+        r.Register(new MageFrostEarlyFrostTriggered());
     }
 }

@@ -79,7 +79,8 @@
  * @file ScenariosMageOrb.cpp
  * @brief Scenarios mirroring `spells/classes/mage/fire/Orb.cpp`: MageFireFlameOrb (971), MageFireFlameOrbSkips (973),
  * MageFireFlameOrbDescends (974), MageFireFlameOrbDownhill (975), MageFireFlameOrbClimbs (976),
- * MageFireFlameOrbOwnerHit (944), MageFrostFrostfireOrb (1017), MageFrostFrostfireOrbProcs (1120).
+ * MageFireFlameOrbOwnerHit (944), MageFrostFrostfireOrb (1017), MageFrostFrostfireOrbProcs (1120),
+ * MageFrostFrostfireOrbPins (1477).
  */
 
 namespace Harness
@@ -1277,6 +1278,12 @@ namespace Harness
     public:
         MageFrostFrostfireOrb() : MageProcScenario("mage-frost-frostfire-orb", 1017, "frostfireOrb") {}
 
+    protected:
+        /// For the scenario that stages him as 1017 does (1477).
+        MageFrostFrostfireOrb(char const* name, int order, char const* ownCategory)
+            : MageProcScenario(name, order, ownCategory) {}
+
+    public:
         void Prepare() override
         {
             m_player = ObjectGuid();
@@ -1478,7 +1485,7 @@ namespace Harness
             return (ok ? "OK(" : "BUG(") + value + "; " + detail + ")";
         }
 
-    private:
+    protected:
         static constexpr uint32 kFlameOrb = 82731;
         static constexpr uint32 kFrostfireOrb = 92283;
         static constexpr uint32 kOrb = 45322;
@@ -1834,6 +1841,185 @@ namespace Harness
         bool m_rankTwoAlone = false;                ///< he held the second rank and not the first after step 3
     };
 
+    /**
+     * S1477 `mage-frost-frostfire-orb-pins`: three pins of the Frostfire Orb, staged as 1017 stages him at the second
+     * rank (84727, learned as a spell) and with Master of Elements 2 put on him by call (its aura 29075 by PutAura in
+     * AfterStage: the Fire talent 10545 cannot be learned under a Frost primary tree, PlayerTalent.cpp:132-195; the
+     * refund path checks no talent, MasterOfElements.cpp:53-72), one Camel (Hit Me on it), and the crit aura at +100 (971's way, as 1017's Flame
+     * Orb step puts it), so every hit crits. The claim (frost-mage/pr14-review.md:117): "the orb cannot be selected
+     * ...; it reuses the Flame Orb's self-slow ...; Master of Elements refunds its hits as on the Flame Orb". The
+     * orb is a summon, so, as 1017 does, it is read kOrbReadMs after the cast, with the orb's snare (82736: aura
+     * MOD_DECREASE_SPEED -90, 15 s) on it. The single step is Flame Orb sent as the client sends it; the hits (one a
+     * second for the snare's 15 s) refund mana while the step runs on.
+     *
+     * `orbPins`: `select=<1 when the orb holds UNIT_FLAG_NOT_SELECTABLE>,slow=<1 when it holds 82736>/<its run speed
+     * rate over its template's SpeedRun, in hundredths>,refund=<the 29077 energizes of the step's windows>/<the amount
+     * of the first>/<the amount wanted>`. OK at `select=1,slow=1/10,refund=15/<w>/<w>`, every energize `<w>`: the
+     * wanted amount `w` is int(int(cost / 15) x 30 / 100), the cost being 92283's `GetManaCost() +
+     * GetManaCostPercentage() x GetCreateMana() / 100` (a local helper quoting Orb.cpp:629-647 for the 15 hits and
+     * MasterOfElements.cpp:64-67 for the 30). `select` is a world-row pin (database #59, 1496's framing: the orb
+     * template's flags); the slow is 971's `kSnareRate` of 0.1 (ORBS row, Orb.cpp:52). Without Master of Elements'
+     * share of an orb hit the record reads `refund=0/0/<w>`.
+     * On master there is no Frostfire Orb: the step finds no orb and the record reads `BUG(the orb was not read)` or
+     * `select=0,slow=0/-1,refund=0/0/<w>` (from the code, not run).
+     */
+    class MageFrostFrostfireOrbPins : public MageFrostFrostfireOrb
+    {
+    public:
+        MageFrostFrostfireOrbPins() : MageFrostFrostfireOrb("mage-frost-frostfire-orb-pins", 1477, "orbPins") {}
+
+        void Prepare() override
+        {
+            m_pinsPlayer = ObjectGuid();
+            m_pinsRead = false;
+            m_orbFound = false;
+            m_select = -1;
+            m_slow = -1;
+            m_rate = -1;
+            MageFrostFrostfireOrb::Prepare();
+        }
+
+    protected:
+        std::vector<std::pair<uint32, uint32> > Talents() const override { return { { 11157, 0 } }; }
+        void AfterStage(Player& p) override
+        {
+            MageFrostFrostfireOrb::AfterStage(p);
+            PutAura(&p, kMasterOfElementsTwo, &p);
+            m_rec.Note("Master of Elements 2 (" + U(kMasterOfElementsTwo) + ") put on him by call: " +
+                       HolderOf(&p, kMasterOfElementsTwo));
+        }
+        std::vector<uint32> Spells() const override { return { kFlameOrb, kRankTwo }; }
+        std::vector<uint32> SpellsLearnedLater() const override { return std::vector<uint32>(); }
+        std::vector<std::pair<float, float> > ExtraTargets() const override
+        {
+            return std::vector<std::pair<float, float> >();
+        }
+
+        std::vector<Step> Steps() const override { return { OrbCast() }; }
+
+        std::vector<SpellPrint> Prints() const override
+        {
+            std::vector<SpellPrint> prints = MageFrostFrostfireOrb::Prints();
+            const std::vector<SpellPrint> own = {
+// 29075: 26 fields, fnv d8954794
+{ 29075, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 29077: 26 fields, fnv a4e31d4d
+{ 29077, { { "eff0.present", 1 }, { "eff0.Effect", 30 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+            };
+            prints.insert(prints.end(), own.begin(), own.end());
+            return prints;
+        }
+
+        void ReadOwn(St& st, uint32 k, bool atRead, Player* /*p*/, Creature* /*target*/) override
+        {
+            if (k == 0 && !atRead)
+            {
+                m_pinsPlayer = st.player;
+                At(kOrbReadMs, [this]() { ReadPins(); });
+            }
+        }
+
+        std::string Own(St const& st) const override
+        {
+            if (st.steps.size() != 1 || !m_pinsRead)
+            {
+                return "BUG(the orb was not read)";
+            }
+            std::vector<uint32> amounts;
+            const std::string joined = EnergizeAmounts(0, kMasterRefund);
+            for (size_t at = 0; at < joined.size();)
+            {
+                const size_t plus = joined.find('+', at);
+                amounts.push_back(uint32(std::stoul(joined.substr(at, plus == std::string::npos ? plus : plus - at))));
+                at = plus == std::string::npos ? joined.size() : plus + 1;
+            }
+            const uint32 wanted = WantedRefund(st.player);
+            bool allWanted = !amounts.empty();
+            for (uint32 amount : amounts)
+            {
+                allWanted = allWanted && amount == wanted;
+            }
+            const std::string value = "select=" + std::to_string(m_select) + ",slow=" + std::to_string(m_slow) + "/" +
+                                      std::to_string(m_rate) + ",refund=" + U(uint32(amounts.size())) + "/" +
+                                      U(amounts.empty() ? 0 : amounts[0]) + "/" + U(wanted);
+            const bool ok = m_orbFound && m_select == 1 && m_slow == 1 && m_rate == int64(kSnareRate * 100.0f + 0.5f) &&
+                            amounts.size() == kRefundHits && allWanted && wanted > 0;
+            const std::string detail = std::string("wanted the orb found, its not-selectable flag set, its 82736 held "
+                                                   "at a run speed rate of 0.10 of its template's, and one 29077 of ") +
+                                       U(wanted) + " for each of " + U(uint32(kRefundHits)) + " hits (the orb spell's cost "
+                                       "over " + U(uint32(kRefundHits)) + ", times " + U(kRefundPercent) + "%); the amounts " +
+                                       (joined.empty() ? std::string("none") : joined) + ")";
+            return ok ? value + "(OK: " + detail : "BUG(" + value + ": " + detail;
+        }
+
+    private:
+        static constexpr uint32 kSnareSpell = 82736;
+        static constexpr uint32 kMasterOfElementsTwo = 29075;
+        static constexpr uint32 kMasterRefund = 29077;
+        static constexpr float kSnareRate = 0.1f;
+        static constexpr size_t kRefundHits = 15;
+        static constexpr uint32 kRefundPercent = 30;
+
+        /// The first live creature 45322 within kOrbSearchRange of `p`.
+        static Creature* FirstOrb(Player& p)
+        {
+            std::list<Creature*> found;
+            MaNGOS::AllCreaturesOfEntryInRangeCheck check(&p, kOrb, kOrbSearchRange);
+            MaNGOS::CreatureListSearcher<MaNGOS::AllCreaturesOfEntryInRangeCheck> searcher(found, check);
+            Cell::VisitGridObjects(&p, searcher, kOrbSearchRange);
+            for (Creature* orb : found)
+            {
+                if (orb->IsAlive())
+                {
+                    return orb;
+                }
+            }
+            return NULL;
+        }
+
+        /// What one Frostfire Orb hit refunds through Master of Elements 2: 92283's cost over the orb's 15 hits
+        /// (Orb.cpp:629-647), times the talent's 30 percent (MasterOfElements.cpp:64-67); 0 when the spell store lacks
+        /// the spell or he is gone.
+        uint32 WantedRefund(ObjectGuid player) const
+        {
+            Player* p = sPlayerRegistry.Find(player);
+            SpellEntry const* cast = sSpellStore.LookupEntry(kFrostfireOrb);
+            if (!p || !cast)
+            {
+                return 0;
+            }
+            const int32 cost = int32(cast->GetManaCost() + cast->GetManaCostPercentage() * p->GetCreateMana() / 100);
+            const int32 share = cost / int32(kRefundHits);
+            return uint32(share * int32(kRefundPercent) / 100);
+        }
+
+        /// kOrbReadMs after the Flame Orb step: whether the orb is not selectable, holds its snare, and its run speed
+        /// rate over its template's SpeedRun, in hundredths.
+        void ReadPins()
+        {
+            Player* p = sPlayerRegistry.Find(m_pinsPlayer);
+            Creature* orb = p && p->IsInWorld() ? FirstOrb(*p) : NULL;
+            CreatureInfo const* info = ObjectMgr::GetCreatureTemplate(kOrb);
+            m_pinsRead = true;
+            m_orbFound = orb != NULL;
+            m_select = orb && orb->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE) ? 1 : 0;
+            m_slow = orb && orb->HasAura(kSnareSpell) ? 1 : 0;
+            m_rate = orb && info && info->SpeedRun > 0.0f
+                         ? int64(std::lround(orb->GetSpeedRate(MOVE_RUN) / info->SpeedRun * 100.0f)) : -1;
+            m_rec.Note(U(kOrbReadMs) + " ms after Flame Orb: " + (orb ? "the orb found" : "no orb found") +
+                       ", not selectable " + std::to_string(m_select) + ", " + U(kSnareSpell) + " held " +
+                       std::to_string(m_slow) + ", run speed rate " + std::to_string(m_rate) + " hundredths of its " +
+                       "template's");
+        }
+
+        ObjectGuid m_pinsPlayer;
+        bool m_pinsRead = false;                ///< the read ran
+        bool m_orbFound = false;                ///< the read found his orb
+        int64 m_select = -1;                    ///< 1 when the orb held UNIT_FLAG_NOT_SELECTABLE
+        int64 m_slow = -1;                      ///< 1 when the orb held its snare
+        int64 m_rate = -1;                      ///< the orb's run speed rate over its template's, in hundredths
+    };
+
     void RegisterMageOrbScenarios(Runner& r)
     {
         r.Register(new MageFireFlameOrb());
@@ -1845,5 +2031,6 @@ namespace Harness
         r.Register(new MageFireFlameOrbOwnerHit("mage-fire-flame-orb-owner-hit-uncapped", 947, false));
         r.Register(new MageFrostFrostfireOrb());
         r.Register(new MageFrostFrostfireOrbProcs());
+        r.Register(new MageFrostFrostfireOrbPins());
     }
 }
