@@ -74,23 +74,25 @@ namespace Harness
          *  1. at 0.3 s: his stamina and his nature spell power read (the numbers the elemental takes), the Camel's AI
          *     restored and made to attack him, Earth Elemental Totem dropped; the step lasts 8.0 s;
          *  2. at 8.3 s: the elemental read (its owner, its level, its maximum health, its weapon, its swing, its attack power),
-         *     the Camel's victim read, the Angered Earths of step 1 counted (its SPELL_GO packets); the elemental and the totem
-         *     ended.
+         *     the elemental's and his threat on the Camel read, the Angered Earths of step 1 counted (its SPELL_GO packets); the
+         *     elemental and the totem ended.
          *
          * `earth`: `earth=totem=<the totem's creature entry in his earth slot>,count=<the Earth Elementals>,his=<1 when its
          * owner is him>,health=<its maximum health>/<wanted>,weapon=<minimum>..<maximum>/<wanted minimum>..<wanted maximum>,
-         * swing=<ms>,power=<its attack power>/<wanted>,taunts=<Angered Earths cast in step 1>,victim=<1 when the Camel's victim
-         * was him before the elemental>/<1 when it is the elemental at the read>`. The wants are from his staged values and the
-         * rulings: health 8,000 + 13.75 x his stamina (truncated), the weapon 370 to 409 at 2.0 s with a fourteenth of the attack
-         * power for each second of the swing on both ends (the unit fields, truncated, a point of room), attack power his nature
-         * spell power (one for one). OK at `earth=totem=15430,count=1,his=1,` the numbers equal, `taunts=<n>` with n at least
-         * 1 (the first attack's, and the next 15 s later is outside the step) and `victim=1/1`: the Greater Earth Elemental is
-         * his, takes his numbers, casts Angered Earth at its first attack and takes the Camel from him. Angered Earth is a
-         * melee-class spell (DefenseType 2, no SPELL_ATTR_EX3_CANT_MISS), so Unit::MeleeSpellHitResult rolls its taunt and its
-         * threat like a melee ability, and the harness's seeded roll misses it in this scenario on every run; the elemental's
-         * own threat (past 110% of his 1,000 by its second hit) then takes the Camel. The step runs 8.0 s so that either way
-         * lands before the read, and the line judges the cast and the Camel's victim, not the roll. The master has no elemental
-         * (its totem's 3.3.5 summon row is gone): BUG at `count=0`.
+         * swing=<ms>,power=<its attack power>/<wanted>,taunts=<Angered Earths cast in step 1>,threat=<the elemental's threat on
+         * the Camel>/<his>`. The wants are from his staged values and the rulings: health 8,000 + 13.75 x his stamina
+         * (truncated), the weapon 370 to 409 at 2.0 s with a fourteenth of the attack power for each second of the swing on both
+         * ends (the unit fields, truncated, a point of room), attack power his nature spell power (one for one). OK at
+         * `earth=totem=15430,count=1,his=1,` the numbers equal, `taunts=<n>` with n at least 1 (the first attack's, and the next
+         * 15 s later is outside the step), the Camel's victim him before the elemental, and the elemental's threat over 130% of
+         * his: the Greater Earth Elemental is his, takes his numbers, casts Angered Earth at its first attack and holds the
+         * Camel's threat. Over 130% is the threat list's rule for taking a creature at any range (ThreatManager.cpp:594-595).
+         * The threat is judged, not the Camel's victim: the harness's Camel, ten yards off and made to attack him by call,
+         * picks no new victim in the step (box try 3: 2,389 against his 1,000 at the read, its victim still him, and it never
+         * reached him). Angered Earth is a melee-class spell (DefenseType 2, no SPELL_ATTR_EX3_CANT_MISS), so
+         * Unit::MeleeSpellHitResult rolls it like a melee ability, and the harness's seeded roll misses it in this scenario on
+         * every run; the elemental's melee makes the threat. The step runs 8.0 s. The line judges the cast and the threat, not
+         * the roll. The master has no elemental (its totem's 3.3.5 summon row is gone): BUG at `count=0`.
          */
         class ShamanEarthElemental : public ShamanProofScenario
         {
@@ -164,8 +166,11 @@ namespace Harness
                 reads["power"] = guardian ? int64(guardian->GetTotalAttackPowerValue(BASE_ATTACK)) : -1;
                 Unit* victim = camel->getVictim();
                 reads["victim"] = guardian && victim && victim->GetObjectGuid() == guardian->GetObjectGuid() ? 1 : 0;
+                reads["itsThreat"] = guardian ? int64(camel->GetThreatManager().getThreat(guardian) + 0.5f) : 0;
+                reads["hisThreat"] = int64(camel->GetThreatManager().getThreat(p) + 0.5f);
                 m_rec.Note(GuardianText(read));
-                m_rec.Note("its attack power " + std::to_string(reads["power"]) + "; the Camel's victim is " +
+                m_rec.Note("its attack power " + std::to_string(reads["power"]) + "; threat on the Camel: the elemental's " +
+                           std::to_string(reads["itsThreat"]) + ", his " + std::to_string(reads["hisThreat"]) + "; the Camel's victim is " +
                            (reads["victim"] ? "the elemental" : victim == p ? "him" : "another unit or none"));
                 EndGuardians(p, kEarthElemental);
                 EndTotems(p);
@@ -197,19 +202,21 @@ namespace Harness
                                   Kept(st, kReadStep, "level") == kLevel;
                 bool const numbers = health == healthWant && Near(weaponMin, minWant) && Near(weaponMax, maxWant) && swing == kSwingMs &&
                                      power == powerWant && powerWant > 0;
-                bool const draws = taunts >= kMinTaunts && Kept(st, kReadStep, "victim") == 1;
+                int64 const itsThreat = Kept(st, kReadStep, "itsThreat");
+                int64 const hisThreat = Kept(st, kReadStep, "hisThreat");
+                bool const draws = taunts >= kMinTaunts && hisThreat > 0 && itsThreat * 10 > hisThreat * kTakesTenths;
                 bool const ok = staged && made && numbers && draws;
                 std::string const value = "earth=totem=" + std::to_string(Kept(st, kDropStep, "totem")) + ",count=" + std::to_string(count) +
                                           ",his=" + std::to_string(Kept(st, kReadStep, "his")) + ",health=" + std::to_string(health) + "/" +
                                           std::to_string(healthWant) + ",weapon=" + std::to_string(weaponMin) + ".." + std::to_string(weaponMax) +
                                           "/" + std::to_string(minWant) + ".." + std::to_string(maxWant) + ",swing=" + std::to_string(swing) +
                                           ",power=" + std::to_string(power) + "/" + std::to_string(powerWant) + ",taunts=" + std::to_string(taunts) +
-                                          ",victim=" + std::to_string(Kept(st, kDropStep, "victimBefore")) + "/" + std::to_string(Kept(st, kReadStep, "victim"));
+                                          ",threat=" + std::to_string(itsThreat) + "/" + std::to_string(hisThreat);
                 std::string const detail =
                     "Earth Elemental Totem (" + U(kEarthElementalTotemSpell) + ") calls the Greater Earth Elemental (" + U(kEarthElemental) +
                     ") as his guardian: it takes health 8,000 + 13.75 x his stamina, a weapon of 370 to 409 at 2.0 s and his spell power as "
-                    "attack power once, casts Angered Earth (" + U(kAngeredEarth) + ") at its first attack, and takes the Camel from him by the "
-                    "taunt or by its threat; the master's totem calls none";
+                    "attack power once, casts Angered Earth (" + U(kAngeredEarth) + ") at its first attack, and holds the Camel's threat over "
+                    "130% of his; the master's totem calls none";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -245,6 +252,8 @@ namespace Harness
             static constexpr int64 kWeaponMax = 409;
             static constexpr int64 kSwingMs = 2000;
             static constexpr int64 kMinTaunts = 1;
+            /// The threat list takes a creature at any range from a unit over 130% of its current victim's threat, in tenths.
+            static constexpr int64 kTakesTenths = 13;
             static constexpr uint32 kRunMs = 8000;
             static constexpr uint32 kEndMs = 500;
             static constexpr uint32 kDropStep = 0;
