@@ -52,6 +52,17 @@ class Totem : public Creature
         /// a difficulty copy or a script's spell there.
         static bool CastsSecondSpell(uint32 secondSpell, bool ownerIsPlayer) { return secondSpell != 0 && ownerIsPlayer; }
         uint32 GetTotemDuration() const { return m_duration; }
+        /// The mana the cast that summoned this totem took: Spell::m_powerCost as the cast reckoned it, its modifiers
+        /// (Totemic Focus) applied; 0 for a totem a triggered cast or a script summoned, which cost nothing. Totemic
+        /// Recall gives back a share of it.
+        uint32 SummonCost() const { return m_summonCost; }
+        void SetSummonCost(uint32 cost) { m_summonCost = cost; }
+        /// The mana Totemic Recall gives back for a totem whose summon cost `summonCost`: `sharePercent` percent of it,
+        /// the division truncated; 0 for a share of 0 or less.
+        static uint32 RecallRefund(uint32 summonCost, int32 sharePercent)
+        {
+            return sharePercent > 0 ? uint32(uint64(summonCost) * uint64(sharePercent) / 100) : 0;
+        }
         Unit* GetOwner();
         TotemType GetTotemType() const { return m_type; }
         bool CreditsHealToOwner() const override { return GetTotemType() != TOTEM_STATUE; }
@@ -73,5 +84,6 @@ class Totem : public Creature
     protected:
         TotemType m_type;
         uint32 m_duration;
+        uint32 m_summonCost;                                ///< the mana the summoning cast took (SummonCost)
 };
 #endif

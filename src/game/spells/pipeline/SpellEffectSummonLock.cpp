@@ -861,6 +861,9 @@ bool Spell::DoSummonTotem(SpellEffectEntry const* effect, uint8 slot_dbc)
 
     pTotem->SetDuration(m_duration);
 
+    // the mana this cast took, its modifiers applied (a triggered cast took none): Totemic Recall gives a share of it back
+    pTotem->SetSummonCost(m_powerCost);
+
     if (damage)                                             // if not spell info, DB values used
     {
         pTotem->SetMaxHealth(damage);

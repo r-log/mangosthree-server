@@ -42,6 +42,7 @@
 Totem::Totem() : Creature(CREATURE_SUBTYPE_TOTEM)
 {
     m_duration = 0;
+    m_summonCost = 0;
     m_type = TOTEM_PASSIVE;
 }
 
@@ -191,7 +192,7 @@ void Totem::UnSummon()
     if (Unit* owner = GetOwner())
     {
         owner->_RemoveTotem(this);
-        owner->RemoveAurasDueToSpell(GetSpell());
+        owner->RemoveAurasByCasterSpell(GetSpell(), GetObjectGuid());
         uint32 const secondSpell = CastsSecondSpell(GetSecondSpell(), owner->GetTypeId() == TYPEID_PLAYER) ? GetSecondSpell() : 0;
         if (secondSpell)
         {
@@ -213,7 +214,7 @@ void Totem::UnSummon()
                     Player* Target = itr->getSource();
                     if (Target && pGroup->SameSubGroup(ownerPlayer, Target))
                     {
-                        Target->RemoveAurasDueToSpell(GetSpell());
+                        Target->RemoveAurasByCasterSpell(GetSpell(), GetObjectGuid());
                         if (secondSpell)
                         {
                             Target->RemoveAurasByCasterSpell(secondSpell, GetObjectGuid());

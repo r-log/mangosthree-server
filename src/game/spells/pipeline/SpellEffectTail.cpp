@@ -62,7 +62,8 @@
  * holder goes, whatever the effect's value: a mount dispel always dismounts. For any other mechanic at most as many go
  * as the effect's value (after the caster's spell modifiers) says, and a value of 0 removes none. The holders go one at
  * a time, in the order of the target's holder map. Blazing Speed removes up to 100 roots and, with Molten Shields'
- * modifier on its third effect, up to 100 snares; Tremor Totem removes one fear, one charm and one sleep a pulse.
+ * modifier on its third effect, up to 100 snares; Tremor Totem's pulse (8146) and Earthen Power (59566) take every
+ * holder of their mechanics through their effect-value rows (shaman/totems/TremorTotem.cpp, EarthbindTotem.cpp).
  *
  * @param effect The effect, whose misc value is the mechanic.
  */
@@ -163,7 +164,11 @@ void Spell::EffectSummonAllTotems(SpellEffectEntry const* effect)
 }
 
 /**
- * @brief Unsummons all totems currently owned by the caster.
+ * @brief Unsummons all totems currently owned by the caster and gives back a share of the mana each one cost.
+ *
+ * The share is the effect's value in percent of the mana the cast that summoned the totem took (Totem::SummonCost: the
+ * cost the cast reckoned, its modifiers applied, which a totem put down by a triggered cast has none of), for each
+ * totem, the whole division truncated per totem.
  *
  * @param effect Unused effect index.
  */
@@ -174,15 +179,7 @@ void Spell::EffectDestroyAllTotems(SpellEffectEntry const* /*effect*/)
     {
         if (Totem* totem = m_caster->GetTotem(TotemSlot(slot)))
         {
-            if (damage)
-            {
-                uint32 spell_id = totem->GetUInt32Value(UNIT_CREATED_BY_SPELL);
-                if (SpellEntry const* spellInfo = sSpellStore.LookupEntry(spell_id))
-                {
-                    uint32 manacost = m_caster->GetCreateMana() * spellInfo->GetManaCostPercentage() / 100;
-                    mana += manacost * damage / 100;
-                }
-            }
+            mana += int32(Totem::RecallRefund(totem->SummonCost(), damage));
             totem->UnSummon();
         }
     }
