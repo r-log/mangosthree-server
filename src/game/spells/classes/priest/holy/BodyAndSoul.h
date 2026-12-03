@@ -37,8 +37,9 @@ class Unit;
  * @brief Body and Soul, the Holy talent (64127, 64129): the speed it gives the target of the priest's Power Word:
  * Shield and Leap of Faith, and the poison it takes off him with his Cure Disease: the leaves of BodyAndSoul.cpp.
  *
- * BodyAndSoul.cpp registers three rows. Power Word: Shield (17), once its holder is added to a unit: the priest who
- * cast it casts his rank's speed (BodyAndSoulSpeed: 64128, +30%, or 65081, +60%, for 4 seconds) at that unit. Leap of
+ * BodyAndSoul.cpp registers two rows. Power Word: Shield (17), once its holder is added to a unit: the priest who
+ * cast it casts his rank's speed (BodyAndSoulSpeed: 64128, +30%, or 65081, +60%, for 4 seconds) at that unit; that is
+ * the leaf BodyAndSoulShieldApplied, which the aura-apply row of Shield.cpp calls first. Leap of
  * Faith (73325), once his cast of it is over: he casts the same at the unit it was cast at, when that is not himself.
  * Its dummy effect is LeapOfFaith.cpp's row, and its hit deals no heal and no damage, so no after-hit row would run
  * for it. Cure Disease
@@ -51,9 +52,16 @@ class Unit;
 
 namespace Priest
 {
-    /// Registers Body and Soul's rows on `registry`: the aura-apply row of Power Word: Shield (17) and the after-cast
-    /// rows of Leap of Faith (73325) and Cure Disease (528); answers 3, the rows registered.
+    /// Registers Body and Soul's rows on `registry`: the after-cast rows of Leap of Faith (73325) and Cure Disease
+    /// (528); answers 2, the rows registered.
     uint32 RegisterBodyAndSoul(SpellHandlerRegistry& registry);
+
+    /// 17: Power Word: Shield: once its holder is added to a unit in the world and its auras applied (not while a
+    /// player or a pet loads its saved auras, nor for a shield a hostile unit stole), the priest who cast it, when he
+    /// holds a rank of Body and Soul, casts the rank's speed at that unit, triggered, as his own cast. Nothing at the
+    /// call before the stacking checks, for a shield whose caster cannot be found, or for a caster without the talent.
+    /// Answers Continue.
+    SpellHandlerOutcome<void> BodyAndSoulShieldApplied(AuraApplyContext& ctx);
 
     /// The rank of Body and Soul `priest` holds: 64129 when he holds the second rank, else 64127 when he holds the
     /// first; 0 when he holds neither.

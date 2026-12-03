@@ -626,82 +626,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric72178(DummyA
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 }
 
-/// 40438: Priest Tier 6 Trinket: triggers 40441 on the unit after Shadow Word: Pain, 40440 after Renew; fails otherwise
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPriest40438(DummyAuraProcContext& ctx)
-{
-    // Shadow Word: Pain
-    if (ctx.procClassOptions && ctx.procClassOptions->SpellClassMask & UI64LIT(0x0000000000008000))
-    {
-        ctx.triggered_spell_id = 40441;
-    }
-    // Renew
-    else if (ctx.procClassOptions && ctx.procClassOptions->SpellClassMask & UI64LIT(0x0000000000000010))
-    {
-        ctx.triggered_spell_id = 40440;
-    }
-    else
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    ctx.target = ctx.unit;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Oracle Healing Bonus ("Garments of the Oracle" set)
-}
-
-/// 26169: Oracle Healing Bonus: triggers 26170 on the unit for a tenth of the damage
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPriest26169(DummyAuraProcContext& ctx)
-{
-    // heal amount
-    ctx.basepoints[0] = int32(ctx.damage * 10 / 100);
-    ctx.target = ctx.unit;
-    ctx.triggered_spell_id = 26170;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Frozen Shadoweave (Shadow's Embrace set) warning! its not only priest set
-}
-
-/// 39372: Frozen Shadoweave: after a frost or shadow proc spell, triggers 39373 on the unit for the aura's percent of
-/// the damage; fails otherwise
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPriest39372(DummyAuraProcContext& ctx)
-{
-    if (!ctx.procSpell || (GetSpellSchoolMask(ctx.procSpell) & (SPELL_SCHOOL_MASK_FROST | SPELL_SCHOOL_MASK_SHADOW)) == 0)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    // heal amount
-    ctx.basepoints[0] = ctx.damage * ctx.triggerAmount / 100;
-    ctx.target = ctx.unit;
-    ctx.triggered_spell_id = 39373;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Greater Heal (Vestments of Faith (Priest Tier 3) - 4 pieces bonus)
-}
-
-/// 28809: Greater Heal: triggers 28810
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPriest28809(DummyAuraProcContext& ctx)
-{
-    ctx.triggered_spell_id = 28810;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Glyph of Prayer of Healing
-}
-
-/// 55680: Glyph of Prayer of Healing: triggers 56161 for half the aura's percent of the damage
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPriest55680(DummyAuraProcContext& ctx)
-{
-    ctx.basepoints[0] = int32(ctx.damage * ctx.triggerAmount  / 200);   // 10% each tick
-    ctx.triggered_spell_id = 56161;             // Glyph of Prayer of Healing
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Priest T10 Healer 2P Bonus
-}
-
-/// 70770: Item - Priest T10 Healer 2P Bonus: triggers 70772 for the aura's percent of the damage, split over its ticks
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPriest70770(DummyAuraProcContext& ctx)
-{
-    ctx.triggered_spell_id = 70772;             // Blessed Healing
-    ctx.basepoints[0] = int32(ctx.triggerAmount * ctx.damage / 100) / GetSpellAuraMaxTicks(ctx.triggered_spell_id);
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-}
-
 /// 24932: Leader of the Pack: with a percent on the aura, and no 34299 cooldown on a proc with a cooldown, triggers
 /// 34299 on the unit for that percent of its maximum health; when the unit cast the aura, it also casts 60889 on
 /// itself; fails otherwise
@@ -2335,16 +2259,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 72178, &DummyAuraProcGeneric72178 },
     };
 
-    static ProcRow<DummyAuraProcPriestSite> const dummyAuraProcPriest[] =
-    {
-        { 40438, &DummyAuraProcPriest40438 },
-        { 26169, &DummyAuraProcPriest26169 },
-        { 39372, &DummyAuraProcPriest39372 },
-        { 28809, &DummyAuraProcPriest28809 },
-        { 55680, &DummyAuraProcPriest55680 },
-        { 70770, &DummyAuraProcPriest70770 },
-    };
-
     static ProcRow<DummyAuraProcDruidSite> const dummyAuraProcDruid[] =
     {
         { 24932, &DummyAuraProcDruid24932 },
@@ -2463,7 +2377,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
     };
 
     uint32 rows = RegisterProcRows(registry, dummyAuraProcGeneric);
-    rows += RegisterProcRows(registry, dummyAuraProcPriest);
     rows += RegisterProcRows(registry, dummyAuraProcDruid);
     rows += RegisterProcRows(registry, dummyAuraProcRogue);
     rows += RegisterProcRows(registry, dummyAuraProcPaladin);

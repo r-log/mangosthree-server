@@ -1283,6 +1283,29 @@ TEST(SpellScriptHooks_AProcContextCastsFromAnotherUnitAndLeavesItsOwnersCooldown
     CHECK(!ctx.OnCooldown(94299));
 }
 
+TEST(SpellScriptHooks_AnAuraApplyContextCastsFromAUnitByTheHoldersAuraAndCastsNothingForAMissingSpell)
+{
+    BareCreature from;
+    BareCreature to;
+    HolderStorage storage;
+    SpellAuraHolder& holder = HolderFilledWith(storage, 0);
+    AuraApplyContext ctx(to, &from, HookSpell(), AuraHandle(holder), true);
+    from.SetUInt32Value(UNIT_FIELD_HEALTH, 800);
+    to.SetUInt32Value(UNIT_FIELD_HEALTH, 900);
+
+    // A cast of spell 0 and of an id the spell store lacks, by the aura at an effect the holder has none at (the
+    // trigger is then NULL), with and without base points: the unit's own cast returns on the store miss before it
+    // touches a map, so nothing is cast and both units' fields are as they were.
+    int32 const points[MAX_EFFECT_INDEX] = { 15, 0, 0 };
+    ctx.CastTriggeredByAura(from, to, 0, EFFECT_INDEX_0);
+    ctx.CastTriggeredByAura(from, to, 94299, EFFECT_INDEX_0);
+    ctx.CastTriggeredByAura(from, from, 94299, EFFECT_INDEX_2, points);
+    CHECK_EQ(from.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(800));
+    CHECK_EQ(to.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(900));
+    CHECK(from.GetSpellAuraHolderMap().empty());
+    CHECK(to.GetSpellAuraHolderMap().empty());
+}
+
 TEST(SpellScriptHooks_APeriodicTickContextWithNoAuraOrNoCasterCastsNothingByTheAura)
 {
     BareCreature caster;

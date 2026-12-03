@@ -177,9 +177,13 @@ enum SpellScriptHook
     SPELL_SCRIPT_HOOK_PRE_HIT           = 118
 };
 
+struct AuraApplyContext;
+
 /// What a script may ask of the aura holder it runs for, without the aura headers.
 class AuraHandle
 {
+    friend struct AuraApplyContext;
+
     public:
         explicit AuraHandle(SpellAuraHolder& holder) : m_holder(holder) {}
 
@@ -271,6 +275,9 @@ class AuraHandle
         void Refresh();
 
     private:
+        /// The holder's aura at `eff`; NULL when it has none there. Its body sits in AuraHandle.cpp.
+        Aura* Effect(SpellEffectIndex eff) const;
+
         SpellAuraHolder& m_holder;
 };
 
@@ -521,6 +528,11 @@ struct AuraApplyContext
     /// `from` casts `spellId` at `to`, triggered, as its own cast: with no triggering spell and no other original
     /// caster.
     void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId);
+    /// `from` casts `spellId` at `to`, triggered by the applied holder's aura at `eff` (no trigger when the holder has
+    /// none there), with no item and no other original caster, as `from->CastCustomSpell(to, spellId, &amount, NULL,
+    /// NULL, true, 0, aura)` casts. `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that
+    /// effect's own value.
+    void CastTriggeredByAura(Unit& from, Unit& to, uint32 spellId, SpellEffectIndex eff, int32 const* basePoints = NULL);
     /// Removes every aura of `spellId` from `from`.
     void RemoveAura(Unit& from, uint32 spellId);
 

@@ -60,6 +60,11 @@ int32 AuraHandle::Amount(SpellEffectIndex eff) const
     return aura ? aura->GetModifier()->m_amount : 0;
 }
 
+Aura* AuraHandle::Effect(SpellEffectIndex eff) const
+{
+    return m_holder.GetAuraByEffectIndex(eff);
+}
+
 bool AuraHandle::HasEffect(SpellEffectIndex eff) const
 {
     return m_holder.GetAuraByEffectIndex(eff) != NULL;

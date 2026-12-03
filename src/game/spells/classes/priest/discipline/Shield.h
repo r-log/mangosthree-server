@@ -32,7 +32,9 @@
  * @file Shield.h
  * @brief Power Word: Shield's amount and what its end gives its caster: the leaves of Shield.cpp.
  *
- * Shield.cpp registers two rows on Power Word: Shield (17): at the aura-amount hook its whole amount is reckoned,
+ * Shield.cpp registers two rows on Power Word: Shield (17) and one on each of the eight shields (17, 27607, 44175,
+ * 44291, 46193, 71548, 71780, 71781): at the aura-apply hook the Body and Soul speed for 17 and the boosts of the
+ * apply (Glyph of Power Word: Shield's heal, Holy Walk's cast); at the aura-amount hook its whole amount is reckoned,
  * raised by Improved Power Word: Shield, Twin Disciplines and the Shield Discipline mastery (ShieldAmount,
  * AbsorbMastery), and at the aura-remove hook a shield used up or dispelled gives its caster Rapture's mana
  * (RaptureFires, RaptureMana), once in the energize's recovery time, which his cooldown store keeps.
@@ -40,8 +42,13 @@
 
 namespace Priest
 {
-    /// Registers Power Word: Shield's aura-amount and aura-remove rows on `registry`; answers 2, the rows registered.
+    /// Registers Power Word: Shield's aura-amount and aura-remove rows and the aura-apply row of its eight ids on
+    /// `registry`; answers 10, the rows registered.
     uint32 RegisterShield(SpellHandlerRegistry& registry);
+
+    /// Whether the apply of a Power Word: Shield casts Holy Walk's 96219: its caster is the shield's target
+    /// (`casterIsTarget`) and holds Holy Walk (33333, `holdsHolyWalk`).
+    bool HolyWalkCasts(bool casterIsTarget, bool holdsHolyWalk);
 
     /// The percent the Shield Discipline mastery (77484) adds to `caster`'s absorbs: the effect 0 amount of his holder
     /// of it, which the engine keeps at the effect's bonus coefficient (2.5) times his mastery points, the fraction

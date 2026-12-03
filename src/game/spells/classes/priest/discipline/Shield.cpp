@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/priest/discipline/Shield.h"
+#include "spells/classes/priest/holy/BodyAndSoul.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
 
@@ -34,36 +35,23 @@ namespace
     uint32 const POWER_WORD_SHIELD = 17;
     uint32 const SHIELD_DISCIPLINE = 77484;
     uint32 const RAPTURE_ENERGIZE = 47755;
+    uint32 const GLYPH_OF_POWER_WORD_SHIELD = 55672;
+    uint32 const GLYPH_HEAL = 56160;
+    uint32 const HOLY_WALK = 33333;
+    uint32 const HOLY_WALK_EFFECT = 96219;
 
     /// The id the shield's scripts hold at the aura-amount and aura-remove hooks.
     uint32 const SHIELD_IDS[] = { POWER_WORD_SHIELD };
+
+    /// Every Power Word: Shield in the client's data (class mask 0x1 and the shield mechanic): the priest's own and
+    /// the seven shields of creatures and items. The apply row holds these eight.
+    uint32 const SHIELD_APPLY_IDS[] = { 17, 27607, 44175, 44291, 46193, 71548, 71780, 71781 };
 
     /// Improved Power Word: Shield's ranks, Twin Disciplines' and Rapture's, the highest first: a priest knows one rank
     /// of each.
     uint32 const IMPROVED_POWER_WORD_SHIELD[] = { 14768, 14748 };
     uint32 const TWIN_DISCIPLINES[] = { 47588, 47587, 47586 };
     uint32 const RAPTURE[] = { 47537, 47536, 47535 };
-
-    /// The first of `ranks` that `unit` holds; 0 when he holds none.
-    template <std::size_t N>
-    uint32 HeldRank(Unit const& unit, uint32 const (&ranks)[N])
-    {
-        for (uint32 rank : ranks)
-        {
-            if (unit.GetSpellAuraHolder(rank))
-            {
-                return rank;
-            }
-        }
-        return 0;
-    }
-
-    /// The effect `eff` amount of `unit`'s holder of `spellId`; 0 when he holds none.
-    int32 HeldAmount(Unit const& unit, uint32 spellId, SpellEffectIndex eff)
-    {
-        SpellAuraHolder* holder = spellId ? unit.GetSpellAuraHolder(spellId) : NULL;
-        return holder ? AuraHandle(*holder).Amount(eff) : 0;
-    }
 
     /// 17: Power Word: Shield: when its absorb is made, the amount is the whole shield: the base the engine reckoned,
     /// plus the spell power part (the caster's spell power of the shield's school times the coefficient the absorb
@@ -82,11 +70,50 @@ namespace
         int32 const spellPower = ctx.caster->SpellBaseDamageBonusDone(GetSpellSchoolMask(&ctx.spell));
         int32 const part = ctx.caster->SpellBonusWithCoeffs(&ctx.spell, 0, spellPower, 0, SPELL_DIRECT_DAMAGE, true,
                                                             SPELL_BONUS_KIND_ABSORB);
-        int32 const improvedPercent = HeldAmount(*ctx.caster, HeldRank(*ctx.caster, IMPROVED_POWER_WORD_SHIELD),
-                                                 EFFECT_INDEX_0);
-        int32 const twinPercent = HeldAmount(*ctx.caster, HeldRank(*ctx.caster, TWIN_DISCIPLINES), EFFECT_INDEX_1);
+        int32 const improvedPercent = Priest::HeldAmount(*ctx.caster,
+                                                         Priest::HeldRank(*ctx.caster, IMPROVED_POWER_WORD_SHIELD),
+                                                         EFFECT_INDEX_0);
+        int32 const twinPercent = Priest::HeldAmount(*ctx.caster, Priest::HeldRank(*ctx.caster, TWIN_DISCIPLINES),
+                                                     EFFECT_INDEX_1);
         ctx.amount = Priest::ShieldAmount(ctx.amount + part, improvedPercent, twinPercent,
                                           Priest::AbsorbMastery(*ctx.caster));
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// The eight Power Word: Shield ids: once the holder is added and its auras applied (not at the call before the
+    /// stacking checks), the speed of Body and Soul for the shield of 17 (Priest::BodyAndSoulShieldApplied, which runs
+    /// first), then the boosts of the apply: a caster who holds Glyph of Power Word: Shield (55672) casts the glyph's
+    /// heal (56160) at the shield's target for the glyph's effect 0 percent of the shield's effect 0 amount, triggered
+    /// by the shield's effect 0 aura; a caster who is the shield's target and holds Holy Walk (33333) casts 96219 at
+    /// himself. Nothing for a shield whose caster cannot be found. The engine's own boosts have nothing left for a
+    /// priest spell.
+    SpellHandlerOutcome<void> ShieldApplied(AuraApplyContext& ctx)
+    {
+        if (!ctx.real)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        if (ctx.spell.ID == POWER_WORD_SHIELD)
+        {
+            Priest::BodyAndSoulShieldApplied(ctx);
+        }
+        if (!ctx.caster)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        SpellAuraHolder* glyph = ctx.caster->GetSpellAuraHolder(GLYPH_OF_POWER_WORD_SHIELD);
+        if (glyph && AuraHandle(*glyph).HasEffect(EFFECT_INDEX_0))
+        {
+            int32 const basePoints[MAX_EFFECT_INDEX] =
+            {
+                AuraHandle(*glyph).Amount(EFFECT_INDEX_0) * ctx.aura.Amount(EFFECT_INDEX_0) / 100, 0, 0
+            };
+            ctx.CastTriggeredByAura(*ctx.caster, ctx.target, GLYPH_HEAL, EFFECT_INDEX_0, basePoints);
+        }
+        if (Priest::HolyWalkCasts(ctx.caster == &ctx.target, ctx.caster->HasAura(HOLY_WALK)))
+        {
+            ctx.CastTriggeredFrom(*ctx.caster, *ctx.caster, HOLY_WALK_EFFECT);
+        }
         return SpellHandlerOutcome<void>::Continue();
     }
 
@@ -104,10 +131,10 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        uint32 const rank = HeldRank(*ctx.caster, RAPTURE);
+        uint32 const rank = Priest::HeldRank(*ctx.caster, RAPTURE);
         Aura* talent = rank ? ctx.caster->GetAura(rank, EFFECT_INDEX_0) : NULL;
         int32 const mana = Priest::RaptureMana(ctx.caster->GetMaxPower(POWER_MANA),
-                                               HeldAmount(*ctx.caster, rank, EFFECT_INDEX_0));
+                                               Priest::HeldAmount(*ctx.caster, rank, EFFECT_INDEX_0));
         if (!talent || mana <= 0)
         {
             return SpellHandlerOutcome<void>::Continue();
@@ -123,6 +150,7 @@ uint32 Priest::RegisterShield(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterRanks<AuraAmountHook>(registry, SHIELD_IDS, &ShieldAuraAmount);
     rows += RegisterRanks<AuraRemoveHook>(registry, SHIELD_IDS, &ShieldAuraRemove);
+    rows += RegisterRanks<AuraApplyHook>(registry, SHIELD_APPLY_IDS, &ShieldApplied);
     return rows;
 }
 
@@ -142,6 +170,11 @@ int32 Priest::ShieldAmount(int32 amount, int32 improvedPercent, int32 twinPercen
     int64 const twin = 100 + (twinPercent > 0 ? twinPercent : 0);
     int64 const mastery = 100 + (masteryPercent > 0 ? masteryPercent : 0);
     return int32(int64(amount) * improved * twin * mastery / 1000000);
+}
+
+bool Priest::HolyWalkCasts(bool casterIsTarget, bool holdsHolyWalk)
+{
+    return casterIsTarget && holdsHolyWalk;
 }
 
 bool Priest::RaptureFires(AuraRemoveMode mode)

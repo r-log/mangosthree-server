@@ -190,9 +190,6 @@ TEST(PriestDispelMagic_TheFileHoldsItsTwoRowsInTheGameAndTheGlyphsProcRowIsGone)
         CHECK(registry.Find<CheckCastHook>(spellId) == NULL);
         CHECK(registry.Find<DummyEffectHook>(spellId) == NULL);
     }
-
-    // The glyph's legacy proc row is gone from the priest's dummy proc site, in the game's table too.
-    CHECK(game.Find<DummyAuraProcPriestSite>(GLYPH_OF_DISPEL_MAGIC) == NULL);
 }
 
 TEST(PriestDispelMagic_ItIsRefusedAtAnotherFriendWithoutAbsolution)

@@ -1574,19 +1574,6 @@ void Aura::TriggerSpell()
 //                }
 //                break;
 //            }
-//            case SPELLFAMILY_PRIEST:
-//            {
-//                switch(auraId)
-//                {
-//                    // Blue Beam
-//                    case 32930: break;
-//                    // Fury of the Dreghood Elders
-//                    case 35460: break;
-//                    default:
-//                        break;
-//                }
-//                break;
-//            }
             case SPELLFAMILY_HUNTER:
             {
                 AuraTriggerSpellContext ctx(this, casterGUID, triggerTarget, trigger_spell_id, triggeredSpellInfo,
@@ -3575,45 +3562,6 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
 
                 spellId1 = 30069;                           // Blood Frenzy (Rank 1)
                 spellId2 = 30070;                           // Blood Frenzy (Rank 2)
-            }
-            break;
-        }
-        case SPELLFAMILY_PRIEST:
-        {
-            // Shadow Word: Pain (need visual check fro skip improvement talent) or Vampiric Touch: no boosts, whatever
-            // the way they end
-            if ((m_spellProto->SpellIconID == 234 && m_spellProto->SpellVisualID[0]) || m_spellProto->SpellIconID == 2213)
-            {
-                return;
-            }
-            // Power Word: Shield
-            else if (apply && classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000000001) && m_spellProto->GetMechanic() == MECHANIC_SHIELD)
-            {
-                Unit* caster = GetCaster();
-                if (!caster)
-                {
-                    return;
-                }
-
-                // Glyph of Power Word: Shield
-                if (Aura* glyph = caster->GetAura(55672, EFFECT_INDEX_0))
-                {
-                    Aura* shield = GetAuraByEffectIndex(EFFECT_INDEX_0);
-                    int32 heal = (glyph->GetModifier()->m_amount * shield->GetModifier()->m_amount) / 100;
-                    caster->CastCustomSpell(m_target, 56160, &heal, NULL, NULL, true, 0, shield);
-                }
-                // Holy Walk
-                if (caster == m_target && caster->HasAura(33333))
-                {
-                    caster->CastSpell(caster, 96219, true);
-                }
-                return;
-            }
-
-            AuraBoostContext ctx(this, apply, cast_at_remove, spellId1, spellId2, spellId3, spellId4);
-            if (SpellHandlerRegistry::Game().Dispatch<AuraBoostPriestSite>(GetId(), ctx).IsReturn())
-            {
-                return;
             }
             break;
         }
