@@ -2707,7 +2707,13 @@ namespace
                 ++told;
             }
 
+            void SpellCooldownCut(Player const& /*player*/, uint32 /*spellId*/, ObjectGuid /*owner*/, int32 /*deltaMs*/) override
+            {
+                ++cut;
+            }
+
             uint32 told = 0;
+            uint32 cut = 0;
     };
 }
 
@@ -2742,6 +2748,7 @@ TEST(SpellScriptHooks_AnAfterCastContextCutsNoCooldownForACasterThatIsNotAPlayer
     CHECK(!ctx.ShortenCooldown(kOtherSpell, 0));
     WorldObjectNotices::Install(previous);
     CHECK_EQ(notices.told, uint32(0));
+    CHECK_EQ(notices.cut, uint32(0));
     CHECK(caster.GetSpellAuraHolderMap().empty());
 }
 

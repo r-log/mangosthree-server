@@ -41,13 +41,18 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of Lightning Bolt (403), Chain Lightning (421), Feedback ranks 1 and 3 (86183, 86185), the Elemental
+        /// The fingerprints of Elemental Mastery and its buff (16166, 64701), Lightning Bolt (403), Chain Lightning (421), Feedback
+        /// ranks 1 and 3 (86183, 86185), the Elemental
         /// overload (77222), the Mastery passive (86478), the Elemental tree's primary spells (60188, 62099) and Precision (13843),
         /// as prints.py writes them from the client data.
         std::vector<SpellPrint> const& FeedbackPrints()
         {
             static std::vector<SpellPrint> const prints =
             {
+                // 16166: 49 fields, fnv c11aae5e
+                { 16166, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", -100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 52778975100931 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 17592186044419 }, { "eff1.EffectTriggerSpell", 64701 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 64701: 72 fields, fnv 604a9b35
+                { 64701, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 65 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 24 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 79 }, { "eff1.EffectBasePoints", 15 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 28 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 87 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
                 // 403: 26 fields, fnv f4bb39fb
                 { 403, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 12 }, { "eff0.EffectBonusCoefficient", 1060554932 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 3 }, { "eff0.EffectRealPointsPerLevel", 1053609165 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 421: 26 fields, fnv 03f68b44
@@ -74,12 +79,13 @@ namespace Harness
          * S1690 `shaman-feedback`: a level 85 dwarf shaman at 3000 spell power with one point in the Elemental tree, Precision
          * (13843), his spell crit at -100 and Feedback rank 3 (86185: 3 s a cast, put on him by call with him as its caster, lesson
          * 22), and three Camels in a row (A ten yards ahead, B and C four yards apart from it and each other, within Chain
-         * Lightning's jump). Elemental Mastery's (16166) 180 s cooldown is put in his store by call at the first step (setup: the
-         * store runs on time(NULL), which the harness does not advance), and the scenario keeps the stored end of it; a cast cuts
+         * Lightning's jump). Elemental Mastery (16166) is cast at the first step and its aura taken off by call: the spell is
+         * disabled while its aura stands, and the removal starts its 180 s category cooldown, the engine's own write (the store
+         * runs on time(NULL), which the harness does not advance); the scenario keeps the stored end of it; a cast cuts
          * the end by whole seconds, so the cut is the difference of the ends, whatever the real clock did between reads. Every act
          * is his triggered cast with his mana set to half its maximum, the Camel's health to its maximum and the spell's cooldown
          * taken off him by call. A step lasts 2 s, so that a bolt's flight lands in the step's windows. Steps:
-         *  1. the cooldown put in the store, its end kept;
+         *  1. Elemental Mastery cast and its aura taken off, the cooldown's end kept;
          *  2-3. two Lightning Bolts (403) at A;
          *  4. a Chain Lightning (421) at A, which jumps to B and C;
          *  5. a settle, at whose read the end is read;
@@ -147,12 +153,21 @@ namespace Harness
                 PutPrecision(*p);
                 if (k == kStageStep)
                 {
-                    p->GetSpellCooldownMgr().AddSpellCooldown(kElementalMastery, 0, time(NULL) + kCooldownSeconds);
+                    // Elemental Mastery cast for real: while its aura stands the store holds its infinity mark (the spell is
+                    // disabled while active); the aura's removal by call starts the 180 s category cooldown through
+                    // Unit::SendCooldownEvent, the engine's own write that Feedback cuts
+                    p->CastSpell(p, kElementalMastery, true);
+                    reads["mastery"] = Holds(p, kElementalMastery);
+                    reads["onHold"] = StoredEnd(*p) - int64(time(NULL)) > int64(SpellCooldownMgr::infinityCooldownDelayCheck) ? 1 : 0;
+                    p->RemoveAurasDueToSpell(kElementalMastery);
                     reads["end0"] = StoredEnd(*p);
+                    int64 const left = reads["end0"] - int64(time(NULL));
+                    reads["started"] = reads["end0"] >= 0 && left >= kCooldownSeconds - 1 && left <= kCooldownSeconds ? 1 : 0;
                     reads["rank3"] = Holds(p, kFeedbackRankThree);
                     reads["total"] = kCooldownSeconds;
-                    m_rec.Note("Elemental Mastery's cooldown of " + std::to_string(int64(kCooldownSeconds)) + " s put in his store by call; stored: " +
-                               (reads["end0"] >= 0 ? "yes" : "no"));
+                    m_rec.Note(std::string("Elemental Mastery cast: its aura held ") + (reads["mastery"] ? "yes" : "no") +
+                               ", its cooldown on hold while it stood " + (reads["onHold"] ? "yes" : "no") +
+                               ", its 180 s cooldown started at the aura's removal " + (reads["started"] ? "yes" : "no"));
                     return;
                 }
                 if (k == kRankStep)
@@ -191,7 +206,8 @@ namespace Harness
                 uint32 const bolts = HitsIn(kFirstBolt, kChainStep - 1, kLightningBolt);
                 uint32 const chainHits = HitsIn(kChainStep, kSettleA, kChainLightning);
                 uint32 const lastBolt = HitsIn(kRankStep, kSettleB, kLightningBolt);
-                bool const staged = stored && Kept(st, kStageStep, "rank3") == 1 && Kept(st, kRankStep, "rank1") == 1 &&
+                bool const staged = stored && Kept(st, kStageStep, "mastery") == 1 && Kept(st, kStageStep, "onHold") == 1 &&
+                                    Kept(st, kStageStep, "started") == 1 && Kept(st, kStageStep, "rank3") == 1 && Kept(st, kRankStep, "rank1") == 1 &&
                                     Kept(st, kRankStep, "rank3Gone") == 1 && bolts == 2 && chainHits == 3 && lastBolt == 1;
                 bool const ok = staged && cutA == kCutA && cutB == kCutB;
                 std::string const line = "left=" + std::to_string(total - cutA) + ",rank1=" + std::to_string(total - cutB);

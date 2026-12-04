@@ -45,11 +45,16 @@ namespace
     /// The orb the shield's aura triggers: the hit one surplus charge is worth.
     uint32 const LIGHTNING_SHIELD_ORB = 26364;
 
-    /// The charges the shield keeps, Fulmination's first effect.
-    uint32 const CHARGES_KEPT = 3;
+    /// Rolling Thunder, rank 2: its first effect holds the most charges the shield can reach (9).
+    uint32 const ROLLING_THUNDER = 88764;
 
-    /// The most surplus charges one hit spends: the shield's 9 charges (Rolling Thunder's cap) less the ones it keeps.
-    uint32 const SURPLUS_MOST = 6;
+    /// The base points of `spellId`'s first effect in the client's data; 0 when the data lacks it.
+    uint32 FirstEffectPoints(uint32 spellId)
+    {
+        SpellEntry const* spell = sSpellStore.LookupEntry(spellId);
+        SpellEffectEntry const* effect = spell ? spell->GetSpellEffect(EFFECT_INDEX_0) : NULL;
+        return effect && effect->EffectBasePoints > 0 ? uint32(effect->EffectBasePoints) : 0;
+    }
 
     /// One orb: the shield's own hit at the shaman's spell power now, the scaled base of its first effect (the effect's
     /// own points, as a cast passes them) plus its bonus coefficient times his Nature spell power, rounded to the nearest;
@@ -71,12 +76,13 @@ namespace
 
     /// 8042: a hit that leaves a living target while he holds Fulmination and a Lightning Shield with surplus charges
     /// casts Fulmination at the target for the surplus orbs, as a proc of the shield's aura, and leaves the shield its
-    /// kept charges. Nothing for a heal, a shaman with no talent or no shield, and a target the hit killed.
+    /// kept charges. Nothing for a heal, a shaman with no talent or no shield, a target the hit killed, and a shock that
+    /// hit himself (a reflected one).
     SpellHandlerOutcome<void> EarthShockHit(AfterHitContext& ctx)
     {
         typedef SpellHandlerOutcome<void> Outcome;
         Unit& shaman = ctx.caster;
-        if (ctx.heal || !ctx.target.IsAlive() || !shaman.GetSpellAuraHolder(FULMINATION))
+        if (ctx.heal || &ctx.target == &shaman || !ctx.target.IsAlive() || !shaman.GetSpellAuraHolder(FULMINATION))
         {
             return Outcome::Continue();
         }
@@ -86,7 +92,7 @@ namespace
             return Outcome::Continue();
         }
         uint32 const charges = AuraHandle(*shield).Charges();
-        uint32 const surplus = Shaman::FulminationSurplus(charges);
+        uint32 const surplus = Shaman::FulminationSurplus(charges, FirstEffectPoints(FULMINATION), FirstEffectPoints(ROLLING_THUNDER));
         int32 const amount = Shaman::FulminationDamage(surplus, OrbOf(shaman, ctx.target));
         if (!amount)
         {
@@ -110,14 +116,15 @@ uint32 Shaman::RegisterFulmination(SpellHandlerRegistry& registry)
     return RegisterScript<AfterHitHook>(registry, EARTH_SHOCK, &EarthShockHit) ? 1 : 0;
 }
 
-uint32 Shaman::FulminationSurplus(uint32 charges)
+uint32 Shaman::FulminationSurplus(uint32 charges, uint32 kept, uint32 most)
 {
-    if (charges <= CHARGES_KEPT)
+    if (!kept || most <= kept || charges <= kept)
     {
         return 0;
     }
-    uint32 const spare = charges - CHARGES_KEPT;
-    return spare < SURPLUS_MOST ? spare : SURPLUS_MOST;
+    uint32 const spare = charges - kept;
+    uint32 const cap = most - kept;
+    return spare < cap ? spare : cap;
 }
 
 int32 Shaman::FulminationDamage(uint32 surplus, int32 orb)

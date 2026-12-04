@@ -85,7 +85,8 @@ namespace Harness
          * `fulmination`: `nine=<the hit's amount>/<charges left>,five=<...>/<...>,three=<...>/<...>`, `none` for no hit. The
          * amount is what the log carried before the Camel's resist (its damage with what was absorbed and resisted). The
          * client's rule: an orb is the hit the shield's own spell (26364) makes, its scaled base (the spell scaling row's
-         * coefficient times the level 85 value of the class's table) and 0.267 of his Nature spell power (3000); the hit of
+         * coefficient times the level 85 value of the class's table) and 0.267 of his Nature spell power (read from him: the
+         * staged 3000 and his intellect's share, 3134 on this stage); the hit of
          * Fulmination is the surplus charges above 3 times an orb, its own spell (bonus coefficient 0) taking his done
          * percents once, and one crit roll (none: the crit aura is at -100). OK at `nine=<6 orbs>/3,five=<2 orbs>/3,three=none/3`,
          * each hit one damage log within 6 of the want (the rounding of the orbs) and above the bare scaled base times the
@@ -202,7 +203,8 @@ namespace Harness
                 std::string const detail =
                     "Fulmination (88766) makes an Earth Shock (8042) spend the Lightning Shield charges above 3, at most 6, in one Nature hit of "
                     "88767 worth that many orbs, one orb being the shield's own hit (26364: its scaled base " + std::to_string(Kept(st, 0, "base")) +
-                    " and 0.267 of his 3000 spell power) and leaves the shield 3; the want for 6 orbs was " + std::to_string(Kept(st, 0, "want6")) +
+                    " and 0.267 of his Nature spell power " + std::to_string(Kept(st, 0, "power")) + ") and leaves the shield 3; the want for 6 orbs was " +
+                    std::to_string(Kept(st, 0, "want6")) +
                     " and for 2 " + std::to_string(Kept(st, 0, "want2")) + " (within " + std::to_string(kSlack) + ", above the bare base times the "
                     "surplus, no crit, one log each; none for 3 charges); 88767 added no spell power of its own (its done reckoning of 0 is " +
                     std::to_string(Kept(st, 0, "flat")) + "); each step held the talent, the wanted charges at the shock and the shock's own hit: " +
@@ -254,7 +256,9 @@ namespace Harness
                     return;
                 }
                 int32 const base = int32(scaling->Coefficient[0] * gt->value);
-                int32 const share = int32(double(effect->EffectBonusCoefficient) * double(kSpellPower) + 0.5);
+                int32 const power = p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE);
+                int32 const share = power > 0 ? int32(double(effect->EffectBonusCoefficient) * double(power) + 0.5) : 0;
+                reads["power"] = power;
                 int32 const orbAmount = base + share;
                 reads["base"] = base;
                 reads["want6"] = int64(p.SpellDamageBonusDone(camel, hit, uint32(6 * orbAmount), SPELL_DIRECT_DAMAGE));

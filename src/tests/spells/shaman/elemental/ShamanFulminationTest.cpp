@@ -56,14 +56,18 @@ TEST(ShamanFulmination_TheFileHoldsItsAfterHitRowOnEarthShockInTheGame)
 
 TEST(ShamanFulmination_TheSurplusIsTheChargesAboveThreeAtMostSix)
 {
-    CHECK_EQ(Shaman::FulminationSurplus(0), uint32(0));
-    CHECK_EQ(Shaman::FulminationSurplus(2), uint32(0));
-    CHECK_EQ(Shaman::FulminationSurplus(3), uint32(0));
-    CHECK_EQ(Shaman::FulminationSurplus(4), uint32(1));
-    CHECK_EQ(Shaman::FulminationSurplus(5), uint32(2));
-    CHECK_EQ(Shaman::FulminationSurplus(9), uint32(6));
+    CHECK_EQ(Shaman::FulminationSurplus(0, 3, 9), uint32(0));
+    CHECK_EQ(Shaman::FulminationSurplus(2, 3, 9), uint32(0));
+    CHECK_EQ(Shaman::FulminationSurplus(3, 3, 9), uint32(0));
+    CHECK_EQ(Shaman::FulminationSurplus(4, 3, 9), uint32(1));
+    CHECK_EQ(Shaman::FulminationSurplus(5, 3, 9), uint32(2));
+    CHECK_EQ(Shaman::FulminationSurplus(9, 3, 9), uint32(6));
     // A shield above the 9 it can hold is spent no further than 6.
-    CHECK_EQ(Shaman::FulminationSurplus(12), uint32(6));
+    CHECK_EQ(Shaman::FulminationSurplus(12, 3, 9), uint32(6));
+    // The client's numbers ride in: no kept count, or a cap not above it, spends nothing.
+    CHECK_EQ(Shaman::FulminationSurplus(9, 0, 9), uint32(0));
+    CHECK_EQ(Shaman::FulminationSurplus(9, 3, 3), uint32(0));
+    CHECK_EQ(Shaman::FulminationSurplus(9, 3, 7), uint32(4));
 }
 
 TEST(ShamanFulmination_TheDamageIsTheSurplusTimesAnOrbAndNothingForNoSurplusOrNoOrb)

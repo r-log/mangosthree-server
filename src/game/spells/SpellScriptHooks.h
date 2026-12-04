@@ -858,7 +858,8 @@ struct AfterCastContext
     /// Takes `ms` milliseconds off the caster's running cooldown of `spellId` and tells his client the cut, as
     /// OnProcContext::ShortenCooldown does for the holder of an aura: the store rounds the cut up to whole seconds, so
     /// it never refuses a cast the client allows, and a cooldown left with less than a second ends. The client is told
-    /// the time the cooldown has left after the cut. False, and nothing changed, for a caster that is not a player (a
+    /// the cut itself (WorldObjectNotices::SpellCooldownCut, the store's report). False, and nothing changed, for a
+    /// caster that is not a player (a
     /// creature, a pet, a unit another player has charmed), for an `ms` of 0, and when the store holds no running
     /// cooldown of the spell (nor one held while the spell's own aura stands, the store's infinity mark). Its body sits
     /// in SpellScriptHooks.cpp.

@@ -76,7 +76,7 @@ namespace Harness
          * S1689 `shaman-lava-surge`: a level 85 dwarf shaman at 3000 spell power with one point in the Elemental tree, Precision
          * (13843), his spell crit at -100, Lava Surge rank 2 (77756: 20 percent) and the Glyph of Flame Shock (55447: +50 percent
          * duration, a 27 s Flame Shock) put on him by call with him as their caster (lesson 22), and four Camels in a line (A ten
-         * yards ahead, B, C and D four yards apart: nothing here needs them near). Each step lasts 732 ms: the first four cast a
+         * yards ahead, B, C and D four yards apart: nothing here needs them close). Each step lasts 732 ms: the first four cast a
          * Flame Shock (8050) at one Camel each, triggered, so that the four shocks tick 732 ms apart and no two ticks of a 3 s
          * period land in one step (a step is shorter than a quarter of the period); every step, after reading the one before,
          * puts Lava Burst's (51505) 8 s cooldown on him by call (the store runs on time(NULL), which the harness does not

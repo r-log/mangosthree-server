@@ -464,24 +464,11 @@ bool AfterCastContext::ShortenCooldown(uint32 spellId, uint32 ms)
         return false;
     }
 
-    SpellCooldownMgr& store = player->GetSpellCooldownMgr();
-    time_t const now = time(NULL);
-    SpellCooldowns::const_iterator const held = store.GetSpellCooldownMap().find(spellId);
-    if (held == store.GetSpellCooldownMap().end() || held->second.end <= now)
+    // the store's own report of the cut goes to his client as the cut, as the proc path's cut sink sends it
+    return player->GetSpellCooldownMgr().ShortenCooldown(spellId, ms, time(NULL), caster.GetObjectGuid(),
+                                                         [player](CooldownModifiedFact const& fact)
     {
-        return false;
-    }
-
-    // the time the client has left after the cut: what the store holds, its carried part included, less `ms`
-    int64 const leftMs = int64(held->second.end - now) * IN_MILLISECONDS + held->second.lagMs;
-    SpellCooldownTime cooldown;
-    cooldown.spellId = spellId;
-    cooldown.remainingMs = leftMs > int64(ms) ? uint32(leftMs - int64(ms)) : 0;
-
-    ObjectGuid const owner = caster.GetObjectGuid();
-    return store.ShortenCooldown(spellId, ms, now, owner, [player, owner, cooldown](CooldownModifiedFact const&)
-    {
-        sWorldObjectNotices.SpellCooldownsTold(*player, owner, 0x0, std::vector<SpellCooldownTime>(1, cooldown));
+        sWorldObjectNotices.SpellCooldownCut(*player, fact.spellId, fact.owner, fact.deltaMs);
     });
 }
 

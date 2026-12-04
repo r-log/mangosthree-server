@@ -47,9 +47,10 @@ namespace Shaman
     /// Registers the after-hit row of Earth Shock (8042) on `registry`; answers 1, the rows registered.
     uint32 RegisterFulmination(SpellHandlerRegistry& registry);
 
-    /// The charges Fulmination spends of a Lightning Shield holding `charges`: those above the 3 it keeps, at most 6; 0
-    /// for 3 or fewer.
-    uint32 FulminationSurplus(uint32 charges);
+    /// The charges Fulmination spends of a Lightning Shield holding `charges`: those above the `kept` it keeps
+    /// (Fulmination's first effect, 3), at most `most` less `kept` (`most` is Rolling Thunder's cap, 9: 6 at most); 0 for
+    /// `kept` or fewer, and 0 when the data gave no `kept` or a `most` not above it.
+    uint32 FulminationSurplus(uint32 charges, uint32 kept, uint32 most);
 
     /// The damage of `surplus` charges at `orb` damage an orb: their product; 0 for no charge or an orb of 0 or less,
     /// and the most an amount holds for a product beyond it.
