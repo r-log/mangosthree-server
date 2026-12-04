@@ -566,6 +566,155 @@ namespace Harness
                 return holder ? int64(holder->GetAuraCharges()) : 0;
             }
         };
+
+        /**
+         * What the Restoration scenarios share: the proof scenario's shaman with one point in the Restoration tree (Tidal
+         * Focus rank 1, 16179, the tree's first talent: it makes Restoration his primary tree, and LearnTalent then teaches
+         * the mastery 77226 and the primary spells 974, 16213 and 95862), the Mastery passive (86478) learnt by call and a
+         * mastery rating added, so that Deep Healing has points to read. A scenario here judges a heal by the heal log (the
+         * amount before the overheal, with its caster and its crit flag), never by a unit's health, and reads his Nature
+         * healing power, his mastery points and a unit's health and maximum in the act that heals, never a stage constant.
+         * Every scenario on this stage prints the holders the stage puts on him (StageHolderPrints: 16213, 77226, 95862,
+         * 16179) beside the crit aura and what it stages. His heals are triggered casts, each in the act of a wait step;
+         * what an act did is read in the windows of its step. A cooldown the harness's stepped clock never runs out is
+         * taken off by call, with a note.
+         */
+        class RestorationProofScenario : public ShamanProofScenario
+        {
+        public:
+            RestorationProofScenario(char const* name, int order, char const* ownCategory)
+                : ShamanProofScenario(name, order, ownCategory) {}
+
+        protected:
+            static constexpr uint32 kTidalFocusTalent = 593;           ///< the Restoration tree's first talent (rank spells 16179, 16214, 16215)
+            static constexpr uint32 kMasteryPassiveSpell = 86478;      ///< the shaman's Mastery passive, which the stage does not teach
+            static constexpr int32 kMasteryRatingStaged = 1000;        ///< mastery rating added by call
+            static constexpr uint32 kEarthShield = 974;                ///< 9 charges; its proc casts 379 at the holder
+            static constexpr uint32 kEarthShieldHeal = 379;
+            static constexpr uint32 kGlyphOfEarthShield = 63279;       ///< effect 0: 20 percent
+            static constexpr uint32 kNaturesBlessingRankThree = 30869; ///< effect 0: 18 percent
+            static constexpr uint32 kHealingWave = 331;
+            static constexpr uint32 kHealingSurge = 8004;
+            static constexpr uint32 kChainHealSpell = 1064;
+            static constexpr uint32 kRiptide = 61295;
+            static constexpr uint32 kGreaterHealingWave = 77472;
+            static constexpr uint32 kUnleashElementsSpell = 73680;
+            static constexpr uint32 kUnleashLifeSpell = 73685;
+            static constexpr uint32 kEarthlivingWeaponSpell = 51730;
+            static constexpr uint32 kNatureSchool = 8;                 ///< the heals' school mask
+
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return { { kTidalFocusTalent, 0 } };
+            }
+            int32 MasteryRating() const override { return kMasteryRatingStaged; }
+            bool Heals() const override { return true; }
+
+            /// The crit aura of the proof scenario, and the Mastery passive learnt by call.
+            void AfterStage(Player& p) override
+            {
+                ShamanProofScenario::AfterStage(p);
+                p.learnSpell(kMasteryPassiveSpell, false);
+                m_rec.Note("his Mastery passive " + U(kMasteryPassiveSpell) + " learnt by call; mastery rating " + U(kMasteryRatingStaged) +
+                           " staged, his mastery " + std::to_string(p.GetFloatValue(PLAYER_MASTERY)));
+            }
+
+            /// The fingerprints of what the stage puts on him: Purification (16213), Deep Healing (77226), Meditation
+            /// (95862) and Tidal Focus (16179), as prints.py writes them from the client data. A scenario on this stage
+            /// appends them to its Prints().
+            static std::vector<SpellPrint> const& StageHolderPrints()
+            {
+                static std::vector<SpellPrint> const prints =
+                {
+                    // 16213: 72 fields, fnv 9f786ec5
+                    { 16213, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 25 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 448 }, { "eff0.EffectSpellClassMask.Flags2", 8716304 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBasePoints", 25 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 22 }, { "eff1.EffectSpellClassMask.Flags", 2251799813685248 }, { "eff1.EffectSpellClassMask.Flags2", 16 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 107 }, { "eff2.EffectBasePoints", -500 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 10 }, { "eff2.EffectSpellClassMask.Flags", 64 }, { "eff2.EffectSpellClassMask.Flags2", 65536 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+                    // 77226: 49 fields, fnv 31d354c9
+                    { 77226, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 354 }, { "eff0.EffectBonusCoefficient", 1077936128 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.EffectSpellClassMask.Flags", 2251799813824960 }, { "eff0.EffectSpellClassMask.Flags2", 2156200016 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 300 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 95862: 26 fields, fnv 09f03e36
+                    { 95862, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 134 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 16179: 26 fields, fnv 3ee8bded
+                    { 16179, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", -2 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 14 }, { "eff0.EffectSpellClassMask.Flags", 4398046511552 }, { "eff0.EffectSpellClassMask.Flags2", 1114128 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+                return prints;
+            }
+
+            /// The fingerprints of the proof scenario's crit aura and of `ids` (PrintsFor), then the stage's holders.
+            static std::vector<SpellPrint> RestorationPrintsFor(std::initializer_list<uint32> ids)
+            {
+                std::vector<SpellPrint> prints = PrintsFor(ids);
+                prints.insert(prints.end(), StageHolderPrints().begin(), StageHolderPrints().end());
+                return prints;
+            }
+
+            /// One heal log: what the heal carried before the overheal, the overheal, whether it crit, and its caster.
+            struct HealLog
+            {
+                uint32 heal = 0;
+                uint32 overheal = 0;
+                bool crit = false;
+                uint64 caster = 0;
+            };
+
+            /// The heal logs of `spell` that landed on `target` in step k's windows, in order.
+            std::vector<HealLog> HealLogsOf(uint32 k, uint32 spell, ObjectGuid const& target) const
+            {
+                std::vector<HealLog> logs;
+                std::vector<std::string> const windows = StepWindows(k);
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = 0; i < packets.size(); ++i)
+                {
+                    Trace::SpellHealLog log;
+                    if (packets[i].opcode == SMSG_SPELLHEALLOG && !packets[i].payload.empty() &&
+                        std::find(windows.begin(), windows.end(), packets[i].window) != windows.end() &&
+                        Trace::ReadSpellHealLog(&packets[i].payload[0], packets[i].payload.size(), log) &&
+                        log.spell == spell && log.target == target.GetRawValue())
+                    {
+                        HealLog entry;
+                        entry.heal = log.heal;
+                        entry.overheal = log.overheal;
+                        entry.crit = log.critical != 0;
+                        entry.caster = log.caster;
+                        logs.push_back(entry);
+                    }
+                }
+                return logs;
+            }
+
+            /// The charges of the holder of `spell` on `unit`; 0 for none.
+            static int64 ChargesOfHolder(Unit* unit, uint32 spell)
+            {
+                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                return holder ? int64(holder->GetAuraCharges()) : 0;
+            }
+
+            /// A level 85 human mage, `yards` from him on his +y side and in his group (the one StageFriend made, an
+            /// in-memory Group linked by Player::SetGroup), at half health. Answers the spawned player; NULL when none was
+            /// spawned.
+            Player* StageSecondFriend(float yards)
+            {
+                float const y = P0.y + yards;
+                float const x = P0.x;
+                Player* second = SpawnPlayer(x, y, Ground(x, y, P0.z), PlayerFacing(), CLASS_MAGE);
+                if (!second)
+                {
+                    return NULL;
+                }
+                second->SetLevel(kFriendLevel);
+                second->InitStatsForLevel(true);
+                second->SetGroup(m_group.get(), 0);
+                second->SetHealth(second->GetMaxHealth() / 2);
+                return second;
+            }
+
+            /// `unit`'s health set to half of its maximum.
+            static void HalveHealth(Unit* unit)
+            {
+                if (unit)
+                {
+                    unit->SetHealth(unit->GetMaxHealth() / 2);
+                }
+            }
+        };
     }
 }
 

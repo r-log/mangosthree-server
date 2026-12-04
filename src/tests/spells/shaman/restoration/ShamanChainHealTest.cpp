@@ -28,9 +28,15 @@
 /// in it, the nearer one on a tie. Scenario 1670 runs the cast.
 
 #include "TestHarness.h"
+#include "spells/classes/shaman/restoration/ChainHeal.h"
 #include "spells/data/SpellTables.h"
+#include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/shaman/ShamanTestHelpers.h"
 
+#include <cstddef>
 #include <vector>
+
+using namespace ShamanTests;
 
 namespace
 {
@@ -105,4 +111,32 @@ TEST(ShamanChainHeal_AUnitOutOfReachOrOutOfSightIsNeverPicked)
 TEST(ShamanChainHeal_NoCandidatesIsNoJump)
 {
     CHECK_EQ(Spells::ChainHealNextJump(std::vector<Spells::ChainHealCandidate>()), -1);
+}
+
+TEST(ShamanChainHeal_TheFileHoldsItsDoneRowOnChainHealInTheGame)
+{
+    // Chain Heal's heal-done row (Nature's Blessing on a unit holding the shaman's Earth Shield), on every hit of the chain
+    SpellHandlerRegistry registry;
+    CHECK_EQ(Shaman::RegisterChainHeal(registry), uint32(1));
+    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(registry.CountDefaults(), std::size_t(0));
+    CHECK(registry.Find<DamageDoneHook>(1064) != NULL);
+    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
+    CHECK(game.Find<DamageDoneHook>(1064) == registry.Find<DamageDoneHook>(1064));
+}
+
+TEST(ShamanChainHeal_TheDoneRowLeavesACasterWithNoRankAlone)
+{
+    SpellHandlerRegistry registry;
+    Shaman::RegisterChainHeal(registry);
+    BareCreature caster;
+    caster.Be(50249, 4);
+    BareCreature victim;
+    victim.Be(50249, 5);
+    SpellRowStorage storage;
+    SpellEntry const& heal = SpellRow(storage, 1064);
+    float done = 1.5f;
+    DamageDoneContext ctx(caster, victim, heal, HEAL, done);
+    CHECK(registry.Dispatch<DamageDoneHook>(1064, ctx).IsContinue());
+    CHECK(done == 1.5f);
 }

@@ -935,6 +935,14 @@ uint32 Unit::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, 
             }
     }
 
+    // the rows of the heal's own done key: a heal reaches them with its victim as a damage spell reaches them in
+    // SpellDamageBonusDone; a totem's call has gone to its owner above, so the context's caster is the shaman
+    if (pVictim)
+    {
+        DamageDoneContext healDoneCtx(*this, *pVictim, *spellProto, damagetype, DoneTotalMod);
+        SpellHandlerRegistry::Game().Dispatch<DamageDoneHook>(spellProto->ID, healDoneCtx);
+    }
+
     // done scripted mod (take it from owner)
     Unit* owner = GetOwner();
     if (!owner)
