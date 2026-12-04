@@ -91,16 +91,19 @@ namespace Harness
          *  4. Riptide at A, triggered: the direct heal in the act's window, its aura read at the step's read, the ticks over 15 s
          *     (16.5 s);
          *  5. Glyph of Riptide (63273) put on him, Riptide again (22.5 s);
-         *  6. a haste aura (44605 at four percent) added, Riptide again (22 s);
-         *  7. the glyph and the haste off, his crit made certain, Healing Surge (2.5 s);
-         *  8. the crit off, Unleash Life (73685) cast at A, triggered, its buff read at the step's read (1.5 s);
-         *  9. Healing Surge with the buff (2.5 s);
-         * 10. the buff read gone, Unleash Life again (1.5 s);
-         * 11. Riptide with the buff (3.6 s: the direct heal and the first tick);
-         * 12. the buff read gone, Unleash Life again (1.5 s);
-         * 13. Healing Rain at A's place, triggered (10.5 s): the buff must stand through its cast and ticks;
-         * 14. the buff read as it stood, then taken off; a Healing Stream Totem dropped (4.5 s);
-         * 15. the totem ended, Purification (16213) taken off him, Healing Wave (3.7 s);
+         *  6. the glyph off, his crit made certain, Healing Surge (2.5 s);
+         *  7. the crit off, Unleash Life (73685) cast at A, triggered, its buff read at the step's read (1.5 s);
+         *  8. Healing Surge with the buff (2.5 s);
+         *  9. the buff read gone, Unleash Life again (1.5 s);
+         * 10. Riptide with the buff (3.6 s: the direct heal and the first tick);
+         * 11. the buff read gone, Unleash Life again: the buff is cast at the start of this step, T = 0 (1.5 s);
+         * 12. Healing Rain at A's place, triggered, at T = 1.5 s (5 s: its heals at 0, 2 and 4 s after its cast);
+         * 13. at T = 6.5 s, inside the buff's 8000 ms (the client data's duration of 73685), the buff is read as it stood after
+         *     Healing Rain's cast and three ticks, then taken off; a Healing Stream Totem dropped (4.5 s);
+         * 14. the totem ended, Purification (16213) taken off him, Healing Wave (3.7 s);
+         * 15. the glyph put on him again, a haste aura (44605 at four percent) added, Riptide again (22 s). The haste step is the
+         *     last of the scenario: putting 44605 on and taking it off leaves his cast speed a float32 short of 1, so no
+         *     cast-time judge may follow it;
          * 16. the last cost read, the group left (1 s).
          *
          * Every amount is the engine's rule for a scaled heal (the effect's base points and die are ignored) read in the act from
@@ -111,9 +114,11 @@ namespace Harness
          * and the friend's health h of H as it stands in the act; the aura's mask names all four heals), then the percent his spell
          * modifiers make of 100 for the heal's kind. The engine's own bonus calls are never made. A Riptide tick's band runs from
          * the Deep Healing term at the health the direct heal leaves to the term at the health the act found, as the apply takes the
-         * health at its moment. A heal is in its band within three points and a third of a percent. A cost is the spell's percent
-         * of his base mana through his cost modifiers (Tidal Focus's), judged within a thirtieth and 12 points for the mana
-         * regained before the next act reads it. A casting time is the SpellScaling cast time at his level plus Purification's flat
+         * health at its moment. A heal is in its band within three points and a third of a percent. A cost is the spell's percent of his base mana through his cost modifiers (Tidal Focus's -2), paid at the cast's end and read
+         * by the next act as a fall of mana; Player::Regenerate (every 2 s, no fraction carried between calls) adds `UNIT_FIELD_POWER_
+         * REGEN_(INTERRUPTED_)FLAT_MODIFIER x the mana rate x 2` per call, read in the cast's act with his combat state, so the judge
+         * takes the smallest n of 0 to 2 for which `fall + n x tick` equals the cost within 2 points, prints n and the tick, and refuses
+         * the cost with no Tidal Focus (printed too). A casting time is the SpellScaling cast time at his level plus Purification's flat
          * -500 on Healing Wave and Greater Healing Wave, as SMSG_SPELL_START tells it.
          *
          * Twelve keys (OK when every one holds):
@@ -252,6 +257,8 @@ namespace Harness
                 }
                 // what the act before left: the mana a cast took (read before it is made full again) and the buff
                 reads["deficit"] = int64(p->GetMaxPower(POWER_MANA)) - int64(p->GetPower(POWER_MANA));
+                reads["tickRead"] = RegenTick(*p);
+                reads["combatRead"] = p->IsInCombat() ? 1 : 0;
                 reads["held"] = Holds(p, kUnleashLifeSpell);
                 a->RemoveAurasByCasterSpell(kRiptide, p->GetObjectGuid());
                 HalveHealth(a);
@@ -277,9 +284,8 @@ namespace Harness
                         break;
                     case kCritStep:
                         p->RemoveAurasDueToSpell(kGlyphOfRiptide);
-                        p->RemoveAurasDueToSpell(kHasteAura);
                         SetCrit(*p, true);
-                        m_rec.Note("the glyph and the haste taken off him, his crit made certain");
+                        m_rec.Note("the glyph taken off him, his crit made certain");
                         RealCast(*p, *a, kHealingSurge, k, reads);
                         break;
                     case kUlSurgeA:
@@ -426,19 +432,19 @@ namespace Harness
             static constexpr uint32 kGhwStep = 3;
             static constexpr uint32 kRiptideStep = 4;
             static constexpr uint32 kGlyphStep = 5;
-            static constexpr uint32 kHasteStep = 6;
-            static constexpr uint32 kCritStep = 7;
-            static constexpr uint32 kUlSurgeA = 8;
-            static constexpr uint32 kUlSurgeB = 9;
-            static constexpr uint32 kUlRiptideA = 10;
-            static constexpr uint32 kUlRiptideB = 11;
-            static constexpr uint32 kUlRainA = 12;
-            static constexpr uint32 kUlRainB = 13;
-            static constexpr uint32 kStreamStep = 14;
-            static constexpr uint32 kNoPurStep = 15;
+            static constexpr uint32 kCritStep = 6;
+            static constexpr uint32 kUlSurgeA = 7;
+            static constexpr uint32 kUlSurgeB = 8;
+            static constexpr uint32 kUlRiptideA = 9;
+            static constexpr uint32 kUlRiptideB = 10;
+            static constexpr uint32 kUlRainA = 11;
+            static constexpr uint32 kUlRainB = 12;
+            static constexpr uint32 kStreamStep = 13;
+            static constexpr uint32 kNoPurStep = 14;
+            static constexpr uint32 kHasteStep = 15;      ///< after every cast-time judge: the haste aura leaves his cast speed a float32 short of 1
             /// How long each step lasts: room for its cast's time and its margin, for Riptide's 15, 21 and 20.2 seconds of ticks, for
             /// Healing Rain's ten seconds.
-            static constexpr uint32 kStepMs[kSteps] = { 1500, 3200, 2500, 3200, 16500, 22500, 22000, 2500, 1500, 2500, 1500, 3600, 1500, 10500, 4500, 3700, 1000 };
+            static constexpr uint32 kStepMs[kSteps] = { 1500, 3200, 2500, 3200, 16500, 22500, 2500, 1500, 2500, 1500, 3600, 1500, 5000, 4500, 3700, 22000, 1000 };
 
             bool m_staged = false;
             ObjectGuid m_second;        ///< B, 35 yards ahead, in his group
@@ -455,6 +461,18 @@ namespace Harness
                     b->SetGroup(NULL);
                 }
                 LeaveTheGroup(p);
+            }
+
+            /// The mana one call of Player::Regenerate gives him: his regeneration modifier of his combat state (the update field the
+            /// call reads) times the mana rate times 2, truncated; 0 under a natural-regeneration stop.
+            static int64 RegenTick(Player& p)
+            {
+                if (p.HasAuraType(SPELL_AURA_STOP_NATURAL_MANA_REGEN))
+                {
+                    return 0;
+                }
+                float const flat = p.GetFloatValue(p.IsInCombat() ? UNIT_FIELD_POWER_REGEN_INTERRUPTED_FLAT_MODIFIER : UNIT_FIELD_POWER_REGEN_FLAT_MODIFIER);
+                return int64(uint32(flat * sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_MANA) * 2.0f));
             }
 
             /// The slack, in points, a heal of about `value` is allowed past its band's ends: 3 and a third of a percent.
@@ -593,6 +611,8 @@ namespace Harness
                     mods->ApplySpellMod(spell, SPELLMOD_COST, cost);
                 }
                 reads["costWant"] = cost;
+                // the cost with no Tidal Focus (the stage's one cost modifier, -2 percent): the judge refuses it
+                reads["costNoTidal"] = int64(info->GetManaCostPercentage() * p.GetCreateMana() / 100);
                 reads["costPct"] = int64(info->GetManaCostPercentage());
                 int64 time = scaling && p.getLevel() >= uint32(scaling->CastTimeMaxLevel) ? int64(scaling->CastTimeMax) : int64(GetSpellCastTime(info));
                 if (p.HasAura(kPurification) && (spell == kHealingWave || spell == kGreaterHealingWave))
@@ -610,6 +630,8 @@ namespace Harness
             {
                 p.SetPower(POWER_MANA, p.GetMaxPower(POWER_MANA));
                 p.RemoveSpellCooldown(spell, true);
+                reads["tickCast"] = RegenTick(p);
+                reads["combatCast"] = p.IsInCombat() ? 1 : 0;
                 KeepBand(reads, p, target, spell, EFFECT_INDEX_0, SPELLMOD_DAMAGE, "", -1.0f);
                 KeepCostAndTime(reads, p, spell);
                 reads["cast"] = int64(CastAsHandler(&p, spell, &target, uint8(k + 1)));
@@ -622,7 +644,7 @@ namespace Harness
             /// the step wants.
             void RiptideAct(Player& p, Player& target, uint32 k, std::map<std::string, int64>& reads)
             {
-                if (k == kGlyphStep)
+                if (k == kGlyphStep || k == kHasteStep)
                 {
                     PutAura(&p, kGlyphOfRiptide, &p);
                     reads["glyph"] = Holds(&p, kGlyphOfRiptide);
@@ -639,10 +661,9 @@ namespace Harness
                 }
                 p.RemoveSpellCooldown(kRiptide, true);
                 KeepBand(reads, p, target, kRiptide, EFFECT_INDEX_0, SPELLMOD_DAMAGE, "", -1.0f);
-                // the apply of the heal over time comes with the cast: the health the direct heal leaves is the most the target holds then
-                float const maxHealth = float(target.GetMaxHealth());
-                float const after = maxHealth > 0.0f ? std::max(0.0f, 1.0f - (float(target.GetHealth()) + float(reads["hi"])) / maxHealth) : 0.0f;
-                KeepBand(reads, p, target, kRiptide, EFFECT_INDEX_1, SPELLMOD_DOT, "t", after);
+                // the aura is added to the target (SpellHit.cpp, DoSpellHitOnUnit) before the direct heal lands (DealHeal), so the
+                // heal over time's amount is fixed at the health the act found
+                KeepBand(reads, p, target, kRiptide, EFFECT_INDEX_1, SPELLMOD_DOT, "t", -1.0f);
                 SpellEntry const* info = sSpellStore.LookupEntry(kRiptide);
                 SpellEffectEntry const* periodic = info ? info->GetSpellEffect(EFFECT_INDEX_1) : NULL;
                 reads["dataPeriod"] = periodic ? int64(periodic->EffectAuraPeriod) : -1;
@@ -681,7 +702,7 @@ namespace Harness
             }
 
             /// Key of a real cast: one log of `spell` on A in step k, in its band (twice it for `crit`, and critical; plain otherwise), the
-            /// casting time the start packet tells equal to `castTime`, the cost the next act read within its tolerance. `detail` takes the
+            /// casting time the start packet tells equal to `castTime`, the cost the next act read (see the cost rule above). `detail` takes the
             /// numbers.
             bool RealHeal(St const& st, uint32 k, uint32 spell, ObjectGuid const& target, int64 castTime, bool crit, std::string& detail) const
             {
@@ -694,13 +715,29 @@ namespace Harness
                 int64 const wantTime = Kept(st, k, "castWant");
                 bool const timeOk = path.start == spell && path.go == spell && int64(path.castTime) == castTime && wantTime == castTime;
                 int64 const want = Kept(st, k, "costWant");
-                int64 const took = Kept(st, k + 1, "deficit");
-                bool const costOk = want > 0 && took >= 0 && std::llabs(took - want) <= want / 30 + 12;
+                int64 const fall = Kept(st, k + 1, "deficit");
+                int64 const tick = Kept(st, k, "tickCast");
+                int64 const noTidal = Kept(st, k, "costNoTidal");
+                // the regeneration the next act reads past: n calls of Player::Regenerate (a tick each, no fraction carried between
+                // calls) may have returned mana since the cost was paid; the smallest n of 0 to 2 that makes fall + n x tick the cost
+                // within 2 points is taken, and that cost must be told apart from the cost with no Tidal Focus
+                int64 n = -1;
+                for (int64 i = 0; i <= 2 && n < 0; ++i)
+                {
+                    if (std::llabs(fall + i * tick - want) <= 2)
+                    {
+                        n = i;
+                    }
+                }
+                int64 const took = n >= 0 ? fall + n * tick : fall;
+                bool const sameState = Kept(st, k, "combatCast") == Kept(st, k + 1, "combatRead") && tick == Kept(st, k + 1, "tickRead");
+                bool const costOk = want > 0 && fall >= 0 && n >= 0 && sameState && std::llabs(took - noTidal) > 2;
                 bool const ok = inBand && timeOk && (crit || costOk);
                 detail += std::string(detail.empty() ? "" : "; ") + U(spell) + (crit ? " (crit)" : "") + ": " + (one ? std::to_string(heal.first) : std::string("no single log")) +
                           " against " + std::to_string(lo) + " to " + std::to_string(hi) + ", told " + std::to_string(path.castTime) + " ms (wanted " + std::to_string(castTime) +
-                          ", the rule's " + std::to_string(wantTime) + "), the cost " + std::to_string(took) + " (wanted " + std::to_string(want) + ", " + std::to_string(Kept(st, k, "costPct")) +
-                          " percent of his base mana)";
+                          ", the rule's " + std::to_string(wantTime) + "), the cost: a fall of " + std::to_string(fall) + " and " + std::to_string(n) + " regeneration ticks of " + std::to_string(tick) +
+                          " make " + std::to_string(took) + " (wanted " + std::to_string(want) + ", " + std::to_string(Kept(st, k, "costPct")) +
+                          " percent of his base mana; with no Tidal Focus it would be " + std::to_string(noTidal) + ")";
                 return ok;
             }
 

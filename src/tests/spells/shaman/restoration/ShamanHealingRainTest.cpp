@@ -36,6 +36,7 @@
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
+#include "DBCStores.h"
 
 #include <cstddef>
 #include <list>
@@ -98,14 +99,17 @@ TEST(ShamanHealingRain_TheShareIsWholeUpToTheCapAndTheCapOverTheCountPastIt)
     CHECK(Shaman::HealingRainShare(12, -6) == 1.0f);
 }
 
-TEST(ShamanHealingRain_TheCountRowWritesTheLivingUnitsIntoTheHoldersWordAndKeepsTheList)
+TEST(ShamanHealingRain_TheCountRowCountsTheCasterAndRefusesWhatTheEngineWouldNotHeal)
 {
+    // The row counts what the engine will heal: the dead, an empty entry and a unit the caster cannot see (a unit that is
+    // in no world has no sight line to him) are not counted, the caster himself always is (CheckTarget never tests him);
+    // the count goes to the caster's own 73920 holder, effect 1's word, and the list stays as it was. A count of seven
+    // allies in sight is scenario 1662's (a unit test builds no map for a sight line).
     SpellHandlerRegistry registry;
     Shaman::RegisterHealingRain(registry);
     SpellRowStorage storage;
     SpellEntry const& heal = SpellRow(storage, HEALING_RAIN_HEAL);
     BareCreature shaman;
-    shaman.Be(50249, 7);
     HolderStorage holderStorage;
     SpellAuraHolder& holder = EmptyHolder(holderStorage);
     shaman.HoldAura(HEALING_RAIN, holder);
@@ -114,36 +118,32 @@ TEST(ShamanHealingRain_TheCountRowWritesTheLivingUnitsIntoTheHoldersWordAndKeeps
     std::list<Unit*> targets;
     for (uint32 i = 0; i < 7; ++i)
     {
-        allies[i].Be(50249, 10 + i);
         targets.push_back(&allies[i]);
     }
-    dead.Be(50249, 20);
-    dead.Die();
     targets.push_back(&dead);
+    dead.Die();
     targets.push_back(NULL);
+    targets.push_back(&shaman);
     uint32 maxTargets = 0;
 
-    // Effect 0: seven living units are counted (the dead one and the empty entry are not), the list stays as it was
     SelectTargetsContext first(shaman, heal, EFFECT_INDEX_0, 87, targets, maxTargets);
     CHECK(registry.Dispatch<SelectTargetsHook>(HEALING_RAIN_HEAL, first).IsContinue());
-    CHECK_EQ(AuraHandle(holder).ScriptWord(EFFECT_INDEX_1), 7);
+    CHECK_EQ(AuraHandle(holder).ScriptWord(EFFECT_INDEX_1), 1);
     CHECK_EQ(AuraHandle(holder).ScriptWord(EFFECT_INDEX_0), 0);
-    CHECK_EQ(targets.size(), std::size_t(9));
+    CHECK_EQ(targets.size(), std::size_t(10));
     CHECK_EQ(maxTargets, uint32(0));
 
-    // The next tick finds fewer and overwrites the count
-    targets.pop_back();
-    targets.pop_back();
+    // The next tick finds nobody in sight but the dead and the empty entry: the count is overwritten with 0
     targets.pop_back();
     SelectTargetsContext second(shaman, heal, EFFECT_INDEX_0, 87, targets, maxTargets);
     CHECK(registry.Dispatch<SelectTargetsHook>(HEALING_RAIN_HEAL, second).IsContinue());
-    CHECK_EQ(AuraHandle(holder).ScriptWord(EFFECT_INDEX_1), 6);
+    CHECK_EQ(AuraHandle(holder).ScriptWord(EFFECT_INDEX_1), 0);
 
     // Another effect's list is none of the row's: the word stays
-    targets.pop_back();
+    AuraHandle(holder).ScriptWord(EFFECT_INDEX_1) = 5;
     SelectTargetsContext other(shaman, heal, EFFECT_INDEX_1, 87, targets, maxTargets);
     CHECK(registry.Dispatch<SelectTargetsHook>(HEALING_RAIN_HEAL, other).IsContinue());
-    CHECK_EQ(AuraHandle(holder).ScriptWord(EFFECT_INDEX_1), 6);
+    CHECK_EQ(AuraHandle(holder).ScriptWord(EFFECT_INDEX_1), 5);
 }
 
 TEST(ShamanHealingRain_TheCountRowAndTheDoneRowLeaveACasterWithNoHolderAlone)
@@ -157,7 +157,7 @@ TEST(ShamanHealingRain_TheCountRowAndTheDoneRowLeaveACasterWithNoHolderAlone)
     BareCreature ally;
     ally.Be(50249, 9);
     std::list<Unit*> targets;
-    targets.push_back(&ally);
+    targets.push_back(&shaman);
     uint32 maxTargets = 0;
     // No 73920 holder: the count row writes nothing and keeps the list
     SelectTargetsContext select(shaman, heal, EFFECT_INDEX_0, 87, targets, maxTargets);
@@ -171,20 +171,41 @@ TEST(ShamanHealingRain_TheCountRowAndTheDoneRowLeaveACasterWithNoHolderAlone)
     CHECK(done == 1.25f);
 }
 
-TEST(ShamanHealingRain_TheDoneRowReadsTheHoldersWordAndNeverWritesIt)
+TEST(ShamanHealingRain_TheHolderShareReadsTheCastersOwnHoldersWordAndNeverWritesIt)
 {
-    // The cap is 73920 effect 0's value in the spell store: with the store empty (as it is here) the cap is 0 and
-    // nothing is split whatever the count, with it loaded seven or more allies are cut to 6 / n; either way the row
-    // leaves the word as it found it. The split itself is HealingRainShare's, proven above, and scenario 1662 records
-    // seven allies at 6 / 7 of the whole in play.
+    // The count in the holder's effect 1 word against the cap: 12 allies past a cap of 6 take a half, 6 take the whole,
+    // a word of 0 is a count of 1; a holder another caster cast is not his.
+    BareCreature shaman;
+    HolderStorage holderStorage;
+    SpellAuraHolder& holder = EmptyHolder(holderStorage);
+    shaman.HoldAura(HEALING_RAIN, holder);
+    AuraHandle(holder).ScriptWord(EFFECT_INDEX_1) = 12;
+    CHECK(Shaman::HealingRainHolderShare(shaman, 6) == 0.5f);
+    AuraHandle(holder).ScriptWord(EFFECT_INDEX_1) = 6;
+    CHECK(Shaman::HealingRainHolderShare(shaman, 6) == 1.0f);
+    AuraHandle(holder).ScriptWord(EFFECT_INDEX_1) = 0;
+    CHECK(Shaman::HealingRainHolderShare(shaman, 6) == 1.0f);
+    AuraHandle(holder).ScriptWord(EFFECT_INDEX_1) = 12;
+    CHECK(Shaman::HealingRainHolderShare(shaman, 0) == 1.0f);
+    CHECK_EQ(AuraHandle(holder).ScriptWord(EFFECT_INDEX_1), 12);
+
+    // A caster whose guid is not the holder's caster finds no holder: the count is 1
+    BareCreature other;
+    other.Be(50249, 13);
+    other.HoldAura(HEALING_RAIN, holder);
+    CHECK(Shaman::HealingRainHolderShare(other, 6) == 1.0f);
+}
+
+TEST(ShamanHealingRain_TheDoneRowSplitsWhenTheDataHoldsTheCap)
+{
+    // The cap is 73920 effect 0's value in the spell store: with the store empty (as here) the cap is 0 and nothing is
+    // split whatever the count; with it loaded 12 allies are cut to a half. The row's multiplier is that, exactly.
     SpellHandlerRegistry registry;
     Shaman::RegisterHealingRain(registry);
     SpellRowStorage storage;
     SpellEntry const& heal = SpellRow(storage, HEALING_RAIN_HEAL);
     BareCreature shaman;
-    shaman.Be(50249, 11);
     BareCreature ally;
-    ally.Be(50249, 12);
     HolderStorage holderStorage;
     SpellAuraHolder& holder = EmptyHolder(holderStorage);
     shaman.HoldAura(HEALING_RAIN, holder);
@@ -192,7 +213,9 @@ TEST(ShamanHealingRain_TheDoneRowReadsTheHoldersWordAndNeverWritesIt)
     float done = 1.0f;
     DamageDoneContext ctx(shaman, ally, heal, HEAL, done);
     CHECK(registry.Dispatch<DamageDoneHook>(HEALING_RAIN_HEAL, ctx).IsContinue());
-    CHECK(done == 1.0f || done == 0.5f);
+    SpellEntry const* rain = sSpellStore.LookupEntry(HEALING_RAIN);
+    int32 const cap = rain ? rain->CalculateSimpleValue(EFFECT_INDEX_0) : 0;
+    CHECK(done == (cap > 0 ? 0.5f : 1.0f));
     CHECK_EQ(AuraHandle(holder).ScriptWord(EFFECT_INDEX_1), 12);
 }
 

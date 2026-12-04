@@ -79,24 +79,36 @@ namespace
         return rain ? rain->CalculateSimpleValue(EFFECT_INDEX_0) : 0;
     }
 
-    /// 73921 effect 0's targets, after the engine's fill: the living units it kept are counted and the count goes to
-    /// the shaman's 73920 holder, effect 1's script word, for the done row of each heal this cast makes. The list is the
-    /// engine's. A shaman with no 73920 holder (a heal cast alone) writes nothing.
+    /// 73921 effect 0's targets: the units the engine will heal are counted and the count goes to the shaman's own
+    /// 73920 holder, effect 1's script word, for the done row of each heal this cast makes. The hook runs before
+    /// Spell::FillTargetMap drops the units Spell::CheckTarget refuses, so the count applies the same line-of-sight test
+    /// CheckTarget applies to this spell (SpellCheckTarget.cpp: unless the spell ignores line of sight, a target other
+    /// than the caster must pass HasLineOfSight(target, caster), the caster being the casting object here). The dead, a
+    /// null entry and the shaman's totems are not counted (a totem is no ally of the rule: Chain Heal's jump skips it
+    /// too); pets and the shaman himself are. The engine still heals a totem that stands in the area, unchanged. The
+    /// list is the engine's. A shaman with no 73920 holder of his own (a heal cast alone) writes nothing.
     SpellHandlerOutcome<void> HealingRainTargets(SelectTargetsContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
         {
             return SpellHandlerOutcome<void>::Continue();
         }
+        bool const ignoresSight = ctx.spell.HasAttribute(SPELL_ATTR_EX2_IGNORE_LOS);
         int32 allies = 0;
         for (std::list<Unit*>::const_iterator i = ctx.targets.begin(); i != ctx.targets.end(); ++i)
         {
-            if (*i && (*i)->IsAlive())
+            Unit* unit = *i;
+            if (!unit || !unit->IsAlive() || unit->IsTotem())
             {
-                ++allies;
+                continue;
             }
+            if (unit != &ctx.caster && !ignoresSight && !HasLineOfSight(*unit, ctx.caster))
+            {
+                continue;
+            }
+            ++allies;
         }
-        if (SpellAuraHolder* holder = ctx.caster.GetSpellAuraHolder(HEALING_RAIN))
+        if (SpellAuraHolder* holder = ctx.caster.GetSpellAuraHolder(HEALING_RAIN, ctx.caster.GetObjectGuid()))
         {
             AuraHandle(*holder).ScriptWord(EFFECT_INDEX_1) = allies;
         }
@@ -108,16 +120,7 @@ namespace
     /// done amount, so the target's taken effects and the crit follow the split.
     SpellHandlerOutcome<void> HealingRainDone(DamageDoneContext& ctx)
     {
-        int32 allies = 1;
-        if (SpellAuraHolder* holder = ctx.caster.GetSpellAuraHolder(HEALING_RAIN))
-        {
-            int32 const written = AuraHandle(*holder).ScriptWord(EFFECT_INDEX_1);
-            if (written > 0)
-            {
-                allies = written;
-            }
-        }
-        ctx.doneTotalMod *= Shaman::HealingRainShare(uint32(allies), HealingRainCap());
+        ctx.doneTotalMod *= Shaman::HealingRainHolderShare(ctx.caster, HealingRainCap());
         return SpellHandlerOutcome<void>::Continue();
     }
 }
@@ -129,6 +132,20 @@ uint32 Shaman::RegisterHealingRain(SpellHandlerRegistry& registry)
     rows += RegisterScript<SelectTargetsHook>(registry, HEALING_RAIN_HEAL, &HealingRainTargets) ? 1 : 0;
     rows += RegisterScript<DamageDoneHook>(registry, HEALING_RAIN_HEAL, &HealingRainDone) ? 1 : 0;
     return rows;
+}
+
+float Shaman::HealingRainHolderShare(Unit& caster, int32 cap)
+{
+    int32 allies = 1;
+    if (SpellAuraHolder* holder = caster.GetSpellAuraHolder(HEALING_RAIN, caster.GetObjectGuid()))
+    {
+        int32 const written = AuraHandle(*holder).ScriptWord(EFFECT_INDEX_1);
+        if (written > 0)
+        {
+            allies = written;
+        }
+    }
+    return HealingRainShare(uint32(allies), cap);
 }
 
 float Shaman::HealingRainShare(uint32 allies, int32 cap)
