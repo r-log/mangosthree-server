@@ -62,8 +62,9 @@ namespace Harness
 
         /**
          * S1713 `shaman-frozen-power-root`: the Enhancement stage (a level 85 dwarf shaman at 3000 spell power, Focused Strikes
-         * learnt, the stage's holders printed), Precision (13843) put on him before each shock so that none misses, and two
-         * Camels: the first 20 yards ahead of him, the second 5 yards ahead. Frozen Power rank 2 (63374) is put on him by
+         * learnt, the stage's holders printed), Frost Shock (8056) learnt as the stage learns its spells, Precision (13843)
+         * put on him before each shock so that none misses, and two Camels: the first 20 yards ahead of him, the second 5
+         * yards ahead. Frozen Power rank 2 (63374) is put on him by
          * call. Steps (each a Frost Shock (8056) at a Camel, the shock's category cooldown taken off him by call first, read
          * 0.5 s after it for Freeze (63685) on the Camel, which is taken off again at the read):
          *  1-5. five shocks at the far Camel (20 yards), rank 2;
@@ -89,6 +90,7 @@ namespace Harness
             uint32 CastReadMs() const override { return kReadMs; }
             std::vector<std::pair<float, float> > ExtraTargets() const override { return { { -15.0f, 0.0f } }; }
             float TargetDistance() const override { return kFarYards; }
+            std::vector<uint32> Spells() const override { return { kFrostShock }; }
 
             std::vector<Step> Steps() const override
             {
