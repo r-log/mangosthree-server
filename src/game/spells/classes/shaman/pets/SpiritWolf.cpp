@@ -54,7 +54,8 @@ namespace
         protected:
             /// At its first update: the wolf's attack power raised by its owner's share (the glyph's effect 0 amount, read
             /// from his holder, on top of the base share), its other numbers as the guardian rule made them; the three spells
-            /// of its bar learnt (each learning sends the owner the bar again) and Spirit Hunt cast at itself.
+            /// of its bar learnt with no learning notice (each learning sends the owner the bar again) and Spirit Hunt cast
+            /// at itself.
             void TakeSnapshot(Unit& owner, Pet& wolf) override
             {
                 int32 glyphShare = 0;
@@ -74,9 +75,9 @@ namespace
                                                                     Shaman::SPIRIT_WOLF_ATTACK_POWER_SHARE, glyphShare);
                 Apply(wolf, numbers);
 
-                wolf.learnSpell(Shaman::SPIRIT_WOLF_BASH);
-                wolf.learnSpell(Shaman::SPIRIT_WOLF_TWIN_HOWL);
-                wolf.learnSpell(Shaman::SPIRIT_WALK_SPELL);
+                wolf.learnSpell(Shaman::SPIRIT_WOLF_BASH, false);
+                wolf.learnSpell(Shaman::SPIRIT_WOLF_TWIN_HOWL, false);
+                wolf.learnSpell(Shaman::SPIRIT_WALK_SPELL, false);
                 wolf.CastSpell(&wolf, Shaman::SPIRIT_HUNT_AURA, true);
             }
 

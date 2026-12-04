@@ -405,7 +405,7 @@ void Pet::Unsummon(PetSaveMode mode, Unit* owner /*= NULL*/)
         // a commanded guardian's bar goes with it: the owner is sent the next commanded guardian's bar, or its removal
         if (m_commanded && p_owner)
         {
-            p_owner->PetSpellInitialize();
+            p_owner->PetSpellInitialize(true);
         }
     }
 

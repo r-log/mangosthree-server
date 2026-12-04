@@ -47,15 +47,24 @@
 /**
  * @brief Sends the controlled pet's spell bar and cooldown state to the client.
  *
- * With no pet, the bar sent is that of the first guardian the player commands (Feral Spirit's wolves: Pet::IsCommanded),
- * and the player's pet bar is removed when he commands none, so a bar never outlives its guardians.
+ * With no pet, the bar sent is that of the first guardian the player commands (Feral Spirit's wolves: Pet::IsCommanded);
+ * when he commands none, the bar is removed only for `clearWhenNone` (a commanded guardian's Unsummon), so a bar never
+ * outlives its guardians and a new pet's learns before Player::SetPet send nothing. While he holds a charm or a vehicle
+ * seat the client's bar is that unit's (its end sends its removal): nothing is sent over it.
+ *
+ * @param clearWhenNone Whether the bar is removed when he has no pet and commands no guardian.
  */
-void Player::PetSpellInitialize()
+void Player::PetSpellInitialize(bool clearWhenNone)
 {
     Pet* pet = GetPet();
 
     if (!pet)
     {
+        if (!GetCharmGuid().IsEmpty())
+        {
+            return;
+        }
+
         Map* map = GetMap();
         Pet* commanded = NULL;
         CallForAllControlledUnits([map, &commanded](Unit* guardian)
@@ -69,7 +78,10 @@ void Player::PetSpellInitialize()
 
         if (!commanded)
         {
-            RemovePetActionBar();
+            if (clearWhenNone)
+            {
+                RemovePetActionBar();
+            }
             return;
         }
         pet = commanded;
