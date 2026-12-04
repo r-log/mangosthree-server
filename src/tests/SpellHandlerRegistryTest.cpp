@@ -6856,21 +6856,21 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 36, 11, 5, 26 and 9 labels at the five dummy proc sites, 2, 16 and 19 at the haste and two proc-trigger
-    // sites, and no default: 124 rows and 124 keys, none twice. The shaman site's Windfury Weapon label (33757) is a
+    // 36, 11, 5, 26 and 7 labels at the five dummy proc sites, 2, 16 and 18 at the haste and two proc-trigger
+    // sites, and no default: 121 rows and 121 keys, none twice. The shaman site's Windfury Weapon label (33757) is a
     // hook row of the shaman's files. The mage's two sites are gone (Blessing of Ancient
     // Kings and Focus Magic are hook rows), and so is the priest's (its six labels are hook rows). The warlock's site is gone: its nine labels were Nightfall's three, Soul Leech's three
     // (dead: aura 231 never reaches a dummy handler; 30296 is absent from the client's data) and the three item set
     // bonuses, which the warlock files hold.
-    std::size_t const perSite[] = { 36, 11, 5, 26, 9, 2, 16, 19 };
+    std::size_t const perSite[] = { 36, 11, 5, 26, 7, 2, 16, 18 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key,
                                 DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
                                 DummyAuraProcPaladinSite::Key, DummyAuraProcShamanSite::Key,
                                 HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(124));
-    CHECK_EQ(registry.Count(), std::size_t(124));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(121));
+    CHECK_EQ(registry.Count(), std::size_t(121));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < 8; ++k)
     {
@@ -6878,8 +6878,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(124));
-    CHECK_EQ(registry.Count(), std::size_t(124));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(121));
+    CHECK_EQ(registry.Count(), std::size_t(121));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
