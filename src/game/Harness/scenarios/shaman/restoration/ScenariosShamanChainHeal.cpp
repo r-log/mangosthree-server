@@ -357,6 +357,10 @@ namespace Harness
          * above its band by 0.3 x 3500 less the spread, and a chain that does not take Riptide's percent on its jumps or on
          * the whole amount lies outside its band.
          *
+         * The glyph's own cut is judged against the percents the engine composes for Chain Heal's done amount (SpellModMgr::ApplySpellMod
+         * over his modifiers, read in each act): the glyph lowers that percent and A's highest heal follows the ratio of the two. The
+         * record follows the engine's composition of the percents, not a rule of its own.
+         *
          * `chainHealAmounts`: `jumps=<a>,glyph=<a>,crit=<a>,riptide=<a>/<gone|here>,other=<a>/<kept|gone>`, where <a> is `ok`
          * when the cast's four heals all landed and all lie in their bands, `off` when all four landed and one does not, and
          * `short<n>` when only n landed (a jump that did not land is a staging fault, not a wrong amount: with 8 yards
@@ -524,11 +528,16 @@ namespace Harness
                 std::string const other = Judge(st, kOtherStep, plain, 1.0f, false, "other", detail);
                 bool const gone = Kept(st, kOnRiptideStep, "goneA") == 1;
                 bool const kept = Kept(st, kOtherStep, "keptB") == 1;
-                // the glyph's own cut: the highest of A's band with the glyph is 0.9 of the highest without it
+                // the glyph's own cut, against the engine's composed percents read in each act: the glyph's -10 is in his sums
+                // (the percent falls) and A's highest heal falls by the same ratio
                 int64 const hiPlain = Kept(st, kPlainStep, "hi0");
                 int64 const hiGlyph = Kept(st, kGlyphStep, "hi0");
-                bool const cut = hiPlain > 0 && std::llabs(hiGlyph - hiPlain * 9 / 10) <= Slack(hiPlain);
-                detail += std::string("; the glyph cuts A's band to 0.9 of the plain one: ") + (cut ? "yes" : "no");
+                int64 const pctPlain = Kept(st, kPlainStep, "pct");
+                int64 const pctGlyph = Kept(st, kGlyphStep, "pct");
+                bool const cut = hiPlain > 0 && pctPlain > 0 && pctGlyph > 0 && pctGlyph < pctPlain &&
+                                 std::llabs(hiGlyph - hiPlain * pctGlyph / pctPlain) <= Slack(hiPlain);
+                detail += "; the glyph lowers his done percent of Chain Heal from " + std::to_string(pctPlain) + " to " + std::to_string(pctGlyph) +
+                          " and A's highest heal by that ratio: " + (cut ? "yes" : "no");
                 bool const ok = jumps == "ok" && glyph == "ok" && crit == "ok" && riptide == "ok" && other == "ok" && gone && kept && cut;
                 std::string const line = "jumps=" + jumps + ",glyph=" + glyph + ",crit=" + crit + ",riptide=" + riptide + "/" + (gone ? "gone" : "here") +
                                          ",other=" + other + "/" + (kept ? "kept" : "gone");
@@ -604,6 +613,7 @@ namespace Harness
                 {
                     return;
                 }
+                reads["pct"] = ModifiedPercent(p, spell, SPELLMOD_DAMAGE);
                 SpellEntry const* info = sSpellStore.LookupEntry(spell);
                 SpellEffectEntry const* effect = info ? info->GetSpellEffect(EFFECT_INDEX_0) : NULL;
                 for (uint32 i = 0; i < kFriends; ++i)
