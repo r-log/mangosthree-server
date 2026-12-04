@@ -2660,6 +2660,7 @@ int32 Unit::CalculateSpellDamage(Unit const* target, SpellEntry const* spellProt
     int32 basePoints = 0;
     uint32 spellLevel = 0;
     float comboDamage = 0.0f;
+    float scaledFraction = 0.0f;                // what the integer base of a scaled effect drops (758.4 keeps .4)
 
     SpellScalingEntry const* scalingEntry = spellProto->GetSpellScaling();
     GtSpellScalingEntry const* gtScalingEntry = NULL;
@@ -2695,7 +2696,9 @@ int32 Unit::CalculateSpellDamage(Unit const* target, SpellEntry const* spellProt
             Scale *= (1.0f - scalingEntry->NerfFactor) * (level - 1) / (scalingEntry->NerfMaxLevel - 1) + scalingEntry->NerfFactor;
         }
 
-        basePoints = int32(scalingEntry->Coefficient[effect_index] * Scale);
+        float const scaledBase = scalingEntry->Coefficient[effect_index] * Scale;
+        basePoints = int32(scaledBase);
+        scaledFraction = scaledBase - float(basePoints);
         int32 randomPoints = int32(scalingEntry->Coefficient[effect_index] * Scale * scalingEntry->Variance[effect_index]);
         basePoints += irand(-randomPoints, randomPoints) / 2;
         comboDamage = uint32(scalingEntry->ComboPointsCoefficient[effect_index] * Scale);
@@ -2741,7 +2744,7 @@ int32 Unit::CalculateSpellDamage(Unit const* target, SpellEntry const* spellProt
         value += (int32)(comboDamage * comboPoints);
     }
 
-    exact = float(value);
+    exact = float(value) + scaledFraction;
 
     if (SpellModMgr* modOwner = GetSpellMods())
     {

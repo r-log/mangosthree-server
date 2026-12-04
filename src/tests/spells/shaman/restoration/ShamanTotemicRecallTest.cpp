@@ -121,7 +121,7 @@ TEST(ShamanTotemicRecall_ATotemKeepsTheCostOfItsSummon)
     CHECK_EQ(paid.SummonCost(), uint32(0));
 }
 
-TEST(ShamanTotemicRecall_TheRefundIsTheShareOfWhatTheTotemCostTruncatedAndNothingForNoCost)
+TEST(ShamanTotemicRecall_TheRefundIsTheShareOfWhatTheTotemCostRoundedToTheNearestPointAndNothingForNoCost)
 {
     struct Vector
     {
@@ -131,9 +131,12 @@ TEST(ShamanTotemicRecall_TheRefundIsTheShareOfWhatTheTotemCostTruncatedAndNothin
     };
     Vector const vectors[] =
     {
-        // 25 and, with Glyph of Totemic Recall, 75 percent; the division truncates.
-        { 2577, 25, 644 }, { 2577, 75, 1932 }, { 1803, 25, 450 }, { 1803, 75, 1352 }, { 937, 25, 234 }, { 937, 75, 702 },
-        { 4, 25, 1 }, { 3, 25, 0 },
+        // 25 and, with Glyph of Totemic Recall, 75 percent; the division rounds to the nearest point, a half up.
+        { 2577, 25, 644 }, { 2577, 75, 1933 }, { 1803, 25, 451 }, { 1803, 75, 1352 }, { 937, 25, 234 }, { 937, 75, 703 },
+        // The retail log's Mana Spring: 163.75 is 164 (it was 163 when the division truncated); 1640 gives 410 exactly.
+        { 655, 25, 164 }, { 1640, 25, 410 }, { 655, 75, 491 },
+        // A half rounds up, a quarter down.
+        { 2, 25, 1 }, { 4, 25, 1 }, { 1, 25, 0 }, { 3, 25, 1 },
         // A totem that cost nothing (a triggered summon) refunds nothing, at either share.
         { 0, 25, 0 }, { 0, 75, 0 },
         // No share, or less, refunds nothing.

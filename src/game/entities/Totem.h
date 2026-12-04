@@ -59,10 +59,11 @@ class Totem : public Creature
         uint32 SummonCost() const { return m_summonCost; }
         void SetSummonCost(uint32 cost) { m_summonCost = cost; }
         /// The mana Totemic Recall gives back for a totem whose summon cost `summonCost`: `sharePercent` percent of it,
-        /// the division truncated; 0 for a share of 0 or less.
+        /// the division rounded to the nearest point (half up: 163.75 gives 164, as the retail log's Mana Spring does);
+        /// 0 for a share of 0 or less.
         static uint32 RecallRefund(uint32 summonCost, int32 sharePercent)
         {
-            return sharePercent > 0 ? uint32(uint64(summonCost) * uint64(sharePercent) / 100) : 0;
+            return sharePercent > 0 ? uint32((uint64(summonCost) * uint64(sharePercent) + 50) / 100) : 0;
         }
         /// Whether Call of the Elements pays for a totem of mana cost `cost` out of the `mana` the caster holds: he holds at
         /// least the cost. A totem that costs nothing is always paid for.
