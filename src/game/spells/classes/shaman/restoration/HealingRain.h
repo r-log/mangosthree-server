@@ -61,6 +61,10 @@ namespace Shaman
     /// The share of a Healing Rain tick each ally takes when `allies` units are healed and `cap` is the most healed in
     /// full: 1 for `allies` up to `cap` (and for a `cap` of 0 or less, which splits nothing), `cap` / `allies` above it.
     float HealingRainShare(uint32 allies, int32 cap);
+
+    /// The share for the count in `caster`'s own 73920 holder, effect 1's script word (a count of 1 with no holder or no count
+    /// written), against `cap`.
+    float HealingRainHolderShare(Unit& caster, int32 cap);
 }
 
 #endif
