@@ -2827,6 +2827,15 @@ TEST(SpellScriptHooks_AnAfterHitContextCastsKeepingCooldownsFromACreatureAsItsCa
     CHECK(!afterHit.OnCooldown(94299));
 }
 
+TEST(SpellScriptHooks_AUnitWithNoAuraIsHeldByNoControlDamageMayBreak)
+{
+    // The query reads the unit's control auras and asks Spells::BreaksOnDamage of each one's spell; a unit with none
+    // is held by no control, as it is for the narrower HeldByControlDamageBreaks.
+    BareCreature camel;
+    CHECK(!Spells::HeldByControlDamageMayBreak(camel));
+    CHECK(!Spells::HeldByControlDamageBreaks(camel));
+}
+
 TEST(SpellScriptHooks_AnAfterHitContextReadsNoCooldownAndStartsNoneForACasterThatIsNotAPlayer)
 {
     BareCreature caster;

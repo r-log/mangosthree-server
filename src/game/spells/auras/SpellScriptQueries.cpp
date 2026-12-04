@@ -360,6 +360,24 @@ bool Spells::HeldByControlDamageBreaks(Unit const& unit)
     return false;
 }
 
+bool Spells::HeldByControlDamageMayBreak(Unit const& unit)
+{
+    for (AuraType const type : { SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_FEAR, SPELL_AURA_MOD_CHARM, SPELL_AURA_MOD_CONFUSE,
+                                 SPELL_AURA_MOD_POSSESS, SPELL_AURA_MOD_ROOT })
+    {
+        Unit::AuraList const& auras = unit.GetAurasByType(type);
+        for (Unit::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
+        {
+            SpellAuraHolder const* holder = (*i)->GetHolder();
+            if (holder && !holder->IsPositive() && BreaksOnDamage(*(*i)->GetSpellProto()))
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 Unit& Spells::CastEndProcOwner(Unit& caster, Unit* originalCaster)
 {
     ObjectGuid const& owner = caster.GetOwnerGuid();
