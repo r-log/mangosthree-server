@@ -97,7 +97,6 @@ namespace
         76669,  // Illuminated Healing (Holy Paladin)
         76672,  // Hand of Light (Retribution Paladin)
         76838,  // Strikes of Opportunity (Arms Warrior; its dummy-aura case is under SPELLFAMILY_ROGUE, the DBC's family)
-        77222,  // Elemental Overload (Elemental Shaman)
     };
 
     /// Soulstone Resurrection's aura, and the resurrection it grants.

@@ -589,7 +589,8 @@ struct AuraRemoveContext
     /// `from` casts `spellId` at `to`, triggered, as its own cast with the aura's caster as the original caster: with
     /// no triggering spell or aura. The spell picks its targets as a cast of `from` does (a spell that takes the units
     /// friendly to its caster takes `from`'s friends), and the auras and hits it puts on are the aura's caster's.
-    void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId);
+    /// `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
+    void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints = NULL);
     /// Fills `out`, cleared first, with the units an area spell of the aura's caster that strikes enemies takes within
     /// `radius` yards of `center`, as AfterHitContext::EnemiesAround does for the caster of a hit: alive and
     /// attackable, no totem, in the caster's phase, not friendly to a player-controlled caster (hostile to any other),

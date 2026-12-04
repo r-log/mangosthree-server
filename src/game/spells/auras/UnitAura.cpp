@@ -1225,43 +1225,6 @@ void Unit::RemoveAuraHolderDueToSpellByDispel(uint32 spellId, uint32 stackAmount
             }
         }
     }
-    // Flame Shock
-    else if (classOptions && classOptions->SpellClassSet == SPELLFAMILY_SHAMAN && (classOptions->SpellClassMask & UI64LIT(0x10000000)))
-    {
-        Unit* caster = NULL;
-        uint32 triggeredSpell = 0;
-
-        if (Aura* dotAura = GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_SHAMAN, UI64LIT(0x10000000), 0x00000000, casterGuid))
-        {
-            caster = dotAura->GetCaster();
-        }
-
-        if (caster && !caster->IsDead())
-        {
-            Unit::AuraList const& auras = caster->GetAurasByType(SPELL_AURA_DUMMY);
-            for (Unit::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
-            {
-                uint32 haste = GetLavaFlowsHasteSpell((*i)->GetId());
-                if (!haste)
-                {
-                    continue;
-                }
-                triggeredSpell = haste;
-                break;
-            }
-        }
-
-        // Remove spell auras from stack
-        RemoveAuraHolderFromStack(spellId, stackAmount, casterGuid, AURA_REMOVE_BY_DISPEL);
-
-        // Haste
-        if (triggeredSpell)
-        {
-            caster->CastSpell(caster, triggeredSpell, true);
-        }
-        return;
-    }
-
     RemoveAuraHolderFromStack(spellId, stackAmount, casterGuid, AURA_REMOVE_BY_DISPEL);
 }
 
