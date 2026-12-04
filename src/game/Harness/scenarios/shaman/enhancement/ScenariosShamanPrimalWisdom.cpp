@@ -25,6 +25,7 @@
 
 #include "scenarios/shaman/ShamanScenarioHelpers.h"
 
+#include <algorithm>
 #include <map>
 #include <string>
 #include <vector>
@@ -66,28 +67,31 @@ namespace Harness
 
         /**
          * S1704 `shaman-primal-wisdom`: the Enhancement stage (a level 85 dwarf shaman who knows Primal Wisdom, 51522; the
-         * crit aura at -100), a Worn Mace in each hand, Precision (13843), and a Camel 3 yards ahead. Each step is one use
-         * of an ability at the Camel: a triggered cast with the strikes' cooldowns taken off him by call, his mana set to
-         * half (so that no restore is held back by a full bar) and the Camel's health set to its maximum first, or one white
-         * swing (Unit::AttackerStateUpdate); what it did is read in the step's windows (the damage logs of the hits that
-         * landed and the energizes of 63375, the talent's trigger). Steps (1.5 s):
+         * crit aura at -100), the outfit's Worn Mace (36) in the main hand and a Mace (852) in the off hand, Precision
+         * (13843), and a Camel 3 yards ahead. Each step is one use of an ability at the Camel: a triggered cast with the
+         * strikes' cooldowns taken off him by call, his mana set to half (so that no restore is held back by a full bar) and
+         * the Camel's health set to its maximum first, or one white swing (Unit::AttackerStateUpdate); what it did is read in
+         * the step's windows (the damage logs of the hits that landed and the energizes of 63375, the talent's trigger).
+         * Steps (1.5 s):
          *  1. the staging;
          *  2-21. twenty Stormstrikes (17364);
          *  22-41. twenty Lava Lashes (60103);
          *  42-61. twenty Primal Strikes (73899);
-         *  62-81. twenty white swings.
+         *  62-81. twenty casts of Stormstrike's main-hand hit alone (32175);
+         *  82-101. twenty casts of its off-hand hit alone (32176);
+         *  102-121. twenty white swings.
          *
          * `primalWisdom`: `primalWisdom=storm=<energizes>/<landed hits of 32175 and 32176>,lash=<energizes>,strike=<energizes>,
-         * swings=<energizes>`. The client's rule: each melee attack of his has the talent's 40 percent to restore 5 percent
-         * of his base mana, a Stormstrike's two hits, a Lava Lash and a Primal Strike each as a white swing does. The rolls
-         * are the seeded RNG's: the counts are printed, and judged as `n >= 1` over the casts (the chance of none over about
-         * forty landed hits is under 0.0001 percent, over twenty Lava Lashes or Primal Strikes about 0.004 percent), never
-         * one roll. OK when `storm`, `lash` and `strike` are each at least 1, no energize is above its landed hits (a
-         * Stormstrike energizes at most once for each of its two hits that landed, a Lava Lash and a Primal Strike at most
-         * once each), and every energize is 5 percent of his base mana (63375's 5 through the engine's base-mana rule), to
-         * within 1. The master's mask names Stormstrike's own cast alone and no Lava Lash or Primal Strike: BUG at
-         * `lash=0,strike=0` (its `storm` is the rolls of Stormstrike's own cast, not zero by the code's reading, and not
-         * judged).
+         * main=<energizes>/<landed>,off=<energizes>/<landed>,swings=<energizes>`. The client's rule: each melee attack of his
+         * has the talent's 40 percent to restore 5 percent of his base mana, a Stormstrike's two hits, a Lava Lash and a
+         * Primal Strike each as a white swing does. The rolls are the seeded RNG's: the counts are printed, and judged as
+         * `n >= 1` over the casts (the chance of none over about forty landed hits is under 0.0001 percent, over twenty Lava
+         * Lashes, Primal Strikes or hits alone about 0.004 percent), never one roll. OK when `lash`, `strike`, `main` and
+         * `off` are each at least 1, no energize is above its landed hits (a Stormstrike energizes at most once for each of
+         * its two hits that landed, never three times in a step: a third roll could only be Stormstrike's own cast; the
+         * others at most once each), and every energize is 5 percent of his base mana (63375's 5 through the engine's
+         * base-mana rule), to within 1. The master's mask (`[0, 0x10, 0]`) fits Stormstrike's own cast alone: its `storm`
+         * is about four in ten casts (printed, not judged), and it reads BUG at `lash=0,strike=0,main=0/20,off=0/20`.
          */
         class ShamanPrimalWisdom : public EnhancementProofScenario
         {
@@ -164,25 +168,33 @@ namespace Harness
                 int64 const each = Kept(st, kStageStep, "base") * kEnergizePercent / 100;
                 Tally const storm = TallyOf(st, kStormFirst, kLashFirst - 1, each);
                 Tally const lash = TallyOf(st, kLashFirst, kStrikeFirst - 1, each);
-                Tally const strike = TallyOf(st, kStrikeFirst, kSwingFirst - 1, each);
+                Tally const strike = TallyOf(st, kStrikeFirst, kMainFirst - 1, each);
+                Tally const main = TallyOf(st, kMainFirst, kOffFirst - 1, each);
+                Tally const off = TallyOf(st, kOffFirst, kSwingFirst - 1, each);
                 Tally const swings = TallyOf(st, kSwingFirst, kSteps - 1, each);
-                // A Stormstrike's two hits land together, so its steps count both hits; the others one hit each.
+                // A Stormstrike's two hits land together, so its steps count both hits; the others one hit each. No
+                // Stormstrike step energizes three times: a third roll could only be Stormstrike's own cast.
                 uint32 hits = 0;
+                uint32 mostInAStep = 0;
                 for (uint32 k = kStormFirst; k < kLashFirst; ++k)
                 {
                     hits += uint32(HitLogsOf(k, kStormstrikeMainHit).size() + HitLogsOf(k, kStormstrikeOffHit).size());
+                    mostInAStep = std::max(mostInAStep, TallyOf(st, k, k, each).energizes);
                 }
-                bool const counted = storm.energizes >= 1 && lash.energizes >= 1 && strike.energizes >= 1 && storm.energizes <= hits &&
-                                     lash.energizes <= lash.landed && strike.energizes <= strike.landed;
-                bool const ok = staged && counted && storm.amountsOk && lash.amountsOk && strike.amountsOk && swings.amountsOk;
+                bool const counted = lash.energizes >= 1 && strike.energizes >= 1 && main.energizes >= 1 && off.energizes >= 1 &&
+                                     storm.energizes <= hits && mostInAStep <= 2 && lash.energizes <= lash.landed &&
+                                     strike.energizes <= strike.landed && main.energizes <= main.landed && off.energizes <= off.landed;
+                bool const amountsOk = storm.amountsOk && lash.amountsOk && strike.amountsOk && main.amountsOk && off.amountsOk && swings.amountsOk;
+                bool const ok = staged && counted && amountsOk;
                 std::string const value = "storm=" + U(storm.energizes) + "/" + U(hits) + ",lash=" + U(lash.energizes) + ",strike=" + U(strike.energizes) +
+                                          ",main=" + U(main.energizes) + "/" + U(main.landed) + ",off=" + U(off.energizes) + "/" + U(off.landed) +
                                           ",swings=" + U(swings.energizes);
                 std::string const detail =
                     "a Stormstrike's main-hand and off-hand hits, a Lava Lash and a Primal Strike each roll Primal Wisdom's 40 percent as a white swing does: "
-                    "at least one energize of each over the casts, none above its landed hits (Lava Lash " + U(lash.landed) + " landed, Primal Strike " +
-                    U(strike.landed) + "), each " + std::to_string(each) + " (5 percent of his base mana " + std::to_string(Kept(st, kStageStep, "base")) +
-                    ") to within " + std::to_string(kSlack) + ": " + (storm.amountsOk && lash.amountsOk && strike.amountsOk && swings.amountsOk ? "yes" : "no") +
-                    "; the staging held: " + (staged ? "yes" : "no");
+                    "at least one energize of Lava Lash, Primal Strike and each hit alone over the casts, none above its landed hits (Lava Lash " +
+                    U(lash.landed) + " landed, Primal Strike " + U(strike.landed) + "), at most two in a Stormstrike step (" + U(mostInAStep) + "), each " +
+                    std::to_string(each) + " (5 percent of his base mana " + std::to_string(Kept(st, kStageStep, "base")) + ") to within " +
+                    std::to_string(kSlack) + ": " + (amountsOk ? "yes" : "no") + "; the staging held: " + (staged ? "yes" : "no");
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -218,16 +230,18 @@ namespace Harness
                 return tally;
             }
 
-            /// The spell step k uses: Stormstrike in the first phase, Lava Lash in the second, Primal Strike in the third.
+            /// The spell step k uses: Stormstrike, Lava Lash, Primal Strike, then Stormstrike's main-hand and off-hand hits alone.
             static uint32 SpellOf(uint32 k)
             {
-                return k < kLashFirst ? kStormstrike : k < kStrikeFirst ? kLavaLash : kPrimalStrike;
+                return k < kLashFirst ? kStormstrike : k < kStrikeFirst ? kLavaLash : k < kMainFirst ? kPrimalStrike :
+                       k < kOffFirst ? kStormstrikeMainHit : kStormstrikeOffHit;
             }
 
-            /// The hit whose landing a step counts: Stormstrike's main-hand hit, Lava Lash, Primal Strike; 0 (no hit) for a swing.
+            /// The hit whose landing a step counts: Stormstrike's main-hand hit, Lava Lash, Primal Strike, each hit alone; 0 (no
+            /// hit) for a swing.
             static uint32 HitSpellOf(uint32 k)
             {
-                return k < kLashFirst ? kStormstrikeMainHit : k < kStrikeFirst ? kLavaLash : k < kSwingFirst ? kPrimalStrike : 0;
+                return k < kSwingFirst ? (k < kLashFirst ? kStormstrikeMainHit : SpellOf(k)) : 0;
             }
 
             static constexpr uint32 kPrimalWisdom = 51522;
@@ -239,8 +253,10 @@ namespace Harness
             static constexpr uint32 kStormFirst = 1;                   ///< twenty Stormstrikes
             static constexpr uint32 kLashFirst = 21;                   ///< twenty Lava Lashes
             static constexpr uint32 kStrikeFirst = 41;                 ///< twenty Primal Strikes
-            static constexpr uint32 kSwingFirst = 61;                  ///< twenty white swings
-            static constexpr uint32 kSteps = 81;
+            static constexpr uint32 kMainFirst = 61;                   ///< twenty main-hand hits alone (32175)
+            static constexpr uint32 kOffFirst = 81;                    ///< twenty off-hand hits alone (32176)
+            static constexpr uint32 kSwingFirst = 101;                 ///< twenty white swings
+            static constexpr uint32 kSteps = 121;
         };
     }
 
