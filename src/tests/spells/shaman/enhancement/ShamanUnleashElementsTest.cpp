@@ -102,7 +102,7 @@ TEST(ShamanUnleashElements_AChargeIsSpentOnlyAtTheCastEndOfASpellOfItsList)
     {
         CHECK(!Shaman::UnleashFlameSpends(spellId, true));
     }
-    // Unleash Life: Healing Wave, Chain Heal, Healing Surge, Riptide and Greater Healing Wave.
+    // Unleash Life, at the hit: Healing Wave, Chain Heal, Healing Surge, Riptide and Greater Healing Wave.
     for (uint32 spellId : { 331u, 1064u, 8004u, 61295u, 77472u })
     {
         CHECK(Shaman::UnleashLifeSpends(spellId, true));
@@ -114,7 +114,7 @@ TEST(ShamanUnleashElements_AChargeIsSpentOnlyAtTheCastEndOfASpellOfItsList)
     }
 }
 
-TEST(ShamanUnleashElements_TheRowsGoOnForACastEndOfTheListAndRefuseEveryOtherEvent)
+TEST(ShamanUnleashElements_TheRowsGoOnForTheSpendingEventOfTheirListAndRefuseEveryOtherEvent)
 {
     SpellHandlerRegistry registry;
     Shaman::RegisterUnleashElements(registry);
@@ -122,16 +122,17 @@ TEST(ShamanUnleashElements_TheRowsGoOnForACastEndOfTheListAndRefuseEveryOtherEve
     CHECK_EQ(UnleashCheckAnswer(registry, 73683, 8050, PROC_EX_CAST_END), -1);
     CHECK_EQ(UnleashCheckAnswer(registry, 73683, 8349, PROC_EX_CAST_END), -1);
     CHECK_EQ(UnleashCheckAnswer(registry, 73683, 51505, PROC_EX_CAST_END), -1);
-    CHECK_EQ(UnleashCheckAnswer(registry, 73685, 331, PROC_EX_CAST_END), -1);
-    CHECK_EQ(UnleashCheckAnswer(registry, 73685, 61295, PROC_EX_CAST_END), -1);
-    CHECK_EQ(UnleashCheckAnswer(registry, 73685, 77472, PROC_EX_CAST_END), -1);
-    // A hit of a spell of the list, a cast end of another spell, Earthquake and an event with no spell are refused.
+    CHECK_EQ(UnleashCheckAnswer(registry, 73685, 331, PROC_EX_NORMAL_HIT), -1);
+    CHECK_EQ(UnleashCheckAnswer(registry, 73685, 61295, PROC_EX_CRITICAL_HIT), -1);
+    CHECK_EQ(UnleashCheckAnswer(registry, 73685, 77472, PROC_EX_NORMAL_HIT), -1);
+    // The other event of a spell of the list (Flame's hit, Life's cast end), another spell, Earthquake and an event with no
+    // spell are refused.
     CHECK_EQ(UnleashCheckAnswer(registry, 73683, 8050, PROC_EX_NORMAL_HIT), 0);
     CHECK_EQ(UnleashCheckAnswer(registry, 73683, 8042, PROC_EX_CAST_END), 0);
     CHECK_EQ(UnleashCheckAnswer(registry, 73683, 0, PROC_EX_CAST_END), 0);
-    CHECK_EQ(UnleashCheckAnswer(registry, 73685, 8004, PROC_EX_NORMAL_HIT), 0);
-    CHECK_EQ(UnleashCheckAnswer(registry, 73685, 77478, PROC_EX_CAST_END), 0);
-    CHECK_EQ(UnleashCheckAnswer(registry, 73685, 8050, PROC_EX_CAST_END), 0);
+    CHECK_EQ(UnleashCheckAnswer(registry, 73685, 8004, PROC_EX_CAST_END), 0);
+    CHECK_EQ(UnleashCheckAnswer(registry, 73685, 77478, PROC_EX_NORMAL_HIT), 0);
+    CHECK_EQ(UnleashCheckAnswer(registry, 73685, 8050, PROC_EX_NORMAL_HIT), 0);
 }
 
 TEST(ShamanUnleashElements_EachImbuesEnchantmentHasItsOwnUnleashSpell)

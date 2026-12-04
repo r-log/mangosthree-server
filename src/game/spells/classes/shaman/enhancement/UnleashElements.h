@@ -50,10 +50,11 @@ namespace Shaman
     /// Fire Nova's hit (8349) or Lava Burst (51505); never a hit, never another spell.
     bool UnleashFlameSpends(uint32 spell, bool castEnd);
 
-    /// Whether Unleash Life's charge is spent by the event of `spell`: the cast end (`castEnd`) of Healing Wave (331),
-    /// Chain Heal (1064), Healing Surge (8004), Riptide (61295) or Greater Healing Wave (77472); never a hit, never
-    /// another spell (Earthquake, 77478, shares a bit of the buff's mask and is refused).
-    bool UnleashLifeSpends(uint32 spell, bool castEnd);
+    /// Whether Unleash Life's charge is spent by the event of `spell`: the hit (`hit`, a normal or critical one) of Healing
+    /// Wave (331), Chain Heal (1064), Healing Surge (8004), Riptide (61295) or Greater Healing Wave (77472); never a cast
+    /// end (the engine takes a heal's cast end for no damage modifier: IsCastEndProcModifierAura), never another spell
+    /// (Earthquake, 77478, shares a bit of the buff's mask and is refused).
+    bool UnleashLifeSpends(uint32 spell, bool hit);
 
     /// The unleash spell of the weapon enchantment `enchantment` (Windfury 283, Frostbrand 2, Flametongue 5, Rockbiter
     /// 3021, Earthliving 3345); 0 for any other enchantment, none included.

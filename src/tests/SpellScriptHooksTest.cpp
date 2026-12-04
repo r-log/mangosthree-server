@@ -773,6 +773,10 @@ TEST(SpellScriptHooks_APreHitContextBuiltWithoutAHitFindsNoSchoolAnInterruptWoul
     PreHitContext hit(caster, target, spell, NULL, &effects);
     CHECK_EQ(hit.InterruptibleSchools(), uint32(0));
     CHECK_EQ(Spell::InterruptibleSchools(target), uint32(0));
+    // A hit whose effect mask lost every effect (an immunity took the interrupt off the unit) stops nothing either.
+    uint32 noEffects = 0;
+    PreHitContext immune(caster, target, spell, NULL, &noEffects);
+    CHECK_EQ(immune.InterruptibleSchools(), uint32(0));
 }
 
 TEST(SpellScriptHooks_TheAbsorbHookCarriesTheHitUnitTheAttackerTheShieldAndTheBlow)

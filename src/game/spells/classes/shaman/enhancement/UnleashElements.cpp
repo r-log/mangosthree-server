@@ -106,9 +106,10 @@ namespace
         return DummyOutcome::Continue();
     }
 
-    /// 73683 and 73685: an event goes on to the engine's checks only when it is the cast end of a spell of the buff's
-    /// list; every other event (a hit, the cast end of any other spell) is refused, so the buff's charge falls at the
-    /// cast end of its own spells alone. Continue, never Return(true): the engine's own mask and cast-end rule still run.
+    /// 73683 and 73685: an event goes on to the engine's checks only when it is the spending event of a spell of the
+    /// buff's list (Unleash Flame: the cast end; Unleash Life: the hit, as the engine takes a heal's cast end for no damage
+    /// modifier); every other event (the other kind, any event of another spell) is refused, so the buff's charge falls on
+    /// its own spells alone. Continue, never Return(true): the engine's own mask and cast-end rule still run.
     SpellHandlerOutcome<bool> UnleashFlameCheck(CheckProcContext& ctx)
     {
         bool const castEnd = (ctx.procEx & PROC_EX_CAST_END) != 0;
@@ -121,8 +122,8 @@ namespace
 
     SpellHandlerOutcome<bool> UnleashLifeCheck(CheckProcContext& ctx)
     {
-        bool const castEnd = (ctx.procEx & PROC_EX_CAST_END) != 0;
-        if (ctx.procSpell && Shaman::UnleashLifeSpends(ctx.procSpell->ID, castEnd))
+        bool const hit = (ctx.procEx & (PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT)) != 0;
+        if (ctx.procSpell && Shaman::UnleashLifeSpends(ctx.procSpell->ID, hit))
         {
             return SpellHandlerOutcome<bool>::Continue();
         }
@@ -143,9 +144,9 @@ bool Shaman::UnleashFlameSpends(uint32 spell, bool castEnd)
     return castEnd && (spell == FLAME_SHOCK || spell == FIRE_NOVA_HIT || spell == LAVA_BURST);
 }
 
-bool Shaman::UnleashLifeSpends(uint32 spell, bool castEnd)
+bool Shaman::UnleashLifeSpends(uint32 spell, bool hit)
 {
-    return castEnd && (spell == HEALING_WAVE || spell == CHAIN_HEAL || spell == HEALING_SURGE || spell == RIPTIDE ||
+    return hit && (spell == HEALING_WAVE || spell == CHAIN_HEAL || spell == HEALING_SURGE || spell == RIPTIDE ||
                        spell == GREATER_HEALING_WAVE);
 }
 

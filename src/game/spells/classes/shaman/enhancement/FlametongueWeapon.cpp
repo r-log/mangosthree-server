@@ -94,13 +94,14 @@ namespace
                                                                                                      : SPELL_AURA_PROC_FAILED);
     }
 
-    /// 10400, at the call before the holder is added: when the shaman's other imbued weapon already holds his 10400
-    /// (an item's own holder is taken off when its enchantment goes, so any holder found is another item's), the new
-    /// holder keeps the effects Shaman::FlametongueSecondHolderKeeps names and loses the others: the second imbue
-    /// adds its weapon's hits only, and the damage percent and the crit are not added twice.
+    /// 10400, at the call before the holder is added: when a holder of 10400 that stands on him still holds the damage
+    /// percent (effect 1; the other imbued weapon's whole holder: an item's own holder is taken off when its enchantment
+    /// goes, and the new holder is not on him yet), the new holder keeps the effects Shaman::FlametongueSecondHolderKeeps
+    /// names and loses the others: the second imbue adds its weapon's hits only, and the damage percent and the crit are
+    /// not added twice. A holder already stripped does not strip the next: a re-imbued weapon beside it takes them all.
     SpellHandlerOutcome<void> FlametongueSecondHolder(AuraApplyContext& ctx)
     {
-        if (ctx.real || !ctx.target.GetSpellAuraHolder(FLAMETONGUE_PASSIVE, ctx.aura.CasterGuid()))
+        if (ctx.real || !ctx.target.HasAura(FLAMETONGUE_PASSIVE, EFFECT_INDEX_1))
         {
             return SpellHandlerOutcome<void>::Continue();
         }
