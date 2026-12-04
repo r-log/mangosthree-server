@@ -33,6 +33,7 @@
 #include "GridNotifiersImpl.h"
 #include "ObjectMgr.h"
 #include "Pet.h"
+#include "maps/Map.h"
 #include "Util.h"
 #include "SocialMgr.h"
 #include "AchievementMgr.h"
@@ -45,6 +46,9 @@
 
 /**
  * @brief Sends the controlled pet's spell bar and cooldown state to the client.
+ *
+ * With no pet, the bar sent is that of the first guardian the player commands (Feral Spirit's wolves: Pet::IsCommanded),
+ * and the player's pet bar is removed when he commands none, so a bar never outlives its guardians.
  */
 void Player::PetSpellInitialize()
 {
@@ -52,7 +56,23 @@ void Player::PetSpellInitialize()
 
     if (!pet)
     {
-        return;
+        Map* map = GetMap();
+        Pet* commanded = NULL;
+        CallForAllControlledUnits([map, &commanded](Unit* guardian)
+        {
+            Pet* wolf = map ? map->GetPet(guardian->GetObjectGuid()) : NULL;
+            if (!commanded && wolf && wolf->IsCommanded())
+            {
+                commanded = wolf;
+            }
+        }, CONTROLLED_GUARDIANS);
+
+        if (!commanded)
+        {
+            RemovePetActionBar();
+            return;
+        }
+        pet = commanded;
     }
 
     DEBUG_LOG("Pet Spells Groups");

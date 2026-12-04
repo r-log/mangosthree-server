@@ -197,6 +197,10 @@ class Pet : public Creature
         void setPetType(PetType type) { m_petType = type; }
         bool isControlled() const { return getPetType() == SUMMON_PET || getPetType() == HUNTER_PET; }
         bool isTemporarySummoned() const { return m_duration > 0; }
+        /// Whether the owner commands this guardian from a pet bar (Feral Spirit's wolves: summon properties 1161): it is
+        /// no controlled pet, but its action bar, its commands and its spells are sent to its owner and obeyed.
+        bool IsCommanded() const { return m_commanded; }
+        void SetCommanded(bool commanded) { m_commanded = commanded; }
 
         bool Create(uint32 guidlow, CreatureCreatePos& cPos, CreatureInfo const* cinfo, uint32 pet_number);
         bool CreateBaseAtCreature(Creature* creature);
@@ -421,6 +425,7 @@ class Pet : public Creature
         void ReportModeFlags() const;
 
         PetModeFlags m_petModeFlags;
+        bool m_commanded;                                   ///< a guardian commanded from the owner's pet bar
 
         void SaveToDB(uint32, uint8, uint32) override       // overwrite of Creature::SaveToDB     - don't must be called
         {

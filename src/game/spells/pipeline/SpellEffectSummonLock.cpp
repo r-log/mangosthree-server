@@ -73,6 +73,17 @@ namespace
     }
 }
 
+/// Whether the guardians a summon of the pets group makes are commanded by their summoner from a pet bar: Feral Spirit's
+/// wolves (1161: 51533's text puts them "under the command of the Shaman") and not Force of Nature's treants (1562:
+/// "to attack enemy targets"), which no capture shows with a bar.
+namespace Spells
+{
+    bool CommandedPetsGroup(uint32 propertiesId)
+    {
+        return propertiesId == FERAL_SPIRIT_SUMMON_PROPERTIES;
+    }
+}
+
 static_assert(Spells::kTotemSummonTitle == UNITNAME_SUMMON_TITLE_TOTEM, "the leaf's totem title is the client's");
 
 uint32 Spells::SummonPositionCount(int32 value, uint32 title, uint32 propertiesId)
@@ -616,6 +627,13 @@ void Spell::EffectSummonType(SpellEffectEntry const* effect)
 
         }
     }
+
+    // the commanded guardians are in the world now: the player who commands them is sent the bar of the first (the
+    // wolves' spells reach it as each learns them)
+    if (casterPlayer && summon_prop->Control == SUMMON_PROP_GROUP_PETS && Spells::CommandedPetsGroup(prop_id))
+    {
+        casterPlayer->PetSpellInitialize();
+    }
 }
 
 bool Spell::DoSummonWild(CreatureSummonPositions& list, SummonPropertiesEntry const* prop, SpellEffectEntry const* effect, uint32 /*level*/)
@@ -765,6 +783,8 @@ bool Spell::DoSummonGuardian(CreatureSummonPositions& list, SummonPropertiesEntr
         }
 
     // in another case summon new
+    bool const commanded = Spells::CommandedPetsGroup(prop->ID);
+
     for (CreatureSummonPositions::iterator itr = list.begin(); itr != list.end(); ++itr)
     {
         Pet* spawnCreature = new Pet(petType);
@@ -817,6 +837,16 @@ bool Spell::DoSummonGuardian(CreatureSummonPositions& list, SummonPropertiesEntr
             else
             {
                 charmInfo->SetReactState(REACT_AGGRESSIVE);
+            }
+        }
+
+        // Feral Spirit's wolves are commanded from a pet bar: the commands, the reactions and the three spells reach them
+        if (commanded)
+        {
+            spawnCreature->SetCommanded(true);
+            if (CharmInfo* charmInfo = spawnCreature->GetCharmInfo())
+            {
+                charmInfo->InitPetActionBar();
             }
         }
 

@@ -55,7 +55,7 @@ Pet::Pet(PetType type) :
     m_resetTalentsCost(0), m_resetTalentsTime(0), m_usedTalentCount(0),
     m_removed(false), m_petType(type), m_duration(0),
     m_bonusdamage(0), m_petSlot(-1), m_auraUpdateMask(0), m_loading(false),
-    m_declinedname(NULL), m_petModeFlags(PET_MODE_DEFAULT)
+    m_declinedname(NULL), m_petModeFlags(PET_MODE_DEFAULT), m_commanded(false)
 {
     m_name = "Pet";
     m_regenTimer = 4000;
@@ -400,6 +400,12 @@ void Pet::Unsummon(PetSaveMode mode, Unit* owner /*= NULL*/)
                     owner->SetPet(NULL);
                 }
                 break;
+        }
+
+        // a commanded guardian's bar goes with it: the owner is sent the next commanded guardian's bar, or its removal
+        if (m_commanded && p_owner)
+        {
+            p_owner->PetSpellInitialize();
         }
     }
 

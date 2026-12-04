@@ -214,7 +214,7 @@ void SessionPlayerSpellNotices::PetSpellsShown(Player const& player, Pet& pet)
     uint8 addlist = 0;
     data << uint8(addlist);                                 // placeholder
 
-    if (pet.isControlled())
+    if (pet.isControlled() || pet.IsCommanded())
     {
         // spells loop
         for (PetSpellMap::const_iterator itr = pet.m_spells.begin(); itr != pet.m_spells.end(); ++itr)

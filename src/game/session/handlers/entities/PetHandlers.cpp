@@ -27,6 +27,7 @@
 
 #include "Platform/Define.h"
 #include <string>
+#include <vector>
 #include <ctime>
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
@@ -46,66 +47,15 @@
 static_assert(int(PET_DECLINED_NAME_ROW_CASES) == int(MAX_DECLINED_NAME_CASES), "the saved row's declined forms");
 
 /**
- * @brief Handles pet action bar commands, reactions, and spell casts.
+ * @brief One pet-like unit's answer to a pet-bar action: the command, reaction or spell `flag` and `spellid` name, aimed
+ * at `targetGuid`.
  *
- * @param recv_data The incoming pet action packet.
+ * @param pet The unit that acts: the pet, or the charmed creature or player.
+ * @param asPet `pet` as a pet, NULL for a charmed creature or player.
+ * @param asCreature `pet` as a creature, NULL for a charmed player.
  */
-void PetHandlers::HandlePetAction(WorldSession& session, WorldPacket& recv_data)
+static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature* asCreature, uint8 flag, uint32 spellid, ObjectGuid targetGuid)
 {
-    ObjectGuid petGuid;
-    uint32 data;
-    ObjectGuid targetGuid;
-    float x, y, z;
-    recv_data >> petGuid;
-    recv_data >> data;
-    recv_data >> targetGuid;
-    recv_data >> x >> y >> z;
-
-    uint32 spellid = UNIT_ACTION_BUTTON_ACTION(data);
-    uint8 flag = UNIT_ACTION_BUTTON_TYPE(data);             // delete = 0x07 CastSpell = C1
-
-    DETAIL_LOG("HandlePetAction: %s flag is %u, spellid is %u, target %s.", petGuid.GetString().c_str(), uint32(flag), spellid, targetGuid.GetString().c_str());
-
-    // used also for charmed creature/player
-    Unit* pet = session.GetPlayer()->GetMap()->GetUnit(petGuid);
-    if (!pet)
-    {
-        sLog.outError("HandlePetAction: %s not exist.", petGuid.GetString().c_str());
-        return;
-    }
-
-    if (session.GetPlayer()->GetObjectGuid() != pet->GetCharmerOrOwnerGuid())
-    {
-        sLog.outError("HandlePetAction: %s isn't controlled by %s.", petGuid.GetString().c_str(), session.GetPlayer()->GetGuidStr().c_str());
-        return;
-    }
-
-    if (!pet->IsAlive())
-    {
-        return;
-    }
-
-    // a charmed creature or player has no pet state: only a pet's is set
-    Pet* const asPet = ToPet(pet);
-    Creature* const asCreature = pet->ToCreature();
-
-    if (pet->GetTypeId() == TYPEID_PLAYER)
-    {
-        // controller player can only do melee attack
-        if (!(flag == ACT_COMMAND && spellid == COMMAND_ATTACK))
-        {
-            return;
-        }
-    }
-    else if (asPet)
-    {
-        // pet can have action bar disabled
-        if (asPet->GetModeFlags() & PET_MODE_DISABLE_ACTIONS)
-        {
-            return;
-        }
-    }
-
     CharmInfo* charmInfo = pet->GetCharmInfo();
     if (!charmInfo)
     {
@@ -398,6 +348,92 @@ void PetHandlers::HandlePetAction(WorldSession& session, WorldPacket& recv_data)
         }
         default:
             sLog.outError("WORLD: unknown PET flag Action %i and spellid %i.", uint32(flag), spellid);
+    }
+}
+
+/**
+ * @brief Handles pet action bar commands, reactions, and spell casts.
+ *
+ * @param recv_data The incoming pet action packet.
+ */
+void PetHandlers::HandlePetAction(WorldSession& session, WorldPacket& recv_data)
+{
+    ObjectGuid petGuid;
+    uint32 data;
+    ObjectGuid targetGuid;
+    float x, y, z;
+    recv_data >> petGuid;
+    recv_data >> data;
+    recv_data >> targetGuid;
+    recv_data >> x >> y >> z;
+
+    uint32 spellid = UNIT_ACTION_BUTTON_ACTION(data);
+    uint8 flag = UNIT_ACTION_BUTTON_TYPE(data);             // delete = 0x07 CastSpell = C1
+
+    DETAIL_LOG("HandlePetAction: %s flag is %u, spellid is %u, target %s.", petGuid.GetString().c_str(), uint32(flag), spellid, targetGuid.GetString().c_str());
+
+    // used also for charmed creature/player
+    Unit* pet = session.GetPlayer()->GetMap()->GetUnit(petGuid);
+    if (!pet)
+    {
+        sLog.outError("HandlePetAction: %s not exist.", petGuid.GetString().c_str());
+        return;
+    }
+
+    if (session.GetPlayer()->GetObjectGuid() != pet->GetCharmerOrOwnerGuid())
+    {
+        sLog.outError("HandlePetAction: %s isn't controlled by %s.", petGuid.GetString().c_str(), session.GetPlayer()->GetGuidStr().c_str());
+        return;
+    }
+
+    if (!pet->IsAlive())
+    {
+        return;
+    }
+
+    // a charmed creature or player has no pet state: only a pet's is set
+    Pet* const asPet = ToPet(pet);
+    Creature* const asCreature = pet->ToCreature();
+
+    if (pet->GetTypeId() == TYPEID_PLAYER)
+    {
+        // controller player can only do melee attack
+        if (!(flag == ACT_COMMAND && spellid == COMMAND_ATTACK))
+        {
+            return;
+        }
+    }
+    else if (asPet)
+    {
+        // pet can have action bar disabled
+        if (asPet->GetModeFlags() & PET_MODE_DISABLE_ACTIONS)
+        {
+            return;
+        }
+    }
+
+    RunPetAction(session, pet, asPet, asCreature, flag, spellid, targetGuid);
+
+    // both of Feral Spirit's wolves obey one command: the other guardians the player commands of the same summon spell
+    // act as the one the packet named did, each casting a spell for itself, on its own cooldown
+    if (asPet && asPet->IsCommanded())
+    {
+        Map* map = session.GetPlayer()->GetMap();
+        uint32 const createdBy = asPet->GetUInt32Value(UNIT_CREATED_BY_SPELL);
+        std::vector<Pet*> others;
+        session.GetPlayer()->CallForAllControlledUnits([&](Unit* guardian)
+        {
+            Pet* other = map->GetPet(guardian->GetObjectGuid());
+            if (other && other != asPet && other->IsCommanded() && other->IsAlive() &&
+                other->GetUInt32Value(UNIT_CREATED_BY_SPELL) == createdBy && !(other->GetModeFlags() & PET_MODE_DISABLE_ACTIONS))
+            {
+                others.push_back(other);
+            }
+        }, CONTROLLED_GUARDIANS);
+        for (std::vector<Pet*>::const_iterator i = others.begin(); i != others.end(); ++i)
+        {
+            RunPetAction(session, *i, *i, *i, flag, spellid, targetGuid);
+        }
     }
 }
 
