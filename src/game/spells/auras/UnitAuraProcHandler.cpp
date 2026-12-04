@@ -1660,25 +1660,6 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
                 trigger_spell_id = 23571;
                 target = this;
             }
-            // Nature's Guardian
-            else if (auraSpellInfo->SpellIconID == 2013)
-            {
-                // Check health condition - should drop to less 30% (trigger at any attack with result health less 30%, independent original health state)
-                int32 health30 = int32(GetMaxHealth()) * 3 / 10;
-                if (int32(GetHealth()) - int32(damage) >= health30)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                if (pVictim && pVictim->IsAlive())
-                {
-                    pVictim->GetThreatManager().modifyThreatPercent(this, -10);
-                }
-
-                basepoints[0] = triggerAmount * GetMaxHealth() / 100;
-                trigger_spell_id = 31616;
-                target = this;
-            }
             break;
         }
         case SPELLFAMILY_DEATHKNIGHT:
