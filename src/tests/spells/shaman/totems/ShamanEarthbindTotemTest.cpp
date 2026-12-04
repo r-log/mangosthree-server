@@ -38,13 +38,14 @@
 
 using namespace ShamanTests;
 
-TEST(ShamanEarthbindTotem_TheFileHoldsItsOneRowInTheGame)
+TEST(ShamanEarthbindTotem_TheFileHoldsItsTwoRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Shaman::RegisterEarthbindTotem(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Shaman::RegisterEarthbindTotem(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(CheckCastHook::Key), std::size_t(1));
     CHECK(registry.Find<EffectValueHook>(EARTHEN_POWER) != NULL);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<EffectValueHook>(EARTHEN_POWER) == registry.Find<EffectValueHook>(EARTHEN_POWER));

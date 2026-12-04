@@ -39,12 +39,22 @@
  * (web answer A4: all, high), so EarthbindTotem.cpp registers an effect-value row on 59566 that makes the effect take
  * every snare. The cast of 59566 on Earthbind's pulse (the talent's chance, 51523's proc) is the Enhancement wave's, which
  * adds its row beside this one.
+ *
+ * Earth's Grasp (51483, 51485) grants the totem a 50 / 100% chance to root the enemies around it for 5 seconds when it
+ * is cast: the totem's second spell (creature_template_spells) is 64695, a root centred on its caster, cast once when the
+ * totem is set down, and EarthbindTotem.cpp registers a check-cast row on it that rolls the held rank's chance.
  */
 
 namespace Shaman
 {
-    /// Registers Earthbind Totem's effect-value row on `registry`; answers 1, the rows registered.
+    /// Registers Earthbind Totem's effect-value row and Earth's Grasp's check-cast row on `registry`; answers 2, the rows
+    /// registered.
     uint32 RegisterEarthbindTotem(SpellHandlerRegistry& registry);
+
+    /// Whether Earthbind Totem casts its root (64695) when it is set down: always for an owner who holds Earth's Grasp
+    /// rank 2 (`rankTwo`); for rank 1 (`rankOne`) when `roll` (0 to 99, as irand(0, 99) rolls) is below the rank's
+    /// chance `rankOnePercent`; never for an owner with neither.
+    bool EarthsGraspRoots(bool rankOne, bool rankTwo, int32 roll, int32 rankOnePercent);
 
     /// The number of holders effect `effIndex` of Earthen Power (59566) takes: every holder (INT32_MAX) for effect 0;
     /// `value` (the effect's own) for any other index.

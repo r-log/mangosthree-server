@@ -213,7 +213,11 @@ uint32 GetSpellCastTime(SpellEntry const* spellInfo, Spell const* spell)
 
     if (SpellModMgr* modOwner = spell->GetCaster()->GetSpellMods())
     {
-        modOwner->ApplySpellMod(spellInfo->ID, SPELLMOD_CASTING_TIME, castTime);
+        // a -100 percent modifier and a flat cut together take the time below 0 (Elemental Mastery on a Lightning Bolt
+        // Shamanism shortens): reckoned unsigned it wrapped to a cast of weeks in the client's cast bar; it is instant
+        int32 modified = int32(castTime);
+        modOwner->ApplySpellMod(spellInfo->ID, SPELLMOD_CASTING_TIME, modified);
+        castTime = modified > 0 ? uint32(modified) : 0;
     }
 
     if (!spellInfo->HasAttribute(SPELL_ATTR_ABILITY) && !spellInfo->HasAttribute(SPELL_ATTR_TRADESPELL))
