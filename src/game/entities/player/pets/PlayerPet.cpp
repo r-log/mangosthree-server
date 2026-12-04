@@ -61,7 +61,7 @@ void Player::PetSpellInitialize()
         CallForAllControlledUnits([map, &commanded](Unit* guardian)
         {
             Pet* wolf = map ? map->GetPet(guardian->GetObjectGuid()) : NULL;
-            if (!commanded && wolf && wolf->IsCommanded())
+            if (!commanded && wolf && wolf->IsCommanded() && wolf->IsAlive())
             {
                 commanded = wolf;
             }
