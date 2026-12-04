@@ -23,8 +23,8 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/shaman/restoration/TidalWaves.cpp: the three on-proc rows it registers (one body, in the game's
-/// table and the golden too), the points 53390 takes by rank, and what the row answers for the talent's other effects.
+/// Tests of spells/classes/shaman/restoration/TidalWaves.cpp: the three on-proc rows it registers (one body) and the check-proc
+/// row on 53390, in the game's table and the golden too, the spells that may spend a charge, the points 53390 takes by rank, and what the row answers for the talent's other effects.
 /// A proc that casts needs a live unit and the spell store, which a bare creature has not: scenario 1727 records the
 /// grant, the two charges, the cast time and the crit modifier the talent gives, and the one charge each cast end of a
 /// Healing Wave, a Greater Healing Wave or a Healing Surge spends (the engine's cast-end rule for a modifier aura).
@@ -71,11 +71,11 @@ namespace
     }
 }
 
-TEST(ShamanTidalWaves_TheFileHoldsItsThreeRowsInTheGame)
+TEST(ShamanTidalWaves_TheFileHoldsItsFourRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Shaman::RegisterTidalWaves(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(3));
+    CHECK_EQ(Shaman::RegisterTidalWaves(registry), uint32(4));
+    CHECK_EQ(registry.Count(), std::size_t(4));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(3));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
@@ -89,7 +89,61 @@ TEST(ShamanTidalWaves_TheFileHoldsItsThreeRowsInTheGame)
     CHECK(registry.Find<OnProcHook>(51562) == registry.Find<OnProcHook>(51564));
     CHECK(registry.Find<OnProcHook>(51563) == registry.Find<OnProcHook>(51564));
     CHECK(registry.Find<OnProcHook>(TIDAL_WAVES_BUFF) == NULL);
-    CHECK(registry.Find<CheckProcHook>(TIDAL_WAVES_BUFF) == NULL);
+    // The buff holds the check-proc row, in the game's table and the golden too
+    CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(1));
+    CHECK(registry.Find<CheckProcHook>(TIDAL_WAVES_BUFF) != NULL);
+    CHECK(game.Find<CheckProcHook>(TIDAL_WAVES_BUFF) == registry.Find<CheckProcHook>(TIDAL_WAVES_BUFF));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckProcHook::Key), TIDAL_WAVES_BUFF)));
+}
+
+TEST(ShamanTidalWaves_OnlyTheThreeHealsTheMasksNameMaySpendACharge)
+{
+    // Healing Wave, Healing Surge and Greater Healing Wave
+    for (uint32 spell : { 331u, 8004u, 77472u })
+    {
+        CHECK(Shaman::TidalWavesSpends(spell));
+    }
+    // Ancestral Awakening's own casts, Chain Heal, Riptide, a potion and no spell at all spend none
+    for (uint32 spell : { 52759u, 52752u, 55533u, 1064u, 61295u, 73685u, 28494u, 0u })
+    {
+        CHECK(!Shaman::TidalWavesSpends(spell));
+    }
+}
+
+TEST(ShamanTidalWaves_TheBuffsCheckRowContinuesForTheThreeHealsAndRefusesTheRestNeverAccepting)
+{
+    SpellHandlerRegistry registry;
+    Shaman::RegisterTidalWaves(registry);
+    BareCreature owner;
+    owner.Be(50249, 9);
+    SpellRowStorage auraStorage;
+    SpellEntry const& aura = SpellRow(auraStorage, TIDAL_WAVES_BUFF);
+    HolderStorage holderStorage;
+    // The three heals go on to the engine's check, which Return(true) would skip
+    for (uint32 spell : { 331u, 8004u, 77472u })
+    {
+        SpellRowStorage storage;
+        SpellEntry const& heal = SpellRow(storage, spell);
+        CheckProcContext ctx(owner, NULL, aura, AuraHandle(EmptyHolder(holderStorage)), &heal, PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL,
+                             PROC_EX_CAST_END, 0);
+        CHECK(registry.Dispatch<CheckProcHook>(TIDAL_WAVES_BUFF, ctx).IsContinue());
+    }
+    // Every other spell answers Return(false)
+    for (uint32 spell : { 52759u, 52752u, 55533u, 1064u, 61295u, 28494u })
+    {
+        SpellRowStorage storage;
+        SpellEntry const& other = SpellRow(storage, spell);
+        CheckProcContext ctx(owner, NULL, aura, AuraHandle(EmptyHolder(holderStorage)), &other, PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL,
+                             PROC_EX_CAST_END, 0);
+        SpellHandlerOutcome<bool> const refused = registry.Dispatch<CheckProcHook>(TIDAL_WAVES_BUFF, ctx);
+        CHECK(refused.IsReturn());
+        CHECK(!refused.GetValue());
+    }
+    CheckProcContext none(owner, NULL, aura, AuraHandle(EmptyHolder(holderStorage)), NULL, PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL,
+                          PROC_EX_CAST_END, 0);
+    SpellHandlerOutcome<bool> const noSpell = registry.Dispatch<CheckProcHook>(TIDAL_WAVES_BUFF, none);
+    CHECK(noSpell.IsReturn());
+    CHECK(!noSpell.GetValue());
 }
 
 TEST(ShamanTidalWaves_TheBuffTakesTheRanksPercentAsAShorterCastAndAHigherCrit)

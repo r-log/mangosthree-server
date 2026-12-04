@@ -42,8 +42,9 @@ namespace
     /// The reach of the pick, in yards: the talent's text, "within 40 yards" (51556's description), where 52759's own
     /// radius is 50.
     float const AWAKENING_RANGE = 40.0f;
-    /// The most units the raid fill is asked for before the range cut: a raid of 40.
-    uint32 const RAID_SIZE = 40;
+    /// The most units the raid fill is asked for before the range cut: a raid of 40 and their pets, so that the fill never
+    /// cuts a unit within reach for one beyond it.
+    uint32 const RAID_SIZE = 80;
 
     /// 51556, 51557, 51558 effect 0, on a critical heal of the five: 52759 is cast at the shaman with the rank's percent
     /// of the whole heal, overheal included. Another effect of the talent is left to the engine.
@@ -133,8 +134,9 @@ void Shaman::AwakeningPick(std::list<Unit*>& targets, Unit const& caster, float 
     std::vector<float> distances;
     for (Unit* unit : targets)
     {
-        // a unit that cannot be measured is out of range
-        distances.push_back(unit ? caster.Where().DistanceTo(unit->Where()) : range + 1.0f);
+        // the fill's own reach rule (InReach: both units mapped into one frame), as a distance of 0 in reach and beyond it
+        // out; a unit that cannot be measured is out of range
+        distances.push_back(unit && InReach(caster, *unit, range) ? 0.0f : range + 1.0f);
     }
     int const index = AwakeningPickIndex(distances, range);
     Unit* picked = NULL;

@@ -37,17 +37,23 @@
  * masks). The proc casts 53390 at the shaman with the percent in its two modifier effects: effect 0 shortens Healing
  * Wave and Greater Healing Wave, effect 1 raises Healing Surge's critical chance. 53390 holds 2 charges for 15
  * seconds; a recast refreshes it. The charges fall through the engine's cast-end rule for a modifier aura, one for each
- * cast end of a spell its masks name, so this file spends none.
+ * cast end of Healing Wave, Healing Surge or Greater Healing Wave, so this file spends none; its check-proc row on 53390
+ * refuses every other spell (the engine lets a spell with no class options through, which would spend the charges at
+ * a potion or at Ancestral Awakening's own casts).
  */
 
 namespace Shaman
 {
-    /// Registers Tidal Waves' on-proc rows (51562, 51563, 51564) on `registry`; answers 3, the rows registered.
+    /// Registers Tidal Waves' on-proc rows (51562, 51563, 51564) on `registry`; answers 4, the rows registered.
     uint32 RegisterTidalWaves(SpellHandlerRegistry& registry);
 
     /// The base point 53390's effect `effect` takes for a rank of `percent`: the cast-time cut, `-percent`, for effect
     /// 0; the critical chance, `percent`, for effect 1; 0 for effect 2 and for a percent of 0 or less.
     int32 TidalWavesPoints(int32 percent, uint32 effect);
+
+    /// Whether a cast end of `spellId` may spend a charge of 53390: the spells its two masks name, Healing Wave (331),
+    /// Healing Surge (8004) and Greater Healing Wave (77472).
+    bool TidalWavesSpends(uint32 spellId);
 }
 
 #endif
