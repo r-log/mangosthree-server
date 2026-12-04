@@ -43,7 +43,8 @@
 
 namespace Shaman
 {
-    /// Registers Flametongue Weapon's on-proc row on `registry`; answers 1, the rows registered.
+    /// Registers Flametongue Weapon's on-proc row and the aura-apply row of its equip spell (10400) on `registry`; answers
+    /// 2, the rows registered.
     uint32 RegisterFlametongueWeapon(SpellHandlerRegistry& registry);
 
     /// The power term's coefficient of a hit at weapon speed 4.0 seconds: the 4.3.3 combat model's fit (0.1253) of the
@@ -56,6 +57,11 @@ namespace Shaman
     /// effect 1's scaled value) x speed / 100, plus FlametongueCoefficient() x speed / 4 x `power`; the whole damage
     /// rounded down; 0 for a weapon with no speed or a sum below 1.
     int32 FlametongueHit(uint32 delayMs, int32 scaledBase, int32 power);
+
+    /// Whether the second Flametongue holder of a shaman keeps the aura at `eff`: effect 0 (the hit) alone. A second
+    /// imbue adds its weapon's hits only, so the 5 percent damage (effect 1) and the crit (effect 2, which the glyph
+    /// raises) stay with the first holder.
+    bool FlametongueSecondHolderKeeps(SpellEffectIndex eff);
 
     /// The hand a swing of a proc event came from: the off hand for an event with the off-hand hit flag, else the main
     /// hand.

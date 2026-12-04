@@ -1185,31 +1185,6 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
                 }
                 return SPELL_AURA_PROC_FAILED;
             }
-            // Frozen Power
-            if (dummySpell->SpellIconID == 3780)
-            {
-                Unit* caster = triggeredByAura->GetCaster();
-
-                if (!procSpell || !caster)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                float distance = caster->Where().DistanceTo(pVictim->Where());
-                int32 chance = triggerAmount;
-
-                if (distance < 15.0f || !roll_chance_i(chance))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                // make triggered cast apply after current damage spell processing for prevent remove by it
-                if (Spell* spell = GetCurrentSpell(CURRENT_GENERIC_SPELL))
-                {
-                    spell->AddTriggeredSpell(63685);
-                }
-                return SPELL_AURA_PROC_OK;
-            }
             break;
         }
         case SPELLFAMILY_DEATHKNIGHT:

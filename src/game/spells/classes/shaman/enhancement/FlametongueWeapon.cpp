@@ -93,11 +93,40 @@ namespace
         return ProcOutcome::Return(ctx.CastTriggered(*ctx.victim, FLAMETONGUE_ATTACK, basePoints) ? SPELL_AURA_PROC_OK
                                                                                                      : SPELL_AURA_PROC_FAILED);
     }
+
+    /// 10400, at the call before the holder is added: when a holder of 10400 that stands on him still holds the damage
+    /// percent (effect 1; the other imbued weapon's whole holder: an item's own holder is taken off when its enchantment
+    /// goes, and the new holder is not on him yet), the new holder keeps the effects Shaman::FlametongueSecondHolderKeeps
+    /// names and loses the others: the second imbue adds its weapon's hits only, and the damage percent and the crit are
+    /// not added twice. A holder already stripped does not strip the next: a re-imbued weapon beside it takes them all.
+    SpellHandlerOutcome<void> FlametongueSecondHolder(AuraApplyContext& ctx)
+    {
+        if (ctx.real || !ctx.target.HasAura(FLAMETONGUE_PASSIVE, EFFECT_INDEX_1))
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+        {
+            SpellEffectIndex const eff = SpellEffectIndex(i);
+            if (!Shaman::FlametongueSecondHolderKeeps(eff) && ctx.aura.HasEffect(eff))
+            {
+                ctx.aura.RemoveEffect(eff);
+            }
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Shaman::RegisterFlametongueWeapon(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<OnProcHook>(registry, FLAMETONGUE_PASSIVE, &FlametongueProc) ? 1 : 0;
+    uint32 rows = RegisterScript<OnProcHook>(registry, FLAMETONGUE_PASSIVE, &FlametongueProc) ? 1 : 0;
+    rows += RegisterScript<AuraApplyHook>(registry, FLAMETONGUE_PASSIVE, &FlametongueSecondHolder) ? 1 : 0;
+    return rows;
+}
+
+bool Shaman::FlametongueSecondHolderKeeps(SpellEffectIndex eff)
+{
+    return eff == EFFECT_INDEX_0;
 }
 
 float Shaman::FlametongueCoefficient()

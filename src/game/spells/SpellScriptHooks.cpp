@@ -598,6 +598,19 @@ void PreHitContext::SkipEffect(SpellEffectIndex effIndex)
     }
 }
 
+uint32 PreHitContext::InterruptibleSchools() const
+{
+    for (uint32 i = 0; m_hitEffects && i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectEntry const* effect = spell.GetSpellEffect(SpellEffectIndex(i));
+        if ((*m_hitEffects & (1u << i)) && effect && effect->Effect == SPELL_EFFECT_INTERRUPT_CAST)
+        {
+            return Spell::InterruptibleSchools(target);
+        }
+    }
+    return 0;
+}
+
 void AbsorbContext::Reflect(uint32 spellId, int32 damage)
 {
     if (!canReflect || ReflectTaken())

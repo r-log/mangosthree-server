@@ -41,19 +41,33 @@
 
 using namespace ShamanTests;
 
-TEST(ShamanFlametongueWeapon_TheFileHoldsItsOneRowInTheGame)
+TEST(ShamanFlametongueWeapon_TheFileHoldsItsTwoRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Shaman::RegisterFlametongueWeapon(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Shaman::RegisterFlametongueWeapon(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(1));
     CHECK(registry.Find<OnProcHook>(FLAMETONGUE_WEAPON_PASSIVE) != NULL);
+    CHECK(registry.Find<AuraApplyHook>(FLAMETONGUE_WEAPON_PASSIVE) != NULL);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<OnProcHook>(FLAMETONGUE_WEAPON_PASSIVE) == registry.Find<OnProcHook>(FLAMETONGUE_WEAPON_PASSIVE));
+    CHECK(game.Find<AuraApplyHook>(FLAMETONGUE_WEAPON_PASSIVE) == registry.Find<AuraApplyHook>(FLAMETONGUE_WEAPON_PASSIVE));
     // The imbue itself (8024) and the hit's spell (10444) hold no row of the file.
     CHECK(registry.Find<OnProcHook>(8024) == NULL);
     CHECK(registry.Find<OnProcHook>(10444) == NULL);
+    CHECK(registry.Find<AuraApplyHook>(8024) == NULL);
+    CHECK(registry.Find<AuraApplyHook>(10444) == NULL);
+}
+
+TEST(ShamanFlametongueWeapon_TheSecondHolderKeepsTheHitAlone)
+{
+    // Effect 0 (the proc that casts the hit) stays; effect 1 (the 5 percent) and effect 2 (the crit, which the glyph
+    // raises) stay with the first holder.
+    CHECK(Shaman::FlametongueSecondHolderKeeps(EFFECT_INDEX_0));
+    CHECK(!Shaman::FlametongueSecondHolderKeeps(EFFECT_INDEX_1));
+    CHECK(!Shaman::FlametongueSecondHolderKeeps(EFFECT_INDEX_2));
 }
 
 TEST(ShamanFlametongueWeapon_AHitIsTheScaledBaseByWeaponSpeedPlusTheShareOfThePower)

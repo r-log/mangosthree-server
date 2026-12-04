@@ -38,22 +38,58 @@
 
 using namespace ShamanTests;
 
-TEST(ShamanEarthbindTotem_TheFileHoldsItsTwoRowsInTheGame)
+TEST(ShamanEarthbindTotem_TheFileHoldsItsThreeRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Shaman::RegisterEarthbindTotem(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(Shaman::RegisterEarthbindTotem(registry), uint32(3));
+    CHECK_EQ(registry.Count(), std::size_t(3));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(CheckCastHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(1));
     CHECK(registry.Find<EffectValueHook>(EARTHEN_POWER) != NULL);
+    CHECK(registry.Find<PeriodicTickHook>(6474) != NULL);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<EffectValueHook>(EARTHEN_POWER) == registry.Find<EffectValueHook>(EARTHEN_POWER));
-    // Earthbind Totem's summon (2484) and the talent's ranks (51523, 51524) hold no row of the file.
-    for (uint32 spellId : { 2484u, 51523u, 51524u })
+    CHECK(game.Find<PeriodicTickHook>(6474) == registry.Find<PeriodicTickHook>(6474));
+    // Earthbind Totem's summon (2484), the pulse (3600) and the talent's ranks (51523, 51524) hold no row of the file.
+    for (uint32 spellId : { 2484u, 3600u, 51523u, 51524u })
     {
         CHECK(registry.Find<EffectValueHook>(spellId) == NULL);
+        CHECK(registry.Find<PeriodicTickHook>(spellId) == NULL);
     }
+}
+
+TEST(ShamanEarthbindTotem_APulseFreesTheAlliesOnRankTwoAlwaysAndOnRankOnesChanceOtherwise)
+{
+    // Rank 2 (effect 0 of 51524 is 100): every pulse, whatever the roll.
+    CHECK(Shaman::EarthenPowerPulses(false, true, 0, 50));
+    CHECK(Shaman::EarthenPowerPulses(false, true, 99, 50));
+    CHECK(Shaman::EarthenPowerPulses(true, true, 99, 50));
+    // Rank 1 (50): a roll below the chance wins, a roll at or above it loses.
+    CHECK(Shaman::EarthenPowerPulses(true, false, 0, 50));
+    CHECK(Shaman::EarthenPowerPulses(true, false, 49, 50));
+    CHECK(!Shaman::EarthenPowerPulses(true, false, 50, 50));
+    CHECK(!Shaman::EarthenPowerPulses(true, false, 99, 50));
+    // No talent: never.
+    CHECK(!Shaman::EarthenPowerPulses(false, false, 0, 50));
+    CHECK(!Shaman::EarthenPowerPulses(false, false, 0, 100));
+}
+
+TEST(ShamanEarthbindTotem_ThePulseRowLeavesATotemWithNoOwnerAlone)
+{
+    SpellRowStorage storage;
+    SpellEntry const& passive = SpellRow(storage, 6474);
+    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
+    BareCreature totem;
+    totem.Be(EARTHBIND_TOTEM_ENTRY, 52);
+    HolderStorage holderStorage;
+    uint32 amount = 0;
+    // No owner holds the talent: the row goes on to the engine's pulse and casts nothing (the context has no aura).
+    PeriodicTickContext tick(totem, NULL, passive, EFFECT_INDEX_0, AuraHandle(EmptyHolder(holderStorage)), amount, true);
+    CHECK(game.Dispatch<PeriodicTickHook>(6474, tick).IsContinue());
+    PeriodicTickContext other(totem, NULL, passive, EFFECT_INDEX_1, AuraHandle(EmptyHolder(holderStorage)), amount, true);
+    CHECK(game.Dispatch<PeriodicTickHook>(6474, other).IsContinue());
 }
 
 TEST(ShamanEarthbindTotem_EarthenPowerTakesEverySnare)

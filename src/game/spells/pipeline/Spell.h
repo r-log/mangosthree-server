@@ -481,6 +481,11 @@ class Spell
 
         int32 CalculateDamage(SpellEffectIndex i, Unit* target) { return m_caster->CalculateSpellDamage(target, m_spellInfo, i, &m_currentBasePoints[i]); }
         static uint32 CalculatePowerCost(SpellEntry const* spellInfo, Unit* caster, Spell const* spell = NULL, Item* castItem = NULL);
+        /// Whether an interrupt effect stops this cast: it is a non-melee cast still preparing or casting (not one released,
+        /// in flight) whose prevention type the client shows as interruptible. Spell::EffectInterruptCast decides by it.
+        static bool StopsOnInterrupt(Spell const& spell);
+        /// The school mask of the unit's non-melee casts an interrupt effect would stop now (StopsOnInterrupt); 0 for none.
+        static uint32 InterruptibleSchools(Unit const& unit);
 
         bool HaveTargetsForEffect(SpellEffectIndex effect) const;
         void Delayed();

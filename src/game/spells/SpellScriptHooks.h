@@ -986,6 +986,11 @@ struct PreHitContext
     /// engine fills such a list once, Spell::FillTargetMap) is skipped here, per unit, where a target row cannot reach
     /// it. Nothing for a context built without the hit's effect mask. Its body sits in SpellScriptHooks.cpp.
     void SkipEffect(SpellEffectIndex effIndex);
+    /// The school mask of the hit unit's current non-melee casts an interrupt effect of this cast would stop (the test
+    /// of Spell::EffectInterruptCast, Spell::StopsOnInterrupt): 0 when it casts nothing an interrupt stops, and 0 when the
+    /// hit's effect mask holds no SPELL_EFFECT_INTERRUPT_CAST (an immunity took it off the unit, or a context built without
+    /// the mask). Read before the hit's effects, while the cast still stands. Its body sits in SpellScriptHooks.cpp.
+    uint32 InterruptibleSchools() const;
 
     Unit& caster;                                   ///< the caster
     Unit& target;                                   ///< the unit hit

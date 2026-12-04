@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/shaman/enhancement/UnleashElements.h"
+#include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
 
 namespace
@@ -31,8 +32,22 @@ namespace
     typedef SpellHandlerOutcome<void> DummyOutcome;
 
     uint32 const UNLEASH_ELEMENTS = 73680;
+    uint32 const UNLEASH_FLAME = 73683;
     uint32 const UNLEASH_EARTH = 73684;
     uint32 const UNLEASH_LIFE = 73685;
+
+    /// The spells Unleash Flame's effect 1 admits (its class mask names them): Flame Shock, Fire Nova's hit (8349) and Lava
+    /// Burst.
+    uint32 const FLAME_SHOCK = 8050;
+    uint32 const FIRE_NOVA_HIT = 8349;
+    uint32 const LAVA_BURST = 51505;
+    /// The spells Unleash Life's effect 1 admits: Healing Wave, Chain Heal, Healing Surge, Riptide and Greater Healing Wave
+    /// (Earthquake, 77478, shares one bit of the mask and is no heal).
+    uint32 const HEALING_WAVE = 331;
+    uint32 const CHAIN_HEAL = 1064;
+    uint32 const HEALING_SURGE = 8004;
+    uint32 const RIPTIDE = 61295;
+    uint32 const GREATER_HEALING_WAVE = 77472;
 
     /// One imbue's unleash: the enchantment its imbue spell puts on the weapon and the spell Unleash Elements casts for it.
     struct Unleash
@@ -90,11 +105,49 @@ namespace
         }
         return DummyOutcome::Continue();
     }
+
+    /// 73683 and 73685: an event goes on to the engine's checks only when it is the spending event of a spell of the
+    /// buff's list (Unleash Flame: the cast end; Unleash Life: the hit, as the engine takes a heal's cast end for no damage
+    /// modifier); every other event (the other kind, any event of another spell) is refused, so the buff's charge falls on
+    /// its own spells alone. Continue, never Return(true): the engine's own mask and cast-end rule still run.
+    SpellHandlerOutcome<bool> UnleashFlameCheck(CheckProcContext& ctx)
+    {
+        bool const castEnd = (ctx.procEx & PROC_EX_CAST_END) != 0;
+        if (ctx.procSpell && Shaman::UnleashFlameSpends(ctx.procSpell->ID, castEnd))
+        {
+            return SpellHandlerOutcome<bool>::Continue();
+        }
+        return SpellHandlerOutcome<bool>::Return(false);
+    }
+
+    SpellHandlerOutcome<bool> UnleashLifeCheck(CheckProcContext& ctx)
+    {
+        bool const hit = (ctx.procEx & (PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT)) != 0;
+        if (ctx.procSpell && Shaman::UnleashLifeSpends(ctx.procSpell->ID, hit))
+        {
+            return SpellHandlerOutcome<bool>::Continue();
+        }
+        return SpellHandlerOutcome<bool>::Return(false);
+    }
 }
 
 uint32 Shaman::RegisterUnleashElements(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<DummyEffectHook>(registry, UNLEASH_ELEMENTS, &UnleashDummy) ? 1 : 0;
+    uint32 rows = RegisterScript<DummyEffectHook>(registry, UNLEASH_ELEMENTS, &UnleashDummy) ? 1 : 0;
+    rows += RegisterScript<CheckProcHook>(registry, UNLEASH_FLAME, &UnleashFlameCheck) ? 1 : 0;
+    rows += RegisterScript<CheckProcHook>(registry, UNLEASH_LIFE, &UnleashLifeCheck) ? 1 : 0;
+    return rows;
+}
+
+bool Shaman::UnleashFlameSpends(uint32 spell, bool castEnd)
+{
+    return castEnd && (spell == FLAME_SHOCK || spell == FIRE_NOVA_HIT || spell == LAVA_BURST);
+}
+
+bool Shaman::UnleashLifeSpends(uint32 spell, bool hit)
+{
+    return hit && (spell == HEALING_WAVE || spell == CHAIN_HEAL || spell == HEALING_SURGE || spell == RIPTIDE ||
+                       spell == GREATER_HEALING_WAVE);
 }
 
 uint32 Shaman::UnleashSpellOf(uint32 enchantment)
