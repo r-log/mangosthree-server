@@ -31,7 +31,8 @@
 
 /**
  * @file ScenariosShamanItemSpells.cpp
- * @brief The set spells of old shaman armor (1663): Lightning Shield's (28820) and Totemic Mastery's (38443) ticks.
+ * @brief The set spells of old shaman armor: Lightning Shield's (28820) and Totemic Mastery's (38443) ticks (1663) and the
+ * Stormstrike set bonus's buff (1702).
  */
 
 namespace Harness
@@ -215,10 +216,131 @@ namespace Harness
             static constexpr uint32 kReadMs = 1000;
             static constexpr uint32 kSteps = 4;
         };
+
+        /// The fingerprints of Stormstrike (17364) with its two weapon hits (32175, 32176), the old Skyshatter set's bonus (38432)
+        /// and the Agility buff it gives (38430), as prints.py writes them from the client data; the stage's holders come with the
+        /// stage.
+        std::vector<SpellPrint> const& StormstrikeSetPrints()
+        {
+            static std::vector<SpellPrint> const prints =
+            {
+                // 17364: 72 fields, fnv 1dd9e448
+                { 17364, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 308 }, { "eff0.EffectBasePoints", 25 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 8 }, { "eff0.EffectSpellClassMask.Flags", 1049603 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 32175 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 64 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectTriggerSpell", 32176 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+                // 32175: 26 fields, fnv b4df0a15
+                { 32175, { { "eff0.present", 1 }, { "eff0.Effect", 31 }, { "eff0.EffectBasePoints", 225 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 32176: 26 fields, fnv b4df0a15
+                { 32176, { { "eff0.present", 1 }, { "eff0.Effect", 31 }, { "eff0.EffectBasePoints", 225 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 38432: 26 fields, fnv 4769f4de
+                { 38432, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 112 }, { "eff0.EffectBasePoints", 100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 5634 }, { "eff0.EffectSpellClassMask.Flags", 68719476736 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 38430: 26 fields, fnv cf5ec2cf
+                { 38430, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 29 }, { "eff0.EffectBasePoints", 35 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+            };
+            return prints;
+        }
+
+        /**
+         * S1702 `shaman-stormstrike-set-bonus`: the Enhancement stage (a level 85 dwarf shaman at 3000 spell power, the crit aura at
+         * -100, Stormstrike known) and a Camel 3 yards ahead. Step 1 puts the set bonus (38432) on him by call with him as its caster
+         * and casts Stormstrike (17364) at the Camel, triggered, with its cooldown taken off him by call; step 2 reads what that
+         * left (his 38430 holder, its amount and its duration), takes 38432 and 38430 off him and casts Stormstrike again; its read
+         * finds 38430 absent. Steps (2.4 s):
+         *  1. the set bonus on him, a Stormstrike;
+         *  2. the read of the buff, the set bonus off, a second Stormstrike.
+         *
+         * `stormstrikeSet`: `buff=<0 | 1/<amount of 38430's effect 0>>,plain=<38430 held after the second Stormstrike>`. The client's
+         * rule: 38432 gives its holder 38430 (+35 Agility for 12 s) with each Stormstrike; with no 38432 a Stormstrike gives none.
+         * OK at `buff=1/35,plain=0` with the buff's duration 12000 ms. The old arm of the effect handler sat on a Stormstrike
+         * effect the spell 17364 no longer carries and never ran: BUG at `buff=0,plain=0`.
+         */
+        class ShamanStormstrikeSetBonus : public EnhancementProofScenario
+        {
+        public:
+            ShamanStormstrikeSetBonus() : EnhancementProofScenario("shaman-stormstrike-set-bonus", 1702, "stormstrikeSet") {}
+
+        protected:
+            float TargetDistance() const override { return 3.0f; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kStepMs), Wait(kStepMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = EnhancementPrintsFor({});
+                prints.insert(prints.end(), StormstrikeSetPrints().begin(), StormstrikeSetPrints().end());
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    reads["buff"] = Holds(p, kStormpower);
+                    reads["amount"] = AmountOf(p, kStormpower, EFFECT_INDEX_0);
+                    reads["duration"] = HolderDuration(p, kStormpower);
+                    m_rec.Note("at the read: 38430 " + std::string(reads["buff"] ? "held" : "not held") + ", amount " + std::to_string(reads["amount"]) +
+                               ", duration " + std::to_string(reads["duration"]) + " ms");
+                    return;
+                }
+                reads["ran"] = 1;
+                camel->SetHealth(camel->GetMaxHealth());
+                if (k == 0)
+                {
+                    PutAura(p, kSetBonus, p);
+                    reads["set"] = Holds(p, kSetBonus);
+                    m_rec.Note("38432 put on him with him as its caster: " + HolderOf(p, kSetBonus));
+                }
+                else
+                {
+                    p->RemoveAurasDueToSpell(kSetBonus);
+                    p->RemoveAurasDueToSpell(kStormpower);
+                    reads["set"] = Holds(p, kSetBonus);
+                    reads["cleared"] = Holds(p, kStormpower) ? 0 : 1;
+                    m_rec.Note("38432 and 38430 taken off him: " + HolderOf(p, kSetBonus) + ", " + HolderOf(p, kStormpower));
+                }
+                ClearStrikeCooldowns(*p);
+                p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                p->CastSpell(camel, kStormstrike, true);
+                m_rec.Note("he casts " + U(kStormstrike) + " at the Camel, triggered");
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                bool const staged = Kept(st, 0, "set") == 1 && Kept(st, 1, "set") == 0 && Kept(st, 1, "cleared") == 1;
+                int64 const buff = Kept(st, 0, "buff");
+                int64 const plain = Kept(st, 1, "buff");
+                bool const ok = staged && buff == 1 && Kept(st, 0, "amount") == kAgility && Kept(st, 0, "duration") == kDurationMs && plain == 0;
+                std::string const value = "buff=" + (buff == 1 ? "1/" + std::to_string(Kept(st, 0, "amount")) : std::string("0")) + ",plain=" + std::to_string(plain);
+                std::string const detail =
+                    "a Stormstrike of a shaman who holds the old set's bonus (38432) gives him Stormpower (38430: +35 Agility for 12 s, here " +
+                    std::to_string(Kept(st, 0, "duration")) + " ms) and one of a shaman without it gives none; the staging held: " + (staged ? "yes" : "no");
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kSetBonus = 38432;             ///< the set bonus: an override-class-scripts aura on Stormstrike
+            static constexpr uint32 kStormpower = 38430;           ///< its buff: +35 Agility for 12 s
+            static constexpr int64 kAgility = 35;
+            static constexpr int64 kDurationMs = 12000;
+            static constexpr uint32 kStepMs = 2400;
+            static constexpr uint32 kSteps = 2;
+        };
     }
 
     void RegisterShamanItemSpellsScenarios(Runner& r)
     {
         r.Register(new ShamanItemSpells());
+        r.Register(new ShamanStormstrikeSetBonus());
     }
 }

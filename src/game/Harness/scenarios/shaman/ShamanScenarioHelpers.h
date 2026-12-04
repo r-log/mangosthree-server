@@ -432,6 +432,140 @@ namespace Harness
                 p.ApplyRatingMod(CR_MASTERY, rating, true);
             }
         };
+
+        /**
+         * What the Enhancement scenarios share: the proof scenario's shaman with one point in the Enhancement tree (Focused
+         * Strikes rank 1, 77536, the tree's first talent: it makes Enhancement his primary tree, and LearnTalent then teaches
+         * the mastery 77223 and the primary spells 60103, 30814, 86629 and 51522), Stormstrike and Primal Strike learnt by
+         * call, and a hit and an expertise rating that keep his melee from missing, being dodged or parried to a few
+         * percent. A melee ability still rolls, under the seeded RNG: a scenario judges the hits that landed (the damage
+         * log) and counts procs, never one roll. Every scenario on this stage prints the holders the stage puts on him
+         * (StageHolderPrints: 77223, 51522 with 63375, 30814, 86629, 77536) beside the crit aura and what it stages. His
+         * acts are his triggered casts, each in the act of a wait step; what an act did is read in the windows of its step.
+         * Under Mental Quickness (30814) his spell power follows his attack power, so a judge reads his spell power, his
+         * attack power and his weapons' damage from him by call and never from the stage's constants.
+         */
+        class EnhancementProofScenario : public ShamanProofScenario
+        {
+        public:
+            EnhancementProofScenario(char const* name, int order, char const* ownCategory)
+                : ShamanProofScenario(name, order, ownCategory) {}
+
+        protected:
+            static constexpr uint32 kFocusedStrikesTalent = 5560;      ///< the Enhancement tree's first talent (rank spells 77536, 77537, 77538)
+            static constexpr uint32 kStormstrike = 17364;              ///< the talent spell: its effects trigger the two weapon hits
+            static constexpr uint32 kStormstrikeMainHit = 32175;
+            static constexpr uint32 kStormstrikeOffHit = 32176;
+            static constexpr uint32 kPrimalStrike = 73899;
+            static constexpr uint32 kLavaLash = 60103;
+            static constexpr uint32 kLightningShield = 324;            ///< 3 charges; its proc casts 26364
+            static constexpr uint32 kLightningShieldOrb = 26364;
+            static constexpr uint32 kStaticShockRankThree = 51527;     ///< 45 percent
+            static constexpr uint32 kPrecisionAura = 13843;            ///< +6 percent spell hit
+            static constexpr int32 kMeleeHitRating = 3000;             ///< staged melee hit rating
+            static constexpr int32 kExpertiseRating = 6000;            ///< staged expertise rating
+            static constexpr uint32 kOffHandMace = 852;                ///< a one-handed mace, delay 1900 ms: INVTYPE_WEAPON, so it fits the off hand
+
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return { { kFocusedStrikesTalent, 0 } };
+            }
+            std::vector<uint32> Spells() const override { return { kStormstrike, kPrimalStrike }; }
+
+            /// The crit aura of the proof scenario, and the melee hit and expertise ratings added by call.
+            void AfterStage(Player& p) override
+            {
+                ShamanProofScenario::AfterStage(p);
+                p.ApplyRatingMod(CR_HIT_MELEE, kMeleeHitRating, true);
+                p.ApplyRatingMod(CR_EXPERTISE, kExpertiseRating, true);
+                m_rec.Note("his melee hit rating " + U(kMeleeHitRating) + " and expertise rating " + U(kExpertiseRating) + " added by call");
+            }
+
+            /// The fingerprints of what the stage puts on him: the mastery (77223), Primal Wisdom's passive (51522) and its
+            /// energize (63375), Mental Quickness (30814), Dual Wield (86629) and Focused Strikes (77536), as prints.py
+            /// writes them from the client data. A scenario on this stage appends them to its Prints().
+            static std::vector<SpellPrint> const& StageHolderPrints()
+            {
+                static std::vector<SpellPrint> const prints =
+                {
+                    // 77223: 49 fields, fnv 82c5248e
+                    { 77223, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBonusCoefficient", 1075838976 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10652 }, { "eff0.EffectSpellClassMask.Flags", 1125918966286 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 250 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 51522: 49 fields, fnv af37ad53
+                    { 51522, { { "eff0.present", 1 }, { "eff0.Effect", 22 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 6 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 42 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 11 }, { "eff1.EffectSpellClassMask.Flags", 68719476736 }, { "eff1.EffectTriggerSpell", 63375 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 63375: 26 fields, fnv a564a475
+                    { 63375, { { "eff0.present", 1 }, { "eff0.Effect", 30 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 30814: 49 fields, fnv f26ec279
+                    { 30814, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 366 }, { "eff0.EffectBasePoints", 55 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 126 }, { "eff0.EffectMiscValue_1", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 108 }, { "eff2.EffectBasePoints", -75 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 14 }, { "eff2.EffectSpellClassMask.Flags", 290583400158232 }, { "eff2.EffectSpellClassMask.Flags2", 536871936 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+                    // 86629: 72 fields, fnv f3622fae
+                    { 86629, { { "eff0.present", 1 }, { "eff0.Effect", 40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 54 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 22 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectDieSides", 6 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+                    // 77536: 26 fields, fnv fb8cacc2
+                    { 77536, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags2", 135168 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+                return prints;
+            }
+
+            /// The fingerprints of the proof scenario's crit aura and of `ids` (PrintsFor), then the stage's holders.
+            static std::vector<SpellPrint> EnhancementPrintsFor(std::initializer_list<uint32> ids)
+            {
+                std::vector<SpellPrint> prints = PrintsFor(ids);
+                prints.insert(prints.end(), StageHolderPrints().begin(), StageHolderPrints().end());
+                return prints;
+            }
+
+            /// His off hand taken as the stage wants it: Dual Wield (86629) lets him dual wield (by call when the learnt
+            /// passive did not), what the start outfit holds in the off hand (the dwarf's shield) is destroyed and a mace
+            /// takes the slot. Answers the off-hand weapon; NULL when none holds. `shieldEntry` is the entry of what was
+            /// there (0 for nothing), so that a scenario can put it back.
+            Item* OffHandWeapon(Player& p, uint32& shieldEntry)
+            {
+                shieldEntry = 0;
+                if (!p.CanDualWield())
+                {
+                    p.SetCanDualWield(true);
+                }
+                if (Item* held = p.GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND))
+                {
+                    shieldEntry = held->GetEntry();
+                    m_rec.Note("his off hand holds " + U(held->GetEntry()) + ": it goes, so that the mace takes the slot");
+                    p.DestroyItem(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND, true);
+                }
+                GiveItem(&p, kOffHandMace);
+                return p.GetWeaponForAttack(OFF_ATTACK, true, true);
+            }
+
+            /// The off-hand item taken off him, destroyed.
+            static void TakeOffHandOff(Player& p)
+            {
+                if (p.GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND))
+                {
+                    p.DestroyItem(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND, true);
+                }
+            }
+
+            /// The cooldowns of his three strikes taken off him by call (Stormstrike and Primal Strike share a category).
+            static void ClearStrikeCooldowns(Player& p)
+            {
+                p.RemoveSpellCooldown(kStormstrike, true);
+                p.RemoveSpellCooldown(kPrimalStrike, true);
+                p.RemoveSpellCooldown(kLavaLash, true);
+            }
+
+            /// Precision put on him by call when he does not hold it, so that no spell of his misses a level 85 Camel.
+            static void PutPrecision(Player& p)
+            {
+                if (!p.HasAura(kPrecisionAura))
+                {
+                    PutAura(&p, kPrecisionAura, &p);
+                }
+            }
+
+            /// The charges of the holder of `spell` on `unit`; 0 for none.
+            static int64 ChargesOf(Unit* unit, uint32 spell)
+            {
+                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                return holder ? int64(holder->GetAuraCharges()) : 0;
+            }
+        };
     }
 }
 
