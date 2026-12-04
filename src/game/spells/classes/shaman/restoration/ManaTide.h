@@ -30,21 +30,30 @@
 
 /**
  * @file ManaTide.h
- * @brief Mana Tide Totem (16190): the health of the totem it summons: the leaves of ManaTide.cpp.
+ * @brief Mana Tide Totem (16190): the health of the totem it summons and the Spirit its aura gives: the leaves of
+ * ManaTide.cpp.
  *
- * ManaTide.cpp registers an effect-value row on 16190 effect 0, the summon. The client's text of the spell reads "a Mana
+ * ManaTide.cpp registers an effect-value row on 16190 effect 0, the summon, and an aura-amount row on the totem's aura
+ * 16191, effect 0: the raid within 40 yards takes 200 percent of the shaman's Spirit, short-term Spirit buffs left out
+ * (the 4.0.6 and 4.2.0 notes: "exclusive of short-term Spirit buffs"). The client's text of the spell reads "a Mana
  * Tide Totem with $16190s2% of the caster's health": effect 1's value, 10, is that percent, and the summon's own value (5)
- * is not read by the totem's health. The totem's body, Mana Tide (16191), is the Restoration wave's.
+ * is not read by the totem's health.
  */
 
 namespace Shaman
 {
-    /// Registers Mana Tide Totem's effect-value row on `registry`; answers 1, the rows registered.
+    /// Registers Mana Tide Totem's effect-value row on 16190 and aura-amount row on 16191 on `registry`; answers 2, the
+    /// rows registered.
     uint32 RegisterManaTide(SpellHandlerRegistry& registry);
 
     /// The health of a Mana Tide Totem summoned by a shaman of `maxHealth` maximum health: `percent` (16190 effect 1's
     /// value) of it, rounded down; 0 for a percent of 0 or less.
     uint32 ManaTideHealth(uint32 maxHealth, int32 percent);
+
+    /// The Spirit Mana Tide gives each member: `percent` (16191 effect 0's value, 200) of the shaman's `spirit` less the
+    /// `timed` part of it (his timed Spirit buffs), rounded down; 0 when nothing lasting is left or for a percent of 0 or
+    /// less.
+    int32 ManaTideSpirit(int32 spirit, int32 timed, int32 percent);
 }
 
 #endif

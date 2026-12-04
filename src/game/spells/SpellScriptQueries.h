@@ -98,6 +98,15 @@ namespace Spells
     float DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry const& spell);
 
     /**
+     * @brief The sum of the amounts of the unit's timed stat auras for one stat.
+     *
+     * The unit's SPELL_AURA_MOD_STAT auras whose misc value is `stat` (or -1, every stat) and whose holder has a
+     * maximum duration above 0: any buff that runs out, a weapon enchant's own aura and a raid buff included; a passive
+     * or a permanent aura is not counted. Mana Tide Totem takes this out of the shaman's Spirit.
+     */
+    int32 TimedStatBonus(Unit const& unit, Stats stat);
+
+    /**
      * @brief Whether the spell's own rows deal damage.
      *
      * A SCHOOL_DAMAGE, WEAPON_DAMAGE, WEAPON_DAMAGE_NOSCHOOL, WEAPON_PERCENT_DAMAGE, NORMALIZED_WEAPON_DMG, HEALTH_LEECH

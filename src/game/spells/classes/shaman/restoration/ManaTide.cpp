@@ -25,6 +25,7 @@
 
 #include "spells/classes/shaman/restoration/ManaTide.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptQueries.h"
 #include "DBCStores.h"
 
 #include <cstdint>
@@ -33,6 +34,9 @@ namespace
 {
     /// Mana Tide Totem (16190): effect 0 summons the totem, effect 1 holds the percent of the caster's health it has.
     uint32 const MANA_TIDE_TOTEM = 16190;
+    /// Mana Tide (16191): the totem's own aura, the raid area aura whose effect 0 is a Spirit bonus of 200 percent of the
+    /// shaman's Spirit; effect 1 triggers 39610, a dummy no 4.3.4 source gives a body.
+    uint32 const MANA_TIDE_AURA = 16191;
 
     /// 16190 effect 0: the summon's value, which Spell::DoSummonTotem reads as the totem's health, is the caster's
     /// maximum health times effect 1's value (10) over 100 (Shaman::ManaTideHealth).
@@ -50,11 +54,37 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// 16191 effect 0, made for each member the totem's area aura reaches (the totem is the caster): the Spirit the aura
+    /// gives is the effect's own percent of the shaman's Spirit less his timed Spirit buffs (Shaman::ManaTideSpirit,
+    /// Spells::TimedStatBonus) and less the Spirit his own Mana Tide already gives him, which the area aura may have
+    /// put on him before it reaches a friend (the aura has no end of its own, so it is no timed buff). A totem with no
+    /// player owner keeps the amount the client data gives.
+    SpellHandlerOutcome<void> ManaTideSpiritRow(AuraAmountContext& ctx)
+    {
+        if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.caster)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        Unit* owner = ctx.caster->GetOwner();
+        if (owner && owner->GetTypeId() == TYPEID_PLAYER)
+        {
+            int32 excluded = Spells::TimedStatBonus(*owner, STAT_SPIRIT);
+            if (SpellAuraHolder* held = owner->GetSpellAuraHolder(MANA_TIDE_AURA))
+            {
+                excluded += AuraHandle(*held).Amount(EFFECT_INDEX_0);
+            }
+            ctx.amount = Shaman::ManaTideSpirit(int32(owner->GetStat(STAT_SPIRIT)), excluded, ctx.amount);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Shaman::RegisterManaTide(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<EffectValueHook>(registry, MANA_TIDE_TOTEM, &ManaTideSummonValue) ? 1 : 0;
+    uint32 rows = RegisterScript<EffectValueHook>(registry, MANA_TIDE_TOTEM, &ManaTideSummonValue) ? 1 : 0;
+    rows += RegisterScript<AuraAmountHook>(registry, MANA_TIDE_AURA, &ManaTideSpiritRow) ? 1 : 0;
+    return rows;
 }
 
 uint32 Shaman::ManaTideHealth(uint32 maxHealth, int32 percent)
@@ -64,4 +94,15 @@ uint32 Shaman::ManaTideHealth(uint32 maxHealth, int32 percent)
         return 0;
     }
     return uint32(uint64_t(maxHealth) * uint64_t(percent) / 100);
+}
+
+int32 Shaman::ManaTideSpirit(int32 spirit, int32 timed, int32 percent)
+{
+    int64_t const lasting = int64_t(spirit) - int64_t(timed);
+    if (lasting <= 0 || percent <= 0)
+    {
+        return 0;
+    }
+    int64_t const amount = lasting * int64_t(percent) / 100;
+    return amount > INT32_MAX ? INT32_MAX : int32(amount);
 }

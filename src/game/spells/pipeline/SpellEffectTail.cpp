@@ -159,7 +159,38 @@ void Spell::EffectSummonAllTotems(SpellEffectEntry const* effect)
             if (actionButton->GetType() == ACTION_BUTTON_SPELL)
                 if (uint32 spell_id = actionButton->GetAction())
                 {
+                    // Each totem costs what its own cast would (the percent of base mana, Totemic Focus applied), which a
+                    // triggered cast does not take: a totem the caster cannot pay for is skipped, a totem that lands is
+                    // paid for and remembers the cost for Totemic Recall.
+                    SpellEntry const* totemInfo = sSpellStore.LookupEntry(spell_id);
+                    uint32 const cost = totemInfo ? CalculatePowerCost(totemInfo, m_caster, this) : 0;
+                    if (!Totem::CallOfTheElementsCharge(m_caster->GetPower(POWER_MANA), cost))
+                    {
+                        continue;
+                    }
+                    ObjectGuid before[MAX_TOTEM_SLOT];
+                    for (int totemSlot = 0; totemSlot < MAX_TOTEM_SLOT; ++totemSlot)
+                    {
+                        if (Totem* standing = m_caster->GetTotem(TotemSlot(totemSlot)))
+                        {
+                            before[totemSlot] = standing->GetObjectGuid();
+                        }
+                    }
                     m_caster->CastSpell(unitTarget, spell_id, true);
+                    bool landed = false;
+                    for (int totemSlot = 0; totemSlot < MAX_TOTEM_SLOT; ++totemSlot)
+                    {
+                        Totem* placed = m_caster->GetTotem(TotemSlot(totemSlot));
+                        if (placed && placed->GetObjectGuid() != before[totemSlot])
+                        {
+                            placed->SetSummonCost(cost);
+                            landed = true;
+                        }
+                    }
+                    if (landed && cost)
+                    {
+                        m_caster->ModifyPower(POWER_MANA, -int32(cost));
+                    }
                 }
 }
 

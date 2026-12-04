@@ -63,6 +63,9 @@ class Totem : public Creature
         {
             return sharePercent > 0 ? uint32(uint64(summonCost) * uint64(sharePercent) / 100) : 0;
         }
+        /// Whether Call of the Elements pays for a totem of mana cost `cost` out of the `mana` the caster holds: he holds at
+        /// least the cost. A totem that costs nothing is always paid for.
+        static bool CallOfTheElementsCharge(uint32 mana, uint32 cost) { return mana >= cost; }
         Unit* GetOwner();
         TotemType GetTotemType() const { return m_type; }
         bool CreditsHealToOwner() const override { return GetTotemType() != TOTEM_STATUE; }
