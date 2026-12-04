@@ -2666,13 +2666,14 @@ TEST(SpellTables_DragonsBreathShackleUndeadAndTheirGlyphsAreTheDisorientGroup)
     CHECK_EQ(rows, uint32(7));
 }
 
-TEST(SpellTables_ZeroDispelTakesNone_NamesCleanseSpiritAlone)
+TEST(SpellTables_ZeroDispelTakesNone_NamesCleanseSpiritAndShamanisticRage)
 {
     CHECK(Spells::ZeroDispelTakesNone(51886));
+    CHECK(Spells::ZeroDispelTakesNone(30823));
 
-    // The other zero dispels (Cleanse, Remove Corruption, Shamanistic Rage's dispel, the creature and quest spells), the
-    // improvement that adds to the effect and ids no table holds keep the 0-means-1 reading.
-    for (uint32 spellId : { 4987u, 2782u, 30823u, 36544u, 77130u, 12345u, 0u })
+    // The other zero dispels (Cleanse, Remove Corruption, the creature and quest spells), the improvements that add to
+    // the effect and ids no table holds keep the 0-means-1 reading.
+    for (uint32 spellId : { 4987u, 2782u, 36544u, 77130u, 63280u, 12345u, 0u })
     {
         CHECK(!Spells::ZeroDispelTakesNone(spellId));
     }
