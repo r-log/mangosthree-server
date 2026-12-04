@@ -26,6 +26,7 @@
 #include <algorithm>
 #include "Unit.h"
 #include "combat/SpellBonus.h"
+#include "combat/SpellPowerFromAp.h"
 #include "combat/WeaponDamage.h"
 #include "Log.h"
 #include "ObjectMgr.h"
@@ -565,7 +566,7 @@ int32 Unit::SpellBaseDamageBonusDone(SpellSchoolMask schoolMask)
                 DoneAdvertisedBenefit += (*itr)->GetModifier()->m_amount;
             }
 
-        return int32(GetTotalAttackPowerValue(BASE_ATTACK) * (100.0f + DoneAdvertisedBenefit) / 100.0f);
+        return Combat::SpellPowerFromAttackPower(GetTotalAttackPowerValue(BASE_ATTACK), DoneAdvertisedBenefit);
     }
 
     // ..done
@@ -1110,7 +1111,7 @@ int32 Unit::SpellBaseHealingBonusDone(SpellSchoolMask schoolMask)
                 AdvertisedBenefit += (*itr)->GetModifier()->m_amount;
             }
 
-        return int32(GetTotalAttackPowerValue(BASE_ATTACK) * (100.0f + AdvertisedBenefit) / 100.0f);
+        return Combat::SpellPowerFromAttackPower(GetTotalAttackPowerValue(BASE_ATTACK), AdvertisedBenefit);
     }
 
     AuraList const& mHealingDone = GetAurasByType(SPELL_AURA_MOD_HEALING_DONE);
