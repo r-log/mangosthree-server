@@ -87,9 +87,10 @@ namespace Harness
          *  1. stage; 2. a Healing Wave, his crit made none (SetCrit); 3. a Greater Healing Wave, his crit certain, the Vigor of
          *  step 2 left standing; 4. a Healing Surge, crit certain, the Vigor left standing (a smaller heal must not lower it);
          *  5. Riptide, crit certain (the friend's auras taken off first), read before its first tick; 6. the friend's auras
-         *  taken off, Riptide's first tick read after it lands (its holder's amount) and the Riptide taken off at the read;
-         *  7. Unleash Life (its buff taken off him after the cast), crit certain; 8. Healing Rain at the friend's place, crit
-         *  certain, read before its second tick, the rain taken off at the read; 9. the friend's auras taken off, Earth Shield
+         *  taken off and his crit made certain, Riptide's first tick landing in this step's wait (three seconds after the cast);
+         *  7. a step that touches nothing and reads the tick's Fortitude and Vigor and the holder's amount, then takes the Riptide off;
+         *  8. Unleash Life (its buff taken off him after the cast), crit certain; 9. Healing Rain at the friend's place, crit
+         *  certain, read before its second tick, the rain taken off at the read; 10. the friend's auras taken off, Earth Shield
          *  on the friend and the Camel's swings at him: each swing is followed by the shield's heal 379.
          *
          * Each Vigor is judged against its heal's log and the friend's maximum health as the act read it: `max(the Vigor held
@@ -126,7 +127,7 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
-                static uint32 const ms[kSteps] = { 1500, 3000, 3000, 3000, 2000, 2500, 2500, 1500, 3500 };
+                static uint32 const ms[kSteps] = { 1500, 3000, 3000, 3000, 2000, 2500, 1500, 2500, 1500, 3500 };
                 std::vector<Step> steps;
                 for (uint32 k = 0; k < kSteps; ++k)
                 {
@@ -162,8 +163,9 @@ namespace Harness
                         reads["rank"] = Holds(p, kRankTwo);
                         reads["percent"] = AmountOf(p, kRankTwo, EFFECT_INDEX_1);
                     }
-                    else if (k == kTickStep)
+                    else if (k == kTickReadStep)
                     {
+                        // the step after the wait the tick landed in: its Fortitude and Vigor were read above
                         reads["tick"] = AmountOf(friendPlayer, kRiptide, EFFECT_INDEX_1);
                         friendPlayer->RemoveAurasDueToSpell(kRiptide);
                     }
@@ -191,6 +193,12 @@ namespace Harness
                     m_rec.Note(std::string("Ancestral Healing rank 2 put on him by call: ") + (p->HasAura(kRankTwo) ? "held" : "not held"));
                     return;
                 }
+                if (k == kTickReadStep)
+                {
+                    // Riptide's first tick landed in the wait of the step before; this step only reads it, and touches nothing.
+                    m_rec.Note("Riptide's first tick has landed: its Fortitude, its Vigor and the holder are read at this step's end");
+                    return;
+                }
                 // The friend's auras are left standing only where a step judges the one before it.
                 if (k != kGreaterStep && k != kSurgeStep)
                 {
@@ -202,7 +210,8 @@ namespace Harness
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 if (k == kTickStep)
                 {
-                    // Riptide's holder, cast at the step before, ticks on its own; the step only took the friend's auras off.
+                    // Riptide's holder, cast at the step before, ticks at three seconds, inside this step's wait; the step only took
+                    // the friend's auras off, and the step after it reads the tick.
                     SetCrit(*p, true);
                     m_rec.Note("the friend's Fortitude and Vigor taken off by call, his crit made certain again for Riptide's first tick, which is awaited");
                     return;
@@ -250,9 +259,10 @@ namespace Harness
                 {
                     // Riptide's tick is no heal log: its entry is the periodic log's (amount as logged, crit included)
                     FirstHealResult const heal = step == kTickStep ? FirstTick(kTickStep) : FirstHeal(step);
-                    bool const held = heal.found && heal.crit && Kept(st, step, "fort") == 1 && Kept(st, step, "fortMs") > 10000 && Kept(st, step, "fortMs") <= 15000;
+                    uint32 const at = step == kTickStep ? kTickReadStep : step;      // the step whose read holds the value
+                    bool const held = heal.found && heal.crit && Kept(st, at, "fort") == 1 && Kept(st, at, "fortMs") > 10000 && Kept(st, at, "fortMs") <= 15000;
                     fortCrit += held ? 1 : 0;
-                    detail += "Fortitude after " + U(SpellOf(step)) + (step == kTickStep ? " tick" : "") + " (crit " + (heal.crit ? "yes" : "no") + "): " + (Kept(st, step, "fort") == 1 ? "held" : "not held") + "; ";
+                    detail += "Fortitude after " + U(SpellOf(step)) + (step == kTickStep ? " tick" : "") + " (crit " + (heal.crit ? "yes" : "no") + "): " + (Kept(st, at, "fort") == 1 ? "held" : "not held") + "; ";
                 }
                 FirstHealResult const wave = FirstHeal(kWaveStep);
                 uint32 const fortNonCrit = wave.found && !wave.crit && Kept(st, kWaveStep, "fort") == 1 ? 1 : 0;
@@ -275,9 +285,9 @@ namespace Harness
                         // the tick's Vigor against the periodic heal as logged (crit included), as the direct heals are
                         FirstHealResult const tickLog = FirstTick(kTickStep);
                         int64 const tickWant = VigorWant(percent, tickLog.amount, Kept(st, kTickStep, "maxHealth"), 0);
-                        int64 const tickGot = Kept(st, kTickStep, "vigor");
+                        int64 const tickGot = Kept(st, kTickReadStep, "vigor");
                         ok = ok && tickLog.found && tickGot >= tickWant - 1 && tickGot <= tickWant + 1 && tickWant > 0;
-                        detail += "Riptide's tick logged " + U(tickLog.amount) + " (the holder's amount " + std::to_string(Kept(st, kTickStep, "tick")) + "): Vigor " +
+                        detail += "Riptide's tick logged " + U(tickLog.amount) + " (the holder's amount " + std::to_string(Kept(st, kTickReadStep, "tick")) + "): Vigor " +
                                   std::to_string(tickGot) + " for a wanted " + std::to_string(tickWant) + "; ";
                     }
                     vigor += ok ? 1 : 0;
@@ -299,15 +309,16 @@ namespace Harness
             static constexpr uint32 kFortitude = 16236;
             static constexpr uint32 kVigor = 105284;
             static constexpr uint32 kHealingRainSpell = 73920;
-            static constexpr uint32 kSteps = 9;
+            static constexpr uint32 kSteps = 10;
             static constexpr uint32 kWaveStep = 1;
             static constexpr uint32 kGreaterStep = 2;
             static constexpr uint32 kSurgeStep = 3;
             static constexpr uint32 kRiptideStep = 4;
             static constexpr uint32 kTickStep = 5;
-            static constexpr uint32 kLifeStep = 6;
-            static constexpr uint32 kRainStep = 7;
-            static constexpr uint32 kShieldStep = 8;
+            static constexpr uint32 kTickReadStep = 6;
+            static constexpr uint32 kLifeStep = 7;
+            static constexpr uint32 kRainStep = 8;
+            static constexpr uint32 kShieldStep = 9;
             static constexpr float kAheadYards = 15.0f;        ///< the friend's distance ahead of him, in his +y direction
 
             bool m_staged = false;
@@ -315,7 +326,7 @@ namespace Harness
             /// The heal step k casts.
             static uint32 SpellOf(uint32 k)
             {
-                static uint32 const spells[] = { 0, kHealingWave, kGreaterHealingWave, kHealingSurge, kRiptide, kRiptide, kUnleashLifeSpell, kHealingRainSpell, kEarthShield };
+                static uint32 const spells[] = { 0, kHealingWave, kGreaterHealingWave, kHealingSurge, kRiptide, kRiptide, kRiptide, kUnleashLifeSpell, kHealingRainSpell, kEarthShield };
                 return k < kSteps ? spells[k] : 0;
             }
 
