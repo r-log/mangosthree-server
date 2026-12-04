@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/shaman/restoration/HealingRain.h"
+#include "spells/classes/shaman/restoration/FocusedInsight.h"
 #include "entities/DynamicObject.h"
 #include "entities/Unit.h"
 
@@ -33,6 +34,9 @@ namespace
     uint32 const HEALING_RAIN = 73920;
     /// Healing Rain's heal, cast at the point of the area every tick.
     uint32 const HEALING_RAIN_HEAL = 73921;
+    /// Focused Insight's carrier for Healing Rain: a ten second modifier on Healing Rain's heal alone, whose one effect
+    /// holds the healing percent.
+    uint32 const FOCUSED_INSIGHT_RAIN = 96300;
 
     /// 73920 effect 1: the shaman casts the heal at the point of his Healing Rain area, with no triggering aura; the tick
     /// is the script's. With no area standing nothing is cast.
@@ -48,9 +52,26 @@ namespace
         }
         return SpellHandlerOutcome<void>::Return();
     }
+
+    /// 73920, as the cast goes off (before the cast-end proc spends Focused Insight's charge): the shaman's carrier from
+    /// an earlier Healing Rain is taken off first, so that it never outlives its own rain; then, when he holds Focused
+    /// Insight's buff, the carrier is put on with the buff's healing percent, and every tick's heal takes it.
+    SpellHandlerOutcome<void> HealingRainLaunch(LaunchContext& ctx)
+    {
+        ctx.caster.RemoveAurasByCasterSpell(FOCUSED_INSIGHT_RAIN, ctx.caster.GetObjectGuid());
+        int32 const percent = Shaman::FocusedInsightRainPercent(ctx.caster);
+        if (percent > 0)
+        {
+            int32 const points[MAX_EFFECT_INDEX] = { percent, 0, 0 };
+            ctx.CastTriggered(ctx.caster, FOCUSED_INSIGHT_RAIN, points);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Shaman::RegisterHealingRain(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<PeriodicTickHook>(registry, HEALING_RAIN, &HealingRainTick) ? 1 : 0;
+    uint32 rows = RegisterScript<PeriodicTickHook>(registry, HEALING_RAIN, &HealingRainTick) ? 1 : 0;
+    rows += RegisterScript<LaunchHook>(registry, HEALING_RAIN, &HealingRainLaunch) ? 1 : 0;
+    return rows;
 }

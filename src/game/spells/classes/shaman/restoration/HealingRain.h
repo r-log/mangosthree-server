@@ -40,11 +40,17 @@
  * the chance its own row gives a heal of that spell. The falloff the text names ("diminishes for each player beyond the
  * sixth", effect 0's value 6) is not built: no source gives its numbers, and the effect-value hook does not know the
  * cast's target count, so every ally in the area is healed in full.
+ *
+ * A launch row on the cast carries Focused Insight (FocusedInsight.h) to the heal: it takes off every 96300 the shaman
+ * holds (the carrier of an earlier rain, which must not outlive it), then, when the buff 77800 stands, casts 96300 on him
+ * with the buff's healing percent. 96300 is a ten second modifier on Healing Rain's heal 73921 alone, so every tick's heal
+ * takes the percent, the first included; the buff's charge falls at the cast end as for any masked cast.
  */
 
 namespace Shaman
 {
-    /// Registers Healing Rain's periodic-tick row (73920, effect 1) on `registry`; answers 1, the rows registered.
+    /// Registers Healing Rain's periodic-tick row (73920, effect 1) and launch row on `registry`; answers 2, the rows
+    /// registered.
     uint32 RegisterHealingRain(SpellHandlerRegistry& registry);
 }
 

@@ -1132,40 +1132,6 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
                 target = this;
                 break;
             }
-            // Improved Water Shield
-            if (dummySpell->SpellIconID == 2287)
-            {
-                if (!procSpell)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                // Lesser Healing Wave need aditional 60% roll
-                if (procClassOptions && (procClassOptions->SpellClassMask & UI64LIT(0x0000000000000080)) && !roll_chance_i(60))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                // Chain Heal needs additional 30% roll
-                if (procClassOptions && (procClassOptions->SpellClassMask & UI64LIT(0x0000000000000100)) && !roll_chance_i(30))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                // lookup water shield
-                AuraList const& vs = GetAurasByType(SPELL_AURA_PROC_TRIGGER_SPELL);
-                for (AuraList::const_iterator itr = vs.begin(); itr != vs.end(); ++itr)
-                {
-                    SpellClassOptionsEntry const* itrClassOptions = (*itr)->GetSpellProto()->GetSpellClassOptions();
-                    if (itrClassOptions && itrClassOptions->SpellClassSet == SPELLFAMILY_SHAMAN &&
-                        (itrClassOptions->SpellClassMask & UI64LIT(0x0000002000000000)))
-                    {
-                        SpellEffectEntry const* itrSpellEffect = (*itr)->GetSpellProto()->GetSpellEffect((*itr)->GetEffIndex());
-                        uint32 spell = itrSpellEffect ? itrSpellEffect->EffectTriggerSpell : 0;
-                        CastSpell(this, spell, true, castItem, triggeredByAura);
-                        return SPELL_AURA_PROC_OK;
-                    }
-                }
-                return SPELL_AURA_PROC_FAILED;
-            }
             break;
         }
         case SPELLFAMILY_DEATHKNIGHT:
