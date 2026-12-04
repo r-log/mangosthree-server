@@ -293,7 +293,8 @@ namespace Harness
             }
 
         private:
-            /// One Searing Bolt that landed: its damage (what the log holds, after the absorbs and the resists) and whether it crit.
+            /// One Searing Bolt that landed: its damage with what was absorbed and resisted (what the bolt's word is a fifth of)
+            /// and whether it crit.
             struct Bolt
             {
                 uint32 damage = 0;
@@ -324,7 +325,7 @@ namespace Harness
                         continue;
                     }
                     Bolt bolt;
-                    bolt.damage = log.damage;
+                    bolt.damage = log.damage + log.absorb + log.resist;
                     bolt.crit = (log.hitInfo & 0x2) != 0;
                     bolts.push_back(bolt);
                 }

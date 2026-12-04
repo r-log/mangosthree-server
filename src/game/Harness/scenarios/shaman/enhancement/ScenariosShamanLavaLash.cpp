@@ -336,8 +336,9 @@ namespace Harness
         }
 
         /**
-         * What the two bonus scenarios (1707, 1708) share: the Enhancement stage with an off-hand Worn Mace, a Camel 3 yards
-         * ahead with Hit Me (100446) and, each step, one act of his in ReadOwn: the cooldowns of his strikes taken off him, a
+         * What the two bonus scenarios (1707, 1708) share: the Enhancement stage with an off-hand Worn Mace and 2000 attack
+         * power added (as 1701 adds it, so that the weapon's roll weighs about 1 percent of a hit), a Camel 3 yards ahead
+         * with Hit Me (100446) and, each step, one act of his in ReadOwn: the cooldowns of his strikes taken off him, a
          * triggered Lava Lash, the Camel's health set to its maximum first; what the lash dealt is read in the step's
          * windows (the damage logs of the hits that landed). A phase's mean is that of its hits that landed and did not
          * crit, the damage log with what was absorbed and resisted.
@@ -350,6 +351,15 @@ namespace Harness
         protected:
             float TargetDistance() const override { return 3.0f; }
             uint32 TargetAura() const override { return kHitMe; }
+
+            /// 2000 attack power as an item's stat adds it (Scenario::StagePlayer's calls), as 1701 adds it.
+            void AfterStage(Player& p) override
+            {
+                EnhancementProofScenario::AfterStage(p);
+                p.HandleStatModifier(UNIT_MOD_ATTACK_POWER, TOTAL_VALUE, float(kBonusAttackPower), true);
+                p.HandleStatModifier(UNIT_MOD_ATTACK_POWER_RANGED, TOTAL_VALUE, float(kBonusAttackPower), true);
+                m_rec.Note("his attack power " + std::to_string(int64(p.GetTotalAttackPowerValue(BASE_ATTACK))) + " with " + std::to_string(kBonusAttackPower) + " added");
+            }
 
             /// What one phase of the steps counted: the hits of Lava Lash that landed, the ones that did not crit, the sum of
             /// the latter's amounts and the hits of 0.
@@ -424,6 +434,7 @@ namespace Harness
             static constexpr uint32 kFrozenPowerRankTwo = 63374;
             static constexpr uint32 kUnleashElementsSpell = 73680;
             static constexpr uint32 kUnleashFlame = 73683;
+            static constexpr int32 kBonusAttackPower = 2000;
             static constexpr uint32 kStepMs = 2400;
         };
 
@@ -438,24 +449,29 @@ namespace Harness
          *        stacks (his guid as its caster, read back: 5 stacks; the totem's own path is 1706's), each read at its read
          *        for the holder gone;
          *  12-15. the spread, up to four tries, each a try only while no earlier one landed with the Flame Shock held: every
-         *        Flame Shock (8050) and the DoT taken off the Camels, a fresh Flame Shock cast at the first Camel, Lava Lash,
-         *        and at the read each Camel's holder of his 8050 (its whole duration and its DoT amount);
+         *        Flame Shock (8050) and the DoT taken off the Camels, a fresh Flame Shock cast at the first Camel (which starts
+         *        his shock cooldowns), Lava Lash with his Flame, Earth and Frost Shock cooldowns read before and after it, and
+         *        at the read each Camel's holder of his 8050 (its whole duration and its DoT amount);
          *  16. Flametongue Weapon on the main hand, a fresh Flame Shock at the first Camel, Unleash Elements (73680: Unleash
-         *      Flame 73683 on him, which the first cast of a Flame Shock after it would spend), Lava Lash; the copies'
-         *      amounts are read at the read.
+         *      Flame 73683 on him, which the first cast of a Flame Shock after it would spend), Lava Lash read as in 12-15;
+         *      the copies' amounts are read at the read.
          *
          * `improved`: `stacks=<the stacks read back>,lash=<plain|x2.0|x<ratio>>,consumed=<0|1>,spread=<n>/4,far=<0|1>,
-         * unleashed=<the copies' amounts over the plain copies', in percent, by Camel>`. The client's rule: Improved Lava Lash
+         * shocks=<kept|moved>,unleashed=<the copies' amounts over the plain copies', in percent, by Camel>`. The client's
+         * rule: Improved Lava Lash
          * adds 20 percent of Lava Lash's damage for each stack of his Searing Flames on the target, in one sum with
          * Flametongue's 40 (100 + 20 x 5 = 200 percent: a ratio of 2.0 over the plain want, the mastery's 20 percent in both),
          * the hit ends the stacks, and spreads his Flame Shock from the target to the four nearest enemies within 12 yards
          * that hold none of his, a fresh Flame Shock at his current power (the first's whole duration and amount) and no
-         * direct hit. `lash` is the mean of the stacked hits over the mean of the plain hits (crits left out): `plain` within
-         * 1 of the same by 5 percent and twice the weapon's spread, `x2.0` within 2.0 by the same. `consumed` is 1 when every
-         * stacked lash's read finds no holder. `spread` counts the near Camels that hold his 8050 at the spread's read with the
-         * first's whole duration and amount (within 1) and no 8050 damage log; `far` is 1 when the Camel at 20 yards holds
-         * one. `unleashed` is printed, not judged. The master has none of it: BUG at
-         * `stacks=5,lash=plain,consumed=0,spread=0/4,far=0`; OK at `stacks=5,lash=x2.0,consumed=1,spread=4/4,far=0`.
+         * direct hit, which neither waits on nor starts his shock cooldowns. `lash` is the mean of the stacked hits over the
+         * mean of the plain hits (crits left out): `plain` within 1 of the same by 5 percent and twice the weapon's spread,
+         * `x2.0` within 2.0 by the same. `consumed` is 1 when four stacked lashes at least landed and the read of every one
+         * that landed finds no holder (a lash that missed runs no after-hit). `spread` counts the near Camels that hold his
+         * 8050 at the spread's read with the first's whole duration and amount (within 1) and no 8050 damage log; `far` is 1
+         * when the Camel at 20 yards holds one. `shocks` is `kept` when every try's lash left his three shock cooldowns as
+         * they were before it (end, item and lag). `unleashed` is printed, not judged; `-` for a Camel with no copy. The master
+         * has none of it: BUG at `stacks=5,lash=plain,consumed=0,spread=0/4,far=0,shocks=kept,unleashed=-/-/-/-`; OK at
+         * `stacks=5,lash=x2.0,consumed=1,spread=4/4,far=0,shocks=kept`.
          */
         class ShamanImprovedLavaLash : public LavaLashBonusScenario
         {
@@ -581,9 +597,15 @@ namespace Harness
                         m_rec.Note(std::string("Unleash Elements cast: he ") + (reads["unleash"] ? "holds " : "does not hold ") + U(kUnleashFlame));
                     }
                 }
+                std::vector<SpellCooldown> const shocksBefore = ShockCooldowns(*p);
                 ClearStrikeCooldowns(*p);
                 p->CastSpell(camel, kLavaLash, true);
                 m_rec.Note("he casts " + U(kLavaLash) + " at the Camel, triggered");
+                if (k >= kSpreadFirst)
+                {
+                    reads["shocksKept"] = SameCooldowns(ShockCooldowns(*p), shocksBefore) ? 1 : 0;
+                    m_rec.Note(std::string("his shock cooldowns after the lash: ") + (reads["shocksKept"] ? "as before it" : "changed"));
+                }
             }
 
             std::string Own(St const& st) const override
@@ -598,12 +620,19 @@ namespace Harness
 
                 // The stacks read back and the holders the lashes ended.
                 int64 stacks = 5;
-                bool consumed = true;
+                uint32 stackedLanded = 0;
+                uint32 stackedGone = 0;
                 for (uint32 k = kStackFirst; k < kSpreadFirst; ++k)
                 {
                     stacks = std::min(stacks, Kept(st, k, "stacks"));
-                    consumed = consumed && Kept(st, k, "gone") == 1;
+                    // an after-hit runs for a lash that landed only, so a missed lash leaves the stacks
+                    if (!HitLogsOf(k, kLavaLash).empty())
+                    {
+                        ++stackedLanded;
+                        stackedGone += Kept(st, k, "gone") == 1 ? 1 : 0;
+                    }
                 }
+                bool const consumed = stackedLanded >= 4 && stackedGone == stackedLanded;
 
                 Phase const plain = PhaseOf(kPlainFirst, kStackFirst - 1);
                 Phase const stacked = PhaseOf(kStackFirst, kSpreadFirst - 1);
@@ -655,17 +684,23 @@ namespace Harness
                         unleashed += (i > 1 ? "/" : "") + (Kept(st, kUnleashStep, ("has" + U(i)).c_str()) == 1 && plainAmount > 0 ? std::to_string(amount * 100 / plainAmount) : std::string("-"));
                     }
                 }
+                // His shock cooldowns: each try that cast a lash left them as they were before it.
+                bool shocksKept = true;
+                for (uint32 k = kSpreadFirst; k < kSteps; ++k)
+                {
+                    shocksKept = shocksKept && (Kept(st, k, "attempt") != 1 || Kept(st, k, "shocksKept") == 1);
+                }
                 bool const spreadOk = nearCopies == 4 && copiesOk;
-                bool const ok = staged && stacks == 5 && isDouble && consumed && spreadOk && farCopy == 0;
+                bool const ok = staged && stacks == 5 && isDouble && consumed && spreadOk && farCopy == 0 && shocksKept;
                 std::string const value = "stacks=" + std::to_string(stacks) + ",lash=" + lash + ",consumed=" + (consumed ? "1" : "0") + ",spread=" + std::to_string(nearCopies) +
-                                          "/4,far=" + std::to_string(farCopy) + ",unleashed=" + unleashed;
+                                          "/4,far=" + std::to_string(farCopy) + ",shocks=" + (shocksKept ? "kept" : "moved") + ",unleashed=" + unleashed;
                 std::string const detail =
                     "Improved Lava Lash (" + U(kImprovedLavaLashRankTwo) + ") adds its effect 1's 20 percent for each stack of his Searing Flames (" + U(kSearingFlamesDot) +
                     ") on the target to Lava Lash in one sum (100 + 20 x 5 = 200 percent), the hit ends the stacks and spreads his Flame Shock (" + U(kFlameShock) +
                     ") to the four nearest enemies within 12 yards that hold none of his, as a fresh Flame Shock with no direct hit; the stacked mean over the plain mean was " +
                     Fixed(ratio, 2) + " (want 2.0 within " + Fixed(2.0 * 2.0 * tolerance, 2) + ", the weapon's spread " + Fixed(spread * 100.0, 1) + " percent), the spread landed in step " +
                     (spreadStep ? U(spreadStep + 1) : std::string("none")) + ", the copies matched the first's duration, amount and no direct hit: " + (copiesOk ? "yes" : "no") +
-                    "; the staging held: " + (staged ? "yes" : "no");
+                    "; stacked lashes landed " + U(stackedLanded) + " of " + U(kSpreadFirst - kStackFirst) + ", their stacks gone " + U(stackedGone) + "; the staging held: " + (staged ? "yes" : "no");
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -694,6 +729,42 @@ namespace Harness
                            " near, " + U(uint32(reads["has5"])) + " far");
             }
 
+            /// His cooldown entries of the three shocks, one category (Flame, Earth and Frost Shock): each one's entry, an end of 0
+            /// for none. Compared before and after a lash, never printed.
+            static std::vector<SpellCooldown> ShockCooldowns(Player& p)
+            {
+                uint32 const shocks[] = { kFlameShock, kEarthShock, kFrostShock };
+                SpellCooldowns const& held = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                std::vector<SpellCooldown> entries;
+                for (uint32 spellId : shocks)
+                {
+                    SpellCooldowns::const_iterator const entry = held.find(spellId);
+                    SpellCooldown none;
+                    none.end = 0;
+                    none.itemid = 0;
+                    none.lagMs = 0;
+                    entries.push_back(entry == held.end() ? none : entry->second);
+                }
+                return entries;
+            }
+
+            /// Whether two reads of ShockCooldowns hold the same entries: end, item and lag.
+            static bool SameCooldowns(std::vector<SpellCooldown> const& a, std::vector<SpellCooldown> const& b)
+            {
+                if (a.size() != b.size())
+                {
+                    return false;
+                }
+                for (size_t i = 0; i < a.size(); ++i)
+                {
+                    if (a[i].end != b[i].end || a[i].itemid != b[i].itemid || a[i].lagMs != b[i].lagMs)
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
             /// How many damage logs of Flame Shock landed on the near Camel `i` in step k's windows (a copy's direct hit).
             uint32 ShockHitsOn(St const& st, uint32 k, uint32 i) const
             {
@@ -720,12 +791,14 @@ namespace Harness
             static constexpr uint32 kSpreadFirst = 11;                 ///< up to four tries of the spread
             static constexpr uint32 kUnleashStep = 15;
             static constexpr uint32 kSteps = 16;
+            static constexpr uint32 kEarthShock = 8042;
+            static constexpr uint32 kFrostShock = 8056;
         };
 
         /**
-         * S1708 `shaman-lava-lash-bonuses`: the Enhancement stage, an off-hand Worn Mace (Mace 852), a mastery rating of 0 (his
-         * mastery 77223 at 20 percent: 8 points at 2.5 a point) and a Camel 3 yards ahead with Hit Me. Each lash step is one act
-         * of his (steps of 2.4 s):
+         * S1708 `shaman-lava-lash-bonuses`: the Enhancement stage, an off-hand Worn Mace (Mace 852), 2000 attack power added, a
+         * mastery rating of 0 (his mastery 77223 at 20 percent: 8 points at 2.5 a point) and a Camel 3 yards ahead with Hit Me.
+         * Each lash step is one act of his (steps of 2.4 s):
          *  1. the staging: the Mastery passive (86478) learned (the stage teaches none, so his mastery is 0 until then), his
          *     mastery 77223 read at 20 percent and taken off him by call;
          *  2-6. five Lava Lashes with the mastery read absent before each (the plain want: the weapon's damage and his attack
