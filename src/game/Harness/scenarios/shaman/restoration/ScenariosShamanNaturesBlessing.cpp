@@ -89,7 +89,7 @@ namespace Harness
          * is set to half again, so that Deep Healing is the same on both, and each heal is cast at A and then at B, triggered,
          * with its cooldown taken off by call (the stepped clock never runs out one):
          *  1. Earth Shield at A, Nature's Blessing on him; 2. Healing Wave; 3. Healing Surge; 4. Greater Healing Wave;
-         *  5. Chain Heal, cast at B (its first jump lands on A) and then at A (its first jump lands on B); 6. Riptide, its
+         *  5. Chain Heal, cast at B and then at A (a jump, when one lands, goes to the other); 6. Riptide, its
          *     holders' periodic amounts read at the step's end; 7. Earthliving Weapon on his main hand; 8. Unleash Elements
          *     (Unleash Life heals the friend it is cast at), the buff it leaves taken off him after each cast.
          * Each heal's unshielded range is taken from the engine before its casts: Unit::SpellHealingBonusDone for B (who holds
@@ -262,20 +262,20 @@ namespace Harness
                     detail += std::string(directs[i].name) + "=" + (ok ? "raised" : "not raised") + " (A " + (onA.empty() ? std::string("none") : U(onA[0].heal)) +
                               ", B " + (onB.empty() ? std::string("none") : U(onB[0].heal)) + "); ";
                 }
-                // Chain Heal: A's logs are the jump of the cast at B and then the hit of the cast at A; B's, the hit of the
-                // cast at B and then the jump of the cast at A.
+                // Chain Heal: the cast at B comes first and the cast at A second, so A's last log is the hit of the cast at A
+                // and B's first log the hit of the cast at B, whether a jump landed or not (a jump of the cast at B lands on A
+                // before A's hit, a jump of the cast at A on B after B's hit; the box saw none land at 10 yards).
                 std::vector<HealLog> const chainA = HealLogsOf(kChainStep, kChainHealSpell, a);
                 std::vector<HealLog> const chainB = HealLogsOf(kChainStep, kChainHealSpell, b);
                 bool chainOk = false;
-                if (chainA.size() >= 2 && chainB.size() >= 2)
+                if (!chainA.empty() && !chainB.empty())
                 {
-                    bool const primary = Raised(st, kChainStep, "ch", chainA[1].heal, chainB[0].heal);
-                    // Judged on the two primary hits alone: A's log 1 (the hit of the cast at A) against B's log 0 (the hit of
-                    // the cast at B). The jumps (A's log 0, B's log 1) are printed, not judged: SH29 changes their scaling and
-                    // judges them.
-                    chainOk = primary;
-                    detail += std::string("ch=") + (chainOk ? "raised" : "not raised") + " (primary A " + U(chainA[1].heal) + ", B " + U(chainB[0].heal) +
-                              "; jump A " + U(chainA[0].heal) + ", B " + U(chainB[1].heal) + "); ";
+                    // Judged on the two primary hits alone. The jumps are printed, not judged: SH29 changes their reach and
+                    // scaling and judges them.
+                    chainOk = Raised(st, kChainStep, "ch", chainA.back().heal, chainB.front().heal);
+                    detail += std::string("ch=") + (chainOk ? "raised" : "not raised") + " (primary A " + U(chainA.back().heal) + ", B " +
+                              U(chainB.front().heal) + "; jump A " + (chainA.size() >= 2 ? U(chainA.front().heal) : std::string("none")) +
+                              ", B " + (chainB.size() >= 2 ? U(chainB.back().heal) : std::string("none")) + "); ";
                 }
                 else
                 {
