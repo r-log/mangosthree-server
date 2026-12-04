@@ -98,8 +98,7 @@ namespace Harness
          *
          * `naturesBlessing`: `blessed=<n>/6`. A heal counts when its heal on A lies within 18 percent above that range
          * (the client's 18 for rank 3, a point of rounding each side) and above the range's highest, and its heal on B lies
-         * within the range itself; Chain Heal also needs its jump on A to beat its jump on B by the percentage the range
-         * allows; Riptide also needs its periodic amount on A to be its amount on B raised by 18 percent within a point. OK
+         * within the range itself; Chain Heal is judged on its two primary hits (the jumps are printed, not judged); Riptide also needs its periodic amount on A to be its amount on B raised by 18 percent within a point. OK
          * at `blessed=6/6`; the master raises no heal, BUG at `blessed=0/6`.
          */
         class ShamanNaturesBlessing : public RestorationProofScenario
@@ -270,15 +269,11 @@ namespace Harness
                 bool chainOk = false;
                 if (chainA.size() >= 2 && chainB.size() >= 2)
                 {
-                    int64 const lo = Kept(st, kChainStep, "lo.ch");
-                    int64 const hi = Kept(st, kChainStep, "hi.ch");
                     bool const primary = Raised(st, kChainStep, "ch", chainA[1].heal, chainB[0].heal);
-                    // the jumps: the same spell and amplitude on both, so their ratio is the percentage within the range's spread
-                    // and above the highest ratio an unshielded pair gives
-                    double const spread = lo > 0 ? double(hi) / double(lo) : 0.0;
-                    double const ratio = chainB[1].heal ? double(chainA[0].heal) / double(chainB[1].heal) : 0.0;
-                    bool const jump = lo > 0 && ratio > spread && ratio >= 1.18 / spread - 0.03 && ratio <= 1.18 * spread + 0.03;
-                    chainOk = primary && jump;
+                    // Judged on the two primary hits alone: A's log 1 (the hit of the cast at A) against B's log 0 (the hit of
+                    // the cast at B). The jumps (A's log 0, B's log 1) are printed, not judged: SH29 changes their scaling and
+                    // judges them.
+                    chainOk = primary;
                     detail += std::string("ch=") + (chainOk ? "raised" : "not raised") + " (primary A " + U(chainA[1].heal) + ", B " + U(chainB[0].heal) +
                               "; jump A " + U(chainA[0].heal) + ", B " + U(chainB[1].heal) + "); ";
                 }
@@ -293,7 +288,10 @@ namespace Harness
                 int64 const tickA = Kept(st, kRiptideStep, "ripA");
                 int64 const tickB = Kept(st, kRiptideStep, "ripB");
                 bool const direct = !ripA.empty() && !ripB.empty() && Raised(st, kRiptideStep, "rip", ripA[0].heal, ripB[0].heal);
-                bool const tick = tickB > 0 && tickA > tickB && tickA >= tickB * 118 / 100 - 1 && tickA <= tickB * 118 / 100 + 1;
+                bool const tick = tickB > 0 && tickA > tickB && tickA >= tickB * 118 / 100 - 2 && tickA <= tickB * 118 / 100 + 2;
+                // plus or minus 2, not 1: each amount is truncated on its own. B's 1005 is a true 1005.0 to 1005.99 and A's
+                // is the truncation of 1.18 times the same unrounded value, up to 1186.99: tickB * 118 / 100 = 1185, so a correct
+                // A of 1187 is 2 above it (1 would refuse it)
                 blessed += direct && tick ? 1 : 0;
                 detail += std::string("rip=") + (direct && tick ? "raised" : "not raised") + " (direct " + (direct ? "yes" : "no") + ", periodic A " +
                           std::to_string(tickA) + ", B " + std::to_string(tickB) + ")";
