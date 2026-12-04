@@ -34,7 +34,7 @@
 /**
  * @file ScenariosShamanFocusedInsight.cpp
  * @brief Focused Insight (1724): a shock leaves a buff that cuts the cost of his next heal and raises the healing, on
- * Healing Wave, Riptide and Healing Rain.
+ * Greater Healing Wave, Riptide and Healing Rain.
  */
 
 namespace Harness
@@ -44,7 +44,7 @@ namespace Harness
     namespace
     {
         /// The fingerprints of Focused Insight rank 3 (77796) with its buff (77800) and Healing Rain's carrier (96300), the
-        /// shocks (Frost Shock 8056, Earth Shock 8042), the heals the scenario casts (Healing Wave 331, Riptide 61295) and
+        /// shocks (Frost Shock 8056, Earth Shock 8042), the heals the scenario casts (Greater Healing Wave 77472, Riptide 61295) and
         /// Healing Rain (73920) with its heal (73921), as prints.py writes them from the client data.
         std::vector<SpellPrint> const& FocusedInsightPrints()
         {
@@ -60,8 +60,8 @@ namespace Harness
                 { 8056, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 11 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 2 }, { "eff1.EffectBasePoints", 88 }, { "eff1.EffectBonusCoefficient", 1053139403 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectDieSides", 7 }, { "eff1.EffectRealPointsPerLevel", 1067030938 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
                 // 8042: 49 fields, fnv f993f465
                 { 8042, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 342 }, { "eff0.EffectBasePoints", -20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 8 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 2 }, { "eff1.EffectBasePoints", 16 }, { "eff1.EffectBonusCoefficient", 1053139403 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectDieSides", 3 }, { "eff1.EffectRealPointsPerLevel", 1056964608 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-                // 331: 26 fields, fnv aa4b5bdb
-                { 331, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 33 }, { "eff0.EffectBonusCoefficient", 1050320830 }, { "eff0.EffectChainAmplitude", 1045220557 }, { "eff0.EffectDieSides", 11 }, { "eff0.EffectRealPointsPerLevel", 1060320051 }, { "eff0.ImplicitTarget_0", 45 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 77472: 26 fields, fnv 15b43baa
+                { 77472, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 33 }, { "eff0.EffectBonusCoefficient", 1064799568 }, { "eff0.EffectChainAmplitude", 1045220557 }, { "eff0.EffectDieSides", 11 }, { "eff0.EffectRealPointsPerLevel", 1060320051 }, { "eff0.ImplicitTarget_0", 45 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 61295: 72 fields, fnv 2851010d
                 { 61295, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 638 }, { "eff0.EffectBonusCoefficient", 1047770694 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 53 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 8 }, { "eff1.EffectAuraPeriod", 3000 }, { "eff1.EffectBasePoints", 133 }, { "eff1.EffectBonusCoefficient", 1038509670 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 21 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.EffectBasePoints", 25 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectIndex", 2 } } },
                 // 73920: 49 fields, fnv 351054fa
@@ -75,15 +75,15 @@ namespace Harness
         /**
          * S1724 `shaman-focused-insight`: the Restoration stage with Focused Insight rank 3 (77796) put on him by call with
          * himself as its caster, the Camel 20 yards ahead and his friend 8 yards ahead of him (in front of him, so that his
-         * own casts at the friend are in front) at half health, in his group. His shocks and his Healing Wave and Riptide are
+         * own casts at the friend are in front) at half health, in his group. His shocks and his Greater Healing Wave and Riptide are
          * his own casts as the cast handler makes them (the spellbook check, the cost taken: a triggered cast costs nothing),
          * his mana at its maximum before each; Healing Rain is cast at the friend's place, triggered. His crit is none (the
          * stage's crit aura), and every cooldown he casts again is taken off by call. Steps (the friend's health halved before
          * every heal):
-         *  1. stage: the percents his spell modifiers make of 100 for Healing Wave, Riptide's heal over time and Healing
-         *  Rain's heal, and the plain range of Healing Wave and of Healing Rain's heal through the engine; 2. a plain Healing
+         *  1. stage: the percents his spell modifiers make of 100 for Greater Healing Wave, Riptide's heal over time and Healing
+         *  Rain's heal, and the plain range of Greater Healing Wave and of Healing Rain's heal through the engine; 2. a plain Healing
          *  Wave: its cost and its heal; 3. a plain Riptide: its heal over time's amount; 4. Frost Shock at the Camel, whose cost
-         *  is the mana it takes; 5. Healing Wave: its cost and its heal; 6. Earth Shock; 7. Riptide (the old one off the
+         *  is the mana it takes; 5. Greater Healing Wave: its cost and its heal; 6. Earth Shock; 7. Riptide (the old one off the
          *  friend); 8. Earth Shock; 9. Healing Rain, read before its second tick, the rain taken off at the read; 10. Healing Rain
          *  again with no buff standing: the first tick of this plain rain, read, the rain taken off at the read.
          *
@@ -92,15 +92,15 @@ namespace Harness
          * the engine's own spell modifiers hold at the cast (the Purification of the stage adds to the same percent: a heal
          * under the buff is the plain heal times (the stage's percent + 30) over the stage's percent, which is 1.24 and not 1.30
          * while Purification stands): the heal lies in the plain range scaled by that ratio (two points each side), and the cost
-         * is the plain cost less the cut within a point. Riptide's amount is the plain one scaled by the ratio of its periodic
+         * is exactly the plain cost less the cut. Riptide's amount is the plain one scaled by the ratio of its periodic
          * percents within two points; Healing Rain's first tick lies in its own plain range scaled by its percents with the
          * carrier (96300) standing, which holds the percent 30 for the rain; and a rain cast with no buff afterwards heals in the
          * plain range and the carrier is gone.
          *
-         * `focusedInsight`: `buff=<held>/<effect 0>/<effect 1>/<effect 2>,wave=<plain|cut+30|other>,riptide=<plain|+30|other>,
+         * `focusedInsight`: `buff=<held>/<effect 0>/<effect 1>/<effect 2>,greater=<plain|cut+30|other>,riptide=<plain|+30|other>,
          * rain=<carrier held>/<its effect 0>:<plain|+30|other>,plainRain=<plain|other>/<absent|held>`. OK at `buff=1/-<cut>/30/30,
-         * wave=cut+30,riptide=+30,rain=1/30:+30,plainRain=plain/absent`. The master has no row on the shocks and none on
-         * Healing Rain's cast: BUG at `buff=0,wave=plain,riptide=plain,rain=0,plainRain=plain/absent`.
+         * greater=cut+30,riptide=+30,rain=1/30:+30,plainRain=plain/absent`. The master has no row on the shocks and none on
+         * Healing Rain's cast: BUG at `buff=0,greater=plain,riptide=plain,rain=0,plainRain=plain/absent`.
          */
         class ShamanFocusedInsight : public RestorationProofScenario
         {
@@ -110,7 +110,7 @@ namespace Harness
         protected:
             std::vector<uint32> Spells() const override
             {
-                return { kFrostShock, kEarthShock, kHealingWave, kRiptide, kHealingRainSpell };
+                return { kFrostShock, kEarthShock, kGreaterHealingWave, kRiptide, kHealingRainSpell };
             }
 
             float TargetDistance() const override { return 20.0f; }
@@ -167,10 +167,10 @@ namespace Harness
                     PutAura(p, kRankThree, p);
                     HalveHealth(friendPlayer);
                     reads["rank"] = Holds(p, kRankThree);
-                    reads["modWave"] = ModifiedPercent(*p, kHealingWave, SPELLMOD_DAMAGE);
+                    reads["modWave"] = ModifiedPercent(*p, kGreaterHealingWave, SPELLMOD_DAMAGE);
                     reads["modRip"] = ModifiedPercent(*p, kRiptide, SPELLMOD_DOT);
                     reads["modRain"] = ModifiedPercent(*p, kRainHeal, SPELLMOD_DAMAGE);
-                    HealBand const wave = BandOf(*p, *friendPlayer, kHealingWave);
+                    HealBand const wave = BandOf(*p, *friendPlayer, kGreaterHealingWave);
                     HealBand const rain = BandOf(*p, *friendPlayer, kRainHeal);
                     reads["waveKnown"] = wave.known ? 1 : 0;
                     reads["waveLow"] = wave.low;
@@ -178,9 +178,9 @@ namespace Harness
                     reads["rainKnown"] = rain.known ? 1 : 0;
                     reads["rainLow"] = rain.low;
                     reads["rainHigh"] = rain.high;
-                    m_rec.Note("Focused Insight rank 3 put on him by call; the percents his modifiers make of 100: Healing Wave " + std::to_string(Kept(st, 0, "modWave")) +
+                    m_rec.Note("Focused Insight rank 3 put on him by call; the percents his modifiers make of 100: Greater Healing Wave " + std::to_string(Kept(st, 0, "modWave")) +
                                ", Riptide's periodic " + std::to_string(Kept(st, 0, "modRip")) + ", Healing Rain's heal " + std::to_string(Kept(st, 0, "modRain")) +
-                               "; the plain range of Healing Wave " + std::to_string(wave.low) + " to " + std::to_string(wave.high) + ", of Healing Rain's heal " +
+                               "; the plain range of Greater Healing Wave " + std::to_string(wave.low) + " to " + std::to_string(wave.high) + ", of Healing Rain's heal " +
                                std::to_string(rain.low) + " to " + std::to_string(rain.high));
                     return;
                 }
@@ -218,12 +218,12 @@ namespace Harness
                     m_rec.Note("his Riptide at the friend, cast as the handler makes it");
                     return;
                 }
-                // Healing Wave, plain at the second step and under the buff at the fifth.
-                reads["modWaveBefore"] = ModifiedPercent(*p, kHealingWave, SPELLMOD_DAMAGE);
-                reads["cast"] = CastAsHandler(p, kHealingWave, friendPlayer, uint8(k + 1)) ? 1 : 0;
+                // Greater Healing Wave, plain at the second step and under the buff at the fifth.
+                reads["modWaveBefore"] = ModifiedPercent(*p, kGreaterHealingWave, SPELLMOD_DAMAGE);
+                reads["cast"] = CastAsHandler(p, kGreaterHealingWave, friendPlayer, uint8(k + 1)) ? 1 : 0;
                 Spell const* cast = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-                reads["cost"] = cast && cast->m_spellInfo->ID == kHealingWave ? int64(cast->GetPowerCost()) : -1;
-                m_rec.Note("his Healing Wave at the friend takes " + std::to_string(Kept(st, k, "cost")) + " mana (-1 for no cast)");
+                reads["cost"] = cast && cast->m_spellInfo->ID == kGreaterHealingWave ? int64(cast->GetPowerCost()) : -1;
+                m_rec.Note("his Greater Healing Wave at the friend takes " + std::to_string(Kept(st, k, "cost")) + " mana (-1 for no cast)");
             }
 
             std::string Own(St const& st) const override
@@ -249,19 +249,21 @@ namespace Harness
                                     e1 == rankPercent && e2 == rankPercent && rankPercent > 0;
                 std::string const buff = held == 1 ? "1/" + std::to_string(e0) + "/" + std::to_string(e1) + "/" + std::to_string(e2) : std::string("0");
 
-                // Healing Wave: plain at the second step, under the buff at the fifth.
+                // Greater Healing Wave: plain at the second step, under the buff at the fifth.
                 int64 const plainCost = Kept(st, kWavePlainStep, "cost");
                 int64 const buffCost = Kept(st, kWaveBuffStep, "cost");
                 int64 const cut = held == 1 ? -e0 : 0;
-                FoundHeal const plainWave = FirstOf(kWavePlainStep, kHealingWave);
-                FoundHeal const buffWave = FirstOf(kWaveBuffStep, kHealingWave);
+                FoundHeal const plainWave = FirstOf(kWavePlainStep, kGreaterHealingWave);
+                FoundHeal const buffWave = FirstOf(kWaveBuffStep, kGreaterHealingWave);
                 int64 const modPlain = Kept(st, 0, "modWave");
                 int64 const modBuff = Kept(st, kWaveBuffStep, "modWaveBefore");
                 int64 const lo = Kept(st, 0, "waveLow");
                 int64 const hi = Kept(st, 0, "waveHigh");
                 std::string wave = "other";
                 bool const costPlain = buffCost >= plainCost - 1 && buffCost <= plainCost + 1;
-                bool const costCut = buffCost >= plainCost - cut - 1 && buffCost <= plainCost - cut + 1 && cut > 0;
+                // exactly the plain cost less the cut: Greater Healing Wave costs more than the cut (33 percent of base mana against
+                // 13.5), where Healing Wave (9 percent) would be clamped to 0 by the engine
+                bool const costCut = cut > 0 && plainCost > cut && buffCost == plainCost - cut;
                 bool const healPlain = buffWave.found && InBand(int64(buffWave.amount), lo, hi, 1, 1);
                 bool const healBuffed = buffWave.found && modBuff - modPlain == rankPercent && modPlain > 0 && InBand(int64(buffWave.amount), lo, hi, modBuff, modPlain);
                 if (plainWave.found && InBand(int64(plainWave.amount), lo, hi, 1, 1))
@@ -326,10 +328,10 @@ namespace Harness
 
                 bool const ok = buffOk && wave == "cut+30" && waveGone && riptide == "+30" && ripGone && carrier == 1 && carrierAmount == rankPercent &&
                                 rain == "+30" && rainGone && plainOk && absent;
-                std::string const line = "buff=" + buff + ",wave=" + wave + ",riptide=" + riptide + ",rain=" + rainToken + ",plainRain=" + plainToken;
+                std::string const line = "buff=" + buff + ",greater=" + wave + ",riptide=" + riptide + ",rain=" + rainToken + ",plainRain=" + plainToken;
                 return line + (ok ? "(OK: " : "(BUG: ") + std::string("after a shock that cost ") + std::to_string(shockCost) + " mana (rank 3 cuts " + std::to_string(rankCut) +
                        " percent of it: " + std::to_string(wantCut) + ") the buff holds the cut and +" + std::to_string(rankPercent) + " on the heal and on Riptide's heal over time; "
-                       "his next Healing Wave cost " + std::to_string(buffCost) + " against a plain " + std::to_string(plainCost) + " and healed " +
+                       "his next Greater Healing Wave cost " + std::to_string(buffCost) + " against a plain " + std::to_string(plainCost) + " and healed " +
                        (buffWave.found ? U(buffWave.amount) : std::string("nothing")) + " against a plain range " + std::to_string(lo) + " to " + std::to_string(hi) +
                        " (the stage's modifier " + std::to_string(modPlain) + " percent, " + std::to_string(modBuff) + " with the buff), the buff gone after it (" + (waveGone ? "yes" : "no") +
                        "); Riptide's periodic amount " + std::to_string(ripBuff) + " against a plain " + std::to_string(ripPlain) + "; Healing Rain under the buff left the carrier (" +

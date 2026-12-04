@@ -94,16 +94,16 @@ namespace Harness
          *
          * Each Vigor is judged against its heal's log and the friend's maximum health as the act read it: `max(the Vigor held
          * before the heal, min(the rank's percent of the heal, a tenth of the maximum))`, the percent read from the rank's
-         * effect 1 (10), within a point; Riptide's tick, whose log is no heal log, within 10 percent of the same share of its
-         * holder's amount.
+         * effect 1 (10), within a point; Riptide's tick against its periodic log as logged (crit included), within a point.
          *
-         * `ancestralHealing`: `fortCrit=<n>/4,fortNonCrit=<n>,vigor=<n>/6,procVigor=<n>`. fortCrit counts the critical heals of
-         * Greater Healing Wave, Riptide, Unleash Life and Healing Rain whose friend held Fortitude (a 15 s holder) after it;
+         * `ancestralHealing`: `fortCrit=<n>/5,fortNonCrit=<n>,vigor=<n>/6,procVigor=<n>`. fortCrit counts the critical heals of
+         * Greater Healing Wave, Riptide, Riptide's first tick (its periodic log says critical), Unleash Life and Healing Rain whose friend held Fortitude (a 15 s holder) after it;
          * fortNonCrit the heals that did not crit (Healing Wave) that gave it; vigor the six heals (Healing Wave, Greater
          * Healing Wave, Healing Surge, Riptide by its heal and its tick, Unleash Life, Healing Rain) whose Vigor was as judged;
          * procVigor the Vigor holders the friend held after Earth Shield's heals (at least one landed). OK at
-         * `fortCrit=4/4,fortNonCrit=0,vigor=6/6,procVigor=0`. The master's trigger handler gives Fortitude on a hit that did
-         * not crit and never a Vigor: BUG at `fortCrit=4/4,fortNonCrit=1,vigor=0/6,procVigor=0`.
+         * `fortCrit=5/5,fortNonCrit=0,vigor=6/6,procVigor=0`. The master's trigger handler gives Fortitude on a hit that did
+         * not crit, puts a periodic event's Fortitude on the shaman and not the friend, and never gives a Vigor: BUG at
+         * `fortCrit=4/5,fortNonCrit=1,vigor=0/6,procVigor=0`.
          */
         class ShamanAncestralHealing : public RestorationProofScenario
         {
@@ -203,7 +203,8 @@ namespace Harness
                 if (k == kTickStep)
                 {
                     // Riptide's holder, cast at the step before, ticks on its own; the step only took the friend's auras off.
-                    m_rec.Note("the friend's Fortitude and Vigor taken off by call; Riptide's first tick is awaited");
+                    SetCrit(*p, true);
+                    m_rec.Note("the friend's Fortitude and Vigor taken off by call, his crit made certain again for Riptide's first tick, which is awaited");
                     return;
                 }
                 if (k == kShieldStep)
@@ -244,13 +245,14 @@ namespace Harness
                 std::string detail;
                 // Fortitude: the four critical heals, and the one that did not crit.
                 uint32 fortCrit = 0;
-                uint32 const critSteps[] = { kGreaterStep, kRiptideStep, kLifeStep, kRainStep };
+                uint32 const critSteps[] = { kGreaterStep, kRiptideStep, kTickStep, kLifeStep, kRainStep };
                 for (uint32 step : critSteps)
                 {
-                    FirstHealResult const heal = FirstHeal(step);
+                    // Riptide's tick is no heal log: its entry is the periodic log's (amount as logged, crit included)
+                    FirstHealResult const heal = step == kTickStep ? FirstTick(kTickStep) : FirstHeal(step);
                     bool const held = heal.found && heal.crit && Kept(st, step, "fort") == 1 && Kept(st, step, "fortMs") > 10000 && Kept(st, step, "fortMs") <= 15000;
                     fortCrit += held ? 1 : 0;
-                    detail += "Fortitude after " + U(SpellOf(step)) + " (crit " + (heal.crit ? "yes" : "no") + "): " + (Kept(st, step, "fort") == 1 ? "held" : "not held") + "; ";
+                    detail += "Fortitude after " + U(SpellOf(step)) + (step == kTickStep ? " tick" : "") + " (crit " + (heal.crit ? "yes" : "no") + "): " + (Kept(st, step, "fort") == 1 ? "held" : "not held") + "; ";
                 }
                 FirstHealResult const wave = FirstHeal(kWaveStep);
                 uint32 const fortNonCrit = wave.found && !wave.crit && Kept(st, kWaveStep, "fort") == 1 ? 1 : 0;
@@ -270,11 +272,13 @@ namespace Harness
                     }
                     if (step == kRiptideStep)
                     {
-                        int64 const tick = Kept(st, kTickStep, "tick");
-                        int64 const tickWant = VigorWant(percent, uint32(std::max<int64>(0, tick)), Kept(st, kTickStep, "maxHealth"), 0);
+                        // the tick's Vigor against the periodic heal as logged (crit included), as the direct heals are
+                        FirstHealResult const tickLog = FirstTick(kTickStep);
+                        int64 const tickWant = VigorWant(percent, tickLog.amount, Kept(st, kTickStep, "maxHealth"), 0);
                         int64 const tickGot = Kept(st, kTickStep, "vigor");
-                        ok = ok && tick > 0 && tickGot >= tickWant * 9 / 10 && tickGot <= tickWant * 11 / 10 + 1 && tickWant > 0;
-                        detail += "Riptide's tick " + std::to_string(tick) + ": Vigor " + std::to_string(tickGot) + " for a wanted " + std::to_string(tickWant) + "; ";
+                        ok = ok && tickLog.found && tickGot >= tickWant - 1 && tickGot <= tickWant + 1 && tickWant > 0;
+                        detail += "Riptide's tick logged " + U(tickLog.amount) + " (the holder's amount " + std::to_string(Kept(st, kTickStep, "tick")) + "): Vigor " +
+                                  std::to_string(tickGot) + " for a wanted " + std::to_string(tickWant) + "; ";
                     }
                     vigor += ok ? 1 : 0;
                     detail += "Vigor after " + U(SpellOf(step)) + " " + std::to_string(got) + " for a wanted " + std::to_string(want) + " (heal " +
@@ -283,8 +287,8 @@ namespace Harness
                 // Earth Shield's heals: no Vigor.
                 std::vector<HealLog> const shield = HealsOf(kShieldStep, kEarthShieldHeal);
                 int64 const procVigor = Kept(st, kShieldStep, "vigors");
-                bool const ok = waveStaged && !shield.empty() && fortCrit == 4 && fortNonCrit == 0 && vigor == 6 && procVigor == 0;
-                std::string const line = "fortCrit=" + U(fortCrit) + "/4,fortNonCrit=" + U(fortNonCrit) + ",vigor=" + U(vigor) + "/6,procVigor=" + std::to_string(procVigor);
+                bool const ok = waveStaged && !shield.empty() && fortCrit == 5 && fortNonCrit == 0 && vigor == 6 && procVigor == 0;
+                std::string const line = "fortCrit=" + U(fortCrit) + "/5,fortNonCrit=" + U(fortNonCrit) + ",vigor=" + U(vigor) + "/6,procVigor=" + std::to_string(procVigor);
                 return line + (ok ? "(OK: " : "(BUG: ") + std::string("a critical heal of his gives its ally Ancestral Fortitude for 15 s, one that did not crit gives none, every heal but a proc's raises the ally's "
                        "maximum health by ") + std::to_string(percent) + " percent of the heal up to a tenth of it and never lowers a Vigor held, and Earth Shield's heals (" +
                        U(uint32(shield.size())) + " landed) give none: " + detail + ")";
@@ -365,6 +369,39 @@ namespace Harness
                 bool crit = false;
                 uint32 amount = 0;
             };
+
+            /// The first tick of Riptide's heal over time on the friend in step k's windows, from the periodic log (its amount
+            /// as logged, whether it crit).
+            FirstHealResult FirstTick(uint32 k) const
+            {
+                FirstHealResult first;
+                std::vector<std::string> const windows = StepWindows(k);
+                for (size_t w = 0; w < windows.size() && !first.found; ++w)
+                {
+                    std::vector<Recorder::Seen const*> logs = m_rec.SeenIn(windows[w], SMSG_PERIODICAURALOG);
+                    for (size_t i = 0; i < logs.size() && !first.found; ++i)
+                    {
+                        if (logs[i]->payload.empty())
+                        {
+                            continue;
+                        }
+                        std::vector<std::string> const fields = Trace::CombatLogFields(SMSG_PERIODICAURALOG, &logs[i]->payload[0], logs[i]->payload.size(), m_rec.Roles());
+                        for (size_t f = 0; f < fields.size() && !first.found; ++f)
+                        {
+                            std::string const head = ".tick." + U(kRiptide) + "=";
+                            size_t const at = fields[f].find(head);
+                            unsigned amount = 0, crit = 0;
+                            if (at != std::string::npos && sscanf(fields[f].c_str() + at + head.size(), "%u/%u/", &amount, &crit) == 2)
+                            {
+                                first.found = true;
+                                first.crit = crit != 0;
+                                first.amount = amount;
+                            }
+                        }
+                    }
+                }
+                return first;
+            }
 
             /// The first heal step k's own spell dealt the friend, in the step's windows.
             FirstHealResult FirstHeal(uint32 k) const
