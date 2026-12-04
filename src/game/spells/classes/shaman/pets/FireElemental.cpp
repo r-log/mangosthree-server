@@ -202,9 +202,9 @@ bool Shaman::ElementalStays(uint32 slotTotemEntry, uint32 ownTotemEntry)
     return slotTotemEntry != 0 && slotTotemEntry == ownTotemEntry;
 }
 
-bool Shaman::AssistTakesOwnersVictim(bool hasVictim, bool ownerHasTarget)
+bool Shaman::AssistTakesOwnersVictim(bool hasVictim, bool ownerHasTarget, bool heldByBar)
 {
-    return !hasVictim && ownerHasTarget;
+    return !hasVictim && ownerHasTarget && !heldByBar;
 }
 
 bool Shaman::CastsFireBlast(bool casting, bool victimInRange, bool ready)
@@ -259,7 +259,12 @@ void Shaman::AssistGuardianAI::TakeOwnersVictim(Unit& owner)
     // his victim; failing that, a unit that attacks him
     Unit* target = owner.getAttackerForHelper();
     bool const ownerHasTarget = target && target->IsTargetableForAttack() && !m_creature->IsFriendlyTo(target);
-    if (AssistTakesOwnersVictim(m_creature->getVictim() != NULL, ownerHasTarget))
+    // a guardian he commands from a bar (Feral Spirit's wolves) keeps to it, as a pet does
+    Pet* guardian = Guardian();
+    CharmInfo* bar = guardian && guardian->IsCommanded() ? guardian->GetCharmInfo() : NULL;
+    bool const heldByBar = bar && (bar->HasReactState(REACT_PASSIVE) || bar->HasCommandState(COMMAND_STAY) ||
+                                   guardian->GetIsRetreating());
+    if (AssistTakesOwnersVictim(m_creature->getVictim() != NULL, ownerHasTarget, heldByBar))
     {
         AttackStart(target);
     }

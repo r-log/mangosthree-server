@@ -608,9 +608,10 @@ bool Pet::addSpell(uint32 spell_id, ActiveStates active /*= ACT_DECIDE*/, PetSpe
  * @brief Learns a spell for the pet.
  *
  * @param spell_id The spell to learn.
+ * @param notice Whether the owner's client is told the pet learnt it (a guardian's own kit is not).
  * @return true if the spell was learned; otherwise, false.
  */
-bool Pet::learnSpell(uint32 spell_id)
+bool Pet::learnSpell(uint32 spell_id, bool notice)
 {
     // prevent duplicated entires in spell book
     if (!addSpell(spell_id))
@@ -623,7 +624,8 @@ bool Pet::learnSpell(uint32 spell_id)
         Unit* owner = GetOwner();
         if (Player* ownerPlayer = owner ? owner->ToPlayer() : NULL)
         {
-            if (ClientCallbacks const* client = owner->GetClientCallbacks())
+            ClientCallbacks const* client = owner->GetClientCallbacks();
+            if (client && notice)
             {
                 PetSpellLearnedFact fact;
                 fact.spellId = spell_id;

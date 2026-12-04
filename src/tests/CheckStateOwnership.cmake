@@ -399,6 +399,9 @@ state_allow(pet src/game/Harness/scenarios/warlock/WarlockScenarioHelpers.h
 state_allow(pet src/game/Harness/scenarios/warlock/demonology/ScenariosWarlockSummonDemon.cpp
     WHY "harness scenario 1319: names the packet in a step's note and in the comment of the scenario that reads a demon's pet bar, builds and sends nothing"
     NAMES SMSG_PET_SPELLS)
+state_allow(pet src/game/Harness/scenarios/shaman/pets/ScenariosShamanSpiritWolf.cpp
+    WHY "harness shaman scenario 1711: reads the Spirit Wolves' pet bar (the guid it names, the spells it lists, the form that removes it) from the recorded packets by opcode for its category, builds and sends nothing"
+    NAMES SMSG_PET_SPELLS)
 
 state_row(social
     OWNER   PlayerSocial

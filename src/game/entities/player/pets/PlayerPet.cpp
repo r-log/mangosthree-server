@@ -33,6 +33,7 @@
 #include "GridNotifiersImpl.h"
 #include "ObjectMgr.h"
 #include "Pet.h"
+#include "maps/Map.h"
 #include "Util.h"
 #include "SocialMgr.h"
 #include "AchievementMgr.h"
@@ -45,14 +46,45 @@
 
 /**
  * @brief Sends the controlled pet's spell bar and cooldown state to the client.
+ *
+ * With no pet, the bar sent is that of the first guardian the player commands (Feral Spirit's wolves: Pet::IsCommanded);
+ * when he commands none, the bar is removed only for `clearWhenNone` (a commanded guardian's Unsummon), so a bar never
+ * outlives its guardians and a new pet's learns before Player::SetPet send nothing. While he holds a charm or a vehicle
+ * seat the client's bar is that unit's (its end sends its removal): nothing is sent over it.
+ *
+ * @param clearWhenNone Whether the bar is removed when he has no pet and commands no guardian.
  */
-void Player::PetSpellInitialize()
+void Player::PetSpellInitialize(bool clearWhenNone)
 {
     Pet* pet = GetPet();
 
     if (!pet)
     {
-        return;
+        if (!GetCharmGuid().IsEmpty())
+        {
+            return;
+        }
+
+        Map* map = GetMap();
+        Pet* commanded = NULL;
+        CallForAllControlledUnits([map, &commanded](Unit* guardian)
+        {
+            Pet* wolf = map ? map->GetPet(guardian->GetObjectGuid()) : NULL;
+            if (!commanded && wolf && wolf->IsCommanded() && wolf->IsAlive())
+            {
+                commanded = wolf;
+            }
+        }, CONTROLLED_GUARDIANS);
+
+        if (!commanded)
+        {
+            if (clearWhenNone)
+            {
+                RemovePetActionBar();
+            }
+            return;
+        }
+        pet = commanded;
     }
 
     DEBUG_LOG("Pet Spells Groups");

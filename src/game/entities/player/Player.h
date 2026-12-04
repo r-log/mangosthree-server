@@ -2041,8 +2041,8 @@ class Player : public Unit
             return mMitems.erase(id) ? true : false;
         }
 
-        // Initialize pet spells
-        void PetSpellInitialize();
+        // Initialize pet spells; with no pet, the bar of a guardian he commands, or its removal when `clearWhenNone`
+        void PetSpellInitialize(bool clearWhenNone = false);
         void CharmSpellInitialize();
 
         // Check if the player has a specific spell

@@ -1546,21 +1546,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcShaman55440(DummyAu
     ctx.target = ctx.unit;
     ctx.triggered_spell_id = 55533;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Spirit Hunt
-}
-
-/// 58877: Spirit Hunt: triggers 58879 on the unit's owner for the aura's percent of the damage; fails without an owner
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcShaman58877(DummyAuraProcContext& ctx)
-{
-    // Cast on owner
-    ctx.target = ctx.unit->GetOwner();
-    if (!ctx.target)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    ctx.basepoints[0] = ctx.triggerAmount * ctx.damage / 100;
-    ctx.triggered_spell_id = 58879;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 // Item - Shaman T8 Elemental 4P Bonus
 }
 
@@ -2179,7 +2164,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 28849, &DummyAuraProcShaman28849 },
         { 40463, &DummyAuraProcShaman40463 },
         { 55440, &DummyAuraProcShaman55440 },
-        { 58877, &DummyAuraProcShaman58877 },
         { 64928, &DummyAuraProcShaman64928 },
         { 67228, &DummyAuraProcShaman67228 },
         { 70808, &DummyAuraProcShaman70808 },
