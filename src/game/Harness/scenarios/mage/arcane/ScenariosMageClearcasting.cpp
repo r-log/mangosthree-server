@@ -118,8 +118,9 @@ namespace Harness
      *  4. a wait: kCalls harmful-spell hit procs of Lightning Bolt (403, a shaman spell) at the first Camel for kDamage
      *     damage each; then Clearcasting and its cooldown taken off him;
      *  5. a wait: kCalls harmful-spell hit procs of Arcane Blast at the first Camel for kDamage damage each, his
-     *     Clearcasting and his cooldown of it read after each; then Arcane Concentration taken off him, so no later hit
-     *     rolls it, and the cooldown taken off;
+     *     Clearcasting and his cooldown of it read after each; then Clearcasting taken off him and kCalls more procs
+     *     made, which must not bring it back; then Arcane Concentration taken off him, so no later hit rolls it, the
+     *     cooldown taken off, and Clearcasting put back by call (the aura alone, no cast) for step 6 to spend;
      *  6-8. Arcane Blast three times, steps whose crits the steps check leaves to `crits`: right after each acts, once
      *     the crit chance below is read, the amount of 57531's modifier raised by call to kForcedCrit while he holds
      *     it, so under the crit aura at -100 the Arcane Blast's hit crits when it takes that modifier and never when it
@@ -561,6 +562,10 @@ namespace Harness
                 p->RemoveSpellCooldown(kClearcasting, false);
                 m_rec.Note("his " + U(kConcentration) + (held ? " taken off" : " was not on him") + "; the cooldown of " +
                            U(kClearcasting) + " taken off: keys [" + CooldownKeys(p) + "]");
+                // Clearcasting put back as the first proc left it, the aura alone and no cast, so that step 5's SPELL_GO
+                // count stays the proc's: the next Arcane Blast spends it, as `free` judges
+                PutAura(p, kClearcasting);
+                m_rec.Note(U(kClearcasting) + " put back on him by call: " + HolderOf(p, kClearcasting));
             }
             else if (IsBlastStep(k))
             {
