@@ -151,3 +151,27 @@ TEST(ShamanAncestralHealing_TheRowFailsAnEventWithNoVictimOrNoSpell)
     CHECK(shaman.GetSpellAuraHolderMap().empty());
     CHECK(ally.GetSpellAuraHolderMap().empty());
 }
+
+TEST(ShamanAncestralHealing_AHitThatHealedNothingGivesNoVigor)
+{
+    // Unleash Life's self-buff hit fits Vigor's mask with a heal of 0: the row fails it, so a Vigor held is not refreshed.
+    SpellHandlerRegistry registry;
+    Shaman::RegisterAncestralHealing(registry);
+    BareCreature shaman;
+    shaman.Be(50249, 13);
+    BareCreature ally;
+    ally.Be(50249, 14);
+    SpellRowStorage auraStorage;
+    SpellEntry const& aura = SpellRow(auraStorage, ANCESTRAL_HEALING_RANK_TWO);
+    SpellRowStorage eventStorage;
+    SpellEntry const& event = SpellRow(eventStorage, 73685);
+    HolderStorage holderStorage;
+    SpellCooldownMgr cooldowns;
+    OnProcContext ctx(shaman, &ally, aura, EFFECT_INDEX_1, AuraHandle(EmptyHolder(holderStorage)), &event, PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL,
+                      PROC_EX_NORMAL_HIT, 0, 10, ObjectGuid(), 0, NULL, cooldowns);
+    SpellHandlerOutcome<SpellAuraProcResult> const outcome = registry.Dispatch<OnProcHook>(ANCESTRAL_HEALING_RANK_TWO, ctx);
+    CHECK(outcome.IsReturn());
+    CHECK(outcome.GetValue() == SPELL_AURA_PROC_FAILED);
+    CHECK(shaman.GetSpellAuraHolderMap().empty());
+    CHECK(ally.GetSpellAuraHolderMap().empty());
+}

@@ -44,6 +44,11 @@ namespace
     /// cost cut a rank percent of what the shock cost him and its healing percents the rank's.
     SpellHandlerOutcome<void> ShockCast(AfterCastContext& ctx)
     {
+        // "After casting any Shock spell": a shock another spell casts (Lava Lash's Flame Shock spread) is no cast of his
+        if (ctx.triggered)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
         for (uint32 rankId : RANKS_BEST_FIRST)
         {
             if (!ctx.caster.GetSpellAuraHolder(rankId))
@@ -63,11 +68,41 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// 77800, at every proc event: the engine's cast-end rule spends the buff's charge at a spell its masks name, but it
+    /// lets a spell with no class options through (a potion, an enchant proc, a trinket), so only the heals the buff's
+    /// masks name reach the engine's check, and every other spell answers Return(false), never true.
+    SpellHandlerOutcome<bool> BuffCheck(CheckProcContext& ctx)
+    {
+        if (ctx.procSpell && Shaman::FocusedInsightHeal(ctx.procSpell->ID))
+        {
+            return SpellHandlerOutcome<bool>::Continue();
+        }
+        return SpellHandlerOutcome<bool>::Return(false);
+    }
 }
 
 uint32 Shaman::RegisterFocusedInsight(SpellHandlerRegistry& registry)
 {
-    return RegisterRanks<AfterCastHook>(registry, SHOCKS, &ShockCast);
+    uint32 rows = RegisterRanks<AfterCastHook>(registry, SHOCKS, &ShockCast);
+    rows += RegisterScript<CheckProcHook>(registry, FOCUSED_INSIGHT_BUFF, &BuffCheck) ? 1 : 0;
+    return rows;
+}
+
+bool Shaman::FocusedInsightHeal(uint32 spellId)
+{
+    switch (spellId)
+    {
+        case 331:       // Healing Wave
+        case 8004:      // Healing Surge
+        case 1064:      // Chain Heal
+        case 61295:     // Riptide
+        case 77472:     // Greater Healing Wave
+        case 73920:     // Healing Rain's cast
+            return true;
+        default:
+            return false;
+    }
 }
 
 int32 Shaman::FocusedInsightCut(uint32 cost, int32 rankPercent)

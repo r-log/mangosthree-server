@@ -73,7 +73,8 @@ namespace
         {
             int32 const amount = Shaman::AncestralVigorAmount(ctx.triggerAmount, ctx.damage, ctx.victim->GetMaxHealth(),
                                                               HeldVigor(ctx.caster, *ctx.victim));
-            if (!Shaman::AncestralHealingVigorHeal(ctx.procSpell->ID) || amount <= 0)
+            // a hit that healed nothing (Unleash Life's self-buff hit) is no heal: it would refresh a Vigor held
+            if (!ctx.damage || !Shaman::AncestralHealingVigorHeal(ctx.procSpell->ID) || amount <= 0)
             {
                 return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
             }
