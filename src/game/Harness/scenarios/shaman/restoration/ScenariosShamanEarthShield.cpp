@@ -79,7 +79,7 @@ namespace Harness
          * 0.1949 x P) x (1 + 3 x M x (1 - h / H) / 100)), the base 1416 read from the spell's scaling and P, M, h and H from
          * him and the friend in the act that casts (the done and taken percents are 1 on this stage), within one point of
          * it and not the bare base, every heal landed equals the holder's amount (the friend's taken percent is 1) and at
-         * least one landed (a melee roll: nine swings), and the glyphed holder's amount is the same rule at full health
+         * least one landed (a melee roll: nine swings), every landed heal is logged with the shaman as its caster, the holder's charges after each step are 9 less the heals landed so far, and the glyphed holder's amount is the same rule at full health
          * raised by Glyph of Earth Shield's 20 percent, within one point and not the bare base. The master adds no power
          * share, no Deep Healing and no glyph at the cast: BUG at `amount=1416,heals=<n>/<n>:1416,glyphed=1416`.
          */
@@ -191,6 +191,8 @@ namespace Harness
                 uint32 landed = 0;
                 uint32 equal = 0;
                 uint32 fromShaman = 0;
+                bool chargesOk = Kept(st, 0, "charges") == 9;
+                std::string chargeText = U(uint32(Kept(st, 0, "charges")));
                 if (m_friend)
                 {
                     for (uint32 k = 1; k + 1 < kSteps; ++k)
@@ -202,11 +204,16 @@ namespace Harness
                             equal += logs[i].heal == amount ? 1 : 0;
                             fromShaman += logs[i].caster == m_shaman.GetRawValue() ? 1 : 0;
                         }
+                        // the charges after the step fall by one per landed heal, from 9
+                        int64 const left = Kept(st, k, "charges");
+                        chargeText += "/" + std::to_string(left);
+                        chargesOk = chargesOk && left == 9 - int64(landed);
                     }
                 }
                 bool const amountOk = amount >= want - 1 && amount <= want + 1 && amount != base;
                 bool const glyphOk = glyphAmount >= glyphWant - 1 && glyphAmount <= glyphWant + 1 && glyphAmount != base;
-                bool const ok = amountOk && glyphOk && landed >= 1 && equal == landed;
+                bool const casterOk = fromShaman == landed;
+                bool const ok = amountOk && glyphOk && landed >= 1 && equal == landed && casterOk && chargesOk;
                 std::string const line = "amount=" + std::to_string(amount) + ",heals=" + U(equal) + "/" + U(landed) + ":" + std::to_string(amount) +
                                          ",glyphed=" + std::to_string(glyphAmount);
                 std::string const detail =
@@ -214,7 +221,8 @@ namespace Harness
                     std::to_string(Kept(st, 0, "power")) + ", raised by Deep Healing for the friend's health then (mastery " +
                     std::to_string(Kept(st, 0, "mastery1000")) + " thousandths), is " + std::to_string(want) + " (" + (amountOk ? "so it was" : "it was not") +
                     "); each charge heals that amount (" + (equal == landed && landed >= 1 ? "so it did" : "it did not") +
-                    ", the heals cast by the shaman: " + U(fromShaman) + " of " + U(landed) + "); with Glyph of Earth Shield at full health it is " +
+                    ", the heals credited to the shaman: " + U(fromShaman) + " of " + U(landed) + (casterOk ? ", so all" : ", not all") +
+                    "; the charges after the steps " + chargeText + (chargesOk ? ", one fewer per heal" : ", not one fewer per heal") + "); with Glyph of Earth Shield at full health it is " +
                     std::to_string(glyphWant) + " (" + (glyphOk ? "so it was" : "it was not") + ")";
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
