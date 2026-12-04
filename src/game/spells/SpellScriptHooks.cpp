@@ -548,6 +548,11 @@ void PreHitContext::SkipEffect(SpellEffectIndex effIndex)
     }
 }
 
+uint32 PreHitContext::InterruptibleSchools() const
+{
+    return Spell::InterruptibleSchools(target);
+}
+
 void AbsorbContext::Reflect(uint32 spellId, int32 damage)
 {
     if (!canReflect || ReflectTaken())

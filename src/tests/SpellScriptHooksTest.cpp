@@ -760,6 +760,21 @@ TEST(SpellScriptHooks_APreHitContextCarriesTheSpellThatTriggeredTheCastAndZeroWh
     CHECK_EQ(triggered.triggeredBySpell, kOtherSpell);
 }
 
+TEST(SpellScriptHooks_APreHitContextBuiltWithoutAHitFindsNoSchoolAnInterruptWouldStop)
+{
+    // A unit that casts nothing has no cast an interrupt effect would stop: the school mask is 0, in a context built with
+    // no hit's effect mask and in one built with it.
+    BareCreature caster;
+    BareCreature target;
+    SpellEntry const& spell = HookSpell();
+    PreHitContext none(caster, target, spell, NULL);
+    CHECK_EQ(none.InterruptibleSchools(), uint32(0));
+    uint32 effects = 1u << EFFECT_INDEX_0;
+    PreHitContext hit(caster, target, spell, NULL, &effects);
+    CHECK_EQ(hit.InterruptibleSchools(), uint32(0));
+    CHECK_EQ(Spell::InterruptibleSchools(target), uint32(0));
+}
+
 TEST(SpellScriptHooks_TheAbsorbHookCarriesTheHitUnitTheAttackerTheShieldAndTheBlow)
 {
     BareCreature target;

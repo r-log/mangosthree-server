@@ -93,11 +93,39 @@ namespace
         return ProcOutcome::Return(ctx.CastTriggered(*ctx.victim, FLAMETONGUE_ATTACK, basePoints) ? SPELL_AURA_PROC_OK
                                                                                                      : SPELL_AURA_PROC_FAILED);
     }
+
+    /// 10400, at the call before the holder is added: when the shaman's other imbued weapon already holds his 10400
+    /// (an item's own holder is taken off when its enchantment goes, so any holder found is another item's), the new
+    /// holder keeps the effects Shaman::FlametongueSecondHolderKeeps names and loses the others: the second imbue
+    /// adds its weapon's hits only, and the damage percent and the crit are not added twice.
+    SpellHandlerOutcome<void> FlametongueSecondHolder(AuraApplyContext& ctx)
+    {
+        if (ctx.real || !ctx.target.GetSpellAuraHolder(FLAMETONGUE_PASSIVE, ctx.aura.CasterGuid()))
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+        {
+            SpellEffectIndex const eff = SpellEffectIndex(i);
+            if (!Shaman::FlametongueSecondHolderKeeps(eff) && ctx.aura.HasEffect(eff))
+            {
+                ctx.aura.RemoveEffect(eff);
+            }
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Shaman::RegisterFlametongueWeapon(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<OnProcHook>(registry, FLAMETONGUE_PASSIVE, &FlametongueProc) ? 1 : 0;
+    uint32 rows = RegisterScript<OnProcHook>(registry, FLAMETONGUE_PASSIVE, &FlametongueProc) ? 1 : 0;
+    rows += RegisterScript<AuraApplyHook>(registry, FLAMETONGUE_PASSIVE, &FlametongueSecondHolder) ? 1 : 0;
+    return rows;
+}
+
+bool Shaman::FlametongueSecondHolderKeeps(SpellEffectIndex eff)
+{
+    return eff == EFFECT_INDEX_0;
 }
 
 float Shaman::FlametongueCoefficient()

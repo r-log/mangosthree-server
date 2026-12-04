@@ -122,25 +122,52 @@ void Spell::EffectInterruptCast(SpellEffectEntry const* /*effect*/)
     // also exist case: apply cooldown to interrupted cast only and to all spells
     for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_MAX_SPELL; ++i)
     {
-        if (Spell* spell = unitTarget->GetCurrentSpell(CurrentSpellTypes(i)))
+        Spell* spell = unitTarget->GetCurrentSpell(CurrentSpellTypes(i));
+        if (spell && StopsOnInterrupt(*spell))
         {
-            SpellEntry const* curSpellInfo = spell->m_spellInfo;
-            // check if we can interrupt spell: the client's test (CGUnit_C::ProcessCastNotInterruptible) reads the
-            // prevention type and Ex7 0x2000 (a cast it never shows as uninterruptible), no interrupt flag
-            if (Spells::InterruptStopsCast(curSpellInfo->GetPreventionType(), curSpellInfo->AttributesExG))
-            {
-                // a cast already released (in flight, SPELL_STATE_DELAYED) is not interrupted, and its school is not locked
-                bool const inProgress =
-                    spell->getState() == SPELL_STATE_PREPARING || spell->getState() == SPELL_STATE_CASTING;
-                if (inProgress)
-                {
-                    unitTarget->ProhibitSpellSchool(GetSpellSchoolMask(curSpellInfo), GetSpellDuration(m_spellInfo));
-                    unitTarget->InterruptSpell(CurrentSpellTypes(i), false);
-                    m_hitInterruptedCast = true;
-                }
-            }
+            unitTarget->ProhibitSpellSchool(GetSpellSchoolMask(spell->m_spellInfo), GetSpellDuration(m_spellInfo));
+            unitTarget->InterruptSpell(CurrentSpellTypes(i), false);
+            m_hitInterruptedCast = true;
         }
     }
+}
+
+/**
+ * @brief Whether an interrupt effect stops `spell`. The client's test (CGUnit_C::ProcessCastNotInterruptible) reads the
+ *        prevention type and Ex7 0x2000 (a cast it never shows as uninterruptible), no interrupt flag; a cast already
+ *        released (in flight, SPELL_STATE_DELAYED) is not interrupted, and its school is not locked.
+ *
+ * @param spell The cast a unit has current.
+ * @return true when an interrupt stops it.
+ */
+bool Spell::StopsOnInterrupt(Spell const& spell)
+{
+    SpellEntry const* curSpellInfo = spell.m_spellInfo;
+    if (!Spells::InterruptStopsCast(curSpellInfo->GetPreventionType(), curSpellInfo->AttributesExG))
+    {
+        return false;
+    }
+    return spell.getState() == SPELL_STATE_PREPARING || spell.getState() == SPELL_STATE_CASTING;
+}
+
+/**
+ * @brief The school mask of the unit's non-melee casts an interrupt effect would stop now.
+ *
+ * @param unit The unit that may be casting.
+ * @return the union of the schools of its casts StopsOnInterrupt accepts; 0 for none.
+ */
+uint32 Spell::InterruptibleSchools(Unit const& unit)
+{
+    uint32 schools = 0;
+    for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_MAX_SPELL; ++i)
+    {
+        Spell const* spell = unit.GetCurrentSpell(CurrentSpellTypes(i));
+        if (spell && StopsOnInterrupt(*spell))
+        {
+            schools |= GetSpellSchoolMask(spell->m_spellInfo);
+        }
+    }
+    return schools;
 }
 
 /**

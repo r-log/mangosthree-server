@@ -27,6 +27,7 @@
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
 #include "DBCStores.h"
+#include "Utilities/Util.h"
 
 #include <cstdint>
 
@@ -40,6 +41,11 @@ namespace
     uint32 const EARTHS_GRASP_ROOT = 64695;
     /// Earthen Power: the dispel of snares (mechanic 11) at the caster's allies within 10 yards.
     uint32 const EARTHEN_POWER = 59566;
+    /// Earthen Power, the talent, ranks 1 and 2: effect 0 holds the percent chance of a pulse's dispel.
+    uint32 const EARTHEN_POWER_RANK_ONE = 51523;
+    uint32 const EARTHEN_POWER_RANK_TWO = 51524;
+    /// Earthbind Totem's passive: a periodic trigger of the totem's own pulse (3600), every 3 seconds.
+    uint32 const EARTHBIND_PASSIVE = 6474;
     /// "Every holder": a count no unit holds that many snares to reach (the engine's dispel stops when the target holds
     /// none).
     int32 const EVERY_HOLDER = INT32_MAX;
@@ -56,6 +62,33 @@ namespace
     {
         SpellEntry const* spell = sSpellStore.LookupEntry(EARTHS_GRASP_RANK_ONE);
         return spell ? spell->CalculateSimpleValue(EFFECT_INDEX_1) : 0;
+    }
+
+    /// The percent chance rank 1 of Earthen Power holds in its effect 0; 0 when the spell is not in the client's data.
+    int32 EarthenPowerRankOnePercent()
+    {
+        SpellEntry const* spell = sSpellStore.LookupEntry(EARTHEN_POWER_RANK_ONE);
+        return spell ? spell->CalculateSimpleValue(EFFECT_INDEX_0) : 0;
+    }
+
+    /// 6474 effect 0, a pulse of the totem: when its owner holds Earthen Power and the pulse wins the chance, the totem
+    /// casts 59566 at itself (the allies within 10 yards of it lose every snare). The pulse itself (3600) goes as before.
+    SpellHandlerOutcome<void> EarthbindPulse(PeriodicTickContext& ctx)
+    {
+        if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.dummy)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        Unit* owner = ctx.target.GetOwner();
+        bool const rankTwo = owner && owner->HasAura(EARTHEN_POWER_RANK_TWO);
+        bool const rankOne = owner && owner->HasAura(EARTHEN_POWER_RANK_ONE);
+        // only rank 1 without rank 2 rolls: a totem of an owner without the talent draws nothing
+        int32 const roll = rankOne && !rankTwo ? irand(0, 99) : 0;
+        if (Shaman::EarthenPowerPulses(rankOne, rankTwo, roll, EarthenPowerRankOnePercent()))
+        {
+            ctx.CastTriggeredByAura(ctx.target, EARTHEN_POWER);
+        }
+        return SpellHandlerOutcome<void>::Continue();
     }
 
     /// 64695: the totem's root passes for its owner's rank 2, on the rank 1 chance for his rank 1, and is refused
@@ -79,6 +112,7 @@ uint32 Shaman::RegisterEarthbindTotem(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterScript<EffectValueHook>(registry, EARTHEN_POWER, &EarthenPowerValue) ? 1 : 0;
     rows += RegisterScript<CheckCastHook>(registry, EARTHS_GRASP_ROOT, &EarthsGraspCheck) ? 1 : 0;
+    rows += RegisterScript<PeriodicTickHook>(registry, EARTHBIND_PASSIVE, &EarthbindPulse) ? 1 : 0;
     return rows;
 }
 
@@ -94,4 +128,13 @@ bool Shaman::EarthsGraspRoots(bool rankOne, bool rankTwo, int32 roll, int32 rank
 int32 Shaman::EarthenPowerDispelCount(SpellEffectIndex effIndex, int32 value)
 {
     return effIndex == EFFECT_INDEX_0 ? EVERY_HOLDER : value;
+}
+
+bool Shaman::EarthenPowerPulses(bool rankOne, bool rankTwo, int32 roll, int32 rankOnePercent)
+{
+    if (rankTwo)
+    {
+        return true;
+    }
+    return rankOne && roll < rankOnePercent;
 }
