@@ -71,8 +71,9 @@ namespace Harness
 
         /**
          * S1700 `shaman-static-shock`: the Enhancement stage (a level 85 dwarf shaman at 3000 spell power, the crit aura at
-         * -100, Stormstrike and Primal Strike known), a Worn Mace in each hand (the shield of his start outfit goes), Static
-         * Shock rank 3 (51527, 45 percent, put on him by call with him as its caster), Precision (13843) and a Lightning
+         * -100, Stormstrike and Primal Strike known), the outfit's Worn Mace (36) in the main hand and a Mace (852) in the
+         * off hand (the shield of his start outfit goes), Static Shock rank 3 (51527, 45 percent, put on him by call with
+         * him as its caster), Precision (13843) and a Lightning
          * Shield (324) of 3 charges, and a Camel 3 yards ahead. Each step is one use of an ability at the Camel, a triggered
          * cast with the strikes' cooldowns taken off him by call and the Camel's health set to its maximum first; what it
          * did is read in the step's windows (the damage logs of the hits that landed, of the orb (26364), and the shield's

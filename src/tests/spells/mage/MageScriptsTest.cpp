@@ -465,7 +465,8 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
     // raises the damage of its own spell only (and runs once for it: the loop skips a dummy aura of the spell being
     // dealt), and Fire and Brimstone's three ranks 47266 to 47268 (a dummy aura and a spell modifier each), whose row
     // tests the damage spell itself (Incinerate's and Chaos Bolt's direct hit at a target that holds the caster's
-    // Immolate). Smite's row (585, Glyph of Smite) and Lava Lash's (60103, the Flametongue bonus) apply no aura. A new key fails here until its auras are listed.
+    // Immolate). Smite's row (585, Glyph of Smite) and Lava Lash's (60103, the Flametongue bonus) apply no aura. A new
+    // key fails here until its auras are listed.
     struct KeyAuras
     {
         uint32 spellId;
