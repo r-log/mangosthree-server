@@ -41,9 +41,9 @@ namespace
     /// the talent's "reduced" and the published "roughly 10%".
     int32 const THREAT_CUT_PERCENT = 10;
 
-    /// 30881, 30883, 30884 effect 0: a hit that leaves the shaman under the threshold cuts the attacker's threat on him
-    /// and casts 31616 at him with the rank's share of his maximum health; a cast the cooldown of 31616 refuses is a
-    /// failed proc, as the engine's arm answered it (the threat is cut first, as the arm cut it). Anything else is a
+    /// 30881, 30883, 30884 effect 0: a hit that leaves the shaman under the threshold, once the 30 second cooldown (kept
+    /// on 31616) is ready, cuts the attacker's threat on him and casts 31616 at him with the rank's share of his maximum
+    /// health. A hit inside the cooldown cuts nothing: the talent's cooldown closes its whole text. Anything else is a
     /// failed proc.
     ProcOutcome NaturesGuardianProc(OnProcContext& ctx)
     {
@@ -53,6 +53,10 @@ namespace
         }
         int32 const threshold = ctx.spell.CalculateSimpleValue(EFFECT_INDEX_1);
         if (!Shaman::NaturesGuardianFires(ctx.caster.GetHealth(), ctx.damage, ctx.caster.GetMaxHealth(), threshold))
+        {
+            return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
+        }
+        if (ctx.OnCooldown(NATURES_GUARDIAN_HEALTH))
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }

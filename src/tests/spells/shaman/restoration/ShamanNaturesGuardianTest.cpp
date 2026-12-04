@@ -159,3 +159,21 @@ TEST(ShamanNaturesGuardian_TheSecondEffectHoldsTheThresholdAndItsRowContinues)
     CHECK(shaman.GetSpellAuraHolderMap().empty());
     CHECK(!cooldowns.HasSpellCooldown(NATURES_GUARDIAN_HEALTH, time(NULL)));
 }
+
+TEST(ShamanNaturesGuardian_AFiringHitInsideTheCooldownOf31616IsAFailedProcWithNothingCast)
+{
+    SpellHandlerRegistry registry;
+    Shaman::RegisterNaturesGuardian(registry);
+    BareCreature shaman;
+    shaman.Be(50249, 7);
+    shaman.BeMaxHealth(100000);
+    shaman.SetUInt32Value(UNIT_FIELD_HEALTH, 10);
+    BareCreature attacker;
+    attacker.Be(50249, 8);
+    SpellCooldownMgr cooldowns;
+    cooldowns.AddSpellCooldown(NATURES_GUARDIAN_HEALTH, 0, time(NULL) + 30);
+    // A hit that takes more than all his health fires the rule, and the store holds 31616 on cooldown: the row fails
+    // before it cuts any threat or casts anything
+    CHECK_EQ(ProcAnswer(registry, shaman, attacker, EFFECT_INDEX_0, 1000, cooldowns), 0);
+    CHECK(shaman.GetSpellAuraHolderMap().empty());
+}
