@@ -72,7 +72,7 @@
 ///                            AuraDummyHandlers_TheQuestTameSiteHoldsEighteenLabelsAndNoDefault,
 ///                            AuraDummyHandlers_TheGenericApplyRemoveSiteHoldsTheSixteenFeignDeathLabels,
 ///                            AuraDummyHandlers_TheTableRegistersEveryRowOnce,
-///                            AuraDummyHandlers_TheHunterShamanAndPaladinSitesHoldTheirLabelsAndNoDefault,
+///                            AuraDummyHandlers_TheHunterAndPaladinSitesHoldTheirLabelsAndNoDefault,
 ///                            AuraShapeshiftHandlers_TheTransformSiteHoldsItsNineLabelsAndTheDefault,
 ///                            AuraControlHandlers_TheThreatSiteHoldsItsTwoLabelsAndNoDefault,
 ///                            SpellEffectTailHandlers_TheTransmittedSiteHoldsItsLabelAndTheDefault,
@@ -122,7 +122,7 @@
 ///                            AuraDummyHandlers_TheGenericApplyRemoveSiteHoldsTheSixteenFeignDeathLabels,
 ///                            AuraDummyHandlers_TheRemoveSiteHoldsItsThirtyFourLabelsAndNoDefault,
 ///                            AuraDummyHandlers_TheQuestTameSiteHoldsEighteenLabelsAndNoDefault,
-///                            AuraDummyHandlers_TheHunterShamanAndPaladinSitesHoldTheirLabelsAndNoDefault,
+///                            AuraDummyHandlers_TheHunterAndPaladinSitesHoldTheirLabelsAndNoDefault,
 ///                            AuraShapeshiftHandlers_TheTransformSiteHoldsItsNineLabelsAndTheDefault,
 ///                            AuraControlHandlers_TheThreatSiteHoldsItsTwoLabelsAndNoDefault,
 ///                            SpellEffectTailHandlers_TheTransmittedSiteHoldsItsLabelAndTheDefault,
@@ -175,7 +175,7 @@
 ///                            AurasHandlers_ThePeriodicDummyTickSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults,
 ///                            SpellEffectScriptHandlers_TheFamilySitesHoldTheirLabelsAndDefaults
-///   a default added          AuraDummyHandlers_TheHunterShamanAndPaladinSitesHoldTheirLabelsAndNoDefault,
+///   a default added          AuraDummyHandlers_TheHunterAndPaladinSitesHoldTheirLabelsAndNoDefault,
 ///                            SpellEffectObjectCombatHandlers_TheActivateObjectSiteHoldsItsThirtyThreeLabelsAndNoDefault,
 ///                            SpellTargetingHandlers_TheFriendlyAroundCasterSiteHoldsTheTwoHymnsAndNoDefault,
 ///                            SpellTargetingHandlers_TheMaxTargetsAndRadiusSitesHoldTheirLabelsAndNoDefault,
@@ -865,17 +865,16 @@ namespace
 
 TEST(AuraDummyHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 41 generic apply labels, 6 warrior stances, 1 hunter and 1 shaman apply label, 18 quest-tame labels, 34 removal
-    // labels, 40 generic apply and remove labels, 2 druid labels, 1 rogue, 1 hunter and 1 paladin label: 146 rows and
-    // 146 keys, none twice, and no default.
+    // 41 generic apply labels, 6 warrior stances, 1 hunter apply label, 18 quest-tame labels, 34 removal labels, 40
+    // generic apply and remove labels, 2 druid labels, 1 rogue, 1 hunter and 1 paladin label: 145 rows and 145 keys,
+    // none twice, and no default. (The shaman apply site, Tidal Force's label, went with the shaman's last case there.)
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(146));
-    CHECK_EQ(registry.Count(), std::size_t(146));
+    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(145));
+    CHECK_EQ(registry.Count(), std::size_t(145));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AuraDummyApplyGenericSite::Key), std::size_t(41));
     CHECK_EQ(registry.CountAt(AuraDummyApplyWarriorSite::Key), std::size_t(6));
     CHECK_EQ(registry.CountAt(AuraDummyApplyHunterSite::Key), std::size_t(1));
-    CHECK_EQ(registry.CountAt(AuraDummyApplyShamanSite::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraDummyRemoveSite::Key), std::size_t(34));
     CHECK_EQ(registry.CountAt(AuraDummyQuestTameSite::Key), std::size_t(18));
     CHECK_EQ(registry.CountAt(AuraDummyApplyRemoveGenericSite::Key), std::size_t(40));
@@ -885,8 +884,8 @@ TEST(AuraDummyHandlers_TheTableRegistersEveryRowOnce)
     CHECK_EQ(registry.CountAt(AuraDummyPaladinSite::Key), std::size_t(1));
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(146));
-    CHECK_EQ(registry.Count(), std::size_t(146));
+    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(145));
+    CHECK_EQ(registry.Count(), std::size_t(145));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the rows of every other legacy file and of the class scripts
@@ -1473,34 +1472,29 @@ TEST(AuraDummyHandlers_TheFamilyApplyRemoveSitesHoldTheirLabelsAndNoDefault)
     CHECK(game.Find<AuraDummyHunterSite>(34477) == registry.Find<AuraDummyHunterSite>(34477));
 }
 
-TEST(AuraDummyHandlers_TheHunterShamanAndPaladinSitesHoldTheirLabelsAndNoDefault)
+TEST(AuraDummyHandlers_TheHunterAndPaladinSitesHoldTheirLabelsAndNoDefault)
 {
     SpellHandlerRegistry registry;
     RegisterAuraDummyHandlers(registry);
     CHECK(registry.Find<AuraDummyApplyHunterSite>(34026) != NULL);
-    CHECK(registry.Find<AuraDummyApplyShamanSite>(55198) != NULL);
     CHECK(registry.Find<AuraDummyPaladinSite>(20911) != NULL);
     CHECK_EQ(registry.CountAt(AuraDummyApplyHunterSite::Key), std::size_t(1));
-    CHECK_EQ(registry.CountAt(AuraDummyApplyShamanSite::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraDummyPaladinSite::Key), std::size_t(1));
 
     // No default: an id the family switch never held misses, and the code after the family switch runs.
     CHECK(registry.FindDefault<AuraDummyApplyHunterSite>() == NULL);
-    CHECK(registry.FindDefault<AuraDummyApplyShamanSite>() == NULL);
     CHECK(registry.FindDefault<AuraDummyPaladinSite>() == NULL);
     Unit* target = NULL;
     AuraDummyApplyContext apply(NULL, target);
     CHECK(registry.Dispatch<AuraDummyApplyHunterSite>(12345, apply).IsMiss());
-    CHECK(registry.Dispatch<AuraDummyApplyShamanSite>(12345, apply).IsMiss());
     AuraDummyApplyRemoveContext applyRemove(NULL, target, true);
     CHECK(registry.Dispatch<AuraDummyPaladinSite>(12345, applyRemove).IsMiss());
 
-    // Greater Blessing of Sanctuary (25899) and Sentry Totem (6495) are not 4.3.4 spells and are keys at none of them.
+    // Greater Blessing of Sanctuary (25899) is not a 4.3.4 spell and is a key at none of them.
     CHECK(registry.Find<AuraDummyPaladinSite>(25899) == NULL);
-    CHECK(registry.Find<AuraDummyApplyShamanSite>(6495) == NULL);
 
     // No id is a key at the other aura dummy sites.
-    static uint32 const ids[] = { 34026, 55198, 20911 };
+    static uint32 const ids[] = { 34026, 20911 };
     for (uint32 spellId : ids)
     {
         CHECK(registry.Find<AuraDummyApplyGenericSite>(spellId) == NULL);
@@ -1515,7 +1509,6 @@ TEST(AuraDummyHandlers_TheHunterShamanAndPaladinSitesHoldTheirLabelsAndNoDefault
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<AuraDummyApplyHunterSite>(34026) == registry.Find<AuraDummyApplyHunterSite>(34026));
-    CHECK(game.Find<AuraDummyApplyShamanSite>(55198) == registry.Find<AuraDummyApplyShamanSite>(55198));
     CHECK(game.Find<AuraDummyPaladinSite>(20911) == registry.Find<AuraDummyPaladinSite>(20911));
 }
 
@@ -1923,7 +1916,6 @@ namespace
                (skips(AuraDummyHunterSite::Key) && registry.Find<AuraDummyHunterSite>(spellId) != NULL) ||
                (skips(AuraDummyPaladinSite::Key) && registry.Find<AuraDummyPaladinSite>(spellId) != NULL) ||
                (skips(AuraDummyApplyHunterSite::Key) && registry.Find<AuraDummyApplyHunterSite>(spellId) != NULL) ||
-               (skips(AuraDummyApplyShamanSite::Key) && registry.Find<AuraDummyApplyShamanSite>(spellId) != NULL) ||
                (skips(AuraTriggerSpellGenericSite::Key) &&
                 registry.Find<AuraTriggerSpellGenericSite>(spellId) != NULL) ||
                (skips(AuraTriggerSpellHunterSite::Key) &&

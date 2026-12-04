@@ -24,6 +24,10 @@
  */
 
 #include "spells/classes/shaman/Shaman.h"
+#include "spells/data/SpellMgr.h"
+#include "combat/SpellBonus.h"
+#include "entities/Unit.h"
+#include "DBCStores.h"
 
 namespace Shaman
 {
@@ -47,4 +51,28 @@ std::vector<Shaman::ScriptFile> const& Shaman::ScriptFiles()
 uint32 RegisterShamanScripts(SpellHandlerRegistry& registry)
 {
     return Shaman::RegisterFiles(registry, Shaman::ScriptFiles());
+}
+
+float Shaman::DeepHealingMultiplier(float coefficient, float points, uint32 health, uint32 maxHealth)
+{
+    if (!maxHealth || coefficient <= 0.0f || points <= 0.0f)
+    {
+        return 1.0f;
+    }
+    float const missing = health >= maxHealth ? 0.0f : 1.0f - float(health) / float(maxHealth);
+    return 1.0f + Combat::MasteryAmount(coefficient, points) * missing / 100.0f;
+}
+
+float Shaman::DeepHealingMultiplier(Unit const& caster, Unit const& target)
+{
+    // Deep Healing: the Restoration mastery
+    uint32 const deepHealing = 77226;
+    SpellEntry const* mastery = sSpellStore.LookupEntry(deepHealing);
+    if (!mastery || caster.GetTypeId() != TYPEID_PLAYER || !caster.GetSpellAuraHolder(deepHealing))
+    {
+        return 1.0f;
+    }
+    float const coefficient = MasteryCoefficient(mastery, mastery->GetSpellEffect(EFFECT_INDEX_0));
+    return DeepHealingMultiplier(coefficient, caster.GetFloatValue(PLAYER_MASTERY), target.GetHealth(),
+                                 target.GetMaxHealth());
 }

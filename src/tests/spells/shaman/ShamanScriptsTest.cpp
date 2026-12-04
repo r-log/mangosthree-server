@@ -180,3 +180,24 @@ TEST(ShamanScripts_EachFileRegistersItsRowsOnceAndTheGameHoldsThem)
     std::vector<std::pair<uint32, uint32> > const theirs = SpellHandlerGolden::ClassScripts().Keys();
     CHECK(std::includes(theirs.begin(), theirs.end(), mine.begin(), mine.end()));
 }
+
+TEST(ShamanScripts_DeepHealingRaisesAHealByTheMasteryTimesTheHealthMissing)
+{
+    // Mastery 10 points at 3.0 a point: 30 percent of the health the target lacks
+    float const coefficient = 3.0f;
+    float const points = 10.0f;
+    // Full health: no raise
+    CHECK(Shaman::DeepHealingMultiplier(coefficient, points, 100, 100) == 1.0f);
+    // Half health: half of the 30 percent
+    float const half = Shaman::DeepHealingMultiplier(coefficient, points, 50, 100);
+    CHECK(half > 1.1499f && half < 1.1501f);
+    // No health: the whole 30 percent
+    float const empty = Shaman::DeepHealingMultiplier(coefficient, points, 0, 100);
+    CHECK(empty > 1.2999f && empty < 1.3001f);
+    // Above the maximum (a raised pool): counts as full
+    CHECK(Shaman::DeepHealingMultiplier(coefficient, points, 120, 100) == 1.0f);
+    // No mastery points, no coefficient or a target of no maximum health: no raise
+    CHECK(Shaman::DeepHealingMultiplier(coefficient, 0.0f, 0, 100) == 1.0f);
+    CHECK(Shaman::DeepHealingMultiplier(0.0f, points, 0, 100) == 1.0f);
+    CHECK(Shaman::DeepHealingMultiplier(coefficient, points, 0, 0) == 1.0f);
+}
