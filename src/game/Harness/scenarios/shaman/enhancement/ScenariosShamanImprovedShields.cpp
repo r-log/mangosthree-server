@@ -68,15 +68,16 @@ namespace Harness
          *  1. Improved Shields rank 3 (51881);
          *  2. rank 1 (16261);
          *  3. no rank;
-         *  4. rank 3 again, three swings and no clearing: the first gives an orb, the second 3400 ms after it (the stepped
+         *  4. rank 3 again, three swing steps and no clearing: the first gives an orb, the second 3400 ms after it (the stepped
          *     clock advances the world timer) is refused and the third 200 ms later, 3600 ms after the orb, gives one:
          *     Water Shield's proc cooldown is 3500 ms (the 4.2.0 note's 3.5 s; the capture's orbs lie 3682 ms or more apart
          *     and a hit at +3011 ms after an orb gave none).
          *
-         * `improvedShields`: `improvedShields=r3=<amount>,r1=<amount>,none=<amount>,cd=<second swing>/<third swing>`, each
+         * `improvedShields`: `improvedShields=r3=<amount>,r1=<amount>,none=<amount>,swings=<a>/<b>/<c>,cd=<second swing>/<third swing>`, each
          * amount that of the phase's orbs (`mixed` when the orbs of a phase differ by more than 1, `none` when no orb came),
          * `cd` `refused` or `granted` for the 3400 ms and 3600 ms swings (`none` as a whole when the first swing gave no
-         * orb). The client's rule ("the amount of mana gained from your Water Shield orbs" raised by 15 / 5 percent): 52128's
+         * orb); `swings` the Camel's swings each of the three cooldown steps took to land one (at most eight, all in the
+         * step's act at one clock value, -1 for none landed), so a missed swing is retried and never reads as a refusal. The client's rule ("the amount of mana gained from your Water Shield orbs" raised by 15 / 5 percent): 52128's
          * scaled base at level 85 (the spell scaling row's coefficient 1.712 times the class table's level 85 value 443:
          * 758.416) raised by the rank's percent, which the rank's effect 1 holds (15 for 51881, 5 for 16261, read from its
          * entry), and cut once, at the end: 872 / 796 / 758, exact. OK at `r3=872,r1=796,none=758,cd=refused/granted`. On the
@@ -121,7 +122,7 @@ namespace Harness
                 return prints;
             }
 
-            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
                 if (k >= kSteps)
                 {
@@ -155,6 +156,22 @@ namespace Harness
                                std::to_string(reads["points"]) + " percent)" : std::string("no rank")) + "; Water Shield holds " +
                                std::to_string(reads["shield"]) + " charges; the orb's scaled base " + std::to_string(reads["baseMilli"]) + " thousandths");
                     return;
+                }
+                if (cdPhase && k > kCdFirst)
+                {
+                    // the step's own swing may miss, dodge or be parried: swing again, at the same clock value, until one
+                    // lands (his health fell below its maximum, which the swing step sets before it swings), at most eight
+                    uint32 taken = 1;
+                    bool landed = p->GetHealth() < p->GetMaxHealth();
+                    for (; !landed && taken < kMaxSwings; ++taken)
+                    {
+                        p->SetHealth(p->GetMaxHealth());
+                        camel->AttackerStateUpdate(p);
+                        landed = p->GetHealth() < p->GetMaxHealth();
+                    }
+                    reads["swings"] = landed ? int64(taken) : -1;
+                    m_rec.Note(std::string("the Camel's swing at him ") + (landed ? "landed" : "did not land in eight tries") + " after " + U(taken) +
+                               " swing" + (taken == 1 ? "" : "s"));
                 }
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA) / 2);
                 if (!cdPhase)
@@ -206,7 +223,12 @@ namespace Harness
                 bool const cdFirst = cd[0].size() == 1;
                 bool const cdRefused = cd[1].empty();
                 bool const cdGranted = cd[2].size() == 1;
-                value += std::string(",cd=") + (cdFirst ? std::string(cdRefused ? "refused" : "granted") + "/" + (cdGranted ? "granted" : "refused") : std::string("none"));
+                std::string swings;
+                for (uint32 i = 0; i < 3; ++i)
+                {
+                    swings += (i ? "/" : "") + std::to_string(Kept(st, kCdFirst + 1 + i, "swings"));
+                }
+                value += ",swings=" + swings + std::string(",cd=") + (cdFirst ? std::string(cdRefused ? "refused" : "granted") + "/" + (cdGranted ? "granted" : "refused") : std::string("none"));
                 ok = ok && staged && cdStaged && cdFirst && cdRefused && cdGranted;
                 std::string const detail =
                     "each orb is 52128's scaled base " + std::to_string(Kept(st, 0, "baseMilli")) + " thousandths raised by the rank's percent (" +
@@ -295,6 +317,7 @@ namespace Harness
             static constexpr uint32 kRefusedAfterMs = 3400;                    ///< the second swing after the first's orb
             static constexpr uint32 kGrantedAfterMs = 3600;                    ///< the third swing after it
             static constexpr uint32 kSteps = kCdFirst + 4;
+            static constexpr uint32 kMaxSwings = 8;                            ///< the swings a cooldown step may take to land one
         };
     }
 
