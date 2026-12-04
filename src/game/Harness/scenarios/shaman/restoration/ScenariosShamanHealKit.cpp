@@ -371,7 +371,7 @@ namespace Harness
 
                 bool const ripPct = Kept(st, kUlRiptideB, "pct") == Kept(st, kRiptideStep, "pct") + points &&
                                     Kept(st, kUlRiptideB, "tpct") == Kept(st, kRiptideStep, "tpct") + points;
-                bool const ripBand = RiptideBand(st, kUlRiptideB, guidA, 15000, 1, detail, "ulRip");
+                bool const ripBand = RiptideBand(st, kUlRiptideB, guidA, Kept(st, kUlRiptideB, "dataPeriod"), 15000, 1, detail, "ulRip");
                 bool const ripSpent = Kept(st, kUlRainA, "held") == 0;
                 keys.push_back(std::make_pair("ulRip", ripPct && ripBand && ripSpent));
 
@@ -644,6 +644,10 @@ namespace Harness
             /// the step wants.
             void RiptideAct(Player& p, Player& target, uint32 k, std::map<std::string, int64>& reads)
             {
+                // a heal over time sends no log for a tick that finds its target at full health (SpellAuras.cpp), so the ticks the step
+                // counts must all find room: A starts these acts at a fifth of his health, before the bands read it
+                target.SetHealth(target.GetMaxHealth() / 5);
+                m_rec.Note("A set to a fifth of his health for the ticks the step counts: " + std::to_string(int64(target.GetHealth())) + " of " + std::to_string(int64(target.GetMaxHealth())));
                 if (k == kGlyphStep || k == kHasteStep)
                 {
                     PutAura(&p, kGlyphOfRiptide, &p);
@@ -770,8 +774,8 @@ namespace Harness
             }
 
             /// Riptide's direct heal on A in step k in its band, and its ticks (`ticks` of them, each in the tick band, all alike) with
-            /// the aura read at the step's read: the data's period, a duration of `duration` ms.
-            bool RiptideBand(St const& st, uint32 k, ObjectGuid const& target, int64 duration, uint32 ticks, std::string& detail, char const* name) const
+            /// the aura read at the step's read: a period of `period` ms and a duration of `duration` ms.
+            bool RiptideBand(St const& st, uint32 k, ObjectGuid const& target, int64 period, int64 duration, uint32 ticks, std::string& detail, char const* name) const
             {
                 Landed const heal = LandedOf(k, kRiptide, target);
                 std::vector<int64> const tick = TicksOf(k, target);
@@ -785,12 +789,12 @@ namespace Harness
                     inBand = inBand && InBandOf(tick[i], Kept(st, k, "tlo"), Kept(st, k, "thi"));
                     amounts += (amounts.empty() ? "" : "+") + std::to_string(tick[i]);
                 }
-                bool const aura = Kept(st, k, "holder") == 1 && Kept(st, k, "period") == Kept(st, k, "dataPeriod") && Kept(st, k, "duration") == duration;
+                bool const aura = Kept(st, k, "holder") == 1 && Kept(st, k, "period") == period && Kept(st, k, "duration") == duration;
                 bool const count = uint32(tick.size()) == ticks;
                 detail += std::string(detail.empty() ? "" : "; ") + name + ": the direct heal " + std::to_string(heal.first) + " against " + std::to_string(Kept(st, k, "lo")) + " to " +
                           std::to_string(Kept(st, k, "hi")) + ", " + U(uint32(tick.size())) + " ticks (" + U(ticks) + " wanted) " + (amounts.empty() ? std::string("none") : amounts) +
                           " against " + std::to_string(Kept(st, k, "tlo")) + " to " + std::to_string(Kept(st, k, "thi")) + ", the aura's period " + std::to_string(Kept(st, k, "period")) +
-                          " and duration " + std::to_string(Kept(st, k, "duration")) + " (wanted " + std::to_string(Kept(st, k, "dataPeriod")) + " and " + std::to_string(duration) + ")";
+                          " and duration " + std::to_string(Kept(st, k, "duration")) + " (wanted " + std::to_string(period) + " and " + std::to_string(duration) + ")";
                 return direct && alike && inBand && aura && count;
             }
 
@@ -799,7 +803,7 @@ namespace Harness
             bool RiptideKey(St const& st, uint32 k, ObjectGuid const& target, int64 duration, uint32 ticks, std::string& detail, char const* name) const
             {
                 bool const rule = Kept(st, k, "dataDuration") * Kept(st, k, "durationPct") / 100 == duration && duration == int64(ticks) * Kept(st, k, "dataPeriod");
-                return RiptideBand(st, k, target, duration, ticks, detail, name) && rule;
+                return RiptideBand(st, k, target, Kept(st, k, "dataPeriod"), duration, ticks, detail, name) && rule;
             }
 
             /// Key of Riptide under haste: the period is 3000 times his cast haste rounded to even, the duration is that many whole
@@ -811,7 +815,7 @@ namespace Harness
                 int64 const period = int64(std::nearbyint(double(Kept(st, kHasteStep, "dataPeriod")) * haste));
                 int64 const periods = period > 0 ? int64(std::nearbyint(double(unhasted) / double(period))) : 0;
                 bool const hasted = Kept(st, kHasteStep, "haste") == 1 && haste > 0.9 && haste < 0.995 && Kept(st, kHasteStep, "glyphHeld") == 1;
-                bool const band = RiptideBand(st, kHasteStep, target, period * periods, uint32(periods), detail, "haste");
+                bool const band = RiptideBand(st, kHasteStep, target, period, period * periods, uint32(periods), detail, "haste");
                 bool const rule = unhasted == 21000 && period > 0 && period < Kept(st, kHasteStep, "dataPeriod") && periods >= 7;
                 detail += "; haste: his cast haste " + std::to_string(int64(std::lround(haste * 100000.0))) + " hundred-thousandths, the period " + std::to_string(period) + " and " +
                           std::to_string(periods) + " periods of the unhasted " + std::to_string(unhasted) + " (the capture's 2886 ms and 20 202 ms are one caster's own haste)";
