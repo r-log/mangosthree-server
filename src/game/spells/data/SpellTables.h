@@ -224,9 +224,10 @@ namespace Spells
     ///  - it takes the healed unit's taken bonuses (Unit::SpellHealingBonusTaken): its taken spell power and the
     ///    healing-received auras its caster put on the unit (Grace);
     ///  - it rolls its crit as a magic heal (Unit::IsSpellCrit): its caster's crit, the unit's crit-from-caster auras.
-    /// Divine Hymn's heal (64844, coefficient 0.429 in the client's data) and Lightwell's Renew (7001) alone, whose
-    /// DefenseType is 0 while Grace's class mask names both and Holy Word: Serenity's names 64844; every other heal of
-    /// damage class none does none of these.
+    /// Divine Hymn's heal (64844, coefficient 0.429 in the client's data) and Lightwell's Renew (7001), whose
+    /// DefenseType is 0 while Grace's class mask names both and Holy Word: Serenity's names 64844, and Unleash Life's
+    /// heal (73685, coefficient 0.201 in the client's data, DefenseType 0 while Resurgence's text names its crits and
+    /// Nature's Blessing's mask names it) alone; every other heal of damage class none does none of these.
     bool HealActsAsSpellHeal(uint32 spellId);
 
     /// The damage class the heal rules take a spell of `spellId` whose client damage class is `damageClass` as:

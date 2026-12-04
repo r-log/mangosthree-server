@@ -1064,6 +1064,7 @@ namespace
     {
         7001,   // Lightwell's Renew
         64844,  // Divine Hymn's heal
+        73685,  // Unleash Life's heal
     };
 
     /// The heals that ignore the healed unit's healing-taken percent.
