@@ -33,9 +33,10 @@
 
 /**
  * @file ScenariosShamanSpiritWolf.cpp
- * @brief The Spirit Wolves' scenarios (1635, 1636): Feral Spirit calls two Spirit Wolves as the shaman's guardians (not one
- * wolf saved as his pet), which attack his victim; Spirit Walk's immunity lands on the wolf that casts it, as it did
- * when the engine added it as a precast spell (the move to a pre-hit row keeps it).
+ * @brief The Spirit Wolves' scenarios (1635, 1636, 1711, 1712): Feral Spirit calls two Spirit Wolves as the shaman's guardians
+ * (not one wolf saved as his pet), which attack his victim; Spirit Walk's immunity lands on the wolf that casts it, as it
+ * did when the engine added it as a precast spell (the move to a pre-hit row keeps it); the wolves are commanded from one
+ * bar (1711); their hits heal them and him, and they take a share of his attack power (1712).
  */
 
 namespace Harness
@@ -45,7 +46,8 @@ namespace Harness
     namespace
     {
         /// The fingerprints of Feral Spirit (51533), the Spirit Wolf's spells (Bash 58861, Spirit Walk 58875 and its immunity
-        /// 58876, Twin Howl 58867 and 58857), as prints.py writes them from the client data.
+        /// 58876, Spirit Wolf Leap 58867, Twin Howl 58857, Spirit Hunt 58877 and its heal 58879) and Glyph of Feral Spirit
+        /// (63271), as prints.py writes them from the client data.
         std::vector<SpellPrint> const& WolfPrints()
         {
             static std::vector<SpellPrint> const prints =
@@ -62,6 +64,12 @@ namespace Harness
 { 58867, { { "eff0.present", 1 }, { "eff0.Effect", 63 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 1 }, { "eff1.Effect", 42 }, { "eff1.EffectAmplitude", 1077936128 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRadiusIndex_0", 16 }, { "eff1.EffectRadiusIndex_1", 16 }, { "eff1.EffectSpellClassMask.Flags", 1142562095622 }, { "eff1.ImplicitTarget_0", 65 }, { "eff1.ImplicitTarget_1", 86 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 58857: 26 fields, fnv c2a88fda
 { 58857, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 11 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 13 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 58877: 26 fields, fnv 5544f9c7
+{ 58877, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 150 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 58879: 26 fields, fnv 8eea3265
+{ 58879, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 63271: 26 fields, fnv b6734ab3
+{ 63271, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 11 }, { "eff0.EffectSpellClassMask.Flags2", 128 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             };
             return prints;
         }
@@ -155,6 +163,106 @@ namespace Harness
                         m_rec.Note("the pet's saved row was left and is deleted");
                     }
                 }
+            }
+
+            /// Spirit Hunt's wolves heal him: the player's healing-received criteria may fire, which the plan must declare.
+            bool Heals() const override { return true; }
+
+            static constexpr uint32 kBash = 58861;
+            static constexpr uint32 kTwinHowl = 58857;
+            static constexpr uint32 kSpiritHuntHeal = 58879;
+            static constexpr uint32 kGlyphOfFeralSpirit = 63271;
+
+            /// Where the spell count stands in an SMSG_PET_SPELLS payload (Player::PetSpellInitialize's packet, written by
+            /// SessionPlayerSpellNotices::PetSpellsShown): the unit's guid (8), its creature family (2), a word (4), its react
+            /// state, command state and two more bytes (4) and the ten action-bar words (40) come first; each spell then rides
+            /// as a word of its id in the low 24 bits and its state byte above them.
+            static constexpr size_t kPetSpellsCountAt = 8 + 2 + 4 + 4 + 4 * 10;
+
+            /// One SMSG_PET_SPELLS as the client reads it: whether a packet was found, the raw guid it names (0 in the form that
+            /// removes the bar: the payload is the empty guid alone) and the spells it lists.
+            struct BarRead
+            {
+                bool sent = false;
+                uint64 guid = 0;
+                std::vector<uint32> spells;
+            };
+
+            /// The last SMSG_PET_SPELLS in the windows of steps `from` to `to` (both 0-based, inclusive).
+            BarRead LastBar(uint32 from, uint32 to) const
+            {
+                BarRead bar;
+                std::vector<std::string> windows;
+                for (uint32 k = from; k <= to; ++k)
+                {
+                    std::vector<std::string> const stepWindows = StepWindows(k);
+                    windows.insert(windows.end(), stepWindows.begin(), stepWindows.end());
+                }
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = 0; i < packets.size(); ++i)
+                {
+                    std::vector<uint8> const& payload = packets[i].payload;
+                    if (packets[i].opcode != SMSG_PET_SPELLS || payload.size() < 8 ||
+                        std::find(windows.begin(), windows.end(), packets[i].window) == windows.end())
+                    {
+                        continue;
+                    }
+                    BarRead now;
+                    now.sent = true;
+                    for (size_t b = 0; b < 8; ++b)
+                    {
+                        now.guid |= uint64(payload[b]) << (8 * b);
+                    }
+                    if (now.guid && payload.size() > kPetSpellsCountAt)
+                    {
+                        size_t const count = payload[kPetSpellsCountAt];
+                        for (size_t s = 0; s < count && payload.size() >= kPetSpellsCountAt + 1 + 4 * (s + 1); ++s)
+                        {
+                            size_t const at = kPetSpellsCountAt + 1 + 4 * s;
+                            now.spells.push_back(uint32(payload[at]) | (uint32(payload[at + 1]) << 8) | (uint32(payload[at + 2]) << 16));
+                        }
+                    }
+                    bar = now;
+                }
+                return bar;
+            }
+
+            /// The pet action as the 4.3.4 client sends it (CGPetInfo::SendPetAction): the pet's guid, the action word, the
+            /// target's guid (empty for none) and three zero floats, handed to the pet action handler
+            /// (PetHandlers::HandlePetAction), which answers the unit the guid names and the other guardians he commands of
+            /// the same summon.
+            void SendPetAction(Player* p, uint64 petGuid, uint32 action, Unit* target)
+            {
+                WorldPacket packet(CMSG_PET_ACTION, 8 + 4 + 8 + 4 * 3);
+                packet << ObjectGuid(petGuid);
+                packet << uint32(action);
+                packet << (target ? target->GetObjectGuid() : ObjectGuid());
+                packet << float(0.0f) << float(0.0f) << float(0.0f);
+                PetHandlers::HandlePetAction(*SessionOf(*p), packet);
+            }
+
+            /// The wolves' attack power, each read from the wolf by call and summed; `count` is how many wolves were read.
+            static int64 WolfAttackPower(Player* p, int64& count)
+            {
+                std::vector<Creature*> const wolves = Alive(p, kSpiritWolf);
+                int64 sum = 0;
+                for (Creature* wolf : wolves)
+                {
+                    sum += int64(wolf->GetTotalAttackPowerValue(BASE_ATTACK));
+                }
+                count = int64(wolves.size());
+                return sum;
+            }
+
+            /// The wolves of his that stand, by their raw guids (read, never printed).
+            static std::vector<uint64> WolfGuids(Player* p)
+            {
+                std::vector<uint64> guids;
+                for (Creature* wolf : Alive(p, kSpiritWolf))
+                {
+                    guids.push_back(wolf->GetObjectGuid().GetRawValue());
+                }
+                return guids;
             }
 
             uint32 m_petNumber;                             ///< the pet number of the pet his cast made, 0 for none; never printed
@@ -391,11 +499,485 @@ namespace Harness
 
             ObjectGuid m_walker;                            ///< the wolf that cast Spirit Walk at step 2; never printed
         };
+
+        /**
+         * S1711 `shaman-spirit-wolves-bar`: a level 85 dwarf shaman who has learnt Feral Spirit (51533) and a Camel 10 yards
+         * ahead of him, which he attacks by call. The wolves are commanded from one bar: at their first update each learns Bash
+         * (58861), Twin Howl (58857) and Spirit Walk (58875), and the client of the shaman is sent the bar (SMSG_PET_SPELLS,
+         * read from the recorded packets by opcode, as scenario 1689 reads its cut cooldowns: the guid it names and the spells
+         * it lists). Each command is the client's CMSG_PET_ACTION, built with the bar's guid and handed to the session's
+         * pet-action handler, which answers the wolf the guid names and the other wolf of the same summon. Steps, each a wait
+         * whose act is named:
+         *  1. at 0.3 s: the Camel his victim, Feral Spirit cast; the wolves reach the Camel and learn their spells (3 s);
+         *  2. the last bar of step 1's windows read (its guid is a wolf's, its spells counted), Bash sent at the Camel (1 s);
+         *  3. the Camel's holder of Bash read, Twin Howl sent (1 s);
+         *  4. the Camel's holders of Bash and Twin Howl read, Spirit Walk sent (1 s);
+         *  5. the holders of Spirit Walk on him and on the wolves read, a Stay command sent (1 s);
+         *  6. the wolves' command states read, one wolf ended (0.6 s);
+         *  7. the bar of the wolf left read, the other wolf ended (0.6 s);
+         *  8. the last bar after that read: the form that removes the bar.
+         *
+         * `wolfbar`: `bar=<the spells the bar lists, none for no bar>,bash=<the casts of Bash in the cast log>/<1 when the Camel
+         * held it>,howl=<1 when the Camel held Twin Howl>,walk=<the units that hold Spirit Walk: him and the wolves>,
+         * stay=<the wolves in the Stay state>,end=<1 when the last packet removed the bar>`. OK at `bar=3,bash=2/1,howl=1,
+         * walk=3,stay=2,end=1`: the bar lists the three spells and every command reaches both wolves, each casting a spell for
+         * itself. The master sends no bar and gives the wolves no spell: BUG at `bar=none,bash=0/0,howl=0,walk=0,stay=0,end=0`.
+         */
+        class ShamanSpiritWolvesBar : public ShamanWolfScenario
+        {
+        public:
+            ShamanSpiritWolvesBar() : ShamanWolfScenario("shaman-spirit-wolves-bar", 1711, "wolfbar"), m_bar(0) {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(3000), Wait(1000), Wait(1000), Wait(1000), Wait(1000), Wait(600), Wait(600), Wait(400) };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                reads["camel"] = camel ? 1 : 0;
+                if (!camel)
+                {
+                    return;
+                }
+                switch (k)
+                {
+                    case kCallStep:
+                    {
+                        reads["victim"] = p->Attack(camel, false) && p->getVictim() == camel ? 1 : 0;
+                        reads["cast"] = int64(CallWolves(p, k));
+                        m_rec.Note(std::string("his attack on the Camel ") + (reads["victim"] ? "started" : "refused") + "; Feral Spirit cast: " +
+                                   U(uint32(reads["cast"])));
+                        break;
+                    }
+                    case kBarStep:
+                    {
+                        BarRead const bar = LastBar(kCallStep, kCallStep);
+                        m_bar = bar.guid;
+                        Pet* wolf = m_bar ? p->GetMap()->GetPet(ObjectGuid(m_bar)) : NULL;
+                        reads["sent"] = bar.sent ? 1 : 0;
+                        reads["spells"] = int64(bar.spells.size());
+                        reads["listsAll"] = CountOf(bar.spells, kBash) == 1 && CountOf(bar.spells, kTwinHowl) == 1 &&
+                                            CountOf(bar.spells, kSpiritWalk) == 1 ? 1 : 0;
+                        reads["wolf"] = wolf && wolf->GetEntry() == kSpiritWolf ? 1 : 0;
+                        m_rec.Note(std::string("the last bar of the first step ") + (bar.sent ? "was sent" : "was not sent") + ", listing " +
+                                   U(uint32(bar.spells.size())) + " spells; its unit is a Spirit Wolf: " + (reads["wolf"] ? "yes" : "no"));
+                        if (m_bar)
+                        {
+                            SendPetAction(p, m_bar, MAKE_UNIT_ACTION_BUTTON(kBash, ACT_DISABLED), camel);
+                            m_rec.Note("Bash sent at the Camel with the bar's guid");
+                        }
+                        break;
+                    }
+                    case kBashStep:
+                    {
+                        reads["bash"] = Holds(camel, kBash);
+                        m_rec.Note(std::string("the Camel holds Bash: ") + (reads["bash"] ? "yes" : "no"));
+                        if (m_bar)
+                        {
+                            SendPetAction(p, m_bar, MAKE_UNIT_ACTION_BUTTON(kTwinHowl, ACT_DISABLED), NULL);
+                            m_rec.Note("Twin Howl sent with the bar's guid");
+                        }
+                        break;
+                    }
+                    case kHowlStep:
+                    {
+                        reads["bash"] = Holds(camel, kBash);
+                        reads["howl"] = Holds(camel, kTwinHowl);
+                        m_rec.Note(std::string("the Camel holds Bash: ") + (reads["bash"] ? "yes" : "no") + ", Twin Howl: " +
+                                   (reads["howl"] ? "yes" : "no"));
+                        if (m_bar)
+                        {
+                            SendPetAction(p, m_bar, MAKE_UNIT_ACTION_BUTTON(kSpiritWalk, ACT_DISABLED), NULL);
+                            m_rec.Note("Spirit Walk sent with the bar's guid");
+                        }
+                        break;
+                    }
+                    case kWalkStep:
+                    {
+                        int64 walk = Holds(p, kSpiritWalk);
+                        for (Creature* wolf : Alive(p, kSpiritWolf))
+                        {
+                            walk += Holds(wolf, kSpiritWalk);
+                        }
+                        reads["walk"] = walk;
+                        m_rec.Note(U(uint32(walk)) + " units hold Spirit Walk (he and the wolves)");
+                        if (m_bar)
+                        {
+                            SendPetAction(p, m_bar, MAKE_UNIT_ACTION_BUTTON(COMMAND_STAY, ACT_COMMAND), NULL);
+                            m_rec.Note("a Stay command sent with the bar's guid");
+                        }
+                        break;
+                    }
+                    case kStayStep:
+                    {
+                        int64 staying = 0;
+                        for (Creature* wolf : Alive(p, kSpiritWolf))
+                        {
+                            CharmInfo* info = wolf->GetCharmInfo();
+                            staying += info && info->GetCommandState() == COMMAND_STAY ? 1 : 0;
+                        }
+                        reads["stay"] = staying;
+                        m_rec.Note(U(uint32(staying)) + " wolves are in the Stay state");
+                        if (Pet* wolf = GuardianOf(*p, kSpiritWolf))
+                        {
+                            wolf->Unsummon(PET_SAVE_AS_DELETED);
+                            m_rec.Note("one wolf ended");
+                        }
+                        break;
+                    }
+                    case kOneStep:
+                    {
+                        // what the engine sends when one wolf of two goes: the bar of the wolf left, named by its guid
+                        BarRead const bar = LastBar(kStayStep, kStayStep);
+                        Pet* wolf = bar.guid ? p->GetMap()->GetPet(ObjectGuid(bar.guid)) : NULL;
+                        reads["oneSent"] = bar.sent ? 1 : 0;
+                        reads["oneLeft"] = bar.guid && wolf && wolf->GetEntry() == kSpiritWolf && wolf->IsAlive() ? 1 : 0;
+                        m_rec.Note(std::string("after one wolf went the last bar ") + (bar.sent ? "was sent" : "was not sent") +
+                                   "; it names the wolf left: " + (reads["oneLeft"] ? "yes" : "no"));
+                        EndWolves(p);
+                        break;
+                    }
+                    default:
+                    {
+                        BarRead const bar = LastBar(kOneStep, kOneStep);
+                        reads["endSent"] = bar.sent ? 1 : 0;
+                        reads["ended"] = bar.sent && bar.guid == 0 ? 1 : 0;
+                        m_rec.Note(std::string("after both wolves went the last bar ") + (bar.sent ? "was sent" : "was not sent") + "; it removes the bar: " +
+                                   (reads["ended"] ? "yes" : "no"));
+                        break;
+                    }
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                bool const staged = Kept(st, kCallStep, "camel") == 1 && Kept(st, kCallStep, "victim") == 1 &&
+                                    Kept(st, kCallStep, "cast") == int64(kFeralSpirit);
+                bool const sent = Kept(st, kBarStep, "sent") == 1;
+                int64 const spells = Kept(st, kBarStep, "spells");
+                int64 const casts = Went(st, kBashStep, kBash) + Went(st, kHowlStep, kBash) + Went(st, kBarStep, kBash);
+                int64 const held = std::max(Kept(st, kBashStep, "bash"), Kept(st, kHowlStep, "bash"));
+                int64 const howl = Kept(st, kHowlStep, "howl");
+                int64 const walk = Kept(st, kWalkStep, "walk");
+                int64 const stay = Kept(st, kStayStep, "stay");
+                int64 const ended = Kept(st, kEndStep, "ended");
+                bool const bar = sent && spells == 3 && Kept(st, kBarStep, "listsAll") == 1 && Kept(st, kBarStep, "wolf") == 1;
+                bool const commands = casts == kWolves && held == 1 && howl == 1 && walk == 1 + kWolves && stay == kWolves;
+                bool const goes = Kept(st, kOneStep, "oneLeft") == 1 && ended == 1;
+                bool const ok = staged && bar && commands && goes;
+                std::string const value = "bar=" + (sent ? std::to_string(spells) : std::string("none")) + ",bash=" + std::to_string(casts) +
+                                          "/" + std::to_string(held < 0 ? 0 : held) + ",howl=" + std::to_string(howl < 0 ? 0 : howl) +
+                                          ",walk=" + std::to_string(walk < 0 ? 0 : walk) + ",stay=" + std::to_string(stay < 0 ? 0 : stay) +
+                                          ",end=" + std::to_string(ended < 0 ? 0 : ended);
+                std::string const detail =
+                    "the wolves are commanded from one bar of Bash (" + U(kBash) + "), Twin Howl (" + U(kTwinHowl) + ") and Spirit Walk (" +
+                    U(kSpiritWalk) + "), each command reaching both wolves, and the bar goes with the last wolf; the master sends no bar";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            /// How many times `spell` is among the spells of step k's SPELL_GO packets that were not the step's own.
+            static int64 Went(St const& st, uint32 k, uint32 spell)
+            {
+                if (k >= st.seen.size())
+                {
+                    return 0;
+                }
+                std::vector<uint32> const& fired = st.seen[k].triggered;
+                return int64(std::count(fired.begin(), fired.end(), spell));
+            }
+
+            static constexpr int64 kWolves = 2;
+            static constexpr uint32 kCallStep = 0;
+            static constexpr uint32 kBarStep = 1;
+            static constexpr uint32 kBashStep = 2;
+            static constexpr uint32 kHowlStep = 3;
+            static constexpr uint32 kWalkStep = 4;
+            static constexpr uint32 kStayStep = 5;
+            static constexpr uint32 kOneStep = 6;
+            static constexpr uint32 kEndStep = 7;
+            static constexpr size_t kSteps = 8;
+
+            uint64 m_bar;                                   ///< the raw guid the bar named at step 2; read, never printed
+        };
+
+        /**
+         * S1712 `shaman-spirit-hunt`: the wolves of Feral Spirit hit the Camel for 15 s. Spirit Hunt (58877, the wolf's
+         * passive aura) heals the wolf and its master for 150 percent of each landed hit (58879, cast by the wolf, one heal at
+         * each of the two); a miss heals nothing. The wolves' own swing is read from the damage logs (SMSG_ATTACKERSTATEUPDATE
+         * of a wolf, the hits that landed) and the heals from the heal logs (SMSG_SPELLHEALLOG of 58879 with a wolf as its
+         * caster), over every window of the fight. A heal on a unit at full health still logs, with the whole heal as its
+         * amount and the overheal beside it: the amounts are judged, never the health. The wolves' attack power is read from
+         * each wolf by call, once as it is summoned (the template's) and once after its first update, against his, read from
+         * him by call: the wolf takes 30 percent of it (the user's ruling); then the wolves end, Feral Spirit's cooldown is
+         * taken off by call (it runs on the wall clock, which the harness does not advance), Glyph of Feral Spirit (63271) is
+         * put on him and Feral Spirit is cast again: the wolves take 30 percent more. Steps, each a wait whose act is named:
+         *  1. at 0.3 s: the Camel his victim, Feral Spirit cast, the wolves' attack power read (1.2 s);
+         *  2. nothing (15 s of the wolves hitting the Camel);
+         *  3. the hits, the heals and the wolves' attack power read, the wolves ended, the cooldown taken off, the glyph put on
+         *     him and Feral Spirit cast again (1.5 s);
+         *  4. the new wolves' attack power read, the wolves ended.
+         *
+         * `hunt`: `hunt=<the heals of 58879 by a wolf>/<the hits a wolf landed>,ap=<the share of his attack power a wolf took,
+         * in percent>,glyph=<the same with the glyph>`. OK at `hunt=<2 x hits>/<hits>,ap=30,glyph=60` with every heal 150 percent
+         * of a hit (a point of room); the master heals nothing and gives the wolves the template's numbers: BUG at
+         * `hunt=0/<hits>,ap=0,glyph=0`. The hits are a count, never fewer than three over 15 s of two wolves (a swing may miss,
+         * be dodged or parried: the judge counts the hits that landed).
+         */
+        class ShamanSpiritHunt : public ShamanWolfScenario
+        {
+        public:
+            ShamanSpiritHunt() : ShamanWolfScenario("shaman-spirit-hunt", 1712, "hunt") {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(1200), Wait(15000), Wait(1500), Wait(500) };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                reads["camel"] = camel ? 1 : 0;
+                if (!camel)
+                {
+                    return;
+                }
+                int64 wolves = 0;
+                if (k == kCallStep)
+                {
+                    reads["victim"] = p->Attack(camel, false) && p->getVictim() == camel ? 1 : 0;
+                    reads["cast"] = int64(CallWolves(p, k));
+                    reads["base"] = WolfAttackPower(p, wolves);
+                    reads["wolves"] = wolves;
+                    m_rec.Note("Feral Spirit cast: " + U(uint32(reads["cast"])) + "; " + U(uint32(wolves)) +
+                               " wolves stand, as they were made, before their first update");
+                    return;
+                }
+                if (k == kFightStep)
+                {
+                    return;
+                }
+                if (k == kShareStep)
+                {
+                    std::vector<uint64> const guids = WolfGuids(p);
+                    reads["now"] = WolfAttackPower(p, wolves);
+                    reads["wolves"] = wolves;
+                    reads["owner"] = int64(p->GetTotalAttackPowerValue(BASE_ATTACK));
+                    m_rec.Note(U(uint32(wolves)) + " wolves stand; his attack power " + U(uint32(reads["owner"])) + ", the wolves' together " +
+                               U(uint32(reads["now"])) + " (" + U(uint32(Kept(st, kCallStep, "base"))) + " as they were made)");
+                    ReadFight(reads, guids, camel);
+                    EndWolves(p);
+                    p->RemoveSpellCooldown(kFeralSpirit, true);
+                    m_rec.Note("his cooldown of Feral Spirit taken off by call");
+                    PutAura(p, kGlyphOfFeralSpirit, p);
+                    reads["glyphHeld"] = Holds(p, kGlyphOfFeralSpirit);
+                    reads["glyphAmount"] = AmountOf(p, kGlyphOfFeralSpirit, EFFECT_INDEX_0);
+                    m_rec.Note(std::string("Glyph of Feral Spirit put on him: ") + (reads["glyphHeld"] ? "held" : "not held") + ", its amount " +
+                               std::to_string(reads["glyphAmount"]));
+                    reads["cast"] = int64(CallWolves(p, k));
+                    reads["base"] = WolfAttackPower(p, wolves);
+                    reads["againWolves"] = wolves;
+                    return;
+                }
+                reads["now"] = WolfAttackPower(p, wolves);
+                reads["wolves"] = wolves;
+                reads["owner"] = int64(p->GetTotalAttackPowerValue(BASE_ATTACK));
+                m_rec.Note(U(uint32(wolves)) + " wolves stand with the glyph; his attack power " + U(uint32(reads["owner"])) +
+                           ", the wolves' together " + U(uint32(reads["now"])) + " (" + U(uint32(Kept(st, kShareStep, "base"))) +
+                           " as they were made)");
+                EndWolves(p);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                int64 const hits = Kept(st, kShareStep, "hits");
+                int64 const heals = Kept(st, kShareStep, "heals");
+                int64 const share = ShareOf(Kept(st, kShareStep, "now") - Kept(st, kCallStep, "base"), Kept(st, kShareStep, "wolves"),
+                                            Kept(st, kShareStep, "owner"));
+                int64 const glyph = ShareOf(Kept(st, kGlyphStep, "now") - Kept(st, kShareStep, "base"), Kept(st, kGlyphStep, "wolves"),
+                                            Kept(st, kGlyphStep, "owner"));
+                bool const staged = Kept(st, kCallStep, "camel") == 1 && Kept(st, kCallStep, "victim") == 1 &&
+                                    Kept(st, kCallStep, "cast") == int64(kFeralSpirit) && Kept(st, kCallStep, "wolves") == kWolves &&
+                                    Kept(st, kShareStep, "wolves") == kWolves && Kept(st, kShareStep, "cast") == int64(kFeralSpirit) &&
+                                    Kept(st, kShareStep, "againWolves") == kWolves && Kept(st, kGlyphStep, "wolves") == kWolves &&
+                                    Kept(st, kShareStep, "glyphHeld") == 1;
+                bool const hunted = hits >= kLeastHits && heals == 2 * hits && Kept(st, kShareStep, "healsOk") == 1 &&
+                                    Kept(st, kShareStep, "split") == 1;
+                bool const takes = share == kShare && glyph == kShare + kGlyphShare && Kept(st, kShareStep, "glyphAmount") == kGlyphShare;
+                bool const ok = staged && hunted && takes;
+                std::string const value = "hunt=" + std::to_string(heals) + "/" + std::to_string(hits) + ",ap=" + std::to_string(share) +
+                                          ",glyph=" + std::to_string(glyph);
+                std::string const detail =
+                    "each landed hit of a wolf heals it and him for 150% of the hit (" + U(kSpiritHuntHeal) + "), a miss heals nothing, and a wolf "
+                    "takes 30% of his attack power, 60% with Glyph of Feral Spirit (" + U(kGlyphOfFeralSpirit) + "); the master heals nothing and "
+                    "leaves the template's numbers";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            /// The hits the wolves landed and the heals of 58879 they cast over the windows of the fight (steps 1 and 2): the
+            /// hits (a swing of a wolf that dealt damage), the heals (58879 with a wolf as its caster), how many fell on the
+            /// wolves and how many on him, and whether every heal is 150 percent of a hit (a point of room), the heals and the
+            /// hits each in order of size. A heal that crit is counted and left out of the amounts.
+            void ReadFight(std::map<std::string, int64>& reads, std::vector<uint64> const& wolves, Unit* camel)
+            {
+                std::vector<uint32> hits;
+                std::vector<uint32> heals;
+                int64 onWolves = 0;
+                int64 onOwner = 0;
+                int64 crits = 0;
+                int64 overhealed = 0;
+                for (uint32 k = kCallStep; k <= kFightStep; ++k)
+                {
+                    std::vector<std::string> const windows = StepWindows(k);
+                    for (Recorder::Seen const& packet : m_rec.Packets())
+                    {
+                        if (packet.payload.empty() || std::find(windows.begin(), windows.end(), packet.window) == windows.end())
+                        {
+                            continue;
+                        }
+                        if (packet.opcode == SMSG_ATTACKERSTATEUPDATE)
+                        {
+                            // the hit word, then the attacker's and the target's packed guids and the damage
+                            size_t at = 4;
+                            uint64 attacker = 0;
+                            uint64 target = 0;
+                            if (PackedGuidAt(packet.payload, at, attacker) && PackedGuidAt(packet.payload, at, target) &&
+                                packet.payload.size() >= at + 4 && std::find(wolves.begin(), wolves.end(), attacker) != wolves.end() &&
+                                target == camel->GetObjectGuid().GetRawValue())
+                            {
+                                uint32 const damage = uint32(packet.payload[at]) | (uint32(packet.payload[at + 1]) << 8) |
+                                                      (uint32(packet.payload[at + 2]) << 16) | (uint32(packet.payload[at + 3]) << 24);
+                                if (damage > 0)
+                                {
+                                    hits.push_back(damage);
+                                }
+                            }
+                        }
+                        else if (packet.opcode == SMSG_SPELLHEALLOG)
+                        {
+                            Trace::SpellHealLog log;
+                            if (Trace::ReadSpellHealLog(&packet.payload[0], packet.payload.size(), log) && log.spell == kSpiritHuntHeal &&
+                                std::find(wolves.begin(), wolves.end(), log.caster) != wolves.end())
+                            {
+                                onWolves += std::find(wolves.begin(), wolves.end(), log.target) != wolves.end() ? 1 : 0;
+                                onOwner += std::find(wolves.begin(), wolves.end(), log.target) == wolves.end() ? 1 : 0;
+                                crits += log.critical ? 1 : 0;
+                                overhealed += log.overheal ? 1 : 0;
+                                if (!log.critical)
+                                {
+                                    heals.push_back(log.heal);
+                                }
+                            }
+                        }
+                    }
+                }
+                // each landed hit is healed twice, at 150 percent of it as the engine truncates (a point of room each way)
+                std::vector<uint32> want;
+                for (uint32 damage : hits)
+                {
+                    want.push_back(uint32(uint64(damage) * 150 / 100));
+                    want.push_back(uint32(uint64(damage) * 150 / 100));
+                }
+                std::sort(want.begin(), want.end());
+                std::sort(heals.begin(), heals.end());
+                bool ok = crits > 0 || heals.size() == want.size();
+                for (size_t i = 0; ok && crits == 0 && i < heals.size(); ++i)
+                {
+                    ok = heals[i] + 1 >= want[i] && heals[i] <= want[i] + 1;
+                }
+                reads["hits"] = int64(hits.size());
+                reads["heals"] = int64(heals.size()) + crits;
+                reads["healsOk"] = ok ? 1 : 0;
+                reads["split"] = onWolves == onOwner ? 1 : 0;
+                m_rec.Note(U(uint32(hits.size())) + " hits of the wolves landed on the Camel; " + U(uint32(reads["heals"])) + " heals of 58879 by a wolf: " +
+                           U(uint32(onWolves)) + " on the wolves, " + U(uint32(onOwner)) + " on him, " + U(uint32(crits)) + " crit, " +
+                           U(uint32(overhealed)) + " with an overheal (the log's amount is the whole heal, the overheal beside it)");
+            }
+
+            /// The packed guid of a payload at `pos` (a mask byte, then a byte for each bit it sets), the raw guid in `guid`.
+            static bool PackedGuidAt(std::vector<uint8> const& payload, size_t& pos, uint64& guid)
+            {
+                if (pos >= payload.size())
+                {
+                    return false;
+                }
+                uint8 const mask = payload[pos++];
+                guid = 0;
+                for (uint32 bit = 0; bit < 8; ++bit)
+                {
+                    if ((mask >> bit) & 1u)
+                    {
+                        if (pos >= payload.size())
+                        {
+                            return false;
+                        }
+                        guid |= uint64(payload[pos++]) << (bit * 8);
+                    }
+                }
+                return true;
+            }
+
+            /// The share of his attack power each wolf took, in percent: the attack power the wolves gained together, over the
+            /// wolves and his, rounded; -1 when there is no wolf or he has no attack power.
+            static int64 ShareOf(int64 gained, int64 wolves, int64 owner)
+            {
+                if (wolves <= 0 || owner <= 0)
+                {
+                    return -1;
+                }
+                return int64(std::lround(100.0 * double(gained) / double(wolves) / double(owner)));
+            }
+
+            static constexpr int64 kWolves = 2;
+            static constexpr int64 kLeastHits = 3;
+            static constexpr int64 kShare = 30;             ///< the ruling's share, in percent
+            static constexpr int64 kGlyphShare = 30;        ///< the glyph's effect 0
+            static constexpr uint32 kCallStep = 0;
+            static constexpr uint32 kFightStep = 1;
+            static constexpr uint32 kShareStep = 2;
+            static constexpr uint32 kGlyphStep = 3;
+            static constexpr size_t kSteps = 4;
+        };
     }
 
     void RegisterShamanSpiritWolfScenarios(Runner& r)
     {
         r.Register(new ShamanFeralSpirit());
         r.Register(new ShamanSpiritWalkMoved());
+        r.Register(new ShamanSpiritWolvesBar());
+        r.Register(new ShamanSpiritHunt());
     }
 }
