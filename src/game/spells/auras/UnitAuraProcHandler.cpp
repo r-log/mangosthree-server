@@ -713,7 +713,7 @@ SpellAuraProcResult Unit::HandleHasteAuraProc(Unit* pVictim, uint32 damage, Aura
         return SPELL_AURA_PROC_FAILED;
     }
 
-    if (cooldown && GetTypeId() == TYPEID_PLAYER && m_spellCooldownMgr.HasSpellCooldown(triggered_spell_id, time(NULL)))
+    if (cooldown && GetTypeId() == TYPEID_PLAYER && (m_spellCooldownMgr.HasSpellCooldown(triggered_spell_id, time(NULL)) || m_spellCooldownMgr.HasProcCooldown(triggered_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }
@@ -729,7 +729,7 @@ SpellAuraProcResult Unit::HandleHasteAuraProc(Unit* pVictim, uint32 damage, Aura
 
     if (cooldown && GetTypeId() == TYPEID_PLAYER)
     {
-        m_spellCooldownMgr.AddSpellCooldown(triggered_spell_id, 0, time(NULL) + cooldown);
+        m_spellCooldownMgr.AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
     }
 
     return SPELL_AURA_PROC_OK;
@@ -1264,7 +1264,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
         return SPELL_AURA_PROC_FAILED;
     }
 
-    if (cooldown && GetTypeId() == TYPEID_PLAYER && m_spellCooldownMgr.HasSpellCooldown(triggered_spell_id, time(NULL)))
+    if (cooldown && GetTypeId() == TYPEID_PLAYER && (m_spellCooldownMgr.HasSpellCooldown(triggered_spell_id, time(NULL)) || m_spellCooldownMgr.HasProcCooldown(triggered_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }
@@ -1282,7 +1282,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
 
     if (cooldown && GetTypeId() == TYPEID_PLAYER)
     {
-        m_spellCooldownMgr.AddSpellCooldown(triggered_spell_id, 0, time(NULL) + cooldown);
+        m_spellCooldownMgr.AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
     }
 
     return SPELL_AURA_PROC_OK;
@@ -1726,7 +1726,7 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
         return outcome.GetValue();
     }
 
-    if (cooldown && GetTypeId() == TYPEID_PLAYER && m_spellCooldownMgr.HasSpellCooldown(trigger_spell_id, time(NULL)))
+    if (cooldown && GetTypeId() == TYPEID_PLAYER && (m_spellCooldownMgr.HasSpellCooldown(trigger_spell_id, time(NULL)) || m_spellCooldownMgr.HasProcCooldown(trigger_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }
@@ -1756,7 +1756,7 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
 
     if (cooldown && GetTypeId() == TYPEID_PLAYER)
     {
-        m_spellCooldownMgr.AddSpellCooldown(trigger_spell_id, 0, time(NULL) + cooldown);
+        m_spellCooldownMgr.AddProcCooldown(trigger_spell_id, getMSTime(), cooldown);
     }
 
     return SPELL_AURA_PROC_OK;
@@ -1878,7 +1878,7 @@ SpellAuraProcResult Unit::HandleOverrideClassScriptAuraProc(Unit* pVictim, uint3
         return SPELL_AURA_PROC_FAILED;
     }
 
-    if (cooldown && GetTypeId() == TYPEID_PLAYER && m_spellCooldownMgr.HasSpellCooldown(triggered_spell_id, time(NULL)))
+    if (cooldown && GetTypeId() == TYPEID_PLAYER && (m_spellCooldownMgr.HasSpellCooldown(triggered_spell_id, time(NULL)) || m_spellCooldownMgr.HasProcCooldown(triggered_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }
@@ -1887,7 +1887,7 @@ SpellAuraProcResult Unit::HandleOverrideClassScriptAuraProc(Unit* pVictim, uint3
 
     if (cooldown && GetTypeId() == TYPEID_PLAYER)
     {
-        m_spellCooldownMgr.AddSpellCooldown(triggered_spell_id, 0, time(NULL) + cooldown);
+        m_spellCooldownMgr.AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
     }
 
     return SPELL_AURA_PROC_OK;
@@ -2027,7 +2027,7 @@ SpellAuraProcResult Unit::HandleModDamagePercentDoneAuraProc(Unit* /*pVictim*/, 
         uint32 maxmana = GetMaxPower(POWER_MANA);
         int32 bp = int32(maxmana * GetAttackTime(RANGED_ATTACK) / 1000.0f / 100.0f);
 
-        if (cooldown && GetTypeId() == TYPEID_PLAYER && m_spellCooldownMgr.HasSpellCooldown(34075, time(NULL)))
+        if (cooldown && GetTypeId() == TYPEID_PLAYER && (m_spellCooldownMgr.HasSpellCooldown(34075, time(NULL)) || m_spellCooldownMgr.HasProcCooldown(34075, getMSTime())))
         {
             return SPELL_AURA_PROC_FAILED;
         }

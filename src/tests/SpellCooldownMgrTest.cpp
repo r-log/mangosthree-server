@@ -1094,3 +1094,68 @@ TEST(SpellCooldownRepository_ReadRowAndStatements)
     CHECK_STR(async.executed[1], InsertSql(93001, 777, kNow + 30));
     CHECK_EQ(query.executed.size(), size_t(0));
 }
+
+// The proc cooldown store: a row's hidden cooldown in milliseconds of the world timer, apart from the spell store.
+// 3500 ms is refused at +3400 and free at +3600; the entry holds its start and length, so a clock past the 32-bit wrap
+// reads the same; and a spell with no proc entry is free.
+TEST(SpellCooldownMgr_ProcCooldownRunsItsMillisecondsAndWrapsSafely)
+{
+    SpellCooldownMgr mgr;
+    CHECK(!mgr.HasProcCooldown(kSpellPlain, 1000));
+
+    mgr.AddProcCooldown(kSpellPlain, 1000, 3500);
+    CHECK(mgr.HasProcCooldown(kSpellPlain, 1000));
+    CHECK(mgr.HasProcCooldown(kSpellPlain, 1000 + 3400));
+    CHECK(mgr.HasProcCooldown(kSpellPlain, 1000 + 3499));
+    CHECK(!mgr.HasProcCooldown(kSpellPlain, 1000 + 3500));
+    CHECK(!mgr.HasProcCooldown(kSpellPlain, 1000 + 3600));
+    CHECK(!mgr.HasProcCooldown(kSpellCat, 1000));
+    // The spell store is untouched.
+    CHECK(mgr.GetSpellCooldownMap().empty());
+    CHECK(!mgr.HasSpellCooldown(kSpellPlain, kNow));
+
+    // The timer wraps in the middle of the cooldown: started 1000 ms before the top of the 32-bit range.
+    uint32 const top = 0xFFFFFFFFu - 1000u;
+    mgr.AddProcCooldown(kSpellCat, top, 3500);
+    CHECK(mgr.HasProcCooldown(kSpellCat, top + 500u));
+    CHECK(mgr.HasProcCooldown(kSpellCat, top + 3400u));            // wrapped past 0
+    CHECK(!mgr.HasProcCooldown(kSpellCat, top + 3600u));
+
+    // A second add replaces the first.
+    mgr.AddProcCooldown(kSpellPlain, 9000, 100);
+    CHECK(!mgr.HasProcCooldown(kSpellPlain, 9200));
+}
+
+// Every clear of the spell store clears the proc store too: one spell, a category, the arena's, every cooldown.
+TEST(SpellCooldownMgr_EveryClearOfTheSpellStoreClearsTheProcStore)
+{
+    SeedStores();
+    const ObjectGuid owner(kOwnerRaw);
+    SpellCooldownMgr mgr;
+    Wire wire;
+
+    // One spell (the harness's clear by call is this): even with no spell-store entry.
+    mgr.AddProcCooldown(kSpellPlain, 5000, 3500);
+    CHECK(mgr.HasProcCooldown(kSpellPlain, 5100));
+    mgr.RemoveSpellCooldown(kSpellPlain, false, wire.Clear());
+    CHECK(!mgr.HasProcCooldown(kSpellPlain, 5100));
+
+    // A category: the spells of the category's set lose theirs, another spell keeps it.
+    mgr.AddProcCooldown(kSpellCat, 5000, 3500);
+    mgr.AddProcCooldown(kSpellPlain, 5000, 3500);
+    mgr.RemoveSpellCategoryCooldown(kCategory, false, wire.Clear());
+    CHECK(!mgr.HasProcCooldown(kSpellCat, 5100));
+    CHECK(mgr.HasProcCooldown(kSpellPlain, 5100));
+
+    // The arena's clear: every proc cooldown (all last seconds).
+    mgr.AddProcCooldown(kSpellCat, 5000, 3500);
+    mgr.RemoveArenaSpellCooldowns(wire.Clear());
+    CHECK(!mgr.HasProcCooldown(kSpellCat, 5100));
+    CHECK(!mgr.HasProcCooldown(kSpellPlain, 5100));
+
+    // Every cooldown, with the spell store empty (no report then, and the proc store still clears).
+    mgr.AddProcCooldown(kSpellPlain, 5000, 3500);
+    mgr.RemoveAllSpellCooldown(owner, wire.Cleared(mgr));
+    CHECK(!mgr.HasProcCooldown(kSpellPlain, 5100));
+    CHECK(mgr.GetSpellCooldownMap().empty());
+}

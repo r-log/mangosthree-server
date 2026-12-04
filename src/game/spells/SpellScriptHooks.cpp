@@ -668,7 +668,7 @@ bool OnProcContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoi
     }
 
     bool const playerCooldown = cooldown && caster.GetTypeId() == TYPEID_PLAYER;
-    if (playerCooldown && m_cooldowns.HasSpellCooldown(spellId, time(NULL)))
+    if (playerCooldown && (m_cooldowns.HasSpellCooldown(spellId, time(NULL)) || m_cooldowns.HasProcCooldown(spellId, getMSTime())))
     {
         return false;
     }
@@ -677,7 +677,7 @@ bool OnProcContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoi
 
     if (playerCooldown)
     {
-        m_cooldowns.AddSpellCooldown(spellId, 0, time(NULL) + cooldown);
+        m_cooldowns.AddProcCooldown(spellId, getMSTime(), cooldown);
     }
     return true;
 }
@@ -689,7 +689,7 @@ void OnProcContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int3
 
 bool OnProcContext::OnCooldown(uint32 spellId) const
 {
-    return m_cooldowns.HasSpellCooldown(spellId, time(NULL));
+    return m_cooldowns.HasSpellCooldown(spellId, time(NULL)) || m_cooldowns.HasProcCooldown(spellId, getMSTime());
 }
 
 bool OnProcContext::ShortenCooldown(uint32 spellId, uint32 ms)
