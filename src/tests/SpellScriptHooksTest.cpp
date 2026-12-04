@@ -742,6 +742,24 @@ TEST(SpellScriptHooks_APreHitBodySkipsAnEffectOfTheHitOnlyWhereTheContextHoldsTh
     CHECK_EQ(effects, uint32(1u << EFFECT_INDEX_1));
 }
 
+TEST(SpellScriptHooks_APreHitContextCarriesTheSpellThatTriggeredTheCastAndZeroWhenBuiltWithoutOne)
+{
+    BareCreature caster;
+    BareCreature target;
+    SpellEntry const& spell = HookSpell();
+
+    // Built as a cast with no trigger builds it (and as every older caller does): no triggering spell.
+    PreHitContext none(caster, target, spell, NULL);
+    CHECK_EQ(none.triggeredBySpell, uint32(0));
+    uint32 effects = 1u << EFFECT_INDEX_0;
+    PreHitContext hit(caster, target, spell, NULL, &effects);
+    CHECK_EQ(hit.triggeredBySpell, uint32(0));
+
+    // Built as Spell::DoSpellHitOnUnit builds it for a cast another spell triggered: that spell's id.
+    PreHitContext triggered(caster, target, spell, NULL, &effects, kOtherSpell);
+    CHECK_EQ(triggered.triggeredBySpell, kOtherSpell);
+}
+
 TEST(SpellScriptHooks_TheAbsorbHookCarriesTheHitUnitTheAttackerTheShieldAndTheBlow)
 {
     BareCreature target;
@@ -2765,6 +2783,27 @@ TEST(SpellScriptHooks_AnAfterHitContextCastsNothingWithBasePointsThroughAnAuraTh
     CHECK(!afterHit.CastTriggeredByAura(target, kOtherSpell, kHookSpell, EFFECT_INDEX_0, NULL));
     CHECK(target.GetSpellAuraHolderMap().empty());
     CHECK(caster.GetSpellAuraHolderMap().empty());
+}
+
+TEST(SpellScriptHooks_AnAfterHitContextCastsAsOwnFromACreatureAndLeavesEveryUnitAsItWas)
+{
+    BareCreature totem;
+    BareCreature owner;
+    BareCreature target;
+    SpellEntry const& spell = HookSpell();
+    AfterHitContext afterHit(totem, target, spell, 1200, true, 0, 0, false);
+    owner.SetUInt32Value(UNIT_FIELD_HEALTH, 700);
+    target.SetUInt32Value(UNIT_FIELD_HEALTH, 900);
+
+    // A cast of spell 0 and of an id the spell store lacks: the unit's own cast returns on the store miss before it
+    // touches a map, so nothing is cast from the owner, who need not be the context's caster.
+    afterHit.CastTriggeredAsOwn(owner, target, 0);
+    afterHit.CastTriggeredAsOwn(owner, target, 94299);
+    CHECK_EQ(owner.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(700));
+    CHECK_EQ(target.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(900));
+    CHECK(owner.GetSpellAuraHolderMap().empty());
+    CHECK(totem.GetSpellAuraHolderMap().empty());
+    CHECK(target.GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_AnAfterHitContextReadsNoCooldownAndStartsNoneForACasterThatIsNotAPlayer)

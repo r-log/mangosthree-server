@@ -344,6 +344,11 @@ void AfterHitContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, in
     CastTriggeredSpell(from, to, spellId, basePoints, NULL, NULL, caster.GetObjectGuid(), &spell);
 }
 
+void AfterHitContext::CastTriggeredAsOwn(Unit& from, Unit& to, uint32 spellId)
+{
+    CastTriggeredSpell(from, to, spellId, NULL, NULL, NULL, ObjectGuid(), &spell);
+}
+
 void AfterHitContext::EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const
 {
     FillEnemiesAround(caster, center, radius, out);

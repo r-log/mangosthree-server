@@ -485,6 +485,11 @@ struct AfterHitContext
     /// `from` casts `spellId` at `to`, triggered, with this context's caster as the original caster and this spell as
     /// the trigger. `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
     void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+    /// `from` casts `spellId` at `to`, triggered, as his own cast: `from` is the original caster too, and this spell is
+    /// the trigger. CastTriggeredFrom differs in the original caster, which it takes from this context's caster; a
+    /// totem's hit that casts through it makes the totem the owner of the aura it lands, where this makes `from` (the
+    /// totem's shaman) the owner.
+    void CastTriggeredAsOwn(Unit& from, Unit& to, uint32 spellId);
     /// Fills `out`, cleared first, with the units an area spell of the caster that strikes enemies takes within
     /// `radius` yards of `center`, as the area fill of SPELL_TARGETS_AOE_DAMAGE takes them: alive and attackable, no
     /// totem, in the caster's phase, not friendly to a player-controlled caster (hostile to any other), then in the
@@ -958,8 +963,10 @@ struct PetDeathContext
 /// which SkipEffect narrows; a context built without it (a unit test's) skips nothing.
 struct PreHitContext
 {
-    PreHitContext(Unit& casterUnit, Unit& hitUnit, SpellEntry const& spellEntry, Item* item, uint32* hitEffects = NULL)
-        : caster(casterUnit), target(hitUnit), spell(spellEntry), castItem(item), m_hitEffects(hitEffects)
+    PreHitContext(Unit& casterUnit, Unit& hitUnit, SpellEntry const& spellEntry, Item* item, uint32* hitEffects = NULL,
+                  uint32 triggerSpellId = 0)
+        : caster(casterUnit), target(hitUnit), spell(spellEntry), castItem(item), triggeredBySpell(triggerSpellId),
+          m_hitEffects(hitEffects)
     {
         caster.AssertSpellSeamOwner();
     }
@@ -977,6 +984,7 @@ struct PreHitContext
     Unit& target;                                   ///< the unit hit
     SpellEntry const& spell;                        ///< the spell cast
     Item* castItem;                                 ///< the item the spell is cast from; NULL when none
+    uint32 triggeredBySpell;                        ///< the id of the spell that triggered the hit's cast; 0 for none
 
 private:
     uint32* m_hitEffects;                           ///< the hit's effect mask on this unit; NULL outside a hit

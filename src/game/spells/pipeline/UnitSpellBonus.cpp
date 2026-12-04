@@ -1426,6 +1426,23 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
             DonePercent *= GetModifierValue(UNIT_MOD_DAMAGE_OFFHAND, TOTAL_PCT);                     // no school check required
         }
     }
+    else if (spellProto && (schoolMask & ~uint32(SPELL_SCHOOL_MASK_NORMAL)))
+    {
+        // A weapon damage based spell of a magic school: an aura whose misc holds the physical school is already in the
+        // weapon's damage (HandleModDamagePercentDone), one that holds none and holds the spell's school is not, and is
+        // applied here (the mastery Enhanced Elements, Flametongue Weapon's percent).
+        AuraList const& mModDamagePercentDone = GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
+        for (AuraList::const_iterator i = mModDamagePercentDone.begin(); i != mModDamagePercentDone.end(); ++i)
+        {
+            if (!((*i)->GetModifier()->m_miscvalue & SPELL_SCHOOL_MASK_NORMAL) &&
+                ((*i)->GetModifier()->m_miscvalue & schoolMask) &&
+                (((*i)->GetSpellProto()->GetEquippedItemClass()) == -1 ||
+                (pWeapon && pWeapon->IsFitToSpellRequirements((*i)->GetSpellProto()))))
+            {
+                DonePercent *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
+            }
+        }
+    }
 
     if (!spellProto)
     {
@@ -1742,6 +1759,19 @@ uint32 Unit::MeleeDamageBonusTaken(Unit* pCaster, uint32 pdamage, WeaponAttackTy
         if (SpellHandlerRegistry::Game().Dispatch<MeleeDamageTakenSite>((*i)->GetId(), ctx).IsLoopContinue())
         {
             continue;
+        }
+    }
+
+    // .. taken (a debuff that raises the damage of its caster's spells of its mask, as Spells::DamageTakenMultiplier reads it)
+    if (spellProto)
+    {
+        AuraList const& mOwnerTaken = GetAurasByType(SPELL_AURA_MOD_DAMAGE_FROM_CASTER);
+        for (AuraList::const_iterator i = mOwnerTaken.begin(); i != mOwnerTaken.end(); ++i)
+        {
+            if ((*i)->GetCasterGuid() == pCaster->GetObjectGuid() && (*i)->isAffectedOnSpell(spellProto))
+            {
+                TakenPercent *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
+            }
         }
     }
 
