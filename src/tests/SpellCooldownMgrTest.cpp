@@ -375,6 +375,28 @@ TEST(SpellCooldownMgr_HasAndDelayAtBeforeAndAfterTheEnd)
     CHECK_EQ(ItemOf(mgr, kSpellCat), 4464u);
 }
 
+TEST(SpellCooldownMgr_PutKeepsTheWholeEntryAndReplacesOne)
+{
+    SpellCooldownMgr mgr;
+    SpellCooldown noted;
+    noted.end = kNow + 6;
+    noted.itemid = 7;
+    noted.lagMs = 400;
+
+    // Put on a spell with none: the entry as given, its lag too (an add would set it to 0).
+    mgr.PutSpellCooldown(kSpellPlain, noted);
+    CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 6));
+    CHECK_EQ(ItemOf(mgr, kSpellPlain), 7u);
+    CHECK_EQ(uint32(mgr.GetSpellCooldownMap().find(kSpellPlain)->second.lagMs), 400u);
+
+    // Put over a later add: the noted entry wins, and no other spell gains one.
+    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 30);
+    mgr.PutSpellCooldown(kSpellPlain, noted);
+    CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 6));
+    CHECK_EQ(uint32(mgr.GetSpellCooldownMap().find(kSpellPlain)->second.lagMs), 400u);
+    CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(1));
+}
+
 // The DBC path: no item (or an item whose prototype is missing), so the category and both
 // recovery times come from the spell's rows. kSpellCat: category 9301, recovery 10000 ms,
 // category recovery 30000 ms; the spell mods leave the values alone here.

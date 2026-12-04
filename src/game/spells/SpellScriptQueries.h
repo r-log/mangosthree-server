@@ -145,6 +145,14 @@ namespace Spells
      */
     bool HeldByControlDamageBreaks(Unit const& unit);
 
+    /**
+     * @brief Whether `unit` is held by a crowd control that damage breaks, at once or by a chance: a harmful holder's
+     * stun, fear, charm, confuse, possess or root aura whose spell BreaksOnDamage accepts (Polymorph, Sap, Gouge, a
+     * fear, a root). A control that damage does not break (Hammer of Justice, Kidney Shot) does not count.
+     * HeldByControlDamageBreaks is the narrower test of a break at once.
+     */
+    bool HeldByControlDamageMayBreak(Unit const& unit);
+
     /// The unit whose cast-end procs a cast starts: `originalCaster` when it is another unit and `caster` is owned by
     /// it (a summon casting for its summoner), `caster` otherwise. A cast with no original caster, or one whose
     /// original caster does not own the caster (a target casting on itself for the aura's caster), keeps the caster.

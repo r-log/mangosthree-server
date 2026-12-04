@@ -257,6 +257,9 @@ TEST(ShamanSpiritWolf_TheAIFitsAPetOfItsEntryAndNoOtherCreature)
     CHECK(Shaman::AssistTakesOwnersVictim(false, true));
     CHECK(!Shaman::AssistTakesOwnersVictim(true, true));
     CHECK(!Shaman::AssistTakesOwnersVictim(false, false));
+    // the bar of a commanded wolf (Passive, Stay, a Follow not ended) holds it off his victim
+    CHECK(!Shaman::AssistTakesOwnersVictim(false, true, true));
+    CHECK(!Shaman::AssistTakesOwnersVictim(true, true, true));
 }
 
 TEST(ShamanSpiritWolf_FeralSpiritsValueOfTwoLaysOutTwoWolfPositions)

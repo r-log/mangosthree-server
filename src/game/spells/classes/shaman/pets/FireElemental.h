@@ -138,8 +138,10 @@ namespace Shaman
     bool ElementalStays(uint32 slotTotemEntry, uint32 ownTotemEntry);
 
     /// Whether a guardian takes the unit its owner fights: it has no victim of its own (`hasVictim` false) and its owner
-    /// attacks a unit that can be attacked, or failing that is attacked by one (`ownerHasTarget`; Unit::getAttackerForHelper).
-    bool AssistTakesOwnersVictim(bool hasVictim, bool ownerHasTarget);
+    /// attacks a unit that can be attacked, or failing that is attacked by one (`ownerHasTarget`; Unit::getAttackerForHelper),
+    /// and the bar of a guardian he commands does not hold it off (`heldByBar`: Passive, Stay, or a Follow not yet ended at
+    /// his side).
+    bool AssistTakesOwnersVictim(bool hasVictim, bool ownerHasTarget, bool heldByBar = false);
 
     /// The milliseconds between two casts of a spell of a guardian: the time left to the next, counted down by the
     /// guardian's updates; ready from the start, restarted by a cast.

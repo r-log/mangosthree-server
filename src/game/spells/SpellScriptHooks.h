@@ -475,6 +475,12 @@ struct AfterHitContext
     /// The caster casts `spellId` at `to`, triggered by this spell. `basePoints`, when given, holds
     /// MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
     void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+    /// The caster casts `spellId` at `to` as CastTriggered does, but the cast neither waits on nor starts a cooldown: the
+    /// spell's own cooldown is taken off his store before the cast (which Spell::CheckCast would refuse on it), and
+    /// after it his cooldowns of the spell and of every spell of its category are put back as they were (a triggered
+    /// cast starts both). For a caster that is not a player, whose store holds none, it is CastTriggered. Its body sits
+    /// in SpellScriptHooks.cpp.
+    void CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId);
     /// The caster casts `spellId` at `to`, triggered by his own aura of `auraSpellId` at `auraEffect`, as a proc of
     /// that aura casts: the aura's spell is the trigger and its caster the original caster, so the cast's hits start
     /// no procs, while its cast end does; the hits of a spell TriggeredCastStartsProcs names start procs too, of the
@@ -485,10 +491,11 @@ struct AfterHitContext
     /// `from` casts `spellId` at `to`, triggered, with this context's caster as the original caster and this spell as
     /// the trigger. `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
     void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints = NULL);
-    /// `from` casts `spellId` at `to`, triggered, as his own cast: `from` is the original caster too, and this spell is
-    /// the trigger. CastTriggeredFrom differs in the original caster, which it takes from this context's caster; a
-    /// totem's hit that casts through it makes the totem the owner of the aura it lands, where this makes `from` (the
-    /// totem's shaman) the owner.
+    /// `from` casts `spellId` at `to`, triggered, as his own cast: `from` is the original caster too, and no spell is the
+    /// trigger, since a cast of speed 0 takes its trigger's speed (Spell::cast) and would land after this hit, not with
+    /// it. CastTriggeredFrom differs in the original caster, which it takes from this context's caster, and in the
+    /// trigger; a totem's hit that casts through it makes the totem the owner of the aura it lands, where this makes
+    /// `from` (the totem's shaman) the owner.
     void CastTriggeredAsOwn(Unit& from, Unit& to, uint32 spellId);
     /// Fills `out`, cleared first, with the units an area spell of the caster that strikes enemies takes within
     /// `radius` yards of `center`, as the area fill of SPELL_TARGETS_AOE_DAMAGE takes them: alive and attackable, no

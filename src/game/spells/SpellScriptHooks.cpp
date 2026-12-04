@@ -344,9 +344,59 @@ void AfterHitContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, in
     CastTriggeredSpell(from, to, spellId, basePoints, NULL, NULL, caster.GetObjectGuid(), &spell);
 }
 
+void AfterHitContext::CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId)
+{
+    Player* player = CooldownOwner(caster);
+    SpellEntry const* cast = sSpellStore.LookupEntry(spellId);
+    if (!player || !cast)
+    {
+        CastTriggered(to, spellId);
+        return;
+    }
+
+    // the spell and every spell of its category: the cooldowns the cast checks and starts
+    std::vector<uint32> ids(1, spellId);
+    uint32 const category = cast->GetCategory();
+    SpellCategoryStore::const_iterator const set = category ? sSpellCategoryStore.find(category) : sSpellCategoryStore.end();
+    if (set != sSpellCategoryStore.end())
+    {
+        for (uint32 member : set->second)
+        {
+            if (member != spellId)
+            {
+                ids.push_back(member);
+            }
+        }
+    }
+
+    SpellCooldownMgr& store = player->GetSpellCooldownMgr();
+    SpellCooldowns const& held = store.GetSpellCooldownMap();
+    std::vector<std::pair<uint32, SpellCooldown> > before;
+    for (uint32 id : ids)
+    {
+        SpellCooldowns::const_iterator const noted = held.find(id);
+        if (noted != held.end())
+        {
+            before.push_back(*noted);
+        }
+    }
+
+    player->RemoveSpellCooldown(spellId);
+    CastTriggered(to, spellId);
+
+    for (uint32 id : ids)
+    {
+        player->RemoveSpellCooldown(id);
+    }
+    for (std::pair<uint32, SpellCooldown> const& noted : before)
+    {
+        store.PutSpellCooldown(noted.first, noted.second);
+    }
+}
+
 void AfterHitContext::CastTriggeredAsOwn(Unit& from, Unit& to, uint32 spellId)
 {
-    CastTriggeredSpell(from, to, spellId, NULL, NULL, NULL, ObjectGuid(), &spell);
+    CastTriggeredSpell(from, to, spellId, NULL, NULL, NULL, ObjectGuid(), NULL);
 }
 
 void AfterHitContext::EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const

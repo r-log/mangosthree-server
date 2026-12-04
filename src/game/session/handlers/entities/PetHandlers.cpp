@@ -386,14 +386,17 @@ void PetHandlers::HandlePetAction(WorldSession& session, WorldPacket& recv_data)
         return;
     }
 
-    if (!pet->IsAlive())
-    {
-        return;
-    }
-
     // a charmed creature or player has no pet state: only a pet's is set
     Pet* const asPet = ToPet(pet);
     Creature* const asCreature = pet->ToCreature();
+
+    // a dead unit obeys nothing; the bar of a dead commanded guardian (it stays a corpse, and the bar names it, until it
+    // decays) still commands the living guardians of its summon
+    bool const alive = pet->IsAlive();
+    if (!alive && !(asPet && asPet->IsCommanded()))
+    {
+        return;
+    }
 
     if (pet->GetTypeId() == TYPEID_PLAYER)
     {
@@ -412,7 +415,10 @@ void PetHandlers::HandlePetAction(WorldSession& session, WorldPacket& recv_data)
         }
     }
 
-    RunPetAction(session, pet, asPet, asCreature, flag, spellid, targetGuid);
+    if (alive)
+    {
+        RunPetAction(session, pet, asPet, asCreature, flag, spellid, targetGuid);
+    }
 
     // both of Feral Spirit's wolves obey one command: the other guardians the player commands of the same summon spell
     // act as the one the packet named did, each casting a spell for itself, on its own cooldown

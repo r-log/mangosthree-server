@@ -156,6 +156,9 @@ class SpellCooldownMgr
 
         void AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo, uint32 itemId, time_t now, CastInputs const& inputs, bool infinityCooldown = false);
         void AddSpellCooldown(uint32 spell_id, uint32 itemid, time_t end_time);
+        /// Puts `cooldown` whole (its end, item and lag) as the cooldown of `spellId`, replacing one the spell holds: a
+        /// cooldown read from the map before a cast, put back after it.
+        void PutSpellCooldown(uint32 spellId, SpellCooldown const& cooldown) { m_cooldowns[spellId] = cooldown; }
         void SendCooldownEvent(SpellEntry const* spellInfo, uint32 itemId, time_t now, CastInputs const& inputs, ObjectGuid ownerGuid, CooldownEventSink const& sendEvent);
         /// Takes `ms` off the cooldown of `spellId` that runs at `now`, then reports the cut, -`ms`,
         /// through `sendModified`, the exact delta the client moves its own end by. The store keeps

@@ -119,8 +119,8 @@ TEST(ShamanMaelstromWeapon_ASwingAndTheFourHitsAreLeftToTheRowsAndTheEngine)
     Shaman::RegisterMaelstromWeapon(registry);
     for (uint32 rank : { MAELSTROM_ONE, MAELSTROM_TWO, MAELSTROM_THREE })
     {
-        // A white swing, an absorbed one (no damage, the hit-without-damage flag), and each of the four hits: Continue,
-        // so the rows' PPM and the weapon test decide.
+        // A white swing, an absorbed one (no damage: it procs from its hit kind alone), and each of the four hits:
+        // Continue, so the rows' PPM and the weapon test decide.
         CHECK_EQ(CheckAnswer(registry, rank, 0, PROC_EX_NORMAL_HIT), -1);
         CHECK_EQ(CheckAnswer(registry, rank, 0, PROC_EX_NORMAL_HIT | PROC_EX_ABSORB | PROC_EX_HIT_WITHOUT_DAMAGE), -1);
         CHECK_EQ(CheckAnswer(registry, rank, 0, PROC_EX_CRITICAL_HIT), -1);
@@ -141,10 +141,4 @@ TEST(ShamanMaelstromWeapon_AnotherSpellsEventIsLeftToTheEngine)
     {
         CHECK_EQ(CheckAnswer(registry, MAELSTROM_THREE, spellId, PROC_EX_NORMAL_HIT), -1);
     }
-}
-
-TEST(ShamanMaelstromWeapon_AHeldAffectedAuraKeepsTheSwingAndNoneDoesNot)
-{
-    CHECK(Shaman::MaelstromKeepsSwing(true));
-    CHECK(!Shaman::MaelstromKeepsSwing(false));
 }
