@@ -203,6 +203,12 @@ namespace Harness
                     p->RemoveSpellCooldown(kEarthShock, true);
                     p->RemoveSpellCooldown(kFlameShock, true);
                     uint32 const shock = k == kFrostStep ? kFrostShock : kEarthShock;
+                    if (k == kEarthStep)
+                    {
+                        // Greater Healing Wave is a 2.5 s cast: it lands in the wait of the step before, after that step's read,
+                        // so whether it spent the buff is read here, before this shock grants a new one
+                        reads["waveBuffLeft"] = Holds(p, kBuff);
+                    }
                     int64 const before = p->GetPower(POWER_MANA);
                     reads["cast"] = CastAsHandler(p, shock, camel, uint8(k + 1)) ? 1 : 0;
                     reads["cost"] = before - int64(p->GetPower(POWER_MANA));
@@ -277,7 +283,7 @@ namespace Harness
                         wave = "plain";
                     }
                 }
-                bool const waveGone = Kept(st, kWaveBuffStep, "buffHeld") == 0;
+                bool const waveGone = Kept(st, kEarthStep, "waveBuffLeft") == 0;
 
                 // Riptide: the periodic amount, plain at the third step and under the buff at the seventh.
                 int64 const ripPlain = Kept(st, kRipplePlainStep, "tick");
