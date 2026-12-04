@@ -57,8 +57,8 @@ namespace
 
     /// 16191 effect 0, made for each member the totem's area aura reaches (the totem is the caster): the Spirit the aura
     /// gives is the effect's own percent of the shaman's Spirit less his timed Spirit buffs (Shaman::ManaTideSpirit,
-    /// Spells::TimedStatBonus) and less the Spirit his own Mana Tide already gives him, which the area aura may have
-    /// put on him before it reaches a friend (the aura has no end of its own, so it is no timed buff). A totem with no
+    /// Spells::TimedStatBonus) and less the Spirit every Mana Tide he holds already gives him (his own totem's, which the area aura may have
+    /// put on him before it reaches a friend, or another shaman's; the aura has no end of its own, so it is no timed buff). A totem with no
     /// player owner keeps the amount the client data gives.
     SpellHandlerOutcome<void> ManaTideSpiritRow(AuraAmountContext& ctx)
     {
@@ -70,10 +70,8 @@ namespace
         if (owner && owner->GetTypeId() == TYPEID_PLAYER)
         {
             int32 excluded = Spells::TimedStatBonus(*owner, STAT_SPIRIT);
-            if (SpellAuraHolder* held = owner->GetSpellAuraHolder(MANA_TIDE_AURA))
-            {
-                excluded += AuraHandle(*held).Amount(EFFECT_INDEX_0);
-            }
+            // every Mana Tide he holds, of any shaman's totem, is left out as well
+            excluded += Spells::StatAuraAmounts(*owner, STAT_SPIRIT, MANA_TIDE_AURA);
             ctx.amount = Shaman::ManaTideSpirit(int32(owner->GetStat(STAT_SPIRIT)), excluded, ctx.amount);
         }
         return SpellHandlerOutcome<void>::Continue();

@@ -71,8 +71,9 @@ namespace
 
     /// 98020 effect 0, once for each player the pulse kept: he is brought to the share the targets row wrote. A player
     /// above it loses the difference as plain nature damage, a player below it gains the difference as a heal; neither
-    /// takes a modifier (see SpiritLinkTotem.h). The loss is dealt as damage the player does to himself, so that no
-    /// combat starts between the totem and an ally. The effect ends.
+    /// takes a modifier (see SpiritLinkTotem.h). The loss is taken as a health cost is (Spell::TakePower): the health
+    /// goes with no attacker, combat, durability roll or kill path, and the 98021 damage log tells the client the health
+    /// that went. The effect ends.
     SpellHandlerOutcome<void> SpiritLinkEffect(DummyEffectContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
@@ -90,8 +91,11 @@ namespace
         if (delta < 0)
         {
             uint32 const loss = uint32(-delta);
-            target->SendSpellNonMeleeDamageLog(target, SPIRIT_LINK_HEALTH, loss, SPELL_SCHOOL_MASK_NATURE, 0, 0, false, 0);
-            target->DealDamage(target, loss, NULL, SPELL_DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NATURE, link, false);
+            int32 const taken = -target->ModifyHealth(-int32(loss));
+            if (taken > 0)
+            {
+                target->SendSpellNonMeleeDamageLog(target, SPIRIT_LINK_HEALTH, uint32(taken), SPELL_SCHOOL_MASK_NATURE, 0, 0, false, 0);
+            }
         }
         else if (delta > 0)
         {
