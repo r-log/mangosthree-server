@@ -475,6 +475,12 @@ struct AfterHitContext
     /// The caster casts `spellId` at `to`, triggered by this spell. `basePoints`, when given, holds
     /// MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
     void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+    /// The caster casts `spellId` at `to` as CastTriggered does, but the cast neither waits on nor starts a cooldown: the
+    /// spell's own cooldown is taken off his store before the cast (which Spell::CheckCast would refuse on it), and
+    /// after it his cooldowns of the spell and of every spell of its category are put back as they were (a triggered
+    /// cast starts both). For a caster that is not a player, whose store holds none, it is CastTriggered. Its body sits
+    /// in SpellScriptHooks.cpp.
+    void CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId);
     /// The caster casts `spellId` at `to`, triggered by his own aura of `auraSpellId` at `auraEffect`, as a proc of
     /// that aura casts: the aura's spell is the trigger and its caster the original caster, so the cast's hits start
     /// no procs, while its cast end does; the hits of a spell TriggeredCastStartsProcs names start procs too, of the
@@ -485,6 +491,12 @@ struct AfterHitContext
     /// `from` casts `spellId` at `to`, triggered, with this context's caster as the original caster and this spell as
     /// the trigger. `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
     void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+    /// `from` casts `spellId` at `to`, triggered, as his own cast: `from` is the original caster too, and no spell is the
+    /// trigger, since a cast of speed 0 takes its trigger's speed (Spell::cast) and would land after this hit, not with
+    /// it. CastTriggeredFrom differs in the original caster, which it takes from this context's caster, and in the
+    /// trigger; a totem's hit that casts through it makes the totem the owner of the aura it lands, where this makes
+    /// `from` (the totem's shaman) the owner.
+    void CastTriggeredAsOwn(Unit& from, Unit& to, uint32 spellId);
     /// Fills `out`, cleared first, with the units an area spell of the caster that strikes enemies takes within
     /// `radius` yards of `center`, as the area fill of SPELL_TARGETS_AOE_DAMAGE takes them: alive and attackable, no
     /// totem, in the caster's phase, not friendly to a player-controlled caster (hostile to any other), then in the
@@ -958,8 +970,10 @@ struct PetDeathContext
 /// which SkipEffect narrows; a context built without it (a unit test's) skips nothing.
 struct PreHitContext
 {
-    PreHitContext(Unit& casterUnit, Unit& hitUnit, SpellEntry const& spellEntry, Item* item, uint32* hitEffects = NULL)
-        : caster(casterUnit), target(hitUnit), spell(spellEntry), castItem(item), m_hitEffects(hitEffects)
+    PreHitContext(Unit& casterUnit, Unit& hitUnit, SpellEntry const& spellEntry, Item* item, uint32* hitEffects = NULL,
+                  uint32 triggerSpellId = 0)
+        : caster(casterUnit), target(hitUnit), spell(spellEntry), castItem(item), triggeredBySpell(triggerSpellId),
+          m_hitEffects(hitEffects)
     {
         caster.AssertSpellSeamOwner();
     }
@@ -977,6 +991,7 @@ struct PreHitContext
     Unit& target;                                   ///< the unit hit
     SpellEntry const& spell;                        ///< the spell cast
     Item* castItem;                                 ///< the item the spell is cast from; NULL when none
+    uint32 triggeredBySpell;                        ///< the id of the spell that triggered the hit's cast; 0 for none
 
 private:
     uint32* m_hitEffects;                           ///< the hit's effect mask on this unit; NULL outside a hit

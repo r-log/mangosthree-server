@@ -23,10 +23,11 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/shaman/enhancement/LavaLash.cpp: the three rows it registers on Lava Lash (60103: the cast
-/// check, the done-damage row and the after-hit row), in the game's table too; the cast rule with and without an
-/// off-hand weapon; the Flametongue bonus both ways; and what the rows do for a caster who wields nothing. Scenario 1701
-/// records the cast and the amounts in play.
+/// Tests of spells/classes/shaman/enhancement/LavaLash.cpp: the four rows it registers (Lava Lash's cast check,
+/// done-damage row and after-hit row, and Flame Shock's pre-hit row), in the game's table too; the cast rule with and
+/// without an off-hand weapon; the bonus sum of Flametongue and Searing Flames stacks; the spread's picks and count; the
+/// pre-hit row that skips a copy's direct damage and no other cast's; and what the rows do for a caster who wields
+/// nothing. Scenarios 1701, 1707 and 1708 record the cast and the amounts in play.
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/enhancement/LavaLash.h"
@@ -41,21 +42,24 @@ using namespace ShamanTests;
 namespace
 {
     uint32 const LAVA_LASH = 60103;
+    uint32 const FLAME_SHOCK = 8050;
 }
 
-TEST(ShamanLavaLash_TheFileHoldsItsThreeRowsOnLavaLashInTheGame)
+TEST(ShamanLavaLash_TheFileHoldsItsFourRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Shaman::RegisterLavaLash(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(3));
+    CHECK_EQ(Shaman::RegisterLavaLash(registry), uint32(4));
+    CHECK_EQ(registry.Count(), std::size_t(4));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK(registry.Find<CheckCastHook>(LAVA_LASH) != NULL);
     CHECK(registry.Find<DamageDoneHook>(LAVA_LASH) != NULL);
     CHECK(registry.Find<AfterHitHook>(LAVA_LASH) != NULL);
+    CHECK(registry.Find<PreHitHook>(FLAME_SHOCK) != NULL);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<CheckCastHook>(LAVA_LASH) == registry.Find<CheckCastHook>(LAVA_LASH));
     CHECK(game.Find<DamageDoneHook>(LAVA_LASH) == registry.Find<DamageDoneHook>(LAVA_LASH));
     CHECK(game.Find<AfterHitHook>(LAVA_LASH) == registry.Find<AfterHitHook>(LAVA_LASH));
+    CHECK(game.Find<PreHitHook>(FLAME_SHOCK) == registry.Find<PreHitHook>(FLAME_SHOCK));
 }
 
 TEST(ShamanLavaLash_TheCastNeedsAnOffHandWeapon)
@@ -79,9 +83,62 @@ TEST(ShamanLavaLash_TheCastNeedsAnOffHandWeapon)
 
 TEST(ShamanLavaLash_TheBonusIsThePercentOnlyForAFlametongueOffHand)
 {
-    CHECK_EQ(Shaman::LavaLashBonus(true, 40), 1.4f);
-    CHECK_EQ(Shaman::LavaLashBonus(false, 40), 1.0f);
-    CHECK_EQ(Shaman::LavaLashBonus(true, 0), 1.0f);
+    CHECK_EQ(Shaman::LavaLashBonus(true, 40, 0, 0), 1.4f);
+    CHECK_EQ(Shaman::LavaLashBonus(false, 40, 0, 0), 1.0f);
+    CHECK_EQ(Shaman::LavaLashBonus(true, 0, 0, 0), 1.0f);
+}
+
+TEST(ShamanLavaLash_EachSearingFlamesStackAddsItsPercentInOneSumWithFlametongue)
+{
+    // Five stacks at 20 percent: 100 + 100 over 100, with and without the Flametongue 40 (a sum, not a product).
+    CHECK_EQ(Shaman::LavaLashBonus(false, 40, 5, 20), 2.0f);
+    CHECK_EQ(Shaman::LavaLashBonus(true, 40, 5, 20), 2.4f);
+    CHECK_EQ(Shaman::LavaLashBonus(false, 40, 5, 10), 1.5f);
+    CHECK_EQ(Shaman::LavaLashBonus(false, 40, 3, 20), 1.6f);
+    // No rank (0 a stack) and no stacks add nothing.
+    CHECK_EQ(Shaman::LavaLashBonus(false, 40, 5, 0), 1.0f);
+    CHECK_EQ(Shaman::LavaLashBonus(false, 40, 0, 20), 1.0f);
+}
+
+TEST(ShamanLavaLash_TheSpreadSkipsTheTargetEveryHolderOfHisShockAndEveryUnitUnderControl)
+{
+    CHECK(Shaman::SpreadTakes(false, false, false));
+    CHECK(!Shaman::SpreadTakes(true, false, false));
+    CHECK(!Shaman::SpreadTakes(false, true, false));
+    CHECK(!Shaman::SpreadTakes(false, false, true));
+    CHECK(!Shaman::SpreadTakes(true, true, true));
+}
+
+TEST(ShamanLavaLash_TheSpreadReachesFourEnemies)
+{
+    CHECK_EQ(Shaman::SpreadCount(), uint32(4));
+}
+
+TEST(ShamanLavaLash_TheFlameShockRowSkipsTheDirectHitOfLavaLashsCopyAndNoOtherCast)
+{
+    SpellRowStorage storage;
+    SpellEntry const& shock = SpellRow(storage, FLAME_SHOCK);
+    BareCreature shaman;
+    shaman.Be(50249, 3);
+    BareCreature target;
+    target.Be(50249, 2);
+    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
+    uint32 const all = (1u << EFFECT_INDEX_0) | (1u << EFFECT_INDEX_1);
+
+    // A copy triggered by Lava Lash loses effect 0 and keeps the DoT.
+    uint32 effects = all;
+    PreHitContext copy(shaman, target, shock, NULL, &effects, LAVA_LASH);
+    CHECK(game.Dispatch<PreHitHook>(FLAME_SHOCK, copy).IsContinue());
+    CHECK_EQ(effects, uint32(1u << EFFECT_INDEX_1));
+
+    // The shaman's own cast, and a cast another spell triggered, keep both.
+    effects = all;
+    PreHitContext own(shaman, target, shock, NULL, &effects);
+    CHECK(game.Dispatch<PreHitHook>(FLAME_SHOCK, own).IsContinue());
+    CHECK_EQ(effects, all);
+    PreHitContext other(shaman, target, shock, NULL, &effects, 1535);
+    CHECK(game.Dispatch<PreHitHook>(FLAME_SHOCK, other).IsContinue());
+    CHECK_EQ(effects, all);
 }
 
 TEST(ShamanLavaLash_TheDamageAndHitRowsLeaveAnUnarmedCasterAlone)

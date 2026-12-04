@@ -498,7 +498,8 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
     CastPreCastSpells(unit);
     if (SpellHandlerRegistry::Game().Find<PreHitHook>(m_spellInfo->ID))
     {
-        PreHitContext preHit(*m_caster, *unit, *m_spellInfo, m_CastItem, &effectMask);
+        PreHitContext preHit(*m_caster, *unit, *m_spellInfo, m_CastItem, &effectMask,
+                             m_triggeredBySpellInfo ? m_triggeredBySpellInfo->ID : 0);
         SpellHandlerRegistry::Game().Dispatch<PreHitHook>(m_spellInfo->ID, preHit);
     }
 

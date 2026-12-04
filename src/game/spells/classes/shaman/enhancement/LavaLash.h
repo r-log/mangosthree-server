@@ -30,27 +30,39 @@
 
 /**
  * @file LavaLash.h
- * @brief Lava Lash (60103): the off-hand rule, the Flametongue bonus and the Static Shock roll: the leaves of
- * LavaLash.cpp.
+ * @brief Lava Lash (60103): the off-hand rule, the damage bonuses, the end of Searing Flames, the spread of Flame Shock
+ * and the Static Shock roll: the leaves of LavaLash.cpp.
  *
  * Lava Lash strikes with the off-hand weapon for 260 percent of its damage (effect 0) and deals 40 percent more
- * (effect 1, a dummy) when that weapon holds the Flametongue enchantment. LavaLash.cpp registers a cast check that
- * refuses the cast without an off-hand weapon (a shield is none), a done-damage row for the bonus and an after-hit row
- * that rolls Static Shock's orb (StaticShock.h).
+ * (effect 1, a dummy) when that weapon holds the Flametongue enchantment. Improved Lava Lash (77700, 77701) adds its
+ * effect 1's 10 / 20 percent for each stack of the shaman's Searing Flames (77661) on the target, in the same sum as
+ * the Flametongue percent; the hit ends those stacks and, with a rank held, spreads the shaman's Flame Shock (8050)
+ * from the target to up to four enemies within 12 yards that hold none of his and are under no control that damage
+ * breaks (Polymorph and Sap stop it, Hammer of Justice does not), each given a
+ * fresh Flame Shock whose direct damage is skipped (a pre-hit row on 8050 keyed on the trigger spell). LavaLash.cpp
+ * registers a cast check that refuses the cast without an off-hand weapon (a shield is none), the done-damage row, the
+ * after-hit row (the end of the stacks, the spread, Static Shock's orb: StaticShock.h) and that pre-hit row.
  */
 
 namespace Shaman
 {
-    /// Registers the cast check, the done-damage row and the after-hit row of Lava Lash (60103) on `registry`; answers
-    /// 3, the rows registered.
+    /// Registers the cast check, the done-damage row and the after-hit row of Lava Lash (60103) and the pre-hit row of
+    /// Flame Shock (8050) on `registry`; answers 4, the rows registered.
     uint32 RegisterLavaLash(SpellHandlerRegistry& registry);
 
-    /// The done multiplier Lava Lash's hit takes: `percent` more than 1 when the off-hand weapon holds the Flametongue
-    /// enchantment, 1 otherwise.
-    float LavaLashBonus(bool flametongueOffHand, int32 percent);
+    /// The done multiplier Lava Lash's hit takes: 100 percent, plus `percent` when the off-hand weapon holds the
+    /// Flametongue enchantment, plus `perStack` for each of `stacks` Searing Flames stacks, over 100.
+    float LavaLashBonus(bool flametongueOffHand, int32 percent, uint32 stacks, int32 perStack);
 
     /// Whether Lava Lash may be cast: the caster wields an off-hand weapon.
     bool LavaLashCastable(bool offHandWeapon);
+
+    /// Whether the spread gives a unit a Flame Shock: it holds none of the shaman's, is under no control effect that
+    /// damage breaks (`controlled`) and is not the unit Lava Lash hit.
+    bool SpreadTakes(bool holdsHisShock, bool controlled, bool isTarget);
+
+    /// How many enemies the spread reaches: 4.
+    uint32 SpreadCount();
 }
 
 #endif
