@@ -284,7 +284,7 @@ namespace Harness
          *  6-30. twenty-five Healing Waves at the friend at 60 percent: no bonus, 20 percent each;
          *  31. Riptide at the friend (60 percent, its cooldown taken off by call): its direct heal may roll, and its HoT and any
          *     Earthliving HoT tick in the next two steps;
-         *  32-33. nothing cast (4 s each): the ticks of Riptide's HoT and of Earthliving's land in these windows, and no
+         *  32-33. nothing cast (4.5 s each): the ticks of Riptide's HoT and of Earthliving's land in these windows (at least one Riptide periodic heal log is judged: the window held a tick), and no
          *     Earthliving (51945) cast comes from a tick (the aura's proc flags name no periodic event);
          *  34. a Chain Heal at the friend at 20 percent: counted, not judged (a quarter of the chance);
          *  35. Unleash Elements (73680) at the friend at 20 percent, triggered (it casts Unleash Life, 73685, at him), the buff it
@@ -292,7 +292,7 @@ namespace Harness
          *  36. the end: he and the friend leave the group.
          *
          * A proc is a cast of Earthliving (51945) in the step's windows. The Blessing reads the health the heal meets: the heal's procs
-         * run before the heal is dealt (`Spell::DoSpellHitOnUnit`: ProcDamageAndSpell, then DealHeal), so a friend at 20 percent is
+         * run before the heal is dealt (`Spell::DoAllEffectOnTarget`: ProcDamageAndSpell at SpellHit.cpp:204, then DealHeal at :207), so a friend at 20 percent is
          * below 35 percent at the row and one at 60 percent is not.
          *
          * `eternals`: `low=<steps that proc>/5,mid=<steps that proc>/25,tick=<casts in the tick steps>,unleash=<casts at the Unleash>`.
@@ -386,6 +386,10 @@ namespace Harness
                     return;
                 }
                 SetPercent(friendPlayer, IsLowStep(k) ? kLowPercent : kMidPercent);
+                if (k == kChainStep || k == kUnleashStep)
+                {
+                    SetPercent(friendPlayer, kLowPercent);
+                }
                 reads["health"] = int64(friendPlayer->GetHealth());
                 reads["maxHealth"] = int64(friendPlayer->GetMaxHealth());
                 if (k == kRiptideStep)
@@ -396,12 +400,10 @@ namespace Harness
                 }
                 else if (k == kChainStep)
                 {
-                    SetPercent(friendPlayer, kLowPercent);
                     reads["spell"] = int64(CastAsHandler(p, kChainHealSpell, friendPlayer, uint8(k + 1)));
                 }
                 else if (k == kUnleashStep)
                 {
-                    SetPercent(friendPlayer, kLowPercent);
                     p->RemoveSpellCooldown(kUnleashElementsSpell, true);
                     p->CastSpell(friendPlayer, kUnleashElementsSpell, true);
                     p->RemoveAurasDueToSpell(kUnleashLifeSpell);
@@ -438,15 +440,19 @@ namespace Harness
                         mid += procs >= 1 ? 1 : 0;
                     }
                 }
+                uint32 riptideTicks = 0;
                 for (uint32 k = kTickFirst; k <= kTickLast; ++k)
                 {
                     tick += CountOf(st.seen[k].triggered, kEarthliving);
+                    riptideTicks += RiptideTicksIn(k);
                 }
+                // the window provably held a tick: at least one Riptide periodic heal log
+                staged = staged && riptideTicks >= 1;
                 uint32 const unleash = CountOf(st.seen[kUnleashStep].triggered, kEarthliving);
                 uint32 const chain = CountOf(st.seen[kChainStep].triggered, kEarthliving);
                 if (!staged)
                 {
-                    return "BUG(staging: the steps did not all run, or the weapon, the imbue, the Blessing, the friend, a Healing Wave or Riptide's HoT were not staged as wanted)";
+                    return "BUG(staging: the steps did not all run, or the weapon, the imbue, the Blessing, the friend, a Healing Wave or a Riptide periodic heal log in the tick steps were not staged as wanted)";
                 }
                 std::string const value = "low=" + U(low) + "/" + U(kLowCount) + ",mid=" + U(mid) + "/" + U(kMidCount) + ",tick=" + U(tick) + ",unleash=" + U(unleash);
                 bool const ok = low == kLowCount && mid >= 1 && mid <= kMidCount - 1 && tick == 0 && unleash == 1;
@@ -486,6 +492,31 @@ namespace Harness
             static constexpr size_t kSteps = kEndStep + 1;
 
             static bool IsLowStep(uint32 k) { return k >= kLowFirst && k <= kLowLast; }
+
+            /// How many periodic heal logs of Riptide (61295) step k's windows hold.
+            uint32 RiptideTicksIn(uint32 k) const
+            {
+                uint32 count = 0;
+                std::string const head = ".tick." + U(kRiptide) + "=";
+                std::vector<std::string> const windows = StepWindows(k);
+                for (size_t w = 0; w < windows.size(); ++w)
+                {
+                    std::vector<Recorder::Seen const*> logs = m_rec.SeenIn(windows[w], SMSG_PERIODICAURALOG);
+                    for (size_t i = 0; i < logs.size(); ++i)
+                    {
+                        if (logs[i]->payload.empty())
+                        {
+                            continue;
+                        }
+                        std::vector<std::string> const fields = Trace::CombatLogFields(SMSG_PERIODICAURALOG, &logs[i]->payload[0], logs[i]->payload.size(), m_rec.Roles());
+                        for (size_t f = 0; f < fields.size(); ++f)
+                        {
+                            count += fields[f].find(head) != std::string::npos ? 1 : 0;
+                        }
+                    }
+                }
+                return count;
+            }
 
             /// `unit`'s health set to `percent` of its maximum.
             static void SetPercent(Player* unit, uint32 percent)

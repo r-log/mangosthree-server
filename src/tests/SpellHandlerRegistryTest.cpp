@@ -3957,7 +3957,7 @@ TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(SpellEffectDummyGenericSite::Key), std::size_t(215));
 
-    // Two hundred and thirteen labels, a hundred and seventy-eight functions: the five Cleansing Flames cities share
+    // Two hundred and fifteen labels, a hundred and eighty functions: the five Cleansing Flames cities share
     // one, as do Move 1 and Move 2, the two Sonic Booms, the two Throw Glaives, the two Open Portals, the ten cover
     // spells, the two Exodar and Silvermoon Cleansing Flames, the five Reagent Checks, the three Ley Line Focus
     // Controls, Sara's Anger, Blessing and Fervor, the two Twilight Bloodbolts, Conjure Flame with Conjure Empowered
@@ -4008,7 +4008,7 @@ TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
     CHECK(registry.Find<SpellEffectDummyGenericSite>(58420) == registry.Find<SpellEffectDummyGenericSite>(58418));
     CHECK(registry.Find<SpellEffectDummyGenericSite>(8213) != registry.Find<SpellEffectDummyGenericSite>(8063));
 
-    // A hundred and seventy-five bodies up to the three byte-identical sets: Icicle, Vile Gas and Vile Gas Trigger
+    // A hundred and seventy-four bodies up to the three byte-identical sets: Icicle, Vile Gas and Vile Gas Trigger
     // count as one body, as do the Sara function, Destabilization Matrix, Conjure Flame and Lava Strike, and Holiday
     // Cheer with the Portals (one code but for a comment), whether the linker gives a set one address or one each (a
     // set's functions fold together or not at all); every other function is its own body.
@@ -4042,7 +4042,7 @@ TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
         bodies.insert(body);
     }
     CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(175));
+    CHECK_EQ(bodies.size(), std::size_t(174));
 
     // No default: an id the site never held finds nothing, and its dispatch is a miss, so the code after the family
     // switch runs with nothing changed.

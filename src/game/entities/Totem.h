@@ -53,7 +53,8 @@ class Totem : public Creature
         static bool CastsSecondSpell(uint32 secondSpell, bool ownerIsPlayer) { return secondSpell != 0 && ownerIsPlayer; }
         uint32 GetTotemDuration() const { return m_duration; }
         /// The mana the cast that summoned this totem took: Spell::m_powerCost as the cast reckoned it, its modifiers
-        /// (Totemic Focus) applied; 0 for a totem a triggered cast or a script summoned, which cost nothing. Totemic
+        /// (Totemic Focus) applied; 0 for a totem a script summoned, and for one a triggered cast summoned, except those Call of the Elements puts
+        /// down, which carry the cost it took. Totemic
         /// Recall gives back a share of it.
         uint32 SummonCost() const { return m_summonCost; }
         void SetSummonCost(uint32 cost) { m_summonCost = cost; }

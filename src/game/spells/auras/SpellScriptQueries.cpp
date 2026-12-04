@@ -241,6 +241,21 @@ float Spells::DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry
                                            aoeDamageAvoidanceMultiplier, isPet, petAoeDamageAvoidanceMultiplier);
 }
 
+int32 Spells::StatAuraAmounts(Unit const& unit, Stats stat, uint32 spellId)
+{
+    int32 total = 0;
+    Unit::AuraList const& statAuras = unit.GetAurasByType(SPELL_AURA_MOD_STAT);
+    for (Unit::AuraList::const_iterator i = statAuras.begin(); i != statAuras.end(); ++i)
+    {
+        int32 const misc = (*i)->GetModifier()->m_miscvalue;
+        if ((*i)->GetId() == spellId && (misc == -1 || misc == -2 || misc == int32(stat)))
+        {
+            total += (*i)->GetModifier()->m_amount;
+        }
+    }
+    return total;
+}
+
 int32 Spells::TimedStatBonus(Unit const& unit, Stats stat)
 {
     int32 total = 0;
@@ -248,7 +263,7 @@ int32 Spells::TimedStatBonus(Unit const& unit, Stats stat)
     for (Unit::AuraList::const_iterator i = statAuras.begin(); i != statAuras.end(); ++i)
     {
         int32 const misc = (*i)->GetModifier()->m_miscvalue;
-        if ((misc == -1 || misc == int32(stat)) && (*i)->GetAuraMaxDuration() > 0)
+        if ((misc == -1 || misc == -2 || misc == int32(stat)) && (*i)->GetAuraMaxDuration() > 0)
         {
             total += (*i)->GetModifier()->m_amount;
         }

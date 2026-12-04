@@ -45,7 +45,7 @@
  * The chance is the row's: the database holds the aura's own chance at 100 (the engine's roll always passes), and the
  * row rolls (20 + the Blessing of the Eternals' bonus) x the heal's share / 100 percent, only where the share is above
  * 0. Blessing of the Eternals (51554, 51555) adds 40 or 80 to the 20 when the healed unit stands below 35 percent of its
- * health: the proc of a heal runs before the heal is dealt (Spell::DoSpellHitOnUnit calls ProcDamageAndSpell, then
+ * health: the proc of a heal runs before the heal is dealt (Spell::DoAllEffectOnTarget calls ProcDamageAndSpell, then
  * DealHeal), so the victim's health at the row is the health the heal met.
  */
 

@@ -164,5 +164,6 @@ TEST(ShamanManaTide_ATimedStatBonusIsZeroForAUnitWithNoAuras)
     for (Stats stat : { STAT_STRENGTH, STAT_AGILITY, STAT_STAMINA, STAT_INTELLECT, STAT_SPIRIT })
     {
         CHECK_EQ(Spells::TimedStatBonus(unit, stat), int32(0));
+        CHECK_EQ(Spells::StatAuraAmounts(unit, stat, 16191), int32(0));
     }
 }

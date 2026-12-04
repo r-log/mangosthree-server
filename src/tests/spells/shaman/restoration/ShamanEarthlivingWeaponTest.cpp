@@ -191,6 +191,22 @@ TEST(ShamanEarthlivingWeapon_TheRowDropsEveryHealThatKeepsNoShareAndRollsTheRest
     CHECK(noSpell.IsReturn());
     CHECK(!noSpell.GetValue());
 
+    // A cast-end event and a heal of 0 are dropped before any roll, for a heal that keeps a share, every time.
+    SpellEntry const& wave = SpellRow(healStorage, 331);
+    for (int32 i = 0; i < 200; ++i)
+    {
+        CheckProcContext castEnd(owner, &healed, passive, AuraHandle(holder), &wave, PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL,
+                                 PROC_EX_CAST_END, 0);
+        SpellHandlerOutcome<bool> ended = registry.Dispatch<CheckProcHook>(EARTHLIVING_WEAPON_PASSIVE, castEnd);
+        CHECK(ended.IsReturn());
+        CHECK(!ended.GetValue());
+        CheckProcContext zero(owner, &healed, passive, AuraHandle(holder), &wave, PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL,
+                              PROC_EX_NORMAL_HIT, 0);
+        SpellHandlerOutcome<bool> none = registry.Dispatch<CheckProcHook>(EARTHLIVING_WEAPON_PASSIVE, zero);
+        CHECK(none.IsReturn());
+        CHECK(!none.GetValue());
+    }
+
     // A heal that keeps a share rolls: it is sometimes kept and sometimes dropped, and never kept as a Return(true). The
     // victim holds no health here, so no Blessing bonus applies: a full heal rolls 20 percent and Chain Heal 5, and over
     // 1200 events each of both happens (a miss of either is a chance of 0.95 to the 1200th, or 0.8 to the 1200th).

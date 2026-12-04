@@ -83,13 +83,16 @@ namespace Harness
          * The cast is instant and its heal lands in its act; each step's heal logs of 86958 are read from its own windows.
          *
          * The heal's band is built from the client rule and read in the act: the scaled value V of effect 0 (the class 7 scaling
-         * value at his level times the coefficient 2.79, the SpellScaling rule), its variance, and for the plan's reading of the
-         * data the effect's base points (479) and die (41) beside it; both readings are folded in (the engine's rule takes V and
-         * its variance and no base, `Unit::CalculateSpellDamage`; the plan takes `(V + 479 + [1, 41]) x (1 +- variance)`): the
-         * band runs from the lower of the two lows to the higher of the two highs. His spell power share is the effect's
+         * value at his level times the coefficient 2.79, the SpellScaling rule) and its variance: for a scaled effect the engine
+         * (and the 4.x client) ignores the effect's base points (479) and die (41) and takes `V + irand(-r, r) / 2` with
+         * `r = V x variance` (`Unit::CalculateSpellDamage`), so the band's base part runs from `V - r / 2` to `V + r / 2`; the
+         * base and the die are read only to refuse a band that lies at the bare base. His spell power share is the effect's
          * coefficient (0.282) times his Nature healing power, read in the act. Then Deep Healing (77226, a stage holder; its mask
          * names Cleansing Waters' class bit 0x20000) multiplies the sum by `1 + c x M x (1 - h / H) / 100` for the friend's health
-         * h of H, read in the act (the coefficient c from 77226's effect 0, his mastery M), and every healing-done percent aura of
+         * h of H, read in the act (the coefficient c from 77226's effect 0, his mastery M), as the float: SH29's engine makes the
+         * term a float and the box runs on the wave's head, so the float is the box's rule; on SH28's tree alone the engine still
+         * truncates the term to an integer (`int32(c x M)`, `StatSystem.cpp`), which puts this band's low edge about 0.3 percent
+         * above the lowest heal that tree can give. Every healing-done percent aura of
          * his and the modifiers that name 86958 fold in too (Purification's mask is Healing Wave's, so it is out). His crit is
          * taken to none, so no crit scales the heal. Two points of tolerance. A want equal to the bare base is refused.
          *
@@ -296,14 +299,9 @@ namespace Harness
                 double const base = double(Kept(st, 0, "base"));
                 double const die = double(Kept(st, 0, "die"));
                 double const variance = double(Kept(st, 0, "variance")) / 1000.0;
-                // the engine's rule: the scaled value, its variance halved either side; the plan's: the scaled value, the base and
-                // the die, the variance either side
-                double const engineLow = scaled - double(int64(scaled * variance)) / 2.0;
-                double const engineHigh = scaled + double(int64(scaled * variance)) / 2.0;
-                double const planLow = (scaled + base + 1.0) * (1.0 - variance);
-                double const planHigh = (scaled + base + die) * (1.0 + variance);
-                double const baseLow = engineLow < planLow ? engineLow : planLow;
-                double const baseHigh = engineHigh > planHigh ? engineHigh : planHigh;
+                // the engine's scaled rule: the scaled value, its variance halved either side; no base and no die
+                double const baseLow = scaled - double(int64(scaled * variance)) / 2.0;
+                double const baseHigh = scaled + double(int64(scaled * variance)) / 2.0;
                 double const share = double(Kept(st, 0, "spCoefficient")) / 1000.0 * double(Kept(st, k, "power"));
                 double const missing = 1.0 - double(Kept(st, k, "health")) / double(Kept(st, k, "maxHealth"));
                 double const deep = 1.0 + double(Kept(st, 0, "masteryCoefficient")) / 1000.0 * (double(Kept(st, k, "mastery")) / 1000.0) * missing / 100.0;
