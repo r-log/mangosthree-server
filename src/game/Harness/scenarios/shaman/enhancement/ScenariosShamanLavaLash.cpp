@@ -24,6 +24,7 @@
  */
 
 #include "scenarios/shaman/ShamanScenarioHelpers.h"
+#include "spells/SpellScriptQueries.h"
 
 #include <algorithm>
 #include <cmath>
@@ -441,37 +442,43 @@ namespace Harness
         /**
          * S1707 `shaman-improved-lava-lash`: the Enhancement stage, an off-hand Worn Mace (Mace 852), Searing Flames rank 3
          * (77657) and Improved Lava Lash rank 2 (77701, 20 percent a stack) put on him by call, a mastery rating of 0, and a
-         * Camel 3 yards ahead with four more within 12 yards of it (3, 4, 4 and 5.8 yards) and one 20 yards from it, each
-         * with Hit Me. Each step is one act of his (steps of 2.4 s):
+         * Camel 3 yards ahead with six more within 12 yards of it and one 20 yards from it, each with Hit Me: Camels 1-4 at
+         * 3, 4, 4 and 5.8 yards, Camel 5 at 20, Camel 6 at 2 under Hammer of Justice (853, a stun damage does not break) and
+         * Camel 7 at 2 under Sap (6770, a stun damage breaks), both put by call at each try. Each step is one act of his
+         * (steps of 2.4 s):
          *  1. the staging;
          *  2-6. five plain Lava Lashes (the plain want of 1701's rule: no stacks);
          *  7-11. five Lava Lashes each after his own holder of Searing Flames (77661) is put on the first Camel by call at 5
          *        stacks (his guid as its caster, read back: 5 stacks; the totem's own path is 1706's), each read at its read
          *        for the holder gone;
          *  12-15. the spread, up to four tries, each a try only while no earlier one landed with the Flame Shock held: every
-         *        Flame Shock (8050) and the DoT taken off the Camels, a fresh Flame Shock cast at the first Camel (which starts
-         *        his shock cooldowns), Lava Lash with his Flame, Earth and Frost Shock cooldowns read before and after it, and
-         *        at the read each Camel's holder of his 8050 (its whole duration and its DoT amount);
+         *        Flame Shock (8050) and the DoT taken off the Camels, Hammer of Justice and Sap put afresh on Camels 6 and 7
+         *        (read held, and read by the engine as unbroken and broken by damage), a fresh Flame Shock cast at the first
+         *        Camel (which starts his shock cooldowns), Lava Lash with his Flame, Earth and Frost Shock cooldowns read
+         *        before and after it, and at the read each Camel's holder of his 8050 (its whole duration and its DoT amount);
          *  16. Flametongue Weapon on the main hand, a fresh Flame Shock at the first Camel, Unleash Elements (73680: Unleash
          *      Flame 73683 on him, which the first cast of a Flame Shock after it would spend), Lava Lash read as in 12-15;
          *      the copies' amounts are read at the read.
          *
-         * `improved`: `stacks=<the stacks read back>,lash=<plain|x2.0|x<ratio>>,consumed=<0|1>,spread=<n>/4,far=<0|1>,
-         * shocks=<kept|moved>,unleashed=<the copies' amounts over the plain copies', in percent, by Camel>`. The client's
-         * rule: Improved Lava Lash
-         * adds 20 percent of Lava Lash's damage for each stack of his Searing Flames on the target, in one sum with
-         * Flametongue's 40 (100 + 20 x 5 = 200 percent: a ratio of 2.0 over the plain want, the mastery's 20 percent in both),
-         * the hit ends the stacks, and spreads his Flame Shock from the target to the four nearest enemies within 12 yards
-         * that hold none of his, a fresh Flame Shock at his current power (the first's whole duration and amount) and no
-         * direct hit, which neither waits on nor starts his shock cooldowns. `lash` is the mean of the stacked hits over the
-         * mean of the plain hits (crits left out): `plain` within 1 of the same by 5 percent and twice the weapon's spread,
-         * `x2.0` within 2.0 by the same. `consumed` is 1 when four stacked lashes at least landed and the read of every one
-         * that landed finds no holder (a lash that missed runs no after-hit). `spread` counts the near Camels that hold his
-         * 8050 at the spread's read with the first's whole duration and amount (within 1) and no 8050 damage log; `far` is 1
-         * when the Camel at 20 yards holds one. `shocks` is `kept` when every try's lash left his three shock cooldowns as
-         * they were before it (end, item and lag). `unleashed` is printed, not judged; `-` for a Camel with no copy. The master
-         * has none of it: BUG at `stacks=5,lash=plain,consumed=0,spread=0/4,far=0,shocks=kept,unleashed=-/-/-/-`; OK at
-         * `stacks=5,lash=x2.0,consumed=1,spread=4/4,far=0,shocks=kept`.
+         * `improved`: `stacks=<the stacks read back>,lash=<plain|x2.0|x<ratio>>,consumed=<0|1>,spread=<n>/4,fifth=<0|1>,
+         * far=<0|1>,sapped=<0|1>,shocks=<kept|moved>,unleashed=<the copies' amounts over the plain copies', in percent, by
+         * Camel 1, 2, 3 and 6>`. The client's rule: Improved Lava Lash adds 20 percent of Lava Lash's damage for each stack
+         * of his Searing Flames on the target, in one sum with Flametongue's 40 (100 + 20 x 5 = 200 percent: a ratio of 2.0
+         * over the plain want, the mastery's 20 percent in both), the hit ends the stacks, and spreads his Flame Shock from
+         * the target to the four nearest enemies within 12 yards that hold none of his and are under no control that damage
+         * breaks (the user's ruling of 2026-12-04: a control damage does not break, Hammer of Justice's, takes the spread), a
+         * fresh Flame Shock at his current power (the first's whole duration and amount) and no direct hit, which neither
+         * waits on nor starts his shock cooldowns. `lash` is the mean of the stacked hits over the mean of the plain hits
+         * (crits left out): `plain` within 1 of the same by 5 percent and twice the weapon's spread, `x2.0` within 2.0 by the
+         * same. `consumed` is 1 when four stacked lashes at least landed and the read of every one that landed finds no holder
+         * (a lash that missed runs no after-hit). `spread` counts the four nearest Camels the spread may take (1, 2, 3 and 6)
+         * that hold his 8050 at the spread's read with the first's whole duration and amount (within 1) and no 8050 damage
+         * log; `fifth` is 1 when Camel 4 (the fifth nearest it may take) holds one, `far` when Camel 5 does, `sapped` when
+         * Camel 7 does. A spread that skipped every stun reads `spread=3/4,fifth=1`; one that skipped no control reads
+         * `sapped=1`. `shocks` is `kept` when every try's lash left his three shock cooldowns as they were before it (end,
+         * item and lag). `unleashed` is printed, not judged; `-` for a Camel with no copy. The master has none of it: BUG at
+         * `stacks=5,lash=plain,consumed=0,spread=0/4,fifth=0,far=0,sapped=0,shocks=kept,unleashed=-/-/-/-`; OK at
+         * `stacks=5,lash=x2.0,consumed=1,spread=4/4,fifth=0,far=0,sapped=0,shocks=kept`.
          */
         class ShamanImprovedLavaLash : public LavaLashBonusScenario
         {
@@ -479,10 +486,11 @@ namespace Harness
             ShamanImprovedLavaLash() : LavaLashBonusScenario("shaman-improved-lava-lash", 1707, "improved") {}
 
         protected:
-            /// Four near Camels (ahead of the first and across), one far: offsets from the first Camel, ahead then across.
+            /// Four near Camels (ahead of the first and across), one far, and two 2 yards from the first under a control by
+            /// call (Camel 6 under Hammer of Justice, Camel 7 under Sap): offsets from the first Camel, ahead then across.
             std::vector<std::pair<float, float> > ExtraTargets() const override
             {
-                return { { 3.0f, 0.0f }, { 0.0f, 4.0f }, { 0.0f, -4.0f }, { 5.0f, 3.0f }, { 20.0f, 0.0f } };
+                return { { 3.0f, 0.0f }, { 0.0f, 4.0f }, { 0.0f, -4.0f }, { 5.0f, 3.0f }, { 20.0f, 0.0f }, { 2.0f, 0.0f }, { 0.0f, 2.0f } };
             }
 
             std::vector<Step> Steps() const override
@@ -535,7 +543,7 @@ namespace Harness
                     PutAura(p, kImprovedLavaLashRankTwo, p);
                     reads["off"] = off ? 1 : 0;
                     reads["talents"] = Holds(p, kSearingFlamesRankThree) && Holds(p, kImprovedLavaLashRankTwo) ? 1 : 0;
-                    reads["camels"] = st.targets.size() == 6 ? 1 : 0;
+                    reads["camels"] = st.targets.size() == 8 ? 1 : 0;
                     reads["offMin"] = int64(p->GetFloatValue(UNIT_FIELD_MINOFFHANDDAMAGE));
                     reads["offMax"] = int64(p->GetFloatValue(UNIT_FIELD_MAXOFFHANDDAMAGE));
                     m_rec.Note(std::string("his off hand: ") + (off ? "a weapon" : "none") + "; he holds " + U(kSearingFlamesRankThree) + " and " +
@@ -574,6 +582,7 @@ namespace Harness
                             other->RemoveAurasDueToSpell(kSearingFlamesDot);
                         }
                     }
+                    reads["controls"] = PutControls(st, *p) ? 1 : 0;
                     if (k == kUnleashStep)
                     {
                         Item* main = p->GetWeaponForAttack(BASE_ATTACK, true, true);
@@ -614,7 +623,12 @@ namespace Harness
                 {
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
                 }
-                bool const staged = Kept(st, kStageStep, "off") == 1 && Kept(st, kStageStep, "talents") == 1 && Kept(st, kStageStep, "camels") == 1;
+                bool controlsHeld = true;
+                for (uint32 k = kSpreadFirst; k < kSteps; ++k)
+                {
+                    controlsHeld = controlsHeld && (Kept(st, k, "attempt") != 1 || Kept(st, k, "controls") == 1);
+                }
+                bool const staged = Kept(st, kStageStep, "off") == 1 && Kept(st, kStageStep, "talents") == 1 && Kept(st, kStageStep, "camels") == 1 && controlsHeld;
                 double const spread = Spread(Kept(st, kStageStep, "offMin"), Kept(st, kStageStep, "offMax"));
                 double const tolerance = 0.05 + 2.0 * spread;
 
@@ -643,7 +657,9 @@ namespace Harness
 
                 // The spread: the first try that landed with the Flame Shock held.
                 int64 nearCopies = 0;
+                int64 fifthCopy = 0;
                 int64 farCopy = 0;
+                int64 sappedCopy = 0;
                 bool copiesOk = true;
                 std::string firstCopies;
                 uint32 spreadStep = 0;
@@ -658,7 +674,7 @@ namespace Harness
                 {
                     int64 const whole = Kept(st, spreadStep, "origWhole");
                     int64 const amount = Kept(st, spreadStep, "origAmount");
-                    for (uint32 i = 1; i <= 4; ++i)
+                    for (uint32 i : kNearCamels)
                     {
                         std::string const camel = "has" + U(i);
                         if (Kept(st, spreadStep, camel.c_str()) == 1)
@@ -669,7 +685,9 @@ namespace Harness
                                        ShockHitsOn(st, spreadStep, i) == 0;
                         }
                     }
-                    farCopy = Kept(st, spreadStep, "has5") == 1 ? 1 : 0;
+                    fifthCopy = Kept(st, spreadStep, ("has" + U(kFifthCamel)).c_str()) == 1 ? 1 : 0;
+                    farCopy = Kept(st, spreadStep, ("has" + U(kFarCamel)).c_str()) == 1 ? 1 : 0;
+                    sappedCopy = Kept(st, spreadStep, ("has" + U(kSapCamel)).c_str()) == 1 ? 1 : 0;
                 }
 
                 // The Unleash try: the copies' amounts over the plain copies', printed.
@@ -678,10 +696,10 @@ namespace Harness
                 {
                     unleashed.clear();
                     int64 const plainAmount = Kept(st, spreadStep, "origAmount");
-                    for (uint32 i = 1; i <= 4; ++i)
+                    for (uint32 i : kNearCamels)
                     {
                         int64 const amount = Kept(st, kUnleashStep, ("amount" + U(i)).c_str());
-                        unleashed += (i > 1 ? "/" : "") + (Kept(st, kUnleashStep, ("has" + U(i)).c_str()) == 1 && plainAmount > 0 ? std::to_string(amount * 100 / plainAmount) : std::string("-"));
+                        unleashed += (i != kNearCamels[0] ? "/" : "") + (Kept(st, kUnleashStep, ("has" + U(i)).c_str()) == 1 && plainAmount > 0 ? std::to_string(amount * 100 / plainAmount) : std::string("-"));
                     }
                 }
                 // His shock cooldowns: each try that cast a lash left them as they were before it.
@@ -691,9 +709,9 @@ namespace Harness
                     shocksKept = shocksKept && (Kept(st, k, "attempt") != 1 || Kept(st, k, "shocksKept") == 1);
                 }
                 bool const spreadOk = nearCopies == 4 && copiesOk;
-                bool const ok = staged && stacks == 5 && isDouble && consumed && spreadOk && farCopy == 0 && shocksKept;
+                bool const ok = staged && stacks == 5 && isDouble && consumed && spreadOk && fifthCopy == 0 && farCopy == 0 && sappedCopy == 0 && shocksKept;
                 std::string const value = "stacks=" + std::to_string(stacks) + ",lash=" + lash + ",consumed=" + (consumed ? "1" : "0") + ",spread=" + std::to_string(nearCopies) +
-                                          "/4,far=" + std::to_string(farCopy) + ",shocks=" + (shocksKept ? "kept" : "moved") + ",unleashed=" + unleashed;
+                                          "/4,fifth=" + std::to_string(fifthCopy) + ",far=" + std::to_string(farCopy) + ",sapped=" + std::to_string(sappedCopy) + ",shocks=" + (shocksKept ? "kept" : "moved") + ",unleashed=" + unleashed;
                 std::string const detail =
                     "Improved Lava Lash (" + U(kImprovedLavaLashRankTwo) + ") adds its effect 1's 20 percent for each stack of his Searing Flames (" + U(kSearingFlamesDot) +
                     ") on the target to Lava Lash in one sum (100 + 20 x 5 = 200 percent), the hit ends the stacks and spreads his Flame Shock (" + U(kFlameShock) +
@@ -717,7 +735,7 @@ namespace Harness
             void ReadCopies(St& st, uint32 k, Player& p)
             {
                 std::map<std::string, int64>& reads = st.seen[k].reads;
-                for (uint32 i = 1; i <= 5; ++i)
+                for (uint32 i = 1; i <= kSapCamel; ++i)
                 {
                     Creature* other = i < st.targets.size() ? Get(st.targets[i]) : NULL;
                     SpellAuraHolder* shock = other ? other->GetSpellAuraHolder(kFlameShock, p.GetObjectGuid()) : NULL;
@@ -726,7 +744,33 @@ namespace Harness
                     reads["amount" + U(i)] = shock ? AmountOf(other, kFlameShock, EFFECT_INDEX_1) : 0;
                 }
                 m_rec.Note("his Flame Shock on the other Camels: " + U(uint32(reads["has1"])) + U(uint32(reads["has2"])) + U(uint32(reads["has3"])) + U(uint32(reads["has4"])) +
-                           " near, " + U(uint32(reads["has5"])) + " far");
+                           " near, " + U(uint32(reads["has5"])) + " far, " + U(uint32(reads["has6"])) + " under Hammer of Justice, " + U(uint32(reads["has7"])) + " under Sap");
+            }
+
+            /// Hammer of Justice (853: a stun that damage does not break) on Camel 6 and Sap (6770: a stun whose aura interrupt
+            /// flags hold AURA_INTERRUPT_FLAG_DAMAGE) on Camel 7, each put afresh by call with him as the caster; true when both
+            /// are held and the engine reads 853 as unbroken by damage and 6770 as broken (Spells::BreaksOnDamage).
+            bool PutControls(St const& st, Player& p)
+            {
+                Creature* hammered = kHammerCamel < st.targets.size() ? Get(st.targets[kHammerCamel]) : NULL;
+                Creature* sapped = kSapCamel < st.targets.size() ? Get(st.targets[kSapCamel]) : NULL;
+                SpellEntry const* hammer = sSpellStore.LookupEntry(kHammerOfJustice);
+                SpellEntry const* sap = sSpellStore.LookupEntry(kSap);
+                if (!hammered || !sapped || !hammer || !sap)
+                {
+                    m_rec.Note("the controlled Camels or their spells are missing");
+                    return false;
+                }
+                hammered->RemoveAurasDueToSpell(kHammerOfJustice);
+                sapped->RemoveAurasDueToSpell(kSap);
+                PutAura(hammered, kHammerOfJustice, &p);
+                PutAura(sapped, kSap, &p);
+                bool const held = Holds(hammered, kHammerOfJustice) && Holds(sapped, kSap);
+                bool const hammerBreaks = Spells::BreaksOnDamage(*hammer);
+                bool const sapBreaks = Spells::BreaksOnDamage(*sap);
+                m_rec.Note("Hammer of Justice (" + U(kHammerOfJustice) + ") on Camel 6 and Sap (" + U(kSap) + ") on Camel 7 put by call: " + (held ? "held" : "not held") +
+                           "; damage breaks them: " + (hammerBreaks ? "yes" : "no") + " and " + (sapBreaks ? "yes" : "no"));
+                return held && !hammerBreaks && sapBreaks;
             }
 
             /// His cooldown entries of the three shocks, one category (Flame, Earth and Frost Shock): each one's entry, an end of 0
@@ -793,6 +837,13 @@ namespace Harness
             static constexpr uint32 kSteps = 16;
             static constexpr uint32 kEarthShock = 8042;
             static constexpr uint32 kFrostShock = 8056;
+            static constexpr uint32 kHammerOfJustice = 853;
+            static constexpr uint32 kSap = 6770;
+            static constexpr uint32 kFifthCamel = 4;                   ///< 5.8 yards: the fifth nearest the spread may take
+            static constexpr uint32 kFarCamel = 5;                     ///< 20 yards
+            static constexpr uint32 kHammerCamel = 6;                  ///< 2 yards, under Hammer of Justice
+            static constexpr uint32 kSapCamel = 7;                     ///< 2 yards, under Sap
+            static constexpr uint32 kNearCamels[4] = { 1, 2, 3, kHammerCamel };  ///< the four the spread takes
         };
 
         /**
