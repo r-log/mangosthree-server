@@ -980,10 +980,10 @@ int Spells::ChainHealNextJump(std::vector<Spells::ChainHealCandidate> const& can
         if (best >= 0)
         {
             Spells::ChainHealCandidate const& b = candidates[size_t(best)];
-            // c's percent against b's, by cross multiplication: c.health / c.maxHealth against b.health / b.maxHealth
-            uint64 const left = uint64(c.health) * b.maxHealth;
-            uint64 const right = uint64(b.health) * c.maxHealth;
-            if (left > right || (left == right && c.distance >= b.distance))
+            // the most missing health wins: c's maximum less its health against b's
+            uint64 const cMissing = uint64(c.maxHealth) - c.health;
+            uint64 const bMissing = uint64(b.maxHealth) - b.health;
+            if (cMissing < bMissing || (cMissing == bMissing && c.distance >= b.distance))
             {
                 continue;
             }
@@ -991,6 +991,12 @@ int Spells::ChainHealNextJump(std::vector<Spells::ChainHealCandidate> const& can
         best = int(i);
     }
     return best;
+}
+
+float Spells::ChainJumpRadius(uint32 spellId)
+{
+    // Chain Heal reaches 12.5 yards from the unit before (the 4.3 guide); every other chain keeps the engine's radius
+    return spellId == 1064 ? 12.5f : float(CHAIN_SPELL_JUMP_RADIUS);
 }
 
 bool Spells::InterruptStopsCast(uint32 preventionType, uint32 attributesEx7)

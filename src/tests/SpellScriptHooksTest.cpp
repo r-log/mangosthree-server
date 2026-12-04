@@ -3109,3 +3109,28 @@ TEST(SpellScriptHooks_AnAfterCastContextSaysWhetherTheCastWasTriggered)
     CHECK(triggered.triggered);
     CHECK_EQ(triggered.PowerCost(), uint32(0));
 }
+
+TEST(SpellScriptHooks_ADamageDoneContextReadsAndSetsTheCastWordOnlyWithACast)
+{
+    BareCreature caster;
+    BareCreature target;
+    SpellEntry const& spell = HookSpell();
+
+    // A context built with no word (a damage dispatch, the tooltip's report) reads 0 and keeps nothing
+    float none = 1.0f;
+    DamageDoneContext without(caster, target, spell, HEAL, none);
+    CHECK_EQ(without.CastWord(), 0);
+    without.SetCastWord(7);
+    CHECK_EQ(without.CastWord(), 0);
+
+    // A context built with the cast's word reads it and writes it, so a later hit of the cast finds what an earlier one set
+    int32 word = 0;
+    DamageDoneContext first(caster, target, spell, HEAL, none, &word);
+    CHECK_EQ(first.CastWord(), 0);
+    first.SetCastWord(2);
+    CHECK_EQ(word, 2);
+    DamageDoneContext second(caster, target, spell, HEAL, none, &word);
+    CHECK_EQ(second.CastWord(), 2);
+    second.SetCastWord(0);
+    CHECK_EQ(word, 0);
+}

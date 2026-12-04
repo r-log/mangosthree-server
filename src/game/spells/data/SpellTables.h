@@ -191,9 +191,13 @@ namespace Spells
     };
 
     /// The index in `candidates` of the unit the next jump of Chain Heal takes, -1 for none: among those in his group
-    /// (when the first target is in it), within the jump radius, in sight and not at full health, the one of lowest
-    /// health percent; the nearer wins a tie.
+    /// (when the first target is in it), within the jump radius, in sight and not at full health, the one missing the
+    /// most health (its maximum less its health); the nearer wins a tie.
     int ChainHealNextJump(std::vector<ChainHealCandidate> const& candidates);
+
+    /// The yards a jump of the chain spell `spellId` reaches from the unit before it: 12.5 for Chain Heal (1064),
+    /// CHAIN_SPELL_JUMP_RADIUS (10) for every other spell.
+    float ChainJumpRadius(uint32 spellId);
 
     /// Whether an interrupt stops a cast of the given prevention type and attribute Ex7 word. The 4.3.4 client's test
     /// (CGUnit_C::ProcessCastNotInterruptible) shows a cast as interruptible when its prevention type holds the silence

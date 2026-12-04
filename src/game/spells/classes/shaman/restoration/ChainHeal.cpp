@@ -25,16 +25,46 @@
 
 #include "spells/classes/shaman/restoration/ChainHeal.h"
 #include "spells/classes/shaman/restoration/NaturesBlessing.h"
+#include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
+#include "DBCStores.h"
 
 namespace
 {
     /// Chain Heal.
     uint32 const CHAIN_HEAL = 1064;
 
-    /// Each hit of the chain on a unit holding the shaman's Earth Shield takes Nature's Blessing's percent.
+    /// Riptide: the heal over time Chain Heal consumes; its effect 2 holds the percent Chain Heal gains (25).
+    uint32 const RIPTIDE = 61295;
+
+    /// The cast's word: 0 until the first hit of the chain (the primary's) sets it.
+    int32 const WORD_RIPTIDE_CONSUMED = 1;
+    int32 const WORD_NO_RIPTIDE = 2;
+
+    /// The percent Riptide's effect 2 adds to a Chain Heal that consumes it, 0 when the spell is not in the data.
+    int32 RiptidePercent()
+    {
+        SpellEntry const* riptide = sSpellStore.LookupEntry(RIPTIDE);
+        return riptide ? riptide->CalculateSimpleValue(EFFECT_INDEX_2) : 0;
+    }
+
+    /// Each hit of the chain, the primary's and each jump's: the first hit of the cast finds whether its target held
+    /// the shaman's Riptide and, when it did, consumes it; every hit of that cast then heals Riptide's percent more on
+    /// the whole done amount. A hit on a unit holding the shaman's Earth Shield takes Nature's Blessing's percent.
     SpellHandlerOutcome<void> ChainHealDone(DamageDoneContext& ctx)
     {
+        if (ctx.CastWord() == 0)
+        {
+            ObjectGuid const caster = ctx.caster.GetObjectGuid();
+            bool const held = ctx.victim.GetSpellAuraHolder(RIPTIDE, caster) != NULL;
+            ctx.SetCastWord(held ? WORD_RIPTIDE_CONSUMED : WORD_NO_RIPTIDE);
+            // a call that has no cast keeps the word at 0 and consumes nothing
+            if (held && ctx.CastWord() == WORD_RIPTIDE_CONSUMED)
+            {
+                ctx.victim.RemoveAurasByCasterSpell(RIPTIDE, caster);
+            }
+        }
+        ctx.doneTotalMod *= Shaman::RiptideChainHealMultiplier(ctx.CastWord() == WORD_RIPTIDE_CONSUMED, RiptidePercent());
         ctx.doneTotalMod *= Shaman::NaturesBlessingMultiplier(ctx.caster, ctx.victim);
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -43,4 +73,9 @@ namespace
 uint32 Shaman::RegisterChainHeal(SpellHandlerRegistry& registry)
 {
     return RegisterScript<DamageDoneHook>(registry, CHAIN_HEAL, &ChainHealDone) ? 1 : 0;
+}
+
+float Shaman::RiptideChainHealMultiplier(bool consumed, int32 percent)
+{
+    return consumed && percent > 0 ? (100.0f + percent) / 100.0f : 1.0f;
 }

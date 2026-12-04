@@ -1216,7 +1216,8 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
             else
             {
                 unMaxTargets = EffectChainTarget;
-                float max_range = radius + unMaxTargets * CHAIN_SPELL_JUMP_RADIUS;
+                float const jumpRadius = Spells::ChainJumpRadius(m_spellInfo->ID);
+                float max_range = radius + unMaxTargets * jumpRadius;
 
                 UnitList tempTargetUnitMap;
 
@@ -1240,7 +1241,7 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
                 Unit* prev = pUnitTarget;
 
                 // Each jump takes, among the candidates within the jump radius of the previous target, in its sight
-                // and hurt, the one of lowest health percent (Spells::ChainHealNextJump); the nearer one wins a tie.
+                // and hurt, the one missing the most health (Spells::ChainHealNextJump); the nearer one wins a tie.
                 while (t)
                 {
                     std::vector<Spells::ChainHealCandidate> candidates;
@@ -1248,7 +1249,7 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
                     for (UnitList::iterator it = tempTargetUnitMap.begin(); it != tempTargetUnitMap.end(); ++it)
                     {
                         Unit* candidate = *it;
-                        // A totem holds a handful of health: a hurt one would win the percent pick
+                        // A totem holds a handful of health: a hurt one would win the pick
                         if (candidate->IsTotem())
                         {
                             continue;
@@ -1258,7 +1259,7 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
                         row.health = candidate->GetHealth();
                         row.maxHealth = candidate->GetMaxHealth();
                         row.inGroup = !firstGroup || (member && member->GetGroup() == firstGroup);
-                        row.withinJump = prev->Where().WithinDist(candidate->Where(), CHAIN_SPELL_JUMP_RADIUS);
+                        row.withinJump = prev->Where().WithinDist(candidate->Where(), jumpRadius);
                         bool const eligible = row.inGroup && row.withinJump && row.maxHealth != 0 && row.health < row.maxHealth;
                         row.inSight = eligible && (DisableMgr::IsLineOfSightIgnoredFor(m_spellInfo->ID) || HasLineOfSight(*prev, *candidate));
                         row.distance = row.withinJump ? prev->Where().DistanceTo(candidate->Where()) : 0.0f;

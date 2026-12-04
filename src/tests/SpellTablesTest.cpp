@@ -2686,3 +2686,14 @@ TEST(SpellTables_ZeroDispelTakesNone_NamesCleanseSpiritAndShamanisticRage)
         CHECK(!Spells::ZeroDispelTakesNone(spellId));
     }
 }
+
+TEST(SpellTables_ChainJumpRadius_IsTwelveAndAHalfYardsForChainHealAndTheEnginesRadiusForTheRest)
+{
+    CHECK(Spells::ChainJumpRadius(1064) == 12.5f);
+
+    // Chain Lightning, its overload, a creature's Chain Heal and ids no table holds keep CHAIN_SPELL_JUMP_RADIUS
+    for (uint32 spellId : { 421u, 45297u, 14900u, 0u, 12345u })
+    {
+        CHECK(Spells::ChainJumpRadius(spellId) == float(CHAIN_SPELL_JUMP_RADIUS));
+    }
+}

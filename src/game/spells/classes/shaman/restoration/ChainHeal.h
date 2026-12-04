@@ -35,12 +35,21 @@
  * ChainHeal.cpp registers a done-damage row on 1064: every hit of the chain, the primary's and each jump's, that lands on
  * a unit holding the shaman's Earth Shield takes Nature's Blessing's percent (Shaman::NaturesBlessingMultiplier), the
  * talent's mask naming Chain Heal.
+ *
+ * The same row carries Riptide's bonus. The cast's first hit is its primary target's: it finds whether the target
+ * holds the shaman's Riptide (61295), keeps the answer in the cast's word (DamageDoneContext::CastWord) and, when it did,
+ * consumes the Riptide of that shaman. Every hit of the cast, the jumps too, then heals Riptide's effect 2 percent more
+ * (25) on the whole done amount (Shaman::RiptideChainHealMultiplier).
  */
 
 namespace Shaman
 {
     /// Registers Chain Heal's done-damage row on `registry`; answers 1, the rows registered.
     uint32 RegisterChainHeal(SpellHandlerRegistry& registry);
+
+    /// The multiplier a Chain Heal takes on every hit: 1 plus `percent` hundredths when its primary target held the
+    /// shaman's Riptide (`consumed`) and `percent` is above 0, else 1.
+    float RiptideChainHealMultiplier(bool consumed, int32 percent);
 }
 
 #endif

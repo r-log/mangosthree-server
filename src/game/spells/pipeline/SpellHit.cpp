@@ -106,6 +106,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
 
     // Reset damage/healing counter
     ResetEffectDamageAndHeal();
+    m_hitMultiplier = 1.0f;
     m_hitInterruptedCast = false;
 
     // Fill base trigger info
@@ -229,6 +230,11 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         else
         {
             caster->CalculateSpellDamage(&damageInfo, m_damage, m_spellInfo, m_attackType);
+            // a chain's jump cuts the whole hit, spell power share included
+            if (m_hitMultiplier != 1.0f)
+            {
+                damageInfo.damage = uint32(damageInfo.damage * m_hitMultiplier);
+            }
         }
 
         unitTarget->CalculateAbsorbResistBlock(caster, &damageInfo, m_spellInfo);
@@ -675,6 +681,7 @@ void Spell::HandleDelayedSpellLaunch(TargetInfo* target)
     // Reset damage/healing counter
     m_damage = 0;
     m_healing = 0; // healing maybe not needed at this point
+    m_hitMultiplier = 1.0f;
 
     // Fill base damage struct (unitTarget - is real spell target)
     SpellNonMeleeDamage damageInfo(caster, unitTarget, m_spellInfo->ID, m_spellSchoolMask);
@@ -708,6 +715,11 @@ void Spell::HandleDelayedSpellLaunch(TargetInfo* target)
         if (m_damage > 0)
         {
             caster->CalculateSpellDamage(&damageInfo, m_damage, m_spellInfo, m_attackType);
+            // a chain's jump cuts the whole hit, spell power share included
+            if (m_hitMultiplier != 1.0f)
+            {
+                damageInfo.damage = uint32(damageInfo.damage * m_hitMultiplier);
+            }
         }
     }
 
