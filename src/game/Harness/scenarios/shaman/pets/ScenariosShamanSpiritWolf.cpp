@@ -518,8 +518,10 @@ namespace Harness
          * pet-action handler, which answers the wolf the guid names and the other wolf of the same summon. Steps, each a wait
          * whose act is named:
          *  1. at 0.3 s: the Camel his victim, Feral Spirit cast; the wolves reach the Camel and learn their spells (3 s);
-         *  2. the last bar of step 1's windows read (its guid is a wolf's, its spells counted), Bash sent at the Camel (1 s);
-         *  3. the Camel's holder of Bash read, Twin Howl sent (1 s);
+         *  2. the last bar of step 1's windows read (its guid is a wolf's, its spells counted), Bash sent at the Camel and
+         *     the Camel's holder of Bash read in the same act: the second wolf's Bash, under the stun's diminishing
+         *     returns, holds 1 s (1 s);
+         *  3. the Camel's holder of Bash read again, Twin Howl sent (1 s);
          *  4. the Camel's holders of Bash and Twin Howl read, Spirit Walk sent (1 s);
          *  5. the holders of Spirit Walk on him and on the wolves read, a Stay command and the Passive reaction sent (1 s);
          *  6. the wolves' command states and victims read (a wolf held by its bar does not take his victim again), one wolf
@@ -592,7 +594,11 @@ namespace Harness
                         if (m_bar)
                         {
                             SendPetAction(p, m_bar, MAKE_UNIT_ACTION_BUTTON(kBash, ACT_DISABLED), camel);
-                            m_rec.Note("Bash sent at the Camel with the bar's guid");
+                            // read in the act that sends it: the second wolf's Bash, under the stun's diminishing
+                            // returns, holds 1 s and is gone before the next act
+                            reads["bash"] = Holds(camel, kBash);
+                            m_rec.Note(std::string("Bash sent at the Camel with the bar's guid; the Camel holds Bash: ") +
+                                       (reads["bash"] ? "yes" : "no"));
                         }
                         break;
                     }
@@ -693,7 +699,8 @@ namespace Harness
                 int64 const spells = Kept(st, kBarStep, "spells");
                 int64 const casts = Went(st, kBashStep, kBash) + Went(st, kHowlStep, kBash) + Went(st, kBarStep, kBash);
                 int64 const landed = Landed(st, kBarStep, kHowlStep, kBash);
-                int64 const held = std::max<int64>(std::max(Kept(st, kBashStep, "bash"), Kept(st, kHowlStep, "bash")), 0);
+                int64 const held = std::max<int64>(std::max(Kept(st, kBarStep, "bash"), std::max(Kept(st, kBashStep, "bash"),
+                                                                                                 Kept(st, kHowlStep, "bash"))), 0);
                 int64 const howls = Went(st, kBashStep, kTwinHowl) + Went(st, kHowlStep, kTwinHowl) + Went(st, kWalkStep, kTwinHowl);
                 int64 const howled = Landed(st, kBashStep, kWalkStep, kTwinHowl);
                 int64 const howl = std::max<int64>(Kept(st, kHowlStep, "howl"), 0);
