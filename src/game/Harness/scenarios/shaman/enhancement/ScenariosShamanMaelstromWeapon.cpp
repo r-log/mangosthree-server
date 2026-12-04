@@ -88,9 +88,11 @@ namespace Harness
          *  1. the staging;
          *  2-41. forty steps (1.5 s, a minute): thirty white swings (Unit::AttackerStateUpdate) and, in every fourth step,
          *        one Stormstrike (17364, triggered, its cooldown taken off by call): ten Stormstrikes;
-         *  42-54. the buff put on him by call at five stacks (read back), his swing timers set to 0, then a Lightning Bolt
-         *         cast in full through the cast handler; thirteen steps of 0.5 s read his main-hand swing timer;
-         *  55-67. the buff taken off him, his swing timers set to 0, a Lightning Bolt in full; thirteen steps of 0.5 s;
+         *  42-54. the buff put on him by call at five stacks (read back), his auto-attack stopped, his swing timers set to
+         *         0, then a Lightning Bolt cast in full through the cast handler; thirteen steps of 0.5 s read his
+         *         main-hand swing timer;
+         *  55-67. the buff taken off him, his auto-attack stopped, his swing timers set to 0, a Lightning Bolt in full;
+         *         thirteen steps of 0.5 s;
          *  68. the Camel given an absorb of the physical school (42137, Greater Rune of Warding, an absorb of 400 in the
          *      data) at 50000 by call;
          *  69-88. twenty white swings.
@@ -104,7 +106,9 @@ namespace Harness
          * landed; `bolt0` is `reset` when a read after the bolt with no stacks was above 0. A Lightning Bolt under five
          * stacks has no cast time (53817's casting-time modifier, -20 each stack, -100), so the five-stack bolt's cast
          * ends in its own step; the other bolt's ends within its steps' 6.5 seconds of reads, and the timer, once reset,
-         * counts down from 1.9 seconds, so a read every 0.5 s sees it. `absorbed` counts the swings of the twenty whose
+         * counts down from 1.9 seconds, so a read every 0.5 s sees it. The bolt's end, which resets the timer, comes when
+         * it lands; with his auto-attack on, a swing of his own at the timer of 0 would set it first, so the auto-attack
+         * is stopped and only the cast can move the timer. `absorbed` counts the swings of the twenty whose
          * hit the absorb took (the absorb's amount fell and the Camel lost no health) and whose step ended with the buff
          * on him: a white swing procs from its hit kind alone, so the count shows that an absorbed swing procs (at world
          * 033 too), not the rows' hit-without-damage flag, which only a strike's hit reads. OK on the head when the staging
@@ -220,6 +224,9 @@ namespace Harness
                     }
                     SpellAuraHolder* put = p->GetSpellAuraHolder(kBuff);
                     reads["stacks"] = put ? int64(put->GetStackAmount()) : 0;
+                    // his auto-attack stopped: a swing of his own at a timer of 0 would set it before the bolt lands
+                    p->AttackStop();
+                    reads["victim"] = p->getVictim() ? 1 : 0;
                     p->setAttackTimer(BASE_ATTACK, 0);
                     p->setAttackTimer(OFF_ATTACK, 0);
                     p->RemoveSpellCooldown(kLightningBolt, true);
@@ -271,7 +278,8 @@ namespace Harness
                 BoltRead const five = BoltOf(st, kBoltFiveFirst);
                 BoltRead const zero = BoltOf(st, kBoltZeroFirst);
                 bool const boltsRan = five.cast == int64(kLightningBolt) && zero.cast == int64(kLightningBolt) && five.landed >= 1 && zero.landed >= 1;
-                bool const stacksOk = five.stacks == 5 && zero.stacks == 0 && five.before == 0 && zero.before == 0 && five.consumed;
+                bool const stacksOk = five.stacks == 5 && zero.stacks == 0 && five.before == 0 && zero.before == 0 && five.consumed &&
+                                      five.victim == 0 && zero.victim == 0;
                 std::string const bolt5 = five.highest > 0 ? "reset" : "kept";
                 std::string const bolt0 = zero.highest > 0 ? "reset" : "kept";
                 // The absorbed swings.
@@ -299,7 +307,8 @@ namespace Harness
                     ", timer before " + std::to_string(five.before) + ", highest after " + std::to_string(five.highest) + ", buff gone after: " +
                     (five.consumed ? "yes" : "no") + "), the bolt with none (cast " + std::to_string(zero.cast) + ", landed " + std::to_string(zero.landed) +
                     ", stacks " + std::to_string(zero.stacks) + ", timer before " + std::to_string(zero.before) + ", highest after " + std::to_string(zero.highest) +
-                    "); the absorb at " + std::to_string(Kept(st, kAbsorbStage, "absorb")) + ", " + std::to_string(absorbedSwings) +
+                    "), his auto-attack stopped before both: " + (five.victim == 0 && zero.victim == 0 ? "yes" : "no") +
+                    "; the absorb at " + std::to_string(Kept(st, kAbsorbStage, "absorb")) + ", " + std::to_string(absorbedSwings) +
                     " of twenty swings absorbed, the Camel's health kept in each: " + (healthKept ? "yes" : "no") + "; the staging held: " + (staged ? "yes" : "no");
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
@@ -313,6 +322,7 @@ namespace Harness
                 int64 cast = -2;
                 int64 stacks = -2;
                 int64 before = -2;
+                int64 victim = -2;
                 int64 landed = 0;
                 int64 highest = 0;
                 bool consumed = false;
@@ -324,6 +334,7 @@ namespace Harness
                 read.cast = Kept(st, first, "cast");
                 read.stacks = Kept(st, first, "stacks");
                 read.before = Kept(st, first, "before");
+                read.victim = Kept(st, first, "victim");
                 for (uint32 k = first; k < first + kBoltSteps; ++k)
                 {
                     read.landed += int64(HitLogsOf(k, kLightningBolt).size());
