@@ -27,6 +27,7 @@
 #include "entities/player/pets/PlayerPetCache.h"
 
 #include <cmath>
+#include <cstdio>
 #include <map>
 #include <string>
 #include <vector>
@@ -241,26 +242,34 @@ namespace Harness
                 PetHandlers::HandlePetAction(*SessionOf(*p), packet);
             }
 
-            /// The wolves' attack power, each read from the wolf by call and summed; `count` is how many wolves were read.
+            /// The wolves' attack power, each read from the wolf by call and summed; `count` is how many wolves were read. A
+            /// wolf ended in the same act is skipped: Pet::Unsummon takes it out of the world, but it stays in the grid, alive,
+            /// until the next map update (as the Mage images scenario reads its images).
             static int64 WolfAttackPower(Player* p, int64& count)
             {
-                std::vector<Creature*> const wolves = Alive(p, kSpiritWolf);
                 int64 sum = 0;
-                for (Creature* wolf : wolves)
+                count = 0;
+                for (Creature* wolf : Alive(p, kSpiritWolf))
                 {
-                    sum += int64(wolf->GetTotalAttackPowerValue(BASE_ATTACK));
+                    if (wolf->IsInWorld())
+                    {
+                        sum += int64(wolf->GetTotalAttackPowerValue(BASE_ATTACK));
+                        ++count;
+                    }
                 }
-                count = int64(wolves.size());
                 return sum;
             }
 
-            /// The wolves of his that stand, by their raw guids (read, never printed).
+            /// The wolves of his that stand in the world, by their raw guids (read, never printed).
             static std::vector<uint64> WolfGuids(Player* p)
             {
                 std::vector<uint64> guids;
                 for (Creature* wolf : Alive(p, kSpiritWolf))
                 {
-                    guids.push_back(wolf->GetObjectGuid().GetRawValue());
+                    if (wolf->IsInWorld())
+                    {
+                        guids.push_back(wolf->GetObjectGuid().GetRawValue());
+                    }
                 }
                 return guids;
             }
@@ -512,16 +521,22 @@ namespace Harness
          *  2. the last bar of step 1's windows read (its guid is a wolf's, its spells counted), Bash sent at the Camel (1 s);
          *  3. the Camel's holder of Bash read, Twin Howl sent (1 s);
          *  4. the Camel's holders of Bash and Twin Howl read, Spirit Walk sent (1 s);
-         *  5. the holders of Spirit Walk on him and on the wolves read, a Stay command sent (1 s);
-         *  6. the wolves' command states read, one wolf ended (0.6 s);
+         *  5. the holders of Spirit Walk on him and on the wolves read, a Stay command and the Passive reaction sent (1 s);
+         *  6. the wolves' command states and victims read (a wolf held by its bar does not take his victim again), one wolf
+         *     ended (0.6 s);
          *  7. the bar of the wolf left read, the other wolf ended (0.6 s);
          *  8. the last bar after that read: the form that removes the bar.
          *
-         * `wolfbar`: `bar=<the spells the bar lists, none for no bar>,bash=<the casts of Bash in the cast log>/<1 when the Camel
-         * held it>,howl=<1 when the Camel held Twin Howl>,walk=<the units that hold Spirit Walk: him and the wolves>,
-         * stay=<the wolves in the Stay state>,end=<1 when the last packet removed the bar>`. OK at `bar=3,bash=2/1,howl=1,
-         * walk=3,stay=2,end=1`: the bar lists the three spells and every command reaches both wolves, each casting a spell for
-         * itself. The master sends no bar and gives the wolves no spell: BUG at `bar=none,bash=0/0,howl=0,walk=0,stay=0,end=0`.
+         * Bash rolls miss, dodge and parry and Twin Howl a resist: each is judged per landed cast, a cast landing when its
+         * SPELL_GO lists the Camel among the hits.
+         *
+         * `wolfbar`: `bar=<the spells the bar lists, none for no bar>,bash=<the casts of Bash in the cast log>/<those that
+         * landed>/<1 when the Camel held it>,howl=<the same for Twin Howl>,walk=<the units that hold Spirit Walk: him and the
+         * wolves>,stay=<the wolves in the Stay state>,idle=<the wolves with no victim after Stay and Passive>,end=<1 when the
+         * last packet removed the bar>`. OK at `bar=3,bash=2/<l>/1,howl=2/<l>/1,walk=3,stay=2,idle=2,end=1` with `l` 1 or 2
+         * (a holder exactly when a cast landed: `2/0/0` is OK too): the bar lists the three spells and every command reaches
+         * both wolves, each casting a spell for itself, and the bar holds them off his victim. The master sends no bar and
+         * gives the wolves no spell: BUG at `bar=none,bash=0/0/0,howl=0/0/0,walk=0,stay=0,idle=0,end=0`.
          */
         class ShamanSpiritWolvesBar : public ShamanWolfScenario
         {
@@ -617,20 +632,24 @@ namespace Harness
                         if (m_bar)
                         {
                             SendPetAction(p, m_bar, MAKE_UNIT_ACTION_BUTTON(COMMAND_STAY, ACT_COMMAND), NULL);
-                            m_rec.Note("a Stay command sent with the bar's guid");
+                            SendPetAction(p, m_bar, MAKE_UNIT_ACTION_BUTTON(REACT_PASSIVE, ACT_REACTION), NULL);
+                            m_rec.Note("a Stay command and the Passive reaction sent with the bar's guid");
                         }
                         break;
                     }
                     case kStayStep:
                     {
                         int64 staying = 0;
+                        int64 idle = 0;
                         for (Creature* wolf : Alive(p, kSpiritWolf))
                         {
                             CharmInfo* info = wolf->GetCharmInfo();
                             staying += info && info->GetCommandState() == COMMAND_STAY ? 1 : 0;
+                            idle += wolf->getVictim() == NULL ? 1 : 0;
                         }
                         reads["stay"] = staying;
-                        m_rec.Note(U(uint32(staying)) + " wolves are in the Stay state");
+                        reads["idle"] = idle;
+                        m_rec.Note(U(uint32(staying)) + " wolves are in the Stay state, " + U(uint32(idle)) + " have no victim");
                         if (Pet* wolf = GuardianOf(*p, kSpiritWolf))
                         {
                             wolf->Unsummon(PET_SAVE_AS_DELETED);
@@ -673,26 +692,61 @@ namespace Harness
                 bool const sent = Kept(st, kBarStep, "sent") == 1;
                 int64 const spells = Kept(st, kBarStep, "spells");
                 int64 const casts = Went(st, kBashStep, kBash) + Went(st, kHowlStep, kBash) + Went(st, kBarStep, kBash);
-                int64 const held = std::max(Kept(st, kBashStep, "bash"), Kept(st, kHowlStep, "bash"));
-                int64 const howl = Kept(st, kHowlStep, "howl");
+                int64 const landed = Landed(st, kBarStep, kHowlStep, kBash);
+                int64 const held = std::max<int64>(std::max(Kept(st, kBashStep, "bash"), Kept(st, kHowlStep, "bash")), 0);
+                int64 const howls = Went(st, kBashStep, kTwinHowl) + Went(st, kHowlStep, kTwinHowl) + Went(st, kWalkStep, kTwinHowl);
+                int64 const howled = Landed(st, kBashStep, kWalkStep, kTwinHowl);
+                int64 const howl = std::max<int64>(Kept(st, kHowlStep, "howl"), 0);
                 int64 const walk = Kept(st, kWalkStep, "walk");
                 int64 const stay = Kept(st, kStayStep, "stay");
+                int64 const idle = Kept(st, kStayStep, "idle");
                 int64 const ended = Kept(st, kEndStep, "ended");
                 bool const bar = sent && spells == 3 && Kept(st, kBarStep, "listsAll") == 1 && Kept(st, kBarStep, "wolf") == 1;
-                bool const commands = casts == kWolves && held == 1 && howl == 1 && walk == 1 + kWolves && stay == kWolves;
+                bool const commands = casts == kWolves && held == (landed > 0 ? 1 : 0) && howls == kWolves &&
+                                      howl == (howled > 0 ? 1 : 0) && walk == 1 + kWolves && stay == kWolves && idle == kWolves;
                 bool const goes = Kept(st, kOneStep, "oneLeft") == 1 && ended == 1;
                 bool const ok = staged && bar && commands && goes;
                 std::string const value = "bar=" + (sent ? std::to_string(spells) : std::string("none")) + ",bash=" + std::to_string(casts) +
-                                          "/" + std::to_string(held < 0 ? 0 : held) + ",howl=" + std::to_string(howl < 0 ? 0 : howl) +
-                                          ",walk=" + std::to_string(walk < 0 ? 0 : walk) + ",stay=" + std::to_string(stay < 0 ? 0 : stay) +
+                                          "/" + std::to_string(landed) + "/" + std::to_string(held) + ",howl=" + std::to_string(howls) + "/" +
+                                          std::to_string(howled) + "/" + std::to_string(howl) + ",walk=" + std::to_string(walk < 0 ? 0 : walk) +
+                                          ",stay=" + std::to_string(stay < 0 ? 0 : stay) + ",idle=" + std::to_string(idle < 0 ? 0 : idle) +
                                           ",end=" + std::to_string(ended < 0 ? 0 : ended);
                 std::string const detail =
                     "the wolves are commanded from one bar of Bash (" + U(kBash) + "), Twin Howl (" + U(kTwinHowl) + ") and Spirit Walk (" +
-                    U(kSpiritWalk) + "), each command reaching both wolves, and the bar goes with the last wolf; the master sends no bar";
+                    U(kSpiritWalk) + "), each command reaching both wolves (Bash and Twin Howl judged per landed cast), Stay and Passive "
+                    "holding them off his victim, and the bar goes with the last wolf; the master sends no bar";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
+            /// How many casts of `spell` in the SPELL_GO packets of steps `from` to `to` (0-based, inclusive) landed: the Camel
+            /// is among the cast's hits (a miss, dodge, parry or resist lists it among the misses).
+            int64 Landed(St const& st, uint32 from, uint32 to, uint32 spell) const
+            {
+                Trace::Roles const roles = RolesAt(st, 0);
+                int64 landed = 0;
+                for (uint32 k = from; k <= to; ++k)
+                {
+                    std::vector<std::string> const windows = StepWindows(k);
+                    for (Recorder::Seen const& packet : m_rec.Packets())
+                    {
+                        std::string go;
+                        uint32 id = 0;
+                        if (packet.opcode != SMSG_SPELL_GO || packet.payload.empty() ||
+                            std::find(windows.begin(), windows.end(), packet.window) == windows.end() ||
+                            !Trace::DecodeSpellCast(true, &packet.payload[0], packet.payload.size(), roles, go) ||
+                            sscanf(go.c_str(), "spell=%u", &id) != 1 || id != spell)
+                        {
+                            continue;
+                        }
+                        size_t const hits = go.find(" hit=[");
+                        size_t const end = hits == std::string::npos ? std::string::npos : go.find(']', hits);
+                        landed += end != std::string::npos && go.substr(hits, end - hits).find("target") != std::string::npos ? 1 : 0;
+                    }
+                }
+                return landed;
+            }
+
             /// How many times `spell` is among the spells of step k's SPELL_GO packets that were not the step's own.
             static int64 Went(St const& st, uint32 k, uint32 spell)
             {
