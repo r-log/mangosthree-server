@@ -100,10 +100,14 @@ struct SpellEntry;
  *   proc handler. Return(result) is the effect's result and the handler does not run. A body may cast, drop charges,
  *   set the script words, remove the owner's auras that hold no proc of the event, and shorten the owner's cooldowns
  *   (OnProcContext::ShortenCooldown, which tells his client).
- * - DamageDone: `Unit::SpellDamageBonusDone`, before its family switch: for the spell, then once for each
- *   SPELL_AURA_DUMMY aura of the caster, keyed by that aura's spell, so a talent's row changes the damage of the
- *   spells it covers. A body changes only the done multiplier. Its damage type tells a hit (SPELL_DIRECT_DAMAGE) from
- *   the amount of a periodic effect (DOT).
+ * - DamageDone: three dispatch points. `Unit::SpellDamageBonusDone`, before its family switch: for the spell, then once
+ *   for each SPELL_AURA_DUMMY aura of the caster, keyed by that aura's spell, so a talent's row changes the damage of
+ *   the spells it covers; the melee dispatch of `Unit::MeleeDamageBonusDone`; and the heal dispatch of
+ *   `Unit::SpellHealingBonusDone`. A body changes only the done multiplier. Its damage type is what the caller
+ *   passed: SPELL_DIRECT_DAMAGE for a hit, DOT for the amount of a periodic effect (a DoT's or a HoT's apply: DOT does
+ *   not tell the two apart); the heal dispatch passes HEAL for a direct heal, but Earth Shield's amount (EarthShield.cpp)
+ *   and a Lifebloom apply (SpellAuraDummy.cpp) pass SPELL_DIRECT_DAMAGE. A row for a spell that both heals and
+ *   damages cannot tell them apart by the damage type alone: HEAL names a direct heal, nothing else.
  * - CritChance: `Unit::IsSpellCrit`, for a magic or a melee-class spell with a victim, before its family switch. A
  *   body changes only the crit chance. Its damage type tells a hit (SPELL_DIRECT_DAMAGE) from a periodic tick (DOT)
  *   and a heal (HEAL).
@@ -781,7 +785,9 @@ struct DamageDoneContext
     Unit& victim;                                   ///< the unit it is dealt to
     SpellEntry const& spell;                        ///< the spell
     DamageEffectType damageType;                    ///< SPELL_DIRECT_DAMAGE for a hit, DOT for a periodic effect's
-                                                    ///< amount
+                                                    ///< amount, a DoT's or a HoT's apply alike; HEAL for a direct heal
+                                                    ///< of SpellHealingBonusDone, though two callers there pass
+                                                    ///< SPELL_DIRECT_DAMAGE (Earth Shield's amount, a Lifebloom apply)
     float& doneTotalMod;                            ///< the done multiplier, which a body may change
 };
 
@@ -848,9 +854,11 @@ struct AfterCastContext
     /// `cast` is the cast that finished (Spell::finish passes this one); a context built outside a cast has none, and
     /// CastTriggeredAtOwnTargets casts nothing.
     AfterCastContext(Unit& casterUnit, SpellEntry const& spellEntry, uint32 enemies, Unit* explicitTarget,
-                     bool destinationSet, float x, float y, float z, uint32 itemEntry, Spell* cast = NULL)
+                     bool destinationSet, float x, float y, float z, uint32 itemEntry, Spell* cast = NULL,
+                     bool triggeredCast = false)
         : caster(casterUnit), spell(spellEntry), enemiesHit(enemies), target(explicitTarget),
-          hasDestination(destinationSet), destX(x), destY(y), destZ(z), castItemEntry(itemEntry), m_cast(cast)
+          hasDestination(destinationSet), destX(x), destY(y), destZ(z), castItemEntry(itemEntry),
+          triggered(triggeredCast), m_cast(cast)
     {
         caster.AssertSpellSeamOwner();
     }
@@ -882,6 +890,10 @@ struct AfterCastContext
     /// store lacks is refused with an error line, as Spell::AddTriggeredSpell refused it. Nothing when the context was
     /// built without the cast. Its body sits in SpellScriptHooks.cpp.
     void CastTriggeredAtOwnTargets(uint32 spellId);
+    /// The mana (or other power) the finished cast cost its caster, as the cast took it: the spell's cost with its
+    /// caster's modifiers, and 0 for a triggered cast and for a context built outside a cast. Its body sits in
+    /// SpellScriptHooks.cpp.
+    uint32 PowerCost() const;
 
     Unit& caster;                                   ///< the caster
     SpellEntry const& spell;                        ///< the spell cast
@@ -894,6 +906,8 @@ struct AfterCastContext
                                                     ///< position otherwise; else the caster's
     uint32 castItemEntry;                           ///< the entry of the item the cast started from, kept when a
                                                     ///< spent last charge destroyed it; 0 for a cast from no item
+    bool triggered;                                 ///< whether the cast was a triggered one (Spell::m_IsTriggeredSpell:
+                                                    ///< a spell another spell or an aura cast); false outside a cast
 
 private:
     Spell* m_cast;                                  ///< the cast that finished; NULL outside a cast
@@ -911,6 +925,11 @@ struct LaunchContext
     /// Removes from the caster every holder with an aura of `type` whose amount is below 0: the slows of that type, not
     /// its hastes. Its body sits in SpellScriptHooks.cpp.
     void RemoveSlowsOf(AuraType type);
+    /// The caster casts `spellId` at `to`, triggered, with no trigger spell and no triggering aura (as
+    /// CastStartContext::CastTriggered casts): the cast goes off before the cast-end proc that drops a charge of a
+    /// modifier this cast uses, so a holder the row puts on the caster is held by the cast's own hits. `basePoints`, when
+    /// given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value. Its body sits in SpellScriptHooks.cpp.
+    void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
 
     Unit& caster;                                   ///< the caster
     SpellEntry const& spell;                        ///< the spell cast
@@ -1141,8 +1160,10 @@ struct OnProcHook
     typedef OnProcContext Context;
 };
 
-/// `Unit::SpellDamageBonusDone`, before its family switch, for the spell and for each dummy aura of the caster. The
-/// outcome is not read.
+/// `Unit::SpellDamageBonusDone`, before its family switch, for the spell and for each dummy aura of the caster; the
+/// melee dispatch of `Unit::MeleeDamageBonusDone`; and the heal dispatch of `Unit::SpellHealingBonusDone` (HEAL for a
+/// direct heal; DOT for a HoT's apply, which a DoT's amount shares; two callers pass SPELL_DIRECT_DAMAGE). The outcome is
+/// not read.
 struct DamageDoneHook
 {
     static constexpr uint32 Key = SPELL_SCRIPT_HOOK_DAMAGE_DONE;

@@ -544,6 +544,11 @@ void AfterCastContext::CastTriggeredAtOwnTargets(uint32 spellId)
     triggered->SpellStart(&m_cast->m_targets);
 }
 
+uint32 AfterCastContext::PowerCost() const
+{
+    return m_cast ? m_cast->GetPowerCost() : 0;
+}
+
 bool AfterHitContext::OnCooldown(uint32 spellId) const
 {
     Player* player = CooldownOwner(caster);
@@ -566,6 +571,11 @@ void PetDeathContext::CastTriggered(Unit& to, uint32 spellId, int32 const* baseP
     {
         CastTriggeredSpell(*owner, to, spellId, basePoints, NULL, NULL, ObjectGuid(), NULL);
     }
+}
+
+void LaunchContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
+{
+    CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(), NULL);
 }
 
 void LaunchContext::RemoveSlowsOf(AuraType type)

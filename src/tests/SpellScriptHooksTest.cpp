@@ -3054,3 +3054,45 @@ TEST(SpellScriptHooks_TheDummyEffectContextReadsNoTemporaryEnchantmentOfACasterT
     CHECK_EQ(ofPlayer.TemporaryEnchantOf(OFF_ATTACK), uint32(0));
     CHECK_EQ(ofPlayer.TemporaryEnchantOf(RANGED_ATTACK), uint32(0));
 }
+
+TEST(SpellScriptHooks_AnAfterCastContextBuiltOutsideACastReportsNoPowerCost)
+{
+    // A context built outside a cast (the tests', which pass none) has no cast whose cost it could read: 0, whatever the
+    // spell. The cost of a cast in play is scenario 1724's to read, by the shock's own power log.
+    BareCreature caster;
+    SpellEntry const& spell = HookSpell();
+    AfterCastContext ctx(caster, spell, 1, NULL, false, 0.0f, 0.0f, 0.0f, 0);
+    CHECK_EQ(ctx.PowerCost(), uint32(0));
+    CHECK(caster.GetSpellAuraHolderMap().empty());
+}
+
+TEST(SpellScriptHooks_ALaunchContextCastsNothingForASpellTheStoreLacks)
+{
+    // The launch context casts as the cast-start context does, from its caster alone and with no trigger spell or aura:
+    // a spell the store lacks is refused with an error line, with and without base points, and no holder lands on either
+    // unit. The positive case, the carrier 96300 cast by the launch row of 73920, is scenario 1724's (a cast needs a map).
+    BareCreature caster;
+    BareCreature other;
+    SpellEntry const& spell = HookSpell();
+    LaunchContext ctx(caster, spell, 2000);
+    ctx.CastTriggered(other, 0xFFFFFFF0u);
+    int32 const points[MAX_EFFECT_INDEX] = { 30, 0, 0 };
+    ctx.CastTriggered(caster, 0xFFFFFFF0u, points);
+    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(other.GetSpellAuraHolderMap().empty());
+    CHECK_EQ(ctx.castTime, uint32(2000));
+    CHECK(&ctx.caster == &caster);
+}
+
+TEST(SpellScriptHooks_AnAfterCastContextSaysWhetherTheCastWasTriggered)
+{
+    // A context built outside a cast says the cast was not triggered unless it is told so; the engine passes the cast's
+    // own flag (Spell::finish), which Focused Insight's row reads to ignore Lava Lash's Flame Shock spread.
+    BareCreature caster;
+    SpellEntry const& spell = HookSpell();
+    AfterCastContext plain(caster, spell, 0, NULL, false, 0.0f, 0.0f, 0.0f, 0);
+    CHECK(!plain.triggered);
+    AfterCastContext triggered(caster, spell, 0, NULL, false, 0.0f, 0.0f, 0.0f, 0, NULL, true);
+    CHECK(triggered.triggered);
+    CHECK_EQ(triggered.PowerCost(), uint32(0));
+}
