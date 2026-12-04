@@ -63,21 +63,25 @@ namespace Harness
          * Camel 10 yards ahead. Three phases of one preparing step and four swings of the Camel at him, each preparing step
          * taking off the last phase's rank and Water Shield (52127), putting on the phase's rank by call with him as its
          * caster (none in the third phase) and casting Water Shield at himself, triggered (3 charges); each swing step sets
-         * his mana to half and takes the orb's cooldown (52128, 3 s: a stepped clock never runs it out) off him after the
-         * swing. What each orb gave him is read from the energize logs of 52128 in the swing step's windows. Phases:
+         * his mana to half and takes the orb's proc cooldown (52128) off him by call after the swing. What each orb gave him
+         * is read from the energize logs of 52128 in the swing step's windows. Phases:
          *  1. Improved Shields rank 3 (51881);
          *  2. rank 1 (16261);
-         *  3. no rank.
+         *  3. no rank;
+         *  4. rank 3 again, three swings and no clearing: the first gives an orb, the second 3400 ms after it (the stepped
+         *     clock advances the world timer) is refused and the third 200 ms later, 3600 ms after the orb, gives one:
+         *     Water Shield's proc cooldown is 3500 ms (the 4.2.0 note's 3.5 s; the capture's orbs lie 3682 ms or more apart
+         *     and a hit at +3011 ms after an orb gave none).
          *
-         * `improvedShields`: `improvedShields=r3=<amount>,r1=<amount>,none=<amount>`, each the amount of the phase's orbs
-         * (`mixed` when the orbs of a phase differ by more than 1, `none` when no orb came). The client's rule ("the amount
-         * of mana gained from your Water Shield orbs" raised by 15 / 5 percent): 52128's scaled base at level 85 (the
-         * spell scaling row's coefficient 1.712 times the class table's level 85 value 443, cut: 758) raised by the rank's
-         * percent, which the rank's effect 1 holds (15 for 51881, 5 for 16261, read from its entry), to within 1. OK at
-         * `r3=871,r1=795,none=758`. The talent's second effect is an ADD_PCT_MODIFIER on the effect-0 value of the spells of
-         * Water Shield's family mask, 52128 included (its class mask is 0x20 of the second word, as 52127's is, and the
-         * rank's effect 1 mask names 0x420 of it), so the engine's own spell modifier is the rise: OK on the master too.
-         * The orb cast without the rise reads `r3=758,r1=758,none=758`: BUG there.
+         * `improvedShields`: `improvedShields=r3=<amount>,r1=<amount>,none=<amount>,cd=<second swing>/<third swing>`, each
+         * amount that of the phase's orbs (`mixed` when the orbs of a phase differ by more than 1, `none` when no orb came),
+         * `cd` `refused` or `granted` for the 3400 ms and 3600 ms swings (`none` as a whole when the first swing gave no
+         * orb). The client's rule ("the amount of mana gained from your Water Shield orbs" raised by 15 / 5 percent): 52128's
+         * scaled base at level 85 (the spell scaling row's coefficient 1.712 times the class table's level 85 value 443:
+         * 758.416) raised by the rank's percent, which the rank's effect 1 holds (15 for 51881, 5 for 16261, read from its
+         * entry), and cut once, at the end: 872 / 796 / 758, exact. OK at `r3=872,r1=796,none=758,cd=refused/granted`. On the
+         * master at world 037 the engine cuts the base before the percent (`r3=871,r1=795`) and reads the cooldown as 3500
+         * seconds, so the third swing is refused too (`cd=refused/refused`): BUG there.
          */
         class ShamanImprovedShieldsWater : public ShamanProofScenario
         {
@@ -98,6 +102,15 @@ namespace Harness
                         steps.push_back(Swing());
                     }
                 }
+                // The cooldown phase: the swing after the orb waits 3400 ms for the next and that one 200 ms for the last.
+                steps.push_back(Wait(kStepMs));
+                Step first = Swing();
+                first.everyMs = kRefusedAfterMs;
+                steps.push_back(first);
+                Step second = Swing();
+                second.everyMs = kGrantedAfterMs - kRefusedAfterMs;
+                steps.push_back(second);
+                steps.push_back(Swing());
                 return steps;
             }
 
@@ -121,8 +134,9 @@ namespace Harness
                     return;
                 }
                 reads["ran"] = 1;
-                uint32 const phase = k / (1 + kSwings);
-                if (k % (1 + kSwings) == 0)
+                bool const cdPhase = k >= kCdFirst;
+                uint32 const phase = cdPhase ? 0 : k / (1 + kSwings);
+                if (k % (1 + kSwings) == 0 || k == kCdFirst)
                 {
                     p->RemoveAurasDueToSpell(kRanks[0]);
                     p->RemoveAurasDueToSpell(kRanks[1]);
@@ -136,15 +150,18 @@ namespace Harness
                     reads["rank"] = rank ? Holds(p, rank) : 1;
                     reads["points"] = rank ? RankPoints(rank) : 0;
                     reads["shield"] = ChargesOf(p, kWaterShield);
-                    reads["base"] = OrbBase(p->getLevel());
+                    reads["baseMilli"] = OrbBaseMilli(p->getLevel());
                     m_rec.Note("phase " + U(phase + 1) + ": " + (rank ? "Improved Shields " + U(rank) + (reads["rank"] ? " held" : " not held") + " (effect 1: " +
                                std::to_string(reads["points"]) + " percent)" : std::string("no rank")) + "; Water Shield holds " +
-                               std::to_string(reads["shield"]) + " charges; the orb's scaled base " + std::to_string(reads["base"]));
+                               std::to_string(reads["shield"]) + " charges; the orb's scaled base " + std::to_string(reads["baseMilli"]) + " thousandths");
                     return;
                 }
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA) / 2);
-                p->RemoveSpellCooldown(kWaterShieldOrb, true);
-                p->RemoveSpellCooldown(kWaterShield, true);
+                if (!cdPhase)
+                {
+                    p->RemoveSpellCooldown(kWaterShieldOrb, true);
+                    p->RemoveSpellCooldown(kWaterShield, true);
+                }
             }
 
             std::string Own(St const& st) const override
@@ -160,11 +177,11 @@ namespace Harness
                 for (uint32 phase = 0; phase < kPhases; ++phase)
                 {
                     uint32 const first = phase * (1 + kSwings);
-                    int64 const base = Kept(st, first, "base");
+                    int64 const baseMilli = Kept(st, first, "baseMilli");
                     int64 const points = Kept(st, first, "points");
-                    // The rank's rise as the engine's spell modifier takes it: the percent of the base added to it, cut.
-                    int64 const want = base + base * points / 100;
-                    staged = staged && Kept(st, first, "rank") == 1 && Kept(st, first, "shield") == kShieldCharges && base > 0 &&
+                    // The rank's rise on the unrounded base, cut once: 758.416 x 115 / 100 is 872.
+                    int64 const want = baseMilli * (100 + points) / 100000;
+                    staged = staged && Kept(st, first, "rank") == 1 && Kept(st, first, "shield") == kShieldCharges && baseMilli > 0 &&
                              (phase == kPhases - 1 ? points == 0 : points > 0);
                     std::vector<int64> amounts;
                     for (uint32 k = first + 1; k <= first + kSwings; ++k)
@@ -174,17 +191,28 @@ namespace Harness
                     bool phaseOk = !amounts.empty();
                     for (size_t i = 0; i < amounts.size(); ++i)
                     {
-                        phaseOk = phaseOk && Within(amounts[i], want, 1);
+                        phaseOk = phaseOk && Within(amounts[i], want, 0);
                     }
                     ok = ok && phaseOk;
                     value += std::string(phase ? "," : "") + names[phase] + "=" + Shown(amounts);
                 }
-                ok = ok && staged;
+                // The cooldown phase: an orb at its first swing, none 3400 ms after it, one 3600 ms after it.
+                std::vector<int64> cd[3];
+                for (uint32 i = 0; i < 3; ++i)
+                {
+                    AddAmounts(cd[i], EnergizeAmounts(kCdFirst + 1 + i, kWaterShieldOrb));
+                }
+                bool const cdStaged = Kept(st, kCdFirst, "rank") == 1 && Kept(st, kCdFirst, "shield") == kShieldCharges;
+                bool const cdFirst = cd[0].size() == 1;
+                bool const cdRefused = cd[1].empty();
+                bool const cdGranted = cd[2].size() == 1;
+                value += std::string(",cd=") + (cdFirst ? std::string(cdRefused ? "refused" : "granted") + "/" + (cdGranted ? "granted" : "refused") : std::string("none"));
+                ok = ok && staged && cdStaged && cdFirst && cdRefused && cdGranted;
                 std::string const detail =
-                    "each orb is 52128's scaled base " + std::to_string(Kept(st, 0, "base")) + " raised by the rank's percent (" +
+                    "each orb is 52128's scaled base " + std::to_string(Kept(st, 0, "baseMilli")) + " thousandths raised by the rank's percent (" +
                     std::to_string(Kept(st, 0, "points")) + " for rank 3, " + std::to_string(Kept(st, 1 + kSwings, "points")) + " for rank 1, " +
-                    std::to_string(Kept(st, 2 * (1 + kSwings), "points")) + " for none, each read from the rank's effect 1), cut, to within 1; at least one orb in each phase; the staging held: " +
-                    (staged ? "yes" : "no");
+                    std::to_string(Kept(st, 2 * (1 + kSwings), "points")) + " for none, each read from the rank's effect 1), cut once, exactly; at least one orb in each phase; the staging held: " +
+                    (staged && cdStaged ? "yes" : "no") + "; Water Shield's proc cooldown of 3500 ms refuses the swing 3400 ms after an orb and grants the one 3600 ms after it";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -233,10 +261,10 @@ namespace Harness
                 return effect ? int64(effect->CalculateSimpleValue()) : 0;
             }
 
-            /// 52128's effect 0 as Unit::CalculateSpellDamage reckons a scaled effect at `level`: the scaling row's
-            /// coefficient times the level's table value of the row's class, cut (no cast-time or nerf term at level 85).
-            /// 0 when the spell has no scaling row or the level is not past the terms.
-            static int64 OrbBase(uint32 level)
+            /// 52128's effect 0 as Unit::CalculateSpellDamage reckons a scaled effect at `level`, uncut and in thousandths:
+            /// the scaling row's coefficient times the level's table value of the row's class (no cast-time or nerf term at
+            /// level 85). 0 when the spell has no scaling row or the level is not past the terms.
+            static int64 OrbBaseMilli(uint32 level)
             {
                 SpellEntry const* orb = sSpellStore.LookupEntry(kWaterShieldOrb);
                 SpellScalingEntry const* scaling = orb ? orb->GetSpellScaling() : NULL;
@@ -246,7 +274,7 @@ namespace Harness
                 }
                 uint32 const row = int32(scaling->Class) == -1 ? uint32(MAX_CLASSES - 1) : scaling->Class - 1;
                 GtSpellScalingEntry const* gt = sGtSpellScalingStore.LookupEntry(row * GT_MAX_LEVEL + level - 1);
-                return gt ? int64(int32(scaling->Coefficient[0] * gt->value)) : 0;
+                return gt ? int64(double(scaling->Coefficient[0] * gt->value) * 1000.0 + 0.5) : 0;
             }
 
             /// The charges of the holder of `spell` on `unit`; 0 for none.
@@ -263,7 +291,10 @@ namespace Harness
             static constexpr uint32 kStepMs = 1200;
             static constexpr uint32 kSwings = 4;
             static constexpr uint32 kPhases = 3;
-            static constexpr uint32 kSteps = kPhases * (1 + kSwings);
+            static constexpr uint32 kCdFirst = kPhases * (1 + kSwings);       ///< the cooldown phase's preparing step
+            static constexpr uint32 kRefusedAfterMs = 3400;                    ///< the second swing after the first's orb
+            static constexpr uint32 kGrantedAfterMs = 3600;                    ///< the third swing after it
+            static constexpr uint32 kSteps = kCdFirst + 4;
         };
     }
 
