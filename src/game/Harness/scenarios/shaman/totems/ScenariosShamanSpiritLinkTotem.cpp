@@ -71,14 +71,14 @@ namespace Harness
          *  0. (1.5 s) the stage;
          *  1. (1.5 s) the healths set as above and read, and the totem dropped (DropTotem: it casts 98008 at himself, the totem
          *     is set down in front of him and casts 98007 and 98017 at itself; the pulse 98020 runs every second);
-         *  2. (5.5 s) at 0.3 s: the first pulse has landed (at 1 s); the healths and the two holders of 98007 are read;
+         *  2. (5.5 s) at 0.3 s: the first pulse landed on the first update after the drop (98017 starts its period at once) and the second at about 1 s; the healths and the two holders of 98007 are read;
          *  3. (0.5 s) at 0.3 s: 7 s after the drop, the totem (6 s) is gone.
          * The damage log of 98021 on A and the heal log of 98021 on B are read from the windows of steps 1 and 2 (the first of each:
          * the later pulses move a point at most), the logs of 98021 on C counted.
          *
          * `want` is what each member gives or takes to stand at the share of the three, `sum of health / sum of maximum`, read in
-         * the act that sets the healths. His health, as a player's does, regenerates between the act and the pulse (the pulse
-         * lands 1 s after the drop): the amounts are judged to 3 percent of the maximum, and the equal percent of A, B and
+         * the act that sets the healths. The first pulse lands on the first update after the drop, so the first logs carry the act's own healths
+         * and the amounts are judged to 0.1 percent of the maximum and 2 points (the millionths and the truncation); the equal percent of A, B and
          * him is judged in step 2 to the same.
          *
          * `link`: `link=<A's 98021 damage>/<B's 98021 heal>:<A's damage in percent of A's maximum>pct,shield=<1 when A and B hold
@@ -215,9 +215,9 @@ namespace Harness
                 int64 const bHeal = !bHeals1.empty() ? int64(bHeals1[0].heal) : (!bHeals2.empty() ? int64(bHeals2[0].heal) : 0);
                 uint32 const onC = uint32(DamageLogsOn(1, kLink, m_third).size() + DamageLogsOn(2, kLink, m_third).size() + DamageLogsOn(3, kLink, m_third).size() +
                                           HealLogsOf(1, kLink, m_third).size() + HealLogsOf(2, kLink, m_third).size() + HealLogsOf(3, kLink, m_third).size());
-                int64 const slack = aMax * 3 / 100;
+                int64 const slack = aMax / 1000 + 2;
                 bool const linked = aHit > 0 && bHeal > 0 && std::llabs(aHit - wantA) <= slack && std::llabs(bHeal - wantB) <= slack;
-                // each stands at the same percent of his own maximum afterwards, to 3 percent
+                // each stands at the same percent of his own maximum afterwards, to 3 percent (health regenerates before step 2's read)
                 double const aPct = 100.0 * double(Kept(st, 2, "aAfter")) / double(aMax);
                 double const bPct = 100.0 * double(Kept(st, 2, "bAfter")) / double(bMax);
                 double const sPct = 100.0 * double(Kept(st, 2, "sAfter")) / double(sMax);
@@ -235,7 +235,7 @@ namespace Harness
                 std::string const detail =
                     "Spirit Link Totem takes 10 percent off the damage the raid around it takes and every second brings each of them to the same percent of his "
                     "maximum health: A (full) took " + std::to_string(aHit) + " for a wanted " + std::to_string(wantA) + ", B (a fifth) gained " + std::to_string(bHeal) +
-                    " for a wanted " + std::to_string(wantB) + " (3 percent of the maximum allowed for the regeneration of the second), they stood at " +
+                    " for a wanted " + std::to_string(wantB) + " (0.1 percent of the maximum and 2 points allowed), they stood at " +
                     std::to_string(std::llround(aPct)) + " / " + std::to_string(std::llround(bPct)) + " / " + std::to_string(std::llround(sPct)) +
                     " percent, the friend 30 yards away was left alone and the totem is gone after 6 s; the master has no body for the pulse";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";

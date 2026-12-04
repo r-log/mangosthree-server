@@ -85,8 +85,8 @@ namespace Harness
          *
          * `cost`: `cost=<the mana the cast took>,refund=<the energize's amount>`. OK when the four totems stand, the mana taken is
          * the sum of the four costs (each the client's rule, to 1: the engine truncates the percent of the base mana) and the refund
-         * is the sum of a quarter of each cost, each truncated (the text: "25% of the mana required to cast each totem"), which is
-         * the sum divided by four to within 3 points. The master drops the four for nothing and gives back nothing: BUG at
+         * is the sum of a quarter of each cost (the text: "25% of the mana required to cast each totem"), each within a point of
+         * cost x 25 / 100 whether the engine truncates or rounds, so the sum is within a point for each of the four. The master drops the four for nothing and gives back nothing: BUG at
          * `cost=0,refund=0`.
          */
         class ShamanCallOfTheElementsCost : public RestorationProofScenario
@@ -200,15 +200,19 @@ namespace Harness
                 int64 const sum = Kept(st, 0, "sum");
                 int64 const fall = Kept(st, 0, "fall");
                 int64 const refund = Amount(EnergizeAmounts(1, kEnergize));
-                int64 wantRefund = 0;
                 bool rulesHold = true;
+                bool shares = true;
+                int64 wantRefund = 0;
                 for (uint32 i = 0; i < 4; ++i)
                 {
                     int64 const engine = Kept(st, 0, ("engine" + U(i)).c_str());
                     rulesHold = rulesHold && engine > 0 && std::llabs(engine - Kept(st, 0, ("rule" + U(i)).c_str())) <= 1;
                     wantRefund += engine * kRecallPercent / 100;
                 }
-                bool const ok = Kept(st, 0, "standing") == 4 && rulesHold && sum > 0 && fall == sum && refund == wantRefund && std::llabs(refund - sum / 4) <= 3 &&
+                // each totem's share is a quarter of its cost to a point whatever the rounding (down or to nearest), so the refund is
+                // the sum of the quarters to a point for each of the four
+                shares = std::llabs(refund * 4 - sum) <= 4 * 4 + 3;
+                bool const ok = Kept(st, 0, "standing") == 4 && rulesHold && sum > 0 && fall == sum && refund >= 0 && shares && std::llabs(refund - wantRefund) <= 4 &&
                                 Kept(st, 1, "left") == 0;
                 std::string const value = "cost=" + std::to_string(fall) + ",refund=" + std::to_string(refund < 0 ? 0 : refund);
                 std::string const detail =
