@@ -227,7 +227,9 @@ namespace Spells
     /// Divine Hymn's heal (64844, coefficient 0.429 in the client's data) and Lightwell's Renew (7001), whose
     /// DefenseType is 0 while Grace's class mask names both and Holy Word: Serenity's names 64844, and Unleash Life's
     /// heal (73685, coefficient 0.201 in the client's data, DefenseType 0 while Resurgence's text names its crits and
-    /// Nature's Blessing's mask names it) alone; every other heal of damage class none does none of these.
+    /// Nature's Blessing's mask names it) and Cleansing Waters' two heals (86958 and 86961, coefficients 0.282 and 0.141
+    /// in the client's data, a crit named by Ancestral Healing's mask) alone; every other heal of damage class none
+    /// does none of these.
     bool HealActsAsSpellHeal(uint32 spellId);
 
     /// The damage class the heal rules take a spell of `spellId` whose client damage class is `damageClass` as:

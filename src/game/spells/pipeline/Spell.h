@@ -575,6 +575,8 @@ class Spell
         WorldObject* GetCastingObject() const;
 
         uint32 GetPowerCost() const { return m_powerCost; }
+        /// The stacks this cast's dispel effects removed from its targets, summed; 0 before any and for a cast that dispels nothing.
+        uint32 GetDispelledStacks() const { return m_dispelledStacks; }
         uint32 GetUsedHolyPower() const { return m_usedHolyPower; }
 
         void UpdatePointers();                              // must be used at call Spell code after time delay (non triggered spell cast/update spell call/etc)
@@ -627,6 +629,7 @@ class Spell
         SpellSchoolMask m_spellSchoolMask;                  // Spell school (can be overwrite for some spells (wand shoot for example)
         WeaponAttackType m_attackType;                      // For weapon based attack
         uint32 m_powerCost;                                 // Calculated spell cost     initialized only in Spell::prepare
+        uint32 m_dispelledStacks;                           // the stacks the cast's dispel effects removed, summed (Spell::EffectDispel)
         uint32 m_castItemEntry;                             // the entry of the item the cast started from; 0 for none
         uint32 m_usedHolyPower;
         int32 m_casttime;                                   // Calculated spell cast time initialized only in Spell::prepare

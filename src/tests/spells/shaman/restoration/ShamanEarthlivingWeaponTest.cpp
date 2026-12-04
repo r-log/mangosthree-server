@@ -24,8 +24,9 @@
  */
 
 /// Tests of spells/classes/shaman/restoration/EarthlivingWeapon.cpp: the one row it registers, in the game's table too,
-/// which heal keeps which share of the proc (each heal named), the roll of a part, and what the row answers for each
-/// heal and for an event with no spell. Scenario 1643 counts the procs of his heals and of a totem's in play.
+/// which heal keeps which share of the proc (each heal named), the chance the row rolls (20 percent, Blessing of the
+/// Eternals' bonus and the share), the threshold the bonus reads, and what the row answers for each heal and for an
+/// event with no spell. Scenarios 1643 and 1735 count the procs of his heals and of a totem's in play.
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/restoration/EarthlivingWeapon.h"
@@ -40,16 +41,16 @@ using namespace ShamanTests;
 
 namespace
 {
-    /// The heals the row keeps in full: Healing Wave, Healing Surge, Greater Healing Wave and Riptide.
-    uint32 const FULL_HEALS[] = { 331, 8004, 77472, 61295 };
+    /// The heals the row keeps in full: Healing Wave, Healing Surge, Greater Healing Wave, Riptide and Unleash Life.
+    uint32 const FULL_HEALS[] = { 331, 8004, 77472, 61295, 73685 };
 
     /// The heals that keep a quarter of the proc: Chain Heal and Healing Rain.
     uint32 const QUARTER_HEALS[] = { 1064, 73921 };
 
     /// The heals that never proc it: Ancestral Awakening's (52752), the two ranks of Cleansing Waters (86958, 86961),
-    /// Earthliving's own (51945), Healing Stream Totem's (52042), Earth Shield's (379), Spirit Link's (98021), Unleash
-    /// Life's (73685) and a spell that is no heal at all (133, Fireball).
-    uint32 const NEVER_HEALS[] = { 52752, 86958, 86961, 51945, 52042, 379, 98021, 73685, 133 };
+    /// Earthliving's own (51945), Healing Stream Totem's (52042), Earth Shield's (379), Spirit Link's (98021) and a
+    /// spell that is no heal at all (133, Fireball).
+    uint32 const NEVER_HEALS[] = { 52752, 86958, 86961, 51945, 52042, 379, 98021, 133 };
 }
 
 TEST(ShamanEarthlivingWeapon_TheFileHoldsItsOneRowInTheGame)
@@ -84,38 +85,80 @@ TEST(ShamanEarthlivingWeapon_EachHealKeepsItsShareOfTheProc)
     CHECK_EQ(Shaman::EarthlivingShare(0), uint32(0));
 }
 
-TEST(ShamanEarthlivingWeapon_APartOfTheProcStaysAsOftenAsItsPercent)
+TEST(ShamanEarthlivingWeapon_TheChanceIsTwentyPlusTheBlessingTimesTheShare)
 {
-    // A roll that passes when the chance is above its draw, as roll_chance_i does, over each draw of 0 to 99: a quarter
-    // stays at 25 draws; a full heal never rolls and a heal with no share never stays.
-    for (uint32 spellId : QUARTER_HEALS)
-    {
-        int32 kept = 0;
-        int32 asked = 0;
-        for (int32 draw = 0; draw < 100; ++draw)
-        {
-            if (Shaman::EarthlivingKeeps(spellId, [draw, &asked](int32 percent) { asked = percent; return percent > draw; }))
-            {
-                ++kept;
-            }
-        }
-        CHECK_EQ(kept, int32(25));
-        CHECK_EQ(asked, int32(25));
-    }
-    int32 rolls = 0;
-    auto never = [&rolls](int32) { ++rolls; return false; };
-    for (uint32 spellId : FULL_HEALS)
-    {
-        CHECK(Shaman::EarthlivingKeeps(spellId, never));
-    }
-    for (uint32 spellId : NEVER_HEALS)
-    {
-        CHECK(!Shaman::EarthlivingKeeps(spellId, [&rolls](int32) { ++rolls; return true; }));
-    }
-    CHECK_EQ(rolls, int32(0));
+    // 20 percent alone, with rank 1 of the Blessing (40) and with rank 2 (80): a full heal rolls 20 / 60 / 100 and a
+    // quarter of it 5 / 15 / 25
+    CHECK_EQ(Shaman::EarthlivingChance(Shaman::EARTHLIVING_CHANCE, 0, 100), 20.0f);
+    CHECK_EQ(Shaman::EarthlivingChance(Shaman::EARTHLIVING_CHANCE, 40, 100), 60.0f);
+    CHECK_EQ(Shaman::EarthlivingChance(Shaman::EARTHLIVING_CHANCE, 80, 100), 100.0f);
+    CHECK_EQ(Shaman::EarthlivingChance(Shaman::EARTHLIVING_CHANCE, 0, 25), 5.0f);
+    CHECK_EQ(Shaman::EarthlivingChance(Shaman::EARTHLIVING_CHANCE, 40, 25), 15.0f);
+    CHECK_EQ(Shaman::EarthlivingChance(Shaman::EARTHLIVING_CHANCE, 80, 25), 25.0f);
+    // No share, no chance; a sum below 0 is 0
+    CHECK_EQ(Shaman::EarthlivingChance(Shaman::EARTHLIVING_CHANCE, 80, 0), 0.0f);
+    CHECK_EQ(Shaman::EarthlivingChance(20.0f, -50, 100), 0.0f);
+    CHECK_EQ(Shaman::EARTHLIVING_CHANCE, 20.0f);
 }
 
-TEST(ShamanEarthlivingWeapon_TheRowDropsEveryHealButHisDirectOnes)
+TEST(ShamanEarthlivingWeapon_TheRollIsAskedTheChanceAndOnlyWhereAShareIsAbove0)
+{
+    // The roll is handed the chance in percent: a full heal 20, a quarter 5; with the Blessing's 80 they are 100 and 25
+    float asked = -1.0f;
+    int32 rolls = 0;
+    auto record = [&asked, &rolls](float percent) { asked = percent; ++rolls; return true; };
+    for (uint32 spellId : FULL_HEALS)
+    {
+        CHECK(Shaman::EarthlivingKeeps(spellId, 0, record));
+        CHECK_EQ(asked, 20.0f);
+        CHECK(Shaman::EarthlivingKeeps(spellId, 80, record));
+        CHECK_EQ(asked, 100.0f);
+    }
+    for (uint32 spellId : QUARTER_HEALS)
+    {
+        CHECK(Shaman::EarthlivingKeeps(spellId, 0, record));
+        CHECK_EQ(asked, 5.0f);
+        CHECK(Shaman::EarthlivingKeeps(spellId, 80, record));
+        CHECK_EQ(asked, 25.0f);
+    }
+    int32 const rolled = rolls;
+    CHECK_EQ(rolled, int32(2 * (sizeof(FULL_HEALS) / sizeof(FULL_HEALS[0]) + sizeof(QUARTER_HEALS) / sizeof(QUARTER_HEALS[0]))));
+
+    // A heal that keeps no share asks no roll and never stays, whatever the roll says
+    for (uint32 spellId : NEVER_HEALS)
+    {
+        CHECK(!Shaman::EarthlivingKeeps(spellId, 80, record));
+    }
+    CHECK_EQ(rolls, rolled);
+
+    // A roll that says no is the answer, and a draw of 0 to 99 below the chance passes as often as the percent: 20 of 100
+    int32 kept = 0;
+    for (int32 draw = 0; draw < 100; ++draw)
+    {
+        if (Shaman::EarthlivingKeeps(331, 0, [draw](float percent) { return percent > float(draw); }))
+        {
+            ++kept;
+        }
+    }
+    CHECK_EQ(kept, int32(20));
+    CHECK(!Shaman::EarthlivingKeeps(331, 80, [](float) { return false; }));
+}
+
+TEST(ShamanEarthlivingWeapon_TheBlessingReadsTheHealthTheHealMeetsAtUnder35Percent)
+{
+    // Under 35 percent of the largest health, strictly: 3499 of 10000 is, 3500 is not
+    CHECK(Shaman::BelowEternalsThreshold(0, 10000));
+    CHECK(Shaman::BelowEternalsThreshold(3499, 10000));
+    CHECK(!Shaman::BelowEternalsThreshold(3500, 10000));
+    CHECK(!Shaman::BelowEternalsThreshold(10000, 10000));
+    // A unit with no largest health is under nothing
+    CHECK(!Shaman::BelowEternalsThreshold(0, 0));
+    // No overflow at the top of the range
+    CHECK(!Shaman::BelowEternalsThreshold(4000000000u, 4000000000u));
+    CHECK(Shaman::BelowEternalsThreshold(1000000000u, 4000000000u));
+}
+
+TEST(ShamanEarthlivingWeapon_TheRowDropsEveryHealThatKeepsNoShareAndRollsTheRest)
 {
     SpellHandlerRegistry registry;
     Shaman::RegisterEarthlivingWeapon(registry);
@@ -129,15 +172,8 @@ TEST(ShamanEarthlivingWeapon_TheRowDropsEveryHealButHisDirectOnes)
     SpellEntry const& passive = SpellRow(passiveStorage, EARTHLIVING_WEAPON_PASSIVE);
     SpellRowStorage healStorage;
 
-    // A heal that keeps the whole proc goes on to the aura's other checks (Continue); one that keeps none is dropped
-    // (Return, false); the heal's flags are the aura's own (a successful positive spell).
-    for (uint32 spellId : FULL_HEALS)
-    {
-        SpellEntry const& heal = SpellRow(healStorage, spellId);
-        CheckProcContext ctx(owner, &healed, passive, AuraHandle(holder), &heal, PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL,
-                             PROC_EX_NORMAL_HIT, 9000);
-        CHECK(registry.Dispatch<CheckProcHook>(EARTHLIVING_WEAPON_PASSIVE, ctx).IsContinue());
-    }
+    // A heal that keeps no share is dropped (Return, false) whatever the roll is; the heal's flags are the aura's own
+    // (a successful positive spell).
     for (uint32 spellId : NEVER_HEALS)
     {
         SpellEntry const& heal = SpellRow(healStorage, spellId);
@@ -155,28 +191,41 @@ TEST(ShamanEarthlivingWeapon_TheRowDropsEveryHealButHisDirectOnes)
     CHECK(noSpell.IsReturn());
     CHECK(!noSpell.GetValue());
 
-    // A heal that keeps a quarter is sometimes kept and sometimes dropped, and never kept as a Return(true): over a few
-    // hundred events both happen (a miss of either is a chance of 0.75 to the 400th or 0.25 to the 400th).
-    SpellEntry const& chain = SpellRow(healStorage, 1064);
-    int32 kept = 0;
-    int32 dropped = 0;
-    for (int32 i = 0; i < 400; ++i)
+    // A heal that keeps a share rolls: it is sometimes kept and sometimes dropped, and never kept as a Return(true). The
+    // victim holds no health here, so no Blessing bonus applies: a full heal rolls 20 percent and Chain Heal 5, and over
+    // 1200 events each of both happens (a miss of either is a chance of 0.95 to the 1200th, or 0.8 to the 1200th).
+    for (uint32 spellId : { 331u, 73685u, 1064u })
     {
-        CheckProcContext ctx(owner, &healed, passive, AuraHandle(holder), &chain, PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL,
-                             PROC_EX_NORMAL_HIT, 9000);
-        SpellHandlerOutcome<bool> outcome = registry.Dispatch<CheckProcHook>(EARTHLIVING_WEAPON_PASSIVE, ctx);
-        if (outcome.IsContinue())
+        SpellEntry const& heal = SpellRow(healStorage, spellId);
+        int32 kept = 0;
+        int32 dropped = 0;
+        for (int32 i = 0; i < 1200; ++i)
         {
-            ++kept;
+            CheckProcContext ctx(owner, &healed, passive, AuraHandle(holder), &heal, PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL,
+                                 PROC_EX_NORMAL_HIT, 9000);
+            SpellHandlerOutcome<bool> outcome = registry.Dispatch<CheckProcHook>(EARTHLIVING_WEAPON_PASSIVE, ctx);
+            if (outcome.IsContinue())
+            {
+                ++kept;
+            }
+            else
+            {
+                CHECK(outcome.IsReturn());
+                CHECK(!outcome.GetValue());
+                ++dropped;
+            }
+        }
+        CHECK(kept > 0);
+        CHECK(dropped > 0);
+        CHECK_EQ(kept + dropped, int32(1200));
+        // 20 percent of 1200 is 240, 5 percent is 60: the full heals keep many more than the quarter (a wide margin)
+        if (spellId != 1064)
+        {
+            CHECK(kept > 100);
         }
         else
         {
-            CHECK(outcome.IsReturn());
-            CHECK(!outcome.GetValue());
-            ++dropped;
+            CHECK(kept < 200);
         }
     }
-    CHECK(kept > 0);
-    CHECK(dropped > 0);
-    CHECK_EQ(kept + dropped, int32(400));
 }

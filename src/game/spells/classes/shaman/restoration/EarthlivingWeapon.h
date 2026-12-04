@@ -38,28 +38,48 @@
  * target"; patch 4.0.3a gave a single hop of Chain Heal a quarter of the chance, and the Healing Rain's ticks a greatly
  * reduced one (taken as the same quarter); the heals of Ancestral Awakening and Cleansing Waters never proc it, and
  * neither do the Earthliving heal itself (51945) and a totem's heals. Which other heals roll the full chance is not
- * settled by any source: Healing Wave, Healing Surge, Greater Healing Wave and Riptide's direct heal do here.
+ * settled by any source: Healing Wave, Healing Surge, Greater Healing Wave, Riptide's direct heal and Unleash Life's
+ * heal do here. Earthliving keeps no internal cooldown, and a heal over time's tick never reaches the row (the aura's
+ * proc flags name no periodic event).
+ *
+ * The chance is the row's: the database holds the aura's own chance at 100 (the engine's roll always passes), and the
+ * row rolls (20 + the Blessing of the Eternals' bonus) x the heal's share / 100 percent, only where the share is above
+ * 0. Blessing of the Eternals (51554, 51555) adds 40 or 80 to the 20 when the healed unit stands below 35 percent of its
+ * health: the proc of a heal runs before the heal is dealt (Spell::DoSpellHitOnUnit calls ProcDamageAndSpell, then
+ * DealHeal), so the victim's health at the row is the health the heal met.
  */
 
 namespace Shaman
 {
+    /// The chance of the proc in percent before any bonus: "each heal has a 20% chance to trigger the Earthliving
+    /// effect" (51730's text).
+    float const EARTHLIVING_CHANCE = 20.0f;
+
     /// Registers Earthliving Weapon's check-proc row on `registry`; answers 1, the rows registered.
     uint32 RegisterEarthlivingWeapon(SpellHandlerRegistry& registry);
 
     /// The percent of the proc's own chance that a heal of the spell `healSpellId` keeps: 100 for Healing Wave (331),
-    /// Healing Surge (8004), Greater Healing Wave (77472) and Riptide (61295); 25 for Chain Heal (1064) and Healing
-    /// Rain (73921); 0 for every other spell.
+    /// Healing Surge (8004), Greater Healing Wave (77472), Riptide (61295) and Unleash Life (73685); 25 for Chain Heal
+    /// (1064) and Healing Rain (73921); 0 for every other spell.
     uint32 EarthlivingShare(uint32 healSpellId);
 
-    /// Whether the proc of a heal of the spell `healSpellId` stays: a heal that keeps no share is dropped, one that
-    /// keeps all of it stays, and one that keeps a part of it stays when `roll` (a chance in percent, as roll_chance_i
-    /// takes it) passes that part; the aura's own chance (20 percent) is rolled before the row, as for every heal, so a
-    /// part of 25 gives one heal in twenty.
+    /// The chance in percent of the proc for a heal that keeps `share` percent of it: (`baseChance` + `eternals`) x
+    /// `share` / 100, with `eternals` the Blessing of the Eternals' bonus (0 when none applies); 0 for a negative sum.
+    float EarthlivingChance(float baseChance, int32 eternals, uint32 share);
+
+    /// Whether the health `health` of a unit of the largest health `maxHealth` is below 35 percent (Blessing of the
+    /// Eternals' threshold, the talent's text): the health under 35 percent of the largest, and false for a largest of
+    /// 0.
+    bool BelowEternalsThreshold(uint32 health, uint32 maxHealth);
+
+    /// Whether the proc of a heal of the spell `healSpellId` stays, for a shaman whose Blessing of the Eternals gives
+    /// `eternals` percent here: a heal that keeps no share is dropped without a roll; any other rolls
+    /// `roll(EarthlivingChance(20, eternals, share))`, `roll` taking a chance in percent as roll_chance_f does.
     template <typename Roll>
-    bool EarthlivingKeeps(uint32 healSpellId, Roll roll)
+    bool EarthlivingKeeps(uint32 healSpellId, int32 eternals, Roll roll)
     {
         uint32 const share = EarthlivingShare(healSpellId);
-        return share == 100 || (share != 0 && roll(int32(share)));
+        return share != 0 && roll(EarthlivingChance(EARTHLIVING_CHANCE, eternals, share));
     }
 }
 

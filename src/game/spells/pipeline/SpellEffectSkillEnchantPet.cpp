@@ -220,6 +220,7 @@ void Spell::EffectDispel(SpellEffectEntry const* effect)
             {
                 SpellAuraHolder* dispelledHolder = j->first;
                 dispelled.push_back(dispelledHolder->GetId());
+                m_dispelledStacks += j->second;
                 unitTarget->RemoveAuraHolderDueToSpellByDispel(dispelledHolder->GetId(), j->second, dispelledHolder->GetCasterGuid(), m_caster);
             }
             sSpellEffectNotices.DispelLog(*this, *unitTarget, dispelled);

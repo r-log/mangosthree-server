@@ -894,6 +894,10 @@ struct AfterCastContext
     /// caster's modifiers, and 0 for a triggered cast and for a context built outside a cast. Its body sits in
     /// SpellScriptHooks.cpp.
     uint32 PowerCost() const;
+    /// The stacks the finished cast's dispel effects removed from their targets, summed over every effect and target
+    /// (a dispel that failed its roll removes none); 0 for a cast that dispelled nothing and for a context built
+    /// outside a cast. Its body sits in SpellScriptHooks.cpp.
+    uint32 Dispelled() const;
 
     Unit& caster;                                   ///< the caster
     SpellEntry const& spell;                        ///< the spell cast
