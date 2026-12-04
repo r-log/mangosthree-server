@@ -146,8 +146,6 @@ uint32 GetBlessedRecoveryProcSpell(uint32 rankSpellId);
 /// The hidden Arcane Potency aura that carries a buff's crit to Arcane Missiles' missiles and Blizzard's ticks:
 /// 33421 for 57529, 33713 for 57531; 0 for any other spell.
 uint32 GetArcanePotencyHiddenAura(uint32 buffSpellId);
-/// The damage spell of a Lightning Shield rank; 0 for any other spell.
-uint32 GetLightningShieldDamageSpell(uint32 rankSpellId);
 /// The off-hand strike Threat of Thassarian adds to a death knight strike; 0 for any other spell.
 uint32 GetThreatOfThassarianOffHandSpell(uint32 strikeSpellId);
 /// The Holy Shock a Holy Shock heal comes from; 0 for any other spell.

@@ -696,7 +696,6 @@ TEST(SpellTables_TheProcRankTablesAnswerTheirSwitchesLiveRowsAndNoOthers)
     CHECK_EQ(GetBlessedRecoveryProcSpell(27811), uint32(27813));
     CHECK_EQ(GetBlessedRecoveryProcSpell(27815), uint32(27817));
     CHECK_EQ(GetBlessedRecoveryProcSpell(27816), uint32(27818));
-    CHECK_EQ(GetLightningShieldDamageSpell(324), uint32(26364));
     CHECK_EQ(GetThreatOfThassarianOffHandSpell(49020), uint32(66198));
     CHECK_EQ(GetThreatOfThassarianOffHandSpell(49143), uint32(66196));
     CHECK_EQ(GetThreatOfThassarianOffHandSpell(45462), uint32(66216));
@@ -711,8 +710,6 @@ TEST(SpellTables_TheProcRankTablesAnswerTheirSwitchesLiveRowsAndNoOthers)
     CHECK(IsBlazingSpeedRank(31642));
 
     // Ranks that are not 4.3.4 spells answer nothing, and neither does an id no switch held.
-    CHECK_EQ(GetLightningShieldDamageSpell(325), uint32(0));
-    CHECK_EQ(GetLightningShieldDamageSpell(49281), uint32(0));
     CHECK_EQ(GetThreatOfThassarianOffHandSpell(51423), uint32(0));
     CHECK_EQ(GetHolyShockOfHeal(25913), uint32(0));
 

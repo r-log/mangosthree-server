@@ -738,11 +738,11 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME class_logic
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/class_logic.py
             --root ${CMAKE_SOURCE_DIR} --check
-            --gate legacy_sites=70 --gate legacy_rows=1172 --gate family_mentions=219
-            --gate icon_compares=150 --gate mask_literals=194 --gate family_switches=31
+            --gate legacy_sites=70 --gate legacy_rows=1172 --gate family_mentions=215
+            --gate icon_compares=149 --gate mask_literals=190 --gate family_switches=31
             --gate arms_mage=0 --gate arms_warrior=16 --gate arms_warlock=0 --gate arms_priest=0
             --gate arms_druid=22 --gate arms_rogue=18 --gate arms_hunter=20 --gate arms_paladin=20
-            --gate arms_shaman=7 --gate arms_deathknight=14)
+            --gate arms_shaman=5 --gate arms_deathknight=14)
 else()
     message(STATUS "Python3 interpreter not found: the downcast counter tests are skipped")
 endif()
