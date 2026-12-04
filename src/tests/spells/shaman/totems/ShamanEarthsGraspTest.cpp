@@ -47,7 +47,7 @@ namespace
 TEST(ShamanEarthsGrasp_TheRootHoldsACheckCastRowInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Shaman::RegisterEarthbindTotem(registry), uint32(2));
+    CHECK_EQ(Shaman::RegisterEarthbindTotem(registry), uint32(3));
     CHECK_EQ(registry.CountAt(CheckCastHook::Key), std::size_t(1));
     CHECK(registry.Find<CheckCastHook>(EARTHS_GRASP_ROOT) != NULL);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
