@@ -48,8 +48,9 @@ namespace
     }
 
     /// 3606: a bolt that landed on a living target sets it aflame at the chance of the rank the totem's owner holds;
-    /// the owner, not the totem, casts the DoT, and the holder keeps the latest bolt's fifth. A totem with no owner, an
-    /// owner with no rank and a heal do nothing, and roll nothing.
+    /// the owner, not the totem, casts the DoT, and the holder keeps the latest bolt's fifth (of the bolt's damage
+    /// before absorbs and resists, which the tick meets again). A totem with no owner, an owner with no rank and a heal
+    /// do nothing, and roll nothing.
     SpellHandlerOutcome<void> SearingBoltHit(AfterHitContext& ctx)
     {
         Unit* owner = ctx.caster.GetOwner();
@@ -70,7 +71,7 @@ namespace
         ctx.CastTriggeredAsOwn(*owner, ctx.target, SEARING_FLAMES_DOT);
         if (SpellAuraHolder* holder = ctx.target.GetSpellAuraHolder(SEARING_FLAMES_DOT, owner->GetObjectGuid()))
         {
-            AuraHandle(*holder).ScriptWord(EFFECT_INDEX_0) = Shaman::SearingFlamesWord(ctx.amount);
+            AuraHandle(*holder).ScriptWord(EFFECT_INDEX_0) = Shaman::SearingFlamesWord(ctx.amount + ctx.absorbed + ctx.resisted);
         }
         return SpellHandlerOutcome<void>::Continue();
     }

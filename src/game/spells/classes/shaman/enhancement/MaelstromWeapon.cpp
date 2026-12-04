@@ -55,8 +55,3 @@ bool Shaman::MaelstromAdmits(uint32 procSpell)
 {
     return procSpell != STORMSTRIKE;
 }
-
-bool Shaman::MaelstromKeepsSwing(bool holdsAffectedAura)
-{
-    return holdsAffectedAura;
-}

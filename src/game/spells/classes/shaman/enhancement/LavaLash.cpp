@@ -26,6 +26,7 @@
 #include "spells/classes/shaman/enhancement/LavaLash.h"
 #include "spells/classes/shaman/enhancement/StaticShock.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/SpellScriptQueries.h"
 #include "entities/Unit.h"
 #include "entities/Item.h"
 #include "DBCStores.h"
@@ -90,15 +91,6 @@ namespace
         return holder ? AuraHandle(*holder).Stacks() : 0;
     }
 
-    /// Whether `unit` is under a control effect: a stun (sleep and banish are stuns too), a fear, a charm, a
-    /// confusion (polymorph), a possession or a root. The engine has no predicate for it.
-    bool UnderControl(Unit const& unit)
-    {
-        return unit.HasAuraType(SPELL_AURA_MOD_STUN) || unit.HasAuraType(SPELL_AURA_MOD_FEAR) ||
-               unit.HasAuraType(SPELL_AURA_MOD_CHARM) || unit.HasAuraType(SPELL_AURA_MOD_CONFUSE) ||
-               unit.HasAuraType(SPELL_AURA_MOD_POSSESS) || unit.HasAuraType(SPELL_AURA_MOD_ROOT);
-    }
-
     /// 60103: the cast is refused without an off-hand weapon.
     SpellHandlerOutcome<SpellCastResult> LavaLashCheck(CheckCastContext& ctx)
     {
@@ -124,8 +116,9 @@ namespace
     }
 
     /// 60103: the hit ends the caster's Searing Flames on the target; with Improved Lava Lash it spreads his Flame Shock
-    /// from the target to the four nearest enemies around it that hold none of his and are under no control. Static
-    /// Shock's roll follows.
+    /// from the target to the four nearest enemies around it that hold none of his and are under no control that damage
+    /// breaks: each copy
+    /// a Flame Shock cast that neither waits on nor starts his shock cooldowns. Static Shock's roll follows.
     SpellHandlerOutcome<void> LavaLashHit(AfterHitContext& ctx)
     {
         if (!ctx.heal)
@@ -144,7 +137,8 @@ namespace
                 for (Unit* unit : around)
                 {
                     bool const holdsHisShock = unit && unit->GetSpellAuraHolder(FLAME_SHOCK, ctx.caster.GetObjectGuid());
-                    if (unit && Shaman::SpreadTakes(holdsHisShock, UnderControl(*unit), unit == &ctx.target))
+                    bool const controlled = unit && Spells::HeldByControlDamageMayBreak(*unit);
+                    if (unit && Shaman::SpreadTakes(holdsHisShock, controlled, unit == &ctx.target))
                     {
                         ranked.push_back(std::make_pair(ctx.target.Where().DistanceTo(unit->Where()), unit));
                     }
@@ -154,7 +148,7 @@ namespace
                                  { return a.first < b.first; });
                 for (std::size_t i = 0; i < ranked.size() && i < Shaman::SpreadCount(); ++i)
                 {
-                    ctx.CastTriggered(*ranked[i].second, FLAME_SHOCK);
+                    ctx.CastTriggeredKeepingCooldowns(*ranked[i].second, FLAME_SHOCK);
                 }
             }
         }

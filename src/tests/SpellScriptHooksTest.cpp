@@ -2806,6 +2806,36 @@ TEST(SpellScriptHooks_AnAfterHitContextCastsAsOwnFromACreatureAndLeavesEveryUnit
     CHECK(target.GetSpellAuraHolderMap().empty());
 }
 
+TEST(SpellScriptHooks_AnAfterHitContextCastsKeepingCooldownsFromACreatureAsItsCastDoes)
+{
+    BareCreature caster;
+    BareCreature target;
+    SpellEntry const& spell = HookSpell();
+    AfterHitContext afterHit(caster, target, spell, 1200, false, 0, 0, false);
+    caster.SetUInt32Value(UNIT_FIELD_HEALTH, 700);
+    target.SetUInt32Value(UNIT_FIELD_HEALTH, 900);
+
+    // A creature keeps no cooldown store, so the cast is CastTriggered's; of spell 0 and of an id the spell store lacks
+    // the unit's own cast returns on the store miss before it touches a map.
+    afterHit.CastTriggeredKeepingCooldowns(target, 0);
+    afterHit.CastTriggeredKeepingCooldowns(target, 94299);
+    CHECK_EQ(caster.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(700));
+    CHECK_EQ(target.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(900));
+    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(!afterHit.OnCooldown(0));
+    CHECK(!afterHit.OnCooldown(94299));
+}
+
+TEST(SpellScriptHooks_AUnitWithNoAuraIsHeldByNoControlDamageMayBreak)
+{
+    // The query reads the unit's control auras and asks Spells::BreaksOnDamage of each one's spell; a unit with none
+    // is held by no control, as it is for the narrower HeldByControlDamageBreaks.
+    BareCreature camel;
+    CHECK(!Spells::HeldByControlDamageMayBreak(camel));
+    CHECK(!Spells::HeldByControlDamageBreaks(camel));
+}
+
 TEST(SpellScriptHooks_AnAfterHitContextReadsNoCooldownAndStartsNoneForACasterThatIsNotAPlayer)
 {
     BareCreature caster;
