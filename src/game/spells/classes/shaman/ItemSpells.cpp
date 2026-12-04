@@ -35,6 +35,12 @@ namespace
     uint32 const TOTEMIC_MASTERY_SET = 38443;
     uint32 const TOTEMIC_MASTERY = 38437;
 
+    /// Stormstrike (17364), the old Skyshatter set's bonus (38432, an override-class-scripts aura on Stormstrike) and
+    /// the Agility buff it gives (38430).
+    uint32 const STORMSTRIKE = 17364;
+    uint32 const STORMSTRIKE_SET = 38432;
+    uint32 const STORMSTRIKE_SET_BUFF = 38430;
+
     /// 28820: the tick takes the aura off its holder when he holds no Lightning Shield.
     SpellHandlerOutcome<void> LightningShieldSetTick(PeriodicTickContext& ctx)
     {
@@ -59,6 +65,16 @@ namespace
         }
         return SpellHandlerOutcome<void>::Return();
     }
+
+    /// 17364: a Stormstrike cast gives its caster the set's Agility buff while he holds the set bonus.
+    SpellHandlerOutcome<void> StormstrikeSetBuff(AfterCastContext& ctx)
+    {
+        if (Shaman::StormstrikeSetBuffs(ctx.caster.HasAura(STORMSTRIKE_SET)))
+        {
+            ctx.CastTriggered(ctx.caster, STORMSTRIKE_SET_BUFF);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Shaman::RegisterItemSpells(SpellHandlerRegistry& registry)
@@ -66,6 +82,7 @@ uint32 Shaman::RegisterItemSpells(SpellHandlerRegistry& registry)
     uint32 rows = 0;
     rows += RegisterScript<PeriodicTickHook>(registry, LIGHTNING_SHIELD_SET, &LightningShieldSetTick) ? 1 : 0;
     rows += RegisterScript<PeriodicTickHook>(registry, TOTEMIC_MASTERY_SET, &TotemicMasterySetTick) ? 1 : 0;
+    rows += RegisterScript<AfterCastHook>(registry, STORMSTRIKE, &StormstrikeSetBuff) ? 1 : 0;
     return rows;
 }
 
@@ -77,4 +94,9 @@ bool Shaman::LightningShieldSetKeeps(bool holdsLightningShield)
 bool Shaman::TotemicMasteryCasts(bool allTotemSlotsUsed)
 {
     return allTotemSlotsUsed;
+}
+
+bool Shaman::StormstrikeSetBuffs(bool holdsSetBonus)
+{
+    return holdsSetBonus;
 }

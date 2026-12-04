@@ -1463,6 +1463,14 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
         }
     }
 
+    // the rows of the spell's own done-damage key: a melee-class spell reaches them here as a magic spell reaches them in
+    // SpellDamageBonusDone
+    if (spellProto)
+    {
+        DamageDoneContext damageDoneCtx(*this, *pVictim, *spellProto, damagetype, DonePercent);
+        SpellHandlerRegistry::Game().Dispatch<DamageDoneHook>(spellProto->ID, damageDoneCtx);
+    }
+
     // special dummys/class scripts and other effects
     // =============================================
     Unit* owner = GetOwner();

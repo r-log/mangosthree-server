@@ -408,11 +408,6 @@ namespace
         { 27816, 27818 },
     };
 
-    constexpr SpellAnswer LIGHTNING_SHIELD_DAMAGE[] =
-    {
-        { 324, 26364 },
-    };
-
     constexpr SpellAnswer THREAT_OF_THASSARIAN[] =
     {
         { 45462, 66216 },   // Plague Strike
@@ -711,7 +706,6 @@ namespace
     static_assert(SortedBySpellId(SECOND_WIND), "Second Wind rows are sorted, each once");
     static_assert(SortedBySpellId(RAPID_RECUPERATION), "Rapid Recuperation rows are sorted, each once");
     static_assert(SortedBySpellId(BLESSED_RECOVERY), "Blessed Recovery rows are sorted, each once");
-    static_assert(SortedBySpellId(LIGHTNING_SHIELD_DAMAGE), "Lightning Shield rows are sorted, each once");
     static_assert(SortedBySpellId(THREAT_OF_THASSARIAN), "Threat of Thassarian rows are sorted, each once");
     static_assert(SortedBySpellId(HOLY_SHOCK_OF_HEAL), "Holy Shock rows are sorted, each once");
     static_assert(SortedBySpellId(DEEP_WOUNDS_WEAPON_PERCENT), "Deep Wounds rows are sorted, each once");
@@ -902,11 +896,6 @@ uint32 GetRapidRecuperationProcSpell(uint32 rankSpellId)
 uint32 GetBlessedRecoveryProcSpell(uint32 rankSpellId)
 {
     return AnswerOf(BLESSED_RECOVERY, rankSpellId);
-}
-
-uint32 GetLightningShieldDamageSpell(uint32 rankSpellId)
-{
-    return AnswerOf(LIGHTNING_SHIELD_DAMAGE, rankSpellId);
 }
 
 uint32 GetThreatOfThassarianOffHandSpell(uint32 strikeSpellId)

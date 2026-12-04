@@ -1185,32 +1185,6 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
                 }
                 return SPELL_AURA_PROC_FAILED;
             }
-            // Static Shock
-            if (dummySpell->SpellIconID == 3059)
-            {
-                // lookup Lightning Shield
-                AuraList const& vs = GetAurasByType(SPELL_AURA_PROC_TRIGGER_SPELL);
-                for (AuraList::const_iterator itr = vs.begin(); itr != vs.end(); ++itr)
-                {
-                    SpellClassOptionsEntry const* itrClassOptions = (*itr)->GetSpellProto()->GetSpellClassOptions();
-                    if (itrClassOptions && itrClassOptions->SpellClassSet == SPELLFAMILY_SHAMAN &&
-                        (itrClassOptions->SpellClassMask & UI64LIT(0x0000000000000400)))
-                    {
-                        uint32 spell = GetLightningShieldDamageSpell((*itr)->GetId());
-                        if (!spell)
-                        {
-                            return SPELL_AURA_PROC_FAILED;
-                        }
-                        CastSpell(target, spell, true, castItem, triggeredByAura);
-                        if ((*itr)->GetHolder()->DropAuraCharge())
-                        {
-                            RemoveAuraHolderFromStack((*itr)->GetId());
-                        }
-                        return SPELL_AURA_PROC_OK;
-                    }
-                }
-                return SPELL_AURA_PROC_FAILED;
-            }
             // Frozen Power
             if (dummySpell->SpellIconID == 3780)
             {

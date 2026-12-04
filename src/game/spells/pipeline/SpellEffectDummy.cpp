@@ -341,35 +341,6 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
             }
             break;
         }
-        case SPELLFAMILY_SHAMAN:
-        {
-            // Lava Lash
-            if (m_spellInfo->IsFitToFamilyMask(UI64LIT(0x0000000000000000), 0x00000004))
-            {
-                Player* casterPlayer = m_caster->ToPlayer();
-                if (!casterPlayer)
-                {
-                    return;
-                }
-                Item* item = casterPlayer->GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
-                if (item)
-                {
-                    // Damage is increased if your off-hand weapon is enchanted with Flametongue.
-                    Unit::AuraList const& auraDummy = m_caster->GetAurasByType(SPELL_AURA_DUMMY);
-                    for (Unit::AuraList::const_iterator itr = auraDummy.begin(); itr != auraDummy.end(); ++itr)
-                    {
-                        if ((*itr)->GetSpellProto()->IsFitToFamily(SPELLFAMILY_SHAMAN, UI64LIT(0x0000000000200000)) &&
-                            (*itr)->GetCastItemGuid() == item->GetObjectGuid())
-                        {
-                            m_damage += m_damage * damage / 100;
-                            return;
-                        }
-                    }
-                }
-                return;
-            }
-            break;
-        }
         case SPELLFAMILY_DEATHKNIGHT:
         {
             SpellClassOptionsEntry const* dkClassOptions = m_spellInfo->GetSpellClassOptions();
