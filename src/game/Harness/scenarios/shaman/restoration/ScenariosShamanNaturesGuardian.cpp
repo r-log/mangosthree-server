@@ -77,15 +77,17 @@ namespace Harness
          *     amount) are read in the act;
          *  2. the same again, 3 s later, at the floor of his new maximum (31616 raised it): the second landed hit is
          *     inside the 30 s cooldown (time(NULL), on which the 3 s are nothing), and the holder of 31616 must not be
-         *     refreshed (its remaining time, read at the end of each step, is not larger than the first's) nor its amount
-         *     changed.
+         *     refreshed (its remaining time, read at the end of each step, is at least 1.5 s shorter than the first's, a
+         *     step being 3 s) nor its amount changed, and the Camel's threat on him, read before and after that hit, must
+         *     not be cut again.
          *
-         * `naturesGuardian`: `guardian=<31616 held>/<its amount>,threat=<the cut>,second=<1 when the second hit renewed it>`.
-         * OK at `guardian=1/15pct,threat=-10pct,second=0`: the holder's amount is the rank's 15 percent of his maximum
+         * `naturesGuardian`: `guardian=<31616 held>/<its amount>,threat=<the cut>,second=<1 when the second hit renewed it>,
+         * secondThreat=<the second hit's cut>`.
+         * OK at `guardian=1/15pct,threat=-10pct,second=0,secondThreat=0pct`: the holder's amount is the rank's 15 percent of his maximum
          * before the hit (written `15pct` when it is, else `<amount>pts`), the Camel's threat on him after the hit is 90
-         * percent of what it was (within a fifth of a percent), and the second hit renews nothing (the second hit still
-         * cuts the threat: the cut comes before the cooldown's refusal, on both trees, and is not judged). The master's engine arm
-         * and the head's class row agree on all three: both read OK (the scenario proves the move changed nothing).
+         * percent of what it was (within a fifth of a percent), and the second hit renews nothing and cuts nothing
+         * (within the same fifth of a percent). The master's arm cuts the threat before its cooldown check, so it reads
+         * BUG at `guardian=1/15pct,threat=-10pct,second=0,secondThreat=-10pct`; the head reads OK.
          */
         class ShamanNaturesGuardian : public RestorationProofScenario
         {
@@ -187,15 +189,20 @@ namespace Harness
                 // a second proc renews the holder: more time left than at the first read, or another amount
                 bool const renewed = Kept(st, 1, "buff") != 1 || Kept(st, 1, "left") > Kept(st, 0, "left") - int64(kStepMs / 2) ||
                                      Kept(st, 1, "amountEnd") != Kept(st, 0, "amountEnd");
+                int64 const beforeTwo = Kept(st, 1, "threatBefore");
+                int64 const afterTwo = Kept(st, 1, "threatAfter");
+                bool const secondKept = beforeTwo > 0 && afterTwo >= beforeTwo - beforeTwo / 500 && afterTwo <= beforeTwo + beforeTwo / 500;
+                int64 const secondCut = beforeTwo > 0 ? int64(std::lround(double(afterTwo - beforeTwo) * 100.0 / double(beforeTwo))) : 0;
                 std::string const line = "guardian=" + std::string(held ? "1" : "0") + "/" +
                                          (amountOk ? std::to_string(percent) + "pct" : std::to_string(amount) + "pts") +
-                                         ",threat=" + std::to_string(cutPercent) + "pct,second=" + (renewed ? "1" : "0");
-                bool const ok = held && amountOk && threatOk && !renewed;
+                                         ",threat=" + std::to_string(cutPercent) + "pct,second=" + (renewed ? "1" : "0") +
+                                         ",secondThreat=" + std::to_string(secondCut) + "pct";
+                bool const ok = held && amountOk && threatOk && !renewed && secondKept;
                 std::string const detail =
                     "a hit that leaves him under " + std::to_string(Kept(st, 0, "threshold")) + " percent of his maximum raises his maximum health by " +
                     std::to_string(percent) + " percent for 10 s (" + (amountOk ? "so it did" : "it did not") + ") and cuts the Camel's threat on him by a tenth (" +
                     (threatOk ? "so it did" : "it did not") + "), once in 30 s (the second landed hit " + (renewed ? "renewed the buff" : "renewed nothing") +
-                    "); the master's arm and the class row read alike";
+                    ", and " + (secondKept ? "cut no threat" : "cut the threat again") + "); the master's arm cuts the threat inside the cooldown, the class row does not";
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

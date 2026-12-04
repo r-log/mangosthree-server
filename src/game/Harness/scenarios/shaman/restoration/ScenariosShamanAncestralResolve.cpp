@@ -69,9 +69,10 @@ namespace Harness
          * front of him in his group, a Camel 20 yards ahead. Ancestral Resolve rank 2 (77830) is put on him by call. Nine
          * short steps, each a wait whose act is one swing of the Camel at him (Unit::AttackerStateUpdate, as the base's swing
          * steps make it), read at its end:
-         *  1. his Healing Wave (331) at the friend, cast as the handler makes it (3 s at his level; each hit he takes
-         *     pushes it back), then the first swing at once; the next three swings follow 0.5 s apart and the last five
-         *     1.5 s apart: the first swings land inside the cast, the last ones after its end.
+         *  1. his Healing Wave (331) at the friend, cast as the handler makes it (3 s at his level; the engine allows two
+         *     pushbacks and caps the timer, so the cast ends about 3.8 s after it starts), then the first swing at once; the next three swings follow 0.5 s apart and the last five
+         *     1.5 s apart: the first swings land inside the cast, the last ones after its end (about five casting
+         *     hits and three or four idle ones when all land).
          * Each act reads, just before its swing, whether he casts (Unit::IsNonMeleeSpellCasted(false), the call the row
          * itself makes), so a hit is counted as a casting hit by the state it met, not by the clock; each swing's damage log
          * (SMSG_ATTACKERSTATEUPDATE, the damage after the absorb and the absorbed part beside it) is read in the step's
