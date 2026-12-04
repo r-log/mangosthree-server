@@ -30,6 +30,9 @@
 #include "Group.h"
 
 #include <algorithm>
+#include <climits>
+#include <cmath>
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <string>
@@ -714,6 +717,104 @@ namespace Harness
                     unit->SetHealth(unit->GetMaxHealth() / 2);
                 }
             }
+
+            /// His spell crit set to certain (`crit`) or to none, by taking the crit aura off him and putting it back at the
+            /// points the wanted side needs (as the Elemental stage's SetCrit does).
+            static void SetCrit(Player& p, bool crit)
+            {
+                p.RemoveAurasDueToSpell(kCritAura);
+                int32 points = crit ? kCritAuraPoints : -kCritAuraPoints;
+                p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
+            }
+
+            /// A level 85 human mage, `yards` from him on his +x side (the way he faces, so that his own casts at him are in
+            /// front) and in his group (the one StageFriend makes), at half health. Answers whether he was spawned.
+            bool StageFriendInFront(Player& p, float yards)
+            {
+                m_friend = ObjectGuid();
+                m_group.reset(new Group());
+                p.SetGroup(m_group.get(), 0);
+                float const x = P0.x + yards;
+                Player* friendPlayer = SpawnPlayer(x, P0.y, Ground(x, P0.y, P0.z), PlayerFacing(), CLASS_MAGE);
+                if (!friendPlayer)
+                {
+                    return false;
+                }
+                m_friend = friendPlayer->GetObjectGuid();
+                friendPlayer->SetLevel(kFriendLevel);
+                friendPlayer->InitStatsForLevel(true);
+                friendPlayer->SetGroup(m_group.get(), 0);
+                friendPlayer->SetHealth(friendPlayer->GetMaxHealth() / 2);
+                return true;
+            }
+
+            /// What his spell modifiers of `op` make of 100 for `spell` (SpellModMgr::ApplySpellMod, the call the engine's
+            /// own heal and cost steps make): 100 and the sum of the percents the mods that name the spell hold, rounded.
+            static int64 ModifiedPercent(Player& p, uint32 spell, SpellModOp op)
+            {
+                float value = 100.0f;
+                if (SpellModMgr* mods = p.GetSpellMods())
+                {
+                    mods->ApplySpellMod(spell, op, value);
+                }
+                return int64(std::lround(value));
+            }
+
+            /// The value of effect 0 of `spell` by the client's rule at his level, for a spell whose effect 0 is scaled
+            /// (SpellScaling coefficient times the gtSpellScaling value, its integer); -1 when the spell has no such row or
+            /// the level is below the row's levels.
+            static int64 ScaledValue(Player& p, uint32 spell)
+            {
+                SpellEntry const* info = sSpellStore.LookupEntry(spell);
+                SpellScalingEntry const* scaling = info ? info->GetSpellScaling() : NULL;
+                if (!scaling || !scaling->Coefficient[0])
+                {
+                    return -1;
+                }
+                uint32 const level = p.getLevel();
+                if (level < scaling->CastTimeMaxLevel || level < scaling->NerfMaxLevel)
+                {
+                    return -1;
+                }
+                uint32 const row = int32(scaling->Class) == -1 ? uint32(MAX_CLASSES - 1) : scaling->Class - 1;
+                GtSpellScalingEntry const* gt = sGtSpellScalingStore.LookupEntry(row * GT_MAX_LEVEL + level - 1);
+                return gt ? int64(int32(scaling->Coefficient[0] * gt->value)) : -1;
+            }
+
+            /// The lowest and the highest heal an unshielded `target` takes from `spell`'s effect 0 as the engine reckons it
+            /// before a crit, through his done modifiers as they stand: `kBandSamples` samples of the effect's value as a cast
+            /// takes it (its own base points passed), each through Unit::SpellHealingBonusDone. `known` is false when the
+            /// spell has no effect 0.
+            struct HealBand
+            {
+                bool known = false;
+                int64 low = 0;
+                int64 high = 0;
+            };
+
+            static HealBand BandOf(Player& p, Unit& target, uint32 spell)
+            {
+                HealBand band;
+                SpellEntry const* info = sSpellStore.LookupEntry(spell);
+                SpellEffectEntry const* effect = info ? info->GetSpellEffect(EFFECT_INDEX_0) : NULL;
+                if (!effect)
+                {
+                    return band;
+                }
+                band.low = INT64_MAX;
+                for (uint32 i = 0; i < kBandSamples; ++i)
+                {
+                    int32 points = effect->EffectBasePoints;
+                    int32 const base = p.CalculateSpellDamage(&target, info, EFFECT_INDEX_0, &points);
+                    int64 const healed = int64(p.SpellHealingBonusDone(&target, info, base, HEAL));
+                    band.low = std::min(band.low, healed);
+                    band.high = std::max(band.high, healed);
+                }
+                band.known = true;
+                return band;
+            }
+
+            static constexpr uint32 kBandSamples = 400;        ///< base samples taken for a heal's range
         };
     }
 }
