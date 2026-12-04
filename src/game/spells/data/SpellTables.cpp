@@ -964,7 +964,7 @@ bool Spells::HealTakesNoDoneBonus(uint32 spellId)
 
 bool Spells::ZeroDispelTakesNone(uint32 spellId)
 {
-    return spellId == 51886;
+    return spellId == 51886 || spellId == 30823;
 }
 
 int Spells::ChainHealNextJump(std::vector<Spells::ChainHealCandidate> const& candidates)

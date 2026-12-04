@@ -175,7 +175,8 @@ namespace Spells
 
     /// Whether a dispel of `spellId` whose effect value is 0 takes nothing (Spell::EffectDispel reads a 0 as 1 for every
     /// other spell): Cleanse Spirit (51886), whose second effect, the Magic dispel, holds 0 until Improved Cleanse
-    /// Spirit (77130) adds one.
+    /// Spirit (77130) adds one, and Shamanistic Rage (30823), whose third effect holds 0 until Glyph of Shamanistic
+    /// Rage (63280) adds 100.
     bool ZeroDispelTakesNone(uint32 spellId);
 
     /// One unit a jump of Chain Heal may go to, as the pick reads it.

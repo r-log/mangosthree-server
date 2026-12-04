@@ -1561,43 +1561,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcShaman58877(DummyAu
     ctx.basepoints[0] = ctx.triggerAmount * ctx.damage / 100;
     ctx.triggered_spell_id = 58879;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Glyph of Totem of Wrath
-}
-
-/// 63280: Glyph of Shamanistic Rage: triggers 63283 on the unit for the aura's percent of the healing aura its fire
-/// totem holds; fails without the totem or that aura
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcShaman63280(DummyAuraProcContext& ctx)
-{
-    Totem* totem = ctx.unit->GetTotem(TOTEM_SLOT_FIRE);
-    if (!totem)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    // find totem aura bonus
-    AuraList const& spellPower = totem->GetAurasByType(SPELL_AURA_NONE);
-    for (AuraList::const_iterator i = spellPower.begin(); i != spellPower.end(); ++i)
-    {
-        // select proper aura for format aura type in spell proto
-        SpellEffectEntry const* itrSpellEffect = (*i)->GetSpellProto()->GetSpellEffect((*i)->GetEffIndex());
-        SpellClassOptionsEntry const* itrClassOptions = (*i)->GetSpellProto()->GetSpellClassOptions();
-        if ((*i)->GetTarget()==totem && itrSpellEffect && itrSpellEffect->EffectAura == SPELL_AURA_MOD_HEALING_DONE &&
-            itrClassOptions && itrClassOptions->SpellClassSet == SPELLFAMILY_SHAMAN && itrClassOptions->SpellClassMask & UI64LIT(0x0000000004000000))
-        {
-            ctx.basepoints[0] = ctx.triggerAmount * (*i)->GetModifier()->m_amount / 100;
-            break;
-        }
-    }
-
-    if (!ctx.basepoints[0])
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    ctx.basepoints[1] = ctx.basepoints[0];
-    ctx.triggered_spell_id = 63283;             // Totem of Wrath, caster bonus
-    ctx.target = ctx.unit;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 // Item - Shaman T8 Elemental 4P Bonus
 }
 
@@ -2028,21 +1991,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
         ctx.unit->RemoveSpellCategoryCooldown(1209, true);
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Maelstrom Weapon
-}
-
-/// 53817: Maelstrom Weapon: fails unless a roll at 20 percent per rank of the aura passes
-static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggered53817(ProcTriggerSpellAuraProcContext& ctx)
-{
-    // have rank dependent proc chance, ignore too often cases
-    // PPM = 2.5 * (rank of talent),
-    uint32 rank = sSpellMgr.GetSpellRank(ctx.auraSpellInfo->ID);
-    // 5 rank -> 100% 4 rank -> 80% and etc from full rate
-    if (!roll_chance_i(20 * rank))
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 // Astral Shift
 }
 
@@ -2232,7 +2180,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 40463, &DummyAuraProcShaman40463 },
         { 55440, &DummyAuraProcShaman55440 },
         { 58877, &DummyAuraProcShaman58877 },
-        { 63280, &DummyAuraProcShaman63280 },
         { 64928, &DummyAuraProcShaman64928 },
         { 67228, &DummyAuraProcShaman67228 },
         { 70808, &DummyAuraProcShaman70808 },
@@ -2279,7 +2226,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 35095, &ProcTriggerSpellAuraProcTriggered35095 },
         { 48090, &ProcTriggerSpellAuraProcTriggered48090 },
         { 50227, &ProcTriggerSpellAuraProcTriggered50227 },
-        { 53817, &ProcTriggerSpellAuraProcTriggered53817 },
         { 52179, &ProcTriggerSpellAuraProcTriggered52179 },
         { 54748, &ProcTriggerSpellAuraProcTriggered54748 },
         { 56453, &ProcTriggerSpellAuraProcTriggered56453 },

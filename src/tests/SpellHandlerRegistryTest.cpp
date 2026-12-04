@@ -6750,7 +6750,7 @@ namespace
     uint32 const DUMMY_PROC_PALADIN_IDS[] = { 20185, 20186, 20335, 20336, 20337, 20911, 25899, 28789, 31785, 33776,
                                               31801, 31876, 31877, 31878, 40470, 53651, 53736, 54937, 58597, 53601,
                                               64890, 71406, 71545, 71880, 76669, 71892 };
-    uint32 const DUMMY_PROC_SHAMAN_IDS[] = { 28823, 28849, 40463, 55440, 58877, 63280, 64928, 67228, 70808 };
+    uint32 const DUMMY_PROC_SHAMAN_IDS[] = { 28823, 28849, 40463, 55440, 58877, 64928, 67228, 70808 };
 
     // Spell rows with only their id and school mask set, for the bodies that read the proc spell or the aura's spell.
     alignas(SpellEntry) unsigned char s_procSpellBytes[2][sizeof(SpellEntry)] = {};
@@ -7092,11 +7092,11 @@ TEST(UnitAuraProcHandlerHandlers_TheFourFamilySitesHoldTheirLabelsAndNoDefault)
     RegisterUnitAuraProcHandlerHandlers(registry);
 
     // The druid site's 11 labels in 10 bodies, the rogue site's 5 in 5, the paladin site's 26 in 21 and the shaman
-    // site's 9 in 9; no default.
+    // site's 8 in 8; no default.
     CheckSiteLabels<DummyAuraProcDruidSite>(registry, DUMMY_PROC_DRUID_IDS, 10);
     CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 5);
     CheckSiteLabels<DummyAuraProcPaladinSite>(registry, DUMMY_PROC_PALADIN_IDS, 21);
-    CheckSiteLabels<DummyAuraProcShamanSite>(registry, DUMMY_PROC_SHAMAN_IDS, 9);
+    CheckSiteLabels<DummyAuraProcShamanSite>(registry, DUMMY_PROC_SHAMAN_IDS, 8);
     CHECK(registry.FindDefault<DummyAuraProcDruidSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcRogueSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcPaladinSite>() == NULL);
@@ -7325,7 +7325,7 @@ namespace
     uint32 const PROC_TRIGGER_GENERIC_IDS[] = { 23780, 27522, 40336, 46939, 31255, 33896, 45057, 43820, 57345, 64148,
                                                 64415, 64440, 64568, 67702, 67771, 69023 };
     uint32 const PROC_TRIGGER_TRIGGERED_IDS[] = { 7099, 39647, 29494, 20233, 15250, 14189, 14157, 70802, 23880, 30824,
-                                                  35095, 48090, 50227, 53817, 52179, 54748, 56453, 59052, 62606 };
+                                                  35095, 48090, 50227, 52179, 54748, 56453, 59052, 62606 };
 
     // `Unit::HandleHasteAuraProc`'s parameters and locals as its dispatch binds them, with the context over them for
     // `unit`: the damage is 1000, the target the victim and nothing triggered yet.
@@ -7399,14 +7399,14 @@ TEST(UnitAuraProcHandlerHandlers_TheHasteCritAndTriggerSitesHoldTheirLabelsAndNo
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The haste site's 2 labels in 1 body, the generic proc-trigger site's 16 in 14 and the triggered-spell site's 19
-    // in 14; no default. 30824's body and Savage Defense's (62606) are one code, so the two
+    // The haste site's 2 labels in 1 body, the generic proc-trigger site's 16 in 14 and the triggered-spell site's 18
+    // in 13; no default. 30824's body and Savage Defense's (62606) are one code, so the two
     // count as one body whether the linker gives them one address or two.
     std::size_t folds = registry.Find<ProcTriggerSpellAuraProcTriggeredSite>(30824) ==
                         registry.Find<ProcTriggerSpellAuraProcTriggeredSite>(62606) ? 1 : 0;
     CheckSiteLabels<HasteAuraProcRogueSite>(registry, HASTE_PROC_ROGUE_IDS, 1);
     CheckSiteLabels<ProcTriggerSpellAuraProcGenericSite>(registry, PROC_TRIGGER_GENERIC_IDS, 14);
-    CheckSiteLabels<ProcTriggerSpellAuraProcTriggeredSite>(registry, PROC_TRIGGER_TRIGGERED_IDS, 14 - folds);
+    CheckSiteLabels<ProcTriggerSpellAuraProcTriggeredSite>(registry, PROC_TRIGGER_TRIGGERED_IDS, 13 - folds);
     CHECK(registry.FindDefault<HasteAuraProcRogueSite>() == NULL);
     CHECK(registry.FindDefault<ProcTriggerSpellAuraProcGenericSite>() == NULL);
     CHECK(registry.FindDefault<ProcTriggerSpellAuraProcTriggeredSite>() == NULL);

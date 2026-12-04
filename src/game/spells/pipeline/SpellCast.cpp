@@ -607,6 +607,9 @@ void Spell::cast(bool skipCheck)
     // the cast-end procs are the caster's, or his owner's when he casts for that owner
     Unit& procOwner = Spells::CastEndProcOwner(*m_caster, GetAffectiveCaster());
 
+    // a held aura that keeps the swing timers for this spell is asked before the cast-end proc, which drops its charge
+    m_keepsSwingTimers = m_caster->HasAffectedAura(SPELL_AURA_MAELSTROM_WEAPON, m_spellInfo);
+
     // Okay, everything is prepared. Now we need to distinguish between immediate and evented delayed spells
     float speed = m_spellInfo->Speed == 0.0f && m_triggeredBySpellInfo ? m_triggeredBySpellInfo->Speed : m_spellInfo->Speed;
     if (speed > 0.0f)
@@ -1158,7 +1161,7 @@ void Spell::finish(bool ok)
         m_caster->DealHeal(m_caster, uint32(m_healthLeech) - absorb, m_spellInfo, false, absorb);
     }
 
-    if (IsMeleeAttackResetSpell())
+    if (IsMeleeAttackResetSpell() && !m_keepsSwingTimers)
     {
         m_caster->resetAttackTimer(BASE_ATTACK);
         if (m_caster->haveOffhandWeapon())

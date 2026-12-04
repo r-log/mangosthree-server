@@ -769,6 +769,7 @@ class Spell
         float m_castPositionZ;
         float m_castOrientation;
         bool m_IsTriggeredSpell;
+        bool m_keepsSwingTimers = false;                    // the caster held an aura that keeps his swing timers for this spell when its cast ended
 
         // if need this can be replaced by Aura copy
         // we can't store original aura link to prevent access to deleted auras
