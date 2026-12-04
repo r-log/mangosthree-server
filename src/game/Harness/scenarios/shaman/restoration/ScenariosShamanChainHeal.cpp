@@ -501,12 +501,12 @@ namespace Harness
                 }
                 if (k == kRiptideAStep || k == kRiptideBStep)
                 {
-                    Prepare(*p, kRiptide, reads, false);
+                    PrepareCast(*p, kRiptide, reads, false);
                     p->CastSpell(k == kRiptideAStep ? a : b, kRiptide, true);
                     m_rec.Note(std::string("Riptide cast at ") + (k == kRiptideAStep ? "A" : "B") + ", triggered");
                     return;
                 }
-                Prepare(*p, kChainHealSpell, reads, true);
+                PrepareCast(*p, kChainHealSpell, reads, true);
                 p->CastSpell(a, kChainHealSpell, true);
                 m_rec.Note("Chain Heal cast at A, triggered");
             }
@@ -601,7 +601,7 @@ namespace Harness
             /// Before a cast of `spell`: the friends' health set to half, his mana full and `spell`'s cooldown taken off;
             /// for a chain heal each friend's band (lowest and highest heal of the effect's scaled value through
             /// Unit::SpellHealingBonusDone for that friend, `kSamples` samples) kept in `reads` as lo<i> and hi<i>.
-            void Prepare(Player& p, uint32 spell, std::map<std::string, int64>& reads, bool bands)
+            void PrepareCast(Player& p, uint32 spell, std::map<std::string, int64>& reads, bool bands)
             {
                 for (uint32 i = 0; i < kFriends; ++i)
                 {
