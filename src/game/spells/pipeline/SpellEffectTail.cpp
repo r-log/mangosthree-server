@@ -200,7 +200,7 @@ void Spell::EffectSummonAllTotems(SpellEffectEntry const* effect)
  * The share is the effect's value in percent of the mana the cast that summoned the totem took (Totem::SummonCost: the
  * cost the cast reckoned, its modifiers applied; Call of the Elements stores the cost it took on each totem its triggered
  * casts put down, while any other triggered cast stores none), for each
- * totem, the whole division truncated per totem.
+ * totem, the division rounded to the nearest point per totem (Totem::RecallRefund).
  *
  * @param effect Unused effect index.
  */
