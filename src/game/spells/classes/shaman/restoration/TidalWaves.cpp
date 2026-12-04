@@ -53,11 +53,39 @@ namespace
         bool const cast = ctx.CastTriggered(ctx.caster, TIDAL_WAVES_BUFF, points);
         return ProcOutcome::Return(cast ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED);
     }
+
+    /// 53390, at every proc event: the engine's cast-end rule spends a charge at a spell its masks name, but it lets a
+    /// spell with no class options through (a potion, 52759, 52752, 55533), so only the three spells the masks name reach
+    /// the engine's check, and every other spell, or none, answers Return(false), never true (a true answer would mark the
+    /// holder script-decided and drop the cast-end event).
+    SpellHandlerOutcome<bool> BuffCheck(CheckProcContext& ctx)
+    {
+        if (ctx.procSpell && Shaman::TidalWavesSpends(ctx.procSpell->ID))
+        {
+            return SpellHandlerOutcome<bool>::Continue();
+        }
+        return SpellHandlerOutcome<bool>::Return(false);
+    }
 }
 
 uint32 Shaman::RegisterTidalWaves(SpellHandlerRegistry& registry)
 {
-    return RegisterRanks<OnProcHook>(registry, TIDAL_WAVES_RANKS, &TidalWavesProc);
+    uint32 rows = RegisterRanks<OnProcHook>(registry, TIDAL_WAVES_RANKS, &TidalWavesProc);
+    rows += RegisterScript<CheckProcHook>(registry, TIDAL_WAVES_BUFF, &BuffCheck) ? 1 : 0;
+    return rows;
+}
+
+bool Shaman::TidalWavesSpends(uint32 spellId)
+{
+    switch (spellId)
+    {
+        case 331:       // Healing Wave
+        case 8004:      // Healing Surge
+        case 77472:     // Greater Healing Wave
+            return true;
+        default:
+            return false;
+    }
 }
 
 int32 Shaman::TidalWavesPoints(int32 percent, uint32 effect)
