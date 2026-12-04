@@ -79,10 +79,11 @@ namespace
 
     /// 52007: the aura's own chance is 100 percent in the database, so the roll is the row's: a heal that keeps no share
     /// is dropped without a roll, and any other rolls (20 percent plus Blessing of the Eternals' bonus) x its share. An
-    /// event with no spell has no heal and is dropped. The seeded stream moves only where a share is above 0.
+    /// event with no spell has no heal and is dropped, and so is a cast-end event and a heal of 0 (the engine refuses both
+    /// later), before any roll: each heal draws the seeded stream once, only where a share is above 0.
     SpellHandlerOutcome<bool> EarthlivingCheckProc(CheckProcContext& ctx)
     {
-        if (!ctx.procSpell || Shaman::EarthlivingShare(ctx.procSpell->ID) == 0
+        if (!ctx.procSpell || (ctx.procEx & PROC_EX_CAST_END) != 0 || ctx.damage == 0 || Shaman::EarthlivingShare(ctx.procSpell->ID) == 0
             || !Shaman::EarthlivingKeeps(ctx.procSpell->ID, EternalsBonus(ctx), &roll_chance_f))
         {
             return SpellHandlerOutcome<bool>::Return(false);
