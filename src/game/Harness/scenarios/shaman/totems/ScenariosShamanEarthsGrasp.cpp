@@ -68,22 +68,26 @@ namespace Harness
          * S1693 `shaman-earths-grasp`: a level 85 dwarf shaman at 3000 spell power (his crit taken to none) and three Camels with
          * Hit Me (+20 percent spell hit for whoever casts at it, so that no root misses): A 5 yards ahead of him, B 3 yards beside
          * A, both about 4 to 7 yards from the totem (it stands about 2 yards from him), and the distant one 20 yards ahead, beyond the
-         * root's 10 yards. Earth's Grasp is a talent put on him by call with him as its caster: rank 2 (51485) first, rank 1
-         * (51483) after. Each Earthbind Totem is his triggered cast of its summon (2484, whose totem casts 64695 as its second
+         * root's 10 yards. He drops one totem with no rank of Earth's Grasp first; then the talent is put on him by call with him
+         * as its caster: rank 2 (51485) first, rank 1 (51483) after. Each Earthbind Totem is his triggered cast of its summon (2484, whose totem casts 64695 as its second
          * spell); the summon's cooldown is taken off him by call before each drop (the store runs on time(NULL), which the harness
          * does not advance), and each totem is ended once it is read. A drop is read at the step after it, 2 s later (the root lasts 5 s).
          * Steps, each a wait whose act is named:
-         *  1. rank 2 put on him; Earthbind Totem dropped;
-         *  2. the drop read (what each Camel holds of 64695: its presence and, for A, its duration within the 5 s of the data);
+         *  1. no rank held; Earthbind Totem dropped;
+         *  2. the drop read (no root wanted); the totem ended and the roots taken off; rank 2 put on him; Earthbind Totem
+         *     dropped;
+         *  3. the drop read (what each Camel holds of 64695: its presence and, for A, its duration within the 5 s of the data);
          *     the totem ended and the roots taken off; rank 2 taken off him and rank 1 put on him; the first of ten drops;
-         *  3-11. each reads the drop before it (the roots, then taken off) and ends the totem; each but the last drops again;
-         *  12. the tenth drop read; the totem ended.
+         *  4-12. each reads the drop before it (the roots, then taken off) and ends the totem; each but the last drops again;
+         *  13. the tenth drop read; the totem ended.
          *
-         * `grasp`: `rank2=<Camels rooted by the drop>/<Camels>,rank1=<drops of the ten that rooted A>`. OK at `rank2=2/3` (A and
+         * `grasp`: `none=<Camels rooted by the drop with no rank>/<Camels>,rank2=<Camels rooted by the drop>/<Camels>,rank1=<drops of
+         * the ten that rooted A>`. OK at `none=0/3` (no rank, no root), `rank2=2/3` (A and
          * B, the Camels inside the 10 yards, hold the root; the distant one never does) and `rank1=<n>` with n counted, never judged
          * (the chance is 50 percent: the roll is the totem's cast check); every drop of rank 1 roots A and B together or neither
-         * and never the distant Camel, which the line's `pairs=` and `distant=` keys judge. The master's totem casts no root: BUG at
-         * `rank2=0/3,rank1=0`.
+         * and never the distant Camel, which the detail's pairs and distant counts judge. With the world at 22.16.033 the master's
+         * totem casts its root at every drop, its owner's rank or none: BUG at `none=2/3,rank2=2/3,rank1=10` (at 22.16.032 it
+         * cast none).
          */
         class ShamanEarthsGrasp : public ShamanProofScenario
         {
@@ -148,9 +152,8 @@ namespace Harness
                 }
                 if (k == kFirstStep)
                 {
-                    PutAura(p, kRankTwo, p);
-                    reads["rank"] = Holds(p, kRankTwo);
-                    m_rec.Note(U(kRankTwo) + " put on him with him as its caster: " + HolderOf(p, kRankTwo));
+                    reads["bare"] = !Holds(p, kRankTwo) && !Holds(p, kRankOne) ? 1 : 0;
+                    m_rec.Note(std::string("no rank of Earth's Grasp on him: ") + (reads["bare"] ? "yes" : "no"));
                     Drop(*p);
                     return;
                 }
@@ -163,6 +166,12 @@ namespace Harness
                 for (Creature* camel : { camelA, camelB, camelFar })
                 {
                     camel->RemoveAurasDueToSpell(kRoot);
+                }
+                if (k == kNoneReadStep)
+                {
+                    PutAura(p, kRankTwo, p);
+                    reads["rank"] = Holds(p, kRankTwo);
+                    m_rec.Note(U(kRankTwo) + " put on him with him as its caster: " + HolderOf(p, kRankTwo));
                 }
                 if (rankTwoRead)
                 {
@@ -183,8 +192,9 @@ namespace Harness
                 {
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
                 }
-                bool const staged = Kept(st, kFirstStep, "camels") == 1 && Kept(st, kFirstStep, "rank") == 1 &&
-                                    Kept(st, kRankTwoReadStep, "rankOne") == 1;
+                bool const staged = Kept(st, kFirstStep, "camels") == 1 && Kept(st, kFirstStep, "bare") == 1 &&
+                                    Kept(st, kNoneReadStep, "rank") == 1 && Kept(st, kRankTwoReadStep, "rankOne") == 1;
+                int64 const none = Kept(st, kNoneReadStep, "a") + Kept(st, kNoneReadStep, "b") + Kept(st, kNoneReadStep, "distant");
                 int64 const rooted = Kept(st, kRankTwoReadStep, "a") + Kept(st, kRankTwoReadStep, "b") + Kept(st, kRankTwoReadStep, "distant");
                 int64 const timed = Kept(st, kRankTwoReadStep, "timed");
                 int64 n = 0;
@@ -196,14 +206,15 @@ namespace Harness
                     pairs += Kept(st, k, "a") == Kept(st, k, "b") ? 1 : 0;
                     distantRoots += Kept(st, k, "distant");
                 }
-                bool const totems = Kept(st, kRankTwoReadStep, "entry") == int64(kEarthbindTotem) && Kept(st, kLastStep, "entry") == int64(kEarthbindTotem);
+                bool const totems = Kept(st, kNoneReadStep, "entry") == int64(kEarthbindTotem) &&
+                                    Kept(st, kRankTwoReadStep, "entry") == int64(kEarthbindTotem) && Kept(st, kLastStep, "entry") == int64(kEarthbindTotem);
                 bool const two = Kept(st, kRankTwoReadStep, "a") == 1 && Kept(st, kRankTwoReadStep, "b") == 1 && Kept(st, kRankTwoReadStep, "distant") == 0 && timed == 1;
                 bool const ones = pairs == kDrops && distantRoots == 0;
-                bool const ok = staged && totems && two && ones;
-                std::string const value = "rank2=" + std::to_string(rooted) + "/3,rank1=" + std::to_string(n);
+                bool const ok = staged && totems && none == 0 && two && ones;
+                std::string const value = "none=" + std::to_string(none) + "/3,rank2=" + std::to_string(rooted) + "/3,rank1=" + std::to_string(n);
                 std::string const detail =
                     "Earth's Grasp (" + U(kRankTwo) + ", " + U(kRankOne) + ") has the Earthbind Totem cast " + U(kRoot) + " when it is set down, a root of "
-                    "5 s on the enemies within 10 yards of it: rank 2 always (the Camels 5 yards from the drop held it, the one 20 yards off did "
+                    "5 s on the enemies within 10 yards of it: with no rank never (" + std::to_string(none) + " Camels rooted), rank 2 always (the Camels 5 yards from the drop held it, the one 20 yards off did "
                     "not), rank 1 on its 50 percent roll, " + std::to_string(n) + " of the ten drops, counted and not judged; every rank 1 drop rooted both close "
                     "Camels or neither (" + std::to_string(pairs) + " of " + std::to_string(kDrops) + ") and never the distant one (" + std::to_string(distantRoots) +
                     " roots); the staging held, the totem was the Earthbind Totem both times and the root lasted within its 5 s: " +
@@ -223,10 +234,11 @@ namespace Harness
             static constexpr float kFarYards = 15.0f;
             static constexpr uint32 kStepMs = 1000;
             static constexpr uint32 kFirstStep = 0;
-            static constexpr uint32 kRankTwoReadStep = 1;
-            static constexpr uint32 kLastStep = 11;
+            static constexpr uint32 kNoneReadStep = 1;
+            static constexpr uint32 kRankTwoReadStep = 2;
+            static constexpr uint32 kLastStep = 12;
             static constexpr int64 kDrops = 10;
-            static constexpr size_t kSteps = 12;
+            static constexpr size_t kSteps = 13;
 
             /// The Earthbind Totem's summon cast by him at himself, triggered, its cooldown taken off him first (the cast starts the
             /// spell's recovery, which would refuse the next drop).

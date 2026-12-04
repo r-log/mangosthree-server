@@ -40,7 +40,7 @@
  * every snare. The cast of 59566 on Earthbind's pulse (the talent's chance, 51523's proc) is the Enhancement wave's, which
  * adds its row beside this one.
  *
- * Earth's Grasp (51483, 51485) grants the totem a 50 / 100% chance to root the enemies near it for 5 seconds when it
+ * Earth's Grasp (51483, 51485) grants the totem a 50 / 100% chance to root the enemies around it for 5 seconds when it
  * is cast: the totem's second spell (creature_template_spells) is 64695, a root centred on its caster, cast once when the
  * totem is set down, and EarthbindTotem.cpp registers a check-cast row on it that rolls the held rank's chance.
  */

@@ -65,7 +65,9 @@ namespace
         Unit* owner = ctx.caster.GetOwner();
         bool const rankTwo = owner && owner->HasAura(EARTHS_GRASP_RANK_TWO);
         bool const rankOne = owner && owner->HasAura(EARTHS_GRASP_RANK_ONE);
-        if (!Shaman::EarthsGraspRoots(rankOne, rankTwo, irand(0, 99), RankOnePercent()))
+        // only rank 1 without rank 2 rolls: no other drop draws from the random stream
+        int32 const roll = rankOne && !rankTwo ? irand(0, 99) : 0;
+        if (!Shaman::EarthsGraspRoots(rankOne, rankTwo, roll, RankOnePercent()))
         {
             return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_DONT_REPORT);
         }
