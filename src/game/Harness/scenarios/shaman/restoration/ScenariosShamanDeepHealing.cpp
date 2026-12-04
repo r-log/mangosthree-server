@@ -56,7 +56,7 @@ namespace Harness
         }
 
         /**
-         * S1737 `shaman-deep-healing`: the Restoration stage with his healing power raised to 15000 (so that the two readings of the
+         * S1737 `shaman-deep-healing`: the Restoration stage with his healing power raised to 30000 (so that the two readings of the
          * mastery, with its fraction and without, part by several points) and his mastery rating staged at 956 (5.33 points at
          * 179.28 a rating point, so that his mastery is a whole number of points and 5.33, and three times it 39.99 a Deep Healing
          * percent, which the aura's integer holds as 39), and one level 85 human mage friend 20 yards ahead of him in his
@@ -64,7 +64,7 @@ namespace Harness
          *  1. the friend's health set to half and Riptide cast at him, triggered, its cooldown taken off by call; the periodic
          *     amount its aura stored at its apply (the done amount of one tick, which the tick's heal takes at 100 percent) read
          *     at the step's read, against the two wants below;
-         *  2. Riptide taken off the friend, his health set to half again and Healing Stream Totem dropped (his triggered cast of
+         *  2. Riptide taken off the friend, his health set to a fifth, a combat flag put on him (the Camel) and Healing Stream Totem dropped (his triggered cast of
          *     5394, as 1600 does); the first heal of 52042 the friend takes (the totem's first tick, about 2.1 s after the drop,
          *     before the second) read from the step's windows, against the two wants;
          *  3. the totem ended and the group left.
@@ -79,7 +79,7 @@ namespace Harness
          *
          * `deepHealing`: `tick=<float|int|other>,totem=<float|int|other>`: the reading each amount is within 2 points of. OK at
          * `tick=float,totem=float`; the master's loop reads the aura's integer: BUG at `tick=int,totem=int`. If the two wants lie
-         * less than 6 points apart, the friend, the totem or the mastery's fraction were not staged as wanted: BUG (staging).
+         * less than 18 points apart, the friend, the totem or the mastery's fraction were not staged as wanted: BUG (staging).
          */
         class ShamanDeepHealing : public RestorationProofScenario
         {
@@ -112,7 +112,7 @@ namespace Harness
                 return { Wait(kRiptideMs), Wait(kTotemMs), Wait(kEndMs) };
             }
 
-            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
                 if (k >= kSteps)
                 {
@@ -159,7 +159,15 @@ namespace Harness
                 else if (k == kTotemStep)
                 {
                     friendPlayer->RemoveAurasByCasterSpell(kRiptide, p->GetObjectGuid());
-                    HalveHealth(friendPlayer);
+                    // the friend at a fifth of his maximum and in combat with the Camel (a flag only, five seconds), so that his
+                    // out-of-combat regeneration gives him nothing before the first tick and the term reads the health set here
+                    friendPlayer->SetHealth(friendPlayer->GetMaxHealth() / 5);
+                    if (camel)
+                    {
+                        friendPlayer->SetInCombatState(true, camel);
+                    }
+                    reads["combat"] = friendPlayer->IsInCombat() ? 1 : 0;
+                    m_rec.Note(std::string("the friend at a fifth of his health, in combat: ") + (reads["combat"] ? "yes" : "no"));
                     DropTotem(*p, kHealingStreamTotemSpell);
                     Totem* totem = FirstTotem(*p);
                     reads["totem"] = totem ? 1 : 0;
@@ -183,7 +191,8 @@ namespace Harness
 
             std::string Own(St const& st) const override
             {
-                if (!AllStepsRan(st, kSteps) || Kept(st, kRiptideStep, "staged") != 1 || Kept(st, kTotemStep, "staged") != 1 || Kept(st, kTotemStep, "totem") != 1)
+                if (!AllStepsRan(st, kSteps) || Kept(st, kRiptideStep, "staged") != 1 || Kept(st, kTotemStep, "staged") != 1 || Kept(st, kTotemStep, "totem") != 1 ||
+                    Kept(st, kTotemStep, "combat") != 1)
                 {
                     return "BUG(staging: the steps did not all run, or the friend and the totem were not staged as wanted)";
                 }
@@ -207,12 +216,13 @@ namespace Harness
                     "totem's first tick healed " + std::to_string(totem) + " (wanted " + std::to_string(Kept(st, kTotemStep, "wantFloat")) + " and " +
                     std::to_string(Kept(st, kTotemStep, "wantInt")) + "); his mastery's three times " + std::to_string(thousandths) + " thousandths of a Deep Healing percent, "
                     "the aura's integer " + std::to_string(Kept(st, kRiptideStep, "stored")) + "; staged as wanted (the fraction near a whole number, the two readings "
-                    "parted): " + (staged ? "yes" : "no") + "; the totem healed " + U(uint32(ticks.size())) + " times in its step";
+                    "parted by 18 or more: " + (staged ? "yes" : "no") + "; the two wants' gap " + std::to_string(std::llabs(Kept(st, kRiptideStep, "wantFloat") - Kept(st, kRiptideStep, "wantInt"))) + " and " +
+                    std::to_string(std::llabs(Kept(st, kTotemStep, "wantFloat") - Kept(st, kTotemStep, "wantInt"))) + "; the totem healed " + U(uint32(ticks.size())) + " times in its step";
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
-            static constexpr int32 kHealingPower = 15000;      ///< the healing power staged, so that the two readings part by several points
+            static constexpr int32 kHealingPower = 30000;      ///< the healing power staged, so that the two readings part by several points
             static constexpr int32 kMasteryRating = 956;       ///< 5.33 mastery points at 179.28 a rating point
             static constexpr uint32 kDeepHealing = 77226;
             static constexpr float kFriendYards = 20.0f;
@@ -222,14 +232,15 @@ namespace Harness
             static constexpr uint32 kSteps = 3;
             static constexpr uint32 kRiptideStep = 0;
             static constexpr uint32 kTotemStep = 1;
-            static constexpr int64 kTolerance = 2;             ///< the points a reading may differ from its want: roundings, and the friend's regeneration
+            static constexpr int64 kApartFloor = 18;           ///< the least gap between the two wants: nine times the tolerance
+            static constexpr int64 kTolerance = 2;             ///< the points a reading may differ from its want: the roundings of the engine's float arithmetic
 
-            /// What step k kept as the wants: whether they part by 6 points or more.
+            /// What step k kept as the wants: whether they part by 18 points or more.
             static bool Apart(St const& st, uint32 k)
             {
                 int64 const f = Kept(st, k, "wantFloat");
                 int64 const i = Kept(st, k, "wantInt");
-                return f > 0 && i > 0 && std::llabs(f - i) >= 6;
+                return f > 0 && i > 0 && std::llabs(f - i) >= kApartFloor;
             }
 
             /// Which want `amount` is within the tolerance of, step k's: `float`, `int` or `other`.
