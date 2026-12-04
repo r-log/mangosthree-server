@@ -106,7 +106,8 @@ namespace Harness
          * ends in its own step; the other bolt's ends within its steps' 6.5 seconds of reads, and the timer, once reset,
          * counts down from 1.9 seconds, so a read every 0.5 s sees it. `absorbed` counts the swings of the twenty whose
          * hit the absorb took (the absorb's amount fell and the Camel lost no health) and whose step ended with the buff
-         * on him: the rows' hit-without-damage flag admits a swing that dealt no damage. OK on the head when the staging
+         * on him: a white swing procs from its hit kind alone, so the count shows that an absorbed swing procs (at world
+         * 033 too), not the rows' hit-without-damage flag, which only a strike's hit reads. OK on the head when the staging
          * held (the third rank, the five stacks, the absorb at 50000), `procs` is at least 1, no Stormstrike step made more
          * procs than its landed hits, `bolt5=kept`, `bolt0=reset`, and `absorbed` is at least 1 (twenty absorbed swings at
          * 31.7 percent: none in 0.05 percent). Master (world 034) reads `bolt5=reset`: the cast's end resets the swing timer

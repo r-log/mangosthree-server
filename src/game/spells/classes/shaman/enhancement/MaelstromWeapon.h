@@ -35,13 +35,15 @@
  *
  * The three ranks proc 53817 on a melee attack of the shaman at 3, 6 and 10 procs a minute of weapon speed (the
  * spell_proc_event rows' PPM), from a white swing, from each of Stormstrike's two weapon hits (32175, 32176), from Lava
- * Lash (60103) and from Primal Strike (73899), and from a swing the target's absorb took whole (the rows' hit-without-
- * damage flag admits it, with no damage). The same flag admits Stormstrike's own cast (17364), which deals no damage:
+ * Lash (60103) and from Primal Strike (73899), and from a hit the target's absorb took whole: a white swing procs from
+ * its hit kind alone, and the rows' hit-without-damage flag admits a strike's hit that dealt no damage. The same flag
+ * admits Stormstrike's own cast (17364), which deals no damage:
  * MaelstromWeapon.cpp registers a check-proc row on each rank that refuses it, so that one Stormstrike rolls once for
  * each hit and not for its cast; every other event is left to the rows and the engine's weapon test.
  *
  * 53817's aura 272 (its effect 1) names Healing Wave, Lightning Bolt, Chain Lightning, Chain Heal, Healing Surge, Hex,
- * Healing Rain, Greater Healing Wave and Earthquake: a cast of one of them while he holds the aura does not start his
+ * Healing Rain and Greater Healing Wave (not Earthquake, whose mask it lacks): a cast of one of them while he holds the
+ * aura does not start his
  * swing timers over. Spell::cast (SpellCast.cpp) asks the held aura before the cast-end proc that drops its charge, and
  * Spell::finish skips the timers' reset when it did.
  */
@@ -54,9 +56,6 @@ namespace Shaman
     /// Whether the event may roll the talent: `procSpell` (0 for none, a white swing) is not Stormstrike's own cast (17364).
     bool MaelstromAdmits(uint32 procSpell);
 
-    /// Whether a cast leaves the shaman's swing timers alone: `holdsAffectedAura` is true when he held an aura 272 whose mask
-    /// names the spell when its cast ended (the rule Spell::cast reads before the cast-end proc).
-    bool MaelstromKeepsSwing(bool holdsAffectedAura);
 }
 
 #endif

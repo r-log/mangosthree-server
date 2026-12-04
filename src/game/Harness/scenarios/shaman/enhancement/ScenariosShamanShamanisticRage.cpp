@@ -60,7 +60,7 @@ namespace Harness
         /**
          * S1710 `shaman-shamanistic-rage`: the Enhancement stage (a level 85 dwarf shaman; the crit aura at -100) with
          * Shamanistic Rage (30823) learnt by call, and a Camel 3 yards ahead.
-         * Steps (1.5 s):
+         * Steps (2.0 s, past the 1.5 s global cooldown of the cast before):
          *  1. the staging;
          *  2. Hunter's Mark (1130: a harmful Magic effect, dispel type 1, 300 s, no damage) put on him by call with the Camel
          *     as its caster, the cooldown of 30823 taken off by call, Shamanistic Rage cast through the cast handler; at the
@@ -180,7 +180,7 @@ namespace Harness
             static constexpr uint32 kDebuff = 1130;                    ///< Hunter's Mark: dispel type 1, 300 s, harmful, no damage
             static constexpr int64 kDurationMs = 15000;
             static constexpr int64 kTaken = -30;
-            static constexpr uint32 kStepMs = 1500;
+            static constexpr uint32 kStepMs = 2000;                    ///< past the 1.5 s global cooldown of the cast before
             static constexpr uint32 kStageStep = 0;
             static constexpr uint32 kPlainStep = 1;
             static constexpr uint32 kGlyphStep = 2;
