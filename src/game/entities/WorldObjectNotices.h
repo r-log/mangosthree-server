@@ -107,6 +107,9 @@ class WorldObjectNotices
         virtual void ObjectDestroyed(Player const& target, ObjectGuid object, bool anim);
         /// `player` is told the spell cooldowns `cooldowns` of the unit `unit`, with the flags `flags`.
         virtual void SpellCooldownsTold(Player const& player, ObjectGuid unit, uint8 flags, std::vector<SpellCooldownTime> const& cooldowns);
+        /// `player` is told that the running cooldown of `spellId` held by `owner` moved by `deltaMs` milliseconds,
+        /// negative for a cut: the cooldown store's own report of a cut (SpellCooldownMgr::ShortenCooldown).
+        virtual void SpellCooldownCut(Player const& player, uint32 spellId, ObjectGuid owner, int32 deltaMs);
         /// `passenger` is told its expected ride vehicle aura is cancelled.
         virtual void ExpectedRideVehicleAuraCancelled(Player const& passenger);
 

@@ -478,8 +478,10 @@ struct AfterHitContext
     /// The caster casts `spellId` at `to`, triggered by his own aura of `auraSpellId` at `auraEffect`, as a proc of
     /// that aura casts: the aura's spell is the trigger and its caster the original caster, so the cast's hits start
     /// no procs, while its cast end does; the hits of a spell TriggeredCastStartsProcs names start procs too, of the
-    /// auras TriggeredCastStartsProcsOf admits. False, and nothing cast, when he holds no such aura.
-    bool CastTriggeredByAura(Unit& to, uint32 spellId, uint32 auraSpellId, SpellEffectIndex auraEffect);
+    /// auras TriggeredCastStartsProcsOf admits. False, and nothing cast, when he holds no such aura. `basePoints`, when
+    /// given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
+    bool CastTriggeredByAura(Unit& to, uint32 spellId, uint32 auraSpellId, SpellEffectIndex auraEffect,
+                             int32 const* basePoints = NULL);
     /// `from` casts `spellId` at `to`, triggered, with this context's caster as the original caster and this spell as
     /// the trigger. `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
     void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints = NULL);
@@ -853,6 +855,15 @@ struct AfterCastContext
     /// to the client and kept by no store. Nothing for a caster that is not a player (a creature, a pet, a unit
     /// another player has charmed) and nothing for an `ms` of 0. Its body sits in SpellScriptHooks.cpp.
     void StartCooldown(uint32 ms);
+    /// Takes `ms` milliseconds off the caster's running cooldown of `spellId` and tells his client the cut, as
+    /// OnProcContext::ShortenCooldown does for the holder of an aura: the store rounds the cut up to whole seconds, so
+    /// it never refuses a cast the client allows, and a cooldown left with less than a second ends. The client is told
+    /// the cut itself (WorldObjectNotices::SpellCooldownCut, the store's report). False, and nothing changed, for a
+    /// caster that is not a player (a
+    /// creature, a pet, a unit another player has charmed), for an `ms` of 0, and when the store holds no running
+    /// cooldown of the spell (nor one held while the spell's own aura stands, the store's infinity mark). Its body sits
+    /// in SpellScriptHooks.cpp.
+    bool ShortenCooldown(uint32 spellId, uint32 ms);
     /// The caster casts `spellId`, triggered, at this cast's own targets and for its original caster, as
     /// Spell::CastTriggerSpells cast what the cast queued: a new spell started with the cast's targets, no trigger
     /// spell and no triggering aura, so that Prayer of Mending's jump is cast by the holder for the priest. A spell the

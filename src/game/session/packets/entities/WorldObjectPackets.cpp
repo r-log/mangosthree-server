@@ -32,6 +32,7 @@
 #include "Unit.h"
 #include "WorldPacket.h"
 #include "session/packets/maps/SoundPacket.h"
+#include "session/packets/spells/CooldownPackets.h"
 
 namespace
 {
@@ -226,6 +227,17 @@ void SessionWorldObjectNotices::SpellCooldownsTold(Player const& player, ObjectG
         data << uint32(itr->spellId);
         data << uint32(itr->remainingMs);
     }
+    player.SendDirectMessage(&data);
+}
+
+void SessionWorldObjectNotices::SpellCooldownCut(Player const& player, uint32 spellId, ObjectGuid owner, int32 deltaMs)
+{
+    CooldownModifiedFact fact;
+    fact.spellId = spellId;
+    fact.owner = owner;
+    fact.deltaMs = deltaMs;
+    WorldPacket data;
+    BuildModifyCooldownPacket(data, fact);
     player.SendDirectMessage(&data);
 }
 

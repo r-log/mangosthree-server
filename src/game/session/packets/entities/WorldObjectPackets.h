@@ -54,6 +54,7 @@ class SessionWorldObjectNotices : public WorldObjectNotices
         void ItemSocketsUpdated(Player const& owner, Item const& item) override;
         void ObjectDestroyed(Player const& target, ObjectGuid object, bool anim) override;
         void SpellCooldownsTold(Player const& player, ObjectGuid unit, uint8 flags, std::vector<SpellCooldownTime> const& cooldowns) override;
+        void SpellCooldownCut(Player const& player, uint32 spellId, ObjectGuid owner, int32 deltaMs) override;
         void ExpectedRideVehicleAuraCancelled(Player const& passenger) override;
 };
 

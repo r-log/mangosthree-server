@@ -2707,7 +2707,13 @@ namespace
                 ++told;
             }
 
+            void SpellCooldownCut(Player const& /*player*/, uint32 /*spellId*/, ObjectGuid /*owner*/, int32 /*deltaMs*/) override
+            {
+                ++cut;
+            }
+
             uint32 told = 0;
+            uint32 cut = 0;
     };
 }
 
@@ -2724,6 +2730,40 @@ TEST(SpellScriptHooks_AnAfterCastContextStartsNoCooldownForACasterThatIsNotAPlay
     ctx.StartCooldown(0);
     WorldObjectNotices::Install(previous);
     CHECK_EQ(notices.told, uint32(0));
+    CHECK(caster.GetSpellAuraHolderMap().empty());
+}
+
+TEST(SpellScriptHooks_AnAfterCastContextCutsNoCooldownForACasterThatIsNotAPlayer)
+{
+    BareCreature caster;
+    SpellEntry const& spell = HookSpell();
+    AfterCastContext ctx(caster, spell, 0, NULL, false, 0.0f, 0.0f, 0.0f, 0);
+
+    // A creature has no cooldown store and no client: a cut, a cut of the cast's own spell and no cut at all answer false
+    // and tell nothing.
+    CooldownNotices notices;
+    WorldObjectNotices* previous = WorldObjectNotices::Install(&notices);
+    CHECK(!ctx.ShortenCooldown(kOtherSpell, 3000));
+    CHECK(!ctx.ShortenCooldown(kHookSpell, 3000));
+    CHECK(!ctx.ShortenCooldown(kOtherSpell, 0));
+    WorldObjectNotices::Install(previous);
+    CHECK_EQ(notices.told, uint32(0));
+    CHECK_EQ(notices.cut, uint32(0));
+    CHECK(caster.GetSpellAuraHolderMap().empty());
+}
+
+TEST(SpellScriptHooks_AnAfterHitContextCastsNothingWithBasePointsThroughAnAuraTheCasterDoesNotHold)
+{
+    BareCreature caster;
+    BareCreature target;
+    SpellEntry const& spell = HookSpell();
+    AfterHitContext afterHit(caster, target, spell, 1200, true, 0, 0, false);
+
+    // The base points ride the cast through the aura; with no such aura nothing is cast, with the points or without.
+    int32 const points[MAX_EFFECT_INDEX] = { 5000, 0, 0 };
+    CHECK(!afterHit.CastTriggeredByAura(target, kOtherSpell, kHookSpell, EFFECT_INDEX_0, points));
+    CHECK(!afterHit.CastTriggeredByAura(target, kOtherSpell, kHookSpell, EFFECT_INDEX_0, NULL));
+    CHECK(target.GetSpellAuraHolderMap().empty());
     CHECK(caster.GetSpellAuraHolderMap().empty());
 }
 

@@ -327,14 +327,15 @@ void AfterHitContext::CastTriggered(Unit& to, uint32 spellId, int32 const* baseP
     CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(), &spell);
 }
 
-bool AfterHitContext::CastTriggeredByAura(Unit& to, uint32 spellId, uint32 auraSpellId, SpellEffectIndex auraEffect)
+bool AfterHitContext::CastTriggeredByAura(Unit& to, uint32 spellId, uint32 auraSpellId, SpellEffectIndex auraEffect,
+                                          int32 const* basePoints)
 {
     Aura* aura = caster.GetAura(auraSpellId, auraEffect);
     if (!aura)
     {
         return false;
     }
-    CastTriggeredSpell(caster, to, spellId, NULL, NULL, aura, ObjectGuid(), NULL);
+    CastTriggeredSpell(caster, to, spellId, basePoints, NULL, aura, ObjectGuid(), NULL);
     return true;
 }
 
@@ -453,6 +454,22 @@ void AfterCastContext::CastTriggered(Unit& to, uint32 spellId, int32 const* base
 void AfterCastContext::StartCooldown(uint32 ms)
 {
     StartPlayerCooldown(caster, spell.ID, ms);
+}
+
+bool AfterCastContext::ShortenCooldown(uint32 spellId, uint32 ms)
+{
+    Player* player = CooldownOwner(caster);
+    if (!player || !ms)
+    {
+        return false;
+    }
+
+    // the store's own report of the cut goes to his client as the cut, as the proc path's cut sink sends it
+    return player->GetSpellCooldownMgr().ShortenCooldown(spellId, ms, time(NULL), caster.GetObjectGuid(),
+                                                         [player](CooldownModifiedFact const& fact)
+    {
+        sWorldObjectNotices.SpellCooldownCut(*player, fact.spellId, fact.owner, fact.deltaMs);
+    });
 }
 
 void AfterCastContext::CastTriggeredAtOwnTargets(uint32 spellId)

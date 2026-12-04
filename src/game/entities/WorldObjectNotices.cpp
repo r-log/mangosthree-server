@@ -127,6 +127,10 @@ void WorldObjectNotices::SpellCooldownsTold(Player const& /*player*/, ObjectGuid
 {
 }
 
+void WorldObjectNotices::SpellCooldownCut(Player const& /*player*/, uint32 /*spellId*/, ObjectGuid /*owner*/, int32 /*deltaMs*/)
+{
+}
+
 void WorldObjectNotices::ExpectedRideVehicleAuraCancelled(Player const& /*passenger*/)
 {
 }
