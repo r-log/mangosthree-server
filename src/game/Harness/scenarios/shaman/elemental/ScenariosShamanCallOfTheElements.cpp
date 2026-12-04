@@ -109,7 +109,7 @@ namespace Harness
 
             std::vector<SpellPrint> Prints() const override
             {
-                std::vector<SpellPrint> prints = RestorationPrintsFor({ kTotemSpells[2], kHealingStreamAura });
+                std::vector<SpellPrint> prints = RestorationPrintsFor({ kTotemSpells[2], kHealingStreamAura, kHealingStreamTick, kHealingStreamHeal });
                 prints.insert(prints.end(), CallOfTheElementsPrints().begin(), CallOfTheElementsPrints().end());
                 return prints;
             }
@@ -234,6 +234,7 @@ namespace Harness
             static constexpr uint32 kRecall = 36936;
             static constexpr uint32 kEnergize = 39104;               ///< what Totemic Recall casts to give the mana back
             static constexpr uint32 kHealingStreamAura = 5672;
+            static constexpr uint32 kHealingStreamTick = 52041;      ///< what 5672 triggers; its own heal is kHealingStreamHeal (52042)
             static constexpr int64 kRecallPercent = 25;              ///< 36936's value: the share of each totem's cost it gives back
             /// The four totem spells in the order of his slots (fire, earth, water, air), and the creature entry each sets down.
             static constexpr uint32 kTotemSpells[4] = { 3599, 8071, 5394, 8512 };
