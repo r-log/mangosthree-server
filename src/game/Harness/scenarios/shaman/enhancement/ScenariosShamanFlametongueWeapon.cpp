@@ -265,17 +265,22 @@ namespace Harness
          *  1. at 0.3 s: the weapons staged, the holders read (none);
          *  2. Flametongue Weapon on the main hand: the holders read (one);
          *  3. Flametongue Weapon on the off hand: the two holders read, the effects of each and the amounts of effects 1 and 2;
-         *  4. the main hand's imbue taken off (the enchantment applied off and cleared, as the engine takes an imbue off): the
+         *  4. Flametongue Weapon on the main hand again (a refresh: the engine takes the weapon's holder off and adds a new
+         *     one) while the off hand's holder stands: the main hand's new holder read;
+         *  5. the main hand's imbue taken off (the enchantment applied off and cleared, as the engine takes an imbue off): the
          *     holder that is left read.
+         * Each holder is named by its weapon (the holder's cast item), not by its place among his holders.
          *
-         * `flametongueStack`: `flametongueStack=first=<effects>,second=<effects>,crit=<the amounts of effect 2>,done=<the amounts
-         * of effect 1>,after=<effects>`, each list the holder's effect indexes joined by `+`, `crit` and `done` the sums over his
-         * 10400 holders (effect 2 is 0 + the glyph's 2, effect 1 the damage percent, 5) and `after` the effects of the holder
-         * left when the main hand's imbue is taken off. OK at `first=0+1+2,second=0,crit=2,done=5,after=0`: the second imbue
-         * adds its weapon's hits alone (effect 0) and the damage percent and the glyph crit are counted once (the retail 4.3.4
-         * sniff, build 15595, 2012-05-28, shows the second holder with effect 0 alone); the second holder keeps effect 0
-         * alone when the first goes, until re-imbued (the engine keeps the holder as it was). The master holds every effect
-         * twice: BUG at `first=0+1+2,second=0+1+2,crit=4,done=10,after=0+1+2`.
+         * `flametongueStack`: `flametongueStack=first=<effects>,second=<effects>,refresh=<effects>,crit=<the amounts of effect
+         * 2>,done=<the amounts of effect 1>,after=<effects>`, each list the holder's effect indexes joined by `+` (`first` the
+         * main hand's, `second` the off hand's, `refresh` the main hand's after its refresh), `crit` and `done` the sums over
+         * his 10400 holders at step 3 (effect 2 is 0 + the glyph's 2, effect 1 the damage percent, 5) and `after` the effects
+         * of the off hand's holder left when the main hand's imbue is taken off. OK at `first=0+1+2,second=0,refresh=0+1+2,
+         * crit=2,done=5,after=0`: the second imbue adds its weapon's hits alone (effect 0) and the damage percent and the glyph
+         * crit are counted once (the retail 4.3.4 sniff, build 15595, 2012-05-28, shows the second holder with effect 0 alone);
+         * a refreshed weapon beside a holder of effect 0 alone takes all three again; the second holder keeps effect 0 alone
+         * when the first goes, until re-imbued (the engine keeps the holder as it was). The master holds every effect twice:
+         * BUG at `first=0+1+2,second=0+1+2,refresh=0+1+2,crit=4,done=10,after=0+1+2`.
          */
         class ShamanFlametongueStack : public EnhancementProofScenario
         {
@@ -288,7 +293,7 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
-                return { Wait(kStepMs), Wait(kStepMs), Wait(kStepMs), Wait(kStepMs) };
+                return { Wait(kStepMs), Wait(kStepMs), Wait(kStepMs), Wait(kStepMs), Wait(kStepMs) };
             }
 
             std::vector<SpellPrint> Prints() const override
@@ -339,6 +344,14 @@ namespace Harness
                 {
                     reads["cast"] = Imbue(*p, WeaponOf(*p, m_off), kFlametongueWeapon) ? 1 : 0;
                     reads["enchant"] = TemporaryEnchantOf(WeaponOf(*p, m_off));
+                    m_rec.Note("his Fire damage done multiplier of the damage-percent auras: " +
+                               std::to_string(p->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_FIRE)) +
+                               " (Enhanced Elements' mastery share beside the holders' effect 1)");
+                }
+                else if (k == kRefreshStep)
+                {
+                    reads["cast"] = Imbue(*p, WeaponOf(*p, m_main), kFlametongueWeapon) ? 1 : 0;
+                    reads["enchant"] = TemporaryEnchantOf(WeaponOf(*p, m_main));
                 }
                 else
                 {
@@ -362,27 +375,35 @@ namespace Harness
                                     Kept(st, kMainStep, "cast") == 1 && Kept(st, kMainStep, "enchant") == kFlametongueEnchantment &&
                                     Kept(st, kMainStep, "holders") == 1 && Kept(st, kOffStep, "cast") == 1 &&
                                     Kept(st, kOffStep, "enchant") == kFlametongueEnchantment && Kept(st, kOffStep, "holders") == 2 &&
+                                    Kept(st, kRefreshStep, "cast") == 1 && Kept(st, kRefreshStep, "enchant") == kFlametongueEnchantment &&
+                                    Kept(st, kRefreshStep, "holders") == 2 &&
                                     Kept(st, kRemoveStep, "enchant") == 0 && Kept(st, kRemoveStep, "holders") == 1;
                 int64 const crit = Kept(st, kOffStep, "h0.a2") + Kept(st, kOffStep, "h1.a2");
                 int64 const done = Kept(st, kOffStep, "h0.a1") + Kept(st, kOffStep, "h1.a1");
-                std::string const first = Effects(Kept(st, kOffStep, "h0.mask"));
-                std::string const second = Effects(Kept(st, kOffStep, "h1.mask"));
-                std::string const after = Effects(Kept(st, kRemoveStep, "h0.mask"));
-                bool const ok = staged && first == "0+1+2" && second == "0" && crit == kGlyphCrit && done == kDonePercent && after == "0";
-                std::string const value = "flametongueStack=first=" + first + ",second=" + second + ",crit=" + std::to_string(crit) +
-                                          ",done=" + std::to_string(done) + ",after=" + after;
+                std::string const first = Effects(Kept(st, kOffStep, "main.mask"));
+                std::string const second = Effects(Kept(st, kOffStep, "off.mask"));
+                std::string const refresh = Effects(Kept(st, kRefreshStep, "main.mask"));
+                std::string const after = Effects(Kept(st, kRemoveStep, "off.mask"));
+                bool const ok = staged && first == "0+1+2" && second == "0" && refresh == "0+1+2" && crit == kGlyphCrit &&
+                                done == kDonePercent && after == "0";
+                std::string const value = "flametongueStack=first=" + first + ",second=" + second + ",refresh=" + refresh + ",crit=" +
+                                          std::to_string(crit) + ",done=" + std::to_string(done) + ",after=" + after;
                 std::string const detail =
                     "a second Flametongue Weapon imbue (equip spell " + U(kFlametonguePassive) + ") adds its weapon's hits alone, effect 0: the damage percent (effect 1: " +
-                    std::to_string(kDonePercent) + ") and the crit (effect 2, with the glyph's " + std::to_string(kGlyphCrit) + ") are counted once, as the sniff shows; the "
-                    "master holds all three effects of both holders" +
+                    std::to_string(kDonePercent) + ") and the crit (effect 2, with the glyph's " + std::to_string(kGlyphCrit) + ") are counted once, as the sniff shows, "
+                    "and a refreshed weapon beside the holder of effect 0 alone takes all three; the master holds all three effects of both holders" +
                     (staged ? std::string() : std::string("; the staging did not hold (the weapons, the imbues or the holders)"));
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
-            /// The effect indexes a mask holds, joined by `+`; `none` for 0.
+            /// The effect indexes a mask holds, joined by `+`; `none` for 0 and for a mask never read (-1).
             static std::string Effects(int64 mask)
             {
+                if (mask < 0)
+                {
+                    return "none";
+                }
                 std::string out;
                 for (uint32 e = 0; e < MAX_EFFECT_INDEX; ++e)
                 {
@@ -408,8 +429,9 @@ namespace Harness
                 return NULL;
             }
 
-            /// His holders of 10400, in the order they were added: how many, and for each the effects it holds (as a mask)
-            /// and the amounts of its effects 1 and 2.
+            /// His holders of 10400, in the order the holder map keeps them: how many, and for each the effects it holds (as a
+            /// mask) and the amounts of its effects 1 and 2; the mask of each is kept by its weapon too (`main.mask`,
+            /// `off.mask`: the holder's cast item against the two weapons' guids).
             void ReadHolders(std::map<std::string, int64>& reads, Player& p)
             {
                 Unit::SpellAuraHolderBounds bounds = p.GetSpellAuraHolderBounds(kFlametonguePassive);
@@ -427,6 +449,14 @@ namespace Harness
                     Aura const* two = holder->GetAuraByEffectIndex(EFFECT_INDEX_2);
                     std::string const key = "h" + std::to_string(count);
                     reads[key + ".mask"] = mask;
+                    if (holder->GetCastItemGuid() == m_main)
+                    {
+                        reads["main.mask"] = mask;
+                    }
+                    else if (holder->GetCastItemGuid() == m_off)
+                    {
+                        reads["off.mask"] = mask;
+                    }
                     reads[key + ".a1"] = one ? int64(one->GetModifier()->m_amount) : 0;
                     reads[key + ".a2"] = two ? int64(two->GetModifier()->m_amount) : 0;
                     text += (count ? "; " : "") + std::string("holder ") + std::to_string(count + 1) + " effects " + Effects(mask) + ", effect 1 " +
@@ -447,8 +477,9 @@ namespace Harness
             static constexpr uint32 kStageStep = 0;
             static constexpr uint32 kMainStep = 1;
             static constexpr uint32 kOffStep = 2;
-            static constexpr uint32 kRemoveStep = 3;
-            static constexpr size_t kSteps = 4;
+            static constexpr uint32 kRefreshStep = 3;
+            static constexpr uint32 kRemoveStep = 4;
+            static constexpr size_t kSteps = 5;
 
             ObjectGuid m_main;
             ObjectGuid m_off;

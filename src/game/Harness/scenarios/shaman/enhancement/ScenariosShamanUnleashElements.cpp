@@ -360,8 +360,9 @@ namespace Harness
          * the class-less spell took the charge, `kept/gone` when it left it and the shaman's own spell then spent it,
          * `kept/held` when his own spell left it too. OK at `flame=kept/gone,life=kept/gone`: a charge of Unleash Flame or
          * Unleash Life is spent only by a spell of the buff's list (Flame Shock, Fire Nova, Lava Burst; Healing Wave, Chain
-         * Heal, Healing Surge, Riptide, Greater Healing Wave), at its cast end. The master spends it on the first cast end of any
-         * spell of no class: BUG at `flame=spent,life=spent`.
+         * Heal, Healing Surge, Riptide, Greater Healing Wave): Unleash Flame's at the cast end, Unleash Life's at the heal's hit
+         * (the engine takes a heal's cast end for no damage modifier). The master spends it on the first event of any spell of
+         * no class: BUG at `flame=spent,life=spent`.
          */
         class ShamanUnleashCharges : public ShamanProofScenario
         {
@@ -457,9 +458,10 @@ namespace Harness
                 bool const ok = staged && flame == "kept/gone" && life == "kept/gone";
                 std::string const value = "unleashCharges=flame=" + flame + ",life=" + life;
                 std::string const detail =
-                    "a charge of Unleash Flame (" + U(kUnleashFlame) + ") or Unleash Life (" + U(kUnleashLife) + ") is spent only at the cast end of a spell of the buff's list "
+                    "a charge of Unleash Flame (" + U(kUnleashFlame) + ") or Unleash Life (" + U(kUnleashLife) + ") is spent only by a spell of the buff's list (Flame at its "
+                    "cast end, Life at the heal's hit) "
                     "(Flame Shock, Fire Nova, Lava Burst; Healing Wave, Chain Heal, Healing Surge, Riptide, Greater Healing Wave): a spell of no class (" +
-                    U(kLightningStrike) + ", " + U(kHeal) + ") leaves it; the master spends it on the first cast end of any spell of no class" +
+                    U(kLightningStrike) + ", " + U(kHeal) + ") leaves it; the master spends it on the first event of any spell of no class" +
                     (staged ? std::string() : std::string("; the staging did not hold (the weapon, an imbue or a buff with its one charge)"));
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
