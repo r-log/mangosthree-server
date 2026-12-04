@@ -322,10 +322,201 @@ namespace Harness
             static constexpr uint32 kWindReadStep = 2;             ///< the step that first reads what step 1's Unleash Wind left
             static constexpr uint32 kSteps = kFirstImbue + 7;
         };
+
+        /// The fingerprints of the class-less spells and the shaman's two spells of 1717: Lightning Strike (16614, a harmful
+        /// spell of no class), Heal (10577, a heal of no class), Flame Shock (8050) and Healing Surge (8004), as prints.py
+        /// writes them from the client data. Unleash Flame (73683) and Unleash Life (73685) are in UnleashPrints.
+        std::vector<SpellPrint> const& UnleashChargesPrints()
+        {
+            static std::vector<SpellPrint> const prints =
+            {
+                // 16614: 26 fields, fnv 3c35cdd3
+                { 16614, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 10577: 26 fields, fnv f503242d
+                { 10577, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectBasePoints", 299 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 201 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 8050: 49 fields, fnv 82ea7a2a
+                { 8050, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 21 }, { "eff0.EffectBonusCoefficient", 1046160081 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRealPointsPerLevel", 1061997773 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 3 }, { "eff1.EffectAuraPeriod", 3000 }, { "eff1.EffectBasePoints", 7 }, { "eff1.EffectBonusCoefficient", 1036831949 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 8004: 26 fields, fnv a93c29ef
+                { 8004, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 161 }, { "eff0.EffectBonusCoefficient", 1056394183 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 25 }, { "eff0.EffectRealPointsPerLevel", 1071225242 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+            };
+            return prints;
+        }
+
+        /**
+         * S1717 `shaman-unleash-charges`: a level 85 dwarf shaman at 3000 spell power (the crit aura at -100) who knows Dual
+         * Wield (86629), the mace of his start outfit in his main hand, and a Camel 10 yards ahead. Every act is a triggered
+         * cast by call, the cooldown of the cast taken off him first; a charge is read from the holder (0 for none). Steps
+         * (waits whose acts are named):
+         *  1. at 0.3 s: the weapon read;
+         *  2. Flametongue Weapon on the main hand and Unleash Elements (73680) at the Camel: Unleash Flame (73683) with 1 charge;
+         *  3. Lightning Strike (16614: a harmful instant spell of no class, Nature) at the Camel: the charges read;
+         *  4. Flame Shock (8050) at the Camel: the charges read;
+         *  5. Earthliving Weapon on the main hand and Unleash Elements at the Camel: Unleash Life (73685) with 1 charge, put on
+         *     him (an enemy target is no one to heal);
+         *  6. Heal (10577: an instant heal of no class, Holy) cast at himself: the charges read;
+         *  7. Healing Surge (8004) cast at himself: the charges read.
+         *
+         * `unleashCharges`: `unleashCharges=flame=<kept/gone|kept/held|spent>,life=<kept/gone|kept/held|spent>`: `spent` when
+         * the class-less spell took the charge, `kept/gone` when it left it and the shaman's own spell then spent it,
+         * `kept/held` when his own spell left it too. OK at `flame=kept/gone,life=kept/gone`: a charge of Unleash Flame or
+         * Unleash Life is spent only by a spell of the buff's list (Flame Shock, Fire Nova, Lava Burst; Healing Wave, Chain
+         * Heal, Healing Surge, Riptide, Greater Healing Wave), at its cast end. The master spends it on the first cast end of any
+         * spell of no class: BUG at `flame=spent,life=spent`.
+         */
+        class ShamanUnleashCharges : public ShamanProofScenario
+        {
+        public:
+            ShamanUnleashCharges() : ShamanProofScenario("shaman-unleash-charges", 1717, "unleashCharges") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kDualWield }; }
+
+            /// The heals he casts at himself (and Unleash Life's), and Earthliving's follow-up.
+            bool Heals() const override { return true; }
+
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    steps.push_back(Wait(kStepMs));
+                }
+                return steps;
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = PrintsFor({});
+                prints.insert(prints.end(), UnleashPrints().begin(), UnleashPrints().end());
+                prints.insert(prints.end(), UnleashChargesPrints().begin(), UnleashChargesPrints().end());
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                Item* main = p->GetWeaponForAttack(BASE_ATTACK, true, true);
+                switch (k)
+                {
+                    case kStageStep:
+                        main = MainHandWeapon(*p);
+                        reads["weapon"] = main ? 1 : 0;
+                        break;
+                    case kFlameStep:
+                        reads["imbue"] = Imbue(*p, main, kFlametongueWeapon) ? 1 : 0;
+                        reads["enchant"] = TemporaryEnchantOf(main);
+                        Unleash(*p, camel);
+                        break;
+                    case kFlameClassless:
+                        p->CastSpell(camel, kLightningStrike, true);
+                        break;
+                    case kFlameShock:
+                        p->RemoveSpellCooldown(kFlameShockSpell, true);
+                        p->CastSpell(camel, kFlameShockSpell, true);
+                        break;
+                    case kLifeStep:
+                        reads["imbue"] = Imbue(*p, main, kEarthlivingWeapon) ? 1 : 0;
+                        reads["enchant"] = TemporaryEnchantOf(main);
+                        Unleash(*p, camel);
+                        break;
+                    case kLifeClassless:
+                        p->CastSpell(p, kHeal, true);
+                        break;
+                    default:
+                        p->RemoveSpellCooldown(kHealingSurge, true);
+                        p->CastSpell(p, kHealingSurge, true);
+                        break;
+                }
+                reads["flame"] = ChargesOf(p, kUnleashFlame);
+                reads["life"] = ChargesOf(p, kUnleashLife);
+                m_rec.Note("his charges: Unleash Flame " + std::to_string(reads["flame"]) + ", Unleash Life " + std::to_string(reads["life"]));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                bool const staged = Kept(st, kStageStep, "weapon") == 1 && Kept(st, kFlameStep, "imbue") == 1 &&
+                                    Kept(st, kFlameStep, "enchant") == kFlametongueEnchantment && Kept(st, kFlameStep, "flame") == 1 &&
+                                    Kept(st, kLifeStep, "imbue") == 1 && Kept(st, kLifeStep, "enchant") == kEarthlivingEnchantment &&
+                                    Kept(st, kLifeStep, "life") == 1;
+                std::string const flame = Spending(Kept(st, kFlameClassless, "flame"), Kept(st, kFlameShock, "flame"));
+                std::string const life = Spending(Kept(st, kLifeClassless, "life"), Kept(st, kHealingSurgeStep, "life"));
+                bool const ok = staged && flame == "kept/gone" && life == "kept/gone";
+                std::string const value = "unleashCharges=flame=" + flame + ",life=" + life;
+                std::string const detail =
+                    "a charge of Unleash Flame (" + U(kUnleashFlame) + ") or Unleash Life (" + U(kUnleashLife) + ") is spent only at the cast end of a spell of the buff's list "
+                    "(Flame Shock, Fire Nova, Lava Burst; Healing Wave, Chain Heal, Healing Surge, Riptide, Greater Healing Wave): a spell of no class (" +
+                    U(kLightningStrike) + ", " + U(kHeal) + ") leaves it; the master spends it on the first cast end of any spell of no class" +
+                    (staged ? std::string() : std::string("; the staging did not hold (the weapon, an imbue or a buff with its one charge)"));
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            /// `spent` when the charges after the class-less spell are 0; else `kept/gone` or `kept/held` by the charges after
+            /// the shaman's own spell.
+            static std::string Spending(int64 afterClassless, int64 afterOwn)
+            {
+                if (afterClassless <= 0)
+                {
+                    return "spent";
+                }
+                return afterOwn <= 0 ? "kept/gone" : "kept/held";
+            }
+
+            /// The charges of `unit`'s holder of `spell`; 0 for none.
+            static int64 ChargesOf(Unit* unit, uint32 spell)
+            {
+                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                return holder ? int64(holder->GetAuraCharges()) : 0;
+            }
+
+            /// Unleash Elements cast by him at the Camel, triggered, its cooldown taken off him first.
+            static void Unleash(Player& p, Creature* camel)
+            {
+                p.RemoveSpellCooldown(kUnleashElements, true);
+                p.CastSpell(camel, kUnleashElements, true);
+            }
+
+            static constexpr uint32 kDualWield = 86629;
+            static constexpr uint32 kFlametongueWeapon = 8024;
+            static constexpr uint32 kEarthlivingWeapon = 51730;
+            static constexpr uint32 kUnleashElements = 73680;
+            static constexpr uint32 kUnleashFlame = 73683;
+            static constexpr uint32 kUnleashLife = 73685;
+            static constexpr uint32 kLightningStrike = 16614;          ///< Nature, instant, harmful, no class
+            static constexpr uint32 kHeal = 10577;                     ///< Holy, instant, a heal, no class
+            static constexpr uint32 kFlameShockSpell = 8050;
+            static constexpr uint32 kHealingSurge = 8004;
+            static constexpr int64 kFlametongueEnchantment = 5;
+            static constexpr int64 kEarthlivingEnchantment = 3345;
+            static constexpr uint32 kStepMs = 1200;
+            static constexpr uint32 kStageStep = 0;
+            static constexpr uint32 kFlameStep = 1;
+            static constexpr uint32 kFlameClassless = 2;
+            static constexpr uint32 kFlameShock = 3;
+            static constexpr uint32 kLifeStep = 4;
+            static constexpr uint32 kLifeClassless = 5;
+            static constexpr uint32 kHealingSurgeStep = 6;
+            static constexpr size_t kSteps = 7;
+        };
     }
 
     void RegisterShamanUnleashElementsScenarios(Runner& r)
     {
         r.Register(new ShamanUnleashElements());
+        r.Register(new ShamanUnleashCharges());
     }
 }

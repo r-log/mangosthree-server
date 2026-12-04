@@ -255,10 +255,209 @@ namespace Harness
             static constexpr uint32 kSwitchStep = 1 + kSwingsPerTree;
             static constexpr uint32 kSteps = 2 + 2 * kSwingsPerTree;
         };
+
+        /**
+         * S1716 `shaman-flametongue-stack`: a level 85 dwarf shaman at 3000 spell power with no talent tree, Enhanced Elements
+         * (77223, the melee tree's mastery) learnt by call as 1640 learns it, the Glyph of Flametongue Weapon (55451) put on
+         * him by call, a Worn Mace in his main hand and a second mace in his off hand (OffHandWeapon). Flametongue Weapon
+         * (8024) is cast at each weapon in turn (a triggered cast with the weapon as its target), and each imbue puts the
+         * equip spell 10400 on him: two holders of his, one for each weapon. Steps (waits whose acts are named):
+         *  1. at 0.3 s: the weapons staged, the holders read (none);
+         *  2. Flametongue Weapon on the main hand: the holders read (one);
+         *  3. Flametongue Weapon on the off hand: the two holders read, the effects of each and the amounts of effects 1 and 2;
+         *  4. the main hand's imbue taken off (the enchantment applied off and cleared, as the engine takes an imbue off): the
+         *     holder that is left read.
+         *
+         * `flametongueStack`: `flametongueStack=first=<effects>,second=<effects>,crit=<the amounts of effect 2>,done=<the amounts
+         * of effect 1>,after=<effects>`, each list the holder's effect indexes joined by `+`, `crit` and `done` the sums over his
+         * 10400 holders (effect 2 is 0 + the glyph's 2, effect 1 the damage percent, 5) and `after` the effects of the holder
+         * left when the main hand's imbue is taken off. OK at `first=0+1+2,second=0,crit=2,done=5,after=0`: the second imbue
+         * adds its weapon's hits alone (effect 0) and the damage percent and the glyph crit are counted once (the retail 4.3.4
+         * sniff, build 15595, 2012-05-28, shows the second holder with effect 0 alone); the second holder keeps effect 0
+         * alone when the first goes, until re-imbued (the engine keeps the holder as it was). The master holds every effect
+         * twice: BUG at `first=0+1+2,second=0+1+2,crit=4,done=10,after=0+1+2`.
+         */
+        class ShamanFlametongueStack : public EnhancementProofScenario
+        {
+        public:
+            ShamanFlametongueStack() : EnhancementProofScenario("shaman-flametongue-stack", 1716, "flametongueStack") {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override { return std::vector<std::pair<uint32, uint32> >(); }
+            std::vector<uint32> Spells() const override { return { kEnhancedElements }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kStepMs), Wait(kStepMs), Wait(kStepMs), Wait(kStepMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = EnhancementPrintsFor({});
+                prints.insert(prints.end(), FlametonguePrints().begin(), FlametonguePrints().end());
+                return prints;
+            }
+
+            /// The glyph put on him by call, as the glyph's holder is (it is a spell modifier of the imbue's equip spell).
+            void AfterStage(Player& p) override
+            {
+                EnhancementProofScenario::AfterStage(p);
+                PutAura(&p, kGlyph, &p);
+                m_rec.Note(std::string("the Glyph of Flametongue Weapon (") + U(kGlyph) + ") put on him by call: " + (Holds(&p, kGlyph) ? "held" : "not held"));
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == kStageStep)
+                {
+                    Item* main = MainHandWeapon(*p);
+                    uint32 shield = 0;
+                    Item* off = OffHandWeapon(*p, shield);
+                    reads["main"] = main ? 1 : 0;
+                    reads["off"] = off ? 1 : 0;
+                    m_main = main ? main->GetObjectGuid() : ObjectGuid();
+                    m_off = off ? off->GetObjectGuid() : ObjectGuid();
+                    m_rec.Note(std::string("his main hand: ") + (main ? "a weapon" : "none") + "; his off hand: " + (off ? "a weapon" : "none"));
+                }
+                else if (k == kMainStep)
+                {
+                    reads["cast"] = Imbue(*p, WeaponOf(*p, m_main), kFlametongueWeapon) ? 1 : 0;
+                    reads["enchant"] = TemporaryEnchantOf(WeaponOf(*p, m_main));
+                }
+                else if (k == kOffStep)
+                {
+                    reads["cast"] = Imbue(*p, WeaponOf(*p, m_off), kFlametongueWeapon) ? 1 : 0;
+                    reads["enchant"] = TemporaryEnchantOf(WeaponOf(*p, m_off));
+                }
+                else
+                {
+                    if (Item* main = WeaponOf(*p, m_main))
+                    {
+                        p->ApplyEnchantment(main, TEMP_ENCHANTMENT_SLOT, false, false);
+                        main->ClearEnchantment(TEMP_ENCHANTMENT_SLOT);
+                        reads["enchant"] = TemporaryEnchantOf(main);
+                    }
+                }
+                ReadHolders(reads, *p);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                bool const staged = Kept(st, kStageStep, "main") == 1 && Kept(st, kStageStep, "off") == 1 && Kept(st, kStageStep, "holders") == 0 &&
+                                    Kept(st, kMainStep, "cast") == 1 && Kept(st, kMainStep, "enchant") == kFlametongueEnchantment &&
+                                    Kept(st, kMainStep, "holders") == 1 && Kept(st, kOffStep, "cast") == 1 &&
+                                    Kept(st, kOffStep, "enchant") == kFlametongueEnchantment && Kept(st, kOffStep, "holders") == 2 &&
+                                    Kept(st, kRemoveStep, "enchant") == 0 && Kept(st, kRemoveStep, "holders") == 1;
+                int64 const crit = Kept(st, kOffStep, "h0.a2") + Kept(st, kOffStep, "h1.a2");
+                int64 const done = Kept(st, kOffStep, "h0.a1") + Kept(st, kOffStep, "h1.a1");
+                std::string const first = Effects(Kept(st, kOffStep, "h0.mask"));
+                std::string const second = Effects(Kept(st, kOffStep, "h1.mask"));
+                std::string const after = Effects(Kept(st, kRemoveStep, "h0.mask"));
+                bool const ok = staged && first == "0+1+2" && second == "0" && crit == kGlyphCrit && done == kDonePercent && after == "0";
+                std::string const value = "flametongueStack=first=" + first + ",second=" + second + ",crit=" + std::to_string(crit) +
+                                          ",done=" + std::to_string(done) + ",after=" + after;
+                std::string const detail =
+                    "a second Flametongue Weapon imbue (equip spell " + U(kFlametonguePassive) + ") adds its weapon's hits alone, effect 0: the damage percent (effect 1: " +
+                    std::to_string(kDonePercent) + ") and the crit (effect 2, with the glyph's " + std::to_string(kGlyphCrit) + ") are counted once, as the sniff shows; the "
+                    "master holds all three effects of both holders" +
+                    (staged ? std::string() : std::string("; the staging did not hold (the weapons, the imbues or the holders)"));
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            /// The effect indexes a mask holds, joined by `+`; `none` for 0.
+            static std::string Effects(int64 mask)
+            {
+                std::string out;
+                for (uint32 e = 0; e < MAX_EFFECT_INDEX; ++e)
+                {
+                    if (mask & (int64(1) << e))
+                    {
+                        out += (out.empty() ? "" : "+") + U(e);
+                    }
+                }
+                return out.empty() ? std::string("none") : out;
+            }
+
+            /// The weapon of his with the guid `guid`; NULL when he holds none.
+            static Item* WeaponOf(Player& p, ObjectGuid const& guid)
+            {
+                for (WeaponAttackType attack : { BASE_ATTACK, OFF_ATTACK })
+                {
+                    Item* weapon = p.GetWeaponForAttack(attack, true, true);
+                    if (weapon && weapon->GetObjectGuid() == guid)
+                    {
+                        return weapon;
+                    }
+                }
+                return NULL;
+            }
+
+            /// His holders of 10400, in the order they were added: how many, and for each the effects it holds (as a mask)
+            /// and the amounts of its effects 1 and 2.
+            void ReadHolders(std::map<std::string, int64>& reads, Player& p)
+            {
+                Unit::SpellAuraHolderBounds bounds = p.GetSpellAuraHolderBounds(kFlametonguePassive);
+                int64 count = 0;
+                std::string text;
+                for (Unit::SpellAuraHolderMap::iterator i = bounds.first; i != bounds.second && count < 2; ++i, ++count)
+                {
+                    SpellAuraHolder* holder = i->second;
+                    int64 mask = 0;
+                    for (uint32 e = 0; e < MAX_EFFECT_INDEX; ++e)
+                    {
+                        mask |= holder->GetAuraByEffectIndex(SpellEffectIndex(e)) ? int64(1) << e : 0;
+                    }
+                    Aura const* one = holder->GetAuraByEffectIndex(EFFECT_INDEX_1);
+                    Aura const* two = holder->GetAuraByEffectIndex(EFFECT_INDEX_2);
+                    std::string const key = "h" + std::to_string(count);
+                    reads[key + ".mask"] = mask;
+                    reads[key + ".a1"] = one ? int64(one->GetModifier()->m_amount) : 0;
+                    reads[key + ".a2"] = two ? int64(two->GetModifier()->m_amount) : 0;
+                    text += (count ? "; " : "") + std::string("holder ") + std::to_string(count + 1) + " effects " + Effects(mask) + ", effect 1 " +
+                            std::to_string(reads[key + ".a1"]) + ", effect 2 " + std::to_string(reads[key + ".a2"]);
+                }
+                reads["holders"] = count;
+                m_rec.Note("his holders of " + U(kFlametonguePassive) + ": " + std::to_string(count) + (count ? " (" + text + ")" : std::string()));
+            }
+
+            static constexpr uint32 kFlametongueWeapon = 8024;
+            static constexpr uint32 kFlametonguePassive = 10400;
+            static constexpr uint32 kEnhancedElements = 77223;
+            static constexpr uint32 kGlyph = 55451;                    ///< +2 to effect 2 of 10400 (the crit), op 23 on its effect index 2
+            static constexpr int64 kFlametongueEnchantment = 5;
+            static constexpr int64 kDonePercent = 5;                   ///< 10400 effect 1
+            static constexpr int64 kGlyphCrit = 2;                     ///< 10400 effect 2's 0 plus the glyph's 2
+            static constexpr uint32 kStepMs = 800;
+            static constexpr uint32 kStageStep = 0;
+            static constexpr uint32 kMainStep = 1;
+            static constexpr uint32 kOffStep = 2;
+            static constexpr uint32 kRemoveStep = 3;
+            static constexpr size_t kSteps = 4;
+
+            ObjectGuid m_main;
+            ObjectGuid m_off;
+        };
     }
 
     void RegisterShamanFlametongueWeaponScenarios(Runner& r)
     {
         r.Register(new ShamanFlametongueWeapon());
+        r.Register(new ShamanFlametongueStack());
     }
 }
