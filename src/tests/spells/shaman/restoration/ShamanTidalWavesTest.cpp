@@ -1,0 +1,123 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+/// Tests of spells/classes/shaman/restoration/TidalWaves.cpp: the three on-proc rows it registers (one body, in the game's
+/// table and the golden too), the points 53390 takes by rank, and what the row answers for the talent's other effects.
+/// A proc that casts needs a live unit and the spell store, which a bare creature has not: scenario 1727 records the
+/// grant, the two charges, the cast time and the crit modifier the talent gives, and the one charge each cast end of a
+/// Healing Wave, a Greater Healing Wave or a Healing Surge spends (the engine's cast-end rule for a modifier aura).
+
+#include "TestHarness.h"
+#include "spells/classes/shaman/restoration/TidalWaves.h"
+#include "spells/SpellCooldownMgr.h"
+#include "spells/SpellScriptHooks.h"
+#include "spells/data/SpellMgr.h"
+#include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/shaman/ShamanTestHelpers.h"
+#include "SpellHandlerGolden.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <utility>
+
+using namespace ShamanTests;
+
+namespace
+{
+    uint32 const TIDAL_WAVES_RANKS[] = { 51562, 51563, 51564 };
+    uint32 const TIDAL_WAVES_BUFF = 53390;
+
+    /// What the on-proc row of 51564 answers at effect `eff` for a hit of Riptide (61295) on `owner`: -1 for a body that
+    /// continues, 1 for Return(OK), 0 for Return(FAILED). Only the effects the row leaves to the engine are asked.
+    int ProcAnswer(SpellHandlerRegistry& registry, BareCreature& owner, SpellEffectIndex eff)
+    {
+        SpellRowStorage auraStorage;
+        SpellEntry const& aura = SpellRow(auraStorage, 51564);
+        SpellRowStorage eventStorage;
+        SpellEntry const& event = SpellRow(eventStorage, 61295);
+        HolderStorage holderStorage;
+        SpellCooldownMgr cooldowns;
+        OnProcContext ctx(owner, NULL, aura, eff, AuraHandle(EmptyHolder(holderStorage)), &event,
+                          PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL, PROC_EX_NORMAL_HIT, 5000, 30, ObjectGuid(), 0, NULL,
+                          cooldowns);
+        SpellHandlerOutcome<SpellAuraProcResult> const outcome = registry.Dispatch<OnProcHook>(51564, ctx);
+        if (!outcome.IsReturn())
+        {
+            return -1;
+        }
+        return outcome.GetValue() == SPELL_AURA_PROC_OK ? 1 : 0;
+    }
+}
+
+TEST(ShamanTidalWaves_TheFileHoldsItsThreeRowsInTheGame)
+{
+    SpellHandlerRegistry registry;
+    CHECK_EQ(Shaman::RegisterTidalWaves(registry), uint32(3));
+    CHECK_EQ(registry.Count(), std::size_t(3));
+    CHECK_EQ(registry.CountDefaults(), std::size_t(0));
+    CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(3));
+    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
+    for (uint32 rank : TIDAL_WAVES_RANKS)
+    {
+        CHECK(registry.Find<OnProcHook>(rank) != NULL);
+        CHECK(game.Find<OnProcHook>(rank) == registry.Find<OnProcHook>(rank));
+        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(OnProcHook::Key), rank)));
+    }
+    // The ranks share one body, and the buff the proc casts holds no row of this file
+    CHECK(registry.Find<OnProcHook>(51562) == registry.Find<OnProcHook>(51564));
+    CHECK(registry.Find<OnProcHook>(51563) == registry.Find<OnProcHook>(51564));
+    CHECK(registry.Find<OnProcHook>(TIDAL_WAVES_BUFF) == NULL);
+    CHECK(registry.Find<CheckProcHook>(TIDAL_WAVES_BUFF) == NULL);
+}
+
+TEST(ShamanTidalWaves_TheBuffTakesTheRanksPercentAsAShorterCastAndAHigherCrit)
+{
+    // Effect 0 is the cast-time modifier, effect 1 the critical chance modifier, effect 2 holds nothing
+    for (int32 percent : { 10, 20, 30 })
+    {
+        CHECK_EQ(Shaman::TidalWavesPoints(percent, 0), -percent);
+        CHECK_EQ(Shaman::TidalWavesPoints(percent, 1), percent);
+        CHECK_EQ(Shaman::TidalWavesPoints(percent, 2), int32(0));
+    }
+    // No percent, no points; an effect beyond the three holds none either
+    CHECK_EQ(Shaman::TidalWavesPoints(0, 0), int32(0));
+    CHECK_EQ(Shaman::TidalWavesPoints(0, 1), int32(0));
+    CHECK_EQ(Shaman::TidalWavesPoints(-30, 0), int32(0));
+    CHECK_EQ(Shaman::TidalWavesPoints(-30, 1), int32(0));
+    CHECK_EQ(Shaman::TidalWavesPoints(30, 3), int32(0));
+}
+
+TEST(ShamanTidalWaves_TheTalentsOtherEffectsAreLeftToTheEngine)
+{
+    SpellHandlerRegistry registry;
+    Shaman::RegisterTidalWaves(registry);
+    BareCreature shaman;
+    shaman.Be(50249, 9);
+    // Only effect 0 holds the percent and procs: the row continues before it reads anything for the other two, and
+    // casts nothing
+    CHECK_EQ(ProcAnswer(registry, shaman, EFFECT_INDEX_1), -1);
+    CHECK_EQ(ProcAnswer(registry, shaman, EFFECT_INDEX_2), -1);
+    CHECK(shaman.GetSpellAuraHolderMap().empty());
+}

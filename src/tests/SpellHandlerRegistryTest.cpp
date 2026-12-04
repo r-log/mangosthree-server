@@ -3931,7 +3931,7 @@ namespace
         51026, 51592, 51961, 55364, 61832, 63125, 74904, 46171, 46292, 46372, 46485, 46606, 46671, 46672, 46797,
         47110, 47170, 47176, 47305, 47381, 47386, 47389, 47408, 50441, 48046, 48790, 49357, 49634, 49859, 50133,
         50243, 50440, 50546, 50547, 50548, 51276, 51330, 51333, 51336, 51420, 51582, 51840, 51964, 51858, 51866, 51872, 52308,
-        52369, 52371, 52759, 52845, 53341, 53343, 53475, 53487, 54015, 53808, 54577, 54850, 54092, 55004, 55818,
+        52369, 52371, 52845, 53341, 53343, 53475, 53487, 54015, 53808, 54577, 54850, 54092, 55004, 55818,
         56430, 57578, 57908, 58418, 58420, 58601, 59640, 60932, 62105, 62278, 62652, 62797, 62907, 63030, 63499,
         63545, 63744, 63745, 63747, 63984, 64172, 64385, 64402, 64489, 64543, 64555, 64673, 64981, 65206, 65346,
         65869, 66312, 66314, 66390, 67019, 69922, 71307, 71445, 71471, 71718, 72040, 71837, 71861, 72202, 72254,
@@ -3945,8 +3945,8 @@ namespace
     // The six chess moves share one body.
     uint32 const DUMMY_CHESS_MOVE_IDS[] = { 37144, 37146, 37148, 37151, 37152, 37153 };
 
-    // The file registers 216 + 11 + 4 + 4 + 4 + 1 rows and no default.
-    uint32 const DUMMY_ROWS = 240;
+    // The file registers 215 + 11 + 4 + 4 + 4 + 1 rows and no default.
+    uint32 const DUMMY_ROWS = 239;
 }
 
 TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
@@ -3955,7 +3955,7 @@ TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
     CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
     CHECK_EQ(registry.Count(), std::size_t(DUMMY_ROWS));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyGenericSite::Key), std::size_t(216));
+    CHECK_EQ(registry.CountAt(SpellEffectDummyGenericSite::Key), std::size_t(215));
 
     // Two hundred and thirteen labels, a hundred and seventy-eight functions: the five Cleansing Flames cities share
     // one, as do Move 1 and Move 2, the two Sonic Booms, the two Throw Glaives, the two Open Portals, the ten cover
@@ -4106,7 +4106,7 @@ TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
                             45989u, 45990u, 46167u, 50918u, 50926u, 51026u, 51592u, 51961u, 55364u, 61832u, 63125u,
                             74904u, 46171u, 46292u, 46372u, 46485u, 46606u, 46671u, 46672u, 46797u, 47170u, 47176u,
                             47305u, 48046u, 48790u, 49634u, 49859u, 50133u, 50440u, 50546u, 50547u, 50548u, 51276u,
-                            51330u, 51333u, 51336u, 51420u, 51840u, 51964u, 51858u, 52369u, 52371u, 52759u, 54577u,
+                            51330u, 51333u, 51336u, 51420u, 51840u, 51964u, 51858u, 52369u, 52371u, 54577u,
                             54092u, 56430u, 57578u, 60932u, 62105u, 62278u, 62652u, 62797u, 62907u, 63030u, 63499u,
                             63545u, 63744u, 63745u, 63747u, 63984u, 64172u, 64402u, 64489u, 64543u, 64555u, 64673u,
                             65206u, 65346u, 65869u, 66312u, 66314u, 66390u, 69922u, 71307u, 71445u, 71471u, 71718u,
@@ -4138,7 +4138,7 @@ TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
     CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
     CHECK_EQ(registry.Count(), std::size_t(DUMMY_ROWS));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyGenericSite::Key), std::size_t(216));
+    CHECK_EQ(registry.CountAt(SpellEffectDummyGenericSite::Key), std::size_t(215));
     CHECK(registry.Find<SpellEffectDummyGenericSite>(29139) == cleansingFlames);
 
     // Keyed on the generic site: its labels are no other site's but the shared ids, which the targeting site, the
@@ -6742,7 +6742,7 @@ namespace
     uint32 const DUMMY_PROC_PALADIN_IDS[] = { 20185, 20186, 20335, 20336, 20337, 20911, 25899, 28789, 31785, 33776,
                                               31801, 31876, 31877, 31878, 40470, 53651, 53736, 54937, 58597, 53601,
                                               64890, 71406, 71545, 71880, 76669, 71892 };
-    uint32 const DUMMY_PROC_SHAMAN_IDS[] = { 28823, 28849, 40463, 55440, 64928, 67228, 70808 };
+    uint32 const DUMMY_PROC_SHAMAN_IDS[] = { 28823, 28849, 40463, 64928, 67228, 70808 };
 
     // Spell rows with only their id and school mask set, for the bodies that read the proc spell or the aura's spell.
     alignas(SpellEntry) unsigned char s_procSpellBytes[2][sizeof(SpellEntry)] = {};
@@ -6848,21 +6848,21 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 36, 11, 5, 26 and 7 labels at the five dummy proc sites, 2, 16 and 18 at the haste and two proc-trigger
-    // sites, and no default: 121 rows and 121 keys, none twice. The shaman site's Windfury Weapon label (33757) is a
+    // 36, 11, 5, 26 and 6 labels at the five dummy proc sites, 2, 16 and 18 at the haste and two proc-trigger
+    // sites, and no default: 120 rows and 120 keys, none twice. The shaman site's Windfury Weapon label (33757) is a
     // hook row of the shaman's files. The mage's two sites are gone (Blessing of Ancient
     // Kings and Focus Magic are hook rows), and so is the priest's (its six labels are hook rows). The warlock's site is gone: its nine labels were Nightfall's three, Soul Leech's three
     // (dead: aura 231 never reaches a dummy handler; 30296 is absent from the client's data) and the three item set
     // bonuses, which the warlock files hold.
-    std::size_t const perSite[] = { 36, 11, 5, 26, 7, 2, 16, 18 };
+    std::size_t const perSite[] = { 36, 11, 5, 26, 6, 2, 16, 18 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key,
                                 DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
                                 DummyAuraProcPaladinSite::Key, DummyAuraProcShamanSite::Key,
                                 HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(121));
-    CHECK_EQ(registry.Count(), std::size_t(121));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(120));
+    CHECK_EQ(registry.Count(), std::size_t(120));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < 8; ++k)
     {
@@ -6870,8 +6870,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(121));
-    CHECK_EQ(registry.Count(), std::size_t(121));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(120));
+    CHECK_EQ(registry.Count(), std::size_t(120));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -7084,11 +7084,11 @@ TEST(UnitAuraProcHandlerHandlers_TheFourFamilySitesHoldTheirLabelsAndNoDefault)
     RegisterUnitAuraProcHandlerHandlers(registry);
 
     // The druid site's 11 labels in 10 bodies, the rogue site's 5 in 5, the paladin site's 26 in 21 and the shaman
-    // site's 7 in 7; no default.
+    // site's 6 in 6; no default.
     CheckSiteLabels<DummyAuraProcDruidSite>(registry, DUMMY_PROC_DRUID_IDS, 10);
     CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 5);
     CheckSiteLabels<DummyAuraProcPaladinSite>(registry, DUMMY_PROC_PALADIN_IDS, 21);
-    CheckSiteLabels<DummyAuraProcShamanSite>(registry, DUMMY_PROC_SHAMAN_IDS, 7);
+    CheckSiteLabels<DummyAuraProcShamanSite>(registry, DUMMY_PROC_SHAMAN_IDS, 6);
     CHECK(registry.FindDefault<DummyAuraProcDruidSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcRogueSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcPaladinSite>() == NULL);
@@ -7189,7 +7189,6 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyTriggerLabelsSetWhatTheProcCasts)
         { DummyAuraProcPaladinSite::Key, 54937, 54968, false, 150 },     // the aura's percent of the damage
         { DummyAuraProcPaladinSite::Key, 53601, 0, true, 0 },            // the trigger spell is the spell data's
         { DummyAuraProcShamanSite::Key, 28849, 28850, true, 0 },
-        { DummyAuraProcShamanSite::Key, 55440, 55533, true, 150 },       // the victim is not the unit
     };
     for (TriggerCase const& c : cases)
     {
@@ -7285,7 +7284,6 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyGuardsEndTheProcBeforeTheUnitIsRead)
         { DummyAuraProcPaladinSite::Key, 76669, 0, true, EFFECT_INDEX_0, 0, 15 },      // no heal
         { DummyAuraProcShamanSite::Key, 28823, 0, false, EFFECT_INDEX_0, 1000, 15 },   // no victim
         { DummyAuraProcShamanSite::Key, 40463, 0, true, EFFECT_INDEX_0, 1000, 15 },    // no proc spell
-        { DummyAuraProcShamanSite::Key, 55440, 0, false, EFFECT_INDEX_0, 1000, 15 },   // the unit is the victim
     };
     for (GuardCase const& c : cases)
     {

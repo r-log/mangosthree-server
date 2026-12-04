@@ -1124,14 +1124,6 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
             {
                 return outcome.GetValue();
             }
-            // Ancestral Awakening
-            if (dummySpell->SpellIconID == 3065)
-            {
-                triggered_spell_id = 52759;
-                basepoints[0] = triggerAmount * damage / 100;
-                target = this;
-                break;
-            }
             break;
         }
         case SPELLFAMILY_DEATHKNIGHT:
