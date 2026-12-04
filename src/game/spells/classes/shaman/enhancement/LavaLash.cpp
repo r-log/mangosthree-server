@@ -124,8 +124,8 @@ namespace
     }
 
     /// 60103: the hit ends the caster's Searing Flames on the target; with Improved Lava Lash it spreads his Flame Shock
-    /// from the target to the four nearest enemies around it that hold none of his and are under no control. Static
-    /// Shock's roll follows.
+    /// from the target to the four nearest enemies around it that hold none of his and are under no control: each copy
+    /// a Flame Shock cast that neither waits on nor starts his shock cooldowns. Static Shock's roll follows.
     SpellHandlerOutcome<void> LavaLashHit(AfterHitContext& ctx)
     {
         if (!ctx.heal)
@@ -154,7 +154,7 @@ namespace
                                  { return a.first < b.first; });
                 for (std::size_t i = 0; i < ranked.size() && i < Shaman::SpreadCount(); ++i)
                 {
-                    ctx.CastTriggered(*ranked[i].second, FLAME_SHOCK);
+                    ctx.CastTriggeredKeepingCooldowns(*ranked[i].second, FLAME_SHOCK);
                 }
             }
         }
