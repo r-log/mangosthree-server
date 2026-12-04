@@ -45,13 +45,19 @@
 
 namespace Shaman
 {
-    /// Registers Focused Insight's after-cast rows (Earth Shock 8042, Flame Shock 8050, Frost Shock 8056) on `registry`;
-    /// answers 3, the rows registered.
+    /// Registers Focused Insight's after-cast rows (Earth Shock 8042, Flame Shock 8050, Frost Shock 8056, for a shock he
+    /// casts himself: a triggered shock grants nothing) and the check-proc row on the buff 77800 on `registry`; answers 4,
+    /// the rows registered.
     uint32 RegisterFocusedInsight(SpellHandlerRegistry& registry);
 
     /// The cost the buff cuts from his next heal: `rankPercent` of the shock's `cost`, rounded down; 0 for a percent or
     /// a cost of 0 or less.
     int32 FocusedInsightCut(uint32 cost, int32 rankPercent);
+
+    /// Whether a cast of `spellId` is one the buff 77800's masks name (Healing Wave 331, Healing Surge 8004, Chain Heal
+    /// 1064, Riptide 61295, Greater Healing Wave 77472, Healing Rain's cast 73920): the only spells its check-proc row
+    /// lets reach the engine's cast-end rule, which would otherwise spend the charge at any spell with no class options.
+    bool FocusedInsightHeal(uint32 spellId);
 
     /// The healing percent Healing Rain's heal takes: the amount of the buff 77800's effect 1 on `caster` when he holds
     /// it, else 0.

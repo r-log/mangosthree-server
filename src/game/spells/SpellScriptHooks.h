@@ -103,9 +103,11 @@ struct SpellEntry;
  * - DamageDone: three dispatch points. `Unit::SpellDamageBonusDone`, before its family switch: for the spell, then once
  *   for each SPELL_AURA_DUMMY aura of the caster, keyed by that aura's spell, so a talent's row changes the damage of
  *   the spells it covers; the melee dispatch of `Unit::MeleeDamageBonusDone`; and the heal dispatch of
- *   `Unit::SpellHealingBonusDone`, with HEAL for a direct heal and DOT for a heal over time's apply. A body changes
- *   only the done multiplier. Its damage type tells a hit (SPELL_DIRECT_DAMAGE) from the amount of a periodic effect
- *   (DOT), and a row keyed on a spell that both heals and damages tells the two apart by it.
+ *   `Unit::SpellHealingBonusDone`. A body changes only the done multiplier. Its damage type is what the caller
+ *   passed: SPELL_DIRECT_DAMAGE for a hit, DOT for the amount of a periodic effect (a DoT's or a HoT's apply: DOT does
+ *   not tell the two apart); the heal dispatch passes HEAL for a direct heal, but Earth Shield's amount (EarthShield.cpp)
+ *   and a Lifebloom apply (SpellAuraDummy.cpp) pass SPELL_DIRECT_DAMAGE. A row for a spell that both heals and
+ *   damages cannot tell them apart by the damage type alone: HEAL names a direct heal, nothing else.
  * - CritChance: `Unit::IsSpellCrit`, for a magic or a melee-class spell with a victim, before its family switch. A
  *   body changes only the crit chance. Its damage type tells a hit (SPELL_DIRECT_DAMAGE) from a periodic tick (DOT)
  *   and a heal (HEAL).
@@ -783,10 +785,9 @@ struct DamageDoneContext
     Unit& victim;                                   ///< the unit it is dealt to
     SpellEntry const& spell;                        ///< the spell
     DamageEffectType damageType;                    ///< SPELL_DIRECT_DAMAGE for a hit, DOT for a periodic effect's
-                                                    ///< amount (SpellDamageBonusDone, MeleeDamageBonusDone); HEAL for a
-                                                    ///< direct heal and DOT for a heal over time's apply
-                                                    ///< (SpellHealingBonusDone): a spell that heals and damages is told
-                                                    ///< apart by it
+                                                    ///< amount, a DoT's or a HoT's apply alike; HEAL for a direct heal
+                                                    ///< of SpellHealingBonusDone, though two callers there pass
+                                                    ///< SPELL_DIRECT_DAMAGE (Earth Shield's amount, a Lifebloom apply)
     float& doneTotalMod;                            ///< the done multiplier, which a body may change
 };
 
@@ -853,9 +854,11 @@ struct AfterCastContext
     /// `cast` is the cast that finished (Spell::finish passes this one); a context built outside a cast has none, and
     /// CastTriggeredAtOwnTargets casts nothing.
     AfterCastContext(Unit& casterUnit, SpellEntry const& spellEntry, uint32 enemies, Unit* explicitTarget,
-                     bool destinationSet, float x, float y, float z, uint32 itemEntry, Spell* cast = NULL)
+                     bool destinationSet, float x, float y, float z, uint32 itemEntry, Spell* cast = NULL,
+                     bool triggeredCast = false)
         : caster(casterUnit), spell(spellEntry), enemiesHit(enemies), target(explicitTarget),
-          hasDestination(destinationSet), destX(x), destY(y), destZ(z), castItemEntry(itemEntry), m_cast(cast)
+          hasDestination(destinationSet), destX(x), destY(y), destZ(z), castItemEntry(itemEntry),
+          triggered(triggeredCast), m_cast(cast)
     {
         caster.AssertSpellSeamOwner();
     }
@@ -903,6 +906,8 @@ struct AfterCastContext
                                                     ///< position otherwise; else the caster's
     uint32 castItemEntry;                           ///< the entry of the item the cast started from, kept when a
                                                     ///< spent last charge destroyed it; 0 for a cast from no item
+    bool triggered;                                 ///< whether the cast was a triggered one (Spell::m_IsTriggeredSpell:
+                                                    ///< a spell another spell or an aura cast); false outside a cast
 
 private:
     Spell* m_cast;                                  ///< the cast that finished; NULL outside a cast
@@ -1157,8 +1162,8 @@ struct OnProcHook
 
 /// `Unit::SpellDamageBonusDone`, before its family switch, for the spell and for each dummy aura of the caster; the
 /// melee dispatch of `Unit::MeleeDamageBonusDone`; and the heal dispatch of `Unit::SpellHealingBonusDone` (HEAL for a
-/// direct heal, DOT for a heal over time's apply). A spell that both heals and damages is told apart by `damageType`.
-/// The outcome is not read.
+/// direct heal; DOT for a HoT's apply, which a DoT's amount shares; two callers pass SPELL_DIRECT_DAMAGE). The outcome is
+/// not read.
 struct DamageDoneHook
 {
     static constexpr uint32 Key = SPELL_SCRIPT_HOOK_DAMAGE_DONE;

@@ -1118,7 +1118,7 @@ void Spell::finish(bool ok)
             m_targets.getDestination(destX, destY, destZ);
         }
         AfterCastContext afterCast(*m_caster, *m_spellInfo, enemiesHit, explicitTarget, hasDestination, destX, destY,
-                                   destZ, m_castItemEntry, this);
+                                   destZ, m_castItemEntry, this, m_IsTriggeredSpell);
         SpellHandlerRegistry::Game().Dispatch<AfterCastHook>(m_spellInfo->ID, afterCast);
     }
 

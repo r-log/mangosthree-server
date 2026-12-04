@@ -33,6 +33,7 @@
 #include "TestHarness.h"
 #include "spells/classes/shaman/restoration/FocusedInsight.h"
 #include "spells/SpellScriptHooks.h"
+#include "spells/data/SpellMgr.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 
@@ -50,20 +51,23 @@ namespace
     uint32 const HEALING_RAIN = 73920;
 }
 
-TEST(ShamanFocusedInsight_TheFileHoldsItsThreeRowsOnTheShocksInTheGame)
+TEST(ShamanFocusedInsight_TheFileHoldsItsThreeRowsOnTheShocksAndTheBuffsCheckInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Shaman::RegisterFocusedInsight(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(3));
+    CHECK_EQ(Shaman::RegisterFocusedInsight(registry), uint32(4));
+    CHECK_EQ(registry.Count(), std::size_t(4));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(3));
+    CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(1));
+    CHECK(registry.Find<CheckProcHook>(FOCUSED_INSIGHT_BUFF) != NULL);
+    CHECK(SpellHandlerRegistry::Game().Find<CheckProcHook>(FOCUSED_INSIGHT_BUFF) == registry.Find<CheckProcHook>(FOCUSED_INSIGHT_BUFF));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 shock : { EARTH_SHOCK, FLAME_SHOCK, FROST_SHOCK })
     {
         CHECK(registry.Find<AfterCastHook>(shock) != NULL);
         CHECK(game.Find<AfterCastHook>(shock) == registry.Find<AfterCastHook>(shock));
     }
-    // One body for the three, and the buff holds no row of this file
+    // One body for the three, and the buff holds no after-cast row
     CHECK(registry.Find<AfterCastHook>(EARTH_SHOCK) == registry.Find<AfterCastHook>(FLAME_SHOCK));
     CHECK(registry.Find<AfterCastHook>(EARTH_SHOCK) == registry.Find<AfterCastHook>(FROST_SHOCK));
     CHECK(registry.Find<AfterCastHook>(FOCUSED_INSIGHT_BUFF) == NULL);
@@ -115,4 +119,55 @@ TEST(ShamanFocusedInsight_TheRowLeavesACasterWithNoRankAlone)
         CHECK(registry.Dispatch<AfterCastHook>(shock, ctx).IsContinue());
         CHECK(caster.GetSpellAuraHolderMap().empty());
     }
+}
+
+TEST(ShamanFocusedInsight_TheBuffsCheckAdmitsTheHealsItsMasksNameAndRefusesEveryOtherSpell)
+{
+    for (uint32 heal : { 331u, 8004u, 1064u, 61295u, 77472u, 73920u })
+    {
+        CHECK(Shaman::FocusedInsightHeal(heal));
+    }
+    // Healing Rain's heal, Earth Shield's heal, a shock, a potion's spell and no spell are not
+    for (uint32 other : { 73921u, 379u, 8042u, 74241u, 0u })
+    {
+        CHECK(!Shaman::FocusedInsightHeal(other));
+    }
+
+    SpellHandlerRegistry registry;
+    Shaman::RegisterFocusedInsight(registry);
+    BareCreature owner;
+    owner.Be(50249, 11);
+    SpellRowStorage auraStorage;
+    SpellEntry const& aura = SpellRow(auraStorage, FOCUSED_INSIGHT_BUFF);
+    HolderStorage holderStorage;
+    // A heal reaches the engine's check (Continue); a spell with no class options and an event with no spell answer
+    // Return(false), never Return(true)
+    SpellRowStorage healStorage;
+    SpellEntry const& heal = SpellRow(healStorage, 331);
+    CheckProcContext healCtx(owner, NULL, aura, AuraHandle(EmptyHolder(holderStorage)), &heal, PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL, PROC_EX_CAST_END, 0);
+    CHECK(registry.Dispatch<CheckProcHook>(FOCUSED_INSIGHT_BUFF, healCtx).IsContinue());
+    SpellRowStorage otherStorage;
+    SpellEntry const& other = SpellRow(otherStorage, 74241);
+    CheckProcContext otherCtx(owner, NULL, aura, AuraHandle(EmptyHolder(holderStorage)), &other, PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL, PROC_EX_CAST_END, 0);
+    SpellHandlerOutcome<bool> const refused = registry.Dispatch<CheckProcHook>(FOCUSED_INSIGHT_BUFF, otherCtx);
+    CHECK(refused.IsReturn());
+    CHECK(!refused.GetValue());
+    CheckProcContext noSpell(owner, NULL, aura, AuraHandle(EmptyHolder(holderStorage)), NULL, PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL, PROC_EX_CAST_END, 0);
+    SpellHandlerOutcome<bool> const none = registry.Dispatch<CheckProcHook>(FOCUSED_INSIGHT_BUFF, noSpell);
+    CHECK(none.IsReturn());
+    CHECK(!none.GetValue());
+}
+
+TEST(ShamanFocusedInsight_ATriggeredShockGrantsNothing)
+{
+    // A shock another spell casts (Lava Lash's Flame Shock spread) is no cast of his: the row leaves a held buff alone.
+    SpellHandlerRegistry registry;
+    Shaman::RegisterFocusedInsight(registry);
+    BareCreature caster;
+    caster.Be(50249, 12);
+    SpellRowStorage storage;
+    SpellEntry const& flame = SpellRow(storage, FLAME_SHOCK);
+    AfterCastContext ctx(caster, flame, 0, NULL, false, 0.0f, 0.0f, 0.0f, 0, NULL, true);
+    CHECK(registry.Dispatch<AfterCastHook>(FLAME_SHOCK, ctx).IsContinue());
+    CHECK(caster.GetSpellAuraHolderMap().empty());
 }
