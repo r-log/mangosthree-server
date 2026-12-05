@@ -773,6 +773,15 @@ namespace Harness
                 SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraCharges()) : 0;
             }
+
+            /// His spell crit set to certain (`crit`) or to none, by taking the crit aura off him and putting it back at the points the
+            /// wanted side needs (the Elemental stage's helper, for the crit-fed keys of the Enhancement kits: a Lightning Bolt crit).
+            static void SetCrit(Player& p, bool crit)
+            {
+                p.RemoveAurasDueToSpell(kCritAura);
+                int32 points = crit ? kCritAuraPoints : -kCritAuraPoints;
+                p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
+            }
         };
 
         /**
