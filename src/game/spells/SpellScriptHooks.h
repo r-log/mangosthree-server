@@ -774,12 +774,20 @@ struct OnProcContext
 /// DamageDone's context. Value: void.
 struct DamageDoneContext
 {
+    /// `castWord`, when given, is the word the cast's hits share (Spell::m_scriptWord): a heal's call passes it, a
+    /// damage dispatch passes none.
     DamageDoneContext(Unit& casterUnit, Unit& victimUnit, SpellEntry const& spellEntry, DamageEffectType type,
-                      float& doneMultiplier)
-        : caster(casterUnit), victim(victimUnit), spell(spellEntry), damageType(type), doneTotalMod(doneMultiplier)
+                      float& doneMultiplier, int32* castWord = NULL)
+        : caster(casterUnit), victim(victimUnit), spell(spellEntry), damageType(type), doneTotalMod(doneMultiplier),
+          m_castWord(castWord)
     {
         caster.AssertSpellSeamOwner();
     }
+
+    /// The word the cast's hits share, 0 until a body sets it and 0 with no cast (a call that passes none).
+    int32 CastWord() const;
+    /// Sets the word the cast's hits share; nothing with no cast.
+    void SetCastWord(int32 value);
 
     Unit& caster;                                   ///< the unit that deals the damage
     Unit& victim;                                   ///< the unit it is dealt to
@@ -789,6 +797,9 @@ struct DamageDoneContext
                                                     ///< of SpellHealingBonusDone, though two callers there pass
                                                     ///< SPELL_DIRECT_DAMAGE (Earth Shield's amount, a Lifebloom apply)
     float& doneTotalMod;                            ///< the done multiplier, which a body may change
+
+    private:
+        int32* m_castWord;                          ///< the cast's shared word; NULL when the call has no cast
 };
 
 /// CritChance's context, for a magic or a melee-class spell with a victim. Value: void.

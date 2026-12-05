@@ -670,6 +670,7 @@ class Spell
         GameObject* gameObjTarget;
         SpellAuraHolder* m_spellAuraHolder;                 // spell aura holder for current target, created only if spell has aura applying effect
         int32 damage;
+        float m_hitMultiplier = 1.0f;                       // the chain jump multiplier of the school damage or heal effect on this target, applied after the done bonuses (1 for no chain)
         int32 m_scriptWord;                                 // the word the cast's dummy and script effect scripts share across its targets
 
         // this is set in Spell Hit, but used in Apply Aura handler

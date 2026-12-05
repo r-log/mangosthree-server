@@ -367,23 +367,13 @@ void Spell::EffectHeal(SpellEffectEntry const* /*effect*/)
             }
         }
 
-        // Chain Healing
-        SpellClassOptionsEntry const* chClassOptions = m_spellInfo->GetSpellClassOptions();
-        if (chClassOptions && chClassOptions->SpellClassSet == SPELLFAMILY_SHAMAN && chClassOptions->SpellClassMask & UI64LIT(0x0000000000000100))
+        // the cast's word reaches the heal-done rows (Chain Heal's reads what its first target held)
+        addhealth = caster->SpellHealingBonusDone(unitTarget, m_spellInfo, addhealth, HEAL, 1, &m_scriptWord);
+        // a chain's jump cuts the whole done amount, spell power share included
+        if (m_hitMultiplier != 1.0f)
         {
-            if (unitTarget == m_targets.getUnitTarget())
-            {
-                // check for Riptide
-                Aura* riptide = unitTarget->GetAura(SPELL_AURA_PERIODIC_HEAL, SPELLFAMILY_SHAMAN, UI64LIT(0x0), 0x00000010, caster->GetObjectGuid());
-                if (riptide)
-                {
-                    addhealth += addhealth / 4;
-                    unitTarget->RemoveAurasDueToSpell(riptide->GetId());
-                }
-            }
+            addhealth = int32(addhealth * m_hitMultiplier);
         }
-
-        addhealth = caster->SpellHealingBonusDone(unitTarget, m_spellInfo, addhealth, HEAL);
         addhealth = unitTarget->SpellHealingBonusTaken(caster, m_spellInfo, addhealth, HEAL);
 
         m_healing += addhealth;

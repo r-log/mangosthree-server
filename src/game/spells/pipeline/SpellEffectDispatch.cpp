@@ -78,7 +78,22 @@ void Spell::HandleEffects(Unit* pUnitTarget, Item* pItemTarget, GameObject* pGOT
 
     SpellEffectEntry const* spellEffect = m_spellInfo->GetSpellEffect(SpellEffectIndex(i));
 
-    damage = int32(CalculateDamage(i, unitTarget) * DamageMultiplier);
+    damage = CalculateDamage(i, unitTarget);
+
+    // A chain's jump multiplier cuts the whole done amount of a school damage or heal effect, spell power share
+    // included: those two effects keep it for the damage phase and the heal (m_hitMultiplier); any other effect
+    // takes it on its base value, as before.
+    if (spellEffect && (spellEffect->Effect == SPELL_EFFECT_SCHOOL_DAMAGE || spellEffect->Effect == SPELL_EFFECT_HEAL))
+    {
+        if (m_applyMultiplierMask & (1 << i))
+        {
+            m_hitMultiplier = DamageMultiplier;
+        }
+    }
+    else
+    {
+        damage = int32(damage * DamageMultiplier);
+    }
 
     EffectValueContext effectValueCtx(*m_caster, unitTarget, *m_spellInfo, i, damage);
     SpellHandlerRegistry::Game().Dispatch<EffectValueHook>(m_spellInfo->ID, effectValueCtx);

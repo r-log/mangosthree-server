@@ -23,9 +23,10 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of the pick of Chain Heal's jumps (Spells::ChainHealNextJump): the lowest health percent among the hurt units
+/// Tests of the pick of Chain Heal's jumps (Spells::ChainHealNextJump): the most missing health among the hurt units
 /// within the jump radius and in sight of the unit the jump leaves, only members of his group when the first target is
-/// in it, the nearer one on a tie. Scenario 1670 runs the cast.
+/// in it, the nearer one on a tie; and Riptide's bonus (the multiplier
+/// leaf and the done row's cast word). Scenarios 1670 and 1736 run the casts.
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/restoration/ChainHeal.h"
@@ -55,23 +56,25 @@ namespace
     }
 }
 
-TEST(ShamanChainHeal_TheJumpTakesTheLowestHealthPercentNotTheNearest)
+TEST(ShamanChainHeal_TheJumpTakesTheMostMissingHealthNotTheNearest)
 {
-    // 90 percent at 5 yards, 40 percent at 8 yards, 60 percent at 2 yards: the 40 percent one
+    // 10, 60 and 40 missing at 5, 8 and 2 yards: the one missing 60
     std::vector<Spells::ChainHealCandidate> const candidates = { Candidate(90, 100, 5.0f), Candidate(40, 100, 8.0f), Candidate(60, 100, 2.0f) };
     CHECK_EQ(Spells::ChainHealNextJump(candidates), 1);
 }
 
-TEST(ShamanChainHeal_APercentIsReadAgainstTheUnitsOwnMaximum)
+TEST(ShamanChainHeal_MissingHealthIsAbsoluteNotAPercent)
 {
-    // 5,000 of 10,000 (50 percent) against 400 of 1,000 (40 percent): the smaller pool is the lower percent
+    // 5,000 of 10,000 (50 percent, 5,000 missing) against 400 of 1,000 (40 percent, 600 missing): the bigger pool
+    // misses more, though its percent is the higher
     std::vector<Spells::ChainHealCandidate> const candidates = { Candidate(5000, 10000, 3.0f), Candidate(400, 1000, 9.0f) };
-    CHECK_EQ(Spells::ChainHealNextJump(candidates), 1);
+    CHECK_EQ(Spells::ChainHealNextJump(candidates), 0);
 }
 
-TEST(ShamanChainHeal_ATieInPercentGoesToTheNearer)
+TEST(ShamanChainHeal_ATieInMissingHealthGoesToTheNearer)
 {
-    std::vector<Spells::ChainHealCandidate> const candidates = { Candidate(50, 100, 7.0f), Candidate(500, 1000, 4.0f), Candidate(50, 100, 9.0f) };
+    // 50, 50 and 50 missing at 7, 4 and 9 yards
+    std::vector<Spells::ChainHealCandidate> const candidates = { Candidate(50, 100, 7.0f), Candidate(950, 1000, 4.0f), Candidate(50, 100, 9.0f) };
     CHECK_EQ(Spells::ChainHealNextJump(candidates), 1);
 }
 
@@ -86,7 +89,7 @@ TEST(ShamanChainHeal_AUnitAtFullHealthOrWithNoMaximumIsNeverPicked)
 
 TEST(ShamanChainHeal_OnlyHisGroupIsPickedWhenTheFirstTargetIsInIt)
 {
-    // The outsider is the lowest percent and the nearest, and not in the group: the group's 40 percent one is taken
+    // The outsider misses the most and is the nearest, and is not in the group: the group's one missing 60 is taken
     std::vector<Spells::ChainHealCandidate> candidates = { Candidate(20, 100, 6.0f), Candidate(40, 100, 8.0f), Candidate(90, 100, 5.0f) };
     candidates[0].inGroup = false;
     CHECK_EQ(Spells::ChainHealNextJump(candidates), 1);
@@ -113,9 +116,18 @@ TEST(ShamanChainHeal_NoCandidatesIsNoJump)
     CHECK_EQ(Spells::ChainHealNextJump(std::vector<Spells::ChainHealCandidate>()), -1);
 }
 
+TEST(ShamanChainHeal_RiptideAddsItsPercentToEveryHitOfAChainThatConsumedIt)
+{
+    CHECK(Shaman::RiptideChainHealMultiplier(true, 25) == 1.25f);
+    CHECK(Shaman::RiptideChainHealMultiplier(false, 25) == 1.0f);
+    CHECK(Shaman::RiptideChainHealMultiplier(true, 0) == 1.0f);
+    CHECK(Shaman::RiptideChainHealMultiplier(true, -5) == 1.0f);
+}
+
 TEST(ShamanChainHeal_TheFileHoldsItsDoneRowOnChainHealInTheGame)
 {
-    // Chain Heal's heal-done row (Nature's Blessing on a unit holding the shaman's Earth Shield), on every hit of the chain
+    // Chain Heal's heal-done row (Riptide's bonus, Nature's Blessing on a unit holding the shaman's Earth Shield), on
+    // every hit of the chain
     SpellHandlerRegistry registry;
     CHECK_EQ(Shaman::RegisterChainHeal(registry), uint32(1));
     CHECK_EQ(registry.Count(), std::size_t(1));
@@ -138,5 +150,48 @@ TEST(ShamanChainHeal_TheDoneRowLeavesACasterWithNoRankAlone)
     float done = 1.5f;
     DamageDoneContext ctx(caster, victim, heal, HEAL, done);
     CHECK(registry.Dispatch<DamageDoneHook>(1064, ctx).IsContinue());
+    CHECK(done == 1.5f);
+}
+
+TEST(ShamanChainHeal_TheFirstHitOfACastFindsNoRiptideAndKeepsItsWord)
+{
+    SpellHandlerRegistry registry;
+    Shaman::RegisterChainHeal(registry);
+    BareCreature caster;
+    caster.Be(50249, 4);
+    BareCreature victim;
+    victim.Be(50249, 5);
+    SpellRowStorage storage;
+    SpellEntry const& heal = SpellRow(storage, 1064);
+
+    // A cast's first hit, on a victim holding no Riptide of his: the word becomes 2 (no Riptide), nothing changes
+    int32 word = 0;
+    float done = 1.5f;
+    DamageDoneContext first(caster, victim, heal, HEAL, done, &word);
+    CHECK(registry.Dispatch<DamageDoneHook>(1064, first).IsContinue());
+    CHECK_EQ(word, 2);
+    CHECK(done == 1.5f);
+
+    // A jump of that cast reads the word and finds it set
+    DamageDoneContext jump(caster, victim, heal, HEAL, done, &word);
+    CHECK(registry.Dispatch<DamageDoneHook>(1064, jump).IsContinue());
+    CHECK_EQ(word, 2);
+    CHECK(done == 1.5f);
+}
+
+TEST(ShamanChainHeal_ACallWithNoCastLeavesNoWordAndConsumesNothing)
+{
+    SpellHandlerRegistry registry;
+    Shaman::RegisterChainHeal(registry);
+    BareCreature caster;
+    caster.Be(50249, 4);
+    BareCreature victim;
+    victim.Be(50249, 5);
+    SpellRowStorage storage;
+    SpellEntry const& heal = SpellRow(storage, 1064);
+    float done = 1.5f;
+    DamageDoneContext ctx(caster, victim, heal, HEAL, done);
+    CHECK(registry.Dispatch<DamageDoneHook>(1064, ctx).IsContinue());
+    CHECK_EQ(ctx.CastWord(), 0);
     CHECK(done == 1.5f);
 }

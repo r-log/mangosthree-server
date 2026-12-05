@@ -554,6 +554,19 @@ uint32 AfterCastContext::Dispelled() const
     return m_cast ? m_cast->GetDispelledStacks() : 0;
 }
 
+int32 DamageDoneContext::CastWord() const
+{
+    return m_castWord ? *m_castWord : 0;
+}
+
+void DamageDoneContext::SetCastWord(int32 value)
+{
+    if (m_castWord)
+    {
+        *m_castWord = value;
+    }
+}
+
 bool AfterHitContext::OnCooldown(uint32 spellId) const
 {
     Player* player = CooldownOwner(caster);

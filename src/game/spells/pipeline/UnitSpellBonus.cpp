@@ -894,13 +894,13 @@ uint32 Unit::SpellCriticalHealingBonus(SpellEntry const* /*spellProto*/, uint32 
  * Calculates caster part of healing spell bonuses,
  * also includes different bonuses dependent from target auras
  */
-uint32 Unit::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, int32 healamount, DamageEffectType damagetype, uint32 stack)
+uint32 Unit::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, int32 healamount, DamageEffectType damagetype, uint32 stack, int32* castWord)
 {
     // For totems get healing bonus from owner (statue isn't totem in fact)
     if (GetTypeId() == TYPEID_UNIT && IsTotem() && ((Totem*)this)->GetTotemType() != TOTEM_STATUE)
         if (Unit* owner = GetOwner())
         {
-            return owner->SpellHealingBonusDone(pVictim, spellProto, healamount, damagetype, stack);
+            return owner->SpellHealingBonusDone(pVictim, spellProto, healamount, damagetype, stack, castWord);
         }
 
     // No heal amount for this class spells, unless the table makes the heal a spell heal, nor for a heal the table
@@ -931,7 +931,17 @@ uint32 Unit::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, 
         for (AuraList::const_iterator i = mHealingFromHealthPct.begin();i != mHealingFromHealthPct.end(); ++i)
             if ((*i)->isAffectedOnSpell(spellProto))
             {
-                DoneTotalMod *= (100.0f + (*i)->GetModifier()->m_amount * healthPct) / 100.0f;
+                // a player's mastery keeps its fraction (the amount's integer would cut it), as a mastery spell
+                // modifier does (Aura constructor)
+                float amount = float((*i)->GetModifier()->m_amount);
+                if (GetTypeId() == TYPEID_PLAYER)
+                {
+                    if (float const coefficient = MasteryCoefficient((*i)->GetSpellProto(), (*i)->GetSpellEffect()))
+                    {
+                        amount = Combat::MasteryAmount(coefficient, GetFloatValue(PLAYER_MASTERY));
+                    }
+                }
+                DoneTotalMod *= (100.0f + amount * healthPct) / 100.0f;
             }
     }
 
@@ -939,7 +949,7 @@ uint32 Unit::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, 
     // SpellDamageBonusDone; a totem's call has gone to its owner above, so the context's caster is the shaman
     if (pVictim)
     {
-        DamageDoneContext healDoneCtx(*this, *pVictim, *spellProto, damagetype, DoneTotalMod);
+        DamageDoneContext healDoneCtx(*this, *pVictim, *spellProto, damagetype, DoneTotalMod, castWord);
         SpellHandlerRegistry::Game().Dispatch<DamageDoneHook>(spellProto->ID, healDoneCtx);
     }
 
