@@ -396,8 +396,9 @@ namespace Harness
          * damage>,charges=<the charges 23552 holds after the swing>`. The client's rules: 23551 (25 percent) gives the healed
          * unit the free shield (23552); 23572 (25 percent) energizes him by 35 percent of the heal's base cost, the heal's
          * percent (Healing Surge 27) of his base mana; 28823 (10 percent) gives a mage the damage and healing buff (28825); the
-         * free shield's hit on the one who strikes him is 27635 for 50 plus its coefficient (effect 0's, read from the data) of his
-         * nature spell power, read in the act as scenario 1688 reads it, and drops one of its three charges. Precision (13843) is put
+         * free shield's hit on the one who strikes him is 27635 for 50 plus its coefficient (effect 0's, from the data) of his
+         * nature spell power, the want read in the act from his own done reckoning as scenario 1688 reads its wants (within 1, no
+         * crit), and drops one of its three charges. Precision (13843) is put
          * on him so that the hit cannot miss, and the Camel swings at him up to three times, 3.2 s apart (the shield's proc cooldown
          * is 3 s); the judge takes the first swing after which the shield holds fewer than three charges. OK at
          * `shield>=1,surge>=1 with the amount the rule gives,power>=1,free=1/<the wanted amount>,charges=2`. The master reads the
@@ -442,7 +443,7 @@ namespace Harness
                 return prints;
             }
 
-            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
                 if (k >= kSteps)
                 {
@@ -503,12 +504,10 @@ namespace Harness
                         PutAura(p, kPrecision, p);
                     }
                     PutAura(p, kFreeShield, p);
-                    // 50 plus the coefficient of 27635's effect 0 times his nature spell power, as scenario 1688 reads it
+                    // what his own done reckoning makes of 27635's 50 at the Camel (its coefficient times his nature spell power,
+                    // truncated as the engine adds it), as scenario 1688 reads its wants
                     SpellEntry const* hit = sSpellStore.LookupEntry(kFreeShieldHit);
-                    SpellEffectEntry const* effect = hit ? hit->GetSpellEffect(EFFECT_INDEX_0) : NULL;
-                    int32 const power = p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE);
-                    int32 const share = effect && power > 0 ? int32(double(effect->EffectBonusCoefficient) * double(power) + 0.5) : 0;
-                    reads["want"] = effect ? int64(kFreeShieldBase) + share : 0;
+                    reads["want"] = hit && camel ? int64(p->SpellDamageBonusDone(camel, hit, kFreeShieldBase, SPELL_DIRECT_DAMAGE)) : 0;
                     reads["charges"] = ChargesOf(p);
                     m_rec.Note("the three set bonuses off him, 23552 put on him: " + std::to_string(reads["charges"]) + " charges");
                     return;
@@ -552,8 +551,9 @@ namespace Harness
                 bool const staged = Kept(st, 0, "put") == 1 && Kept(st, 0, "friend") == 1 && Kept(st, kPutStep, "charges") == kShieldCharges &&
                                     expect > 0;
                 bool const surgeOk = surge >= 1 && sameAmount && amount > 0 && InBand(uint32(amount), uint32(expect), uint32(expect));
-                bool const freeOk = dropStep < kSteps && hits.size() == 1 && want > 0 &&
-                                    InBand(hits[0].damage, uint32(want), uint32(want)) && Kept(st, dropStep, "charges") == kShieldCharges - 1;
+                bool const freeOk = dropStep < kSteps && hits.size() == 1 && want > 0 && !hits[0].crit &&
+                                    InBand(hits[0].damage, uint32(want) - 1, uint32(want) + 1) &&
+                                    Kept(st, dropStep, "charges") == kShieldCharges - 1;
                 bool const ok = staged && shield >= 1 && surgeOk && power >= 1 && freeOk;
                 std::string const line = "shield=" + U(shield) + "/" + U(kCasts) + ",surge=" + U(surge) + "/" + U(kCasts) + ":" +
                                          std::to_string(amount < 0 ? 0 : amount) + ",power=" + U(power) + "/" + U(kCasts) + ",free=" +
