@@ -467,11 +467,24 @@ namespace Harness
                 return info ? int64(info->GetManaCostPercentage()) * int64(p.GetCreateMana()) / 100 : -1;
             }
 
-            /// The cost of `spell` the engine reckons for him (Spell::CalculatePowerCost: the modifiers he holds included).
+            /// The cost of `spell` the engine reckons for him at a cast: Spell::CalculatePowerCost, then his cost modifiers
+            /// (SPELLMOD_COST). The engine applies those only when a cast hands itself in (SpellChecks.cpp, "Apply cost mod
+            /// by spell"), so a probe without a Spell applies them here, as 1684 and 1738 do. The step the engine takes after
+            /// the modifiers (SPELL_ATTR_LEVEL_DAMAGE_CALCULATION) is not repeated: no shaman-family spell of the 4.3.4
+            /// client data carries it.
             static int64 CostEngineOf(Player& p, uint32 spell)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(spell);
-                return info ? int64(Spell::CalculatePowerCost(info, &p)) : -1;
+                if (!info)
+                {
+                    return -1;
+                }
+                int32 cost = int32(Spell::CalculatePowerCost(info, &p));
+                if (SpellModMgr* mods = p.GetSpellMods())
+                {
+                    mods->ApplySpellMod(spell, SPELLMOD_COST, cost);
+                }
+                return int64(cost);
             }
 
             /// The casting time of `spell` by the client's rule: the SpellScaling cast time at his level (the data's cast time
