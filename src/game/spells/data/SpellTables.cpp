@@ -1853,12 +1853,12 @@ namespace
         { 27635, SPELL_ELEMENTAL_SHIELD },  // Lightning Shield's damage, the free shield's: mask bit 10
         { 32642, SPELL_ELEMENTAL_SHIELD },  // Spore Cloud, a creature's passive: mask bit 10
         { 34828, SPELL_ELEMENTAL_SHIELD },  // Water Shield, a creature's 4 s aura: mask bit 10
-        { 35320, SPELL_ELEMENTAL_SHIELD },  // a creature's shield damage: mask bit 10
+        { 35320, SPELL_ELEMENTAL_SHIELD },  // Electric Skin, a creature's shield damage: mask bit 10
         { 52127, SPELL_ELEMENTAL_SHIELD },  // Water Shield: mask bit 37
         { 52128, SPELL_ELEMENTAL_SHIELD },  // Water Shield's orb: mask bit 37
         { 79949, SPELL_ELEMENTAL_SHIELD },  // Water Shield, a copy with its own orb: mask bit 37
         { 79950, SPELL_ELEMENTAL_SHIELD },  // Water Shield's orb, the copy's: mask bit 37
-        { 88767, SPELL_ELEMENTAL_SHIELD },  // an aura-less shield damage spell: mask bit 10
+        { 88767, SPELL_ELEMENTAL_SHIELD },  // Fulmination's damage, which spends Lightning Shield's charges: mask bit 10
     };
 
     static_assert(SortedBySpellId(SHAMAN_SPELL_SPECIFICS), "shaman spell specific rows are sorted by spell id, each once");
@@ -1912,7 +1912,9 @@ namespace
     }
 
     /// Whether two spells make a pair that stands together: two Ghost Wolf auras of different ids, or Bloodlust (2825)
-    /// beside the warrior's Bloodthirst aura (23885), which share an icon, in either order.
+    /// beside the warrior's Bloodthirst aura (23885), which share an icon, in either order. The old rule let 2825 stand
+    /// beside nine auras of icon 38 and visual 0; the other eight are creatures' Bloodthirst auras that 2825 never
+    /// reaches (they sit on the creature that casts them), so only 23885 is kept.
     bool ShamanPairStands(uint32 spellId_1, uint32 spellId_2)
     {
         if (spellId_1 == spellId_2)

@@ -287,7 +287,7 @@ TEST(SpellTables_TheFiveFlagSetsHoldTheirSwitchesLiveLabelsAndNoOthers)
     {
         CHECK(!IsOneChargeModifierAura(spellId));
     }
-    for (uint32 spellId : { 34027u, 58914u, 74396u, 12345u })
+    for (uint32 spellId : { 34027u, 55166u, 58914u, 74396u, 12345u })
     {
         CHECK(!IsMaxStackAtCreateAura(spellId));
     }
@@ -2750,32 +2750,92 @@ TEST(SpellTables_TheShamansGhostWolfAurasAndBloodlustWithBloodthirstStandTogethe
         CHECK(!Spells::ShamanSpellsStack(pair[0], pair[1]));
         CHECK(!Spells::ShamanSpellsStack(pair[1], pair[0]));
     }
+
+    // Each kind's partners, counted over every id: a Ghost Wolf aura stands with the three others, Bloodlust and
+    // Bloodthirst with each other alone
+    const uint32 probes[][2] =
+    {
+        { 2645, 3 }, { 45528, 3 }, { 47017, 3 }, { 67116, 3 }, { 2825, 1 }, { 23885, 1 },
+    };
+    for (auto const& probe : probes)
+    {
+        uint32 rows = 0;
+        for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+        {
+            if (Spells::ShamanSpellsStack(spellId, probe[0]))
+            {
+                ++rows;
+            }
+        }
+        CHECK_EQ(rows, probe[1]);
+    }
 }
 
 TEST(SpellTables_TheShamansStackingPairsReachTheStackingRuleAndTheShieldsStayOnePerTarget)
 {
-    // Rows for the two pairs, each in the store so the rule reaches its table
-    static ServerSpell rows[5];
-    uint32 const ids[5] = { 2645, 67116, 2825, 23885, 324 };
-    for (std::size_t i = 0; i < 5; ++i)
+    // Rows of the client's ids, icons and class options, with no effects, so that the generic rule of one icon answers
+    // true for any two of them that the table does not name: Ghost Wolf (2645) and its speed floor (67116), icon 67,
+    // under the shaman's options; Bloodlust (2825, icon 38, visual 7870) under the shaman's options; the warrior's
+    // Bloodthirst aura (23885, icon 38, visual 0) under the warrior's; Lightning Shield (324); and a spare row for each
+    // pair, of the pair's icon, that no table names.
+    uint32 const kOptionsShaman = 94450;
+    uint32 const kOptionsWarrior = 94451;
+    uint32 const kSpareGhostWolfIcon = 94452;
+    uint32 const kSpareBloodlustIcon = 94453;
+    struct Row
+    {
+        uint32 spellId;
+        uint32 icon;
+        uint32 visual;
+        uint32 options;                             // 0 for a generic spell
+    };
+    Row const stored[] =
+    {
+        { 2645, 67, 0, kOptionsShaman }, { 67116, 67, 0, kOptionsShaman }, { 2825, 38, 7870, kOptionsShaman },
+        { 23885, 38, 0, kOptionsWarrior }, { 324, 0, 0, kOptionsShaman }, { kSpareGhostWolfIcon, 67, 0, kOptionsShaman },
+        { kSpareBloodlustIcon, 38, 0, 0 },
+    };
+    static SpellClassOptionsEntry optionsShaman;
+    static SpellClassOptionsEntry optionsWarrior;
+    static ServerSpell rows[7];
+    optionsShaman.SpellClassSet = SPELLFAMILY_SHAMAN;
+    optionsShaman.SpellClassMask = ClassFamilyMask(UI64LIT(0x40) << 32);
+    optionsWarrior.SpellClassSet = SPELLFAMILY_WARRIOR;
+    optionsWarrior.SpellClassMask = ClassFamilyMask(UI64LIT(0x20000000) << 32);
+    sSpellClassOptionsStore.SetEntry(kOptionsShaman, &optionsShaman);
+    sSpellClassOptionsStore.SetEntry(kOptionsWarrior, &optionsWarrior);
+    for (std::size_t i = 0; i < 7; ++i)
     {
         SpellEntry& row = rows[i].Entry();
-        row.ID = ids[i];
-        sSpellStore.SetEntry(ids[i], &row);
+        row.ID = stored[i].spellId;
+        row.SpellIconID = stored[i].icon;
+        row.SpellVisualID[0] = stored[i].visual;
+        row.ClassOptionsID = stored[i].options;
+        sSpellStore.SetEntry(stored[i].spellId, &row);
     }
 
+    // The two pairs stand together in either order, through the table
     CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(2645, 67116));
     CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(67116, 2645));
     CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(2825, 23885));
     CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(23885, 2825));
 
+    // The controls: another aura of each pair's icon is a rival of the generic rule, which the table does not touch
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(2645, kSpareGhostWolfIcon));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(kSpareGhostWolfIcon, 2645));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(67116, kSpareGhostWolfIcon));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(2825, kSpareBloodlustIcon));
+
     // A shield is one per target from any caster: the specific both answer, the rule that makes it single
     CHECK_EQ(int(GetSpellSpecific(324)), int(SPELL_ELEMENTAL_SHIELD));
     CHECK(IsSingleFromSpellSpecificPerTarget(GetSpellSpecific(324), SPELL_ELEMENTAL_SHIELD));
 
-    for (uint32 spellId : ids)
+    for (Row const& row : stored)
     {
-        sSpellStore.SetEntry(spellId, NULL);
+        sSpellStore.SetEntry(row.spellId, NULL);
     }
+    sSpellClassOptionsStore.SetEntry(kOptionsShaman, NULL);
+    sSpellClassOptionsStore.SetEntry(kOptionsWarrior, NULL);
     CHECK(sSpellStore.LookupEntry(2645) == NULL);
+    CHECK(sSpellClassOptionsStore.LookupEntry(kOptionsShaman) == NULL);
 }
