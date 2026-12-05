@@ -1530,22 +1530,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcShaman40463(DummyAu
 
     ctx.target = ctx.unit;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Glyph of Healing Wave
-}
-
-/// 55440: Glyph of Healing Wave: unless the unit healed itself, triggers 55533 on the unit for the aura's percent of
-/// the heal
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcShaman55440(DummyAuraProcContext& ctx)
-{
-    // Not proc from self heals
-    if (ctx.unit == ctx.pVictim)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    ctx.basepoints[0] = ctx.triggerAmount * ctx.damage / 100;
-    ctx.target = ctx.unit;
-    ctx.triggered_spell_id = 55533;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 // Item - Shaman T8 Elemental 4P Bonus
 }
 
@@ -2163,7 +2147,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 28823, &DummyAuraProcShaman28823 },
         { 28849, &DummyAuraProcShaman28849 },
         { 40463, &DummyAuraProcShaman40463 },
-        { 55440, &DummyAuraProcShaman55440 },
         { 64928, &DummyAuraProcShaman64928 },
         { 67228, &DummyAuraProcShaman67228 },
         { 70808, &DummyAuraProcShaman70808 },

@@ -2586,19 +2586,6 @@ static SpellHandlerOutcome<void> EffectDummyGenericDetonateExplosives(SpellEffec
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 52759: Ancestral Awakening: the caster casts on the unit target, if any, Ancestral Awakening (52752) with the
-/// effect's damage as its first value; the effect ends
-static SpellHandlerOutcome<void> EffectDummyGenericAncestralAwakening(SpellEffectDummyGenericContext& ctx)
-{
-    if (!ctx.unitTarget)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    ctx.m_caster->CastCustomSpell(ctx.unitTarget, 52752, &ctx.damage, NULL, NULL, true);
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 52845: Brewfest Mount Transformation (Faction Swap): a mounted player caster loses its mount auras and casts on
 /// itself, for the Horde, Swift Brewfest Ram (43900) at a run speed rate of two or more and Brewfest Ram (43899) below
 /// it, otherwise Great Brewfest Kodo (49379) or Brewfest Riding Kodo (49378) by the same rate; the effect ends
@@ -3996,7 +3983,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
         { 52308, &EffectDummyGenericTakeSputumSample },
         { 52369, &EffectDummyGenericDetonateExplosives },
         { 52371, &EffectDummyGenericDetonateExplosives },
-        { 52759, &EffectDummyGenericAncestralAwakening },
         { 52845, &EffectDummyGenericBrewfestMountFactionSwap },
         { 53341, &EffectDummyGenericRuneOfCinderglacierRazorice },
         { 53343, &EffectDummyGenericRuneOfCinderglacierRazorice },
