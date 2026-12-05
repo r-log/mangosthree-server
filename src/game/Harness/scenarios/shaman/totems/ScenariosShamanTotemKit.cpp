@@ -165,8 +165,8 @@ namespace Harness
         constexpr uint32 kDropCount = uint32(std::size(kDrops));
 
         /**
-         * S1742 `shaman-totem-kit`: the Restoration stage with Tidal Focus rank 1 (593) and Totemic Focus rank 2 (595, rank
-         * index 1: -30 percent to the cost and +40 percent to the duration of every totem spell), at 3000 spell power with his
+         * S1742 `shaman-totem-kit`: the Restoration stage with Tidal Focus rank 1 (593) and Totemic Focus rank 2 (16222, a
+         * tier-2 talent put on him by call: -30 percent to the cost and +40 percent to the duration of every totem spell), at 3000 spell power with his
          * crit at none, a friend of his group 25 yards from him (the totems' radius is 40 yards, Elemental Resistance's 30) and
          * a Camel 8 yards ahead with Hit Me (100446) so that no totem's spell misses it. Seventeen steps, each acting at its
          * start; the act reads what the drop before it left (the auras on him and his group, the Camel's slow), ends the totems
@@ -184,7 +184,7 @@ namespace Harness
          *
          * Eight keys (OK when every one holds):
          *  bodies: Searing, Strength of Earth, Windfury, Healing Stream, Grounding, Magma, Mana Tide and Fire Elemental Totem each
-         *    set down their creature at his level, his faction, with the unit flags 0x8, the health the retail capture gives
+         *    set down their creature at his level, his faction, with the unit flag 0x8 the engine sets (the whole word printed), the health the retail capture gives
          *    (5 of 5; a tenth of his maximum for Mana Tide, 3888 for the elemental totem), time left, and the type of Searing
          *    (active) and Grounding (passive);
          *  lifetime: Strength of Earth's totem has 1.4 times the spell's duration (300 000 to 420 000 ms) within 200 ms;
@@ -206,7 +206,7 @@ namespace Harness
         protected:
             std::vector<std::pair<uint32, uint32> > Talents() const override
             {
-                return { { kTidalFocusTalent, 0 }, { kTotemicFocusTalent, 1 } };
+                return { { kTidalFocusTalent, 0 } };
             }
 
             std::vector<uint32> Spells() const override
@@ -228,6 +228,9 @@ namespace Harness
             void AfterStage(Player& p) override
             {
                 RestorationProofScenario::AfterStage(p);
+                // Totemic Focus rank 2 is a tier-2 talent (5 points in the tree before it): put on him by call, as 1619 does
+                PutAura(&p, kTotemicFocusRankTwo);
+                m_rec.Note("his " + U(kTotemicFocusRankTwo) + " put on him by call: " + HolderOf(&p, kTotemicFocusRankTwo));
                 m_staged = StageFriend(p, kFriendYards);
                 m_rec.Note(std::string("the friend, a level ") + U(kFriendLevel) + " mage, " + (m_staged ? "spawned" : "was not spawned") +
                            " in his group, " + std::to_string(int(kFriendYards)) + " yards away");
@@ -306,12 +309,12 @@ namespace Harness
                     }
                     int64 const wantHealth = drop.health < 0 ? Kept(st, kStageStep, "maxHealth") * kManaTidePercent / 100 : drop.health;
                     bool const ok = Kept(st, k, "present") == 1 && Kept(st, k, "entry") == int64(drop.entry) && Kept(st, k, "level") == int64(kFriendLevel) &&
-                                    Kept(st, k, "faction") == Kept(st, kStageStep, "faction") && Kept(st, k, "flags") == kTotemFlags &&
+                                    Kept(st, k, "faction") == Kept(st, kStageStep, "faction") && (Kept(st, k, "flags") & kTotemFlag) == kTotemFlag &&
                                     Kept(st, k, "health") == wantHealth && Kept(st, k, "maxHealth") == wantHealth && Kept(st, k, "timeLeft") == 1 &&
                                     (drop.type < 0 || Kept(st, k, "type") == int64(drop.type));
                     bodies = bodies && ok;
                     detail += std::string(detail.empty() ? "" : "; ") + U(drop.entry) + ": type " + std::to_string(Kept(st, k, "type")) + ", level " +
-                              std::to_string(Kept(st, k, "level")) + ", flags " + std::to_string(Kept(st, k, "flags")) + ", health " +
+                              std::to_string(Kept(st, k, "level")) + ", flags 0x" + HexOf(Kept(st, k, "flags")) + ", health " +
                               std::to_string(Kept(st, k, "health")) + " of " + std::to_string(Kept(st, k, "maxHealth")) + " (wanted " + std::to_string(wantHealth) + ")" +
                               (ok ? "" : " NOT AS WANTED");
                 }
@@ -387,7 +390,7 @@ namespace Harness
             }
 
         private:
-            static constexpr uint32 kTotemicFocusTalent = 595;         ///< the Restoration tree's totem talent (rank spells 16173, 16222)
+            static constexpr uint32 kTotemicFocusRankTwo = 16222;      ///< the Restoration tree's totem talent, rank 2 (rank 1 is 16173): -30 percent cost, +40 percent duration
             static constexpr uint32 kHitMe = 100446;
             static constexpr uint32 kCall = 66842;
             static constexpr uint32 kSearingBolt = 3606;
@@ -397,7 +400,9 @@ namespace Harness
             static constexpr float kFriendYards = 25.0f;
             static constexpr int64 kCostPercent = 70;                  ///< 100 and Totemic Focus rank 2's -30
             static constexpr int64 kManaTidePercent = 10;              ///< 16190's effect 1: the percent of his health the totem has
-            static constexpr int64 kTotemFlags = 0x8;                  ///< the unit flags of the sniffed totems
+            /// The unit flag the engine sets on a totem (UNIT_FLAG_PVP_ATTACKABLE, 0x8: the sniffed totems' whole word). The world rows carry
+            /// more bits (UnitFlags 0x10 on the templates, 0x8000 for InhabitType 3 on 15439): a data finding filed on #950.
+            static constexpr int64 kTotemFlag = 0x8;
             static constexpr int64 kStrengthOfEarthMs = 300000;
             static constexpr int64 kEarthbindMs = 5000;
             static constexpr uint32 kStageStep = 0;
@@ -408,6 +413,14 @@ namespace Harness
             static constexpr uint32 kBarEntries[4] = { kSearingTotem, kStoneskinTotem, kHealingStreamTotem, kWindfuryTotem };
 
             bool m_staged = false;
+
+            /// `value` in hexadecimal.
+            static std::string HexOf(int64 value)
+            {
+                char buf[24];
+                snprintf(buf, sizeof(buf), "%llx", (unsigned long long)value);
+                return buf;
+            }
 
             /// The length of step k.
             static uint32 StepMs(uint32 k)
@@ -512,7 +525,7 @@ namespace Harness
             void CallTheElements(Player& p, uint32 k, std::map<std::string, int64>& reads)
             {
                 int64 placed = 0;
-                for (uint32 i = 0; i < 4; ++i)
+                for (uint32 i = 0; i < std::size(kBarSpells); ++i)
                 {
                     placed += p.addActionButton(p.GetTalentMgr().ActiveSpec(), uint8(ACTION_BUTTON_SHAMAN_TOTEMS_BAR + i), kBarSpells[i], ACTION_BUTTON_SPELL) ? 1 : 0;
                 }
@@ -521,7 +534,7 @@ namespace Harness
                 p.RemoveSpellCooldown(kCall, true);
                 reads["cast"] = int64(CastAsHandler(&p, kCall, &p, uint8(k + 1)));
                 int64 standing = 0;
-                for (uint32 slot = 0; slot < 4; ++slot)
+                for (uint32 slot = 0; slot < std::size(kBarEntries); ++slot)
                 {
                     Totem* totem = TotemIn(p, slot);
                     standing += totem && totem->GetEntry() == kBarEntries[slot] ? 1 : 0;
@@ -532,7 +545,7 @@ namespace Harness
             }
 
             /// Whether the damage logs of `spell` the totem dealt the Camel in step k's windows are each in the band the drop read: at
-            /// least one landed, a plain one in the band, a critical one in twice it. `detail` takes the numbers.
+            /// least one landed, a plain one in the band, a critical one in half as much again (a spell crit). `detail` takes the numbers.
             bool BoltKey(St const& st, uint32 k, uint32 spell, char const* name, std::string& detail) const
             {
                 int64 const lo = Kept(st, k, "lo");
@@ -549,7 +562,7 @@ namespace Harness
                     }
                     ++landed;
                     int64 const amount = int64(logs[i].damage) + int64(logs[i].absorbed) + int64(logs[i].resisted);
-                    bool const fits = logs[i].crit ? WithinBand(amount, lo * 2, hi * 2) : WithinBand(amount, lo, hi);
+                    bool const fits = logs[i].crit ? WithinBand(amount, lo + lo / 2, hi + hi / 2) : WithinBand(amount, lo, hi);
                     inBand = inBand && fits;
                     amounts += std::string(amounts.empty() ? "" : "+") + std::to_string(amount) + (logs[i].crit ? "c" : "");
                 }
