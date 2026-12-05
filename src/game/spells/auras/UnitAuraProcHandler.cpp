@@ -1114,18 +1114,6 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
             }
             break;
         }
-        case SPELLFAMILY_SHAMAN:
-        {
-            DummyAuraProcContext ctx(this, m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
-                                     cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
-                                     triggered_spell_id, target, basepoints);
-            SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<DummyAuraProcShamanSite>(dummySpell->ID, ctx);
-            if (outcome.IsReturn())
-            {
-                return outcome.GetValue();
-            }
-            break;
-        }
         case SPELLFAMILY_DEATHKNIGHT:
         {
             // Butchery
@@ -1625,32 +1613,6 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
                 trigger_spell_id = 96172;
                 basepoints[0] = int32(triggerAmount * damage / 100);
                 target = pVictim;
-            }
-            break;
-        }
-        case SPELLFAMILY_SHAMAN:
-        {
-            // Lightning Shield (The Ten Storms set)
-            if (auraSpellInfo->ID == 23551)
-            {
-                trigger_spell_id = 23552;
-                target = pVictim;
-            }
-            // Damage from Lightning Shield (The Ten Storms set)
-            else if (auraSpellInfo->ID == 23552)
-            {
-                trigger_spell_id = 27635;
-            }
-            // Mana Surge (The Earthfury set)
-            else if (auraSpellInfo->ID == 23572)
-            {
-                if (!procSpell)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                basepoints[0] = procSpell->GetManaCost() * 35 / 100;
-                trigger_spell_id = 23571;
-                target = this;
             }
             break;
         }

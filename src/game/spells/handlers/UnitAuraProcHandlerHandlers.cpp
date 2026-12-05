@@ -1447,121 +1447,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin71892(DummyA
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 }
 
-/// 28823: Totemic Power: triggers a buff by the victim's class (28824, 28825, 28826 or 28827); fails without a victim
-/// or for another class
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcShaman28823(DummyAuraProcContext& ctx)
-{
-    // Totemic Power (The Earthshatterer set)
-    if (!ctx.pVictim)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    // Set class defined buff
-    switch (ctx.pVictim->getClass())
-    {
-        case CLASS_PALADIN:
-        case CLASS_PRIEST:
-        case CLASS_SHAMAN:
-        case CLASS_DRUID:
-            ctx.triggered_spell_id = 28824;     // Increases the friendly target's mana regeneration by $s1 per 5 sec. for $d.
-            break;
-        case CLASS_MAGE:
-        case CLASS_WARLOCK:
-            ctx.triggered_spell_id = 28825;     // Increases the friendly target's spell damage and healing by up to $s1 for $d.
-            break;
-        case CLASS_HUNTER:
-        case CLASS_ROGUE:
-            ctx.triggered_spell_id = 28826;     // Increases the friendly target's attack power by $s1 for $d.
-            break;
-        case CLASS_WARRIOR:
-            ctx.triggered_spell_id = 28827;     // Increases the friendly target's armor
-            break;
-        default:
-            return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Lesser Healing Wave (Totem of Flowing Water Relic)
-}
-
-/// 28849: Lesser Healing Wave: triggers 28850 on the unit
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcShaman28849(DummyAuraProcContext& ctx)
-{
-    ctx.target = ctx.unit;
-    ctx.triggered_spell_id = 28850;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Shaman Tier 6 Trinket
-}
-
-/// 40463: Shaman Tier 6 Trinket: triggers on the unit 40465 after Lightning Bolt (15 percent) or Lesser Healing Wave
-/// (10 percent), 40466 after Stormstrike (50 percent); fails otherwise
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcShaman40463(DummyAuraProcContext& ctx)
-{
-    if (!ctx.procSpell)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    float chance;
-    if (ctx.procClassOptions && ctx.procClassOptions->SpellClassMask & UI64LIT(0x0000000000000001))
-    {
-        ctx.triggered_spell_id = 40465;         // Lightning Bolt
-        chance = 15.0f;
-    }
-    else if (ctx.procClassOptions && ctx.procClassOptions->SpellClassMask & UI64LIT(0x0000000000000080))
-    {
-        ctx.triggered_spell_id = 40465;         // Lesser Healing Wave
-        chance = 10.0f;
-    }
-    else if (ctx.procClassOptions && ctx.procClassOptions->SpellClassMask & UI64LIT(0x0000001000000000))
-    {
-        ctx.triggered_spell_id = 40466;         // Stormstrike
-        chance = 50.0f;
-    }
-    else
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    if (!roll_chance_f(chance))
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    ctx.target = ctx.unit;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Item - Shaman T8 Elemental 4P Bonus
-}
-
-/// 64928: Item - Shaman T8 Elemental 4P Bonus: triggers 64930 for the aura's percent of the damage, split over its
-/// ticks
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcShaman64928(DummyAuraProcContext& ctx)
-{
-    ctx.triggered_spell_id = 64930;            // Electrified
-    ctx.basepoints[0] = int32(ctx.triggerAmount * ctx.damage / 100) / GetSpellAuraMaxTicks(ctx.triggered_spell_id);
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Item - Shaman T9 Elemental 4P Bonus (Lava Burst)
-}
-
-/// 67228: Item - Shaman T9 Elemental 4P Bonus (Lava Burst): triggers 71824 for the aura's percent of the damage, split
-/// over its ticks
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcShaman67228(DummyAuraProcContext& ctx)
-{
-    ctx.triggered_spell_id = 71824;             // Lava Burst
-    ctx.basepoints[0] = int32(ctx.triggerAmount * ctx.damage / 100) / GetSpellAuraMaxTicks(ctx.triggered_spell_id);
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Item - Shaman T10 Restoration 4P Bonus
-}
-
-/// 70808: Item - Shaman T10 Restoration 4P Bonus: triggers 70809 for the aura's percent of the damage, split over its
-/// ticks
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcShaman70808(DummyAuraProcContext& ctx)
-{
-    ctx.triggered_spell_id = 70809;             // Chained Heal
-    ctx.basepoints[0] = int32(ctx.triggerAmount * ctx.damage / 100) / GetSpellAuraMaxTicks(ctx.triggered_spell_id);
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-}
-
 /// 13877, 33735: Blade Flurry: triggers 22482 for the damage on a random hostile unit in melee range other than the
 /// victim; fails without one
 static SpellHandlerOutcome<SpellAuraProcResult> HasteAuraProcRogue13877(HasteAuraProcContext& ctx)
@@ -2142,16 +2027,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 71892, &DummyAuraProcPaladin71892 },
     };
 
-    static ProcRow<DummyAuraProcShamanSite> const dummyAuraProcShaman[] =
-    {
-        { 28823, &DummyAuraProcShaman28823 },
-        { 28849, &DummyAuraProcShaman28849 },
-        { 40463, &DummyAuraProcShaman40463 },
-        { 64928, &DummyAuraProcShaman64928 },
-        { 67228, &DummyAuraProcShaman67228 },
-        { 70808, &DummyAuraProcShaman70808 },
-    };
-
     static ProcRow<HasteAuraProcRogueSite> const hasteAuraProcRogue[] =
     {
         { 13877, &HasteAuraProcRogue13877 },
@@ -2204,7 +2079,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
     rows += RegisterProcRows(registry, dummyAuraProcDruid);
     rows += RegisterProcRows(registry, dummyAuraProcRogue);
     rows += RegisterProcRows(registry, dummyAuraProcPaladin);
-    rows += RegisterProcRows(registry, dummyAuraProcShaman);
     rows += RegisterProcRows(registry, hasteAuraProcRogue);
     rows += RegisterProcRows(registry, procTriggerSpellAuraProcGeneric);
     rows += RegisterProcRows(registry, procTriggerSpellAuraProcTriggered);

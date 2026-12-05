@@ -198,8 +198,7 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_ROGUE = 69,
     /// `Unit::HandleDummyAuraProc`, SPELLFAMILY_PALADIN's `switch (dummySpell->ID)`.
     SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_PALADIN = 70,
-    /// `Unit::HandleDummyAuraProc`, SPELLFAMILY_SHAMAN's `switch (dummySpell->ID)`.
-    SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_SHAMAN = 71,
+    // 71 was Unit::HandleDummyAuraProc's SPELLFAMILY_SHAMAN site: retired with the shaman's last case there, never reused.
     /// `Unit::HandleHasteAuraProc`, SPELLFAMILY_ROGUE's `switch (hasteSpell->ID)`.
     SPELL_HANDLER_SITE_UNIT_HASTE_AURA_PROC_ROGUE = 72,
     // 73 was Unit::HandleSpellCritChanceAuraProc's SPELLFAMILY_MAGE site: retired with the mage's last case there, never reused.
