@@ -342,7 +342,7 @@ namespace Harness
         /// The fingerprints of what the heal scenario (1739) reaches, as prints.py writes them from the client data: Healing
         /// Surge (8004), the set spells of The Ten Storms (23551, 23552 with its hit 27635), The Earthfury (23572 with the
         /// energize 23571) and The Earthshatterer (28823 with its four buffs 28824 to 28827), and the two triggers the 4.3.4 data
-        /// lacks (18350, 26545).
+        /// lacks (18350, 26545), and Precision (13843), which he holds for the free shield's hit.
         std::vector<SpellPrint> const& SetBonusHealsPrints()
         {
             static std::vector<SpellPrint> const prints =
@@ -351,6 +351,8 @@ namespace Harness
                 { 8004, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 161 }, { "eff0.EffectBonusCoefficient", 1056394183 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 25 }, { "eff0.EffectRealPointsPerLevel", 1071225242 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 23551: 26 fields, fnv b4bc121b
                 { 23551, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 192 }, { "eff0.EffectTriggerSpell", 18350 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 13843: 49 fields, fnv c66a1548
+                { 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
                 // 18350: 23551's and 23572's trigger, absent from the 4.3.4 data
                 { 18350, { { "absent", 1 } } },
                 // 23552: 26 fields, fnv f73a1eac
@@ -394,10 +396,14 @@ namespace Harness
          * damage>,charges=<the charges 23552 holds after the swing>`. The client's rules: 23551 (25 percent) gives the healed
          * unit the free shield (23552); 23572 (25 percent) energizes him by 35 percent of the heal's base cost, the heal's
          * percent (Healing Surge 27) of his base mana; 28823 (10 percent) gives a mage the damage and healing buff (28825); the
-         * free shield's hit on the one who strikes him is 27635 for 50 and drops one of its three charges. OK at
-         * `shield>=1,surge>=1 with the amount the rule gives,power>=1,free=1/50,charges=2`. The master reads the flat cost field
-         * of the heal, which is 0 for every 4.3.4 heal: BUG at `surge=<n>/70:0`. A swing can miss under the seeded RNG: then
-         * the line reads BUG at `free=0/0,charges=3`, which proves nothing about the rows.
+         * free shield's hit on the one who strikes him is 27635 for 50 plus its coefficient (effect 0's, from the data) of his
+         * nature spell power, the want read in the act from his own done reckoning as scenario 1688 reads its wants (within 1, no
+         * crit), and drops one of its three charges. Precision (13843) is put
+         * on him so that the hit cannot miss, and the Camel swings at him up to three times, 3.2 s apart (the shield's proc cooldown
+         * is 3 s); the judge takes the first swing after which the shield holds fewer than three charges. OK at
+         * `shield>=1,surge>=1 with the amount the rule gives,power>=1,free=1/<the wanted amount>,charges=2`. The master reads the
+         * flat cost field of the heal, which is 0 for every 4.3.4 heal: BUG at `surge=<n>/70:0`. If no swing lands the line reads
+         * BUG at `free=0/0,charges=3`, which proves nothing about the rows.
          */
         class ShamanSetBonusesHeals : public ShamanProofScenario
         {
@@ -423,7 +429,10 @@ namespace Harness
                 {
                     steps.push_back(Wait(kBeatMs));
                 }
-                steps.push_back(Swing());
+                for (uint32 i = 0; i < kSwings; ++i)
+                {
+                    steps.push_back(SwingAt(1000, kSwingMs));
+                }
                 return steps;
             }
 
@@ -434,7 +443,7 @@ namespace Harness
                 return prints;
             }
 
-            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
                 if (k >= kSteps)
                 {
@@ -452,7 +461,7 @@ namespace Harness
                         reads["surge"] = amounts.empty() ? 0 : 1;
                         reads["amount"] = amounts.empty() ? -1 : int64(std::atoll(amounts.c_str()));
                     }
-                    else if (k == kSwingStep)
+                    else if (k == kSteps - 1)
                     {
                         LeaveTheGroup(p);
                     }
@@ -490,16 +499,27 @@ namespace Harness
                     p->RemoveAurasDueToSpell(kTenStormsSet);
                     p->RemoveAurasDueToSpell(kEarthfurySet);
                     p->RemoveAurasDueToSpell(kEarthshattererSet);
+                    if (!p->HasAura(kPrecision))
+                    {
+                        PutAura(p, kPrecision, p);
+                    }
                     PutAura(p, kFreeShield, p);
+                    // what his own done reckoning makes of 27635's 50 at the Camel (its coefficient times his nature spell power,
+                    // truncated as the engine adds it), as scenario 1688 reads its wants
+                    SpellEntry const* hit = sSpellStore.LookupEntry(kFreeShieldHit);
+                    reads["want"] = hit && camel ? int64(p->SpellDamageBonusDone(camel, hit, kFreeShieldBase, SPELL_DIRECT_DAMAGE)) : 0;
                     reads["charges"] = ChargesOf(p);
                     m_rec.Note("the three set bonuses off him, 23552 put on him: " + std::to_string(reads["charges"]) + " charges");
                     return;
                 }
                 reads["charges"] = ChargesOf(p);
-                reads["landed"] = p->GetHealth() < p->GetMaxHealth() ? 1 : 0;
-                m_rec.Note(std::string("the Camel's swing ") + (reads["landed"] ? "landed" : "did not land") + "; 23552 holds " +
-                           std::to_string(reads["charges"]) + " charges");
-                p->RemoveAurasDueToSpell(kFreeShield);
+                reads["dropped"] = reads["charges"] > 0 && reads["charges"] < kShieldCharges ? 1 : 0;
+                m_rec.Note("the Camel's swing: 23552 holds " + std::to_string(reads["charges"]) + " charges");
+                bool const earlier = DroppedStep(st, k) != kSteps;
+                if (reads["dropped"] || earlier || k == kSteps - 1)
+                {
+                    p->RemoveAurasDueToSpell(kFreeShield);
+                }
             }
 
             std::string Own(St const& st) const override
@@ -523,23 +543,28 @@ namespace Harness
                         amount = seen;
                     }
                 }
-                std::vector<HitLog> const hits = HitLogsOf(kSwingStep, kFreeShieldHit);
+                uint32 const dropStep = DroppedStep(st, kSteps);
+                uint32 const freeStep = dropStep < kSteps ? dropStep : kSteps - 1;
+                std::vector<HitLog> const hits = HitLogsOf(freeStep, kFreeShieldHit);
+                int64 const want = Kept(st, kPutStep, "want");
                 int64 const expect = Kept(st, 0, "expect");
                 bool const staged = Kept(st, 0, "put") == 1 && Kept(st, 0, "friend") == 1 && Kept(st, kPutStep, "charges") == kShieldCharges &&
                                     expect > 0;
                 bool const surgeOk = surge >= 1 && sameAmount && amount > 0 && InBand(uint32(amount), uint32(expect), uint32(expect));
-                bool const freeOk = hits.size() == 1 && hits[0].damage == kFreeShieldDamage && Kept(st, kSwingStep, "charges") == kShieldCharges - 1;
+                bool const freeOk = dropStep < kSteps && hits.size() == 1 && want > 0 && !hits[0].crit &&
+                                    InBand(hits[0].damage, uint32(want) - 1, uint32(want) + 1) &&
+                                    Kept(st, dropStep, "charges") == kShieldCharges - 1;
                 bool const ok = staged && shield >= 1 && surgeOk && power >= 1 && freeOk;
                 std::string const line = "shield=" + U(shield) + "/" + U(kCasts) + ",surge=" + U(surge) + "/" + U(kCasts) + ":" +
                                          std::to_string(amount < 0 ? 0 : amount) + ",power=" + U(power) + "/" + U(kCasts) + ",free=" +
                                          U(uint32(hits.size())) + "/" + (hits.empty() ? std::string("0") : U(hits[0].damage)) + ",charges=" +
-                                         std::to_string(Kept(st, kSwingStep, "charges"));
+                                         std::to_string(Kept(st, freeStep, "charges"));
                 std::string const detail =
                     "a Healing Surge (8004) of a shaman who holds The Ten Storms' bonus (23551) gives the healed unit the free Lightning Shield (23552), "
                     "one of a holder of The Earthfury's (23572) energizes him by 35 percent of the heal's base cost (here " + std::to_string(expect) +
                     ", 35 percent of " + std::to_string(Kept(st, 0, "percent")) + " percent of his base mana), one of a holder of The Earthshatterer's (28823) "
-                    "gives a mage 28825, and the free shield hits the one who strikes its holder for " + U(uint32(kFreeShieldDamage)) +
-                    " (27635) and drops a charge; the staging held: " + (staged ? "yes" : "no");
+                    "gives a mage 28825, and the free shield hits the one who strikes its holder for " + std::to_string(want) +
+                    " (27635: " + U(uint32(kFreeShieldBase)) + " and its share of his nature spell power) and drops a charge; the staging held: " + (staged ? "yes" : "no");
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -552,14 +577,29 @@ namespace Harness
             static constexpr uint32 kManaSurgeEnergize = 23571;
             static constexpr uint32 kEarthshattererSet = 28823;
             static constexpr uint32 kPowerBuff = 28825;                ///< the buff of a mage or a warlock
-            static constexpr uint32 kFreeShieldDamage = 50;
+            static constexpr uint32 kFreeShieldBase = 50;
+            static constexpr uint32 kPrecision = 13843;                ///< +6 percent spell hit: the free shield's hit cannot miss
+            static constexpr uint32 kSwings = 3;
+            static constexpr uint32 kSwingMs = 3200;                   ///< clears the free shield's 3000 ms proc cooldown
             static constexpr int64 kShieldCharges = 3;
             static constexpr uint32 kCasts = 70;
             static constexpr uint32 kPutStep = kCasts;
-            static constexpr uint32 kSwingStep = kCasts + 1;
-            static constexpr uint32 kSteps = kCasts + 2;
+            static constexpr uint32 kSteps = kCasts + 1 + kSwings;
             static constexpr uint32 kBeatMs = 500;
             static constexpr float kFriendYards = 4.0f;
+
+            /// The first swing step before step `before` after which the shield held fewer than three charges; kSteps for none.
+            static uint32 DroppedStep(St const& st, uint32 before)
+            {
+                for (uint32 k = kPutStep + 1; k < before && k < kSteps; ++k)
+                {
+                    if (Kept(st, k, "dropped") == 1)
+                    {
+                        return k;
+                    }
+                }
+                return kSteps;
+            }
 
             /// The charges of the holder of the free shield he holds; 0 for no holder.
             static int64 ChargesOf(Player* p)
@@ -622,10 +662,12 @@ namespace Harness
          *  51-53 (2.2 s). 40463 off him, 64928 on him, a Lightning Bolt that crits; its two ticks of 64930 are read in these three;
          *  54-58. 64928 off him, 67228 on him, Flame Shock (8050, put on the Camel by call) and a Lava Burst; the three ticks of
          *         71824 are read in these five;
-         *  59-63. 67228 off him, the two of them out of the group, the friend at half health, 70808 on him, a Chain Heal at the
-         *         friend that crits; the three ticks of 70809 are read in these five;
+         *  59-63. 67228 off him, the two of them out of the group (which widens the jump set; the chain stays on the friend because
+         *         he is the only one hurt, the shaman being at full health), the friend at half health, 70808 on him, a Chain Heal at
+         *         the friend that crits, his crit then taken off him again so that the heal over time's ticks do not crit; the three
+         *         ticks of 70809 are read in these five;
          *  64. the read.
-         * The Stormstrike branch of 40463 is unit-tested (the stage has no Stormstrike).
+         * The Stormstrike branch of 40463: the leaf is unit-tested; no scenario reaches it (the stage has no Stormstrike).
          *
          * `setNukes`: `energy=<heals of 40465 on him>/50,electrified=<ticks of 64930 at the rule>/2:<ok|off>,burn=<ticks of
          * 71824 at the rule>/3:<ok|off>,chained=<ticks of 70809 at the rule>/3:<ok|off>`. The rules: 40463 gives 170 mana (40465)
@@ -743,8 +785,9 @@ namespace Harness
                     reads["percent"] = AmountOf(p, kChainedBonus, EFFECT_INDEX_0);
                     friendPlayer->SetHealth(friendPlayer->GetMaxHealth() / 2);
                     p->RemoveSpellCooldown(kChainHeal, true);
-                    m_rec.Note("70808 put on him: its percent " + std::to_string(reads["percent"]) + "; the pair out of the group, Chain Heal cast at the friend");
+                    m_rec.Note("70808 put on him: its percent " + std::to_string(reads["percent"]) + "; the pair out of the group, Chain Heal cast at the friend, his crit taken off after it");
                     p->CastSpell(friendPlayer, kChainHeal, true);
+                    SetCrit(*p, false);
                 }
             }
 
