@@ -101,7 +101,7 @@ namespace Harness
          * 20 yards from him, a Camel 10 yards ahead and a second target, a Burning Treant (creature 53832: type Elemental, level 85 with class-level stats (expansion 3),
          * rank 0, no mechanic immunity, faction 14, no spells and no AI, set at level 85), 5 yards beside the Camel, both with Hit
          * Me (100446) so that no spell of his misses them. He holds an Ankh (17030), a Fish Oil (17058) and a Shiny Fish Scales
-         * (17057) in his bags. Thirty steps, each acting at its start; what an act did is read in the act of the step after it or at
+         * (17057) in his bags. Thirty-four steps, each acting at its start; what an act did is read in the act of the step after it or at
          * its read, and every cast is made as the cast handler makes it (his client's cast):
          *  0. the stage (1.5 s);
          *  1. a Blessing of Kings (79062: a magic buff) put on the Camel by call, Purge cast at it (2.5 s);
@@ -110,28 +110,29 @@ namespace Harness
          *  6. Bind read, then Lightning Bolt triggered at the elemental (2.5 s);
          *  7. Heroism (2.5 s); 8. Heroism read on him and on the friend, taken off both, cast again with its cooldown taken off by
          *     call (2.5 s);
-         *  9. Lightning Bolt cast while his client's movement word says he moves forward (3.2 s: refused); 10. Spiritwalker's Grace
-         *     (2 s); 11. the same Lightning Bolt (3.2 s: lands); 12. the grace taken off, the Glyph of Unleashed Lightning (101052)
-         *     put on him by call, the same Lightning Bolt (3.2 s: lands); 13. the glyph taken off (1.5 s);
-         *  14. Water Walking cast as his client casts it, with the Fish Oil in his bags; 15. read, the aura taken off, cast again with
-         *     no Fish Oil (refused); 16. the Glyph of Water Walking (58057) put on him, cast again (lands); 17. read, the aura and the
+         *  9. Lightning Bolt cast while his client's movement word says he moves forward (3.2 s: printed, not judged: #941);
+         *  10. Lightning Bolt cast standing (1 s); 11. he is moved a yard inside the cast (3.2 s: the cast is cancelled); 12. he is put back,
+         *     Spiritwalker's Grace (2 s); 13-14. the same bolt and move (lands); 15-16. he is put back, the grace off, the Glyph of
+         *     Unleashed Lightning (101052) put on him by call, the same bolt and move (lands); 17. he is put back, the glyph taken off (1.5 s);
+         *  18. Water Walking cast as his client casts it, with the Fish Oil in his bags; 19. read, the aura taken off, cast again with
+         *     no Fish Oil (refused); 20. the Glyph of Water Walking (58057) put on him, cast again (lands); 21. read, the aura and the
          *     glyph taken off (2.5 s each);
-         *  18-21. the same for Water Breathing (131), the Shiny Fish Scales and the Glyph of Water Breathing (89646);
-         *  22. Lightning Bolt cast (1 s); 23. the Camel's swings at him one second into the cast (3.3 s); 24-25. the same with
+         *  22-25. the same for Water Breathing (131), the Shiny Fish Scales and the Glyph of Water Breathing (89646);
+         *  26. Lightning Bolt cast (1 s); 27. the Camel's swings at him one second into the cast (3.3 s); 28-29. the same with
          *     Ancestral Focus (89920) taken off him by call;
-         *  26. Reincarnation read with the Ankh in his bags; 27. the Ankh taken from his bags, read again; 28. the Glyph of Renewed
-         *     Life (58059) put on him, read (1.5 s each); 29. a blow that kills him, the resurrection spell his death set read at once.
+         *  30. Reincarnation read with the Ankh in his bags; 31. the Ankh taken from his bags, read again; 32. the Glyph of Renewed
+         *     Life (58059) put on him, read (1.5 s each); 33. a blow that kills him, the resurrection spell his death set read at once.
          *
          * Nine keys (OK when every one holds):
          *  purge: Purge's effect is a magic dispel and takes the Camel's magic buff off;
-         *  hex: Hex turns the Camel into the transform's display (13321) with the pacify-silence effect for 60 000 ms, and its 45 s
+         *  hex: Hex turns the Camel into one of the models of the creature its transform names (13321) with the pacify-silence effect for 60 000 ms, and its 45 s
          *    cooldown refuses a second cast (NOT_READY);
          *  bind: Bind Elemental is refused at the Camel (a beast) and stuns the elemental for 50 000 ms (MOD_STUN), the stun gone
          *    after a Lightning Bolt's hit;
          *  heroism: Heroism's 30 percent melee haste and casting speed on him and the friend for 40 000 ms, Exhaustion (57723) on
          *    both for 600 000 ms, and a second Heroism lands on neither;
-         *  grace: a Lightning Bolt cast on the move is refused (MOVING), lands with Spiritwalker's Grace and with the Glyph of
-         *    Unleashed Lightning;
+         *  grace: a Lightning Bolt moved a yard inside its cast is cancelled (no SPELL_GO, no hit), lands with Spiritwalker's Grace and
+         *    with the Glyph of Unleashed Lightning;
          *  walking, breathing: the cast with the reagent gives the aura for 600 000 ms and takes the reagent, with none it is
          *    refused (REAGENTS), with the minor glyph it lands with none;
          *  focus: the Camel's swing a second into a Lightning Bolt delays it by 150 ms with Ancestral Focus (500 ms less its 70
@@ -258,21 +259,35 @@ namespace Harness
                         m_rec.Note("Heroism read, taken off him and the friend, cast again with its cooldown taken off by call");
                         break;
                     case kMovingStep:
-                    case kGraceMovingStep:
+                        // a cast started on the move: the server refuses none of it (#941's fourth row); the result is printed, not judged
                         MoveAndCast(*p, *camel, k, reads);
                         break;
+                    case kPlainCastStep:
+                    case kGraceCastStep:
+                    case kGlyphCastStep:
+                        PutBack(*p);
+                        if (k == kGlyphCastStep)
+                        {
+                            p->RemoveAurasDueToSpell(kGrace);
+                            PutAura(p, kUnleashedGlyph, p);
+                        }
+                        reads["graceHeld"] = Holds(p, kGrace);
+                        reads["glyphHeld"] = Holds(p, kUnleashedGlyph);
+                        reads["cast"] = int64(CastAsHandler(p, kLightningBolt, camel, uint8(k + 1)));
+                        m_rec.Note(std::string("Lightning Bolt cast standing: the grace ") + (reads["graceHeld"] ? "held" : "gone") + ", the glyph " + (reads["glyphHeld"] ? "held" : "gone"));
+                        break;
+                    case kPlainMoveStep:
+                    case kGraceMoveStep:
+                    case kGlyphMoveStep:
+                        MoveHim(*p, reads);
+                        break;
                     case kGraceStep:
+                        PutBack(*p);
                         p->RemoveSpellCooldown(kGrace, true);
                         reads["cast"] = int64(CastAsHandler(p, kGrace, p, uint8(k + 1)));
                         break;
-                    case kGlyphPutStep:
-                        // the grace off, the glyph of Unleashed Lightning on, as the same cast follows
-                        p->RemoveAurasDueToSpell(kGrace);
-                        PutAura(p, kUnleashedGlyph, p);
-                        reads["glyphHeld"] = Holds(p, kUnleashedGlyph);
-                        MoveAndCast(*p, *camel, k, reads);
-                        break;
                     case kGlyphOffStep:
+                        PutBack(*p);
                         p->RemoveAurasDueToSpell(kUnleashedGlyph);
                         break;
                     case kWalkingStep:
@@ -412,6 +427,7 @@ namespace Harness
             static constexpr uint32 kWaterBreathAura = 82;             ///< SPELL_AURA_WATER_BREATHING
             static constexpr uint32 kHexCreature = 13321;               ///< Hex's transform aura names this creature entry (a Small Frog), not a display
             static constexpr uint32 kFocusSwings = 3;
+            static constexpr float kMoveYards = 1.0f;
             static constexpr uint32 kLethal = 1000000000;
             static constexpr uint32 kBlowMs = 1000;
             static constexpr uint32 kStageStep = 0;
@@ -423,30 +439,35 @@ namespace Harness
             static constexpr uint32 kBindReadStep = 6;
             static constexpr uint32 kHeroismStep = 7;
             static constexpr uint32 kHeroismReadStep = 8;
-            static constexpr uint32 kMovingStep = 9;
-            static constexpr uint32 kGraceStep = 10;
-            static constexpr uint32 kGraceMovingStep = 11;
-            static constexpr uint32 kGlyphPutStep = 12;
-            static constexpr uint32 kGlyphOffStep = 13;
-            static constexpr uint32 kWalkingStep = 14;
-            static constexpr uint32 kWalkingReadStep = 15;
-            static constexpr uint32 kWalkingGlyphStep = 16;
-            static constexpr uint32 kWalkingEndStep = 17;
-            static constexpr uint32 kBreathingStep = 18;
-            static constexpr uint32 kBreathingReadStep = 19;
-            static constexpr uint32 kBreathingGlyphStep = 20;
-            static constexpr uint32 kBreathingEndStep = 21;
-            static constexpr uint32 kFocusCastStep = 22;
-            static constexpr uint32 kFocusSwingStep = 23;
-            static constexpr uint32 kNoFocusCastStep = 24;
-            static constexpr uint32 kNoFocusSwingStep = 25;
-            static constexpr uint32 kRebornWithStep = 26;
-            static constexpr uint32 kRebornNoneStep = 27;
-            static constexpr uint32 kRebornGlyphStep = 28;
-            static constexpr uint32 kDeathStep = 29;
-            static constexpr uint32 kSteps = 30;
-            /// How long each step lasts; the last is the blow's, the framework's own.
-            static constexpr uint32 kStepMs[kSteps - 1] = { 1500, 2500, 3000, 2500, 2500, 2500, 2500, 2500, 2500, 3200, 2000, 3200, 3200, 1500,
+            static constexpr uint32 kMovingStep = 9;                   ///< a cast started on the move: printed, not judged (#941)
+            static constexpr uint32 kPlainCastStep = 10;               ///< Lightning Bolt cast standing, no grace
+            static constexpr uint32 kPlainMoveStep = 11;               ///< he is moved a yard inside the cast
+            static constexpr uint32 kGraceStep = 12;                   ///< he is put back, Spiritwalker's Grace cast
+            static constexpr uint32 kGraceCastStep = 13;
+            static constexpr uint32 kGraceMoveStep = 14;
+            static constexpr uint32 kGlyphCastStep = 15;               ///< he is put back, the grace off, the glyph on, the cast
+            static constexpr uint32 kGlyphMoveStep = 16;
+            static constexpr uint32 kGlyphOffStep = 17;                ///< he is put back, the glyph off
+            static constexpr uint32 kWalkingStep = 18;
+            static constexpr uint32 kWalkingReadStep = 19;
+            static constexpr uint32 kWalkingGlyphStep = 20;
+            static constexpr uint32 kWalkingEndStep = 21;
+            static constexpr uint32 kBreathingStep = 22;
+            static constexpr uint32 kBreathingReadStep = 23;
+            static constexpr uint32 kBreathingGlyphStep = 24;
+            static constexpr uint32 kBreathingEndStep = 25;
+            static constexpr uint32 kFocusCastStep = 26;
+            static constexpr uint32 kFocusSwingStep = 27;
+            static constexpr uint32 kNoFocusCastStep = 28;
+            static constexpr uint32 kNoFocusSwingStep = 29;
+            static constexpr uint32 kRebornWithStep = 30;
+            static constexpr uint32 kRebornNoneStep = 31;
+            static constexpr uint32 kRebornGlyphStep = 32;
+            static constexpr uint32 kDeathStep = 33;
+            static constexpr uint32 kSteps = 34;
+            /// How long each step lasts; the last is the blow's, the framework's own. A cast is a step of 1 s and the step after it (3.2 s) is
+            /// the one inside the cast's 2.5 s, where he is moved.
+            static constexpr uint32 kStepMs[kSteps - 1] = { 1500, 2500, 3000, 2500, 2500, 2500, 2500, 2500, 2500, 3200, 1000, 3200, 2000, 1000, 3200, 1000, 3200, 1500,
                                                              2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 1000, 3300, 1000, 3300, 1500, 1500, 1500 };
 
             bool m_staged = false;
@@ -513,6 +534,60 @@ namespace Harness
                 MovementInfo before = p.ClientStatus();
                 before.SetMovementFlags(MovementFlags(m_word));
                 p.AcceptClientStatus(before);
+            }
+
+            /// He is moved a yard along +y inside a cast, as a move of his own would move him (Map::PlayerRelocation puts his Where() at once; a
+            /// staged player is not moved by NearTeleportTo): the place before and after, in hundredths of a yard, and the cast he is in.
+            void MoveHim(Player& p, std::map<std::string, int64>& reads)
+            {
+                m_x = p.Where().X();
+                m_y = p.Where().Y();
+                m_z = p.Where().Z();
+                m_o = p.Where().Facing();
+                reads["castBefore"] = p.GetCurrentSpell(CURRENT_GENERIC_SPELL) ? 1 : 0;
+                p.GetMap()->PlayerRelocation(&p, m_x, m_y + kMoveYards, m_z, m_o);
+                reads["moved"] = std::fabs(p.Where().Y() - m_y) > 0.5f * kMoveYards ? 1 : 0;
+                m_moved = true;
+                m_rec.Note("he is moved from y " + std::to_string(int64(std::lround(m_y * 100.0f))) + " to " + std::to_string(int64(std::lround(p.Where().Y() * 100.0f))) +
+                           " hundredths inside his cast (the cast was " + (reads["castBefore"] ? "running" : "not running") + ")");
+            }
+
+            /// He is put back where MoveHim found him, and the cast he is left in is printed.
+            void PutBack(Player& p)
+            {
+                if (!m_moved)
+                {
+                    return;
+                }
+                m_moved = false;
+                p.GetMap()->PlayerRelocation(&p, m_x, m_y, m_z, m_o);
+                m_rec.Note(std::string("he is put back at his place; a cast of his is ") + (p.GetCurrentSpell(CURRENT_GENERIC_SPELL) ? "still running" : "over"));
+            }
+
+            /// How many SMSG_SPELL_GO packets of `spell` (or, for any other opcode, packets of it) step k's windows hold.
+            uint32 PacketsIn(uint32 k, uint16 opcode, uint32 spell) const
+            {
+                uint32 count = 0;
+                std::vector<std::string> const windows = StepWindows(k);
+                for (size_t w = 0; w < windows.size(); ++w)
+                {
+                    std::vector<Recorder::Seen const*> seen = m_rec.SeenIn(windows[w], opcode);
+                    for (size_t i = 0; i < seen.size(); ++i)
+                    {
+                        std::string text;
+                        uint32 got = 0;
+                        if (opcode != SMSG_SPELL_GO)
+                        {
+                            ++count;
+                        }
+                        else if (!seen[i]->payload.empty() && Trace::DecodeSpellCast(true, &seen[i]->payload[0], seen[i]->payload.size(), m_rec.Roles(), text) &&
+                                 sscanf(text.c_str(), "spell=%u", &got) == 1 && got == spell)
+                        {
+                            ++count;
+                        }
+                    }
+                }
+                return count;
             }
 
             /// The Lightning Bolt cast with his movement word forward; the word is put back at the step's read.
@@ -610,7 +685,7 @@ namespace Harness
                     reads["himExAgain"] = Holds(&p, kExhaustion);
                     reads["friendExAgain"] = Holds(Friend(), kExhaustion);
                 }
-                if (k == kMovingStep || k == kGraceMovingStep || k == kGlyphPutStep)
+                if (k == kMovingStep)
                 {
                     MoveOff(p);
                 }
@@ -665,20 +740,27 @@ namespace Harness
                 return Kept(st, kHeroismStep, "cast") == int64(kHeroism) && him && friendOk && second;
             }
 
-            /// Grace: the bolt cast on the move is refused as MOVING and lands with the grace and with the glyph.
+            /// Grace, by the in-cast check (Spell::update cancels a cast once his place differs from where it started, unless he holds an aura 330
+            /// naming the spell): a bolt cast standing and moved a yard inside the cast is cancelled (no SPELL_GO, no hit); with Spiritwalker's
+            /// Grace and with the Glyph of Unleashed Lightning it lands. The same bolt cast on the move is printed, not judged: Spell::CheckCast
+            /// refuses only autorepeat and seated spells, the client refuses the rest (#941's fourth row), so the server's result is -1.
             bool GraceKey(St const& st, std::string& detail) const
             {
-                int32 const refused = CastFailedResult(kMovingStep, kLightningBolt);
-                bool const refusedOk = refused == int32(SPELL_FAILED_MOVING) && Kept(st, kMovingStep, "moving") == 1 && HitLogsOf(kMovingStep, kLightningBolt).empty() &&
-                                       Kept(st, kMovingStep, "graceHeld") == 0 && Kept(st, kMovingStep, "glyphHeld") == 0;
+                uint32 const failures = PacketsIn(kPlainMoveStep, SMSG_SPELL_FAILURE, 0);
+                bool const cancelled = Kept(st, kPlainCastStep, "cast") == int64(kLightningBolt) && Kept(st, kPlainCastStep, "graceHeld") == 0 && Kept(st, kPlainCastStep, "glyphHeld") == 0 &&
+                                       Kept(st, kPlainMoveStep, "castBefore") == 1 && Kept(st, kPlainMoveStep, "moved") == 1 && PacketsIn(kPlainMoveStep, SMSG_SPELL_GO, kLightningBolt) == 0 &&
+                                       HitLogsOf(kPlainMoveStep, kLightningBolt).empty();
                 bool const graceUp = Kept(st, kGraceStep, "cast") == int64(kGrace);
-                bool const withGrace = Kept(st, kGraceMovingStep, "moving") == 1 && Kept(st, kGraceMovingStep, "graceHeld") == 1 && CastFailedResult(kGraceMovingStep, kLightningBolt) == -1 &&
-                                       HitLogsOf(kGraceMovingStep, kLightningBolt).size() == 1;
-                bool const withGlyph = Kept(st, kGlyphPutStep, "moving") == 1 && Kept(st, kGlyphPutStep, "graceHeld") == 0 && Kept(st, kGlyphPutStep, "glyphHeld") == 1 &&
-                                       CastFailedResult(kGlyphPutStep, kLightningBolt) == -1 && HitLogsOf(kGlyphPutStep, kLightningBolt).size() == 1;
-                detail += "; grace: on the move refused with result " + std::to_string(refused) + " (MOVING is " + U(uint32(SPELL_FAILED_MOVING)) + "); with Spiritwalker's Grace " +
-                          std::string(withGrace ? "lands" : "does NOT land") + "; with the Glyph of Unleashed Lightning " + (withGlyph ? "lands" : "does NOT land");
-                return refusedOk && graceUp && withGrace && withGlyph;
+                bool const withGrace = Kept(st, kGraceCastStep, "graceHeld") == 1 && Kept(st, kGraceMoveStep, "castBefore") == 1 && Kept(st, kGraceMoveStep, "moved") == 1 &&
+                                       PacketsIn(kGraceMoveStep, SMSG_SPELL_GO, kLightningBolt) == 1 && HitLogsOf(kGraceMoveStep, kLightningBolt).size() == 1;
+                bool const withGlyph = Kept(st, kGlyphCastStep, "graceHeld") == 0 && Kept(st, kGlyphCastStep, "glyphHeld") == 1 && Kept(st, kGlyphMoveStep, "castBefore") == 1 &&
+                                       Kept(st, kGlyphMoveStep, "moved") == 1 && PacketsIn(kGlyphMoveStep, SMSG_SPELL_GO, kLightningBolt) == 1 &&
+                                       HitLogsOf(kGlyphMoveStep, kLightningBolt).size() == 1;
+                detail += "; grace: a bolt moved a yard inside its cast is " + std::string(cancelled ? "cancelled" : "NOT cancelled") + " (" + U(failures) + " SMSG_SPELL_FAILURE packets, " +
+                          U(uint32(HitLogsOf(kPlainMoveStep, kLightningBolt).size())) + " hits); with Spiritwalker's Grace " + (withGrace ? "lands" : "does NOT land") +
+                          "; with the Glyph of Unleashed Lightning " + (withGlyph ? "lands" : "does NOT land") + "; started on the move (#941, not judged) the server's result was " +
+                          std::to_string(CastFailedResult(kMovingStep, kLightningBolt)) + " and the bolt " + (HitLogsOf(kMovingStep, kLightningBolt).empty() ? "did not land" : "landed");
+                return cancelled && graceUp && withGrace && withGlyph;
             }
 
             /// Water Walking or Water Breathing: the cast with the reagent gives the aura for 600 000 ms and takes the reagent; with none it is
@@ -725,6 +807,8 @@ namespace Harness
             static constexpr int64 kHaste = 30;                        ///< Heroism's percent: effects 0 and 2
             static constexpr uint32 kFocusDelay = 150;                 ///< 500 ms less Ancestral Focus's 70 percent
             static constexpr uint32 kPlainDelay = 500;
+            float m_x = 0.0f, m_y = 0.0f, m_z = 0.0f, m_o = 0.0f;       ///< where MoveHim found him
+            bool m_moved = false;
             uint32 m_word = 0;                                         ///< his client's movement word before a moving cast
         };
     }
