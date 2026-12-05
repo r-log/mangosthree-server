@@ -85,6 +85,8 @@ namespace Harness
                 { 51505, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1011 }, { "eff0.EffectBonusCoefficient", 1059112092 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 279 }, { "eff0.EffectRealPointsPerLevel", 1084647014 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 8050: 49 fields, fnv 82ea7a2a
                 { 8050, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 21 }, { "eff0.EffectBonusCoefficient", 1046160081 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRealPointsPerLevel", 1061997773 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 3 }, { "eff1.EffectAuraPeriod", 3000 }, { "eff1.EffectBasePoints", 7 }, { "eff1.EffectBonusCoefficient", 1036831949 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 86478: 26 fields, fnv d7de8265
+                { 86478, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 318 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             };
             return prints;
         }
@@ -221,6 +223,9 @@ namespace Harness
                            std::to_string(int(kFriendYards)) + " yards away");
             }
 
+            /// The Mastery passive, which the end step teaches him (the copies key).
+            std::vector<uint32> SpellsLearnedLater() const override { return { kMasteryPassiveSpell }; }
+
             std::vector<SpellPrint> Prints() const override
             {
                 std::vector<SpellPrint> prints = PrintsFor({});
@@ -298,6 +303,14 @@ namespace Harness
                         break;
                     case kRecastStep:
                         RecastAct(*p, *camel, k, reads);
+                        break;
+                    case kEndStep:
+                        // nothing is cast after this act, so no copy can fire: the mastery staged as 1686 stages it
+                        StageElementalMastery(*p, kMasteryRatingStaged);
+                        reads["amount"] = AmountOf(p, kOverloadMastery, EFFECT_INDEX_0);
+                        reads["points"] = int64(std::lround(p->GetFloatValue(PLAYER_MASTERY) * 100.0f));
+                        m_rec.Note("the overload (" + U(kOverloadMastery) + ") and the Mastery passive (" + U(kMasteryPassiveSpell) + ") learned, " + U(uint32(kMasteryRatingStaged)) +
+                                   " mastery rating added: his mastery " + std::to_string(reads["points"]) + " hundredths of a point, the overload's amount " + std::to_string(reads["amount"]));
                         break;
                     default:
                         break;
@@ -385,10 +398,7 @@ namespace Harness
                 reads["fury0"] = AmountOf(&p, kFury, EFFECT_INDEX_0);
                 reads["bonusBurst"] = ModOf(p, kLavaBurstSpell, SPELLMOD_SPELL_BONUS_DAMAGE, 100.0f);
                 reads["overload1"] = AmountOf(&p, kOverloadMastery, EFFECT_INDEX_1);
-                SpellEntry const* overload = sSpellStore.LookupEntry(kOverloadMastery);
-                SpellEffectEntry const* effect = overload ? overload->GetSpellEffect(EFFECT_INDEX_0) : NULL;
-                reads["overloadCoefficient"] = effect ? int64(std::lround(effect->EffectBonusCoefficient * 1000.0f)) : -1;
-                m_rec.Note("his spell power nature " + std::to_string(reads["nature"]) + ", fire " + std::to_string(reads["fire"]) + "; base mana " + std::to_string(reads["baseMana"]) +
+                                m_rec.Note("his spell power nature " + std::to_string(reads["nature"]) + ", fire " + std::to_string(reads["fire"]) + "; base mana " + std::to_string(reads["baseMana"]) +
                            "; the glyph " + (reads["glyph"] ? "held" : "not held") + ", the friend " + (reads["friend"] ? "staged" : "not staged") + ", the tree's four spells " +
                            std::to_string(reads["tree"]) + ", Elemental Mastery and Earthquake known " + std::to_string(reads["spells"]) + "; the engine's crit rule gives " +
                            std::to_string(reads["critProbeBefore"]) + " of 10000 of Lava Burst, the crit bonus modifier reads " + std::to_string(reads["critModBefore"]) + " of 100");
@@ -700,8 +710,11 @@ namespace Harness
 
             bool CopiesKey(St const& st, std::string& detail) const
             {
-                bool const ok = Kept(st, kStageStep, "overloadCoefficient") == 2000 && Kept(st, kStageStep, "overload1") == 200;
-                detail += "; copies: the overload mastery's coefficient reads " + std::to_string(Kept(st, kStageStep, "overloadCoefficient")) + " thousandths (2 percent a point of mastery), its second effect " +
+                // 1686's record: the overload's amount is 2 for each point of his mastery (104 at 52 points)
+                int64 const amount = Kept(st, kEndStep, "amount");
+                int64 const points = Kept(st, kEndStep, "points");
+                bool const ok = points > 0 && Kept(st, kStageStep, "overload1") == 200 && std::llabs(amount * 100 - 2 * points) <= 100;
+                detail += "; copies: the overload mastery's amount is " + std::to_string(amount) + " at " + std::to_string(points) + " hundredths of a point of mastery (wanted 2 a point), its second effect " +
                           std::to_string(Kept(st, kStageStep, "overload1"));
                 return ok;
             }
