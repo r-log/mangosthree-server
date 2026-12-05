@@ -100,6 +100,9 @@ namespace Harness
          *  19. Frostbrand Weapon put on his main-hand weapon (Unit imbue); 20. forty swings of his at the Camel in one act (the
          *     weapon enchant's chance is 9 procs a minute at the weapon's 1.9 s: 28.5 percent a swing, so no proc in forty swings
          *     is 1.5 in a million); 21. the end.
+         * He and the Camel are put in combat with each other in the stage step: the first hit would put them there anyway, and
+         * the cost reads (the mana a cast took, taken past the regeneration of his combat state) compare the state before the
+         * cast with the state at the next act, so the first cast must not change it.
          * Every amount is read from the engine's own reckoning of the client's scaled effect (ScaledEndsOf at his level, his
          * modifiers, then Unit::SpellDamageBonusDone on the Camel: his spell power term, his percents, the truncation), read in
          * the act before the cast, as its low and high ends; a plain hit is in its band within 3 points and a third of a percent,
@@ -190,6 +193,11 @@ namespace Harness
                 switch (k)
                 {
                     case kStageStep:
+                        // in combat with each other from the start, so that every cost read shares one combat state (the first hit would
+                        // otherwise change his regeneration between the cast and the read)
+                        camel->AddThreat(p);
+                        camel->SetInCombatWith(p);
+                        p->SetInCombatWith(camel);
                         ReadTheStage(*p, *camel, reads);
                         break;
                     case kBoltStep:
