@@ -34,7 +34,6 @@
 #include "spells/SpellScriptHooks.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 #include "SpellHandlerGolden.h"
 

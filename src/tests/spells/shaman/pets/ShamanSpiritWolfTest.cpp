@@ -41,7 +41,6 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/pipeline/SummonRules.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 

@@ -45,8 +45,9 @@
  * Ten Storms) casts the free Lightning Shield (23552) at the unit healed and 23552 its hit (27635) at the attacker; both
  * trigger spells the 4.3.4 data lacks (18350, 26545). 23572 (The Earthfury) energizes 35 percent of the heal's base
  * cost, read from its power-cost percentage of his base mana (the flat cost field is 0 for every 4.3.4 heal). 28823
- * (The Earthshatterer) gives the unit healed a buff by its class. 40463 (the Tier 6 trinket) and the T8, T9 Elemental
- * and T10 Restoration bonuses (64928, 67228, 70808) cast their spells as before.
+ * (The Earthshatterer) gives the unit healed a buff by its class. 40463 (the Tier 6 trinket) keys on Healing Surge,
+ * Lightning Bolt and Stormstrike by id, as its text names them: Earthquake's shake (77478), which the old mask let in, no
+ * longer procs it. The T8, T9 Elemental and T10 Restoration bonuses (64928, 67228, 70808) cast their spells as before.
  */
 
 namespace Shaman

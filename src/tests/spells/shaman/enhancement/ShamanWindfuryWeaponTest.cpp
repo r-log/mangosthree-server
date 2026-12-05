@@ -34,14 +34,13 @@
 #include "spells/SpellScriptHooks.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 
 #include <cstddef>
 
 using namespace ShamanTests;
 
-TEST(ShamanWindfuryWeapon_TheFileHoldsItsOneRowInTheGameAndTheLegacySiteHoldsNone)
+TEST(ShamanWindfuryWeapon_TheFileHoldsItsOneRowInTheGame)
 {
     SpellHandlerRegistry registry;
     CHECK_EQ(Shaman::RegisterWindfuryWeapon(registry), uint32(1));
