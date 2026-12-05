@@ -41,7 +41,6 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/pipeline/SummonRules.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 
@@ -115,12 +114,10 @@ TEST(ShamanSpiritWolf_TheFileHoldsSpiritWalksPreHitRowAndSpiritHuntsOnProcRowInT
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(PreHitHook::Key), SPIRIT_WALK)));
     CHECK_EQ(game.CountAt(PreHitHook::Key), SpellHandlerGolden::RowsWithClassScripts(registry, PreHitHook::Key));
 
-    // Spirit Hunt's on-proc row is in the game's table and the golden, and the legacy dummy-proc row it replaced is in
-    // neither; the heal it casts and the glyph hold no on-proc row.
+    // Spirit Hunt's on-proc row is in the game's table and the golden; the heal it casts and the glyph hold no on-proc
+    // row.
     CHECK(game.Find<OnProcHook>(SPIRIT_HUNT) == registry.Find<OnProcHook>(SPIRIT_HUNT));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(OnProcHook::Key), SPIRIT_HUNT)));
-    CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(DummyAuraProcShamanSite::Key), SPIRIT_HUNT)));
-    CHECK(game.Find<DummyAuraProcShamanSite>(SPIRIT_HUNT) == NULL);
     CHECK(registry.Find<OnProcHook>(SPIRIT_HUNT_HEAL) == NULL);
     CHECK(registry.Find<OnProcHook>(GLYPH_OF_FERAL_SPIRIT) == NULL);
 }

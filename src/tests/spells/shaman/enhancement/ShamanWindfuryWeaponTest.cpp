@@ -34,14 +34,13 @@
 #include "spells/SpellScriptHooks.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 
 #include <cstddef>
 
 using namespace ShamanTests;
 
-TEST(ShamanWindfuryWeapon_TheFileHoldsItsOneRowInTheGameAndTheLegacySiteHoldsNone)
+TEST(ShamanWindfuryWeapon_TheFileHoldsItsOneRowInTheGame)
 {
     SpellHandlerRegistry registry;
     CHECK_EQ(Shaman::RegisterWindfuryWeapon(registry), uint32(1));
@@ -51,9 +50,7 @@ TEST(ShamanWindfuryWeapon_TheFileHoldsItsOneRowInTheGameAndTheLegacySiteHoldsNon
     CHECK(registry.Find<OnProcHook>(WINDFURY_WEAPON_PASSIVE) != NULL);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<OnProcHook>(WINDFURY_WEAPON_PASSIVE) == registry.Find<OnProcHook>(WINDFURY_WEAPON_PASSIVE));
-    // The row moved from the shaman site of the dummy proc: no legacy row keeps the label, and the attacks (25504,
-    // 33750) and the imbue (8232) hold no row.
-    CHECK(game.Find<DummyAuraProcShamanSite>(WINDFURY_WEAPON_PASSIVE) == NULL);
+    // The attacks (25504, 33750) and the imbue (8232) hold no row.
     for (uint32 spellId : { 25504u, 33750u, 8232u })
     {
         CHECK(registry.Find<OnProcHook>(spellId) == NULL);

@@ -867,7 +867,7 @@ TEST(AuraDummyHandlers_TheTableRegistersEveryRowOnce)
 {
     // 41 generic apply labels, 6 warrior stances, 1 hunter apply label, 18 quest-tame labels, 34 removal labels, 40
     // generic apply and remove labels, 2 druid labels, 1 rogue, 1 hunter and 1 paladin label: 145 rows and 145 keys,
-    // none twice, and no default. (The shaman apply site, Tidal Force's label, went with the shaman's last case there.)
+    // none twice, and no default. (The shaman apply site went with the shaman's last case there.)
     SpellHandlerRegistry registry;
     CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(145));
     CHECK_EQ(registry.Count(), std::size_t(145));
@@ -1959,7 +1959,6 @@ namespace
                (skips(DummyAuraProcRogueSite::Key) && registry.Find<DummyAuraProcRogueSite>(spellId) != NULL) ||
                (skips(DummyAuraProcPaladinSite::Key) &&
                 registry.Find<DummyAuraProcPaladinSite>(spellId) != NULL) ||
-               (skips(DummyAuraProcShamanSite::Key) && registry.Find<DummyAuraProcShamanSite>(spellId) != NULL) ||
                (skips(HasteAuraProcRogueSite::Key) && registry.Find<HasteAuraProcRogueSite>(spellId) != NULL) ||
                (skips(ProcTriggerSpellAuraProcGenericSite::Key) &&
                 registry.Find<ProcTriggerSpellAuraProcGenericSite>(spellId) != NULL) ||
@@ -6742,7 +6741,6 @@ namespace
     uint32 const DUMMY_PROC_PALADIN_IDS[] = { 20185, 20186, 20335, 20336, 20337, 20911, 25899, 28789, 31785, 33776,
                                               31801, 31876, 31877, 31878, 40470, 53651, 53736, 54937, 58597, 53601,
                                               64890, 71406, 71545, 71880, 76669, 71892 };
-    uint32 const DUMMY_PROC_SHAMAN_IDS[] = { 28823, 28849, 40463, 64928, 67228, 70808 };
 
     // Spell rows with only their id and school mask set, for the bodies that read the proc spell or the aura's spell.
     alignas(SpellEntry) unsigned char s_procSpellBytes[2][sizeof(SpellEntry)] = {};
@@ -6838,46 +6836,43 @@ namespace
         {
             return game.Dispatch<DummyAuraProcRogueSite>(spellId, ctx);
         }
-        if (site == DummyAuraProcPaladinSite::Key)
-        {
-            return game.Dispatch<DummyAuraProcPaladinSite>(spellId, ctx);
-        }
-        return game.Dispatch<DummyAuraProcShamanSite>(spellId, ctx);
+        return game.Dispatch<DummyAuraProcPaladinSite>(spellId, ctx);
     }
 }
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 36, 11, 5, 26 and 6 labels at the five dummy proc sites, 2, 16 and 18 at the haste and two proc-trigger
-    // sites, and no default: 120 rows and 120 keys, none twice. The shaman site's Windfury Weapon label (33757) is a
-    // hook row of the shaman's files. The mage's two sites are gone (Blessing of Ancient
+    // 36, 11, 5 and 26 labels at the four dummy proc sites, 2, 16 and 18 at the haste and two proc-trigger
+    // sites, and no default: 114 rows and 114 keys, none twice. The shaman's dummy proc site is gone: its labels
+    // (Windfury Weapon's 33757, Totemic Power, the Tier 6 trinket and the three set bonuses) are hook rows of the
+    // shaman's files, and the dead Lesser Healing Wave label (28849) went with it. The mage's two sites are gone (Blessing of Ancient
     // Kings and Focus Magic are hook rows), and so is the priest's (its six labels are hook rows). The warlock's site is gone: its nine labels were Nightfall's three, Soul Leech's three
     // (dead: aura 231 never reaches a dummy handler; 30296 is absent from the client's data) and the three item set
     // bonuses, which the warlock files hold.
-    std::size_t const perSite[] = { 36, 11, 5, 26, 6, 2, 16, 18 };
+    std::size_t const perSite[] = { 36, 11, 5, 26, 2, 16, 18 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key,
                                 DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
-                                DummyAuraProcPaladinSite::Key, DummyAuraProcShamanSite::Key,
+                                DummyAuraProcPaladinSite::Key,
                                 HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(120));
-    CHECK_EQ(registry.Count(), std::size_t(120));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(114));
+    CHECK_EQ(registry.Count(), std::size_t(114));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    for (std::size_t k = 0; k < 8; ++k)
+    for (std::size_t k = 0; k < 7; ++k)
     {
         CHECK_EQ(registry.CountAt(siteKeys[k]), perSite[k]);
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(120));
-    CHECK_EQ(registry.Count(), std::size_t(120));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(114));
+    CHECK_EQ(registry.Count(), std::size_t(114));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
     // class scripts' alone.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (std::size_t k = 0; k < 8; ++k)
+    for (std::size_t k = 0; k < 7; ++k)
     {
         CHECK_EQ(game.CountAt(siteKeys[k]), SpellHandlerGolden::RowsWithClassScripts(registry, siteKeys[k]));
     }
@@ -7078,21 +7073,18 @@ TEST(UnitAuraProcHandlerHandlers_TheGuardsEndTheProcBeforeTheUnitIsRead)
     CHECK(holy.target == NULL);
 }
 
-TEST(UnitAuraProcHandlerHandlers_TheFourFamilySitesHoldTheirLabelsAndNoDefault)
+TEST(UnitAuraProcHandlerHandlers_TheThreeFamilySitesHoldTheirLabelsAndNoDefault)
 {
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The druid site's 11 labels in 10 bodies, the rogue site's 5 in 5, the paladin site's 26 in 21 and the shaman
-    // site's 6 in 6; no default.
+    // The druid site's 11 labels in 10 bodies, the rogue site's 5 in 5 and the paladin site's 26 in 21; no default.
     CheckSiteLabels<DummyAuraProcDruidSite>(registry, DUMMY_PROC_DRUID_IDS, 10);
     CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 5);
     CheckSiteLabels<DummyAuraProcPaladinSite>(registry, DUMMY_PROC_PALADIN_IDS, 21);
-    CheckSiteLabels<DummyAuraProcShamanSite>(registry, DUMMY_PROC_SHAMAN_IDS, 6);
     CHECK(registry.FindDefault<DummyAuraProcDruidSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcRogueSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcPaladinSite>() == NULL);
-    CHECK(registry.FindDefault<DummyAuraProcShamanSite>() == NULL);
 
     // Each run's labels have one body.
     CHECK(registry.Find<DummyAuraProcDruidSite>(37295) == registry.Find<DummyAuraProcDruidSite>(37288));
@@ -7102,9 +7094,9 @@ TEST(UnitAuraProcHandlerHandlers_TheFourFamilySitesHoldTheirLabelsAndNoDefault)
     CHECK(registry.Find<DummyAuraProcPaladinSite>(31878) == registry.Find<DummyAuraProcPaladinSite>(31876));
     CHECK(registry.Find<DummyAuraProcPaladinSite>(71545) == registry.Find<DummyAuraProcPaladinSite>(71406));
 
-    // Seen from another site, a label of each of the four is held elsewhere.
+    // Seen from another site, a label of each of the three is held elsewhere.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (uint32 spellId : { 24932u, 23582u, 20185u, 28823u })
+    for (uint32 spellId : { 24932u, 23582u, 20185u })
     {
         CHECK(HeldByAnotherSite(game, DummyAuraProcGenericSite::Key, spellId));
     }
@@ -7151,13 +7143,13 @@ TEST(UnitAuraProcHandlerHandlers_TheFourFamilySitesHoldTheirLabelsAndNoDefault)
 
     // An id the switch never held answers Miss and leaves the locals: 12345 and labels of the other proc sites.
     DummyProcLocals locals(NULL);
-    uint32 const others[] = { 12345, 66063, 24932, 23582, 20185, 28823 };
+    uint32 const others[] = { 12345, 66063, 24932, 23582, 20185 };
     uint32 const sites[] = { DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
-                             DummyAuraProcPaladinSite::Key, DummyAuraProcShamanSite::Key };
-    std::size_t const owner[] = { 2, 3, 4, 5 };
-    for (std::size_t s = 0; s < 4; ++s)
+                             DummyAuraProcPaladinSite::Key };
+    std::size_t const owner[] = { 2, 3, 4 };
+    for (std::size_t s = 0; s < 3; ++s)
     {
-        for (std::size_t k = 0; k < 6; ++k)
+        for (std::size_t k = 0; k < 5; ++k)
         {
             if (k != owner[s])
             {
@@ -7188,7 +7180,6 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyTriggerLabelsSetWhatTheProcCasts)
         { DummyAuraProcPaladinSite::Key, 20337, 54499, false, 0 },
         { DummyAuraProcPaladinSite::Key, 54937, 54968, false, 150 },     // the aura's percent of the damage
         { DummyAuraProcPaladinSite::Key, 53601, 0, true, 0 },            // the trigger spell is the spell data's
-        { DummyAuraProcShamanSite::Key, 28849, 28850, true, 0 },
     };
     for (TriggerCase const& c : cases)
     {
@@ -7208,41 +7199,36 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyTriggerLabelsSetWhatTheProcCasts)
     CHECK(strike.target == ProcVictim());
     CHECK(strike.BasePointsAre(0));
 
-    // Holy Power and Totemic Power trigger the buff of the victim's class, and fail the proc for a class they have
-    // none for from inside the body's own switch.
-    struct ClassBuff { uint8 classId; uint32 holyPower; uint32 totemicPower; };
+    // Holy Power triggers the buff of the victim's class, and fails the proc for a class it has none for from inside
+    // the body's own switch (Totemic Power's table is the shaman's: ShamanItemSpellsTest).
+    struct ClassBuff { uint8 classId; uint32 holyPower; };
     ClassBuff const buffs[] =
     {
-        { CLASS_PALADIN, 28795, 28824 }, { CLASS_PRIEST, 28795, 28824 }, { CLASS_SHAMAN, 28795, 28824 },
-        { CLASS_DRUID, 28795, 28824 }, { CLASS_MAGE, 28793, 28825 }, { CLASS_WARLOCK, 28793, 28825 },
-        { CLASS_HUNTER, 28791, 28826 }, { CLASS_ROGUE, 28791, 28826 }, { CLASS_WARRIOR, 28790, 28827 },
-        { CLASS_DEATH_KNIGHT, 0, 0 },
+        { CLASS_PALADIN, 28795 }, { CLASS_PRIEST, 28795 }, { CLASS_SHAMAN, 28795 }, { CLASS_DRUID, 28795 },
+        { CLASS_MAGE, 28793 }, { CLASS_WARLOCK, 28793 }, { CLASS_HUNTER, 28791 }, { CLASS_ROGUE, 28791 },
+        { CLASS_WARRIOR, 28790 }, { CLASS_DEATH_KNIGHT, 0 },
     };
     for (ClassBuff const& buff : buffs)
     {
         ValuedCreature victim;
         victim.SetByteValue(UNIT_FIELD_BYTES_0, 1, buff.classId);
-        uint32 const sites[2][3] = { { DummyAuraProcPaladinSite::Key, 28789, buff.holyPower },
-                                     { DummyAuraProcShamanSite::Key, 28823, buff.totemicPower } };
-        for (uint32 const (&one)[3] : sites)
+        DummyProcLocals locals(NULL);
+        locals.pVictim = &victim;
+        locals.target = &victim;
+        SpellHandlerOutcome<SpellAuraProcResult> outcome =
+            DispatchDummyProc(DummyAuraProcPaladinSite::Key, 28789, locals.ctx);
+        if (buff.holyPower)
         {
-            DummyProcLocals locals(NULL);
-            locals.pVictim = &victim;
-            locals.target = &victim;
-            SpellHandlerOutcome<SpellAuraProcResult> outcome = DispatchDummyProc(one[0], one[1], locals.ctx);
-            if (one[2])
-            {
-                CHECK(outcome.IsContinue());
-            }
-            else
-            {
-                CHECK(outcome.IsReturn());
-                CHECK(outcome.GetValue() == SPELL_AURA_PROC_FAILED);
-            }
-            CHECK_EQ(locals.triggered_spell_id, one[2]);
-            CHECK(locals.target == &victim);
-            CHECK(locals.BasePointsAre(0));
+            CHECK(outcome.IsContinue());
         }
+        else
+        {
+            CHECK(outcome.IsReturn());
+            CHECK(outcome.GetValue() == SPELL_AURA_PROC_FAILED);
+        }
+        CHECK_EQ(locals.triggered_spell_id, buff.holyPower);
+        CHECK(locals.target == &victim);
+        CHECK(locals.BasePointsAre(0));
     }
 }
 
@@ -7282,8 +7268,6 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyGuardsEndTheProcBeforeTheUnitIsRead)
         { DummyAuraProcPaladinSite::Key, 76669, 0, true, EFFECT_INDEX_1, 1000, 15 },   // not the first effect
         { DummyAuraProcPaladinSite::Key, 76669, 0, false, EFFECT_INDEX_0, 1000, 15 },  // no victim
         { DummyAuraProcPaladinSite::Key, 76669, 0, true, EFFECT_INDEX_0, 0, 15 },      // no heal
-        { DummyAuraProcShamanSite::Key, 28823, 0, false, EFFECT_INDEX_0, 1000, 15 },   // no victim
-        { DummyAuraProcShamanSite::Key, 40463, 0, true, EFFECT_INDEX_0, 1000, 15 },    // no proc spell
     };
     for (GuardCase const& c : cases)
     {

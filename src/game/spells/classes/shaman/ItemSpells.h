@@ -40,12 +40,21 @@
  * takes it off him when they do not. The Skyshatter set's bonus (38432, an override-class-scripts aura on Stormstrike)
  * gives its holder 35 Agility for 12 s (38430) with each Stormstrike cast: the row sits on Stormstrike's cast end,
  * since 17364 itself carries the aura and its two weapon hits as triggers.
+ *
+ * Eight proc spells moved here from the engine's proc cases, each an OnProc row that ends the proc itself. 23551 (The
+ * Ten Storms) casts the free Lightning Shield (23552) at the unit healed and 23552 its hit (27635) at the attacker; both
+ * trigger spells the 4.3.4 data lacks (18350, 26545). 23572 (The Earthfury) energizes 35 percent of the heal's base
+ * cost, read from its power-cost percentage of his base mana (the flat cost field is 0 for every 4.3.4 heal). 28823
+ * (The Earthshatterer) gives the unit healed a buff by its class. 40463 (the Tier 6 trinket) keys on Healing Surge,
+ * Lightning Bolt and Stormstrike by id, as its text names them: Earthquake's shake (77478), which the old mask let in, no
+ * longer procs it. The T8, T9 Elemental and T10 Restoration bonuses (64928, 67228, 70808) cast their spells as before.
  */
 
 namespace Shaman
 {
-    /// Registers the two periodic-tick rows (28820 and 38443) and the after-cast row of Stormstrike (17364) on
-    /// `registry`; answers 3, the rows registered.
+    /// Registers the two periodic-tick rows (28820 and 38443), the after-cast row of Stormstrike (17364) and the eight
+    /// proc rows of the old set and item spells (23551, 23552, 23572, 28823, 40463, 64928, 67228, 70808) on
+    /// `registry`; answers 11, the rows registered.
     uint32 RegisterItemSpells(SpellHandlerRegistry& registry);
 
     /// Whether the tick of 28820 leaves the aura on its holder: he holds a Lightning Shield.
@@ -57,6 +66,24 @@ namespace Shaman
 
     /// Whether a Stormstrike cast gives its caster the set's Agility buff (38430): he holds the set bonus (38432).
     bool StormstrikeSetBuffs(bool holdsSetBonus);
+
+    /// The mana Mana Surge (23572) gives: 35 percent of the base cost of the heal that procced it, the heal's cost
+    /// percentage (`costPercent`, its power-cost row) of his base mana (`baseMana`).
+    uint32 ManaSurgeAmount(uint32 costPercent, uint32 baseMana);
+
+    /// The Totemic Power buff (28823) for a unit healed of class `classId`: 28824 (mana regeneration: paladin, priest,
+    /// shaman, druid), 28825 (damage and healing: mage, warlock), 28826 (attack power: hunter, rogue), 28827 (armor:
+    /// warrior); 0 for a death knight and any other class.
+    uint32 TotemicPowerBuff(uint8 classId);
+
+    /// The Tier 6 trinket (40463): whether the proc spell `procSpellId` can proc it, and what it then casts and with
+    /// what chance in percent: Healing Surge (8004) 40465 at 10, Lightning Bolt (403) 40465 at 15, Stormstrike
+    /// (17364) 40466 at 50. False, and the outputs untouched, for any other spell.
+    bool Tier6TrinketProc(uint32 procSpellId, uint32& spellId, uint32& chance);
+
+    /// The base points of the periodic spell a T8 / T9 Elemental or T10 Restoration set bonus casts: `percent` of the
+    /// event's `damage`, split over the spell's `ticks`; 0 for no ticks.
+    int32 SetBonusDotPoints(int32 percent, uint32 damage, uint32 ticks);
 }
 
 #endif

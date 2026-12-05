@@ -34,7 +34,6 @@
 #include "spells/SpellScriptHooks.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 #include "SpellHandlerGolden.h"
 
@@ -82,10 +81,8 @@ TEST(ShamanHealingWave_TheFileHoldsItsOneRowInTheGame)
     CHECK(SpellHandlerRegistry::Game().Find<OnProcHook>(GLYPH_OF_HEALING_WAVE) ==
           registry.Find<OnProcHook>(GLYPH_OF_HEALING_WAVE));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(OnProcHook::Key), GLYPH_OF_HEALING_WAVE)));
-    // The heal the proc casts holds no row, and the legacy dummy-proc row of the glyph is gone from the game
+    // The heal the proc casts holds no row
     CHECK(registry.Find<OnProcHook>(GLYPH_HEAL) == NULL);
-    CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(DummyAuraProcShamanSite::Key), GLYPH_OF_HEALING_WAVE)));
-    CHECK(SpellHandlerRegistry::Game().Find<DummyAuraProcShamanSite>(GLYPH_OF_HEALING_WAVE) == NULL);
 }
 
 TEST(ShamanHealingWave_TheHealIsTheGlyphsPercentOfTheHealRoundedDown)
