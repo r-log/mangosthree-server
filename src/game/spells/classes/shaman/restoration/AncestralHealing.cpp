@@ -109,8 +109,8 @@ bool Shaman::AncestralHealingVigorHeal(uint32 spellId)
         case 52752:     // Ancestral Awakening's heal
         case 52042:     // Healing Stream Totem's heal
         case 5672:      // Healing Stream Totem's aura
-        case 86958:     // Cleansing Waters, rank 1
-        case 86961:     // Cleansing Waters, rank 2
+        case 86958:     // Cleansing Waters, rank 2
+        case 86961:     // Cleansing Waters, rank 1
             return false;
         default:
             return true;

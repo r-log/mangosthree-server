@@ -26,9 +26,12 @@
 /// Tests of spells/classes/shaman/enhancement/LightningShield.cpp: the one row it registers, in the game's table too, the
 /// charges the glyph leaves a shield (one more before the engine's drop, for 1 to 3 charges), and what the row does for
 /// a shield with the glyph, without it (a priest's, record 933's: nothing moves), with no charges and at another effect.
-/// Scenario 1651 records the charges after each hit in play.
+/// Scenario 1651 records the charges after each hit in play; scenario 1741 the shields one to a target, whose rule the last
+/// test names.
 
 #include "TestHarness.h"
+#include "DBCStores.h"
+#include "data/ServerSpellStore.h"
 #include "spells/classes/shaman/enhancement/LightningShield.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/SpellScriptHooks.h"
@@ -142,4 +145,33 @@ TEST(ShamanLightningShield_TheRowRaisesAGlyphedShieldAndMovesNothingForAShieldWi
     CHECK_EQ(shield.GetAuraCharges(), uint32(3));
     CHECK(ProcContinues(registry, owner, NULL, EFFECT_INDEX_0, shield));
     CHECK_EQ(shield.GetAuraCharges(), uint32(3));
+}
+
+TEST(ShamanLightningShield_TheThreeShieldsAndTheFreeShieldAreOnePerTargetFromAnyCaster)
+{
+    // Scenario 1741's rule: Lightning, Water and Earth Shield and the free shield of the Ten Storms bonus are
+    // elemental shields, which the spell-specific rules make one to a target from any caster.
+    static ServerSpell rows[4];
+    uint32 const shields[4] = { LIGHTNING_SHIELD, 52127, 974, 23552 };
+    for (std::size_t i = 0; i < 4; ++i)
+    {
+        SpellEntry& row = rows[i].Entry();
+        row.ID = shields[i];
+        sSpellStore.SetEntry(shields[i], &row);
+    }
+
+    for (uint32 first : shields)
+    {
+        CHECK_EQ(int(GetSpellSpecific(first)), int(SPELL_ELEMENTAL_SHIELD));
+        for (uint32 second : shields)
+        {
+            CHECK(IsSingleFromSpellSpecificPerTarget(GetSpellSpecific(first), GetSpellSpecific(second)));
+        }
+    }
+
+    for (uint32 spellId : shields)
+    {
+        sSpellStore.SetEntry(spellId, NULL);
+    }
+    CHECK(sSpellStore.LookupEntry(LIGHTNING_SHIELD) == NULL);
 }

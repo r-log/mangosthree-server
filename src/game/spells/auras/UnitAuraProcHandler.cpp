@@ -1912,15 +1912,7 @@ SpellAuraProcResult Unit::HandleAddFlatModifierAuraProc(Unit* pVictim, uint32 /*
 {
     SpellEntry const* spellInfo = triggeredByAura->GetSpellProto();
 
-    if (spellInfo->ID == 55166)                             // Tidal Force
-    {
-        // Remove only single aura from stack
-        if (triggeredByAura->GetStackAmount() > 1 && !triggeredByAura->GetHolder()->ModStackAmount(-1))
-        {
-            return SPELL_AURA_PROC_CANT_TRIGGER;
-        }
-    }
-    else if (spellInfo->ID == 53695 || spellInfo->ID == 53696)   // Judgements of the Just
+    if (spellInfo->ID == 53695 || spellInfo->ID == 53696)   // Judgements of the Just
     {
         if (!procSpell)
         {
