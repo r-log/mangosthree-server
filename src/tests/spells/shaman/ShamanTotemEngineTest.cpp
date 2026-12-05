@@ -85,3 +85,16 @@ TEST(ShamanTotemEngine_ATotemCastsItsSecondSpellOnlyForAPlayerOwnerAndOnlyWhenIt
     CHECK(!Totem::CastsSecondSpell(0, true));
     CHECK(!Totem::CastsSecondSpell(0, false));
 }
+
+TEST(ShamanTotemEngine_CallOfTheElementsPaysATotemOnlyWhenTheCasterHoldsItsCost)
+{
+    // The four bar totems of the base mana of a level 85 shaman (the retail capture: 1991, 596, 2190 and so on): paid for
+    // when the mana holds the cost, at the cost exactly too.
+    CHECK(Totem::CallOfTheElementsCharge(20000, 1991));
+    CHECK(Totem::CallOfTheElementsCharge(1991, 1991));
+    // A totem the mana does not reach is skipped.
+    CHECK(!Totem::CallOfTheElementsCharge(1990, 1991));
+    CHECK(!Totem::CallOfTheElementsCharge(0, 596));
+    // A totem that costs nothing is paid for with no mana at all.
+    CHECK(Totem::CallOfTheElementsCharge(0, 0));
+}

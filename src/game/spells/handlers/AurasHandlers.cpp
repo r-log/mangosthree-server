@@ -1035,13 +1035,6 @@ static SpellHandlerOutcome<void> AuraTriggerSpellCustom1010(AuraTriggerSpellCont
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 16191: Mana Tide
-static SpellHandlerOutcome<void> AuraTriggerSpellCustom16191(AuraTriggerSpellContext& ctx)
-{
-    ctx.triggerTarget->CastCustomSpell(ctx.triggerTarget, ctx.trigger_spell_id, &ctx.aura->GetModifier()->m_amount, NULL, NULL, true, NULL, ctx.aura);
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 33525: Ground Slam
 static SpellHandlerOutcome<void> AuraTriggerSpellCustom33525(AuraTriggerSpellContext& ctx)
 {
@@ -2281,7 +2274,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
     {
         { 9347, &AuraTriggerSpellCustom9347 },
         { 1010, &AuraTriggerSpellCustom1010 },
-        { 16191, &AuraTriggerSpellCustom16191 },
         { 33525, &AuraTriggerSpellCustom33525 },
         { 38736, &AuraTriggerSpellCustom38736 },
         { 43149, &AuraTriggerSpellCustom43149 },

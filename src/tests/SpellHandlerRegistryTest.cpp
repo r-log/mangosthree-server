@@ -4723,19 +4723,19 @@ namespace
 
 TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 141 labels at thirteen sites and ten defaults: 151 rows, 141 keys and ten defaults, none twice. The
-    // generic, hunter, druid and custom trigger-spell switches hold 45, 3, 5 and 11; the damage tick's 8
+    // 140 labels at thirteen sites and ten defaults: 150 rows, 140 keys and ten defaults, none twice. The
+    // generic, hunter, druid and custom trigger-spell switches hold 45, 3, 5 and 10; the damage tick's 8
     // and the mana leech's 3; the generic, druid, rogue and hunter periodic dummy tick switches 44, 2, 1 and 2; the
     // generic, hunter and death knight boost switches 7, 6 and 4; the custom, mana-leech and death knight
     // boost switches have no default. The mage and the priest have no site here: their rows are hook rows.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(151));
-    CHECK_EQ(registry.Count(), std::size_t(141));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(150));
+    CHECK_EQ(registry.Count(), std::size_t(140));
     CHECK_EQ(registry.CountDefaults(), std::size_t(10));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellGenericSite::Key), std::size_t(45));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellHunterSite::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellDruidSite::Key), std::size_t(5));
-    CHECK_EQ(registry.CountAt(AuraTriggerSpellCustomSite::Key), std::size_t(11));
+    CHECK_EQ(registry.CountAt(AuraTriggerSpellCustomSite::Key), std::size_t(10));
     CHECK_EQ(registry.CountAt(AuraPeriodicDamageTickSite::Key), std::size_t(8));
     CHECK_EQ(registry.CountAt(AuraPeriodicManaLeechTickSite::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(AuraPeriodicDummyTickGenericSite::Key), std::size_t(44));
@@ -4747,8 +4747,8 @@ TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
     CHECK_EQ(registry.CountAt(AuraBoostDeathKnightSite::Key), std::size_t(4));
 
     // Registering again on the same table changes nothing: every key and default is taken.
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(151));
-    CHECK_EQ(registry.Count(), std::size_t(141));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(150));
+    CHECK_EQ(registry.Count(), std::size_t(140));
     CHECK_EQ(registry.CountDefaults(), std::size_t(10));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -4905,7 +4905,7 @@ namespace
     // The labels of the three trigger-spell branch sites and the two tick sites, each in its switch's order.
     uint32 const TRIGGER_SPELL_HUNTER_IDS[] = { 53302, 53303, 53304 };
     uint32 const TRIGGER_SPELL_DRUID_IDS[] = { 768, 22842, 22895, 22896, 26999 };
-    uint32 const TRIGGER_SPELL_CUSTOM_IDS[] = { 9347, 1010, 16191, 33525, 38736, 43149, 44883, 56505, 53563, 56654,
+    uint32 const TRIGGER_SPELL_CUSTOM_IDS[] = { 9347, 1010, 33525, 38736, 43149, 44883, 56505, 53563, 56654,
                                                 58882 };
     uint32 const PERIODIC_DAMAGE_TICK_IDS[] = { 43093, 31956, 38801, 35321, 38363, 39215, 48920, 38772 };
     uint32 const PERIODIC_MANA_LEECH_TICK_IDS[] = { 32960, 21056, 31447 };
@@ -4952,10 +4952,10 @@ TEST(AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults)
     SpellHandlerRegistry registry;
     RegisterAurasHandlers(registry);
 
-    // The hunter, druid and custom switches: 3, 5 and 11 labels in 1, 2 and 9 bodies.
+    // The hunter, druid and custom switches: 3, 5 and 10 labels in 1, 2 and 8 bodies.
     CheckSiteLabels<AuraTriggerSpellHunterSite>(registry, TRIGGER_SPELL_HUNTER_IDS, 1);
     CheckSiteLabels<AuraTriggerSpellDruidSite>(registry, TRIGGER_SPELL_DRUID_IDS, 2);
-    CheckSiteLabels<AuraTriggerSpellCustomSite>(registry, TRIGGER_SPELL_CUSTOM_IDS, 9);
+    CheckSiteLabels<AuraTriggerSpellCustomSite>(registry, TRIGGER_SPELL_CUSTOM_IDS, 8);
 
     // The shared bodies: the three Sniper Training ranks, the four Frenzied Regeneration labels, Encapsulate with
     // Surge of Power, and the two Rapid Recuperation labels; Cat Form has its own.

@@ -23,12 +23,14 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/shaman/restoration/ManaTide.cpp: the row it registers, in the game's table too, and the
+/// Tests of spells/classes/shaman/restoration/ManaTide.cpp: the two rows it registers, in the game's table too, the
 /// health of the totem it summons, a tenth of the shaman's maximum health (the client's text of Mana Tide Totem, effect
-/// 1's 10 percent). Scenario 1604 records the totem's maximum health against the shaman's.
+/// 1's 10 percent), and the Spirit its aura gives, the effect's percent of the shaman's Spirit less his timed Spirit
+/// buffs. Scenario 1604 records the totem's maximum health against the shaman's; scenario 1730 records the Spirit.
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/restoration/ManaTide.h"
+#include "spells/SpellScriptQueries.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
@@ -38,18 +40,28 @@
 
 using namespace ShamanTests;
 
-TEST(ShamanManaTide_TheFileHoldsItsOneRowInTheGame)
+namespace
+{
+    /// Mana Tide (16191), the totem's own raid area aura.
+    uint32 const MANA_TIDE_AURA = 16191;
+}
+
+TEST(ShamanManaTide_TheFileHoldsItsTwoRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Shaman::RegisterManaTide(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Shaman::RegisterManaTide(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(1));
     CHECK(registry.Find<EffectValueHook>(MANA_TIDE_TOTEM) != NULL);
+    CHECK(registry.Find<AuraAmountHook>(MANA_TIDE_AURA) != NULL);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<EffectValueHook>(MANA_TIDE_TOTEM) == registry.Find<EffectValueHook>(MANA_TIDE_TOTEM));
-    // Mana Tide (16191), the totem's aura, is the Restoration wave's and holds no row of the file.
-    CHECK(registry.Find<EffectValueHook>(16191) == NULL);
+    CHECK(game.Find<AuraAmountHook>(MANA_TIDE_AURA) == registry.Find<AuraAmountHook>(MANA_TIDE_AURA));
+    // The summon holds no amount row and the aura no summon row.
+    CHECK(registry.Find<EffectValueHook>(MANA_TIDE_AURA) == NULL);
+    CHECK(registry.Find<AuraAmountHook>(MANA_TIDE_TOTEM) == NULL);
 }
 
 TEST(ShamanManaTide_TheTotemHasThePercentOfTheShamansMaximumHealth)
@@ -87,4 +99,71 @@ TEST(ShamanManaTide_TheRowLeavesTheEffectsOtherThanTheSummon)
     EffectValueContext percent(shaman, NULL, totem, EFFECT_INDEX_1, value);
     CHECK(SpellHandlerRegistry::Game().Dispatch<EffectValueHook>(MANA_TIDE_TOTEM, percent).IsContinue());
     CHECK_EQ(value, int32(10));
+}
+
+TEST(ShamanManaTide_TheSpiritIsThePercentOfTheLastingSpirit)
+{
+    struct Vector
+    {
+        int32 spirit;
+        int32 timed;
+        int32 percent;
+        int32 amount;
+    };
+    Vector const vectors[] =
+    {
+        // Twice the Spirit that no timed buff gives.
+        { 1000, 0, 200, 2000 }, { 1000, 250, 200, 1500 }, { 1001, 0, 200, 2002 }, { 333, 1, 200, 664 },
+        // The percent rounds the product down.
+        { 1001, 0, 150, 1501 },
+        // Nothing lasting is left, or nothing is asked.
+        { 400, 400, 200, 0 }, { 400, 500, 200, 0 }, { 0, 0, 200, 0 }, { 1000, 0, 0, 0 }, { 1000, 0, -200, 0 },
+        // No overflow at the largest Spirit.
+        { INT32_MAX, 0, 200, INT32_MAX },
+    };
+    for (Vector const& v : vectors)
+    {
+        CHECK_EQ(Shaman::ManaTideSpirit(v.spirit, v.timed, v.percent), v.amount);
+    }
+}
+
+TEST(ShamanManaTide_TheAmountRowKeepsTheAmountOfATotemWithNoPlayerOwnerAndOfAnotherEffect)
+{
+    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
+    SpellRowStorage storage;
+    SpellEntry const& aura = SpellRow(storage, MANA_TIDE_AURA);
+    BareCreature totem;
+    totem.Be(10467, 5);
+    BareCreature friendUnit;
+    friendUnit.Be(50249, 6);
+
+    // A totem with no owner has no Spirit to read: the effect's own 200 stays.
+    int32 amount = 200;
+    AuraAmountContext noOwner(&totem, friendUnit, aura, EFFECT_INDEX_0, amount);
+    CHECK(game.Dispatch<AuraAmountHook>(MANA_TIDE_AURA, noOwner).IsContinue());
+    CHECK_EQ(amount, int32(200));
+
+    // An aura with no caster keeps it too.
+    AuraAmountContext noCaster(NULL, friendUnit, aura, EFFECT_INDEX_0, amount);
+    CHECK(game.Dispatch<AuraAmountHook>(MANA_TIDE_AURA, noCaster).IsContinue());
+    CHECK_EQ(amount, int32(200));
+
+    // Effect 1 is the periodic trigger of the dummy: its amount is left alone.
+    int32 period = 0;
+    AuraAmountContext other(&totem, friendUnit, aura, EFFECT_INDEX_1, period);
+    CHECK(game.Dispatch<AuraAmountHook>(MANA_TIDE_AURA, other).IsContinue());
+    CHECK_EQ(period, int32(0));
+}
+
+TEST(ShamanManaTide_ATimedStatBonusIsZeroForAUnitWithNoAuras)
+{
+    // The sum over the unit's stat auras that run out; a unit with none has none, whatever the stat. Scenario 1730
+    // records a timed Spirit buff left out and the lasting ones kept, on a staged shaman.
+    BareCreature unit;
+    unit.Be(50249, 7);
+    for (Stats stat : { STAT_STRENGTH, STAT_AGILITY, STAT_STAMINA, STAT_INTELLECT, STAT_SPIRIT })
+    {
+        CHECK_EQ(Spells::TimedStatBonus(unit, stat), int32(0));
+        CHECK_EQ(Spells::StatAuraAmounts(unit, stat, 16191), int32(0));
+    }
 }
