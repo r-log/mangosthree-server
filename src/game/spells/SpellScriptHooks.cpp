@@ -549,6 +549,11 @@ uint32 AfterCastContext::PowerCost() const
     return m_cast ? m_cast->GetPowerCost() : 0;
 }
 
+uint32 AfterCastContext::Dispelled() const
+{
+    return m_cast ? m_cast->GetDispelledStacks() : 0;
+}
+
 bool AfterHitContext::OnCooldown(uint32 spellId) const
 {
     Player* player = CooldownOwner(caster);

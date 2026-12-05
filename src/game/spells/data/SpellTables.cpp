@@ -1065,6 +1065,8 @@ namespace
         7001,   // Lightwell's Renew
         64844,  // Divine Hymn's heal
         73685,  // Unleash Life's heal
+        86958,  // Cleansing Waters' heal, rank 2 (coefficient 0.282 in the client's data)
+        86961,  // Cleansing Waters' heal, rank 1 (coefficient 0.141 in the client's data)
     };
 
     /// The heals that ignore the healed unit's healing-taken percent.

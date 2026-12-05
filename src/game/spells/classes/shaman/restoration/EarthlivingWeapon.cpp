@@ -24,8 +24,12 @@
  */
 
 #include "spells/classes/shaman/restoration/EarthlivingWeapon.h"
+#include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
+#include "DBCStores.h"
 #include "Utilities/Util.h"
+
+#include <cstdint>
 
 namespace
 {
@@ -40,16 +44,47 @@ namespace
     uint32 const RIPTIDE = 61295;
     uint32 const CHAIN_HEAL = 1064;
     uint32 const HEALING_RAIN = 73921;
+    uint32 const UNLEASH_LIFE = 73685;
+
+    /// Blessing of the Eternals, the best rank first: effect 1 holds the bonus percent (40, 80).
+    uint32 const ETERNALS_RANKS_BEST_FIRST[] = { 51555, 51554 };
 
     /// Patch 4.0.3a: "Earthliving Weapon now only has 25% of its full chance to proc from a single hop of Chain Heal."
     uint32 const REDUCED_SHARE = 25;
 
-    /// 52007: the proc, which the aura's own chance (20 percent) accepted, is dropped for every heal that keeps no share
-    /// and for one that keeps a part of it when the roll of that part fails. An event with no spell has no heal and is
-    /// dropped.
+    /// The bonus percent Blessing of the Eternals gives a heal that lands on the event's victim: the best held rank's
+    /// effect 1 when the healed unit is below 35 percent of its health, else 0. The heal's procs run before the heal is
+    /// dealt (SpellHit.cpp: ProcDamageAndSpell, then DealHeal), so the health read here is the health the heal meets.
+    int32 EternalsBonus(CheckProcContext const& ctx)
+    {
+        if (!ctx.victim)
+        {
+            return 0;
+        }
+        if (!Shaman::BelowEternalsThreshold(ctx.victim->GetHealth(), ctx.victim->GetMaxHealth()))
+        {
+            return 0;
+        }
+        for (uint32 rankId : ETERNALS_RANKS_BEST_FIRST)
+        {
+            if (!ctx.owner.HasAura(rankId))
+            {
+                continue;
+            }
+            SpellEntry const* rank = sSpellStore.LookupEntry(rankId);
+            return rank ? rank->CalculateSimpleValue(EFFECT_INDEX_1) : 0;
+        }
+        return 0;
+    }
+
+    /// 52007: the aura's own chance is 100 percent in the database, so the roll is the row's: a heal that keeps no share
+    /// is dropped without a roll, and any other rolls (20 percent plus Blessing of the Eternals' bonus) x its share. An
+    /// event with no spell has no heal and is dropped, and so is a cast-end event and a heal of 0 (the engine refuses both
+    /// later), before any roll: each heal draws the seeded stream once, only where a share is above 0.
     SpellHandlerOutcome<bool> EarthlivingCheckProc(CheckProcContext& ctx)
     {
-        if (!ctx.procSpell || !Shaman::EarthlivingKeeps(ctx.procSpell->ID, &roll_chance_i))
+        if (!ctx.procSpell || (ctx.procEx & PROC_EX_CAST_END) != 0 || ctx.damage == 0 || Shaman::EarthlivingShare(ctx.procSpell->ID) == 0
+            || !Shaman::EarthlivingKeeps(ctx.procSpell->ID, EternalsBonus(ctx), &roll_chance_f))
         {
             return SpellHandlerOutcome<bool>::Return(false);
         }
@@ -70,6 +105,7 @@ uint32 Shaman::EarthlivingShare(uint32 healSpellId)
         case HEALING_SURGE:
         case GREATER_HEALING_WAVE:
         case RIPTIDE:
+        case UNLEASH_LIFE:
             return 100;
         case CHAIN_HEAL:
         case HEALING_RAIN:
@@ -77,4 +113,17 @@ uint32 Shaman::EarthlivingShare(uint32 healSpellId)
         default:
             return 0;
     }
+}
+
+float Shaman::EarthlivingChance(float baseChance, int32 eternals, uint32 share)
+{
+    float const percent = baseChance + float(eternals);
+    return percent > 0.0f ? percent * float(share) / 100.0f : 0.0f;
+}
+
+bool Shaman::BelowEternalsThreshold(uint32 health, uint32 maxHealth)
+{
+    // "an ally who is below 35% of total health" (Blessing of the Eternals' text)
+    uint32 const THRESHOLD_PERCENT = 35;
+    return maxHealth != 0 && uint64_t(health) * 100 < uint64_t(maxHealth) * THRESHOLD_PERCENT;
 }

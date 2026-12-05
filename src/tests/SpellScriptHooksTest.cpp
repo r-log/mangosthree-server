@@ -3066,6 +3066,19 @@ TEST(SpellScriptHooks_AnAfterCastContextBuiltOutsideACastReportsNoPowerCost)
     CHECK(caster.GetSpellAuraHolderMap().empty());
 }
 
+TEST(SpellScriptHooks_AnAfterCastContextBuiltOutsideACastReportsNoDispelledStacks)
+{
+    // A context built outside a cast (the tests', which pass none) has no cast whose dispel count it could read: 0,
+    // whatever the spell, triggered or not. The count of a cast in play is scenario 1733's to read, by the heal it
+    // starts.
+    BareCreature caster;
+    SpellEntry const& spell = HookSpell();
+    AfterCastContext plain(caster, spell, 1, NULL, false, 0.0f, 0.0f, 0.0f, 0);
+    CHECK_EQ(plain.Dispelled(), uint32(0));
+    AfterCastContext triggered(caster, spell, 1, NULL, false, 0.0f, 0.0f, 0.0f, 0, NULL, true);
+    CHECK_EQ(triggered.Dispelled(), uint32(0));
+}
+
 TEST(SpellScriptHooks_ALaunchContextCastsNothingForASpellTheStoreLacks)
 {
     // The launch context casts as the cast-start context does, from its caster alone and with no trigger spell or aura:
