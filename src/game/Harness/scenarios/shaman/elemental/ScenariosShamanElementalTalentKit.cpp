@@ -99,6 +99,8 @@ namespace Harness
                 { 3599, { { "eff0.present", 1 }, { "eff0.Effect", 28 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2523 }, { "eff0.EffectMiscValue_1", 63 }, { "eff0.ImplicitTarget_0", 44 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 3606: 26 fields, fnv 12de2463
                 { 3606, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectBonusCoefficient", 1043005964 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 3 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 100955: 26 fields, fnv 87e23d1d
+                { 100955, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 13 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             };
             return prints;
         }
@@ -257,6 +259,9 @@ namespace Harness
                 return { kLightningBolt, kChainLightning, kLavaBurstSpell, kFlameShock, kEarthShock, kSearingTotemSpell };
             }
 
+            /// Acuity rank 3, which the acuity step teaches him.
+            std::vector<uint32> SpellsLearnedLater() const override { return { kAcuityRankThree }; }
+
             float TargetDistance() const override { return kCamelYards; }
 
             std::vector<SpellPrint> Prints() const override
@@ -341,6 +346,8 @@ namespace Harness
                         CastAct(*p, *camel, k, kLavaBurstSpell, kBurstRule, true, reads);
                         break;
                     case kEarthStep:
+                        // his Flame Shock off the Camel: no tick lands under the certain crit of the bolt at step 11
+                        camel->RemoveAurasDueToSpell(kFlameShock);
                         ClearShocks(*p);
                         CastAct(*p, *camel, k, kEarthShock, kEarthRule, false, reads);
                         break;
