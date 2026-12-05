@@ -37,9 +37,14 @@
  * heals every ally within 10 yards of it. HealingRain.cpp casts it with no triggering aura (PeriodicTickContext::
  * CastTriggeredAt): the cast is the shaman's own, with the shaman as its caster and its original caster, and a cast of
  * that kind starts procs (Spell::prepareDataForTriggerSystem, m_canTrigger), so the heal can proc Earthliving Weapon at
- * the chance its own row gives a heal of that spell. The falloff the text names ("diminishes for each player beyond the
- * sixth", effect 0's value 6) is not built: no source gives its numbers, and the effect-value hook does not know the
- * cast's target count, so every ally in the area is healed in full.
+ * the chance its own row gives a heal of that spell.
+ *
+ * The split past six: effect 0 of 73920 holds 6 ("healing effectiveness diminishes for each player beyond 6"). A
+ * target-selection row on the heal (effect 0) counts the living units the engine's fill kept and writes the count into
+ * the 73920 holder's effect 1 script word; a done row on the heal multiplies the done total by HealingRainShare, the
+ * share of the tick each ally takes (6 / n for n allies past six, 1 otherwise), before the target's taken effects and
+ * the crit. With no holder the count is 1, so a heal cast alone heals in full. The rule is the general area-heal cap:
+ * the total spread over the targets past the cap.
  *
  * A launch row on the cast carries Focused Insight (FocusedInsight.h) to the heal: it takes off every 96300 the shaman
  * holds (the carrier of an earlier rain, which must not outlive it), then, when the buff 77800 stands, casts 96300 on him
@@ -49,9 +54,17 @@
 
 namespace Shaman
 {
-    /// Registers Healing Rain's periodic-tick row (73920, effect 1) and launch row on `registry`; answers 2, the rows
-    /// registered.
+    /// Registers Healing Rain's periodic-tick row (73920, effect 1), launch row (73920), target-selection row (73921,
+    /// effect 0) and done row (73921) on `registry`; answers 4, the rows registered.
     uint32 RegisterHealingRain(SpellHandlerRegistry& registry);
+
+    /// The share of a Healing Rain tick each ally takes when `allies` units are healed and `cap` is the most healed in
+    /// full: 1 for `allies` up to `cap` (and for a `cap` of 0 or less, which splits nothing), `cap` / `allies` above it.
+    float HealingRainShare(uint32 allies, int32 cap);
+
+    /// The share for the count in `caster`'s own 73920 holder, effect 1's script word (a count of 1 with no holder or no count
+    /// written), against `cap`.
+    float HealingRainHolderShare(Unit& caster, int32 cap);
 }
 
 #endif

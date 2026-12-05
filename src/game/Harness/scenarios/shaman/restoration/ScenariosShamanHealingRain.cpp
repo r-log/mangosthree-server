@@ -32,7 +32,8 @@
 
 /**
  * @file ScenariosShamanHealingRain.cpp
- * @brief Healing Rain (1662): the area that heals the allies in it every 2 s for 10 s.
+ * @brief Healing Rain (1662): the area that heals the allies in it every 2 s for 10 s, in full up to six allies and
+ * each for six N-ths of the tick with N past six.
  */
 
 namespace Harness
@@ -60,22 +61,36 @@ namespace Harness
         /**
          * S1662 `shaman-healing-rain`: a level 85 dwarf shaman at 3000 spell power (the crit aura at -100) who knows Healing
          * Rain (73920) and seven level 85 human mages as his friends (the harness holds eight player guids, his the first),
-         * each at half health before its step: friends 1 to 3 within 5 yards of both points, friends 4 to 7 13.6 yards or more
-         * from the first point (outside its 10 yards) and within 7 yards of the second, 9 yards east of the first. Two steps
-         * of 12.5 s, each casting Healing Rain at its point, triggered, at the step's start, and reading the heal logs of 73921
-         * in its windows:
-         *  1. the first point: friends 1 to 3 inside, 4 to 7 outside. Right after the cast Darkglow (75173, the tailoring
-         *     cloak's Spirit proc, which shares Healing Rain's icon 2011) is put on him by call; Healing Rain's caster aura
-         *     must stay beside it, or its ticks end;
-         *  2. the second point: all seven inside (more than the six its text names; the falloff past six is not built).
+         * each at half health before its step. Friends 1 to 3 stand within 5 yards of all three points, friends 4 to 7 13.6
+         * yards or more from the first point (outside its 10 yards); the second point is 9 yards east of the first and
+         * holds all seven; the third point is 5 yards east of the first, 9 yards or less from friends 1 to 6 and 11 yards from
+         * friend 7. Three steps of 12.5 s, each casting Healing Rain at its point, triggered, at the step's start, and reading
+         * the heal logs of 73921 in its windows:
+         *  1. the first point: friends 1 to 3 inside (three allies: the whole tick each), 4 to 7 outside. Right after the
+         *     cast Darkglow (75173, the tailoring cloak's Spirit proc, which shares Healing Rain's icon 2011) is put on him by
+         *     call; Healing Rain's caster aura must stay beside it, or its ticks end;
+         *  2. the second point: all seven inside, more than the six its text names: each friend takes 6 / 7 of the whole
+         *     tick (the user's rule of 2026-12-04: the total spread over the allies past six, the crit and the taken side
+         *     after it);
+         *  3. the third point: friends 1 to 6 inside, six allies: the whole tick each, and friend 7 outside.
          *
-         * `healingRain`: `healingRain=first=<ticks of friends 1 to 7>,second=<ticks of friends 1 to 7>,healed=<friends healed in
-         * step 2>,darkglow=<1 when both auras stood after the put>`. OK when each friend inside an area takes six heals (73920
-         * ticks at the apply, Ex5 0x200, and every 2 s to its 10 s) and each friend outside none, Darkglow and Healing Rain's
-         * aura stand together, and each heal of 73921 deals (its heal and what was absorbed, the heals that did not crit)
-         * 73921's range of the client's rule, 0.752 x the level's scaling 1004.4879 less or plus half 0.173 of it, with 0.076
-         * of his healing power through his done percents. If a spawn fails the line reads BUG (staging). The master has no row
-         * on 73920's tick, and its icon rule takes the caster aura off for Darkglow: BUG at `first=0/0/0/0/0/0/0`.
+         * The band is the engine's rule for a scaled heal (the effect's base points and die are ignored), reckoned in the act
+         * from the client data: the scaled value `V` = the SpellScaling coefficient 0.752 times the level 85 value of the class's
+         * scaling table (read from the table), `r` = the integer of `V` times the variance 0.173 and the roll `irand(-r, r) / 2`,
+         * so the base runs from `V - r / 2` to `V + r / 2`; the spell power term is the effect's coefficient 0.076 times his read
+         * healing power, as an integer; the sum goes through his healing-done percents (the product of his
+         * SPELL_AURA_MOD_HEALING_DONE_PERCENT auras) and the percent his spell modifiers make of 100 for 73921 (both 1 and 100
+         * on this stage), and the split's share (1 for three and six allies, 6 / 7 for seven) is the wanted rule itself, typed
+         * here as 6 / n. A heal that did not crit lies within that band with three points of slack for the float rounding.
+         *
+         * `healingRain`: `healingRain=first=<ticks of friends 1 to 7>,second=<...>,third=<...>,healed=<friends healed in step
+         * 2>,darkglow=<1 when both auras stood after the put>`. OK when each friend inside an area takes six heals (73920 ticks
+         * at the apply, Ex5 0x200, and every 2 s to its 10 s) and each friend outside none, Darkglow and Healing Rain's aura
+         * stand together, and each heal of 73921 that did not crit lies in its step's band. If a spawn fails the line reads BUG
+         * (staging). The master has no row on 73920's tick, and its icon rule takes the caster aura off for Darkglow: BUG at
+         * `first=0/0/0/0/0/0/0` before the world's rows; at world 036 the master heals each of seven in full: its ticks stand
+         * and its step-2 amounts lie above the 6 / 7 band, so the line is BUG with the right counts and `rangeOk` false. The
+         * head is OK.
          */
         class ShamanHealingRain : public ShamanProofScenario
         {
@@ -109,7 +124,7 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
-                return { Wait(kRainMs), Wait(kRainMs) };
+                return { Wait(kRainMs), Wait(kRainMs), Wait(kRainMs) };
             }
 
             std::vector<SpellPrint> Prints() const override
@@ -145,23 +160,14 @@ namespace Harness
                         mage->SetHealth(mage->GetMaxHealth() / 2);
                     }
                 }
-                SpellEntry const* heal = sSpellStore.LookupEntry(kHeal);
-                if (Player* mage = sPlayerRegistry.Find(m_friends[0]))
-                {
-                    if (heal)
-                    {
-                        reads["low"] = int64(p->SpellHealingBonusDone(mage, heal, ScaledLow(), HEAL));
-                        reads["high"] = int64(p->SpellHealingBonusDone(mage, heal, ScaledHigh(), HEAL));
-                    }
-                    m_rec.Note("his healing power " + std::to_string(p->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE)) +
-                               "; the range of a heal " + std::to_string(Kept(st, k, "low")) + " to " + std::to_string(Kept(st, k, "high")) +
-                               "; the friends' health " + U(mage->GetHealth()) + " of " + U(mage->GetMaxHealth()));
-                }
+                KeepBand(*p, reads);
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 p->RemoveSpellCooldown(kHealingRain, true);
-                float const x = P0.x + (k == 0 ? kFirstPoint.first : kSecondPoint.first);
-                float const y = P0.y + (k == 0 ? kFirstPoint.second : kSecondPoint.second);
-                m_rec.Note(std::string("he casts Healing Rain at the ") + (k == 0 ? "first" : "second") + " point");
+                std::pair<float, float> const point = PointOf(k);
+                float const x = P0.x + point.first;
+                float const y = P0.y + point.second;
+                static char const* const names[kSteps] = { "first", "second", "third" };
+                m_rec.Note(std::string("he casts Healing Rain at the ") + names[k] + " point");
                 p->CastSpell(x, y, Ground(x, y, P0.z), kHealingRain, true);
                 if (k == 0)
                 {
@@ -196,35 +202,43 @@ namespace Harness
                         ++ticks[logs[h].step][i];
                         if (!logs[h].crit)
                         {
-                            rangeOk = rangeOk && logs[h].amount + kSlack >= low && logs[h].amount <= high + kSlack;
+                            // the whole tick's band times the share the step's count of allies leaves each (6 / n past six)
+                            double const share = Share(logs[h].step);
+                            int64 const stepLow = int64(double(low) * share);
+                            int64 const stepHigh = int64(double(high) * share);
+                            rangeOk = rangeOk && logs[h].amount + kSlack >= stepLow && logs[h].amount <= stepHigh + kSlack;
                         }
                         amounts += (amounts.empty() ? "" : ",") + U(uint32(i + 1)) + "@" + U(logs[h].step + 1) + "=" + std::to_string(logs[h].amount);
                     }
                 }
-                std::string first;
-                std::string second;
-                bool firstOk = true;
-                bool secondOk = true;
+                std::string counts[kSteps];
+                bool stepOk[kSteps] = { true, true, true };
                 uint32 healed = 0;
-                for (size_t i = 0; i < kFriends; ++i)
+                for (uint32 s = 0; s < kSteps; ++s)
                 {
-                    first += (i ? "/" : "") + U(ticks[0][i]);
-                    second += (i ? "/" : "") + U(ticks[1][i]);
-                    firstOk = firstOk && ticks[0][i] == (i < kInsideFirst ? kTicks : 0u);
-                    secondOk = secondOk && ticks[1][i] == kTicks;   // a positive spell cannot miss
-                    healed += ticks[1][i] > 0 ? 1 : 0;
+                    for (size_t i = 0; i < kFriends; ++i)
+                    {
+                        counts[s] += (i ? "/" : "") + U(ticks[s][i]);
+                        stepOk[s] = stepOk[s] && ticks[s][i] == (i < Inside(s) ? kTicks : 0u);   // a positive spell cannot miss
+                        if (s == 1)
+                        {
+                            healed += ticks[s][i] > 0 ? 1 : 0;
+                        }
+                    }
                 }
                 bool const darkglow = Kept(st, 0, "darkglow") == 1;
-                bool const ok = firstOk && secondOk && darkglow && rangeOk;
-                std::string const line = "first=" + first + ",second=" + second + ",healed=" + U(healed) + ",darkglow=" + U(darkglow ? 1 : 0);
+                bool const ok = stepOk[0] && stepOk[1] && stepOk[2] && darkglow && rangeOk;
+                std::string const line = "first=" + counts[0] + ",second=" + counts[1] + ",third=" + counts[2] + ",healed=" + U(healed) + ",darkglow=" + U(darkglow ? 1 : 0);
                 std::string const detail =
                     "Healing Rain (73920), cast at a point with friends 1 to 3 within 5 yards of it and 4 to 7 13.6 yards or more from it, heals each "
                     "of the three " + U(kTicks) + " times (its tick at the apply and one every 2 s to its 10 s) and the four outside never (" +
-                    (firstOk ? "so it did" : "it did not") + "); Darkglow (75173), put on him after that cast, stood beside Healing Rain's aura: " +
-                    (darkglow ? "yes" : "no") + "; cast at a second point 9 yards east with all seven within 7 yards of it (more than the six its "
-                    "text names, the falloff not built), it heals each " + U(kTicks) + " times (" + (secondOk ? "so it did" : "it did not") + ", " +
-                    U(healed) + " healed); each heal that did not crit dealt within " + std::to_string(low) + " to " + std::to_string(high) + " (" +
-                    (rangeOk ? "all did" : "not all did") + "); the heals by friend and step: " + (amounts.empty() ? std::string("none") : amounts);
+                    (stepOk[0] ? "so it did" : "it did not") + "); Darkglow (75173), put on him after that cast, stood beside Healing Rain's aura: " +
+                    (darkglow ? "yes" : "no") + "; cast at a second point 9 yards east with all seven within 7 yards of it, it heals each " + U(kTicks) +
+                    " times (" + (stepOk[1] ? "so it did" : "it did not") + ", " + U(healed) + " healed), each for 6 / 7 of the whole tick; cast at a third "
+                    "point 5 yards east of the first, with friends 1 to 6 within 9 yards and friend 7 at 11, it heals the six " + U(kTicks) + " times and the "
+                    "seventh never (" + (stepOk[2] ? "so it did" : "it did not") + "), each for the whole tick; each heal that did not crit lay in its "
+                    "step's band, the whole tick " + std::to_string(low) + " to " + std::to_string(high) + " (" + (rangeOk ? "all did" : "not all did") +
+                    "); the heals by friend and step: " + (amounts.empty() ? std::string("none") : amounts);
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -233,32 +247,47 @@ namespace Harness
             static constexpr uint32 kHeal = 73921;
             static constexpr uint32 kDarkglow = 75173;
             static constexpr uint32 kRainMs = 12500;
-            static constexpr uint32 kSteps = 2;
+            static constexpr uint32 kSteps = 3;
             static constexpr uint32 kTicks = 6;                    ///< 73920's tick at the apply (Ex5 0x200) and every 2 s to its 10 s: six
             static constexpr uint32 kFriendLevel = 85;
             static constexpr size_t kFriends = 7;                  ///< the harness's eight player guids, his the first
-            static constexpr size_t kInsideFirst = 3;              ///< friends 1 to 3 inside the first area; friends 4 to 7 outside it
             static constexpr int64 kSlack = 3;
-            /// 73921's effect 0 as the client's scaling gives it (spell scaling class 7, coefficient 0.752, variance 0.173): the
-            /// level 85 value of the class's table is 1004.4879, the base points are the coefficient times it and the roll is up
-            /// to half the variance of that, either way.
-            static constexpr float kLevelScale = 1004.4879f;
-            static constexpr float kCoefficient = 0.752f;
-            static constexpr float kVariance = 0.173f;
+            /// Healing Rain's cap (73920, effect 0): the most allies healed in full, as the client's text names it ("beyond 6").
+            static constexpr int64 kCap = 6;
 
-            /// The two points the areas are cast at, in yards from him (east, north).
+            /// The two numbers of the SpellScaling class for 73921's effect 0 that the client data holds and the engine's rule
+            /// reads: the class (7, the shaman's row of the scaling table).
+            static constexpr uint32 kScalingClass = 7;
+
+            /// The points the areas are cast at, in yards from him (east, north).
             static constexpr std::pair<float, float> kFirstPoint = { 0.0f, 20.0f };
             static constexpr std::pair<float, float> kSecondPoint = { 9.0f, 20.0f };
+            static constexpr std::pair<float, float> kThirdPoint = { 5.0f, 20.0f };
 
-            static int32 ScaledBase() { return int32(kCoefficient * kLevelScale); }
-            static int32 ScaledRandom() { return int32(kCoefficient * kLevelScale * kVariance); }
-            static int32 ScaledLow() { return ScaledBase() + (-ScaledRandom()) / 2; }
-            static int32 ScaledHigh() { return ScaledBase() + ScaledRandom() / 2; }
+            static std::pair<float, float> PointOf(uint32 k)
+            {
+                return k == 0 ? kFirstPoint : (k == 1 ? kSecondPoint : kThirdPoint);
+            }
 
-            /// Where friend `i` stands, in yards from him (east, north): friends 1 to 3 within 5 yards of both points (3, 4.2
-            /// and 4.2 from the first; 6, 6.7 and 6.7 from the second); friends 4 to 7 13.6 yards or more from the first point
-            /// (14, 13.6, 13.6 and 16: outside its 10) and within 7 yards of the second (5, 5.7, 5.7 and 7). He stands 20 and 22
-            /// yards from the two points.
+            /// How many of the friends, from the first, stand inside the area of step k: 3 for the first point, 7 for the
+            /// second, 6 for the third.
+            static size_t Inside(uint32 k)
+            {
+                return k == 0 ? 3 : (k == 1 ? 7 : 6);
+            }
+
+            /// The share of the whole tick each ally takes in step k: 1 for up to six allies, 6 / n for n allies past six.
+            static double Share(uint32 k)
+            {
+                size_t const n = Inside(k);
+                return int64(n) <= kCap ? 1.0 : double(kCap) / double(n);
+            }
+
+            /// Where friend `i` stands, in yards from him (east, north): friends 1 to 3 within 5 yards of all three points (3 to 5
+            /// from the first, 6 to 7 from the second, 2 to 3.6 from the third); friends 4 to 7 13.6 yards or more from the first
+            /// point (14, 13.6, 13.6 and 16: outside its 10), within 7 yards of the second (5, 5.7, 5.7 and 7); from the third
+            /// friends 4 to 6 are 9, 8.9 and 8.9 yards (inside its 10) and friend 7 is 11 (outside). He stands 20, 22 and 21
+            /// yards from the three points.
             static std::pair<float, float> Spot(size_t i)
             {
                 static float const spots[kFriends][2] = { { 3.0f, 20.0f }, { 3.0f, 23.0f }, { 3.0f, 17.0f },
@@ -267,6 +296,56 @@ namespace Harness
             }
 
             std::vector<ObjectGuid> m_friends;
+
+            /// The band of one heal of 73921 that did not crit and was not split, as the engine's rule for a scaled effect gives it
+            /// from the client data in the act: kept as `low` and `high`, with the terms (`scaled`, `roll`, `power`, `share`, the
+            /// done percents' thousandths) beside it. 0 for a term the data does not give.
+            void KeepBand(Player& p, std::map<std::string, int64>& reads)
+            {
+                SpellEntry const* heal = sSpellStore.LookupEntry(kHeal);
+                SpellScalingEntry const* scaling = heal ? heal->GetSpellScaling() : NULL;
+                SpellEffectEntry const* effect = heal ? heal->GetSpellEffect(EFFECT_INDEX_0) : NULL;
+                GtSpellScalingEntry const* gt = scaling && int32(scaling->Class) > 0
+                    ? sGtSpellScalingStore.LookupEntry((uint32(scaling->Class) - 1) * GT_MAX_LEVEL + p.getLevel() - 1) : NULL;
+                reads["low"] = 0;
+                reads["high"] = 0;
+                if (!effect || !gt || int32(scaling->Class) != int32(kScalingClass))
+                {
+                    m_rec.Note("the heal's scaling or its table row is not in the data");
+                    return;
+                }
+                float const scale = gt->value;
+                int32 const scaled = int32(scaling->Coefficient[0] * scale);
+                int32 const roll = int32(scaling->Coefficient[0] * scale * scaling->Variance[0]);
+                int32 const power = p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
+                int32 const share = int32(float(power) * effect->EffectBonusCoefficient);
+                float done = 1.0f;
+                Unit::AuraList const& percents = p.GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
+                for (Unit::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
+                {
+                    done *= (100.0f + float((*i)->GetModifier()->m_amount)) / 100.0f;
+                }
+                float modified = 100.0f;
+                if (SpellModMgr* mods = p.GetSpellMods())
+                {
+                    mods->ApplySpellMod(kHeal, SPELLMOD_DAMAGE, modified);
+                }
+                int32 const baseLow = scaled + (-roll) / 2;
+                int32 const baseHigh = scaled + roll / 2;
+                reads["scaled"] = scaled;
+                reads["roll"] = roll;
+                reads["power"] = power;
+                reads["share"] = share;
+                reads["doneThousandths"] = int64(std::lround(done * 1000.0f));
+                reads["modPercent"] = int64(std::lround(modified));
+                reads["low"] = int64(float(baseLow + share) * done * modified / 100.0f);
+                reads["high"] = int64(float(baseHigh + share) * done * modified / 100.0f);
+                m_rec.Note("his healing power " + std::to_string(power) + "; the scaled value " + std::to_string(scaled) + " (the class table's " +
+                           std::to_string(int64(std::lround(scale * 10000.0f))) + " ten-thousandths times the coefficient), its roll " + std::to_string(roll) +
+                           ", the spell power term " + std::to_string(share) + " (coefficient " + std::to_string(int64(std::lround(effect->EffectBonusCoefficient * 1000.0f))) +
+                           " thousandths), his done percents " + std::to_string(reads["doneThousandths"]) + " thousandths, the modifiers' " +
+                           std::to_string(reads["modPercent"]) + " percent; the whole tick's band " + std::to_string(reads["low"]) + " to " + std::to_string(reads["high"]));
+            }
 
             /// One heal log of the heal: the 0-based step whose windows hold it, the unit healed, the heal with what was absorbed
             /// and whether it crit.

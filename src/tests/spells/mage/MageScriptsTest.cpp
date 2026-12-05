@@ -466,7 +466,7 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
     // dealt), and Fire and Brimstone's three ranks 47266 to 47268 (a dummy aura and a spell modifier each), whose row
     // tests the damage spell itself (Incinerate's and Chaos Bolt's direct hit at a target that holds the caster's
     // Immolate). Smite's row (585, Glyph of Smite) and Lava Lash's (60103, the Flametongue bonus) apply no aura, and
-    // the shaman's seven heal rows (Nature's Blessing on 331, 1064, 8004, 61295, 73685 and 77472, and Ancestral Awakening's
+    // the shaman's eight heal rows (Nature's Blessing on 331, 1064, 8004, 61295, 73685 and 77472, Healing Rain's split on 73921, and Ancestral Awakening's
     // heal, 52752, Deep Healing) sit on spells with no dummy aura (Riptide's periodic heal, Unleash Life's two spell
     // modifiers). A new key fails here until its auras
     // are listed.
@@ -491,7 +491,8 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
         { 44461, { 0, 0 } },    { 44614, { 33, 3 } },   { 47266, { 4, 107 } },  { 47267, { 4, 107 } },
         { 47268, { 4, 107 } },  { 47897, { 0, 0 } },    { 48181, { 4, 271 } },  { 52752, { 0, 0 } },    { 54049, { 0, 0 } },
         { 55339, { 4, 0 } },    { 55340, { 4, 0 } },    { 60103, { 0, 0 } },    { 61295, { 8, 0 } },
-        { 71757, { 0, 0 } },    { 73685, { 108, 0 } },  { 77472, { 0, 0 } },    { 77487, { 4, 0 } },
+        { 71757, { 0, 0 } },    { 73685, { 108, 0 } },  { 73921, { 0, 0 } },    { 77472, { 0, 0 } },
+        { 77487, { 4, 0 } },
         { 87385, { 0, 0 } },    { 88148, { 3, 0 } },    { 89420, { 3, 0 } },
         { 92315, { 3, 0 } },
     };
@@ -521,6 +522,6 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
             registered.insert(key.second);
         }
     }
-    CHECK_EQ(registered.size(), std::size_t(60));
+    CHECK_EQ(registered.size(), std::size_t(61));
     CHECK(registered == listed);
 }
