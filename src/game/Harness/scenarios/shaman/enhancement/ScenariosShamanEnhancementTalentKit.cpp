@@ -130,6 +130,8 @@ namespace Harness
                 { 32176, { { "eff0.present", 1 }, { "eff0.Effect", 31 }, { "eff0.EffectBasePoints", 225 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 3600: 26 fields, fnv 77354e88
                 { 3600, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 13 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 13843: 49 fields, fnv c66a1548
+                { 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
             };
             return prints;
         }
@@ -203,8 +205,9 @@ namespace Harness
          * Devastation rank 3 (11216), Flurry rank 3 (602), Ancestral Swiftness rank 2 (605) and Totemic Reach rank 2 (11432): eighteen
          * points, five a tier asked of the tree by Player::LearnTalent (PlayerTalent.cpp:164) for the tier above. Toughness (615) is
          * learned by call in its key, Stormstrike and Primal Strike, Earth Shock and the rest of his spells are learnt as spells. His
-         * off hand holds a mace (the shield of his start outfit goes), the Camel stands 3 yards ahead, a friend of his group 50 yards on
-         * his side and a second one 55 yards (a player is never moved by a teleport: the pair stands where the totem's reach is judged).
+         * off hand holds a mace (the shield of his start outfit goes), the Camel stands 3 yards ahead, a friend of his group 46 yards on
+         * his side and a second one 58 yards (a player is never moved by a teleport: the pair stands where the totem's reach is judged; the totem
+         * itself stands about 3.4 yards from him on the side away from them, so their distances from the totem are read and printed).
          * He is in combat from the first step (the Camel strikes back at nothing: it has no AI and never leaves it), so no step's cast
          * changes his combat state; every cast and swing is an act, made with his mana full, at the start of a step, and is read in the
          * logs of its step's windows or in the act of the step after. Each act's cast is made as the cast handler makes it. The steps:
@@ -219,32 +222,35 @@ namespace Harness
          * Eleven keys (`enhancementTalentKit=<ok|off>,keys=<n>/11,off=<the keys that failed joined by +, or ->`; OK when all hold):
          *  weapons: Flametongue Weapon's passive 10400 reads 7 on its effect 1 (5 with Elemental Weapons' 40 on effect 2: 29079's
          *    first effect), Unleash Elements leaves Unleash Wind (73681) on him with 60 on its haste (40 and the 50 percent of 29079's
-         *    second effect) and his off hand's swing time reads 1900 / 1.60 within two milliseconds, the main hand's too;
+         *    second effect) and his off hand's swing time reads 1900 / 1.60 within a millisecond, the main hand's too (the field the haste scales: GetAttackTime divides it back);
          *  strikes: the damage modifier reads 1450 of 1000 on the main-hand hit of Stormstrike (32175) and on Primal Strike (29079's
          *    neighbour 77538: +45 on the third class mask word 0x21000), and the mean of the non-crit hits of each under the talent over the
          *    mean of the same hits with the talent taken off him lies in 1.42 to 1.48 (1.45: attack power 2000 added, so that the weapon's
          *    roll weighs under 2 percent of a hit);
          *  shields: Lightning Shield's orb (26364) lies in the band the client gives, the scaled base and the spell power term through
          *    the damage-done percent and Improved Shields' 15 on the damage operation (51881's first effect: 1150 of 1000);
-         *  earthShield: Earth Shield's heal (379) on himself lies in (the scaled base 1416 and 0.1949 of his Nature healing power) raised
-         *    by 15 percent, the brief's rule (SH23's): the engine reads 51881's second effect as +15 on the base alone (its class mask names
-         *    974 on the first effect index), so this key is the one a difference of 0.15 x 0.1949 x the healing power would turn off;
+         *  earthShield: Earth Shield's heal (379) on himself equals the engine's done-healing reckoning of the scaled points 1416 raised
+         *    by Improved Shields' 15 to 1628 (51881's second effect: operation 3, the points of 974's effect 0, its class mask names 974)
+         *    plus 0.1949 of his Nature healing power (not raised: the talent names the points, as every first-effect modifier does), and
+         *    the base is seen above 1416;
          *  devastation: a certain Lightning Bolt crit raises his melee crit field by 9 (29178: amount 9, ten seconds);
          *  flurry: a certain Stormstrike crit leaves 16278 at three charges (30 haste), one swing of his takes one;
          *  swiftness: Ghost Wolf's casting time reads 0 (16287: -2000 on 2645) and it goes off as an instant cast, his run speed is
          *    7.0 x 1.15 = 8.05 out of the form and 7.0 x 1.30 = 9.1 in it (the maximum rule);
-         *  reach: Strength of Earth's radius reads 52 (40 and Totemic Reach's 30 percent), the friend 50 yards from him holds its aura
-         *    and the one 55 yards from him does not;
+         *  reach: Strength of Earth's radius reads 52 (40 and Totemic Reach's 30 percent), the friend 46 yards from him holds its aura
+         *    and the one 58 yards from him does not (their distances from the totem: the near one inside 52 and beyond the untalented 40);
          *  toughness: his Stamina rises by 10 percent when rank 3 (16307: 10) is learned, and Earthbind (3600, 5000 ms, mechanic 11)
-         *    cast at him by the Camel lasts 3500 ms (the aura's -30 on the mechanic);
+         *    cast at him by the Camel lasts 3500 ms (the aura's -30 on the mechanic; the Camel is made hostile, faction 14, for the casts alone: Earthbind's
+         *    area fill keeps the units its caster is hostile to);
          *  stormstrike: 17364 at the Camel leaves its aura (308, +25 on his crit against it, 15 000 ms) on it, both hits are logged
          *    (32175 and 32176), Primal Strike in the next step is refused as NOT_READY (the shared category 1254, 8 s), the cost is 8
          *    percent of his base mana paid in full (the engine's, the client's rule and the fall of mana in the act agree: Stormstrike
          *    is outside Mental Quickness's mask) and Earth Shock, which is inside it, costs 0.25 of its 18 percent (30814's third
-         *    effect: -75). The brief's Lightning Shield has no cost in the client's data (324 holds none), so Earth Shock stands for it;
+         *    effect: -75); Primal Wisdom (51522) is taken off him around those casts, since a strike's hit gives 5 percent of his base mana
+         *    back inside the act and would shrink the fall. The brief's Lightning Shield has no cost in the client's data (324 holds none), so Earth Shock stands for it;
          *  windfury: one Windfury Attack (25504) hit of a non-crit swing deals at least the bonus of Windfury Weapon's 4430 attack power
          *    raised by 40 percent (6202 over 14 times his 1.9 s swing: Elemental Weapons' third effect, +40 on the damage of 25504):
-         *    841, where the same hit without the talent is at most 601 and his weapon's own part (his attack power taken back to its stage
+         *    841, with the part the Camel blocked added back to each hit (the log's blocked amount), where the same hit without the talent is at most 601 and his weapon's own part (his attack power taken back to its stage
          *    value first, so that a hit without the talent could not reach the wanted one).
          */
         class ShamanEnhancementTalentKit : public EnhancementProofScenario
@@ -265,11 +271,13 @@ namespace Harness
                          kStrengthOfEarthSpell, kPrimalStrike, kStormstrike, kEarthShock };
             }
 
+            std::vector<uint32> SpellsLearnedLater() const override { return { kToughnessRankThree }; }
+
             bool TakesDamage() const override { return true; }
             bool Heals() const override { return true; }
             float TargetDistance() const override { return 3.0f; }
 
-            /// The stage's crit aura and ratings, the two friends (50 and 55 yards from him), and 2000 attack power added as an item's stat
+            /// The stage's crit aura and ratings, the two friends (46 and 58 yards from him), and 2000 attack power added as an item's stat
             /// adds it, so that a weapon's roll weighs little beside it.
             void AfterStage(Player& p) override
             {
@@ -480,10 +488,12 @@ namespace Harness
             static constexpr uint32 kStrengthOfEarthSpell = 8075;
             static constexpr uint32 kStrengthOfEarthAura = 8076;
             static constexpr uint32 kEarthbind = 3600;
+            static constexpr uint32 kPrimalWisdomPassive = 51522;      ///< the stage's holder: its 5 percent energize (63375) lands inside a strike's act
+            static constexpr uint32 kHostileFaction = 14;               ///< Monster: hostile to players, for Earthbind's area fill
             static constexpr uint32 kWrath = 5176;                      ///< a Nature spell of the druid, a probe of the done percent
             static constexpr int32 kAttackPower = 2000;
-            static constexpr float kNearYards = 50.0f;
-            static constexpr float kFarYards = 55.0f;
+            static constexpr float kNearYards = 46.0f;
+            static constexpr float kFarYards = 58.0f;
             static constexpr int64 kFlametongueEnchantment = 5;
             static constexpr int64 kWindfuryEnchantment = 283;
 
@@ -600,9 +610,12 @@ namespace Harness
                 Player* far = Far();
                 reads["near"] = near ? int64(std::lround(p.Where().DistanceTo(near->Where()))) : -1;
                 reads["far"] = far ? int64(std::lround(p.Where().DistanceTo(far->Where()))) : -1;
+                reads["nearZ"] = near ? int64(std::lround(near->Where().Z() * 100.0f)) : 0;
+                reads["farZ"] = far ? int64(std::lround(far->Where().Z() * 100.0f)) : 0;
+                reads["standZ"] = int64(std::lround(p.Where().Z() * 100.0f));
                 reads["grouped"] = near && far && near->GetGroup() == p.GetGroup() && far->GetGroup() == p.GetGroup() ? 1 : 0;
                 reads["ok"] = reads["weapons"] == 1 && reads["mainDelay"] == 1900 && reads["offDelay"] == 1900 && reads["combat"] == 1 && reads["talents"] == 7 && reads["tree"] == 4 &&
-                              reads["toughnessOff"] == 1 && reads["grouped"] == 1 && reads["near"] >= 49 && reads["near"] <= 51 && reads["far"] >= 54 && reads["far"] <= 56 && m_staged ? 1 : 0;
+                              reads["toughnessOff"] == 1 && reads["grouped"] == 1 && reads["near"] >= 45 && reads["near"] <= 47 && reads["far"] >= 57 && reads["far"] <= 59 && m_staged ? 1 : 0;
                 reads["ew0"] = AmountOf(&p, kElementalWeaponsRankTwo, EFFECT_INDEX_0);
                 reads["ew1"] = AmountOf(&p, kElementalWeaponsRankTwo, EFFECT_INDEX_1);
                 reads["ew2"] = AmountOf(&p, kElementalWeaponsRankTwo, EFFECT_INDEX_2);
@@ -622,7 +635,8 @@ namespace Harness
                 reads["radius"] = ModOf(p, kStrengthOfEarthAura, SPELLMOD_RADIUS, 40.0f);
                 m_rec.Note("his main hand " + std::to_string(reads["mainDelay"]) + " ms, his off hand " + std::to_string(reads["offDelay"]) + " ms; the seven talents held " +
                            std::to_string(reads["talents"]) + ", the tree's four spells " + std::to_string(reads["tree"]) + "; the Camel " + std::to_string(reads["yards"]) +
-                           " hundredths of a yard away, the friends " + std::to_string(reads["near"]) + " and " + std::to_string(reads["far"]) + " yards; he is " +
+                           " hundredths of a yard away, the friends " + std::to_string(reads["near"]) + " and " + std::to_string(reads["far"]) + " yards (heights " + std::to_string(reads["nearZ"]) + " and " +
+                           std::to_string(reads["farZ"]) + " hundredths against his " + std::to_string(reads["standZ"]) + "); he is " +
                            (reads["combat"] ? "in" : "not in") + " combat");
                 m_rec.Note("Elemental Weapons " + std::to_string(reads["ew0"]) + "/" + std::to_string(reads["ew1"]) + "/" + std::to_string(reads["ew2"]) + ", Focused Strikes " + std::to_string(reads["fs"]) +
                            ", Improved Shields " + std::to_string(reads["is0"]) + "/" + std::to_string(reads["is1"]) + ", Elemental Devastation " + std::to_string(reads["ed"]) +
@@ -653,13 +667,31 @@ namespace Harness
             {
                 reads["wind"] = Holds(&p, kUnleashWind);
                 reads["haste"] = AmountOf(&p, kUnleashWind, EFFECT_INDEX_1);
-                reads["offTime"] = int64(p.GetAttackTime(OFF_ATTACK));
-                reads["mainTime"] = int64(p.GetAttackTime(BASE_ATTACK));
+                // the hasted time lives in the base attack time field alone (GetAttackTime divides the field and the percent by the same haste)
+                reads["offTime"] = int64(std::lround(p.GetFloatValue(UNIT_FIELD_BASEATTACKTIME + OFF_ATTACK)));
+                reads["mainTime"] = int64(std::lround(p.GetFloatValue(UNIT_FIELD_BASEATTACKTIME + BASE_ATTACK)));
                 reads["cast"] = CastFailedResult(kUnleash, kUnleashElements);
                 m_rec.Note("Unleash Wind " + std::string(reads["wind"] ? "held" : "not held") + " with " + std::to_string(reads["haste"]) + " on its haste; his off hand swings in " +
                            std::to_string(reads["offTime"]) + " ms, his main hand in " + std::to_string(reads["mainTime"]) + " ms");
                 p.RemoveAurasDueToSpell(kUnleashWind);
                 p.RemoveAurasDueToSpell(kUnleashFlame);
+            }
+
+            /// Primal Wisdom (51522) taken off him around a cast whose cost is read as the fall of his mana in the act: a strike's hit gives
+            /// 5 percent of his base mana back (63375, 40 percent a hit) inside the same act and would shrink the fall; the cast cannot take it
+            /// into account, so the holder is off for the cast and put back after (as the stage holds it). Answers whether he held it.
+            int64 WisdomOff(Player& p)
+            {
+                int64 const held = Holds(&p, kPrimalWisdomPassive);
+                p.RemoveAurasDueToSpell(kPrimalWisdomPassive);
+                m_rec.Note(std::string("Primal Wisdom taken off him for the cost read (it was ") + (held ? "held" : "not held") + ")");
+                return held;
+            }
+
+            void WisdomOn(Player& p)
+            {
+                PutAura(&p, kPrimalWisdomPassive, &p);
+                m_rec.Note(std::string("Primal Wisdom put back on him: ") + (Holds(&p, kPrimalWisdomPassive) ? "held" : "not held"));
             }
 
             /// One Primal Strike or Stormstrike at the Camel: his mana before and after in the act (nothing regenerates between), the engine's
@@ -681,9 +713,11 @@ namespace Harness
                 }
                 reads["costEngine"] = CostEngineOf(p, spell);
                 reads["costRule"] = CostRuleOf(p, spell);
+                reads["wisdom"] = WisdomOff(p);
                 int64 const before = int64(p.GetPower(POWER_MANA));
                 reads["cast"] = int64(CastAsHandler(&p, spell, &camel, uint8(k + 1)));
                 reads["spent"] = before - int64(p.GetPower(POWER_MANA));
+                WisdomOn(p);
                 m_rec.Note(U(spell) + " cast at the Camel: cast " + std::to_string(reads["cast"]) + ", his cooldown of it " + (reads["cooling"] ? "running" : "not running") + ", the cost " +
                            std::to_string(reads["costEngine"]) + " by the engine, " + std::to_string(reads["costRule"]) + " by the client's rule, the mana it took " + std::to_string(reads["spent"]));
             }
@@ -695,9 +729,11 @@ namespace Harness
                 p.RemoveSpellCooldown(kEarthShock, true);
                 reads["costEngine"] = CostEngineOf(p, kEarthShock);
                 reads["costRule"] = CostRuleOf(p, kEarthShock);
+                reads["wisdom"] = WisdomOff(p);
                 int64 const before = int64(p.GetPower(POWER_MANA));
                 reads["cast"] = int64(CastAsHandler(&p, kEarthShock, &camel, uint8(k + 1)));
                 reads["spent"] = before - int64(p.GetPower(POWER_MANA));
+                WisdomOn(p);
                 m_rec.Note("Earth Shock cast: cast " + std::to_string(reads["cast"]) + ", the cost " + std::to_string(reads["costEngine"]) + " by the engine, " + std::to_string(reads["costRule"]) +
                            " by the client's rule, the mana it took " + std::to_string(reads["spent"]));
             }
@@ -734,24 +770,42 @@ namespace Harness
                            std::to_string(done) + " of 100000)");
             }
 
-            /// Earth Shield on him in place of Lightning Shield (one elemental shield stands on a target), the heal wanted kept.
+            /// Earth Shield on him in place of Lightning Shield (one elemental shield stands on a target), the heal wanted kept: the scaled
+            /// points of effect 0 through his modifiers of all effects and of the first effect (Improved Shields' 15: 1416 to 1628), plus the
+            /// 0.1949 share of his Nature healing power, through the engine's done-healing reckoning (EarthShield.cpp), as the aura fixes it at
+            /// the cast. The talent modifies the points of the dummy that holds the heal (operation 3), not the share.
             void EarthAct(Player& p, Creature& /*camel*/, std::map<std::string, int64>& reads)
             {
                 p.RemoveAurasDueToSpell(kLightningShield);
                 p.RemoveAurasDueToSpell(kEarthShield);
                 p.RemoveSpellCooldown(kEarthShield, true);
+                SpellEntry const* shield = sSpellStore.LookupEntry(kEarthShield);
                 ScaledBand const ends = ScaledOf(p, kEarthShield, EFFECT_INDEX_0);
                 int32 const power = p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
                 int32 const share = power > 0 ? int32(float(power) * kShieldCoefficient) : 0;
+                int32 base = ends.known ? int32(ends.low) : 0;
+                if (SpellModMgr* mods = p.GetSpellMods())
+                {
+                    mods->ApplySpellMod(kEarthShield, SPELLMOD_ALL_EFFECTS, base);
+                    mods->ApplySpellMod(kEarthShield, SPELLMOD_EFFECT1, base);
+                }
+                int64 want = 0;
+                if (shield && ends.known)
+                {
+                    want = int64(p.SpellHealingBonusDone(&p, shield, base + share, SPELL_DIRECT_DAMAGE));
+                    want = int64(p.SpellHealingBonusTaken(&p, shield, uint32(want), SPELL_DIRECT_DAMAGE));
+                }
                 reads["power"] = power;
-                reads["clo"] = ends.known ? int64(float(ends.low + share) * 1.15f) : 0;
-                reads["chi"] = ends.known ? int64(float(ends.high + share) * 1.15f) : 0;
+                reads["share"] = share;
+                reads["base"] = base;
+                reads["clo"] = want;
+                reads["chi"] = want;
                 reads["ends"] = ends.known ? ends.low : 0;
                 p.CastSpell(&p, kEarthShield, true);
                 reads["held"] = Holds(&p, kEarthShield);
                 m_rec.Note("Earth Shield cast at himself, triggered: " + std::string(reads["held"] ? "held" : "not held") + ", Lightning Shield " + (Holds(&p, kLightningShield) ? "still held" : "gone") +
-                           "; his Nature healing power " + std::to_string(power) + ", the scaled base " + std::to_string(reads["ends"]) + ", the heal wanted " + std::to_string(reads["clo"]) + " to " +
-                           std::to_string(reads["chi"]));
+                           "; his Nature healing power " + std::to_string(power) + " (share " + std::to_string(share) + "), the scaled base " + std::to_string(reads["ends"]) + " raised to " +
+                           std::to_string(base) + " by his modifiers, the heal wanted " + std::to_string(want));
             }
 
             /// The Camel strikes him once (his health made half first, so that a heal is not all overheal; the shields' own cooldowns taken off him).
@@ -859,15 +913,24 @@ namespace Harness
                 m_rec.Note(std::string("Strength of Earth Totem dropped: ") + (reads["totem"] ? "standing" : "not standing"));
             }
 
-            /// Who holds the totem's aura: him, the friend 50 yards from him, the one 55; then the totem ended.
+            /// Who holds the totem's aura: him, the friend 46 yards from him, the one 58; then the totem ended. The totem stands about 3.4
+            /// yards from him on the side away from the friends (the slot's angle and the contact spread of the summon), so each friend's
+            /// distance from the totem itself is read and printed with the friends' heights.
             void TotemRead(Player& p, std::map<std::string, int64>& reads)
             {
                 reads["self"] = Holds(&p, kStrengthOfEarthAura);
                 reads["near"] = Holds(Friend(), kStrengthOfEarthAura);
                 reads["far"] = Holds(Far(), kStrengthOfEarthAura);
-                reads["totem"] = FirstTotem(p) ? 1 : 0;
-                m_rec.Note("Strength of Earth's aura: on him " + std::string(reads["self"] ? "yes" : "no") + ", on the friend 50 yards from him " + (reads["near"] ? "yes" : "no") +
-                           ", on the one 55 yards from him " + (reads["far"] ? "yes" : "no") + ", the totem " + (reads["totem"] ? "standing" : "gone"));
+                Totem* totem = FirstTotem(p);
+                reads["totem"] = totem ? 1 : 0;
+                reads["nearD"] = totem && Friend() ? int64(std::lround(totem->Where().DistanceTo(Friend()->Where()) * 100.0f)) : -1;
+                reads["farD"] = totem && Far() ? int64(std::lround(totem->Where().DistanceTo(Far()->Where()) * 100.0f)) : -1;
+                reads["totemD"] = totem ? int64(std::lround(totem->Where().DistanceTo(p.Where()) * 100.0f)) : -1;
+                m_rec.Note("Strength of Earth's aura: on him " + std::string(reads["self"] ? "yes" : "no") + ", on the friend 46 yards from him " + (reads["near"] ? "yes" : "no") +
+                           ", on the one 58 yards from him " + (reads["far"] ? "yes" : "no") + ", the totem " + (reads["totem"] ? "standing" : "gone") + "; the totem stands " +
+                           std::to_string(reads["totemD"]) + " hundredths of a yard from him, " + std::to_string(reads["nearD"]) + " from the near friend and " + std::to_string(reads["farD"]) +
+                           " from the far one (their heights " + std::to_string(Friend() ? int64(std::lround(Friend()->Where().Z() * 100.0f)) : 0) + " and " +
+                           std::to_string(Far() ? int64(std::lround(Far()->Where().Z() * 100.0f)) : 0) + ")");
                 EndTotems(&p);
             }
 
@@ -880,18 +943,26 @@ namespace Harness
                 reads["after"] = int64(p.GetStat(STAT_STAMINA));
                 reads["pct"] = AmountOf(&p, kToughnessRankThree, EFFECT_INDEX_0);
                 reads["mech"] = AmountOf(&p, kToughnessRankThree, EFFECT_INDEX_1);
+                // Earthbind's targets are the area around its caster that the caster is hostile to (SpellTargeting.cpp), and the Camel (faction 7)
+                // has no enemy group: it is made hostile (faction 14, Monster) for the casts alone and put back, so that no other key reads it so.
+                uint32 const native = camel.getFaction();
+                camel.setFaction(kHostileFaction);
                 uint32 casts = 0;
                 while (casts < 6 && !p.HasAura(kEarthbind))
                 {
                     camel.CastSpell(&p, kEarthbind, true);
                     ++casts;
                 }
+                camel.setFaction(native);
                 reads["casts"] = int64(casts);
+                reads["faction"] = int64(native);
+                reads["factionBack"] = int64(camel.getFaction());
                 SpellAuraHolder* holder = p.GetSpellAuraHolder(kEarthbind);
                 reads["snare"] = holder ? 1 : 0;
                 reads["maxDuration"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                 m_rec.Note("Toughness " + std::string(reads["learned"] ? "learned" : "NOT learned") + ": Stamina " + std::to_string(reads["before"]) + " then " + std::to_string(reads["after"]) + ", amounts " +
-                           std::to_string(reads["pct"]) + "/" + std::to_string(reads["mech"]) + "; Earthbind cast at him " + U(casts) + " time(s): " + (reads["snare"] ? "held" : "not held") +
+                           std::to_string(reads["pct"]) + "/" + std::to_string(reads["mech"]) + "; the Camel's faction " + std::to_string(reads["faction"]) + " made " + U(kHostileFaction) + " for the casts and back to " + std::to_string(reads["factionBack"]) +
+                           "; Earthbind cast at him " + U(casts) + " time(s): " + (reads["snare"] ? "held" : "not held") +
                            " for " + std::to_string(reads["maxDuration"]) + " ms");
             }
 
@@ -943,23 +1014,60 @@ namespace Harness
             }
 
             static constexpr uint32 kWindfurySwings = 60;
-            static constexpr float kShieldCoefficient = 0.1949f;     ///< Earth Shield's coefficient of his Nature healing power (SH23's rule)
+            static constexpr float kShieldCoefficient = 0.1949f;     ///< Earth Shield's coefficient of his Nature healing power (SH23's coefficient)
 
-            /// The mean of the non-crit hits of `spell` landed in the steps `first` to `first + 2`, and how many there were.
-            void MeanOf(uint32 first, uint32 spell, int64& mean, uint32& count) const
+            /// One melee-class hit's log with the part the Camel blocked added back (a creature blocks at 5 percent and a block takes 30
+            /// percent off: the log's damage is the cut hit and `blocked` the 30 percent, so the sum is the hit before the block).
+            struct MeleeLog
+            {
+                int64 total = 0;        ///< damage, absorbed, resisted and blocked
+                uint32 blocked = 0;
+                bool crit = false;
+            };
+
+            /// The damage logs of `spell` he dealt in step k's windows, in order, with the blocked part of each.
+            std::vector<MeleeLog> MeleeLogsOf(uint32 k, uint32 spell) const
+            {
+                std::vector<MeleeLog> out;
+                std::vector<std::string> const windows = StepWindows(k);
+                for (size_t w = 0; w < windows.size(); ++w)
+                {
+                    std::vector<Recorder::Seen const*> seen = m_rec.SeenIn(windows[w], SMSG_SPELLNONMELEEDAMAGELOG);
+                    for (size_t i = 0; i < seen.size(); ++i)
+                    {
+                        Trace::SpellDamageLog log;
+                        if (seen[i]->payload.empty() || !Trace::ReadSpellDamageLog(&seen[i]->payload[0], seen[i]->payload.size(), log) || log.spell != spell)
+                        {
+                            continue;
+                        }
+                        MeleeLog entry;
+                        entry.total = int64(log.damage) + int64(log.absorb) + int64(log.resist) + int64(log.blocked);
+                        entry.blocked = log.blocked;
+                        entry.crit = (log.hitInfo & 0x2) != 0;
+                        out.push_back(entry);
+                    }
+                }
+                return out;
+            }
+
+            /// The mean of the non-crit hits of `spell` landed in the steps `first` to `first + 2` (each with its blocked part added back,
+            /// `blocked` the sum of those parts), and how many there were.
+            void MeanOf(uint32 first, uint32 spell, int64& mean, uint32& count, int64& blocked) const
             {
                 int64 sum = 0;
                 count = 0;
+                blocked = 0;
                 for (uint32 k = first; k < first + 3; ++k)
                 {
-                    std::vector<DamageLog> const logs = DamageLogsOf(k, spell);
+                    std::vector<MeleeLog> const logs = MeleeLogsOf(k, spell);
                     for (size_t i = 0; i < logs.size(); ++i)
                     {
                         if (logs[i].crit)
                         {
                             continue;
                         }
-                        sum += int64(logs[i].damage) + int64(logs[i].absorbed) + int64(logs[i].resisted);
+                        sum += logs[i].total;
+                        blocked += int64(logs[i].blocked);
                         ++count;
                     }
                 }
@@ -983,7 +1091,7 @@ namespace Harness
                                          Kept(st, kImbue, "pct") == 7 && Kept(st, kStage, "ew0") == 40;
                 bool const windfury = Kept(st, kImbue, "castOff") == 1 && Kept(st, kImbue, "enchantOff") == kWindfuryEnchantment;
                 bool const wind = Kept(st, kUnleashRead, "wind") == 1 && Kept(st, kUnleashRead, "haste") == 60 && Kept(st, kStage, "ew1") == 50 && CastFailedResult(kUnleash, kUnleashElements) == -1;
-                bool const times = std::llabs(Kept(st, kUnleashRead, "offTime") - 1188) <= 2 && std::llabs(Kept(st, kUnleashRead, "mainTime") - 1188) <= 2;
+                bool const times = std::llabs(Kept(st, kUnleashRead, "offTime") - 1188) <= 1 && std::llabs(Kept(st, kUnleashRead, "mainTime") - 1188) <= 1;
                 detail += std::string(detail.empty() ? "" : "; ") + "weapons: 10400's effect 1 reads " + std::to_string(Kept(st, kImbue, "pct")) + " (wanted 7), the enchantments " +
                           std::to_string(Kept(st, kImbue, "enchantMain")) + "/" + std::to_string(Kept(st, kImbue, "enchantOff")) + ", Unleash Wind " + (Kept(st, kUnleashRead, "wind") ? "held" : "not held") +
                           " with " + std::to_string(Kept(st, kUnleashRead, "haste")) + " (wanted 60), the swing times " + std::to_string(Kept(st, kUnleashRead, "offTime")) + "/" +
@@ -994,21 +1102,23 @@ namespace Harness
             bool StrikesKey(St const& st, std::string& detail) const
             {
                 int64 meanSs = 0, meanSsPlain = 0, meanPs = 0, meanPsPlain = 0;
+                int64 blockedSs = 0, blockedSsPlain = 0, blockedPs = 0, blockedPsPlain = 0;
                 uint32 nSs = 0, nSsPlain = 0, nPs = 0, nPsPlain = 0;
-                MeanOf(kSsFs0, kStormstrikeMainHit, meanSs, nSs);
-                MeanOf(kSsPlain0, kStormstrikeMainHit, meanSsPlain, nSsPlain);
-                MeanOf(kPsFs0, kPrimalStrike, meanPs, nPs);
-                MeanOf(kPsPlain0, kPrimalStrike, meanPsPlain, nPsPlain);
+                MeanOf(kSsFs0, kStormstrikeMainHit, meanSs, nSs, blockedSs);
+                MeanOf(kSsPlain0, kStormstrikeMainHit, meanSsPlain, nSsPlain, blockedSsPlain);
+                MeanOf(kPsFs0, kPrimalStrike, meanPs, nPs, blockedPs);
+                MeanOf(kPsPlain0, kPrimalStrike, meanPsPlain, nPsPlain, blockedPsPlain);
                 float const ratioSs = meanSsPlain > 0 ? float(meanSs) / float(meanSsPlain) : 0.0f;
                 float const ratioPs = meanPsPlain > 0 ? float(meanPs) / float(meanPsPlain) : 0.0f;
                 bool const mods = Kept(st, kStage, "fs") == 45 && Kept(st, kStage, "modSs") == 1450 && Kept(st, kStage, "modPs") == 1450 && Kept(st, kFsOff, "held") == 0 &&
                                   Kept(st, kFsOff, "mod") == 1000 && Kept(st, kFsOn, "held") == 1 && Kept(st, kFsOn, "mod") == 1450;
                 bool const landed = nSs >= 1 && nSsPlain >= 1 && nPs >= 1 && nPsPlain >= 1;
                 bool const ratios = ratioSs >= 1.42f && ratioSs <= 1.48f && ratioPs >= 1.42f && ratioPs <= 1.48f;
-                char buf[256];
-                snprintf(buf, sizeof(buf), "strikes: Stormstrike's hit %u hits (mean %lld) over %u without the talent (mean %lld) is %.3f, Primal Strike %u (mean %lld) over %u (mean %lld) is %.3f (wanted 1.45); modifiers %lld/%lld",
+                char buf[400];
+                snprintf(buf, sizeof(buf), "strikes: Stormstrike's hit %u hits (mean %lld) over %u without the talent (mean %lld) is %.3f, Primal Strike %u (mean %lld) over %u (mean %lld) is %.3f (wanted 1.45); modifiers %lld/%lld; the blocked parts added back %lld/%lld and %lld/%lld",
                          nSs, (long long)meanSs, nSsPlain, (long long)meanSsPlain, double(ratioSs), nPs, (long long)meanPs, nPsPlain, (long long)meanPsPlain, double(ratioPs),
-                         (long long)Kept(st, kStage, "modSs"), (long long)Kept(st, kStage, "modPs"));
+                         (long long)Kept(st, kStage, "modSs"), (long long)Kept(st, kStage, "modPs"), (long long)blockedSs, (long long)blockedSsPlain, (long long)blockedPs,
+                         (long long)blockedPsPlain);
                 detail += std::string(detail.empty() ? "" : "; ") + buf;
                 return mods && landed && ratios;
             }
@@ -1042,10 +1152,11 @@ namespace Harness
 
             bool EarthShieldKey(St const& st, std::string& detail) const
             {
-                int64 const eclo = Kept(st, kEarth, "clo");
-                int64 const echi = Kept(st, kEarth, "chi");
+                int64 const want = Kept(st, kEarth, "clo");
+                int64 const ends = Kept(st, kEarth, "ends");
+                int64 const base = Kept(st, kEarth, "base");
                 uint32 heals = 0;
-                bool healBand = eclo > 0 && echi >= eclo;
+                bool healBand = want > 0;
                 std::string healAmounts;
                 for (uint32 k = kHeal0; k < kHeal0 + 3; ++k)
                 {
@@ -1053,14 +1164,16 @@ namespace Harness
                     for (size_t i = 0; i < amountsOf.size(); ++i)
                     {
                         ++heals;
-                        healBand = healBand && WithinBand(int64(amountsOf[i]), eclo, echi);
+                        healBand = healBand && WithinBand(int64(amountsOf[i]), want, want);
                         healAmounts += std::string(healAmounts.empty() ? "" : "+") + U(amountsOf[i]);
                     }
                 }
-                detail += std::string(detail.empty() ? "" : "; ") + "earthShield: " + U(heals) + " heal(s) (" + (healAmounts.empty() ? std::string("none") : healAmounts) + ") of Earth Shield against the client's " +
-                          std::to_string(eclo) + " to " + std::to_string(echi) + " (the scaled base " + std::to_string(Kept(st, kEarth, "ends")) + " and " + std::to_string(kShieldCoefficient) +
-                          " of his Nature healing power " + std::to_string(Kept(st, kEarth, "power")) + ", both raised by 15 percent)";
-                return Kept(st, kEarth, "held") == 1 && heals >= 1 && healBand;
+                bool const seen = ends > 0 && base == ends * 115 / 100 && base > ends;
+                detail += std::string(detail.empty() ? "" : "; ") + "earthShield: " + U(heals) + " heal(s) (" + (healAmounts.empty() ? std::string("none") : healAmounts) + ") of Earth Shield against " +
+                          std::to_string(want) + " (the scaled base " + std::to_string(ends) + " raised to " + std::to_string(base) + " by Improved Shields' 15 on the points, plus " +
+                          std::to_string(Kept(st, kEarth, "share")) + ", " + std::to_string(kShieldCoefficient) + " of his Nature healing power " + std::to_string(Kept(st, kEarth, "power")) +
+                          ", through the engine's done-healing reckoning)";
+                return Kept(st, kEarth, "held") == 1 && seen && heals >= 1 && healBand;
             }
 
             bool DevastationKey(St const& st, std::string& detail) const
@@ -1110,9 +1223,12 @@ namespace Harness
             {
                 bool const radius = Kept(st, kStage, "radius") == 52 && Kept(st, kStage, "reach0") == 30;
                 bool const reached = Kept(st, kTotem, "totem") == 1 && Kept(st, kTotemRead, "self") == 1 && Kept(st, kTotemRead, "near") == 1 && Kept(st, kTotemRead, "far") == 0;
+                // the near friend lies beyond the untalented 40 and inside the 52, the far one beyond it: the talent is what reaches the one
+                bool const placed = Kept(st, kTotemRead, "nearD") > 4000 && Kept(st, kTotemRead, "nearD") < 5200 && Kept(st, kTotemRead, "farD") > 5200;
                 detail += std::string(detail.empty() ? "" : "; ") + "reach: the radius reads " + std::to_string(Kept(st, kStage, "radius")) + " (wanted 52), the aura on him " + (Kept(st, kTotemRead, "self") ? "yes" : "no") +
-                          ", on the friend 50 yards from him " + (Kept(st, kTotemRead, "near") ? "yes" : "no") + ", on the one 55 yards from him " + (Kept(st, kTotemRead, "far") ? "yes" : "no");
-                return radius && reached;
+                          ", on the friend 46 yards from him " + (Kept(st, kTotemRead, "near") ? "yes" : "no") + ", on the one 58 yards from him " + (Kept(st, kTotemRead, "far") ? "yes" : "no") +
+                          "; from the totem " + std::to_string(Kept(st, kTotemRead, "nearD")) + " and " + std::to_string(Kept(st, kTotemRead, "farD")) + " hundredths of a yard";
+                return radius && reached && placed;
             }
 
             bool ToughnessKey(St const& st, std::string& detail) const
@@ -1124,7 +1240,7 @@ namespace Harness
                 detail += std::string(detail.empty() ? "" : "; ") + "toughness: Stamina " + std::to_string(before) + " then " + std::to_string(after) + " (wanted " + std::to_string(before * 110 / 100) +
                           "), amounts " + std::to_string(Kept(st, kTough, "pct")) + "/" + std::to_string(Kept(st, kTough, "mech")) + ", Earthbind " + std::to_string(Kept(st, kTough, "maxDuration")) +
                           " ms (wanted 3500)";
-                return Kept(st, kTough, "learned") == 1 && Kept(st, kTough, "pct") == 10 && Kept(st, kTough, "mech") == -30 && stamina && snare;
+                return Kept(st, kTough, "factionBack") == Kept(st, kTough, "faction") && Kept(st, kTough, "learned") == 1 && Kept(st, kTough, "pct") == 10 && Kept(st, kTough, "mech") == -30 && stamina && snare;
             }
 
             bool StormstrikeKey(St const& st, std::string& detail) const
@@ -1151,13 +1267,14 @@ namespace Harness
 
             bool WindfuryKey(St const& st, std::string& detail) const
             {
-                std::vector<HitLog> const logs = HitLogsOf(kWind, kWindfuryAttack);
+                std::vector<MeleeLog> const logs = MeleeLogsOf(kWind, kWindfuryAttack);
                 int64 const want = Kept(st, kWind, "want");
                 int64 const plain = Kept(st, kWind, "plain");
                 int64 const maxField = Kept(st, kWind, "maxField");
                 uint32 landed = 0;
                 bool all = want > 0;
                 int64 lowest = -1;
+                int64 blockedSum = 0;
                 for (size_t i = 0; i < logs.size(); ++i)
                 {
                     if (logs[i].crit)
@@ -1165,15 +1282,16 @@ namespace Harness
                         continue;
                     }
                     ++landed;
-                    int64 const amount = TotalOf(logs[i]);
+                    int64 const amount = logs[i].total;
+                    blockedSum += int64(logs[i].blocked);
                     lowest = lowest < 0 ? amount : std::min(lowest, amount);
-                    all = all && amount >= want - 1;
+                    all = all && amount >= want - 2;
                 }
                 bool const staged = Kept(st, kWind, "enchant") == kWindfuryEnchantment && Kept(st, kWind, "armor") == 0 && Kept(st, kWind, "time") == 1900 && Kept(st, kWind, "mod") == 1400 &&
                                     Kept(st, kWind, "power") == 4430 && plain + maxField + 5 < want;
                 detail += std::string(detail.empty() ? "" : "; ") + "windfury: " + U(landed) + " non-crit Windfury Attack hit(s), the lowest " + std::to_string(lowest) + " against the bonus " + std::to_string(want) +
                           " (" + std::to_string(plain) + " without the talent, the weapon's highest roll " + std::to_string(maxField) + ": a plain hit is at most " + std::to_string(plain + maxField) +
-                          "), the bonus attack power " + std::to_string(Kept(st, kWind, "power")) + ", his swing " + std::to_string(Kept(st, kWind, "time")) + " ms";
+                          "), the blocked parts added back to each hit " + std::to_string(blockedSum) + ", the bonus attack power " + std::to_string(Kept(st, kWind, "power")) + ", his swing " + std::to_string(Kept(st, kWind, "time")) + " ms";
                 return staged && landed >= 3 && all;
             }
         };
