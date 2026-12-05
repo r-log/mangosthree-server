@@ -228,8 +228,8 @@ namespace Harness
 
         /**
          * S1741 `shaman-elemental-shields`: the plain stage (no talents, the crit aura at -100), a friend A 10 yards from him and
-         * a second friend B 10 yards beyond A, both in his group. Six steps of 1 s, each cast triggered at its start and read at
-         * its end (the shields are instant; the engine's stacking rule runs as each holder is added):
+         * a second friend B 10 yards beyond A, both in his group. Six steps of 1 s, each cast triggered at its start and read
+         * 0.3 s into it (the shields are instant; the engine's stacking rule runs as each holder is added):
          *  1. Lightning Shield (324) at himself; 2. Water Shield (52127) at himself; 3. Earth Shield (974) at himself;
          *  4. Water Shield at himself again; 5. Earth Shield at A, while he holds Water Shield; 6. Earth Shield at B.
          * Each step takes the cast spell's cooldown off him by call first. Elemental shields are one to a target from any caster,
