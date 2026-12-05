@@ -32,7 +32,7 @@
 /**
  * @file ScenariosShamanLightningShield.cpp
  * @brief Lightning Shield and Glyph of Lightning Shield (1651): the charges the shield holds after each hit he takes, without
- * and with the glyph.
+ * and with the glyph; the elemental shields one to a target (1741).
  */
 
 namespace Harness
@@ -204,10 +204,199 @@ namespace Harness
             static constexpr uint32 kSecondCastStep = 1 + kSwings;
             static constexpr uint32 kSteps = 2 * (1 + kSwings);
         };
+
+        /// The fingerprints of what 1741 casts and what they trigger: Lightning Shield (324) and its damage (26364), Water
+        /// Shield (52127) and its orb (52128), Earth Shield (974) and its heal (379), as prints.py writes them from the client
+        /// data.
+        std::vector<SpellPrint> const& ElementalShieldPrints()
+        {
+            static std::vector<SpellPrint> const prints =
+            {
+                ShieldPrints()[0],
+                ShieldPrints()[1],
+                // 52127: 49 fields, fnv 7a1e3d3b
+                { 52127, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 40 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRealPointsPerLevel", 1077936128 }, { "eff0.EffectTriggerSpell", 52128 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 85 }, { "eff1.EffectBasePoints", 10 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 52128: 26 fields, fnv b2a06b8a
+                { 52128, { { "eff0.present", 1 }, { "eff0.Effect", 30 }, { "eff0.EffectBasePoints", 40 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRealPointsPerLevel", 1077936128 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 974: 49 fields, fnv cc4e5d79
+                { 974, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 150 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 149 }, { "eff1.EffectBasePoints", 30 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 126 }, { "eff1.EffectMiscValue_1", 15 }, { "eff1.ImplicitTarget_0", 21 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 379: 26 fields, fnv 9f4b84ba
+                { 379, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+            };
+            return prints;
+        }
+
+        /**
+         * S1741 `shaman-elemental-shields`: the plain stage (no talents, the crit aura at -100), a friend A 10 yards from him and
+         * a second friend B 10 yards beyond A, both in his group. Six steps of 1 s, each cast triggered at its start and read at
+         * its end (the shields are instant; the engine's stacking rule runs as each holder is added):
+         *  1. Lightning Shield (324) at himself; 2. Water Shield (52127) at himself; 3. Earth Shield (974) at himself;
+         *  4. Water Shield at himself again; 5. Earth Shield at A, while he holds Water Shield; 6. Earth Shield at B.
+         * Each step takes the cast spell's cooldown off him by call first. Elemental shields are one to a target from any caster,
+         * and an Earth Shield is on one target at a time.
+         *
+         * `shields`: `shields=self=<what he holds after steps 1-4>,friend=<his Water Shield>+<A's Earth Shield>,second=<moved,
+         * stays or lost>` with LS, WS and ES for the three shields (joined by + when more than one stands, - for none): OK at
+         * `shields=self=LS>WS>ES>WS,friend=WS+ES,second=moved` (A's Earth Shield gone and B's held). The class's table answers
+         * what the old family test answered, so the line reads OK on both trees.
+         */
+        class ShamanElementalShields : public ShamanProofScenario
+        {
+        public:
+            ShamanElementalShields() : ShamanProofScenario("shaman-elemental-shields", 1741, "shields") {}
+
+        protected:
+            std::vector<uint32> Spells() const override
+            {
+                return { kLightningShield, kWaterShield, kEarthShield };
+            }
+
+            /// A, 10 yards from him in his group, and B, 10 yards beyond A, in the group too.
+            void AfterStage(Player& p) override
+            {
+                ShamanProofScenario::AfterStage(p);
+                bool const first = StageFriend(p, kAheadYards);
+                Player* b = nullptr;
+                if (first)
+                {
+                    float const y = P0.y + kAheadYards + kApartYards;
+                    b = SpawnPlayer(P0.x, y, Ground(P0.x, y, P0.z), PlayerFacing(), CLASS_MAGE);
+                    if (b)
+                    {
+                        b->SetLevel(kFriendLevel);
+                        b->InitStatsForLevel(true);
+                        b->SetGroup(m_group.get(), 0);
+                    }
+                }
+                m_second = b ? b->GetObjectGuid() : ObjectGuid();
+                m_staged = first && b;
+                m_rec.Note(std::string("A and B ") + (m_staged ? "spawned" : "not both spawned") + "; both in his group");
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    steps.push_back(Wait(kStepMs));
+                }
+                return steps;
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = PrintsFor({});
+                prints.insert(prints.end(), ElementalShieldPrints().begin(), ElementalShieldPrints().end());
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                Player* a = Friend();
+                Player* b = m_second ? sPlayerRegistry.Find(m_second) : NULL;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    reads["self"] = ShieldsOf(p);
+                    reads["a"] = ShieldsOf(a);
+                    reads["b"] = ShieldsOf(b);
+                    if (k == kSteps - 1)
+                    {
+                        if (b)
+                        {
+                            b->SetGroup(NULL);
+                        }
+                        LeaveTheGroup(p);
+                    }
+                    return;
+                }
+                reads["ran"] = 1;
+                bool const here = m_staged && a && b && a->GetGroup() == m_group.get() && b->GetGroup() == m_group.get();
+                reads["staged"] = here ? 1 : 0;
+                if (!here)
+                {
+                    m_rec.Note("A and B were not staged as wanted");
+                    return;
+                }
+                static uint32 const spells[kSteps] = { kLightningShield, kWaterShield, kEarthShield, kWaterShield, kEarthShield, kEarthShield };
+                Unit* const targets[kSteps] = { p, p, p, p, a, b };
+                p->RemoveSpellCooldown(spells[k], true);
+                p->CastSpell(targets[k], spells[k], true);
+                m_rec.Note(U(spells[k]) + " cast at " + (k < 4 ? "himself" : (k == 4 ? "A" : "B")) + ", triggered");
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps) || Kept(st, 0, "staged") != 1)
+                {
+                    return "BUG(staging: the steps did not all run, or A and B were not staged as wanted)";
+                }
+                std::string self;
+                for (uint32 k = 0; k < 4; ++k)
+                {
+                    self += (k ? ">" : "") + ShieldsText(Kept(st, k, "self"));
+                }
+                // After the fifth step: his Water Shield and A's Earth Shield (bits: 1 LS, 2 WS, 4 ES).
+                bool const stand = (Kept(st, 4, "self") & 2) != 0 && (Kept(st, 4, "a") & 4) != 0;
+                std::string const friendText = ShieldsText(Kept(st, 4, "self") & 2) + "+" + ShieldsText(Kept(st, 4, "a") & 4);
+                // After the sixth: A's Earth Shield gone and B's held.
+                bool const gone = (Kept(st, 5, "a") & 4) == 0;
+                bool const held = (Kept(st, 5, "b") & 4) != 0;
+                std::string const second = gone && held ? "moved" : (!gone ? "stays" : "lost");
+                std::string const value = "shields=self=" + self + ",friend=" + friendText + ",second=" + second;
+                bool const ok = self == "LS>WS>ES>WS" && stand && gone && held;
+                std::string const detail =
+                    "elemental shields are one to a target from any caster, and an Earth Shield is on one target at a time";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            /// The shields `unit` holds as bits: 1 Lightning Shield, 2 Water Shield, 4 Earth Shield; 0 for a unit that is not there.
+            static int64 ShieldsOf(Unit const* unit)
+            {
+                return Holds(unit, kLightningShield) * 1 + Holds(unit, kWaterShield) * 2 + Holds(unit, kEarthShield) * 4;
+            }
+
+            /// The shields of `bits` by name, joined by +; `-` for none.
+            static std::string ShieldsText(int64 bits)
+            {
+                std::string text;
+                if (bits & 1)
+                {
+                    text += "LS";
+                }
+                if (bits & 2)
+                {
+                    text += std::string(text.empty() ? "" : "+") + "WS";
+                }
+                if (bits & 4)
+                {
+                    text += std::string(text.empty() ? "" : "+") + "ES";
+                }
+                return text.empty() ? std::string("-") : text;
+            }
+
+            static constexpr uint32 kLightningShield = 324;
+            static constexpr uint32 kWaterShield = 52127;
+            static constexpr uint32 kEarthShield = 974;
+            static constexpr float kAheadYards = 10.0f;
+            static constexpr float kApartYards = 10.0f;
+            static constexpr uint32 kStepMs = 1000;
+            static constexpr uint32 kSteps = 6;
+
+            ObjectGuid m_second;
+            bool m_staged = false;
+        };
     }
 
     void RegisterShamanLightningShieldScenarios(Runner& r)
     {
         r.Register(new ShamanLightningShieldGlyph());
+        r.Register(new ShamanElementalShields());
     }
 }
