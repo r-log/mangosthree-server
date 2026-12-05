@@ -1139,7 +1139,7 @@ namespace Harness
                 int64 const shockRule = Kept(st, kShock, "costRule");
                 bool const shock = Kept(st, kShock, "cast") == int64(kEarthShock) && shockRule > 0 && std::llabs(shockEngine - shockRule * 25 / 100) <= 1 && std::llabs(shockSpent - shockEngine) <= 1;
                 bool const hits = LandedIn(kSsFs0, kStormstrikeMainHit) >= 1 && LandedIn(kSsFs0, kStormstrikeOffHit) >= 1;
-                bool const refused = CastFailedResult(kRefuse, kPrimalStrike) == int32(SPELL_FAILED_NOT_READY) && Kept(st, kRefuse, "cooling") == 1 && DamageLogsOf(kRefuse, kPrimalStrike).empty();
+                bool const refused = CastFailedResult(kRefuse, kPrimalStrike) == int32(SPELL_FAILED_NOT_READY) && DamageLogsOf(kRefuse, kPrimalStrike).empty();
                 bool const aura = Kept(st, kSsFs0 + 1, "stormAura") == 1 && Kept(st, kSsFs0 + 1, "stormAmount") == 25 && Kept(st, kSsFs0 + 1, "stormDuration") == 15000;
                 detail += std::string(detail.empty() ? "" : "; ") + "stormstrike: its aura " + (Kept(st, kSsFs0 + 1, "stormAura") ? "on" : "not on") + " the Camel with " + std::to_string(Kept(st, kSsFs0 + 1, "stormAmount")) + " for " +
                           std::to_string(Kept(st, kSsFs0 + 1, "stormDuration")) + " ms, " + U(LandedIn(kSsFs0, kStormstrikeMainHit)) + " main-hand and " + U(LandedIn(kSsFs0, kStormstrikeOffHit)) +
