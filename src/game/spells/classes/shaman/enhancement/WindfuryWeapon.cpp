@@ -94,9 +94,8 @@ namespace
         uint32 const attack = Shaman::WindfuryAttackSpell(offHand);
         int32 const bonus = Shaman::WindfuryBonusDamage(bonusAttackPower, ctx.caster.GetAttackTime(hand));
         int32 const basePoints[MAX_EFFECT_INDEX] = { bonus, 0, 0 };
-        // The proc's cooldown is stored on the attack spell with the last attack: a player's cast of a spell he holds
-        // on cooldown fails in Spell::CheckCast, triggered or not, so a cooldown stored by the first attack would
-        // refuse the other two.
+        // The proc's cooldown is stored on the attack spell with the last attack: OnProcContext::CastTriggered refuses a
+        // spell whose proc cooldown runs, so a cooldown stored by the first attack would refuse the other two.
         uint32 const procCooldown = ctx.cooldown;
         uint32 const attacks = Shaman::WindfuryAttackCount();
         uint32 cast = 0;

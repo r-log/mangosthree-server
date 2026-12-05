@@ -76,7 +76,7 @@ namespace Harness
          *     maximum, the Camel's threat on him before the landing swing and after it, and the holder of 31616 (its
          *     amount) are read in the act;
          *  2. the same again, 3 s later, at the floor of his new maximum (31616 raised it): the second landed hit is
-         *     inside the 30 s cooldown (time(NULL), on which the 3 s are nothing), and the holder of 31616 must not be
+         *     inside the 30 s proc cooldown (3 s of the world timer into 30), and the holder of 31616 must not be
          *     refreshed (its remaining time, read at the end of each step, is at least 1.5 s shorter than the first's, a
          *     step being 3 s) nor its amount changed, and the Camel's threat on him, read before and after that hit, must
          *     not be cut again.

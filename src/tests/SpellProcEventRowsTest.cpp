@@ -254,10 +254,10 @@ namespace
     SpellProcEventEntry const kPermafrost = ProcRow(0, SPELLFAMILY_MAGE, UI64LIT(0x0000100000100220), 0,
                                                     PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT);
 
-    /// `row` with a cooldown of `seconds` and a custom chance of `chance`.
-    SpellProcEventEntry WithCooldownAndChance(SpellProcEventEntry row, uint32 seconds, float chance)
+    /// `row` with a cooldown of `milliseconds` and a custom chance of `chance`.
+    SpellProcEventEntry WithCooldownAndChance(SpellProcEventEntry row, uint32 milliseconds, float chance)
     {
-        row.cooldown = seconds;
+        row.cooldown = milliseconds;
         row.customChance = chance;
         return row;
     }
@@ -270,9 +270,9 @@ namespace
         return row;
     }
 
-    /// Arcane Concentration 11213: family 3, no mask, a hit or a crit, a cooldown of 15 seconds.
+    /// Arcane Concentration 11213: family 3, no mask, a hit or a crit, a cooldown of 15 seconds (15000 ms).
     SpellProcEventEntry const kArcaneConcentration = WithCooldownAndChance(
-        ProcRow(0, SPELLFAMILY_MAGE, 0, 0, PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT), 15, 0.0f);
+        ProcRow(0, SPELLFAMILY_MAGE, 0, 0, PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT), 15000, 0.0f);
     /// Arcane Potency 31571: family 3, effect 0's B 0x22 (Clearcasting, Presence of Mind), the helpful-spell flag, no
     /// hit kind, a chance of 100.
     SpellProcEventEntry const kArcanePotency = WithCooldownAndChance(
@@ -686,7 +686,7 @@ TEST(SpellProcEventRows_ArcaneConcentrationTakesTheHitsOfMageSpellsAndHoldsAFift
     // takes the hit kind through SpellMgr::HitKindAccepted with whether the hit dealt damage.
     uint32 const kConcentrationFlags = 0x15550;
     CHECK_EQ(EventFlags(&kArcaneConcentration, kConcentrationFlags), kConcentrationFlags);
-    CHECK_EQ(kArcaneConcentration.cooldown, uint32(15));
+    CHECK_EQ(kArcaneConcentration.cooldown, uint32(15000));
     CHECK(kArcaneConcentration.customChance == 0.0f);
     for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
     {

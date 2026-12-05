@@ -62,7 +62,7 @@ namespace Harness
          * 10 yards ahead. Steps:
          *  1. at 0.3 s: Lightning Shield (324) cast at himself, triggered;
          *  2-5. the Camel swings at him four times, 0.6 s apart, with the proc's cooldown (26364, and 324) taken off him by call
-         *       after each swing (record 933's rule: the stepped clock never runs it out);
+         *       after each swing (record 933's rule: no proc re-attempted while a cooldown it set is uncleared);
          *  6. at 3.6 s: what is left of the shield taken off, Glyph of Lightning Shield (55448) put on him as a holder (no
          *     cast: the glyph is a passive aura), and Lightning Shield cast at himself again;
          *  7-10. the Camel swings at him four times as before.

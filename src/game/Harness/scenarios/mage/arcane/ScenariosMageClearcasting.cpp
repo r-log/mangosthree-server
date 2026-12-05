@@ -118,8 +118,9 @@ namespace Harness
      *  4. a wait: kCalls harmful-spell hit procs of Lightning Bolt (403, a shaman spell) at the first Camel for kDamage
      *     damage each; then Clearcasting and its cooldown taken off him;
      *  5. a wait: kCalls harmful-spell hit procs of Arcane Blast at the first Camel for kDamage damage each, his
-     *     Clearcasting and his cooldown of it read after each; then Arcane Concentration taken off him, so no later hit
-     *     rolls it, and the cooldown taken off;
+     *     Clearcasting and his cooldown of it read after each; then Clearcasting taken off him and kCalls more procs
+     *     made, which must not bring it back; then Arcane Concentration taken off him, so no later hit rolls it, the
+     *     cooldown taken off, and Clearcasting put back by call (the aura alone, no cast) for step 6 to spend;
      *  6-8. Arcane Blast three times, steps whose crits the steps check leaves to `crits`: right after each acts, once
      *     the crit chance below is read, the amount of 57531's modifier raised by call to kForcedCrit while he holds
      *     it, so under the crit aura at -100 the Arcane Blast's hit crits when it takes that modifier and never when it
@@ -141,7 +142,8 @@ namespace Harness
      *
      * `clearcasting`: `positive=<12536 casts in the windows of steps 1, 2 and 3, joined by +>,other=<in step 4's>,
      * mage=<in step 5's>/kCalls@<the call after which he first held 12536>,cooldown=<1 when a cooldown of 12536 stood
-     * before that call, else 0>/<its seconds left after the calls, -1 for none>,potency=<SMSG_AURA_UPDATE packets in
+     * before that call, else 0>/<`held` when, 12536 taken off him by call after the calls, kCalls more hit procs at the
+     * same instant bring it back no more, else `open`>,potency=<SMSG_AURA_UPDATE packets in
      * step 5's windows that put 57531 on him at its two charges>@<charges at its read>,free=<step 6's Arcane Blast's
      * own cost>/<12536 at its read>,blasts=<for steps 6, 7 and 8: the crit chance added, `:`, the charges at the
      * read>,crits=<for steps 6, 7 and 8: 1 when the step's Arcane Blast damage log is a crit, 0 when not, -1 with
@@ -151,7 +153,7 @@ namespace Harness
      * read>,missiles=<79683 at step 12's read, before the new one>/<79683 at step 14's
      * read>:<charges>:<12043>,again=<charges at step 15's read>,instant=<step 16's cast time>/<12043 at its
      * read>:<charges>,refusals=<step 18's cast result>/<step 21's>,pomAfter=<12043 at step 20's read>:<charges>`.
-     * OK at `positive=0+0+0,other=0,mage=1/40@<any call>,cooldown=0/15,potency=1@2,free=0/0,blasts=15:1,15:0,0:0,
+     * OK at `positive=0+0+0,other=0,mage=1/40@<any call>,cooldown=0/held,potency=1@2,free=0/0,blasts=15:1,15:0,0:0,
      * crits=1,1,0,held=kept/cast,pom=2,explosion=5:1:1,missiles=0/1:0:1,again=2,instant=0/0:1,
      * refusals=CASTER_AURASTATE/CASTER_AURASTATE,pomAfter=1:2`: the charge is still taken at each Arcane Blast's cast
      * end (`held`), and the second Arcane Blast's hit still takes the crit chance of the last one (`crits`).
@@ -328,7 +330,7 @@ namespace Harness
             const std::string positive = U(positiveCasts[0]) + "+" + U(positiveCasts[1]) + "+" + U(positiveCasts[2]);
             const uint32 other = Count(st.seen[kOtherClassStep].triggered, kClearcasting);
             const uint32 mage = Count(st.seen[kMageStep].triggered, kClearcasting);
-            const std::string cooldown = Num(Kept(st, kMageStep, "keyBefore")) + "/" + Num(Kept(st, kMageStep, "cooldown"));
+            const std::string cooldown = Num(Kept(st, kMageStep, "keyBefore")) + "/" + (Kept(st, kMageStep, "held") == 1 ? "held" : "open");
             const std::string potency = U(PotencyGains(kMageStep)) + "@" + Num(Kept(st, kMageStep, "charges"));
             const std::string free = Num(Kept(st, kBlasts[0], "cost")) + "/" +
                                      Num(Kept(st, kBlasts[0], "clearcasting"));
@@ -361,7 +363,7 @@ namespace Harness
                                       ",blasts=" + blasts + ",crits=" + crits + ",held=" + held + ",pom=" + pom + ",explosion=" + explosion +
                                       ",missiles=" + missiles + ",again=" + again + ",instant=" + instant + ",refusals=" + refusals +
                                       ",pomAfter=" + pomAfter;
-            const bool ok = positive == "0+0+0" && other == 0 && mage == 1 && cooldown == "0/15" && potency == "1@2" && free == "0/0" &&
+            const bool ok = positive == "0+0+0" && other == 0 && mage == 1 && cooldown == "0/held" && potency == "1@2" && free == "0/0" &&
                             blasts == "15:1,15:0,0:0" && crits == "1,1,0" && held == "kept/cast" && pom == "2" && explosion == "5:1:1" &&
                             missiles == "0/1:0:1" && again == "2" && instant == "0/0:1" &&
                             refusals == "CASTER_AURASTATE/CASTER_AURASTATE" && pomAfter == "1:2";
@@ -393,7 +395,6 @@ namespace Harness
         static constexpr uint32 kPrecision = 13843;
         static constexpr uint32 kCalls = 40;
         static constexpr uint32 kDamage = 1000;
-        static constexpr int64 kCooldownSeconds = 15;
         static constexpr float kDistance = 6.0f;
         static constexpr uint32 kEveryMs = 2400;
         static constexpr uint32 kReadMs = 2200;
@@ -465,8 +466,8 @@ namespace Harness
             return uint32(std::count(spells.begin(), spells.end(), spellId));
         }
 
-        /// Whether his cooldown map holds a key of `spellId`, read from the stored keys (the end against time(NULL) is
-        /// a wall clock the stepped world does not move).
+        /// Whether his cooldown map holds a key of `spellId`, read from the spell store's keys (a proc's own cooldown is
+        /// in the proc store, so this is a note and the first-call read, never the cooldown's judgement).
         static bool HasCooldownKey(Player* p, uint32 spellId)
         {
             auto const& cooldowns = p->GetSpellCooldownMgr().GetSpellCooldownMap();
@@ -542,20 +543,29 @@ namespace Harness
             {
                 bool keyBefore = false;
                 const int64 first = HitProcsByCall(p, target, kArcaneBlast, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, kDamage, keyBefore);
-                const time_t left = HasCooldownKey(p, kClearcasting) ? p->GetSpellCooldownDelay(kClearcasting) : time_t(-1);
                 reads["first"] = first;
                 reads["keyBefore"] = keyBefore ? 1 : 0;
-                // the seconds left are read moments after they were set; a wall-clock second may turn in between
-                reads["cooldown"] = left == time_t(kCooldownSeconds - 1) ? kCooldownSeconds : int64(left);
                 m_rec.Note(U(kCalls) + " harmful-spell hit procs of " + U(kArcaneBlast) + " at the Camel by call, " + U(kDamage) +
                            " damage each: first " + U(kClearcasting) + " after call " + Num(first) + "; a cooldown of it before that " +
-                           (keyBefore ? "yes" : "no") + "; seconds left after the calls " + Num(int64(left)) + "; " + U(kClearcasting) + " " +
-                           HolderOf(p, kClearcasting) + ", " + U(kPotencyBuff) + " " + HolderOf(p, kPotencyBuff));
+                           (keyBefore ? "yes" : "no") + "; " + U(kClearcasting) + " " + HolderOf(p, kClearcasting) + ", " +
+                           U(kPotencyBuff) + " " + HolderOf(p, kPotencyBuff));
+                // the proc's cooldown is judged by what it does: with 12536 taken off him, kCalls more procs at the same
+                // instant must not bring it back
+                p->RemoveAurasDueToSpell(kClearcasting);
+                bool againKey = false;
+                const int64 again = HitProcsByCall(p, target, kArcaneBlast, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, kDamage, againKey);
+                reads["held"] = again == 0 ? 1 : 0;
+                m_rec.Note("12536 taken off him by call, " + U(kCalls) + " more procs at the same instant: it came back after call " + Num(again) +
+                           " (0 for never); " + U(kClearcasting) + " " + HolderOf(p, kClearcasting));
                 const bool held = p->HasAura(kConcentration);
                 p->RemoveAurasDueToSpell(kConcentration);
                 p->RemoveSpellCooldown(kClearcasting, false);
                 m_rec.Note("his " + U(kConcentration) + (held ? " taken off" : " was not on him") + "; the cooldown of " +
                            U(kClearcasting) + " taken off: keys [" + CooldownKeys(p) + "]");
+                // Clearcasting put back as the first proc left it, the aura alone and no cast, so that step 5's SPELL_GO
+                // count stays the proc's: the next Arcane Blast spends it, as `free` judges
+                PutAura(p, kClearcasting);
+                m_rec.Note(U(kClearcasting) + " put back on him by call: " + HolderOf(p, kClearcasting));
             }
             else if (IsBlastStep(k))
             {

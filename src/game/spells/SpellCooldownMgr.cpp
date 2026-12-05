@@ -31,6 +31,7 @@
 #include "SharedDefines.h"
 #include "DBCStores.h"
 #include "persistence/characters/spells/SpellCooldownRepository.h"
+#include "Utilities/Timer.h"
 
 #include <cstdint>
 
@@ -153,6 +154,25 @@ void SpellCooldownMgr::AddSpellCooldown(uint32 spellid, uint32 itemid, time_t en
     m_cooldowns[spellid] = sc;
 }
 
+void SpellCooldownMgr::AddProcCooldown(uint32 spellId, uint32 nowMs, uint32 durationMs)
+{
+    ProcCooldown pc;
+    pc.startMs = nowMs;
+    pc.durationMs = durationMs;
+    m_procCooldowns[spellId] = pc;
+}
+
+bool SpellCooldownMgr::HasProcCooldown(uint32 spellId, uint32 nowMs) const
+{
+    std::map<uint32, ProcCooldown>::const_iterator itr = m_procCooldowns.find(spellId);
+    return itr != m_procCooldowns.end() && getMSTimeDiff(itr->second.startMs, nowMs) < itr->second.durationMs;
+}
+
+bool SpellCooldownMgr::RemoveProcCooldown(uint32 spellId)
+{
+    return m_procCooldowns.erase(spellId) > 0;
+}
+
 void SpellCooldownMgr::SendCooldownEvent(SpellEntry const* spellInfo, uint32 itemId, time_t now, CastInputs const& inputs, ObjectGuid ownerGuid, CooldownEventSink const& sendEvent)
 {
     // start cooldowns at server side, if any
@@ -200,6 +220,7 @@ bool SpellCooldownMgr::ShortenCooldown(uint32 spellId, uint32 ms, time_t now, Ob
 void SpellCooldownMgr::RemoveSpellCooldown(uint32 spell_id, bool update, ClearSink const& sendClear)
 {
     m_cooldowns.erase(spell_id);
+    m_procCooldowns.erase(spell_id);
 
     if (update)
     {
@@ -216,6 +237,18 @@ void SpellCooldownMgr::RemoveSpellCategoryCooldown(uint32 cat, bool update, Clea
     }
 
     const SpellCategorySet& ct_set = ct->second;
+    for (std::map<uint32, ProcCooldown>::iterator p = m_procCooldowns.begin(); p != m_procCooldowns.end();)
+    {
+        if (ct_set.find(p->first) != ct_set.end())
+        {
+            m_procCooldowns.erase(p++);
+        }
+        else
+        {
+            ++p;
+        }
+    }
+
     for (SpellCooldowns::const_iterator i = m_cooldowns.begin(); i != m_cooldowns.end();)
     {
         if (ct_set.find(i->first) != ct_set.end())
@@ -231,6 +264,9 @@ void SpellCooldownMgr::RemoveSpellCategoryCooldown(uint32 cat, bool update, Clea
 
 void SpellCooldownMgr::RemoveArenaSpellCooldowns(ClearSink const& sendClear)
 {
+    // a proc cooldown is a few seconds: every one ends (no client packet, it holds none)
+    m_procCooldowns.clear();
+
     // remove cooldowns on spells that has < 15 min CD
     SpellCooldowns::iterator itr, next;
     // iterate spell cooldowns
@@ -252,6 +288,8 @@ void SpellCooldownMgr::RemoveArenaSpellCooldowns(ClearSink const& sendClear)
 
 void SpellCooldownMgr::RemoveAllSpellCooldown(ObjectGuid ownerGuid, CooldownsClearedSink const& sendCleared)
 {
+    m_procCooldowns.clear();
+
     if (!m_cooldowns.empty())
     {
         CooldownsClearedFact fact;

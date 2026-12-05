@@ -640,7 +640,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid24932(DummyAur
     }
 
     // check explicitly only to prevent mana cast when halth cast cooldown
-    if (ctx.cooldown && ctx.m_spellCooldownMgr.HasSpellCooldown(34299, time(NULL)))
+    if (ctx.cooldown && (ctx.m_spellCooldownMgr.HasSpellCooldown(34299, time(NULL)) || ctx.m_spellCooldownMgr.HasProcCooldown(34299, getMSTime())))
     {
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
     }

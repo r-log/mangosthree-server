@@ -302,7 +302,7 @@ void SpellMgr::LoadSpellProcEvents()
         spe.procEx          = row.procEx;
         spe.ppmRate         = row.ppmRate;
         spe.customChance    = row.customChance;
-        spe.cooldown        = row.cooldown;
+        spe.cooldown        = row.cooldown;                 // milliseconds (the world update 22.16.037 converted the column)
 
         rankHelper.RecordRank(spe, entry);
     }

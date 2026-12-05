@@ -156,6 +156,17 @@ class SpellCooldownMgr
 
         void AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo, uint32 itemId, time_t now, CastInputs const& inputs, bool infinityCooldown = false);
         void AddSpellCooldown(uint32 spell_id, uint32 itemid, time_t end_time);
+
+        /// The proc cooldown store: the hidden cooldown of a `spell_proc_event` row, in milliseconds on the
+        /// world timer (`getMSTime()`), kept apart from the spell store above, which holds whole seconds of a
+        /// spell's own cooldown. The caller hands the clock in (`nowMs`). An entry keeps its start and its
+        /// length, not an end, so the test stays right when the 32-bit timer wraps (`getMSTimeDiff`).
+        /// Starts a proc cooldown of `durationMs` for `spellId` at `nowMs`, replacing one it holds.
+        void AddProcCooldown(uint32 spellId, uint32 nowMs, uint32 durationMs);
+        /// True while a proc cooldown of `spellId` runs at `nowMs`: it is free once its whole length has passed.
+        bool HasProcCooldown(uint32 spellId, uint32 nowMs) const;
+        /// Ends the proc cooldown of `spellId`; true when one ran.
+        bool RemoveProcCooldown(uint32 spellId);
         /// Puts `cooldown` whole (its end, item and lag) as the cooldown of `spellId`, replacing one the spell holds: a
         /// cooldown read from the map before a cast, put back after it.
         void PutSpellCooldown(uint32 spellId, SpellCooldown const& cooldown) { m_cooldowns[spellId] = cooldown; }
@@ -180,7 +191,15 @@ class SpellCooldownMgr
         void SaveToDB(uint32 ownerGuidLow, time_t now);
 
     private:
+        /// A proc cooldown: when it started and how long it runs, both in milliseconds of the world timer.
+        struct ProcCooldown
+        {
+            uint32 startMs;
+            uint32 durationMs;
+        };
+
         SpellCooldowns m_cooldowns;
+        std::map<uint32, ProcCooldown> m_procCooldowns;
 };
 
 #endif

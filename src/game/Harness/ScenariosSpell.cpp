@@ -1371,8 +1371,9 @@ namespace Harness
      *    spell_proc_event cooldown 3 s. Its proc runs Unit::HandleProcTriggerSpellAuraProc's shaman
      *    label 324 (UnitAuraProcHandler.cpp:4286, under the class-mask test 0x400), `trigger_spell_id
      *    = 26364`, and the tail casts 26364 (SCHOOL_DAMAGE at A=6) at the cougar and stores the proc
-     *    cooldown under 26364's key (UnitAuraProcHandler.cpp:4648-4651). That key is a wall-clock
-     *    cooldown, so before the second hit the scenario clears it by call
+     *    cooldown under 26364's key (UnitAuraProcHandler.cpp:4648-4651), in the proc cooldown store
+     *    (milliseconds of the world timer, 3 s): a hit inside it gives no 26364 and spends no charge, and before the
+     *    next hit the scenario clears it by call
      *    (Player::RemoveSpellCooldown(26364, true)) -- the rule: no proc re-attempted while a
      *    cooldown it set is uncleared.
      *
@@ -1521,6 +1522,8 @@ namespace Harness
                 st->ran[4] = true;
             });
             At(1800, [hit]() { hit("hit3", 5); });
+            // a second hit inside the proc's cooldown, before the clear: the shield's proc is refused, so no 26364 comes
+            At(1950, [hit]() { hit("hit3b", 2); });
             At(2100, [this, st]()
             {
                 Player* p = sPlayerRegistry.Find(st->player);
@@ -1584,10 +1587,22 @@ namespace Harness
                 const bool triggerOk = st->ls0 != "none" && st->lsGone == "none";
                 trigger = (triggerOk ? "OK" : "BUG") + trigger;
                 const std::vector<std::string> clears = Records("proc-cooldown-cleared", SMSG_CLEAR_COOLDOWNS);
-                std::string cooldown = "(stored keys after the first Lightning Shield proc [" + st->keysAfterHit3 + "]; CLEAR_COOLDOWNS " + Joined(clears) +
-                                       "; after the call [" + st->keysAfterClear + "]; after the second proc [" + st->keysAfterHit4 + "])";
-                const bool cooldownOk = st->keysAfterHit3.find("26364") != std::string::npos && st->keysAfterClear.find("26364") == std::string::npos &&
-                                        clears.size() == 1;
+                // the proc cooldown is judged by what it does: 26364 lands at the first hit, not at a hit inside the cooldown,
+                // and lands again after the clear by call; the stored keys (the spell store's) are a note only
+                auto const ofProc = [](std::vector<std::string> const& logs)
+                {
+                    size_t n = 0;
+                    for (size_t i = 0; i < logs.size(); ++i)
+                    {
+                        n += logs[i].find("26364") != std::string::npos ? 1 : 0;
+                    }
+                    return n;
+                };
+                const std::vector<std::string> dmg3b = Records("hit3b", SMSG_SPELLNONMELEEDAMAGELOG);
+                std::string cooldown = "(26364 logs: first hit " + U(uint32(ofProc(dmg3))) + ", inside the cooldown " + U(uint32(ofProc(dmg3b))) + ", after the clear " +
+                                       U(uint32(ofProc(dmg4))) + "; CLEAR_COOLDOWNS " + Joined(clears) + "; stored keys, a note: after the first proc [" +
+                                       st->keysAfterHit3 + "], after the call [" + st->keysAfterClear + "], after the second proc [" + st->keysAfterHit4 + "])";
+                const bool cooldownOk = ofProc(dmg3) == 1 && ofProc(dmg3b) == 0 && ofProc(dmg4) == 1 && clears.size() == 1;
                 cooldown = (cooldownOk ? "OK" : "BUG") + cooldown;
                 Verdict(Compose({ st->templateOk, dummy, trigger, cooldown,
                                   NoPersistence(p, st->achievementsAtSpawn, st->levelAtSpawn, false, st->dealsDamage, &st->plan), DigestValue("the first shield") }));
