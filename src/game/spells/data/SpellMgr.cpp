@@ -825,6 +825,12 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
         return specific;
     }
 
+    // the shaman's spells by id; every other spell of the family reaches the rules below
+    if (SpellSpecific const specific = Spells::ShamanSpellSpecific(spellId))
+    {
+        return specific;
+    }
+
     switch(spellInfo->GetSpellFamilyName())
     {
         case SPELLFAMILY_GENERIC:
@@ -939,16 +945,6 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
 
             break;
         }
-        case SPELLFAMILY_SHAMAN:
-        {
-            if (IsElementalShield(spellInfo))
-            {
-                return SPELL_ELEMENTAL_SHIELD;
-            }
-
-            break;
-        }
-
         case SPELLFAMILY_POTION:
             return sSpellMgr.GetSpellElixirSpecific(spellInfo->ID);
 
@@ -1833,6 +1829,12 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         return false;
     }
 
+    // The shaman's pairs that stand together, which the table names by spell id
+    if (Spells::ShamanSpellsStack(spellId_1, spellId_2))
+    {
+        return false;
+    }
+
     // Specific spell family spells
     switch(spellInfo_1->GetSpellFamilyName())
     {
@@ -2491,34 +2493,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
 
             // *Seal of Command and Band of Eternal Champion (multi-family check)
             if (spellInfo_1->SpellIconID == 561 && spellInfo_1->SpellVisualID[0] == 7992 && spellId_2 == 35081)
-            {
-                return false;
-            }
-            break;
-        case SPELLFAMILY_SHAMAN:
-            if (classOptions2 && classOptions2->SpellClassSet == SPELLFAMILY_SHAMAN )
-            {
-                // Windfury weapon
-                if (spellInfo_1->SpellIconID == 220 && spellInfo_2->SpellIconID == 220 &&
-                    !classOptions1->IsFitToFamilyMask(classOptions2->SpellClassMask))
-                    {
-                        return false;
-                    }
-
-                // Ghost Wolf
-                if (spellInfo_1->SpellIconID == 67 && spellInfo_2->SpellIconID == 67)
-                {
-                    return false;
-                }
-
-                // Totem of Wrath (positive/negative), ranks checked early
-                if (spellInfo_1->SpellIconID == 2019 && spellInfo_2->SpellIconID == 2019)
-                {
-                    return false;
-                }
-            }
-            // Bloodlust and Bloodthirst (multi-family check)
-            if (spellInfo_1->ID == 2825 && spellInfo_2->SpellIconID == 38 && spellInfo_2->SpellVisualID[0] == 0)
             {
                 return false;
             }

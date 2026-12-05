@@ -397,13 +397,6 @@ inline bool IsSealSpell(SpellEntry const* spellInfo)
         spellEffect && spellEffect->ImplicitTarget_0 == TARGET_SELF;
 }
 
-inline bool IsElementalShield(SpellEntry const* spellInfo)
-{
-    SpellClassOptionsEntry const* classOptions = spellInfo->GetSpellClassOptions();
-    // family flags 10 (Lightning), 42 (Earth), 37 (Water), proc shield from T2 8 pieces bonus
-    return (classOptions && classOptions->SpellClassMask & UI64LIT(0x42000000400)) || spellInfo->ID == 23552;
-}
-
 inline bool IsExplicitDiscoverySpell(SpellEntry const* spellInfo)
 {
     SpellEffectEntry const* spellEffect0 = spellInfo->GetSpellEffect(EFFECT_INDEX_0);

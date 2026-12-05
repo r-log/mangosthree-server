@@ -267,7 +267,7 @@ TEST(SpellTables_TheFiveFlagSetsHoldTheirSwitchesLiveLabelsAndNoOthers)
     {
         CHECK(IsHealthToMaxAura(spellId));
     }
-    for (uint32 spellId : { 24575u, 24659u, 24662u, 26464u, 55166u, 62519u, 63050u, 64455u, 65294u, 71564u })
+    for (uint32 spellId : { 24575u, 24659u, 24662u, 26464u, 62519u, 63050u, 64455u, 65294u, 71564u })
     {
         CHECK(IsMaxStackAtCreateAura(spellId));
     }
@@ -2696,4 +2696,86 @@ TEST(SpellTables_ChainJumpRadius_IsTwelveAndAHalfYardsForChainHealAndTheEnginesR
     {
         CHECK(Spells::ChainJumpRadius(spellId) == float(CHAIN_SPELL_JUMP_RADIUS));
     }
+}
+
+TEST(SpellTables_TheShamansElementalShieldsAreClassifiedById)
+{
+    // Lightning Shield, Earth Shield, the Ten Storms free shield (by id), the damage spells and creature copies carrying
+    // the mask bits 10, 37 or 42, and Water Shield with its copy and their orbs
+    for (uint32 spellId : { 324u, 974u, 23552u, 26364u, 27635u, 32642u, 34828u, 35320u, 52127u, 52128u, 79949u, 79950u,
+                            88767u })
+    {
+        CHECK_EQ(int(Spells::ShamanSpellSpecific(spellId)), int(SPELL_ELEMENTAL_SHIELD));
+    }
+
+    // Ghost Wolf, Windfury Weapon, Bloodlust, the mage's and priest's rows and ids no table holds are normal
+    for (uint32 spellId : { 0u, 12345u, 2645u, 8232u, 2825u, 6117u, 18125u, 23553u })
+    {
+        CHECK_EQ(int(Spells::ShamanSpellSpecific(spellId)), int(SPELL_NORMAL));
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::ShamanSpellSpecific(spellId) != SPELL_NORMAL)
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(13));
+}
+
+TEST(SpellTables_TheShamansGhostWolfAurasAndBloodlustWithBloodthirstStandTogetherInEitherOrder)
+{
+    // The six pairs of the four Ghost Wolf auras, and Bloodlust with the warrior's Bloodthirst aura
+    const uint32 pairs[][2] =
+    {
+        { 2645, 67116 }, { 2645, 45528 }, { 2645, 47017 }, { 67116, 45528 }, { 67116, 47017 }, { 45528, 47017 },
+        { 2825, 23885 },
+    };
+    for (auto const& pair : pairs)
+    {
+        CHECK(Spells::ShamanSpellsStack(pair[0], pair[1]));
+        CHECK(Spells::ShamanSpellsStack(pair[1], pair[0]));
+    }
+
+    // A spell beside itself, two shields, Bloodlust with itself, a Windfury Weapon with its passive, Bloodthirst with
+    // Ghost Wolf and 0 do not
+    const uint32 apart[][2] =
+    {
+        { 2645, 2645 }, { 324, 52127 }, { 2825, 2825 }, { 8232, 33757 }, { 23885, 2645 }, { 0, 2645 }, { 2825, 2645 },
+    };
+    for (auto const& pair : apart)
+    {
+        CHECK(!Spells::ShamanSpellsStack(pair[0], pair[1]));
+        CHECK(!Spells::ShamanSpellsStack(pair[1], pair[0]));
+    }
+}
+
+TEST(SpellTables_TheShamansStackingPairsReachTheStackingRuleAndTheShieldsStayOnePerTarget)
+{
+    // Rows for the two pairs, each in the store so the rule reaches its table
+    static ServerSpell rows[5];
+    uint32 const ids[5] = { 2645, 67116, 2825, 23885, 324 };
+    for (std::size_t i = 0; i < 5; ++i)
+    {
+        SpellEntry& row = rows[i].Entry();
+        row.ID = ids[i];
+        sSpellStore.SetEntry(ids[i], &row);
+    }
+
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(2645, 67116));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(67116, 2645));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(2825, 23885));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(23885, 2825));
+
+    // A shield is one per target from any caster: the specific both answer, the rule that makes it single
+    CHECK_EQ(int(GetSpellSpecific(324)), int(SPELL_ELEMENTAL_SHIELD));
+    CHECK(IsSingleFromSpellSpecificPerTarget(GetSpellSpecific(324), SPELL_ELEMENTAL_SHIELD));
+
+    for (uint32 spellId : ids)
+    {
+        sSpellStore.SetEntry(spellId, NULL);
+    }
+    CHECK(sSpellStore.LookupEntry(2645) == NULL);
 }

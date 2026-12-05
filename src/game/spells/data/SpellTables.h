@@ -339,6 +339,16 @@ namespace Spells
     /// regeneration (60069). False for every other pair, a spell beside itself and two of one kind included.
     bool PriestSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
+    /// What GetSpellSpecific answers for a spell of the shaman's family: SPELL_ELEMENTAL_SHIELD for the shields (Lightning,
+    /// Water and Earth Shield, their damage spells, the free shield of the Ten Storms bonus and the creatures' copies);
+    /// SPELL_NORMAL for any other spell, which the generic rules of GetSpellSpecific then classify.
+    SpellSpecific ShamanSpellSpecific(uint32 spellId);
+
+    /// Whether two spells held on one unit stand together by the shaman's stacking rules, in either order: two Ghost Wolf
+    /// auras (the form, its speed floor, a creature's transform and its speed aura) and a Bloodlust (2825) beside a
+    /// warrior's Bloodthirst aura (23885). False for every other pair, a spell beside itself included.
+    bool ShamanSpellsStack(uint32 spellId_1, uint32 spellId_2);
+
     /// The diminishing-returns group the table names for a spell, DIMINISHING_NONE for any other: Dragon's Breath (31661,
     /// 35250, 37289) and Glyph of Dragon's Breath (56373), Shackle Undead (9484, 40135) and Glyph of Shackle Undead
     /// (57986) are the disorient group.

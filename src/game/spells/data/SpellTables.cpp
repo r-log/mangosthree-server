@@ -288,7 +288,6 @@ namespace
         24659,  // Unstable Power
         24662,  // Restless Strength
         26464,  // Mercurial Shield
-        55166,  // Tidal Force
         62519,  // Attuned to Nature
         63050,  // Sanity
         64455,  // Feral Essence
@@ -1841,6 +1840,92 @@ namespace
                pair(PRIEST_KIND_DISPERSION, PRIEST_KIND_DISPERSION_REGEN);
     }
 
+    /// The spells the old test of the shaman's family answered SPELL_ELEMENTAL_SHIELD for: the family mask bits 10
+    /// (Lightning Shield), 37 (Water Shield) and 42 (Earth Shield), and the Ten Storms proc shield (23552) by id. One
+    /// elemental shield stands on a target at a time, from any caster. The client's data gives the mask to twelve spells.
+    // generated from the 4.3.4 client data (family 11, mask 0x42000000400)
+    constexpr SpecificRow SHAMAN_SPELL_SPECIFICS[] =
+    {
+        { 324, SPELL_ELEMENTAL_SHIELD },    // Lightning Shield: mask bit 10
+        { 974, SPELL_ELEMENTAL_SHIELD },    // Earth Shield: mask bit 42
+        { 23552, SPELL_ELEMENTAL_SHIELD },  // Lightning Shield, the free shield of the Ten Storms bonus: by id (its mask is 0)
+        { 26364, SPELL_ELEMENTAL_SHIELD },  // Lightning Shield's damage: mask bit 10
+        { 27635, SPELL_ELEMENTAL_SHIELD },  // Lightning Shield's damage, the free shield's: mask bit 10
+        { 32642, SPELL_ELEMENTAL_SHIELD },  // Spore Cloud, a creature's passive: mask bit 10
+        { 34828, SPELL_ELEMENTAL_SHIELD },  // Water Shield, a creature's 4 s aura: mask bit 10
+        { 35320, SPELL_ELEMENTAL_SHIELD },  // a creature's shield damage: mask bit 10
+        { 52127, SPELL_ELEMENTAL_SHIELD },  // Water Shield: mask bit 37
+        { 52128, SPELL_ELEMENTAL_SHIELD },  // Water Shield's orb: mask bit 37
+        { 79949, SPELL_ELEMENTAL_SHIELD },  // Water Shield, a copy with its own orb: mask bit 37
+        { 79950, SPELL_ELEMENTAL_SHIELD },  // Water Shield's orb, the copy's: mask bit 37
+        { 88767, SPELL_ELEMENTAL_SHIELD },  // an aura-less shield damage spell: mask bit 10
+    };
+
+    static_assert(SortedBySpellId(SHAMAN_SPELL_SPECIFICS), "shaman spell specific rows are sorted by spell id, each once");
+
+    /// The kinds of aura the old stacking case of the shaman's family told apart.
+    enum ShamanKind
+    {
+        SHAMAN_KIND_NONE = 0,
+        SHAMAN_KIND_GHOST_WOLF
+    };
+
+    /// A spell and the kind it is.
+    struct ShamanKindRow
+    {
+        uint32 spellId;
+        ShamanKind kind;
+    };
+
+    template <std::size_t N>
+    constexpr bool SortedBySpellId(ShamanKindRow const (&rows)[N])
+    {
+        for (std::size_t i = 1; i < N; ++i)
+        {
+            if (!(rows[i - 1].spellId < rows[i].spellId))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// The Ghost Wolf auras of one icon (67) that carry no modifier aura: the generic rule of one icon would make each
+    /// replace the other, but the form, its speed floor, a creature's transform and its speed aura stand together.
+    // generated from the 4.3.4 client data (the held family 11 auras of icon 67; the passives 22801 and 59289 are exempt)
+    constexpr ShamanKindRow SHAMAN_STACKING_KINDS[] =
+    {
+        { 2645, SHAMAN_KIND_GHOST_WOLF },   // Ghost Wolf: the form
+        { 45528, SHAMAN_KIND_GHOST_WOLF },  // Ghost Wolf, a creature's transform
+        { 47017, SHAMAN_KIND_GHOST_WOLF },  // Ghost Wolf Speed
+        { 67116, SHAMAN_KIND_GHOST_WOLF },  // Ghost Wolf, the speed floor cast with the form
+    };
+
+    static_assert(SortedBySpellId(SHAMAN_STACKING_KINDS), "shaman stacking kind rows are sorted by spell id, each once");
+
+    ShamanKind ShamanKindOf(uint32 spellId)
+    {
+        ShamanKindRow const* end = std::end(SHAMAN_STACKING_KINDS);
+        ShamanKindRow const* row = std::lower_bound(std::begin(SHAMAN_STACKING_KINDS), end, spellId,
+                                                    [](ShamanKindRow const& r, uint32 id) { return r.spellId < id; });
+        return row != end && row->spellId == spellId ? row->kind : SHAMAN_KIND_NONE;
+    }
+
+    /// Whether two spells make a pair that stands together: two Ghost Wolf auras of different ids, or Bloodlust (2825)
+    /// beside the warrior's Bloodthirst aura (23885), which share an icon, in either order.
+    bool ShamanPairStands(uint32 spellId_1, uint32 spellId_2)
+    {
+        if (spellId_1 == spellId_2)
+        {
+            return false;
+        }
+        if (ShamanKindOf(spellId_1) == SHAMAN_KIND_GHOST_WOLF && ShamanKindOf(spellId_2) == SHAMAN_KIND_GHOST_WOLF)
+        {
+            return true;
+        }
+        return (spellId_1 == 2825 && spellId_2 == 23885) || (spellId_1 == 23885 && spellId_2 == 2825);
+    }
+
     /// A spell and the diminishing-returns group its control effect belongs to.
     struct DiminishingRow
     {
@@ -2126,6 +2211,19 @@ SpellSpecific Spells::PriestSpellSpecific(uint32 spellId)
 {
     SpecificRow const* end = std::end(PRIEST_SPELL_SPECIFICS);
     SpecificRow const* row = std::lower_bound(std::begin(PRIEST_SPELL_SPECIFICS), end, spellId,
+                                              [](SpecificRow const& r, uint32 id) { return r.spellId < id; });
+    return row != end && row->spellId == spellId ? row->specific : SPELL_NORMAL;
+}
+
+bool Spells::ShamanSpellsStack(uint32 spellId_1, uint32 spellId_2)
+{
+    return ShamanPairStands(spellId_1, spellId_2);
+}
+
+SpellSpecific Spells::ShamanSpellSpecific(uint32 spellId)
+{
+    SpecificRow const* end = std::end(SHAMAN_SPELL_SPECIFICS);
+    SpecificRow const* row = std::lower_bound(std::begin(SHAMAN_SPELL_SPECIFICS), end, spellId,
                                               [](SpecificRow const& r, uint32 id) { return r.spellId < id; });
     return row != end && row->spellId == spellId ? row->specific : SPELL_NORMAL;
 }
