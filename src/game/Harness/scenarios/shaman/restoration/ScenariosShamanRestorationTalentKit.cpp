@@ -28,6 +28,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <iterator>
 #include <map>
 #include <string>
 #include <vector>
@@ -96,8 +97,10 @@ namespace Harness
          * asks the tree for five points a tier for the tier above (PlayerTalent.cpp:164): Nature's Swiftness (591, learned as the spell
          * 16188), Soothing Rains rank 2 (588: 16205), Improved Cleanse Spirit (2084: 77130) and Cleansing Waters rank 2 (11435: 86962),
          * the three passives put on him with PutAura as their caster and printed. A level 85 human mage friend A stands 39 yards from him on
-         * his +y side and a second one B 20 yards, both in his group, each at half health before every act; he is at half health before the
-         * acts that heal him. Eleven steps, each acting at its start; a cast lands in its step's wait and is read there (the heal logs of
+         * his +y side and a second one B 20 yards, both in his group, each at half health before every act, except that he and A are at full health in the
+         * three acts whose bands are judged (Healing Wave at himself, Healing Wave at A, Healing Rain at A): Deep Healing then reads 1 both
+         * when the band is read and when the heal lands, and regeneration cannot move a full unit (these are direct heals, Effect 10: Spell::
+         * EffectHeal has no full-health return, and the area picks an ally at full health as any other). Eleven steps, each acting at its start; a cast lands in its step's wait and is read there (the heal logs of
          * its step's windows, the packets that tell its casting time), what an act made is read at the step's read or in the act after it:
          *  0. the stage (1.5 s): the costs, Meditation's two fields, the holders and his cast speed read;
          *  1. Healing Wave at himself (3.3 s);
@@ -168,7 +171,7 @@ namespace Harness
                 return prints;
             }
 
-            /// A 39 yards and B 20 yards from him on his +y side, both in his group, each at half health, and the three talents past the
+            /// A 39 yards and B 20 yards from him on his +y side, both in his group (half health at the stage), and the three talents past the
             /// first tiers put on him as their caster.
             void AfterStage(Player& p) override
             {
@@ -190,7 +193,7 @@ namespace Harness
             std::vector<Step> Steps() const override
             {
                 std::vector<Step> steps;
-                for (uint32 k = 0; k < kSteps; ++k)
+                for (uint32 k = 0; k < std::size(kStepMs); ++k)
                 {
                     steps.push_back(Wait(kStepMs[k]));
                 }
@@ -237,17 +240,22 @@ namespace Harness
                     m_rec.Note("A and B were not staged as wanted");
                     return;
                 }
-                // every act starts with his mana full and the two friends at half health
+                // every act starts with his mana full and the two friends at half health, but for the acts whose bands are judged (below)
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 HalveHealth(a);
                 HalveHealth(b);
+                if (k == kSparkSelf || k == kSparkFriend || k == kRainNear)
+                {
+                    // Deep Healing reads 1 at a full unit, at the band read and at the landing alike, and no regeneration moves it
+                    a->SetHealth(a->GetMaxHealth());
+                }
                 switch (k)
                 {
                     case kStageStep:
                         ReadStage(*p, reads);
                         break;
                     case kSparkSelf:
-                        HalveHealth(p);
+                        p->SetHealth(p->GetMaxHealth());
                         HealingWaveAct(*p, *p, k, true, reads);
                         break;
                     case kSparkFriend:
@@ -595,7 +603,8 @@ namespace Harness
             }
 
             /// Key of Meditation: the interrupted field less its value with Meditation off him is half of the Spirit part of the regeneration
-            /// field (the field less its 0.001 and less the interrupted field with Meditation off), within 0.002; both fields are back after.
+            /// field (the field less its 0.001 and less the interrupted field with Meditation off), within 0.002; both fields are back after. The floor of
+            /// one mana a second only proves the stage gives a Spirit part at all (the stage's is 6.22: 12 x 155 x 0.003345), so that 0 is never half of 0.
             bool MeditationKey(St const& st, std::string& detail) const
             {
                 int64 const flat = Kept(st, kStageStep, "medFlat");
@@ -603,7 +612,7 @@ namespace Harness
                 int64 const without = Kept(st, kStageStep, "medWithout");
                 int64 const spirit = flat - 1000 - without;
                 int64 const gain = with - without;
-                bool const half = spirit > 10000000 && std::llabs(gain - spirit / 2) <= 2000;
+                bool const half = spirit > 1000000 && std::llabs(gain - spirit / 2) <= 2000;
                 bool const restored = std::llabs(Kept(st, kStageStep, "medWithBack") - with) <= 100 && std::llabs(Kept(st, kStageStep, "medFlatBack") - flat) <= 100 &&
                                       std::llabs(Kept(st, kStageStep, "medFlatOff") - flat) <= 100;
                 detail += "; meditation: the Spirit part " + std::to_string(spirit) + " millionths, the gain of the interrupted field " + std::to_string(gain) + " (half is " + std::to_string(spirit / 2) + ")";
