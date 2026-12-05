@@ -98,7 +98,7 @@ namespace Harness
 
         /**
          * S1744 `shaman-utility-kit`: the plain stage (no talents) at 3000 spell power with his crit at none, a friend in his group
-         * 20 yards from him, a Camel 10 yards ahead and a second target, a Bloodscale Elemental (creature 20792: type Elemental,
+         * 20 yards from him, a Camel 10 yards ahead and a second target, a Burning Treant (creature 53832: type Elemental, level 85 with class-level stats (expansion 3),
          * rank 0, no mechanic immunity, faction 14, no spells and no AI, set at level 85), 5 yards beside the Camel, both with Hit
          * Me (100446) so that no spell of his misses them. He holds an Ankh (17030), a Fish Oil (17058) and a Shiny Fish Scales
          * (17057) in his bags. Thirty steps, each acting at its start; what an act did is read in the act of the step after it or at
@@ -106,7 +106,7 @@ namespace Harness
          *  0. the stage (1.5 s);
          *  1. a Blessing of Kings (79062: a magic buff) put on the Camel by call, Purge cast at it (2.5 s);
          *  2. Hex cast at the Camel (3 s: a 1.5 s cast); 3. Hex read, then cast again with its 45 s cooldown running, and taken off (2.5 s);
-         *  4. Bind Elemental cast at the Camel, a beast (2.5 s: refused); 5. Bind Elemental at the Bloodscale Elemental (2.5 s);
+         *  4. Bind Elemental cast at the Camel, a beast (2.5 s: refused); 5. Bind Elemental at the Burning Treant (2.5 s);
          *  6. Bind read, then Lightning Bolt triggered at the elemental (2.5 s);
          *  7. Heroism (2.5 s); 8. Heroism read on him and on the friend, taken off both, cast again with its cooldown taken off by
          *     call (2.5 s);
@@ -215,6 +215,7 @@ namespace Harness
                         m_rec.Note("a Blessing of Kings put on the Camel (" + std::string(reads["before"] ? "held" : "not held") + "), Purge cast at it");
                         break;
                     case kHexStep:
+                        reads["native"] = int64(camel->GetDisplayId());
                         p->RemoveSpellCooldown(kHex, true);
                         reads["cast"] = int64(CastAsHandler(p, kHex, camel, uint8(k + 1)));
                         break;
@@ -240,6 +241,8 @@ namespace Harness
                         m_rec.Note("Bind Elemental read, Lightning Bolt at the elemental, triggered");
                         break;
                     case kHeroismStep:
+                        // the stun after the bolt, read now: the bolt (speed 35) lands some 320 ms after its cast, past the step's read
+                        reads["bindAfter"] = Holds(elemental, kBind);
                         p->RemoveSpellCooldown(kHeroism, true);
                         reads["cast"] = int64(CastAsHandler(p, kHeroism, p, uint8(k + 1)));
                         break;
@@ -402,12 +405,12 @@ namespace Harness
             static constexpr uint32 kAnkh = 17030;
             static constexpr uint32 kFishOil = 17058;
             static constexpr uint32 kFishScales = 17057;
-            static constexpr uint32 kElementalEntry = 20792;           ///< Bloodscale Elemental: type Elemental, rank 0, no mechanic immunity, faction 14
+            static constexpr uint32 kElementalEntry = 53832;           ///< Burning Treant: type Elemental, level 85 with class-level stats (expansion 3), rank 0, no mechanic immunity, faction 14, no AI, no spells
             static constexpr float kElementalBeside = 5.0f;
             static constexpr float kFriendYards = 20.0f;
             static constexpr uint32 kWaterWalkAura = 104;              ///< SPELL_AURA_WATER_WALK
             static constexpr uint32 kWaterBreathAura = 82;             ///< SPELL_AURA_WATER_BREATHING
-            static constexpr uint32 kHexDisplay = 13321;
+            static constexpr uint32 kHexCreature = 13321;               ///< Hex's transform aura names this creature entry (a Small Frog), not a display
             static constexpr uint32 kFocusSwings = 3;
             static constexpr uint32 kLethal = 1000000000;
             static constexpr uint32 kBlowMs = 1000;
@@ -474,6 +477,13 @@ namespace Harness
                            (reads["focusHeld"] ? "held" : (reads["focus"] ? "put by call" : "absent")) + "; Purge's effect " + (reads["purgeData"] ? "a magic dispel" : "not a magic dispel"));
             }
 
+            /// What `reads` holds under `name`; 0 for none.
+            static int64 Kept0(std::map<std::string, int64> const& reads, char const* name)
+            {
+                std::map<std::string, int64>::const_iterator i = reads.find(name);
+                return i == reads.end() ? 0 : i->second;
+            }
+
             /// The maximum duration of `unit`'s holder of `spell`; -1 for none.
             static int64 AuraMax(Unit& unit, uint32 spell)
             {
@@ -538,8 +548,21 @@ namespace Harness
                 Aura const* second = camel.GetAura(kHex, EFFECT_INDEX_1);
                 reads["silence"] = second ? int64(second->GetModifier()->m_auraname) : -1;
                 reads["display"] = int64(camel.GetDisplayId());
+                Aura const* first = camel.GetAura(kHex, EFFECT_INDEX_0);
+                reads["misc"] = first ? int64(first->GetModifier()->m_miscvalue) : -1;
+                // the transform names a creature entry; the engine gives the Camel one of that creature's models
+                CreatureInfo const* frog = ObjectMgr::GetCreatureTemplate(kHexCreature);
+                reads["inModels"] = 0;
+                for (size_t i = 0; frog && i < std::size(frog->ModelId); ++i)
+                {
+                    if (frog->ModelId[i] && int64(frog->ModelId[i]) == reads["display"])
+                    {
+                        reads["inModels"] = 1;
+                    }
+                }
                 m_rec.Note("Hex on the Camel: " + std::string(reads["holds"] ? "held" : "not held") + " for " + std::to_string(reads["max"]) + " ms, effect 0 type " + std::to_string(reads["transform"]) +
-                           ", effect 1 type " + std::to_string(reads["silence"]) + ", display " + std::to_string(reads["display"]));
+                           " naming creature " + std::to_string(reads["misc"]) + ", effect 1 type " + std::to_string(reads["silence"]) + ", display " + std::to_string(reads["display"]) +
+                           " (the Camel's own " + std::to_string(Kept0(reads, "native")) + ")");
             }
 
             /// Bind Elemental on the elemental: its holder, its stun, its duration.
@@ -573,16 +596,12 @@ namespace Harness
 
             /// What a step left, read 0.3 s into it: the Camel's buff after Purge, the elemental's stun after the bolt, the second Heroism, and
             /// the movement word put back.
-            void ReadAfterAct(uint32 k, std::map<std::string, int64>& reads, Player& p, Creature* camel, Creature* elemental)
+            void ReadAfterAct(uint32 k, std::map<std::string, int64>& reads, Player& p, Creature* camel, Creature* /*elemental*/)
             {
                 reads["read"] = 1;
                 if (k == kPurgeStep)
                 {
                     reads["after"] = Holds(camel, kMagicBuff);
-                }
-                if (k == kBindReadStep)
-                {
-                    reads["after"] = Holds(elemental, kBind);
                 }
                 if (k == kHeroismReadStep)
                 {
@@ -612,10 +631,12 @@ namespace Harness
                 int32 const again = CastFailedResult(kHexReadStep, kHex);
                 bool const ok = Kept(st, kHexStep, "cast") == int64(kHex) && Kept(st, kHexReadStep, "holds") == 1 && Kept(st, kHexReadStep, "max") == 60000 &&
                                 Kept(st, kHexReadStep, "transform") == int64(SPELL_AURA_TRANSFORM) && Kept(st, kHexReadStep, "silence") == int64(SPELL_AURA_MOD_PACIFY_SILENCE) &&
-                                Kept(st, kHexReadStep, "display") == int64(kHexDisplay) && again == int32(SPELL_FAILED_NOT_READY);
+                                Kept(st, kHexReadStep, "misc") == int64(kHexCreature) && Kept(st, kHexReadStep, "inModels") == 1 &&
+                                Kept(st, kHexReadStep, "display") != Kept(st, kHexStep, "native") && again == int32(SPELL_FAILED_NOT_READY);
                 detail += "; hex: held " + std::to_string(Kept(st, kHexReadStep, "holds")) + " for " + std::to_string(Kept(st, kHexReadStep, "max")) + " ms, effect types " +
                           std::to_string(Kept(st, kHexReadStep, "transform")) + "/" + std::to_string(Kept(st, kHexReadStep, "silence")) + ", display " + std::to_string(Kept(st, kHexReadStep, "display")) +
-                          " (wanted " + U(kHexDisplay) + "), the second cast refused with result " + std::to_string(again);
+                          " (the Camel's own " + std::to_string(Kept(st, kHexStep, "native")) + "; one of creature " + U(kHexCreature) + "'s models: " +
+                          (Kept(st, kHexReadStep, "inModels") ? "yes" : "no") + ", the aura names " + std::to_string(Kept(st, kHexReadStep, "misc")) + "), the second cast refused with result " + std::to_string(again);
                 return ok;
             }
 
@@ -623,10 +644,10 @@ namespace Harness
             bool BindKey(St const& st, std::string& detail) const
             {
                 int32 const beast = CastFailedResult(kBindCamelStep, kBind);
-                bool const ok = beast != -1 && Kept(st, kBindStep, "camelHolds") == 0 && Kept(st, kBindStep, "cast") == int64(kBind) && Kept(st, kBindReadStep, "holds") == 1 &&
-                                Kept(st, kBindReadStep, "max") == 50000 && Kept(st, kBindReadStep, "effect") == int64(SPELL_AURA_MOD_STUN) && Kept(st, kBindReadStep, "after") == 0;
+                bool const ok = beast == int32(SPELL_FAILED_BAD_TARGETS) && Kept(st, kBindStep, "camelHolds") == 0 && Kept(st, kBindStep, "cast") == int64(kBind) && Kept(st, kBindReadStep, "holds") == 1 &&
+                                Kept(st, kBindReadStep, "max") == 50000 && Kept(st, kBindReadStep, "effect") == int64(SPELL_AURA_MOD_STUN) && Kept(st, kHeroismStep, "bindAfter") == 0;
                 detail += "; bind: refused at the Camel with result " + std::to_string(beast) + ", the stun on the elemental " + std::to_string(Kept(st, kBindReadStep, "holds")) + " for " +
-                          std::to_string(Kept(st, kBindReadStep, "max")) + " ms (effect type " + std::to_string(Kept(st, kBindReadStep, "effect")) + "), after the bolt " + std::to_string(Kept(st, kBindReadStep, "after"));
+                          std::to_string(Kept(st, kBindReadStep, "max")) + " ms (effect type " + std::to_string(Kept(st, kBindReadStep, "effect")) + "), after the bolt " + std::to_string(Kept(st, kHeroismStep, "bindAfter"));
                 return ok;
             }
 
