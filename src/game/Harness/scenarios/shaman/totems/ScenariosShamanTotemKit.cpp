@@ -256,6 +256,11 @@ namespace Harness
                 if (atRead)
                 {
                     reads["read"] = 1;
+                    if (k == 1)
+                    {
+                        reads["combatRead"] = p->IsInCombat() ? 1 : 0;
+                        m_rec.Note(std::string("at the read he is ") + (reads["combatRead"] ? "in" : "out of") + " combat");
+                    }
                     if (k == kSteps - 1)
                     {
                         EndTotems(p);
@@ -376,6 +381,8 @@ namespace Harness
 
                 // searing, magma
                 keys.push_back(std::make_pair("searing", BoltKey(st, 1, kSearingBolt, "searing", detail)));
+                detail += "; his combat state for the Searing Totem: " + std::to_string(Kept(st, 1, "combatBefore")) + " before the drop, " + std::to_string(Kept(st, 1, "combatDrop")) +
+                          " at it, " + std::to_string(Kept(st, 1, "combatRead")) + " at the read";
                 keys.push_back(std::make_pair("magma", BoltKey(st, 11, kMagmaPulse, "magma", detail)));
 
                 // earthbind
@@ -501,6 +508,18 @@ namespace Harness
                 if (drop.spell == 2484)
                 {
                     reads["rateBefore"] = int64(std::lround(camel.GetSpeedRate(MOVE_RUN) * 1000000.0f));
+                }
+                if (drop.spell == 3599)
+                {
+                    // Searing Totem picks no victim while its owner and it are out of combat (SearingTotem.cpp, PickSearingVictim): he and the
+                    // Camel are put in combat with each other before the drop. No other key reads a combat state or needs him out of combat.
+                    reads["combatBefore"] = p.IsInCombat() ? 1 : 0;
+                    camel.AddThreat(&p);
+                    camel.SetInCombatWith(&p);
+                    p.SetInCombatWith(&camel);
+                    reads["combatDrop"] = p.IsInCombat() ? 1 : 0;
+                    m_rec.Note(std::string("he and the Camel put in combat for the Searing Totem: he was ") + (reads["combatBefore"] ? "in" : "out of") + " combat, now " +
+                               (reads["combatDrop"] ? "in" : "out of") + " it");
                 }
                 DropTotem(p, drop.spell);
                 Totem* totem = FirstTotem(p);
