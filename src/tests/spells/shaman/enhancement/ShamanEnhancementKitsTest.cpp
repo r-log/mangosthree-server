@@ -32,6 +32,8 @@
 
 #include "TestHarness.h"
 #include "scenarios/shaman/ShamanScenarioHelpers.h"
+#include "spells/classes/shaman/enhancement/WindfuryWeapon.h"
+#include "spells/classes/shaman/restoration/EarthShield.h"
 
 using Harness::ShamanScenarios::ScaledEnds;
 using Harness::ShamanScenarios::ScaledEndsOf;
@@ -40,13 +42,6 @@ namespace
 {
     /// The class-independent row of the scaling table at level 85 (gtSpellScaling, the last class row): 443.
     float const kGeneral85 = 443.0f;
-
-    /// Windfury Weapon's bonus damage of one attack, as WindfuryWeapon.cpp reckons it: the bonus attack power over 14 times the swing
-    /// time in seconds, truncated.
-    int32 WindfuryBonus(int32 bonusAttackPower, uint32 swingMs)
-    {
-        return int32(float(bonusAttackPower) / 14.0f * float(swingMs) / 1000.0f);
-    }
 
     /// A percent modifier on an integer, as SpellModMgr applies it: the percent of the value added, truncated.
     int32 PercentOf(int32 value, int32 percent)
@@ -62,29 +57,28 @@ TEST(ShamanEnhancementKits_WindfuryAttackBonusRisesFrom601To841UnderElementalWea
     CHECK_EQ(power.points, 4430);
     CHECK_EQ(power.low, 4430);
     CHECK_EQ(power.high, 4430);
-    // A 1.9 s mace: 4430 over 14 times 1.9 is 601.2, truncated to 601 (the 1641 record's bonus).
-    CHECK_EQ(WindfuryBonus(power.points, 1900), 601);
-    // Elemental Weapons rank 2 (29079, effect 2: +40 on the damage operation of Windfury Attack 25504) raises the whole hit: 601 x 1.40 is
-    // 841.4, which the engine truncates to 841; the client's text reads 6202 attack power (4430 x 1.40) over 14 times 1.9: 841.7.
+    // A 1.9 s mace: the engine's own reckoning of the bonus is 4430 over 14 times 1.9, 601.2 truncated to 601 (the 1641 record's bonus).
+    CHECK_EQ(Shaman::WindfuryBonusDamage(power.points, 1900), 601);
+    // Elemental Weapons rank 2 (29079, effect 2: +40 on the damage operation of Windfury Attack 25504) raises the whole hit: 601 x 1.40
+    // is 841.4, which the engine truncates to 841; the client's text reads 6202 attack power (4430 x 1.40) over 14 times 1.9: 841.7.
     CHECK_EQ(PercentOf(601, 40), 841);
-    CHECK_EQ(WindfuryBonus(6202, 1900), 841);
-    // At the haste of Unleash Wind (a swing of 1188 ms) the same bonus is 375 and 525: the kit takes the haste off him before it swings.
-    CHECK_EQ(WindfuryBonus(power.points, 1188), 375);
-    CHECK_EQ(PercentOf(375, 40), 525);
+    CHECK_EQ(Shaman::WindfuryBonusDamage(6202, 1900), 841);
+    // The proc reads the unhasted swing time (Unit::GetAttackTime divides the haste back out), so Unleash Wind's haste leaves the bonus
+    // at 601; at a hasted 1188 ms it would be 375, which the kit's guard on the weapon's roll would not mistake for the wanted hit.
+    CHECK_EQ(Shaman::WindfuryBonusDamage(power.points, 1188), 375);
     // A hit without the talent is the bonus and the weapon's roll: 601 and at most a roll of about 235 stay under the 841 the kit asks, so
     // the kit refuses to judge when the weapon's highest roll and the bonus reach it.
     CHECK(601 + 235 < 841);
 }
 
-TEST(ShamanEnhancementKits_StormstrikeHitUnderFocusedStrikesIsTwoAndAQuarterTimesOnePointFourFiveOfTheWeaponRoll)
+TEST(ShamanEnhancementKits_StormstrikeHitUnderFocusedStrikesAndEarthShieldUnderImprovedShields)
 {
     // A weapon roll of 274 to 276 (his 2000 added attack power over 14 times the 1.9 s of the mace is 271, the mace's own roll 3 to 5):
-    // Stormstrike's main hit is 225 percent of it, 617 to 621, and Focused Strikes rank 3 (77538: +45 on the damage operation) raises it by
-    // 45 percent of itself: 894 to 900. The kit judges the ratio of the means with and without the talent: 1.45, inside 1.42 to 1.48.
-    int32 const lowRoll = 274;
-    int32 const highRoll = 276;
-    int32 const plainLow = int32(float(lowRoll) * 2.25f);
-    int32 const plainHigh = int32(float(highRoll) * 2.25f);
+    // Stormstrike's main hit is 225 percent of it, 616 to 621, and Focused Strikes rank 3 (77538: +45 on the damage operation) raises it
+    // by 45 percent of itself: 893 to 900. The kit judges the ratio of the means with and without the talent, the blocked part of each
+    // hit added back: 1.45, inside 1.42 to 1.48.
+    int32 const plainLow = int32(274.0f * 2.25f);
+    int32 const plainHigh = int32(276.0f * 2.25f);
     CHECK_EQ(plainLow, 616);
     CHECK_EQ(plainHigh, 621);
     int32 const talentLow = PercentOf(plainLow, 45);
@@ -93,51 +87,51 @@ TEST(ShamanEnhancementKits_StormstrikeHitUnderFocusedStrikesIsTwoAndAQuarterTime
     CHECK_EQ(talentHigh, 900);
     CHECK(float(talentLow) / float(plainHigh) >= 1.42f);
     CHECK(float(talentHigh) / float(plainLow) <= 1.48f);
-    // Earth Shield's heal as the brief's rule reckons it: the scaled base 1416 (the scaling row of 974 at level 85) and
-    // 0.1949 of 3000 Nature healing power (584), both raised by 15 percent: 2300. The engine adds Improved Shields' 15 to the base alone
-    // (51881's second effect, the first effect index of Earth Shield): 1628 and 584, 2212: the 88 between them is the open question the
-    // kit's earthShield key carries.
-    int32 const share = int32(3000.0f * 0.1949f);
+    // A creature's block takes 30 percent off a melee-class hit and the log carries it: 900 is logged as 630 with 270 blocked, and the sum
+    // is the hit again.
+    CHECK_EQ(900 - int32(900.0f * 30 / 100), 630);
+    CHECK_EQ(630 + int32(900.0f * 30 / 100), 900);
+    // Earth Shield's heal, as the engine fixes it at the cast: Improved Shields rank 3 (51881, second effect: operation 3, the points of
+    // 974's effect 0) raises the scaled base 1416 by 15 percent to 1628, and the 0.1949 share of 3000 Nature healing power (584) is added
+    // to it, not raised: 2212. The same talent's first effect (operation 0) multiplies the whole damage of Lightning Shield's orb.
+    int32 const share = Shaman::EarthShieldShare(3000, Shaman::EarthShieldCoefficient());
     CHECK_EQ(share, 584);
-    CHECK_EQ(int32(float(1416 + share) * 1.15f), 2300);
+    CHECK_EQ(PercentOf(1416, 15), 1628);
     CHECK_EQ(PercentOf(1416, 15) + share, 2212);
-    CHECK_EQ(int32(float(1416 + share) * 1.15f) - (PercentOf(1416, 15) + share), 88);
 }
 
 TEST(ShamanEnhancementKits_SwingTimesSpeedsCostsAndPercentsOfTheTalents)
 {
-    // Unleash Wind's haste: 40 and Elemental Weapons' 50 percent of it is 60; a 1900 ms swing under it is 1900 / 1.60 = 1187.5, which the
-    // engine's unsigned truncation reads as 1187 (the kit accepts 1186 to 1190); under the plain 40 it is 1357 (the 1650 record).
+    // Unleash Wind's haste: 40 and Elemental Weapons' 50 percent of it is 60; the hasted swing lives in the base attack time field alone:
+    // 1900 x (100 / 160) is 1187.5, which the kit's rounding reads as 1188 (1650 reads the field too: 1357 at the plain 40).
     CHECK_EQ(PercentOf(40, 50), 60);
-    CHECK_EQ(int32(1900.0f / 1.60f), 1187);
-    CHECK_EQ(int32(1900.0f / 1.40f), 1357);
-    // Ancestral Swiftness rank 2 takes the 2000 ms off Ghost Wolf's cast and adds 15 to his run speed: 7.0 x 1.15 is 8.05; in the form the
-    // 30 of Ghost Wolf and the 15 do not add (the maximum rule): 7.0 x 1.30 is 9.1.
-    CHECK_EQ(2000 - 2000, 0);
+    CHECK_EQ(int32(1900.0f * 100.0f / 160.0f + 0.5f), 1188);
+    CHECK_EQ(int32(1900.0f * 100.0f / 140.0f + 0.5f), 1357);
+    // Ancestral Swiftness rank 2 adds 15 to his run speed: 7.0 x 1.15 is 8.05; in the form the 30 of Ghost Wolf and the 15 do not add
+    // (the maximum rule): 7.0 x 1.30 is 9.1.
     CHECK_EQ(int32(7.0f * 1.15f * 1000.0f + 0.5f), 8050);
     CHECK_EQ(int32(7.0f * 1.30f * 1000.0f + 0.5f), 9100);
-    // Totemic Reach rank 2: +30 percent on the radius of Strength of Earth: 40 becomes 52, so a friend 50 yards away is reached and one 55
-    // yards away is not.
+    // Totemic Reach rank 2: +30 percent on the radius of Strength of Earth: 40 becomes 52. The totem stands about 3.4 yards from him on
+    // the side away from the friends, so a friend 46 yards from him is 42.7 to 49.4 yards from it (inside 52, beyond the untalented 40)
+    // and one 58 yards from him at least 54.6 (beyond 52).
     CHECK_EQ(PercentOf(40, 30), 52);
-    CHECK(50 < 52 && 55 > 52);
-    // Costs: Stormstrike is 8 percent of the base mana, outside Mental Quickness's mask; Earth Shock's 18 percent is inside it (-75), so a
-    // base mana of 20000 costs 1600 and 3600 / 4 = 900. Shamanistic Rage takes 100 percent off Primal Strike's 8 percent.
+    CHECK(46.0f - 3.35f > 40.0f && 46.0f + 3.35f < 52.0f && 58.0f - 3.35f > 52.0f);
+    // Costs: Stormstrike is 8 percent of the base mana, outside Mental Quickness's mask; Earth Shock's 18 percent is inside it (-75), so
+    // a base mana of 20000 costs 1600 and 3600 / 4 = 900. Shamanistic Rage takes 100 percent off Primal Strike's 8 percent.
     int32 const baseMana = 20000;
     CHECK_EQ(8 * baseMana / 100, 1600);
     CHECK_EQ(18 * baseMana / 100 * 25 / 100, 900);
     CHECK_EQ(PercentOf(8 * baseMana / 100, -100), 0);
-    // Shamanistic Rage's -30 on the damage taken: 1000 of any school is 700. Frozen Power's +10 on Frostbrand's third effect is 10 percent
-    // more of the caster's damage: 1000 is 1100.
+    // Shamanistic Rage's -30 on the damage taken: 1000 of any school is 700. Frozen Power's +10 on Frostbrand's third effect is 10
+    // percent more of the caster's damage: 1000 is 1100.
     CHECK_EQ(PercentOf(1000, -30), 700);
     CHECK_EQ(PercentOf(1000, 10), 1100);
     // The mastery: 2.5 a point at 8 points is 20 percent, and the kit raises the ends of the band it read before the passive by it as an
-    // integer product (a band of 4302 to 4414 becomes 5162 to 5296).
+    // integer product (a band of 4302 to 4414 becomes 5162 to 5296); a spell crit adds half.
     CHECK_EQ(int32(2.5f * 8.0f), 20);
     CHECK_EQ(4302 * 120 / 100, 5162);
     CHECK_EQ(4414 * 120 / 100, 5296);
-    // Toughness rank 3: +10 percent Stamina; Earthbind's 5000 ms with -30 on its mechanic is 3500.
+    CHECK_EQ(5162 + 5162 / 2, 7743);
+    // Toughness rank 3: Earthbind's 5000 ms with -30 on its mechanic is 3500.
     CHECK_EQ(int32(int64(5000) * (100 - 30) / 100), 3500);
-    // Flurry's three charges, one gone with a swing; Maelstrom Weapon's five stacks of -20 on the casting time and cost are -100.
-    CHECK_EQ(3 - 1, 2);
-    CHECK_EQ(5 * -20, -100);
 }

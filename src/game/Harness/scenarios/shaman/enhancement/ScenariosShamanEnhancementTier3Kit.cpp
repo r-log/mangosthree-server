@@ -96,6 +96,10 @@ namespace Harness
                 { 63685, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 26 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 7 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 59566: 26 fields, fnv 031f89cb
                 { 59566, { { "eff0.present", 1 }, { "eff0.Effect", 108 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 11 }, { "eff0.EffectMiscValue_0", 11 }, { "eff0.EffectRadiusIndex_0", 13 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 30 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 13843: 49 fields, fnv c66a1548
+                { 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 86478: 26 fields, fnv d7de8265
+                { 86478, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 318 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             };
             return prints;
         }
@@ -142,7 +146,8 @@ namespace Harness
          *    Lightning Bolt and of Primal Strike 700 (a Blow of the harness never reads aura 87), and the cast is made again with Hammer of
          *    Justice on him and is not refused (the spell is usable while stunned). The brief's Lightning Shield has no cost in the client's
          *    data (324 holds none: Shamanistic Rage's cost mask, the third mask word 0x10205a4, names Primal Strike, Lava Lash and Unleash
-         *    Elements), so Primal Strike stands for it;
+         *    Elements), so Primal Strike stands for it. Primal Wisdom (51522, a stage holder) is taken off him around the Primal Strike casts
+         *    whose cost is read as the fall of his mana in the act: a strike's hit gives 5 percent of his base mana back inside the same act;
          *  unleashedRage: his expertise field rises by 8 when rank 2 (30808: +8 expertise) is put on him, and the friend holds its raid
          *    auras at 20 percent of attack power and 10 percent of ranged attack power;
          *  maelstrom: swings of his reach five stacks of Maelstrom Weapon (53817) in at most sixty, its holder lasts 30 000 ms, a Lightning
@@ -162,6 +167,8 @@ namespace Harness
                 return { kLightningBolt, kEarthShock, kFrostbrandWeapon, kLightningShield, kShamanisticRage, kHealingSurge, kSearingTotemSpell,
                          kPrimalStrike, kFeralSpirit };
             }
+
+            std::vector<uint32> SpellsLearnedLater() const override { return { kMasteryPassive }; }
 
             bool TakesDamage() const override { return true; }
             bool Heals() const override { return true; }
@@ -339,6 +346,7 @@ namespace Harness
             static constexpr uint32 kHealingSurge = 8004;
             static constexpr uint32 kSearingTotemSpell = 3599;
             static constexpr uint32 kSearingBolt = 3606;
+            static constexpr uint32 kPrimalWisdomPassive = 51522;
             static constexpr uint32 kMasteryPassive = 86478;
             static constexpr uint32 kEnhancedElements = 77223;
             static constexpr float kFriendYards = 5.0f;
@@ -487,9 +495,15 @@ namespace Harness
                 ClearStrikeCooldowns(p);
                 reads["costEngine"] = CostEngineOf(p, kPrimalStrike);
                 reads["costRule"] = CostRuleOf(p, kPrimalStrike);
+                // Primal Wisdom (51522) is off him for the cast: a strike's hit gives 5 percent of his base mana back (63375, 40 percent a hit)
+                // inside the same act and would shrink the fall of mana the cost is read from; it is put back after, as the stage holds it.
+                reads["wisdom"] = Holds(&p, kPrimalWisdomPassive);
+                p.RemoveAurasDueToSpell(kPrimalWisdomPassive);
                 int64 const before = int64(p.GetPower(POWER_MANA));
                 reads["cast"] = int64(CastAsHandler(&p, kPrimalStrike, &camel, uint8(k + 1)));
                 reads["spent"] = before - int64(p.GetPower(POWER_MANA));
+                PutAura(&p, kPrimalWisdomPassive, &p);
+                m_rec.Note(std::string("Primal Wisdom (") + (reads["wisdom"] ? "held" : "not held") + ") taken off him for the cast and put back: " + (Holds(&p, kPrimalWisdomPassive) ? "held" : "not held"));
                 m_rec.Note("Primal Strike cast: cast " + std::to_string(reads["cast"]) + ", the cost " + std::to_string(reads["costEngine"]) + " by the engine, " + std::to_string(reads["costRule"]) +
                            " by the client's rule, the mana it took " + std::to_string(reads["spent"]));
             }
@@ -697,8 +711,8 @@ namespace Harness
                     }
                     ++landed;
                     int64 const amount = int64(bolts[i].damage) + int64(bolts[i].absorbed) + int64(bolts[i].resisted);
-                    int64 const factor = bolts[i].crit ? 2 : 1;
-                    searBand = searBand && WithinBand(amount, slo * factor, shi * factor);
+                    // a spell crit adds half the damage
+                    searBand = bolts[i].crit ? searBand && WithinBand(amount, slo + slo / 2, shi + shi / 2) : searBand && WithinBand(amount, slo, shi);
                     amounts += std::string(amounts.empty() ? "" : "+") + std::to_string(amount) + (bolts[i].crit ? "c" : "");
                 }
                 detail += std::string(detail.empty() ? "" : "; ") + "mastery: " + std::to_string(Kept(st, kMasteryBolt, "mastery")) + " thousandths of a point with the passive (wanted 8000), Enhanced Elements " +
