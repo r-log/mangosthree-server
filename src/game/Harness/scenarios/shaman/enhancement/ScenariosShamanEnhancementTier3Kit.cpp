@@ -104,17 +104,6 @@ namespace Harness
             return prints;
         }
 
-        /// The value `base` of the spell-mod operation `op` for `spell` as he holds it.
-        int64 ModOf(Player& p, uint32 spell, SpellModOp op, float base)
-        {
-            float value = base;
-            if (SpellModMgr* mods = p.GetSpellMods())
-            {
-                mods->ApplySpellMod(spell, op, value);
-            }
-            return int64(std::lround(value));
-        }
-
         /// What the engine's taken-damage path makes of 1000 of `spell`'s damage on `victim`, `caster` striking.
         int64 TakenProbe(Unit& victim, Unit& caster, uint32 spell)
         {
@@ -299,6 +288,8 @@ namespace Harness
                         break;
                     case kMaelRead:
                         reads["held"] = Holds(p, kMaelstromBuff);
+                        PutAura(p, kMaelstromRankThree, p);
+                        m_rec.Note(std::string("Maelstrom Weapon rank 3 put back on him: ") + (Holds(p, kMaelstromRankThree) ? "held" : "not held"));
                         reads["healed"] = int64(HealsOn(kMaelHeal, kHealingSurge, Friend() ? Friend()->GetObjectGuid() : ObjectGuid()).size());
                         m_rec.Note("Maelstrom Weapon's buff " + std::string(reads["held"] ? "still held" : "gone") + " after the Healing Surge, which healed " + std::to_string(reads["healed"]) + " time(s)");
                         break;
@@ -548,6 +539,10 @@ namespace Harness
             /// A Lightning Bolt at the Camel under the five stacks: its casting time and cost, then the cast, the mana in the act.
             void MaelBoltAct(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
+                // Maelstrom Weapon (51530) is off him from here to the read after the Healing Surge: his auto-attack swings in the waits and a swing's
+                // proc would put a fresh stack on before the reads of "the buff is gone". It is put back in the read step.
+                p.RemoveAurasDueToSpell(kMaelstromRankThree);
+                m_rec.Note(std::string("Maelstrom Weapon rank 3 taken off him until the read after the Healing Surge: ") + (Holds(&p, kMaelstromRankThree) ? "still held" : "off"));
                 PutPrecision(p);
                 p.RemoveSpellCooldown(kLightningBolt, true);
                 reads["time"] = CastTimeOf(p, kLightningBolt);

@@ -857,11 +857,8 @@ namespace Harness
                 reads["cast"] = int64(CastAsHandler(&p, kStormstrike, &camel, uint8(k + 1)));
                 MeleeCrit(p, false);
                 m_rec.Note("his melee crit made certain, Stormstrike cast: cast " + std::to_string(reads["cast"]) + ", his crit then taken off him again");
-            }
-
-            /// Flurry's charges after the crit, then his swings at the Camel until one is gone (a swing may miss: up to eight).
-            void FlurryRead(Player& p, Creature& camel, std::map<std::string, int64>& reads)
-            {
+                // No time passes inside an act, so his own auto-attack cannot take a charge between the cast and these reads: the charges and the
+                // haste are read at once and his swings are made by call, until one charge is gone (a swing may miss: up to eight).
                 reads["charges"] = ChargesOf(&p, kFlurryAura);
                 reads["haste"] = AmountOf(&p, kFlurryAura, EFFECT_INDEX_0);
                 uint32 swings = 0;
@@ -875,6 +872,13 @@ namespace Harness
                 reads["after"] = ChargesOf(&p, kFlurryAura);
                 m_rec.Note("Flurry " + std::to_string(reads["charges"]) + " charge(s) with " + std::to_string(reads["haste"]) + " haste after the crit; " + U(swings) + " swing(s) of his later " +
                            std::to_string(reads["after"]) + " charge(s)");
+            }
+
+            /// The step after the crit judges nothing of Flurry: its charges and its swings were read in the cast's own act (his auto-attack swings
+            /// in the wait between and takes charges). What is left of it is noted.
+            void FlurryRead(Player& p, Creature& /*camel*/, std::map<std::string, int64>& reads)
+            {
+                reads["laterCharges"] = ChargesOf(&p, kFlurryAura);
             }
 
             /// Ghost Wolf's casting time and his run speed out of the form, then the cast at himself.
@@ -1199,11 +1203,11 @@ namespace Harness
                         crits += logs[i].crit ? 1 : 0;
                     }
                 }
-                int64 const charges = Kept(st, kFlurryRead, "charges");
-                int64 const after = Kept(st, kFlurryRead, "after");
+                int64 const charges = Kept(st, kFlurryCast, "charges");
+                int64 const after = Kept(st, kFlurryCast, "after");
                 detail += std::string(detail.empty() ? "" : "; ") + "flurry: " + U(crits) + " crit hit(s) of the Stormstrike, 16278 at " + std::to_string(charges) + " charge(s) with " +
-                          std::to_string(Kept(st, kFlurryRead, "haste")) + " haste, " + std::to_string(Kept(st, kFlurryRead, "swings")) + " swing(s) later " + std::to_string(after) + " (wanted 3, 30, 2)";
-                return crits >= 1 && charges == 3 && Kept(st, kFlurryRead, "haste") == 30 && after == 2;
+                          std::to_string(Kept(st, kFlurryCast, "haste")) + " haste, " + std::to_string(Kept(st, kFlurryCast, "swings")) + " swing(s) later " + std::to_string(after) + " (wanted 3, 30, 2)";
+                return crits >= 1 && charges == 3 && Kept(st, kFlurryCast, "haste") == 30 && after == 2;
             }
 
             bool SwiftnessKey(St const& st, std::string& detail) const
