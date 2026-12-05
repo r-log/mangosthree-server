@@ -25,14 +25,16 @@
 
 #include "scenarios/shaman/ShamanScenarioHelpers.h"
 
+#include <cstdlib>
 #include <map>
 #include <string>
 #include <vector>
 
 /**
  * @file ScenariosShamanItemSpells.cpp
- * @brief The set spells of old shaman armor: Lightning Shield's (28820) and Totemic Mastery's (38443) ticks (1663) and the
- * Stormstrike set bonus's buff (1702).
+ * @brief The set and item spells of old shaman gear: Lightning Shield's (28820) and Totemic Mastery's (38443) ticks (1663), the
+ * Stormstrike set bonus's buff (1702), the proc rows of The Ten Storms, The Earthfury and The Earthshatterer on Healing Surge
+ * (1739) and of the Tier 6 trinket and the T8, T9 Elemental and T10 Restoration bonuses (1740).
  */
 
 namespace Harness
@@ -336,11 +338,509 @@ namespace Harness
             static constexpr uint32 kStepMs = 2400;
             static constexpr uint32 kSteps = 2;
         };
+
+        /// The fingerprints of what the heal scenario (1739) reaches, as prints.py writes them from the client data: Healing
+        /// Surge (8004), the set spells of The Ten Storms (23551, 23552 with its hit 27635), The Earthfury (23572 with the
+        /// energize 23571) and The Earthshatterer (28823 with its four buffs 28824 to 28827), and the two triggers the 4.3.4 data
+        /// lacks (18350, 26545).
+        std::vector<SpellPrint> const& SetBonusHealsPrints()
+        {
+            static std::vector<SpellPrint> const prints =
+            {
+                // 8004: 26 fields, fnv a93c29ef
+                { 8004, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 161 }, { "eff0.EffectBonusCoefficient", 1056394183 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 25 }, { "eff0.EffectRealPointsPerLevel", 1071225242 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 23551: 26 fields, fnv b4bc121b
+                { 23551, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 192 }, { "eff0.EffectTriggerSpell", 18350 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 18350: 23551's and 23572's trigger, absent from the 4.3.4 data
+                { 18350, { { "absent", 1 } } },
+                // 23552: 26 fields, fnv f73a1eac
+                { 23552, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 26545 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 26545: 23552's trigger, absent from the 4.3.4 data
+                { 26545, { { "absent", 1 } } },
+                // 27635: 26 fields, fnv dbd3185b
+                { 27635, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectBonusCoefficient", 1049146425 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 23572: 26 fields, fnv 94fcb7f7
+                { 23572, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 128 }, { "eff0.EffectTriggerSpell", 18350 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 23571: 26 fields, fnv 183b2e3e
+                { 23571, { { "eff0.present", 1 }, { "eff0.Effect", 30 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 28823: 26 fields, fnv 29e07b28
+                { 28823, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 4096 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 28824: 26 fields, fnv 86e9f468
+                { 28824, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectAura", 85 }, { "eff0.EffectBasePoints", 35 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 28825: 49 fields, fnv 93aba2cc
+                { 28825, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectAura", 13 }, { "eff0.EffectBasePoints", 80 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 126 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 135 }, { "eff1.EffectBasePoints", 80 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 126 }, { "eff1.ImplicitTarget_0", 21 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 28826: 49 fields, fnv 002085e2
+                { 28826, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectAura", 99 }, { "eff0.EffectBasePoints", 140 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 124 }, { "eff1.EffectBasePoints", 140 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 21 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 28827: 26 fields, fnv 1347280f
+                { 28827, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectAura", 22 }, { "eff0.EffectBasePoints", 700 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+            };
+            return prints;
+        }
+
+        /**
+         * S1739 `shaman-set-bonuses-heals`: a level 85 dwarf shaman at 3000 spell power (the crit aura at -100) who knows Healing
+         * Surge (8004), a friend (a level 85 mage in his group, 4 yards to his side) and a Camel 3 yards ahead. Each of the first
+         * 70 steps (0.5 s) takes the friend's two answers of the step before off him (the free shield 23552 and the buff 28825),
+         * sets his health to half, and casts Healing Surge at him, triggered; the read of that step finds what the heal's procs
+         * left. The first step puts the three set bonuses on the shaman (The Ten Storms' 23551, The Earthfury's 23572, The
+         * Earthshatterer's 28823, with him as their caster). The 71st puts the free shield (23552) on him and takes the other three
+         * off him; the 72nd is the Camel's swing at him. Steps:
+         *  1-70. a Healing Surge at the friend, half-health first;
+         *  71. 23552 on him with its three charges;
+         *  72. the Camel's swing.
+         *
+         * `setHeals`: `shield=<heals after which the friend held 23552>/70,surge=<heals after which 23571 energized him>/70:<the
+         * amount of the energize>,power=<heals after which the friend held 28825>/70,free=<27635 hits on the Camel>/<their
+         * damage>,charges=<the charges 23552 holds after the swing>`. The client's rules: 23551 (25 percent) gives the healed
+         * unit the free shield (23552); 23572 (25 percent) energizes him by 35 percent of the heal's base cost, the heal's
+         * percent (Healing Surge 27) of his base mana; 28823 (10 percent) gives a mage the damage and healing buff (28825); the
+         * free shield's hit on the one who strikes him is 27635 for 50 and drops one of its three charges. OK at
+         * `shield>=1,surge>=1 with the amount the rule gives,power>=1,free=1/50,charges=2`. The master reads the flat cost field
+         * of the heal, which is 0 for every 4.3.4 heal: BUG at `surge=<n>/70:0`. A swing can miss under the seeded RNG: then
+         * the line reads BUG at `free=0/0,charges=3`, which proves nothing about the rows.
+         */
+        class ShamanSetBonusesHeals : public ShamanProofScenario
+        {
+        public:
+            ShamanSetBonusesHeals() : ShamanProofScenario("shaman-set-bonuses-heals", 1739, "setHeals") {}
+
+        protected:
+            float TargetDistance() const override { return 3.0f; }
+            std::vector<uint32> Spells() const override { return { kHealingSurge }; }
+            bool Heals() const override { return true; }
+
+            void AfterStage(Player& p) override
+            {
+                ShamanProofScenario::AfterStage(p);
+                bool const here = StageFriend(p, kFriendYards);
+                m_rec.Note(std::string("the friend ") + (here ? "spawned" : "not spawned") + ", in his group");
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps;
+                for (uint32 k = 0; k < kCasts + 1; ++k)
+                {
+                    steps.push_back(Wait(kBeatMs));
+                }
+                steps.push_back(Swing());
+                return steps;
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = PrintsFor({});
+                prints.insert(prints.end(), SetBonusHealsPrints().begin(), SetBonusHealsPrints().end());
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    if (k < kCasts)
+                    {
+                        std::string const amounts = EnergizeAmounts(k, kManaSurgeEnergize);
+                        reads["shield"] = Holds(Friend(), kFreeShield);
+                        reads["power"] = Holds(Friend(), kPowerBuff);
+                        reads["surge"] = amounts.empty() ? 0 : 1;
+                        reads["amount"] = amounts.empty() ? -1 : int64(std::atoll(amounts.c_str()));
+                    }
+                    else if (k == kSwingStep)
+                    {
+                        LeaveTheGroup(p);
+                    }
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k < kCasts)
+                {
+                    Player* friendPlayer = Friend();
+                    reads["friend"] = friendPlayer ? 1 : 0;
+                    if (!friendPlayer)
+                    {
+                        return;
+                    }
+                    if (k == 0)
+                    {
+                        PutAura(p, kTenStormsSet, p);
+                        PutAura(p, kEarthfurySet, p);
+                        PutAura(p, kEarthshattererSet, p);
+                        reads["put"] = Holds(p, kTenStormsSet) && Holds(p, kEarthfurySet) && Holds(p, kEarthshattererSet) ? 1 : 0;
+                        // 35 percent of the heal's percent of his base mana, as the client's text gives it
+                        SpellEntry const* heal = sSpellStore.LookupEntry(kHealingSurge);
+                        reads["percent"] = heal ? int64(heal->GetManaCostPercentage()) : 0;
+                        reads["expect"] = int64(uint64(p->GetCreateMana()) * uint64(reads["percent"]) * 35 / 10000);
+                        m_rec.Note("23551, 23572 and 28823 put on him with him as their caster: " + std::string(reads["put"] ? "held" : "not held"));
+                    }
+                    friendPlayer->RemoveAurasDueToSpell(kFreeShield);
+                    friendPlayer->RemoveAurasDueToSpell(kPowerBuff);
+                    HalveFriend();
+                    p->CastSpell(friendPlayer, kHealingSurge, true);
+                    return;
+                }
+                if (k == kPutStep)
+                {
+                    p->RemoveAurasDueToSpell(kTenStormsSet);
+                    p->RemoveAurasDueToSpell(kEarthfurySet);
+                    p->RemoveAurasDueToSpell(kEarthshattererSet);
+                    PutAura(p, kFreeShield, p);
+                    reads["charges"] = ChargesOf(p);
+                    m_rec.Note("the three set bonuses off him, 23552 put on him: " + std::to_string(reads["charges"]) + " charges");
+                    return;
+                }
+                reads["charges"] = ChargesOf(p);
+                reads["landed"] = p->GetHealth() < p->GetMaxHealth() ? 1 : 0;
+                m_rec.Note(std::string("the Camel's swing ") + (reads["landed"] ? "landed" : "did not land") + "; 23552 holds " +
+                           std::to_string(reads["charges"]) + " charges");
+                p->RemoveAurasDueToSpell(kFreeShield);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                uint32 shield = 0, surge = 0, power = 0;
+                bool sameAmount = true;
+                int64 amount = -1;
+                for (uint32 k = 0; k < kCasts; ++k)
+                {
+                    shield += Kept(st, k, "shield") == 1 ? 1 : 0;
+                    power += Kept(st, k, "power") == 1 ? 1 : 0;
+                    if (Kept(st, k, "surge") == 1)
+                    {
+                        ++surge;
+                        int64 const seen = Kept(st, k, "amount");
+                        sameAmount = sameAmount && (amount < 0 || seen == amount);
+                        amount = seen;
+                    }
+                }
+                std::vector<HitLog> const hits = HitLogsOf(kSwingStep, kFreeShieldHit);
+                int64 const expect = Kept(st, 0, "expect");
+                bool const staged = Kept(st, 0, "put") == 1 && Kept(st, 0, "friend") == 1 && Kept(st, kPutStep, "charges") == kShieldCharges &&
+                                    expect > 0;
+                bool const surgeOk = surge >= 1 && sameAmount && amount > 0 && InBand(uint32(amount), uint32(expect), uint32(expect));
+                bool const freeOk = hits.size() == 1 && hits[0].damage == kFreeShieldDamage && Kept(st, kSwingStep, "charges") == kShieldCharges - 1;
+                bool const ok = staged && shield >= 1 && surgeOk && power >= 1 && freeOk;
+                std::string const line = "shield=" + U(shield) + "/" + U(kCasts) + ",surge=" + U(surge) + "/" + U(kCasts) + ":" +
+                                         std::to_string(amount < 0 ? 0 : amount) + ",power=" + U(power) + "/" + U(kCasts) + ",free=" +
+                                         U(uint32(hits.size())) + "/" + (hits.empty() ? std::string("0") : U(hits[0].damage)) + ",charges=" +
+                                         std::to_string(Kept(st, kSwingStep, "charges"));
+                std::string const detail =
+                    "a Healing Surge (8004) of a shaman who holds The Ten Storms' bonus (23551) gives the healed unit the free Lightning Shield (23552), "
+                    "one of a holder of The Earthfury's (23572) energizes him by 35 percent of the heal's base cost (here " + std::to_string(expect) +
+                    ", 35 percent of " + std::to_string(Kept(st, 0, "percent")) + " percent of his base mana), one of a holder of The Earthshatterer's (28823) "
+                    "gives a mage 28825, and the free shield hits the one who strikes its holder for " + U(uint32(kFreeShieldDamage)) +
+                    " (27635) and drops a charge; the staging held: " + (staged ? "yes" : "no");
+                return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kHealingSurge = 8004;
+            static constexpr uint32 kTenStormsSet = 23551;
+            static constexpr uint32 kFreeShield = 23552;
+            static constexpr uint32 kFreeShieldHit = 27635;
+            static constexpr uint32 kEarthfurySet = 23572;
+            static constexpr uint32 kManaSurgeEnergize = 23571;
+            static constexpr uint32 kEarthshattererSet = 28823;
+            static constexpr uint32 kPowerBuff = 28825;                ///< the buff of a mage or a warlock
+            static constexpr uint32 kFreeShieldDamage = 50;
+            static constexpr int64 kShieldCharges = 3;
+            static constexpr uint32 kCasts = 70;
+            static constexpr uint32 kPutStep = kCasts;
+            static constexpr uint32 kSwingStep = kCasts + 1;
+            static constexpr uint32 kSteps = kCasts + 2;
+            static constexpr uint32 kBeatMs = 500;
+            static constexpr float kFriendYards = 4.0f;
+
+            /// The charges of the holder of the free shield he holds; 0 for no holder.
+            static int64 ChargesOf(Player* p)
+            {
+                SpellAuraHolder* holder = p->GetSpellAuraHolder(kFreeShield);
+                return holder ? int64(holder->GetAuraCharges()) : 0;
+            }
+        };
+
+        /// The fingerprints of what the nuke scenario (1740) reaches, as prints.py writes them from the client data: Lightning
+        /// Bolt (403), Lava Burst (51505), Flame Shock (8050), Chain Heal (1064), what the Elemental stage puts on him (Precision
+        /// 13843 and the tree's primary spells 60188 and 62099), the Tier 6 trinket (40463 with 40465 and 40466) and the T8 and
+        /// T9 Elemental and T10 Restoration bonuses (64928, 67228, 70808) with what they cast (64930, 71824, 70809).
+        std::vector<SpellPrint> const& SetBonusNukesPrints()
+        {
+            static std::vector<SpellPrint> const prints =
+            {
+                // 403: 26 fields, fnv f4bb39fb
+                { 403, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 12 }, { "eff0.EffectBonusCoefficient", 1060554932 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 3 }, { "eff0.EffectRealPointsPerLevel", 1053609165 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 51505: 26 fields, fnv a7771e5a
+                { 51505, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1011 }, { "eff0.EffectBonusCoefficient", 1059112092 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 279 }, { "eff0.EffectRealPointsPerLevel", 1084647014 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 8050: 49 fields, fnv 82ea7a2a
+                { 8050, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 21 }, { "eff0.EffectBonusCoefficient", 1046160081 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRealPointsPerLevel", 1061997773 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 3 }, { "eff1.EffectAuraPeriod", 3000 }, { "eff1.EffectBasePoints", 7 }, { "eff1.EffectBonusCoefficient", 1036831949 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 1064: 26 fields, fnv 49ad2047
+                { 1064, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 319 }, { "eff0.EffectBonusCoefficient", 1051931443 }, { "eff0.EffectChainAmplitude", 1060320051 }, { "eff0.EffectChainTargets", 4 }, { "eff0.EffectDieSides", 49 }, { "eff0.EffectRealPointsPerLevel", 1075838976 }, { "eff0.ImplicitTarget_0", 45 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 13843: 49 fields, fnv c66a1548
+                { 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 60188: 49 fields, fnv 480072b3
+                { 60188, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 100 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 15 }, { "eff0.EffectSpellClassMask.Flags", 1178679974560771 }, { "eff0.EffectSpellClassMask.Flags2", 2654208 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", -3000 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 11 }, { "eff1.EffectSpellClassMask.Flags", 2 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 62099: 72 fields, fnv 6ebbb652
+                { 62099, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 36 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 24 }, { "eff0.EffectSpellClassMask.Flags", 17592186044419 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", 27 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 24 }, { "eff1.EffectSpellClassMask.Flags2", 32768 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 107 }, { "eff2.EffectBasePoints", -500 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 10 }, { "eff2.EffectSpellClassMask.Flags", 17592186044419 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+                // 40463: 26 fields, fnv 6533e3c7
+                { 40463, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 64 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 40465: 26 fields, fnv acf8b7b2
+                { 40465, { { "eff0.present", 1 }, { "eff0.Effect", 30 }, { "eff0.EffectBasePoints", 170 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 40466: 26 fields, fnv 023f1495
+                { 40466, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 99 }, { "eff0.EffectBasePoints", 275 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 64928: 26 fields, fnv c62becfa
+                { 64928, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 22 }, { "eff0.EffectSpellClassMask.Flags", 268435456 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 64930: 26 fields, fnv ec5a2be1
+                { 64930, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 2000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 67228: 26 fields, fnv 7d89e9a2
+                { 67228, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 17592186044416 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 71824: 26 fields, fnv ec5a2be1
+                { 71824, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 2000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 70808: 26 fields, fnv 54f2d9cc
+                { 70808, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 25 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 70809: 26 fields, fnv 56a7aaf5
+                { 70809, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 8 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+            };
+            return prints;
+        }
+
+        /**
+         * S1740 `shaman-set-bonuses-nukes`: the Elemental stage (a level 85 dwarf shaman at 3000 spell power with one point in the
+         * Elemental tree and Precision, his crit at -100 unless a step sets it to certain, no mastery rating staged), a friend (a
+         * level 85 mage in his group, 4 yards to his side, at half health) and a Camel ten yards ahead. Every act is his
+         * triggered cast, the Camel's health set to its maximum first. Steps:
+         *  1-50 (0.6 s). 40463 on him (the first step), a Lightning Bolt at the Camel, no crit each;
+         *  51-53 (2.2 s). 40463 off him, 64928 on him, a Lightning Bolt that crits; its two ticks of 64930 are read in these three;
+         *  54-58. 64928 off him, 67228 on him, Flame Shock (8050, put on the Camel by call) and a Lava Burst; the three ticks of
+         *         71824 are read in these five;
+         *  59-63. 67228 off him, the two of them out of the group, the friend at half health, 70808 on him, a Chain Heal at the
+         *         friend that crits; the three ticks of 70809 are read in these five;
+         *  64. the read.
+         * The Stormstrike branch of 40463 is unit-tested (the stage has no Stormstrike).
+         *
+         * `setNukes`: `energy=<heals of 40465 on him>/50,electrified=<ticks of 64930 at the rule>/2:<ok|off>,burn=<ticks of
+         * 71824 at the rule>/3:<ok|off>,chained=<ticks of 70809 at the rule>/3:<ok|off>`. The rules: 40463 gives 170 mana (40465)
+         * on 15 percent of his Lightning Bolts; 64928 casts 64930 for 8 percent of a crit's damage over its two ticks; 67228
+         * casts 71824 for 10 percent of a Lava Burst's damage over its three; 70808 casts 70809 on the healed unit for 25
+         * percent of a crit Chain Heal over its three, each tick `int32(percent * amount / 100) / ticks`. OK on both trees (moved
+         * unchanged).
+         */
+        class ShamanSetBonusesNukes : public ElementalProofScenario
+        {
+        public:
+            ShamanSetBonusesNukes() : ElementalProofScenario("shaman-set-bonuses-nukes", 1740, "setNukes") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kLightningBolt, kLavaBurstSpell, kFlameShock, kChainHeal }; }
+            bool Heals() const override { return true; }
+
+            void AfterStage(Player& p) override
+            {
+                ElementalProofScenario::AfterStage(p);
+                bool const here = StageFriend(p, kFriendYards);
+                m_rec.Note(std::string("the friend ") + (here ? "spawned" : "not spawned") + ", in his group");
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    steps.push_back(Wait(k < kBolts ? kBeatMs : kPhaseMs));
+                }
+                return steps;
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = PrintsFor({});
+                prints.insert(prints.end(), SetBonusNukesPrints().begin(), SetBonusNukesPrints().end());
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    if (k == kSteps - 1)
+                    {
+                        p->RemoveAurasDueToSpell(kChainedBonus);
+                        LeaveTheGroup(p);
+                    }
+                    return;
+                }
+                reads["ran"] = 1;
+                if (k == kSteps - 1)
+                {
+                    return;
+                }
+                if (!camel)
+                {
+                    reads["camel"] = 0;
+                    return;
+                }
+                reads["camel"] = 1;
+                camel->SetHealth(camel->GetMaxHealth());
+                HalfMana(*p);
+                if (k < kBolts)
+                {
+                    if (k == 0)
+                    {
+                        PutPrecision(*p);
+                        PutAura(p, kTrinket, p);
+                        SetCrit(*p, false);
+                        reads["put"] = Holds(p, kTrinket);
+                        m_rec.Note("40463 put on him with him as its caster: " + std::string(reads["put"] ? "held" : "not held") + "; no crit");
+                    }
+                    p->CastSpell(camel, kLightningBolt, true);
+                    return;
+                }
+                if (k == kElectrifiedStep)
+                {
+                    p->RemoveAurasDueToSpell(kTrinket);
+                    PutAura(p, kElectrifiedBonus, p);
+                    SetCrit(*p, true);
+                    reads["percent"] = AmountOf(p, kElectrifiedBonus, EFFECT_INDEX_0);
+                    m_rec.Note("64928 put on him, his crit certain: its percent " + std::to_string(reads["percent"]));
+                    p->CastSpell(camel, kLightningBolt, true);
+                }
+                else if (k == kBurnStep)
+                {
+                    p->RemoveAurasDueToSpell(kElectrifiedBonus);
+                    PutAura(p, kBurnBonus, p);
+                    reads["percent"] = AmountOf(p, kBurnBonus, EFFECT_INDEX_0);
+                    PutAura(camel, kFlameShock, p);
+                    p->RemoveSpellCooldown(kLavaBurstSpell, true);
+                    m_rec.Note("67228 put on him: its percent " + std::to_string(reads["percent"]) + "; Flame Shock put on the Camel, Lava Burst cast");
+                    p->CastSpell(camel, kLavaBurstSpell, true);
+                }
+                else if (k == kChainedStep)
+                {
+                    p->RemoveAurasDueToSpell(kBurnBonus);
+                    LeaveTheGroup(p);
+                    Player* friendPlayer = Friend();
+                    reads["friend"] = friendPlayer ? 1 : 0;
+                    if (!friendPlayer)
+                    {
+                        return;
+                    }
+                    PutAura(p, kChainedBonus, p);
+                    reads["percent"] = AmountOf(p, kChainedBonus, EFFECT_INDEX_0);
+                    friendPlayer->SetHealth(friendPlayer->GetMaxHealth() / 2);
+                    p->RemoveSpellCooldown(kChainHeal, true);
+                    m_rec.Note("70808 put on him: its percent " + std::to_string(reads["percent"]) + "; the pair out of the group, Chain Heal cast at the friend");
+                    p->CastSpell(friendPlayer, kChainHeal, true);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                bool const staged = Kept(st, 0, "put") == 1 && Kept(st, kElectrifiedStep, "percent") == 8 && Kept(st, kBurnStep, "percent") == 10 &&
+                                    Kept(st, kChainedStep, "percent") == 25 && Kept(st, kChainedStep, "friend") == 1;
+                uint32 const energy = EnergizesIn(0, kBolts - 1, kTrinketEnergize);
+
+                std::vector<HitLog> const bolts = HitLogsOf(kElectrifiedStep, kLightningBolt);
+                std::string const electrified = Judge(bolts.size() == 1 && bolts[0].crit, bolts.empty() ? 0 : bolts[0].damage, 8, 2,
+                                                      TicksOver(kElectrifiedStep, kBurnStep, kElectrified));
+                std::vector<HitLog> const bursts = HitLogsOf(kBurnStep, kLavaBurstSpell);
+                std::string const burn = Judge(bursts.size() == 1, bursts.empty() ? 0 : bursts[0].damage, 10, 3,
+                                               TicksOver(kBurnStep, kChainedStep, kBurn));
+                std::vector<uint32> heals;
+                if (Player* friendPlayer = Friend())
+                {
+                    heals = HealsOn(kChainedStep, kChainHeal, friendPlayer->GetObjectGuid());
+                }
+                std::string const chained = Judge(heals.size() == 1, heals.empty() ? 0 : heals[0], 25, 3,
+                                                  TicksOver(kChainedStep, kSteps - 1, kChainedHeal));
+
+                bool const ok = staged && energy >= 1 && energy <= kBolts - 1 && Ok(electrified) && Ok(burn) && Ok(chained);
+                std::string const line = "energy=" + U(energy) + "/" + U(kBolts) + ",electrified=" + electrified + ",burn=" + burn +
+                                         ",chained=" + chained;
+                std::string const detail =
+                    "the Tier 6 trinket (40463) gives its holder 170 mana (40465) on some of his Lightning Bolts, and the T8 and T9 Elemental and T10 "
+                    "Restoration bonuses (64928, 67228, 70808) cast their periodic spell (64930, 71824, 70809) for 8, 10 and 25 percent of the "
+                    "crit Lightning Bolt, the Lava Burst and the crit Chain Heal, split over its two and three ticks; the staging held: " +
+                    std::string(staged ? "yes" : "no");
+                return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kLightningBolt = 403;
+            static constexpr uint32 kFlameShock = 8050;
+            static constexpr uint32 kChainHeal = 1064;
+            static constexpr uint32 kTrinket = 40463;
+            static constexpr uint32 kTrinketEnergize = 40465;
+            static constexpr uint32 kElectrifiedBonus = 64928;
+            static constexpr uint32 kElectrified = 64930;
+            static constexpr uint32 kBurnBonus = 67228;
+            static constexpr uint32 kBurn = 71824;
+            static constexpr uint32 kChainedBonus = 70808;
+            static constexpr uint32 kChainedHeal = 70809;
+            static constexpr uint32 kBolts = 50;
+            static constexpr uint32 kElectrifiedStep = kBolts;
+            static constexpr uint32 kBurnStep = kElectrifiedStep + 3;
+            static constexpr uint32 kChainedStep = kBurnStep + 5;
+            static constexpr uint32 kSteps = kChainedStep + 5 + 1;
+            static constexpr uint32 kBeatMs = 600;
+            static constexpr uint32 kPhaseMs = 2200;
+            static constexpr float kFriendYards = 4.0f;
+
+            /// The ticks of `spell` he dealt or healed in the windows of steps `from` up to `to`.
+            std::vector<uint32> TicksOver(uint32 from, uint32 to, uint32 spell) const
+            {
+                std::vector<uint32> all;
+                for (uint32 k = from; k < to; ++k)
+                {
+                    std::vector<uint32> const ticks = TickAmounts(k, spell);
+                    all.insert(all.end(), ticks.begin(), ticks.end());
+                }
+                return all;
+            }
+
+            /// `<ticks at the rule>/<count wanted>:<ok|off>` for a bonus of `percent` of an event of `amount` split over `count`
+            /// ticks: ok when the event was one and every one of the `count` ticks is at the rule's amount.
+            static std::string Judge(bool oneEvent, uint32 amount, int32 percent, uint32 count, std::vector<uint32> const& ticks)
+            {
+                uint32 const want = uint32(int32(percent * amount / 100) / int32(count));
+                uint32 right = 0;
+                for (size_t i = 0; i < ticks.size(); ++i)
+                {
+                    right += InBand(ticks[i], want, want) ? 1 : 0;
+                }
+                return U(right) + "/" + U(count) + ":" + (oneEvent && right == count && ticks.size() == count ? "ok" : "off");
+            }
+
+            static bool Ok(std::string const& judged)
+            {
+                return judged.size() >= 2 && judged.compare(judged.size() - 2, 2, "ok") == 0;
+            }
+        };
     }
 
     void RegisterShamanItemSpellsScenarios(Runner& r)
     {
         r.Register(new ShamanItemSpells());
         r.Register(new ShamanStormstrikeSetBonus());
+        r.Register(new ShamanSetBonusesHeals());
+        r.Register(new ShamanSetBonusesNukes());
     }
 }
