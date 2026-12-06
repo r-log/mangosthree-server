@@ -54,6 +54,48 @@ namespace Harness
     namespace ShamanScenarios
     {
         /**
+         * The arithmetic of a scaled effect, as Unit::CalculateSpellDamage reckons it (Unit.cpp, the scaling branch), kept apart
+         * from any unit so that a unit test can work it by hand against the client's numbers: the table's value at the
+         * caster's level, cut by the spell's cast-time rule and its nerf rule below their levels (neither reaches level 85);
+         * the effect's base the integer of the coefficient times it, and the spread the integer of that times the variance; the
+         * engine rolls `irand(-spread, spread) / 2` on the base, so the base runs from `low` to `high`.
+         */
+        struct ScaledEnds
+        {
+            int32 points = 0;       ///< the integer base
+            int32 spread = 0;       ///< the integer variance term
+            int32 low = 0;          ///< the lowest roll: points + (-spread) / 2
+            int32 high = 0;         ///< the highest roll: points + spread / 2
+        };
+
+        /// The table value `table` of the engine's scaling at `level`, with the spell's cast-time rule and nerf rule applied.
+        inline float ScaleAtLevel(float table, int32 castTimeMin, int32 castTimeMax, int32 castTimeMaxLevel, float nerfFactor,
+                                  int32 nerfMaxLevel, int32 level)
+        {
+            float scale = table;
+            if (castTimeMax > 0 && castTimeMaxLevel > level)
+            {
+                scale *= float(castTimeMin + float(level - 1) * (castTimeMax - castTimeMin) / (castTimeMaxLevel - 1)) / float(castTimeMax);
+            }
+            if (nerfMaxLevel > level)
+            {
+                scale *= (1.0f - nerfFactor) * (level - 1) / (nerfMaxLevel - 1) + nerfFactor;
+            }
+            return scale;
+        }
+
+        /// The ends of an effect with coefficient `coefficient` and variance `variance` at the scale `scale`.
+        inline ScaledEnds ScaledEndsOf(float coefficient, float variance, float scale)
+        {
+            ScaledEnds ends;
+            ends.points = int32(coefficient * scale);
+            ends.spread = int32(coefficient * scale * variance);
+            ends.low = ends.points + (-ends.spread) / 2;
+            ends.high = ends.points + ends.spread / 2;
+            return ends;
+        }
+
+        /**
          * What the shaman proof scenarios share: a level 85 dwarf shaman with no talents, 3000 spell power (staged as an
          * item's spell power stat adds it: to every school's damage and to his healing), his spell crit taken to none by the
          * crit aura at -100, and a friend, a level 85 human mage, in his group a given distance from him (StageFriend), who
@@ -321,6 +363,182 @@ namespace Harness
                 return hits;
             }
 
+            /// One damage log of a spell, whoever dealt it (a totem's bolt is the totem's): the amount, what was absorbed and
+            /// resisted, whether it crit, and who dealt it and took it.
+            struct DamageLog
+            {
+                uint32 damage = 0;
+                uint32 absorbed = 0;
+                uint32 resisted = 0;
+                bool crit = false;
+                uint64 attacker = 0;
+                uint64 target = 0;
+            };
+
+            /// The damage logs of `spell`, from anyone, in step k's windows, in order.
+            std::vector<DamageLog> DamageLogsOf(uint32 k, uint32 spell) const
+            {
+                std::vector<DamageLog> logs;
+                std::vector<std::string> const windows = StepWindows(k);
+                for (size_t w = 0; w < windows.size(); ++w)
+                {
+                    std::vector<Recorder::Seen const*> seen = m_rec.SeenIn(windows[w], SMSG_SPELLNONMELEEDAMAGELOG);
+                    for (size_t i = 0; i < seen.size(); ++i)
+                    {
+                        Trace::SpellDamageLog log;
+                        if (seen[i]->payload.empty() || !Trace::ReadSpellDamageLog(&seen[i]->payload[0], seen[i]->payload.size(), log) || log.spell != spell)
+                        {
+                            continue;
+                        }
+                        DamageLog entry;
+                        entry.damage = log.damage;
+                        entry.absorbed = log.absorb;
+                        entry.resisted = log.resist;
+                        entry.crit = (log.hitInfo & 0x2) != 0;
+                        entry.attacker = log.attacker;
+                        entry.target = log.target;
+                        logs.push_back(entry);
+                    }
+                }
+                return logs;
+            }
+
+            /// The lowest and the highest amount a damage effect of `spell` gives before a crit, as the engine reckons it:
+            /// the ends of the scaled effect `eff` (ScaledEndsOf at his level), his spell modifiers of all effects and of that
+            /// effect on both, then Unit::SpellDamageBonusDone on `target` (the engine's own spell power term, percents and
+            /// truncation) for a direct hit or a tick (`type`). `known` is false when the effect is not a scaled one. No roll is
+            /// drawn: the ends are worked, not sampled, so the seeded stream is left alone.
+            struct DamageBand
+            {
+                bool known = false;
+                int64 low = 0;
+                int64 high = 0;
+                int32 points = 0;       ///< the effect's integer base, before his modifiers
+                int32 spread = 0;
+            };
+
+            static DamageBand DamageBandOf(Player& p, Unit& target, uint32 spell, SpellEffectIndex eff, DamageEffectType type)
+            {
+                DamageBand band;
+                SpellEntry const* info = sSpellStore.LookupEntry(spell);
+                SpellScalingEntry const* scaling = info ? info->GetSpellScaling() : NULL;
+                if (!scaling || !scaling->IsScalableEffect(eff))
+                {
+                    return band;
+                }
+                uint32 const level = p.getLevel();
+                uint32 const row = int32(scaling->Class) == -1 ? uint32(MAX_CLASSES - 1) : scaling->Class - 1;
+                GtSpellScalingEntry const* gt = sGtSpellScalingStore.LookupEntry(row * GT_MAX_LEVEL + level - 1);
+                if (!gt)
+                {
+                    return band;
+                }
+                float const scale = ScaleAtLevel(gt->value, int32(scaling->CastTimeMin), int32(scaling->CastTimeMax), int32(scaling->CastTimeMaxLevel),
+                                                 scaling->NerfFactor, int32(scaling->NerfMaxLevel), int32(level));
+                ScaledEnds const ends = ScaledEndsOf(scaling->Coefficient[eff], scaling->Variance[eff], scale);
+                int32 low = ends.low;
+                int32 high = ends.high;
+                if (SpellModMgr* mods = p.GetSpellMods())
+                {
+                    SpellModOp const effectOp = eff == EFFECT_INDEX_0 ? SPELLMOD_EFFECT1 : (eff == EFFECT_INDEX_1 ? SPELLMOD_EFFECT2 : SPELLMOD_EFFECT3);
+                    mods->ApplySpellMod(spell, SPELLMOD_ALL_EFFECTS, low);
+                    mods->ApplySpellMod(spell, effectOp, low);
+                    mods->ApplySpellMod(spell, SPELLMOD_ALL_EFFECTS, high);
+                    mods->ApplySpellMod(spell, effectOp, high);
+                }
+                band.points = ends.points;
+                band.spread = ends.spread;
+                band.low = int64(p.SpellDamageBonusDone(&target, info, uint32(std::max(low, 0)), type));
+                band.high = int64(p.SpellDamageBonusDone(&target, info, uint32(std::max(high, 0)), type));
+                band.known = true;
+                return band;
+            }
+
+            /// Whether `amount` lies in [low, high] with the room a float truncation leaves: 3 points and a third of a percent.
+            static bool WithinBand(int64 amount, int64 low, int64 high)
+            {
+                return low > 0 && high >= low && amount + 3 + low / 300 >= low && amount <= high + 3 + high / 300;
+            }
+
+            /// The cost of `spell` by the client's rule: its percent of his base mana, truncated, before any modifier.
+            static int64 CostRuleOf(Player& p, uint32 spell)
+            {
+                SpellEntry const* info = sSpellStore.LookupEntry(spell);
+                return info ? int64(info->GetManaCostPercentage()) * int64(p.GetCreateMana()) / 100 : -1;
+            }
+
+            /// The cost of `spell` the engine reckons for him at a cast: Spell::CalculatePowerCost, then his cost modifiers
+            /// (SPELLMOD_COST). The engine applies those only when a cast hands itself in (SpellChecks.cpp, "Apply cost mod
+            /// by spell"), so a probe without a Spell applies them here, as 1684 and 1738 do. The step the engine takes after
+            /// the modifiers (SPELL_ATTR_LEVEL_DAMAGE_CALCULATION) is not repeated: no shaman-family spell of the 4.3.4
+            /// client data carries it.
+            static int64 CostEngineOf(Player& p, uint32 spell)
+            {
+                SpellEntry const* info = sSpellStore.LookupEntry(spell);
+                if (!info)
+                {
+                    return -1;
+                }
+                int32 cost = int32(Spell::CalculatePowerCost(info, &p));
+                if (SpellModMgr* mods = p.GetSpellMods())
+                {
+                    mods->ApplySpellMod(spell, SPELLMOD_COST, cost);
+                }
+                return int64(cost);
+            }
+
+            /// The casting time of `spell` by the client's rule: the SpellScaling cast time at his level (the data's cast time
+            /// below it), through his casting-time modifiers, times his cast speed, as SMSG_SPELL_START tells it.
+            static int64 CastTimeOf(Player& p, uint32 spell)
+            {
+                SpellEntry const* info = sSpellStore.LookupEntry(spell);
+                SpellScalingEntry const* scaling = info ? info->GetSpellScaling() : NULL;
+                if (!info)
+                {
+                    return -1;
+                }
+                int32 time = scaling && p.getLevel() >= uint32(scaling->CastTimeMaxLevel) ? int32(scaling->CastTimeMax) : int32(GetSpellCastTime(info));
+                if (SpellModMgr* mods = p.GetSpellMods())
+                {
+                    mods->ApplySpellMod(spell, SPELLMOD_CASTING_TIME, time);
+                }
+                return int64(float(std::max(time, 0)) * p.GetFloatValue(UNIT_MOD_CAST_SPEED));
+            }
+
+            /// The mana one call of Player::Regenerate gives him, by his regeneration modifier of his combat state times the
+            /// mana rate times 2, truncated; 0 under a natural-regeneration stop (a cast's fall is read past it, as 1738 does).
+            static int64 RegenTickOf(Player& p)
+            {
+                if (p.HasAuraType(SPELL_AURA_STOP_NATURAL_MANA_REGEN))
+                {
+                    return 0;
+                }
+                float const flat = p.GetFloatValue(p.IsInCombat() ? UNIT_FIELD_POWER_REGEN_INTERRUPTED_FLAT_MODIFIER : UNIT_FIELD_POWER_REGEN_FLAT_MODIFIER);
+                return int64(uint32(flat * sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_MANA) * 2.0f));
+            }
+
+            /// The line of a kit: `<name>=<ok|off>,keys=<good>/<all>,off=<the failed keys joined by +, or ->` and the verdict's
+            /// text. OK when every key holds.
+            static std::string KitLine(char const* name, std::vector<std::pair<std::string, bool> > const& keys, std::string const& detail)
+            {
+                uint32 good = 0;
+                std::string off;
+                for (size_t i = 0; i < keys.size(); ++i)
+                {
+                    if (keys[i].second)
+                    {
+                        ++good;
+                    }
+                    else
+                    {
+                        off += (off.empty() ? "" : "+") + keys[i].first;
+                    }
+                }
+                bool const ok = good == keys.size();
+                return std::string(name) + "=" + (ok ? "ok" : "off") + ",keys=" + U(good) + "/" + U(uint32(keys.size())) + ",off=" + (off.empty() ? "-" : off) +
+                       (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
             static constexpr uint32 kWornMace = 36;                    ///< the main-hand weapon of a dwarf shaman's start outfit (speed 1.9)
 
             ObjectGuid m_friend;
@@ -567,6 +785,15 @@ namespace Harness
             {
                 SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraCharges()) : 0;
+            }
+
+            /// His spell crit set to certain (`crit`) or to none, by taking the crit aura off him and putting it back at the points the
+            /// wanted side needs (the Elemental stage's helper, for the crit-fed keys of the Enhancement kits: a Lightning Bolt crit).
+            static void SetCrit(Player& p, bool crit)
+            {
+                p.RemoveAurasDueToSpell(kCritAura);
+                int32 points = crit ? kCritAuraPoints : -kCritAuraPoints;
+                p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
             }
         };
 
