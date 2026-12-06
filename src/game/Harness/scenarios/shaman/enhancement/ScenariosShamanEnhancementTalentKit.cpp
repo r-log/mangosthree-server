@@ -287,13 +287,13 @@ namespace Harness
                 if (m_staged)
                 {
                     float const y = P0.y + kFarYards;
-                    Player* far = SpawnPlayer(P0.x, y, Ground(P0.x, y, P0.z), PlayerFacing(), CLASS_MAGE);
-                    if (far)
+                    Player* farFriend = SpawnPlayer(P0.x, y, Ground(P0.x, y, P0.z), PlayerFacing(), CLASS_MAGE);
+                    if (farFriend)
                     {
-                        m_farGuid = far->GetObjectGuid();
-                        far->SetLevel(kFriendLevel);
-                        far->InitStatsForLevel(true);
-                        far->SetGroup(m_group.get(), 0);
+                        m_farGuid = farFriend->GetObjectGuid();
+                        farFriend->SetLevel(kFriendLevel);
+                        farFriend->InitStatsForLevel(true);
+                        farFriend->SetGroup(m_group.get(), 0);
                     }
                 }
                 p.HandleStatModifier(UNIT_MOD_ATTACK_POWER, TOTAL_VALUE, float(kAttackPower), true);
@@ -331,9 +331,9 @@ namespace Harness
                     reads["read"] = 1;
                     if (k == kEnd)
                     {
-                        if (Player* far = Far())
+                        if (Player* farFriend = Far())
                         {
-                            far->SetGroup(NULL);
+                            farFriend->SetGroup(NULL);
                         }
                         LeaveTheGroup(p);
                     }
@@ -606,14 +606,14 @@ namespace Harness
                 reads["tree"] = Knows(p, 77223) + Knows(p, kLavaLash) + Knows(p, kStormstrike) + Knows(p, kPrimalStrike);
                 reads["toughnessOff"] = p.HasSpell(kToughnessRankThree) || Holds(&p, kToughnessRankThree) ? 0 : 1;
                 reads["yards"] = int64(std::lround(p.Where().DistanceTo(camel.Where()) * 100.0f));
-                Player* near = Friend();
-                Player* far = Far();
-                reads["near"] = near ? int64(std::lround(p.Where().DistanceTo(near->Where()))) : -1;
-                reads["far"] = far ? int64(std::lround(p.Where().DistanceTo(far->Where()))) : -1;
-                reads["nearZ"] = near ? int64(std::lround(near->Where().Z() * 100.0f)) : 0;
-                reads["farZ"] = far ? int64(std::lround(far->Where().Z() * 100.0f)) : 0;
+                Player* nearFriend = Friend();
+                Player* farFriend = Far();
+                reads["near"] = nearFriend ? int64(std::lround(p.Where().DistanceTo(nearFriend->Where()))) : -1;
+                reads["far"] = farFriend ? int64(std::lround(p.Where().DistanceTo(farFriend->Where()))) : -1;
+                reads["nearZ"] = nearFriend ? int64(std::lround(nearFriend->Where().Z() * 100.0f)) : 0;
+                reads["farZ"] = farFriend ? int64(std::lround(farFriend->Where().Z() * 100.0f)) : 0;
                 reads["standZ"] = int64(std::lround(p.Where().Z() * 100.0f));
-                reads["grouped"] = near && far && near->GetGroup() == p.GetGroup() && far->GetGroup() == p.GetGroup() ? 1 : 0;
+                reads["grouped"] = nearFriend && farFriend && nearFriend->GetGroup() == p.GetGroup() && farFriend->GetGroup() == p.GetGroup() ? 1 : 0;
                 reads["ok"] = reads["weapons"] == 1 && reads["mainDelay"] == 1900 && reads["offDelay"] == 1900 && reads["combat"] == 1 && reads["talents"] == 7 && reads["tree"] == 4 &&
                               reads["toughnessOff"] == 1 && reads["grouped"] == 1 && reads["near"] >= 45 && reads["near"] <= 47 && reads["far"] >= 57 && reads["far"] <= 59 && m_staged ? 1 : 0;
                 reads["ew0"] = AmountOf(&p, kElementalWeaponsRankTwo, EFFECT_INDEX_0);
