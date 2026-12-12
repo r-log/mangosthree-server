@@ -48,8 +48,9 @@
  * The forced outcomes are the only way a scenario of the warrior makes a melee roll land as it wants: Force arms one
  * outcome for the next roll of an attacker and a kind (a white swing's outcome, a special attack's hit, block or crit),
  * the roll takes it once, and the roll after it is drawn as the game draws it. No scenario swings again until a roll
- * lands, and no aura stands in for a forced roll. The seam is set in Prepare and taken off by the scenario's verdict
- * (EndForced); outside a run of a warrior scenario it is null.
+ * lands, and no aura stands in for a forced roll. The seam is set in Prepare and taken off by the scenario's Own, or at
+ * Prepare when the stage failed (EndForced); a run that is abandoned before its verdict leaves it set, and a source
+ * with nothing armed answers none.
  */
 
 namespace Harness
@@ -203,8 +204,9 @@ namespace Harness
      * three yards ahead of him (TargetDistance), so that his melee casts reach it. Besides that,
      *  - a stance entered by its spell as a triggered self-cast (EnterStance), the stance read back (StanceName), and rage
      *    set by call (SetRage; the engine holds rage in tenths: 10 is one rage);
-     *  - gear: a two-hander (3.6 s), a one-hander (2.6 s) with a shield, a one-hander in each hand, equipped through
-     *    Player::CanEquipNewItem and EquipNewItem (GiveItem);
+     *  - gear: nothing in either hand, a two-hander (3.6 s), a one-hander (2.6 s) with a shield, a one-hander in each
+     *    hand, each set equipped through Player::CanEquipNewItem and EquipNewItem (GiveItem) after both hands are
+     *    emptied, with the swing delays noted;
      *  - the forced outcomes (Force, ForceCleanHit, DropForced, ForcedLog), set in Prepare and taken off by EndForced.
      * The scenario's own spells go in KitSpells; the casts run at CastEveryMs (2.5 s) and are read at CastReadMs (1.8 s).
      * No pet number or guid reaches a trace or a note.
@@ -220,6 +222,10 @@ namespace Harness
         {
             ForcedOutcomes::Install();
             StagedCasterScenario::Prepare();
+            if (Finished())
+            {
+                EndForced();    // the stage failed: the run ends here, and Own is never reached
+            }
         }
 
     protected:
@@ -235,14 +241,13 @@ namespace Harness
         /// shields and dual wield (Spell.dbc 196, 197, 198, 199, 201, 202, 9116 and 674).
         static constexpr uint32 kWeaponSkills[] = { 196, 197, 198, 199, 201, 202, 9116, 674 };
 
-        /// The gear, by item entry: a two-handed mace of 3.6 s, a one-handed sword of 2.6 s, a shield, a one-handed mace
-        /// of 2.6 s and a two-handed axe of 3.6 s (the weapons' delays are item_template's, the sniff's visible
+        /// The gear, by item entry: a two-handed mace of 3.6 s, a one-handed sword of 2.6 s, a shield and a one-handed mace
+        /// of 2.6 s (the weapons' delays are item_template's, the sniff's visible
         /// main-hand entries being transmog appearances).
         static constexpr uint32 kTwoHander = 70224;
         static constexpr uint32 kOneHander = 70229;
         static constexpr uint32 kShield = 73446;
         static constexpr uint32 kOffHander = 63799;
-        static constexpr uint32 kTwoHandAxe = 72814;
 
         /// The spells his stage teaches besides the weapon skills and the stances: the scenario's own.
         virtual std::vector<uint32> KitSpells() const { return std::vector<uint32>(); }
@@ -313,32 +318,80 @@ namespace Harness
             p.SetPower(POWER_RAGE, std::min<uint32>(rage, p.GetMaxPower(POWER_RAGE)));
         }
 
-        /// A two-hander equipped; the item, NULL when no slot took it.
-        Item* GiveTwoHander(Player& p) { return GiveItem(&p, kTwoHander); }
+        /// The entry of the item in his equipment slot `slot`; 0 for an empty slot.
+        static uint32 HeldIn(Player& p, uint8 slot)
+        {
+            Item* held = p.GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+            return held ? held->GetEntry() : 0;
+        }
 
-        /// A one-hander in his main hand and a shield; true when both were equipped.
+        /// Whether his main hand holds `mainEntry` and his off hand `offEntry` (0 for none).
+        static bool HandsHold(Player& p, uint32 mainEntry, uint32 offEntry)
+        {
+            return HeldIn(p, EQUIPMENT_SLOT_MAINHAND) == mainEntry && HeldIn(p, EQUIPMENT_SLOT_OFFHAND) == offEntry;
+        }
+
+        /// Both hands emptied (the main hand and the off hand destroyed). The start outfit's two-hander holds his main
+        /// hand and so the off hand, and no gear set equips under it: every set starts here.
+        void EmptyHands(Player& p)
+        {
+            for (uint8 slot : { uint8(EQUIPMENT_SLOT_MAINHAND), uint8(EQUIPMENT_SLOT_OFFHAND) })
+            {
+                if (Item* held = p.GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+                {
+                    m_rec.Note("his " + U(held->GetEntry()) + " at equipment slot " + U(uint32(slot)) + " goes, so that the set takes the slot");
+                    p.DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
+                }
+            }
+        }
+
+        /// The swing delays of his two hands, as the set left them, noted.
+        void NoteDelays(Player& p, char const* set)
+        {
+            m_rec.Note(std::string("gear ") + set + ": main hand " + U(HeldIn(p, EQUIPMENT_SLOT_MAINHAND)) + ", off hand " +
+                       U(HeldIn(p, EQUIPMENT_SLOT_OFFHAND)) + "; attack time main " + U(p.GetAttackTime(BASE_ATTACK)) + " ms, off " +
+                       U(p.GetAttackTime(OFF_ATTACK)) + " ms");
+        }
+
+        /// Nothing in either hand; true when both hands are empty.
+        bool GiveUnarmed(Player& p)
+        {
+            EmptyHands(p);
+            NoteDelays(p, "unarmed");
+            return HandsHold(p, 0, 0);
+        }
+
+        /// A two-hander (3.6 s) in his main hand, both hands emptied first; the item, NULL when it did not hold there.
+        Item* GiveTwoHander(Player& p)
+        {
+            EmptyHands(p);
+            Item* weapon = GiveItem(&p, kTwoHander);
+            NoteDelays(p, "two-hander");
+            return weapon && HandsHold(p, kTwoHander, 0) ? weapon : NULL;
+        }
+
+        /// A one-hander (2.6 s) in his main hand and a shield, both hands emptied first; true when both were equipped.
         bool GiveOneHandAndShield(Player& p)
         {
-            Item* weapon = GiveItem(&p, kOneHander);
-            Item* shield = GiveItem(&p, kShield);
-            return weapon && weapon->IsEquipped() && shield && shield->IsEquipped();
+            EmptyHands(p);
+            GiveItem(&p, kOneHander);
+            GiveItem(&p, kShield);
+            NoteDelays(p, "one-hander and shield");
+            return HandsHold(p, kOneHander, kShield);
         }
 
-        /// A one-hander in each hand; true when both were equipped.
+        /// A one-hander in each hand, both hands emptied first; true when both were equipped.
         bool GiveDualWield(Player& p)
         {
-            Item* main = GiveItem(&p, kOneHander);
-            Item* off = GiveItem(&p, kOffHander);
-            return main && main->IsEquipped() && off && off->IsEquipped();
-        }
-
-        /// A two-hander in each hand (Titan's Grip, 46917, taught first); true when both were equipped.
-        bool GiveTitansGrip(Player& p)
-        {
-            p.learnSpell(46917, false);
-            Item* main = GiveItem(&p, kTwoHandAxe);
-            Item* off = GiveItem(&p, kTwoHandAxe);
-            return main && main->IsEquipped() && off && off->IsEquipped();
+            EmptyHands(p);
+            if (!p.CanDualWield())
+            {
+                p.SetCanDualWield(true);
+            }
+            GiveItem(&p, kOneHander);
+            GiveItem(&p, kOffHander);
+            NoteDelays(p, "dual wield");
+            return HandsHold(p, kOneHander, kOffHander);
         }
 
         /// Arms `outcome` for the next roll of kind `roll` by `attacker`: the roll takes it once, then draws as it does.
