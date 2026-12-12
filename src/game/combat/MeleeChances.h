@@ -183,6 +183,31 @@ namespace Combat
      * @return The base hit chance in whole percent, before any modifier.
      */
     int32 MagicSpellBaseHitChance(bool victimIsPlayer, uint32 victimLevel, uint32 attackerLevel);
+
+    /// The chances, in hundredths of a percent, a creature dodges and parries a player's melee attack.
+    struct CreatureAvoidance
+    {
+        int32 dodge;
+        int32 parry;
+    };
+
+    /// The base dodge and parry of a creature, in hundredths of a percent: what it answers against a player of its own
+    /// level, and what the skill-difference term of a melee roll is taken from.
+    int32 const CREATURE_BASE_AVOIDANCE = 500;
+
+    /**
+     * @brief The chances a creature avoids a player's melee attack, by how many levels it stands above him.
+     *
+     * The 4.3.4 avoidance of a creature against a player: dodge 5.0% plus 0.5% a level, parry 5.0% plus 0.5% a level
+     * for one and two levels and 14.0% for three, as the chance of a creature whose own is the base 5.0%: a roll takes
+     * the difference from CREATURE_BASE_AVOIDANCE in place of its skill-difference term. The difference is held to
+     * 0..3: a creature at or below the player's level answers the base 5.0%, one more than three levels above answers
+     * the three-level figures.
+     *
+     * @param levelDifference The creature's level minus the player's.
+     * @return The dodge and parry chances in hundredths of a percent.
+     */
+    CreatureAvoidance CreatureAvoidanceAgainstPlayer(int32 levelDifference);
 }
 
 #endif // MANGOSSERVER_COMBAT_MELEECHANCES_H

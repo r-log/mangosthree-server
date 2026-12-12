@@ -300,4 +300,14 @@ namespace Combat
 
         return modHitChance;
     }
+
+    CreatureAvoidance CreatureAvoidanceAgainstPlayer(int32 levelDifference)
+    {
+        int32 const levels = levelDifference < 0 ? 0 : (levelDifference > 3 ? 3 : levelDifference);
+
+        CreatureAvoidance avoidance;
+        avoidance.dodge = CREATURE_BASE_AVOIDANCE + 50 * levels;
+        avoidance.parry = levels == 3 ? 1400 : CREATURE_BASE_AVOIDANCE + 50 * levels;
+        return avoidance;
+    }
 }
