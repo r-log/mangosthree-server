@@ -58,15 +58,6 @@ bool Combat::SwingPaysRage(uint32 hitOutcome, uint32 victimState)
     return true;
 }
 
-uint32 Combat::RegenTickRage(int32 tenthsPerFiveSeconds, uint32 diffMs)
-{
-    if (tenthsPerFiveSeconds <= 0)
-    {
-        return 0;
-    }
-    return uint32(std::lround(double(tenthsPerFiveSeconds) * double(diffMs) / 5000.0));
-}
-
 uint32 Combat::SwingRage(CalcDamageInfo const& swing)
 {
     Unit const* attacker = swing.attacker;
@@ -82,7 +73,10 @@ uint32 Combat::SwingRage(CalcDamageInfo const& swing)
     {
         return 0;
     }
-    return WhiteSwingRage(attacker->GetAttackTime(swing.attackType), swing.attackType == OFF_ATTACK,
+    // the base time to the millisecond: the float quotient of GetAttackTime can fall one short under haste
+    uint32 const baseTimeMs = uint32(std::lround(attacker->GetFloatValue(UNIT_FIELD_BASEATTACKTIME + swing.attackType) /
+                                                 attacker->m_modAttackSpeedPct[swing.attackType]));
+    return WhiteSwingRage(baseTimeMs, swing.attackType == OFF_ATTACK,
                           attacker->GetTotalAuraModifier(SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT),
                           sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RAGE_INCOME));
 }

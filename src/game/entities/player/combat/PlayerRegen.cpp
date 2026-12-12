@@ -24,7 +24,6 @@
  */
 
 #include "Player.h"
-#include "combat/Rage.h"
 #include "data/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log.h"
@@ -43,19 +42,24 @@
 #include "Vehicle.h"
 #include "DisableMgr.h"
 
-#include <algorithm>
 #include <cmath>
 
 /**
  * @brief Awards rage generated from receiving damage.
  *
  * The rage of dealing damage is paid by the white swing itself (Combat::SwingRage, Unit::AttackerStateUpdate), by the
- * weapon's base speed and not by the damage; the two parameters it names stay for the declaration's sake.
+ * weapon's base speed and not by the damage, so a call that says the player dealt the damage pays nothing.
  *
  * @param damage The raw damage amount taken.
  */
-void Player::RewardRage(uint32 damage, uint32 /*weaponSpeedHitFactor*/, bool /*attacker*/)
+void Player::RewardRage(uint32 damage, uint32 /*weaponSpeedHitFactor*/, bool attacker)
 {
+    // Dealing damage pays no rage here: the white swing pays it (a caller that passes true gets nothing)
+    if (attacker)
+    {
+        return;
+    }
+
     float const rageconversion = float((0.0091107836 * getLevel() * getLevel()) + 3.225598133 * getLevel()) + 4.2652911f;
 
     float addRage = damage / rageconversion * 2.5f;
@@ -89,12 +93,6 @@ void Player::RegenerateAll(uint32 diff)
                 Regenerate(POWER_RUNIC_POWER, diff);
             }
         }
-    }
-
-    // In combat a rage user holds his rage but for what regeneration auras give him (Anger Management)
-    if (IsInCombat() && GetPowerType() == POWER_RAGE)
-    {
-        Regenerate(POWER_RAGE, diff);
     }
 
     Regenerate(POWER_ENERGY, diff);
@@ -183,17 +181,6 @@ void Player::Regenerate(Powers power, uint32 diff)
         }
         case POWER_RAGE:                                    // Regenerate rage
         {
-            if (IsInCombat())
-            {
-                // Each aura 85 amount with misc rage is that many tenths of rage per 5 seconds (Anger Management's 17).
-                int32 const perFiveSeconds = GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_POWER_REGEN, POWER_RAGE);
-                uint32 const gain = Combat::RegenTickRage(perFiveSeconds, diff);
-                if (gain)
-                {
-                    SetPower(power, std::min<uint32>(curValue + gain, maxValue));
-                }
-                return;
-            }
             float RageDecreaseRate = sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RAGE_LOSS);
             addvalue = 20 * RageDecreaseRate;               // 2 rage by tick (= 2 seconds => 1 rage/sec)
             break;
