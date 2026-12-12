@@ -46,6 +46,7 @@
 #include "spells/classes/priest/Priest.h"
 #include "spells/classes/shaman/Shaman.h"
 #include "spells/classes/warlock/Warlock.h"
+#include "spells/classes/warrior/Warrior.h"
 #include "spells/LustLockout.h"
 #include "Utilities/Errors.h"
 
@@ -56,6 +57,7 @@ uint32 RegisterClassScripts(SpellHandlerRegistry& registry)
     rows += RegisterPriestScripts(registry);
     rows += RegisterShamanScripts(registry);
     rows += RegisterWarlockScripts(registry);
+    rows += RegisterWarriorScripts(registry);
     return rows;
 }
 
