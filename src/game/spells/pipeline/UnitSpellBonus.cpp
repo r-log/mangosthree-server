@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include "Unit.h"
+#include "combat/ForcedMeleeOutcome.h"
 #include "combat/SpellBonus.h"
 #include "combat/SpellPowerFromAp.h"
 #include "combat/WeaponDamage.h"
@@ -665,6 +666,13 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
     if (spellProto->HasAttribute(SPELL_ATTR_EX2_CANT_CRIT))
     {
         return false;
+    }
+
+    // a fixture's forced crit or hit (null outside a harness run)
+    Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
+    if (pVictim && Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::SpecialCrit, forced))
+    {
+        return forced == Combat::ForcedOutcome::Crit;
     }
 
     // Creatures do not crit with their spells or abilities, unless it is owned by a player (pet, totem, etc)
