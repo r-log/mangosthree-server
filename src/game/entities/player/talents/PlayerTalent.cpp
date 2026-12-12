@@ -25,6 +25,7 @@
 
 #include <vector>
 #include "Player.h"
+#include "entities/player/talents/PrimaryTalentTree.h"
 #include "data/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log.h"
@@ -193,22 +194,7 @@ bool Player::LearnTalent(uint32 talentId, uint32 talentRank)
     // set talent tree for player
     if (!m_talentMgr.PrimaryTree(m_talentMgr.ActiveSpec()))
     {
-        m_talentMgr.SetPrimaryTree(m_talentMgr.ActiveSpec(), talentInfo->TabID);
-        if (std::vector<uint32> const* specSpells = GetTalentTreeMasterySpells(talentInfo->TabID))
-            for (size_t i = 0; i < specSpells->size(); ++i)
-            {
-                learnSpell(specSpells->at(i), false);
-            }
-
-        if (std::vector<uint32> const* specSpells = GetTalentTreePrimarySpells(talentInfo->TabID))
-            for (size_t i = 0; i < specSpells->size(); ++i)
-            {
-                learnSpell(specSpells->at(i), false);
-            }
-
-        // Update talent tree role-dependent mana regen
-        UpdateManaRegen();
-        UpdateArmorSpecializations();
+        ApplyPrimaryTalentTree(*this, talentInfo->TabID);
     }
 
     return true;

@@ -133,6 +133,8 @@ set(OWNER_FILES
     entities/player/quests/QuestNotices.h
     entities/player/quests/QuestNotices.cpp
     entities/player/talents/PlayerTalent.cpp
+    entities/player/talents/PrimaryTalentTree.h
+    entities/player/talents/PrimaryTalentTree.cpp
     entities/player/talents/PlayerGlyph.cpp                 # decoupling D4k: drives talents/GlyphMgr
     entities/player/spells/PlayerSpell.cpp
     entities/player/spells/PlayerSpellMod.cpp

@@ -1336,6 +1336,7 @@ enum OpcodesList
     SMSG_NOTIFY_MISSILE_TRAJECTORY_COLLISION              = 0x14C0,
     SMSG_TALENT_UPDATE                                    = 0x6F26, // 4.3.4 15595
     CMSG_LEARN_TALENT_GROUP                               = 0x2415, // 4.3.4 15595
+    CMSG_SET_PRIMARY_TALENT_TREE                          = 0x4524, // 4.3.4 15595
     CMSG_PET_LEARN_TALENT_GROUP                           = 0x6E24, // 4.3.4 15595
     CMSG_SET_ACTIVE_TALENT_GROUP_OBSOLETE                 = 0x14C4,
     CMSG_GM_GRANT_ACHIEVEMENT                             = 0x14C5,
