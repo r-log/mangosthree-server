@@ -96,13 +96,6 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
         case SPELLFAMILY_WARRIOR:
         {
             SpellClassOptionsEntry const* warClassOptions = m_spellInfo->GetSpellClassOptions();
-            // Charge
-            if (warClassOptions && (warClassOptions->SpellClassMask & UI64LIT(0x1)) && m_spellInfo->SpellVisualID[0] == 867)
-            {
-                int32 chargeBasePoints0 = damage;
-                m_caster->CastCustomSpell(m_caster, 34846, &chargeBasePoints0, NULL, NULL, true);
-                return;
-            }
             // Execute
             if (warClassOptions && warClassOptions->SpellClassMask & UI64LIT(0x20000000))
             {
