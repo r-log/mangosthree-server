@@ -81,7 +81,7 @@ TEST(WarriorCreatureAvoidance_ACreatureThatCannotAvoidStaysAtZeroWhateverTheTerm
 
 TEST(WarriorCreatureAvoidance_TwentyExpertiseAgainstThreeLevelsLeavesOnePointFiveDodgeAndNineParry)
 {
-    // 20 expertise is 5.0% (500); the creature's own chances are 6.5% dodge and 5.0% parry at the player's level,
+    // 20 expertise is 5.0% (500); the creature's own chances are 5.0% dodge and 5.0% parry at the player's level,
     // and the roll terms for three levels above are -150 (dodge) and -900 (parry)
     Combat::CreatureAvoidance const three = Combat::CreatureAvoidanceAgainstPlayer(3);
     int32 const dodgeTerm = Combat::CREATURE_BASE_AVOIDANCE - three.dodge;
