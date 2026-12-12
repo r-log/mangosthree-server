@@ -132,6 +132,22 @@ namespace Harness
                 return ran;
             }
 
+            /// The area under (x, y, z), read off the map's terrain, added to the areas his own movement explores
+            /// (QuestPlan::exploredAreas): his charge, intercept, intervene or leap moves him there, the move explores it
+            /// (Player::CheckAreaExploreAndOutdoor: box run w1m-all-run1, EXPLORE_AREA criteria 903 fired), and noPersistence
+            /// judges each such criteria the run fires against those areas. Called before each move, with its landing point.
+            void PlanExploration(St& st, float x, float y, float z)
+            {
+                Load(x, y);
+                Map* map = GetMap();
+                uint32 const area = map ? map->GetTerrain()->GetAreaId(x, y, z) : 0;
+                if (area)
+                {
+                    st.plan.exploredAreas.insert(area);
+                }
+                m_rec.Note("the area under his landing point: " + U(area) + ", explored by his movement");
+            }
+
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {

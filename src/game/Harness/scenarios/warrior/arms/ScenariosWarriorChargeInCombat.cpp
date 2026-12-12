@@ -75,10 +75,10 @@ namespace Harness
          *     SpellChecks.cpp reads), and its cooldown is the 15 s of the client's data less the 2 s of the aura's effect 2.
          *
          * `chargeInCombat`: `first=<refusal>,second=<accepted or the refusal>,stance=<name>,cooldown=<seconds>`. OK at
-         * `first=affecting-combat,second=accepted,stance=berserker,cooldown=13`, on both trees: the rule is in the engine's
-         * checks and aura reads already, which the Arms wave's Juggernaut script (the crit charge of 65156, the shared
-         * cooldown of 96216) builds on. `accepted` is the cast's own SMSG_SPELL_GO with no SMSG_CAST_FAILED of Charge in the
-         * step's windows, whatever Charge casts in turn. The cooldown's store and its read both take the raw time(NULL)
+         * `first=affecting-combat,second=accepted,stance=berserker,cooldown=13` on the head. The master has no in-combat lift
+         * for Charge and reads `second=result42` (BUG): a BUG/OK pair, not OK on both trees; the Arms wave's Juggernaut
+         * script (the crit charge of 65156, the shared cooldown of 96216) builds on the lift. `accepted` is the cast's own SMSG_SPELL_GO with no SMSG_CAST_FAILED of Charge
+         * in the step's windows, whatever Charge casts in turn. The cooldown's store and its read both take the raw time(NULL)
          * (Unit.cpp:1342, Player.h:2198), so a 12 is the same 13 s read a second tick later and is taken as 13 only when the
          * clock has moved between the step's start and the read; a 12 with the clock still is a real 12 s cooldown (BUG).
          */
@@ -127,6 +127,7 @@ namespace Harness
                 reads["stance"] = int64(p->GetShapeshiftForm());
                 m_rec.Note(std::string("he is ") + (reads["inCombat"] ? "in combat" : "not in combat") + " and in " +
                            StanceName(p->GetShapeshiftForm()) + " stance; his " + U(kCharge) + " at the Camel");
+                PlanExploration(st, camel->Where().X(), camel->Where().Y(), camel->Where().Z());
                 reads["clockBefore"] = int64(time(NULL));
                 reads["cast"] = CastAsHandler(p, kCharge, camel, uint8(k + 1)) ? 1 : 0;
                 reads["cooldown"] = int64(p->GetSpellCooldownDelay(kCharge));

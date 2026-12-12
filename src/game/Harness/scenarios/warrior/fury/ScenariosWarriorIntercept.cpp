@@ -143,6 +143,7 @@ namespace Harness
                 reads["healthBefore"] = camel->GetHealth();
                 m_rec.Note("he is in " + StanceName(p->GetShapeshiftForm()) + " stance with " + U(p->GetPower(POWER_RAGE)) +
                            " rage; his " + U(kIntercept) + " at the Camel");
+                PlanExploration(st, camel->Where().X(), camel->Where().Y(), camel->Where().Z());
                 reads["cast"] = CastAsHandler(p, kIntercept, camel, uint8(k + 1)) ? 1 : 0;
             }
 

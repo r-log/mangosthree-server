@@ -74,7 +74,7 @@ namespace Harness
          * retail 4.3.4 sniff, build 15595, 2012-05-28): 19 of 19 Heroic Leaps at 49.6 to 49.8 yards a second on the
          * ground distance, the first one's arc 2.50 yards, the spell's own floor (effect 1,
          * miscvalue 25). OK at `speed=50,arc=2.5` (the speed within a yard of 50, the arc within a third of a yard of 2.5).
-         * Master reads `speed=35,arc=2.5` (BUG): the leap flies at Spell.dbc's own 35, on the same arc.
+         * Master reads `speed=35,arc=6.2` (BUG): the leap flies at Spell.dbc's own 35, on the old jump's own heights.
          */
         class WarriorHeroicLeap : public WarriorMoveScenario
         {
@@ -110,6 +110,7 @@ namespace Harness
                 float const y = p->Where().Y();
                 Load(x, y);
                 float const z = Ground(x, y, p->Where().Z());
+                PlanExploration(st, x, y, z);
                 st.seen[k].reads["cast"] = CastAtPoint(p, kHeroicLeap, x, y, z, uint8(k + 1)) ? 1 : 0;
             }
 

@@ -115,6 +115,7 @@ namespace Harness
                 {
                     m_rec.Note("he is in battle stance with " + U(p->GetPower(POWER_RAGE)) + " rage, out of combat; his " +
                                U(kCharge) + " at the Camel");
+                    PlanExploration(st, camel->Where().X(), camel->Where().Y(), camel->Where().Z());
                     reads["cast"] = CastAsHandler(p, kCharge, camel, uint8(k + 1)) ? 1 : 0;
                     return;
                 }

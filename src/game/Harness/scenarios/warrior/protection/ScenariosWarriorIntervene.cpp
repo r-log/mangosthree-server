@@ -160,6 +160,7 @@ namespace Harness
                 m_rec.Note("he is in " + StanceName(p->GetShapeshiftForm()) + " stance with " + U(p->GetPower(POWER_RAGE)) +
                            " rage; the friend's threat on the Camel " + std::to_string(reads["threatBefore"]) + "; his " + U(kIntervene) +
                            " at the friend");
+                PlanExploration(st, friendUnit->Where().X(), friendUnit->Where().Y(), friendUnit->Where().Z());
                 reads["cast"] = CastAsHandler(p, kIntervene, friendUnit, uint8(k + 1)) ? 1 : 0;
                 reads["threatAfter"] = Threat(camel, friendUnit);
                 m_rec.Note("the friend's threat on the Camel right after the cast " + std::to_string(reads["threatAfter"]));
