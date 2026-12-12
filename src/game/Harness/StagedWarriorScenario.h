@@ -207,7 +207,7 @@ namespace Harness
      *    set by call (SetRage; the engine holds rage in tenths: 10 is one rage);
      *  - gear: nothing in either hand, a two-hander (3.6 s), a one-hander (2.6 s) with a shield, a one-hander in each
      *    hand, each set equipped through Player::CanEquipNewItem and EquipNewItem (GiveItem) after both hands are
-     *    emptied, with the swing delays noted;
+     *    emptied and the weapon-change timer cleared before each weapon, with the swing delays noted;
      *  - the forced outcomes (Force, ForceCleanHit, DropForced, ForcedLog), set in Prepare and taken off by EndForced.
      * The scenario's own spells go in KitSpells; the casts run at CastEveryMs (2.5 s) and are read at CastReadMs (1.8 s).
      * No pet number or guid reaches a trace or a note.
@@ -325,6 +325,16 @@ namespace Harness
             p.SetPower(POWER_RAGE, std::min<uint32>(rage, p.GetMaxPower(POWER_RAGE)));
         }
 
+        /// A white swing of his `hand` at `victim` by call (Unit::AttackerStateUpdate), and his own attack stopped after it.
+        /// A swing that deals damage starts his auto-attack when he has no victim (Unit::DealDamage, Attack), which swings
+        /// again on the next tick (its own SMSG_ATTACKERSTATEUPDATE, its rage, the Camel's health), so that a step reads
+        /// a swing it did not make; the Camel's own AI is off (Scenario::Silence) and it never answers.
+        static void StrikeAt(Player& p, Unit* victim, WeaponAttackType hand = BASE_ATTACK)
+        {
+            p.AttackerStateUpdate(victim, hand);
+            p.AttackStop();
+        }
+
         /// The entry of the item in his equipment slot `slot`; 0 for an empty slot.
         static uint32 HeldIn(Player& p, uint8 slot)
         {
@@ -360,6 +370,16 @@ namespace Harness
                        U(p.GetAttackTime(OFF_ATTACK)) + " ms");
         }
 
+        /// A weapon equipped by Player::CanEquipNewItem and EquipNewItem (GiveItem). In combat an equipped weapon sets his
+        /// weapon-change timer to the global cooldown, and while it runs CanEquipItem refuses any other weapon (inventory
+        /// result 39, EQUIP_ERR_CANT_DO_RIGHT_NOW); the stepped clock never runs it out, so it is cleared before each
+        /// weapon, staging only.
+        Item* GiveWeapon(Player& p, uint32 entry)
+        {
+            p.setWeaponChangeTimer(0);
+            return GiveItem(&p, entry);
+        }
+
         /// Nothing in either hand; true when both hands are empty.
         bool GiveUnarmed(Player& p)
         {
@@ -372,7 +392,7 @@ namespace Harness
         Item* GiveTwoHander(Player& p)
         {
             EmptyHands(p);
-            Item* weapon = GiveItem(&p, kTwoHander);
+            Item* weapon = GiveWeapon(p, kTwoHander);
             NoteDelays(p, "two-hander");
             return weapon && HandsHold(p, kTwoHander, 0) ? weapon : NULL;
         }
@@ -381,7 +401,7 @@ namespace Harness
         bool GiveOneHandAndShield(Player& p)
         {
             EmptyHands(p);
-            GiveItem(&p, kOneHander);
+            GiveWeapon(p, kOneHander);
             GiveItem(&p, kShield);
             NoteDelays(p, "one-hander and shield");
             return HandsHold(p, kOneHander, kShield);
@@ -396,8 +416,8 @@ namespace Harness
                 p.SetCanDualWield(true);
                 m_rec.Note("dual wield turned on by call (no Dual Wield spell taught)");
             }
-            GiveItem(&p, kOneHander);
-            GiveItem(&p, kOffHander);
+            GiveWeapon(p, kOneHander);
+            GiveWeapon(p, kOffHander);
             NoteDelays(p, "dual wield");
             return HandsHold(p, kOneHander, kOffHander);
         }
