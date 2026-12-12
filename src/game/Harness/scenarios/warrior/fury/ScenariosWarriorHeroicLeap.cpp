@@ -25,6 +25,8 @@
 
 #include "scenarios/warrior/WarriorScenarioHelpers.h"
 
+#include "movement/JumpArc.h"
+
 #include <cmath>
 #include <cstdio>
 #include <map>
@@ -65,9 +67,10 @@ namespace Harness
          * targets of TARGET_FLAG_DEST_LOCATION: the point) to the cast handler itself.
          *
          * `heroicLeap`: `speed=<yards a second>,arc=<yards>`, the first SMSG_MONSTER_MOVE of his in the step's windows: the
-         * speed its ground distance from its start to its last point over its MoveTime, rounded; the arc the height of its
-         * parabola over its chord (the vertical acceleration times the squared duration over 8), to a tenth of a yard, `-`
-         * for a move with no parabola. Retail (the retail 4.3.4 sniff, build 15595, 2012-05-28): 19 of 19 Heroic Leaps at 49.6
+         * speed its ground distance from its start to its last point over its MoveTime, rounded; the arc the greatest
+         * height of its parabola above the launch point (Movement::JumpArc::ApexOfAmplitude of the bow, the vertical
+         * acceleration times the squared duration over 8, and of the packet's own drop from start to last point: the bow
+         * alone equals the apex only on level ground), to a tenth of a yard, `-` for a move with no parabola. Retail (the retail 4.3.4 sniff, build 15595, 2012-05-28): 19 of 19 Heroic Leaps at 49.6
          * to 49.8 yards a second on the ground distance, the first one's arc 2.50 yards, the spell's own floor (effect 1,
          * miscvalue 25). OK at `speed=50,arc=2.5` (the speed within a yard of 50, the arc within a third of a yard of 2.5).
          * Master reads `speed=35,arc=2.5` (BUG): the leap flies at Spell.dbc's own 35, on the same arc.
@@ -116,14 +119,16 @@ namespace Harness
                     return "BUG(the step did not run, or " + U(st.steps.size()) + " steps came of " + U(kSteps) + ")";
                 }
                 MoveRead const move = MoveIn(0, st.player);
+                float const apex = move.trajectory ? Movement::JumpArc::ApexOfAmplitude(move.rise, move.dz) : 0.0f;
                 std::string const value = "speed=" + WholeText(move.read, move.groundSpeed) + ",arc=" +
-                                          TenthsText(move.read && move.trajectory, move.rise);
+                                          TenthsText(move.read && move.trajectory, apex);
                 bool const ok = Kept(st, 0, "cast") == 1 && CastFailedResult(0, kHeroicLeap) < 0 && move.read && move.trajectory &&
-                                Within(move.groundSpeed, kRetailSpeed, kSpeedSlack) && Within(move.rise, kRetailArc, kArcSlack);
+                                Within(move.groundSpeed, kRetailSpeed, kSpeedSlack) && Within(apex, kRetailArc, kArcSlack);
                 std::string const detail =
                     "Heroic Leap flies at 50 yards a second on its ground distance (within a yard) with the 2.5 yard arc of its own floor "
                     "(within a third of a yard); the move read " + TenthsText(move.read, move.groundSpeed) + " yards a second over " +
-                    TenthsText(move.read, move.ground) + " yards of ground in " + U(move.durationMs) + " ms";
+                    TenthsText(move.read, move.ground) + " yards of ground in " + U(move.durationMs) + " ms, a drop of " +
+                    TenthsText(move.read, -move.dz) + " yards";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

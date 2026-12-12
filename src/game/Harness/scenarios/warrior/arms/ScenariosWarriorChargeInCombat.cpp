@@ -25,6 +25,7 @@
 
 #include "scenarios/warrior/WarriorScenarioHelpers.h"
 
+#include <ctime>
 #include <map>
 #include <string>
 #include <vector>
@@ -76,8 +77,10 @@ namespace Harness
          * `chargeInCombat`: `first=<refusal>,second=<accepted or the refusal>,stance=<name>,cooldown=<seconds>`. OK at
          * `first=affecting-combat,second=accepted,stance=berserker,cooldown=13`, on both trees: the rule is in the engine's
          * checks and aura reads already, which the Arms wave's Juggernaut script (the crit charge of 65156, the shared
-         * cooldown of 96216) builds on. A cooldown of 12 is the same 13 s read a second tick later (the store runs on
-         * time(NULL)) and is taken as 13.
+         * cooldown of 96216) builds on. `accepted` is the cast's own SMSG_SPELL_GO with no SMSG_CAST_FAILED of Charge in the
+         * step's windows, whatever Charge casts in turn. The cooldown's store and its read both take the raw time(NULL)
+         * (Unit.cpp:1342, Player.h:2198), so a 12 is the same 13 s read a second tick later and is taken as 13 only when the
+         * clock has moved between the step's start and the read; a 12 with the clock still is a real 12 s cooldown (BUG).
          */
         class WarriorChargeInCombat : public WarriorProofScenario
         {
@@ -108,7 +111,6 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (atRead)
                 {
-                    reads["stun"] = Holds(camel, kChargeStun);
                     return;
                 }
                 if (k == 1)
@@ -125,8 +127,10 @@ namespace Harness
                 reads["stance"] = int64(p->GetShapeshiftForm());
                 m_rec.Note(std::string("he is ") + (reads["inCombat"] ? "in combat" : "not in combat") + " and in " +
                            StanceName(p->GetShapeshiftForm()) + " stance; his " + U(kCharge) + " at the Camel");
+                reads["clockBefore"] = int64(time(NULL));
                 reads["cast"] = CastAsHandler(p, kCharge, camel, uint8(k + 1)) ? 1 : 0;
                 reads["cooldown"] = int64(p->GetSpellCooldownDelay(kCharge));
+                reads["clockAfter"] = int64(time(NULL));
                 m_rec.Note("his cooldown of Charge, in seconds: " + std::to_string(reads["cooldown"]));
             }
 
@@ -140,14 +144,15 @@ namespace Harness
                 int32 const secondResult = CastFailedResult(1, kCharge);
                 std::string const first = Refusal(firstResult);
                 std::string const second = secondResult >= 0 ? Refusal(secondResult)
-                                                             : (Kept(st, 1, "stun") == 1 ? std::string("accepted") : std::string("none"));
+                                                             : (CastPathOf(1).go == kCharge ? std::string("accepted") : std::string("none"));
                 std::string const stance = StanceName(ShapeshiftForm(Kept(st, 1, "stance")));
                 int64 const cooldown = Kept(st, 1, "cooldown");
+                bool const clockMoved = Kept(st, 1, "clockAfter") > Kept(st, 1, "clockBefore");
                 std::string const value = "first=" + first + ",second=" + second + ",stance=" + stance + ",cooldown=" +
                                           std::to_string(cooldown);
                 bool const ok = Kept(st, 0, "inCombat") == 1 && Kept(st, 1, "inCombat") == 1 &&
                                 firstResult == SPELL_FAILED_AFFECTING_COMBAT && second == "accepted" &&
-                                Kept(st, 1, "stance") == int64(FORM_BERSERKERSTANCE) && (cooldown == 13 || cooldown == 12);
+                                Kept(st, 1, "stance") == int64(FORM_BERSERKERSTANCE) && (cooldown == 13 || (cooldown == 12 && clockMoved));
                 std::string const detail =
                     "in combat Charge is refused until Juggernaut's aura (64976) is on him, and then it is accepted in combat and in "
                     "Berserker Stance, with the 15 s cooldown of the client's data cut by the aura's 2 s";
@@ -156,7 +161,6 @@ namespace Harness
 
         private:
             static constexpr uint32 kCharge = 100;
-            static constexpr uint32 kChargeStun = 7922;
             static constexpr uint32 kJuggernaut = 64976;
             static constexpr float kCamelYards = 20.0f;
             static constexpr uint32 kStepMs = 2500;

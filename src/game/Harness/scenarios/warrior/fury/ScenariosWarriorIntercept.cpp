@@ -58,8 +58,10 @@ namespace Harness
 
         /**
          * S1816 `warrior-intercept`: a level 85 human warrior in Berserker Stance, taught Intercept (20252), with two Camels
-         * about kCamelYards yards in front of him (the second kBesideYards beside the first, so that no stun is a second one
-         * under diminishing returns). Two steps, kStepMs apart, each a wait whose act is his rage set to its maximum and his
+         * about kCamelYards yards in front of him (the second kBesideYards to the side of the first, so that no stun is a
+         * second one under diminishing returns, and so that it stands 8 to 25 yards from him both where he starts and where
+         * the first charge leaves him, about 5 yards short of the first Camel, in front of him at both: Intercept has an 8
+         * yard minimum range and a facing check on its caster, and his own spline moves him between the two casts). Two steps, kStepMs apart, each a wait whose act is his rage set to its maximum and his
          * Intercept at that step's Camel through the cast handler's calls:
          *  1. as he is: the first Camel;
          *  2. Glyph of Intercept (94372) put on him by call, he the caster, and his cooldown of Intercept taken off by call: the
@@ -72,6 +74,11 @@ namespace Harness
          * 22.9 to 28.1 yards a second, the median 27.7 (the retail 4.3.4 sniff, build 15595, 2012-05-28, the Charges of packets
          * 48621 to 48631). OK at `plain=1500,glyph=2500,speed=28/28` (each speed within half a yard of 28). Master reads the
          * same stuns and `speed=24/24` (BUG): the stun is right on both trees, the charge runs at its 24.
+         *
+         * Both Camels are staged at level 81 (TargetLevel), four below him: Intercept's stun (20253) is a magic spell
+         * (DefenseType 1), so SpellHitResult rolls MagicSpellHitResult, which misses a level 85 Camel 4% of the time; against
+         * a level 81 one the base chance is 96 + 4 and clamps to 100%, `tmp` is 0 and no roll can miss. Nothing else this
+         * scenario judges rests on the Camels' level (no melee roll is judged or forced).
          */
         class WarriorIntercept : public WarriorMoveScenario
         {
@@ -81,11 +88,12 @@ namespace Harness
         protected:
             std::vector<uint32> KitSpells() const override { return { kIntercept }; }
             float TargetDistance() const override { return kCamelYards; }
+            uint32 TargetLevel() const override { return kCamelLevel; }
 
             std::vector<std::pair<float, float> > ExtraTargets() const override
             {
-                // the second Camel, beside the first
-                return { std::make_pair(0.0f, kBesideYards) };
+                // the second Camel, to the side of the first and level with it
+                return { std::make_pair(0.0f, -kBesideYards) };
             }
 
             void AfterStage(Player& p) override
@@ -161,7 +169,8 @@ namespace Harness
             static constexpr uint32 kStun = 20253;
             static constexpr uint32 kGlyph = 94372;
             static constexpr float kCamelYards = 20.0f;
-            static constexpr float kBesideYards = 4.0f;
+            static constexpr float kBesideYards = 9.0f;
+            static constexpr uint32 kCamelLevel = 81;
             static constexpr uint32 kStepMs = 2500;
             static constexpr uint32 kSteps = 2;
             static constexpr float kRetailSpeed = 28.0f;

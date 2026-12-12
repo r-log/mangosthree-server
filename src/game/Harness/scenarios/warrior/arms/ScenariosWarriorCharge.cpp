@@ -77,6 +77,11 @@ namespace Harness
          * the median 27.7. OK at `stun=1/1500,rage=150/1/6000,old=0,speed=28` (the speed within half a yard of 28). Master
          * reads `stun=0/-1,rage=150/0/-1,old=1,speed=24` (BUG): no stun, the rage through 34846 with no decay hold, and the
          * charge's own 24.
+         *
+         * The Camel is staged at level 81 (TargetLevel), four below him: Charge Stun (7922) is a magic spell (DefenseType 1),
+         * so SpellHitResult rolls MagicSpellHitResult, which misses a level 85 Camel 4% of the time; against a level 81 one
+         * the base chance is 96 + 4 and clamps to 100%, `tmp` is 0 and no roll can miss. Nothing else this scenario reads
+         * rests on the Camel's level (no melee roll is judged; the creature's flat 5% dodge of a lower level never enters).
          */
         class WarriorCharge : public WarriorMoveScenario
         {
@@ -86,6 +91,7 @@ namespace Harness
         protected:
             std::vector<uint32> KitSpells() const override { return { kCharge }; }
             float TargetDistance() const override { return kCamelYards; }
+            uint32 TargetLevel() const override { return kCamelLevel; }
 
             void AfterStage(Player& p) override
             {
@@ -156,6 +162,7 @@ namespace Harness
             static constexpr uint32 kChargeRageBonus = 109128;
             static constexpr uint32 kOldRage = 34846;
             static constexpr float kCamelYards = 20.0f;
+            static constexpr uint32 kCamelLevel = 81;
             static constexpr uint32 kStepMs = 2500;
             static constexpr uint32 kSteps = 1;
             static constexpr float kRetailSpeed = 28.0f;

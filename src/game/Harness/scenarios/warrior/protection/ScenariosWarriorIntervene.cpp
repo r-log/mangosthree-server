@@ -66,8 +66,13 @@ namespace Harness
          * and his Intervene at the friend through the cast handler's calls, the friend's threat on the Camel read before the
          * cast and right after it:
          *  1. as he is;
-         *  2. the friend's buff of the first cast taken off, Glyph of Intervene (58377) put on him by call, he the caster, and his
-         *     cooldown of Intervene taken off by call.
+         *  2. the friend's buff of the first cast taken off, Glyph of Intervene (58377) put on him by call, he the caster, his
+         *     cooldown of Intervene taken off by call, and the friend moved by call kFriendYards yards ahead of where the first
+         *     charge left him (his own spline moves him, so the second charge would otherwise start at the friend's side and
+         *     have no leg to read a speed from).
+         *
+         * The friend, his pet, ends with the last read (owner guid cleared, the pet guid, the removal), as the runner neither
+         * despawns nor saves a pet.
          *
          * `intervene`: `threat=<the friend's threat on the Camel before the first cast>/<after it>,charges=<the buff's charges
          * on the friend after the first cast>/<after the second>,speed=<the first spline's yards a second>/<the second's>`, each
@@ -75,7 +80,8 @@ namespace Harness
          * whole points. Retail: Intervene cuts the friend's threat by 10 percent (the 4.3.4 client data: 59667, effect 125, minus
          * 10; the 4.3.4 spell text), the buff holds 1 charge and 2 with the glyph (58377), and the charge spells' splines run
          * at 22.9 to 28.1 yards a second, the median 27.7 (the retail 4.3.4 sniff, build 15595, 2012-05-28, the Charges of
-         * packets 48621 to 48631). OK at `threat=1000/900,charges=1/2,speed=28/28` (the threat points are what AddThreat leaves of kThreat, the cut a tenth of them) (each speed within half a yard of 28).
+         * packets 48621 to 48631). OK at `threat=1000/900,charges=1/2,speed=28/28` (the threat points are what AddThreat
+         * leaves of kThreat, the cut a tenth of them; each speed within half a yard of 28).
          * Master reads `threat=1000/1000,charges=1/2,speed=24/24` (BUG): the cut is cast by nothing, and the charge runs at its
          * 24.
          */
@@ -125,6 +131,10 @@ namespace Harness
                     reads["charges"] = Charges(friendUnit);
                     m_rec.Note("the friend's " + U(kIntervene) + ": " + HolderOf(friendUnit, kIntervene) + "; its threat on the Camel " +
                                std::to_string(Threat(camel, friendUnit)));
+                    if (k + 1 == kSteps)
+                    {
+                        EndPet(p);
+                    }
                     return;
                 }
                 if (k == 0)
@@ -136,10 +146,14 @@ namespace Harness
                 else
                 {
                     friendUnit->RemoveAurasDueToSpell(kIntervene);
+                    float const x = p->Where().X() + kFriendYards * std::cos(p->Where().Facing());
+                    float const y = p->Where().Y() + kFriendYards * std::sin(p->Where().Facing());
+                    friendUnit->NearTeleportTo(x, y, Ground(x, y, p->Where().Z()), friendUnit->Where().Facing());
                     PutAura(p, kGlyph, p);
                     p->RemoveSpellCooldown(kIntervene, true);
                     m_rec.Note("the friend's " + U(kIntervene) + " taken off, Glyph of Intervene " + U(kGlyph) + " put on him by call, he the " +
-                               "caster: " + HolderOf(p, kGlyph) + "; his cooldown of Intervene taken off by call");
+                               "caster: " + HolderOf(p, kGlyph) + "; his cooldown of Intervene taken off by call; the friend moved " +
+                               U(kFriendYards) + " yards ahead of him");
                 }
                 SetRage(*p, 1000);
                 reads["threatBefore"] = Threat(camel, friendUnit);
@@ -193,6 +207,21 @@ namespace Harness
             static constexpr float kSpeedSlack = 0.5f;
 
             ObjectGuid m_friend;    ///< the friend: his pet
+
+            /// Ends his pet, the friend, in the order the other scenarios do (ScenariosControl.cpp's EndPet): the owner guid
+            /// cleared first, then the pet guid, then the removal.
+            void EndPet(Player* p)
+            {
+                Pet* pet = p->GetPet();
+                if (!pet)
+                {
+                    return;
+                }
+                pet->SetOwnerGuid(ObjectGuid());
+                p->SetPet(NULL);
+                pet->Unsummon(PET_SAVE_NOT_IN_SLOT);
+                m_rec.Note("his pet ended");
+            }
 
             /// The friend's threat on the Camel, in whole points; -1 when the Camel keeps none.
             static int64 Threat(Creature* camel, Unit* friendUnit)
