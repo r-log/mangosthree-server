@@ -306,9 +306,15 @@ namespace Harness
         }
 
         /// He enters the stance of `stanceSpell` by a triggered self-cast (it applies the stance's passive too); true when
-        /// he is in that stance afterwards.
+        /// he is in that stance afterwards. The three stances' shared cooldown (category 47, 1 s) is cleared first: it is
+        /// stored on the wall clock, which the stepped clock never runs out, and a triggered cast is still refused by it.
         static bool EnterStance(Player& p, uint32 stanceSpell)
         {
+            static uint32 const stances[] = { 2457, 71, 2458 };
+            for (uint32 stance : stances)
+            {
+                p.RemoveSpellCooldown(stance, true);
+            }
             p.CastSpell(&p, stanceSpell, true);
             return p.GetShapeshiftForm() == FormOf(stanceSpell);
         }
