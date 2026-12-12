@@ -156,7 +156,7 @@ namespace Harness
                 camel->SetHealth(camel->GetMaxHealth());
                 SetRage(*p, start);
                 Force(*p, Combat::ForcedRoll::WhiteSwing, forced);
-                p->AttackerStateUpdate(camel, BASE_ATTACK);
+                StrikeAt(*p, camel);
                 uint32 const rage = p->GetPower(POWER_RAGE);
                 DropForced();
                 return rage;

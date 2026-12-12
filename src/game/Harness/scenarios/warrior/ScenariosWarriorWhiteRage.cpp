@@ -232,7 +232,7 @@ namespace Harness
                 {
                     m_swingsHeld = false;
                 }
-                p->AttackerStateUpdate(camel, hand);
+                StrikeAt(*p, camel, hand);
                 if (kind == kAbsorb)
                 {
                     Aura* shield = camel->GetAura(kAbsorbShield, EFFECT_INDEX_0);
