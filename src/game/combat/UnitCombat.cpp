@@ -112,6 +112,7 @@ void Unit::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bool ext
 
     CalcDamageInfo damageInfo;
     CalculateMeleeDamage(pVictim, &damageInfo, attType);
+    DealDamageMods(pVictim, damageInfo.damage, &damageInfo.absorb);
     // A white swing of a rage user pays its rage by the weapon's base speed (combat/Rage.h). The swing's packet shows
     // the rage on every swing of a rage user, 0 on a miss (retail 4.3.4 sniff, a missed swing carries the flag and 0)
     if (GetTypeId() == TYPEID_PLAYER && GetPowerType() == POWER_RAGE && (attType == BASE_ATTACK || attType == OFF_ATTACK))
@@ -123,7 +124,6 @@ void Unit::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bool ext
         }
     }
     // Send log damage message to client
-    DealDamageMods(pVictim, damageInfo.damage, &damageInfo.absorb);
     SendAttackStateUpdate(&damageInfo);
     ProcDamageAndSpell(damageInfo.target, damageInfo.procAttacker, damageInfo.procVictim, damageInfo.procEx,
                        damageInfo.damage, damageInfo.attackType, NULL, damageInfo.absorb);

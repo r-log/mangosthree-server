@@ -51,11 +51,6 @@ namespace Combat
     /// miss, not an evade; an immune swing pays (it leaves the outcome at evade and the state at immune).
     bool SwingPaysRage(uint32 hitOutcome, uint32 victimState);
 
-    /// The rage in tenths a rage user regenerates over `diffMs` milliseconds in combat when his regeneration auras
-    /// (aura 85 with misc rage) give `tenthsPerFiveSeconds` in all: that amount times diff over 5000, rounded (Anger
-    /// Management's 17 gives 7 a tick of 2000). 0 for an amount that is not above 0.
-    uint32 RegenTickRage(int32 tenthsPerFiveSeconds, uint32 diffMs);
-
     /// The rage the swing pays its attacker, in tenths; 0 unless the attacker is a player whose power type is rage and
     /// the swing pays. It reads the attacker's base attack time of the swing's hand and his aura 213.
     uint32 SwingRage(CalcDamageInfo const& swing);
