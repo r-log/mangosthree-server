@@ -46,26 +46,8 @@ namespace Harness
         /// (1715), Taunt (355), Whirlwind (1680) and its off-hand hit (44949), as prints.py writes them from the client data.
         std::vector<SpellPrint> const& StancePrints()
         {
-            static std::vector<SpellPrint> const prints =
+            static std::vector<SpellPrint> const prints = WarriorPrints(
             {
-// 2457: 26 fields, fnv 3a66c6fa
-{ 2457, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 36 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 17 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 71: 26 fields, fnv 2f549369
-{ 71, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 36 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 18 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 2458: 26 fields, fnv aeb2da00
-{ 2458, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 36 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 19 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 21156: 49 fields, fnv 545afa07
-{ 21156, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 87 }, { "eff1.EffectBasePoints", -5 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-// 7376: 49 fields, fnv c382d6bf
-{ 7376, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 87 }, { "eff0.EffectBasePoints", -10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 10 }, { "eff2.EffectBasePoints", 400 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
-// 7381: 26 fields, fnv 806468e6
-{ 7381, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 5301: 49 fields, fnv de636d32
-{ 5301, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 5302 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 49 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-// 32215: 26 fields, fnv 661fa801
-{ 32215, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 32216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 32216: 26 fields, fnv ba87eed9
-{ 32216, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 772: 26 fields, fnv c2ae2765
 { 772, { { "eff0.present", 1 }, { "eff0.Effect", 64 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 94009 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 94009: 26 fields, fnv f803906b
@@ -80,9 +62,7 @@ namespace Harness
 { 1680, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 14 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 46 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRadiusIndex_1", 14 }, { "eff1.EffectRealPointsPerLevel", 1054682907 }, { "eff1.ImplicitTarget_0", 22 }, { "eff1.ImplicitTarget_1", 15 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 64 }, { "eff2.EffectBasePoints", 6 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectTriggerSpell", 44949 }, { "eff2.ImplicitTarget_0", 22 }, { "eff2.EffectIndex", 2 } } },
 // 44949: 49 fields, fnv cde1b4d1
 { 44949, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 14 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 46 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRadiusIndex_1", 14 }, { "eff1.EffectRealPointsPerLevel", 1054682907 }, { "eff1.ImplicitTarget_0", 22 }, { "eff1.ImplicitTarget_1", 15 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-// 5302: absent from the spell store
-{ 5302, { { "absent", 1 } } },
-            };
+            });
             return prints;
         }
 
@@ -92,15 +72,15 @@ namespace Harness
          *  - the stance chain, each stance cast as the client casts it (the cast handler), the cooldown of the three stance
          *    spells taken off him by call before each, his rage set by call after the last: Battle, Defensive, Berserker, Battle,
          *    Berserker, Defensive, Battle, each of the three from each of the other two. At each read: his form, the passives
-         *    he holds (21156 Battle, 7376 Defensive, 7381 Berserker), and whether the other two stance spells are on cooldown
-         *    (the shared category, 1000 ms); the gated part adds two more stance casts, Defensive and Berserker, so the chain
+         *    he holds (21156 Battle, 7376 Defensive, 7381 Berserker), and how many of the other two stance spells hold a stored cooldown
+         *    right after the cast (the shared category, 1000 ms; counted from the cooldown map, not the clock); the gated part adds two more stance casts, Defensive and Berserker, so the chain
          *    reads nine times;
          *  - the gated spells, each cast in each stance with a forced plain hit armed (no miss, block or crit) and his rage set
          *    by call: Rend (772) and Thunder Clap (6343) Battle and Defensive, Hamstring (1715) Battle and Berserker, Taunt (355)
          *    Defensive, Whirlwind (1680) Berserker, as the client data's SpellShapeshift masks of the five hold them (0x30000,
          *    0x30000, 0x50000, 0x20000, 0x40000: 0x10000 Battle, 0x20000 Defensive, 0x40000 Berserker). A cast in a stance
          *    that is not one of its stances is refused with the shapeshift error; a cast in one of its stances is not
-         *    refused with it.
+         *    refused at all.
          *
          * `stance`: `stances=<form and passives at each of the nine stance reads>,cooldown=<reads where both other stance
          * spells were on cooldown>/9,preset=<spells he gained across the chain>,gated=<casts that read as the data says>/15`.
@@ -150,6 +130,20 @@ namespace Harness
                     {
                         m_spellsBefore = uint32(p->GetSpellMap().size());
                     }
+                    if (plan[k].kind == kStanceCast)
+                    {
+                        // right after the cast: the other two stance spells' stored entries (the shared category), counted from the
+                        // map and not asked of the wall clock, which a stepped run does not advance as its steps do
+                        int64 others = 0;
+                        auto const& stored = p->GetSpellCooldownMgr().GetSpellCooldownMap();
+                        for (uint32 stance : kStances)
+                        {
+                            others += stance != plan[k].spell && stored.find(stance) != stored.end() ? 1 : 0;
+                        }
+                        reads["cooldowns"] = others;
+                        m_rec.Note("the cast of " + U(plan[k].spell) + " stored the other stance spells' cooldowns: " + U(uint32(others)) +
+                                   "; stored keys [" + CooldownKeys(p) + "]");
+                    }
                     return;
                 }
                 if (plan[k].kind == kStanceCast)
@@ -158,15 +152,9 @@ namespace Harness
                     reads["battle"] = Holds(p, kBattlePassive);
                     reads["defensive"] = Holds(p, kDefensivePassive);
                     reads["berserker"] = Holds(p, kBerserkerPassive);
-                    int64 others = 0;
-                    for (uint32 stance : kStances)
-                    {
-                        others += stance != plan[k].spell && p->HasSpellCooldown(stance) ? 1 : 0;
-                    }
-                    reads["cooldowns"] = others;
                     m_spellsAfter = uint32(p->GetSpellMap().size());
                     m_rec.Note("stance " + StanceName(p->GetShapeshiftForm()) + ": passives " + U(uint32(reads["battle"])) + U(uint32(reads["defensive"])) +
-                               U(uint32(reads["berserker"])) + ", the other stance spells on cooldown " + U(uint32(others)) + "; rage " + U(p->GetPower(POWER_RAGE)));
+                               U(uint32(reads["berserker"])) + ", the other stance spells stored " + U(uint32(Kept(st, k, "cooldowns"))) + "; rage " + U(p->GetPower(POWER_RAGE)));
                 }
                 // what the next step needs, set after this one's read
                 if (k + 1 < plan.size())
@@ -218,7 +206,7 @@ namespace Harness
                         int32 const result = CastFailedResult(k, plan[k].spell);
                         bool const refused = IsShapeshiftError(result);
                         bool const allowed = (AllowedMask(plan[k].spell) & StanceBit(plan[k].stance)) != 0;
-                        gatedOk += refused == !allowed ? 1 : 0;
+                        gatedOk += allowed ? (result < 0 ? 1 : 0) : (refused ? 1 : 0);
                         gatedWords += (gatedWords.empty() ? "" : " ") + U(plan[k].spell) + StanceLetter(plan[k].stance) + "=" + CastWord(st, k, plan[k].spell);
                     }
                 }
@@ -229,8 +217,8 @@ namespace Harness
                                 gatedOk == gated && gated == kGated;
                 std::string const detail =
                     "each stance's passive (21156, 7376, 7381) is on him and the old one gone, the three stance spells share one cooldown, "
-                    "no preset spell is added, and a gated spell is refused with the shapeshift error in a stance outside its mask and not in "
-                    "one inside it; the casts: " + gatedWords;
+                    "no preset spell is added, and a gated spell is refused with the shapeshift error in a stance outside its mask and accepted (no "
+                    "refusal) in one inside it; the casts: " + gatedWords;
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

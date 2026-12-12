@@ -668,13 +668,6 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
         return false;
     }
 
-    // a fixture's forced crit or hit (null outside a harness run)
-    Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
-    if (pVictim && Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::SpecialCrit, forced))
-    {
-        return forced == Combat::ForcedOutcome::Crit;
-    }
-
     // Creatures do not crit with their spells or abilities, unless it is owned by a player (pet, totem, etc)
     Unit* critSheetOwner = NULL;
     if (GetTypeId() != TYPEID_PLAYER)
@@ -691,6 +684,14 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
         {
             critSheetOwner = owner;
         }
+    }
+
+    // a fixture's forced crit or hit, after the rules that bar a crit (a creature's own, a class-none spell); null outside a harness run
+    Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
+    if (pVictim && Spells::HealRuleDamageClass(spellProto->ID, spellProto->GetDmgClass()) != SPELL_DAMAGE_CLASS_NONE &&
+        Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::SpecialCrit, forced))
+    {
+        return forced == Combat::ForcedOutcome::Crit;
     }
 
     float crit_chance = 0.0f;
