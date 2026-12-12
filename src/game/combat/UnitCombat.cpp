@@ -28,6 +28,7 @@
 #include "combat/ForcedMeleeOutcome.h"
 #include "combat/HitInheritance.h"
 #include "combat/MeleeChances.h"
+#include "combat/Rage.h"
 #include "combat/WeaponDamage.h"
 #include "Log.h"
 #include "combat/CombatNotices.h"
@@ -111,6 +112,12 @@ void Unit::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bool ext
 
     CalcDamageInfo damageInfo;
     CalculateMeleeDamage(pVictim, &damageInfo, attType);
+    // A white swing of a rage user pays its rage by the weapon's base speed (combat/Rage.h); the swing's packet shows it
+    if (uint32 const swingRage = Combat::SwingRage(damageInfo))
+    {
+        damageInfo.HitInfo |= HITINFO_UNK22;
+        ModifyPower(POWER_RAGE, int32(swingRage));
+    }
     // Send log damage message to client
     DealDamageMods(pVictim, damageInfo.damage, &damageInfo.absorb);
     SendAttackStateUpdate(&damageInfo);

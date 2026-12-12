@@ -28,6 +28,7 @@
 #include "Opcodes.h"
 #include "Unit.h"
 #include "WorldPacket.h"
+#include "combat/Rage.h"
 #include "combat/ThreatManager.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
@@ -183,7 +184,7 @@ void BuildAttackerStateUpdatePacket(WorldPacket& packet, CalcDamageInfo const& d
 
     if (damageInfo.HitInfo & HITINFO_UNK22)
     {
-        packet << uint32(0);                                // count of some sort?
+        packet << uint32(Combat::SwingRage(damageInfo));    // the rage the swing paid its attacker, in tenths
     }
 
     if (damageInfo.HitInfo & HITINFO_UNK0)
