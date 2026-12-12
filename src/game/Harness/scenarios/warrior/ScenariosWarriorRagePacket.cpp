@@ -70,7 +70,8 @@ namespace Harness
          *
          * `packet`: `flag=<hit at 0>/<hit at 900>,value=<..>/<..>,rage=<his rage after the swing>/<..>`. OK at
          * `flag=1/1,value=292/292,rage=292/1000`: the flag on each swing of a rage user (a third swing, a forced miss, carries it
-         * too, with the value 0 and no rage paid: judged), the value the rage the swing paid before the cap (the retail 4.3.4 sniff, build 15595, packets 48744, 48757 and 48865 show 292 with rage at the most; the value
+         * too, with the value 0 and no rage paid: judged), the value the rage the swing paid before the cap (the retail
+         * 4.3.4 sniff, build 15595, packets 48744, 48757 and 48865 show 292 with rage at the most; the value
          * may read 293, the half unit of the sniff's fit), his rage 1000 at the cap. On the master the packet carries no flag
          * and no value (BUG).
          */

@@ -67,9 +67,10 @@ namespace Harness
          *  - the two-hander (70224, 3.6 s): a hit, a crit, a dodge, a parry, a block, a swing the Camel absorbs whole (Power
          *    Word: Shield 17 put on it by call, its amount raised past any swing), a swing the Camel is immune to (Divine
          *    Shield 642 put on it by call) and a miss;
-         *  - the one-hander (70229, 2.6 s) the same eight, then dual wield (70229 and 63799, 2.6 s each): a hit with the main
-         *    hand and one with the off hand, then disarmed (Disarm 676 put on him by call, the two weapons in his hands): a
-         *    hit with the main hand; and unarmed (nothing in his hands): a hit.
+         *  - the one-hander (70229, 2.6 s) with the shield (73446) in the off hand, the same eight, then dual wield (70229
+         *    and 63799, 2.6 s each): a hit with the main hand and one with the off hand, then disarmed (Disarm 676 put on
+         *    him by call, the two weapons in his hands): a hit with the main hand; and unarmed (nothing in his hands): a
+         *    hit.
          *
          * The rule (the retail 4.3.4 sniff, build 15595: 296 swings of one warrior, patch 4.0.1 for the off hand), each in
          * the engine's tenths of a point: a swing pays 6.5 rage a second of the main hand's base attack time (a disarmed or
