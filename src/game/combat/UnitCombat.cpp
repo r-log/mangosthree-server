@@ -58,10 +58,14 @@ namespace
 {
     /// A player's melee attack on a creature (not a pet): the skill-difference terms of the dodge and the parry roll,
     /// in hundredths of a percent, become what lifts the creature's base chances to Combat::CreatureAvoidanceAgainstPlayer's
-    /// for the levels it stands above him. Any other pair keeps the terms it was given.
+    /// for the levels it stands above him. Any other pair keeps the terms it was given. The level difference is held to
+    /// 0..3 (the plan's clamp), so a creature below the player's level now dodges and parries a flat 5.0%, where the old
+    /// skill term gave 5.0% less 0.2% a level below him. A roll applies the term only to a creature that can avoid at
+    /// all (Combat::AvoidanceRollChance).
     void AvoidanceAgainstPlayer(Unit const* attacker, Unit const* victim, int32& dodgeTerm, int32& parryTerm)
     {
-        if (attacker->GetTypeId() != TYPEID_PLAYER || victim->GetTypeId() != TYPEID_UNIT || victim->IsPet())
+        if (!Combat::AvoidanceFromLevelsApplies(attacker->GetTypeId() == TYPEID_PLAYER, victim->GetTypeId() == TYPEID_UNIT,
+                                                victim->IsPet()))
         {
             return;
         }
@@ -308,15 +312,17 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
     // only players can't dodge if attacker is behind
     if (pVictim->GetTypeId() != TYPEID_PLAYER || !from_behind)
     {
-        // Reduce dodge chance by attacker expertise rating
-        dodge_chance -= GetMeleeRollExpertiseReduction(attType);
+        // The victim's own chance decides whether it can dodge at all; the level or skill term and the attacker's
+        // expertise rating then come off together, so expertise cannot wipe out the term
+        bool const canDodge = dodge_chance > 0;
+        dodge_chance = Combat::AvoidanceRollChance(dodge_chance, dodgeSkillBonus, GetMeleeRollExpertiseReduction(attType));
 
         // Modify dodge chance by attacker SPELL_AURA_MOD_COMBAT_RESULT_CHANCE
         dodge_chance += GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, VICTIMSTATE_DODGE) * 100;
 
         tmp = dodge_chance;
-        if ((tmp > 0)                                       // check if unit _can_ dodge
-                && ((tmp -= dodgeSkillBonus) > 0)
+        if (canDodge                                        // check if unit _can_ dodge
+                && (tmp > 0)
                 && roll < (sum += tmp))
         {
             DEBUG_FILTER_LOG(LOG_FILTER_COMBAT, "RollMeleeOutcomeAgainst: DODGE <%d, %d)", sum - tmp, sum);
@@ -328,12 +334,10 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
     // check if attack comes from behind, nobody can parry or block if attacker is behind if not have
     if (!from_behind || pVictim->HasAuraType(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT))
     {
-        // Reduce parry chance by attacker expertise rating
-        parry_chance -= GetMeleeRollExpertiseReduction(attType);
-
         if (parry_chance > 0 && pVictim->MayParry())
         {
-            parry_chance -= parrySkillBonus;
+            // the victim's own chance decided it can parry; the term and the attacker's expertise rating come off together
+            parry_chance = Combat::AvoidanceRollChance(parry_chance, parrySkillBonus, GetMeleeRollExpertiseReduction(attType));
 
             // if (from_behind) -- only 100% currently and not 100% sure way value apply
             //    parry_chance = int32(parry_chance * (pVictim->GetTotalAuraMultiplier(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT) - 1);
@@ -839,11 +843,10 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     if (canDodge)
     {
         // Roll dodge
-        int32 dodgeChance = int32(pVictim->GetUnitDodgeChance() * 100.0f) - dodgeSkillBonus;
+        int32 dodgeChance = Combat::AvoidanceRollChance(int32(pVictim->GetUnitDodgeChance() * 100.0f), dodgeSkillBonus,
+                                                        GetMeleeSpellExpertiseReduction(attType));
         // Reduce enemy dodge chance by SPELL_AURA_MOD_COMBAT_RESULT_CHANCE
         dodgeChance += GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, VICTIMSTATE_DODGE) * 100;
-        // Reduce dodge chance by attacker expertise rating
-        dodgeChance -= GetMeleeSpellExpertiseReduction(attType);
         if (dodgeChance < 0)
         {
             dodgeChance = 0;
@@ -859,9 +862,8 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     if (canParry)
     {
         // Roll parry
-        int32 parryChance = int32(pVictim->GetUnitParryChance() * 100.0f)  - parrySkillBonus;
-        // Reduce parry chance by attacker expertise rating
-        parryChance -= GetMeleeSpellExpertiseReduction(attType);
+        int32 parryChance = Combat::AvoidanceRollChance(int32(pVictim->GetUnitParryChance() * 100.0f), parrySkillBonus,
+                                                        GetMeleeSpellExpertiseReduction(attType));
         if (parryChance < 0)
         {
             parryChance = 0;

@@ -60,3 +60,32 @@ TEST(WarriorCreatureAvoidance_TheRollTermIsTheBaseMinusTheChance)
     CHECK_EQ(Combat::CREATURE_BASE_AVOIDANCE - Combat::CreatureAvoidanceAgainstPlayer(3).parry, -900);
     CHECK_EQ(Combat::CREATURE_BASE_AVOIDANCE - Combat::CreatureAvoidanceAgainstPlayer(1).dodge, -50);
 }
+
+TEST(WarriorCreatureAvoidance_OnlyAPlayerAgainstANonPetCreatureTakesTheLevelRule)
+{
+    CHECK(Combat::AvoidanceFromLevelsApplies(true, true, false));
+    // a player victim, a pet victim and a creature attacker keep the skill-difference term
+    CHECK(!Combat::AvoidanceFromLevelsApplies(true, false, false));
+    CHECK(!Combat::AvoidanceFromLevelsApplies(true, true, true));
+    CHECK(!Combat::AvoidanceFromLevelsApplies(false, true, false));
+    CHECK(!Combat::AvoidanceFromLevelsApplies(false, false, false));
+}
+
+TEST(WarriorCreatureAvoidance_ACreatureThatCannotAvoidStaysAtZeroWhateverTheTerm)
+{
+    // a non-humanoid has no parry of its own: three levels above, its term of -900 gives it nothing
+    int32 const term = Combat::CREATURE_BASE_AVOIDANCE - Combat::CreatureAvoidanceAgainstPlayer(3).parry;
+    CHECK_EQ(Combat::AvoidanceRollChance(0, term, 0), 0);
+    CHECK_EQ(Combat::AvoidanceRollChance(-100, term, 0), 0);
+}
+
+TEST(WarriorCreatureAvoidance_TwentyExpertiseAgainstThreeLevelsLeavesOnePointFiveDodgeAndNineParry)
+{
+    // 20 expertise is 5.0% (500); the creature's own chances are 6.5% dodge and 5.0% parry at the player's level,
+    // and the roll terms for three levels above are -150 (dodge) and -900 (parry)
+    Combat::CreatureAvoidance const three = Combat::CreatureAvoidanceAgainstPlayer(3);
+    int32 const dodgeTerm = Combat::CREATURE_BASE_AVOIDANCE - three.dodge;
+    int32 const parryTerm = Combat::CREATURE_BASE_AVOIDANCE - three.parry;
+    CHECK_EQ(Combat::AvoidanceRollChance(Combat::CREATURE_BASE_AVOIDANCE, dodgeTerm, 500), 150);
+    CHECK_EQ(Combat::AvoidanceRollChance(Combat::CREATURE_BASE_AVOIDANCE, parryTerm, 500), 900);
+}

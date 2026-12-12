@@ -208,6 +208,31 @@ namespace Combat
      * @return The dodge and parry chances in hundredths of a percent.
      */
     CreatureAvoidance CreatureAvoidanceAgainstPlayer(int32 levelDifference);
+    /**
+     * @brief Whether a melee attack takes its dodge and parry terms from the creature's level above the player.
+     *
+     * Only a player's attack on a creature that is not a pet does; every other pair keeps the skill-difference term.
+     *
+     * @param attackerIsPlayer True when the attacker is a player.
+     * @param victimIsCreature True when the victim is a creature (not a player).
+     * @param victimIsPet True when the victim is a pet.
+     * @return True when the level rule applies.
+     */
+    bool AvoidanceFromLevelsApplies(bool attackerIsPlayer, bool victimIsCreature, bool victimIsPet);
+
+    /**
+     * @brief The dodge or parry chance one roll uses, after the level or skill term and the attacker's expertise.
+     *
+     * A victim whose own chance is 0 or less cannot dodge or parry at all (facing, stun, casting, non-humanoid parry):
+     * it stays at 0 whatever the term, so the level term cannot give it a chance. Otherwise the term and the expertise
+     * reduction both come off its own chance. The caller holds the result at 0 or more.
+     *
+     * @param ownChance The victim's own chance in hundredths of a percent, before any term.
+     * @param term The term to take off, in hundredths of a percent (negative when it adds).
+     * @param expertiseReduction The attacker's expertise reduction, in hundredths of a percent.
+     * @return The chance in hundredths of a percent, 0 when the victim cannot avoid at all.
+     */
+    int32 AvoidanceRollChance(int32 ownChance, int32 term, int32 expertiseReduction);
 }
 
 #endif // MANGOSSERVER_COMBAT_MELEECHANCES_H
