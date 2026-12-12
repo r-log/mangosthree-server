@@ -39,26 +39,18 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of Victory Rush (34428), Victorious State (32215), Victorious (32216) and the Victorious of
-        /// Impending Victory (82368), and of Defensive State (5301, 5302 is absent), which a level 85 warrior holds, as
-        /// prints.py writes them from the client data.
+        /// The fingerprints of Victory Rush (34428) and the Victorious of Impending Victory (82368), as prints.py writes
+        /// them from the client data; the base prints (the stances, Defensive State, Victorious State and Victorious) come
+        /// from WarriorPrints.
         std::vector<SpellPrint> const& VictoriousPrints()
         {
-            static std::vector<SpellPrint> const prints =
+            static std::vector<SpellPrint> const prints = WarriorPrints(
             {
 // 34428: 49 fields, fnv 2217e91d
 { 34428, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 56 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 1 }, { "eff2.Effect", 136 }, { "eff2.EffectBasePoints", 20 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
-// 32215: 26 fields, fnv 661fa801
-{ 32215, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 32216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 32216: 26 fields, fnv ba87eed9
-{ 32216, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 82368: 26 fields, fnv ba87eed9
 { 82368, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 5301: 49 fields, fnv de636d32
-{ 5301, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 5302 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 49 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-// 5302: absent from the spell store
-{ 5302, { { "absent", 1 } } },
-            };
+            });
             return prints;
         }
 
@@ -68,10 +60,11 @@ namespace Harness
          * needs (AURA_STATE_WARRIOR_VICTORY_RUSH). He casts Victory Rush at the second, a plain hit forced: it hits and the state
          * is cleared; he casts it again, which the client is told is refused for his missing aura state (V5). Victorious is
          * then given one second to run and ends by itself, and the state goes with it; then Victorious of Impending Victory
-         * (82368) is put on him by call, and the state comes back with it.
+         * (82368) is put on him by call, and the state comes back with it; one step later 82368 is taken off by call and the
+         * state goes with it, which proves the clear on its own, since Victory Rush had already cleared it before Victorious ran out.
          *
          * `victorious`: `kill=<32216 held><state>,cast=<the cast's word><state after>,again=<the refusal>,expired=<32216 held>
-         * <state>,impending=<82368 held><state>`. OK at `kill=11,cast=hit0,again=caster-aurastate,expired=00,impending=11`, on
+         * <state>,impending=<82368 held><state>,removed=<82368 held><state>`. OK at `kill=11,cast=hit0,again=caster-aurastate,expired=00,impending=11,removed=00`, on
          * both trees: the rule is the same before and after the change; what changed is that the holder table gives it by spell id.
          */
         class WarriorVictorious : public WarriorProofScenario
@@ -106,6 +99,7 @@ namespace Harness
                 }
                 steps.push_back(Wait(2000));
                 steps.push_back(Wait(500));
+                steps.push_back(Wait(500));
                 return steps;
             }
 
@@ -127,6 +121,11 @@ namespace Harness
                         reads["heldBefore"] = Holds(p, kVictorious);
                         reads["stateBefore"] = p->HasAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH) ? 1 : 0;
                         PutAura(p, kImpendingVictorious, p);
+                    }
+                    else if (k == kRemoved)
+                    {
+                        // Victorious of Impending Victory is taken off, and the state with it
+                        p->RemoveAurasDueToSpell(kImpendingVictorious);
                     }
                     return;
                 }
@@ -166,12 +165,15 @@ namespace Harness
                 std::string const expired = U(uint32(Kept(st, kLast, "heldBefore"))) + U(uint32(Kept(st, kLast, "stateBefore")));
                 // the last step's read: the aura put by call and the state it gives
                 std::string const given = U(uint32(Kept(st, kLast, "impending"))) + U(uint32(Kept(st, kLast, "state")));
-                std::string const value = "kill=" + kill + ",cast=" + cast + ",again=" + again + ",expired=" + expired + ",impending=" + given;
+                // the step after: the aura taken off by call and the state it gave
+                std::string const removed = U(uint32(Kept(st, kRemoved, "impending"))) + U(uint32(Kept(st, kRemoved, "state")));
+                std::string const value = "kill=" + kill + ",cast=" + cast + ",again=" + again + ",expired=" + expired +
+                                          ",impending=" + given + ",removed=" + removed;
                 bool const ok = kill == "11" && cast == "hit0" && result == SPELL_FAILED_CASTER_AURASTATE && expired == "00" &&
-                                given == "11";
+                                given == "11" && removed == "00";
                 std::string const detail =
                     "the kill puts Victorious (32216) on him and the state with it, Victory Rush hits and clears the state, a second cast is "
-                    "refused for his aura state, the state ends with Victorious, and Victorious of Impending Victory (82368) gives it back";
+                    "refused for his aura state, the state ends with Victorious, Victorious of Impending Victory (82368) gives it back, and taking it off by call takes the state away again";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -179,11 +181,12 @@ namespace Harness
             static constexpr uint32 kVictoryRush = 34428;
             static constexpr uint32 kVictorious = 32216;
             static constexpr uint32 kImpendingVictorious = 82368;
-            static constexpr uint32 kSteps = 6;
+            static constexpr uint32 kSteps = 7;
             static constexpr uint32 kKill = 1;
             static constexpr uint32 kCast = 2;
             static constexpr uint32 kAgain = 3;
             static constexpr uint32 kLast = 5;
+            static constexpr uint32 kRemoved = 6;
         };
     }
 
