@@ -46,12 +46,17 @@ class Quest;
  */
 namespace Harness
 {
-    /// The race the harness stages a class as: a human, and a dwarf for the shaman, whom the human race cannot be (the
-    /// world has no playercreateinfo row for a human shaman). Both are Alliance, so a human friend stands beside him as
-    /// a friend.
+    /// The race the harness stages a class as: a human, a dwarf for the shaman and a night elf for the druid, whom the
+    /// human race cannot be (the world has no playercreateinfo row for a human shaman or a human druid). All three are
+    /// Alliance, so a human friend stands beside him as a friend.
     inline uint8 StagedRace(uint8 classId)
     {
-        return classId == CLASS_SHAMAN ? uint8(RACE_DWARF) : uint8(RACE_HUMAN);
+        switch (classId)
+        {
+            case CLASS_SHAMAN:  return uint8(RACE_DWARF);
+            case CLASS_DRUID:   return uint8(RACE_NIGHTELF);
+            default:            return uint8(RACE_HUMAN);
+        }
     }
 
     /// How a scenario uses its quest. The pre-checks read everything else from the quest itself.
