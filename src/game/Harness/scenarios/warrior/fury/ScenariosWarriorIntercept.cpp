@@ -59,9 +59,12 @@ namespace Harness
         /**
          * S1816 `warrior-intercept`: a level 85 human warrior in Berserker Stance, taught Intercept (20252), with two Camels
          * about kCamelYards yards in front of him (the second kBesideYards to the side of the first, so that no stun is a
-         * second one under diminishing returns, and so that it stands 8 to 25 yards from him both where he starts and where
-         * the first charge leaves him, about 5 yards short of the first Camel, in front of him at both: Intercept has an 8
-         * yard minimum range and a facing check on its caster, and his own spline moves him between the two casts). Two steps, kStepMs apart, each a wait whose act is his rage set to its maximum and his
+         * second one under diminishing returns). Intercept's 8 to 25 yard range is a combat distance, the centres' distance
+         * less both reaches and 1.33 (about 4.3 yards here), and his own spline moves him between the two casts: the
+         * second Camel stands about 24.4 yards (20.1 of combat distance) from where he starts and about 14.9 (10.5) from
+         * where the first charge leaves him, about 5 yards short of the first Camel, and in front of him both times
+         * (Intercept checks its caster's facing). Two steps, kStepMs apart, each a wait whose act is his rage set to its
+         * maximum and his
          * Intercept at that step's Camel through the cast handler's calls:
          *  1. as he is: the first Camel;
          *  2. Glyph of Intercept (94372) put on him by call, he the caster, and his cooldown of Intercept taken off by call: the
@@ -169,7 +172,7 @@ namespace Harness
             static constexpr uint32 kStun = 20253;
             static constexpr uint32 kGlyph = 94372;
             static constexpr float kCamelYards = 20.0f;
-            static constexpr float kBesideYards = 9.0f;
+            static constexpr float kBesideYards = 14.0f;
             static constexpr uint32 kCamelLevel = 81;
             static constexpr uint32 kStepMs = 2500;
             static constexpr uint32 kSteps = 2;

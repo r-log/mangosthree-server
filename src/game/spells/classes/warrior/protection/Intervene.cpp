@@ -42,15 +42,28 @@ namespace
     }
 
     /// 59667 (Intervene's threat cut), at the targets of its effect: the hostile units within its 100 yards of the friend
-    /// who hold threat of his, and no others. The cut lowers the friend's threat on each of them; a hostile unit that
+    /// whose threat list holds him, and no others. The cut lowers the friend's threat on each of them; a hostile unit that
     /// holds none (a bystander, a stealthed enemy) would take the cast's hit for nothing, and the hit of a spell without
-    /// SPELL_ATTR_EX_NOT_BREAK_STEALTH takes stealth off it. Continue(): the engine makes the cut after.
+    /// SPELL_ATTR_EX_NOT_BREAK_STEALTH takes stealth off it. The list is read, not the shown threat: a friend whose threat
+    /// is held off for a while (Fade) shows 0 and is still on it. Continue(): the engine makes the cut after.
     SpellHandlerOutcome<void> InterveneCutTargets(SelectTargetsContext& ctx)
     {
-        Unit& friendUnit = ctx.caster;
-        ctx.targets.remove_if([&friendUnit](Unit* unit)
+        ObjectGuid const friendGuid = ctx.caster.GetObjectGuid();
+        ctx.targets.remove_if([friendGuid](Unit* unit)
         {
-            return !unit || unit->GetThreatManager().getThreat(&friendUnit) <= 0.0f;
+            if (!unit)
+            {
+                return true;
+            }
+            ThreatList const& list = unit->GetThreatManager().getThreatList();
+            for (ThreatList::const_iterator itr = list.begin(); itr != list.end(); ++itr)
+            {
+                if (*itr && (*itr)->getUnitGuid() == friendGuid)
+                {
+                    return false;
+                }
+            }
+            return true;
         });
         return SpellHandlerOutcome<void>::Continue();
     }

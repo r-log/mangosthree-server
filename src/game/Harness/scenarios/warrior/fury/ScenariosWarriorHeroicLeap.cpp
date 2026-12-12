@@ -70,8 +70,9 @@ namespace Harness
          * speed its ground distance from its start to its last point over its MoveTime, rounded; the arc the greatest
          * height of its parabola above the launch point (Movement::JumpArc::ApexOfAmplitude of the bow, the vertical
          * acceleration times the squared duration over 8, and of the packet's own drop from start to last point: the bow
-         * alone equals the apex only on level ground), to a tenth of a yard, `-` for a move with no parabola. Retail (the retail 4.3.4 sniff, build 15595, 2012-05-28): 19 of 19 Heroic Leaps at 49.6
-         * to 49.8 yards a second on the ground distance, the first one's arc 2.50 yards, the spell's own floor (effect 1,
+         * alone equals the apex only on level ground), to a tenth of a yard, `-` for a move with no parabola. Retail (the
+         * retail 4.3.4 sniff, build 15595, 2012-05-28): 19 of 19 Heroic Leaps at 49.6 to 49.8 yards a second on the
+         * ground distance, the first one's arc 2.50 yards, the spell's own floor (effect 1,
          * miscvalue 25). OK at `speed=50,arc=2.5` (the speed within a yard of 50, the arc within a third of a yard of 2.5).
          * Master reads `speed=35,arc=2.5` (BUG): the leap flies at Spell.dbc's own 35, on the same arc.
          */
