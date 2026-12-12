@@ -676,18 +676,21 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     int32 attackerWeaponSkill = GetMaxSkillValueForLevel();
     int32 skillDiff = attackerWeaponSkill - int32(pVictim->GetMaxSkillValueForLevel(this));
 
-    // a fixture's forced miss, dodge, parry or hit (null outside a harness run)
+    // a fixture's forced miss, dodge, parry or hit (null outside a harness run): the one ask is made here, and a forced
+    // outcome replaces a chance, never a spell's rule: no miss for a spell that cannot miss, no dodge or parry for a spell
+    // that cannot be dodged or parried or for a ranged one (it can only be deflected)
     Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
     if (Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::SpecialHit, forced))
     {
+        bool const noDodgeParry = spell->HasAttribute(SPELL_ATTR_IMPOSSIBLE_DODGE_PARRY_BLOCK) || attType == RANGED_ATTACK;
         switch (forced)
         {
             case Combat::ForcedOutcome::Miss:
-                return SPELL_MISS_MISS;
+                return spell->HasAttribute(SPELL_ATTR_EX3_CANT_MISS) ? SPELL_MISS_NONE : SPELL_MISS_MISS;
             case Combat::ForcedOutcome::Dodge:
-                return SPELL_MISS_DODGE;
+                return noDodgeParry ? SPELL_MISS_NONE : SPELL_MISS_DODGE;
             case Combat::ForcedOutcome::Parry:
-                return SPELL_MISS_PARRY;
+                return noDodgeParry ? SPELL_MISS_NONE : SPELL_MISS_PARRY;
             default:
                 return SPELL_MISS_NONE;
         }
