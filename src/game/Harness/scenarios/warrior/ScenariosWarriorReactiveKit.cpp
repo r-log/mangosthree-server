@@ -45,26 +45,8 @@ namespace Harness
         /// them from the client data.
         std::vector<SpellPrint> const& ReactivePrints()
         {
-            static std::vector<SpellPrint> const prints =
+            static std::vector<SpellPrint> const prints = WarriorPrints(
             {
-// 2457: 26 fields, fnv 3a66c6fa
-{ 2457, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 36 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 17 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 71: 26 fields, fnv 2f549369
-{ 71, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 36 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 18 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 2458: 26 fields, fnv aeb2da00
-{ 2458, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 36 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 19 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 21156: 49 fields, fnv 545afa07
-{ 21156, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 87 }, { "eff1.EffectBasePoints", -5 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-// 7376: 49 fields, fnv c382d6bf
-{ 7376, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 87 }, { "eff0.EffectBasePoints", -10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 10 }, { "eff2.EffectBasePoints", 400 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
-// 7381: 26 fields, fnv 806468e6
-{ 7381, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 5301: 49 fields, fnv de636d32
-{ 5301, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 5302 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 49 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-// 32215: 26 fields, fnv 661fa801
-{ 32215, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 32216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 32216: 26 fields, fnv ba87eed9
-{ 32216, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 7384: 49 fields, fnv 3d0de64e
 { 7384, { { "eff0.present", 1 }, { "eff0.Effect", 31 }, { "eff0.EffectBasePoints", 77 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRealPointsPerLevel", 1062467535 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 60503: 26 fields, fnv c745316f
@@ -73,9 +55,7 @@ namespace Harness
 { 6572, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 88 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 19 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 5308: 49 fields, fnv 83719c47
 { 5308, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 57 }, { "eff0.EffectChainAmplitude", 1050253722 }, { "eff0.EffectRealPointsPerLevel", 1059850289 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.EffectBasePoints", 20 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-// 5302: absent from the spell store
-{ 5302, { { "absent", 1 } } },
-            };
+            });
             return prints;
         }
 
@@ -98,7 +78,7 @@ namespace Harness
          * windows=<Overpower's>/<Revenge's>` with each cast a `refused` or a `hit`. OK at
          * `v1=refused/hit/refused,v2=hit,v3=hit/hit/hit,v6=refused/hit,windows=4000/4000` on both trees, with the dodge's combo
          * mark, the defence state after each avoided swing, and Taste for Blood's aura on him read as expected: the reactive
-         * states are the game's own today (the ledger's V1, V2, V3 and V6 work); the windows are parked (V7).
+         * states are the game's own today (the ledger's V1, V2, V3 and V6 work); the windows are a print of the macro, not a read, and not judged (V7, parked).
          */
         class WarriorReactiveKit : public WarriorProofScenario
         {
@@ -170,6 +150,7 @@ namespace Harness
                         break;
                     case kDodge:
                         // his white swing dodged: the Camel becomes his combo target, the mark Overpower asks for
+                        DropForced();   // the clean hit armed for the refused Overpower was not taken: only the white swing is measured
                         Force(*p, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Dodge);
                         p->AttackerStateUpdate(camel);
                         reads["mark"] = p->GetComboPoints() > 0 && p->GetComboTargetGuid() == camel->GetObjectGuid() ? 1 : 0;
@@ -208,16 +189,21 @@ namespace Harness
             std::string Own(St const& st) const override
             {
                 EndForced();
+                if (!m_shield)
+                {
+                    return "INVALID(his one-hander and shield did not hold in his hands; the gear notes name what he holds)";
+                }
                 if (!AllStepsRan(st, kSteps))
                 {
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
                 }
-                std::string const v1 = Word(st, kOverpowerRefused, kOverpower) + "/" + Word(st, kOverpowerHit, kOverpower) + "/" +
-                                       Word(st, kOverpowerSpent, kOverpower);
-                std::string const v2 = Word(st, kOverpowerTaste, kOverpower);
-                std::string const v3 = Word(st, kRevengeDodge, kRevenge) + "/" + Word(st, kRevengeParry, kRevenge) + "/" +
-                                       Word(st, kRevengeBlock, kRevenge);
-                std::string const v6 = Word(st, kExecuteRefused, kExecute) + "/" + Word(st, kExecuteHit, kExecute);
+                std::string const v1 = Word(st, kOverpowerRefused, kOverpower, SPELL_FAILED_CASTER_AURASTATE) + "/" +
+                                       Word(st, kOverpowerHit, kOverpower, -1) + "/" +
+                                       Word(st, kOverpowerSpent, kOverpower, SPELL_FAILED_CASTER_AURASTATE);
+                std::string const v2 = Word(st, kOverpowerTaste, kOverpower, -1);
+                std::string const v3 = Word(st, kRevengeDodge, kRevenge, -1) + "/" + Word(st, kRevengeParry, kRevenge, -1) + "/" +
+                                       Word(st, kRevengeBlock, kRevenge, -1);
+                std::string const v6 = Word(st, kExecuteRefused, kExecute, SPELL_FAILED_TARGET_AURASTATE) + "/" + Word(st, kExecuteHit, kExecute, -1);
                 std::string const windows = U(uint32(REACTIVE_TIMER_START)) + "/" + U(uint32(REACTIVE_TIMER_START));
                 std::string const value = "v1=" + v1 + ",v2=" + v2 + ",v3=" + v3 + ",v6=" + v6 + ",windows=" + windows;
                 // the stages each cast stands on: the stances, the dodge's mark, the states after each avoided swing, Taste for Blood
@@ -226,12 +212,11 @@ namespace Harness
                                  Kept(st, kAvoidDodge, "stance") == 1 && Kept(st, kAvoidDodge, "state") == 1 && Kept(st, kAvoidDodge, "spent") == 1 &&
                                  Kept(st, kAvoidParry, "state") == 1 && Kept(st, kAvoidParry, "spent") == 1 &&
                                  Kept(st, kAvoidBlock, "state") == 1 && Kept(st, kAvoidBlock, "spent") == 1 && Kept(st, kBattle, "stance") == 1;
-                bool const ok = set && v1 == "refused/hit/refused" && v2 == "hit" && v3 == "hit/hit/hit" && v6 == "refused/hit" &&
-                                windows == "4000/4000";
+                bool const ok = set && v1 == "refused/hit/refused" && v2 == "hit" && v3 == "hit/hit/hit" && v6 == "refused/hit";
                 std::string const detail =
                     "Overpower is refused until his swing is dodged and again once it is cast, or while Taste for Blood is on him; Revenge "
                     "is cast after a dodge, a parry and a block of the Camel's swing, in Defensive Stance; Execute is refused at 25 percent "
-                    "and cast at 15; the reactive windows are 4000 ms (parked); the casts: Overpower " + Detail(st, kOverpowerRefused) + ", " +
+                    "and cast at 15; the reactive windows print the macro REACTIVE_TIMER_START, 4000 ms (a print, not a read, and not judged; parked); the casts: Overpower " + Detail(st, kOverpowerRefused) + ", " +
                     Detail(st, kOverpowerHit) + ", " + Detail(st, kOverpowerSpent) + ", " + Detail(st, kOverpowerTaste) + "; Revenge " +
                     Detail(st, kRevengeDodge) + ", " + Detail(st, kRevengeParry) + ", " + Detail(st, kRevengeBlock) + "; Execute " +
                     Detail(st, kExecuteRefused) + ", " + Detail(st, kExecuteHit);
@@ -264,17 +249,19 @@ namespace Harness
             {
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 p.ClearAllReactives();
+                DropForced();   // what the cast before it left armed is dropped: only the white swing is measured
                 Force(*camel, Combat::ForcedRoll::WhiteSwing, avoided);
                 camel->AttackerStateUpdate(&p);
                 reads["state"] = p.HasAuraState(AURA_STATE_DEFENSE) ? 1 : 0;
                 reads["spent"] = ForcedOutcomes::Pending() == 0 ? 1 : 0;
             }
 
-            /// How step k's cast read: `refused` for a refusal, else the word CastWord answers.
-            std::string Word(St const& st, uint32 k, uint32 spell) const
+            /// How step k's cast read: `refused` for the refusal `expected` (a cast result code), else the word CastWord
+            /// answers (a refusal for any other reason prints as `refused:<name>`); -1 expects no refusal.
+            std::string Word(St const& st, uint32 k, uint32 spell, int32 expected) const
             {
-                std::string const word = CastWord(st, k, spell);
-                return word.compare(0, 7, "refused") == 0 ? std::string("refused") : word;
+                int32 const result = CastFailedResult(k, spell);
+                return result >= 0 && result == expected ? std::string("refused") : CastWord(st, k, spell);
             }
 
             /// Step k's cast as the detail prints it.
@@ -290,7 +277,7 @@ namespace Harness
             static constexpr uint32 kRage = 900;        ///< 90 rage, in the engine's tenths
             static constexpr uint32 kShortMs = 500;
             static constexpr uint32 kActMs = 1200;      ///< an avoided or dodged swing to the cast that follows it: inside the 4000 ms window
-            static constexpr uint32 kQuickMs = 1500;    ///< the cast after the dodge to the cast after it: still inside the window
+            static constexpr uint32 kQuickMs = 2000;    ///< the cast after the dodge to the cast after it: past Overpower's 1500 ms global cooldown, inside the window (1200 + 2000 = 3200 ms of 4000)
             static constexpr uint32 kHealthMs = 400;    ///< the Camel's health to the cast that reads it: less than a regeneration tick
 
             bool m_shield = false;

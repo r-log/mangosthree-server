@@ -98,6 +98,8 @@ TEST(WarriorForcedOutcome_AnUnsetSeamAnswersNone)
     }
 }
 
+// The one use here is this test's own Source: it proves the seam hands a set source's answer through unchanged, per
+// attacker and roll. The harness store (Harness::ForcedOutcomes::Source) is proved by scenario 1800's cleared count.
 TEST(WarriorForcedOutcome_ASetSourceGivesOneUsePerAttackerAndRoll)
 {
     SeamReset reset;
