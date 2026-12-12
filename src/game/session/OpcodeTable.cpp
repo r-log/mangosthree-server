@@ -170,7 +170,8 @@ void InitializeOpcodes()
     //OPCODE(SMSG_GODMODE,                                 STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
     //OPCODE(CMSG_CHEAT_SETMONEY,                          STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
     //OPCODE(CMSG_LEVEL_CHEAT,                             STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
-    //OPCODE(CMSG_PET_LEVEL_CHEAT,                         STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
+    // #1029: the client tells the server which guild achievements it follows; guild achievements are not tracked server-side yet, so the handler reads the list and does nothing.
+    OPCODE(CMSG_GUILD_SET_ACHIEVEMENT_TRACKING,          STATUS_LOGGEDIN, PROCESS_INPLACE,      &GuildHandlers::HandleGuildSetAchievementTracking );
     //OPCODE(CMSG_SET_WORLDSTATE,                          STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
     //OPCODE(CMSG_COOLDOWN_CHEAT,                          STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
     //OPCODE(CMSG_USE_SKILL_CHEAT,                         STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
@@ -813,7 +814,7 @@ void InitializeOpcodes()
     //OPCODE(CMSG_ENABLE_DAMAGE_LOG,                       STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
     OPCODE(CMSG_GROUP_CHANGE_SUB_GROUP,                  STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &GroupHandlers::HandleGroupChangeSubGroup      );
     OPCODE(CMSG_REQUEST_PARTY_MEMBER_STATS,              STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &GroupHandlers::HandleRequestPartyMemberStats     );
-    //OPCODE(CMSG_GROUP_SWAP_SUB_GROUP,                    STATUS_UNHANDLED, PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
+    OPCODE(CMSG_GROUP_SWAP_SUB_GROUP,                    STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &GroupHandlers::HandleGroupSwapSubGroup        );
     //OPCODE(CMSG_RESET_FACTION_CHEAT,                     STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
     OPCODE(CMSG_AUTOSTORE_BANK_ITEM,                     STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &VendorHandlers::HandleAutoStoreBankItemOpcode );
     OPCODE(CMSG_AUTOBANK_ITEM,                           STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &VendorHandlers::HandleAutoBankItemOpcode      );
@@ -1464,7 +1465,7 @@ void InitializeOpcodes()
     OPCODE(CMSG_READY_FOR_ACCOUNT_DATA_TIMES,            STATUS_AUTHED,   PROCESS_THREADUNSAFE, &ClientHandlers::HandleReadyForAccountDataTimes    );
     OPCODE(CMSG_QUERY_GET_ALL_QUESTS,                    STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &QueryHandlers::HandleQueryQuestsCompleted     );
     OPCODE(SMSG_ALL_QUESTS_COMPLETED,                    STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
-    //OPCODE(CMSG_GMLAGREPORT_SUBMIT,                      STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
+    OPCODE(CMSG_GM_LAG_REPORT,                           STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &TicketHandlers::HandleGMLagReport             );
     //OPCODE(CMSG_AFK_MONITOR_INFO_REQUEST,                STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
     //OPCODE(SMSG_AFK_MONITOR_INFO_RESPONSE,               STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
     //OPCODE(CMSG_AFK_MONITOR_INFO_CLEAR,                  STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
@@ -1515,4 +1516,19 @@ void InitializeOpcodes()
     OPCODE(CMSG_REFORGE_ITEM,                            STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &ItemHandlers::HandleReforgeItem               );
     OPCODE(SMSG_REFORGE_RESULT,                          STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
     OPCODE(SMSG_START_TIMER,                             STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
+
+    // #1029: the help frame's own reports (the client sends these where it used to send CMSG_BUG and CMSG_COMPLAIN, which it still sends for other reports).
+    OPCODE(CMSG_SUPPORT_TICKET_SUBMIT_BUG,               STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &TicketHandlers::HandleSupportTicketSubmitBug  );
+    OPCODE(CMSG_SUGGESTION_SUBMIT,                       STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &TicketHandlers::HandleSuggestionSubmit        );
+    OPCODE(CMSG_SUPPORT_TICKET_SUBMIT_COMPLAINT,         STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &TicketHandlers::HandleSupportTicketSubmitComplaint );
+
+    // #1029: sent by the client on its own, with no server feature behind them: accepted with no reaction, so the world log stops reporting them as unknown.
+    // The client's violence level setting (one byte): nothing to do with it.
+    OPCODE(CMSG_VIOLENCE_LEVEL,                          STATUS_AUTHED,   PROCESS_INPLACE,      &ClientHandlers::HandleViolenceLevel           );
+    // Sent by the client's ValidateTimer on every tick of a countdown bar, opcode only: the timer is the client's.
+    OPCODE(CMSG_VALIDATE_TIMER,                          STATUS_LOGGEDIN, PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
+    // The client reset its registered chat addon prefixes, opcode only: the server keeps no per-session prefix list to clear.
+    OPCODE(CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES,      STATUS_AUTHED,   PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
+    // /cancelqueuedspell, opcode only: the 4.3.4 spell queue is the client's, so no server reaction is known.
+    OPCODE(CMSG_CANCEL_QUEUED_SPELL,                     STATUS_LOGGEDIN, PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
 };

@@ -32,10 +32,10 @@ class WorldSession;
 /// The client's group opcodes: an invite and its answer, a member removed, the leader set, the
 /// group left, the loot method and a loot roll, a minimap ping and a random roll, the raid's target
 /// icons and its conversion, roles set and polled, everyone made an assistant, the raid markers
-/// cleared, a member's subgroup, assistant flag and assignment, the ready check and its end, a
-/// member's stats, the raid lockouts, loot opt-out, the low-level raid setting and the group's
-/// join updates. Static entry points the opcode table binds, each borrowing the session for one
-/// call and storing nothing.
+/// cleared, a member's subgroup (set, or swapped with another's), assistant flag and assignment,
+/// the ready check and its end, a member's stats, the raid lockouts, loot opt-out, the low-level
+/// raid setting and the group's join updates. Static entry points the opcode table binds, each
+/// borrowing the session for one call and storing nothing.
 struct GroupHandlers
 {
     public:
@@ -55,6 +55,7 @@ struct GroupHandlers
         static void HandleSetEveryoneIsAssistant(WorldSession& session, WorldPacket& recv_data);
         static void HandleClearRaidMarker(WorldSession& session, WorldPacket& recv_data);
         static void HandleGroupChangeSubGroup(WorldSession& session, WorldPacket& recv_data);
+        static void HandleGroupSwapSubGroup(WorldSession& session, WorldPacket& recv_data);
         static void HandleGroupAssistantLeader(WorldSession& session, WorldPacket& recv_data);
         static void HandlePartyAssignment(WorldSession& session, WorldPacket& recv_data);
         static void HandleRaidReadyCheck(WorldSession& session, WorldPacket& recv_data);

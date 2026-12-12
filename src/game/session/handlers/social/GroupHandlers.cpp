@@ -869,6 +869,68 @@ void GroupHandlers::HandleGroupChangeSubGroup(WorldSession& session, WorldPacket
 }
 
 /**
+ * @brief Swaps two raid members' subgroups.
+ *
+ * The client's SwapRaidSubgroup (writer 0x92FCD0) sends the two members' names as two strings, each
+ * with its 0 byte. Same rights as HandleGroupChangeSubGroup: the sender is the leader or an
+ * assistant of a raid. Both names must be members of that raid and different; a swap of two
+ * members of one subgroup changes nothing. Anything else is refused quietly.
+ *
+ * @param recv_data The received opcode packet.
+ */
+void GroupHandlers::HandleGroupSwapSubGroup(WorldSession& session, WorldPacket& recv_data)
+{
+    std::string firstName;
+    std::string secondName;
+    recv_data >> firstName;
+    recv_data >> secondName;
+
+    Group* group = session.GetPlayer()->GetGroup();
+    if (!group || !group->isRaidGroup())
+    {
+        return;
+    }
+
+    /** error handling **/
+    if (!group->IsLeader(session.GetPlayer()->GetObjectGuid()) &&
+            !group->IsAssistant(session.GetPlayer()->GetObjectGuid()))
+    {
+        return;
+    }
+
+    ObjectGuid firstGuid;
+    ObjectGuid secondGuid;
+    for (Group::MemberSlot const& slot : group->GetMemberSlots())
+    {
+        if (slot.name == firstName)
+        {
+            firstGuid = slot.guid;
+        }
+        else if (slot.name == secondName)
+        {
+            secondGuid = slot.guid;
+        }
+    }
+
+    if (!firstGuid || !secondGuid || firstGuid == secondGuid)
+    {
+        return;
+    }
+
+    uint8 const firstSubGroup = group->GetMemberGroup(firstGuid);
+    uint8 const secondSubGroup = group->GetMemberGroup(secondGuid);
+    if (firstSubGroup == secondSubGroup)
+    {
+        return;
+    }
+    /********************/
+
+    // everything is fine, do it: each takes the other's subgroup, so no subgroup grows
+    group->ChangeMembersGroup(firstGuid, secondSubGroup);
+    group->ChangeMembersGroup(secondGuid, firstSubGroup);
+}
+
+/**
  * @brief Sets or clears the assistant leader flag for a raid member.
  *
  * @param recv_data The received opcode packet.

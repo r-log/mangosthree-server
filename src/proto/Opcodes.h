@@ -104,7 +104,7 @@ enum OpcodesList
     SMSG_GODMODE                                          = 0x1024,
     CMSG_CHEAT_SETMONEY                                   = 0x1025,
     CMSG_LEVEL_CHEAT                                      = 0x1026,
-    CMSG_PET_LEVEL_CHEAT                                  = 0x1027,
+    CMSG_GUILD_SET_ACHIEVEMENT_TRACKING                   = 0x1027, // 4.3.4 15595
     CMSG_SET_WORLDSTATE                                   = 0x1028,
     CMSG_COOLDOWN_CHEAT                                   = 0x1029,
     CMSG_USE_SKILL_CHEAT                                  = 0x102A,
@@ -745,7 +745,7 @@ enum OpcodesList
     CMSG_ENABLE_DAMAGE_LOG                                = 0x127E,
     CMSG_GROUP_CHANGE_SUB_GROUP                           = 0x4124, // 4.3.4 15595
     CMSG_REQUEST_PARTY_MEMBER_STATS                       = 0x0C04, // 4.3.4 15595
-    CMSG_GROUP_SWAP_SUB_GROUP                             = 0x1281,
+    CMSG_GROUP_SWAP_SUB_GROUP                             = 0x0034, // 4.3.4 15595
     CMSG_RESET_FACTION_CHEAT                              = 0x1282,
     CMSG_AUTOSTORE_BANK_ITEM                              = 0x0607, // 4.3.4 15595
     CMSG_AUTOBANK_ITEM                                    = 0x2537, // 4.3.4 15595
@@ -1401,7 +1401,7 @@ enum OpcodesList
     CMSG_READY_FOR_ACCOUNT_DATA_TIMES                     = 0x2B16, // 4.3.4 15595
     CMSG_QUERY_GET_ALL_QUESTS                             = 0x2317, // 4.3.4 15595
     SMSG_ALL_QUESTS_COMPLETED                             = 0x6314, // 4.3.4 15595
-    CMSG_GMLAGREPORT_SUBMIT                               = 0x1503,
+    CMSG_GM_LAG_REPORT                                    = 0x6726, // 4.3.4 15595
     CMSG_AFK_MONITOR_INFO_REQUEST                         = 0x1504,
     SMSG_AFK_MONITOR_INFO_RESPONSE                        = 0x1505,
     CMSG_AFK_MONITOR_INFO_CLEAR                           = 0x1506,
@@ -1486,6 +1486,13 @@ enum OpcodesList
     SMSG_REFORGE_RESULT                                   = 0x58A4, // 4.3.4 15595
     CMSG_LOAD_SCREEN                                      = 0x2422, // 4.3.4 15595
     SMSG_START_TIMER                                      = 0x59A5, // 4.3.4 15595
+    CMSG_SUPPORT_TICKET_SUBMIT_BUG                        = 0x2520, // 4.3.4 15595
+    CMSG_SUGGESTION_SUBMIT                                = 0x2512, // 4.3.4 15595
+    CMSG_SUPPORT_TICKET_SUBMIT_COMPLAINT                  = 0x2501, // 4.3.4 15595
+    CMSG_VIOLENCE_LEVEL                                   = 0x7816, // 4.3.4 15595
+    CMSG_VALIDATE_TIMER                                   = 0x7202, // 4.3.4 15595
+    CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES               = 0x3D54, // 4.3.4 15595
+    CMSG_CANCEL_QUEUED_SPELL                              = 0x7B1C, // 4.3.4 15595
 };
 
 // Don't forget to change this value and add opcode name to OpcodeTable.cpp when you

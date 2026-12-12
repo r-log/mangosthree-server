@@ -32,9 +32,9 @@ class WorldSession;
 /// The client's guild opcodes: the guild's query, roster, ranks and event log, an invite and its
 /// answer, a member removed, promoted, demoted, given a rank or a note, the guild left, disbanded
 /// or handed to a new leader, its message of the day, ranks and information text edited, its
-/// emblem saved and its auto-decline toggled, and the guild bank: its banker, tabs, money, items,
-/// logs and tab texts. Static entry points the opcode table binds, each borrowing the session for
-/// one call and storing nothing.
+/// emblem saved, its auto-decline toggled and its achievement tracking set, and the guild bank: its
+/// banker, tabs, money, items, logs and tab texts. Static entry points the opcode table binds, each
+/// borrowing the session for one call and storing nothing.
 struct GuildHandlers
 {
     public:
@@ -73,6 +73,7 @@ struct GuildHandlers
         static void HandleSetGuildBankTabText(WorldSession& session, WorldPacket& recv_data);
         static void HandleGuildQueryRanks(WorldSession& session, WorldPacket& recv_data);
         static void HandleGuildAutoDeclineToggle(WorldSession& session, WorldPacket& recv_data);
+        static void HandleGuildSetAchievementTracking(WorldSession& session, WorldPacket& recv_data);
 };
 
 #endif

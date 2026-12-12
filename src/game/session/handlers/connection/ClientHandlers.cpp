@@ -231,3 +231,17 @@ void ClientHandlers::HandleSetTaxiBenchmark(WorldSession& /*session*/, WorldPack
 
     DEBUG_LOG("Client used \"/timetest %d\" command", mode);
 }
+
+/**
+ * @brief Takes the client's violence level (CMSG_VIOLENCE_LEVEL).
+ *
+ * #1029: the client sends one byte, the setting its own handler 0xB11460 echoes. The server has no
+ * reaction to it, so it reads the byte and does nothing.
+ *
+ * @param recv_data The received opcode packet.
+ */
+void ClientHandlers::HandleViolenceLevel(WorldSession& /*session*/, WorldPacket& recv_data)
+{
+    uint8 level;
+    recv_data >> level;
+}

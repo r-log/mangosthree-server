@@ -1639,3 +1639,19 @@ void GuildHandlers::HandleGuildAutoDeclineToggle(WorldSession& session, WorldPac
 
     session.GetPlayer()->ApplyModFlag(PLAYER_FLAGS, PLAYER_FLAGS_AUTO_DECLINE_GUILDS, apply);
 }
+
+/**
+ * @brief Takes the achievements the client tracks for its guild (CMSG_GUILD_SET_ACHIEVEMENT_TRACKING).
+ *
+ * #1029: the client sends this when the player picks the guild achievements it follows. The payload
+ * is the client's writer 0x69C890: the count in 24 bits (three whole bytes), then that many u32
+ * achievement ids. The server tracks no guild achievements yet, so it reads the list and does
+ * nothing with it.
+ *
+ * @param recv_data The received opcode packet.
+ */
+void GuildHandlers::HandleGuildSetAchievementTracking(WorldSession& /*session*/, WorldPacket& recv_data)
+{
+    uint32 const count = recv_data.ReadBits(24);
+    recv_data.read_skip(size_t(count) * sizeof(uint32));
+}

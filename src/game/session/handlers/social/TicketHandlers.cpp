@@ -38,6 +38,7 @@
 #include "entities/player/Player.h"
 #include "session/packets/chat/SystemMessage.h"
 #include "persistence/characters/social/TicketRepository.h"
+#include "session/handlers/social/HelpFrameReports.h"
 
 /**
  * @brief Handle ticket status request (CMSG_GMTICKET_GETTICKET)
@@ -318,6 +319,85 @@ void TicketHandlers::HandleBug(WorldSession& /*session*/, WorldPacket& recv_data
 
     // Both strings are bound: any player may send this packet.
     TicketRepository::InsertBugReport(type, content);
+}
+
+/**
+ * @brief Stores a bug report from the help frame (CMSG_SUPPORT_TICKET_SUBMIT_BUG).
+ *
+ * The 4.3.4 client's help frame sends this in place of CMSG_BUG. The payload, read by
+ * ReadHelpFrameTextReport from the client's writer 0x66FB20: 12 length bits padded to a byte, the
+ * text, then the position block (three floats, the map id, the facing). It goes to the bug report
+ * storage that HandleBug fills, marked "Bug".
+ *
+ * @param recv_data The received opcode packet.
+ */
+void TicketHandlers::HandleSupportTicketSubmitBug(WorldSession& /*session*/, WorldPacket& recv_data)
+{
+    HelpFrameTextReport const report = ReadHelpFrameTextReport(recv_data);
+
+    DEBUG_LOG("WORLD: Received opcode CMSG_SUPPORT_TICKET_SUBMIT_BUG [Bug Report]");
+    DEBUG_LOG("%s", report.text.c_str());
+
+    // The text is bound: any player may send this packet.
+    TicketRepository::InsertBugReport("Bug", report.text);
+}
+
+/**
+ * @brief Stores a suggestion from the help frame (CMSG_SUGGESTION_SUBMIT).
+ *
+ * The payload is the bug report's, read by ReadHelpFrameTextReport from the client's writer
+ * 0x66F990. It goes to the same storage, marked "Suggestion".
+ *
+ * @param recv_data The received opcode packet.
+ */
+void TicketHandlers::HandleSuggestionSubmit(WorldSession& /*session*/, WorldPacket& recv_data)
+{
+    HelpFrameTextReport const report = ReadHelpFrameTextReport(recv_data);
+
+    DEBUG_LOG("WORLD: Received opcode CMSG_SUGGESTION_SUBMIT [Suggestion]");
+    DEBUG_LOG("%s", report.text.c_str());
+
+    TicketRepository::InsertBugReport("Suggestion", report.text);
+}
+
+/**
+ * @brief Takes a player report from the help frame (CMSG_SUPPORT_TICKET_SUBMIT_COMPLAINT).
+ *
+ * The 4.3.4 client's ReportPlayer sends this where it used to send CMSG_COMPLAIN (which the client
+ * still sends for the spam report on a mail or a chat line, read by HandleComplain). The payload is
+ * read by ReadHelpFramePlayerReport from the client's writer 0x66FFA0. Like HandleComplain it logs
+ * the report and answers that the complaint was received.
+ *
+ * @param recv_data The received opcode packet.
+ */
+void TicketHandlers::HandleSupportTicketSubmitComplaint(WorldSession& session, WorldPacket& recv_data)
+{
+    HelpFramePlayerReport const report = ReadHelpFramePlayerReport(recv_data);
+
+    DEBUG_LOG("WORLD: Received opcode CMSG_SUPPORT_TICKET_SUBMIT_COMPLAINT");
+
+    // Complaint Received message
+    WorldPacket data(SMSG_COMPLAIN_RESULT, 1);
+    data << uint8(0);
+    session.SendPacket(&data);
+
+    DEBUG_LOG("REPORT PLAYER: type %u, reported %s, chat lines %u, comment %s", report.type, report.reported.GetString().c_str(), uint32(report.chatLines.size()), report.comment.c_str());
+}
+
+/**
+ * @brief Logs a lag report from the help frame (CMSG_GM_LAG_REPORT).
+ *
+ * The server keeps no lag reports; the payload is read by ReadHelpFrameLagReport from the client's
+ * 0x9E6670 and logged with who sent it.
+ *
+ * @param recv_data The received opcode packet.
+ */
+void TicketHandlers::HandleGMLagReport(WorldSession& session, WorldPacket& recv_data)
+{
+    HelpFrameLagReport const report = ReadHelpFrameLagReport(recv_data);
+
+    DEBUG_LOG("WORLD: Received opcode CMSG_GM_LAG_REPORT: player %s, lag type %u, map %u, position %f %f %f",
+              session.GetPlayerName(), report.lagType, report.mapId, report.x, report.y, report.z);
 }
 
 void TicketHandlers::HandleComplain(WorldSession& session, WorldPacket& recv_data)
