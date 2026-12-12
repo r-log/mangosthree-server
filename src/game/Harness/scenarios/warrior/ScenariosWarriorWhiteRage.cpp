@@ -44,27 +44,17 @@ namespace Harness
         /// State (32215) and Victorious (32216), Power Word: Shield (17) and Divine Shield (642), the auras put on the Camel.
         std::vector<SpellPrint> const& WhiteRagePrints()
         {
-            static std::vector<SpellPrint> const prints =
+            static std::vector<SpellPrint> const prints = WarriorPrints(
             {
             // 12296: 49 fields, fnv 619c298e
             { 12296, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 85 }, { "eff0.EffectBasePoints", 17 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 213 }, { "eff1.EffectBasePoints", 25 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
             // 676: 72 fields, fnv 73594f3d
             { 676, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 67 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 87 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 278 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
-            // 2457: 26 fields, fnv 3a66c6fa
-            { 2457, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 36 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 17 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-            // 5301: 49 fields, fnv de636d32
-            { 5301, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 5302 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 49 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-            // 32215: 26 fields, fnv 661fa801
-            { 32215, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 32216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-            // 32216: 26 fields, fnv ba87eed9
-            { 32216, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             // 17: 26 fields, fnv bff13de9
             { 17, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 69 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             // 642: 72 fields, fnv 4b59fac0
             { 642, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", -50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 39 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 39 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 126 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
-            // 5302: absent from the spell store
-            { 5302, { { "absent", 1 } } },
-            };
+            });
             return prints;
         }
 
@@ -126,6 +116,7 @@ namespace Harness
                 switch (k)
                 {
                     case kUnarmedStep:
+                        m_unarmedOk = GiveUnarmed(*p);
                         m_unarmed = Pair(p, camel, BASE_ATTACK, kHit);
                         m_unarmedTime = p->GetAttackTime(BASE_ATTACK);
                         break;
@@ -135,19 +126,19 @@ namespace Harness
                         m_twoHandTime = p->GetAttackTime(BASE_ATTACK);
                         break;
                     case kOneHandStep:
-                        p->DestroyItem(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND, true);
-                        m_oneHandOk = GiveItem(p, kOneHander) != NULL;
+                        m_oneHandOk = GiveOneHandAndShield(*p);
                         m_oneHand = Eight(p, camel);
                         m_oneHandTime = p->GetAttackTime(BASE_ATTACK);
                         break;
                     case kDualStep:
-                        m_dualOk = GiveItem(p, kOffHander) != NULL;
+                        m_dualOk = GiveDualWield(*p);
                         m_dualMain = Pair(p, camel, BASE_ATTACK, kHit);
                         m_dualOff = Pair(p, camel, OFF_ATTACK, kHit);
                         m_offTime = p->GetAttackTime(OFF_ATTACK);
                         break;
                     case kDisarmedStep:
                         PutAura(p, kDisarm, p);
+                        m_disarmOk = p->HasAura(kDisarm) && m_dualOk && HandsHold(*p, kOneHander, kOffHander);
                         m_disarmed = Pair(p, camel, BASE_ATTACK, kHit);
                         m_disarmedTime = p->GetAttackTime(BASE_ATTACK);
                         p->RemoveAurasDueToSpell(kDisarm);
@@ -168,11 +159,17 @@ namespace Harness
                 }
                 bool const timesOk = m_unarmedTime == 2000 && m_twoHandTime == 3600 && m_oneHandTime == 2600 && m_offTime == 2600 &&
                                      m_disarmedTime == 2000;
-                bool const gearOk = m_twoHandOk && m_oneHandOk && m_dualOk;
+                bool const gearOk = m_unarmedOk && m_twoHandOk && m_oneHandOk && m_dualOk && m_disarmOk;
+                if (!gearOk)
+                {
+                    return "INVALID(a gear set or the disarm did not hold on him (unarmed " + U(m_unarmedOk ? 1u : 0u) + ", two-hander " +
+                           U(m_twoHandOk ? 1u : 0u) + ", one-hander and shield " + U(m_oneHandOk ? 1u : 0u) + ", dual wield " +
+                           U(m_dualOk ? 1u : 0u) + ", disarm " + U(m_disarmOk ? 1u : 0u) + "); the gear notes name what he holds)";
+                }
                 std::string const value = "2h=" + Join(m_twoHand) + ",1h=" + Join(m_oneHand) + ",dw=" + std::to_string(m_dualMain.without) + "/" +
                                           std::to_string(m_dualOff.without) + "|" + std::to_string(m_dualMain.with) + "/" +
                                           std::to_string(m_dualOff.with) + ",disarmed=" + Join(m_disarmed) + ",unarmed=" + Join(m_unarmed);
-                bool ok = timesOk && gearOk;
+                bool ok = timesOk && m_swingsHeld;
                 ok = ok && EightIs(m_twoHand, 234, 292) && EightIs(m_oneHand, 169, 211);
                 ok = ok && PairIs(m_dualMain, 169, 211) && PairIs(m_dualOff, 84, 105);
                 ok = ok && PairIs(m_disarmed, 130, 162) && PairIs(m_unarmed, 130, 162);
@@ -181,7 +178,8 @@ namespace Harness
                     std::to_string(m_twoHandTime) + " ms, one-hander " + std::to_string(m_oneHandTime) + " ms, off hand " +
                     std::to_string(m_offTime) + " ms, disarmed " + std::to_string(m_disarmedTime) + " ms, unarmed " +
                     std::to_string(m_unarmedTime) + " ms), 25 percent more with Anger Management, half for the off hand, the same on a crit, "
-                    "a dodge, a parry, a block, a full absorb and an immune swing, none on a miss; gear: " + (gearOk ? "on" : "not on");
+                    "a dodge, a parry, a block, a full absorb and an immune swing, none on a miss; the absorbed swing used the shield's "
+                    "amount and the immune swing met a Camel immune to physical damage at every one of them: " + (m_swingsHeld ? "yes" : "no");
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -228,7 +226,20 @@ namespace Harness
                 {
                     Force(*p, Combat::ForcedRoll::WhiteSwing, forced);
                 }
+                // the Camel must be in the state the column names, or the swing proves nothing of it
+                if (kind == kImmune && !camel->IsImmunedToDamage(SPELL_SCHOOL_MASK_NORMAL))
+                {
+                    m_swingsHeld = false;
+                }
                 p->AttackerStateUpdate(camel, hand);
+                if (kind == kAbsorb)
+                {
+                    Aura* shield = camel->GetAura(kAbsorbShield, EFFECT_INDEX_0);
+                    if (!shield || shield->GetModifier()->m_amount >= kAbsorbShieldAmount)
+                    {
+                        m_swingsHeld = false;
+                    }
+                }
                 uint32 const rage = p->GetPower(POWER_RAGE);
                 DropForced();
                 camel->RemoveAurasDueToSpell(kAbsorbShield);
@@ -316,6 +327,9 @@ namespace Harness
             static constexpr uint32 kDisarmedStep = 4;
             static constexpr uint32 kSteps = 6;
 
+            bool m_swingsHeld = true;
+            bool m_unarmedOk = false;
+            bool m_disarmOk = false;
             bool m_twoHandOk = false;
             bool m_oneHandOk = false;
             bool m_dualOk = false;

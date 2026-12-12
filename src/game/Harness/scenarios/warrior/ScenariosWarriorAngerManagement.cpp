@@ -44,27 +44,17 @@ namespace Harness
         /// State (32215) and Victorious (32216), Power Word: Shield (17) and Divine Shield (642).
         std::vector<SpellPrint> const& AngerManagementPrints()
         {
-            static std::vector<SpellPrint> const prints =
+            static std::vector<SpellPrint> const prints = WarriorPrints(
             {
             // 12296: 49 fields, fnv 619c298e
             { 12296, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 85 }, { "eff0.EffectBasePoints", 17 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 213 }, { "eff1.EffectBasePoints", 25 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
             // 676: 72 fields, fnv 73594f3d
             { 676, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 67 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 87 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 278 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
-            // 2457: 26 fields, fnv 3a66c6fa
-            { 2457, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 36 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 17 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-            // 5301: 49 fields, fnv de636d32
-            { 5301, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 5302 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 49 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-            // 32215: 26 fields, fnv 661fa801
-            { 32215, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 32216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-            // 32216: 26 fields, fnv ba87eed9
-            { 32216, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             // 17: 26 fields, fnv bff13de9
             { 17, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 69 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             // 642: 72 fields, fnv 4b59fac0
             { 642, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", -50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 39 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 39 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 126 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
-            // 5302: absent from the spell store
-            { 5302, { { "absent", 1 } } },
-            };
+            });
             return prints;
         }
 
@@ -78,10 +68,15 @@ namespace Harness
          * is in combat.
          *
          * `regen`: `<his rage gained over the nine intervals of the first ten reads>/<the same of the second ten>`. OK at
-         * `0/<about 61>`: no gain without Anger Management; with it 17 x 18 s / 5 s = 61.2 tenths, each 2 s tick adding
-         * round(17 x 2000 / 5000) = 7 (the judge allows 50 to 75 in all and none of the nine intervals above 14, a read
-         * landing on either side of a tick). On the master rage does not regenerate in combat and aura 85 is read by nothing
-         * (BUG at the second number).
+         * `0/50` on this tree and on the master alike: no gain without Anger Management; with it the aura's own periodic
+         * pays 10 tenths (1 rage) every 3 s, the first tick 5 s after the aura lands (HandleModPowerRegen sets the period,
+         * Aura::PeriodicTick pays 17 x 3 / 5), so the 18 s of reads see the ticks at +5, +8, +11, +14 and +17 s, 50 tenths. The
+         * judge allows 40 to 60 in all, a read landing on either side of a tick, and each of the nine intervals of 2 s must be
+         * 0 or 10 (a tick every 3 s falls into one interval at most): a second source of rage paying beside the periodic
+         * would break the steps or the sum, BUG.
+         *
+         * LEDGER_CLASS_W1 R13 was wrong: the path exists. Rage does not regenerate in combat except through this aura, and
+         * aura 85 is read by the periodic, which pays rage the same in combat and out of it.
          */
         class WarriorAngerManagement : public WarriorProofScenario
         {
@@ -157,15 +152,15 @@ namespace Harness
                     {
                         uint32 const step = m_rage[k] >= m_rage[k - 1] ? m_rage[k] - m_rage[k - 1] : 1000;
                         gains += (gains.empty() ? "" : "/") + std::to_string(step);
-                        steady = steady && step <= 14;
+                        steady = steady && (step == 0 || step == 10);
                     }
                 }
                 std::string const value = "regen=" + std::to_string(without) + "/" + std::to_string(with);
-                bool const ok = inCombat && heldRight && steady && without == 0 && with >= 50 && with <= 75;
+                bool const ok = inCombat && heldRight && steady && without == 0 && with >= 40 && with <= 60;
                 std::string const detail =
                     "in combat with the Camel at every read: " + std::string(inCombat ? "yes" : "no") + "; Anger Management held at the "
                     "second ten reads only: " + (heldRight ? "yes" : "no") + "; the gains of the nine intervals with it (tenths of a "
-                    "point): " + gains;
+                    "point, each 0 or 10): " + gains;
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
