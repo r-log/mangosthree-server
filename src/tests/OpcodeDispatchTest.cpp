@@ -788,6 +788,8 @@ TEST(OpcodeDispatch_SkillRowsHoldTheirHandlersThunks)
     CHECK(opcodeTable[CMSG_LEARN_TALENT].handler == &OpcodeThunk<&SkillHandlers::HandleLearnTalent>);
     CHECK(opcodeTable[CMSG_LEARN_TALENT_GROUP].handler == &OpcodeThunk<&SkillHandlers::HandleLearnPreviewTalents>);
     CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&SkillHandlers::HandleLearnPreviewTalents>), 1);
+    CHECK(opcodeTable[CMSG_SET_PRIMARY_TALENT_TREE].handler == &OpcodeThunk<&SkillHandlers::HandleSetPrimaryTalentTree>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&SkillHandlers::HandleSetPrimaryTalentTree>), 1);
     CHECK(opcodeTable[MSG_TALENT_WIPE_CONFIRM].handler == &OpcodeThunk<&SkillHandlers::HandleTalentWipeConfirm>);
     CHECK(opcodeTable[CMSG_UNLEARN_SKILL].handler == &OpcodeThunk<&SkillHandlers::HandleUnlearnSkill>);
     CHECK(opcodeTable[CMSG_UNLEARN_SPECIALIZATION].handler == &OpcodeThunk<&SkillHandlers::HandleUnlearnSpecialization>);
@@ -803,6 +805,8 @@ TEST(OpcodeDispatch_SkillRowsKeepTheirStatusAndProcessing)
     CHECK_EQ(opcodeTable[CMSG_LEARN_TALENT].packetProcessing, PROCESS_THREADUNSAFE);
     CHECK_EQ(opcodeTable[CMSG_LEARN_TALENT_GROUP].status, STATUS_LOGGEDIN);
     CHECK_EQ(opcodeTable[CMSG_LEARN_TALENT_GROUP].packetProcessing, PROCESS_THREADUNSAFE);
+    CHECK_EQ(opcodeTable[CMSG_SET_PRIMARY_TALENT_TREE].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_SET_PRIMARY_TALENT_TREE].packetProcessing, PROCESS_THREADUNSAFE);
     CHECK_EQ(opcodeTable[MSG_TALENT_WIPE_CONFIRM].status, STATUS_LOGGEDIN);
     CHECK_EQ(opcodeTable[MSG_TALENT_WIPE_CONFIRM].packetProcessing, PROCESS_THREADUNSAFE);
     CHECK_EQ(opcodeTable[CMSG_UNLEARN_SKILL].status, STATUS_LOGGEDIN);
