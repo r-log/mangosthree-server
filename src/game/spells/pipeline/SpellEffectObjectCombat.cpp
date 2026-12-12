@@ -1337,7 +1337,9 @@ void Spell::EffectCharge(SpellEffectEntry const* /*effect*/)
     // is the target's contact point, re-laid as the target moves. The creature target is no
     // longer stopped -- it was stopped only to hold the old fixed destination true -- so it
     // keeps running and the charge re-targets it, as retail does.
-    m_caster->GetMotionMaster()->MoveCharge(unitTarget, 24.0f);
+    // The speed: the spell tables' for a charge they name (Spells::ChargeSpeed), else 24.
+    const float tableSpeed = Spells::ChargeSpeed(m_spellInfo->ID);
+    m_caster->GetMotionMaster()->MoveCharge(unitTarget, tableSpeed > 0.0f ? tableSpeed : 24.0f);
 
     // not all charge effects used in negative spells
     if (unitTarget != m_caster && !IsPositiveSpell(m_spellInfo->ID))
@@ -1358,7 +1360,9 @@ void Spell::EffectCharge2(SpellEffectEntry const* /*effect*/)
     }
     else if (unitTarget && unitTarget != m_caster)
     {
-        m_caster->GetMotionMaster()->MoveCharge(unitTarget, 24.0f);
+        // The speed: the spell tables' for a charge they name (Spells::ChargeSpeed), else 24.
+    const float tableSpeed = Spells::ChargeSpeed(m_spellInfo->ID);
+    m_caster->GetMotionMaster()->MoveCharge(unitTarget, tableSpeed > 0.0f ? tableSpeed : 24.0f);
     }
     else
     {

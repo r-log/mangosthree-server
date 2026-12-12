@@ -615,11 +615,12 @@ void Spell::EffectJump(SpellEffectEntry const* effect)
     const float tableSpeed = Spells::JumpSpeed(m_spellInfo->ID);
     const float speed = tableSpeed > 0.0f ? tableSpeed : (m_spellInfo->Speed ? m_spellInfo->Speed : 27.0f);
 
-    // A jump the spell tables name flies on the arc of natural gravity, as its retail spline does: a bow of g*T^2/8
-    // about the chord, T the leg's own time (its 3D length from the caster's centre, the spline's, over the speed), so
-    // the spline's vertical acceleration (amplitude * 8 / T^2) is the client's gravity on any slope. The jumper faces
-    // along its path, as retail's spline does (no final facing).
-    if (tableSpeed > 0.0f)
+    // A jump the spell tables name as flying the arc of natural gravity does so, as its retail spline does: a bow of
+    // g*T^2/8 about the chord, T the leg's own time (its 3D length from the caster's centre, the spline's, over the
+    // speed), so the spline's vertical acceleration (amplitude * 8 / T^2) is the client's gravity on any slope. The
+    // jumper faces along its path, as retail's spline does (no final facing). A jump the table names without that arc
+    // takes the table's speed and the spell's own heights below.
+    if (tableSpeed > 0.0f && Spells::JumpFliesNaturalArc(m_spellInfo->ID))
     {
         const float dx = x - m_caster->Where().X();
         const float dy = y - m_caster->Where().Y();

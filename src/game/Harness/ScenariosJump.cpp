@@ -29,6 +29,7 @@
 #include "MotionMaster.h"
 #include "DBCStores.h"
 #include "DBCStructure.h"
+#include "spells/data/SpellTables.h"
 #include "Log.h"
 #include "movement/typedefs.h"
 #include "movement/JumpArc.h"
@@ -377,7 +378,7 @@ namespace Harness
          * WHAT THIS SCENARIO DRIVES. Not the spell -- a jump spell needs a destination in the
          * cast's targets and a caster the client is steering, neither of which a headless
          * creature has. It drives the two lines Spell::EffectJump ENDS with, with the same
-         * inputs read out of the same DBC rows: spell 6544's own Spell.dbc Speed (35.0) and its
+         * inputs read out of the same rows: the speed the spell flies (Spells::JumpSpeed, 50.0; Spell.dbc's own is 35.0) and its
          * SpellEffect.dbc effect 1 (EffectMiscValue 25, EffectMiscValueB 100 -- the 2.5 yd floor
          * and 10 yd ceiling, in tenths of a yard). If those rows ever stop saying that, the
          * verdicts say INVALID and name what they found instead, rather than passing on a
@@ -385,7 +386,7 @@ namespace Harness
          *
          * THE THREE LEGS, each measured as the greatest rise above ITS OWN launch point:
          *   A  40 yd on the level        -- the floor is passed, so the apex scales with the
-         *                                   leap at last: 3.15 yd where 2.5 was sent before.
+         *                                   leap at last: 2.50 yd (the floor) at 50 yd/s.
          *   B  33.43 yd, 1.20 yd down    -- the capture's own flat leap: 2.50 yd where the old
          *                                   constant delivered 1.936.
          *   C  22.85 yd, 12.30 yd down   -- the capture's own downhill leap: 2.50 yd where the
@@ -429,7 +430,8 @@ namespace Harness
                 struct St
                 {
                     bool   dbcRan = false;
-                    float  speed = 0.0f;
+                    float  speed = 0.0f;       ///< what the spell flies: the spell tables' speed, else Spell.dbc's
+                    float  dbcSpeed = 0.0f;    ///< Spell.dbc's own
                     int32  misc0 = 0;
                     int32  misc1 = 0;
                     Leg    level;      ///< A: 40 yd, flat
@@ -455,11 +457,14 @@ namespace Harness
                     SpellEntry const* info = sSpellStore.LookupEntry(LEAP);
                     SpellEffectEntry const* effect = GetSpellEffectEntry(LEAP, EFFECT_INDEX_1);
                     st->dbcRan = true;
-                    st->speed = info ? (info->Speed ? info->Speed : 27.0f) : 0.0f;
+                    st->dbcSpeed = info ? (info->Speed ? info->Speed : 27.0f) : 0.0f;
+                    // Spell::EffectJump's own pick: the spell tables' speed for a jump they name, else Spell.dbc's.
+                    const float tableSpeed = Spells::JumpSpeed(LEAP);
+                    st->speed = tableSpeed > 0.0f ? tableSpeed : st->dbcSpeed;
                     st->misc0 = effect ? effect->EffectMiscValue_0 : -1;
                     st->misc1 = effect ? effect->EffectMiscValue_1 : -1;
-                    Log("spell %u: Spell.dbc Speed %.2f, SpellEffect.dbc effect 1 = %d (Effect), MiscValue %d, MiscValueB %d -> floor %.2f yd, ceiling %.2f yd",
-                        LEAP, st->speed, effect ? int32(effect->Effect) : -1, st->misc0, st->misc1,
+                    Log("spell %u: Spell.dbc Speed %.2f, flies %.2f, SpellEffect.dbc effect 1 = %d (Effect), MiscValue %d, MiscValueB %d -> floor %.2f yd, ceiling %.2f yd",
+                        LEAP, st->dbcSpeed, st->speed, effect ? int32(effect->Effect) : -1, st->misc0, st->misc1,
                         st->misc0 > 0 ? st->misc0 * 0.1f : 0.5f, st->misc1 > 0 ? st->misc1 * 0.1f : 1000.0f);
                 });
 
@@ -477,19 +482,19 @@ namespace Harness
                         Verdict(Invalid("spell 6544's Spell.dbc / SpellEffect.dbc rows did not read"));
                         return;
                     }
-                    if (st->misc0 != 25 || st->misc1 != 100 || std::fabs(st->speed - 35.0f) > 0.01f)
+                    if (st->misc0 != 25 || st->misc1 != 100 || std::fabs(st->dbcSpeed - 35.0f) > 0.01f)
                     {
                         char why[288];
                         snprintf(why, sizeof(why), "spell %u reads Speed %.2f, MiscValue %d, MiscValueB %d here; 4.3.4's rows are 35.00, 25 and 100, so the fixture is not the spell it claims",
-                                 LEAP, st->speed, st->misc0, st->misc1);
+                                 LEAP, st->dbcSpeed, st->misc0, st->misc1);
                         Verdict(Invalid(why));
                         return;
                     }
                     char level[352], flat[352], down[384];
-                    // Legs A and B run long enough (1 143 ms and 956 ms) that a 400 ms
-                    // relocation lands within 80 ms of their apex; leg C, at 742 ms, peaks
-                    // 216 ms in and is never relocated there, so its apex rests on the shape
-                    // check and its own verdict reads the RISE.
+                    // Legs A and B run long enough (800 ms and 669 ms at the 50 yd/s the spell
+                    // flies) that a 400 ms relocation lands within 65 ms of their apex; leg C,
+                    // at 457 ms, peaks 229 ms in and is never relocated there, so its apex rests
+                    // on the shape check and its own verdict reads the RISE.
                     Read(st->level, "A", true, level, sizeof(level));
                     Read(st->flat, "B", true, flat, sizeof(flat));
                     Read(st->down, "C", false, down, sizeof(down));
