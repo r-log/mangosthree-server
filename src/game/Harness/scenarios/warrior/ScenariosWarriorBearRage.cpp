@@ -151,6 +151,7 @@ namespace Harness
                 p->SetPower(POWER_RAGE, 0);
                 ForcedOutcomes::Arm(p->GetObjectGuid(), Combat::ForcedRoll::WhiteSwing, forced);
                 p->AttackerStateUpdate(camel, BASE_ATTACK);
+                p->AttackStop();    // the swing's damage started his own attack, which would swing again on the next tick
                 uint32 const rage = p->GetPower(POWER_RAGE);
                 ForcedOutcomes::DropArmed();
                 return rage;

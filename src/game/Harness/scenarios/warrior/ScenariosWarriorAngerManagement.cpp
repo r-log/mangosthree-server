@@ -62,10 +62,11 @@ namespace Harness
          * S1806 `warrior-anger-management`: a level 85 human warrior and a Camel three yards ahead of him. The Camel is made
          * his attacker by call (it attacks him and holds threat on him, as a creature fighting him does) and every swing it
          * makes at him is forced to miss, so he takes no damage and gains no rage from it; his own attack is stopped and he
-         * swings nothing. In that combat his rage is set to 0 and read every 2 s, ten reads, first without Anger Management
-         * and then with it (12296, put on him by call at the eleventh read, him the caster; effect 0 is aura 85 with misc 1
-         * (rage) and base points 17: 17 tenths of a point, 1.7 rage, over each 5 s). Each read also notes whether he
-         * is in combat.
+         * swings nothing. Attack alone puts neither unit in combat, so at every step both are put in combat with each
+         * other by call (SetInCombatWith each way, the Camel's threat on him). In that combat his rage is set to 0 and read
+         * every 2 s, ten reads, first without Anger Management and then with it (12296, put on him by call at the
+         * eleventh read, him the caster; effect 0 is aura 85 with misc 1 (rage) and base points 17: 17 tenths of a point, 1.7
+         * rage, over each 5 s). Each read also notes whether he is in combat.
          *
          * `regen`: `<his rage gained over the nine intervals of the first ten reads>/<the same of the second ten>`. OK at
          * `0/50` on this tree and on the master alike: no gain without Anger Management; with it the aura's own periodic
@@ -126,6 +127,11 @@ namespace Harness
                     PutAura(p, kAngerManagement, p);
                     SetRage(*p, 0);
                 }
+                // Attack(p, false) sets the Camel's victim and neither unit enters combat: out of combat his rage decays and
+                // takes back the aura's tick. Both are put in combat at every step, the Camel with its threat on him.
+                p->SetInCombatWith(camel);
+                camel->SetInCombatWith(p);
+                camel->AddThreat(p, 100.0f);
                 m_rage[k] = p->GetPower(POWER_RAGE);
                 m_combat[k] = p->IsInCombat() ? 1 : 0;
                 m_held[k] = p->HasAura(kAngerManagement) ? 1 : 0;
