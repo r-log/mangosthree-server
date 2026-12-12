@@ -25,14 +25,18 @@
 
 #include "scenarios/shaman/ShamanScenarioHelpers.h"
 
+#include "session/handlers/entities/SkillHandlers.h"
+
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 /**
  * @file ScenariosShamanPrimarySpells.cpp
  * @brief The shaman's primary spells and masteries (1751): the first point put in each of the three trees teaches the tree's primary
- * spells and its mastery, and a talent reset takes them away with the tree, as the client's reset does.
+ * spells and its mastery, and a talent reset takes them away with the tree, as the client's reset does; and the client's spec choice
+ * (1752), its packets 0x4524 and 0x2415 handed to their handlers.
  */
 
 namespace Harness
@@ -113,6 +117,27 @@ namespace Harness
                 { "restoration", 593, 16179, 262, { 974, 16213, 95862 }, 77226 },
             };
             return trees;
+        }
+
+        /// How many of the spells of the three trees (the first talents' rank spells, the primary spells and the masteries) he knows;
+        /// with `except` given, the spells of the other two trees alone.
+        uint32 HeldIn(Player& p, Tree const* except)
+        {
+            uint32 held = 0;
+            for (Tree const& tree : Trees())
+            {
+                if (except && except->tab == tree.tab)
+                {
+                    continue;
+                }
+                held += p.HasSpell(tree.rankOne) ? 1 : 0;
+                held += p.HasSpell(tree.mastery) ? 1 : 0;
+                for (uint32 spell : tree.primary)
+                {
+                    held += p.HasSpell(spell) ? 1 : 0;
+                }
+            }
+            return held;
         }
 
         /**
@@ -251,26 +276,255 @@ namespace Harness
 
         private:
             static constexpr uint32 kStepMs = 1000;
+        };
 
-            /// How many of the spells of the three trees (the first talents' rank spells, the primary spells and the masteries) he knows;
-            /// with `except` given, the spells of the other two trees alone.
-            static uint32 HeldIn(Player& p, Tree const* except)
+        /**
+         * S1752 `shaman-primary-tree-choice`: the client's choice of a spec, applied by the server. The plain stage of 1751 and five wait
+         * steps whose acts do the work, each with the packets as the 4.3.4 client writes them (Wow.exe 15595: SetPrimaryTalentTree
+         * 0x99A670 sends 0x4524 with the uint32 n - 1, the tree's OrderIndex; LearnPreviewTalents 0x99D080 sends 0x2415 with the int32
+         * tabPage, the uint32 count and count pairs of talent and rank), handed to the handlers themselves:
+         *  0. 0x4524 with 1: tree 263 (Enhancement), its four primary spells and the mastery 77223 known, no other tree's spell, the free
+         *     points unchanged; then 0x4524 with 2: refused, the tree stays 263 and no Restoration spell is known; then the talents reset:
+         *     no tree, nothing held;
+         *  1. 0x2415 with tabPage 2 and no talent: tree 262 (Restoration), its three and the mastery 77226 known, the free points unchanged;
+         *     then the reset;
+         *  2. 0x2415 with tabPage 0 and Acuity (11218, rank 0): tree 261 (Elemental), Acuity's rank spell 17485, its three primary spells
+         *     and the mastery 77222 known, one free point fewer; then 0x2415 with tabPage 1 and no talent: refused by the cheat check, the tree
+         *     stays 261 and no Enhancement spell is known; then the reset;
+         *  3. with no tree: 0x4524 with 3 is refused (no such tree); with the free points put to 0, 0x4524 with 0 is refused (the client's own
+         *     gate); the free points are put back in the same act; no tree, nothing held;
+         *  4. the last read: nothing held, no tree, the stage's free points.
+         * The recorder counts the SMSG_TALENT_UPDATE packets he is sent in each act: one for each accepted choice, none for a refusal.
+         *
+         * Line: `primarychoice=a0:<tree after 1>/<after 2>/<after the reset>,a1:<tree after the group>/<after the reset>,a2:<tree after
+         * the group>/<after the refused group>/<after the reset>,a3:<tree after 3>/<after 0 without points>,a4:<tree at the last read>`,
+         * then the talent updates of each act's packets in the same order: `primarychoice=a0:263/263/0,a1:262/0,a2:261/261/0,a3:0/0,a4:0
+         * updates=a0:1/0,a1:1,a2:1/0,a3:0/0`, OK when every act holds.
+         */
+        class ShamanPrimaryTreeChoice : public ShamanProofScenario
+        {
+        public:
+            ShamanPrimaryTreeChoice() : ShamanProofScenario("shaman-primary-tree-choice", 1752, "primarychoice") {}
+
+        protected:
+            /// The sixteen spells of the three trees, so that the plan knows them.
+            std::vector<uint32> SpellsLearnedLater() const override
             {
-                uint32 held = 0;
+                std::vector<uint32> spells;
                 for (Tree const& tree : Trees())
                 {
-                    if (except && except->tab == tree.tab)
+                    spells.push_back(tree.rankOne);
+                    spells.push_back(tree.mastery);
+                    spells.insert(spells.end(), tree.primary.begin(), tree.primary.end());
+                }
+                return spells;
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = PrintsFor({});
+                prints.insert(prints.end(), PrimarySpellPrints().begin(), PrimarySpellPrints().end());
+                return prints;
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps;
+                for (uint32 k = 0; k < kActs; ++k)
+                {
+                    steps.push_back(Wait(kStepMs));
+                }
+                return steps;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= kActs)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                auto& talents = p->GetTalentMgr();
+                reads["free0"] = int64(talents.FreePoints());
+                switch (k)
+                {
+                    case 0:
+                        reads["c1.updates"] = ChooseAsClient(p, 1);
+                        Sample(reads, "c1.", *p, &Trees()[1]);
+                        reads["c2.updates"] = ChooseAsClient(p, 2);
+                        Sample(reads, "c2.", *p, &Trees()[1]);
+                        Reset(reads, *p);
+                        break;
+                    case 1:
+                        reads["g.updates"] = PreviewAsClient(p, 2, {});
+                        Sample(reads, "g.", *p, &Trees()[2]);
+                        Reset(reads, *p);
+                        break;
+                    case 2:
+                        reads["g.updates"] = PreviewAsClient(p, 0, { { Trees()[0].talent, 0 } });
+                        Sample(reads, "g.", *p, &Trees()[0]);
+                        reads["g.rank"] = p->HasSpell(Trees()[0].rankOne) ? 1 : 0;
+                        reads["h.updates"] = PreviewAsClient(p, 1, {});
+                        Sample(reads, "h.", *p, &Trees()[0]);
+                        Reset(reads, *p);
+                        break;
+                    case 3:
                     {
-                        continue;
+                        reads["c3.updates"] = ChooseAsClient(p, 3);
+                        Sample(reads, "c3.", *p, NULL);
+                        uint32 const points = talents.FreePoints();
+                        talents.SetFreePoints(0);
+                        reads["c0.updates"] = ChooseAsClient(p, 0);
+                        Sample(reads, "c0.", *p, NULL);
+                        talents.SetFreePoints(points);
+                        reads["back"] = int64(talents.FreePoints());
+                        break;
                     }
-                    held += p.HasSpell(tree.rankOne) ? 1 : 0;
-                    held += p.HasSpell(tree.mastery) ? 1 : 0;
-                    for (uint32 spell : tree.primary)
+                    default:
+                        Sample(reads, "last.", *p, NULL);
+                        break;
+                }
+                m_rec.Note("act " + U(k) + ": " + Describe(reads));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kActs) || !st.staged)
+                {
+                    return "BUG(staging: the steps did not all run, or he was not staged)";
+                }
+                int64 const free0 = Kept(st, 0, "free0");
+                Tree const& elemental = Trees()[0];
+                Tree const& enhancement = Trees()[1];
+                Tree const& restoration = Trees()[2];
+                int64 const elementalSpells = int64(elemental.primary.size()) + 1;
+                int64 const enhancementSpells = int64(enhancement.primary.size()) + 1;
+                int64 const restorationSpells = int64(restoration.primary.size()) + 1;
+
+                bool const a0 = free0 > 0 &&
+                                Kept(st, 0, "c1.tree") == enhancement.tab && Kept(st, 0, "c1.own") == enhancementSpells && Kept(st, 0, "c1.others") == 0 &&
+                                Kept(st, 0, "c1.free") == free0 && Kept(st, 0, "c1.updates") == 1 &&
+                                Kept(st, 0, "c2.tree") == enhancement.tab && Kept(st, 0, "c2.own") == enhancementSpells && Kept(st, 0, "c2.others") == 0 &&
+                                Kept(st, 0, "c2.free") == free0 && Kept(st, 0, "c2.updates") == 0 && ResetHolds(st, 0, free0);
+                bool const a1 = Kept(st, 1, "g.tree") == restoration.tab && Kept(st, 1, "g.own") == restorationSpells && Kept(st, 1, "g.others") == 0 &&
+                                Kept(st, 1, "g.free") == free0 && Kept(st, 1, "g.updates") == 1 && ResetHolds(st, 1, free0);
+                bool const a2 = Kept(st, 2, "g.tree") == elemental.tab && Kept(st, 2, "g.own") == elementalSpells && Kept(st, 2, "g.rank") == 1 && Kept(st, 2, "g.others") == 0 &&
+                                Kept(st, 2, "g.free") == free0 - 1 && Kept(st, 2, "g.updates") == 1 &&
+                                Kept(st, 2, "h.tree") == elemental.tab && Kept(st, 2, "h.own") == elementalSpells && Kept(st, 2, "h.others") == 0 &&
+                                Kept(st, 2, "h.updates") == 0 && ResetHolds(st, 2, free0);
+                bool const a3 = Kept(st, 3, "c3.tree") == 0 && Kept(st, 3, "c3.others") == 0 && Kept(st, 3, "c3.free") == free0 && Kept(st, 3, "c3.updates") == 0 &&
+                                Kept(st, 3, "c0.tree") == 0 && Kept(st, 3, "c0.others") == 0 && Kept(st, 3, "c0.free") == 0 && Kept(st, 3, "c0.updates") == 0 &&
+                                Kept(st, 3, "back") == free0;
+                bool const a4 = Kept(st, 4, "last.tree") == 0 && Kept(st, 4, "last.others") == 0 && Kept(st, 4, "last.free") == free0;
+                bool const ok = a0 && a1 && a2 && a3 && a4;
+
+                std::string line = "primarychoice=a0:" + std::to_string(Kept(st, 0, "c1.tree")) + "/" + std::to_string(Kept(st, 0, "c2.tree")) + "/" + std::to_string(Kept(st, 0, "r.tree")) +
+                                   ",a1:" + std::to_string(Kept(st, 1, "g.tree")) + "/" + std::to_string(Kept(st, 1, "r.tree")) +
+                                   ",a2:" + std::to_string(Kept(st, 2, "g.tree")) + "/" + std::to_string(Kept(st, 2, "h.tree")) + "/" + std::to_string(Kept(st, 2, "r.tree")) +
+                                   ",a3:" + std::to_string(Kept(st, 3, "c3.tree")) + "/" + std::to_string(Kept(st, 3, "c0.tree")) +
+                                   ",a4:" + std::to_string(Kept(st, 4, "last.tree")) +
+                                   " updates=a0:" + std::to_string(Kept(st, 0, "c1.updates")) + "/" + std::to_string(Kept(st, 0, "c2.updates")) +
+                                   ",a1:" + std::to_string(Kept(st, 1, "g.updates")) +
+                                   ",a2:" + std::to_string(Kept(st, 2, "g.updates")) + "/" + std::to_string(Kept(st, 2, "h.updates")) +
+                                   ",a3:" + std::to_string(Kept(st, 3, "c3.updates")) + "/" + std::to_string(Kept(st, 3, "c0.updates"));
+                return line + (ok ? "(OK: " : "(BUG: ") +
+                       "0x4524 with 1 names Enhancement with its spells and mastery and no point spent, a second one is refused, the reset takes the tree: " + (a0 ? "yes" : "no") +
+                       "; 0x2415 with tabPage 2 and no talent names Restoration: " + (a1 ? "yes" : "no") +
+                       "; 0x2415 with tabPage 0 and Acuity names Elemental with one point spent, and a group for tabPage 1 is refused: " + (a2 ? "yes" : "no") +
+                       "; 0x4524 with 3, and with 0 and no free point, are refused: " + (a3 ? "yes" : "no") +
+                       "; the last read holds nothing, no tree and the stage's free points: " + (a4 ? "yes" : "no") + ")";
+            }
+
+        private:
+            static constexpr uint32 kStepMs = 1000;
+            static constexpr uint32 kActs = 5;
+
+            /// The SMSG_TALENT_UPDATE packets recorded so far.
+            int64 TalentUpdates() const
+            {
+                int64 count = 0;
+                for (Recorder::Seen const& seen : m_rec.Packets())
+                {
+                    count += seen.opcode == SMSG_TALENT_UPDATE ? 1 : 0;
+                }
+                return count;
+            }
+
+            /// 0x4524 as SetPrimaryTalentTree writes it (one uint32, n - 1), handed to the handler; returns the talent updates it sent.
+            int64 ChooseAsClient(Player* p, uint32 orderIndex)
+            {
+                WorldPacket packet(CMSG_SET_PRIMARY_TALENT_TREE, 4);
+                packet << uint32(orderIndex);
+                m_rec.Note("the client's 0x4524: tree index " + U(orderIndex) + "; handed to the set-primary-tree handler");
+                int64 const before = TalentUpdates();
+                SkillHandlers::HandleSetPrimaryTalentTree(*SessionOf(*p), packet);
+                return TalentUpdates() - before;
+            }
+
+            /// 0x2415 as LearnPreviewTalents writes it (the int32 tab page, the uint32 count, the pairs of talent and rank), handed to the
+            /// handler; returns the talent updates it sent.
+            int64 PreviewAsClient(Player* p, int32 tabPage, std::vector<std::pair<uint32, uint32> > const& talents)
+            {
+                WorldPacket packet(CMSG_LEARN_TALENT_GROUP, 8 + talents.size() * 8);
+                packet << int32(tabPage);
+                packet << uint32(talents.size());
+                for (std::pair<uint32, uint32> const& talent : talents)
+                {
+                    packet << uint32(talent.first) << uint32(talent.second);
+                }
+                m_rec.Note("the client's 0x2415: tab page " + std::to_string(tabPage) + ", " + U(uint32(talents.size())) + " talents; handed to the learn-group handler");
+                int64 const before = TalentUpdates();
+                SkillHandlers::HandleLearnPreviewTalents(*SessionOf(*p), packet);
+                return TalentUpdates() - before;
+            }
+
+            /// What he holds under `prefix`: the primary tree, the spells of `own`'s tree he knows (its primary spells and mastery), the spells
+            /// of the other trees (all of them with `own` NULL) and the free points.
+            static void Sample(std::map<std::string, int64>& reads, std::string const& prefix, Player& p, Tree const* own)
+            {
+                auto& talents = p.GetTalentMgr();
+                reads[prefix + "tree"] = int64(talents.PrimaryTree(talents.ActiveSpec()));
+                int64 held = 0;
+                if (own)
+                {
+                    held += p.HasSpell(own->mastery) ? 1 : 0;
+                    for (uint32 spell : own->primary)
                     {
                         held += p.HasSpell(spell) ? 1 : 0;
                     }
                 }
-                return held;
+                reads[prefix + "own"] = held;
+                reads[prefix + "others"] = int64(HeldIn(p, own));
+                reads[prefix + "free"] = int64(talents.FreePoints());
+            }
+
+            /// The talents reset at no cost, then what he holds under `r.`.
+            static void Reset(std::map<std::string, int64>& reads, Player& p)
+            {
+                reads["r.reset"] = p.resetTalents(true) ? 1 : 0;
+                Sample(reads, "r.", p, NULL);
+            }
+
+            /// Whether act k's reset worked: done, no tree, nothing of the three trees held, the free points `free0` again.
+            static bool ResetHolds(St const& st, uint32 k, int64 free0)
+            {
+                return Kept(st, k, "r.reset") == 1 && Kept(st, k, "r.tree") == 0 && Kept(st, k, "r.others") == 0 && Kept(st, k, "r.free") == free0;
+            }
+
+            static std::string Describe(std::map<std::string, int64> const& reads)
+            {
+                std::string text;
+                for (std::map<std::string, int64>::const_iterator i = reads.begin(); i != reads.end(); ++i)
+                {
+                    text += std::string(text.empty() ? "" : ", ") + i->first + " " + std::to_string(i->second);
+                }
+                return text;
             }
         };
     }
@@ -278,5 +532,6 @@ namespace Harness
     void RegisterShamanPrimarySpellsScenarios(Runner& r)
     {
         r.Register(new ShamanPrimarySpells());
+        r.Register(new ShamanPrimaryTreeChoice());
     }
 }
