@@ -25,6 +25,7 @@
 
 #include "spells/classes/warrior/protection/Intervene.h"
 #include "entities/Unit.h"
+#include "combat/ThreatManager.h"
 
 namespace
 {
@@ -39,9 +40,24 @@ namespace
         ctx.CastTriggeredFrom(ctx.target, ctx.target, Warrior::INTERVENE_THREAT_CUT);
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// 59667 (Intervene's threat cut), at the targets of its effect: the hostile units within its 100 yards of the friend
+    /// who hold threat of his, and no others. The cut lowers the friend's threat on each of them; a hostile unit that
+    /// holds none (a bystander, a stealthed enemy) would take the cast's hit for nothing, and the hit of a spell without
+    /// SPELL_ATTR_EX_NOT_BREAK_STEALTH takes stealth off it. Continue(): the engine makes the cut after.
+    SpellHandlerOutcome<void> InterveneCutTargets(SelectTargetsContext& ctx)
+    {
+        Unit& friendUnit = ctx.caster;
+        ctx.targets.remove_if([&friendUnit](Unit* unit)
+        {
+            return !unit || unit->GetThreatManager().getThreat(&friendUnit) <= 0.0f;
+        });
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Warrior::RegisterIntervene(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<AuraApplyHook>(registry, INTERVENE_BUFF, &InterveneApplied);
+    return RegisterScript<AuraApplyHook>(registry, INTERVENE_BUFF, &InterveneApplied) +
+           RegisterScript<SelectTargetsHook>(registry, INTERVENE_THREAT_CUT, &InterveneCutTargets);
 }

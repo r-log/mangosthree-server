@@ -32,15 +32,18 @@
  * @file Intervene.h
  * @brief What Intervene does to the threat of the friend it protects: the leaf of Intervene.cpp.
  *
- * Intervene.cpp registers one row, at the aura-apply hook of Intervene's buff (3411). Once the buff stands on the
- * protected friend, the friend casts Intervene's threat cut (59667: effect 125, minus 10 percent of his threat on each
- * enemy) on himself, triggered. No effect of the client's data names that spell, so nothing else casts it. The spell
- * tables give Intervene its charge speed (Spells::ChargeSpeed), not this file.
+ * Intervene.cpp registers two rows. The first is at the aura-apply hook of Intervene's buff (3411): once the buff stands
+ * on the protected friend, the friend casts Intervene's threat cut (59667: effect 125, minus 10 percent of his threat on
+ * each enemy) on himself, triggered. No effect of the client's data names that spell, so nothing else casts it. The
+ * second is at the select-targets hook of the cut: its area takes every hostile unit within 100 yards of the friend, and
+ * the row keeps only those whose threat list holds the friend, so that a unit with no threat of his is not hit and loses
+ * no stealth to a cast that cuts nothing. The spell tables give Intervene its charge speed (Spells::ChargeSpeed), not
+ * this file.
  */
 
 namespace Warrior
 {
-    /// Registers the Intervene row on `registry`; answers 1, the rows registered.
+    /// Registers the Intervene rows on `registry`; answers 2, the rows registered.
     uint32 RegisterIntervene(SpellHandlerRegistry& registry);
 
     /// The buff the warrior puts on the protected friend (the row's key).

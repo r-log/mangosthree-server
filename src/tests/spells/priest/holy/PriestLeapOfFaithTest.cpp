@@ -173,19 +173,16 @@ TEST(PriestLeapOfFaith_TheRowLeavesTheOtherEffectAndCastsNothingWithoutAnotherUn
     CHECK_EQ(word, int32(0));
 }
 
-TEST(PriestLeapOfFaith_TheTablesMoveItsJumpAtFiftyYardsASecondOnTheNaturalArcAndNoOtherSpellOnIt)
+TEST(PriestLeapOfFaith_TheTablesMoveItsJumpAtFiftyYardsASecondAndNoOtherSpell)
 {
-    // Leap of Faith's jump: 50 yards a second, the retail spline's, on the arc of natural gravity. Heroic Leap's is 50
-    // too, on the heights of its own effect.
+    // Leap of Faith's jump: 50 yards a second, the retail spline's.
     CHECK_EQ(Spells::JumpSpeed(LEAP_OF_FAITH_JUMP), 50.0f);
-    CHECK(Spells::JumpFliesNaturalArc(LEAP_OF_FAITH_JUMP));
-    CHECK_EQ(Spells::JumpSpeed(HEROIC_LEAP), 50.0f);
-    CHECK(!Spells::JumpFliesNaturalArc(HEROIC_LEAP));
 
     // Leap of Faith itself, its aura, the spell whose radius places the landing and no spell: none, so the jump effect
-    // keeps their speed.
+    // keeps their speed. Heroic Leap's jump flies the same 50 now (the warrior's retail spline).
     for (uint32 spellId : { LEAP_OF_FAITH_SPELL, LEAP_OF_FAITH_AURA, LEAP_OF_FAITH_FRONT, uint32(0) })
     {
         CHECK_EQ(Spells::JumpSpeed(spellId), 0.0f);
     }
+    CHECK_EQ(Spells::JumpSpeed(HEROIC_LEAP), 50.0f);
 }

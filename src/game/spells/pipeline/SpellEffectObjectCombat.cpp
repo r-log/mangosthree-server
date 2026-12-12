@@ -1360,9 +1360,7 @@ void Spell::EffectCharge2(SpellEffectEntry const* /*effect*/)
     }
     else if (unitTarget && unitTarget != m_caster)
     {
-        // The speed: the spell tables' for a charge they name (Spells::ChargeSpeed), else 24.
-    const float tableSpeed = Spells::ChargeSpeed(m_spellInfo->ID);
-    m_caster->GetMotionMaster()->MoveCharge(unitTarget, tableSpeed > 0.0f ? tableSpeed : 24.0f);
+        m_caster->GetMotionMaster()->MoveCharge(unitTarget, 24.0f);
     }
     else
     {

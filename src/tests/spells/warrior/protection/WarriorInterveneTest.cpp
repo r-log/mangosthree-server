@@ -23,20 +23,24 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of warrior/protection/Intervene.cpp: the one row it registers at the aura-apply hook of Intervene's buff
-/// (3411), in the game's table too; that it never skips the holder's boosts, before the stacking checks or at them,
-/// and, with the cut not in the test's spell store, casts nothing (the unit's cast returns on the store miss before it
-/// touches a map); and the ids of the buff and the cut. Scenario 1817 records the friend's threat falling by a tenth.
+/// Tests of warrior/protection/Intervene.cpp: its two rows, at the aura-apply hook of Intervene's buff (3411) and at the
+/// select-targets hook of the threat cut (59667), in the game's table too; that the first never skips the holder's
+/// boosts, before the stacking checks or at them, and, with the cut not in the test's spell store, casts nothing (the
+/// unit's cast returns on the store miss before it touches a map); that the second leaves out a hostile unit whose
+/// threat list holds nothing of the friend, so that it is not hit and loses no stealth; and the ids of the buff and the
+/// cut. Scenario 1817 records the friend's threat falling by a tenth on the unit that holds it.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/Intervene.h"
+#include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "Creature.h"
 
 #include <cstddef>
+#include <list>
 #include <utility>
 
 namespace
@@ -96,20 +100,49 @@ namespace
 TEST(WarriorIntervene_TheFileHoldsOneAuraApplyRowForTheBuffInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warrior::RegisterIntervene(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Warrior::RegisterIntervene(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(SelectTargetsHook::Key), std::size_t(1));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<AuraApplyHook>(INTERVENE) != NULL);
     CHECK(game.Find<AuraApplyHook>(INTERVENE) == registry.Find<AuraApplyHook>(INTERVENE));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraApplyHook::Key), INTERVENE)));
+    CHECK(registry.Find<SelectTargetsHook>(Warrior::INTERVENE_THREAT_CUT) != NULL);
+    CHECK(game.Find<SelectTargetsHook>(Warrior::INTERVENE_THREAT_CUT) == registry.Find<SelectTargetsHook>(Warrior::INTERVENE_THREAT_CUT));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(SelectTargetsHook::Key), Warrior::INTERVENE_THREAT_CUT)));
 
-    // The threat cut and Intercept hold no row of this file.
+    // The threat cut holds no aura-apply row, Intercept and Charge hold none at all.
     for (uint32 spellId : { Warrior::INTERVENE_THREAT_CUT, 20252u, 100u })
     {
         CHECK(registry.Find<AuraApplyHook>(spellId) == NULL);
     }
+    for (uint32 spellId : { INTERVENE, 20252u, 100u })
+    {
+        CHECK(registry.Find<SelectTargetsHook>(spellId) == NULL);
+    }
+}
+
+TEST(WarriorIntervene_TheCutLeavesOutAHostileUnitWithNoThreatOfTheFriend)
+{
+    SpellHandlerRegistry registry;
+    Warrior::RegisterIntervene(registry);
+    BareCreature friendUnit;
+    BareCreature bystander;
+    BareCreature stealthed;
+    SpellRowStorage row;
+
+    // Neither unit's threat list holds the friend: both are left out of the list, so neither is hit by the cut (a hit
+    // takes stealth off a unit) and the list is empty for the engine's own cut after.
+    std::list<Unit*> targets = { &bystander, &stealthed };
+    uint32 maxTargets = 0;
+    SelectTargetsContext ctx(friendUnit, SpellRow(row, Warrior::INTERVENE_THREAT_CUT), EFFECT_INDEX_0,
+                             TARGET_ALL_ENEMY_IN_AREA_INSTANT, targets, maxTargets);
+    SpellHandlerOutcome<void> outcome = registry.Dispatch<SelectTargetsHook>(Warrior::INTERVENE_THREAT_CUT, ctx);
+    CHECK(outcome.IsContinue());
+    CHECK(targets.empty());
+    CHECK_EQ(maxTargets, uint32(0));
 }
 
 TEST(WarriorIntervene_TheRowNeverSkipsTheBoostsAndCastsNothingWhenTheStoreLacksTheCut)
