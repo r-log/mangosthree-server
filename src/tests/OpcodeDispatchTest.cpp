@@ -122,6 +122,11 @@
 #include "session/handlers/social/CalendarHandlers.h"
 #include "session/handlers/social/ChatHandlers.h"
 #include "Channel.h"
+#include "FakeDatabase.h"
+#include "Group.h"
+#include "Database/DatabaseEnv.h"
+#include "data/CharacterCache.h"
+#include "persistence/characters/social/GroupRepository.h"
 #include "ChannelMgr.h"
 #include "Player.h"
 #include "PlayerRegistry.h"
@@ -2933,4 +2938,378 @@ TEST(OpcodeDispatch_VehicleRowsKeepTheirStatusAndProcessing)
     CHECK_EQ(opcodeTable[CMSG_RIDE_VEHICLE_INTERACT].packetProcessing, PROCESS_THREADUNSAFE);
     CHECK_EQ(opcodeTable[CMSG_CONTROLLER_EJECT_PASSENGER].status, STATUS_LOGGEDIN);
     CHECK_EQ(opcodeTable[CMSG_CONTROLLER_EJECT_PASSENGER].packetProcessing, PROCESS_THREADUNSAFE);
+}
+
+TEST(OpcodeDispatch_HelpFrameAndSubgroupRowsHoldTheirHandlersThunks)
+{
+    InitializeOpcodes();
+
+    CHECK(opcodeTable[CMSG_GROUP_SWAP_SUB_GROUP].handler == &OpcodeThunk<&GroupHandlers::HandleGroupSwapSubGroup>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&GroupHandlers::HandleGroupSwapSubGroup>), 1);
+    CHECK(opcodeTable[CMSG_SUPPORT_TICKET_SUBMIT_BUG].handler == &OpcodeThunk<&TicketHandlers::HandleSupportTicketSubmitBug>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&TicketHandlers::HandleSupportTicketSubmitBug>), 1);
+    CHECK(opcodeTable[CMSG_SUGGESTION_SUBMIT].handler == &OpcodeThunk<&TicketHandlers::HandleSuggestionSubmit>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&TicketHandlers::HandleSuggestionSubmit>), 1);
+    CHECK(opcodeTable[CMSG_SUPPORT_TICKET_SUBMIT_COMPLAINT].handler == &OpcodeThunk<&TicketHandlers::HandleSupportTicketSubmitComplaint>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&TicketHandlers::HandleSupportTicketSubmitComplaint>), 1);
+    CHECK(opcodeTable[CMSG_GM_LAG_REPORT].handler == &OpcodeThunk<&TicketHandlers::HandleGMLagReport>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&TicketHandlers::HandleGMLagReport>), 1);
+    // The old bug and complaint rows stay on their own handlers.
+    CHECK(opcodeTable[CMSG_BUG].handler == &OpcodeThunk<&TicketHandlers::HandleBug>);
+    CHECK(opcodeTable[CMSG_COMPLAIN].handler == &OpcodeThunk<&TicketHandlers::HandleComplain>);
+}
+
+TEST(OpcodeDispatch_AcceptedWithNoReactionRowsHoldTheirHandlersThunks)
+{
+    InitializeOpcodes();
+
+    CHECK(opcodeTable[CMSG_VIOLENCE_LEVEL].handler == &OpcodeThunk<&ClientHandlers::HandleViolenceLevel>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&ClientHandlers::HandleViolenceLevel>), 1);
+    CHECK(opcodeTable[CMSG_GUILD_SET_ACHIEVEMENT_TRACKING].handler == &OpcodeThunk<&GuildHandlers::HandleGuildSetAchievementTracking>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&GuildHandlers::HandleGuildSetAchievementTracking>), 1);
+    // The opcode-only ones take Handle_NULL, which reads nothing because there is nothing to read.
+    CHECK(opcodeTable[CMSG_VALIDATE_TIMER].handler == &OpcodeThunk<&WorldSession::Handle_NULL>);
+    CHECK(opcodeTable[CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES].handler == &OpcodeThunk<&WorldSession::Handle_NULL>);
+    CHECK(opcodeTable[CMSG_CANCEL_QUEUED_SPELL].handler == &OpcodeThunk<&WorldSession::Handle_NULL>);
+    CHECK(std::strcmp(opcodeTable[CMSG_VALIDATE_TIMER].name, "CMSG_VALIDATE_TIMER") == 0);
+    CHECK(std::strcmp(opcodeTable[CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES].name, "CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES") == 0);
+    CHECK(std::strcmp(opcodeTable[CMSG_CANCEL_QUEUED_SPELL].name, "CMSG_CANCEL_QUEUED_SPELL") == 0);
+}
+
+TEST(OpcodeDispatch_HelpFrameAndAcceptedRowsKeepTheirStatusAndProcessing)
+{
+    InitializeOpcodes();
+
+    CHECK_EQ(opcodeTable[CMSG_GROUP_SWAP_SUB_GROUP].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_GROUP_SWAP_SUB_GROUP].packetProcessing, PROCESS_THREADUNSAFE);
+    CHECK_EQ(opcodeTable[CMSG_SUPPORT_TICKET_SUBMIT_BUG].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_SUPPORT_TICKET_SUBMIT_BUG].packetProcessing, PROCESS_THREADUNSAFE);
+    CHECK_EQ(opcodeTable[CMSG_SUGGESTION_SUBMIT].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_SUGGESTION_SUBMIT].packetProcessing, PROCESS_THREADUNSAFE);
+    CHECK_EQ(opcodeTable[CMSG_SUPPORT_TICKET_SUBMIT_COMPLAINT].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_SUPPORT_TICKET_SUBMIT_COMPLAINT].packetProcessing, PROCESS_THREADUNSAFE);
+    CHECK_EQ(opcodeTable[CMSG_GM_LAG_REPORT].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_GM_LAG_REPORT].packetProcessing, PROCESS_THREADUNSAFE);
+    CHECK_EQ(opcodeTable[CMSG_VIOLENCE_LEVEL].status, STATUS_AUTHED);
+    CHECK_EQ(opcodeTable[CMSG_VIOLENCE_LEVEL].packetProcessing, PROCESS_INPLACE);
+    CHECK_EQ(opcodeTable[CMSG_VALIDATE_TIMER].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_VALIDATE_TIMER].packetProcessing, PROCESS_INPLACE);
+    CHECK_EQ(opcodeTable[CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES].status, STATUS_AUTHED);
+    CHECK_EQ(opcodeTable[CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES].packetProcessing, PROCESS_INPLACE);
+    CHECK_EQ(opcodeTable[CMSG_CANCEL_QUEUED_SPELL].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_CANCEL_QUEUED_SPELL].packetProcessing, PROCESS_INPLACE);
+    CHECK_EQ(opcodeTable[CMSG_GUILD_SET_ACHIEVEMENT_TRACKING].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_GUILD_SET_ACHIEVEMENT_TRACKING].packetProcessing, PROCESS_INPLACE);
+}
+
+TEST(OpcodeDispatch_AcceptedWithNoReactionRowsReadTheirPayloadAndSendNothing)
+{
+    InitializeOpcodes();
+
+    std::vector<WorldPacket> sent;
+    WorldSession session(1, "dispatch", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
+    session.SetSocketlessSink(&CapturePacket, &sent);
+
+    // The violence level: one byte.
+    WorldPacket violence(CMSG_VIOLENCE_LEVEL, 1);
+    violence << uint8(2);
+    opcodeTable[CMSG_VIOLENCE_LEVEL].handler(session, violence);
+    CHECK_EQ(violence.rpos(), violence.size());
+
+    // The tracked guild achievements, the writer 0x69C890: the count in 24 bits (three bytes), then the ids.
+    WorldPacket tracking(CMSG_GUILD_SET_ACHIEVEMENT_TRACKING, 11);
+    tracking << uint8(0) << uint8(0) << uint8(2);
+    tracking << uint32(7) << uint32(9);
+    opcodeTable[CMSG_GUILD_SET_ACHIEVEMENT_TRACKING].handler(session, tracking);
+    CHECK_EQ(tracking.rpos(), tracking.size());
+
+    CHECK(sent.empty());
+    session.SetSocketlessSink(nullptr, nullptr);
+}
+
+TEST(OpcodeDispatch_SubgroupSwapRowReadsBothNamesAndRefusesAPlayerWithNoGroup)
+{
+    InitializeOpcodes();
+
+    std::vector<WorldPacket> sent;
+    WorldSession session(1, "dispatch", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
+    session.SetSocketlessSink(&CapturePacket, &sent);
+    {
+        ChannelMember player(session, 7201, "Alpha");
+
+        // The writer 0x92FCD0: the two names, each a string with its 0 byte.
+        WorldPacket swap(CMSG_GROUP_SWAP_SUB_GROUP, 12);
+        swap << std::string("Bravo") << std::string("Charlie");
+        opcodeTable[CMSG_GROUP_SWAP_SUB_GROUP].handler(session, swap);
+
+        CHECK_EQ(swap.rpos(), swap.size());
+        CHECK(player.GetGroup() == nullptr);
+        CHECK(sent.empty());
+    }
+    session.SetSocketlessSink(nullptr, nullptr);
+}
+
+namespace
+{
+    /// A character in the cache, the only place a loaded group reads a member's name from.
+    void CacheRaidCharacter(uint32 low, char const* name)
+    {
+        CharacterCacheEntry entry;
+        entry.guid        = ObjectGuid(HIGHGUID_PLAYER, low);
+        entry.accountId   = 41;
+        entry.name        = name;
+        entry.race        = RACE_HUMAN;
+        entry.playerClass = CLASS_WARRIOR;
+        entry.level       = 85;
+        sCharacterCache.Add(entry);
+    }
+
+    /// The fakes on the global character database, asynchronous writes on, so the subgroup UPDATEs a swap
+    /// writes can be read back.
+    struct RaidDb
+    {
+        FakeConnection query;
+        FakeConnection async;
+        SqlResultQueue results;
+        AttachedFakes attached;
+
+        RaidDb() : query(CharacterDatabase), async(CharacterDatabase),
+            attached(CharacterDatabase, &query, &async, &results, /*asyncWrites*/ true)
+        {
+        }
+
+        std::vector<std::string> Take()
+        {
+            CharacterDatabase.ExecuteQueuedForTest();
+            std::vector<std::string> out(async.executed.begin(), async.executed.end());
+            async.executed.clear();
+            return out;
+        }
+    };
+
+    /// A raid loaded the way the start-up loads one: the leader named in the cache, each member a cached
+    /// offline character in its subgroup. A player can be seated in it with Attach.
+    class StagedRaid
+    {
+        public:
+            StagedRaid(uint32 leaderLow, char const* leaderName)
+            {
+                sCharacterCache.Clear();
+                CacheRaidCharacter(leaderLow, leaderName);
+
+                GroupDataRow row;
+                row.groupId    = 91;
+                row.leaderGuid = leaderLow;
+                row.groupType  = GROUPTYPE_RAID;
+                CHECK(group.LoadGroupFromDB(row));
+                CHECK(group.LoadMemberFromDB(leaderLow, 0, false));
+            }
+
+            ~StagedRaid()
+            {
+                for (Player* player : m_seated)
+                {
+                    player->SetGroup(nullptr);
+                }
+                sCharacterCache.Clear();
+            }
+
+            StagedRaid(StagedRaid const&) = delete;
+            StagedRaid& operator=(StagedRaid const&) = delete;
+
+            void AddMember(uint32 low, char const* name, uint8 subgroup)
+            {
+                CacheRaidCharacter(low, name);
+                CHECK(group.LoadMemberFromDB(low, subgroup, false));
+            }
+
+            void Attach(Player& player, uint8 subgroup)
+            {
+                player.SetGroup(&group, subgroup);
+                m_seated.push_back(&player);
+            }
+
+            uint8 SubGroupOf(uint32 low) const
+            {
+                return group.GetMemberGroup(ObjectGuid(HIGHGUID_PLAYER, low));
+            }
+
+            uint32 CountIn(uint8 subgroup) const
+            {
+                uint32 count = 0;
+                for (Group::MemberSlot const& slot : group.GetMemberSlots())
+                {
+                    count += slot.group == subgroup ? 1 : 0;
+                }
+                return count;
+            }
+
+            Group group;
+
+        private:
+            std::vector<Player*> m_seated;
+    };
+
+    /// The packet the client writes, 0x92FCD0: the two names, each a string with its 0 byte, sent through the row.
+    void SendSwap(WorldSession& session, char const* first, char const* second)
+    {
+        WorldPacket swap(CMSG_GROUP_SWAP_SUB_GROUP, 24);
+        swap << std::string(first) << std::string(second);
+        opcodeTable[CMSG_GROUP_SWAP_SUB_GROUP].handler(session, swap);
+        CHECK_EQ(swap.rpos(), swap.size());
+    }
+}
+
+TEST(OpcodeDispatch_SubgroupSwapExchangesTwoMembersOfARaidItsLeaderSends)
+{
+    InitializeOpcodes();
+
+    std::vector<WorldPacket> sent;
+    WorldSession session(1, "dispatch", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
+    session.SetSocketlessSink(&CapturePacket, &sent);
+    RaidDb db;
+    {
+        ChannelMember player(session, 7301, "Alpha");
+        StagedRaid raid(7301, "Alpha");
+        raid.AddMember(7302, "Bravo", 0);
+        raid.AddMember(7303, "Charlie", 1);
+        raid.Attach(player, 0);
+
+        // Two offline members: each takes the other's subgroup, and each change is stored.
+        SendSwap(session, "Bravo", "Charlie");
+        CHECK_EQ(int(raid.SubGroupOf(7302)), 1);
+        CHECK_EQ(int(raid.SubGroupOf(7303)), 0);
+        CHECK_EQ(int(raid.SubGroupOf(7301)), 0);
+        std::vector<std::string> const stored = db.Take();
+        CHECK_EQ(stored.size(), size_t(2));
+        if (stored.size() == 2)
+        {
+            CHECK(stored[0] == "UPDATE `group_member` SET `subgroup`='1' WHERE `memberGuid`='7302'");
+            CHECK(stored[1] == "UPDATE `group_member` SET `subgroup`='0' WHERE `memberGuid`='7303'");
+        }
+
+        // The leader himself, online, with a member of the other subgroup.
+        SendSwap(session, "Alpha", "Bravo");
+        CHECK_EQ(int(raid.SubGroupOf(7301)), 1);
+        CHECK_EQ(int(raid.SubGroupOf(7302)), 0);
+        CHECK_EQ(int(player.GetSubGroup()), 1);
+        CHECK_EQ(raid.CountIn(0), 2u);
+        CHECK_EQ(raid.CountIn(1), 1u);
+        db.Take();
+    }
+    session.SetSocketlessSink(nullptr, nullptr);
+}
+
+TEST(OpcodeDispatch_SubgroupSwapBetweenTwoFullSubgroupsLeavesBothFull)
+{
+    InitializeOpcodes();
+
+    std::vector<WorldPacket> sent;
+    WorldSession session(1, "dispatch", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
+    session.SetSocketlessSink(&CapturePacket, &sent);
+    RaidDb db;
+    {
+        ChannelMember player(session, 7301, "Alpha");
+        StagedRaid raid(7301, "Alpha");
+        raid.AddMember(7302, "Bravo", 0);
+        raid.AddMember(7303, "Charlie", 0);
+        raid.AddMember(7304, "Delta", 0);
+        raid.AddMember(7305, "Echo", 0);
+        raid.AddMember(7306, "Foxtrot", 1);
+        raid.AddMember(7307, "Golf", 1);
+        raid.AddMember(7308, "Hotel", 1);
+        raid.AddMember(7309, "India", 1);
+        raid.AddMember(7310, "Juliet", 1);
+        raid.Attach(player, 0);
+        CHECK_EQ(raid.CountIn(0), 5u);
+        CHECK_EQ(raid.CountIn(1), 5u);
+
+        SendSwap(session, "Bravo", "Foxtrot");
+
+        CHECK_EQ(int(raid.SubGroupOf(7302)), 1);
+        CHECK_EQ(int(raid.SubGroupOf(7306)), 0);
+        CHECK_EQ(raid.CountIn(0), 5u);
+        CHECK_EQ(raid.CountIn(1), 5u);
+        CHECK_EQ(db.Take().size(), size_t(2));
+    }
+    session.SetSocketlessSink(nullptr, nullptr);
+}
+
+TEST(OpcodeDispatch_SubgroupSwapRefusesASenderWhoIsNeitherLeaderNorAssistant)
+{
+    InitializeOpcodes();
+
+    std::vector<WorldPacket> sent;
+    WorldSession session(1, "dispatch", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
+    session.SetSocketlessSink(&CapturePacket, &sent);
+    RaidDb db;
+    {
+        ChannelMember player(session, 7301, "Alpha");
+        StagedRaid raid(7390, "Leader");
+        raid.AddMember(7301, "Alpha", 0);
+        raid.AddMember(7302, "Bravo", 0);
+        raid.AddMember(7303, "Charlie", 1);
+        raid.Attach(player, 0);
+
+        SendSwap(session, "Bravo", "Charlie");
+
+        CHECK_EQ(int(raid.SubGroupOf(7390)), 0);
+        CHECK_EQ(int(raid.SubGroupOf(7301)), 0);
+        CHECK_EQ(int(raid.SubGroupOf(7302)), 0);
+        CHECK_EQ(int(raid.SubGroupOf(7303)), 1);
+        CHECK(db.Take().empty());
+    }
+    session.SetSocketlessSink(nullptr, nullptr);
+}
+
+TEST(OpcodeDispatch_SubgroupSwapRefusesTwoMembersOfOneSubgroup)
+{
+    InitializeOpcodes();
+
+    std::vector<WorldPacket> sent;
+    WorldSession session(1, "dispatch", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
+    session.SetSocketlessSink(&CapturePacket, &sent);
+    RaidDb db;
+    {
+        ChannelMember player(session, 7301, "Alpha");
+        StagedRaid raid(7301, "Alpha");
+        raid.AddMember(7302, "Bravo", 1);
+        raid.AddMember(7303, "Charlie", 1);
+        raid.Attach(player, 0);
+
+        SendSwap(session, "Bravo", "Charlie");
+
+        CHECK_EQ(int(raid.SubGroupOf(7302)), 1);
+        CHECK_EQ(int(raid.SubGroupOf(7303)), 1);
+        CHECK_EQ(raid.CountIn(1), 2u);
+        CHECK(db.Take().empty());
+    }
+    session.SetSocketlessSink(nullptr, nullptr);
+}
+
+TEST(OpcodeDispatch_SubgroupSwapRefusesAnUnknownNameAndTheSameNameTwice)
+{
+    InitializeOpcodes();
+
+    std::vector<WorldPacket> sent;
+    WorldSession session(1, "dispatch", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
+    session.SetSocketlessSink(&CapturePacket, &sent);
+    RaidDb db;
+    {
+        ChannelMember player(session, 7301, "Alpha");
+        StagedRaid raid(7301, "Alpha");
+        raid.AddMember(7302, "Bravo", 0);
+        raid.AddMember(7303, "Charlie", 1);
+        raid.Attach(player, 0);
+
+        SendSwap(session, "Bravo", "Nobody");
+        SendSwap(session, "Nobody", "Charlie");
+        SendSwap(session, "Bravo", "Bravo");
+
+        CHECK_EQ(int(raid.SubGroupOf(7301)), 0);
+        CHECK_EQ(int(raid.SubGroupOf(7302)), 0);
+        CHECK_EQ(int(raid.SubGroupOf(7303)), 1);
+        CHECK(db.Take().empty());
+    }
+    session.SetSocketlessSink(nullptr, nullptr);
 }

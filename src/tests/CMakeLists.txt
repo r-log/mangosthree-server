@@ -201,6 +201,7 @@ set(SRC_GRP_TESTS
     BattleGroundPacketsTest.cpp
     MapPacketsTest.cpp
     SocialPacketsTest.cpp
+    HelpFrameReportsTest.cpp
     GroupUpdateFactsTest.cpp
     SpellModMgrTest.cpp
     SpellModPacketsTest.cpp

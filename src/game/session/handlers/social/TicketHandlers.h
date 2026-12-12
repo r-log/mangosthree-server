@@ -32,7 +32,8 @@ class WorldSession;
 /// The client's GM ticket and report opcodes: the ticket status request, a ticket's text updated,
 /// the ticket deleted, a ticket created, the ticket system status request, the survey submitted
 /// after a ticket is closed, the answer to a resolved ticket, a bug report or suggestion, and a
-/// spam complaint: static entry points the opcode table binds, each borrowing the session for one
+/// spam complaint, and the help frame's own reports: a bug, a suggestion, a player report and a
+/// lag report: static entry points the opcode table binds, each borrowing the session for one
 /// call and storing nothing.
 struct TicketHandlers
 {
@@ -46,6 +47,10 @@ struct TicketHandlers
         static void HandleGMResponseResolve(WorldSession& session, WorldPacket& recv_data);
         static void HandleBug(WorldSession& session, WorldPacket& recv_data);
         static void HandleComplain(WorldSession& session, WorldPacket& recv_data);
+        static void HandleSupportTicketSubmitBug(WorldSession& session, WorldPacket& recv_data);
+        static void HandleSuggestionSubmit(WorldSession& session, WorldPacket& recv_data);
+        static void HandleSupportTicketSubmitComplaint(WorldSession& session, WorldPacket& recv_data);
+        static void HandleGMLagReport(WorldSession& session, WorldPacket& recv_data);
 };
 
 #endif
