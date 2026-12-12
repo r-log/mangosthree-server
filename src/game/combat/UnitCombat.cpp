@@ -112,11 +112,15 @@ void Unit::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bool ext
 
     CalcDamageInfo damageInfo;
     CalculateMeleeDamage(pVictim, &damageInfo, attType);
-    // A white swing of a rage user pays its rage by the weapon's base speed (combat/Rage.h); the swing's packet shows it
-    if (uint32 const swingRage = Combat::SwingRage(damageInfo))
+    // A white swing of a rage user pays its rage by the weapon's base speed (combat/Rage.h). The swing's packet shows
+    // the rage on every swing of a rage user, 0 on a miss (retail 4.3.4 sniff, a missed swing carries the flag and 0)
+    if (GetTypeId() == TYPEID_PLAYER && GetPowerType() == POWER_RAGE && (attType == BASE_ATTACK || attType == OFF_ATTACK))
     {
         damageInfo.HitInfo |= HITINFO_UNK22;
-        ModifyPower(POWER_RAGE, int32(swingRage));
+        if (uint32 const swingRage = Combat::SwingRage(damageInfo))
+        {
+            ModifyPower(POWER_RAGE, int32(swingRage));
+        }
     }
     // Send log damage message to client
     DealDamageMods(pVictim, damageInfo.damage, &damageInfo.absorb);
