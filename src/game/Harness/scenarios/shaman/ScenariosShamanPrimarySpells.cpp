@@ -448,12 +448,7 @@ namespace Harness
             /// The SMSG_TALENT_UPDATE packets recorded so far.
             int64 TalentUpdates() const
             {
-                int64 count = 0;
-                for (Recorder::Seen const& seen : m_rec.Packets())
-                {
-                    count += seen.opcode == SMSG_TALENT_UPDATE ? 1 : 0;
-                }
-                return count;
+                return int64(m_rec.CountAll(SMSG_TALENT_UPDATE));
             }
 
             /// 0x4524 as SetPrimaryTalentTree writes it (one uint32, n - 1), handed to the handler; returns the talent updates it sent.

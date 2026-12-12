@@ -825,7 +825,8 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
         RemoveAtLoginFlag(AT_LOGIN_RESET_TALENTS, true);
     }
 
-    if (m_talentMgr.UsedPoints() == 0 && !all_specs)
+    // a tree chosen with no point spent (CMSG_SET_PRIMARY_TALENT_TREE, or the preview's tree alone) is reset too
+    if (m_talentMgr.UsedPoints() == 0 && !m_talentMgr.PrimaryTree(m_talentMgr.ActiveSpec()) && !all_specs)
     {
         UpdateFreeTalentPoints(false);                      // for fix if need counter
         return false;
