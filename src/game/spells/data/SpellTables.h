@@ -218,8 +218,9 @@ namespace Spells
     /// (SpellAuraHolder::_AddSpellAuraHolder sets it, _RemoveSpellAuraHolder clears it once no other holder of a spell
     /// the table gives that state is left): AURA_STATE_CONFLAGRATE for Immolate (348) alone, the state Conflagrate's
     /// cast check reads on its target for the warlock's own holder (Unit::HasAuraStateForCaster); NoAuraState for every
-    /// other spell, the Shadowflame damage over time (47960) and the NPC ranks of Immolate included. The state the
-    /// other classes' holders set stays with their family cases.
+    /// other spell, the Shadowflame damage over time (47960) and the NPC ranks of Immolate included; and
+    /// AURA_STATE_WARRIOR_VICTORY_RUSH for the two Victorious holders (32216, 82368). The state the other classes'
+    /// holders set stays with their family cases.
     AuraState HolderAuraState(uint32 spellId);
 
     /// Whether a heal of `spellId` whose damage class is none acts as a spell heal, as HealRuleDamageClass takes it:
