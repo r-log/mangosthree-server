@@ -310,4 +310,14 @@ namespace Combat
         avoidance.parry = levels == 3 ? 1400 : CREATURE_BASE_AVOIDANCE + 50 * levels;
         return avoidance;
     }
+
+    bool AvoidanceFromLevelsApplies(bool attackerIsPlayer, bool victimIsCreature, bool victimIsPet)
+    {
+        return attackerIsPlayer && victimIsCreature && !victimIsPet;
+    }
+
+    int32 AvoidanceRollChance(int32 ownChance, int32 term, int32 expertiseReduction)
+    {
+        return ownChance > 0 ? ownChance - term - expertiseReduction : 0;
+    }
 }
