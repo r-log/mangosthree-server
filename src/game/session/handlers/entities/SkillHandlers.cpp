@@ -32,6 +32,7 @@
 #include "entities/Creature.h"
 #include "entities/Pet.h"
 #include "entities/player/Player.h"
+#include "entities/player/talents/PrimaryTalentTree.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 
@@ -68,6 +69,30 @@ void SkillHandlers::HandleLearnTalent(WorldSession& session, WorldPacket& recv_d
     }
 }
 
+/**
+ * @brief Handle the choice of a primary talent tree (CMSG_SET_PRIMARY_TALENT_TREE)
+ * @param recv_data World packet containing the tree's order index
+ *
+ * The client's SetPrimaryTalentTree sends one uint32, n - 1 for the tree n (1..3) it chose: the
+ * tree's OrderIndex in TalentTab.dbc. The tree is applied by ChoosePrimaryTalentTree(), which
+ * refuses an index out of range, a spec that already has a tree, no free talent point and a tree
+ * of another class.
+ */
+void SkillHandlers::HandleSetPrimaryTalentTree(WorldSession& session, WorldPacket& recv_data)
+{
+    DEBUG_LOG("CMSG_SET_PRIMARY_TALENT_TREE");
+
+    uint32 orderIndex;
+    recv_data >> orderIndex;
+
+    if (ChoosePrimaryTalentTree(*session.GetPlayer(), orderIndex))
+    {
+        session.GetPlayer()->SendTalentsInfoData(false);
+    }
+    else
+        sLog.outError("SkillHandlers::HandleSetPrimaryTalentTree: tree %u refused for %s (account %u)", orderIndex, session.GetPlayerName(), session.GetAccountId());
+}
+
 void SkillHandlers::HandleLearnPreviewTalents(WorldSession& session, WorldPacket& recvPacket)
 {
     DEBUG_LOG("CMSG_LEARN_TALENT_GROUP");
@@ -87,6 +112,17 @@ void SkillHandlers::HandleLearnPreviewTalents(WorldSession& session, WorldPacket
                 sLog.outError("SkillHandlers::HandleLearnPreviewTalents: tabPage != talent tabPage for %s (account %u)", session.GetPlayerName(), session.GetAccountId());
                 return;
             }
+        }
+    }
+
+    // the tree chosen in the talent preview, before the talents that go with it
+    if (tabPage >= 0 && !session.GetPlayer()->GetTalentMgr().PrimaryTree(session.GetPlayer()->GetTalentMgr().ActiveSpec()))
+    {
+        if (!ChoosePrimaryTalentTree(*session.GetPlayer(), uint32(tabPage)))
+        {
+            recvPacket.rfinish();
+            sLog.outError("SkillHandlers::HandleLearnPreviewTalents: tree %d refused for %s (account %u)", tabPage, session.GetPlayerName(), session.GetAccountId());
+            return;
         }
     }
 

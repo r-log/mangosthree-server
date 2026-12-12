@@ -37,7 +37,7 @@ class WorldSession;
 uint32 SpecializationSpellOfIndex(uint32 index);
 
 /// The client's talent and skill opcodes: learning one talent rank, learning the talents chosen in
-/// the talent preview as one group, confirming a talent wipe at a class trainer, unlearning a
+/// the talent preview as one group, choosing the primary tree, confirming a talent wipe at a class trainer, unlearning a
 /// skill and unlearning a profession specialization: static entry points the opcode table binds,
 /// each borrowing the session for one call and storing nothing.
 struct SkillHandlers
@@ -45,6 +45,7 @@ struct SkillHandlers
     public:
         static void HandleLearnTalent(WorldSession& session, WorldPacket& recv_data);
         static void HandleLearnPreviewTalents(WorldSession& session, WorldPacket& recv_data);
+        static void HandleSetPrimaryTalentTree(WorldSession& session, WorldPacket& recv_data);
         static void HandleTalentWipeConfirm(WorldSession& session, WorldPacket& recv_data);
         static void HandleUnlearnSkill(WorldSession& session, WorldPacket& recv_data);
         static void HandleUnlearnSpecialization(WorldSession& session, WorldPacket& recv_data);
