@@ -27,7 +27,9 @@
 #define MANGOS_HARNESS_SCENARIOS_WARRIOR_WARRIORSCENARIOHELPERS_H
 
 #include "StagedWarriorScenario.h"
+#include "wire/MonsterMoveCodec.h"
 
+#include <cmath>
 #include <cstdint>
 #include <map>
 #include <string>
@@ -169,6 +171,129 @@ namespace Harness
                     return "refused:" + RefusalName(refused);
                 }
                 return k < st.seen.size() && st.seen[k].logRead ? "hit" : "none";
+            }
+        };
+
+        /// A spline as an SMSG_MONSTER_MOVE tells it to the clients, read with the wire codec.
+        struct MoveRead
+        {
+            bool read = false;          ///< a move of the unit that the codec decodes with a duration was read whole
+            uint32 durationMs = 0;      ///< its MoveTime
+            float leg = 0.0f;           ///< the 3D distance from its start to its last point
+            float ground = 0.0f;        ///< the same on the ground plane
+            float speed = 0.0f;         ///< `leg` over the duration, in yards a second
+            float groundSpeed = 0.0f;   ///< `ground` over the duration, in yards a second
+            bool trajectory = false;    ///< the move carries a parabola
+            float rise = 0.0f;          ///< a parabola's height over its chord: its vertical acceleration times the
+                                        ///< squared duration over 8, in yards; 0 with no parabola
+        };
+
+        /**
+         * What the warrior movement scenarios share (Charge, Intercept, Intervene, Heroic Leap): the first
+         * SMSG_MONSTER_MOVE of a unit in a step's windows read with the wire codec (MoveIn), and the rounding of what a
+         * line prints. A staged player is never moved by the server (a harness session sends no movement), so the
+         * speed of a charge or a leap is read from the spline's packet, never from where he stands.
+         */
+        class WarriorMoveScenario : public WarriorProofScenario
+        {
+        public:
+            WarriorMoveScenario(char const* name, int order, char const* ownCategory)
+                : WarriorProofScenario(name, order, ownCategory) {}
+
+        protected:
+            /// The first SMSG_MONSTER_MOVE of `mover` in step k's windows that the codec decodes with a duration; `read`
+            /// false when none.
+            MoveRead MoveIn(uint32 k, ObjectGuid mover) const
+            {
+                std::vector<std::string> const windows = StepWindows(k);
+                for (size_t w = 0; w < windows.size(); ++w)
+                {
+                    std::vector<Recorder::Seen const*> moves = m_rec.SeenIn(windows[w], SMSG_MONSTER_MOVE);
+                    for (size_t i = 0; i < moves.size(); ++i)
+                    {
+                        MoveRead move;
+                        if (ReadMoveBody(moves[i]->payload, mover, move))
+                        {
+                            return move;
+                        }
+                    }
+                }
+                return MoveRead();
+            }
+
+            /// How many SMSG_MONSTER_MOVE packets of `mover` step k's windows hold.
+            uint32 MovesOf(uint32 k, ObjectGuid mover) const
+            {
+                uint32 moves = 0;
+                std::vector<std::string> const windows = StepWindows(k);
+                for (size_t w = 0; w < windows.size(); ++w)
+                {
+                    std::vector<Recorder::Seen const*> seen = m_rec.SeenIn(windows[w], SMSG_MONSTER_MOVE);
+                    for (size_t i = 0; i < seen.size(); ++i)
+                    {
+                        MoveRead move;
+                        moves += ReadMoveBody(seen[i]->payload, mover, move) ? 1 : 0;
+                    }
+                }
+                return moves;
+            }
+
+            /// Reads an SMSG_MONSTER_MOVE body with the wire codec: its mover, duration, the leg from its start to its
+            /// last point (a linear path's destination, an uncompressed path's last point) and, when it carries one, its
+            /// parabola. False when the body does not decode, names another unit, or holds a duration of 0 (a stop).
+            static bool ReadMoveBody(std::vector<uint8> const& payload, ObjectGuid mover, MoveRead& out)
+            {
+                if (payload.empty())
+                {
+                    return false;
+                }
+                ByteBuffer body;
+                body.append(&payload[0], payload.size());
+                Wire::MonsterMove move;
+                if (!Wire::DecodeMonsterMove(body, SMSG_MONSTER_MOVE, move).ok() || !move.duration ||
+                    move.mover != mover.GetRawValue())
+                {
+                    return false;
+                }
+                bool const linear = move.path == Wire::SplinePath::Linear;
+                Wire::Vec3 const& to = linear ? move.destination : (move.points.empty() ? move.start : move.points.back());
+                float const dx = to.x - move.start.x;
+                float const dy = to.y - move.start.y;
+                float const dz = to.z - move.start.z;
+                float const seconds = float(move.duration) / 1000.0f;
+                out.read = true;
+                out.durationMs = move.duration;
+                out.leg = std::sqrt(dx * dx + dy * dy + dz * dz);
+                out.ground = std::sqrt(dx * dx + dy * dy);
+                out.speed = out.leg / seconds;
+                out.groundSpeed = out.ground / seconds;
+                out.trajectory = (move.flags & Wire::kSplineFlagTrajectory) != 0;
+                out.rise = out.trajectory ? move.verticalAcceleration * seconds * seconds / 8.0f : 0.0f;
+                return true;
+            }
+
+            /// `value` rounded to a whole number as a trace prints it; `-` for a spline that was not read.
+            static std::string WholeText(bool read, float value)
+            {
+                return read ? std::to_string(std::lround(value)) : std::string("-");
+            }
+
+            /// `value` with one decimal; `-` for a spline that was not read.
+            static std::string TenthsText(bool read, float value)
+            {
+                if (!read)
+                {
+                    return "-";
+                }
+                char text[32];
+                snprintf(text, sizeof(text), "%.1f", value);
+                return text;
+            }
+
+            /// Whether `value` is within `slack` of `want`.
+            static bool Within(float value, float want, float slack)
+            {
+                return std::fabs(value - want) <= slack;
             }
         };
     }
