@@ -38,12 +38,14 @@
 /// Every reader throws ByteBufferException on a packet that ends early.
 
 /// The reporter's place as the client's position block writes it (0x696AB0): three floats, the map
-/// id, then the facing. The floats are named by their order on the wire.
+/// id, then the facing. On the wire the floats come in the order y, z, x: the writer 0x696AB0 puts
+/// +8, +0xC, +4 of the block, and the player report's builder (0x8FA879..0x8FA8A8) fills +4, +8, +0xC
+/// from the unit's position vector x, y, z.
 struct HelpFrameLocation
 {
-    float first = 0.0f;
-    float second = 0.0f;
-    float third = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    float x = 0.0f;
     uint32 mapId = 0;
     float facing = 0.0f;
 };

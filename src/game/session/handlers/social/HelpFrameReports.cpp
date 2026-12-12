@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "HelpFrameReports.h"
+#include "session/handlers/social/HelpFrameReports.h"
 
 namespace
 {
@@ -44,7 +44,7 @@ namespace
     HelpFrameLocation ReadLocation(ByteBuffer& packet)
     {
         HelpFrameLocation location;
-        packet >> location.first >> location.second >> location.third;
+        packet >> location.y >> location.z >> location.x;
         packet >> location.mapId;
         packet >> location.facing;
         return location;
@@ -55,7 +55,7 @@ namespace
 // 0x66F990) write the same bytes after the opcode:
 //   bits   text length, 12 bits (written as the high 8 bits, then the low 4 by 0x66AF20), padded to a byte
 //   bytes  the text, the length above, no terminator
-//   block  the position block of 0x696AB0: float, float, float, u32 map id, float facing
+//   block  the position block of 0x696AB0: float y, float z, float x, u32 map id, float facing
 HelpFrameTextReport ReadHelpFrameTextReport(ByteBuffer& packet)
 {
     HelpFrameTextReport report;
@@ -73,7 +73,7 @@ HelpFrameTextReport ReadHelpFrameTextReport(ByteBuffer& packet)
 //          present; the report type (4 bits); guid byte 6 present; 24 bits in all, so no padding
 //   bytes  the reported player's guid bytes 3, 5, 1, 2, 6, 0 (each only when its bit is set, each
 //          written as byte ^ 1), then the comment text (no terminator), then guid bytes 7 and 4
-//   block  the reporter's position block of 0x696AB0: float, float, float, u32 map id, float facing
+//   block  the reporter's position block of 0x696AB0: float y, float z, float x, u32 map id, float facing
 //   chat   the chat lines of 0x697DB0:
 //            bits   the reported-line flag; the line count (22 bits); each line's length (13 bits); padded to a byte
 //            lines  per line: u32 time, then its text with no terminator
