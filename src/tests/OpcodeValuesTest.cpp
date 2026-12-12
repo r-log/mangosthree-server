@@ -264,3 +264,30 @@ TEST(OpcodeValues_unlearn_specialization_and_its_removed_spell_reply_match_the_c
     CHECK_EQ(int(CMSG_UNLEARN_SPECIALIZATION), 0x3210);
     CHECK_EQ(int(SMSG_REMOVED_SPELL),          0x4804);
 }
+
+TEST(OpcodeValues_client_requests_of_1029_match_the_client)
+{
+    // Each value is the one the client pushes before the Put32 of the opcode in its writer (Wow.exe
+    // 15595): SwapRaidSubgroup in 0x92FCD0 (push at 0x92FDF4), the help frame's bug 0x66FB20, suggestion
+    // 0x66F990 and player report 0x66FFA0, GMReportLag 0x9E6670, the violence level 0x6733A0, ValidateTimer
+    // 0x670730, the chat prefix reset 0x69CE30, /cancelqueuedspell 0x670400 and the guild achievement
+    // tracking list 0x69C890.
+    CHECK_EQ(int(CMSG_GROUP_SWAP_SUB_GROUP),                 0x0034);
+    CHECK_EQ(int(CMSG_SUPPORT_TICKET_SUBMIT_BUG),            0x2520);
+    CHECK_EQ(int(CMSG_SUGGESTION_SUBMIT),                    0x2512);
+    CHECK_EQ(int(CMSG_SUPPORT_TICKET_SUBMIT_COMPLAINT),      0x2501);
+    CHECK_EQ(int(CMSG_GM_LAG_REPORT),                        0x6726);
+    CHECK_EQ(int(CMSG_VIOLENCE_LEVEL),                       0x7816);
+    CHECK_EQ(int(CMSG_VALIDATE_TIMER),                       0x7202);
+    CHECK_EQ(int(CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES),   0x3D54);
+    CHECK_EQ(int(CMSG_CANCEL_QUEUED_SPELL),                  0x7B1C);
+    CHECK_EQ(int(CMSG_GUILD_SET_ACHIEVEMENT_TRACKING),       0x1027);
+}
+
+TEST(OpcodeValues_old_bug_and_complaint_values_still_have_their_senders)
+{
+    // The client still sends 0x4035 (a bug text with its type, the writer at 0x4D1833) and 0x0427 (a
+    // mail or chat spam complaint, the writers at 0x8EB153 and 0x96F779), so these two names stay.
+    CHECK_EQ(int(CMSG_BUG),      0x4035);
+    CHECK_EQ(int(CMSG_COMPLAIN), 0x0427);
+}

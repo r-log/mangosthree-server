@@ -2934,3 +2934,112 @@ TEST(OpcodeDispatch_VehicleRowsKeepTheirStatusAndProcessing)
     CHECK_EQ(opcodeTable[CMSG_CONTROLLER_EJECT_PASSENGER].status, STATUS_LOGGEDIN);
     CHECK_EQ(opcodeTable[CMSG_CONTROLLER_EJECT_PASSENGER].packetProcessing, PROCESS_THREADUNSAFE);
 }
+
+TEST(OpcodeDispatch_HelpFrameAndSubgroupRowsHoldTheirHandlersThunks)
+{
+    InitializeOpcodes();
+
+    CHECK(opcodeTable[CMSG_GROUP_SWAP_SUB_GROUP].handler == &OpcodeThunk<&GroupHandlers::HandleGroupSwapSubGroup>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&GroupHandlers::HandleGroupSwapSubGroup>), 1);
+    CHECK(opcodeTable[CMSG_SUPPORT_TICKET_SUBMIT_BUG].handler == &OpcodeThunk<&TicketHandlers::HandleSupportTicketSubmitBug>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&TicketHandlers::HandleSupportTicketSubmitBug>), 1);
+    CHECK(opcodeTable[CMSG_SUGGESTION_SUBMIT].handler == &OpcodeThunk<&TicketHandlers::HandleSuggestionSubmit>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&TicketHandlers::HandleSuggestionSubmit>), 1);
+    CHECK(opcodeTable[CMSG_SUPPORT_TICKET_SUBMIT_COMPLAINT].handler == &OpcodeThunk<&TicketHandlers::HandleSupportTicketSubmitComplaint>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&TicketHandlers::HandleSupportTicketSubmitComplaint>), 1);
+    CHECK(opcodeTable[CMSG_GM_LAG_REPORT].handler == &OpcodeThunk<&TicketHandlers::HandleGMLagReport>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&TicketHandlers::HandleGMLagReport>), 1);
+    // The old bug and complaint rows stay on their own handlers.
+    CHECK(opcodeTable[CMSG_BUG].handler == &OpcodeThunk<&TicketHandlers::HandleBug>);
+    CHECK(opcodeTable[CMSG_COMPLAIN].handler == &OpcodeThunk<&TicketHandlers::HandleComplain>);
+}
+
+TEST(OpcodeDispatch_AcceptedWithNoReactionRowsHoldTheirHandlersThunks)
+{
+    InitializeOpcodes();
+
+    CHECK(opcodeTable[CMSG_VIOLENCE_LEVEL].handler == &OpcodeThunk<&ClientHandlers::HandleViolenceLevel>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&ClientHandlers::HandleViolenceLevel>), 1);
+    CHECK(opcodeTable[CMSG_GUILD_SET_ACHIEVEMENT_TRACKING].handler == &OpcodeThunk<&GuildHandlers::HandleGuildSetAchievementTracking>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&GuildHandlers::HandleGuildSetAchievementTracking>), 1);
+    // The opcode-only ones take Handle_NULL, which reads nothing because there is nothing to read.
+    CHECK(opcodeTable[CMSG_VALIDATE_TIMER].handler == &OpcodeThunk<&WorldSession::Handle_NULL>);
+    CHECK(opcodeTable[CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES].handler == &OpcodeThunk<&WorldSession::Handle_NULL>);
+    CHECK(opcodeTable[CMSG_CANCEL_QUEUED_SPELL].handler == &OpcodeThunk<&WorldSession::Handle_NULL>);
+    CHECK(std::strcmp(opcodeTable[CMSG_VALIDATE_TIMER].name, "CMSG_VALIDATE_TIMER") == 0);
+    CHECK(std::strcmp(opcodeTable[CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES].name, "CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES") == 0);
+    CHECK(std::strcmp(opcodeTable[CMSG_CANCEL_QUEUED_SPELL].name, "CMSG_CANCEL_QUEUED_SPELL") == 0);
+}
+
+TEST(OpcodeDispatch_HelpFrameAndAcceptedRowsKeepTheirStatusAndProcessing)
+{
+    InitializeOpcodes();
+
+    CHECK_EQ(opcodeTable[CMSG_GROUP_SWAP_SUB_GROUP].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_GROUP_SWAP_SUB_GROUP].packetProcessing, PROCESS_THREADUNSAFE);
+    CHECK_EQ(opcodeTable[CMSG_SUPPORT_TICKET_SUBMIT_BUG].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_SUPPORT_TICKET_SUBMIT_BUG].packetProcessing, PROCESS_THREADUNSAFE);
+    CHECK_EQ(opcodeTable[CMSG_SUGGESTION_SUBMIT].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_SUGGESTION_SUBMIT].packetProcessing, PROCESS_THREADUNSAFE);
+    CHECK_EQ(opcodeTable[CMSG_SUPPORT_TICKET_SUBMIT_COMPLAINT].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_SUPPORT_TICKET_SUBMIT_COMPLAINT].packetProcessing, PROCESS_THREADUNSAFE);
+    CHECK_EQ(opcodeTable[CMSG_GM_LAG_REPORT].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_GM_LAG_REPORT].packetProcessing, PROCESS_THREADUNSAFE);
+    CHECK_EQ(opcodeTable[CMSG_VIOLENCE_LEVEL].status, STATUS_AUTHED);
+    CHECK_EQ(opcodeTable[CMSG_VIOLENCE_LEVEL].packetProcessing, PROCESS_INPLACE);
+    CHECK_EQ(opcodeTable[CMSG_VALIDATE_TIMER].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_VALIDATE_TIMER].packetProcessing, PROCESS_INPLACE);
+    CHECK_EQ(opcodeTable[CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES].status, STATUS_AUTHED);
+    CHECK_EQ(opcodeTable[CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES].packetProcessing, PROCESS_INPLACE);
+    CHECK_EQ(opcodeTable[CMSG_CANCEL_QUEUED_SPELL].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_CANCEL_QUEUED_SPELL].packetProcessing, PROCESS_INPLACE);
+    CHECK_EQ(opcodeTable[CMSG_GUILD_SET_ACHIEVEMENT_TRACKING].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_GUILD_SET_ACHIEVEMENT_TRACKING].packetProcessing, PROCESS_INPLACE);
+}
+
+TEST(OpcodeDispatch_AcceptedWithNoReactionRowsReadTheirPayloadAndSendNothing)
+{
+    InitializeOpcodes();
+
+    std::vector<WorldPacket> sent;
+    WorldSession session(1, "dispatch", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
+    session.SetSocketlessSink(&CapturePacket, &sent);
+
+    // The violence level: one byte.
+    WorldPacket violence(CMSG_VIOLENCE_LEVEL, 1);
+    violence << uint8(2);
+    opcodeTable[CMSG_VIOLENCE_LEVEL].handler(session, violence);
+    CHECK_EQ(violence.rpos(), violence.size());
+
+    // The tracked guild achievements, the writer 0x69C890: the count in 24 bits (three bytes), then the ids.
+    WorldPacket tracking(CMSG_GUILD_SET_ACHIEVEMENT_TRACKING, 11);
+    tracking << uint8(0) << uint8(0) << uint8(2);
+    tracking << uint32(7) << uint32(9);
+    opcodeTable[CMSG_GUILD_SET_ACHIEVEMENT_TRACKING].handler(session, tracking);
+    CHECK_EQ(tracking.rpos(), tracking.size());
+
+    CHECK(sent.empty());
+    session.SetSocketlessSink(nullptr, nullptr);
+}
+
+TEST(OpcodeDispatch_SubgroupSwapRowReadsBothNamesAndRefusesAPlayerWithNoGroup)
+{
+    InitializeOpcodes();
+
+    std::vector<WorldPacket> sent;
+    WorldSession session(1, "dispatch", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
+    session.SetSocketlessSink(&CapturePacket, &sent);
+    {
+        ChannelMember player(session, 7201, "Alpha");
+
+        // The writer 0x92FCD0: the two names, each a string with its 0 byte.
+        WorldPacket swap(CMSG_GROUP_SWAP_SUB_GROUP, 12);
+        swap << std::string("Bravo") << std::string("Charlie");
+        opcodeTable[CMSG_GROUP_SWAP_SUB_GROUP].handler(session, swap);
+
+        CHECK_EQ(swap.rpos(), swap.size());
+        CHECK(player.GetGroup() == nullptr);
+        CHECK(sent.empty());
+    }
+    session.SetSocketlessSink(nullptr, nullptr);
+}
