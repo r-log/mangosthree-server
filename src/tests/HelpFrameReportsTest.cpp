@@ -72,9 +72,9 @@ TEST(HelpFrameReports_BugReportBytes)
     HelpFrameTextReport const report = ReadHelpFrameTextReport(packet);
 
     CHECK_STR(report.text, "door");
-    CHECK_EQ(report.location.first, 1.0f);
-    CHECK_EQ(report.location.second, 2.0f);
-    CHECK_EQ(report.location.third, 3.0f);
+    CHECK_EQ(report.location.y, 1.0f);
+    CHECK_EQ(report.location.z, 2.0f);
+    CHECK_EQ(report.location.x, 3.0f);
     CHECK_EQ(report.location.mapId, uint32(1));
     CHECK_EQ(report.location.facing, 0.5f);
     CHECK_EQ(packet.rpos(), packet.size());
@@ -90,9 +90,9 @@ TEST(HelpFrameReports_SuggestionBytes)
     HelpFrameTextReport const report = ReadHelpFrameTextReport(packet);
 
     CHECK_STR(report.text, "more bags");
-    CHECK_EQ(report.location.first, 7.0f);
-    CHECK_EQ(report.location.second, 8.0f);
-    CHECK_EQ(report.location.third, 9.0f);
+    CHECK_EQ(report.location.y, 7.0f);
+    CHECK_EQ(report.location.z, 8.0f);
+    CHECK_EQ(report.location.x, 9.0f);
     CHECK_EQ(report.location.mapId, uint32(530));
     CHECK_EQ(report.location.facing, 2.0f);
     CHECK_EQ(packet.rpos(), packet.size());
@@ -132,7 +132,7 @@ TEST(HelpFrameReports_PlayerReportBytes)
     CHECK(report.reported.GetRawValue() == uint64(0x8877665544332211ULL));
     CHECK_EQ(report.type, uint32(10));
     CHECK_STR(report.comment, "hello");
-    CHECK_EQ(report.location.first, 1.0f);
+    CHECK_EQ(report.location.y, 1.0f);
     CHECK_EQ(report.location.mapId, uint32(1));
     CHECK_EQ(report.location.facing, 0.5f);
     REQUIRE(report.chatLines.size() == 2);
@@ -161,9 +161,9 @@ TEST(HelpFrameReports_PlayerReportOfOneGuidByteAndNoChat)
     CHECK(report.reported.GetRawValue() == uint64(0x0100));
     CHECK_EQ(report.type, uint32(0));
     CHECK(report.comment.empty());
-    CHECK_EQ(report.location.first, 4.0f);
-    CHECK_EQ(report.location.second, 5.0f);
-    CHECK_EQ(report.location.third, 6.0f);
+    CHECK_EQ(report.location.y, 4.0f);
+    CHECK_EQ(report.location.z, 5.0f);
+    CHECK_EQ(report.location.x, 6.0f);
     CHECK_EQ(report.location.mapId, uint32(0));
     CHECK_EQ(report.location.facing, 1.5f);
     CHECK(report.chatLines.empty());
@@ -227,14 +227,18 @@ TEST(HelpFrameReports_ShortPacketsThrow)
     CHECK(playerThrew);
 }
 
-// A line count above the 60 the client keeps is refused before any line is read.
+// A line count above the 60 the client keeps is refused before any line is read. The packet is whole, with
+// every length and time of its 61 lines, so only the cap can make the reader throw.
 TEST(HelpFrameReports_TooManyChatLinesThrow)
 {
     // No guid byte, no comment, type 0 (3 bytes of bits), the block, then flag 0 and count 61 in 22 bits:
-    // 0 | 0000000000000000111101 | 0 = 0x00 0x00 0x7A.
+    // 0 | 0000000000000000111101 | 0 = 0x00 0x00 0x7A. The 61 lengths of 13 bits (0) end 816 bits in, so 99
+    // more bytes; then the 61 times (u32) with no text.
     std::vector<uint8> bytes = { 0x00, 0x00, 0x00 };
     bytes = Join(bytes, BlockOne());
     bytes = Join(bytes, { 0x00, 0x00, 0x7A });
+    bytes = Join(bytes, std::vector<uint8>(99, 0x00));
+    bytes = Join(bytes, std::vector<uint8>(61 * 4, 0x00));
     ByteBuffer packet = Wire(bytes);
 
     bool threw = false;
@@ -247,4 +251,22 @@ TEST(HelpFrameReports_TooManyChatLinesThrow)
         threw = true;
     }
     CHECK(threw);
+}
+
+// The same packet with the 60 lines the client keeps reads whole.
+TEST(HelpFrameReports_SixtyChatLinesRead)
+{
+    // Count 60: 0 | 0000000000000000111100 | 0 = 0x00 0x00 0x78. 803 bits of flag, count and lengths, so 98 more
+    // bytes after the first three; then the 60 times.
+    std::vector<uint8> bytes = { 0x00, 0x00, 0x00 };
+    bytes = Join(bytes, BlockOne());
+    bytes = Join(bytes, { 0x00, 0x00, 0x78 });
+    bytes = Join(bytes, std::vector<uint8>(98, 0x00));
+    bytes = Join(bytes, std::vector<uint8>(60 * 4, 0x00));
+    ByteBuffer packet = Wire(bytes);
+
+    HelpFramePlayerReport const report = ReadHelpFramePlayerReport(packet);
+
+    CHECK_EQ(report.chatLines.size(), size_t(60));
+    CHECK_EQ(packet.rpos(), packet.size());
 }
