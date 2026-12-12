@@ -44,27 +44,17 @@ namespace Harness
         /// State (32215) and Victorious (32216), Power Word: Shield (17) and Divine Shield (642).
         std::vector<SpellPrint> const& RagePacketPrints()
         {
-            static std::vector<SpellPrint> const prints =
+            static std::vector<SpellPrint> const prints = WarriorPrints(
             {
             // 12296: 49 fields, fnv 619c298e
             { 12296, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 85 }, { "eff0.EffectBasePoints", 17 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 213 }, { "eff1.EffectBasePoints", 25 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
             // 676: 72 fields, fnv 73594f3d
             { 676, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 67 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 87 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 278 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
-            // 2457: 26 fields, fnv 3a66c6fa
-            { 2457, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 36 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 17 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-            // 5301: 49 fields, fnv de636d32
-            { 5301, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 5302 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 49 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-            // 32215: 26 fields, fnv 661fa801
-            { 32215, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 32216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-            // 32216: 26 fields, fnv ba87eed9
-            { 32216, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             // 17: 26 fields, fnv bff13de9
             { 17, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 69 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             // 642: 72 fields, fnv 4b59fac0
             { 642, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", -50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 39 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 39 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 126 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
-            // 5302: absent from the spell store
-            { 5302, { { "absent", 1 } } },
-            };
+            });
             return prints;
         }
 
@@ -79,8 +69,9 @@ namespace Harness
          * hit, and his rage after each swing.
          *
          * `packet`: `flag=<hit at 0>/<hit at 900>,value=<..>/<..>,rage=<his rage after the swing>/<..>`. OK at
-         * `flag=1/1,value=292/292,rage=292/1000`: the flag on each paying swing, the value the rage the swing paid before the
-         * cap (the retail 4.3.4 sniff, build 15595, packets 48744, 48757 and 48865 show 292 with rage at the most; the value
+         * `flag=1/1,value=292/292,rage=292/1000`: the flag on each swing of a rage user (a third swing, a forced miss, carries it
+         * too, with the value 0 and no rage paid: judged), the value the rage the swing paid before the cap (the retail
+         * 4.3.4 sniff, build 15595, packets 48744, 48757 and 48865 show 292 with rage at the most; the value
          * may read 293, the half unit of the sniff's fit), his rage 1000 at the cap. On the master the packet carries no flag
          * and no value (BUG).
          */
@@ -127,6 +118,10 @@ namespace Harness
                 {
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
                 }
+                if (!m_gear)
+                {
+                    return "INVALID(his two-hander did not hold in his main hand with the off hand empty; the gear notes name what he holds)";
+                }
                 std::vector<SwingWord> const swings = SwingsRead();
                 if (swings.size() != 3)
                 {
@@ -135,14 +130,14 @@ namespace Harness
                 std::string const value = "flag=" + std::to_string(swings[0].flag) + "/" + std::to_string(swings[1].flag) + ",value=" +
                                           std::to_string(swings[0].rage) + "/" + std::to_string(swings[1].rage) + ",rage=" +
                                           std::to_string(m_rage[0]) + "/" + std::to_string(m_rage[1]);
-                bool const ok = m_gear && swings[0].flag == 1 && swings[1].flag == 1 &&
+                bool const ok = swings[0].flag == 1 && swings[1].flag == 1 &&
                                 (swings[0].rage == 292 || swings[0].rage == 293) && swings[1].rage == swings[0].rage &&
-                                m_rage[0] == swings[0].rage && m_rage[1] == 1000;
+                                m_rage[0] == swings[0].rage && m_rage[1] == 1000 &&
+                                swings[2].flag == 1 && swings[2].rage == 0 && m_rage[2] == 0;
                 std::string const detail =
                     "the packet's flag 0x00800000 and its rage word on the hit at rage 0 and the hit at rage 900; the cap (1000) holds "
-                    "the second swing's rage below its value; the miss swing's flag " + std::to_string(swings[2].flag) + ", its value " +
-                    std::to_string(swings[2].rage) + ", his rage after it " + std::to_string(m_rage[2]) + "; his two-hander " +
-                    (m_gear ? "on" : "not on");
+                    "the second swing's rage below its value; the miss swing carries the flag too (" + std::to_string(swings[2].flag) + "), its value " +
+                    std::to_string(swings[2].rage) + " and his rage after it " + std::to_string(m_rage[2]) + " (both 0 for OK)";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

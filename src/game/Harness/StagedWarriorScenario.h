@@ -49,8 +49,9 @@
  * outcome for the next roll of an attacker and a kind (a white swing's outcome, a special attack's hit, block or crit),
  * the roll takes it once, and the roll after it is drawn as the game draws it. No scenario swings again until a roll
  * lands, and no aura stands in for a forced roll. The seam is set in Prepare and taken off by the scenario's Own, or at
- * Prepare when the stage failed (EndForced); a run that is abandoned before its verdict leaves it set, and a source
- * with nothing armed answers none.
+ * Prepare when the base stage already finished the run (EndForced). A stage refused later (Finish returning before
+ * Own) or a run abandoned before its verdict leaves it set; nothing is armed on those paths, and a source with nothing
+ * armed answers none.
  */
 
 namespace Harness
@@ -224,7 +225,7 @@ namespace Harness
             StagedCasterScenario::Prepare();
             if (Finished())
             {
-                EndForced();    // the stage failed: the run ends here, and Own is never reached
+                EndForced();    // the base stage finished the run: Own is never reached (a later refusal leaves it set, unarmed)
             }
         }
 
@@ -305,9 +306,15 @@ namespace Harness
         }
 
         /// He enters the stance of `stanceSpell` by a triggered self-cast (it applies the stance's passive too); true when
-        /// he is in that stance afterwards.
+        /// he is in that stance afterwards. The three stances' shared cooldown (category 47, 1 s) is cleared first: it is
+        /// stored on the wall clock, which the stepped clock never runs out, and a triggered cast is still refused by it.
         static bool EnterStance(Player& p, uint32 stanceSpell)
         {
+            static uint32 const stances[] = { 2457, 71, 2458 };
+            for (uint32 stance : stances)
+            {
+                p.RemoveSpellCooldown(stance, true);
+            }
             p.CastSpell(&p, stanceSpell, true);
             return p.GetShapeshiftForm() == FormOf(stanceSpell);
         }
@@ -387,6 +394,7 @@ namespace Harness
             if (!p.CanDualWield())
             {
                 p.SetCanDualWield(true);
+                m_rec.Note("dual wield turned on by call (no Dual Wield spell taught)");
             }
             GiveItem(&p, kOneHander);
             GiveItem(&p, kOffHander);

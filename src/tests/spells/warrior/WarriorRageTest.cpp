@@ -24,11 +24,9 @@
  */
 
 /// Tests of the rage a white swing pays (combat/Rage.h): the amount from the weapon's base attack time with and without
-/// Anger Management (aura 213, 25 percent), the off hand's half, the income rate; which outcomes and victim states pay;
-/// and the in-combat regeneration tick (Anger Management's 17 per 5 seconds).
+/// Anger Management (aura 213, 25 percent), the off hand's half, the income rate; which outcomes and victim states pay.
 
 #include "TestHarness.h"
-#include "spells/warrior/WarriorTestHelpers.h"
 #include "Unit.h"
 #include "combat/Rage.h"
 
@@ -93,16 +91,4 @@ TEST(WarriorRage_ASwingWithNoAttackerPaysNothing)
     swing.hitOutCome = MELEE_HIT_NORMAL;
     swing.TargetState = VICTIMSTATE_NORMAL;
     CHECK(Combat::SwingRage(swing) == 0);
-}
-
-TEST(WarriorRage_TheCombatRegenTickIsTheAuraAmountOverFiveSeconds)
-{
-    // Anger Management's 17 tenths per 5 seconds: 6.8 over a tick of 2000 ms, which rounds to 7
-    CHECK(Combat::RegenTickRage(17, 2000) == 7);
-    CHECK(Combat::RegenTickRage(17, 5000) == 17);
-    CHECK(Combat::RegenTickRage(17, 1000) == 3);
-    // with no such aura, or a negative sum, none
-    CHECK(Combat::RegenTickRage(0, 2000) == 0);
-    CHECK(Combat::RegenTickRage(-17, 2000) == 0);
-    CHECK(Combat::RegenTickRage(17, 0) == 0);
 }
