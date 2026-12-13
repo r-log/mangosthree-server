@@ -783,18 +783,6 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
         }
         case SPELLFAMILY_WARRIOR:
         {
-            // Retaliation
-            if (dummySpell->IsFitToFamilyMask(UI64LIT(0x0000000800000000)))
-            {
-                // check attack comes not from behind
-                if (!Where().HasInArc(pVictim->Where(), M_PI_F))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                triggered_spell_id = 22858;
-                break;
-            }
             // Second Wind
             if (dummySpell->SpellIconID == 1697)
             {
