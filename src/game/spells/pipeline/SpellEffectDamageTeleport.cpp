@@ -166,12 +166,6 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
                 {
                     damage = uint32(damage * (m_caster->GetTotalAttackPowerValue(BASE_ATTACK)) / 100);
                 }
-                // Victory Rush
-                else if (classOptions && classOptions->SpellClassMask & UI64LIT(0x10000000000))
-                {
-                    damage = uint32(damage * m_caster->GetTotalAttackPowerValue(BASE_ATTACK) / 100);
-                    m_caster->ModifyAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH, false);
-                }
                 // Shockwave ${$m3/100*$AP}
                 else if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000800000000000))
                 {
