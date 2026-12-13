@@ -1,0 +1,79 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#ifndef MANGOSSERVER_COMBAT_FORCEDMELEEOUTCOME_H
+#define MANGOSSERVER_COMBAT_FORCEDMELEEOUTCOME_H
+
+#include "ObjectGuid.h"
+
+#include <cstdint>
+
+/**
+ * @file ForcedMeleeOutcome.h
+ * @brief The seam through which a test fixture forces the outcome of one melee roll.
+ *
+ * The melee rolls (a white swing's outcome, a special attack's miss, dodge and parry, its block and its crit) each ask
+ * Combat::TakeForcedOutcome before they roll. The answer is "none" while no source is set, which is always the case in
+ * the running server: only the harness's staged warrior calls Combat::SetForcedOutcomeSource. A source that answers
+ * true hands the roll its outcome and the roll does not draw.
+ */
+
+namespace Combat
+{
+    /// The roll that asks: what it decides and which of the attacker's and the victim's rolls it is.
+    enum class ForcedRoll : std::uint8_t
+    {
+        WhiteSwing,     ///< a white swing's outcome (Unit::RollMeleeOutcomeAgainst)
+        SpecialHit,     ///< a special attack's miss, dodge and parry (Unit::MeleeSpellHitResult)
+        SpecialBlock,   ///< a special attack's block (Unit::IsSpellBlocked; the victim is the unit that blocks)
+        SpecialCrit     ///< a special attack's or a tick's crit (Unit::IsSpellCrit)
+    };
+
+    /// What a source forces. A roll takes the kinds it decides: a special attack's hit roll takes Miss, Dodge and
+    /// Parry and reads every other kind as a hit; its block roll takes Block and its crit roll takes Crit, and each
+    /// reads every other kind as none of its own; a white swing takes every kind.
+    enum class ForcedOutcome : std::uint8_t
+    {
+        Hit,
+        Miss,
+        Dodge,
+        Parry,
+        Block,
+        Crit
+    };
+
+    /// A source of forced outcomes: answers true and sets `outcome` for the roll of `attacker` against `victim`, false
+    /// to let the roll draw.
+    typedef bool (*ForcedOutcomeSource)(ObjectGuid attacker, ObjectGuid victim, ForcedRoll roll, ForcedOutcome& outcome);
+
+    /// Sets the source every roll asks; a null pointer (the start-up state) leaves every roll to its own draw.
+    void SetForcedOutcomeSource(ForcedOutcomeSource source);
+
+    /// Asks the source for the roll of `attacker` against `victim`. False when no source is set or the source declines;
+    /// `outcome` is left as it was then.
+    bool TakeForcedOutcome(ObjectGuid attacker, ObjectGuid victim, ForcedRoll roll, ForcedOutcome& outcome);
+}
+
+#endif

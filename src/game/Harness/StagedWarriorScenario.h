@@ -1,0 +1,495 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#ifndef MANGOS_HARNESS_STAGEDWARRIORSCENARIO_H
+#define MANGOS_HARNESS_STAGEDWARRIORSCENARIO_H
+
+#include "StagedCasterScenario.h"
+#include "combat/ForcedMeleeOutcome.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <mutex>
+#include <string>
+#include <utility>
+#include <vector>
+
+/**
+ * @file StagedWarriorScenario.h
+ * @brief StagedWarriorScenario, the base of every warrior scenario: a StagedCasterScenario that stages a human warrior
+ * (CLASS_WARRIOR) at level 85 with the weapon skills taught, in a stance, with rage set and gear on him, and a Camel
+ * three yards ahead (within melee reach), with the melee outcomes forced through the seam of combat/ForcedMeleeOutcome.h.
+ * Every ScenariosWarrior<Topic>.cpp under Harness/scenarios/warrior/ derives from it (through WarriorScenarioHelpers.h).
+ *
+ * It names no spells/classes/warrior/ header and calls no Warrior:: leaf, so that it builds on master as on the head.
+ *
+ * The forced outcomes are the only way a scenario of the warrior makes a melee roll land as it wants: Force arms one
+ * outcome for the next roll of an attacker and a kind (a white swing's outcome, a special attack's hit, block or crit),
+ * the roll takes it once, and the roll after it is drawn as the game draws it. No scenario swings again until a roll
+ * lands, and no aura stands in for a forced roll. The seam is set in Prepare and taken off by the scenario's Own, or at
+ * Prepare when the base stage already finished the run (EndForced). A stage refused later (Finish returning before
+ * Own) or a run abandoned before its verdict leaves it set; nothing is armed on those paths, and a source with nothing
+ * armed answers none.
+ */
+
+namespace Harness
+{
+    /**
+     * The store behind the seam's source: the outcomes armed for an attacker and a roll kind, in the order they were
+     * armed, each handed out once to the first roll that asks for its attacker and kind (the victim does not matter), and
+     * a log of every ask by an attacker and a kind that was ever armed (the free roll after a use shows as an ask that was
+     * not answered). One lock guards it: the rolls are made on the map's update.
+     */
+    class ForcedOutcomes
+    {
+    public:
+        /// One ask of the seam by an attacker and a kind that was armed in this run.
+        struct Asked
+        {
+            uint64 attacker = 0;
+            Combat::ForcedRoll roll = Combat::ForcedRoll::WhiteSwing;
+            bool answered = false;                      ///< a forced outcome was handed out
+            Combat::ForcedOutcome outcome = Combat::ForcedOutcome::Hit;   ///< the one handed out, when answered
+        };
+
+        /// Empties the store and sets the seam's source to it.
+        static void Install()
+        {
+            Clear();
+            Combat::SetForcedOutcomeSource(&Source);
+        }
+
+        /// Takes the source off the seam and empties the store.
+        static void Remove()
+        {
+            Combat::SetForcedOutcomeSource(NULL);
+            Clear();
+        }
+
+        /// Arms `outcome` for the next roll of kind `roll` by `attacker`.
+        static void Arm(ObjectGuid attacker, Combat::ForcedRoll roll, Combat::ForcedOutcome outcome)
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            Armed armed;
+            armed.attacker = attacker.GetRawValue();
+            armed.roll = roll;
+            armed.outcome = outcome;
+            ArmedList().push_back(armed);
+            Seen().push_back(std::make_pair(armed.attacker, roll));
+        }
+
+        /// Drops every armed outcome that no roll took; the log stays.
+        static void DropArmed()
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            ArmedList().clear();
+        }
+
+        /// How many armed outcomes no roll has taken.
+        static uint32 Pending()
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            return uint32(ArmedList().size());
+        }
+
+        /// How many asks the log holds.
+        static size_t LogSize()
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            return Log().size();
+        }
+
+        /// The asks logged from the `from`th on.
+        static std::vector<Asked> LogFrom(size_t from)
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            std::vector<Asked> out;
+            for (size_t i = from; i < Log().size(); ++i)
+            {
+                out.push_back(Log()[i]);
+            }
+            return out;
+        }
+
+    private:
+        struct Armed
+        {
+            uint64 attacker = 0;
+            Combat::ForcedRoll roll = Combat::ForcedRoll::WhiteSwing;
+            Combat::ForcedOutcome outcome = Combat::ForcedOutcome::Hit;
+        };
+
+        static std::mutex& Lock()
+        {
+            static std::mutex lock;
+            return lock;
+        }
+        static std::vector<Armed>& ArmedList()
+        {
+            static std::vector<Armed> armed;
+            return armed;
+        }
+        static std::vector<Asked>& Log()
+        {
+            static std::vector<Asked> log;
+            return log;
+        }
+        /// The attackers and kinds armed in this run: only their asks are logged.
+        static std::vector<std::pair<uint64, Combat::ForcedRoll> >& Seen()
+        {
+            static std::vector<std::pair<uint64, Combat::ForcedRoll> > seen;
+            return seen;
+        }
+
+        static void Clear()
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            ArmedList().clear();
+            Log().clear();
+            Seen().clear();
+        }
+
+        /// The seam's source: the first armed outcome of the attacker and the kind, taken out of the store.
+        static bool Source(ObjectGuid attacker, ObjectGuid /*victim*/, Combat::ForcedRoll roll, Combat::ForcedOutcome& outcome)
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            uint64 const raw = attacker.GetRawValue();
+            Asked asked;
+            asked.attacker = raw;
+            asked.roll = roll;
+            std::vector<Armed>& armed = ArmedList();
+            for (size_t i = 0; i < armed.size(); ++i)
+            {
+                if (armed[i].attacker == raw && armed[i].roll == roll)
+                {
+                    outcome = armed[i].outcome;
+                    asked.answered = true;
+                    asked.outcome = armed[i].outcome;
+                    armed.erase(armed.begin() + i);
+                    break;
+                }
+            }
+            if (std::find(Seen().begin(), Seen().end(), std::make_pair(raw, roll)) != Seen().end())
+            {
+                Log().push_back(asked);
+            }
+            return asked.answered;
+        }
+    };
+
+    /**
+     * What every warrior scenario shares: a human warrior at level 85 with no talents, taught the weapon skills (the
+     * one-handed and two-handed axes, maces and swords, shields and dual wield) and the three stances, and a Camel
+     * three yards ahead of him (TargetDistance), so that his melee casts reach it. Besides that,
+     *  - a stance entered by its spell as a triggered self-cast (EnterStance), the stance read back (StanceName), and rage
+     *    set by call (SetRage; the engine holds rage in tenths: 10 is one rage);
+     *  - gear: nothing in either hand, a two-hander (3.6 s), a one-hander (2.6 s) with a shield, a one-hander in each
+     *    hand, each set equipped through Player::CanEquipNewItem and EquipNewItem (GiveItem) after both hands are
+     *    emptied and the weapon-change timer cleared before each weapon, with the swing delays noted;
+     *  - the forced outcomes (Force, ForceCleanHit, DropForced, ForcedLog), set in Prepare and taken off by EndForced.
+     * The scenario's own spells go in KitSpells; the casts run at CastEveryMs (2.5 s) and are read at CastReadMs (1.8 s).
+     * No pet number or guid reaches a trace or a note.
+     */
+    class StagedWarriorScenario : public StagedCasterScenario
+    {
+    public:
+        StagedWarriorScenario(char const* name, int order, char const* ownCategory)
+            : StagedCasterScenario(name, order, ownCategory, CLASS_WARRIOR) {}
+
+        /// The seam set and the store emptied, then the stage.
+        void Prepare() override
+        {
+            ForcedOutcomes::Install();
+            StagedCasterScenario::Prepare();
+            if (Finished())
+            {
+                EndForced();    // the base stage finished the run: Own is never reached (a later refusal leaves it set, unarmed)
+            }
+        }
+
+    protected:
+        /// The three stances, as Spell.dbc holds them (aura 36, misc 17, 18 and 19), and the passives each casts.
+        static constexpr uint32 kBattleStance = 2457;
+        static constexpr uint32 kDefensiveStance = 71;
+        static constexpr uint32 kBerserkerStance = 2458;
+        static constexpr uint32 kBattlePassive = 21156;
+        static constexpr uint32 kDefensivePassive = 7376;
+        static constexpr uint32 kBerserkerPassive = 7381;
+
+        /// The weapon skills a warrior of level 85 knows in play: the one-handed and two-handed axes, maces and swords,
+        /// shields and dual wield (Spell.dbc 196, 197, 198, 199, 201, 202, 9116 and 674).
+        static constexpr uint32 kWeaponSkills[] = { 196, 197, 198, 199, 201, 202, 9116, 674 };
+
+        /// The gear, by item entry: a two-handed mace of 3.6 s, a one-handed sword of 2.6 s, a shield and a one-handed mace
+        /// of 2.6 s (the weapons' delays are item_template's, the sniff's visible
+        /// main-hand entries being transmog appearances).
+        static constexpr uint32 kTwoHander = 70224;
+        static constexpr uint32 kOneHander = 70229;
+        static constexpr uint32 kShield = 73446;
+        static constexpr uint32 kOffHander = 63799;
+
+        /// The spells his stage teaches besides the weapon skills and the stances: the scenario's own.
+        virtual std::vector<uint32> KitSpells() const { return std::vector<uint32>(); }
+
+        std::vector<std::pair<uint32, uint32> > Talents() const override
+        {
+            return std::vector<std::pair<uint32, uint32> >();
+        }
+
+        std::vector<uint32> Spells() const override
+        {
+            std::vector<uint32> spells(std::begin(kWeaponSkills), std::end(kWeaponSkills));
+            spells.push_back(kBattleStance);
+            spells.push_back(kDefensiveStance);
+            spells.push_back(kBerserkerStance);
+            std::vector<uint32> const own = KitSpells();
+            for (uint32 spell : own)
+            {
+                if (std::find(spells.begin(), spells.end(), spell) == spells.end())
+                {
+                    spells.push_back(spell);
+                }
+            }
+            return spells;
+        }
+
+        float TargetDistance() const override { return 3.0f; }
+        uint32 CastEveryMs() const override { return 2500; }
+        uint32 CastReadMs() const override { return 1800; }
+
+        /// The shapeshift form of a stance spell: Battle 17, Defensive 18, Berserker 19 (SpellShapeshiftForm); 0 for any
+        /// other spell.
+        static ShapeshiftForm FormOf(uint32 stanceSpell)
+        {
+            switch (stanceSpell)
+            {
+                case kBattleStance:     return FORM_BATTLESTANCE;
+                case kDefensiveStance:  return FORM_DEFENSIVESTANCE;
+                case kBerserkerStance:  return FORM_BERSERKERSTANCE;
+                default:                return FORM_NONE;
+            }
+        }
+
+        /// His stance's name as a trace prints it: battle, defensive, berserker, or none (form `form` otherwise).
+        static std::string StanceName(ShapeshiftForm form)
+        {
+            switch (form)
+            {
+                case FORM_NONE:             return "none";
+                case FORM_BATTLESTANCE:     return "battle";
+                case FORM_DEFENSIVESTANCE:  return "defensive";
+                case FORM_BERSERKERSTANCE:  return "berserker";
+                default:                    return "form" + U(uint32(form));
+            }
+        }
+
+        /// He enters the stance of `stanceSpell` by a triggered self-cast (it applies the stance's passive too); true when
+        /// he is in that stance afterwards. The three stances' shared cooldown (category 47, 1 s) is cleared first: it is
+        /// stored on the wall clock, which the stepped clock never runs out, and a triggered cast is still refused by it.
+        static bool EnterStance(Player& p, uint32 stanceSpell)
+        {
+            static uint32 const stances[] = { 2457, 71, 2458 };
+            for (uint32 stance : stances)
+            {
+                p.RemoveSpellCooldown(stance, true);
+            }
+            p.CastSpell(&p, stanceSpell, true);
+            return p.GetShapeshiftForm() == FormOf(stanceSpell);
+        }
+
+        /// His rage set to `rage` tenths of a point (10 is one rage, 1000 the most), after the stance: a switch trims it.
+        static void SetRage(Player& p, uint32 rage)
+        {
+            p.SetPower(POWER_RAGE, std::min<uint32>(rage, p.GetMaxPower(POWER_RAGE)));
+        }
+
+        /// A white swing of his `hand` at `victim` by call (Unit::AttackerStateUpdate), and his own attack stopped after it.
+        /// A swing that deals damage starts his auto-attack when he has no victim (Unit::DealDamage, Attack), which swings
+        /// again on the next tick (its own SMSG_ATTACKERSTATEUPDATE, its rage, the Camel's health), so that a step reads
+        /// a swing it did not make; the Camel's own AI is off (Scenario::Silence) and it never answers.
+        static void StrikeAt(Player& p, Unit* victim, WeaponAttackType hand = BASE_ATTACK)
+        {
+            p.AttackerStateUpdate(victim, hand);
+            p.AttackStop();
+        }
+
+        /// The entry of the item in his equipment slot `slot`; 0 for an empty slot.
+        static uint32 HeldIn(Player& p, uint8 slot)
+        {
+            Item* held = p.GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+            return held ? held->GetEntry() : 0;
+        }
+
+        /// Whether his main hand holds `mainEntry` and his off hand `offEntry` (0 for none).
+        static bool HandsHold(Player& p, uint32 mainEntry, uint32 offEntry)
+        {
+            return HeldIn(p, EQUIPMENT_SLOT_MAINHAND) == mainEntry && HeldIn(p, EQUIPMENT_SLOT_OFFHAND) == offEntry;
+        }
+
+        /// Both hands emptied (the main hand and the off hand destroyed). The start outfit's two-hander holds his main
+        /// hand and so the off hand, and no gear set equips under it: every set starts here.
+        void EmptyHands(Player& p)
+        {
+            for (uint8 slot : { uint8(EQUIPMENT_SLOT_MAINHAND), uint8(EQUIPMENT_SLOT_OFFHAND) })
+            {
+                if (Item* held = p.GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+                {
+                    m_rec.Note("his " + U(held->GetEntry()) + " at equipment slot " + U(uint32(slot)) + " goes, so that the set takes the slot");
+                    p.DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
+                }
+            }
+        }
+
+        /// The swing delays of his two hands, as the set left them, noted.
+        void NoteDelays(Player& p, char const* set)
+        {
+            m_rec.Note(std::string("gear ") + set + ": main hand " + U(HeldIn(p, EQUIPMENT_SLOT_MAINHAND)) + ", off hand " +
+                       U(HeldIn(p, EQUIPMENT_SLOT_OFFHAND)) + "; attack time main " + U(p.GetAttackTime(BASE_ATTACK)) + " ms, off " +
+                       U(p.GetAttackTime(OFF_ATTACK)) + " ms");
+        }
+
+        /// A weapon equipped by Player::CanEquipNewItem and EquipNewItem (GiveItem). In combat an equipped weapon sets his
+        /// weapon-change timer to the global cooldown, and while it runs CanEquipItem refuses any other weapon (inventory
+        /// result 39, EQUIP_ERR_CANT_DO_RIGHT_NOW); the stepped clock never runs it out, so it is cleared before each
+        /// weapon, staging only.
+        Item* GiveWeapon(Player& p, uint32 entry)
+        {
+            p.setWeaponChangeTimer(0);
+            return GiveItem(&p, entry);
+        }
+
+        /// Nothing in either hand; true when both hands are empty.
+        bool GiveUnarmed(Player& p)
+        {
+            EmptyHands(p);
+            NoteDelays(p, "unarmed");
+            return HandsHold(p, 0, 0);
+        }
+
+        /// A two-hander (3.6 s) in his main hand, both hands emptied first; the item, NULL when it did not hold there.
+        Item* GiveTwoHander(Player& p)
+        {
+            EmptyHands(p);
+            Item* weapon = GiveWeapon(p, kTwoHander);
+            NoteDelays(p, "two-hander");
+            return weapon && HandsHold(p, kTwoHander, 0) ? weapon : NULL;
+        }
+
+        /// A one-hander (2.6 s) in his main hand and a shield, both hands emptied first; true when both were equipped.
+        bool GiveOneHandAndShield(Player& p)
+        {
+            EmptyHands(p);
+            GiveWeapon(p, kOneHander);
+            GiveItem(&p, kShield);
+            NoteDelays(p, "one-hander and shield");
+            return HandsHold(p, kOneHander, kShield);
+        }
+
+        /// A one-hander in each hand, both hands emptied first; true when both were equipped.
+        bool GiveDualWield(Player& p)
+        {
+            EmptyHands(p);
+            if (!p.CanDualWield())
+            {
+                p.SetCanDualWield(true);
+                m_rec.Note("dual wield turned on by call (no Dual Wield spell taught)");
+            }
+            GiveWeapon(p, kOneHander);
+            GiveWeapon(p, kOffHander);
+            NoteDelays(p, "dual wield");
+            return HandsHold(p, kOneHander, kOffHander);
+        }
+
+        /// Arms `outcome` for the next roll of kind `roll` by `attacker`: the roll takes it once, then draws as it does.
+        static void Force(Unit const& attacker, Combat::ForcedRoll roll, Combat::ForcedOutcome outcome)
+        {
+            ForcedOutcomes::Arm(attacker.GetObjectGuid(), roll, outcome);
+        }
+
+        /// Arms a hit, no block and no crit for the next special attack of `attacker`, so that a cast of his lands as a
+        /// plain hit; whatever was armed and not taken is dropped first.
+        static void ForceCleanHit(Unit const& attacker)
+        {
+            ForcedOutcomes::DropArmed();
+            Force(attacker, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
+            Force(attacker, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);
+            Force(attacker, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
+        }
+
+        /// Every armed outcome that no roll took dropped.
+        static void DropForced() { ForcedOutcomes::DropArmed(); }
+
+        /// The seam taken off and the store emptied; the scenario's Own calls it first.
+        static void EndForced() { ForcedOutcomes::Remove(); }
+
+        /// A forced outcome as a trace prints it.
+        static char const* ForcedName(Combat::ForcedOutcome outcome)
+        {
+            switch (outcome)
+            {
+                case Combat::ForcedOutcome::Hit:    return "hit";
+                case Combat::ForcedOutcome::Miss:   return "miss";
+                case Combat::ForcedOutcome::Dodge:  return "dodge";
+                case Combat::ForcedOutcome::Parry:  return "parry";
+                case Combat::ForcedOutcome::Block:  return "block";
+                case Combat::ForcedOutcome::Crit:   return "crit";
+            }
+            return "?";
+        }
+
+        /// A white swing's outcome as a trace prints it.
+        static char const* SwingName(MeleeHitOutcome outcome)
+        {
+            switch (outcome)
+            {
+                case MELEE_HIT_EVADE:       return "evade";
+                case MELEE_HIT_MISS:        return "miss";
+                case MELEE_HIT_DODGE:       return "dodge";
+                case MELEE_HIT_BLOCK:       return "block";
+                case MELEE_HIT_PARRY:       return "parry";
+                case MELEE_HIT_GLANCING:    return "glancing";
+                case MELEE_HIT_CRIT:        return "crit";
+                case MELEE_HIT_CRUSHING:    return "crushing";
+                case MELEE_HIT_NORMAL:      return "hit";
+            }
+            return "?";
+        }
+
+        /// A special attack's hit result as a trace prints it.
+        static char const* MissName(SpellMissInfo result)
+        {
+            switch (result)
+            {
+                case SPELL_MISS_NONE:   return "hit";
+                case SPELL_MISS_MISS:   return "miss";
+                case SPELL_MISS_DODGE:  return "dodge";
+                case SPELL_MISS_PARRY:  return "parry";
+                default:                return "other";
+            }
+        }
+    };
+}
+
+#endif

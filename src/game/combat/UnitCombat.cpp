@@ -25,6 +25,7 @@
 
 #include "Utilities/MathDefines.h"
 #include "Unit.h"
+#include "combat/ForcedMeleeOutcome.h"
 #include "combat/HitInheritance.h"
 #include "combat/MeleeChances.h"
 #include "combat/WeaponDamage.h"
@@ -210,6 +211,28 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
     if (pVictim->IsInEvadeMode())
     {
         return MELEE_HIT_EVADE;
+    }
+
+    // a fixture's forced outcome (null outside a harness run)
+    Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
+    if (Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::WhiteSwing, forced))
+    {
+        switch (forced)
+        {
+            case Combat::ForcedOutcome::Miss:
+                return MELEE_HIT_MISS;
+            case Combat::ForcedOutcome::Dodge:
+                return MELEE_HIT_DODGE;
+            case Combat::ForcedOutcome::Parry:
+                return MELEE_HIT_PARRY;
+            case Combat::ForcedOutcome::Block:
+                return MELEE_HIT_BLOCK;
+            case Combat::ForcedOutcome::Crit:
+                return MELEE_HIT_CRIT;
+            case Combat::ForcedOutcome::Hit:
+                break;
+        }
+        return MELEE_HIT_NORMAL;
     }
 
     int32 attackerMaxSkillValueForLevel = GetMaxSkillValueForLevel(pVictim);
@@ -533,6 +556,13 @@ bool Unit::IsSpellBlocked(Unit* pCaster, SpellEntry const* spellEntry, WeaponAtt
         return false;
     }
 
+    // a fixture's forced block (null outside a harness run); this unit is the one that blocks
+    Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
+    if (Combat::TakeForcedOutcome(pCaster->GetObjectGuid(), GetObjectGuid(), Combat::ForcedRoll::SpecialBlock, forced))
+    {
+        return forced == Combat::ForcedOutcome::Block;
+    }
+
     float blockChance = GetUnitBlockChance();
     // For each point of difference between the attacker's level and the defender's level,
     // the block chance is modified by 0.5% if the target is a mob and 0.2% if the target is a player.
@@ -645,6 +675,26 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     // bonus from skills is 0.04% per skill Diff
     int32 attackerWeaponSkill = GetMaxSkillValueForLevel();
     int32 skillDiff = attackerWeaponSkill - int32(pVictim->GetMaxSkillValueForLevel(this));
+
+    // a fixture's forced miss, dodge, parry or hit (null outside a harness run): the one ask is made here, and a forced
+    // outcome replaces a chance, never a spell's rule: no miss for a spell that cannot miss, no dodge or parry for a spell
+    // that cannot be dodged or parried or for a ranged one (it can only be deflected)
+    Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
+    if (Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::SpecialHit, forced))
+    {
+        bool const noDodgeParry = spell->HasAttribute(SPELL_ATTR_IMPOSSIBLE_DODGE_PARRY_BLOCK) || attType == RANGED_ATTACK;
+        switch (forced)
+        {
+            case Combat::ForcedOutcome::Miss:
+                return spell->HasAttribute(SPELL_ATTR_EX3_CANT_MISS) ? SPELL_MISS_NONE : SPELL_MISS_MISS;
+            case Combat::ForcedOutcome::Dodge:
+                return noDodgeParry ? SPELL_MISS_NONE : SPELL_MISS_DODGE;
+            case Combat::ForcedOutcome::Parry:
+                return noDodgeParry ? SPELL_MISS_NONE : SPELL_MISS_PARRY;
+            default:
+                return SPELL_MISS_NONE;
+        }
+    }
 
     //is this to get a better spread and not have to resort to floats?
     uint32 roll = urand(0, 10000);
