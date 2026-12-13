@@ -70,9 +70,11 @@ namespace Harness
          * step 2 and `ok` or `off` after it for the own 20 percent of the unit's maximum (truncated), each `life` the same for
          * the unit's current health (all three stand at full health before the cast), and `after` the maximum and the current
          * health of each back to what it was. OK at `value=<engine value>(client 20),gain=ok/ok/ok,life=ok/ok/ok,after=ok/ok/ok`. The engine adds 1 to an effect whose die sides
-         * are 0 (`case 0: case 1: basePoints += 1;`, the 3.3.5 convention), so it reads 21 where the client data gives 20 (#941); the
-         * class code applies the engine's value, which this scenario judges (the gains are of that value), and the engine PR will move
-         * these lines to the client value. The master has no
+         * are 0 (`case 0: case 1: basePoints += 1;`, the 3.3.5 convention), so Unit::CalculateSpellDamage reads 21 where the client data gives 20 (#941);
+         * that value is printed beside the client's 20 but not judged, because the class code reads the effect's value from the cast's
+         * own context, and the box trace shows the maximum health rising by exactly 20 percent (45447 to 54536). The gains are judged
+         * against the client's 20 percent of each unit's own maximum (truncated), and against the amount of the buff's applied aura (97463's
+         * health points, which the cast sets from that 20) that must be the same. The master has no
          * Rallying Cry rule: `gain=off/off/off,life=off/off/off` (BUG).
          */
         class WarriorRallyingCry : public WarriorPartyScenario
@@ -153,6 +155,14 @@ namespace Harness
                     reads["maxHim"] = int64(p->GetMaxHealth());
                     reads["maxFirst"] = first ? int64(first->GetMaxHealth()) : -1;
                     reads["maxSecond"] = second ? int64(second->GetMaxHealth()) : -1;
+                    // the buff's own amount as the cast applied it: the health points it gives (97462's dummy effect passes the
+                    // percent to the buff as base points, so the buff's amount is that share of the unit's maximum health)
+                    Aura const* buffHim = p->GetAura(kBuff, EFFECT_INDEX_0);
+                    Aura const* buffFirst = first ? first->GetAura(kBuff, EFFECT_INDEX_0) : NULL;
+                    Aura const* buffSecond = second ? second->GetAura(kBuff, EFFECT_INDEX_0) : NULL;
+                    reads["buffHim"] = buffHim ? int64(buffHim->GetModifier()->m_amount) : -1;
+                    reads["buffFirst"] = buffFirst ? int64(buffFirst->GetModifier()->m_amount) : -1;
+                    reads["buffSecond"] = buffSecond ? int64(buffSecond->GetModifier()->m_amount) : -1;
                     reads["curHim"] = int64(p->GetHealth());
                     reads["curFirst"] = first ? int64(first->GetHealth()) : -1;
                     reads["curSecond"] = second ? int64(second->GetHealth()) : -1;
@@ -174,6 +184,7 @@ namespace Harness
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(kSteps) + ")";
                 }
                 int64 const value = Kept(st, kPrep, "value");
+                int64 const buff[3] = { Kept(st, kCry, "buffHim"), Kept(st, kCry, "buffFirst"), Kept(st, kCry, "buffSecond") };
                 int64 const before[3] = { Kept(st, kPrep, "maxHim"), Kept(st, kPrep, "maxFirst"), Kept(st, kPrep, "maxSecond") };
                 int64 const during[3] = { Kept(st, kCry, "maxHim"), Kept(st, kCry, "maxFirst"), Kept(st, kCry, "maxSecond") };
                 int64 const after[3] = { Kept(st, kEnd, "maxHim"), Kept(st, kEnd, "maxFirst"), Kept(st, kEnd, "maxSecond") };
@@ -189,8 +200,10 @@ namespace Harness
                 std::string back;
                 for (uint32 unit = 0; unit < 3; ++unit)
                 {
-                    int64 const wanted = value > 0 ? before[unit] * value / 100 : -1;
-                    gain += std::string(unit ? "/" : "") + (wanted > 0 && during[unit] - before[unit] == wanted ? "ok" : "off");
+                    // the client's 20 percent of the unit's own maximum, which the buff's applied amount must equal as well
+                    int64 const wanted = before[unit] * kClientPercent / 100;
+                    gain += std::string(unit ? "/" : "") +
+                            (wanted > 0 && during[unit] - before[unit] == wanted && buff[unit] == wanted ? "ok" : "off");
                     life += std::string(unit ? "/" : "") + (wanted > 0 && curDuring[unit] - curBefore[unit] == wanted ? "ok" : "off");
                     back += std::string(unit ? "/" : "") +
                             (after[unit] == before[unit] && curAfter[unit] == curBefore[unit] ? "ok" : "off");
@@ -216,6 +229,7 @@ namespace Harness
                 kSteps
             };
 
+            static constexpr int64 kClientPercent = 20;     ///< the client's amount of 97462's effect
             static constexpr uint32 kRallyingCry = 97462;
             static constexpr uint32 kBuff = 97463;
             static constexpr uint32 kCategory = 1251;       ///< Rallying Cry's category (180 s)
