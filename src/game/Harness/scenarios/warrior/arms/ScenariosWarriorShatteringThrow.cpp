@@ -65,7 +65,8 @@ namespace Harness
          * yards ahead and three to the other (their enemy by free-for-all PvP). Steps:
          *  0. a wait: Divine Shield (642) put on the paladin by call, he its caster;
          *  1. a wait whose act is Shattering Throw (64382) at the paladin, rage at its maximum; the step lasts 3.5 s, past
-         *     the cast (1.5 s) and the flight of the weapon and of the removal after it;
+         *     the cast (1.5 s) and the flight of the weapon; the removal is the throw's own after-cast row and runs when the
+         *     cast is over;
          *  2. a wait whose act reads the paladin's Divine Shield, puts Ice Block (45438) on the mage by call, he its caster,
          *     and casts the throw at him, its cooldown taken off first (a cooldown stored on the wall clock never runs out
          *     on the stepped clock); the step lasts 3.5 s;
@@ -75,8 +76,9 @@ namespace Harness
          *  4. a wait whose act reads the mage's Ice Block, gone or held; it marks the end.
          *
          * The client's text of Shattering Throw reads "...reducing the armor on the target by 20% for 10 sec or removing any
-         * invulnerabilities": the removal is the second cast the first one makes (64380, whose script effect takes off the
-         * target's auras of mechanic 29: Divine Shield 642, Ice Block 45438, Hand of Protection 1022).
+         * invulnerabilities": the throw's after-cast row takes the target's auras of mechanic 29 (Divine Shield 642, Ice
+         * Block 45438, Hand of Protection 1022) off, and casts 64380 as retail does. 64380 flies (client data speed 50) and
+         * its delayed hit is refused by the engine's immunity recheck on a shielded target, so it is not what removes them.
          *
          * `shatteringThrow`: `shatteringThrow=held=<paladin's Divine Shield, mage's Ice Block, before>,after=<paladin's, mage's>,
          * cast=<the spell the handler cast at the paladin>/<at the mage>,hit=<the throw's damage log on the Camel>`. OK at
@@ -190,8 +192,8 @@ namespace Harness
                 bool const ok = heldPaladin == 1 && heldMage == 1 && afterPaladin == 0 && afterMage == 0 &&
                                 castPaladin == int64(kShatteringThrow) && castMage == int64(kShatteringThrow) && hit > 0;
                 std::string const detail =
-                    "Shattering Throw (64382) removes the invulnerabilities of its target as the client's text reads: its second cast "
-                    "(64380) takes off the auras of mechanic 29, Divine Shield (642) and Ice Block (45438); the master's throw leaves "
+                    "Shattering Throw (64382) removes the invulnerabilities of its target as the client's text reads: its after-cast "
+                    "row takes off the auras of mechanic 29, Divine Shield (642) and Ice Block (45438); the master's throw leaves "
                     "both standing";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }

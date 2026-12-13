@@ -83,10 +83,20 @@ namespace Combat
         return (newdamage > 1) ? newdamage : 1;
     }
 
-    int32 ArmorBypassPercent(int32 summedPercent, bool victimIsPlayer)
+    bool HalvesBypassAgainstPlayers(uint32 spellId)
     {
-        int32 const percent = std::min(std::max(summedPercent, 0), 100);
-        return victimIsPlayer ? percent * PLAYER_ARMOR_BYPASS_SHARE / 100 : percent;
+        // Colossus Smash, "Bypasses less armor on players" in the client's text: 86346, and 108126 of the data
+        return spellId == 86346 || spellId == 108126;
+    }
+
+    int32 ArmorBypassHolderAmount(uint32 spellId, int32 amount, bool victimIsPlayer)
+    {
+        return (victimIsPlayer && HalvesBypassAgainstPlayers(spellId)) ? amount * PLAYER_ARMOR_BYPASS_SHARE / 100 : amount;
+    }
+
+    int32 ArmorBypassPercent(int32 summedPercent)
+    {
+        return std::min(std::max(summedPercent, 0), 100);
     }
 
     uint32 ArmorAfterBypass(uint32 armor, int32 percent)

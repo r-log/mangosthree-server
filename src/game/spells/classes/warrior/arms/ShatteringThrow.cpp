@@ -28,12 +28,17 @@
 
 namespace
 {
-    /// 64382 (Shattering Throw), once the cast is over: the caster casts 64380 at the cast's target, triggered. A cast
-    /// of speed 0 takes its trigger's speed, so the removal lands where the weapon does.
+    /// 64382 (Shattering Throw), once the cast is over: the target's auras of the shield mechanic go off, and the caster
+    /// casts 64380 at it, triggered, as retail does. The removal is done here and not left to 64380: that spell has the
+    /// client data's speed 50, so it flies, and at its arrival the engine's immunity recheck (SpellHit.cpp, the delayed
+    /// hit) refuses it on the very target that holds Divine Shield or Ice Block. Retail starts 64380 and sends it in the
+    /// millisecond of the throw's own launch (4.3.4 sniff 15595, packets 40777 to 40779), so the auras are off from the
+    /// throw's launch on. 64380 and its row stay: with the auras gone they take off nothing more, and do no harm.
     SpellHandlerOutcome<void> ShatteringThrowAfterCast(AfterCastContext& ctx)
     {
         if (ctx.target)
         {
+            ctx.target->RemoveAurasAtMechanicImmunity(Warrior::IMMUNE_SHIELD_MECHANIC_MASK, 0);
             ctx.CastTriggered(*ctx.target, Warrior::SHATTERING_THROW_REMOVAL);
         }
         return SpellHandlerOutcome<void>::Continue();
