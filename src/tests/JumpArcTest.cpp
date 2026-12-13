@@ -167,3 +167,19 @@ TEST(JumpArc_TheWholeLegSolvedAtOnce)
     const float nospeed = AmplitudeForLeg(minH, maxH, 10.0f, 0.0f, 0.0f, kGravity);
     CHECK(Near(nospeed, 2.5f, 0.001f));
 }
+
+TEST(JumpArc_TheRetailHeroicLeapsAreTheFloorBowAboutTheirChord)
+{
+    // The retail 4.3.4 sniff (build 15595): 19 of 19 Heroic Leaps carry JumpGravity * MoveTime^2 / 8 = 2.50 yd, whatever
+    // their length or drop. The apex above the launch point that bow gives on four of them (packet 39735: 18.7 yd, 1.8 down,
+    // 376 ms, gravity 141.47; 40048: 29.9 yd, 3.6 up, 603 ms, gravity 55.00; 116443: 25.1 yd, 12.2 down, 558 ms, gravity
+    // 64.23; 122590: 22.0 yd, 23.9 down, 650 ms, gravity 47.34) is what the sniff's own spline gives: 1.69, 4.59, 0, 0.
+    CHECK(Near(141.47f * 0.376f * 0.376f / 8.0f, 2.5f, 0.005f));
+    CHECK(Near(55.00f * 0.603f * 0.603f / 8.0f, 2.5f, 0.005f));
+    CHECK(Near(64.23f * 0.558f * 0.558f / 8.0f, 2.5f, 0.005f));
+    CHECK(Near(47.34f * 0.650f * 0.650f / 8.0f, 2.5f, 0.005f));
+    CHECK(Near(ApexOfAmplitude(2.5f, -1.8f), 1.69f, 0.05f));
+    CHECK(Near(ApexOfAmplitude(2.5f, 3.6f), 4.59f, 0.05f));
+    CHECK_EQ(ApexOfAmplitude(2.5f, -12.2f), 0.0f);
+    CHECK_EQ(ApexOfAmplitude(2.5f, -23.9f), 0.0f);
+}

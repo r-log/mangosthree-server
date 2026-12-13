@@ -399,6 +399,12 @@ namespace Harness
          *                                   the leg that tells the old constant apart on the level.
          *
          * Restore the 2.5 f and legs B, C and D go BUG with the numbers above printed against them.
+         *
+         * SINCE THE RETAIL SNIFF: Spell::EffectJump no longer flies Heroic Leap on the clearance rule these four legs drive
+         * (Spells::JumpFliesFloorBow: the retail 4.3.4 sniff shows a constant 2.5 yd bow about the chord on 19 of 19 leaps, and
+         * no rise on a steep descent). This scenario drives the clearance rule's own arithmetic (JumpArc::AmplitudeForLeg and
+         * MoveJump's rendering of it), which a jump spell without a table row still takes; it is no longer a reading of
+         * spell 6544's own cast, which scenario 1818 `warrior-heroic-leap` judges.
          */
         class HeroicLeapArc : public Scenario
         {

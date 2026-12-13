@@ -1112,14 +1112,18 @@ namespace
         uint32 spellId;
         float speed;
         bool naturalArc;    ///< true: the arc of natural gravity; false: the heights the spell's own effect names
+        bool floorBow;      ///< true (with naturalArc false): a constant bow about the chord of the effect's floor height
     };
 
     /// The jumps whose Spell.dbc speed is 0 or differs from the retail spline, at the speed the retail 4.3.4 sniff
     /// (build 15595, 2012-05-28) measures for them: each pull's 3D leg over its SMSG_ON_MONSTER_MOVE MoveTime.
     constexpr SpellJumpSpeed JUMP_SPEEDS[] =
     {
-        { 6544, 50.0f, false },     // Heroic Leap: 19 of 19 jumps at 49.6 to 49.8 on the ground distance; its own heights
-        { 92832, 50.0f, true },     // Leap of Faith's jump: packets 21369, 39813, 67099, 99028 and 133404, 49.95 to 50.00
+        // Heroic Leap: 19 of 19 jumps at 49.6 to 49.8 on the ground distance, and on every one the bow of its parabola about
+        // its chord (JumpGravity * MoveTime^2 / 8) is 2.50 yd, the floor of its effect (miscvalue 25), whatever the leap's
+        // length (15.2 to 33.3 yd) or its drop (-23.9 to +3.9 yd): gravity 20 / MoveTime^2
+        { 6544, 50.0f, false, true },
+        { 92832, 50.0f, true, false },  // Leap of Faith's jump: packets 21369, 39813, 67099, 99028 and 133404, 49.95 to 50.00
     };
 
     /// A charge spell and the speed it moves at, in yards a second.
@@ -1149,6 +1153,18 @@ float Spells::JumpSpeed(uint32 spellId)
         }
     }
     return 0.0f;
+}
+
+bool Spells::JumpFliesFloorBow(uint32 spellId)
+{
+    for (SpellJumpSpeed const& row : JUMP_SPEEDS)
+    {
+        if (row.spellId == spellId)
+        {
+            return row.floorBow;
+        }
+    }
+    return false;
 }
 
 bool Spells::JumpFliesNaturalArc(uint32 spellId)

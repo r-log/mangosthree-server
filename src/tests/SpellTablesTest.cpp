@@ -2872,13 +2872,16 @@ TEST(SpellTables_HeroicLeapFliesFiftyYardsASecondOnItsOwnHeightsAndLeapOfFaithOn
 {
     CHECK_EQ(Spells::JumpSpeed(6544), 50.0f);
     CHECK(!Spells::JumpFliesNaturalArc(6544));
+    CHECK(Spells::JumpFliesFloorBow(6544));
     CHECK_EQ(Spells::JumpSpeed(92832), 50.0f);
     CHECK(Spells::JumpFliesNaturalArc(92832));
+    CHECK(!Spells::JumpFliesFloorBow(92832));
 
     // A spell the table does not hold has no speed and no natural arc.
     for (uint32 spellId : { 52174u, 100u, 0u })
     {
         CHECK_EQ(Spells::JumpSpeed(spellId), 0.0f);
         CHECK(!Spells::JumpFliesNaturalArc(spellId));
+        CHECK(!Spells::JumpFliesFloorBow(spellId));
     }
 }

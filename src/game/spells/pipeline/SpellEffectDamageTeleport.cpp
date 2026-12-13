@@ -642,6 +642,17 @@ void Spell::EffectJump(SpellEffectEntry const* effect)
     // between them, and Movement::JumpArc solves the amplitude that DELIVERS that clearance
     // above the launch point on this leg's own slope.
     const float minHeight = effect->EffectMiscValue_0 ? effect->EffectMiscValue_0 * 0.1f : 0.5f;
+
+    // A jump the spell tables name as flying the floor bow does so as its retail spline does: the bow about the chord
+    // (the spline's vertical acceleration times its squared duration over 8) is the effect's floor height whatever the
+    // leap's length or slope (Heroic Leap: 2.50 yd on 19 of 19 retail leaps, 15 to 33 yd long, from 24 yd down to 4 yd
+    // up), so it is the amplitude as it stands, not a clearance solved for the slope.
+    if (tableSpeed > 0.0f && Spells::JumpFliesFloorBow(m_spellInfo->ID))
+    {
+        m_caster->GetMotionMaster()->MoveJump(x, y, z, o, speed, minHeight, NULL);
+        return;
+    }
+
     const float maxHeight = effect->EffectMiscValue_1 ? effect->EffectMiscValue_1 * 0.1f : 1000.0f;
     const float deltaZ = z - m_caster->Where().Z();
     const float length = m_caster->Where().DistanceTo(Geometry::Vector3(x, y, z));

@@ -257,6 +257,11 @@ namespace Spells
     /// spell's own effect names (Heroic Leap's, 6544); false for a spell the table does not hold.
     bool JumpFliesNaturalArc(uint32 spellId);
 
+    /// Whether a jump the table names flies a constant bow about its chord, the floor height of the spell's own effect
+    /// (EffectMiscValue / 10 yd), whatever its length and slope (Heroic Leap's, 6544: 2.5 yd, retail 19 of 19); false
+    /// for a spell the table does not hold.
+    bool JumpFliesFloorBow(uint32 spellId);
+
     /// The speed, in yards a second, at which a charge of `spellId` moves (Spell::EffectCharge); 0 for a spell the
     /// table does not hold, which moves at 24. Charge (100), Intercept (20252) and Intervene (3411): 28.
     float ChargeSpeed(uint32 spellId);
