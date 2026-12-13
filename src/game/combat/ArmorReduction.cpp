@@ -82,4 +82,16 @@ namespace Combat
 
         return (newdamage > 1) ? newdamage : 1;
     }
+
+    int32 ArmorBypassPercent(int32 summedPercent, bool victimIsPlayer)
+    {
+        int32 const percent = std::min(std::max(summedPercent, 0), 100);
+        return victimIsPlayer ? percent * PLAYER_ARMOR_BYPASS_SHARE / 100 : percent;
+    }
+
+    uint32 ArmorAfterBypass(uint32 armor, int32 percent)
+    {
+        uint32 const taken = uint32(uint64(armor) * uint32(std::min(std::max(percent, 0), 100)) / 100);
+        return armor - taken;
+    }
 }

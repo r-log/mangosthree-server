@@ -108,7 +108,18 @@ namespace
  */
 uint32 Unit::CalcArmorReducedDamage(Unit* pVictim, const uint32 damage)
 {
-    uint32 const victimArmor = pVictim->GetArmor();
+    // The armor the attacker's own armor-ignoring auras on the victim leave (Colossus Smash, aura 345)
+    int32 summedBypass = 0;
+    Unit::AuraList const& bypassAuras = pVictim->GetAurasByType(SPELL_AURA_MOD_IGNORE_ARMOR_PCT);
+    for (Unit::AuraList::const_iterator itr = bypassAuras.begin(); itr != bypassAuras.end(); ++itr)
+    {
+        if ((*itr)->GetCasterGuid() == GetObjectGuid())
+        {
+            summedBypass += (*itr)->GetModifier()->m_amount;
+        }
+    }
+    uint32 const victimArmor = Combat::ArmorAfterBypass(
+        pVictim->GetArmor(), Combat::ArmorBypassPercent(summedBypass, pVictim->GetTypeId() == TYPEID_PLAYER));
     int32 const targetResistanceMod = GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SPELL_SCHOOL_MASK_NORMAL);
     bool const isPlayer = GetTypeId() == TYPEID_PLAYER;
     uint32 const victimLevel = pVictim->getLevel(); // read twice by the body

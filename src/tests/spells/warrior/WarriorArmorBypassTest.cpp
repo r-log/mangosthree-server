@@ -1,0 +1,70 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+/// Tests of combat/ArmorReduction's armor-bypass leaves (Colossus Smash's aura 345): the percent the sum of the
+/// attacker's auras gives (held between 0 and 100, halved against a player: patch 4.1.0's half of a player's armor), and
+/// the armor that is left of a victim's after it. Scenario 1846 records the engine's use of them on a Camel and on a
+/// player.
+
+#include "TestHarness.h"
+#include "combat/ArmorReduction.h"
+
+TEST(WarriorArmorBypass_ThePercentIsTheSumHeldToAHundredAndHalvedAgainstAPlayer)
+{
+    // nothing on the victim
+    CHECK_EQ(Combat::ArmorBypassPercent(0, false), int32(0));
+    CHECK_EQ(Combat::ArmorBypassPercent(0, true), int32(0));
+    // Colossus Smash's 100: all of a creature's armor, half of a player's
+    CHECK_EQ(Combat::ArmorBypassPercent(100, false), int32(100));
+    CHECK_EQ(Combat::ArmorBypassPercent(100, true), int32(50));
+    // two holders sum, and the sum stops at 100 before the half
+    CHECK_EQ(Combat::ArmorBypassPercent(60, false), int32(60));
+    CHECK_EQ(Combat::ArmorBypassPercent(200, false), int32(100));
+    CHECK_EQ(Combat::ArmorBypassPercent(200, true), int32(50));
+    // a negative sum takes nothing
+    CHECK_EQ(Combat::ArmorBypassPercent(-30, false), int32(0));
+    CHECK_EQ(Combat::ArmorBypassPercent(-30, true), int32(0));
+    // the half of an odd percent is cut off
+    CHECK_EQ(Combat::ArmorBypassPercent(25, true), int32(12));
+    CHECK_EQ(Combat::PLAYER_ARMOR_BYPASS_SHARE, int32(50));
+}
+
+TEST(WarriorArmorBypass_TheArmorLeftIsWhatThePercentDoesNotTake)
+{
+    // 0 takes nothing
+    CHECK_EQ(Combat::ArmorAfterBypass(11000, 0), uint32(11000));
+    // 100 takes all of it
+    CHECK_EQ(Combat::ArmorAfterBypass(11000, 100), uint32(0));
+    // a player's half
+    CHECK_EQ(Combat::ArmorAfterBypass(11000, 50), uint32(5500));
+    // the part taken is cut down: a quarter of 1001 is 250, so 751 are left
+    CHECK_EQ(Combat::ArmorAfterBypass(1001, 25), uint32(751));
+    // out of range answers as the nearest end
+    CHECK_EQ(Combat::ArmorAfterBypass(11000, -5), uint32(11000));
+    CHECK_EQ(Combat::ArmorAfterBypass(11000, 250), uint32(0));
+    // no armor stays none, and a large armor does not overflow the product
+    CHECK_EQ(Combat::ArmorAfterBypass(0, 100), uint32(0));
+    CHECK_EQ(Combat::ArmorAfterBypass(4000000000u, 50), uint32(2000000000u));
+}
