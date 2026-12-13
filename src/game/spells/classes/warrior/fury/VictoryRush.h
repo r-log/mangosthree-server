@@ -1,0 +1,54 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#ifndef MANGOSSERVER_SPELLS_CLASSES_WARRIOR_VICTORYRUSH_H
+#define MANGOSSERVER_SPELLS_CLASSES_WARRIOR_VICTORYRUSH_H
+
+#include "spells/classes/warrior/Warrior.h"
+
+/**
+ * @file VictoryRush.h
+ * @brief Victory Rush's damage and the state it uses up: the leaf of VictoryRush.cpp.
+ *
+ * Victory Rush (34428) holds 56 in its first effect, the percent of attack power the client's text names ("$AP*$m1/100").
+ * VictoryRush.cpp registers one row, the effect-value row of 34428 at its first effect: the value becomes that percent of
+ * the caster's attack power, and the aura state Victory Rush needs (Victorious, 32216) is cleared, as the cast spends
+ * it. The heal (the third effect's 20 percent, 30 with Glyph of Victory Rush) and the cast's refusal without the state
+ * are the spell's own data.
+ */
+
+namespace Warrior
+{
+    /// Registers Victory Rush's row on `registry`; answers 1, the rows registered.
+    uint32 RegisterVictoryRush(SpellHandlerRegistry& registry);
+
+    /// Victory Rush.
+    uint32 const VICTORY_RUSH = 34428;
+
+    /// The first effect's value for the spell's `percent` at `attackPower`: that percent of it, the fraction cut off.
+    int32 VictoryRushValue(int32 percent, float attackPower);
+}
+
+#endif
