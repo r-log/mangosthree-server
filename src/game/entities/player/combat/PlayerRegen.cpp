@@ -45,33 +45,29 @@
 #include <cmath>
 
 /**
- * @brief Awards rage generated from dealing or receiving damage.
+ * @brief Awards rage generated from receiving damage.
  *
- * @param damage The raw damage amount used for rage generation.
- * @param attacker True when the player dealt the damage; false when the player received it.
+ * The rage of dealing damage is paid by the white swing itself (Combat::SwingRage, Unit::AttackerStateUpdate), by the
+ * weapon's base speed and not by the damage, so a call that says the player dealt the damage pays nothing.
+ *
+ * @param damage The raw damage amount taken.
  */
-void Player::RewardRage(uint32 damage, uint32 weaponSpeedHitFactor, bool attacker)
+void Player::RewardRage(uint32 damage, uint32 /*weaponSpeedHitFactor*/, bool attacker)
 {
-    float addRage;
-
-    float rageconversion = float((0.0091107836 * getLevel() * getLevel()) + 3.225598133 * getLevel()) + 4.2652911f;
-
+    // Dealing damage pays no rage here: the white swing pays it (a caller that passes true gets nothing)
     if (attacker)
     {
-        addRage = ((damage / rageconversion * 7.5f + weaponSpeedHitFactor) / 2.0f);
-
-        // talent who gave more rage on attack
-        addRage *= 1.0f + GetTotalAuraModifier(SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT) / 100.0f;
+        return;
     }
-    else
-    {
-        addRage = damage / rageconversion * 2.5f;
 
-        // Berserker Rage effect
-        if (HasAura(18499, EFFECT_INDEX_0))
-        {
-            addRage *= 1.3f;
-        }
+    float const rageconversion = float((0.0091107836 * getLevel() * getLevel()) + 3.225598133 * getLevel()) + 4.2652911f;
+
+    float addRage = damage / rageconversion * 2.5f;
+
+    // Berserker Rage effect
+    if (HasAura(18499, EFFECT_INDEX_0))
+    {
+        addRage *= 1.3f;
     }
 
     addRage *= sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RAGE_INCOME);
