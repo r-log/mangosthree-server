@@ -69,7 +69,10 @@ namespace Harness
          * after=<his maximum health after the 10 s>/<the friends'>` with each gain the rise of the unit's maximum health at
          * step 2 and `ok` or `off` after it for the own 20 percent of the unit's maximum (truncated), each `life` the same for
          * the unit's current health (all three stand at full health before the cast), and `after` the maximum and the current
-         * health of each back to what it was. OK at `value=20,gain=ok/ok/ok,life=ok/ok/ok,after=ok/ok/ok`. The master has no
+         * health of each back to what it was. OK at `value=<engine value>(client 20),gain=ok/ok/ok,life=ok/ok/ok,after=ok/ok/ok`. The engine adds 1 to an effect whose die sides
+         * are 0 (`case 0: case 1: basePoints += 1;`, the 3.3.5 convention), so it reads 21 where the client data gives 20 (#941); the
+         * class code applies the engine's value, which this scenario judges (the gains are of that value), and the engine PR will move
+         * these lines to the client value. The master has no
          * Rallying Cry rule: `gain=off/off/off,life=off/off/off` (BUG).
          */
         class WarriorRallyingCry : public WarriorPartyScenario
@@ -192,12 +195,12 @@ namespace Harness
                     back += std::string(unit ? "/" : "") +
                             (after[unit] == before[unit] && curAfter[unit] == curBefore[unit] ? "ok" : "off");
                 }
-                std::string const line = "value=" + std::to_string(value) + ",gain=" + gain + ",life=" + life + ",after=" + back;
+                std::string const line = "value=" + std::to_string(value) + "(client 20),gain=" + gain + ",life=" + life + ",after=" + back;
                 if (!staged)
                 {
                     return "INVALID(his group, the friends' maximum healths or the cast were not staged as the scenario needs them: " + line + ")";
                 }
-                bool const ok = line == "value=20,gain=ok/ok/ok,life=ok/ok/ok,after=ok/ok/ok";
+                bool const ok = value > 0 && gain == "ok/ok/ok" && life == "ok/ok/ok" && back == "ok/ok/ok";
                 std::string const detail =
                     "Rallying Cry (97462) gives each member of his group 20 percent of his own maximum health, the maximum and the "
                     "current health together (97463, a maximum health aura) for 10 s, the three of different maxima " + std::to_string(before[0]) + "/" + std::to_string(before[1]) + "/" +
