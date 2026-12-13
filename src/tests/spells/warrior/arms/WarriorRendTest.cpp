@@ -118,7 +118,7 @@ TEST(WarriorRend_TheRowAddsTheTermToTheFirstEffectAndLeavesTheOthers)
     BareCreature target;
     SpellRowStorage row;
 
-    // the bleed's own 5 and the term of 215
+    // a test value for the bleed's base (at level 85 the real one is 105) and the term of 215
     int32 amount = 5;
     AuraAmountContext first(&caster, target, SpellRow(row, Warrior::REND_BLEED), EFFECT_INDEX_0, amount);
     SpellHandlerOutcome<void> outcome = registry.Dispatch<AuraAmountHook>(Warrior::REND_BLEED, first);

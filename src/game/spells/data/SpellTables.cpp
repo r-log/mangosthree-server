@@ -2020,7 +2020,7 @@ namespace
     {
         { 1715, DIMINISHING_LIMITONLY },        // Hamstring [class]
         { 9484, DIMINISHING_DISORIENT },        // Shackle Undead [class]
-        { 24428, DIMINISHING_LIMITONLY },       // Hamstring [other]
+        { 24428, DIMINISHING_LIMITONLY },       // Improved Hamstring [other]
         { 31661, DIMINISHING_DISORIENT },       // Dragon's Breath [class]
         { 35250, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
         { 37289, DIMINISHING_DISORIENT },       // Dragon's Breath [other]

@@ -84,8 +84,9 @@ namespace Harness
          * `sunderArmor`: `sunder=<A's stacks after the first cast>,cost=<first>/<third cast's, tenths of a rage>,
          * glyphTarget=<A's>/<B's stacks after the second cast>,strike=<A's stacks after Heroic Strike>,throw=<A's after Heroic
          * Throw>`. OK at `sunder=1,cost=150/75,glyphTarget=<recorded>,strike=0,throw=1`. The master's glyph procs from Heroic
-         * Strike and not from Heroic Throw (strike=1,throw=0, BUG); the head's check-proc row of the glyph lets only Heroic
-         * Throw start it (OK).
+         * Strike and not from Heroic Throw (strike=1,throw=0, BUG) on world 22.16.038, where the 3.3.5 proc-event row of 58357
+         * (a crit-only Heroic Strike proc) is gone; with that row, as on world 037, a clean Heroic Strike hit is refused as well
+         * (strike=0,throw=0, BUG). The head's check-proc row of the glyph lets only Heroic Throw start it (OK).
          */
         class WarriorSunderArmor : public WarriorStrikeScenario
         {
