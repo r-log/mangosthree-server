@@ -29,8 +29,10 @@
 #include "StagedWarriorScenario.h"
 #include "wire/MonsterMoveCodec.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <map>
 #include <string>
 #include <vector>
@@ -331,6 +333,82 @@ namespace Harness
             static bool Within(float value, float want, float slack)
             {
                 return std::fabs(value - want) <= slack;
+            }
+        };
+
+        /**
+         * What the warrior strike scenarios share (Heroic Strike, Cleave, Execute, Slam, Victory Rush): the attack power
+         * a scenario stages, the amounts of a spell's damage logs in a step's windows, a clean hit armed for each target
+         * a cast reaches, and the closeness test its judges use. An attack power share is judged by what two casts at
+         * two attack powers do to the logged amount: the armor and the done bonuses are the same in both, so the ratio of
+         * the amounts is the ratio of the spell's own values, whatever they are.
+         */
+        class WarriorStrikeScenario : public WarriorProofScenario
+        {
+        public:
+            WarriorStrikeScenario(char const* name, int order, char const* ownCategory)
+                : WarriorProofScenario(name, order, ownCategory) {}
+
+        protected:
+            /// `delta` added to his melee and ranged attack power as an item's attack power stat adds it (Scenario.cpp
+            /// StagePlayer does the same for a plan's attack power); his total melee attack power afterwards.
+            static float AddAttackPower(Player& p, int32 delta)
+            {
+                p.HandleStatModifier(UNIT_MOD_ATTACK_POWER, TOTAL_VALUE, float(delta), true);
+                p.HandleStatModifier(UNIT_MOD_ATTACK_POWER_RANGED, TOTAL_VALUE, float(delta), true);
+                return p.GetTotalAttackPowerValue(BASE_ATTACK);
+            }
+
+            /// His total melee attack power as a trace prints it, to the whole number.
+            static int64 AttackPowerOf(Player const& p)
+            {
+                return int64(std::lround(p.GetTotalAttackPowerValue(BASE_ATTACK)));
+            }
+
+            /// A damage log's amount as HitAmounts writes it ("1234", or "1234c" for a crit) as a number; 0 for none.
+            static int64 AmountOf(std::string const& hit)
+            {
+                return hit.empty() ? 0 : int64(std::strtoll(hit.c_str(), NULL, 10));
+            }
+
+            /// The amounts of the damage logs of `spell` he dealt in step k's windows, in order.
+            std::vector<int64> AmountsIn(uint32 k, uint32 spell) const
+            {
+                std::vector<int64> amounts;
+                std::vector<std::string> const hits = HitAmounts(k, spell);
+                for (size_t i = 0; i < hits.size(); ++i)
+                {
+                    amounts.push_back(AmountOf(hits[i]));
+                }
+                return amounts;
+            }
+
+            /// Nothing armed but `targets` sets of a plain hit (a hit, no block, no crit), one for each target the next
+            /// special attack of `attacker` rolls for: a forced outcome is taken by the first roll that asks for it, so
+            /// the second and third target of a cast would roll freely with one set.
+            static void ForceCleanHits(Unit const& attacker, uint32 targets)
+            {
+                DropForced();
+                for (uint32 target = 0; target < targets; ++target)
+                {
+                    Force(attacker, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
+                    Force(attacker, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);
+                    Force(attacker, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
+                }
+            }
+
+            /// Whether `value` is within `percent` of `want`, or within `slack` of it: the engine truncates the amount at
+            /// several steps, so a small amount is off by a point or two whatever the percent says.
+            static bool NearTo(double value, double want, double percent, double slack)
+            {
+                double const allowed = std::max(slack, std::fabs(want) * percent / 100.0);
+                return std::fabs(value - want) <= allowed;
+            }
+
+            /// `value` in thousandths as a whole number, as a trace prints a ratio.
+            static std::string Thousandths(double value)
+            {
+                return std::to_string(std::lround(value * 1000.0));
             }
         };
     }
