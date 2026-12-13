@@ -67,7 +67,8 @@ namespace Harness
          *  3. with Glyph of Resonating Power (58356, -5 rage) put on him as well: it reaches both, for 5 rage less.
          *
          * The cast's cost is read at the act, as the cast reads it (Spell::CalculatePowerCost, in tenths of a rage), and the
-         * slow is the second effect's aura (an attack speed aura of -20 percent) on A: its amount, and A's base attack time
+         * slow is the second effect's aura (an attack speed aura of -20 percent) on A: its amount, and A's base attack time as its field holds it
+         * (UNIT_FIELD_BASEATTACKTIME, the one a slow changes; GetAttackTime divides the slow out again)
          * before and after it (the slow lengthens it).
          *
          * `thunderClap`: `hits=<damage logs of 6343 in each cast>,cost=<each cast's>,holds=<A,B after each cast>,slow=<the
@@ -128,7 +129,7 @@ namespace Harness
                 }
                 if (k == 0)
                 {
-                    reads["before"] = int64(camel->GetAttackTime(BASE_ATTACK));
+                    reads["before"] = int64(camel->GetFloatValue(UNIT_FIELD_BASEATTACKTIME + BASE_ATTACK));
                 }
                 else
                 {
@@ -136,7 +137,7 @@ namespace Harness
                     reads["b"] = Holds(second, kThunderClap);
                     Aura const* slow = camel->GetAura(kThunderClap, EFFECT_INDEX_1);
                     reads["slow"] = slow ? int64(slow->GetModifier()->m_amount) : 0;
-                    reads["after"] = int64(camel->GetAttackTime(BASE_ATTACK));
+                    reads["after"] = int64(camel->GetFloatValue(UNIT_FIELD_BASEATTACKTIME + BASE_ATTACK));
                     // the next cast starts from a clean pair of Camels
                     camel->RemoveAurasDueToSpell(kThunderClap);
                     if (second)

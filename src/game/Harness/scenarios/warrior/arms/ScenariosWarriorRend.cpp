@@ -60,21 +60,26 @@ namespace Harness
          * S1838 `warrior-rend`: a level 85 human warrior in Battle Stance with a two-hander in his main hand and a Camel three
          * yards ahead. He casts Rend (772) twice at it, each cast with a plain hit forced and rage set to its maximum:
          *  1. at the attack power he is staged with: Rend's bleed (94009) is read over its six ticks (the first at the
-         *     application, then one every 3 s), the third tick of the cast forced to crit (the crit roll of a tick is the
-         *     seam's special crit: a plain tick is armed a no-crit outcome, so no tick rolls freely);
+         *     application, then one every 3 s), the fourth tick of the cast (at 9 s) forced to crit (the crit roll of a tick is
+         *     the seam's special crit: the cast itself asks no such roll, so the fourth roll armed is the fourth tick's, and a
+         *     plain tick is armed a no-crit outcome, so no tick rolls freely);
          *  2. after kAddedAttackPower more attack power is added as an item's attack power stat adds it, the bleed taken off
          *     the Camel first: the first tick, the one at the application.
          *
          * The client's text of the bleed reads "bleed for $o1 damage plus an additional ${0.25*6*(($MWB+$mwb)/2+$AP/14*$MWS)}
-         * over $d": a quarter of the weapon term on each of six ticks, $o1 the bleed's own 5 a tick. The bleed is not reduced
-         * by armor (its mechanic is bleed) and a warrior with no talents holds no done bonus, so a tick is 5 and a quarter of
-         * (the mean of his main hand's damage + his attack power x his main hand's base attack time over 14000), the fraction
-         * cut off; his weapon and attack power are read at the cast. A crit tick is twice it.
+         * over $d": a quarter of the weapon term on each of six ticks, $o1 the bleed's own base a tick. That base is scaled:
+         * 94009 holds scaling 753 (class 1, coefficient 0.094), so at level 85 it is int(0.094 x 1125.23) = 105 a tick, and the
+         * client's $o1 reads 525 at 85 (105 over the five periods of its 15 s; the sixth tick, at the application, comes from
+         * the apply tick, so six ticks deal 105 each). The bleed is not reduced by armor (its mechanic is bleed), and Battle
+         * Stance's passive (21156, +5% damage done) multiplies a bleed tick, so a tick is (105 + a quarter of (the mean of his
+         * main hand's damage + his attack power x his main hand's base attack time over 14000), the fraction cut off) x 1.05,
+         * the fraction cut off; his weapon and attack power are read at the cast, the base and the stance's percent as the
+         * engine gives them. A crit tick is twice it.
          *
          * `rend`: `ticks=<n>,crits=<n>,tick=<first plain tick>/<wanted>,crit=<the crit tick>/<twice the wanted>,second=
          * <first tick of the second cast>/<wanted>`. OK at six ticks, one crit, and each amount within 1% (or 2 points) of its
-         * wanted one. The master's Rend adds a fifth of the term a tick (BUG: the first tick falls short by a twentieth of
-         * it); the head's is the text's (OK). The crit works on both trees (Aura::IsCritFromAbilityAura rolls
+         * wanted one. The master's Rend adds a fifth of the term a tick in place of a quarter (BUG: the first tick falls short
+         * by a twentieth of the term); the head's is the text's (OK). The crit works on both trees (Aura::IsCritFromAbilityAura rolls
          * Unit::IsSpellCrit for every periodic damage tick, and the bleed's defense type is the melee one).
          */
         class WarriorRend : public WarriorStrikeScenario
@@ -129,6 +134,11 @@ namespace Harness
                         reads["term"] = int64(std::llround(term * 100.0));
                         reads["ap"] = AttackPowerOf(*p);
                         reads["mws"] = int64(p->GetAttackTime(BASE_ATTACK));
+                        // the bleed's scaled base at his level and Battle Stance's done percent, as the engine gives them
+                        SpellEntry const* bleed = sSpellStore.LookupEntry(kBleed);
+                        SpellEntry const* stance = sSpellStore.LookupEntry(kBattleStancePassive);
+                        reads["base"] = bleed ? int64(p->CalculateSpellDamage(camel, bleed, EFFECT_INDEX_0)) : 0;
+                        reads["stance"] = stance ? int64(stance->CalculateSimpleValue(EFFECT_INDEX_0)) : 0;
                         m_rec.Note("main hand " + U(uint32(p->GetWeaponDamageRange(BASE_ATTACK, MINDAMAGE))) + " to " +
                                    U(uint32(p->GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE))) + ", attack time " +
                                    U(p->GetAttackTime(BASE_ATTACK)) + " ms, attack power " + U(uint32(AttackPowerOf(*p))));
@@ -171,8 +181,9 @@ namespace Harness
                 std::vector<TickRead> const later = TickLogsOf(kSecondCast + 1, kBleed);
                 second.insert(second.end(), later.begin(), later.end());
 
-                double const wanted = Wanted(Kept(st, kFirstCast, "term"));
-                double const wantedSecond = Wanted(Kept(st, kSecondCast, "term"));
+                double const wanted = Wanted(Kept(st, kFirstCast, "term"), Kept(st, kFirstCast, "base"), Kept(st, kFirstCast, "stance"));
+                double const wantedSecond = Wanted(Kept(st, kSecondCast, "term"), Kept(st, kSecondCast, "base"),
+                                                   Kept(st, kSecondCast, "stance"));
                 uint32 crits = 0;
                 int64 plain = 0;
                 int64 crit = 0;
@@ -201,9 +212,10 @@ namespace Harness
                 bool const ok = first.size() == 6 && crits == 1 && plainOk && critOk && secondOk &&
                                 Kept(st, kSecondCast, "ap") > Kept(st, kFirstCast, "ap");
                 std::string const detail =
-                    "Rend's bleed (94009) ticks six times, the first at the application, each for its own 5 and a quarter of "
-                    "the weapon term as the client's text reads (the mean of his main hand's damage and his attack power over 14 "
-                    "of his main hand's base attack time), one tick forced to crit for twice that; the second cast, made at " +
+                    "Rend's bleed (94009) ticks six times, the first at the application, each for its own scaled base (105 at level "
+                    "85) and a quarter of the weapon term as the client's text reads (the mean of his main hand's damage and his "
+                    "attack power over 14 of his main hand's base attack time), times Battle Stance's 5%, one tick forced to crit "
+                    "for twice that; the second cast, made at " +
                     std::to_string(kAddedAttackPower) + " more attack power, ticks for the quarter of its own term";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
@@ -219,8 +231,8 @@ namespace Harness
             static constexpr uint32 kBeforeSecond = kFirstCast + kWaits;        // the last wait of the first cast's ticks
             static constexpr uint32 kSecondCast = kFirstCast + kWaits + 1;
             static constexpr uint32 kSteps = kSecondCast + 2;
-            /// The bleed's own amount a tick: the first effect's 5 (Spell.dbc, die 0).
-            static constexpr double kBleedBase = 5.0;
+            /// Battle Stance's passive (21156): +5% damage done, which a bleed tick takes.
+            static constexpr uint32 kBattleStancePassive = 21156;
 
             /// One periodic tick of his, as the log reader gives it.
             struct TickRead
@@ -239,9 +251,9 @@ namespace Harness
             }
 
             /// Rage to the most, a hit armed for the cast and, for `withCrit`, the crit rolls of the ticks after it: every
-            /// tick armed a no-crit outcome but the fourth roll, which is a crit (a roll the cast itself asks takes one before
-            /// the ticks, so the crit lands on the third or the fourth tick; the first cast judges that exactly one crit
-            /// fell). More outcomes than ticks are armed, so no tick rolls freely.
+            /// tick armed a no-crit outcome but the fourth roll, which is a crit (neither Rend nor its bleed asks a special
+            /// crit roll of its own, so the fourth roll is the fourth tick's, at 9 s; the first cast judges that exactly one
+            /// crit fell). More outcomes than ticks are armed, so no tick rolls freely.
             static void Arm(Player& p, bool withCrit)
             {
                 SetRage(p, 1000);
@@ -254,10 +266,12 @@ namespace Harness
                 }
             }
 
-            /// The bleed's tick the term gives: its own 5 and a quarter of `termHundredths` hundredths, the fraction cut off.
-            static double Wanted(int64 termHundredths)
+            /// The bleed's tick the term gives: its scaled base and a quarter of `termHundredths` hundredths (the fraction cut
+            /// off), times (100 + `stancePercent`) over 100, the fraction cut off.
+            static double Wanted(int64 termHundredths, int64 base, int64 stancePercent)
             {
-                return kBleedBase + std::floor(0.25 * double(termHundredths) / 100.0);
+                double const amount = double(base) + std::floor(0.25 * double(termHundredths) / 100.0);
+                return std::floor(amount * double(100 + stancePercent) / 100.0);
             }
 
             /// The ticks of `spell` he dealt in step k's windows, in order, with their crit flags.
