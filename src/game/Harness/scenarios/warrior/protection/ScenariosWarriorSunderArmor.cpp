@@ -136,6 +136,10 @@ namespace Harness
                 Creature* side = Get(st.targets[1]);
                 if (!atRead)
                 {
+                    if (IsCast(st.steps[k]))
+                    {
+                        reads["cost"] = CostWithMods(p, kSunderArmor);
+                    }
                     return;
                 }
                 if (k > 0)
@@ -181,11 +185,11 @@ namespace Harness
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(kSteps) + ")";
                 }
                 int64 const sunder = Kept(st, 1, "a");
-                uint32 const costFirst = st.seen[1].cost;
-                uint32 const costThird = st.seen[3].cost;
+                int64 const costFirst = Kept(st, 1, "cost");
+                int64 const costThird = Kept(st, 3, "cost");
                 int64 const strike = Kept(st, 4, "a");
                 int64 const thrown = Kept(st, 5, "a");
-                std::string const value = "sunder=" + std::to_string(sunder) + ",cost=" + U(costFirst) + "/" + U(costThird) +
+                std::string const value = "sunder=" + std::to_string(sunder) + ",cost=" + std::to_string(costFirst) + "/" + std::to_string(costThird) +
                                           ",glyphTarget=" + std::to_string(Kept(st, 2, "a")) + "/" + std::to_string(Kept(st, 2, "b")) +
                                           ",strike=" + std::to_string(strike) + ",throw=" + std::to_string(thrown);
                 bool const ok = sunder == 1 && costFirst == 150 && costThird == 75 && strike == 0 && thrown == 1;
@@ -197,6 +201,24 @@ namespace Harness
             }
 
         private:
+            /// The cost a cast of `spell` takes with the spell modifiers he holds: Spell::CalculatePowerCost gives the base
+            /// cost and applies the modifiers only when it is handed the live spell, so the modifier is applied here as the
+            /// cast applies it (SpellModMgr::ApplySpellMod, SPELLMOD_COST, in tenths of a rage).
+            static int64 CostWithMods(Player* p, uint32 spell)
+            {
+                SpellEntry const* info = sSpellStore.LookupEntry(spell);
+                if (!info)
+                {
+                    return -1;
+                }
+                int32 cost = int32(Spell::CalculatePowerCost(info, p));
+                if (SpellModMgr* mods = p->GetSpellMods())
+                {
+                    mods->ApplySpellMod(spell, SPELLMOD_COST, cost);
+                }
+                return cost < 0 ? 0 : cost;
+            }
+
             static constexpr uint32 kSunderArmor = 7386;
             static constexpr uint32 kSunder = 58567;
             static constexpr uint32 kGlyphOfSunderArmor = 58387;

@@ -162,7 +162,15 @@ namespace Harness
                         // the fourth Camel his friend: three enemies stand in the reach of the second cast
                         if (Creature* fourth = Get(st.targets[kCamels - 1]))
                         {
+                            // the first cast made it fight back, and Unit::IsFriendlyTo is false for a unit whose victim is
+                            // the warrior (and for the warrior's victim): its combat, victim and threat are cleared first
+                            bool const fought = fourth->getVictim() == p;
                             fourth->setFaction(p->getFaction());
+                            fourth->AttackStop();
+                            fourth->CombatStop(true);
+                            fourth->DeleteThreatList();
+                            m_rec.Note(std::string("the fourth Camel had him as its victim: ") + (fought ? "yes" : "no") + ", his victim is it: " +
+                                       (p->getVictim() == fourth ? "yes" : "no"));
                             m_rec.Note(std::string("the fourth Camel given his faction by call: ") + (p->IsFriendlyTo(fourth) ? "his friend" : "not his friend"));
                         }
                         ArmCast(*p, kCamels - 1);
