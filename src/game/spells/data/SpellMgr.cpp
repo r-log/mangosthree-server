@@ -804,7 +804,6 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
         return SPELL_NORMAL;
     }
 
-    SpellClassOptionsEntry const* classOpt = spellInfo->GetSpellClassOptions();
     SpellInterruptsEntry const* interrupts = spellInfo->GetSpellInterrupts();
 
     // the warlock's spells by id; every other spell of the family reaches the rules below
@@ -887,15 +886,6 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
                     return SPELL_WELL_FED;
                 }
             }
-            break;
-        }
-        case SPELLFAMILY_WARRIOR:
-        {
-            if (classOpt && classOpt->SpellClassMask & UI64LIT(0x00008000010000))
-            {
-                return SPELL_POSITIVE_SHOUT;
-            }
-
             break;
         }
         case SPELLFAMILY_HUNTER:
