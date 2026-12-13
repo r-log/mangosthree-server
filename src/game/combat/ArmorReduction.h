@@ -67,6 +67,47 @@ namespace Combat
     uint32 ArmorReducedDamage(uint32 damage, uint32 victimArmor, int32 targetResistanceMod,
                               bool isPlayer, uint32 attackerLevel, uint32 victimLevel,
                               float armorPenetrationPct);
+
+    /**
+     * @brief One aura-345 holder's amount as it counts against a victim: Colossus Smash's is halved against a player.
+     *
+     * The 4.3.4 client's text of Colossus Smash (86346) adds "Bypasses less armor on players", and patch 4.1.0 cut it to
+     * PLAYER_ARMOR_BYPASS_SHARE percent of the value there. Find Weakness (91021) has no such clause (patch 4.1.0 raised
+     * it to 35 / 70 percent with no cut), so its amount is kept whole against a player. The holders with the clause are
+     * 86346 and 108126, the other Colossus Smash spell of the data (see HalvesBypassAgainstPlayers).
+     *
+     * @param spellId The id of the spell that holds the aura.
+     * @param amount The aura's amount.
+     * @param victimIsPlayer pVictim->GetTypeId() == TYPEID_PLAYER.
+     * @return `amount`, or its half against a player when the holder is a Colossus Smash.
+     */
+    int32 ArmorBypassHolderAmount(uint32 spellId, int32 amount, bool victimIsPlayer);
+
+    /// Whether `spellId` is a holder whose text halves the bypass against a player: Colossus Smash 86346 and 108126.
+    bool HalvesBypassAgainstPlayers(uint32 spellId);
+
+    /// The percent of a Colossus Smash's bypass a player victim takes (patch 4.1.0: half of a player's armor, not all).
+    int32 const PLAYER_ARMOR_BYPASS_SHARE = 50;
+
+    /**
+     * @brief The share of a victim's armor the attacker's armor-ignoring auras (aura 345) take off, as a percent.
+     *
+     * Colossus Smash's aura holds 100: the warrior's attacks ignore all of the target's armor. The amounts are summed
+     * after ArmorBypassHolderAmount took each holder's player cut, and the sum is held to 100.
+     *
+     * @param summedPercent The sum of the attacker's aura-345 holder amounts on the victim.
+     * @return 0 to 100.
+     */
+    int32 ArmorBypassPercent(int32 summedPercent);
+
+    /**
+     * @brief The victim's armor after the attacker's armor-ignoring auras took their share.
+     *
+     * @param armor pVictim->GetArmor().
+     * @param percent ArmorBypassPercent's answer; below 0 reads as 0 and above 100 as 100.
+     * @return armor less `percent` percent of it, the part taken cut down to a whole number.
+     */
+    uint32 ArmorAfterBypass(uint32 armor, int32 percent);
 }
 
 #endif // MANGOSSERVER_COMBAT_ARMORREDUCTION_H
