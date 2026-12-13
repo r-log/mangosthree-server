@@ -125,6 +125,10 @@ namespace Harness
                 Creature* second = Get(st.targets[1]);
                 if (!atRead)
                 {
+                    if (IsCast(st.steps[k]))
+                    {
+                        reads["cost"] = CostWithMods(p, kThunderClap);
+                    }
                     return;
                 }
                 if (k == 0)
@@ -176,7 +180,7 @@ namespace Harness
                 for (uint32 cast = 1; cast <= 3; ++cast)
                 {
                     hits += (cast > 1 ? "/" : "") + U(uint32(AmountsIn(cast, kThunderClap).size()));
-                    costs += (cast > 1 ? "/" : "") + U(st.seen[cast].cost);
+                    costs += (cast > 1 ? "/" : "") + std::to_string(Kept(st, cast, "cost"));
                     holds += (cast > 1 ? "/" : "") + std::string("A") + std::to_string(Kept(st, cast, "a")) + "B" +
                              std::to_string(Kept(st, cast, "b"));
                 }
@@ -195,6 +199,24 @@ namespace Harness
             }
 
         private:
+            /// The cost a cast of `spell` takes with the spell modifiers he holds: Spell::CalculatePowerCost gives the base
+            /// cost and applies the modifiers only when it is handed the live spell, so the modifier is applied here as the
+            /// cast applies it (SpellModMgr::ApplySpellMod, SPELLMOD_COST, in tenths of a rage).
+            static int64 CostWithMods(Player* p, uint32 spell)
+            {
+                SpellEntry const* info = sSpellStore.LookupEntry(spell);
+                if (!info)
+                {
+                    return -1;
+                }
+                int32 cost = int32(Spell::CalculatePowerCost(info, p));
+                if (SpellModMgr* mods = p->GetSpellMods())
+                {
+                    mods->ApplySpellMod(spell, SPELLMOD_COST, cost);
+                }
+                return cost < 0 ? 0 : cost;
+            }
+
             static constexpr uint32 kThunderClap = 6343;
             static constexpr uint32 kGlyphOfThunderClap = 58098;
             static constexpr uint32 kGlyphOfResonatingPower = 58356;
