@@ -3348,7 +3348,7 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
     // Explicit Diminishing Groups
     SpellClassOptionsEntry const* classOptions = spellproto->GetSpellClassOptions();
 
-    // the mage's and the priest's spells by id; every other spell reaches the rules below
+    // the mage's, the priest's and the warrior's spells by id; every other spell reaches the rules below
     if (DiminishingGroup const group = Spells::DiminishingGroupOf(spellproto->ID))
     {
         return group;
@@ -3415,15 +3415,6 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
             }
             // Faerie Fire
             else if (spellproto->IsFitToFamilyMask(UI64LIT(0x00000000400)))
-            {
-                return DIMINISHING_LIMITONLY;
-            }
-            break;
-        }
-        case SPELLFAMILY_WARRIOR:
-        {
-            // Hamstring - limit duration to 10s in PvP
-            if (spellproto->IsFitToFamilyMask(UI64LIT(0x00000000002)))
             {
                 return DIMINISHING_LIMITONLY;
             }

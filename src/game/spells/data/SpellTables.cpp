@@ -2012,11 +2012,15 @@ namespace
     /// The spells the old tests of the mage's and the priest's cases of GetDiminishingReturnsGroupForSpell gave the
     /// disorient group: the icon 1548 of Dragon's Breath and of its glyph's passive, and the icon 27 of Shackle Undead
     /// and of its glyph's passive.
+    /// Hamstring (1715) and Improved Hamstring (24428) are the limit-only group, the duration limit of a hit on a player
+    /// (the default 8 s): the rows the warrior's case of that function answered by the family's mask 0x2.
     // generated from the 4.3.4 client data (dragonsbreath)
     // generated from the 4.3.4 client data (shackle)
     constexpr DiminishingRow DIMINISHING_GROUPS[] =
     {
+        { 1715, DIMINISHING_LIMITONLY },        // Hamstring [class]
         { 9484, DIMINISHING_DISORIENT },        // Shackle Undead [class]
+        { 24428, DIMINISHING_LIMITONLY },       // Hamstring [other]
         { 31661, DIMINISHING_DISORIENT },       // Dragon's Breath [class]
         { 35250, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
         { 37289, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
