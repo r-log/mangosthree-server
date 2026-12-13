@@ -78,7 +78,7 @@ namespace Harness
          * S1855 `warrior-defensive-kit`: a level 85 human warrior in Defensive Stance, taught Shield Wall (871), Spell
          * Reflection (23920), Heroic Strike (78) and Recklessness (1719), with a Camel three yards ahead. What works the same on
          * both trees, read as the engine gives it (the stage gives him the one-hander and shield first, which Shield Wall and Spell
-         * Reflection need, and sets his rage to the cost of Spell Reflection before each of its casts):
+         * Reflection need, and sets his rage to the cost of Spell Reflection and 300 tenths over before each of its casts, against the out-of-combat decay):
          *  - Shield Wall cast (cooldown taken off by call): its damage taken amount (effect 0), its duration and its cooldown
          *    left; then Glyph of Shield Wall (63329) put on him by call, the aura and the exclusion off him, and cast again:
          *    the amount and the cooldown with the glyph (the client's text: an additional 20 percent, 2 minutes more);
@@ -255,8 +255,11 @@ namespace Harness
                     // Spell Reflection costs rage and the stage sets it to 0: give him what the engine says the cast costs
                     SpellEntry const* info = sSpellStore.LookupEntry(spell);
                     uint32 const cost = info ? Spell::CalculatePowerCost(info, &p) : 1000;
-                    SetRage(p, cost);
-                    m_rec.Note("his rage set to the cast's cost of " + U(cost) + " tenths");
+                    // Rage decays out of combat between the set and the cast (the box trace read 150 set, 133 and 145 at the cast, so
+                    // the cast was refused for no power): a margin of 300 tenths above the cost, the cast spends only the cost
+                    uint32 const given = cost + 300;
+                    SetRage(p, given);
+                    m_rec.Note("his rage set to the cast's cost of " + U(cost) + " tenths and 300 above it, " + U(given) + ", for the decay");
                 }
                 reads["cast"] = int64(CastAsHandler(&p, spell, &p, uint8(k + 1)));
                 reads["held"] = Holds(&p, spell);
