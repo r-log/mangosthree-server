@@ -28,12 +28,14 @@
 
 #include "StagedWarriorScenario.h"
 #include "wire/MonsterMoveCodec.h"
+#include "Group.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -410,6 +412,79 @@ namespace Harness
             {
                 return std::to_string(std::lround(value * 1000.0));
             }
+        };
+
+        /**
+         * What the warrior scenarios with friends in his party share (the shouts, Rallying Cry): friends are level `level`
+         * priests spawned `side` yards to his side with that level's stats, linked to one in-memory Group with him by
+         * Player::SetGroup (no group row and no member row: the harness never writes to the character database), and
+         * taken out of it again by GroupBreak before the run ends.
+         */
+        class WarriorPartyScenario : public WarriorProofScenario
+        {
+        public:
+            WarriorPartyScenario(char const* name, int order, char const* ownCategory)
+                : WarriorProofScenario(name, order, ownCategory) {}
+
+        protected:
+            /// A friend of `level` spawned `side` yards to his side and put in his group (made on the first call); NULL when
+            /// the spawn failed.
+            Player* JoinParty(Player& p, float side, uint32 level)
+            {
+                if (!m_party || p.GetGroup() != m_party.get())
+                {
+                    m_party.reset(new Group());
+                    p.SetGroup(m_party.get(), 0);
+                }
+                float const y = P0.y + side;
+                Player* mate = SpawnPlayer(P0.x, y, Ground(P0.x, y, P0.z), PlayerFacing(), CLASS_PRIEST);
+                if (!mate)
+                {
+                    return NULL;
+                }
+                mate->SetLevel(level);
+                mate->InitStatsForLevel(true);
+                mate->SetGroup(m_party.get(), 0);
+                return mate;
+            }
+
+            /// How many members are linked to his group; 0 for none.
+            static uint32 PartyMembers(Player& p)
+            {
+                uint32 members = 0;
+                if (Group* group = p.GetGroup())
+                {
+                    for (GroupReference* itr = group->GetFirstMember(); itr != NULL; itr = itr->next())
+                    {
+                        members += itr->getSource() ? 1 : 0;
+                    }
+                }
+                return members;
+            }
+
+            /// He and each of `mates` leave the group, which is deleted.
+            void GroupBreak(Player* p, std::vector<Player*> const& mates)
+            {
+                if (!m_party)
+                {
+                    return;
+                }
+                if (p && p->GetGroup() == m_party.get())
+                {
+                    p->SetGroup(NULL);
+                }
+                for (size_t i = 0; i < mates.size(); ++i)
+                {
+                    if (mates[i] && mates[i]->GetGroup() == m_party.get())
+                    {
+                        mates[i]->SetGroup(NULL);
+                    }
+                }
+                m_party.reset();
+                m_rec.Note("he and his friends left the group");
+            }
+
+            std::unique_ptr<Group> m_party;     ///< the group he and his friends are linked to; never stored
         };
     }
 }
