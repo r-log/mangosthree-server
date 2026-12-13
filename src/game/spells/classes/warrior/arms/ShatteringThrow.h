@@ -35,9 +35,10 @@
  * The 4.3.4 client's text of Shattering Throw (64382) reads "Throws your weapon at the enemy causing damage, reducing
  * the armor on the target ... or removing any invulnerabilities". No effect of 64382 names the second half; 64380
  * does (one script effect, aimed at the enemy, unaffected by invulnerability). ShatteringThrow.cpp registers two rows:
- * the after-cast row of 64382, which casts 64380 at the cast's target, triggered, and the dummy-effect row of 64380's
- * script effect, which takes the target's auras of the shield mechanic (29: Divine Shield 642, Ice Block 45438, Hand
- * of Protection 1022) off.
+ * the after-cast row of 64382, which takes the target's auras of the shield mechanic (29: Divine Shield 642, Ice Block
+ * 45438, Hand of Protection 1022) off and casts 64380 at it, triggered, and the dummy-effect row of 64380's script
+ * effect, which takes the same auras off. 64380 has the client data's speed 50, so its hit is delayed and the engine's
+ * immunity recheck refuses it on a shielded target; the after-cast row therefore does the removal itself.
  */
 
 namespace Warrior

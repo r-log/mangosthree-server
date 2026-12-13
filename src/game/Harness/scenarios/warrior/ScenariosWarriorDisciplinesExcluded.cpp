@@ -64,7 +64,8 @@ namespace Harness
          * and Shield Wall, with a Camel three yards ahead. The client data gives each of the three the exclusion of
          * Disciplines Excluded (98836, 12 s): none of them can be cast while it stands. Each cast has its spell's cooldown taken
          * off by call first, and each step is 2.5 s from the one before, so the refusal read is the exclusion's alone.
-         * Steps:
+         * Shield Wall needs a
+         * shield, so the stage gives him the one-hander and shield first (INVALID when they did not equip). Steps:
          *  - Recklessness, then Retaliation and Shield Wall (the two refused); his three auras and the exclusion taken off by call;
          *  - Retaliation, then Recklessness and Shield Wall (refused); the same taken off;
          *  - Shield Wall, then Recklessness and Retaliation (refused); then the exclusion's duration, read first, is cut to one
@@ -88,6 +89,8 @@ namespace Harness
 
             void AfterStage(Player& p) override
             {
+                m_shield = GiveOneHandAndShield(p);
+                m_rec.Note(std::string("his one-hander and shield: ") + (m_shield ? "equipped" : "not equipped"));
                 EnterStance(p, kBattleStance);
                 SetRage(p, 0);
             }
@@ -154,6 +157,10 @@ namespace Harness
                 {
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(kSteps) + ")";
                 }
+                if (!m_shield)
+                {
+                    return "INVALID(his one-hander and shield did not equip, and Shield Wall needs a shield)";
+                }
                 std::string const r = Word(st, kR1) + "/" + Word(st, kR2) + "/" + Word(st, kR3);
                 std::string const t = Word(st, kT1) + "/" + Word(st, kT2) + "/" + Word(st, kT3);
                 std::string const s = Word(st, kS1) + "/" + Word(st, kS2) + "/" + Word(st, kS3);
@@ -172,6 +179,8 @@ namespace Harness
             }
 
         private:
+            bool m_shield = false;
+
             /// The steps, in order.
             enum : uint32
             {
