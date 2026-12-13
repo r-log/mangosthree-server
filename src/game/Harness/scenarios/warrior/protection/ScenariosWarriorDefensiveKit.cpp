@@ -77,7 +77,8 @@ namespace Harness
         /**
          * S1855 `warrior-defensive-kit`: a level 85 human warrior in Defensive Stance, taught Shield Wall (871), Spell
          * Reflection (23920), Heroic Strike (78) and Recklessness (1719), with a Camel three yards ahead. What works the same on
-         * both trees, read as the engine gives it:
+         * both trees, read as the engine gives it (the stage gives him the one-hander and shield first, which Shield Wall and Spell
+         * Reflection need, and sets his rage to the cost of Spell Reflection before each of its casts):
          *  - Shield Wall cast (cooldown taken off by call): its damage taken amount (effect 0), its duration and its cooldown
          *    left; then Glyph of Shield Wall (63329) put on him by call, the aura and the exclusion off him, and cast again:
          *    the amount and the cooldown with the glyph (the client's text: an additional 20 percent, 2 minutes more);
@@ -105,6 +106,8 @@ namespace Harness
 
             void AfterStage(Player& p) override
             {
+                m_shield = GiveOneHandAndShield(p);
+                m_rec.Note(std::string("his one-hander and shield: ") + (m_shield ? "equipped" : "not equipped"));
                 EnterStance(p, kDefensiveStance);
                 SetRage(p, 0);
             }
@@ -195,7 +198,7 @@ namespace Harness
                 {
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(kSteps) + ")";
                 }
-                bool const staged = Kept(st, kWall, "held") == 1 && Kept(st, kWallGlyph, "held") == 1 && Kept(st, kReflect, "held") == 1 &&
+                bool const staged = m_shield && Kept(st, kWall, "held") == 1 && Kept(st, kWallGlyph, "held") == 1 && Kept(st, kReflect, "held") == 1 &&
                                     Kept(st, kReflectGlyph, "held") == 1 && Kept(st, kInnerRage, "held") == 1 && Kept(st, kReckless, "held") == 1;
                 std::string const value = "wall=" + std::to_string(Kept(st, kWall, "amount")) + "/" + std::to_string(Kept(st, kWallGlyph, "amount")) +
                                           ",wallCd=" + std::to_string(Kept(st, kWall, "cd")) + "/" + std::to_string(Kept(st, kWallGlyph, "cd")) +
@@ -238,6 +241,8 @@ namespace Harness
             static constexpr uint32 kShortMs = 500;
             static constexpr uint32 kStepMs = 2500;
 
+            bool m_shield = false;
+
             /// His cast of `spell` at himself, its cooldown taken off first, and the cooldown it left read in seconds: a second
             /// either way is the wall clock's (the store keeps whole seconds), so it is kept as the nearest of the two round
             /// cooldowns the client gives (300 and 420 for Shield Wall, 25 and 20 for Spell Reflection) when it is within one of
@@ -245,6 +250,14 @@ namespace Harness
             void CastKept(Player& p, uint32 spell, uint32 k, std::map<std::string, int64>& reads)
             {
                 p.RemoveSpellCooldown(spell, true);
+                if (spell == kSpellReflection)
+                {
+                    // Spell Reflection costs rage and the stage sets it to 0: give him what the engine says the cast costs
+                    SpellEntry const* info = sSpellStore.LookupEntry(spell);
+                    uint32 const cost = info ? Spell::CalculatePowerCost(info, &p) : 1000;
+                    SetRage(p, cost);
+                    m_rec.Note("his rage set to the cast's cost of " + U(cost) + " tenths");
+                }
                 reads["cast"] = int64(CastAsHandler(&p, spell, &p, uint8(k + 1)));
                 reads["held"] = Holds(&p, spell);
                 int64 const left = int64(p.GetSpellCooldownDelay(spell));
