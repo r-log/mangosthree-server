@@ -27,7 +27,9 @@
 #define MANGOS_HARNESS_SCENARIOS_WARRIOR_WARRIORSCENARIOHELPERS_H
 
 #include "StagedWarriorScenario.h"
+#include "wire/MonsterMoveCodec.h"
 
+#include <cmath>
 #include <cstdint>
 #include <map>
 #include <string>
@@ -130,6 +132,22 @@ namespace Harness
                 return ran;
             }
 
+            /// The area under (x, y, z), read off the map's terrain, added to the areas his own movement explores
+            /// (QuestPlan::exploredAreas): his charge, intercept, intervene or leap moves him there, the move explores it
+            /// (Player::CheckAreaExploreAndOutdoor: box run w1m-all-run1, EXPLORE_AREA criteria 903 fired), and noPersistence
+            /// judges each such criteria the run fires against those areas. Called before each move, with its landing point.
+            void PlanExploration(St& st, float x, float y, float z)
+            {
+                Load(x, y);
+                Map* map = GetMap();
+                uint32 const area = map ? map->GetTerrain()->GetAreaId(x, y, z) : 0;
+                if (area)
+                {
+                    st.plan.exploredAreas.insert(area);
+                }
+                m_rec.Note("the area under his landing point: " + U(area) + ", explored by his movement");
+            }
+
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
@@ -169,6 +187,150 @@ namespace Harness
                     return "refused:" + RefusalName(refused);
                 }
                 return k < st.seen.size() && st.seen[k].logRead ? "hit" : "none";
+            }
+        };
+
+        /// A spline as an SMSG_MONSTER_MOVE tells it to the clients, read with the wire codec.
+        struct MoveRead
+        {
+            bool read = false;          ///< a move of the unit that the codec decodes with a duration was read whole
+            uint32 durationMs = 0;      ///< its MoveTime
+            float leg = 0.0f;           ///< the 3D length of its path: start, the unpacked middle points of a linear path, last point
+            float ground = 0.0f;        ///< the same on the ground plane
+            float speed = 0.0f;         ///< `leg` over the duration, in yards a second (the path over MoveTime)
+            float groundSpeed = 0.0f;   ///< `ground` over the duration, in yards a second
+            bool trajectory = false;    ///< the move carries a parabola
+            float rise = 0.0f;          ///< a parabola's bow over its chord: its vertical acceleration times the
+                                        ///< squared duration over 8, in yards; 0 with no parabola
+            float dz = 0.0f;            ///< the last point's height over the start's, in yards
+        };
+
+        /**
+         * What the warrior movement scenarios share (Charge, Intercept, Intervene, Heroic Leap): the first
+         * SMSG_MONSTER_MOVE of a unit in a step's windows read with the wire codec (MoveIn), and the rounding of what a
+         * line prints. The speed of a charge or a leap is read from the spline's packet, never from where he stands: a
+         * staged player sends no movement of his own, but the server does move him along his own spline (Unit::Update
+         * relocates him every 400 ms and on arrival), so where he stands after a leg is where that leg ended and a
+         * scenario that casts a second time from him must account for it.
+         */
+        class WarriorMoveScenario : public WarriorProofScenario
+        {
+        public:
+            WarriorMoveScenario(char const* name, int order, char const* ownCategory)
+                : WarriorProofScenario(name, order, ownCategory) {}
+
+        protected:
+            /// The first SMSG_MONSTER_MOVE of `mover` in step k's windows that the codec decodes with a duration; `read`
+            /// false when none.
+            MoveRead MoveIn(uint32 k, ObjectGuid mover) const
+            {
+                std::vector<std::string> const windows = StepWindows(k);
+                for (size_t w = 0; w < windows.size(); ++w)
+                {
+                    std::vector<Recorder::Seen const*> moves = m_rec.SeenIn(windows[w], SMSG_MONSTER_MOVE);
+                    for (size_t i = 0; i < moves.size(); ++i)
+                    {
+                        MoveRead move;
+                        if (ReadMoveBody(moves[i]->payload, mover, move))
+                        {
+                            return move;
+                        }
+                    }
+                }
+                return MoveRead();
+            }
+
+            /// Reads an SMSG_MONSTER_MOVE body with the wire codec: its mover, duration, the leg from its start to its
+            /// last point (a linear path's destination, an uncompressed path's last point) and, when it carries one, its
+            /// parabola. A linear path's packed middle points are unpacked (offsets from the midpoint of the start and the
+            /// destination, a quarter yard a step, 11/11/10 bits), so `leg` is the routed polyline and `speed` its length
+            /// over MoveTime. False when the body does not decode, names another unit, or holds a duration of 0 (a stop).
+            static bool ReadMoveBody(std::vector<uint8> const& payload, ObjectGuid mover, MoveRead& out)
+            {
+                if (payload.empty())
+                {
+                    return false;
+                }
+                ByteBuffer body;
+                body.append(&payload[0], payload.size());
+                Wire::MonsterMove move;
+                if (!Wire::DecodeMonsterMove(body, SMSG_MONSTER_MOVE, move).ok() || !move.duration ||
+                    move.mover != mover.GetRawValue())
+                {
+                    return false;
+                }
+                bool const linear = move.path == Wire::SplinePath::Linear;
+                std::vector<Wire::Vec3> route;
+                route.push_back(move.start);
+                if (linear)
+                {
+                    float const mx = (move.start.x + move.destination.x) / 2.0f;
+                    float const my = (move.start.y + move.destination.y) / 2.0f;
+                    float const mz = (move.start.z + move.destination.z) / 2.0f;
+                    for (size_t i = 0; i < move.packedOffsets.size(); ++i)
+                    {
+                        uint32 const packed = move.packedOffsets[i];
+                        // Sign-extend each field (ByteBuffer::appendPackXYZ keeps the low 11, 11 and 10 bits).
+                        int32 const ox = int32(packed & 0x7FF) - ((packed & 0x400) ? 0x800 : 0);
+                        int32 const oy = int32((packed >> 11) & 0x7FF) - (((packed >> 11) & 0x400) ? 0x800 : 0);
+                        int32 const oz = int32((packed >> 22) & 0x3FF) - (((packed >> 22) & 0x200) ? 0x400 : 0);
+                        Wire::Vec3 point;
+                        point.x = mx - float(ox) * 0.25f;
+                        point.y = my - float(oy) * 0.25f;
+                        point.z = mz - float(oz) * 0.25f;
+                        route.push_back(point);
+                    }
+                    route.push_back(move.destination);
+                }
+                else
+                {
+                    route.insert(route.end(), move.points.begin(), move.points.end());
+                }
+                float length = 0.0f;
+                float onGround = 0.0f;
+                for (size_t i = 1; i < route.size(); ++i)
+                {
+                    float const dx = route[i].x - route[i - 1].x;
+                    float const dy = route[i].y - route[i - 1].y;
+                    float const dz = route[i].z - route[i - 1].z;
+                    length += std::sqrt(dx * dx + dy * dy + dz * dz);
+                    onGround += std::sqrt(dx * dx + dy * dy);
+                }
+                float const seconds = float(move.duration) / 1000.0f;
+                out.read = true;
+                out.durationMs = move.duration;
+                out.leg = length;
+                out.dz = route.back().z - move.start.z;
+                out.ground = onGround;
+                out.speed = out.leg / seconds;
+                out.groundSpeed = out.ground / seconds;
+                out.trajectory = (move.flags & Wire::kSplineFlagTrajectory) != 0;
+                out.rise = out.trajectory ? move.verticalAcceleration * seconds * seconds / 8.0f : 0.0f;
+                return true;
+            }
+
+            /// `value` rounded to a whole number as a trace prints it; `-` for a spline that was not read.
+            static std::string WholeText(bool read, float value)
+            {
+                return read ? std::to_string(std::lround(value)) : std::string("-");
+            }
+
+            /// `value` with one decimal; `-` for a spline that was not read.
+            static std::string TenthsText(bool read, float value)
+            {
+                if (!read)
+                {
+                    return "-";
+                }
+                char text[32];
+                snprintf(text, sizeof(text), "%.1f", value);
+                return text;
+            }
+
+            /// Whether `value` is within `slack` of `want`.
+            static bool Within(float value, float want, float slack)
+            {
+                return std::fabs(value - want) <= slack;
             }
         };
     }

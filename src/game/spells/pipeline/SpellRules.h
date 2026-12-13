@@ -76,6 +76,12 @@ namespace Spells
     /// The global cooldown in ms from `modified`, the spell's start recovery time after its modifiers: when
     /// `hasteApplies`, `modified * castHaste` truncated and held to 1000..1500; otherwise `modified` as it is.
     int32 GlobalCooldown(int32 modified, bool hasteApplies, float castHaste);
+
+    /// Whether a caster's entering combat interrupts his current spell: the spell may not be used in combat
+    /// (`nonCombatSpell`) and it still waits for its cast time. A spell that is running its own cast
+    /// (`executingNow`: its checks passed, its cast packet is out and its effects are being handled) is not
+    /// interrupted by the combat its own effects cause, such as a Charge that begins the attack.
+    bool CombatEntryInterrupts(bool nonCombatSpell, bool executingNow);
 }
 
 #endif

@@ -2852,3 +2852,36 @@ TEST(SpellTables_TheShamansStackingPairsReachTheStackingRuleAndTheShieldsStayOne
     CHECK(sSpellStore.LookupEntry(2645) == NULL);
     CHECK(sSpellClassOptionsStore.LookupEntry(kOptionsShaman) == NULL);
 }
+
+TEST(SpellTables_ChargeInterceptAndIntervenePullAtTwentyEightYardsASecondAndNoOtherSpellDoes)
+{
+    // The retail splines of 83 Charges run 22.9 to 28.1 yards a second, the median 27.7 on the path length: 28.
+    CHECK_EQ(Spells::ChargeSpeed(100), 28.0f);      // Charge
+    CHECK_EQ(Spells::ChargeSpeed(20252), 28.0f);    // Intercept
+    CHECK_EQ(Spells::ChargeSpeed(3411), 28.0f);     // Intervene
+
+    // Intercept's stun, Charge's own two casts, Feral Charge, the Heroic Leap pair and no spell: none, so the charge
+    // effect keeps its 24.
+    for (uint32 spellId : { 20253u, 7922u, 109128u, 16979u, 49376u, 6544u, 52174u, 0u })
+    {
+        CHECK_EQ(Spells::ChargeSpeed(spellId), 0.0f);
+    }
+}
+
+TEST(SpellTables_HeroicLeapFliesFiftyYardsASecondOnItsOwnHeightsAndLeapOfFaithOnTheNaturalArc)
+{
+    CHECK_EQ(Spells::JumpSpeed(6544), 50.0f);
+    CHECK(!Spells::JumpFliesNaturalArc(6544));
+    CHECK(Spells::JumpFliesFloorBow(6544));
+    CHECK_EQ(Spells::JumpSpeed(92832), 50.0f);
+    CHECK(Spells::JumpFliesNaturalArc(92832));
+    CHECK(!Spells::JumpFliesFloorBow(92832));
+
+    // A spell the table does not hold has no speed and no natural arc.
+    for (uint32 spellId : { 52174u, 100u, 0u })
+    {
+        CHECK_EQ(Spells::JumpSpeed(spellId), 0.0f);
+        CHECK(!Spells::JumpFliesNaturalArc(spellId));
+        CHECK(!Spells::JumpFliesFloorBow(spellId));
+    }
+}

@@ -29,6 +29,7 @@
 #include "MotionMaster.h"
 #include "DBCStores.h"
 #include "DBCStructure.h"
+#include "spells/data/SpellTables.h"
 #include "Log.h"
 #include "movement/typedefs.h"
 #include "movement/JumpArc.h"
@@ -377,23 +378,33 @@ namespace Harness
          * WHAT THIS SCENARIO DRIVES. Not the spell -- a jump spell needs a destination in the
          * cast's targets and a caster the client is steering, neither of which a headless
          * creature has. It drives the two lines Spell::EffectJump ENDS with, with the same
-         * inputs read out of the same DBC rows: spell 6544's own Spell.dbc Speed (35.0) and its
-         * SpellEffect.dbc effect 1 (EffectMiscValue 25, EffectMiscValueB 100 -- the 2.5 yd floor
-         * and 10 yd ceiling, in tenths of a yard). If those rows ever stop saying that, the
-         * verdicts say INVALID and name what they found instead, rather than passing on a
+         * inputs read out of the same rows: the speed the spell flies (Spells::JumpSpeed, 50.0;
+         * Spell.dbc's own is 35.0) and its SpellEffect.dbc effect 1 (EffectMiscValue 25,
+         * EffectMiscValueB 100 -- the 2.5 yd floor and 10 yd ceiling, in tenths of a yard). If
+         * those rows ever stop saying that, the verdicts say INVALID and name what they found instead, rather than passing on a
          * fixture that no longer matches the spell.
          *
-         * THE THREE LEGS, each measured as the greatest rise above ITS OWN launch point:
-         *   A  40 yd on the level        -- the floor is passed, so the apex scales with the
-         *                                   leap at last: 3.15 yd where 2.5 was sent before.
+         * THE FOUR LEGS, each measured as the greatest rise above ITS OWN launch point:
+         *   A  40 yd on the level        -- 0.80 s at 50 yd/s, so the flight asks for less than
+         *                                   the floor: 2.50 yd, as the old constant also gave.
          *   B  33.43 yd, 1.20 yd down    -- the capture's own flat leap: 2.50 yd where the old
          *                                   constant delivered 1.936.
          *   C  22.85 yd, 12.30 yd down   -- the capture's own downhill leap: 2.50 yd where the
          *                                   old constant delivered NOTHING. This is the leg the
          *                                   fix exists for, and the one that cannot be bought
          *                                   with a bigger constant alone.
+         *   D  60 yd on the level        -- 1.20 s at 50 yd/s: the floor is passed, so the apex
+         *                                   scales with the leap at last: 3.47 yd where 2.5 was
+         *                                   sent before. Leg A sits on the floor now, so this is
+         *                                   the leg that tells the old constant apart on the level.
          *
-         * Restore the 2.5 f and all three go BUG with the numbers above printed against them.
+         * Restore the 2.5 f and legs B, C and D go BUG with the numbers above printed against them.
+         *
+         * SINCE THE RETAIL SNIFF: Spell::EffectJump no longer flies Heroic Leap on the clearance rule these four legs drive
+         * (Spells::JumpFliesFloorBow: the retail 4.3.4 sniff shows a constant 2.5 yd bow about the chord on 19 of 19 leaps, and
+         * no rise on a steep descent). This scenario drives the clearance rule's own arithmetic (JumpArc::AmplitudeForLeg and
+         * MoveJump's rendering of it), which a jump spell without a table row still takes; it is no longer a reading of
+         * spell 6544's own cast, which scenario 1818 `warrior-heroic-leap` judges.
          */
         class HeroicLeapArc : public Scenario
         {
@@ -429,12 +440,14 @@ namespace Harness
                 struct St
                 {
                     bool   dbcRan = false;
-                    float  speed = 0.0f;
+                    float  speed = 0.0f;       ///< what the spell flies: the spell tables' speed, else Spell.dbc's
+                    float  dbcSpeed = 0.0f;    ///< Spell.dbc's own
                     int32  misc0 = 0;
                     int32  misc1 = 0;
                     Leg    level;      ///< A: 40 yd, flat
                     Leg    flat;       ///< B: the capture's 33.43 yd leap, 1.20 down
                     Leg    down;       ///< C: the capture's 22.85 yd leap, 12.30 down
+                    Leg    longer;     ///< D: 60 yd, flat
                 };
 
                 Creature* a = Spawn(WOLF, P0.x, P0.y, Ground(P0.x, P0.y, P0.z), 0.0f);
@@ -455,11 +468,14 @@ namespace Harness
                     SpellEntry const* info = sSpellStore.LookupEntry(LEAP);
                     SpellEffectEntry const* effect = GetSpellEffectEntry(LEAP, EFFECT_INDEX_1);
                     st->dbcRan = true;
-                    st->speed = info ? (info->Speed ? info->Speed : 27.0f) : 0.0f;
+                    st->dbcSpeed = info ? (info->Speed ? info->Speed : 27.0f) : 0.0f;
+                    // Spell::EffectJump's own pick: the spell tables' speed for a jump they name, else Spell.dbc's.
+                    const float tableSpeed = Spells::JumpSpeed(LEAP);
+                    st->speed = tableSpeed > 0.0f ? tableSpeed : st->dbcSpeed;
                     st->misc0 = effect ? effect->EffectMiscValue_0 : -1;
                     st->misc1 = effect ? effect->EffectMiscValue_1 : -1;
-                    Log("spell %u: Spell.dbc Speed %.2f, SpellEffect.dbc effect 1 = %d (Effect), MiscValue %d, MiscValueB %d -> floor %.2f yd, ceiling %.2f yd",
-                        LEAP, st->speed, effect ? int32(effect->Effect) : -1, st->misc0, st->misc1,
+                    Log("spell %u: Spell.dbc Speed %.2f, flies %.2f, SpellEffect.dbc effect 1 = %d (Effect), MiscValue %d, MiscValueB %d -> floor %.2f yd, ceiling %.2f yd",
+                        LEAP, st->dbcSpeed, st->speed, effect ? int32(effect->Effect) : -1, st->misc0, st->misc1,
                         st->misc0 > 0 ? st->misc0 * 0.1f : 0.5f, st->misc1 > 0 ? st->misc1 * 0.1f : 1000.0f);
                 });
 
@@ -469,33 +485,40 @@ namespace Harness
                 Watch(2400, 3700, g, st, &St::flat);
                 Launch(4200, g, st, &St::down, 22.85f, -12.30f, "C, the capture's downhill 22.85 yd leap");
                 Watch(4200, 5400, g, st, &St::down);
+                Launch(5800, g, st, &St::longer, 60.00f, 0.00f, "D, 60 yd on the level");
+                Watch(5800, 7300, g, st, &St::longer);
 
-                At(5800, [this, st]()
+                At(7600, [this, st]()
                 {
                     if (!st->dbcRan || st->speed <= 0.0f || st->misc0 < 0 || st->misc1 < 0)
                     {
                         Verdict(Invalid("spell 6544's Spell.dbc / SpellEffect.dbc rows did not read"));
                         return;
                     }
-                    if (st->misc0 != 25 || st->misc1 != 100 || std::fabs(st->speed - 35.0f) > 0.01f)
+                    if (st->misc0 != 25 || st->misc1 != 100 || std::fabs(st->dbcSpeed - 35.0f) > 0.01f)
                     {
                         char why[288];
                         snprintf(why, sizeof(why), "spell %u reads Speed %.2f, MiscValue %d, MiscValueB %d here; 4.3.4's rows are 35.00, 25 and 100, so the fixture is not the spell it claims",
-                                 LEAP, st->speed, st->misc0, st->misc1);
+                                 LEAP, st->dbcSpeed, st->misc0, st->misc1);
                         Verdict(Invalid(why));
                         return;
                     }
-                    char level[352], flat[352], down[384];
-                    // Legs A and B run long enough (1 143 ms and 956 ms) that a 400 ms
-                    // relocation lands within 80 ms of their apex; leg C, at 742 ms, peaks
-                    // 216 ms in and is never relocated there, so its apex rests on the shape
-                    // check and its own verdict reads the RISE.
+                    char level[352], flat[352], down[384], longer[352];
+                    // Every leg is sampled from the spline's own interpolated position at the
+                    // runner's 100 ms cadence, not from the 400 ms relocations, so a sample
+                    // lands within 50 ms of each apex (A 400 ms, B 302 ms and D 600 ms in) and
+                    // each of A, B and D reads its apex. Leg C, at 519 ms, peaks 151 ms in; its
+                    // 100 and 200 ms samples (2.21 and 2.24 yd) miss the 2.50 by more than the
+                    // apex's tolerance, so its apex rests on the shape check and its own verdict
+                    // reads the RISE.
                     Read(st->level, "A", true, level, sizeof(level));
                     Read(st->flat, "B", true, flat, sizeof(flat));
                     Read(st->down, "C", false, down, sizeof(down));
+                    Read(st->longer, "D", true, longer, sizeof(longer));
                     Verdict(std::string("levelLeapScalesWithItsLength=") + level +
                             " | flatLeapReachesTheDerivedApex=" + flat +
-                            " | downhillLeapRisesBeforeItFalls=" + down);
+                            " | downhillLeapRisesBeforeItFalls=" + down +
+                            " | longLeapScalesWithItsLength=" + longer);
                 });
             }
 
@@ -505,7 +528,8 @@ namespace Harness
                 std::string w = std::string("INVALID(") + why + ")";
                 return "levelLeapScalesWithItsLength=" + w +
                        " | flatLeapReachesTheDerivedApex=" + w +
-                       " | downhillLeapRisesBeforeItFalls=" + w;
+                       " | downhillLeapRisesBeforeItFalls=" + w +
+                       " | longLeapScalesWithItsLength=" + w;
             }
 
             /// Spell::EffectJump's last five lines, with a destination built from where the wolf
@@ -550,9 +574,12 @@ namespace Harness
             /// ITS OWN FRACTION OF THE LEG rather than against a clock.
             ///
             /// The server relocates a spline-moved unit once per POSITION_UPDATE_DELAY (400 ms,
-            /// Unit.cpp:6974), so a 742 ms leap is only ever seen in three places and its apex --
-            /// 216 ms in -- falls between two of them. Reading how high it got at a fixed moment
-            /// would therefore measure the relocation cadence and not the arc. How far ALONG the
+            /// Unit.cpp:6974), so Where() sees a leap of under a second in only a place or two and
+            /// its apex falls between them. So while the spline runs the sample reads the spline's
+            /// own interpolated position (ComputePosition, as ScenariosSmooth does), which is
+            /// exact at every 100 ms; once it has ended the unit stands where it landed and
+            /// Where() is that. Reading how high it got at a fixed moment through the relocation
+            /// cadence would measure the cadence and not the arc. How far ALONG the
             /// leg it is, though, is exact at every sample, and the arc's height is a function of
             /// that alone (Movement::JumpArc::RiseAtFraction), so every sample is compared
             /// against the height the requested parabola has where the wolf actually stands. The
@@ -568,8 +595,15 @@ namespace Harness
                         Creature* c = Get(g); if (!c) { return; }
                         Leg& leg = st.get()->*which;
                         if (!leg.ran || leg.horizontal <= 0.0f) { return; }
-                        const float up = c->Where().Z() - leg.launchZ;
-                        const float along = Dist2(c->Where().X(), c->Where().Y(), leg.launchX, leg.launchY);
+                        const bool live = c->movespline->Initialized() && !c->movespline->Finalized();
+                        float px = c->Where().X(), py = c->Where().Y(), pz = c->Where().Z();
+                        if (live)
+                        {
+                            Movement::Location const at = c->movespline->ComputePosition();
+                            px = at.x; py = at.y; pz = at.z;
+                        }
+                        const float up = pz - leg.launchZ;
+                        const float along = Dist2(px, py, leg.launchX, leg.launchY);
                         const float u = along / leg.horizontal;
                         const float want = Movement::JumpArc::RiseAtFraction(leg.amplitude, leg.deltaZ, u);
                         const float err = std::fabs(up - want);
@@ -585,7 +619,7 @@ namespace Harness
 
             /// One leg's verdict, in three readings that fail for three different reasons: the
             /// SHAPE (every sample against the arc at its own fraction of the leg), the RISE (the
-            /// character left the ground at all), and -- only where a relocation lands near the
+            /// character left the ground at all), and -- only where a sample lands near the
             /// top -- the APEX against the number the spell's own data asks for.
             void Read(Leg const& leg, char const* name, bool apexSampled, char* out, size_t size) const
             {
@@ -618,18 +652,18 @@ namespace Harness
                 }
                 if (apexSampled && std::fabs(leg.rise - leg.apexWanted) > 0.15f)
                 {
-                    snprintf(out, size, "BUG(leg %s: the highest relocation put him %.3f yd above the launch, not the %.3f the spell's own pair asks for over this flight; amplitude %.3f, deltaZ %.2f)",
+                    snprintf(out, size, "BUG(leg %s: the highest sample put him %.3f yd above the launch, not the %.3f the spell's own pair asks for over this flight; amplitude %.3f, deltaZ %.2f)",
                              name, leg.rise, leg.apexWanted, leg.amplitude, leg.deltaZ);
                     return;
                 }
                 if (apexSampled)
                 {
-                    snprintf(out, size, "OK(%.2f yd out and %.2f down: the rendered path held to the requested arc within %.3f yd over all %u samples, and the highest relocation -- %.0f%% along -- put him %.3f yd above the launch against the %.3f the spell's own SpellEffect.dbc pair asks for. The fixed 2.5 f would have risen %.3f)",
+                    snprintf(out, size, "OK(%.2f yd out and %.2f down: the rendered path held to the requested arc within %.3f yd over all %u samples, and the highest sample -- %.0f%% along -- put him %.3f yd above the launch against the %.3f the spell's own SpellEffect.dbc pair asks for. The fixed 2.5 f would have risen %.3f)",
                              leg.horizontal, -leg.deltaZ, leg.maxError, leg.samples,
                              leg.bestFraction * 100.0f, leg.rise, leg.apexWanted, leg.apexOld);
                     return;
                 }
-                snprintf(out, size, "OK(%.2f yd out and %.2f down: he ROSE %.3f yd above the launch %.0f%% along, where the fixed 2.5 f rose %.3f -- nothing at all. The rendered path held to the requested arc within %.3f yd over all %u samples, so the %.3f yd apex it reaches between two 400 ms relocations is the arc's own)",
+                snprintf(out, size, "OK(%.2f yd out and %.2f down: he ROSE %.3f yd above the launch %.0f%% along, where the fixed 2.5 f rose %.3f -- nothing at all. The rendered path held to the requested arc within %.3f yd over all %u samples, so the %.3f yd apex it reaches between two 100 ms samples is the arc's own)",
                          leg.horizontal, -leg.deltaZ, leg.rise, leg.bestFraction * 100.0f,
                          leg.apexOld, leg.maxError, leg.samples, leg.apexWanted);
             }

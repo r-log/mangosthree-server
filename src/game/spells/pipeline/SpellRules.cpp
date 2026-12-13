@@ -500,3 +500,8 @@ int32 Spells::GlobalCooldown(int32 modified, bool hasteApplies, float castHaste)
     }
     return hasted;
 }
+
+bool Spells::CombatEntryInterrupts(bool nonCombatSpell, bool executingNow)
+{
+    return nonCombatSpell && !executingNow;
+}

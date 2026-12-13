@@ -178,10 +178,11 @@ TEST(PriestLeapOfFaith_TheTablesMoveItsJumpAtFiftyYardsASecondAndNoOtherSpell)
     // Leap of Faith's jump: 50 yards a second, the retail spline's.
     CHECK_EQ(Spells::JumpSpeed(LEAP_OF_FAITH_JUMP), 50.0f);
 
-    // Leap of Faith itself, its aura, the spell whose radius places the landing, a jump with a Spell.dbc speed of its
-    // own (Heroic Leap) and no spell: none, so the jump effect keeps their speed.
-    for (uint32 spellId : { LEAP_OF_FAITH_SPELL, LEAP_OF_FAITH_AURA, LEAP_OF_FAITH_FRONT, HEROIC_LEAP, uint32(0) })
+    // Leap of Faith itself, its aura, the spell whose radius places the landing and no spell: none, so the jump effect
+    // keeps their speed. Heroic Leap's jump flies the same 50 now (the warrior's retail spline).
+    for (uint32 spellId : { LEAP_OF_FAITH_SPELL, LEAP_OF_FAITH_AURA, LEAP_OF_FAITH_FRONT, uint32(0) })
     {
         CHECK_EQ(Spells::JumpSpeed(spellId), 0.0f);
     }
+    CHECK_EQ(Spells::JumpSpeed(HEROIC_LEAP), 50.0f);
 }

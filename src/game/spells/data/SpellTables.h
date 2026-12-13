@@ -247,11 +247,24 @@ namespace Spells
     /// amount while Guardian Spirit's +60% is on the unit they heal.
     bool HealIgnoresTakenPercent(uint32 spellId);
 
-    /// The speed, in yards a second, at which a jump of `spellId` moves where the client's data gives none (a Spell.dbc
-    /// speed of 0) and the retail spline shows one; 0 for a spell the table does not hold. Spell::EffectJump moves a
-    /// jump the table names at this speed on the arc of natural gravity, and every other jump as before. Leap of
-    /// Faith's jump (92832) alone: 50.
+    /// The speed, in yards a second, at which a jump of `spellId` moves where the retail spline shows one that the
+    /// client's data lacks or differs from; 0 for a spell the table does not hold. Spell::EffectJump moves a jump the
+    /// table names at this speed and every other jump as before. Heroic Leap (6544) and Leap of Faith's jump (92832):
+    /// 50.
     float JumpSpeed(uint32 spellId);
+
+    /// Whether a jump the table names flies the arc of natural gravity (Leap of Faith's, 92832), not the heights the
+    /// spell's own effect names (Heroic Leap's, 6544); false for a spell the table does not hold.
+    bool JumpFliesNaturalArc(uint32 spellId);
+
+    /// Whether a jump the table names flies a constant bow about its chord, the floor height of the spell's own effect
+    /// (EffectMiscValue / 10 yd), whatever its length and slope (Heroic Leap's, 6544: 2.5 yd, retail 19 of 19); false
+    /// for a spell the table does not hold.
+    bool JumpFliesFloorBow(uint32 spellId);
+
+    /// The speed, in yards a second, at which a charge of `spellId` moves (Spell::EffectCharge); 0 for a spell the
+    /// table does not hold, which moves at 24. Charge (100), Intercept (20252) and Intervene (3411): 28.
+    float ChargeSpeed(uint32 spellId);
 
     /// Whether the pet a summon spell of `spellId` makes for a player takes the Assist stance (REACT_ASSIST) in place of
     /// Defensive, and starts its attack on the cast's unit target at once (Spell::DoSummonPet), for a newly made pet

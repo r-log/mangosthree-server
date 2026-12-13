@@ -1106,24 +1106,82 @@ bool Spells::HealIgnoresTakenPercent(uint32 spellId)
 
 namespace
 {
-    /// A jump spell and the speed it moves at, in yards a second.
+    /// A jump spell and the speed it moves at, in yards a second, and the arc it flies.
     struct SpellJumpSpeed
+    {
+        uint32 spellId;
+        float speed;
+        bool naturalArc;    ///< true: the arc of natural gravity; false: the heights the spell's own effect names
+        bool floorBow;      ///< true (with naturalArc false): a constant bow about the chord of the effect's floor height
+    };
+
+    /// The jumps whose Spell.dbc speed is 0 or differs from the retail spline, at the speed the retail 4.3.4 sniff
+    /// (build 15595, 2012-05-28) measures for them: each pull's 3D leg over its SMSG_ON_MONSTER_MOVE MoveTime.
+    constexpr SpellJumpSpeed JUMP_SPEEDS[] =
+    {
+        // Heroic Leap: 19 of 19 jumps at 49.6 to 49.8 on the ground distance, and on every one the bow of its parabola about
+        // its chord (JumpGravity * MoveTime^2 / 8) is 2.50 yd, the floor of its effect (miscvalue 25), whatever the leap's
+        // length (15.2 to 33.3 yd) or its drop (-23.9 to +3.9 yd): gravity 20 / MoveTime^2
+        { 6544, 50.0f, false, true },
+        { 92832, 50.0f, true, false },  // Leap of Faith's jump: packets 21369, 39813, 67099, 99028 and 133404, 49.95 to 50.00
+    };
+
+    /// A charge spell and the speed it moves at, in yards a second.
+    struct SpellChargeSpeed
     {
         uint32 spellId;
         float speed;
     };
 
-    /// The jumps whose Spell.dbc speed is 0, at the speed the retail 4.3.4 sniff (kerhong/Sniffs15595, 2012-05-28)
-    /// measures for them: each pull's 3D leg over its SMSG_ON_MONSTER_MOVE MoveTime.
-    constexpr SpellJumpSpeed JUMP_SPEEDS[] =
+    /// The charges the retail 4.3.4 sniff (build 15595, 2012-05-28) measures at 22.9 to 28.1 yd/s, median 27.7 on the
+    /// spline's path length (83 of 83 Charges, packet 48626: 15.18 yd in 550 ms), at 28.
+    constexpr SpellChargeSpeed CHARGE_SPEEDS[] =
     {
-        { 92832, 50.0f },   // Leap of Faith's jump: packets 21369, 39813, 67099, 99028 and 133404, 49.95 to 50.00
+        { 100, 28.0f },     // Charge
+        { 3411, 28.0f },    // Intervene
+        { 20252, 28.0f },   // Intercept
     };
 }
 
 float Spells::JumpSpeed(uint32 spellId)
 {
     for (SpellJumpSpeed const& row : JUMP_SPEEDS)
+    {
+        if (row.spellId == spellId)
+        {
+            return row.speed;
+        }
+    }
+    return 0.0f;
+}
+
+bool Spells::JumpFliesFloorBow(uint32 spellId)
+{
+    for (SpellJumpSpeed const& row : JUMP_SPEEDS)
+    {
+        if (row.spellId == spellId)
+        {
+            return row.floorBow;
+        }
+    }
+    return false;
+}
+
+bool Spells::JumpFliesNaturalArc(uint32 spellId)
+{
+    for (SpellJumpSpeed const& row : JUMP_SPEEDS)
+    {
+        if (row.spellId == spellId)
+        {
+            return row.naturalArc;
+        }
+    }
+    return false;
+}
+
+float Spells::ChargeSpeed(uint32 spellId)
+{
+    for (SpellChargeSpeed const& row : CHARGE_SPEEDS)
     {
         if (row.spellId == spellId)
         {

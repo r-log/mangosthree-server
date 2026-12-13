@@ -103,3 +103,11 @@ TEST(SpellRules_FrostboltsGlobalCooldownWithoutEarlyFrostWithEachRankAndUnderThe
         CHECK_EQ(Spells::GlobalCooldown(c.modified, hasted, c.castHaste), c.expected);
     }
 }
+
+TEST(SpellRules_EnteringCombatInterruptsAWaitingNonCombatSpellButNotOneRunningItsOwnCast)
+{
+    CHECK(Spells::CombatEntryInterrupts(true, false));    // a mount with a cast time, still waiting
+    CHECK(!Spells::CombatEntryInterrupts(true, true));    // Charge: its own effect starts the attack
+    CHECK(!Spells::CombatEntryInterrupts(false, false));  // a spell that may be used in combat
+    CHECK(!Spells::CombatEntryInterrupts(false, true));
+}
