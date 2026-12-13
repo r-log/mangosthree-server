@@ -341,24 +341,6 @@ void Aura::HandlePeriodicDamage(bool apply, bool Real)
 
         switch (classOptions->SpellClassSet)
         {
-            case SPELLFAMILY_WARRIOR:
-            {
-                // Rend
-                if (classOptions->SpellClassMask & UI64LIT(0x0000000000000020))
-                {
-                    // $0.2*(($MWB+$mwb)/2+$AP/14*$MWS) bonus per tick
-                    float ap = caster->GetTotalAttackPowerValue(BASE_ATTACK);
-                    int32 mws = caster->GetAttackTime(BASE_ATTACK);
-                    float mwb_min = caster->GetWeaponDamageRange(BASE_ATTACK, MINDAMAGE);
-                    float mwb_max = caster->GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE);
-                    m_modifier.m_amount += int32(((mwb_min + mwb_max) / 2 + ap * mws / 14000) * 0.2f);
-                    // If used while target is above 75% health, Rend does 35% more damage
-                    if (spellProto->CalculateSimpleValue(EFFECT_INDEX_1) != 0 &&
-                            target->GetHealth() > target->GetMaxHealth() * spellProto->CalculateSimpleValue(EFFECT_INDEX_1) / 100)
-                        m_modifier.m_amount += m_modifier.m_amount * spellProto->CalculateSimpleValue(EFFECT_INDEX_2) / 100;
-                }
-                break;
-            }
             case SPELLFAMILY_DRUID:
             {
                 // Rip

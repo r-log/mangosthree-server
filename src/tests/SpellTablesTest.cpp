@@ -2684,7 +2684,23 @@ TEST(SpellTables_DragonsBreathShackleUndeadAndTheirGlyphsAreTheDisorientGroup)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(7));
+    // the seven rows of the mage and the priest, and Hamstring's two
+    CHECK_EQ(rows, uint32(9));
+}
+
+TEST(SpellTables_HamstringAndImprovedHamstringAreTheLimitOnlyGroup)
+{
+    // the warrior's rows: the duration limit of a hit on a player, which the family's mask 0x2 gave both
+    for (uint32 spellId : { 1715u, 24428u })
+    {
+        CHECK_EQ(int(Spells::DiminishingGroupOf(spellId)), int(DIMINISHING_LIMITONLY));
+    }
+
+    // Rend (94009), Thunder Clap (6343), Sunder Armor (7386) and Overpower (7384) hold none
+    for (uint32 spellId : { 94009u, 6343u, 7386u, 7384u })
+    {
+        CHECK_EQ(int(Spells::DiminishingGroupOf(spellId)), int(DIMINISHING_NONE));
+    }
 }
 
 TEST(SpellTables_ZeroDispelTakesNone_NamesCleanseSpiritAndShamanisticRage)

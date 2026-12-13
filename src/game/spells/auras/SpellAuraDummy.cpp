@@ -106,12 +106,6 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
                 {
                     return;
                 }
-
-                // Overpower
-                if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000000004))
-                {
-                    return;
-                }
                 break;
             }
             case SPELLFAMILY_HUNTER:
