@@ -70,18 +70,22 @@ namespace Harness
          * hit (a forced hit, no block and no crit), his rage set by call before each, each cooldown taken off him by call. Steps:
          *  1. the Camel starts Lizard Bolt (5401, 2 s, Nature) at him by call, 0.6 s before Pummel;
          *  2. Pummel at the Camel while it casts: whether the cast stopped and whether its Nature school is locked, right after
-         *     the cast and at its read 2.2 s later (Pummel's 4 s);
-         *  3. Disarm: whether the Camel holds it (its main hand and ranged weapon effects) and for how long;
-         *  4. Taunt: whether the Camel holds it and for how long;
+         *     the cast and at its read 2.2 s later;
+         *  3. Disarm, 2.4 s after Pummel: whether the Camel holds it (its main hand and ranged weapon effects) and for how long;
+         *     whether its Nature school is still locked (read from the Camel);
+         *  4. Taunt, 4.8 s after Pummel: whether the Camel holds it and for how long; whether its Nature school is free again
+         *     (Pummel's 4 s over: the lock's end is read, not the spell's duration);
          *  5. the Camel's swing at him forced to be dodged, then Revenge; Glyph of Revenge (58364) put on him by call, a second
          *     dodge and a second Revenge. The spell modifier the glyph gives Revenge's damage is read in thousandths of 1000.
          * The client's texts: Pummel "interrupting spellcasting and preventing any spell in that school from being cast for 4
          * sec", Disarm "disarm the enemy's main hand and ranged weapons for 10 sec", Taunt 3 s, Revenge "instantly counterattack
          * an enemy ... only usable after a successful block, dodge, or parry", its glyph +10 percent.
          *
-         * `controlKit`: `pummel=<stopped|through|unlocked|unstarted>,lockMs=<Pummel's duration>,disarm=<holds the disarm>/<holds the
-         * ranged disarm>/<its ms>,taunt=<holds it>/<its ms>,revenge=<the first cast>/<the second>,mod=<before the glyph>/<with it>`.
-         * OK at `pummel=stopped,lockMs=4000,disarm=1/1/10000,taunt=1/3000,revenge=hit/hit,mod=1000/1100` on both trees.
+         * `controlKit`: `pummel=<stopped|through|unlocked|short|missed|unstarted>,lock=<the Nature school locked at the Disarm
+         * step>/<locked at the Taunt step>,disarm=<holds the disarm>/<holds the ranged disarm>/<its ms>,taunt=<holds it>/<its
+         * ms>,revenge=<the first cast>/<the second>,mod=<before the glyph>/<with it>`. `stopped` is a cast stopped with the school
+         * locked right after and at the 2.2 s read, `short` one whose lock was gone by that read, `unlocked` one with no lock.
+         * OK at `pummel=stopped,lock=1/0,disarm=1/1/10000,taunt=1/3000,revenge=hit/hit,mod=1000/1100` on both trees.
          */
         class WarriorControlKit : public WarriorStrikeScenario
         {
@@ -164,6 +168,7 @@ namespace Harness
                         break;
                     }
                     case kDisarmCast:
+                        reads["lock"] = camel->IsSpellSchoolLocked(SPELL_SCHOOL_MASK_NATURE) ? 1 : 0;
                         reads["main"] = camel->HasAuraType(SPELL_AURA_MOD_DISARM) ? 1 : 0;
                         reads["ranged"] = camel->HasAuraType(SPELL_AURA_MOD_DISARM_RANGED) ? 1 : 0;
                         reads["ms"] = MaxMs(camel, kDisarm);
@@ -171,6 +176,7 @@ namespace Harness
                                    ", " + std::to_string(reads["ms"]) + " ms");
                         break;
                     case kTauntCast:
+                        reads["lock"] = camel->IsSpellSchoolLocked(SPELL_SCHOOL_MASK_NATURE) ? 1 : 0;
                         reads["held"] = Holds(camel, kTaunt);
                         reads["ms"] = MaxMs(camel, kTaunt);
                         m_rec.Note("the Camel taunted: " + std::to_string(reads["held"]) + ", " + std::to_string(reads["ms"]) + " ms");
@@ -203,11 +209,10 @@ namespace Harness
                 {
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(kSteps) + ")";
                 }
-                SpellEntry const* pummel = sSpellStore.LookupEntry(kPummel);
-                int64 const lockMs = pummel ? int64(GetSpellDuration(pummel)) : 0;
                 std::string const stopped = Result(st);
                 std::string const line =
-                    "pummel=" + stopped + ",lockMs=" + std::to_string(lockMs) + ",disarm=" + std::to_string(Kept(st, kDisarmCast, "main")) + "/" +
+                    "pummel=" + stopped + ",lock=" + std::to_string(Kept(st, kDisarmCast, "lock")) + "/" +
+                    std::to_string(Kept(st, kTauntCast, "lock")) + ",disarm=" + std::to_string(Kept(st, kDisarmCast, "main")) + "/" +
                     std::to_string(Kept(st, kDisarmCast, "ranged")) + "/" + std::to_string(Kept(st, kDisarmCast, "ms")) + ",taunt=" +
                     std::to_string(Kept(st, kTauntCast, "held")) + "/" + std::to_string(Kept(st, kTauntCast, "ms")) + ",revenge=" +
                     CastWord(st, kRevengeOne, kRevenge) + "/" + CastWord(st, kRevengeTwo, kRevenge) + ",mod=" +
@@ -218,9 +223,9 @@ namespace Harness
                 {
                     return "INVALID(his stance, the dodges or the glyph were not staged as the scenario needs them: " + line + ")";
                 }
-                bool const ok = line == "pummel=stopped,lockMs=4000,disarm=1/1/10000,taunt=1/3000,revenge=hit/hit,mod=1000/1100";
+                bool const ok = line == "pummel=stopped,lock=1/0,disarm=1/1/10000,taunt=1/3000,revenge=hit/hit,mod=1000/1100";
                 std::string const detail =
-                    "Pummel (6552) stops a Camel's Lizard Bolt (5401) and locks its Nature school for 4 s; Disarm (676) takes its main "
+                    "Pummel (6552) stops a Camel's Lizard Bolt (5401) and locks its Nature school until 4 s after the kick; Disarm (676) takes its main "
                     "hand and ranged weapons for 10 s; Taunt (355) holds 3 s; Revenge (6572) hits after a dodge and does 10 percent more "
                     "with Glyph of Revenge (58364)";
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
@@ -259,7 +264,7 @@ namespace Harness
 
             /// What his Pummel did to the Camel's Lizard Bolt: `unstarted` when the Camel never began the cast, `missed` when the
             /// interrupt missed, `through` when the Camel still casts it or its SMSG_SPELL_GO came, `unlocked` when it stopped with no
-            /// lock, `held` when the lock outlasts the step's read, else `stopped`.
+            /// lock, `short` when the lock was gone by the step's read, else `stopped`.
             static std::string Result(St const& st)
             {
                 if (Kept(st, kLead, "casting") != 1)
@@ -274,7 +279,7 @@ namespace Harness
                 {
                     return "through";
                 }
-                return Kept(st, kPummelCast, "locked") != 1 ? "unlocked" : Kept(st, kPummelCast, "lockedAtRead") != 1 ? "free" : "stopped";
+                return Kept(st, kPummelCast, "locked") != 1 ? "unlocked" : Kept(st, kPummelCast, "lockedAtRead") != 1 ? "short" : "stopped";
             }
 
             /// The longest duration, in ms, of `unit`'s holder of `spell`; -1 for none.

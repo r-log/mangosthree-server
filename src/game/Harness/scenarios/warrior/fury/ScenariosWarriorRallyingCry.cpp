@@ -60,14 +60,17 @@ namespace Harness
          *  1. his group and the three maximum healths read;
          *  2. Rallying Cry cast at himself (the cooldown taken off him by call), the three maximum healths read at once;
          *  3. 10.5 s later (the buff's 10 s run out), the three maximum healths read again; the friends leave the group.
-         * The client's text of 97462 is "raises the maximum health of party and raid members within 30 yards by 20% for 10 sec"
-         * (an effect of 20 on the group, and a maximum health aura, 97463, of 10 s); the retail 4.3.4 sniff (build 15595,
-         * 2012-05-28) has 97463 on 12 units after 4 casts (packet 61626).
+         * The client's text of 97462 is "Temporarily grants you and all party or raid members within 30 yards 20% of maximum
+         * health for 10 sec. After the effect expires, the health is lost." (an effect of 20 on the group, and a maximum health
+         * aura, 97463, of 10 s); the retail 4.3.4 sniff (build 15595, 2012-05-28) has 97463 on 12 units after 4 casts (packet
+         * 61626), and a pet hit by it went 114510 / 114510 -> 137412 / 137412: the current health rises with the maximum.
          *
-         * `rallyingCry`: `value=<the effect's value>,gain=<him>/<first friend>/<second friend>,after=<his maximum health
-         * after the 10 s>/<the friends'>` with each gain the rise of the unit's maximum health at step 2 and `ok` or `off`
-         * after it for the own 20 percent of the unit's maximum (truncated). OK at `value=20,gain=ok/ok/ok,after=ok/ok/ok` (the
-         * three back to their maxima). The master has no Rallying Cry rule: `gain=off/off/off` (BUG).
+         * `rallyingCry`: `value=<the effect's value>,gain=<him>/<first friend>/<second friend>,life=<the same three>,
+         * after=<his maximum health after the 10 s>/<the friends'>` with each gain the rise of the unit's maximum health at
+         * step 2 and `ok` or `off` after it for the own 20 percent of the unit's maximum (truncated), each `life` the same for
+         * the unit's current health (all three stand at full health before the cast), and `after` the maximum and the current
+         * health of each back to what it was. OK at `value=20,gain=ok/ok/ok,life=ok/ok/ok,after=ok/ok/ok`. The master has no
+         * Rallying Cry rule: `gain=off/off/off,life=off/off/off` (BUG).
          */
         class WarriorRallyingCry : public WarriorPartyScenario
         {
@@ -126,9 +129,9 @@ namespace Harness
                 {
                     reads["party"] = PartyMembers(*p);
                     reads["mates"] = (first ? 1 : 0) + (second ? 1 : 0);
-                    // the buff's own value: the effect of the cast, as the engine reads it
+                    // the buff's own value: the effect of the cast, as the engine reads it at his level
                     SpellEntry const* info = sSpellStore.LookupEntry(kRallyingCry);
-                    reads["value"] = info ? int64(info->CalculateSimpleValue(EFFECT_INDEX_0)) : -1;
+                    reads["value"] = info ? int64(p->CalculateSpellDamage(p, info, EFFECT_INDEX_0)) : -1;
                     reads["stance"] = p->GetShapeshiftForm() == FORM_BATTLESTANCE ? 1 : 0;
                 }
                 else if (k == kCry)
@@ -147,11 +150,15 @@ namespace Harness
                     reads["maxHim"] = int64(p->GetMaxHealth());
                     reads["maxFirst"] = first ? int64(first->GetMaxHealth()) : -1;
                     reads["maxSecond"] = second ? int64(second->GetMaxHealth()) : -1;
+                    reads["curHim"] = int64(p->GetHealth());
+                    reads["curFirst"] = first ? int64(first->GetHealth()) : -1;
+                    reads["curSecond"] = second ? int64(second->GetHealth()) : -1;
                     reads["holdFirst"] = Holds(first, kBuff);
                     reads["holdSecond"] = Holds(second, kBuff);
                     m_rec.Note("step " + U(k) + ": maximum health " + std::to_string(reads["maxHim"]) + " / " + std::to_string(reads["maxFirst"]) +
                                " / " + std::to_string(reads["maxSecond"]) + " (him, the friends), the buff held " + std::to_string(Holds(p, kBuff)) +
-                               "/" + std::to_string(reads["holdFirst"]) + "/" + std::to_string(reads["holdSecond"]) + "; cast " +
+                               "/" + std::to_string(reads["holdFirst"]) + "/" + std::to_string(reads["holdSecond"]) + "; health " +
+                               std::to_string(reads["curHim"]) + " / " + std::to_string(reads["curFirst"]) + " / " + std::to_string(reads["curSecond"]) + "; cast " +
                                std::to_string(reads["cast"]));
                 }
             }
@@ -167,26 +174,33 @@ namespace Harness
                 int64 const before[3] = { Kept(st, kPrep, "maxHim"), Kept(st, kPrep, "maxFirst"), Kept(st, kPrep, "maxSecond") };
                 int64 const during[3] = { Kept(st, kCry, "maxHim"), Kept(st, kCry, "maxFirst"), Kept(st, kCry, "maxSecond") };
                 int64 const after[3] = { Kept(st, kEnd, "maxHim"), Kept(st, kEnd, "maxFirst"), Kept(st, kEnd, "maxSecond") };
+                int64 const curBefore[3] = { Kept(st, kPrep, "curHim"), Kept(st, kPrep, "curFirst"), Kept(st, kPrep, "curSecond") };
+                int64 const curDuring[3] = { Kept(st, kCry, "curHim"), Kept(st, kCry, "curFirst"), Kept(st, kCry, "curSecond") };
+                int64 const curAfter[3] = { Kept(st, kEnd, "curHim"), Kept(st, kEnd, "curFirst"), Kept(st, kEnd, "curSecond") };
                 bool const staged = Kept(st, kPrep, "stance") == 1 && Kept(st, kPrep, "party") == 3 && Kept(st, kPrep, "mates") == 2 &&
                                     Kept(st, kCry, "cast") == int64(kRallyingCry) && before[0] > 0 && before[1] > 0 && before[2] > 0 &&
-                                    before[1] != before[2] && before[0] != before[1] && before[0] != before[2];
+                                    before[1] != before[2] && before[0] != before[1] && before[0] != before[2] &&
+                                    curBefore[0] == before[0] && curBefore[1] == before[1] && curBefore[2] == before[2];
                 std::string gain;
+                std::string life;
                 std::string back;
                 for (uint32 unit = 0; unit < 3; ++unit)
                 {
                     int64 const wanted = value > 0 ? before[unit] * value / 100 : -1;
                     gain += std::string(unit ? "/" : "") + (wanted > 0 && during[unit] - before[unit] == wanted ? "ok" : "off");
-                    back += std::string(unit ? "/" : "") + (after[unit] == before[unit] ? "ok" : "off");
+                    life += std::string(unit ? "/" : "") + (wanted > 0 && curDuring[unit] - curBefore[unit] == wanted ? "ok" : "off");
+                    back += std::string(unit ? "/" : "") +
+                            (after[unit] == before[unit] && curAfter[unit] == curBefore[unit] ? "ok" : "off");
                 }
-                std::string const line = "value=" + std::to_string(value) + ",gain=" + gain + ",after=" + back;
+                std::string const line = "value=" + std::to_string(value) + ",gain=" + gain + ",life=" + life + ",after=" + back;
                 if (!staged)
                 {
                     return "INVALID(his group, the friends' maximum healths or the cast were not staged as the scenario needs them: " + line + ")";
                 }
-                bool const ok = line == "value=20,gain=ok/ok/ok,after=ok/ok/ok";
+                bool const ok = line == "value=20,gain=ok/ok/ok,life=ok/ok/ok,after=ok/ok/ok";
                 std::string const detail =
-                    "Rallying Cry (97462) gives each member of his group 20 percent of his own maximum health (97463, a maximum health "
-                    "aura) for 10 s, the three of different maxima " + std::to_string(before[0]) + "/" + std::to_string(before[1]) + "/" +
+                    "Rallying Cry (97462) gives each member of his group 20 percent of his own maximum health, the maximum and the "
+                    "current health together (97463, a maximum health aura) for 10 s, the three of different maxima " + std::to_string(before[0]) + "/" + std::to_string(before[1]) + "/" +
                     std::to_string(before[2]) + ", and takes it back when the aura ends; the master has no such rule";
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }

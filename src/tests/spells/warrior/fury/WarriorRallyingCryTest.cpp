@@ -81,11 +81,11 @@ namespace
     }
 }
 
-TEST(WarriorRallyingCry_TheFileHoldsOneDummyEffectRowForRallyingCryInTheGame)
+TEST(WarriorRallyingCry_TheFileHoldsTheDummyEffectRowAndTheBuffsApplyRowInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warrior::RegisterRallyingCry(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Warrior::RegisterRallyingCry(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(DummyEffectHook::Key), std::size_t(1));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
@@ -93,8 +93,12 @@ TEST(WarriorRallyingCry_TheFileHoldsOneDummyEffectRowForRallyingCryInTheGame)
     CHECK(game.Find<DummyEffectHook>(Warrior::RALLYING_CRY) == registry.Find<DummyEffectHook>(Warrior::RALLYING_CRY));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(DummyEffectHook::Key), Warrior::RALLYING_CRY)));
 
-    // The buff the row casts holds no row.
+    // The buff the row casts holds the apply row, and no dummy-effect row.
     CHECK(registry.Find<DummyEffectHook>(Warrior::RALLYING_CRY_BUFF) == NULL);
+    CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(1));
+    CHECK(registry.Find<AuraApplyHook>(Warrior::RALLYING_CRY_BUFF) != NULL);
+    CHECK(game.Find<AuraApplyHook>(Warrior::RALLYING_CRY_BUFF) == registry.Find<AuraApplyHook>(Warrior::RALLYING_CRY_BUFF));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraApplyHook::Key), Warrior::RALLYING_CRY_BUFF)));
 }
 
 TEST(WarriorRallyingCry_TheHealthIsTheMembersOwnShareOfHisOwnMaximumTruncated)

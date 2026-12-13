@@ -46,11 +46,29 @@ namespace
         ctx.CastTriggered(*ctx.target, Warrior::RALLYING_CRY_BUFF, basePoints);
         return SpellHandlerOutcome<void>::Return();
     }
+
+    /// 97463 (the buff), at its apply: the member's current health rises with his maximum by the aura's amount, as the
+    /// retail 4.3.4 sniff reads it (a pet 114510 / 114510 -> 137412 / 137412). Only the apply is handled here: the end
+    /// keeps the engine's default, which takes the maximum back and lowers the current health to the new maximum.
+    SpellHandlerOutcome<void> RallyingCryBuffApplied(AuraApplyContext& ctx)
+    {
+        if (!ctx.real)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        int32 const amount = ctx.aura.Amount(EFFECT_INDEX_0);
+        if (amount > 0)
+        {
+            ctx.target.ModifyHealth(amount);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Warrior::RegisterRallyingCry(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<DummyEffectHook>(registry, RALLYING_CRY, &RallyingCryDummy) ? 1 : 0;
+    return RegisterScript<DummyEffectHook>(registry, RALLYING_CRY, &RallyingCryDummy) +
+           RegisterScript<AuraApplyHook>(registry, RALLYING_CRY_BUFF, &RallyingCryBuffApplied);
 }
 
 int32 Warrior::RallyingCryHealth(uint32 maxHealth, int32 percent)

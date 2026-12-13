@@ -68,17 +68,20 @@ namespace Harness
          * (the cast's target) and six more, each between three and six yards from him. Steps:
          *  1. the places of the seven read; the shout at A, his rage set first and its cooldown taken off him by call: which
          *     Camels hold the cower (20511, a stun) and which a fear, read at the cast;
-         *  2. the cower and the fear taken off the seven, each put back at its place (Unit::NearTeleportTo: the fear sent the
-         *     fleeing ones off, and the shout reaches only the units within 8 yards), Glyph of Intimidating Shout (63327) put on
-         *     him by call, the shout at A again, the same reads. A feared unit runs on the harness's seeded random numbers: no place
-         *     it reaches is judged.
+         *  2. the cower and the fear taken off the seven and each put back at its place (Unit::NearTeleportTo: the fear sent the
+         *     fleeing ones off, and the shout reaches only the units within 8 yards); a wait step of its own, so that the Camels
+         *     (silenced: none holds a victim) reach home and leave evade before the next shout lands;
+         *  3. Glyph of Intimidating Shout (63327) put on him by call, a Camel other than A selected by him (so that a shout
+         *     reading his selection and not the cast's target would miss A), the shout at A again, the same reads. A feared unit
+         *     runs on the harness's seeded random numbers: no place it reaches is judged.
          * The client's text of 5246 is "causes the targeted enemy to cower in fear, and up to 5 additional enemies within 8
          * yards to flee" and, with the glyph (63327), "causes the targeted enemy, and up to 5 additional enemies within 8 yards,
          * to cower in fear" (patch 4.0.3a; the retail 4.3.4 text).
          *
          * `intimidatingShout`: `plain=A <cowers>/<flees>,six <cowering>/<fleeing>;glyph=A <cowers>/<flees>,six <cowering>/<fleeing>`.
          * OK at `plain=A 1/0,six 0/5;glyph=A 1/0,six 5/0`. The master puts A in the fear too and lets the cast's target take one of
-         * the five places, and the glyph changes nothing: `plain=A 1/1,six 0/4;glyph=A 1/1,six 0/4` (BUG).
+         * the five places, and the glyph changes nothing: `plain=A 1/1,six 0/4;glyph=A 1/1,six 0/4` (BUG). A shout that read his
+         * selection (the second Camel) and not the cast's target would let that Camel flee: `glyph=A 1/0,six 4/1` (BUG).
          */
         class WarriorIntimidatingShout : public WarriorProofScenario
         {
@@ -108,6 +111,7 @@ namespace Harness
                 std::vector<Step> steps(kSteps);
                 steps[kPrep] = Wait(kShortMs);
                 steps[kPlain] = Wait(kStepMs);
+                steps[kReset] = Wait(kStepMs);
                 steps[kGlyph] = Wait(kStepMs);
                 steps[kEnd] = Wait(kShortMs);
                 return steps;
@@ -148,13 +152,7 @@ namespace Harness
                                " yards of him");
                     return;
                 }
-                if (k == kGlyph)
-                {
-                    PutAura(p, kGlyphOfIntimidatingShout, p);
-                    reads["glyph"] = Holds(p, kGlyphOfIntimidatingShout);
-                    m_rec.Note("Glyph of Intimidating Shout put on him by call: " + U(uint32(reads["glyph"])));
-                }
-                if (k == kPlain || k == kGlyph)
+                if (k == kReset)
                 {
                     for (size_t i = 0; i < st.targets.size(); ++i)
                     {
@@ -162,13 +160,29 @@ namespace Harness
                         {
                             unit->RemoveAurasDueToSpell(kIntimidatingShout);
                             unit->RemoveAurasDueToSpell(kCower);
-                            if (i < m_places.size() && k == kGlyph)
+                            if (i < m_places.size())
                             {
                                 unit->NearTeleportTo(m_places[i].first, m_places[i].second, Ground(m_places[i].first, m_places[i].second, P0.z),
                                                      unit->Where().Facing());
                             }
                         }
                     }
+                    m_rec.Note("the cower and the fear taken off the seven by call and each put back at its place");
+                    return;
+                }
+                if (k == kGlyph)
+                {
+                    PutAura(p, kGlyphOfIntimidatingShout, p);
+                    reads["glyph"] = Holds(p, kGlyphOfIntimidatingShout);
+                    m_rec.Note("Glyph of Intimidating Shout put on him by call: " + U(uint32(reads["glyph"])));
+                    // his selection is a Camel other than A: the shout's target is the cast's, not the selection
+                    if (st.targets.size() > 1)
+                    {
+                        p->SetSelectionGuid(st.targets[1]);
+                    }
+                }
+                if (k == kPlain || k == kGlyph)
+                {
                     p->RemoveSpellCooldown(kIntimidatingShout, true);
                     SetRage(*p, 1000);
                     reads["cast"] = int64(CastAsHandler(p, kIntimidatingShout, camel, uint8(k + 1)));
@@ -217,7 +231,7 @@ namespace Harness
             /// The steps, in order.
             enum : uint32
             {
-                kPrep, kPlain, kGlyph, kEnd,
+                kPrep, kPlain, kReset, kGlyph, kEnd,
                 kSteps
             };
 

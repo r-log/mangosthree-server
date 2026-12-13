@@ -32,11 +32,12 @@
  * @file RallyingCry.h
  * @brief Rallying Cry's health: the ids and the leaf of RallyingCry.cpp.
  *
- * RallyingCry.cpp registers one row, the dummy-effect row of Rallying Cry (97462), whose first effect reaches the
+ * RallyingCry.cpp registers two rows. The first, the dummy-effect row of Rallying Cry (97462), whose first effect reaches the
  * party or raid within 30 yards: for each member the warrior casts the buff (97463, a maximum health aura of 10 s)
  * with a first effect of the member's own maximum health times the effect's value (20) over 100, the 4.3.4 client's
  * text "20% of maximum health", as the retail 4.3.4 sniff (build 15595, 2012-05-28) casts it at each member of the
- * group (packet 61626).
+ * group (packet 61626). A second row, at the buff's apply, raises the member's current health by the same amount, as
+ * the sniff reads it (a pet 114510 / 114510 -> 137412 / 137412); the end keeps the engine's default.
  */
 
 namespace Warrior
