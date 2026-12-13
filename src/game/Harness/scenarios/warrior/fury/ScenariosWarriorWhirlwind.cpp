@@ -31,7 +31,7 @@
 
 /**
  * @file ScenariosWarriorWhirlwind.cpp
- * @brief The scenario of Whirlwind's cooldown cut at four targets and its hits of 46 percent of each hand (1848).
+ * @brief The scenario of Whirlwind's cooldown cut at four targets and its hits of 65 percent of each hand (1848).
  */
 
 namespace Harness
@@ -61,18 +61,20 @@ namespace Harness
          * each hand and each Camel, rage at its maximum and the cooldown taken off him by call first:
          *  1. with all four Camels his enemies;
          *  2. with D made friendly (his faction put on it by call), so that three enemies stand in its reach.
-         * The cooldown is read 1.8 s after each cast (Player::GetSpellCooldownDelay, seconds on the wall clock, which the
-         * stepped run hardly moves: the band of a second is allowed), and the main-hand and off-hand damage logs of each
-         * cast are counted.
+         * The cooldown is read in each cast's own act, right after the cast (Player::GetSpellCooldownDelay, whole seconds),
+         * and the main-hand and off-hand damage logs of each cast are counted at the step's read.
          *
          * The client's text reads "causes $m2% weapon damage from both melee weapons to each enemy. If Whirlwind deals damage
-         * to 4 or more targets with the main-hand weapon, its cooldown will be reduced by $m3 sec": the second effect (46)
-         * of Whirlwind and of its off-hand hit (44949), the third (6) of Whirlwind. Its own cooldown is 10 s.
+         * to 4 or more targets with the main-hand weapon, its cooldown will be reduced by $m3 sec": the second effect of
+         * Whirlwind and of its off-hand hit (44949), the third (6) of Whirlwind. Its own cooldown is 10 s. The second effect
+         * holds the base points 46 with 0.432 a level from level 36 to 80, which the engine scales at every cast to 65 at level
+         * 85 (46 + int(44 x 0.432) = 65), as the client's tooltip and patch 4.1.0's 65 percent say; it is read here as the
+         * engine's own value at his level (Unit::CalculateSpellDamage), not as the raw points.
          *
-         * `whirlwind`: `whirlwind=pct=<1680's second effect>/<44949's>,hits=<main hand>/<off hand> of the first cast,<the
-         * same of the second>,cooldown=<seconds left after the first cast>/<after the second>`. OK at `pct=46/46,hits=4/4,3/3`
-         * with a cooldown of 3 to 4 s after the first cast (10 s less the 6 s cut, less the part of a wall second the run
-         * spends) and 9 to 10 s after the second. The master cuts nothing: 9 to 10 s both times (BUG).
+         * `whirlwind`: `whirlwind=pct=<1680's second effect at his level>/<44949's>,hits=<main hand>/<off hand> of the first cast,<the
+         * same of the second>,cooldown=<seconds left after the first cast>/<after the second>`. OK at `pct=65/65,hits=4/4,3/3`
+         * with a cooldown of 4 s after the first cast (10 s less the 6 s cut) and 10 s after the second. The master cuts
+         * nothing: 10 s both times (BUG).
          */
         class WarriorWhirlwind : public WarriorStrikeScenario
         {
@@ -127,26 +129,31 @@ namespace Harness
                         m_rec.Note(std::string("a one-hander in each hand: ") + (dual ? "held" : "not held"));
                         reads["dual"] = dual ? 1 : 0;
                     }
+                    if (k == 1 || k == 2)
+                    {
+                        // the cooldown as the cast's own act left it: the cut has run, no wall second has passed
+                        reads["cooldown"] = int64(p->GetSpellCooldownDelay(kWhirlwind));
+                        m_rec.Note("after cast " + std::to_string(k) + ": Whirlwind's cooldown " + std::to_string(reads["cooldown"]) + " s");
+                    }
                     return;
                 }
                 if (k == 0)
                 {
                     SpellEntry const* whirl = sSpellStore.LookupEntry(kWhirlwind);
                     SpellEntry const* offHand = sSpellStore.LookupEntry(kOffHandHit);
-                    reads["main"] = whirl ? int64(whirl->CalculateSimpleValue(EFFECT_INDEX_1)) : -1;
-                    reads["off"] = offHand ? int64(offHand->CalculateSimpleValue(EFFECT_INDEX_1)) : -1;
-                    m_rec.Note("the second effect of Whirlwind " + std::to_string(reads["main"]) + ", of its off-hand hit " +
+                    Unit const* aim = Get(st.targets[0]);
+                    reads["main"] = whirl ? int64(p->CalculateSpellDamage(aim, whirl, EFFECT_INDEX_1)) : -1;
+                    reads["off"] = offHand ? int64(p->CalculateSpellDamage(aim, offHand, EFFECT_INDEX_1)) : -1;
+                    m_rec.Note("the second effect of Whirlwind at his level " + std::to_string(reads["main"]) + ", of its off-hand hit " +
                                std::to_string(reads["off"]) + ", its third effect's cut " +
                                std::to_string(whirl ? int64(whirl->CalculateSimpleValue(EFFECT_INDEX_2)) : -1) + " s");
                     ArmCast(*p, kCamels);
                 }
                 else if (k == 1 || k == 2)
                 {
-                    reads["cooldown"] = int64(p->GetSpellCooldownDelay(kWhirlwind));
                     reads["main"] = int64(AmountsIn(k, kWhirlwind).size());
                     reads["off"] = int64(AmountsIn(k, kOffHandHit).size());
-                    m_rec.Note("after cast " + std::to_string(k) + ": Whirlwind's cooldown " + std::to_string(reads["cooldown"]) +
-                               " s, main-hand hits " + std::to_string(reads["main"]) + ", off-hand hits " + std::to_string(reads["off"]));
+                    m_rec.Note("after cast " + std::to_string(k) + ": main-hand hits " + std::to_string(reads["main"]) + ", off-hand hits " + std::to_string(reads["off"]));
                     if (k == 1)
                     {
                         // the fourth Camel his friend: three enemies stand in the reach of the second cast
@@ -173,11 +180,11 @@ namespace Harness
                                           std::to_string(Kept(st, 1, "main")) + "/" + std::to_string(Kept(st, 1, "off")) + "," +
                                           std::to_string(Kept(st, 2, "main")) + "/" + std::to_string(Kept(st, 2, "off")) + ",cooldown=" +
                                           std::to_string(cooldownFour) + "/" + std::to_string(cooldownThree);
-                bool const ok = Kept(st, 0, "dual") == 1 && Kept(st, 0, "main") == 46 && Kept(st, 0, "off") == 46 &&
+                bool const ok = Kept(st, 0, "dual") == 1 && Kept(st, 0, "main") == 65 && Kept(st, 0, "off") == 65 &&
                                 Kept(st, 1, "main") == 4 && Kept(st, 1, "off") == 4 && Kept(st, 2, "main") == 3 && Kept(st, 2, "off") == 3 &&
-                                cooldownFour >= 3 && cooldownFour <= 4 && cooldownThree >= 9 && cooldownThree <= 10;
+                                cooldownFour == 4 && cooldownThree == 10;
                 std::string const detail =
-                    "Whirlwind (1680) hits each enemy within eight yards for 46 percent of each hand (its second effect and its "
+                    "Whirlwind (1680) hits each enemy within eight yards for 65 percent of each hand (level 85) (its second effect and its "
                     "off-hand hit's) and, when its main hand damages four or more of them, cuts its 10 s cooldown by the six seconds "
                     "of its third effect; with three it keeps all ten; the master cuts nothing";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";

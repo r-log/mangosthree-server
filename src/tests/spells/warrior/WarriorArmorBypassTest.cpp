@@ -24,31 +24,44 @@
  */
 
 /// Tests of combat/ArmorReduction's armor-bypass leaves (Colossus Smash's aura 345): the percent the sum of the
-/// attacker's auras gives (held between 0 and 100, halved against a player: patch 4.1.0's half of a player's armor), and
+/// attacker's auras gives (held between 0 and 100) and the holders' own cut (only Colossus Smash is halved against a player: patch 4.1.0), and
 /// the armor that is left of a victim's after it. Scenario 1846 records the engine's use of them on a Camel and on a
 /// player.
 
 #include "TestHarness.h"
 #include "combat/ArmorReduction.h"
 
-TEST(WarriorArmorBypass_ThePercentIsTheSumHeldToAHundredAndHalvedAgainstAPlayer)
+TEST(WarriorArmorBypass_ThePercentIsTheSumHeldToAHundred)
 {
-    // nothing on the victim
-    CHECK_EQ(Combat::ArmorBypassPercent(0, false), int32(0));
-    CHECK_EQ(Combat::ArmorBypassPercent(0, true), int32(0));
-    // Colossus Smash's 100: all of a creature's armor, half of a player's
-    CHECK_EQ(Combat::ArmorBypassPercent(100, false), int32(100));
-    CHECK_EQ(Combat::ArmorBypassPercent(100, true), int32(50));
-    // two holders sum, and the sum stops at 100 before the half
-    CHECK_EQ(Combat::ArmorBypassPercent(60, false), int32(60));
-    CHECK_EQ(Combat::ArmorBypassPercent(200, false), int32(100));
-    CHECK_EQ(Combat::ArmorBypassPercent(200, true), int32(50));
+    CHECK_EQ(Combat::ArmorBypassPercent(0), int32(0));
+    CHECK_EQ(Combat::ArmorBypassPercent(100), int32(100));
+    // two holders sum, and the sum stops at 100
+    CHECK_EQ(Combat::ArmorBypassPercent(60), int32(60));
+    CHECK_EQ(Combat::ArmorBypassPercent(200), int32(100));
     // a negative sum takes nothing
-    CHECK_EQ(Combat::ArmorBypassPercent(-30, false), int32(0));
-    CHECK_EQ(Combat::ArmorBypassPercent(-30, true), int32(0));
-    // the half of an odd percent is cut off
-    CHECK_EQ(Combat::ArmorBypassPercent(25, true), int32(12));
+    CHECK_EQ(Combat::ArmorBypassPercent(-30), int32(0));
+}
+
+TEST(WarriorArmorBypass_OnlyColossusSmashIsHalvedAgainstAPlayer)
+{
+    // Colossus Smash 86346 and 108126: all of a creature's armor, half of a player's ("Bypasses less armor on players")
+    CHECK_EQ(Combat::ArmorBypassHolderAmount(86346, 100, false), int32(100));
+    CHECK_EQ(Combat::ArmorBypassHolderAmount(86346, 100, true), int32(50));
+    CHECK_EQ(Combat::ArmorBypassHolderAmount(108126, 100, false), int32(100));
+    CHECK_EQ(Combat::ArmorBypassHolderAmount(108126, 100, true), int32(50));
+    // Find Weakness 91021 keeps its full 35 and 70 against a player
+    CHECK_EQ(Combat::ArmorBypassHolderAmount(91021, 35, false), int32(35));
+    CHECK_EQ(Combat::ArmorBypassHolderAmount(91021, 35, true), int32(35));
+    CHECK_EQ(Combat::ArmorBypassHolderAmount(91021, 70, true), int32(70));
+    // the half of an odd amount is cut off
+    CHECK_EQ(Combat::ArmorBypassHolderAmount(86346, 25, true), int32(12));
+    CHECK(Combat::HalvesBypassAgainstPlayers(86346));
+    CHECK(Combat::HalvesBypassAgainstPlayers(108126));
+    CHECK(!Combat::HalvesBypassAgainstPlayers(91021));
     CHECK_EQ(Combat::PLAYER_ARMOR_BYPASS_SHARE, int32(50));
+    // a Smash and a Find Weakness sum after the cut: 50 + 70 against a player is held to 100
+    CHECK_EQ(Combat::ArmorBypassPercent(Combat::ArmorBypassHolderAmount(86346, 100, true) +
+                                        Combat::ArmorBypassHolderAmount(91021, 70, true)), int32(100));
 }
 
 TEST(WarriorArmorBypass_TheArmorLeftIsWhatThePercentDoesNotTake)
