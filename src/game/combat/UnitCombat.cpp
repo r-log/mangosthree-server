@@ -43,6 +43,7 @@
 #include "Creature.h"
 #include "MotionMaster.h"
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/SpellRules.h"
 #include "spells/auras/SpellAuras.h"
 #include "Formulas.h"
 #include "Util.h"
@@ -1821,7 +1822,7 @@ void Unit::SetInCombatState(bool PvP, Unit* enemy)
     {
         if (Spell* spell = GetCurrentSpell(CurrentSpellTypes(i)))
         {
-            if (IsNonCombatSpell(spell->m_spellInfo))
+            if (Spells::CombatEntryInterrupts(IsNonCombatSpell(spell->m_spellInfo), spell->IsExecutedCurrently()))
             {
                 InterruptSpell(CurrentSpellTypes(i), false);
             }
