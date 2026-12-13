@@ -1044,11 +1044,14 @@ namespace
         return true;
     }
 
-    /// The warlock spells whose holders set an aura state on their target. The state is per caster
-    /// (Unit::HasAuraStateForCaster): Conflagrate's cast check asks for the warlock's own Immolate.
+    /// The spells whose holders set an aura state on their holder. Conflagrate's state is per caster
+    /// (Unit::HasAuraStateForCaster): its cast check asks for the warlock's own Immolate. The warrior's Victorious
+    /// states are the unit's: Victory Rush's usable state stands while either holder does.
     constexpr HolderAuraStateRow HOLDER_AURA_STATES[] =
     {
-        { 348, AURA_STATE_CONFLAGRATE },    // Immolate
+        { 348, AURA_STATE_CONFLAGRATE },            // Immolate
+        { 32216, AURA_STATE_WARRIOR_VICTORY_RUSH }, // Victorious
+        { 82368, AURA_STATE_WARRIOR_VICTORY_RUSH }, // Victorious (Impending Victory's)
     };
 
     static_assert(SortedBySpellId(HOLDER_AURA_STATES), "holder aura state rows are sorted by spell id, each once");

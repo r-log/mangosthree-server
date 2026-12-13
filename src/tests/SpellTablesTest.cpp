@@ -2080,7 +2080,7 @@ TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
     }
     CHECK_EQ(int(Spells::NoAuraState), 0);
 
-    // The table holds exactly its one row.
+    // The table holds exactly its three rows (Immolate and the two Victorious holders).
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -2089,7 +2089,20 @@ TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(1));
+    CHECK_EQ(rows, uint32(3));
+}
+
+TEST(SpellTables_BothVictoriousHoldersSetVictoryRushsState)
+{
+    CHECK_EQ(int(Spells::HolderAuraState(32216)), int(AURA_STATE_WARRIOR_VICTORY_RUSH));
+    CHECK_EQ(int(Spells::HolderAuraState(82368)), int(AURA_STATE_WARRIOR_VICTORY_RUSH));
+    CHECK_EQ(int(Spells::HolderAuraState(348)), int(AURA_STATE_CONFLAGRATE));
+
+    // The spells around them (the Victorious proc 32215, Victory Rush 34428, the trigger 80128) set none.
+    for (uint32 spellId : { 32215u, 34428u, 80128u, 32217u, 82369u })
+    {
+        CHECK_EQ(int(Spells::HolderAuraState(spellId)), int(Spells::NoAuraState));
+    }
 }
 
 TEST(SpellTables_ShadowformAndItsTwoLooksAreTheOnlyPairsOfTheLookTable)

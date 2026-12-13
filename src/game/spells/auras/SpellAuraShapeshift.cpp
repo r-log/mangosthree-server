@@ -407,32 +407,8 @@ void Aura::HandleAuraModShapeshift(bool apply, bool Real)
                 case FORM_BATTLESTANCE:
                 case FORM_DEFENSIVESTANCE:
                 case FORM_BERSERKERSTANCE:
-                {
-                    uint32 Rage_val = 0;
-                    // Stance mastery + Tactical mastery (both passive, and last have aura only in defense stance, but need apply at any stance switch)
-                    if (targetPlayer)
-                    {
-                        PlayerSpellMap const& sp_list = targetPlayer->GetSpellMap();
-                        for (PlayerSpellMap::const_iterator itr = sp_list.begin(); itr != sp_list.end(); ++itr)
-                        {
-                            if (itr->second.state == PLAYERSPELL_REMOVED)
-                            {
-                                continue;
-                            }
-                            SpellEntry const *spellInfo = sSpellStore.LookupEntry(itr->first);
-                            if (spellInfo && spellInfo->GetSpellFamilyName() == SPELLFAMILY_WARRIOR && spellInfo->SpellIconID == 139)
-                            {
-                                Rage_val += target->CalculateSpellDamage(target, spellInfo, EFFECT_INDEX_0) * 10;
-                            }
-                        }
-                    }
-
-                    if (target->GetPower(POWER_RAGE) > Rage_val)
-                    {
-                        target->SetPower(POWER_RAGE, Rage_val);
-                    }
+                    // The rage a stance change keeps is Warrior::StanceRageCap's, at the stances' aura-apply rows
                     break;
-                }
                 default:
                     break;
             }

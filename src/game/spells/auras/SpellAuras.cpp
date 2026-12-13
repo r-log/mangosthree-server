@@ -2960,12 +2960,6 @@ void SpellAuraHolder::_AddSpellAuraHolder()
             m_target->ModifyAuraState(AURA_STATE_FAERIE_FIRE, true);
         }
 
-        // Victorious
-        if (m_spellProto->IsFitToFamily(SPELLFAMILY_WARRIOR, UI64LIT(0x0004000000000000)))
-        {
-            m_target->ModifyAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH, true);
-        }
-
         // Swiftmend state on Regrowth & Rejuvenation
         if (m_spellProto->IsFitToFamily(SPELLFAMILY_DRUID, UI64LIT(0x0000000000000050)))
         {
@@ -3113,12 +3107,6 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
                 {
                     removeFamilyFlag = ClassFamilyMask(UI64LIT(0x00000000000050));
                     removeState = AURA_STATE_SWIFTMEND;     // Swiftmend aura state
-                }
-                break;
-            case SPELLFAMILY_WARRIOR:
-                if (m_spellProto->IsFitToFamilyMask(UI64LIT(0x0004000000000000)))
-                {
-                    removeState = AURA_STATE_WARRIOR_VICTORY_RUSH; // Victorious
                 }
                 break;
             case SPELLFAMILY_ROGUE:

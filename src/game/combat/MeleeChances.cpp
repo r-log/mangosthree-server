@@ -300,4 +300,24 @@ namespace Combat
 
         return modHitChance;
     }
+
+    CreatureAvoidance CreatureAvoidanceAgainstPlayer(int32 levelDifference)
+    {
+        int32 const levels = levelDifference < 0 ? 0 : (levelDifference > 3 ? 3 : levelDifference);
+
+        CreatureAvoidance avoidance;
+        avoidance.dodge = CREATURE_BASE_AVOIDANCE + 50 * levels;
+        avoidance.parry = levels == 3 ? 1400 : CREATURE_BASE_AVOIDANCE + 50 * levels;
+        return avoidance;
+    }
+
+    bool AvoidanceFromLevelsApplies(bool attackerIsPlayer, bool victimIsCreature, bool victimIsPet)
+    {
+        return attackerIsPlayer && victimIsCreature && !victimIsPet;
+    }
+
+    int32 AvoidanceRollChance(int32 ownChance, int32 term, int32 expertiseReduction)
+    {
+        return ownChance > 0 ? ownChance - term - expertiseReduction : 0;
+    }
 }
