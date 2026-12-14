@@ -282,27 +282,6 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
         }
     }
 
-    // Mastery: Unshackled Fury (Fury Warrior 76856) — applies to non-
-    // melee-class warrior damage spells (rare; most warrior abilities
-    // go through MeleeDamageBonusDone instead). Same direct-aura-read
-    // pattern as the melee-path version. See MeleeDamageBonusDone for
-    // the canonical implementation comment.
-    if (GetPowerType() == POWER_RAGE)
-    {
-        if (SpellAuraHolder* ufHolder = GetSpellAuraHolder(76856))
-        {
-            if (Aura* uf = ufHolder->GetAuraByEffectIndex(EFFECT_INDEX_0))
-            {
-                if (uf->GetModifier()->m_amount > 0)
-                {
-                    uint32 maxPower = GetMaxPower(POWER_RAGE);
-                    float powerPct = maxPower ? std::min(float(GetPower(POWER_RAGE)) / maxPower, 1.0f) : 0.0f;
-                    DoneTotalMod *= (100.0f + uf->GetModifier()->m_amount * powerPct) / 100.0f;
-                }
-            }
-        }
-    }
-
     // done scripted mod (take it from owner)
     Unit* owner = GetOwner();
     if (!owner)
@@ -1487,26 +1466,6 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
 
     // ..done pct (by creature type mask)
     DonePercent *= GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_VERSUS, creatureTypeMask);
-
-    // Mastery: Unshackled Fury (Fury Warrior 76856) raises the damage a rage user deals by its amount in percent times
-    // his rage over his maximum rage. Melee abilities such as Bloodthirst and Raging Blow reach this function, not
-    // SpellDamageBonusDone. The 76856 holder is read by spell, since its aura is not Mana Adept's
-    // SPELL_AURA_MOD_DAMAGE_DONE_FROM_PCT_POWER; an amount of 0, the mastery not yet active, adds nothing.
-    if (GetPowerType() == POWER_RAGE)
-    {
-        if (SpellAuraHolder* ufHolder = GetSpellAuraHolder(76856))
-        {
-            if (Aura* uf = ufHolder->GetAuraByEffectIndex(EFFECT_INDEX_0))
-            {
-                if (uf->GetModifier()->m_amount > 0)
-                {
-                    uint32 maxPower = GetMaxPower(POWER_RAGE);
-                    float powerPct = maxPower ? std::min(float(GetPower(POWER_RAGE)) / maxPower, 1.0f) : 0.0f;
-                    DonePercent *= (100.0f + uf->GetModifier()->m_amount * powerPct) / 100.0f;
-                }
-            }
-        }
-    }
 
     // the rows of the spell's own done-damage key: a melee-class spell reaches them here as a magic spell reaches them in
     // SpellDamageBonusDone

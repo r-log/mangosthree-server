@@ -836,6 +836,58 @@ namespace Harness
                 return text;
             }
         };
+
+        /**
+         * What the scenarios of Unshackled Fury, dual wield and the tier 1 and 2 talents share (1915 to 1919): the Fury
+         * staging with the 30-point path and Bloodthirst's services (WarriorBloodthirstScenario), the reads of a
+         * holder's duration, of the value a cast reckons for one of its effects, and of the done step of a fixed 10000
+         * damage.
+         */
+        class WarriorFuryScenario : public WarriorBloodthirstScenario
+        {
+        public:
+            WarriorFuryScenario(char const* name, int order, char const* ownCategory)
+                : WarriorBloodthirstScenario(name, order, ownCategory) {}
+
+        protected:
+            /// The damage the done step is read on: Unit::MeleeDamageBonusDone takes it through the caster's modifiers.
+            static constexpr uint32 kDoneDamage = 10000;
+
+            /// The longest duration, in ms, of `unit`'s holder of `spell`; -1 for none.
+            static int64 HolderMsOf(Unit* unit, uint32 spell)
+            {
+                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                return holder ? int64(holder->GetAuraMaxDuration()) : -1;
+            }
+
+            /// The value `caster` reckons for the effect `effect` of `spell` at `target` as a cast of it does: Unit::
+            /// CalculateSpellDamage with the effect's own base points, which Spell::CalculateDamage passes (the level
+            /// step is added to them, a scaled effect reads none, and the caster's spell modifiers of the effect
+            /// apply); -1 for a spell the store lacks.
+            static int64 CastValueOf(Unit& caster, Unit* target, uint32 spell, SpellEffectIndex effect)
+            {
+                SpellEntry const* info = sSpellStore.LookupEntry(spell);
+                if (!info)
+                {
+                    return -1;
+                }
+                int32 const points = info->CalculateSimpleValue(effect);
+                return int64(caster.CalculateSpellDamage(target, info, effect, &points));
+            }
+
+            /// What the done step makes of kDoneDamage for his main hand against `victim`: a white swing's when `spell`
+            /// is 0 (no spell, as the swing calls it), else that spell's own melee damage (Unit::MeleeDamageBonusDone,
+            /// as the damage of a melee-class spell takes it, combat/UnitDamage.cpp).
+            static int64 DoneStepOf(Player& p, Unit* victim, uint32 spell)
+            {
+                SpellEntry const* info = spell ? sSpellStore.LookupEntry(spell) : NULL;
+                if (spell && !info)
+                {
+                    return -1;
+                }
+                return int64(p.MeleeDamageBonusDone(victim, kDoneDamage, BASE_ATTACK, info, info ? SPELL_DIRECT_DAMAGE : DIRECT_DAMAGE));
+            }
+        };
     }
 }
 
