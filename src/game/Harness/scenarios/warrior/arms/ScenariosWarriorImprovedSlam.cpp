@@ -94,7 +94,9 @@ namespace Harness
          *     have.
          *
          * `improvedSlam`: `none=<ms>/<percent>,rank2=<ms>/<percent>,rank1=<ms>/<percent>`. OK at
-         * `none=1500/100,rank2=500/120,rank1=1000/110`, on both trees (the modifiers are generic: no row reads them).
+         * `none=1500/115,rank2=500/135,rank1=1000/125`, on both trees (the 15 is War Academy rank 3's, which the
+         * staging puts on Slam's mask, and the percent operations add: the ranks are judged as +20 and +10 on the
+         * no-rank read; the modifiers are generic: no row reads them).
          */
         class WarriorImprovedSlam : public WarriorStrikeScenario
         {
@@ -188,8 +190,11 @@ namespace Harness
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
                 }
                 std::string const value = "none=" + Pair(st, 1) + ",rank2=" + Pair(st, 2) + ",rank1=" + Pair(st, 3);
-                bool const ok = Kept(st, 1, "castTime") == 1500 && Kept(st, 1, "damage") == 100 && Kept(st, 2, "castTime") == 500 &&
-                                Kept(st, 2, "damage") == 120 && Kept(st, 3, "castTime") == 1000 && Kept(st, 3, "damage") == 110;
+                // each rank's percent on top of the no-rank read, which holds War Academy rank 3's +15 on Slam's mask
+                // (the percent operations add, SpellModMgr::ApplySpellMod)
+                int64 const base = Kept(st, 1, "damage");
+                bool const ok = Kept(st, 1, "castTime") == 1500 && Kept(st, 2, "castTime") == 500 && Kept(st, 2, "damage") - base == 20 &&
+                                Kept(st, 3, "castTime") == 1000 && Kept(st, 3, "damage") - base == 10;
                 std::string const detail =
                     "Improved Slam takes 1000 ms (rank 2, 12330) or 500 ms (rank 1, 86655) off Slam's 1500 ms cast, read from the "
                     "cast itself, and adds 20% or 10% to the damage of Slam's hit (50782), as generic spell modifiers on the mask "
