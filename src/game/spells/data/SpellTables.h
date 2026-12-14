@@ -140,7 +140,6 @@ uint32 ThresholdDamage(uint32 damage, uint32 absorbed, float reductionMultiplier
 
 /// The spells a proc casts for the rank of the aura or of the spell that procs it; 0 for a spell the table does not hold.
 uint32 GetArcanePotencyProcSpell(uint32 rankSpellId);
-uint32 GetSecondWindProcSpell(uint32 rankSpellId);
 uint32 GetRapidRecuperationProcSpell(uint32 rankSpellId);
 uint32 GetBlessedRecoveryProcSpell(uint32 rankSpellId);
 /// The hidden Arcane Potency aura that carries a buff's crit to Arcane Missiles' missiles and Blizzard's ticks:

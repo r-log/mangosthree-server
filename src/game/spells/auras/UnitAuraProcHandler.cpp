@@ -782,54 +782,6 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
             }
             break;
         }
-        case SPELLFAMILY_WARRIOR:
-        {
-            // Second Wind
-            if (dummySpell->SpellIconID == 1697)
-            {
-                // only for spells and hit/crit (trigger start always) and not start from self casted spells (5530 Mace Stun Effect for example)
-                if (procSpell == 0 || !(procEx & (PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT)) || this == pVictim)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                // Need stun or root mechanic
-                if (!(GetAllSpellMechanicMask(procSpell) & IMMUNE_TO_ROOT_AND_STUN_MASK))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                uint32 secondWind = GetSecondWindProcSpell(dummySpell->ID);
-                if (!secondWind)
-                {
-                    sLog.outError("Unit::HandleDummyAuraProc: non handled spell id: %u (SW)", dummySpell->ID);
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                triggered_spell_id = secondWind;
-
-                target = this;
-                break;
-            }
-
-            // Sweeping Strikes
-            if (dummySpell->ID == 12328)
-            {
-                // prevent chain of triggered spell from same triggered spell
-                if (procSpell && procSpell->ID == 26654)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                target = SelectRandomUnfriendlyTarget(pVictim);
-                if (!target)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                triggered_spell_id = 26654;
-                break;
-            }
-            break;
-        }
         case SPELLFAMILY_DRUID:
         {
             DummyAuraProcContext ctx(this, m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
