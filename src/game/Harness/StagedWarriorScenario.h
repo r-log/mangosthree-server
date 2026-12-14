@@ -34,6 +34,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <mutex>
 #include <string>
 #include <utility>
@@ -61,7 +62,10 @@
  * failed, armed for the next roll of an aura's chance held by a unit, taken once, and the roll after it is drawn as the
  * game draws it; the seam is set in Prepare and taken off with the outcomes. The Arms services of the fixture are the Arms
  * staging (ArmsTalents, TeachRank), the enemy's own cast at him (EnemyCastsAt), his health (StageMaxHealth) and his
- * mastery (MasteryText).
+ * mastery (MasteryText). The Fury services are the Fury staging (FuryTalents, FuryPath), the Titan's Grip gear set
+ * (GiveTitanGrip), the outcomes of both hands (ForceHands), a swing read (StrikeRead), the enraged state (EnrageBy),
+ * the enemy's cast left running (EnemyStartsCast, EnemyCastDone), combat held (HoldInCombat) and a cast made ready
+ * again (ReadyAgain).
  */
 
 namespace Harness
@@ -373,7 +377,12 @@ namespace Harness
      *  - the forced outcomes (Force, ForceCleanHit, DropForced, ForcedLog), set in Prepare and taken off by EndForced;
      *  - the forced proc rolls (ForceProc, DropForcedProcs, ClearForced), set and taken off with them;
      *  - the Arms services: ArmsTalents (the talent pairs of rank spells, for Talents()), TeachRank (a rank spell taught
-     *    by call), EnemyCastsAt (the Camel's own cast at him by call), StageMaxHealth and MasteryText.
+     *    by call), EnemyCastsAt (the Camel's own cast at him by call), StageMaxHealth and MasteryText;
+     *  - the Fury services: FuryTalents and FuryPath (the Fury staging: the primary tree is Fury), GiveTitanGrip (a
+     *    two-hander in each hand), ForceHands (the outcomes of both hands, in roll order), StrikeRead (one white swing
+     *    of a hand and what it did), EnrageBy (an enrage cast at himself, the Enrage state read), EnemyStartsCast and
+     *    EnemyCastDone (the Camel's own cast left running, its faction put back), HoldInCombat (threat and combat both
+     *    ways) and ReadyAgain (a cast's cooldown, its category's and the global cooldown taken off).
      * The scenario's own spells go in KitSpells; the casts run at CastEveryMs (2.5 s) and are read at CastReadMs (1.8 s).
      * No pet number or guid reaches a trace or a note.
      */
@@ -388,6 +397,7 @@ namespace Harness
         {
             ForcedOutcomes::Install();
             ForcedProcs::Install();
+            EnemyNatives().clear();
             StagedCasterScenario::Prepare();
             if (Finished())
             {
@@ -418,6 +428,15 @@ namespace Harness
         static constexpr uint32 kOneHander = 70229;
         static constexpr uint32 kShield = 73446;
         static constexpr uint32 kOffHander = 63799;
+
+        /// The Titan's Grip gear: a two-handed axe (item level 378, 3.6 s, no unique cap) in the off hand, beside the
+        /// two-handed mace (kTwoHander) in the main hand.
+        static constexpr uint32 kTitanOffHander = 72814;
+
+        /// Titan's Grip (46917: its first effect, TITAN_GRIP, names 49152) and the penalty spell the engine casts at
+        /// him once a two-hander is in one hand and Titan's Grip is on.
+        static constexpr uint32 kTitansGrip = 46917;
+        static constexpr uint32 kTitansGripPenalty = 49152;
 
         /// The spells his stage teaches besides the weapon skills and the stances: the scenario's own.
         virtual std::vector<uint32> KitSpells() const { return std::vector<uint32>(); }
@@ -591,6 +610,32 @@ namespace Harness
             return HandsHold(p, kOneHander, kOffHander);
         }
 
+        /// The Titan's Grip set: both hands emptied first, then the two-handed mace (3.6 s) in his main hand and the
+        /// two-handed axe (kTitanOffHander, 3.6 s) in his off hand; true when both were equipped. Equipping the second
+        /// takes Player::CanEquipNewItem's Titan's Grip branches (CanDualWield and CanTitanGrip both on), and the
+        /// engine then casts 49152 at him (Player::EquipNewItem, a two-hander in one hand with Titan's Grip on).
+        /// Titan's Grip comes from the talent 46917 taught with his stage (a rank in Talents(), or in KitSpells); when
+        /// it is not taught it is turned on by call (SetCanTitanGrip, noted), and so is dual wield. In combat the
+        /// weapon-change timer is cleared before each weapon (GiveWeapon does).
+        bool GiveTitanGrip(Player& p)
+        {
+            EmptyHands(p);
+            if (!p.CanTitanGrip())
+            {
+                p.SetCanTitanGrip(true);
+                m_rec.Note("Titan's Grip turned on by call (no Titan's Grip spell taught)");
+            }
+            if (!p.CanDualWield())
+            {
+                p.SetCanDualWield(true);
+                m_rec.Note("dual wield turned on by call (no Dual Wield spell taught)");
+            }
+            GiveWeapon(p, kTwoHander);
+            GiveWeapon(p, kTitanOffHander);
+            NoteDelays(p, "titan's grip");
+            return HandsHold(p, kTwoHander, kTitanOffHander);
+        }
+
         /// Arms `outcome` for the next roll of kind `roll` by `attacker`: the roll takes it once, then draws as it does.
         static void Force(Unit const& attacker, Combat::ForcedRoll roll, Combat::ForcedOutcome outcome)
         {
@@ -639,16 +684,51 @@ namespace Harness
         /// Arms (Mortal Strike 12294, Anger Management 12296, Two-Handed Weapon Specialization 12712 and Strikes of
         /// Opportunity 76838, and the mastery, are taught with it); a talent of a deeper tier needs five points in the
         /// tree before it (Player::LearnTalent), the points of the ranks named before it counting. A spell that is no
-        /// talent's rank answers (0, 0), which the stage refuses as an unknown talent.
+        /// talent's rank answers (0, 0), which the stage refuses as an unknown talent. FuryTalents is the same body for
+        /// a Fury staging: its first is a Fury tier-0 rank, so the primary tree is Fury.
         static std::vector<std::pair<uint32, uint32> > ArmsTalents(std::vector<uint32> const& rankSpells)
         {
-            std::vector<std::pair<uint32, uint32> > talents;
-            for (uint32 spell : rankSpells)
-            {
-                TalentSpellPos const* pos = GetTalentSpellPos(spell);
-                talents.push_back(std::make_pair(pos ? uint32(pos->talent_id) : 0u, pos ? uint32(pos->rank) : 0u));
-            }
-            return talents;
+            return TalentPairsOf(rankSpells);
+        }
+
+        /// The (talent id, rank index) pairs of the rank spells `rankSpells`, as ArmsTalents answers them (the same
+        /// body), for a Fury staging: the first must be a rank of a Fury tier-0 talent (Cruelty 12852, Blood Craze
+        /// 16492 or Battle Trance 85742), so that the primary tree is Fury, and the stage teaches Bloodthirst 23881,
+        /// Dual Wield Specialization 23588, Precision 29592 and the mastery Unshackled Fury 76856 with it
+        /// (ApplyPrimaryTalentTree). The rank spell named is the rank taken: its pair spends rank index + 1 points. The
+        /// Fury path and a tier-6 talent (Titan's Grip 46917 or Single-Minded Fury 81099, 30 points before it) go
+        /// through here: `FuryTalents(FuryPath())`, or a copy of the path with the talent's rank appended.
+        static std::vector<std::pair<uint32, uint32> > FuryTalents(std::vector<uint32> const& rankSpells)
+        {
+            return TalentPairsOf(rankSpells);
+        }
+
+        /// The Fury path, as the rank spells of Talent.dbc's tab 815 that FuryTalents turns into pairs: 30 points
+        /// through tier 5 in the tier order of the tab, holding no talent that changes a hit's damage by chance (no
+        /// Enrage, no Battle Trance). Each entry names the rank taken, the points in brackets:
+        ///  - tier 0 (5): Cruelty 12852 (2), Blood Craze 16492 (3);
+        ///  - tier 1 (6): Booming Voice 12835 (2), Piercing Howl 12323 (1), Executioner 20503 (2), Rude Interruption
+        ///    61216 (1);
+        ///  - tier 2 (4): Death Wish 12292 (1), Flurry 12972 (3);
+        ///  - tier 3 (5): Raging Blow 85288 (1), Rampage 29801 (1), Heroic Fury 60970 (1), Die by the Sword 81914 (2);
+        ///  - tier 4 (5): Intensify Rage 46909 (2), Meat Cleaver 12950 (2), Furious Attacks 46910 (1);
+        ///  - tier 5 (5): Skirmisher 29889 (2), Bloodsurge 46915 (3).
+        /// Raging Blow needs Death Wish (its prerequisite) and Bloodsurge needs Raging Blow, so each comes after it.
+        /// Each tier holds at least five times its index in points before it (Player::LearnTalent), so a tier-6 talent
+        /// can follow. His mastery is 0 with it, and the mastery raises nothing, unless the scenario lists Mastery
+        /// 86479 in KitSpells: then it is 2.00 at no rating (Mastery 8, Precision -6). A scenario that reads Slam,
+        /// Cleave or Whirlwind damage says what Bloodsurge and Meat Cleaver add, or forces their procs to fail. A rank
+        /// beyond the path that a step teaches later (TeachRank) is listed in SpellsLearnedLater.
+        static std::vector<uint32> FuryPath()
+        {
+            return {
+                12852, 16492,
+                12835, 12323, 20503, 61216,
+                12292, 12972,
+                85288, 29801, 60970, 81914,
+                46909, 12950, 46910,
+                29889, 46915
+            };
         }
 
         /// The rank spell `rankSpell`, one that his stage does not teach (Battle Trance, Blood Craze, Executioner, Incite,
@@ -681,6 +761,166 @@ namespace Harness
             ForcedOutcomes::DropArmedOf(caster.GetObjectGuid());
             caster.setFaction(native);
             caster.m_modSpellHitChance = owned;
+        }
+
+        /// `caster` begins its own cast of `spellId` at `victim` and leaves it running: made hostile (faction 14)
+        /// first, as EnemyCastsAt makes it, and kept hostile until EnemyCastDone puts its native faction back; a plain
+        /// cast, not a triggered one, which keeps its cast time (a triggered cast does too, but only this one is the
+        /// caster's own current generic spell) as Spark 32110 does (2000 ms, Nature, no cost, interruptible). It makes
+        /// no outcome certain and drops none of the armed ones: his armed hit for a Pummel at the cast stays armed
+        /// (EnemyCastsAt drops its caster's own). True when the caster's current generic spell is `spellId` afterwards.
+        /// The Camel's faction must be back before the step that began the cast ends, whatever the cast did (an
+        /// interrupt included): call EnemyCastDone in that step, after the interrupt or the read that the cast is for.
+        /// The cast runs its cast time (Spark's 2000 ms) on the game clock, so what interrupts it (a Pummel) acts
+        /// inside that time.
+        static bool EnemyStartsCast(Unit& caster, Unit& victim, uint32 spellId)
+        {
+            std::map<uint64, uint32>& natives = EnemyNatives();
+            uint64 const key = caster.GetObjectGuid().GetRawValue();
+            if (!natives.count(key))
+            {
+                natives[key] = caster.getFaction();
+            }
+            caster.setFaction(kHostileCasterFaction);
+            caster.CastSpell(&victim, spellId, false);
+            Spell const* cast = caster.GetCurrentSpell(CURRENT_GENERIC_SPELL);
+            return cast && cast->m_spellInfo->ID == spellId;
+        }
+
+        /// The native faction of `caster` put back after EnemyStartsCast; nothing when it holds none.
+        static void EnemyCastDone(Unit& caster)
+        {
+            std::map<uint64, uint32>& natives = EnemyNatives();
+            std::map<uint64, uint32>::iterator held = natives.find(caster.GetObjectGuid().GetRawValue());
+            if (held != natives.end())
+            {
+                caster.setFaction(held->second);
+                natives.erase(held);
+            }
+        }
+
+        /// The factions EnemyStartsCast changed, by the caster's guid, to put back: emptied in Prepare.
+        static std::map<uint64, uint32>& EnemyNatives()
+        {
+            static std::map<uint64, uint32> natives;
+            return natives;
+        }
+
+        /// He and `foe` held in combat with each other: threat on `foe` and combat set both ways, so that his rage does
+        /// not decay before a read and a cast that regenerates first (a power cost) finds him in combat. Rage decays
+        /// only out of combat; a cast with a power cost regenerates first (Spell::CheckPower), so out of combat the
+        /// rage a scenario set is trimmed inside the cast's own step. Call it in the act that sets his rage and casts.
+        static void HoldInCombat(Player& p, Unit& foe)
+        {
+            foe.AddThreat(&p, 100.0f);
+            p.SetInCombatWith(&foe);
+            foe.SetInCombatWith(&p);
+        }
+
+        /// The cooldown of `spellId` taken off him as it was started: its own entry, the entries of every spell of its
+        /// category (Bloodthirst's category 971 holds Mortal Strike and Shield Slam too), and the global cooldown of
+        /// its start recovery category, so that the same cast can be made in the next step. Each is stored on a clock
+        /// the stepped harness never runs out (the spell store on time(NULL)) or runs on while the step waits (the
+        /// global cooldown on the game clock): a cooldown taken off the spell alone leaves its category's other spells
+        /// on cooldown, and a recast in the next step is refused NOT_READY (69) while the global cooldown stands. It
+        /// reads none of the clocks. True when the store holds no entry of the spell afterwards and the global cooldown
+        /// is 0.
+        static bool ReadyAgain(Player& p, uint32 spellId)
+        {
+            SpellEntry const* info = sSpellStore.LookupEntry(spellId);
+            if (!info)
+            {
+                return false;
+            }
+            p.RemoveSpellCooldown(spellId, true);
+            if (uint32 const category = info->GetCategory())
+            {
+                p.RemoveSpellCategoryCooldown(category, true);
+            }
+            p.GetGlobalCooldownMgr().CancelGlobalCooldown(info);
+            auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+            return stored.find(spellId) == stored.end() && p.GetGlobalCooldownMgr().GetGlobalCooldown(info) == 0;
+        }
+
+        /// Casts the enrage `enrageSpell` at himself as a triggered self-cast (Death Wish 12292, Berserker Rage 18499,
+        /// the Enrage buff 14202, Unholy Frenzy 49016: each dispel type 9), his cooldown of it taken off first (it is
+        /// stored on the wall clock, which the stepped clock never runs out, and a triggered cast is still refused by
+        /// it); answers whether his Enrage aura state is set. The state is set at the holder's apply
+        /// (Aura::ApplyModifier), so it reads in the same act.
+        static bool EnrageBy(Player& p, uint32 enrageSpell)
+        {
+            p.RemoveSpellCooldown(enrageSpell, true);
+            p.CastSpell(&p, enrageSpell, true);
+            return p.HasAuraState(AURA_STATE_ENRAGE);
+        }
+
+        /// Arms `main` and then `off` for the next two rolls of kind `roll` by `attacker`, in that order, behind
+        /// whatever is armed already (nothing is dropped: an outcome armed for a cast's own roll before it stays first
+        /// in line). The seam hands an armed outcome to the first roll that asks for the attacker and the kind, so the
+        /// roll made first takes `main` and the second `off`. The main hand's roll asks first: a white swing of the
+        /// main hand comes before the off hand's, and a cast that strikes with both hands rolls the main hand's blow
+        /// first (Slam's 50782 before its 81101). The kind is the special attack's hit roll by default (a cast's blows;
+        /// Hit, Miss, Dodge and Parry decide it), ForcedRoll::WhiteSwing for two white swings (StrikeRead reads them).
+        /// A cast that rolls once takes the first outcome in line and leaves the others armed: Raging Blow's two hits
+        /// roll nothing of their own after WR23, so a pair armed behind the blow's own forced hit stays untaken. The
+        /// caller drops what no roll took (DropForced), and arms the pair after ForceCleanHit or ForceCleanHits, which
+        /// drop everything armed first.
+        static void ForceHands(Unit const& attacker, Combat::ForcedOutcome main, Combat::ForcedOutcome off,
+                               Combat::ForcedRoll roll = Combat::ForcedRoll::SpecialHit)
+        {
+            Force(attacker, roll, main);
+            Force(attacker, roll, off);
+        }
+
+        /// What one white swing by call did, read by StrikeRead.
+        struct SwingRead
+        {
+            bool answered = false;                      ///< the seam handed the swing an armed outcome
+            Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;  ///< that outcome, when answered
+            int64 damage = 0;                           ///< the health the victim lost to the swing
+            int64 rage = 0;                             ///< the rage he gained by it, in tenths (10 is one rage)
+        };
+
+        /// One white swing of his `hand` at `victim` by call (StrikeAt: his own attack stopped after it), read: the
+        /// outcome the seam forced for it when one was armed (ForceHands with ForcedRoll::WhiteSwing arms both hands'),
+        /// the damage the victim lost (its health before less after, read inside the act: no regeneration comes
+        /// between) and the rage he gained (his rage after less before). A swing that misses, is dodged or is parried
+        /// deals no damage and gives no rage (the packet shows rage 0 on a miss, the retail 4.3.4 sniff); a swing
+        /// nothing armed draws its outcome and answers `answered` false.
+        static SwingRead StrikeRead(Player& p, Unit* victim, WeaponAttackType hand = BASE_ATTACK)
+        {
+            SwingRead read;
+            size_t const logged = ForcedOutcomes::LogSize();
+            uint32 const healthBefore = victim->GetHealth();
+            uint32 const rageBefore = p.GetPower(POWER_RAGE);
+            StrikeAt(p, victim, hand);
+            std::vector<ForcedOutcomes::Asked> const asks = ForcedOutcomes::LogFrom(logged);
+            uint64 const mine = p.GetObjectGuid().GetRawValue();
+            for (ForcedOutcomes::Asked const& ask : asks)
+            {
+                if (ask.attacker == mine && ask.roll == Combat::ForcedRoll::WhiteSwing)
+                {
+                    read.answered = ask.answered;
+                    read.forced = ask.outcome;
+                    break;
+                }
+            }
+            read.damage = int64(healthBefore) - int64(victim->GetHealth());
+            read.rage = int64(p.GetPower(POWER_RAGE)) - int64(rageBefore);
+            return read;
+        }
+
+        /// The shared body of ArmsTalents and FuryTalents: the (talent id, rank index) pair of each rank spell of
+        /// `rankSpells`, in its order.
+        static std::vector<std::pair<uint32, uint32> > TalentPairsOf(std::vector<uint32> const& rankSpells)
+        {
+            std::vector<std::pair<uint32, uint32> > talents;
+            for (uint32 spell : rankSpells)
+            {
+                TalentSpellPos const* pos = GetTalentSpellPos(spell);
+                talents.push_back(std::make_pair(pos ? uint32(pos->talent_id) : 0u, pos ? uint32(pos->rank) : 0u));
+            }
+            return talents;
         }
 
         /// His maximum and current health set to `value` after the stage, for the reads of a heal: a later stat update

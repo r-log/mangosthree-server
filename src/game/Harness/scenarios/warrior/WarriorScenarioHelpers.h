@@ -575,6 +575,45 @@ namespace Harness
 
             std::unique_ptr<Group> m_party;     ///< the group he and his friends are linked to; never stored
         };
+
+        /**
+         * The prints every Fury scenario reaches, after the warrior base (WarriorPrints): the primary tree's own
+         * spells, which the Fury staging teaches with its first talent (FuryTalents; Player::LearnTalent,
+         * ApplyPrimaryTalentTree): Bloodthirst (23881), Dual Wield Specialization (23588), Precision (29592) and the
+         * mastery Unshackled Fury (76856), and the warrior's Mastery passive (86479), as prints.py writes them from the
+         * client data. `extras` are the scenario's own spells, put after them; one the list already holds (a scenario
+         * that names the tree's spells in its own fingerprint) is printed once.
+         */
+        inline std::vector<SpellPrint> FuryPrints(std::vector<SpellPrint> const& extras = std::vector<SpellPrint>())
+        {
+            static std::vector<SpellPrint> const tree =
+            {
+// 23881: 49 fields, fnv 73827e35
+{ 23881, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 43 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRealPointsPerLevel", 1057451147 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 3 }, { "eff1.EffectBasePoints", 500 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 23588: 72 fields, fnv cf6a4a94
+{ 23588, { { "eff0.present", 1 }, { "eff0.Effect", 40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 122 }, { "eff1.EffectBasePoints", 25 }, { "eff1.EffectBonusCoefficient", 1065353216 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 79 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 1 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 29592: 72 fields, fnv cabd1619
+{ 29592, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 3 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 318 }, { "eff1.EffectBasePoints", -6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 344 }, { "eff2.EffectBasePoints", 40 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 76856: 72 fields, fnv 6f848422
+{ 76856, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBonusCoefficient", 1085485875 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 3 }, { "eff0.EffectSpellClassMask.Flags", 288230376151711744 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBonusCoefficient", 1085485875 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 12 }, { "eff1.EffectSpellClassMask.Flags", 288230376151711744 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 4 }, { "eff2.EffectBasePoints", 560 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 86479: 26 fields, fnv d7de8265
+{ 86479, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 318 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+            };
+            std::vector<SpellPrint> prints = tree;
+            for (SpellPrint const& extra : extras)
+            {
+                bool held = false;
+                for (SpellPrint const& own : tree)
+                {
+                    held = held || own.spell == extra.spell;
+                }
+                if (!held)
+                {
+                    prints.push_back(extra);
+                }
+            }
+            return WarriorPrints(prints);
+        }
     }
 }
 
