@@ -6844,8 +6844,9 @@ namespace
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
     // 36, 11, 4 and 26 labels at the four dummy proc sites, 2, 16 and 17 at the haste and two proc-trigger
-    // sites, and no default: 112 rows and 112 keys, none twice. The rogue site's Strikes of Opportunity (76838) and
-    // the triggered-spell site's Bloodthirst heal (23880) are hook rows of the warrior's files. The shaman's dummy proc site is gone: its labels
+    // sites, and no default: 112 rows and 112 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a
+    // hook row of the warrior's files, and the triggered-spell site's Bloodthirst heal (23880) is no row now: 23885's
+    // proc row casts it. The shaman's dummy proc site is gone: its labels
     // (Windfury Weapon's 33757, Totemic Power, the Tier 6 trinket and the three set bonuses) are hook rows of the
     // shaman's files, and the dead Lesser Healing Wave label (28849) went with it. The mage's two sites are gone (Blessing of Ancient
     // Kings and Focus Magic are hook rows), and so is the priest's (its six labels are hook rows). The warlock's site is gone: its nine labels were Nightfall's three, Soul Leech's three

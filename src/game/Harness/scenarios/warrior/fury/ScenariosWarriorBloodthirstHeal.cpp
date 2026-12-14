@@ -70,10 +70,10 @@ namespace Harness
          * glyph_fd=<the heal with the glyph and Field Dressing>`. Each heal is the amount its log tells, the whole heal
          * the engine reckoned. Master: `after=2` (the hit that put the buff on him spent one of its three charges), the
          * heals `750000/none/750000/none` (the legacy trigger heals the aura's amount over a hundred of his maximum
-         * health, five times it, and the fourth event finds the charges spent), gone, `reset=2` and a glyph and Field
-         * Dressing heal that is not 1335 (the legacy heal is 700 over a hundred of the maximum health, with no Field
-         * Dressing operation; the line may also read `none` there, the old buff's last charge answering the third
-         * Bloodthirst's own hit) (BUG). Head: `after=3,heals=750/none/750/750,gone=1,reset=3,glyph_fd=1335` (OK; the
+         * health, five times it, and the fourth event finds the charges spent), gone, `reset=2` and `glyph_fd=none`
+         * (the third Bloodthirst's dummy puts a fresh buff on before its hit's procs, so its own hit and the swing
+         * after it each heal 1113000, 700 over a hundred of the maximum health with the 1.06: two heals, so no single
+         * one is read) (BUG). Head: `after=3,heals=750/none/750/750,gone=1,reset=3,glyph_fd=1335` (OK; the
          * judge accepts the engine's rounding of 1050 x 1.2 x 1.06 by one point).
          */
         class WarriorBloodthirstHeal : public WarriorBloodthirstScenario
@@ -220,7 +220,8 @@ namespace Harness
                 int64 const wantGlyph = int64(std::floor(double(Kept(st, kThirdBloodthirstStep, "maxHealth") * kGlyphAmount / kDivisor) * kDressingDone *
                                                          kDressingTaken));
                 bool const charges = after == 3 && Kept(st, kMainHitStep, "charges") == 2 && Kept(st, kMissStep, "charges") == 2 &&
-                                     Kept(st, kOffHitStep, "charges") == 1 && gone == 1 && reset == 3;
+                                     Kept(st, kMissStep, "swing") == 1 && Kept(st, kOffHitStep, "charges") == 1 && gone == 1 &&
+                                     reset == 3;
                 bool const buff = Kept(st, kFirstBloodthirstStep, "duration") == kBuffMs && Kept(st, kFirstBloodthirstStep, "amount") == kAmount &&
                                   Kept(st, kFirstBloodthirstStep, "cast") == int64(kBloodthirst);
                 bool const heals = main.size() == 1 && miss.empty() && off.size() == 1 && strike.size() == 1 && own.empty() &&

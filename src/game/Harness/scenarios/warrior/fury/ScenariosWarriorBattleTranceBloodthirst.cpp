@@ -46,8 +46,9 @@ namespace Harness
          * passive only, 15 percent to proc), Pummel (6552), Whirlwind (1680) and Heroic Strike (78), and a Camel three
          * yards ahead. He and the Camel are held in combat in each act (rage decays only out of combat, and a cast
          * regenerates before its cost is taken). Every cast is made by call in the act of a wait; the proc of Battle
-         * Trance is answered by the proc seam (ForceProc: the cast end of Bloodthirst, the cast end of its buff and its
-         * hit each ask the chance, so four answers are armed and the rest dropped after the cast), the hit of each
+         * Trance is answered by the proc seam (ForceProc: the cast end of Bloodthirst and its hit ask the chance;
+         * the cast end of its buff does not, its events carrying the positive-spell flag, which 85742 does not take;
+         * four answers are armed and the rest dropped after the cast), the hit of each
          * Bloodthirst a plain hit:
          *  1. Bloodthirst in Battle Stance, the roll landed: Battle Trance's buff (12964: one charge, 15000 ms) is on
          *     him; he then enters Berserker Stance (Whirlwind needs it);
@@ -199,7 +200,8 @@ namespace Harness
                                    Kept(st, kWishStep, "cast") == int64(kDeathWish) && Kept(st, kWhirlwindStep, "cast") == int64(kWhirlwind) &&
                                    Kept(st, kFailStep, "cast") == int64(kBloodthirst) && Kept(st, kAgainStep, "cast") == int64(kBloodthirst) &&
                                    Kept(st, kStrikeStep, "cast") == int64(kHeroicStrike);
-                bool const ok = lands && kept && spends && casts && fail == 0 && again == 1;
+                bool const ok = lands && kept && spends && casts && CastFailedResult(kFailStep, kBloodthirst) == -1 &&
+                                fail == 0 && again == 1;
                 std::string const detail =
                     "a Bloodthirst hit that the proc lands on gives Battle Trance's buff (12964, 15 s, one charge); Pummel and Death Wish (10 "
                     "rage each, outside the buff's class mask) cost their rage and leave it; Whirlwind (25 rage) costs nothing and spends the "
@@ -222,8 +224,8 @@ namespace Harness
             /// Bloodthirst's cost, 200 tenths, and the rage each other cast starts from.
             static constexpr uint32 kBloodthirstRage = 200;
             static constexpr uint32 kStartRage = 600;
-            /// How many answers a Bloodthirst's proc rolls take: its cast end, its buff's cast end and its hit, and one
-            /// spare.
+            /// How many answers are armed for a Bloodthirst's proc rolls: its cast end and its hit take one each, the
+            /// rest are spares.
             static constexpr uint32 kAnswers = 4;
             static constexpr uint32 kLandStep = 0;
             static constexpr uint32 kPummelStep = 1;
