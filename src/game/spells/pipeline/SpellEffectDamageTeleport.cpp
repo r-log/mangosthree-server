@@ -161,13 +161,8 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
             }
             case SPELLFAMILY_WARRIOR:
             {
-                // Bloodthirst
-                if (classOptions && classOptions->SpellClassMask & UI64LIT(0x40000000000))
-                {
-                    damage = uint32(damage * (m_caster->GetTotalAttackPowerValue(BASE_ATTACK)) / 100);
-                }
                 // Shockwave ${$m3/100*$AP}
-                else if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000800000000000))
+                if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000800000000000))
                 {
                     int32 pct = m_caster->CalculateSpellDamage(unitTarget, m_spellInfo, EFFECT_INDEX_2);
                     if (pct > 0)

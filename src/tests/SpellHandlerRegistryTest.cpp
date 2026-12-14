@@ -97,7 +97,7 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsElevenLabelsAndNoDefault,
+///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsTenLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_ThePaladinSiteHoldsItsFourLabelsAndNoDefault,
@@ -143,7 +143,7 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsElevenLabelsAndNoDefault,
+///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsTenLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_ThePaladinSiteHoldsItsFourLabelsAndNoDefault,
@@ -186,7 +186,7 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsElevenLabelsAndNoDefault,
+///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsTenLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_ThePaladinSiteHoldsItsFourLabelsAndNoDefault,
@@ -237,7 +237,7 @@
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsSevenLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsElevenLabelsAndNoDefault,
+///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsTenLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_ThePaladinSiteHoldsItsFourLabelsAndNoDefault,
@@ -3936,7 +3936,7 @@ namespace
         65869, 66312, 66314, 66390, 67019, 69922, 71307, 71445, 71471, 71718, 72040, 71837, 71861, 72202, 72254,
         72261, 72285, 74452
     };
-    uint32 const DUMMY_WARRIOR_IDS[] = { 21977, 12975, 23881, 30012, 30284, 37144, 37146, 37148, 37151, 37152, 37153 };
+    uint32 const DUMMY_WARRIOR_IDS[] = { 21977, 12975, 30012, 30284, 37144, 37146, 37148, 37151, 37152, 37153 };
     uint32 const DUMMY_ROGUE_IDS[] = { 5938, 14185, 31231, 51662 };
     uint32 const DUMMY_HUNTER_IDS[] = { 23989, 37506, 53478, 53271 };
     uint32 const DUMMY_PALADIN_IDS[] = { 19740, 20217, 31789, 37877 };
@@ -3944,8 +3944,9 @@ namespace
     // The six chess moves share one body.
     uint32 const DUMMY_CHESS_MOVE_IDS[] = { 37144, 37146, 37148, 37151, 37152, 37153 };
 
-    // The file registers 215 + 11 + 4 + 4 + 4 + 1 rows and no default.
-    uint32 const DUMMY_ROWS = 239;
+    // The file registers 215 + 10 + 4 + 4 + 4 + 1 rows and no default. Bloodthirst's (23881) is a hook row of the
+    // warrior's files.
+    uint32 const DUMMY_ROWS = 238;
 }
 
 TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
@@ -4268,14 +4269,14 @@ TEST(SpellEffectDummyHandlers_TheGenericContextAliasesTheSpell)
     CHECK_EQ(ctx.effect->EffectIndex, uint32(1));
 }
 
-TEST(SpellEffectDummyHandlers_TheWarriorSiteHoldsItsElevenLabelsAndNoDefault)
+TEST(SpellEffectDummyHandlers_TheWarriorSiteHoldsItsTenLabelsAndNoDefault)
 {
     SpellHandlerRegistry registry;
     CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyWarriorSite::Key), std::size_t(11));
+    CHECK_EQ(registry.CountAt(SpellEffectDummyWarriorSite::Key), std::size_t(10));
 
-    // Eleven labels, six bodies: the six chess moves share one; every other label has its own.
+    // Ten labels, five bodies: the six chess moves share one; every other label has its own.
     typedef SpellHandler<SpellEffectDummyWarriorSite>::Function WarriorBody;
     WarriorBody chessMove = registry.Find<SpellEffectDummyWarriorSite>(37144);
     for (uint32 spellId : DUMMY_CHESS_MOVE_IDS)
@@ -4288,7 +4289,7 @@ TEST(SpellEffectDummyHandlers_TheWarriorSiteHoldsItsElevenLabelsAndNoDefault)
         bodies.insert(registry.Find<SpellEffectDummyWarriorSite>(spellId));
     }
     CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(6));
+    CHECK_EQ(bodies.size(), std::size_t(5));
     CHECK(registry.Find<SpellEffectDummyWarriorSite>(30012) != registry.Find<SpellEffectDummyWarriorSite>(30284));
 
     // No default: an id with no row (the hunter pet's Last Stand) finds nothing, and its dispatch is a miss, so the
@@ -4307,7 +4308,7 @@ TEST(SpellEffectDummyHandlers_TheWarriorSiteHoldsItsElevenLabelsAndNoDefault)
     CHECK_EQ(damage, int32(90));
 
     // With no unit target, Warrior's Wrath, Move (before it reaches Change Facing's body), Change Facing and the
-    // chess moves end the effect. Last Stand and Bloodthirst cast and need a live unit.
+    // chess moves end the effect. Last Stand casts and needs a live unit.
     for (uint32 spellId : { 21977u, 30012u, 30284u, 37144u, 37146u, 37148u, 37151u, 37152u, 37153u })
     {
         SpellHandlerOutcome<void> noTarget = registry.Dispatch<SpellEffectDummyWarriorSite>(spellId, ctx);
@@ -4321,7 +4322,7 @@ TEST(SpellEffectDummyHandlers_TheWarriorSiteHoldsItsElevenLabelsAndNoDefault)
     // Registering again on the same table changes nothing.
     CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
     CHECK_EQ(registry.Count(), std::size_t(DUMMY_ROWS));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyWarriorSite::Key), std::size_t(11));
+    CHECK_EQ(registry.CountAt(SpellEffectDummyWarriorSite::Key), std::size_t(10));
     CHECK(registry.Find<SpellEffectDummyWarriorSite>(37153) == chessMove);
 
     // Keyed on the warrior site only; the game's table holds the same rows and no default.
@@ -4359,7 +4360,7 @@ TEST(SpellEffectDummyHandlers_TheWarriorContextAliasesTheSpell)
     CHECK(target == reinterpret_cast<Unit*>(units[3]));
     target = reinterpret_cast<Unit*>(units[1]);
     CHECK(ctx.unitTarget == reinterpret_cast<Unit*>(units[1]));
-    ctx.damage = 25;                                            // and the damage Bloodthirst passes on
+    ctx.damage = 25;                                            // and the damage the effect passes on
     CHECK_EQ(damage, int32(25));
     damage = 40;
     CHECK_EQ(ctx.damage, int32(40));
@@ -6842,23 +6843,24 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 36, 11, 4 and 26 labels at the four dummy proc sites, 2, 16 and 18 at the haste and two proc-trigger
-    // sites, and no default: 113 rows and 113 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a
-    // hook row of the warrior's files. The shaman's dummy proc site is gone: its labels
+    // 36, 11, 4 and 26 labels at the four dummy proc sites, 2, 16 and 17 at the haste and two proc-trigger
+    // sites, and no default: 112 rows and 112 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a
+    // hook row of the warrior's files, and the triggered-spell site's Bloodthirst heal (23880) is no row now: 23885's
+    // proc row casts it. The shaman's dummy proc site is gone: its labels
     // (Windfury Weapon's 33757, Totemic Power, the Tier 6 trinket and the three set bonuses) are hook rows of the
     // shaman's files, and the dead Lesser Healing Wave label (28849) went with it. The mage's two sites are gone (Blessing of Ancient
     // Kings and Focus Magic are hook rows), and so is the priest's (its six labels are hook rows). The warlock's site is gone: its nine labels were Nightfall's three, Soul Leech's three
     // (dead: aura 231 never reaches a dummy handler; 30296 is absent from the client's data) and the three item set
     // bonuses, which the warlock files hold.
-    std::size_t const perSite[] = { 36, 11, 4, 26, 2, 16, 18 };
+    std::size_t const perSite[] = { 36, 11, 4, 26, 2, 16, 17 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key,
                                 DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
                                 DummyAuraProcPaladinSite::Key,
                                 HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(113));
-    CHECK_EQ(registry.Count(), std::size_t(113));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(112));
+    CHECK_EQ(registry.Count(), std::size_t(112));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < 7; ++k)
     {
@@ -6866,8 +6868,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(113));
-    CHECK_EQ(registry.Count(), std::size_t(113));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(112));
+    CHECK_EQ(registry.Count(), std::size_t(112));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -7289,7 +7291,7 @@ namespace
     uint32 const HASTE_PROC_ROGUE_IDS[] = { 13877, 33735 };
     uint32 const PROC_TRIGGER_GENERIC_IDS[] = { 23780, 27522, 40336, 46939, 31255, 33896, 45057, 43820, 57345, 64148,
                                                 64415, 64440, 64568, 67702, 67771, 69023 };
-    uint32 const PROC_TRIGGER_TRIGGERED_IDS[] = { 7099, 39647, 29494, 20233, 15250, 14189, 14157, 70802, 23880, 30824,
+    uint32 const PROC_TRIGGER_TRIGGERED_IDS[] = { 7099, 39647, 29494, 20233, 15250, 14189, 14157, 70802, 30824,
                                                   35095, 48090, 50227, 52179, 54748, 56453, 59052, 62606 };
 
     // `Unit::HandleHasteAuraProc`'s parameters and locals as its dispatch binds them, with the context over them for
@@ -7364,14 +7366,14 @@ TEST(UnitAuraProcHandlerHandlers_TheHasteCritAndTriggerSitesHoldTheirLabelsAndNo
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The haste site's 2 labels in 1 body, the generic proc-trigger site's 16 in 14 and the triggered-spell site's 18
-    // in 13; no default. 30824's body and Savage Defense's (62606) are one code, so the two
+    // The haste site's 2 labels in 1 body, the generic proc-trigger site's 16 in 14 and the triggered-spell site's 17
+    // in 12; no default. 30824's body and Savage Defense's (62606) are one code, so the two
     // count as one body whether the linker gives them one address or two.
     std::size_t folds = registry.Find<ProcTriggerSpellAuraProcTriggeredSite>(30824) ==
                         registry.Find<ProcTriggerSpellAuraProcTriggeredSite>(62606) ? 1 : 0;
     CheckSiteLabels<HasteAuraProcRogueSite>(registry, HASTE_PROC_ROGUE_IDS, 1);
     CheckSiteLabels<ProcTriggerSpellAuraProcGenericSite>(registry, PROC_TRIGGER_GENERIC_IDS, 14);
-    CheckSiteLabels<ProcTriggerSpellAuraProcTriggeredSite>(registry, PROC_TRIGGER_TRIGGERED_IDS, 13 - folds);
+    CheckSiteLabels<ProcTriggerSpellAuraProcTriggeredSite>(registry, PROC_TRIGGER_TRIGGERED_IDS, 12 - folds);
     CHECK(registry.FindDefault<HasteAuraProcRogueSite>() == NULL);
     CHECK(registry.FindDefault<ProcTriggerSpellAuraProcGenericSite>() == NULL);
     CHECK(registry.FindDefault<ProcTriggerSpellAuraProcTriggeredSite>() == NULL);

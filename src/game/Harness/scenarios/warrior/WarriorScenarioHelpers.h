@@ -614,6 +614,228 @@ namespace Harness
             }
             return WarriorPrints(prints);
         }
+
+        /**
+         * The prints every Fury scenario that stages the 30-point path (FuryPath()) reaches, after the primary tree's
+         * (FuryPrints): the path's talents and what they trigger, as prints.py writes them from the client data. Each
+         * holder that can proc must be printed or the harness refuses the step (RunStep): Cruelty rank 2 (12852), Blood
+         * Craze rank 3 (16492) and its buff (16491), Booming Voice rank 2 (12835), Piercing Howl (12323), Executioner
+         * rank 2 (20503) and its buff (90806), Rude Interruption rank 1 (61216) and its 86662, Death Wish (12292),
+         * Flurry rank 3 (12972) and its buff (12968), Raging Blow (85288) and its two hits (96103, 85384), Rampage
+         * (29801), Heroic Fury (60970), Die by the Sword rank 2 (81914) and its heal (86624), Intensify Rage rank 2
+         * (46909), Meat Cleaver rank 2 (12950) and its buff (85739), Furious Attacks (46910) and its 56112, Skirmisher
+         * rank 2 (29889), Bloodsurge rank 3 (46915) and its buff (46916). `extras` are the scenario's own spells, put
+         * after them; one the list already holds is printed once.
+         */
+        inline std::vector<SpellPrint> FuryPathPrints(std::vector<SpellPrint> const& extras = std::vector<SpellPrint>())
+        {
+            static std::vector<SpellPrint> const path =
+            {
+// 12852: 26 fields, fnv aa1478c8
+{ 12852, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.EffectSpellClassMask.Flags", 6597103321088 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 16492: 26 fields, fnv 2ee88f10
+{ 16492, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 16491 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 16491: 26 fields, fnv d9ba2c6c
+{ 16491, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 20 }, { "eff0.EffectAuraPeriod", 1000 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 12835: 49 fields, fnv bad6af90
+{ 12835, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", -30000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 11 }, { "eff0.EffectSpellClassMask.Flags", 549755879424 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", 100 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 3 }, { "eff1.EffectSpellClassMask.Flags2", 2 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 12323: 26 fields, fnv 77354e88
+{ 12323, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 13 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 20503: 26 fields, fnv 914c0ee7
+{ 20503, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 536870912 }, { "eff0.EffectTriggerSpell", 90806 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 90806: 26 fields, fnv 0dc65185
+{ 90806, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 319 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 61216: 26 fields, fnv f02ba36e
+{ 61216, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.EffectSpellClassMask.Flags", 549756010496 }, { "eff0.EffectTriggerSpell", 86662 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 86662: 26 fields, fnv 3f11f5e8
+{ 86662, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectSpellClassMask.Flags", 144115188646281220 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 12292: 49 fields, fnv f59de45c
+{ 12292, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 87 }, { "eff2.EffectBasePoints", 5 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 12972: 26 fields, fnv 2d8afb22
+{ 12972, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 12968 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 12968: 26 fields, fnv 7d635b7e
+{ 12968, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 138 }, { "eff0.EffectBasePoints", 25 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 85288: 49 fields, fnv f8ce3fc8
+{ 85288, { { "eff0.present", 1 }, { "eff0.Effect", 64 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 96103 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectBasePoints", 80 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 85384 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 96103: 49 fields, fnv d355828e
+{ 96103, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 72 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRealPointsPerLevel", 1060034839 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 85384: 49 fields, fnv d355828e
+{ 85384, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 72 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRealPointsPerLevel", 1060034839 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 29801: 49 fields, fnv f46d8c69
+{ 29801, { { "eff0.present", 1 }, { "eff0.Effect", 65 }, { "eff0.EffectAura", 290 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 12 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 52 }, { "eff1.EffectBasePoints", 2 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 7 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 60970: 26 fields, fnv 99e621e0
+{ 60970, { { "eff0.present", 0 }, { "eff1.present", 0 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 77 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 7 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 81914: 26 fields, fnv 5e1edd85
+{ 81914, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 23 }, { "eff0.EffectSpellClassMask.Flags", 256 }, { "eff0.EffectTriggerSpell", 86624 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 86624: 26 fields, fnv 949bf29e
+{ 86624, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 47 }, { "eff0.EffectBasePoints", 100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 46909: 26 fields, fnv 698885c5
+{ 46909, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", -20 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 11 }, { "eff0.EffectMiscValue_1", 1 }, { "eff0.EffectSpellClassMask.Flags", 269484048 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 12950: 26 fields, fnv 0f46d49b
+{ 12950, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 85739 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 85739: 26 fields, fnv 0df9ebc7
+{ 85739, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 17184063488 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 46910: 26 fields, fnv c3bf527a
+{ 46910, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectTriggerSpell", 56112 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 56112: 26 fields, fnv b6b56580
+{ 56112, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 118 }, { "eff0.EffectBasePoints", -25 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 29889: 49 fields, fnv 70218526
+{ 29889, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", -10000 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 11 }, { "eff0.EffectSpellClassMask.Flags", 1073741824 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", -20000 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 11 }, { "eff1.EffectSpellClassMask.Flags", 2305843009213693952 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 46915: 26 fields, fnv df306c3b
+{ 46915, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectTriggerSpell", 46916 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 46916: 49 fields, fnv c3015ca9
+{ 46916, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", -100 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 2097152 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBasePoints", -100 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 14 }, { "eff1.EffectSpellClassMask.Flags", 2097152 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+            };
+            std::vector<SpellPrint> prints = path;
+            for (SpellPrint const& extra : extras)
+            {
+                bool held = false;
+                for (SpellPrint const& own : path)
+                {
+                    held = held || own.spell == extra.spell;
+                }
+                if (!held)
+                {
+                    prints.push_back(extra);
+                }
+            }
+            return FuryPrints(prints);
+        }
+
+        /**
+         * What the Bloodthirst scenarios share (1911 to 1914): the Fury staging with the 30-point path (the primary
+         * tree is Fury: Bloodthirst 23881 is taught with it), the buff Bloodthirst puts on him (23885: three charges,
+         * 8000 ms) and the heal each charge casts (23880), the reads of the buff's charges and amount, of the heal logs
+         * of 23880 he received in a step's windows, and of a cast's stored cooldown. He heals in every one of them
+         * (Heals).
+         *
+         * The client's text of Bloodthirst reads "Instantly attack the target causing ${$AP*$m1/100} damage. In
+         * addition, the next $23885n successful melee attacks will restore ${$m2/1000}.1% of the maximum health": the
+         * first effect holds 80 at level 85 (43 and 0.529 a level from 10 to 80), the second 500, the percent in
+         * thousandths of the maximum health.
+         */
+        class WarriorBloodthirstScenario : public WarriorStrikeScenario
+        {
+        public:
+            WarriorBloodthirstScenario(char const* name, int order, char const* ownCategory)
+                : WarriorStrikeScenario(name, order, ownCategory) {}
+
+        protected:
+            /// Bloodthirst, the buff it puts on him and the heal that buff casts.
+            static constexpr uint32 kBloodthirst = 23881;
+            static constexpr uint32 kBloodthirstBuff = 23885;
+            static constexpr uint32 kBloodthirstHeal = 23880;
+            /// Heroic Strike (78), 30 rage, an instant strike with a damage effect.
+            static constexpr uint32 kHeroicStrike = 78;
+
+            std::vector<std::pair<uint32, uint32> > Talents() const override { return FuryTalents(FuryPath()); }
+
+            bool Heals() const override { return true; }
+
+            /// The prints of a Bloodthirst scenario: the path's (FuryPathPrints), Bloodthirst's buff (23885) and its
+            /// heal (23880), then `extras`. The buff is a holder that procs, so every step after a cast needs its
+            /// print.
+            static std::vector<SpellPrint> BloodthirstPrints(std::vector<SpellPrint> const& extras = std::vector<SpellPrint>())
+            {
+                std::vector<SpellPrint> prints =
+                {
+// 23885: 26 fields, fnv 748fb46a
+{ 23885, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 23880 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 23880: 26 fields, fnv c28756b1
+{ 23880, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+                prints.insert(prints.end(), extras.begin(), extras.end());
+                return FuryPathPrints(prints);
+            }
+
+            /// The charges of the holder of `spell` on `unit`; -1 when it has none.
+            static int64 ChargesOf(Unit* unit, uint32 spell)
+            {
+                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                return holder ? int64(holder->GetAuraCharges()) : -1;
+            }
+
+            /// The amount of the first effect of the aura of `spell` on `unit`; -1 when it has none.
+            static int64 FirstAmountOf(Unit* unit, uint32 spell)
+            {
+                Aura const* aura = unit ? unit->GetAura(spell, EFFECT_INDEX_0) : NULL;
+                return aura ? int64(aura->GetModifier()->m_amount) : -1;
+            }
+
+            /// What his modifiers of the operation `op` add to 0 for `spell`: a flat modifier's points, 0 for none.
+            static int64 FlatModOf(Player& p, uint32 spell, SpellModOp op)
+            {
+                float value = 0.0f;
+                if (SpellModMgr* mods = p.GetSpellMods())
+                {
+                    mods->ApplySpellMod(spell, op, value);
+                }
+                return int64(std::lround(value));
+            }
+
+            /// The cooldown of `spell` in milliseconds, from the stored entry's end and the clock read before and after
+            /// the cast (the cast takes no second): `wantSeconds` seconds when the whole cooldown fits both, else the
+            /// longer of the two; -1 for none. No wall-clock value is kept or printed.
+            static int64 StoredCooldownMsOf(Player& p, uint32 spell, time_t before, time_t after, int64 wantSeconds)
+            {
+                auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                auto const entry = stored.find(spell);
+                if (entry == stored.end())
+                {
+                    return -1;
+                }
+                int64 const upTo = int64(entry->second.end) - int64(before);
+                int64 const from = int64(entry->second.end) - int64(after);
+                return (from <= wantSeconds && wantSeconds <= upTo) ? wantSeconds * 1000 : upTo * 1000;
+            }
+
+            /// The heal logs of `spell` on him in step k's windows, in order: the amount each log tells (the whole heal
+            /// the engine reckoned, what it healed and what overflowed: SendHealSpellLog's first amount).
+            std::vector<int64> HealLogsOf(uint32 k, St const& st, uint32 spell) const
+            {
+                std::vector<int64> amounts;
+                Player* p = sPlayerRegistry.Find(st.player);
+                if (!p)
+                {
+                    return amounts;
+                }
+                std::vector<std::string> const windows = StepWindows(k);
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = 0; i < packets.size(); ++i)
+                {
+                    Recorder::Seen const& packet = packets[i];
+                    Trace::SpellHealLog log;
+                    if (packet.opcode != SMSG_SPELLHEALLOG || packet.payload.empty() ||
+                        std::find(windows.begin(), windows.end(), packet.window) == windows.end() ||
+                        !Trace::ReadSpellHealLog(&packet.payload[0], packet.payload.size(), log) ||
+                        log.spell != spell || log.target != p->GetObjectGuid().GetRawValue())
+                    {
+                        continue;
+                    }
+                    amounts.push_back(int64(log.heal));
+                }
+                return amounts;
+            }
+
+            /// Heal logs as a line prints them: `none` for no log, the amounts joined by `+` otherwise.
+            static std::string HealLogsText(std::vector<int64> const& amounts)
+            {
+                std::string text;
+                for (size_t i = 0; i < amounts.size(); ++i)
+                {
+                    text += (i ? "+" : "") + std::to_string(amounts[i]);
+                }
+                return text.empty() ? std::string("none") : text;
+            }
+
+            /// `value` to the hundredth, as a line prints a share.
+            static std::string HundredthsText(double value)
+            {
+                char text[32];
+                snprintf(text, sizeof(text), "%.2f", value);
+                return text;
+            }
+        };
     }
 }
 

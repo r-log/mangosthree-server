@@ -1703,17 +1703,9 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-// Bloodthirst (($m/100)% of max health)
 }
 
-/// 23880: Bloodthirst: base points of the aura's percent of the unit's maximum health
-static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggered23880(ProcTriggerSpellAuraProcContext& ctx)
-{
-    ctx.basepoints[0] = int32(ctx.unit->GetMaxHealth() * ctx.triggerAmount / 100);
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 // Shamanistic Rage triggered spell
-}
-
 /// 30824: absent from the client's spell data: base points of the aura's percent of the unit's attack power
 static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggered30824(ProcTriggerSpellAuraProcContext& ctx)
 {
@@ -1998,7 +1990,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 14189, &ProcTriggerSpellAuraProcTriggered14189 },
         { 14157, &ProcTriggerSpellAuraProcTriggered14189 },
         { 70802, &ProcTriggerSpellAuraProcTriggered14189 },
-        { 23880, &ProcTriggerSpellAuraProcTriggered23880 },
         { 30824, &ProcTriggerSpellAuraProcTriggered30824 },
         { 35095, &ProcTriggerSpellAuraProcTriggered35095 },
         { 48090, &ProcTriggerSpellAuraProcTriggered48090 },
