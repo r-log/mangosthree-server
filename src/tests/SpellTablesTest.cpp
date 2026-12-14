@@ -321,10 +321,11 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
     // aura casts at the target of his Devouring Plague, Hellfire's tick (5857) and Rain of Fire's tick (42223), which
     // the channels' auras cast at each unit around the warlock or in the fire, and Seed of Corruption's detonation
     // (27285), and the shaman's Lightning Bolt and Chain Lightning overload copies (45284, 45297), which the Mastery
-    // aura casts, and the warrior's Bladestorm whirlwind (50622), which Bladestorm's aura casts each second at his own
-    // place
+    // aura casts, the warrior's Bladestorm whirlwind (50622), which Bladestorm's aura casts each second at his own
+    // place, and his Opportunity Strike (76858), which Strikes of Opportunity's aura casts and the retail sniff shows
+    // starting Sudden Death
     for (uint32 spellId : { 12484u, 12485u, 83154u, 44461u, 34913u, 63544u, 63675u, 5857u, 42223u, 27285u, 45284u, 45297u,
-                            50622u })
+                            50622u, 76858u })
     {
         CHECK(TriggeredCastStartsProcs(spellId));
     }
@@ -354,7 +355,7 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
         CHECK(!TriggeredCastStartsProcs(spellId));
     }
 
-    // The table holds exactly its thirteen rows
+    // The table holds exactly its fourteen rows
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -363,7 +364,7 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(13));
+    CHECK_EQ(rows, uint32(14));
 }
 
 TEST(SpellTables_TheMagesAndPriestsTriggeredCastsStartProcsWhenAnAuraOrAnItemCastsThem)

@@ -38,7 +38,8 @@
  * 16, held at its maximum level 80: 100 for a level 80 or 85 warrior) and $m2 the second effect's 20, both read from
  * the spell. Execute.cpp registers one row, the effect-value row of 5308 at its first effect: it takes the rage the
  * caster has left after the spell's cost, up to $m2, and the value is the base damage and that share of the extra.
- * The extra rage is taken on a hit only: no effect runs on a miss or a dodge.
+ * The extra rage is taken on a hit only: no effect runs on a miss or a dodge. A warrior with Sudden Death (29723,
+ * 29725) keeps at least the rank's rage (5 or 10) after the cast (arms/SuddenDeath.h).
  */
 
 namespace Warrior
@@ -56,6 +57,10 @@ namespace Warrior
     /// The extra rage Execute takes, in tenths of a point: all of the caster's `rage` (tenths) left after the cost, up
     /// to `extraRage` (the $m2 of the text, whole points).
     int32 ExecuteExtraRage(uint32 rage, int32 extraRage);
+
+    /// The rage he holds once the cast is over, in tenths of a point: `rageLeft`, raised to `keptRage` (Sudden Death's
+    /// kept rage, 50 or 100; 0 for a warrior without the talent) when it is below it.
+    uint32 ExecuteKeptRage(uint32 rageLeft, int32 keptRage);
 
     /// The first effect's value at `attackPower`: 10 plus 43.7 percent of it times `scale` percent, and the extra
     /// damage ($ap*0.874*$m1/100-1) in the share `taken` is of `maxTaken` (both tenths of rage); the fraction cut off,

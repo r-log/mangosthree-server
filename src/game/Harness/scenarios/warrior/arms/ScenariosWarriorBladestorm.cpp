@@ -458,15 +458,15 @@ namespace Harness
          * one roll; after it the second tick is armed: the first Camel's hit a crit and the other two plain hits, and
          * two lands for the mastery. The aura is taken off him before the third tick. Judged over the two ticks'
          * windows: the hits of 50622 (six, one a crit), the Camels that hold his Deep Wounds bleed (12721), the strikes
-         * of the mastery (76858), the Sweeping Strikes copies (26654, and 12723: none, a tick's copy is the weapon
-         * strike), and how many of the mastery's two armed lands the seam answered (one: a tick rolls its chance once
-         * however many Camels it hits). Sudden Death stays staged and its buff (52437) is printed in the detail text,
-         * but it is not judged and no land or fail is armed for it: its proc row (29723 and 29725 carry the class mask
-         * [0x2010, 0x8, 0] and no proc row) lets only a white swing through on master and here, and the cast ends of
-         * 50622 and of each 26654 copy would take any armed answer first. Its tick procs wait for WR17.
+         * of the mastery (76858), the Sweeping Strikes copies (26654, the weapon strike a tick makes, and 12723, the
+         * copy of a cast's damage: the mastery's strike is a melee attack of his own, which starts the procs of the
+         * warrior as the tick does, so Sweeping Strikes copies it once), and how many of the mastery's two armed lands the
+         * seam answered (one: a tick rolls its chance once however many Camels it hits). Sudden Death stays staged, but it
+         * is neither judged nor printed and no land or fail is armed for it: a tick and the strike now start it (WR17), by
+         * a chance the scenario does not force.
          *
          * `bladestormProcs`: `hits=<n>/<crits>,bleeds=<Camels>,strikes=<n>,copies=<26654>/<12723>,asks=<mastery lands
-         * answered>`. OK at `hits=6/1,bleeds=1,strikes=1,copies=2/0,asks=1` (a tick starts the warrior's procs, as a
+         * answered>`. OK at `hits=6/1,bleeds=1,strikes=1,copies=2/1,asks=1` (a tick starts the warrior's procs, as a
          * cast of his own does: the 50622 row of the table of triggered casts that start procs). The master's tick
          * starts none (an aura-triggered cast cannot proc): `hits=6/1,bleeds=0,strikes=0,copies=0/0,asks=0` (BUG).
          */
@@ -556,7 +556,6 @@ namespace Harness
                         bleeds += hit && BleedView(*hit, p->GetObjectGuid(), kBleed).found ? 1 : 0;
                     }
                     reads["bleeds"] = int64(bleeds);
-                    reads["suddenDeath"] = Holds(p, kSuddenDeathBuff);
                     uint32 answered = 0;
                     std::vector<ForcedProcs::Asked> const asks = ForcedProcs::LogFrom(m_askFrom);
                     for (size_t i = 0; i < asks.size(); ++i)
@@ -564,8 +563,7 @@ namespace Harness
                         answered += asks[i].aura == kMastery && asks[i].answered ? 1 : 0;
                     }
                     reads["asks"] = int64(answered);
-                    m_rec.Note("the Deep Wounds bleed on " + U(bleeds) + " Camel(s); Sudden Death's buff " +
-                               std::string(Holds(p, kSuddenDeathBuff) ? "on him" : "not on him") + "; the mastery's lands answered " +
+                    m_rec.Note("the Deep Wounds bleed on " + U(bleeds) + " Camel(s); the mastery's lands answered " +
                                U(answered) + " of its " + U(uint32(asks.size())) + " ask(s) since the first tick");
                     p->RemoveAurasDueToSpell(kBladestorm);
                     ClearForced();
@@ -601,23 +599,20 @@ namespace Harness
                     oldCopies += uint32(HitAmounts(k, kDamageCopy).size());
                 }
                 int64 const bleeds = Kept(st, kReadStep, "bleeds");
-                bool const suddenDeath = Kept(st, kReadStep, "suddenDeath") == 1;
                 int64 const asks = Kept(st, kReadStep, "asks");
                 std::string const value = "hits=" + U(hits) + "/" + U(crits) + ",bleeds=" + std::to_string(bleeds) + ",strikes=" +
                                           U(strikes) + ",copies=" + U(copies) + "/" + U(oldCopies) + ",asks=" + std::to_string(asks);
-                bool const ok = hits == 6 && crits == 1 && bleeds == 1 && strikes == 1 && copies == 2 && oldCopies == 0 && asks == 1;
+                bool const ok = hits == 6 && crits == 1 && bleeds == 1 && strikes == 1 && copies == 2 && oldCopies == 1 && asks == 1;
                 std::string const detail =
                     "a tick of Bladestorm starts the warrior's procs as a cast of his own does: the crit of its first Camel starts Deep "
                     "Wounds (one bleed), the mastery rolls once for the tick's three hits and its land casts one Opportunity Strike, and "
-                    "Sweeping Strikes copies each tick once as a weapon strike (26654); the master's tick, an aura-triggered cast, starts "
-                    "none of them; Sudden Death's buff (not judged: its tick procs wait for WR17): suddenDeath=" +
-                    std::string(suddenDeath ? "y" : "n");
+                    "Sweeping Strikes copies each tick once as a weapon strike (26654) and the mastery's strike once as a copy of its damage "
+                    "(12723); the master's tick, an aura-triggered cast, starts none of them";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
             static constexpr uint32 kSuddenDeath = 29725;               ///< Sudden Death rank 2 (talent 8214, tier 4)
-            static constexpr uint32 kSuddenDeathBuff = 52437;
             static constexpr uint32 kSweepingStrikes = 12328;
             static constexpr uint32 kDamageCopy = 12723;                ///< Sweeping Strikes' copy of a cast's damage
             static constexpr uint32 kWeaponStrikeCopy = 26654;          ///< NORMALIZED_WEAPON_DMG: the copy a tick makes
@@ -627,7 +622,7 @@ namespace Harness
             static constexpr int32 kMasteryRating = 1000;
             static constexpr int32 kMinuteMs = 60000;
             static constexpr uint32 kCamels = 3;
-            static constexpr uint32 kSpare = 4;                         ///< plain hits armed past a tick's own, for the copy and the strike
+            static constexpr uint32 kSpare = 6;                         ///< plain hits armed past a tick's own, for its copies, the strike and its copy
             static constexpr uint32 kCast = 1;
             static constexpr uint32 kReadStep = 4;                      ///< 1500 ms after the cast: both ticks are over, the third is due
             static constexpr size_t kSteps = 7;

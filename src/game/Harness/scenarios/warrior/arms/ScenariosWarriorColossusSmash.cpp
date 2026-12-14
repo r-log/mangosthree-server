@@ -32,7 +32,8 @@
 
 /**
  * @file ScenariosWarriorColossusSmash.cpp
- * @brief The scenario of Colossus Smash's armor bypass and its glyph (1846).
+ * @brief The scenarios of Colossus Smash's armor bypass and its glyph (1846) and of its own blow, which the bypass does
+ * not reach (1901).
  */
 
 namespace Harness
@@ -330,10 +331,206 @@ namespace Harness
                 return hostile->GetObjectGuid();
             }
         };
+
+        /**
+         * S1901 `warrior-colossus-smash-own-blow`: a level 85 human warrior in Battle Stance with a Camel three yards
+         * ahead whose armor is put up to 8000 by call when it holds less (so that the factor is large enough to read),
+         * he and the Camel held in combat. Every white swing and every Smash has a plain hit forced for it (no miss, no
+         * block, no crit). Steps:
+         *  0. a wait: the armor factor of the Camel read, as the engine reckons it for his blows
+         *     (Unit::CalcArmorReducedDamage of 100000 damage, so the answer is the damage left of 100000);
+         *  1. a white swing at the Camel, before any Smash;
+         *  2. Colossus Smash (86346) at the Camel, its cooldown off and rage full: its own blow, and the factor read
+         *     again;
+         *  3. a white swing at the Camel inside the Smash's 6 s;
+         *  4. a second Smash 3.4 s after the first, while the first's aura stands;
+         *  5. a wait that marks the end.
+         *
+         * The client's text of Colossus Smash reads "allowing your attacks to entirely bypass 100% of their armor for 6
+         * sec" (aura 345, 100, put on by the Smash's own hit). The aura is not there for the blow that puts it on: that
+         * blow is mitigated in full (retail 4.3.4 sniff, build 15595, 2012-05-28: for the same Smash and target, Smash
+         * over swings before 1.50, n=21, and after 1.11, n=12, so swings after over before 1.33), and the warrior's
+         * next attack is the first to ignore the armor. So the first Smash deals the factor's share of the second's
+         * (the aura stands for the second, a hit that held the aura before), and the swing after the first Smash deals
+         * the factor's inverse of the one before it.
+         *
+         * `colossusSmashOwnBlow`: `camel=<left before>/<left inside>,smash=<first>/<second>,swings=<before>/<after>`.
+         * OK when the Camel keeps part of 100000 before and all of it inside, the first Smash over the second is the
+         * factor to 1.5%, and the swing after over the swing before is the factor's inverse to 1.5%. The master's Smash
+         * ignores the armor already in its own blow (the two Smashes equal): BUG.
+         */
+        class WarriorColossusSmashOwnBlow : public WarriorStrikeScenario
+        {
+        public:
+            WarriorColossusSmashOwnBlow() : WarriorStrikeScenario("warrior-colossus-smash-own-blow", 1901, "colossusSmashOwnBlow") {}
+
+        protected:
+            std::vector<uint32> KitSpells() const override { return { kColossusSmash }; }
+
+            void AfterStage(Player& p) override
+            {
+                EnterStance(p, kBattleStance);
+                SetRage(p, 0);
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps;
+                steps.push_back(Wait(600));                 // k0: the armor and the factor before any Smash
+                steps.push_back(Wait(1500));                // k1: the swing before
+                steps.push_back(Wait(1700));                // k2: the first Smash and the factor inside
+                steps.push_back(Wait(1700));                // k3: the swing inside
+                steps.push_back(Wait(800));                 // k4: the second Smash
+                steps.push_back(Wait(600));                 // k5
+                return steps;
+            }
+
+            std::vector<SpellPrint> Prints() const override { return ColossusSmashPrints(); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps || !p || !camel)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    if (k == 0 || k == 2)
+                    {
+                        reads["factor"] = int64(p->CalcArmorReducedDamage(camel, kProbe));
+                        m_rec.Note(std::string("the Camel's armor factor ") + (k == 0 ? "before any Smash" : "inside the first Smash") +
+                                   ", of 100000 damage left: " + std::to_string(reads["factor"]));
+                    }
+                    return;
+                }
+                if (k == 0)
+                {
+                    uint32 const held = camel->GetArmor();
+                    if (held < kCamelArmor)
+                    {
+                        camel->HandleStatModifier(UNIT_MOD_ARMOR, TOTAL_VALUE, float(kCamelArmor - held), true);
+                    }
+                    m_rec.Note(std::string("the Camel's armor: ") + (held < kCamelArmor ? "raised by call to " : "kept at ") + U(camel->GetArmor()));
+                    HoldInCombat(*p, *camel);
+                }
+                else if (k == 1 || k == 3)
+                {
+                    HoldInCombat(*p, *camel);
+                    DropForced();
+                    Force(*p, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
+                    StrikeAt(*p, camel);
+                }
+                else if (k == 2 || k == 4)
+                {
+                    HoldInCombat(*p, *camel);
+                    p->RemoveSpellCooldown(kColossusSmash, true);
+                    SetRage(*p, 1000);
+                    ForceCleanHits(*p, 1);
+                    reads["cast"] = int64(CastAsHandler(p, kColossusSmash, camel, uint8(k + 1)));
+                    m_rec.Note("his Colossus Smash at the Camel: cast " + std::to_string(reads["cast"]) + ", Smash held on it " +
+                               std::to_string(Holds(camel, kColossusSmash)));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                int64 const before = Kept(st, 0, "factor");
+                int64 const inside = Kept(st, 2, "factor");
+                std::vector<int64> const first = AmountsIn(2, kColossusSmash);
+                std::vector<int64> const second = AmountsIn(4, kColossusSmash);
+                int64 const smashA = first.empty() ? 0 : first[0];
+                int64 const smashB = second.empty() ? 0 : second[0];
+                int64 const swingA = SwingDamageIn(1);
+                int64 const swingB = SwingDamageIn(3);
+                std::string const value = "camel=" + std::to_string(before) + "/" + std::to_string(inside) + ",smash=" + std::to_string(smashA) +
+                                          "/" + std::to_string(smashB) + ",swings=" + std::to_string(swingA) + "/" + std::to_string(swingB);
+                bool const factors = before > 0 && before < int64(kProbe) && inside == int64(kProbe);
+                bool const held = smashA > 0 && smashB > 0 && swingA > 0 && swingB > 0 && before > 0;
+                bool const ownBlow = held && NearTo(double(smashA) / double(smashB), double(before) / double(kProbe), 1.5, 0.0);
+                bool const nextAttack = held && NearTo(double(swingB) / double(swingA), double(kProbe) / double(before), 1.5, 0.0);
+                bool const ok = factors && ownBlow && nextAttack;
+                std::string const detail =
+                    "Colossus Smash (86346) puts its armor-ignoring aura (aura 345, 100) on the target with its hit, and that hit's own blow "
+                    "is reckoned against the target's full armor: the first Smash deals the factor's share of a second Smash's (the aura "
+                    "stands for it) and the white swing after it deals the factor's inverse of the one before; the master's own blow already "
+                    "ignores the armor";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kColossusSmash = 86346;
+            static constexpr uint32 kProbe = 100000;            ///< the damage whose armor-reduced answer is the factor
+            static constexpr uint32 kCamelArmor = 8000;
+            static constexpr uint32 kSteps = 6;
+
+            /// The u32 at `pos` of `payload` (little endian), `pos` moved past it; false when it does not fit.
+            static bool Word(std::vector<uint8> const& payload, size_t& pos, uint32& word)
+            {
+                if (pos + 4 > payload.size())
+                {
+                    return false;
+                }
+                word = uint32(payload[pos]) | uint32(payload[pos + 1]) << 8 | uint32(payload[pos + 2]) << 16 | uint32(payload[pos + 3]) << 24;
+                pos += 4;
+                return true;
+            }
+
+            /// A guid packed at `pos` (a mask byte, then a byte for each bit set), `pos` moved past it.
+            static bool SkipPacked(std::vector<uint8> const& payload, size_t& pos)
+            {
+                if (pos >= payload.size())
+                {
+                    return false;
+                }
+                uint8 const mask = payload[pos++];
+                for (uint32 bit = 0; bit < 8; ++bit)
+                {
+                    pos += size_t((mask >> bit) & 1u);
+                }
+                return pos <= payload.size();
+            }
+
+            /// The total damage of the first swing packet (SMSG_ATTACKERSTATEUPDATE: the hit info, the attacker's and
+            /// the victim's packed guids, then the damage) in step k's windows; 0 for none.
+            int64 SwingDamageIn(uint32 k) const
+            {
+                for (std::string const& window : StepWindows(k))
+                {
+                    for (Recorder::Seen const* seen : m_rec.SeenIn(window, SMSG_ATTACKERSTATEUPDATE))
+                    {
+                        size_t pos = 0;
+                        uint32 hitInfo = 0;
+                        uint32 damage = 0;
+                        if (Word(seen->payload, pos, hitInfo) && SkipPacked(seen->payload, pos) && SkipPacked(seen->payload, pos) &&
+                            Word(seen->payload, pos, damage))
+                        {
+                            return int64(damage);
+                        }
+                    }
+                }
+                return 0;
+            }
+
+            /// He and the Camel held in combat with each other, out of combat a decay tick could take his rage.
+            static void HoldInCombat(Player& p, Creature& camel)
+            {
+                camel.AddThreat(&p, 100.0f);
+                p.SetInCombatWith(&camel);
+                camel.SetInCombatWith(&p);
+            }
+        };
     }
 
     void RegisterWarriorColossusSmashScenarios(Runner& r)
     {
         r.Register(new WarriorColossusSmash());
+        r.Register(new WarriorColossusSmashOwnBlow());
     }
 }

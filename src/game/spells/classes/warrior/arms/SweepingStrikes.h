@@ -53,6 +53,11 @@ namespace Warrior
 
     /// Whether `procSpellId`, the spell of the proc event (0 for a white swing), is one of the two copies.
     bool IsSweepingStrikesCopy(uint32 procSpellId);
+
+    /// Whether `procSpellId` is a cast of its own that hits one unit inside another cast's hit (Opportunity Strike,
+    /// 76858, which Strikes of Opportunity casts from a hit): it copies as the first of its cast and leaves the cast key
+    /// alone, so the cast it came from still counts its later targets as the same cast.
+    bool SweepingStrikesOwnStrike(uint32 procSpellId);
 }
 
 #endif

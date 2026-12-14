@@ -123,3 +123,20 @@ TEST(WarriorSweepingStrikes_WhirlwindsOffHandHitIsTheSameCastAsItsMainHand)
     CHECK(Warrior::FirstOfCast(spell, update, Warrior::CastKeyOf(20240), 7100));
     CHECK(!Warrior::FirstOfCast(spell, update, Warrior::CastKeyOf(20240), 7100));
 }
+
+TEST(WarriorSweepingStrikes_AnOpportunityStrikeIsItsOwnCastAndKeepsNoKey)
+{
+    // Opportunity Strike (76858) copies as the first of its cast; nothing else does by this rule
+    CHECK(Warrior::SweepingStrikesOwnStrike(76858));
+    for (uint32 spellId : { 0u, 50622u, 95738u, 1680u, 44949u, 12294u, 12723u, 26654u })
+    {
+        CHECK(!Warrior::SweepingStrikesOwnStrike(spellId));
+    }
+
+    // a tick keyed under the whirlwind stays one cast when an Opportunity Strike lands between its two targets: the
+    // strike leaves the words alone, so the second target is a later target
+    int32 lastSpell = 0;
+    int32 lastUpdate = 0;
+    CHECK(Warrior::FirstOfCast(lastSpell, lastUpdate, 50622, 1000));
+    CHECK(!Warrior::FirstOfCast(lastSpell, lastUpdate, 50622, 1000));
+}
