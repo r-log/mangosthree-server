@@ -1274,7 +1274,6 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
 {
     // Get triggered aura spell info
     SpellEntry const* auraSpellInfo = triggeredByAura->GetSpellProto();
-    SpellClassOptionsEntry const* auraClassOptions = auraSpellInfo->GetSpellClassOptions();
     SpellClassOptionsEntry const* procClassOptions = procSpell ? procSpell->GetSpellClassOptions() : NULL;
 
     // Basepoints of trigger aura
@@ -1312,41 +1311,7 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
         }
         case SPELLFAMILY_WARRIOR:
         {
-            // Deep Wounds (replace triggered spells to directly apply DoT), dot spell have familyflags
-            if (auraClassOptions && auraClassOptions->SpellClassMask == UI64LIT(0x0) && auraSpellInfo->SpellIconID == 243)
-            {
-                float weaponDamage;
-                // DW should benefit of attack power, damage percent mods etc.
-                if (haveOffhandWeapon() && getAttackTimer(BASE_ATTACK) > getAttackTimer(OFF_ATTACK))
-                {
-                    weaponDamage = (GetFloatValue(UNIT_FIELD_MINOFFHANDDAMAGE) + GetFloatValue(UNIT_FIELD_MAXOFFHANDDAMAGE)) / 2;
-                }
-                else
-                {
-                    weaponDamage = (GetFloatValue(UNIT_FIELD_MINDAMAGE) + GetFloatValue(UNIT_FIELD_MAXDAMAGE)) / 2;
-                }
-
-                uint32 percent = GetDeepWoundsWeaponDamagePercent(auraSpellInfo->ID);
-                if (!percent)
-                {
-                    sLog.outError("Unit::HandleProcTriggerSpellAuraProc: DW unknown spell rank %u", auraSpellInfo->ID);
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                // 1 tick/sec * 6 sec = 6 ticks
-                basepoints[EFFECT_INDEX_0] = Combat::DotShareTick(weaponDamage, percent, 6);
-
-                trigger_spell_id = 12721;
-                break;
-            }
-            else if (auraSpellInfo->SpellIconID == 2961)    // Taste for Blood
-            {
-                // only at real damage
-                if (!damage)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-            }
-            else if (auraSpellInfo->ID == 50421)            // Scent of Blood
+            if (auraSpellInfo->ID == 50421)                 // Scent of Blood
             {
                 RemoveAuraHolderFromStack(50421);
                 trigger_spell_id = 50422;

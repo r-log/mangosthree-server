@@ -150,8 +150,6 @@ uint32 GetArcanePotencyHiddenAura(uint32 buffSpellId);
 uint32 GetThreatOfThassarianOffHandSpell(uint32 strikeSpellId);
 /// The Holy Shock a Holy Shock heal comes from; 0 for any other spell.
 uint32 GetHolyShockOfHeal(uint32 healSpellId);
-/// The share of the weapon's damage, in percent, a Deep Wounds rank deals; 0 for any other spell.
-uint32 GetDeepWoundsWeaponDamagePercent(uint32 rankSpellId);
 
 /// Whether a spell is a rank of Blazing Speed.
 bool IsBlazingSpeedRank(uint32 spellId);
@@ -210,6 +208,11 @@ namespace Spells
     /// (63675), cast for a share of the plague's tick, which already holds the caster's done bonus, and Conflagrate's
     /// hit (17962), cast for a share of the Immolate tick its caster's script reads, which holds it as well.
     bool DamageTakesNoDoneBonus(uint32 spellId);
+
+    /// Whether a recast of the periodic damage `spellId` by the same caster rolls what the old one had not dealt into
+    /// the new one (Aura holder replacement, as SPELL_ATTR_EX4_STACK_DOT_MODIFIER spells do): Deep Wounds' bleed (12721),
+    /// whose attribute the client data lacks.
+    bool RollsUnspentDamage(uint32 spellId);
 
     /// What a unit takes no aura state as: the aura states start at 1, so 0 stands for none.
     constexpr AuraState NoAuraState = AuraState(0);

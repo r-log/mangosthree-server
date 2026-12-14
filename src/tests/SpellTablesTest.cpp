@@ -703,9 +703,6 @@ TEST(SpellTables_TheProcRankTablesAnswerTheirSwitchesLiveRowsAndNoOthers)
     CHECK_EQ(GetThreatOfThassarianOffHandSpell(56815), uint32(66217));
     CHECK_EQ(GetThreatOfThassarianOffHandSpell(45902), uint32(66215));
     CHECK_EQ(GetHolyShockOfHeal(25914), uint32(20473));
-    CHECK_EQ(GetDeepWoundsWeaponDamagePercent(12834), uint32(16));
-    CHECK_EQ(GetDeepWoundsWeaponDamagePercent(12849), uint32(32));
-    CHECK_EQ(GetDeepWoundsWeaponDamagePercent(12867), uint32(48));
     CHECK(IsBlazingSpeedRank(31641));
     CHECK(IsBlazingSpeedRank(31642));
 
@@ -726,7 +723,6 @@ TEST(SpellTables_TheProcRankTablesAnswerTheirSwitchesLiveRowsAndNoOthers)
         CHECK_EQ(GetSecondWindProcSpell(spellId), uint32(0));
         CHECK_EQ(GetRapidRecuperationProcSpell(spellId), uint32(0));
         CHECK_EQ(GetBlessedRecoveryProcSpell(spellId), uint32(0));
-        CHECK_EQ(GetDeepWoundsWeaponDamagePercent(spellId), uint32(0));
         CHECK(!IsBlazingSpeedRank(spellId));
     }
 }
@@ -2041,6 +2037,7 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
     CHECK(Spells::DamageTakesNoDoneBonus(17962));
     CHECK(Spells::DamageTakesNoDoneBonus(85421));
     CHECK(Spells::DamageTakesNoDoneBonus(85455));
+    CHECK(Spells::DamageTakesNoDoneBonus(12721));    // Deep Wounds' tick
 
     // The plague whose tick it is cast for, the talent's ranks, other shadow damage, the heals the heal table names,
     // Immolate whose tick Conflagrate's hit is a share of, Shadowflame's cone, Bane of Havoc's bane and tracker (the copy
@@ -2056,7 +2053,7 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
     CHECK(!Spells::DamageTakesNoDoneBonus(63544));
     CHECK(!Spells::DamageTakesNoDoneBonus(56160));
 
-    // The table holds exactly its four rows.
+    // The table holds exactly its five rows.
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -2065,7 +2062,29 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(4));
+    CHECK_EQ(rows, uint32(5));
+}
+
+TEST(SpellTables_DeepWoundsBleedAloneRollsItsUnspentDamageByTable)
+{
+    CHECK(Spells::RollsUnspentDamage(12721));
+
+    // Ignite rolls by its own attribute, not by the table; the Deep Wounds talent ranks, Rend's bleed and an id no
+    // table holds do not roll.
+    for (uint32 spellId : { 12654u, 12834u, 12849u, 12867u, 94009u, 12345u, 0u })
+    {
+        CHECK(!Spells::RollsUnspentDamage(spellId));
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::RollsUnspentDamage(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(1));
 }
 
 TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
