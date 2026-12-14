@@ -29,6 +29,7 @@
 #include "StagedWarriorScenario.h"
 #include "wire/MonsterMoveCodec.h"
 #include "Group.h"
+#include "spells/SpellScriptQueries.h"
 
 #include <algorithm>
 #include <cmath>
@@ -85,6 +86,53 @@ namespace Harness
             };
             prints.insert(prints.end() - 1, extras.begin(), extras.end());
             return prints;
+        }
+
+        /// What BleedView reads of one periodic damage holder: whether `caster` has one on the target, and its first
+        /// damage effect as the aura holds it.
+        struct BleedRead
+        {
+            bool found = false;             ///< a holder of the spell by the caster with a periodic damage effect
+            int32 amount = 0;               ///< the damage of one tick, as the aura holds it
+            int32 amountBeforeDone = 0;     ///< the same before its caster's bonus
+            uint32 periodMs = 0;            ///< the time between ticks
+            uint32 remainingTicks = 0;      ///< the ticks left
+            int32 remainingMs = 0;          ///< the holder's time left; -1 when it does not run out
+            uint32 stacks = 0;              ///< the holder's stack
+        };
+
+        /// The periodic damage `caster` has put on `target` with `spellId` (Rend's 94009, Deep Wounds' 12721), read with
+        /// FindPeriodicDamage (spells/SpellScriptQueries.h): its first damage effect, `found` false when there is none.
+        inline BleedRead BleedView(Unit const& target, ObjectGuid caster, uint32 spellId)
+        {
+            BleedRead read;
+            std::vector<PeriodicDamageView> views;
+            if (FindPeriodicDamage(target, caster, &spellId, 1, views) == 0)
+            {
+                return read;
+            }
+            read.found = true;
+            read.amount = views[0].amount;
+            read.amountBeforeDone = views[0].amountBeforeDone;
+            read.periodMs = views[0].periodMs;
+            read.remainingTicks = views[0].remainingTicks;
+            read.remainingMs = views[0].remainingMs;
+            read.stacks = views[0].stacks;
+            return read;
+        }
+
+        /// The ExtraTargets() offsets of `count` Camels (at most five) within five yards of the first Camel, each at least
+        /// two yards from the others (the first Camel is three yards ahead of him; an offset is the yards
+        /// ahead of the first Camel and to its side): Cleave, Sweeping Strikes, Bladestorm and Blitz reach them.
+        inline std::vector<std::pair<float, float> > NearCamels(size_t count)
+        {
+            static std::pair<float, float> const offsets[] = { { 0.0f, 3.0f }, { 0.0f, -3.0f }, { 3.0f, 0.0f }, { 2.1f, 2.1f }, { 2.1f, -2.1f } };
+            std::vector<std::pair<float, float> > around;
+            for (size_t i = 0; i < count && i < sizeof(offsets) / sizeof(offsets[0]); ++i)
+            {
+                around.push_back(offsets[i]);
+            }
+            return around;
         }
 
         /**

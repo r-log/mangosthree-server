@@ -28,9 +28,12 @@
 
 #include "StagedCasterScenario.h"
 #include "combat/ForcedMeleeOutcome.h"
+#include "combat/ForcedProcRoll.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <mutex>
 #include <string>
 #include <utility>
@@ -50,8 +53,15 @@
  * the roll takes it once, and the roll after it is drawn as the game draws it. No scenario swings again until a roll
  * lands, and no aura stands in for a forced roll. The seam is set in Prepare and taken off by the scenario's Own, or at
  * Prepare when the base stage already finished the run (EndForced). A stage refused later (Finish returning before
- * Own) or a run abandoned before its verdict leaves it set; nothing is armed on those paths, and a source with nothing
- * armed answers none.
+ * Own) or a run abandoned before its verdict leaves it set. A source with nothing armed answers none; an answer a step
+ * armed before the run was abandoned can stay armed, but it is keyed on the harness player and a talent aura only a
+ * staged warrior holds, and every warrior Prepare empties the store first.
+ *
+ * The forced proc rolls (ForceProc) work the same way through the seam of combat/ForcedProcRoll.h: one answer, landed or
+ * failed, armed for the next roll of an aura's chance held by a unit, taken once, and the roll after it is drawn as the
+ * game draws it; the seam is set in Prepare and taken off with the outcomes. The Arms services of the fixture are the Arms
+ * staging (ArmsTalents, TeachRank), the enemy's own cast at him (EnemyCastsAt), his health (StageMaxHealth) and his
+ * mastery (MasteryText).
  */
 
 namespace Harness
@@ -105,6 +115,15 @@ namespace Harness
         {
             std::lock_guard<std::mutex> guard(Lock());
             ArmedList().clear();
+        }
+
+        /// Drops the armed outcomes of `attacker` alone that no roll took; the others and the log stay.
+        static void DropArmedOf(ObjectGuid attacker)
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            std::vector<Armed>& armed = ArmedList();
+            uint64 const raw = attacker.GetRawValue();
+            armed.erase(std::remove_if(armed.begin(), armed.end(), [raw](Armed const& a) { return a.attacker == raw; }), armed.end());
         }
 
         /// How many armed outcomes no roll has taken.
@@ -200,6 +219,149 @@ namespace Harness
     };
 
     /**
+     * The store behind the proc seam's source: the answers armed for an owner and an aura (landed or failed), in the order
+     * they were armed, each handed out once to the first roll that asks for that owner and aura, and a log of every ask by
+     * an owner and an aura that was ever armed (the roll after a use shows as an ask that was not answered, and drew).
+     * One lock guards it: the rolls are made on the map's update.
+     */
+    class ForcedProcs
+    {
+    public:
+        /// One ask of the seam by an owner and an aura that were armed in this run.
+        struct Asked
+        {
+            uint64 owner = 0;
+            uint32 aura = 0;
+            bool answered = false;                      ///< a forced answer was handed out
+            bool lands = false;                         ///< the one handed out, when answered
+        };
+
+        /// Empties the store and sets the seam's source to it.
+        static void Install()
+        {
+            Clear();
+            Combat::SetForcedProcSource(&Source);
+        }
+
+        /// Takes the source off the seam and empties the store.
+        static void Remove()
+        {
+            Combat::SetForcedProcSource(NULL);
+            Clear();
+        }
+
+        /// Arms `lands` for the next roll of the chance of `aura` held by `owner`.
+        static void Arm(ObjectGuid owner, uint32 aura, bool lands)
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            Armed armed;
+            armed.owner = owner.GetRawValue();
+            armed.aura = aura;
+            armed.lands = lands;
+            ArmedList().push_back(armed);
+            Seen().push_back(std::make_pair(armed.owner, aura));
+        }
+
+        /// Drops every armed answer that no roll took; the log stays.
+        static void DropArmed()
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            ArmedList().clear();
+        }
+
+        /// How many armed answers no roll has taken.
+        static uint32 Pending()
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            return uint32(ArmedList().size());
+        }
+
+        /// How many asks the log holds.
+        static size_t LogSize()
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            return Log().size();
+        }
+
+        /// The asks logged from the `from`th on.
+        static std::vector<Asked> LogFrom(size_t from)
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            std::vector<Asked> out;
+            for (size_t i = from; i < Log().size(); ++i)
+            {
+                out.push_back(Log()[i]);
+            }
+            return out;
+        }
+
+    private:
+        struct Armed
+        {
+            uint64 owner = 0;
+            uint32 aura = 0;
+            bool lands = false;
+        };
+
+        static std::mutex& Lock()
+        {
+            static std::mutex lock;
+            return lock;
+        }
+        static std::vector<Armed>& ArmedList()
+        {
+            static std::vector<Armed> armed;
+            return armed;
+        }
+        static std::vector<Asked>& Log()
+        {
+            static std::vector<Asked> log;
+            return log;
+        }
+        /// The owners and auras armed in this run: only their asks are logged.
+        static std::vector<std::pair<uint64, uint32> >& Seen()
+        {
+            static std::vector<std::pair<uint64, uint32> > seen;
+            return seen;
+        }
+
+        static void Clear()
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            ArmedList().clear();
+            Log().clear();
+            Seen().clear();
+        }
+
+        /// The seam's source: the first armed answer of the owner and the aura, taken out of the store.
+        static bool Source(ObjectGuid owner, uint32 aura, bool& lands)
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            uint64 const raw = owner.GetRawValue();
+            Asked asked;
+            asked.owner = raw;
+            asked.aura = aura;
+            std::vector<Armed>& armed = ArmedList();
+            for (size_t i = 0; i < armed.size(); ++i)
+            {
+                if (armed[i].owner == raw && armed[i].aura == aura)
+                {
+                    lands = armed[i].lands;
+                    asked.answered = true;
+                    asked.lands = armed[i].lands;
+                    armed.erase(armed.begin() + i);
+                    break;
+                }
+            }
+            if (std::find(Seen().begin(), Seen().end(), std::make_pair(raw, aura)) != Seen().end())
+            {
+                Log().push_back(asked);
+            }
+            return asked.answered;
+        }
+    };
+
+    /**
      * What every warrior scenario shares: a human warrior at level 85 with no talents, taught the weapon skills (the
      * one-handed and two-handed axes, maces and swords, shields and dual wield) and the three stances, and a Camel
      * three yards ahead of him (TargetDistance), so that his melee casts reach it. Besides that,
@@ -208,7 +370,10 @@ namespace Harness
      *  - gear: nothing in either hand, a two-hander (3.6 s), a one-hander (2.6 s) with a shield, a one-hander in each
      *    hand, each set equipped through Player::CanEquipNewItem and EquipNewItem (GiveItem) after both hands are
      *    emptied and the weapon-change timer cleared before each weapon, with the swing delays noted;
-     *  - the forced outcomes (Force, ForceCleanHit, DropForced, ForcedLog), set in Prepare and taken off by EndForced.
+     *  - the forced outcomes (Force, ForceCleanHit, DropForced, ForcedLog), set in Prepare and taken off by EndForced;
+     *  - the forced proc rolls (ForceProc, DropForcedProcs, ClearForced), set and taken off with them;
+     *  - the Arms services: ArmsTalents (the talent pairs of rank spells, for Talents()), TeachRank (a rank spell taught
+     *    by call), EnemyCastsAt (the Camel's own cast at him by call), StageMaxHealth and MasteryText.
      * The scenario's own spells go in KitSpells; the casts run at CastEveryMs (2.5 s) and are read at CastReadMs (1.8 s).
      * No pet number or guid reaches a trace or a note.
      */
@@ -222,6 +387,7 @@ namespace Harness
         void Prepare() override
         {
             ForcedOutcomes::Install();
+            ForcedProcs::Install();
             StagedCasterScenario::Prepare();
             if (Finished())
             {
@@ -237,6 +403,9 @@ namespace Harness
         static constexpr uint32 kBattlePassive = 21156;
         static constexpr uint32 kDefensivePassive = 7376;
         static constexpr uint32 kBerserkerPassive = 7381;
+
+        /// Monster (FactionTemplate 14): hostile to players; the caster of EnemyCastsAt holds it for its cast alone.
+        static constexpr uint32 kHostileCasterFaction = 14;
 
         /// The weapon skills a warrior of level 85 knows in play: the one-handed and two-handed axes, maces and swords,
         /// shields and dual wield (Spell.dbc 196, 197, 198, 199, 201, 202, 9116 and 674).
@@ -441,8 +610,104 @@ namespace Harness
         /// Every armed outcome that no roll took dropped.
         static void DropForced() { ForcedOutcomes::DropArmed(); }
 
-        /// The seam taken off and the store emptied; the scenario's Own calls it first.
-        static void EndForced() { ForcedOutcomes::Remove(); }
+        /// The two seams taken off and the stores emptied; the scenario's Own calls it first.
+        static void EndForced()
+        {
+            ForcedOutcomes::Remove();
+            ForcedProcs::Remove();
+        }
+
+        /// Arms `lands` for the next roll of the chance of the aura `auraSpellId` held by `owner`: the roll takes it once,
+        /// then draws as it does. A chance of 100 or more, or of 0 or less, never asks the seam and so spends nothing.
+        static void ForceProc(Unit const& owner, uint32 auraSpellId, bool lands)
+        {
+            ForcedProcs::Arm(owner.GetObjectGuid(), auraSpellId, lands);
+        }
+
+        /// Every armed proc answer that no roll took dropped.
+        static void DropForcedProcs() { ForcedProcs::DropArmed(); }
+
+        /// Every armed melee outcome and every armed proc answer that no roll took dropped.
+        static void ClearForced()
+        {
+            ForcedOutcomes::DropArmed();
+            ForcedProcs::DropArmed();
+        }
+
+        /// The (talent id, rank index) pairs of the talent rank spells `rankSpells`, from Talent.dbc, in their order: the
+        /// answer of a scenario's Talents(). The first is an Arms talent of the first tier, so that the primary tree is
+        /// Arms (Mortal Strike 12294, Anger Management 12296, Two-Handed Weapon Specialization 12712 and Strikes of
+        /// Opportunity 76838, and the mastery, are taught with it); a talent of a deeper tier needs five points in the
+        /// tree before it (Player::LearnTalent), the points of the ranks named before it counting. A spell that is no
+        /// talent's rank answers (0, 0), which the stage refuses as an unknown talent.
+        static std::vector<std::pair<uint32, uint32> > ArmsTalents(std::vector<uint32> const& rankSpells)
+        {
+            std::vector<std::pair<uint32, uint32> > talents;
+            for (uint32 spell : rankSpells)
+            {
+                TalentSpellPos const* pos = GetTalentSpellPos(spell);
+                talents.push_back(std::make_pair(pos ? uint32(pos->talent_id) : 0u, pos ? uint32(pos->rank) : 0u));
+            }
+            return talents;
+        }
+
+        /// The rank spell `rankSpell`, one that his stage does not teach (Battle Trance, Blood Craze, Executioner, Incite,
+        /// Piercing Howl, or a rank of a talent past the points staged), taught by call (Player::learnSpell); true when he
+        /// knows it afterwards. A talent rank spends talent points that the stage read counts only for the ranks of
+        /// Talents() and Spells(): call it from a step (after the stage read) and list the rank in SpellsLearnedLater, or
+        /// list the rank in KitSpells instead of calling it; never from AfterStage, which runs before the stage read.
+        static bool TeachRank(Player& p, uint32 rankSpell)
+        {
+            p.learnSpell(rankSpell, false);
+            return p.HasSpell(rankSpell);
+        }
+
+        /// `caster` casts `spellId` at `victim` by call, as its own triggered cast (its original caster is itself), so that
+        /// the victim's procs see another unit's spell: Charge Stun 7922, Frost Nova 122, Hamstring 1715, Disarm 676. Its
+        /// hit roll is made certain: the caster's spell hit chance is raised by 100 for the cast, and (the caster's own
+        /// armed outcomes dropped first) a plain hit is armed for the hit roll of a melee-class spell and taken back when
+        /// no roll took it; the outcomes armed for other attackers (his) stay. An area spell around the caster (Frost
+        /// Nova's UNIT_SRC_AREA_ENEMY) takes only the units the caster is hostile to, and the Camel (faction 7) has no
+        /// enemy group: the caster is made hostile (faction 14, Monster) for the cast alone and put back.
+        static void EnemyCastsAt(Unit& caster, Unit& victim, uint32 spellId)
+        {
+            float const owned = caster.m_modSpellHitChance;
+            uint32 const native = caster.getFaction();
+            caster.m_modSpellHitChance = owned + 100.0f;
+            caster.setFaction(kHostileCasterFaction);
+            ForcedOutcomes::DropArmedOf(caster.GetObjectGuid());
+            Force(caster, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
+            caster.CastSpell(&victim, spellId, true, NULL, NULL, caster.GetObjectGuid());
+            ForcedOutcomes::DropArmedOf(caster.GetObjectGuid());
+            caster.setFaction(native);
+            caster.m_modSpellHitChance = owned;
+        }
+
+        /// His maximum and current health set to `value` after the stage, for the reads of a heal: a later stat update
+        /// resets the maximum, so the maximum is answered back to be read before the value is used.
+        static uint32 StageMaxHealth(Player& p, uint32 value)
+        {
+            p.SetMaxHealth(value);
+            p.SetHealth(value);
+            return p.GetMaxHealth();
+        }
+
+        /// His mastery (PLAYER_MASTERY) in hundredths, the field's float rounded. The stage teaches no Mastery passive, and
+        /// with none held the field is 0 whatever the rating (Player::UpdateMasteryAuras): a scenario that stages a
+        /// rating (MasteryRating) lists the warrior's Mastery 86479 (aura 318) in its KitSpells.
+        static int64 MasteryHundredths(Player const& p)
+        {
+            return int64(std::llround(double(p.GetFloatValue(PLAYER_MASTERY)) * 100.0));
+        }
+
+        /// His mastery as a trace prints it: the hundredths as a decimal with two places.
+        static std::string MasteryText(Player const& p)
+        {
+            int64 const hundredths = MasteryHundredths(p);
+            char text[32];
+            snprintf(text, sizeof(text), "%lld.%02lld", (long long)(hundredths / 100), (long long)(std::llabs(hundredths) % 100));
+            return text;
+        }
 
         /// A forced outcome as a trace prints it.
         static char const* ForcedName(Combat::ForcedOutcome outcome)

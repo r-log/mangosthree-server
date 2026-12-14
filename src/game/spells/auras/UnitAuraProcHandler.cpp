@@ -33,6 +33,7 @@
 #include "Pet.h"
 #include "spells/data/SpellMgr.h"
 #include "combat/SpellBonus.h"
+#include "combat/ForcedProcRoll.h"
 #include "Player.h"
 #include "Unit.h"
 #include "spells/pipeline/Spell.h"
@@ -659,7 +660,7 @@ bool Unit::IsTriggeredAtSpellProcEvent(Unit* pVictim, SpellAuraHolder* holder, S
         modOwner->ApplySpellMod(spellProto->ID, SPELLMOD_FREQUENCY_OF_SUCCESS, chance);
     }
 
-    return roll_chance_f(chance);
+    return Combat::ProcChanceLands(GetObjectGuid(), spellProto->ID, chance);
 }
 
 /**
