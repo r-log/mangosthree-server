@@ -2013,7 +2013,7 @@ SpellCastResult Spell::CheckCasterAuras() const
             }
             else if (spellEffect->EffectAura == SPELL_AURA_MECHANIC_IMMUNITY_MASK)
             {
-                mechanic_immune |= uint32(spellEffect->EffectMiscValue_0);
+                mechanic_immune |= Spells::ImmunityMaskOf(m_spellInfo->ID, uint32(spellEffect->EffectMiscValue_0));
             }
             else if (spellEffect->EffectAura == SPELL_AURA_DISPEL_IMMUNITY)
             {

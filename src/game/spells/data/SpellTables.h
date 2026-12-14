@@ -94,7 +94,8 @@ uint32 AuraTargetLimit(uint32 spellId);
 /// Whether a cast of `spellId` that an aura triggered still starts procs as a cast of the unit it is cast for does:
 /// the procs of that unit and of the units it hits. Ice Shards' Chilled (12484, 12485), Molten Armor's hit (34913),
 /// Living Bomb's explosion (44461), Divine Touch's heal (63544), Piercing Chill's chill (83154) and the shaman's
-/// overload copies of Lightning Bolt (45284) and Chain Lightning (45297).
+/// overload copies of Lightning Bolt (45284) and Chain Lightning (45297), and the warrior's Bladestorm whirlwind
+/// (50622), which Bladestorm's aura casts each second.
 bool TriggeredCastStartsProcs(uint32 spellId);
 
 /// Whether a cast of `castSpellId` that an aura triggered starts the procs of an aura whose Ex3 attributes are
@@ -370,6 +371,12 @@ namespace Spells
     /// 84154) with a Deep Wounds (12721, 43104), and Defensive Stance (71) with an Armor scroll (8091, 8094, 8095,
     /// 9234, 12175, 33079, 43196, 58452, 58453, 89344). False for every other pair, a spell beside itself included.
     bool WarriorSpellsStack(uint32 spellId_1, uint32 spellId_2);
+
+    /// The mechanics a spell's mechanic immunity mask effect (SPELL_AURA_MECHANIC_IMMUNITY_MASK) makes its holder immune
+    /// to, given the mask `dataMask` the effect holds in the client data: Bladestorm's (46924) 1733 without the disarm
+    /// bit (mechanic 3), as its 4.3.4 text reads "cannot be stopped unless killed or disarmed"; the data's own mask for
+    /// every other spell. The aura's modifier and the cast check of a caster holding the spell both read it.
+    uint32 ImmunityMaskOf(uint32 spellId, uint32 dataMask);
 
     /// The diminishing-returns group the table names for a spell, DIMINISHING_NONE for any other: Dragon's Breath (31661,
     /// 35250, 37289) and Glyph of Dragon's Breath (56373), Shackle Undead (9484, 40135) and Glyph of Shackle Undead

@@ -339,7 +339,8 @@ namespace
         44461,  // Living Bomb's explosion, cast for the mage by the bomb's aura when it runs out
         45284,  // Lightning Bolt's overload copy, cast by the Mastery aura at the target of the shaman's Lightning Bolt
         45297,  // Chain Lightning's overload copy, cast by the Mastery aura at each target of the shaman's Chain Lightning
-        63544,  // Divine Touch's heal, cast by the talent's aura at the target of the priest's Renew
+        50622,  // Bladestorm's whirlwind, cast by its aura each second at the warrior's own place
+        63544, // Divine Touch's heal, cast by the talent's aura at the target of the priest's Renew
         63675,  // Improved Devouring Plague's hit, cast by the talent's aura at the target of the priest's Devouring Plague
         83154,  // Piercing Chill's chill, cast by the talent's aura at the target of a Frostbolt crit
     };
@@ -2365,6 +2366,14 @@ bool Spells::ShamanSpellsStack(uint32 spellId_1, uint32 spellId_2)
 bool Spells::WarriorSpellsStack(uint32 spellId_1, uint32 spellId_2)
 {
     return WarriorKindsStand(WarriorKindOf(spellId_1), WarriorKindOf(spellId_2));
+}
+
+uint32 Spells::ImmunityMaskOf(uint32 spellId, uint32 dataMask)
+{
+    // Bladestorm: the mask names the disarm (mechanic 3, bit 1 << 2), which the 15595 text leaves out of what it ignores
+    uint32 const BLADESTORM = 46924;
+    uint32 const DISARM_BIT = 1u << (MECHANIC_DISARM - 1);
+    return spellId == BLADESTORM ? (dataMask & ~DISARM_BIT) : dataMask;
 }
 
 SpellSpecific Spells::ShamanSpellSpecific(uint32 spellId)

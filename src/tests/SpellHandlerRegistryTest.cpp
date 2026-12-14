@@ -6737,7 +6737,7 @@ namespace
                                               68161, 66808, 68160, 69739, 69755, 71903, 72178 };
     uint32 const DUMMY_PROC_DRUID_IDS[] = { 24932, 28719, 28847, 37288, 37295, 40442, 44835, 54754, 54821, 70664,
                                             70723 };
-    uint32 const DUMMY_PROC_ROGUE_IDS[] = { 23582, 32748, 57934, 76806, 76838 };
+    uint32 const DUMMY_PROC_ROGUE_IDS[] = { 23582, 32748, 57934, 76806 };
     uint32 const DUMMY_PROC_PALADIN_IDS[] = { 20185, 20186, 20335, 20336, 20337, 20911, 25899, 28789, 31785, 33776,
                                               31801, 31876, 31877, 31878, 40470, 53651, 53736, 54937, 58597, 53601,
                                               64890, 71406, 71545, 71880, 76669, 71892 };
@@ -6842,22 +6842,23 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 36, 11, 5 and 26 labels at the four dummy proc sites, 2, 16 and 18 at the haste and two proc-trigger
-    // sites, and no default: 114 rows and 114 keys, none twice. The shaman's dummy proc site is gone: its labels
+    // 36, 11, 4 and 26 labels at the four dummy proc sites, 2, 16 and 18 at the haste and two proc-trigger
+    // sites, and no default: 113 rows and 113 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a
+    // hook row of the warrior's files. The shaman's dummy proc site is gone: its labels
     // (Windfury Weapon's 33757, Totemic Power, the Tier 6 trinket and the three set bonuses) are hook rows of the
     // shaman's files, and the dead Lesser Healing Wave label (28849) went with it. The mage's two sites are gone (Blessing of Ancient
     // Kings and Focus Magic are hook rows), and so is the priest's (its six labels are hook rows). The warlock's site is gone: its nine labels were Nightfall's three, Soul Leech's three
     // (dead: aura 231 never reaches a dummy handler; 30296 is absent from the client's data) and the three item set
     // bonuses, which the warlock files hold.
-    std::size_t const perSite[] = { 36, 11, 5, 26, 2, 16, 18 };
+    std::size_t const perSite[] = { 36, 11, 4, 26, 2, 16, 18 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key,
                                 DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
                                 DummyAuraProcPaladinSite::Key,
                                 HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(114));
-    CHECK_EQ(registry.Count(), std::size_t(114));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(113));
+    CHECK_EQ(registry.Count(), std::size_t(113));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < 7; ++k)
     {
@@ -6865,8 +6866,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(114));
-    CHECK_EQ(registry.Count(), std::size_t(114));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(113));
+    CHECK_EQ(registry.Count(), std::size_t(113));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -7078,9 +7079,9 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeFamilySitesHoldTheirLabelsAndNoDefault)
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The druid site's 11 labels in 10 bodies, the rogue site's 5 in 5 and the paladin site's 26 in 21; no default.
+    // The druid site's 11 labels in 10 bodies, the rogue site's 4 in 4 and the paladin site's 26 in 21; no default.
     CheckSiteLabels<DummyAuraProcDruidSite>(registry, DUMMY_PROC_DRUID_IDS, 10);
-    CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 5);
+    CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 4);
     CheckSiteLabels<DummyAuraProcPaladinSite>(registry, DUMMY_PROC_PALADIN_IDS, 21);
     CHECK(registry.FindDefault<DummyAuraProcDruidSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcRogueSite>() == NULL);
@@ -7191,14 +7192,6 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyTriggerLabelsSetWhatTheProcCasts)
         CHECK_EQ(locals.triggerAmount, int32(15));
     }
 
-    // Strikes of Opportunity at a certain chance strikes the victim.
-    DummyProcLocals strike(NULL);
-    strike.triggerAmount = 100;
-    CHECK(DispatchDummyProc(DummyAuraProcRogueSite::Key, 76838, strike.ctx).IsContinue());
-    CHECK_EQ(strike.triggered_spell_id, uint32(76858));
-    CHECK(strike.target == ProcVictim());
-    CHECK(strike.BasePointsAre(0));
-
     // Holy Power triggers the buff of the victim's class, and fails the proc for a class it has none for from inside
     // the body's own switch (Totemic Power's table is the shaman's: ShamanItemSpellsTest).
     struct ClassBuff { uint8 classId; uint32 holyPower; };
@@ -7252,8 +7245,6 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyGuardsEndTheProcBeforeTheUnitIsRead)
         { DummyAuraProcRogueSite::Key, 23582, 0, true, EFFECT_INDEX_0, 1000, 15 },     // no proc spell
         { DummyAuraProcRogueSite::Key, 32748, 0, false, EFFECT_INDEX_0, 1000, 15 },    // the unit is the victim
         { DummyAuraProcRogueSite::Key, 76806, 0, true, EFFECT_INDEX_1, 1000, 15 },     // not the first effect
-        { DummyAuraProcRogueSite::Key, 76838, 0, true, EFFECT_INDEX_1, 1000, 100 },    // not the first effect
-        { DummyAuraProcRogueSite::Key, 76838, 0, true, EFFECT_INDEX_0, 1000, 0 },      // no chance
         { DummyAuraProcPaladinSite::Key, 20185, 0, true, EFFECT_INDEX_0, 0, 15 },      // no damage
         { DummyAuraProcPaladinSite::Key, 20186, 0, true, EFFECT_INDEX_0, 0, 15 },      // no damage
         { DummyAuraProcPaladinSite::Key, 28789, 0, false, EFFECT_INDEX_0, 1000, 15 },  // no victim
