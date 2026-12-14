@@ -4067,6 +4067,7 @@ class Unit : public WorldObject
         /**
          * The value of an effect of a spell this unit casts at `target`: its base points, scaled, with the unit's
          * spell modifiers of the effect.
+         * @param basePoints when given, a value that stands for the effect's base points: a die is still thrown on it
          * @param exactValue when given, receives the value with the fraction the integer value drops: the spell
          * modifiers applied to a float (Glyph of Mage Armor's +20% makes Mage Armor's 3 into 3.6, which returns 3)
          * @return the value, truncated toward zero

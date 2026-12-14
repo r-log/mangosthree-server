@@ -28,6 +28,7 @@
 #include "SharedDefines.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace Combat
 {
@@ -149,29 +150,34 @@ namespace Combat
         return TakenTotalMod;
     }
 
-    SpellLegacyScaling SpellLegacyScalingPoints(uint32 level, uint32 spellLevel, uint32 maxLevel,
-                                                uint32 baseLevel, float basePointsPerLevel,
-                                                bool hasEffBasePoints, int32 effBasePoints,
-                                                int32 effectBasePoints, int32 effectDieSides,
-                                                float effectPointsPerResource)
+    SpellLegacyValue SpellLegacyValueRange(uint32 level, uint32 maxLevel, uint32 baseLevel,
+                                           float pointsPerLevel, int32 basePoints, int32 dieSides,
+                                           float pointsPerResource)
     {
         if (maxLevel)
         {
             level = std::min(level, maxLevel);
         }
-        level = std::max(level, baseLevel);
-        level = std::max(level, spellLevel) - spellLevel;
+        if (baseLevel)
+        {
+            level = level > baseLevel ? level - baseLevel : 0;
+        }
 
-        int32 basePoints = hasEffBasePoints ? effBasePoints - 1 : effectBasePoints;
-        basePoints += int32(level * basePointsPerLevel);
-        int32 randomPoints = int32(effectDieSides);
-        float comboDamage = effectPointsPerResource;
+        int32 const base = int32(std::floor(float(basePoints) + pointsPerLevel * float(level) + 0.5f));
 
-        SpellLegacyScaling result;
+        SpellLegacyValue result;
         result.level = level;
-        result.basePoints = basePoints;
-        result.randomPoints = randomPoints;
-        result.comboDamage = comboDamage;
+        if (dieSides == 0)
+        {
+            result.minPoints = base;
+            result.maxPoints = base;
+        }
+        else
+        {
+            result.minPoints = base + std::min(int32(1), dieSides);
+            result.maxPoints = base + std::max(int32(1), dieSides);
+        }
+        result.comboDamage = pointsPerResource;
         return result;
     }
 

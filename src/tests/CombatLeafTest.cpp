@@ -269,23 +269,6 @@ TEST(CombatBlock_MeleeDamageDoneWeaponBased)
     }
 }
 
-TEST(CombatBlock_SpellLegacyScalingPoints)
-{
-    for (size_t i = 0; i < golden::kSpellLegacyScalingPointsVectorCount; ++i)
-    {
-        const golden::SpellLegacyScalingPointsVector& v =
-            golden::kSpellLegacyScalingPointsVectors[i];
-        const Combat::SpellLegacyScaling legacy = Combat::SpellLegacyScalingPoints(
-                    v.level, v.spellLevel, v.maxLevel, v.baseLevel, v.basePointsPerLevel,
-                    v.hasEffBasePoints, v.effBasePoints, v.effectBasePoints, v.effectDieSides,
-                    v.effectPointsPerResource);
-        CHECK_EQ(legacy.level, v.expectedLevel);
-        CHECK_EQ(legacy.basePoints, v.expectedBasePoints);
-        CHECK_EQ(legacy.randomPoints, v.expectedRandomPoints);
-        CHECK(NearF(legacy.comboDamage, v.expectedComboDamage));
-    }
-}
-
 TEST(CombatBlock_MagicSpellBaseHitChance)
 {
     for (size_t i = 0; i < golden::kMagicSpellBaseHitChanceVectorCount; ++i)

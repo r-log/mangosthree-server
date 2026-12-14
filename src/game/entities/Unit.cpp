@@ -2709,31 +2709,14 @@ int32 Unit::CalculateSpellDamage(Unit const* target, SpellEntry const* spellProt
         uint32 maxLevel = spellProto->GetMaxLevel();
         uint32 baseLevel = spellProto->GetBaseLevel();
 
-        Combat::SpellLegacyScaling const legacy = Combat::SpellLegacyScalingPoints(
-                level, spellLevel, maxLevel, baseLevel, spellEffect->EffectRealPointsPerLevel,
-                effBasePoints != NULL, effBasePoints ? *effBasePoints : 0,
-                spellEffect->EffectBasePoints, spellEffect->EffectDieSides,
+        Combat::SpellLegacyValue const legacy = Combat::SpellLegacyValueRange(
+                level, maxLevel, baseLevel, spellEffect->EffectRealPointsPerLevel,
+                effBasePoints ? *effBasePoints : spellEffect->EffectBasePoints, spellEffect->EffectDieSides,
                 spellEffect->EffectPointsPerResource);
         level = legacy.level;
-        basePoints = legacy.basePoints;
-        int32 randomPoints = legacy.randomPoints;
+        basePoints = legacy.minPoints == legacy.maxPoints ? legacy.minPoints
+                                                          : irand(legacy.minPoints, legacy.maxPoints);
         comboDamage = legacy.comboDamage;
-
-        switch (randomPoints)
-        {
-            case 0:                                             // not used
-            case 1: basePoints += 1; break;                     // range 1..1
-            default:
-            {
-                // range can have positive (1..rand) and negative (rand..1) values, so order its for irand
-                int32 randvalue = (randomPoints >= 1)
-                                  ? irand(1, randomPoints)
-                                  : irand(randomPoints, 1);
-
-                basePoints += randvalue;
-                break;
-            }
-        }
     }
 
     int32 value = basePoints;
