@@ -59,13 +59,14 @@ TEST(SpellTables_FerociousInspirationAnswersItsPetAuraAndNothingElse)
     CHECK_EQ(GetFerociousInspirationPetAura(12345), uint32(0));
 }
 
-TEST(SpellTables_TheFourCoreHandledMasteryProcsAreTheSetAndNoOther)
+TEST(SpellTables_TheThreeCoreHandledMasteryProcsAreTheSetAndNoOther)
 {
-    for (uint32 spellId : { 76659u, 76669u, 76672u, 76838u })
+    for (uint32 spellId : { 76659u, 76669u, 76672u })
     {
         CHECK(IsCoreHandledMasteryProc(spellId));
     }
-    for (uint32 spellId : { 0u, 76658u, 76671u, 77222u, 77223u, 12345u })
+    // Strikes of Opportunity (76838) is a warrior script's: its check-proc row decides the events the proc test skips
+    for (uint32 spellId : { 0u, 76658u, 76671u, 77222u, 77223u, 12345u, 76838u })
     {
         CHECK(!IsCoreHandledMasteryProc(spellId));
     }
@@ -320,16 +321,20 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
     // aura casts at the target of his Devouring Plague, Hellfire's tick (5857) and Rain of Fire's tick (42223), which
     // the channels' auras cast at each unit around the warlock or in the fire, and Seed of Corruption's detonation
     // (27285), and the shaman's Lightning Bolt and Chain Lightning overload copies (45284, 45297), which the Mastery
-    // aura casts
-    for (uint32 spellId : { 12484u, 12485u, 83154u, 44461u, 34913u, 63544u, 63675u, 5857u, 42223u, 27285u, 45284u, 45297u })
+    // aura casts, and the warrior's Bladestorm whirlwind (50622), which Bladestorm's aura casts each second at his own
+    // place
+    for (uint32 spellId : { 12484u, 12485u, 83154u, 44461u, 34913u, 63544u, 63675u, 5857u, 42223u, 27285u, 45284u, 45297u,
+                            50622u })
     {
         CHECK(TriggeredCastStartsProcs(spellId));
     }
 
     // Frost Armor's Chilled, which shares Ice Shards' Chilled's class bit, Shattered Barrier's freeze, Living Bomb
     // itself, Ignite's DoT, Fire Power's explosion, Flame Orb's hit, Lava Burst's overload copy (77451) and an id no table
-    // holds do not
-    for (uint32 spellId : { 7321u, 83073u, 44457u, 12654u, 83619u, 82739u, 30482u, 12345u, 0u, 77451u })
+    // holds do not; nor do Bladestorm itself (46924), Whirlwind (1680) and the off-hand's whirlwinds (44949, 95738), which
+    // a cast of the warrior's own starts procs of without a row
+    for (uint32 spellId : { 7321u, 83073u, 44457u, 12654u, 83619u, 82739u, 30482u, 12345u, 0u, 77451u, 46924u, 1680u,
+                            44949u, 95738u })
     {
         CHECK(!TriggeredCastStartsProcs(spellId));
     }
@@ -349,7 +354,7 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
         CHECK(!TriggeredCastStartsProcs(spellId));
     }
 
-    // The table holds exactly its twelve rows
+    // The table holds exactly its thirteen rows
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -358,7 +363,7 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(12));
+    CHECK_EQ(rows, uint32(13));
 }
 
 TEST(SpellTables_TheMagesAndPriestsTriggeredCastsStartProcsWhenAnAuraOrAnItemCastsThem)
@@ -2916,6 +2921,27 @@ TEST(SpellTables_TheWarriorsStackingPairsReachTheStackingRuleAndTheTableBeatsThe
         sSpellStore.SetEntry(row.spellId, NULL);
     }
     CHECK(sSpellStore.LookupEntry(71) == NULL);
+}
+
+TEST(SpellTables_BladestormsMechanicImmunityMaskLeavesOutTheDisarmAndNoOtherSpellsMaskChanges)
+{
+    // Bladestorm (46924) holds the mask 1733 (mechanics 1, 3, 7, 8, 10 and 11 by bit 1 << (mechanic - 1)): the table
+    // takes the disarm (mechanic 3, bit 4) out of it, "cannot be stopped unless killed or disarmed"
+    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1733), uint32(1729));
+    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1733) & (1u << (MECHANIC_DISARM - 1)), uint32(0));
+
+    // Every other bit of it stays, and a mask without the bit stays whole
+    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1733) | (1u << (MECHANIC_DISARM - 1)), uint32(1733));
+    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1729), uint32(1729));
+    CHECK_EQ(Spells::ImmunityMaskOf(46924, 0), uint32(0));
+
+    // Another spell keeps the mask the data holds, the disarm bit and all: Berserker Rage (18499), Every Man for Himself
+    // (59752), Shield Wall (871) and an id no table holds
+    for (uint32 spellId : { 18499u, 59752u, 871u, 12345u, 0u })
+    {
+        CHECK_EQ(Spells::ImmunityMaskOf(spellId, 1733), uint32(1733));
+        CHECK_EQ(Spells::ImmunityMaskOf(spellId, 4), uint32(4));
+    }
 }
 
 TEST(SpellTables_TheShamansStackingPairsReachTheStackingRuleAndTheShieldsStayOnePerTarget)

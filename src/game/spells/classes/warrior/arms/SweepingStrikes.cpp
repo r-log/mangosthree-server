@@ -25,6 +25,7 @@
 
 #include "spells/classes/warrior/arms/SweepingStrikes.h"
 #include "spells/classes/warrior/arms/ArmsShared.h"
+#include "spells/classes/warrior/arms/Bladestorm.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
 
@@ -41,7 +42,9 @@ namespace
 
     /// 12328, its first effect: a hit of his melee attacks that dealt damage, the first of its cast, casts the copy at
     /// another unfriendly unit close to him with the damage it dealt. The copies' own events, a miss, a dodge and a hit that
-    /// dealt nothing copy nothing, and a cast with no other unit close by copies nothing.
+    /// dealt nothing copy nothing, and a cast with no other unit close by copies nothing. A tick of Bladestorm's whirlwind
+    /// (50622, with the off-hand's 95738 as part of the same tick) copies once, as a weapon strike of the earlier copy
+    /// (26654, 100 percent of the weapon, no damage handed to it): the hotfix of 2009-12-17 gave Bladestorm one.
     ProcOutcome SweepingStrikesProc(OnProcContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
@@ -53,7 +56,13 @@ namespace
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
-        if (!Warrior::FirstProcOfCast(ctx.aura, ctx.procSpell, LAST_SPELL_WORD, LAST_UPDATE_WORD) || !ctx.damage)
+        bool const tick = ctx.procSpell && Warrior::IsBladestormTick(ctx.procSpell->ID);
+        // a tick's two casts are one cast: both are counted under the whirlwind's id
+        bool const first = tick
+            ? Warrior::FirstOfCast(ctx.aura.ScriptWord(LAST_SPELL_WORD), ctx.aura.ScriptWord(LAST_UPDATE_WORD),
+                                   Warrior::BLADESTORM_WHIRLWIND, int32(GameTime::GetGameTimeMS()))
+            : Warrior::FirstProcOfCast(ctx.aura, ctx.procSpell, LAST_SPELL_WORD, LAST_UPDATE_WORD);
+        if (!first || !ctx.damage)
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
@@ -61,6 +70,11 @@ namespace
         if (!other)
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
+        }
+        if (tick)
+        {
+            return ProcOutcome::Return(ctx.CastTriggered(*other, Warrior::SWEEPING_STRIKES_OLD_COPY)
+                                           ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED);
         }
         int32 const basePoints[MAX_EFFECT_INDEX] = { int32(ctx.damage), 0, 0 };
         return ProcOutcome::Return(ctx.CastTriggered(*other, Warrior::SWEEPING_STRIKES_COPY, basePoints)
