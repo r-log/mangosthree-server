@@ -164,7 +164,8 @@ namespace Harness
             };
 
             static constexpr uint32 kMasteryPassive = 86479;        ///< the warrior's Mastery: aura 318 bp 8
-            static constexpr uint32 kGlyphOfDeathWish = 94374;      ///< aura 107, op 23 (effect 3), -5, on Death Wish's mask
+            /// Aura 107, op 23 (effect 3), -5, on Death Wish's mask.
+            static constexpr uint32 kGlyphOfDeathWish = 94374;
             static constexpr int64 kMastery = 200;                  ///< 8 - 6, in hundredths
             static constexpr int64 kCooldownSeconds = 144;          ///< 180 s less Intensify Rage rank 2's 20 percent
 

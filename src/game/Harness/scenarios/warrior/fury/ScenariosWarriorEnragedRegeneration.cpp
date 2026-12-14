@@ -218,9 +218,12 @@ namespace Harness
                 kSteps
             };
 
-            static constexpr uint32 kDuringMs = 8200;           ///< from 2.5 s into the heal to 700 ms after its 10000 ms
-            static constexpr uint32 kHurtHealth = 50000;        ///< his health when it is cast: ten ticks of 4500 never reach the maximum
-            static constexpr int64 kPercent = 3;                ///< the heal's aura amount: 3 percent of the maximum health a tick
+            /// From 2.5 s into the heal to 700 ms after its 10000 ms.
+            static constexpr uint32 kDuringMs = 8200;
+            /// His health when it is cast: ten ticks of 4500 never reach the maximum.
+            static constexpr uint32 kHurtHealth = 50000;
+            /// The heal's aura amount: 3 percent of the maximum health a tick.
+            static constexpr int64 kPercent = 3;
             static constexpr size_t kTicks = 10;                ///< 10000 ms over 1000 ms
 
             bool m_dual = false;                                ///< the one-hander in each hand held

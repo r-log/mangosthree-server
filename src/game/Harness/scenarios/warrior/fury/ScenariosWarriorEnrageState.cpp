@@ -215,8 +215,10 @@ namespace Harness
             static constexpr size_t kEnrages = 4;               ///< the Enrages of the first act
             static constexpr uint32 kBothMs = 10500;            ///< Berserker Rage's 10000 ms and a margin
             static constexpr uint32 kEndMs = 3500;              ///< three ticks of Enraged Regeneration after the act
-            static constexpr uint32 kHurtHealth = 50000;        ///< his health when Enraged Regeneration is cast: it heals
-            static constexpr size_t kMinTicks = 2;              ///< ticks that show the heal went on after the state went
+            /// His health when Enraged Regeneration is cast: it heals.
+            static constexpr uint32 kHurtHealth = 50000;
+            /// Ticks that show the heal went on after the state went.
+            static constexpr size_t kMinTicks = 2;
 
             /// Each of the four Enrages alone: the other three taken off first, the state read clear, then the Enrage
             /// put on by call and the state read, then the Enrage taken off and the state read again. Unholy Frenzy,

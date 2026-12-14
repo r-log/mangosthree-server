@@ -309,7 +309,8 @@ namespace Harness
             std::vector<Step> Steps() const override
             {
                 std::vector<Step> steps;
-                steps.push_back(Wait(600));                     // k0: the Enrages and Enraged Regeneration; its read arms the first crit
+                // k0: the Enrages and Enraged Regeneration; its read arms the first crit
+                steps.push_back(Wait(600));
                 steps.push_back(Strike(kMortalStrike));         // k1: during the heal
                 steps.push_back(Wait(kEndMs));                  // k2: the Enrage off him; its read arms the second crit
                 steps.push_back(Strike(kMortalStrike));         // k3: after the heal
@@ -347,7 +348,8 @@ namespace Harness
                         SetRage(*p, kRegenRage);
                         CastAsHandler(p, kEnragedRegeneration, p, uint8(k + 1));
                         reads["regen"] = Holds(p, kEnragedRegeneration);
-                        // its global cooldown (1500 ms) would refuse the Mortal Strike 600 ms on: cancelled, the heal stays
+                        // its global cooldown (1500 ms) would refuse the Mortal Strike 600 ms on: cancelled,
+                        // the heal stays
                         ReadyAgain(*p, kEnragedRegeneration);
                         m_rec.Note("Wrecking Crew rank 2's " + U(kRank2) + " put on him by call, he the caster: " + HolderOf(p, kRank2) + "; Berserker Rage by call: the state " +
                                    (reads["state"] ? "set" : "clear") + "; Enraged Regeneration cast: " + HolderOf(p, kEnragedRegeneration));
@@ -410,12 +412,15 @@ namespace Harness
         private:
             static constexpr uint32 kMortalStrike = 12294;
             static constexpr uint32 kBerserkerRage = 18499;
-            static constexpr uint32 kEnragedRegeneration = 55694;   ///< 15 rage, caster aura state 17 (Enrage), 10000 ms
-            static constexpr uint32 kRank2 = 56611;                 ///< Wrecking Crew rank 2: aura 42 -> 57519, chance 100
+            /// 15 rage, caster aura state 17 (Enrage), 10000 ms.
+            static constexpr uint32 kEnragedRegeneration = 55694;
+            /// Wrecking Crew rank 2: aura 42 -> 57519, chance 100.
+            static constexpr uint32 kRank2 = 56611;
             static constexpr uint32 kRank2Enrage = 57519;           ///< +10% damage, 12000 ms
             static constexpr uint32 kWarAcademyRank3 = 84572;       ///< War Academy (10134), rank 3: tier 0
             static constexpr uint32 kRegenRage = 500;               ///< his rage for Enraged Regeneration's 150
-            static constexpr uint32 kEndMs = 7500;                  ///< from the first strike's step to the second's: the heal is over
+            /// From the first strike's step to the second's: the heal is over.
+            static constexpr uint32 kEndMs = 7500;
             static constexpr size_t kSteps = 4;
 
             /// A strike of `spell` that crits, its cooldown taken off first (the crit is armed in the read of the step
