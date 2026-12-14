@@ -2871,10 +2871,8 @@ TEST(SpellTables_TheWarriorsStackingPairsReachTheStackingRuleAndTheTableBeatsThe
 {
     // Rows of the client's ids and icons, with no effects and no class options, so that the generic rule of one icon
     // answers true (no stack) for any two of them that the table does not name: Defensive Stance (71) and the Armor
-    // scroll
-    // (89344), both icon 276; Hamstring (1715) and its root (23694), one icon; Rend (772) and Deep Wounds' bleed
-    // (12721),
-    // one icon; and a spare row of each icon that no table names.
+    // scroll (89344), both icon 276; Hamstring (1715) and its root (23694), one icon; Rend (772) and Deep Wounds' bleed
+    // (12721), one icon; and a spare row of each icon that no table names.
     uint32 const kSpareStanceIcon = 94457;
     uint32 const kSpareHamstringIcon = 94458;
     uint32 const kSpareRendIcon = 94459;

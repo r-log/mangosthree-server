@@ -44,15 +44,11 @@ namespace Harness
     namespace
     {
         /// The fingerprints of what the Arms staging puts on him (Mortal Strike 12294, Anger Management 12296,
-        /// Two-Handed
-        /// Weapon Specialization 12712, Strikes of Opportunity 76838), of the staged talents (War Academy rank 3 84572,
-        /// Field
-        /// Dressing rank 2 84580, Blitz rank 2 80977, Deep Wounds rank 3 12867 and its trigger 12868, Drums of War rank
-        /// 2 12963,
-        /// Impale rank 2 16494, Taste for Blood rank 3 56638 and its window 60503, Improved Hamstring rank 2 12668 and
-        /// its root
-        /// 23694) and of Hamstring (1715), as prints.py writes them from the client data; the base prints come from
-        /// WarriorPrints.
+        /// Two-Handed Weapon Specialization 12712, Strikes of Opportunity 76838), of the staged talents (War Academy
+        /// rank 3 84572, Field Dressing rank 2 84580, Blitz rank 2 80977, Deep Wounds rank 3 12867 and its trigger
+        /// 12868, Drums of War rank 2 12963, Impale rank 2 16494, Taste for Blood rank 3 56638 and its window 60503,
+        /// Improved Hamstring rank 2 12668 and its root 23694) and of Hamstring (1715), as prints.py writes them from
+        /// the client data; the base prints come from WarriorPrints.
         std::vector<SpellPrint> const& ArmsKitPrints()
         {
             static std::vector<SpellPrint> const prints = WarriorPrints(
@@ -110,10 +106,8 @@ namespace Harness
         }
 
         /// The fingerprints of Heroic Strike (78), Heroic Throw (57755), Intercept's stun (20253), Glyph of Intercept
-        /// (94372), the
-        /// glyphs of Long Charge (58097) and Rapid Charge (58355) and Charge (100), as prints.py writes them from the
-        /// client data;
-        /// the base prints come from WarriorPrints.
+        /// (94372), the glyphs of Long Charge (58097) and Rapid Charge (58355) and Charge (100), as prints.py writes
+        /// them from the client data; the base prints come from WarriorPrints.
         std::vector<SpellPrint> const& ArmsQueuePrints()
         {
             static std::vector<SpellPrint> const prints = WarriorPrints(
@@ -140,38 +134,29 @@ namespace Harness
 
         /**
          * S1882 `warrior-arms-kit`: a level 85 human warrior in Battle Stance, staged by eight Arms talents (War
-         * Academy rank 3,
-         * Field Dressing rank 2 and Blitz rank 2 are tier 0's seven points; Deep Wounds rank 3 and Drums of War rank 2
-         * tier 1's
-         * five; Impale rank 2, Taste for Blood rank 3 and Improved Hamstring rank 2 tier 2's), and a Camel. One step
-         * reads each
-         * talent's effect by call, with the talent and, where it can be taken off, without it:
+         * Academy rank 3, Field Dressing rank 2 and Blitz rank 2 are tier 0's seven points; Deep Wounds rank 3 and
+         * Drums of War rank 2 tier 1's five; Impale rank 2, Taste for Blood rank 3 and Improved Hamstring rank 2 tier
+         * 2's), and a Camel. One step reads each talent's effect by call, with the talent and, where it can be taken
+         * off, without it:
          *  - Field Dressing (84580, effect 0, aura 118): his strongest healing-taken bonus, 6 with it, 0 without;
          *  - Drums of War (12963, effect 0, the cost of Demoralizing Shout 1160 and Challenging Shout 1161 cut by 100
-         *    percent):
-         *    the cost modifier on 100 is 0 with it and 100 without;
+         *    percent): the cost modifier on 100 is 0 with it and 100 without;
          *  - Impale (16494, effect 0, +20 percent critical strike damage of Mortal Strike 12294): the modifier on 1000
-         *    is 1200
-         *    with it, 1000 without (a crit of the spell does 2.2 times a hit, 2.0 without);
+         *    is 1200 with it, 1000 without (a crit of the spell does 2.2 times a hit, 2.0 without);
          *  - Taste for Blood (56638, effect 1, +60 critical strike chance of Overpower 7384): the modifier on 0 is 60;
          *  - Improved Hamstring (12668, effect 1, -500 ms of Hamstring's global cooldown): the modifier on 1500 is 1000
-         *    with it,
-         *    1500 without;
+         *    with it, 1500 without;
          *  - Two-Handed Weapon Specialization (12712, 12 percent of the physical damage done with a two-hander): his
-         *    main-hand
-         *    total damage multiplier with a two-hander over the one with a one-hander and a shield, in thousandths;
+         *    main-hand total damage multiplier with a two-hander over the one with a one-hander and a shield, in
+         *    thousandths;
          *  - the primary tree's spells taught with the first talent: Mortal Strike, Anger Management, Two-Handed Weapon
          *    Specialization and Strikes of Opportunity known, and Anger Management's holder (12296) on him.
          * Read by call through the engine's own steps as well: a heal of 10000 on him (Flash Heal, he its healer)
-         * through
-         * Unit::SpellHealingBonusTaken (10600 with Field Dressing, 10000 without) and a crit of 10000 of Mortal Strike
-         * through
-         * Unit::SpellCriticalDamageBonus (22000 with Impale, 20000 without: 2.2 times a hit, 2.0 without). Last, the
-         * reset of his
-         * talents (Player::resetTalents, no cost): the primary tree's four spells are gone after it. Victory Rush's
-         * modifier on
-         * 1000 with Field Dressing (34428, printed in the detail text, not judged). Tactical Mastery (T1-1) and Anger
-         * Management's rage (S-6) are read by scenarios 1810 and 1804.
+         * through Unit::SpellHealingBonusTaken (10600 with Field Dressing, 10000 without) and a crit of 10000 of Mortal
+         * Strike through Unit::SpellCriticalDamageBonus (22000 with Impale, 20000 without: 2.2 times a hit, 2.0
+         * without). Last, the reset of his talents (Player::resetTalents, no cost): the primary tree's four spells are
+         * gone after it. Victory Rush's modifier on 1000 with Field Dressing (34428, printed in the detail text, not
+         * judged). Tactical Mastery (T1-1) and Anger Management's rage (S-6) are read by scenarios 1810 and 1804.
          *
          * `armsKit`: `fieldDressing=<with>/<without>,drums=<1160 with>/<without>,<1161
          * with>/<without>,impale=<with>/<without>,
@@ -257,8 +242,7 @@ namespace Harness
                            Thousandths(oneHander) + " (thousandths)");
 
                 // last: the reset of his talents takes the primary tree's spells off him (it only removes spells and
-                // clears the
-                // primary tree on this path, and a recorded run calls it: scenario 1751)
+                // clears the primary tree on this path, and a recorded run calls it: scenario 1751)
                 reads["resetRan"] = p->resetTalents(true) ? 1 : 0;
                 reads["taughtAfter"] = (p->HasSpell(12294) ? 1 : 0) + (p->HasSpell(12296) ? 1 : 0) + (p->HasSpell(12712) ? 1 : 0) +
                                        (p->HasSpell(76838) ? 1 : 0);
@@ -362,16 +346,12 @@ namespace Harness
 
         /**
          * S1884 `warrior-arms-queue`: a level 85 human warrior in Battle Stance with a two-hander and a Camel. He casts
-         * Heroic
-         * Strike (78: 8 and 0.60 of his attack power) and Heroic Throw (57755: 12 and 0.75), each with a plain hit
-         * forced, at two
-         * attack powers (kAddedAttackPower more is added as an item's stat adds it between the pairs). The armor and
-         * the done
-         * bonuses are the same for the four hits and neither spell holds a weapon term, so the rise of each amount over
-         * the
-         * added power is its coefficient times the same factor: the two rises are in the ratio of the coefficients,
-         * 1.25 (Heroic
-         * Throw's 0.75 is 1.25 times Heroic Strike's 0.60, the rule scenario 958 pinned). Then, by call:
+         * Heroic Strike (78: 8 and 0.60 of his attack power) and Heroic Throw (57755: 12 and 0.75), each with a plain
+         * hit forced, at two attack powers (kAddedAttackPower more is added as an item's stat adds it between the
+         * pairs). The armor and the done bonuses are the same for the four hits and neither spell holds a weapon term,
+         * so the rise of each amount over the added power is its coefficient times the same factor: the two rises are
+         * in the ratio of the coefficients, 1.25 (Heroic Throw's 0.75 is 1.25 times Heroic Strike's 0.60, the rule
+         * scenario 958 pinned). Then, by call:
          *  - Intercept's stun (20253) lasts 1500 ms; with Glyph of Intercept (94372, +1000 on its duration) 2500 ms;
          *  - Charge's range reads 25 yards; with Glyph of Long Charge (58097, +5) 30;
          *  - Charge's cooldown reads 15000 ms; with Glyph of Rapid Charge (58355, -1000) 14000 (Juggernaut's own -2 s
@@ -381,10 +361,8 @@ namespace Harness
          * value.
          *
          * `armsQueue`: `throw=<the ratio of the rises in
-         * thousandths>,intercept=<plain>/<glyph>,range=<plain>/<glyph>,cooldown=
-         * <plain>/<glyph>`. OK at a ratio within 2 percent of 1250,
-         * `intercept=1500/2500,range=25/30,cooldown=15000/14000` on
-         * both trees.
+         * thousandths>,intercept=<plain>/<glyph>,range=<plain>/<glyph>,cooldown= <plain>/<glyph>`. OK at a ratio within
+         * 2 percent of 1250, `intercept=1500/2500,range=25/30,cooldown=15000/14000` on both trees.
          */
         class WarriorArmsQueue : public WarriorStrikeScenario
         {

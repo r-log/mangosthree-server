@@ -44,12 +44,10 @@ namespace Harness
     namespace
     {
         /// The fingerprints of what the Arms staging puts on him (Mortal Strike 12294, Anger Management 12296,
-        /// Two-Handed
-        /// Weapon Specialization 12712, Strikes of Opportunity 76838), of War Academy rank 3 (84572, the talent that
-        /// names the
-        /// Arms tree), of Strike (88161, which shares Mortal Strike's category) and of the creature Wound Poison 39665
-        /// (a weaker
-        /// healing debuff), as prints.py writes them from the client data; the base prints come from WarriorPrints.
+        /// Two-Handed Weapon Specialization 12712, Strikes of Opportunity 76838), of War Academy rank 3 (84572, the
+        /// talent that names the Arms tree), of Strike (88161, which shares Mortal Strike's category) and of the
+        /// creature Wound Poison 39665 (a weaker healing debuff), as prints.py writes them from the client data; the
+        /// base prints come from WarriorPrints.
         std::vector<SpellPrint> const& MortalStrikePrints()
         {
             static std::vector<SpellPrint> const prints = WarriorPrints(
@@ -74,36 +72,28 @@ namespace Harness
 
         /**
          * S1883 `warrior-mortal-strike`: a level 85 human warrior in Battle Stance with a two-hander and a Camel three
-         * yards
-         * ahead, his rage full and the cooldown off, a plain hit forced. He casts Mortal Strike (12294) twice,
-         * kAddedAttackPower
-         * more attack power added between the casts as an item's stat adds it:
-         *  - the rage: the cast takes 20 rage (the data's 200 in tenths), read right after the cast;
+         * yards ahead, his rage full and the cooldown off, a plain hit forced. He casts Mortal Strike (12294) twice,
+         * kAddedAttackPower more attack power added between the casts as an item's stat adds it:
+         *  - the rage: the cast takes 20 rage (the data's 200 in tenths), read right after the cast, with him and the
+         *    Camel held in combat first (the cast's own power regen decays rage out of combat);
          *  - the damage: both amounts are printed with the attack powers and the rise over the added power (the engine
-         *    adds the
-         *    spell's flat 423 and its 150 percent of the weapon where the server's order puts them: controller ruling
-         *    1, nothing
-         *    changes; the amounts are printed, not judged); both casts are made by call in one act with the rage set,
-         *    the cooldown
-         *    taken off and the hit armed, so that nothing runs between the set and the spend;
+         *    adds the spell's flat 423 and its 150 percent of the weapon where the server's order puts them: controller
+         *    ruling 1, nothing changes; the amounts are printed, not judged); both casts are made by call in one act
+         *    with the rage set, the cooldown taken off and the hit armed, so that nothing runs between the set and the
+         *    spend;
          *  - the debuff: the Camel holds the spell's own healing aura (effect 0: aura 118, -25) for 10 s, his strongest
-         *    negative
-         *    healing modifier -25; with the creature Wound Poison 39665 (-20, the weaker) put on it by call too, still
-         *    -25; with
-         *    Mortal Strike's aura taken off, -20 alone (the engine takes the strongest healing-taken modifier, not
-         *    their sum);
-         *    and a heal of 10000 on the Camel through Unit::SpellHealingBonusTaken: 7500 with Mortal Strike's debuff,
-         *    7500 with
-         *    the weaker as well, 8000 with the weaker alone, 10000 with none;
+         *    negative healing modifier -25; with the creature Wound Poison 39665 (-20, the weaker) put on it by call
+         *    too, still -25; with Mortal Strike's aura taken off, -20 alone (the engine takes the strongest
+         *    healing-taken modifier, not their sum); and a heal of 10000 on the Camel through
+         *    Unit::SpellHealingBonusTaken: 7500 with Mortal Strike's debuff, 7500 with the weaker as well, 8000 with
+         *    the weaker alone, 10000 with none;
          *  - the category: Mortal Strike and Strike (88161) both hold category 971 in the data, and Mortal Strike's
-         *    category
-         *    recovery is 4500 ms.
+         *    category recovery is 4500 ms.
          *
          * `mortalStrike`: `rage=<spent>,debuff=<strongest>/<the holder's length in ms>,weaker=<with both>/<the weaker
-         * alone>,
-         * category=<12294's>/<88161's>/<recovery>,hits=<first>/<second>`. OK at
-         * `rage=200,debuff=-25/10000,weaker=-25/-20,
-         * category=971/971/4500` and two hits above 0, the second above the first, on both trees.
+         * alone>, category=<12294's>/<88161's>/<recovery>,hits=<first>/<second>`. OK at
+         * `rage=200,debuff=-25/10000,weaker=-25/-20, category=971/971/4500` and two hits above 0, the second above the
+         * first, on both trees.
          */
         class WarriorMortalStrike : public WarriorStrikeScenario
         {
@@ -124,8 +114,7 @@ namespace Harness
             std::vector<Step> Steps() const override
             {
                 // the two casts are made by call in the acts of steps 1 and 2 (rage set, cooldown off, hit armed, cast:
-                // nothing runs
-                // between them), so these are waits of a cast step's own length
+                // nothing runs between them), so these are waits of a cast step's own length
                 return { Wait(500), Wait(kCastGapMs), Wait(kCastGapMs) };
             }
 
@@ -144,6 +133,7 @@ namespace Harness
                     if (k > 0)
                     {
                         // in one act, so that no regeneration or decay tick runs between the set and the spend
+                        HoldInCombat(*p, *camel);
                         p->RemoveSpellCooldown(kMortalStrike, true);
                         SetRage(*p, 1000);
                         ForceCleanHit(*p);
@@ -176,6 +166,14 @@ namespace Harness
                         reads["recovery"] = ms ? int64(ms->GetCategoryRecoveryTime()) : -1;
                     }
                 }
+            }
+
+            /// He and the Camel held in combat with each other (out of combat the cast's own power regen decays rage first).
+            static void HoldInCombat(Player& p, Creature& camel)
+            {
+                camel.AddThreat(&p, 100.0f);
+                p.SetInCombatWith(&camel);
+                camel.SetInCombatWith(&p);
             }
 
             std::string Own(St const& st) const override

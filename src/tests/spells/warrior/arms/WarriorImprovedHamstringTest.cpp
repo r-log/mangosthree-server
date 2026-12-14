@@ -24,13 +24,11 @@
  */
 
 /// Tests of warrior/arms/ImprovedHamstring.cpp: its three rows (the pre-hit row of Hamstring and one on-proc row for
-/// each
-/// rank of the talent, in the game's table and the golden too), the note the pre-hit row keeps and the proc cooldown
-/// each rank sets (60 and 30 seconds: the first effect's points), and the rows themselves run on bare units: the
-/// pre-hit
-/// row's note by caster, and the proc row's refusal on word 0, its clearing of the word, its cooldown for each rank and
-/// its leaving the other effects alone. The root's own cast needs a live world (the test's spell store holds no 23694):
-/// scenario 1878 records the root against the stepped clock.
+/// each rank of the talent, in the game's table and the golden too), the note the pre-hit row keeps and the proc
+/// cooldown each rank sets (60 and 30 seconds: the first effect's points), and the rows themselves run on bare units:
+/// the pre-hit row's note by caster, and the proc row's refusal on word 0, its clearing of the word, its cooldown for
+/// each rank and its leaving the other effects alone. The root's own cast needs a live world (the test's spell store
+/// holds no 23694): scenario 1878 records the root against the stepped clock.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -274,8 +272,7 @@ TEST(WarriorImprovedHamstring_TheProcRowFailsOnWordZeroAndOtherwiseClearsTheWord
         CHECK_EQ(second.cooldown, uint32(0));
 
         // word 1 with a victim: the word is cleared and the cooldown is the rank's seconds in milliseconds (the root's
-        // cast
-        // itself needs the world and its spell store: scenario 1878 reads it land)
+        // cast itself needs the world and its spell store: scenario 1878 reads it land)
         OnProcContext hit(warrior, &victim, SpellRow(row, rank.spell), EFFECT_INDEX_0, AuraHandle(holder), NULL, flags,
                           PROC_EX_NORMAL_HIT, 100, rank.seconds, ObjectGuid(), 0, NULL, cooldowns);
         CHECK(registry.Dispatch<OnProcHook>(rank.spell, hit).IsReturn());

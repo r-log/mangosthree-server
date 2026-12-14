@@ -43,10 +43,9 @@ namespace Harness
     namespace
     {
         /// The fingerprints of what the Arms staging puts on him (Mortal Strike 12294, Anger Management 12296,
-        /// Two-Handed
-        /// Weapon Specialization 12712, Strikes of Opportunity 76838), of War Academy rank 3 (84572) and of Victory
-        /// Rush (34428),
-        /// as prints.py writes them from the client data; the base prints come from WarriorPrints.
+        /// Two-Handed Weapon Specialization 12712, Strikes of Opportunity 76838), of War Academy rank 3 (84572) and of
+        /// Victory Rush (34428), as prints.py writes them from the client data; the base prints come from
+        /// WarriorPrints.
         std::vector<SpellPrint> const& WarAcademyPrints()
         {
             static std::vector<SpellPrint> const prints = WarriorPrints(
@@ -77,31 +76,21 @@ namespace Harness
 
         /**
          * S1881 `warrior-war-academy`: a level 85 human warrior in Battle Stance, War Academy rank 3 (84572: +15
-         * percent on
-         * the damage of Mortal Strike, Raging Blow, Devastate, Victory Rush and Slam, effect 0, a talent of tier 0)
-         * staged by its
-         * talent, and three Camels. He kills the first with a plain blow (Victorious, 32216, stands) and casts Victory
-         * Rush (34428)
-         * at the third, his health set to a tenth of its maximum and a plain hit forced; the rank is taken off him by
-         * call; he
-         * kills the second and casts Victory Rush at the third again. Victory Rush's damage is 56 percent of his attack
-         * power,
-         * so the two amounts differ by the talent alone. The talent's modifier on Mortal Strike (12294) and on the hit
-         * Slam casts
-         * (50782) is read by call (SpellModMgr::ApplySpellMod, SPELLMOD_DAMAGE, on 10000), with the rank and without
-         * it: the
-         * data's mask [0x2200000, 0x2040] holds Mortal Strike's and Slam's flags and not Victory Rush's, which is why a
-         * row of
-         * the class script raises Victory Rush's own value.
+         * percent on the damage of Mortal Strike, Raging Blow, Devastate, Victory Rush and Slam, effect 0, a talent of
+         * tier 0) staged by its talent, and three Camels. He kills the first with a plain blow (Victorious, 32216,
+         * stands) and casts Victory Rush (34428) at the third, his health set to a tenth of its maximum and a plain hit
+         * forced; the rank is taken off him by call; he kills the second and casts Victory Rush at the third again.
+         * Victory Rush's damage is 56 percent of his attack power, so the two amounts differ by the talent alone. The
+         * talent's modifier on Mortal Strike (12294) and on the hit Slam casts (50782) is read by call
+         * (SpellModMgr::ApplySpellMod, SPELLMOD_DAMAGE, on 10000), with the rank and without it: the data's mask
+         * [0x2200000, 0x2040] holds Mortal Strike's and Slam's flags and not Victory Rush's, which is why a row of the
+         * class script raises Victory Rush's own value.
          *
          * `warAcademy`: `rush=<amount with the rank>/<without>,ratio=<thousandths>,strike=<mod on 10000
-         * with>/<without>,
-         * slam=<with>/<without>,rushMod=<the modifier's read on Victory Rush with the rank>`. OK at a ratio within 1
-         * percent of
-         * 1150, `strike=11500/10000,slam=11500/10000` and `rushMod=10000` (the data does not reach Victory Rush) on the
-         * head.
-         * Master reads ratio 1000 (BUG): Victory Rush is not raised; the strike and slam reads are the same on both
-         * trees.
+         * with>/<without>, slam=<with>/<without>,rushMod=<the modifier's read on Victory Rush with the rank>`. OK at a
+         * ratio within 1 percent of 1150, `strike=11500/10000,slam=11500/10000` and `rushMod=10000` (the data does not
+         * reach Victory Rush) on the head. Master reads ratio 1000 (BUG): Victory Rush is not raised; the strike and
+         * slam reads are the same on both trees.
          */
         class WarriorWarAcademy : public WarriorStrikeScenario
         {

@@ -173,8 +173,7 @@ TEST(WarriorVictoryRush_TheRowSetsTheFirstEffectFromAttackPowerAndLeavesTheOther
 TEST(WarriorVictoryRush_TheRowReadsWarAcademysThreeRanksAsFiveTenAndFifteenPercentOfTheirData)
 {
     // The three ranks as the client's data holds them (84570, 84571, 84572: the first effect's points 5, 10, 15),
-    // stored for
-    // this test alone
+    // stored for this test alone
     struct Rank
     {
         uint32 spell;
