@@ -39,13 +39,17 @@
  * two ranks answer as the retail 4.3.4 sniff (build 15595, 2012-05-28) shows it: of the buff's 86 casts, hits followed
  * by one within 0.8 s were 34 of 296 white swings, 19 of 163 Heroic Strikes, 13 of 119 Mortal Strikes, 10 of 94
  * Overpowers, 6 of 53 Colossus Smashes, 10 of 83 Bladestorm ticks and 18 of 206 Opportunity Strikes, about the same
- * rate for each: every melee hit of the warrior starts it, Bladestorm's ticks included. Heroic Throw (0 of 17),
- * Execute (1 of 19), Slam's hit (0 of 12) and Retaliation's counterattack (0 of 13) did not: 1 of 61 where the others'
- * rate gives about six. The on-proc rows of the two ranks end Colossus Smash's cooldown whole (the spell's own
- * recovery time, 20 s; a cooldown left with under a second ends), then the proc goes on and the handler casts the
- * buff. The after-cast row of the buff keeps the rule of the Item - Warrior T10 Melee 4P Bonus piece (70847): its
- * first effect's value is the percent chance to cast Extra Charge! (70849) at the warrior. Execute keeps the rank's
- * first effect's value of rage (5 or 10) through ExecuteKeptRage (fury/Execute.cpp).
+ * rate for each: every melee hit of the warrior starts it, Bladestorm's ticks included. Opportunity Strike (76858) is
+ * cast by Strikes of Opportunity's aura, so its hit starts a proc only because SpellTables.cpp lists it among the
+ * triggered casts that do (in 9 of the 86 buff casts it is the only candidate source). Heroic Throw (0 of 17), Execute
+ * (1 of 19), Slam's hit (0 of 12) and Retaliation's counterattack (0 of 13) did not: 1 of 61 where the others' rate
+ * gives about six. That refusal is a ruling, not a fact: as a group it has a chance of about 0.02 (no one spell is
+ * significant alone) and agrees with Strikes of Opportunity's own exclusion of the same three. The on-proc rows of the
+ * two ranks end Colossus Smash's cooldown whole (the spell's own recovery time, 20 s; a cooldown left with under a
+ * second ends), then the proc goes on and the handler casts the buff. The after-cast row of the buff keeps the rule of
+ * the Item - Warrior T10 Melee 4P Bonus piece (70847): its first effect's value is the percent chance to cast Extra
+ * Charge! (70849) at the warrior. Execute keeps the rank's first effect's value of rage (5 or 10) through
+ * ExecuteKeptRage (fury/Execute.cpp).
  */
 
 namespace Warrior

@@ -233,8 +233,11 @@ namespace Harness
                         SetRage(*p, k == 9 ? 500 : 300);
                         ForceCleanHit(*p);
                         reads["cast"] = int64(CastAsHandler(p, kExecute, camel, uint8(k + 1)));
+                        // read in the act, where the cast has just ended: a later read lets Anger Management's tick in
+                        reads["after"] = int64(p->GetPower(POWER_RAGE));
                         m_rec.Note("his Execute at the Camel at " + U(uint32(uint64(camel->GetHealth()) * 100 / camel->GetMaxHealth())) +
                                    "% with " + (k == 9 ? "50" : "30") + " rage: cast " + std::to_string(reads["cast"]));
+                        m_rec.Note("his rage after the Execute: " + U(uint32(reads["after"])));
                         break;
                     default:
                         break;
@@ -371,11 +374,6 @@ namespace Harness
             /// next step.
             void ReadStep(St const&, uint32 k, Player& p, std::map<std::string, int64>& reads)
             {
-                if (k >= 8 && k <= 10)
-                {
-                    reads["after"] = int64(p.GetPower(POWER_RAGE));
-                    m_rec.Note("his rage after the Execute: " + U(uint32(reads["after"])));
-                }
                 if (k == 2 || k == 4 || k == 6 || k == 7)
                 {
                     reads["buff"] = Holds(&p, kSuddenDeathBuff);

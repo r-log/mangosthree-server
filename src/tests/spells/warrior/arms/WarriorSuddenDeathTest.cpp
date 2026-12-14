@@ -223,7 +223,8 @@ TEST(WarriorSuddenDeath_HeroicThrowExecuteSlamsHitAndRetaliationsStrikeNeverStar
         CHECK(!Warrior::SuddenDeathProcsFrom(spellId));
     }
     // a white swing (0), Heroic Strike, Cleave, Mortal Strike, Overpower, Whirlwind, Bladestorm's whirlwind, Colossus
-    // Smash, Opportunity Strike, Victory Rush, Sweeping Strikes' copy and Slam itself
+    // Smash, Opportunity Strike (an aura's cast, which SpellTables.cpp lets start procs because the retail sniff shows
+    // Sudden Death after it), Victory Rush, Sweeping Strikes' copy and Slam itself
     for (uint32 spellId : { 0u, 78u, 845u, 12294u, 7384u, 1680u, 50622u, 86346u, 76858u, 34428u, 12723u, 1464u })
     {
         CHECK(Warrior::SuddenDeathProcsFrom(spellId));
