@@ -1981,6 +1981,89 @@ namespace
         return (spellId_1 == 2825 && spellId_2 == 23885) || (spellId_1 == 23885 && spellId_2 == 2825);
     }
 
+    /// The kinds of aura the old stacking cases of the warrior's family told apart.
+    enum WarriorKind
+    {
+        WARRIOR_KIND_NONE = 0,
+        WARRIOR_KIND_HAMSTRING,
+        WARRIOR_KIND_IMPROVED_HAMSTRING_ROOT,
+        WARRIOR_KIND_REND,
+        WARRIOR_KIND_DEEP_WOUNDS,
+        WARRIOR_KIND_DEFENSIVE_STANCE,
+        WARRIOR_KIND_ARMOR_SCROLL
+    };
+
+    /// A spell and the kind it is.
+    struct WarriorKindRow
+    {
+        uint32 spellId;
+        WarriorKind kind;
+    };
+
+    template <std::size_t N>
+    constexpr bool SortedBySpellId(WarriorKindRow const (&rows)[N])
+    {
+        for (std::size_t i = 1; i < N; ++i)
+        {
+            if (!(rows[i - 1].spellId < rows[i].spellId))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// The warrior's auras whose pairs stand together though the generic rules would make one replace the other.
+    // generated from the 4.3.4 client data: the warrior's spells of Hamstring's, Rend's and Deep Wounds' mask bits, and
+    // the generic Armor auras of icon 276 and visual 196 (the Scrolls of Protection and the test spell 9234)
+    constexpr WarriorKindRow WARRIOR_STACKING_KINDS[] =
+    {
+        { 71, WARRIOR_KIND_DEFENSIVE_STANCE },      // Defensive Stance
+        { 772, WARRIOR_KIND_REND },                 // Rend: mask bit 5
+        { 1715, WARRIOR_KIND_HAMSTRING },           // Hamstring: mask bit 1
+        { 8091, WARRIOR_KIND_ARMOR_SCROLL },        // Armor (Scroll of Protection)
+        { 8094, WARRIOR_KIND_ARMOR_SCROLL },        // Armor (Scroll of Protection)
+        { 8095, WARRIOR_KIND_ARMOR_SCROLL },        // Armor (Scroll of Protection)
+        { 9234, WARRIOR_KIND_ARMOR_SCROLL },        // Armor Debuff (TEST)
+        { 12175, WARRIOR_KIND_ARMOR_SCROLL },       // Armor (Scroll of Protection)
+        { 12721, WARRIOR_KIND_DEEP_WOUNDS },        // Deep Wounds: mask bit 36
+        { 23694, WARRIOR_KIND_IMPROVED_HAMSTRING_ROOT }, // Improved Hamstring, the root: no mask
+        { 24428, WARRIOR_KIND_HAMSTRING },          // Improved Hamstring: mask bit 1
+        { 33079, WARRIOR_KIND_ARMOR_SCROLL },       // Armor (Scroll of Protection)
+        { 43104, WARRIOR_KIND_DEEP_WOUNDS },        // Deep Wound: mask bit 36
+        { 43196, WARRIOR_KIND_ARMOR_SCROLL },       // Armor (Scroll of Protection)
+        { 58452, WARRIOR_KIND_ARMOR_SCROLL },       // Armor (Scroll of Protection)
+        { 58453, WARRIOR_KIND_ARMOR_SCROLL },       // Armor (Scroll of Protection)
+        { 84124, WARRIOR_KIND_REND },               // Gushing Wound: mask bit 5
+        { 84154, WARRIOR_KIND_REND },               // Gushing Wound: mask bit 5
+        { 84939, WARRIOR_KIND_REND },               // Rend: mask bit 5
+        { 89344, WARRIOR_KIND_ARMOR_SCROLL },       // Armor (Scroll of Protection)
+        { 94009, WARRIOR_KIND_REND },               // Rend: mask bit 5
+    };
+
+    static_assert(SortedBySpellId(WARRIOR_STACKING_KINDS), "warrior stacking kind rows are sorted by spell id, each once");
+
+    WarriorKind WarriorKindOf(uint32 spellId)
+    {
+        WarriorKindRow const* end = std::end(WARRIOR_STACKING_KINDS);
+        WarriorKindRow const* row = std::lower_bound(std::begin(WARRIOR_STACKING_KINDS), end, spellId,
+                                                     [](WarriorKindRow const& r, uint32 id) { return r.spellId < id; });
+        return row != end && row->spellId == spellId ? row->kind : WARRIOR_KIND_NONE;
+    }
+
+    /// Whether two kinds make a pair that stands together, in either order: Hamstring with Improved Hamstring's root,
+    /// Rend with Deep Wounds, Defensive Stance with an Armor scroll.
+    bool WarriorKindsStand(WarriorKind a, WarriorKind b)
+    {
+        if (a > b)
+        {
+            std::swap(a, b);
+        }
+        return (a == WARRIOR_KIND_HAMSTRING && b == WARRIOR_KIND_IMPROVED_HAMSTRING_ROOT) ||
+               (a == WARRIOR_KIND_REND && b == WARRIOR_KIND_DEEP_WOUNDS) ||
+               (a == WARRIOR_KIND_DEFENSIVE_STANCE && b == WARRIOR_KIND_ARMOR_SCROLL);
+    }
+
     /// A spell and the diminishing-returns group its control effect belongs to.
     struct DiminishingRow
     {
@@ -2277,6 +2360,11 @@ SpellSpecific Spells::PriestSpellSpecific(uint32 spellId)
 bool Spells::ShamanSpellsStack(uint32 spellId_1, uint32 spellId_2)
 {
     return ShamanPairStands(spellId_1, spellId_2);
+}
+
+bool Spells::WarriorSpellsStack(uint32 spellId_1, uint32 spellId_2)
+{
+    return WarriorKindsStand(WarriorKindOf(spellId_1), WarriorKindOf(spellId_2));
 }
 
 SpellSpecific Spells::ShamanSpellSpecific(uint32 spellId)

@@ -30,16 +30,18 @@ namespace
 {
     uint32 const CHARGE = 100;
 
-    /// 100 (Charge), its second effect, the dummy effect at the caster: the caster casts the rage bonus at himself and
-    /// the stun at the cast's unit target, triggered; the effect ends. The first effect (the charge itself) is not a
-    /// dummy effect and does not come here.
+    /// 100 (Charge), its second effect, the dummy effect at the caster: the caster casts the rage bonus at himself,
+    /// with the effect's own value as its base points (150, and Blitz's 80976 / 80977 raise it to 200 / 250 through the
+    /// second effect's value modifier), and the stun at the cast's unit target, triggered; the effect ends. The first
+    /// effect (the charge itself) is not a dummy effect and does not come here.
     SpellHandlerOutcome<void> ChargeDummy(DummyEffectContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_1)
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        ctx.CastTriggered(ctx.caster, Warrior::CHARGE_RAGE_BONUS);
+        int32 const rage[MAX_EFFECT_INDEX] = { ctx.value, 0, 0 };
+        ctx.CastTriggered(ctx.caster, Warrior::CHARGE_RAGE_BONUS, rage);
         if (ctx.castTarget)
         {
             ctx.CastTriggered(*ctx.castTarget, Warrior::CHARGE_STUN);

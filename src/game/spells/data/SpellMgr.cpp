@@ -1825,6 +1825,12 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         return false;
     }
 
+    // The warrior's pairs that stand together, which the table names by spell id
+    if (Spells::WarriorSpellsStack(spellId_1, spellId_2))
+    {
+        return false;
+    }
+
     // Specific spell family spells
     switch(spellInfo_1->GetSpellFamilyName())
     {
@@ -2115,22 +2121,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
                     }
                     break;
                 }
-                case SPELLFAMILY_WARRIOR:
-                {
-                    // Scroll of Protection and Defensive Stance (multi-family check)
-                    if (spellInfo_1->SpellIconID == 276 && spellInfo_1->SpellVisualID[0] == 196 && spellInfo_2->ID == 71)
-                    {
-                        return false;
-                    }
-
-                    // Improved Hamstring -> Hamstring (multi-family check)
-                    if (classOptions2 && (classOptions2->SpellClassMask & UI64LIT(0x2)) && spellInfo_1->ID == 23694 )
-                    {
-                        return false;
-                    }
-
-                    break;
-                }
                 case SPELLFAMILY_DRUID:
                 {
                     // Scroll of Stamina and Leader of the Pack (multi-family check)
@@ -2206,14 +2196,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         case SPELLFAMILY_WARRIOR:
             if (classOptions2 && classOptions1->SpellClassSet == SPELLFAMILY_WARRIOR )
             {
-                // Rend and Deep Wound
-                if (classOptions1 &&
-                    (((classOptions1->SpellClassMask & UI64LIT(0x20)) && (classOptions2->SpellClassMask & UI64LIT(0x1000000000))) ||
-                     ((classOptions2->SpellClassMask & UI64LIT(0x20)) && (classOptions1->SpellClassMask & UI64LIT(0x1000000000)))))
-                {
-                    return false;
-                }
-
                 // Battle Shout and Rampage
                 if ((spellInfo_1->SpellIconID == 456 && spellInfo_2->SpellIconID == 2006) ||
                     (spellInfo_2->SpellIconID == 456 && spellInfo_1->SpellIconID == 2006))
@@ -2234,18 +2216,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
                 {
                     return true;
                 }
-            }
-
-            // Hamstring -> Improved Hamstring (multi-family check)
-            if (classOptions1 && (classOptions1->SpellClassMask & UI64LIT(0x2)) && spellInfo_2->ID == 23694 )
-            {
-                return false;
-            }
-
-            // Defensive Stance and Scroll of Protection (multi-family check)
-            if (spellInfo_1->ID == 71 && spellInfo_2->SpellIconID == 276 && spellInfo_2->SpellVisualID[0] == 196)
-            {
-                return false;
             }
 
             // Bloodlust and Bloodthirst (multi-family check)

@@ -34,7 +34,10 @@
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/VictoryRush.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/auras/SpellAuras.h"
+#include "data/ServerSpellStore.h"
 #include "Creature.h"
+#include "DBCStores.h"
 
 #include <cstddef>
 #include <utility>
@@ -50,11 +53,38 @@ namespace
                 _InitValues();
             }
 
+            // The holders HoldAura put in the map are the test's own storage, and leave the map first.
             ~BareCreature()
             {
+                m_auras.Holders().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
+
+            // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
+            void HoldAura(uint32 spellId, SpellAuraHolder& holder)
+            {
+                m_auras.AddHolder(spellId, &holder);
+            }
+    };
+
+    // A holder's storage without its constructor, every byte 0: it has no aura and only stands for the rank held.
+    struct HolderStorage
+    {
+        alignas(SpellAuraHolder) unsigned char bytes[sizeof(SpellAuraHolder)];
+
+        HolderStorage()
+        {
+            for (unsigned char& byte : bytes)
+            {
+                byte = 0;
+            }
+        }
+
+        SpellAuraHolder& Holder()
+        {
+            return *reinterpret_cast<SpellAuraHolder*>(bytes);
+        }
     };
 
     struct SpellRowStorage
@@ -102,6 +132,19 @@ TEST(WarriorVictoryRush_TheValueIsTheSpellsPercentOfAttackPower)
     CHECK_EQ(Warrior::VictoryRushValue(0, 1000.0f), int32(0));
 }
 
+TEST(WarriorVictoryRush_WarAcademyRaisesTheValueByItsRanksPercent)
+{
+    // 56 percent of 1000 attack power is 560: War Academy's 5, 10 and 15 percent make 588, 616 and 644; none keeps 560
+    int32 const base = Warrior::VictoryRushValue(56, 1000.0f);
+    CHECK_EQ(Warrior::WarAcademyValue(base, 0), int32(560));
+    CHECK_EQ(Warrior::WarAcademyValue(base, 5), int32(588));
+    CHECK_EQ(Warrior::WarAcademyValue(base, 10), int32(616));
+    CHECK_EQ(Warrior::WarAcademyValue(base, 15), int32(644));
+    // the fraction is cut off: 691 * 1.15 = 794.65
+    CHECK_EQ(Warrior::WarAcademyValue(691, 15), int32(794));
+    CHECK_EQ(Warrior::WarAcademyValue(0, 15), int32(0));
+}
+
 TEST(WarriorVictoryRush_TheRowSetsTheFirstEffectFromAttackPowerAndLeavesTheOthers)
 {
     SpellHandlerRegistry registry;
@@ -124,5 +167,85 @@ TEST(WarriorVictoryRush_TheRowSetsTheFirstEffectFromAttackPowerAndLeavesTheOther
         EffectValueContext context(caster, &target, SpellRow(row, Warrior::VICTORY_RUSH), effect, other);
         registry.Dispatch<EffectValueHook>(Warrior::VICTORY_RUSH, context);
         CHECK_EQ(other, int32(20));
+    }
+}
+
+TEST(WarriorVictoryRush_TheRowReadsWarAcademysThreeRanksAsFiveTenAndFifteenPercentOfTheirData)
+{
+    // The three ranks as the client's data holds them (84570, 84571, 84572: the first effect's points 5, 10, 15),
+    // stored for this test alone
+    struct Rank
+    {
+        uint32 spell;
+        int32 points;
+        int32 want;                                 // 56 percent of 1000 attack power, 560, raised by the rank
+    };
+    Rank const ranks[] = { { 84570, 5, 588 }, { 84571, 10, 616 }, { 84572, 15, 644 } };
+    static ServerSpell rows[3];
+    static SpellEffectEntry effects[3];
+    for (std::size_t i = 0; i < 3; ++i)
+    {
+        rows[i].Entry().ID = ranks[i].spell;
+        effects[i] = SpellEffectEntry();
+        effects[i].SpellID = ranks[i].spell;
+        effects[i].EffectIndex = EFFECT_INDEX_0;
+        effects[i].Effect = SPELL_EFFECT_APPLY_AURA;
+        effects[i].EffectAura = SPELL_AURA_ADD_PCT_MODIFIER;
+        effects[i].EffectBasePoints = ranks[i].points;
+        AddSpellEffectEntry(&effects[i]);
+        sSpellStore.SetEntry(ranks[i].spell, &rows[i].Entry());
+    }
+
+    SpellHandlerRegistry registry;
+    Warrior::RegisterVictoryRush(registry);
+    SpellRowStorage row;
+    BareCreature target;
+
+    // each rank alone
+    for (Rank const& rank : ranks)
+    {
+        BareCreature caster;
+        HolderStorage storage;
+        caster.SetInt32Value(UNIT_FIELD_ATTACK_POWER, 1000);
+        caster.HoldAura(rank.spell, storage.Holder());
+        int32 value = 56;
+        EffectValueContext context(caster, &target, SpellRow(row, Warrior::VICTORY_RUSH), EFFECT_INDEX_0, value);
+        CHECK(registry.Dispatch<EffectValueHook>(Warrior::VICTORY_RUSH, context).IsContinue());
+        CHECK_EQ(value, rank.want);
+    }
+
+    // the highest rank held counts, once: the third and the first together give the third's 15
+    {
+        BareCreature caster;
+        HolderStorage third;
+        HolderStorage first;
+        caster.SetInt32Value(UNIT_FIELD_ATTACK_POWER, 1000);
+        caster.HoldAura(84572, third.Holder());
+        caster.HoldAura(84570, first.Holder());
+        int32 value = 56;
+        EffectValueContext context(caster, &target, SpellRow(row, Warrior::VICTORY_RUSH), EFFECT_INDEX_0, value);
+        registry.Dispatch<EffectValueHook>(Warrior::VICTORY_RUSH, context);
+        CHECK_EQ(value, int32(644));
+    }
+
+    // no rank held: the plain value; the other effects keep theirs with a rank held
+    {
+        BareCreature caster;
+        HolderStorage storage;
+        caster.SetInt32Value(UNIT_FIELD_ATTACK_POWER, 1000);
+        int32 plain = 56;
+        EffectValueContext none(caster, &target, SpellRow(row, Warrior::VICTORY_RUSH), EFFECT_INDEX_0, plain);
+        registry.Dispatch<EffectValueHook>(Warrior::VICTORY_RUSH, none);
+        CHECK_EQ(plain, int32(560));
+        caster.HoldAura(84572, storage.Holder());
+        int32 heal = 20;
+        EffectValueContext third(caster, &target, SpellRow(row, Warrior::VICTORY_RUSH), EFFECT_INDEX_2, heal);
+        registry.Dispatch<EffectValueHook>(Warrior::VICTORY_RUSH, third);
+        CHECK_EQ(heal, int32(20));
+    }
+
+    for (Rank const& rank : ranks)
+    {
+        sSpellStore.SetEntry(rank.spell, NULL);
     }
 }
