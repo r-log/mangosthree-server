@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/warrior/arms/Charge.h"
+#include "spells/classes/warrior/arms/Juggernaut.h"
 #include "entities/Unit.h"
 
 namespace
@@ -32,8 +33,9 @@ namespace
 
     /// 100 (Charge), its second effect, the dummy effect at the caster: the caster casts the rage bonus at himself,
     /// with the effect's own value as its base points (150, and Blitz's 80976 / 80977 raise it to 200 / 250 through the
-    /// second effect's value modifier), and the stun at the cast's unit target, triggered; the effect ends. The first
-    /// effect (the charge itself) is not a dummy effect and does not come here.
+    /// second effect's value modifier), and the stun at the cast's unit target, triggered; with Juggernaut (64976) he
+    /// also casts 96216 and 65156 at himself; the effect ends. The first effect (the charge itself) is not a dummy
+    /// effect and does not come here.
     SpellHandlerOutcome<void> ChargeDummy(DummyEffectContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_1)
@@ -45,6 +47,12 @@ namespace
         if (ctx.castTarget)
         {
             ctx.CastTriggered(*ctx.castTarget, Warrior::CHARGE_STUN);
+        }
+        if (ctx.caster.HasAura(Warrior::JUGGERNAUT))
+        {
+            // Juggernaut: Intercept's shared cooldown, then the next Mortal Strike's or Slam's critical strike chance
+            ctx.CastTriggered(ctx.caster, Warrior::JUGGERNAUT_COOLDOWN);
+            ctx.CastTriggered(ctx.caster, Warrior::JUGGERNAUT_CHARGE);
         }
         return SpellHandlerOutcome<void>::Return();
     }

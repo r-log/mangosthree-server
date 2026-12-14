@@ -23,10 +23,11 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of warrior/arms/Rend.cpp: the one row it registers at the aura-amount hook of Rend's bleed (94009), in the
-/// game's table too; the weapon term the client's text gives (a quarter of the main hand's mean damage plus its attack
-/// power share) at several weapons and attack powers; that the row adds the term to the first effect's amount and leaves
-/// the others, and an aura with no caster, alone. Scenario 1838 records the ticks of a cast Rend at two attack powers.
+/// Tests of warrior/arms/Rend.cpp: the two rows it registers for Rend's bleed (94009), the aura-amount row and the
+/// removal row, in the game's table too; the weapon term the client's text gives (a quarter of the main hand's mean
+/// damage plus its attack power share) at several weapons and attack powers; that the row adds the term to the first
+/// effect's amount and leaves the others, and an aura with no caster, alone. Scenario 1838 records the ticks of a cast
+/// Rend at two attack powers.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -74,17 +75,21 @@ namespace
     }
 }
 
-TEST(WarriorRend_TheFileHoldsOneAuraAmountRowForRendsBleedInTheGame)
+TEST(WarriorRend_TheFileHoldsTheAuraAmountRowAndTheRemovalRowForRendsBleedInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warrior::RegisterRend(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Warrior::RegisterRend(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(1));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<AuraAmountHook>(Warrior::REND_BLEED) != NULL);
     CHECK(game.Find<AuraAmountHook>(Warrior::REND_BLEED) == registry.Find<AuraAmountHook>(Warrior::REND_BLEED));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraAmountHook::Key), Warrior::REND_BLEED)));
+    CHECK(registry.Find<AuraRemoveHook>(Warrior::REND_BLEED) != NULL);
+    CHECK(game.Find<AuraRemoveHook>(Warrior::REND_BLEED) == registry.Find<AuraRemoveHook>(Warrior::REND_BLEED));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), Warrior::REND_BLEED)));
     CHECK_EQ(Warrior::REND_BLEED, uint32(94009));
 
     // Rend's cast (772) holds no row of this file.
