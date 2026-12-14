@@ -62,8 +62,10 @@ namespace Harness
          * off him by call first: the third time with Glyph of Overpower (58386) put on him by call, he its caster.
          *
          * The client's text reads "instantly overpower the enemy, causing $m1% weapon damage": the value of the first effect
-         * (a weapon-percent effect of 77 and a level scaling that answers 125 at levels 80 and over) is read as the cast
-         * reads it, and Glyph of Overpower's 10% as his spell modifiers' damage modifier makes of 1000 (the modifier is the
+         * (a weapon-percent effect of 77 and a level scaling that answers 125 at levels 80 and over: 77 + 58 x 0.828 =
+         * 125.024) is read as the cast reads it, without base points: the cast always gave 125, and only a read without base
+         * points gave 126, one more, until the legacy value rule (#941), which reads a die-0 effect as its base points; and Glyph of Overpower's 10% as his spell modifiers'
+         * damage modifier makes of 1000 (the modifier is the
          * one the glyph's aura holds; the dodge, the hit and the 10% are the rows the cast reads). The aura on the second
          * effect (an aura of 1 ms that carries nothing) is read: it is gone when the cast is read.
          *
@@ -183,7 +185,7 @@ namespace Harness
                 }
                 int64 const weapon = Kept(st, kFirstCast, "weapon");
                 std::string const value = "casts=" + words + ",weapon=" + std::to_string(weapon) + ",mod=" + mods + ",dummy=" + dummies;
-                bool const ok = hits && (weapon == 125 || weapon == 126) && mods == "1000/1000/1100" && dummies == "0/0/0";
+                bool const ok = hits && weapon == 125 && mods == "1000/1000/1100" && dummies == "0/0/0";
                 std::string const detail =
                     "Overpower (7384) is cast three times after a dodged swing and hits each time, for the first effect's weapon "
                     "percent of the client's text (125 at level 85), 10% more with Glyph of Overpower (58386), and leaves no aura "

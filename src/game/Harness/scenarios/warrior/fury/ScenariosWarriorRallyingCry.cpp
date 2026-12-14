@@ -69,12 +69,12 @@ namespace Harness
          * after=<his maximum health after the 10 s>/<the friends'>` with each gain the rise of the unit's maximum health at
          * step 2 and `ok` or `off` after it for the own 20 percent of the unit's maximum (truncated), each `life` the same for
          * the unit's current health (all three stand at full health before the cast), and `after` the maximum and the current
-         * health of each back to what it was. OK at `value=<engine value>(client 20),gain=ok/ok/ok,life=ok/ok/ok,after=ok/ok/ok`. The engine adds 1 to an effect whose die sides
-         * are 0 (`case 0: case 1: basePoints += 1;`, the 3.3.5 convention), so Unit::CalculateSpellDamage reads 21 where the client data gives 20 (#941);
-         * that value is printed beside the client's 20 but not judged, because the class code reads the effect's value from the cast's
-         * own context, and the box trace shows the maximum health rising by exactly 20 percent (45447 to 54536). The gains are judged
+         * health of each back to what it was. OK at `value=20,gain=ok/ok/ok,life=ok/ok/ok,after=ok/ok/ok`. The value is Unit::CalculateSpellDamage's read of the effect
+         * without base points, judged against the client's 20: the cast always gave 20 (it passes the effect's base points), and
+         * the read gave 21 until the legacy value rule (#941), which reads a die-0 effect as its base points. The gains are judged
          * against the client's 20 percent of each unit's own maximum (truncated), and against the amount of the buff's applied aura (97463's
-         * health points, which the cast sets from that 20) that must be the same. The master has no
+         * health points, which the cast sets from that 20) that must be the same, the box trace showing the maximum health rising by
+         * exactly 20 percent (45447 to 54536). The master has no
          * Rallying Cry rule: `gain=off/off/off,life=off/off/off` (BUG).
          */
         class WarriorRallyingCry : public WarriorPartyScenario
@@ -208,12 +208,12 @@ namespace Harness
                     back += std::string(unit ? "/" : "") +
                             (after[unit] == before[unit] && curAfter[unit] == curBefore[unit] ? "ok" : "off");
                 }
-                std::string const line = "value=" + std::to_string(value) + "(client 20),gain=" + gain + ",life=" + life + ",after=" + back;
+                std::string const line = "value=" + std::to_string(value) + ",gain=" + gain + ",life=" + life + ",after=" + back;
                 if (!staged)
                 {
                     return "INVALID(his group, the friends' maximum healths or the cast were not staged as the scenario needs them: " + line + ")";
                 }
-                bool const ok = value > 0 && gain == "ok/ok/ok" && life == "ok/ok/ok" && back == "ok/ok/ok";
+                bool const ok = value == kClientPercent && gain == "ok/ok/ok" && life == "ok/ok/ok" && back == "ok/ok/ok";
                 std::string const detail =
                     "Rallying Cry (97462) gives each member of his group 20 percent of his own maximum health, the maximum and the "
                     "current health together (97463, a maximum health aura) for 10 s, the three of different maxima " + std::to_string(before[0]) + "/" + std::to_string(before[1]) + "/" +
