@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/warrior/fury/Execute.h"
+#include "spells/classes/warrior/arms/SuddenDeath.h"
 #include "entities/Unit.h"
 
 #include <algorithm>
@@ -61,6 +62,13 @@ namespace
         {
             ctx.caster.ModifyPower(POWER_RAGE, -taken);
         }
+        // Sudden Death: the rage he keeps after the cast, when the take left him less
+        uint32 const left = ctx.caster.GetPower(POWER_RAGE);
+        uint32 const kept = Warrior::ExecuteKeptRage(left, Warrior::SuddenDeathKeptRage(ctx.caster));
+        if (kept > left)
+        {
+            ctx.caster.SetPower(POWER_RAGE, int32(kept));
+        }
         return SpellHandlerOutcome<void>::Continue();
     }
 }
@@ -81,6 +89,11 @@ int32 Warrior::ExecuteExtraRage(uint32 rage, int32 extraRage)
 {
     int32 const most = std::max<int32>(extraRage, 0) * RAGE_UNIT;
     return int32(std::min<uint64>(rage, uint64(most)));
+}
+
+uint32 Warrior::ExecuteKeptRage(uint32 rageLeft, int32 keptRage)
+{
+    return keptRage > 0 && rageLeft < uint32(keptRage) ? uint32(keptRage) : rageLeft;
 }
 
 int32 Warrior::ExecuteValue(float attackPower, int32 scale, int32 taken, int32 maxTaken)

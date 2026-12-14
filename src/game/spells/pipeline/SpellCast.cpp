@@ -448,8 +448,8 @@ void Spell::cast(bool skipCheck)
                     AddTriggeredSpell(70845);               // Stoicism
                 }
             }
-            // Bloodsurge (triggered), Sudden Death (triggered)
-            else if (m_spellInfo->ID == 46916 || m_spellInfo->ID == 52437)
+            // Bloodsurge (triggered)
+            else if (m_spellInfo->ID == 46916)
                 // Item - Warrior T10 Melee 4P Bonus
                 if (Aura* aur = m_caster->GetAura(70847, EFFECT_INDEX_0))
                     if (roll_chance_i(aur->GetModifier()->m_amount))

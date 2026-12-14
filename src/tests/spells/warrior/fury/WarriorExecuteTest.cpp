@@ -127,6 +127,20 @@ TEST(WarriorExecute_TheExtraRageIsWhatIsLeftUpToTheSecondEffect)
     CHECK_EQ(Warrior::ExecuteExtraRage(500, 0), int32(0));
 }
 
+TEST(WarriorExecute_SuddenDeathRaisesTheRageLeftToTheKeptRageAndNeverLowersIt)
+{
+    // rank 2 keeps 10 rage (100 tenths), rank 1 5 (50): 0 left becomes the kept rage, 150 left stays, 100 left stays
+    CHECK_EQ(Warrior::ExecuteKeptRage(0, 100), uint32(100));
+    CHECK_EQ(Warrior::ExecuteKeptRage(150, 100), uint32(150));
+    CHECK_EQ(Warrior::ExecuteKeptRage(100, 100), uint32(100));
+    CHECK_EQ(Warrior::ExecuteKeptRage(99, 100), uint32(100));
+    CHECK_EQ(Warrior::ExecuteKeptRage(0, 50), uint32(50));
+    CHECK_EQ(Warrior::ExecuteKeptRage(70, 50), uint32(70));
+    // no talent keeps nothing
+    CHECK_EQ(Warrior::ExecuteKeptRage(0, 0), uint32(0));
+    CHECK_EQ(Warrior::ExecuteKeptRage(30, 0), uint32(30));
+}
+
 TEST(WarriorExecute_TheValueIsTheBaseAndTheShareOfTheExtraTaken)
 {
     // attack power 1000 at $m1 100: 10 + 437, and 873 more for all 20 rage
