@@ -2713,7 +2713,12 @@ int32 Unit::CalculateSpellDamage(Unit const* target, SpellEntry const* spellProt
                 level, maxLevel, baseLevel, spellEffect->EffectRealPointsPerLevel,
                 effBasePoints ? *effBasePoints : spellEffect->EffectBasePoints, spellEffect->EffectDieSides,
                 spellEffect->EffectPointsPerResource);
-        level = legacy.level;
+        // the value reads the client's level bonus (legacy.level); the level-damage formula below keeps the level it has
+        // always read, the caster's clamped to the spell's max level, base level and spell level, which the client has no
+        // counterpart of for values
+        uint32 formulaLevel = maxLevel ? std::min(level, maxLevel) : level;
+        formulaLevel = std::max(formulaLevel, baseLevel);
+        level = std::max(formulaLevel, spellLevel) - spellLevel;
         basePoints = legacy.minPoints == legacy.maxPoints ? legacy.minPoints
                                                           : irand(legacy.minPoints, legacy.maxPoints);
         comboDamage = legacy.comboDamage;
