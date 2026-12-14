@@ -23,9 +23,10 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of warrior/arms/DeepWounds.cpp: the three on-proc rows (one per rank, in the game's table and the golden
-/// too), the percents the 15595 texts give, the tick a known weapon average gives at each rank and the tick of 0 that
-/// no level 85 staging reaches (a share below six points a bleed). Scenarios 1871 to 1873 record the bleed cast.
+/// Tests of warrior/arms/DeepWounds.cpp: the three on-proc rows (one per rank) and the bleed's removal row, in the
+/// game's table and the golden too, the percents the 15595 texts give, the tick a known weapon average gives at each
+/// rank and the tick of 0 that no level 85 staging reaches (a share below six points a bleed). Scenarios 1871 to 1873
+/// record the bleed cast.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -36,13 +37,14 @@
 #include <cstddef>
 #include <utility>
 
-TEST(WarriorDeepWounds_TheFileHoldsOneOnProcRowForEachRankInTheGame)
+TEST(WarriorDeepWounds_TheFileHoldsOneOnProcRowForEachRankAndTheBleedsRemovalRowInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warrior::RegisterDeepWounds(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(3));
+    CHECK_EQ(Warrior::RegisterDeepWounds(registry), uint32(4));
+    CHECK_EQ(registry.Count(), std::size_t(4));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(3));
+    CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(1));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 rank : { 12834u, 12849u, 12867u })
     {
@@ -51,6 +53,9 @@ TEST(WarriorDeepWounds_TheFileHoldsOneOnProcRowForEachRankInTheGame)
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(OnProcHook::Key), rank)));
     }
     CHECK_EQ(Warrior::DEEP_WOUNDS_BLEED, uint32(12721));
+    CHECK(registry.Find<AuraRemoveHook>(Warrior::DEEP_WOUNDS_BLEED) != NULL);
+    CHECK(game.Find<AuraRemoveHook>(Warrior::DEEP_WOUNDS_BLEED) == registry.Find<AuraRemoveHook>(Warrior::DEEP_WOUNDS_BLEED));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), Warrior::DEEP_WOUNDS_BLEED)));
 
     // The bleed and the talents' trigger spells hold no row of this file.
     for (uint32 other : { 12721u, 12162u, 12850u, 12868u })

@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/warrior/arms/Rend.h"
+#include "spells/classes/warrior/arms/BloodFrenzy.h"
 #include "entities/Unit.h"
 
 namespace
@@ -45,11 +46,22 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// 94009, its removal: when the warrior holds no other bleed on the unit (Deep Wounds' 12721), his Blood Frenzy
+    /// debuffs on it go (Warrior::EndBloodFrenzyAfterLastBleed). The removal's boosts run after it.
+    SpellHandlerOutcome<void> RendRemoved(AuraRemoveContext& ctx)
+    {
+        Warrior::EndBloodFrenzyAfterLastBleed(ctx);
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Warrior::RegisterRend(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<AuraAmountHook>(registry, REND_BLEED, &RendAmount);
+    uint32 rows = 0;
+    rows += RegisterScript<AuraAmountHook>(registry, REND_BLEED, &RendAmount) ? 1 : 0;
+    rows += RegisterScript<AuraRemoveHook>(registry, REND_BLEED, &RendRemoved) ? 1 : 0;
+    return rows;
 }
 
 int32 Warrior::RendTickBonus(float minDamage, float maxDamage, float attackPower, uint32 weaponSpeedMs)

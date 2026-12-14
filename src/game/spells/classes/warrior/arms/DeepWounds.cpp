@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/warrior/arms/DeepWounds.h"
+#include "spells/classes/warrior/arms/BloodFrenzy.h"
 #include "spells/data/SpellMgr.h"
 #include "combat/SpellBonus.h"
 #include "entities/Unit.h"
@@ -83,11 +84,21 @@ namespace
         return ProcOutcome::Return(ctx.CastTriggered(*ctx.victim, Warrior::DEEP_WOUNDS_BLEED, basePoints)
                                        ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED);
     }
+
+    /// 12721, its removal: when the warrior holds no other bleed on the unit (Rend's 94009), his Blood Frenzy debuffs
+    /// on it go (Warrior::EndBloodFrenzyAfterLastBleed). The removal's boosts run after it.
+    SpellHandlerOutcome<void> DeepWoundsRemoved(AuraRemoveContext& ctx)
+    {
+        Warrior::EndBloodFrenzyAfterLastBleed(ctx);
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Warrior::RegisterDeepWounds(SpellHandlerRegistry& registry)
 {
-    return RegisterRanks<OnProcHook>(registry, DEEP_WOUNDS_RANKS, &DeepWoundsProc);
+    uint32 rows = RegisterRanks<OnProcHook>(registry, DEEP_WOUNDS_RANKS, &DeepWoundsProc);
+    rows += RegisterScript<AuraRemoveHook>(registry, DEEP_WOUNDS_BLEED, &DeepWoundsRemoved) ? 1 : 0;
+    return rows;
 }
 
 uint32 Warrior::DeepWoundsPercent(uint32 rankSpellId)

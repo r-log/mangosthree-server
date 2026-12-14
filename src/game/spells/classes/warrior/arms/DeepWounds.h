@@ -38,12 +38,13 @@
  * a living victim casts the bleed (12721) with the share of the weapon's average damage a tick takes. A bleed the
  * warrior already holds on the victim rolls its unspent damage into the new one (Spells::RollsUnspentDamage). The
  * bleed takes the warrior's damage bonuses once: the average already holds them, and the client marks the bleed with
- * no damage mods (Ex6 0x20000000), so its done step adds no percent of its own.
+ * no damage mods (Ex6 0x20000000), so its done step adds no percent of its own. The bleed's removal row ends Blood
+ * Frenzy's debuff with the warrior's last bleed (BloodFrenzy.h).
  */
 
 namespace Warrior
 {
-    /// Registers the three ranks' rows on `registry`; answers the rows registered.
+    /// Registers the three ranks' rows and the bleed's removal row on `registry`; answers the rows registered (4).
     uint32 RegisterDeepWounds(SpellHandlerRegistry& registry);
 
     /// The bleed a Deep Wounds proc casts.
