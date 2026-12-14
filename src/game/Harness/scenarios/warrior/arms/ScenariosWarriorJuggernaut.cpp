@@ -124,9 +124,10 @@ namespace Harness
          *  5. a Slam with its hit forced: the hit (50782) is logged, its own cast end spends the charge, which its
          *     hit keeps (the +25 on the hit rests on the engine's kept-modifier rule, by code reading: the scenario
          *     reads the bonus at the cast's start, never the chance in the hit);
-         *  6. Intercept (20252) in Berserker Stance at the second Camel, with Charge's and Intercept's cooldowns
-         *     taken off by call first: Intercept casts 96215 at him (category 1219, Charge's, 30000 ms less
-         *     Juggernaut's 2000 ms on Charge's mask: 28 s), read from Charge's stored cooldown.
+         *  6. Intercept (20252) in Berserker Stance at the second Camel, with the cooldowns of Charge, of Intercept
+         *     and of 96215 (step 1's Charge put its category on it) taken off by call first: Intercept casts 96215 at
+         *     him (category 1219, Charge's, 30000 ms less Juggernaut's 2000 ms on Charge's mask: 28 s), read from
+         *     Charge's stored cooldown.
          *
          * `juggernaut`: `charge=<65156 y/n>,intercept=<Intercept's cooldown in s>,mods=<Mortal Strike>/<Slam hit>,
          * rend=<charge kept y/n>/<30070 y/n>/<46857 y/n>,mortal=<spent y/n>,slamMiss=<charge kept y/n>/<hit y/n>,
@@ -223,6 +224,8 @@ namespace Harness
                         SetRage(*p, 1000);
                         p->RemoveSpellCooldown(kIntercept, true);
                         p->RemoveSpellCooldown(kCharge, true);
+                        // step 1's Charge put its category (1219) on 96215 too
+                        p->RemoveSpellCooldown(kInterceptChargeCooldown, true);
                         PlanExploration(st, camel->Where().X(), camel->Where().Y(), camel->Where().Z());
                         reads["clockBefore"] = int64(time(NULL));
                         reads["cast"] = CastAsHandler(p, kIntercept, camel, uint8(k + 1)) ? 1 : 0;
@@ -352,6 +355,7 @@ namespace Harness
             static constexpr uint32 kIntercept = 20252;         ///< category 1158, 30000 ms
             static constexpr uint32 kJuggernaut = 64976;        ///< the talent
             static constexpr uint32 kJuggernautCooldown = 96216;    ///< category 1158, 15000 ms, a dummy at himself
+            static constexpr uint32 kInterceptChargeCooldown = 96215;   ///< category 1219, 30000 ms, a dummy at himself
             static constexpr uint32 kCharge65156 = 65156;       ///< aura 107 op 7 +25 on 0x2200000, one charge, 10 s
             static constexpr uint32 kBloodFrenzy = 29859;       ///< Blood Frenzy rank 2: aura 109 x2 and aura 42
             static constexpr uint32 kDebuff = 30070;            ///< +4% physical damage taken
