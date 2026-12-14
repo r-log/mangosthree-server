@@ -25,16 +25,39 @@
 
 #include "spells/classes/warrior/fury/VictoryRush.h"
 #include "entities/Unit.h"
+#include "DBCStores.h"
 
 namespace
 {
-    /// 34428 (Victory Rush), its first effect: the value is the spell's percent of the caster's attack power, and he
-    /// loses the aura state the cast needs.
+    /// 84572, 84571, 84570: the ranks of War Academy, the highest first.
+    uint32 const WAR_ACADEMY_RANKS[] = { 84572, 84571, 84570 };
+
+    /// The percent the caster's War Academy rank adds to Victory Rush: its first effect's points in the client's data
+    /// (5, 10, 15); 0 when he holds no rank.
+    int32 WarAcademyPercent(Unit const& caster)
+    {
+        for (uint32 rank : WAR_ACADEMY_RANKS)
+        {
+            if (caster.HasAura(rank))
+            {
+                SpellEntry const* spell = sSpellStore.LookupEntry(rank);
+                int32 const percent = spell ? spell->CalculateSimpleValue(EFFECT_INDEX_0) : 0;
+                return percent > 0 ? percent : 0;
+            }
+        }
+        return 0;
+    }
+
+    /// 34428 (Victory Rush), its first effect: the value is the spell's percent of the caster's attack power, raised by
+    /// his War Academy rank's percent (the data's mask for it does not reach Victory Rush), and he loses the aura state
+    /// the cast needs.
     SpellHandlerOutcome<void> VictoryRushEffect(EffectValueContext& ctx)
     {
         if (ctx.effIndex == EFFECT_INDEX_0)
         {
-            ctx.value = Warrior::VictoryRushValue(ctx.value, ctx.caster.GetTotalAttackPowerValue(BASE_ATTACK));
+            ctx.value = Warrior::WarAcademyValue(
+                Warrior::VictoryRushValue(ctx.value, ctx.caster.GetTotalAttackPowerValue(BASE_ATTACK)),
+                WarAcademyPercent(ctx.caster));
             ctx.caster.ModifyAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH, false);
         }
         return SpellHandlerOutcome<void>::Continue();
@@ -49,4 +72,9 @@ uint32 Warrior::RegisterVictoryRush(SpellHandlerRegistry& registry)
 int32 Warrior::VictoryRushValue(int32 percent, float attackPower)
 {
     return int32(percent * attackPower / 100);
+}
+
+int32 Warrior::WarAcademyValue(int32 value, int32 percent)
+{
+    return int32(int64(value) * (100 + percent) / 100);
 }

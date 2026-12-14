@@ -36,7 +36,8 @@
  * the caster; the row has the caster cast Charge Rage Bonus (109128: the rage and the six seconds in which it does not
  * decay) on himself and Charge Stun (7922: 1.5 seconds) on the cast's unit target, both triggered, and ends the effect.
  * The retail 4.3.4 sniff (build 15595, 2012-05-28) shows both in the same packet burst as the Charge cast (packets
- * 48621 to 48631), on every one of 83 Charges. The spell's speed is the spell tables' (Spells::ChargeSpeed), not this
+ * 48621 to 48631), on every one of 83 Charges. The rage bonus is cast with the dummy effect's value as its base points, so
+ * Blitz (80976, 80977: the second effect's value +50 / +100) makes the 150 of the data 200 or 250. The spell's speed is the spell tables' (Spells::ChargeSpeed), not this
  * file's.
  */
 

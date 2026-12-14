@@ -102,6 +102,19 @@ TEST(WarriorVictoryRush_TheValueIsTheSpellsPercentOfAttackPower)
     CHECK_EQ(Warrior::VictoryRushValue(0, 1000.0f), int32(0));
 }
 
+TEST(WarriorVictoryRush_WarAcademyRaisesTheValueByItsRanksPercent)
+{
+    // 56 percent of 1000 attack power is 560: War Academy's 5, 10 and 15 percent make 588, 616 and 644; none keeps 560
+    int32 const base = Warrior::VictoryRushValue(56, 1000.0f);
+    CHECK_EQ(Warrior::WarAcademyValue(base, 0), int32(560));
+    CHECK_EQ(Warrior::WarAcademyValue(base, 5), int32(588));
+    CHECK_EQ(Warrior::WarAcademyValue(base, 10), int32(616));
+    CHECK_EQ(Warrior::WarAcademyValue(base, 15), int32(644));
+    // the fraction is cut off: 691 * 1.15 = 794.65
+    CHECK_EQ(Warrior::WarAcademyValue(691, 15), int32(794));
+    CHECK_EQ(Warrior::WarAcademyValue(0, 15), int32(0));
+}
+
 TEST(WarriorVictoryRush_TheRowSetsTheFirstEffectFromAttackPowerAndLeavesTheOthers)
 {
     SpellHandlerRegistry registry;
