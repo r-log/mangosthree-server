@@ -387,13 +387,6 @@ namespace
         { 57531, 33713 },
     };
 
-    constexpr SpellAnswer SECOND_WIND[] =
-    {
-        { 29834, 29841 },
-        { 29838, 29842 },
-        { 42770, 42771 },
-    };
-
     constexpr SpellAnswer RAPID_RECUPERATION[] =
     {
         { 53228, 56654 },
@@ -695,7 +688,6 @@ namespace
     static_assert(SortedBySpellId(FRIENDLY_VIEWER_DISPLAYS), "friendly viewer display rows are sorted, each once");
     static_assert(SortedBySpellId(ARCANE_POTENCY), "Arcane Potency rows are sorted, each once");
     static_assert(SortedBySpellId(ARCANE_POTENCY_HIDDEN), "Arcane Potency hidden aura rows are sorted, each once");
-    static_assert(SortedBySpellId(SECOND_WIND), "Second Wind rows are sorted, each once");
     static_assert(SortedBySpellId(RAPID_RECUPERATION), "Rapid Recuperation rows are sorted, each once");
     static_assert(SortedBySpellId(BLESSED_RECOVERY), "Blessed Recovery rows are sorted, each once");
     static_assert(SortedBySpellId(THREAT_OF_THASSARIAN), "Threat of Thassarian rows are sorted, each once");
@@ -872,11 +864,6 @@ uint32 GetArcanePotencyProcSpell(uint32 rankSpellId)
 uint32 GetArcanePotencyHiddenAura(uint32 buffSpellId)
 {
     return AnswerOf(ARCANE_POTENCY_HIDDEN, buffSpellId);
-}
-
-uint32 GetSecondWindProcSpell(uint32 rankSpellId)
-{
-    return AnswerOf(SECOND_WIND, rankSpellId);
 }
 
 uint32 GetRapidRecuperationProcSpell(uint32 rankSpellId)

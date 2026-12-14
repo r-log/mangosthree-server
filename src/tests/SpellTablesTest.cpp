@@ -688,9 +688,6 @@ TEST(SpellTables_TheProcRankTablesAnswerTheirSwitchesLiveRowsAndNoOthers)
     CHECK_EQ(GetArcanePotencyProcSpell(31572), uint32(57531));
     CHECK_EQ(GetArcanePotencyHiddenAura(57529), uint32(33421));
     CHECK_EQ(GetArcanePotencyHiddenAura(57531), uint32(33713));
-    CHECK_EQ(GetSecondWindProcSpell(29838), uint32(29842));
-    CHECK_EQ(GetSecondWindProcSpell(29834), uint32(29841));
-    CHECK_EQ(GetSecondWindProcSpell(42770), uint32(42771));
     CHECK_EQ(GetRapidRecuperationProcSpell(53228), uint32(56654));
     CHECK_EQ(GetRapidRecuperationProcSpell(53232), uint32(58882));
     CHECK_EQ(GetBlessedRecoveryProcSpell(27811), uint32(27813));
@@ -720,7 +717,6 @@ TEST(SpellTables_TheProcRankTablesAnswerTheirSwitchesLiveRowsAndNoOthers)
     {
         CHECK_EQ(GetArcanePotencyProcSpell(spellId), uint32(0));
         CHECK_EQ(GetArcanePotencyHiddenAura(spellId), uint32(0));
-        CHECK_EQ(GetSecondWindProcSpell(spellId), uint32(0));
         CHECK_EQ(GetRapidRecuperationProcSpell(spellId), uint32(0));
         CHECK_EQ(GetBlessedRecoveryProcSpell(spellId), uint32(0));
         CHECK(!IsBlazingSpeedRank(spellId));
