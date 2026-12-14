@@ -31,6 +31,8 @@
 #include "TestHarness.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "combat/ForcedProcRoll.h"
+#include "RNGen.h"
+#include "Util.h"
 
 #include <cstddef>
 #include <vector>
@@ -99,6 +101,7 @@ namespace
 TEST(WarriorForcedProc_AnUnsetSeamAnswersTheDraw)
 {
     SeamReset reset;
+    RNG::Seed(20);
     Combat::SetForcedProcSource(NULL);
     ObjectGuid const him = WarriorTests::UnitGuid(50249, 1);
     // the sure and the never chance answer as they are
@@ -124,9 +127,36 @@ TEST(WarriorForcedProc_AnUnsetSeamAnswersTheDraw)
     CHECK(failed > 0);
 }
 
+// With no source set, the seam answers every chance as roll_chance_f does and takes the same draws, the sure and the
+// never chances included: from one seed, the answers and the next draw after them are the same.
+TEST(WarriorForcedProc_AnUnsetSeamTakesTheSameDraws)
+{
+    SeamReset reset;
+    Combat::SetForcedProcSource(NULL);
+    ObjectGuid const him = WarriorTests::UnitGuid(50249, 1);
+    float const chances[] = { 100.0f, 66.0f, 0.0f, 66.0f, 150.0f, 66.0f, -5.0f, 66.0f };
+    std::vector<bool> seam;
+    RNG::Seed(21);
+    for (float chance : chances)
+    {
+        seam.push_back(Combat::ProcChanceLands(him, kTasteForBlood, chance));
+    }
+    uint32 const seamNext = rand32();
+    std::vector<bool> drawn;
+    RNG::Seed(21);
+    for (float chance : chances)
+    {
+        drawn.push_back(roll_chance_f(chance));
+    }
+    uint32 const drawnNext = rand32();
+    CHECK(seam == drawn);
+    CHECK(seamNext == drawnNext);
+}
+
 TEST(WarriorForcedProc_ASureChanceAsksNothing)
 {
     SeamReset reset;
+    RNG::Seed(22);
     ObjectGuid const him = WarriorTests::UnitGuid(50249, 1);
     // an answer armed for him is not spent by a chance of 100 or more, nor by one of 0 or less
     Arm(him, kTasteForBlood, false);
@@ -146,6 +176,7 @@ TEST(WarriorForcedProc_ASureChanceAsksNothing)
 TEST(WarriorForcedProc_ASetSourceGivesOneAnswerPerOwnerAndAura)
 {
     SeamReset reset;
+    RNG::Seed(23);
     ObjectGuid const him = WarriorTests::UnitGuid(50249, 1);
     ObjectGuid const other = WarriorTests::UnitGuid(50249, 2);
     Arm(him, kTasteForBlood, true);

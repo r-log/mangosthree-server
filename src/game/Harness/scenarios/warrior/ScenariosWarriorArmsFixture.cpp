@@ -44,7 +44,9 @@ namespace Harness
         /// (12294), Anger Management (12296), Two-Handed Weapon Specialization (12712), Strikes of Opportunity (76838),
         /// War Academy rank 3 (84572), Deep Wounds' three ranks (12834, 12849, 12867) and what they trigger, the Camel's
         /// Charge Stun (7922), Frost Nova (122), Hamstring (1715) and Disarm (676), Rend (772) and its bleed (94009),
-        /// Taste for Blood rank 2 (56637) and its buff (60503), as prints.py writes them from the client data; the base
+        /// Taste for Blood rank 2 (56637) and its buff (60503), the warrior's Mastery passive (86479) and Opportunity Strike
+        /// (76858, which Strikes of Opportunity can cast once his mastery is above 0), as prints.py writes them from the
+        /// client data; the base
         /// prints (the stances, Defensive State, Victorious State and Victorious) come from WarriorPrints.
         std::vector<SpellPrint> const& FixturePrints()
         {
@@ -88,6 +90,10 @@ namespace Harness
 { 56637, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 11 }, { "eff0.EffectSpellClassMask.Flags", 33554432 }, { "eff0.EffectTriggerSpell", 60503 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", 40 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 7 }, { "eff1.EffectSpellClassMask.Flags", 4 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 60503: 26 fields, fnv c745316f
 { 60503, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 262 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 4 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 86479: 26 fields, fnv d7de8265
+{ 86479, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 318 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 76858: 49 fields, fnv 470e84f8
+{ 76858, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 100 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
             });
             return prints;
         }
@@ -99,7 +105,10 @@ namespace Harness
          * and the rest read:
          *  - the staging: the primary tree's four spells (Mortal Strike 12294, Anger Management 12296, Two-Handed Weapon
          *    Specialization 12712, Strikes of Opportunity 76838) known and the primary tree the Arms tab 746; his mastery
-         *    (PLAYER_MASTERY) printed, a rating of 1000 staged so that it is more than nothing;
+         *    (PLAYER_MASTERY) printed, a rating of 1000 staged and the warrior's Mastery passive 86479 (aura 318) taught with
+         *    his kit, since with no Mastery passive held the field is 0 whatever the rating (Player::UpdateMasteryAuras);
+         *    with his mastery above 0, Strikes of Opportunity may cast Opportunity Strike 76858 on Rend's hit (its own
+         *    roll, not the forced one): no judge reads it;
          *  - his health: StageMaxHealth(150000) read back as his maximum and his current health, after the gear and the
          *    stance (a later stat update resets the maximum);
          *  - the enemy's own cast (EnemyCastsAt): the Camel casts Charge Stun 7922, Frost Nova 122, Hamstring 1715 and
@@ -134,7 +143,7 @@ namespace Harness
                 return ArmsTalents({ kWarAcademyRank3 });
             }
 
-            std::vector<uint32> KitSpells() const override { return { kRend, kTasteForBlood }; }
+            std::vector<uint32> KitSpells() const override { return { kRend, kTasteForBlood, kMasteryPassive }; }
 
             std::vector<Step> Steps() const override
             {
@@ -318,6 +327,7 @@ namespace Harness
             static constexpr uint32 kArmsTab = 746;
             static constexpr uint32 kHealth = 150000;
             static constexpr int32 kMasteryRating = 1000;
+            static constexpr uint32 kMasteryPassive = 86479;    ///< the warrior's Mastery: aura 318 bp 8 (no talent: no points)
             static constexpr uint32 kStageStep = 0;
             static constexpr uint32 kRendStep = 1;
             static constexpr uint32 kSecondTickStep = 3;

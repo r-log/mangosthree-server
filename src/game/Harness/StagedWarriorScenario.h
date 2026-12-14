@@ -53,8 +53,9 @@
  * the roll takes it once, and the roll after it is drawn as the game draws it. No scenario swings again until a roll
  * lands, and no aura stands in for a forced roll. The seam is set in Prepare and taken off by the scenario's Own, or at
  * Prepare when the base stage already finished the run (EndForced). A stage refused later (Finish returning before
- * Own) or a run abandoned before its verdict leaves it set; nothing is armed on those paths, and a source with nothing
- * armed answers none.
+ * Own) or a run abandoned before its verdict leaves it set. A source with nothing armed answers none; an answer a step
+ * armed before the run was abandoned can stay armed, but it is keyed on the harness player and a talent aura only a
+ * staged warrior holds, and every warrior Prepare empties the store first.
  *
  * The forced proc rolls (ForceProc) work the same way through the seam of combat/ForcedProcRoll.h: one answer, landed or
  * failed, armed for the next roll of an aura's chance held by a unit, taken once, and the roll after it is drawn as the
@@ -114,6 +115,15 @@ namespace Harness
         {
             std::lock_guard<std::mutex> guard(Lock());
             ArmedList().clear();
+        }
+
+        /// Drops the armed outcomes of `attacker` alone that no roll took; the others and the log stay.
+        static void DropArmedOf(ObjectGuid attacker)
+        {
+            std::lock_guard<std::mutex> guard(Lock());
+            std::vector<Armed>& armed = ArmedList();
+            uint64 const raw = attacker.GetRawValue();
+            armed.erase(std::remove_if(armed.begin(), armed.end(), [raw](Armed const& a) { return a.attacker == raw; }), armed.end());
         }
 
         /// How many armed outcomes no roll has taken.
@@ -394,6 +404,9 @@ namespace Harness
         static constexpr uint32 kDefensivePassive = 7376;
         static constexpr uint32 kBerserkerPassive = 7381;
 
+        /// Monster (FactionTemplate 14): hostile to players; the caster of EnemyCastsAt holds it for its cast alone.
+        static constexpr uint32 kHostileCasterFaction = 14;
+
         /// The weapon skills a warrior of level 85 knows in play: the one-handed and two-handed axes, maces and swords,
         /// shields and dual wield (Spell.dbc 196, 197, 198, 199, 201, 202, 9116 and 674).
         static constexpr uint32 kWeaponSkills[] = { 196, 197, 198, 199, 201, 202, 9116, 674 };
@@ -640,7 +653,9 @@ namespace Harness
 
         /// The rank spell `rankSpell`, one that his stage does not teach (Battle Trance, Blood Craze, Executioner, Incite,
         /// Piercing Howl, or a rank of a talent past the points staged), taught by call (Player::learnSpell); true when he
-        /// knows it afterwards.
+        /// knows it afterwards. A talent rank spends talent points that the stage read counts only for the ranks of
+        /// Talents() and Spells(): call it from a step (after the stage read) and list the rank in SpellsLearnedLater, or
+        /// list the rank in KitSpells instead of calling it; never from AfterStage, which runs before the stage read.
         static bool TeachRank(Player& p, uint32 rankSpell)
         {
             p.learnSpell(rankSpell, false);
@@ -649,16 +664,22 @@ namespace Harness
 
         /// `caster` casts `spellId` at `victim` by call, as its own triggered cast (its original caster is itself), so that
         /// the victim's procs see another unit's spell: Charge Stun 7922, Frost Nova 122, Hamstring 1715, Disarm 676. Its
-        /// hit roll is made certain: the caster's spell hit chance is raised by 100 for the cast, and (what was armed dropped first) a plain hit is armed
-        /// for the hit roll of a melee-class spell and taken back when no roll took it.
+        /// hit roll is made certain: the caster's spell hit chance is raised by 100 for the cast, and (the caster's own
+        /// armed outcomes dropped first) a plain hit is armed for the hit roll of a melee-class spell and taken back when
+        /// no roll took it; the outcomes armed for other attackers (his) stay. An area spell around the caster (Frost
+        /// Nova's UNIT_SRC_AREA_ENEMY) takes only the units the caster is hostile to, and the Camel (faction 7) has no
+        /// enemy group: the caster is made hostile (faction 14, Monster) for the cast alone and put back.
         static void EnemyCastsAt(Unit& caster, Unit& victim, uint32 spellId)
         {
             float const owned = caster.m_modSpellHitChance;
+            uint32 const native = caster.getFaction();
             caster.m_modSpellHitChance = owned + 100.0f;
-            DropForced();
+            caster.setFaction(kHostileCasterFaction);
+            ForcedOutcomes::DropArmedOf(caster.GetObjectGuid());
             Force(caster, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
             caster.CastSpell(&victim, spellId, true, NULL, NULL, caster.GetObjectGuid());
-            DropForced();
+            ForcedOutcomes::DropArmedOf(caster.GetObjectGuid());
+            caster.setFaction(native);
             caster.m_modSpellHitChance = owned;
         }
 
@@ -671,7 +692,9 @@ namespace Harness
             return p.GetMaxHealth();
         }
 
-        /// His mastery (PLAYER_MASTERY) in hundredths, the field's float rounded.
+        /// His mastery (PLAYER_MASTERY) in hundredths, the field's float rounded. The stage teaches no Mastery passive, and
+        /// with none held the field is 0 whatever the rating (Player::UpdateMasteryAuras): a scenario that stages a
+        /// rating (MasteryRating) lists the warrior's Mastery 86479 (aura 318) in its KitSpells.
         static int64 MasteryHundredths(Player const& p)
         {
             return int64(std::llround(double(p.GetFloatValue(PLAYER_MASTERY)) * 100.0));
