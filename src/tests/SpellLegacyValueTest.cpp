@@ -123,4 +123,6 @@ TEST(SpellLegacyValue_LargeValuesStayExactAndNeverOverflow)
              std::numeric_limits<int32>::min(), std::numeric_limits<int32>::min() + 1));
     CHECK(Is(Value(85, 0, 0, 1.0e10f, 0, 0), most, most));                      // a float beyond the range is clamped
     CHECK(Is(Value(85, 0, 0, -1.0e10f, 0, 0), std::numeric_limits<int32>::min(), std::numeric_limits<int32>::min()));
+    CHECK(Is(Value(1, 0, 0, 0.4921875f, 65536, 0), 65536, 65536));              // from 2^16 no snap: no tie to even
+    CHECK(Is(Value(1, 0, 0, 1.0f, 8388608, 0), 8388609, 8388609));              // from 2^23 no round: already whole
 }

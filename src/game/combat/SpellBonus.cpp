@@ -170,9 +170,16 @@ namespace Combat
         {
             float const levelPart = pointsPerLevel * float(level);
             float x = float(basePoints) + levelPart;
-            // the client snaps the sum to 1/128 before the final round (Spell_C.cpp:4425-4431)
-            x = std::floor(x * 128.0f + 0.5f) / 128.0f;
-            x = std::floor(x + 0.5f);
+            // the client snaps the sum to 1/128 before the final round (Spell_C.cpp:4425-4431); from 2^16 a float holds no
+            // finer step than 1/128 and from 2^23 no fraction at all, where adding 0.5 would round a tie to even instead
+            if (std::fabs(x) < 65536.0f)
+            {
+                x = std::floor(x * 128.0f + 0.5f) / 128.0f;
+            }
+            if (std::fabs(x) < 8388608.0f)
+            {
+                x = std::floor(x + 0.5f);
+            }
             // 2147483648.0f is 2^31: the first float above the int32 range
             if (x >= 2147483648.0f)
             {
