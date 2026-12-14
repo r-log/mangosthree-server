@@ -2029,6 +2029,7 @@ TEST(SpellTables_TheShadowfiendsSummonIsTheOneSummonWhosePetAssists)
 
 TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpellsThatTakeNoDoneBonus)
 {
+    CHECK(Spells::DamageTakesNoDoneBonus(12723));
     CHECK(Spells::DamageTakesNoDoneBonus(63675));
     CHECK(Spells::DamageTakesNoDoneBonus(17962));
     CHECK(Spells::DamageTakesNoDoneBonus(85421));
@@ -2048,7 +2049,7 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
     CHECK(!Spells::DamageTakesNoDoneBonus(63544));
     CHECK(!Spells::DamageTakesNoDoneBonus(56160));
 
-    // The table holds exactly its four rows.
+    // The table holds exactly its five rows.
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -2057,7 +2058,7 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(4));
+    CHECK_EQ(rows, uint32(5));
 }
 
 TEST(SpellTables_DeepWoundsBleedAloneRollsItsUnspentDamageByTable)

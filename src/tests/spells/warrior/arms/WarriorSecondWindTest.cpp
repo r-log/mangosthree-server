@@ -23,8 +23,8 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of warrior/arms/SecondWind.cpp: the rows (an on-proc row on each of the two ranks, an amount row on each of
-/// the two buffs, in the game's table and the golden too), the rank-to-buff pairs of the texts, the stun-or-root gate
+/// Tests of warrior/arms/SecondWind.cpp: the rows (an on-proc row on each of the two ranks and on the creature's aura
+/// 42770, an amount row on each of the two buffs, in the game's table and the golden too), the rank-to-buff pairs of the texts, the stun-or-root gate
 /// and the tick of the heal. Scenario 1875 records the proc and the heal.
 
 #include "TestHarness.h"
@@ -39,13 +39,13 @@
 TEST(WarriorSecondWind_TheFileHoldsAnOnProcRowForEachRankAndAnAmountRowForEachBuff)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warrior::RegisterSecondWind(registry), uint32(4));
-    CHECK_EQ(registry.Count(), std::size_t(4));
+    CHECK_EQ(Warrior::RegisterSecondWind(registry), uint32(5));
+    CHECK_EQ(registry.Count(), std::size_t(5));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(2));
+    CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(2));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (uint32 rank : { 29834u, 29838u })
+    for (uint32 rank : { 29834u, 29838u, 42770u })
     {
         CHECK(registry.Find<OnProcHook>(rank) != NULL);
         CHECK(game.Find<OnProcHook>(rank) == registry.Find<OnProcHook>(rank));
@@ -61,13 +61,18 @@ TEST(WarriorSecondWind_TheFileHoldsAnOnProcRowForEachRankAndAnAmountRowForEachBu
     // A rank holds no amount row and a buff no on-proc row.
     CHECK(registry.Find<AuraAmountHook>(29834) == NULL);
     CHECK(registry.Find<OnProcHook>(29841) == NULL);
+
+    // 42771, the heal 42770 casts, is a percent heal (OBS_MOD_HEALTH): no amount row
+    CHECK(registry.Find<AuraAmountHook>(42771) == NULL);
+    CHECK(registry.Find<OnProcHook>(42771) == NULL);
 }
 
 TEST(WarriorSecondWind_TheRanksCastTheBuffsTheTextsName)
 {
     CHECK_EQ(Warrior::SecondWindBuff(29834), uint32(29841));
     CHECK_EQ(Warrior::SecondWindBuff(29838), uint32(29842));
-    for (uint32 other : { 0u, 29841u, 29842u, 42770u, 12345u })
+    CHECK_EQ(Warrior::SecondWindBuff(42770), uint32(42771));
+    for (uint32 other : { 0u, 29841u, 29842u, 42771u, 12345u })
     {
         CHECK_EQ(Warrior::SecondWindBuff(other), uint32(0));
     }

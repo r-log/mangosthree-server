@@ -35,17 +35,20 @@
  * The 4.3.4 client's texts of Second Wind (29834, 29838) read "Whenever you are struck by a Stun or Immobilize effect
  * you generate $/10;29841o1 Rage and $29841s2% of your total health over $29841d": the rank's buff is the spell the text
  * names (29841, 29842), a periodic energize (the rage) beside a periodic heal whose effect holds 2 or 5, the percent of
- * the maximum health the buff heals in all. SecondWind.cpp registers the on-proc rows of the two ranks (the buff is cast
- * when a stun or an immobilize lands on him) and the amount rows of the two buffs (a tick is the percent of his maximum
- * health over the buff's ticks).
+ * the maximum health the buff heals in all. SecondWind.cpp registers the on-proc rows of the two ranks and of 42770, the
+ * aura Dragonflayer Ironhelm holds (the buff is cast when a stun or an immobilize lands on him; 42770 casts 42771, a
+ * percent heal that needs no amount row) and the amount rows of the two buffs (a tick is the percent of his maximum
+ * health over the buff's ticks, then the caster's DoT operation once: the buffs' damage class is none, so Field Dressing's
+ * +20% reaches the heal only there).
  */
 
 namespace Warrior
 {
-    /// Registers the rows of the two ranks and of the two buffs on `registry`; answers the rows registered.
+    /// Registers the rows of the ranks and of the two buffs on `registry`; answers the rows registered.
     uint32 RegisterSecondWind(SpellHandlerRegistry& registry);
 
-    /// The buff rank `rankSpellId` (29834, 29838) casts, from the texts: 29841 and 29842; 0 for any other spell.
+    /// The buff rank `rankSpellId` (29834, 29838, 42770) casts, from the texts: 29841, 29842 and 42771; 0 for any other
+    /// spell.
     uint32 SecondWindBuff(uint32 rankSpellId);
 
     /// Whether an event whose spell holds the mechanics `mechanicMask` (GetAllSpellMechanicMask) is a stun or an

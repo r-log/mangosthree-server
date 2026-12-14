@@ -34,9 +34,10 @@
  *
  * The 4.3.4 client's text of Sweeping Strikes (12328) reads "Your melee attacks strike an additional nearby opponent".
  * SweepingStrikes.cpp registers the on-proc row of the aura's first effect: the first hit of a cast that landed on its
- * target casts 12723 on another unfriendly unit close to him with the damage that hit dealt. 12723 takes no crit and no done
- * bonus of its own (its attributes), so the copy is that damage reduced again by the second unit's armor. A cast that
- * hits several targets copies once.
+ * target casts 12723 on another unfriendly unit close to him with the damage that hit dealt. 12723 takes no crit (its
+ * attributes) and no done percents (SpellTables.cpp's DAMAGE_WITHOUT_DONE_BONUS holds it: its damage class is none, and
+ * the dealt damage it copies already holds them), so the copy is that damage reduced again by the second unit's armor.
+ * A cast that hits several targets copies once.
  */
 
 namespace Warrior

@@ -36,12 +36,22 @@
  *
  * A cast that hits several targets procs a holder once for each target it hits, all in one server update. A row that
  * must act once for the cast (Sweeping Strikes copies the first target's hit, once) asks FirstProcOfCast, which keeps
- * the last spell and the server update that proc came in, in two script words of the holder. Only this folder's files
- * and tests include this header.
+ * the last spell and the server update that proc came in, in two script words of the holder. A cast is keyed by its
+ * spell (CastKeyOf: Whirlwind's off-hand hit 44949, which 1680's effect 2 triggers in the same cast, is keyed as 1680, so
+ * a dual-wield Whirlwind copies once). Two casts of one spell in one server update share a key and copy once: the
+ * Retaliation case, where two attackers' 20240 hits land in one update. Only this folder's files and tests include this
+ * header.
  */
 
 namespace Warrior
 {
+    /// The key a proc's spell counts under in FirstOfCast: 1680 for Whirlwind's off-hand hit (44949, triggered by 1680's
+    /// effect 2 in the same cast), the spell itself for any other; 0 for a white swing.
+    inline uint32 CastKeyOf(uint32 spellId)
+    {
+        return spellId == 44949 ? 1680 : spellId;
+    }
+
     /// The rule of FirstProcOfCast on the two words: true for a white swing (`spellId` 0, which keeps nothing), and for
     /// a spell that is not the one `lastSpell` holds in the server update `lastUpdate` holds; the words then hold this
     /// spell and `update`.
@@ -57,12 +67,12 @@ namespace Warrior
         return !later;
     }
 
-    /// Whether this proc is the first one of its cast: a white swing (no spell) always is; the same spell in the same
-    /// server update (GameTime::GetGameTimeMS) is a later target of the same cast. The holder's script words
+    /// Whether this proc is the first one of its cast: a white swing (no spell) always is; the same spell (by CastKeyOf)
+    /// in the same server update (GameTime::GetGameTimeMS) is a later target of the same cast. The holder's script words
     /// `spellWord` and `updateWord` keep the last proc spell and its update.
     inline bool FirstProcOfCast(AuraHandle& aura, SpellEntry const* procSpell, SpellEffectIndex spellWord, SpellEffectIndex updateWord)
     {
-        return FirstOfCast(aura.ScriptWord(spellWord), aura.ScriptWord(updateWord), procSpell ? procSpell->ID : 0,
+        return FirstOfCast(aura.ScriptWord(spellWord), aura.ScriptWord(updateWord), procSpell ? CastKeyOf(procSpell->ID) : 0,
                            int32(GameTime::GetGameTimeMS()));
     }
 }

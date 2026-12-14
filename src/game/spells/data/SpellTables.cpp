@@ -982,6 +982,8 @@ namespace
     /// The damage spells that take none of their caster's damage-done bonus.
     constexpr uint32 DAMAGE_WITHOUT_DONE_BONUS[] =
     {
+        12723,  // Sweeping Strikes' copy (the hit's dealt damage, which already holds the done percents; its damage
+                // class is none, so the done step would run in full)
         17962,  // Conflagrate's hit (a share of the Immolate tick, which holds the done bonus)
         63675,  // Improved Devouring Plague's hit
         85421,  // Burning Embers' tick (a share of a hit that already holds the warlock's bonus)

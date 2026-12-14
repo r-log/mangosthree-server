@@ -25,6 +25,7 @@
 
 #include "spells/classes/warrior/arms/SecondWind.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/SpellModMgr.h"
 #include "entities/Unit.h"
 #include "DBCStores.h"
 
@@ -32,8 +33,11 @@ namespace
 {
     typedef SpellHandlerOutcome<SpellAuraProcResult> ProcOutcome;
 
-    /// 29834, 29838: the ranks of Second Wind.
-    uint32 const SECOND_WIND_RANKS[] = { 29834, 29838 };
+    /// 29834, 29838: the ranks of Second Wind; 42770: the aura Dragonflayer Ironhelm (creatures 23961, 30747) holds in
+    /// the world database, whose text reads "Whenever you are struck by a Stun or Immobilize effect you will regenerate
+    /// $42771o2% of your total health over $42771d." and which casts 42771; master answered it by the icon the ranks
+    /// share, so it keeps its pair by id. 42771 is a percent heal (OBS_MOD_HEALTH) and has no amount row.
+    uint32 const SECOND_WIND_RANKS[] = { 29834, 29838, 42770 };
 
     /// 29841, 29842: the buffs the ranks cast.
     uint32 const SECOND_WIND_BUFFS[] = { 29841, 29842 };
@@ -53,8 +57,8 @@ namespace
         return uint32(duration) / effect->EffectAuraPeriod;
     }
 
-    /// 29834, 29838, their first effect: a spell that hit or crit him with a stun or an immobilize in its effects, cast
-    /// by another unit, casts the rank's buff on him. A white swing, a miss, his own spell (a mace's stun he put on
+    /// 29834, 29838, 42770, their first effect: a spell that hit or crit him with a stun or an immobilize in its effects,
+    /// cast by another unit, casts the rank's buff on him. A white swing, a miss, his own spell (a mace's stun he put on
     /// himself) and a spell with neither mechanic fail the proc.
     ProcOutcome SecondWindProc(OnProcContext& ctx)
     {
@@ -79,14 +83,23 @@ namespace
     }
 
     /// 29841, 29842, their heal effect: the amount of one tick is the effect's percent of his maximum health over the
-    /// buff's ticks, where the effect holds the flat 5 it held in the client's earlier data. The effect's spell
-    /// modifiers (Field Dressing's DoT operation on the buffs' mask) and the healing he receives are taken after the
-    /// amount, once each, by the periodic heal's own apply and tick.
+    /// buff's ticks, where the effect holds the flat 5 it held in the client's earlier data, then the caster's DoT
+    /// operation once (Field Dressing's +20%). The two buffs have no SpellCategories row in the 15595 data (5409 and
+    /// 5410 are missing), so their damage class is none and SpellHealingBonusDone returns before its own DoT step
+    /// (UnitSpellBonus.cpp, the class-none return); nothing else applies the operation, so it is applied here, once.
+    /// The healing he receives (Field Dressing's own effect 0, 6%) still comes at the tick.
     SpellHandlerOutcome<void> SecondWindAmount(AuraAmountContext& ctx)
     {
         if (ctx.effIndex == HEAL_EFFECT)
         {
             ctx.amount = Warrior::SecondWindTick(ctx.target.GetMaxHealth(), ctx.amount, BuffTicks(ctx.spell));
+            if (ctx.caster)
+            {
+                if (SpellModMgr* mods = ctx.caster->GetSpellMods())
+                {
+                    mods->ApplySpellMod(ctx.spell.ID, SPELLMOD_DOT, ctx.amount);
+                }
+            }
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -104,6 +117,7 @@ uint32 Warrior::SecondWindBuff(uint32 rankSpellId)
     {
         case 29834: return 29841;
         case 29838: return 29842;
+        case 42770: return 42771;
         default:    return 0;
     }
 }

@@ -103,3 +103,23 @@ TEST(WarriorSweepingStrikes_ASpellIsFirstOnceInAnUpdate)
     CHECK_EQ(spell, int32(1680));
     CHECK(!Warrior::FirstOfCast(spell, update, 1680, 5100));
 }
+
+TEST(WarriorSweepingStrikes_WhirlwindsOffHandHitIsTheSameCastAsItsMainHand)
+{
+    CHECK_EQ(Warrior::CastKeyOf(44949), uint32(1680));
+    for (uint32 other : { 0u, 1680u, 845u, 20240u, 46924u, 12345u })
+    {
+        CHECK_EQ(Warrior::CastKeyOf(other), other);
+    }
+
+    // a dual-wield Whirlwind: the main hand's 1680 and the off-hand's 44949 in one update copy once
+    int32 spell = 0;
+    int32 update = 0;
+    CHECK(Warrior::FirstOfCast(spell, update, Warrior::CastKeyOf(1680), 7000));
+    CHECK(!Warrior::FirstOfCast(spell, update, Warrior::CastKeyOf(44949), 7000));
+    CHECK(!Warrior::FirstOfCast(spell, update, Warrior::CastKeyOf(1680), 7000));
+
+    // two Retaliation hits (20240) of two attackers in one update share a key and copy once
+    CHECK(Warrior::FirstOfCast(spell, update, Warrior::CastKeyOf(20240), 7100));
+    CHECK(!Warrior::FirstOfCast(spell, update, Warrior::CastKeyOf(20240), 7100));
+}

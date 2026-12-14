@@ -95,24 +95,30 @@ namespace Harness
          *  1. the Camel's Charge Stun (7922): 29842 on him for its whole 10000 ms at the cast, and five ticks of rage and
          *     of heal in the 11 s that follow (the energize logs carry the power, the heal logs do not);
          *  2. Field Dressing rank 2 (84580) put on him by call, he its caster (a talent put on by call: rule 22 of the
-         *     Warlock round), then the same stun: the heal tick takes its +20% on the buffs' mask once and the 6% healing
-         *     received once;
+         *     Warlock round), then the same stun: the heal's amount takes the +20% once, from the caster's DoT operation
+         *     (SecondWindAmount; the buffs have no damage class, so the done step never applies it), and the tick the 6%
+         *     healing received once;
          *  3. the Camel's Frost Nova (122), whose second effect roots him: a proc (the buff held after the cast);
          *  4. the Camel's Hamstring (1715), whose aura slows him: no proc (a snare is neither a stun nor a root);
-         *  5. the stun again, 3 s on, while the first buff runs: the holder is renewed to its whole 10000 ms (one holder).
+         *  5. the stun again, 3 s on, while the first buff runs: the one holder is replaced by the same caster's new one
+         *     (CarryPeriodicTimers), which lasts its 10000 ms plus the old holder's time to its next tick, read in the
+         *     same act just before the cast.
          * Each cast's own auras and the buff are taken off him before the next cast. His health is kept below its maximum
          * so that the heal ticks send their logs (a tick at the maximum sends none).
          *
          * Second Wind's text: "$29841s2% of your total health over $29841d": rank 2's 5% over five ticks is 1% of his
          * maximum health a tick, 1500 at 150000. Field Dressing (84580: effect 1 and effect 2 each +20% on the mask word
          * 0x8000000 the buffs carry, the first on the damage operation and the second on the DoT operation) reaches a
-         * periodic heal through the DoT operation alone (Unit::SpellHealingBonusDone), once; with its +6% healing received
-         * (effect 0) the tick is 1500 x 1.2 x 1.06 = 1908, the engine's rounding one point either side.
+         * periodic heal through the DoT operation alone (Unit::SpellHealingBonusDone), but the buffs' damage class is none and
+         * that function returns before the step, so SecondWindAmount applies the operation once; with the +6% healing
+         * received (effect 0) at the tick the tick is 1500 x 1.2 x 1.06 = 1908, the engine's rounding one point either side.
          *
          * `secondWind`: `stun=<buff>/<time left at the cast>,rage=<a tick's rage>x<ticks>,heal=<tick>,fd=<tick>,
-         * root=<proc/none>,snare=<proc/none>,reproc=<time left after the second stun>`. OK at `stun=29842/10000,
-         * rage=40x5,heal=1500,fd=1908,root=proc,snare=none,reproc=10000` (the Field Dressing tick 1907 to 1909) on the head;
-         * the master's buff heals its flat 5 a tick whatever his health (heal=5 and fd=5: BUG).
+         * root=<proc/none>,snare=<proc/none>,reproc=<time left after the second stun>/<the old holder's time to its next
+         * tick>`. OK at `stun=29842/10000,rage=40x5,heal=1500,fd=1908,root=proc,snare=none,reproc=10<n>/<n>` (the Field
+         * Dressing tick 1907 to 1909; the time left is 10000 plus the n the old holder had, n about 900 to 1000 after the
+         * 3 s of step 4) on the head; the master's buff heals its flat 5 a tick whatever his health (heal=5 and fd=5: BUG;
+         * its reproc reads as the head's, the engine's carry is the same).
          */
         class WarriorSecondWind : public WarriorProofScenario
         {
@@ -192,13 +198,18 @@ namespace Harness
                         break;
                     case 5:
                     {
-                        // the second stun while the first buff runs: its time left after the cast, and how many holders
+                        // the second stun while the first buff runs: the running holder's time to its next tick (effect 1's
+                        // periodic timer, read in this act before the cast), then its time left after the cast and how many holders
+                        SpellAuraHolder* const running = p->GetSpellAuraHolder(kBuff);
+                        Aura* const heal = running ? running->GetAuraByEffectIndex(kHealEffect) : NULL;
+                        reads["nextTick"] = heal ? int64(heal->GetPeriodicTimer()) : -1;
                         EnemyCastsAt(*camel, *p, kStun);
                         p->RemoveAurasDueToSpell(kStun);
                         SpellAuraHolder* const buff = p->GetSpellAuraHolder(kBuff);
                         reads["held"] = buff ? 1 : 0;
                         reads["left"] = buff ? int64(buff->GetAuraDuration()) : -1;
-                        m_rec.Note("after the second stun: " + HolderOf(p, kBuff) + ", " + std::to_string(reads["left"]) + " ms left");
+                        m_rec.Note("after the second stun: " + HolderOf(p, kBuff) + ", " + std::to_string(reads["left"]) +
+                                   " ms left; the old holder's time to its next tick " + std::to_string(reads["nextTick"]) + " ms");
                         break;
                     }
                     default:
@@ -228,21 +239,23 @@ namespace Harness
                 bool const root = Kept(st, 2, "held") == 1;
                 bool const snare = Kept(st, 3, "held") == 1;
                 int64 const reproc = Kept(st, 5, "left");
-                // the tick the texts and the data give at the maximum health he was staged with
-                int64 const wantHeal = int64(m_maxHealth) / 100;
-                int64 const wantFd = int64(double(wantHeal * 12 / 10) * 1.06);
+                int64 const nextTick = Kept(st, 5, "nextTick");
+                // the tick the texts and the data give at the maximum health the hook read, in the act of each stun
+                int64 const wantHeal = Kept(st, 0, "maxHealth") / 100;
+                int64 const wantFd = int64(double(Kept(st, 1, "maxHealth") / 100 * 12 / 10) * 1.06);
                 std::string const value = std::string("stun=") + (stunned ? U(kBuff) : "0") + "/" + std::to_string(left) + ",rage=" +
                                           std::to_string(rageTick) + "x" + U(rageTicks) + ",heal=" + std::to_string(heal) + ",fd=" +
                                           std::to_string(fd) + ",root=" + (root ? "proc" : "none") + ",snare=" + (snare ? "proc" : "none") +
-                                          ",reproc=" + std::to_string(reproc);
+                                          ",reproc=" + std::to_string(reproc) + "/" + std::to_string(nextTick);
                 bool const ok = stunned && left == 10000 && rageTick == 40 && rageTicks == 5 && Count(first, false) == 5 &&
                                 Kept(st, 1, "fieldDressing") == 1 && Kept(st, 1, "held") == 1 && Count(withFieldDressing, false) == 5 &&
-                                heal == wantHeal && fd >= wantFd - 1 && fd <= wantFd + 1 && root && !snare && reproc == 10000 &&
+                                heal == wantHeal && fd >= wantFd - 1 && fd <= wantFd + 1 && root && !snare && nextTick > 0 && nextTick <= 2000 &&
+                                reproc == 10000 + nextTick &&
                                 Kept(st, 5, "held") == 1;
                 std::string const detail =
                     "a stun puts Second Wind rank 2's buff on him for 10000 ms, five ticks of 40 rage and of 1% of his maximum health, "
-                    "with Field Dressing the heal tick is 1.2 x 1.06 of that, taken once; a root casts it, a snare does not, and a "
-                    "second stun renews it to 10000 ms";
+                    "with Field Dressing the heal tick is 1.2 x 1.06 of that, each taken once; a root casts it, a snare does not, and a "
+                    "second stun replaces the holder with one of 10000 ms plus the old holder's time to its next tick";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -332,6 +345,7 @@ namespace Harness
                 SpellAuraHolder* const buff = p.GetSpellAuraHolder(kBuff);
                 reads["held"] = buff ? 1 : 0;
                 reads["left"] = buff ? int64(buff->GetAuraDuration()) : -1;
+                reads["maxHealth"] = int64(p.GetMaxHealth());       // what the hook read when it made the buff
                 m_rec.Note("after the Camel's stun: " + HolderOf(&p, kBuff) + ", " + std::to_string(reads["left"]) + " ms left; his health " +
                            U(p.GetHealth()) + "/" + U(p.GetMaxHealth()));
             }
@@ -354,6 +368,7 @@ namespace Harness
             static constexpr uint32 kWarAcademyRank3 = 84572;           ///< War Academy (10134), rank 3
             static constexpr uint32 kBlitzRank2 = 80977;                ///< Blitz (9664), rank 2: with War Academy the five points of tier 0
             static constexpr uint32 kSecondWindRank2 = 29838;           ///< Second Wind (8190), rank 2: tier 1
+            static constexpr SpellEffectIndex kHealEffect = EFFECT_INDEX_1;     ///< the buff's heal effect: its own period
             static constexpr uint32 kFieldDressingRank2 = 84580;        ///< Field Dressing (11163), rank 2: put on by call
             static constexpr uint32 kHealth = 150000;
             static constexpr uint32 kBuffWindowMs = 11000;              ///< the buff's 10000 ms and a margin

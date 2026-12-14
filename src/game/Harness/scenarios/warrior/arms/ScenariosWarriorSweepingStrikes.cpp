@@ -86,8 +86,9 @@ namespace Harness
         }
 
         /// What the two scenarios share: a level 85 human warrior with a two-hander in Battle Stance and Sweeping Strikes
-        /// (12328, 10000 ms and a minute of cooldown, aura 4 with proc flags 0x14) put on him by call as a cast leaves it
-        /// (the cast is not what they judge), Camel A three yards ahead and the others three yards to its side.
+        /// (12328, 30 rage, 10000 ms and a minute of cooldown, aura 4 with proc flags 0x14) put on him by call as a cast
+        /// leaves it (1877 does not judge the cast; 1876 casts it once in its first act and reads it), Camel A three yards
+        /// ahead and the others three yards to its side.
         class SweepingScenario : public WarriorStrikeScenario
         {
         public:
@@ -128,7 +129,7 @@ namespace Harness
             }
 
             static constexpr uint32 kSweepingStrikes = 12328;
-            static constexpr uint32 kCopy = 12723;                      ///< SCHOOL_DAMAGE bp 1, cannot crit, no done bonus
+            static constexpr uint32 kCopy = 12723;                      ///< SCHOOL_DAMAGE bp 1, cannot crit; in SpellTables.cpp's no-done-percents table
             static constexpr uint32 kOldCopy = 26654;                   ///< NORMALIZED_WEAPON_DMG, the master's copy
             static constexpr int32 kMinuteMs = 60000;
 
@@ -142,17 +143,23 @@ namespace Harness
          *  2. Mortal Strike (12294, a hit);
          *  3. Overpower (7384, a hit, after a dodged swing that makes it castable);
          *  4. Mortal Strike with a crit.
-         * Sweeping Strikes' text reads "your melee attacks strike an additional nearby opponent". Each hit casts 12723 at B
+         * Sweeping Strikes' text reads "your melee attacks strike an additional nearby opponent". Its own cast is read first
+         * (k0's act, rage 1000, the cast path in Battle Stance): 30 rage spent, the holder's 10000 ms, no charges and the
+         * stored cooldown of 60000 ms (counted from the stored entry's end and the clock before and after the cast, never
+         * printed as a time); then it is put back by call for the minute, as 1877 has it. Each hit casts 12723 at B
          * with the damage the hit dealt to A as its base points (its own bp 1 is replaced, #1042's rule); 12723 cannot crit
-         * and takes no done bonus (its attributes), so B takes that damage reduced by B's armor again, which the engine's own
+         * (its attributes) and takes no done percents (SpellTables.cpp's DAMAGE_WITHOUT_DONE_BONUS: the dealt damage it copies
+         * already holds them), so B takes that damage reduced by B's armor again, which the engine's own
          * Unit::CalcArmorReducedDamage reads (the fraction it keeps of a million, taken at the first act), within a point or
          * 1%. The crit's copy is the crit's dealt damage, not a crit. A white swing's damage is read from the swing's
          * SMSG_ATTACKERSTATEUPDATE (its first word after the two guids), a spell's from its damage log.
          *
-         * `sweepingStrikes`: `swing=<w>,mortalStrike=<w>,overpower=<w>,crit=<w>`, <w> `ok` for one log of 12723 within
+         * `sweepingStrikes`: `cast=<rage spent>/<duration>/<charges>/<cooldown>,swing=<w>,mortalStrike=<w>,overpower=<w>,
+         * crit=<w>`, <w> `ok` for one log of 12723 within
          * tolerance of A's damage after B's armor and no crit, `fresh` for a copy that is 26654's, `off` for one of 12723
-         * outside the tolerance (or a crit), `none` for no copy, `nocrit` for a crit step that did not crit. OK at `ok` four
-         * times on the head; the master's arm casts 26654 on B, a fresh normalized weapon hit (`fresh`, BUG).
+         * outside the tolerance (or a crit), `none` for no copy, `nocrit` for a crit step that did not crit. OK at
+         * `cast=300/10000/0/60000` (master's behaviour too) and `ok` four times on the head; the master's arm casts 26654 on
+         * B, a fresh normalized weapon hit (`fresh` four times, BUG).
          */
         class WarriorSweepingStrikes : public SweepingScenario
         {
@@ -160,7 +167,7 @@ namespace Harness
             WarriorSweepingStrikes() : SweepingScenario("warrior-sweeping-strikes", 1876, "sweepingStrikes") {}
 
         protected:
-            std::vector<uint32> KitSpells() const override { return { kMortalStrike, kOverpower }; }
+            std::vector<uint32> KitSpells() const override { return { kMortalStrike, kOverpower, kSweepingStrikes }; }
 
             std::vector<std::pair<float, float> > ExtraTargets() const override { return NearCamels(1); }
 
@@ -199,6 +206,7 @@ namespace Harness
                     if (k == 0)
                     {
                         m_player = p->GetObjectGuid().GetRawValue();
+                        CastSweepingStrikes(*p, reads);
                         PutSweepingStrikes(*p);
                         HoldInCombat(*p, *camel);
                         // the fraction of a hit B's armor lets through, from the engine's own reckoning
@@ -254,19 +262,52 @@ namespace Harness
                 }
                 double const through = double(kept) / double(kMillion);
 
-                std::string value = "swing=" + Word(1, SwingDamage(1), false, through);
+                std::string value = "cast=" + std::to_string(Kept(st, 0, "spent")) + "/" + std::to_string(Kept(st, 0, "duration")) + "/" +
+                                    std::to_string(Kept(st, 0, "charges")) + "/" + std::to_string(Kept(st, 0, "cooldown"));
+                value += ",swing=" + Word(1, SwingDamage(1), false, through);
                 value += ",mortalStrike=" + Word(2, FirstAmount(2, kMortalStrike), false, through);
                 value += ",overpower=" + Word(4, FirstAmount(4, kOverpower), false, through);
                 value += ",crit=" + Word(5, FirstAmount(5, kMortalStrike), true, through);
-                bool const ok = value == "swing=ok,mortalStrike=ok,overpower=ok,crit=ok";
+                bool const ok = value == "cast=300/10000/0/60000,swing=ok,mortalStrike=ok,overpower=ok,crit=ok";
                 std::string const detail =
-                    "each hit of his on A (a white swing, Mortal Strike, Overpower and a Mortal Strike crit) casts 12723 on B for the "
-                    "damage the hit dealt A, reduced by B's armor again and never a crit; the master casts 26654, a fresh normalized "
-                    "weapon hit";
+                    "Sweeping Strikes costs 30 rage, lasts 10000 ms with no charges and its cooldown is 60000 ms; each hit of his on A (a "
+                    "white swing, Mortal Strike, Overpower and a Mortal Strike crit) casts 12723 on B for the damage the hit dealt A, "
+                    "reduced by B's armor again and never a crit; the master casts 26654, a fresh normalized weapon hit";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
+            /// 12328 cast by the cast path in Battle Stance with all his rage, in this act: the rage it spent, its holder's
+            /// duration and charges, and its stored cooldown in milliseconds. The cooldown is the stored entry's end less the
+            /// clock read before the cast and after it (the cast takes no second): 60000 when the whole cooldown fits both, else
+            /// the longer of the two; no wall-clock value is kept or printed. The holder is taken off him after it.
+            void CastSweepingStrikes(Player& p, std::map<std::string, int64>& reads)
+            {
+                SetRage(p, 1000);
+                time_t const before = time(NULL);
+                uint32 const cast = CastAsHandler(&p, kSweepingStrikes, &p, 1);
+                time_t const after = time(NULL);
+                SpellAuraHolder* const holder = p.GetSpellAuraHolder(kSweepingStrikes);
+                reads["cast"] = int64(cast);
+                reads["spent"] = int64(1000) - int64(p.GetPower(POWER_RAGE));
+                reads["duration"] = holder ? int64(holder->GetAuraDuration()) : -1;
+                reads["charges"] = holder ? int64(holder->GetAuraCharges()) : -1;
+                auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                auto const entry = stored.find(kSweepingStrikes);
+                int64 cooldown = -1;
+                if (entry != stored.end())
+                {
+                    int64 const upTo = int64(entry->second.end) - int64(before);
+                    int64 const from = int64(entry->second.end) - int64(after);
+                    cooldown = (from <= kCooldownSeconds && kCooldownSeconds <= upTo) ? kCooldownSeconds * 1000 : upTo * 1000;
+                }
+                reads["cooldown"] = cooldown;
+                m_rec.Note("his cast of " + U(kSweepingStrikes) + " (spell " + U(cast) + "): rage spent " + std::to_string(reads["spent"]) +
+                           ", " + HolderOf(&p, kSweepingStrikes) + ", charges " + std::to_string(reads["charges"]) + ", stored cooldown " +
+                           std::to_string(cooldown) + " ms; its holder taken off him");
+                p.RemoveAurasDueToSpell(kSweepingStrikes);
+            }
+
             /// The word of step k: A's damage `dealt` (0 for none) against the copies in its windows.
             std::string Word(uint32 k, int64 dealt, bool wantCrit, double through) const
             {
@@ -364,6 +405,7 @@ namespace Harness
             static constexpr uint32 kMortalStrike = 12294;
             static constexpr uint32 kOverpower = 7384;
             static constexpr uint32 kMillion = 1000000;
+            static constexpr int64 kCooldownSeconds = 60;               ///< 12328's recovery of 60000 ms, in the whole seconds the store keeps
             static constexpr size_t kSteps = 6;
 
             uint64 m_player = 0;
