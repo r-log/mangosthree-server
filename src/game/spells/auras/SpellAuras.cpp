@@ -3064,10 +3064,25 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
         //*****************************************************
         // Update target aura state flag (at last aura remove)
         //*****************************************************
-        // Enrage aura state
+        // Enrage aura state: kept while another holder of an enrage spell stands
         if (m_spellProto->GetDispel() == DISPEL_ENRAGE)
         {
-            m_target->ModifyAuraState(AURA_STATE_ENRAGE, false);
+            bool found = false;
+
+            Unit::SpellAuraHolderMap const& holders = m_target->GetSpellAuraHolderMap();
+            for (Unit::SpellAuraHolderMap::const_iterator itr = holders.begin(); itr != holders.end(); ++itr)
+            {
+                if (itr->second->GetSpellProto()->GetDispel() == DISPEL_ENRAGE)
+                {
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found)
+            {
+                m_target->ModifyAuraState(AURA_STATE_ENRAGE, false);
+            }
         }
 
         // Bleeding aura state

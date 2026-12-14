@@ -32,7 +32,8 @@
 
 /**
  * @file ScenariosWarriorWreckingCrew.cpp
- * @brief The scenario of Wrecking Crew: the Enrage a Mortal Strike critical strike starts (1896).
+ * @brief The scenarios of Wrecking Crew: the Enrage a Mortal Strike critical strike starts (1896), and that it does not
+ * start while Enraged Regeneration heals him (1924).
  */
 
 namespace Harness
@@ -45,9 +46,9 @@ namespace Harness
         /// Two-Handed Weapon Specialization 12712, Strikes of Opportunity 76838, War Academy rank 3 84572), of Wrecking
         /// Crew's two ranks (46867, 56611) and the Enrages they trigger (57518, 57519) and of Heroic Strike (78), as
         /// prints.py writes them from the client data; the base prints come from WarriorPrints.
-        std::vector<SpellPrint> const& WreckingCrewPrints()
+        std::vector<SpellPrint> WreckingCrewExtras()
         {
-            static std::vector<SpellPrint> const prints = WarriorPrints(
+            return std::vector<SpellPrint>
             {
 // 12294: 72 fields, fnv eec36ce5
 { 12294, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 118 }, { "eff0.EffectBasePoints", -25 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 121 }, { "eff1.EffectBasePoints", 94 }, { "eff1.EffectBonusCoefficient", 1065353216 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 31 }, { "eff2.EffectBasePoints", 80 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectRealPointsPerLevel", 1065353216 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
@@ -69,7 +70,37 @@ namespace Harness
 { 57519, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 78: 49 fields, fnv 9ebf1251
 { 78, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 3 }, { "eff1.EffectBasePoints", 60 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRealPointsPerLevel", 1056964608 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-            });
+            };
+        }
+
+        /// 1896's fingerprints besides the base ones and the two Enrages' of 1924: Berserker Rage (18499) and Enraged
+        /// Regeneration (55694).
+        std::vector<SpellPrint> WreckingCrewRegenerationExtras()
+        {
+            std::vector<SpellPrint> extras = WreckingCrewExtras();
+            std::vector<SpellPrint> const own =
+            {
+// 18499: 72 fields, fnv 567c54a1
+{ 18499, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 77 }, { "eff0.EffectBasePoints", 100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 5 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 77 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 14 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 77 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 30 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 55694: 26 fields, fnv 7bcdccb5
+{ 55694, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 20 }, { "eff0.EffectAuraPeriod", 1000 }, { "eff0.EffectBasePoints", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+            };
+            extras.insert(extras.end(), own.begin(), own.end());
+            return extras;
+        }
+
+        /// The base prints and WreckingCrewExtras: the fingerprints of 1896.
+        std::vector<SpellPrint> const& WreckingCrewPrints()
+        {
+            static std::vector<SpellPrint> const prints = WarriorPrints(WreckingCrewExtras());
+            return prints;
+        }
+
+        /// The fingerprints of 1924: those of 1896 and Berserker Rage (18499) and Enraged Regeneration (55694), as
+        /// prints.py writes them from the client data.
+        std::vector<SpellPrint> const& WreckingCrewRegenerationPrints()
+        {
+            static std::vector<SpellPrint> const prints = WarriorPrints(WreckingCrewRegenerationExtras());
             return prints;
         }
 
@@ -241,10 +272,183 @@ namespace Harness
 
             bool m_weapon = false;
         };
+
+        /**
+         * S1924 `warrior-wrecking-crew-regeneration`: a level 85 human warrior in Battle Stance with a two-hander,
+         * staged as in 1896 (War Academy rank 3 names the Arms tree; Wrecking Crew rank 2, 56611, put on him by call
+         * with him its caster), Enraged Regeneration (55694) in his kit, his health at half, a Camel three yards ahead,
+         * held in combat. Berserker Rage is put on him by call (the Enrage state, which Enraged Regeneration's cast
+         * needs) and Enraged Regeneration cast as the client casts it, in the first step. Every strike is armed to crit
+         * in the read of the step before it:
+         *  1. the stage, the Enrages and Enraged Regeneration (10000 ms from the act);
+         *  2. a Mortal Strike (12294) that crits while Enraged Regeneration heals him: Wrecking Crew's Enrage (57519)
+         *     is refused (no new Enrage effect of his own is gained while it heals);
+         *  3. a wait, its act taking the Enrage off him by call; the next step comes 600 ms after the heal's 10000 ms;
+         *  4. a second Mortal Strike that crits, after the heal ended: 57519 on him.
+         * The client's text of Enraged Regeneration: "new Enrage effects may not be gained while active"; rank 2's proc
+         * is the data's (56611: chance 100, a trigger of 57519, +10 percent physical damage for 12000 ms) with DB-WR2's
+         * rows (a Mortal Strike critical hit starts it).
+         *
+         * `wreckingCrewRegeneration`: `first=<none/enrage>,second=<none/enrage>,regen=<held at the first strike's
+         * read y/n>/<held at the second's>`. OK at `first=none,second=enrage,regen=y/n` (head, on world 22.16.039 or
+         * later). Master gives the Enrage both times, `first=enrage,second=enrage,regen=y/n` (BUG).
+         */
+        class WarriorWreckingCrewRegeneration : public WarriorStrikeScenario
+        {
+        public:
+            WarriorWreckingCrewRegeneration()
+                : WarriorStrikeScenario("warrior-wrecking-crew-regeneration", 1924, "wreckingCrewRegeneration") {}
+
+        protected:
+            bool Heals() const override { return true; }
+
+            std::vector<std::pair<uint32, uint32> > Talents() const override { return ArmsTalents({ kWarAcademyRank3 }); }
+
+            std::vector<uint32> KitSpells() const override { return { kMortalStrike, kEnragedRegeneration }; }
+
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps;
+                // k0: the Enrages and Enraged Regeneration; its read arms the first crit
+                steps.push_back(Wait(600));
+                steps.push_back(Strike(kMortalStrike));         // k1: during the heal
+                steps.push_back(Wait(kEndMs));                  // k2: the Enrage off him; its read arms the second crit
+                steps.push_back(Strike(kMortalStrike));         // k3: after the heal
+                return steps;
+            }
+
+            std::vector<SpellPrint> Prints() const override { return WreckingCrewRegenerationPrints(); }
+
+            void AfterStage(Player& p) override
+            {
+                m_weapon = GiveTwoHander(p) != NULL;
+                EnterStance(p, kBattleStance);
+                SetRage(p, 0);
+                m_rec.Note(std::string("his two-hander: ") + (m_weapon ? "equipped" : "not equipped"));
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps || !p || !camel)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (!atRead)
+                {
+                    if (k == 0)
+                    {
+                        PutAura(p, kRank2, p);
+                        HoldInCombat(*p, *camel);
+                        p->SetHealth(p->GetMaxHealth() / 2);
+                        reads["rank2Held"] = Holds(p, kRank2);
+                        reads["state"] = EnrageBy(*p, kBerserkerRage) ? 1 : 0;
+                        ReadyAgain(*p, kEnragedRegeneration);
+                        SetRage(*p, kRegenRage);
+                        CastAsHandler(p, kEnragedRegeneration, p, uint8(k + 1));
+                        reads["regen"] = Holds(p, kEnragedRegeneration);
+                        // its global cooldown (1500 ms) would refuse the Mortal Strike 600 ms on: cancelled,
+                        // the heal stays
+                        ReadyAgain(*p, kEnragedRegeneration);
+                        m_rec.Note("Wrecking Crew rank 2's " + U(kRank2) + " put on him by call, he the caster: " + HolderOf(p, kRank2) + "; Berserker Rage by call: the state " +
+                                   (reads["state"] ? "set" : "clear") + "; Enraged Regeneration cast: " + HolderOf(p, kEnragedRegeneration));
+                    }
+                    else if (k == 2)
+                    {
+                        // the Enrage off him, so that the second strike's would be seen
+                        p->RemoveAurasDueToSpell(kRank2Enrage);
+                        reads["regen"] = Holds(p, kEnragedRegeneration);
+                        m_rec.Note("after the first strike's Enrage taken off by call; Enraged Regeneration " + HolderOf(p, kEnragedRegeneration));
+                    }
+                    return;
+                }
+                if (k == 1 || k == 3)
+                {
+                    reads["enrage"] = Holds(p, kRank2Enrage);
+                    reads["regen"] = Holds(p, kEnragedRegeneration);
+                    m_rec.Note("after step " + U(k) + ": the Enrage 57519 " + HolderOf(p, kRank2Enrage) + ", Enraged Regeneration " + HolderOf(p, kEnragedRegeneration));
+                }
+                if (k == 0 || k == 2)
+                {
+                    ArmCrit(*p);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!m_weapon)
+                {
+                    return "INVALID(his two-hander did not hold in his main hand; the gear notes name what he holds)";
+                }
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                bool const first = Kept(st, 1, "enrage") == 1;
+                bool const second = Kept(st, 3, "enrage") == 1;
+                bool const regenFirst = Kept(st, 1, "regen") == 1;
+                bool const regenSecond = Kept(st, 3, "regen") == 1;
+                std::string const value = std::string("first=") + (first ? "enrage" : "none") + ",second=" + (second ? "enrage" : "none") + ",regen=" +
+                                          (regenFirst ? "y" : "n") + "/" + (regenSecond ? "y" : "n");
+                std::vector<std::string> const firstHits = HitAmounts(1, kMortalStrike);
+                std::vector<std::string> const secondHits = HitAmounts(3, kMortalStrike);
+                bool const crits = !firstHits.empty() && firstHits[0].back() == 'c' && !secondHits.empty() && secondHits[0].back() == 'c';
+                bool const staged = Kept(st, 0, "rank2Held") == 1 && Kept(st, 0, "state") == 1 && Kept(st, 0, "regen") == 1 && crits &&
+                                    CastFailedResult(1, kMortalStrike) < 0 && CastFailedResult(3, kMortalStrike) < 0;
+                if (!staged)
+                {
+                    return "INVALID(Wrecking Crew was not on him, Berserker Rage did not set the state, Enraged Regeneration was refused, or a Mortal Strike was "
+                           "refused or did not crit: " + value + ")";
+                }
+                bool const ok = !first && second && regenFirst && !regenSecond;
+                std::string const detail =
+                    "a Mortal Strike critical hit starts Wrecking Crew's Enrage (57519) when no Enraged Regeneration heals him, and not while it heals (no new "
+                    "Enrage effect of his own may be gained); master gives the Enrage both times";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kMortalStrike = 12294;
+            static constexpr uint32 kBerserkerRage = 18499;
+            /// 15 rage, caster aura state 17 (Enrage), 10000 ms.
+            static constexpr uint32 kEnragedRegeneration = 55694;
+            /// Wrecking Crew rank 2: aura 42 -> 57519, chance 100.
+            static constexpr uint32 kRank2 = 56611;
+            static constexpr uint32 kRank2Enrage = 57519;           ///< +10% damage, 12000 ms
+            static constexpr uint32 kWarAcademyRank3 = 84572;       ///< War Academy (10134), rank 3: tier 0
+            static constexpr uint32 kRegenRage = 500;               ///< his rage for Enraged Regeneration's 150
+            /// From the first strike's step to the second's: the heal is over.
+            static constexpr uint32 kEndMs = 7500;
+            static constexpr size_t kSteps = 4;
+
+            /// A strike of `spell` that crits, its cooldown taken off first (the crit is armed in the read of the step
+            /// before it).
+            static Step Strike(uint32 spell)
+            {
+                Step strike = Cast(spell, true);
+                strike.clearCooldown = true;
+                return strike;
+            }
+
+            /// All the rage and a hit, no block and a critical strike armed for the next strike.
+            static void ArmCrit(Player& p)
+            {
+                SetRage(p, 1000);
+                DropForced();
+                Force(p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
+                Force(p, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);
+                Force(p, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Crit);
+            }
+
+            bool m_weapon = false;
+        };
     }
 
     void RegisterWarriorWreckingCrewScenarios(Runner& r)
     {
         r.Register(new WarriorWreckingCrew());
+        r.Register(new WarriorWreckingCrewRegeneration());
     }
 }

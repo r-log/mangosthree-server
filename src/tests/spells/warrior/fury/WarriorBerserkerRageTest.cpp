@@ -23,16 +23,21 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of warrior/fury/BerserkerRage.cpp: the one after-cast row it registers on Berserker Rage (18499), in the game's
-/// table too; that a warrior without Glyph of Berserker Rage (58096) gets nothing from it (the cast continues and puts
-/// no aura on him); and the ids it names. Scenario 1854 records the glyph's 5 rage with it and none without.
+/// Tests of warrior/fury/BerserkerRage.cpp: the two rows it registers on Berserker Rage (18499), the after-cast row and
+/// the cast check, in the game's table too; that a warrior without Glyph of Berserker Rage (58096) gets nothing from
+/// the after-cast row (the cast continues and puts no aura on him); that the cast check refuses the cast, with "can't
+/// do that right now", only while he holds Enraged Regeneration (55694); and the ids it names. Scenario 1854 records
+/// the glyph's 5 rage with it and none without; scenario 1923 records the refusal.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/BerserkerRage.h"
+#include "spells/classes/warrior/fury/EnragedRegeneration.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/auras/SpellAuras.h"
+#include "spells/data/SpellMgr.h"
 #include "Creature.h"
 
 #include <cstddef>
@@ -62,11 +67,23 @@ namespace
                 SetGuidValue(OBJECT_FIELD_GUID, ObjectGuid(HIGHGUID_UNIT, entry, counter));
                 SetUInt32Value(OBJECT_FIELD_ENTRY, entry);
             }
+
+            // Puts `holder` in the holder map under `spellId`; the holder is the test's own storage and leaves the map
+            // with the creature.
+            void HoldAura(uint32 spellId, SpellAuraHolder& holder)
+            {
+                m_auras.AddHolder(spellId, &holder);
+            }
     };
 
     struct SpellRowStorage
     {
         alignas(SpellEntry) unsigned char bytes[sizeof(SpellEntry)];
+    };
+
+    struct HolderStorage
+    {
+        alignas(SpellAuraHolder) unsigned char bytes[sizeof(SpellAuraHolder)];
     };
 
     // A Spell.dbc row with only its id, which the context names; it is not in the spell store.
@@ -80,24 +97,66 @@ namespace
         row->ID = spellId;
         return *row;
     }
+
+    // A holder's storage without its constructor, every byte 0 (its caster guid is the empty one).
+    SpellAuraHolder& EmptyHolder(HolderStorage& storage)
+    {
+        for (unsigned char& byte : storage.bytes)
+        {
+            byte = 0;
+        }
+        return *reinterpret_cast<SpellAuraHolder*>(storage.bytes);
+    }
 }
 
-TEST(WarriorBerserkerRage_TheFileHoldsOneAfterCastRowForBerserkerRageInTheGame)
+TEST(WarriorBerserkerRage_TheFileHoldsTheAfterCastRowAndTheCheckRowForBerserkerRageInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warrior::RegisterBerserkerRage(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Warrior::RegisterBerserkerRage(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(CheckCastHook::Key), std::size_t(1));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<AfterCastHook>(Warrior::BERSERKER_RAGE) != NULL);
+    CHECK(registry.Find<CheckCastHook>(Warrior::BERSERKER_RAGE) != NULL);
     CHECK(game.Find<AfterCastHook>(Warrior::BERSERKER_RAGE) == registry.Find<AfterCastHook>(Warrior::BERSERKER_RAGE));
+    CHECK(game.Find<CheckCastHook>(Warrior::BERSERKER_RAGE) == registry.Find<CheckCastHook>(Warrior::BERSERKER_RAGE));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterCastHook::Key), Warrior::BERSERKER_RAGE)));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckCastHook::Key), Warrior::BERSERKER_RAGE)));
 
     // The glyph and its energize hold no row of the file.
     for (uint32 spellId : { Warrior::GLYPH_OF_BERSERKER_RAGE, Warrior::BERSERKER_RAGE_ENERGIZE })
     {
         CHECK(registry.Find<AfterCastHook>(spellId) == NULL);
+        CHECK(registry.Find<CheckCastHook>(spellId) == NULL);
+    }
+}
+
+TEST(WarriorBerserkerRage_TheCheckRefusesTheCastOnlyWhileEnragedRegenerationHealsTheCaster)
+{
+    SpellHandlerRegistry registry;
+    Warrior::RegisterBerserkerRage(registry);
+    BareCreature warrior;
+    warrior.Be(50249, 44);
+    SpellRowStorage row;
+    HolderStorage regeneration;
+
+    // no Enraged Regeneration: the cast goes on to the engine's own checks
+    CheckCastContext unblocked(warrior, NULL, SpellRow(row, Warrior::BERSERKER_RAGE), true);
+    SpellHandlerOutcome<SpellCastResult> const allowed = registry.Dispatch<CheckCastHook>(Warrior::BERSERKER_RAGE, unblocked);
+    CHECK(allowed.IsContinue());
+    CHECK(!allowed.IsReturn());
+
+    // Enraged Regeneration held: refused, can't do that right now, for a strict and a non-strict check alike
+    warrior.HoldAura(Warrior::ENRAGED_REGENERATION, EmptyHolder(regeneration));
+    CHECK(Warrior::NewEnrageBlocked(warrior));
+    for (bool const strict : { true, false })
+    {
+        CheckCastContext blocked(warrior, NULL, SpellRow(row, Warrior::BERSERKER_RAGE), strict);
+        SpellHandlerOutcome<SpellCastResult> const refused = registry.Dispatch<CheckCastHook>(Warrior::BERSERKER_RAGE, blocked);
+        CHECK(refused.IsReturn());
+        CHECK_EQ(int(refused.GetValue()), int(SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW));
     }
 }
 
@@ -121,4 +180,5 @@ TEST(WarriorBerserkerRage_TheIdsAreTheClientsSpells)
     CHECK_EQ(Warrior::BERSERKER_RAGE, uint32(18499));
     CHECK_EQ(Warrior::GLYPH_OF_BERSERKER_RAGE, uint32(58096));
     CHECK_EQ(Warrior::BERSERKER_RAGE_ENERGIZE, uint32(23690));
+    CHECK_EQ(Warrior::ENRAGED_REGENERATION, uint32(55694));
 }
