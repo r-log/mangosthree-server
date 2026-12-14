@@ -104,7 +104,7 @@ namespace Harness
             WarriorBoomingVoice() : WarriorFuryScenario("warrior-booming-voice", 1917, "boomingVoice") {}
 
         protected:
-            std::vector<uint32> KitSpells() const override { return { kBattleShout, kCommandingShout, kCharge }; }
+            std::vector<uint32> KitSpells() const override { return { kBattleShout, kCommandingShout, kChargeSpell }; }
             float TargetDistance() const override { return kCamelYards; }
             uint32 TargetLevel() const override { return kCamelLevel; }
 
