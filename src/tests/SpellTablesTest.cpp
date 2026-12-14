@@ -2815,6 +2815,58 @@ TEST(SpellTables_TheShamansGhostWolfAurasAndBloodlustWithBloodthirstStandTogethe
     }
 }
 
+TEST(SpellTables_TheWarriorsHamstringRendAndStanceAurasStandTogetherWithTheirPartnersInEitherOrder)
+{
+    // Hamstring (and the second Improved Hamstring spell of its mask bit) with Improved Hamstring's root; Rend (and the
+    // Gushing Wounds) with Deep Wounds (and Deep Wound); Defensive Stance with each of the ten Armor auras
+    const uint32 pairs[][2] =
+    {
+        { 1715, 23694 }, { 24428, 23694 },
+        { 772, 12721 }, { 94009, 12721 }, { 84939, 43104 }, { 84124, 12721 }, { 84154, 43104 },
+        { 71, 8091 }, { 71, 8094 }, { 71, 8095 }, { 71, 9234 }, { 71, 12175 }, { 71, 33079 }, { 71, 43196 },
+        { 71, 58452 }, { 71, 58453 }, { 71, 89344 },
+    };
+    for (auto const& pair : pairs)
+    {
+        CHECK(Spells::WarriorSpellsStack(pair[0], pair[1]));
+        CHECK(Spells::WarriorSpellsStack(pair[1], pair[0]));
+    }
+
+    // A pair the table does not name falls to the old rules: a spell beside itself, Hamstring with Rend, the root with
+    // Deep Wounds, an Armor aura with Hamstring, two scrolls, Battle Shout with Rampage, the stance with a stance,
+    // Bloodthirst with Bloodlust (the shaman's), and 0
+    const uint32 apart[][2] =
+    {
+        { 1715, 1715 }, { 1715, 772 }, { 23694, 12721 }, { 8091, 1715 }, { 8091, 8094 }, { 6673, 29801 },
+        { 71, 2457 }, { 71, 71 }, { 23885, 2825 }, { 0, 1715 }, { 23694, 23694 }, { 772, 94009 }, { 12721, 43104 },
+    };
+    for (auto const& pair : apart)
+    {
+        CHECK(!Spells::WarriorSpellsStack(pair[0], pair[1]));
+        CHECK(!Spells::WarriorSpellsStack(pair[1], pair[0]));
+    }
+
+    // Each kind's partners, counted over every id: the root stands with the two Hamstring spells, a Hamstring with the
+    // root alone, Rend with the two Deep Wounds, Deep Wounds with the five Rend spells, the stance with ten scrolls,
+    // a scroll with the stance alone
+    const uint32 probes[][2] =
+    {
+        { 23694, 2 }, { 1715, 1 }, { 24428, 1 }, { 772, 2 }, { 12721, 5 }, { 43104, 5 }, { 71, 10 }, { 89344, 1 },
+    };
+    for (auto const& probe : probes)
+    {
+        uint32 rows = 0;
+        for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+        {
+            if (Spells::WarriorSpellsStack(spellId, probe[0]))
+            {
+                ++rows;
+            }
+        }
+        CHECK_EQ(rows, probe[1]);
+    }
+}
+
 TEST(SpellTables_TheShamansStackingPairsReachTheStackingRuleAndTheShieldsStayOnePerTarget)
 {
     // Rows of the client's ids, icons and class options, with no effects, so that the generic rule of one icon answers
