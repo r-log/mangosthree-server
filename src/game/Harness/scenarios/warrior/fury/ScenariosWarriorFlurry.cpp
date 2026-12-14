@@ -207,6 +207,10 @@ namespace Harness
             static constexpr uint32 kBuffOne = 12966;
             static constexpr uint32 kBuffTwo = 12967;
             static constexpr uint32 kBuffThree = 12968;     ///< 3 charges, 15000 ms
+            /// Bloodsurge, on the path: its chance is answered "no" for each special cast (its cast end and its hit ask
+            /// it; the other answers are spares, dropped after the cast).
+            static constexpr uint32 kBloodsurge = 46915;
+            static constexpr uint32 kBloodsurgeAnswers = 4;
             static constexpr uint32 kShortMs = 500;
             static constexpr uint32 kStepMs = 2500;
 
@@ -247,9 +251,14 @@ namespace Harness
                 Force(p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
                 Force(p, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);
                 Force(p, Combat::ForcedRoll::SpecialCrit, crit ? Combat::ForcedOutcome::Crit : Combat::ForcedOutcome::Hit);
+                for (uint32 i = 0; i < kBloodsurgeAnswers; ++i)
+                {
+                    ForceProc(p, kBloodsurge, false);
+                }
                 CastAsHandler(&p, spell, &camel, uint8(k + 1));
                 p.AttackStop();
                 DropForced();
+                DropForcedProcs();
                 int64 const charges = ChargesOf(&p, buff);
                 m_rec.Note("his " + U(spell) + " at the Camel, " + (crit ? "a crit" : "a plain hit") + " armed: the buff " + U(buff) + " holds " +
                            std::to_string(charges) + " charges");

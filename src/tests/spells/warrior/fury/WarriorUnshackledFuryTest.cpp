@@ -61,16 +61,16 @@ TEST(WarriorUnshackledFury_TheMasteryAmountIsFivePointSixAPoint)
 
 TEST(WarriorUnshackledFury_TheAuraShowsTheIntegerOfTheAmount)
 {
-    // the aura's own amount is the integer of the spell modifier's value (Aura::SetModifierValue), while the modifier keeps
-    // the fraction: the removed multiplier by his rage read 11 of the 11.2 and 67 of the 67.2
+    // the aura's own amount is the integer of the spell modifier's value (Aura::SetModifierValue), while the modifier
+    // keeps the fraction: the removed multiplier by his rage read 11 of the 11.2 and 67 of the 67.2
     CHECK(int32(Combat::MasteryAmount(UNSHACKLED_FURY_COEFFICIENT, 2.0f)) == 11);
     CHECK(int32(Combat::MasteryAmount(UNSHACKLED_FURY_COEFFICIENT, 12.0f)) == 67);
 }
 
 TEST(WarriorUnshackledFury_TenPointsOfMasteryAreAbout1793Rating)
 {
-    // the rating scenario 1915 puts on him: 1793 rating is 10.0011 points at 179.28 a point, so his mastery is 12.00 to the
-    // hundredth and the modifier 67.2 to a part in a thousand
+    // the rating scenario 1915 puts on him: 1793 rating is 10.0011 points at 179.28 a point, so his mastery is 12.00 to
+    // the hundredth and the modifier 67.2 to a part in a thousand
     float const points = 2.0f + 1793.0f / MASTERY_RATING_PER_POINT;
     CHECK(Near(points, 12.0f, 0.005f));
     CHECK(Near(Combat::MasteryAmount(UNSHACKLED_FURY_COEFFICIENT, points), 67.2f, 0.07f));
@@ -78,7 +78,8 @@ TEST(WarriorUnshackledFury_TenPointsOfMasteryAreAbout1793Rating)
 
 TEST(WarriorUnshackledFury_ASwingOfEachHandPaysItsRage)
 {
-    // 6.5 rage a second of the main hand's base attack time, in tenths: the one-hander of 2600 ms pays 169, the off hand half
+    // 6.5 rage a second of the main hand's base attack time, in tenths: the one-hander of 2600 ms pays 169, the off
+    // hand half
     CHECK(Combat::WhiteSwingRage(2600, false, 0, 1.0f) == 169);
     CHECK(Combat::WhiteSwingRage(2600, true, 0, 1.0f) == 84);
 }

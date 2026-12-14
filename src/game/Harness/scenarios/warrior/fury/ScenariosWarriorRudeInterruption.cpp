@@ -68,7 +68,7 @@ namespace Harness
          *  1. the staging: the talent's holder, Pummel known, and what the buff will raise, read before it stands: his
          *     main-hand damage fields and the done step of a fixed 10000 for Bloodthirst (Unit::MeleeDamageBonusDone);
          *  2. the Camel starts Spark (32110: 2000 ms, Nature, interruptible) at him and leaves it running
-         *  (EnemyStartsCast);
+         *     (EnemyStartsCast);
          *  3. 0.8 s later a forced-hit Pummel (a plain hit armed for its roll, its cooldown, its category 88 and the
          *     global cooldown off, his rage at the most, him held in combat): the Camel's cast stops, and the buff the
          *     talent answered, 86663, is on him with its duration; with it, his damage fields and the done step again;
@@ -238,7 +238,8 @@ namespace Harness
             static constexpr int64 kRankTwoMs = 30000;
             static constexpr uint32 kShortMs = 500;
             static constexpr uint32 kLeadMs = 800;          ///< from the Camel's cast to Pummel, inside Spark's 2000 ms
-            static constexpr uint32 kLongMs = 3000;         ///< from a Pummel to the next act: the Camel's Nature lock (4 s) is over by the step after
+            /// From a Pummel to the next act: the Camel's Nature lock (4 s) is over by the step after.
+            static constexpr uint32 kLongMs = 3000;
 
             /// A damage field of his in hundredths.
             static int64 FieldHundredths(Player& p, uint16 field)
@@ -285,6 +286,7 @@ namespace Harness
             /// and Bloodthirst's done step on kDoneDamage.
             void ReadBuff(Player& p, Creature* camel, std::map<std::string, int64>& reads)
             {
+                SetRage(p, 0);
                 reads["minWith"] = FieldHundredths(p, UNIT_FIELD_MINDAMAGE);
                 reads["maxWith"] = FieldHundredths(p, UNIT_FIELD_MAXDAMAGE);
                 reads["doneWith"] = DoneStepOf(p, camel, kBloodthirst);

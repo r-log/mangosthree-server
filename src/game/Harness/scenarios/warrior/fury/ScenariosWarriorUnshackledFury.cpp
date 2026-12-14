@@ -193,11 +193,15 @@ namespace Harness
 
             static constexpr uint32 kMasteryPassive = 86479;        ///< the warrior's Mastery: aura 318 bp 8
             static constexpr uint32 kBerserkerRage = 18499;
-            static constexpr uint32 kGlyphOfBerserkerRage = 58096;  ///< its proc trigger casts 23690, an energize of 50
+            /// With it, Berserker Rage's after-cast script casts 23690, an energize of 50.
+            static constexpr uint32 kGlyphOfBerserkerRage = 58096;
             static constexpr uint32 kEnrageBuff = 14202;            ///< the Enrage talent's third rank: aura 79, 10
-            static constexpr uint32 kDeathWish = 12292;             ///< effect 0 aura 79 holds 20, effect 2 aura 87 holds 5
-            static constexpr uint32 kEnragedRegeneration = 55694;   ///< effect 0 aura 20 holds 3, 15 rage, needs the Enrage state
-            static constexpr uint32 kRagingBlowHit = 96103;         ///< effect 1 WEAPON_PERCENT_DAMAGE: 72, 0.683 a level
+            /// Effect 0 aura 79 holds 20, effect 2 aura 87 holds 5.
+            static constexpr uint32 kDeathWish = 12292;
+            /// Effect 0 aura 20 holds 3; it costs 15 rage and needs the Enrage state.
+            static constexpr uint32 kEnragedRegeneration = 55694;
+            /// Effect 1 WEAPON_PERCENT_DAMAGE: 72, 0.683 a level.
+            static constexpr uint32 kRagingBlowHit = 96103;
             static constexpr uint32 kRegenRage = 500;               ///< his rage for Enraged Regeneration's 150
             static constexpr double kRatedPoints = 10.0;            ///< the mastery points the rating is worth
             static constexpr int64 kFirstMastery = 200;             ///< 8 - 6, in hundredths
@@ -207,7 +211,7 @@ namespace Harness
             static constexpr uint32 kShortMs = 500;
             static constexpr uint32 kStepMs = 2500;
 
-            int32 m_rating = 0;                                     ///< the mastery rating put on him in the second step
+            int32 m_rating = 0;                                     ///< the mastery rating put on him in step 2
 
             /// The mastery rating that adds `points` to his mastery at his level: the client's table through his rating
             /// multiplier (mastery points a rating point).
