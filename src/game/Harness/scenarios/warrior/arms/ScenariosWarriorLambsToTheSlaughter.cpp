@@ -89,10 +89,11 @@ namespace Harness
          * (84588: a proc on a hit of Mortal Strike, chance 100, effect 0 a trigger of the Slaughter 84586, +10% on a
          * mask, 15000 ms, three stacks) put on him by call with him its caster (a deep talent is never taught), and two
          * Camels. The steps:
-         *  1. Rend (772) on the first Camel (its bleed 94009 lasts 15000 ms, a tick every 3 s from the application); 5
-         *     s on, a Mortal Strike (12294) with a plain hit forced: Rend's time left is read before and after it;
-         *  2. two more Mortal Strikes at the first Camel: the Slaughter's stacks read after the first
-         *     (1) and the third (3);
+         *  1. Rend (772) on the first Camel (its bleed 94009 lasts 15000 ms, a tick every 3 s from the application);
+         *     5 s on, a Mortal Strike (12294) with a plain hit forced: Rend's time left is read before it and in the
+         *     cast's own act (the strike is instant, so its hit and the Lambs proc have run by then);
+         *  2. two more Mortal Strikes at the first Camel: the Slaughter's stacks read after the first (1) and after the
+         *     third (3);
          *  3. the Slaughter taken off him and a Heroic Strike (78): it starts none (the data's proc is Mortal Strike's
          *     alone, DB-WR2 gives the row its mask);
          *  4. Rend taken off the first Camel and a Mortal Strike at the second, which holds none: no Rend appears on
@@ -100,10 +101,11 @@ namespace Harness
          *     tick falls between its arming and its roll.
          *
          * `lambs`: `rend=<left before>><left after>(<refreshed y/n>),stacks=<after 1>/<after 3>,heroic=<none/stack>,
-         * second=<rend on it y/n>/<stacks>`. OK at `refreshed=y` (the time left back above 11000 ms: the whole 15000 ms
-         * and the due tick, less the 1.8 s of the read), `stacks=1/3`, `heroic=none` and `second=n/1`. Master: Rend's
-         * time left keeps running (BUG: about 7700 ms after the hit); the other three read as on the head (the rows are
-         * DB-WR2's, applied to both trees).
+         * second=<rend on it y/n>/<stacks>`. OK at `refreshed=y` (the time left in the act in (15000, 18000]: the
+         * whole 15000 ms and the due tick, up to 3000 ms; the retail sniff's 15129 to 17930), `stacks=1/3`,
+         * `heroic=none` and `second=n/1`. By the 3 s grid from the cast the head reads 15500 (the 500 ms to the tick
+         * at 6.0 s) and master 9500. Master: Rend's time left keeps running (BUG: `kept`); the other three read as on
+         * the head (the rows are DB-WR2's, applied to both trees).
          */
         class WarriorLambsToTheSlaughter : public WarriorStrikeScenario
         {
@@ -167,6 +169,12 @@ namespace Harness
                         reads["rendBefore"] = RendLeft(*p, *camel);
                         Arm(*p);
                     }
+                    else if (k == 3)
+                    {
+                        // the Mortal Strike is instant: its hit and the Lambs proc ran inside the cast call
+                        reads["rendAct"] = RendLeft(*p, *camel);
+                        m_rec.Note("in the act of Mortal Strike 1: Rend " + std::to_string(reads["rendAct"]) + " ms left");
+                    }
                     return;
                 }
                 if (k == 0)
@@ -182,8 +190,7 @@ namespace Harness
                                std::to_string(reads["stacks"]) + " stack(s)");
                     if (k == 5)
                     {
-                        // the Slaughter off him, so that a stack the next strike starts is seen; Rend
-                        // off the first Camel
+                        // the Slaughter off him, so that a stack the next strike starts is seen
                         p->RemoveAurasDueToSpell(kSlaughter);
                     }
                     Arm(*p);
@@ -218,8 +225,8 @@ namespace Harness
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
                 }
                 int64 const before = Kept(st, 2, "rendBefore");
-                int64 const after = Kept(st, 3, "rend");
-                bool const refreshed = after > kRefreshedAbove;
+                int64 const after = Kept(st, 3, "rendAct");
+                bool const refreshed = after > kRendMs && after <= kRendMs + kTickMs;
                 int64 const first = Kept(st, 3, "stacks");
                 int64 const third = Kept(st, 5, "stacks");
                 int64 const heroic = Kept(st, 6, "stacks");
@@ -239,13 +246,14 @@ namespace Harness
 
         private:
             static constexpr uint32 kRend = 772;
-            static constexpr uint32 kRendBleed = 94009;                 ///< aura 3, period 3000, 15000 ms
+            static constexpr uint32 kRendBleed = 94009;         ///< aura 3, period 3000, 15000 ms
             static constexpr uint32 kMortalStrike = 12294;
             static constexpr uint32 kHeroicStrike = 78;
-            static constexpr uint32 kLambs = 84588;                     ///< Lambs to the Slaughter rank 3: aura 42 -> 84586, chance 100
-            static constexpr uint32 kSlaughter = 84586;                 ///< +10% on a mask, 15000 ms, three stacks
-            static constexpr uint32 kWarAcademyRank3 = 84572;           ///< War Academy (10134), rank 3: tier 0
-            static constexpr int64 kRefreshedAbove = 11000;             ///< a Rend not refreshed has under 9000 ms left at the read
+            static constexpr uint32 kLambs = 84588;             ///< Lambs to the Slaughter rank 3: aura 42 -> 84586
+            static constexpr uint32 kSlaughter = 84586;         ///< +10% on a mask, 15000 ms, three stacks
+            static constexpr uint32 kWarAcademyRank3 = 84572;   ///< War Academy (10134), rank 3: tier 0
+            static constexpr int64 kRendMs = 15000;             ///< Rend's whole duration
+            static constexpr int64 kTickMs = 3000;              ///< the longest time to the due tick a refresh adds
             static constexpr size_t kSteps = 8;
 
             /// A Mortal Strike at Camel `camel` (its index in St::targets), its cooldown taken off first.

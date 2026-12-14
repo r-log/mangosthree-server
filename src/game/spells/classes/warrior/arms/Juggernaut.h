@@ -36,11 +36,16 @@
  * Slam by 25% for 10 sec, and Charge and Intercept share a cooldown". The talent (64976) holds the cooldown cut of
  * Charge; Charge casts two spells at himself with it: 96216, whose category (1158) is Intercept's with 15 s, and the
  * charged modifier 65156 (+25 critical strike chance on Mortal Strike and Slam, one charge, 10 s). Juggernaut.cpp
- * registers one check-proc row on 65156: the cast of Slam (1464) must not spend the charge, whose cast end runs before
- * the dummy effect casts Slam's hit (50782); the hit's own cast end spends it and the hit keeps it (the spell mods a
- * cast end takes stay with the spell for its hits). Mortal Strike spends it as the data says. The retail 4.3.4 sniff
- * (build 15595, 2012-05-28) shows every one of 83 Charges casting 96216 and putting 65156 on, and 55 of 55 early
- * removals of 65156 with a Mortal Strike.
+ * registers one check-proc row on 65156, which lets only Mortal Strike (12294) and Slam's hit (50782) spend the charge
+ * and refuses every other event. The cast of Slam (1464) is refused because its cast end runs before the dummy effect
+ * casts Slam's hit; the hit's own cast end spends the charge and the hit keeps it (the spell mods a cast end takes stay
+ * with the spell for its hits). Any other cast is refused because 65156 has no proc row of its own, and the engine
+ * lets a cast with no class options through its mask test: Blood Frenzy's 30070 and 46857, which Rend casts, would
+ * spend the charge between Charge and Mortal Strike. The retail 4.3.4 sniff (build 15595, 2012-05-28) shows every one
+ * of 83 Charges casting 96216 and putting 65156 on, and 55 of 55 early removals of 65156 with a Mortal Strike.
+ *
+ * The other half of the shared cooldown is Intercept's (fury/Intercept.cpp): with the talent, Intercept casts 96215,
+ * whose category (1219) is Charge's, at the caster.
  */
 
 namespace Warrior
@@ -55,9 +60,12 @@ namespace Warrior
     /// The charged modifier: +25 critical strike chance on the next Mortal Strike or Slam, cast by Charge at himself.
     uint32 const JUGGERNAUT_CHARGE = 65156;
 
-    /// Whether an event of `spellId` must not spend the charge: Slam's cast (1464, whose cast end
-    /// comes before its hit).
-    bool JuggernautKeepsChargeFrom(uint32 spellId);
+    /// Mortal Strike, one of the two spells that spend the charge.
+    uint32 const MORTAL_STRIKE = 12294;
+
+    /// Whether an event of `spellId` may spend the charge: Mortal Strike (12294) and Slam's hit (50782). Slam's cast
+    /// (1464, whose cast end comes before its hit) and every other spell may not.
+    bool JuggernautSpendsChargeFrom(uint32 spellId);
 }
 
 #endif

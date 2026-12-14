@@ -88,16 +88,19 @@ namespace Harness
          *  1. a Mortal Strike (12294) before Deadly Calm: it spends rage (the control);
          *  2. Deadly Calm: its aura (10000 ms) is on him and its cooldown is stored (120 s);
          *  3. inside the ten seconds a Mortal Strike, a Heroic Strike (78), an Overpower (7384, castable through the
-         *     window 60503 put on him by call) and a Rend (772): none spends rage;
+         *     window 60503 put on him by call) and a Rend (772, its bleed 94009 read on the Camel in the cast's act):
+         *     none spends rage;
          *  4. a white swing inside it, his rage set to 0 first: it gives rage;
          *  5. Inner Rage (1134) put on him by call, Deadly Calm's aura and cooldown taken off: Deadly Calm is refused
-         *     (the spell's own exclusion: "cannot be used during Inner Rage").
+         *     with the caster-aurastate error (the spell's own exclusion, its ExcludeCasterAuraSpell 1134: "cannot be
+         *     used during Inner Rage").
          *
-         * `deadlyCalm`: `control=<rage
-         * spent>,aura=<y/n>,cooldown=<y/n>,spent=<MS>/<HS>/<OP>/<Rend>,swing=<rage after>,
-         * innerRage=<refusal>`. OK at a control above 0, `aura=y`, `cooldown=y` (120 s stored: at
-         * least 119), no rage spent by the four casts (a rage regeneration may only raise it), a
-         * swing that left rage, and a refusal; on both trees.
+         * `deadlyCalm`:
+         * `control=<rage spent>,aura=<y/n>,cooldown=<y/n>,spent=<MS>/<HS>/<OP>/<Rend>,rend=<y/n>,
+         * swing=<rage after>,innerRage=<refusal>`. OK at a control above 0, `aura=y`, `cooldown=y` (120 s stored: at
+         * least 119), no rage spent by the four casts (a rage regeneration may only raise it), `rend=y` (the Rend
+         * landed, so its `spent` is a Rend that was cast), a swing that left rage, and `innerRage=caster-aurastate`.
+         * Both trees read the same line.
          */
         class WarriorDeadlyCalm : public WarriorStrikeScenario
         {
@@ -160,6 +163,10 @@ namespace Harness
                     if (k >= 1 && k <= 6)
                     {
                         reads["spent"] = int64(kRage) - int64(p->GetPower(POWER_RAGE));
+                        if (k == 6)
+                        {
+                            reads["rendLanded"] = BleedView(*camel, p->GetObjectGuid(), kRendBleed).found ? 1 : 0;
+                        }
                         m_rec.Note("after the cast: his rage " + U(p->GetPower(POWER_RAGE)) + " of " + U(kRage) + ", spent " + std::to_string(reads["spent"]));
                     }
                     if (k == 2)
@@ -222,14 +229,16 @@ namespace Harness
                 int64 const heroic = Kept(st, 4, "spent");
                 int64 const overpower = Kept(st, 5, "spent");
                 int64 const rend = Kept(st, 6, "spent");
+                bool const rendLanded = Kept(st, 6, "rendLanded") == 1;
                 int64 const swing = Kept(st, 7, "swing");
                 int32 const refusal = CastFailedResult(8, kDeadlyCalm);
                 std::string const value = "control=" + std::to_string(control) + ",aura=" + (aura ? "y" : "n") + ",cooldown=" +
                                           (cooldown >= 119 ? "y" : "n") + ",spent=" + std::to_string(strike) + "/" + std::to_string(heroic) +
-                                          "/" + std::to_string(overpower) + "/" + std::to_string(rend) + ",swing=" + std::to_string(swing) +
+                                          "/" + std::to_string(overpower) + "/" + std::to_string(rend) + ",rend=" + (rendLanded ? "y" : "n") +
+                                          ",swing=" + std::to_string(swing) +
                                           ",innerRage=" + RefusalName(refusal);
                 bool const ok = control > 0 && aura && cooldown >= 119 && strike <= 0 && heroic <= 0 && overpower <= 0 && rend <= 0 &&
-                                swing > 0 && Kept(st, 7, "calmHeld") == 1 && refusal >= 0;
+                                rendLanded && swing > 0 && Kept(st, 7, "calmHeld") == 1 && refusal == SPELL_FAILED_CASTER_AURASTATE;
                 std::string const detail =
                     "Deadly Calm (85730) makes every rage cost nothing for 10 s: Mortal Strike, Heroic Strike, Overpower and Rend spend "
                     "none while a Mortal Strike before it spent its cost, a white swing still gives rage (the retail 4.3.4 sniff, "
@@ -240,14 +249,15 @@ namespace Harness
 
         private:
             static constexpr uint32 kMortalStrike = 12294;
-            static constexpr uint32 kDeadlyCalm = 85730;                ///< cost -100%, 10000 ms, cooldown 120 s, excluded by Inner Rage
+            static constexpr uint32 kDeadlyCalm = 85730;        ///< cost -100%, 10000 ms, 120 s, not with Inner Rage
             static constexpr uint32 kInnerRage = 1134;
             static constexpr uint32 kHeroicStrike = 78;
             static constexpr uint32 kOverpower = 7384;
-            static constexpr uint32 kWindow = 60503;                    ///< aura 262: Overpower castable with no dodge
+            static constexpr uint32 kWindow = 60503;            ///< aura 262: Overpower castable with no dodge
             static constexpr uint32 kRend = 772;
-            static constexpr uint32 kWarAcademyRank3 = 84572;           ///< War Academy (10134), rank 3: tier 0
-            static constexpr uint32 kRage = 1000;                       ///< 100 rage in the code's tenths
+            static constexpr uint32 kRendBleed = 94009;
+            static constexpr uint32 kWarAcademyRank3 = 84572;   ///< War Academy (10134), rank 3: tier 0
+            static constexpr uint32 kRage = 1000;               ///< 100 rage in the code's tenths
             static constexpr size_t kSteps = 9;
 
             /// A cast of `spell`, its cooldown taken off first.

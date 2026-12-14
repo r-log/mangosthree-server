@@ -32,13 +32,11 @@
  * @file Rend.h
  * @brief Rend's bleed: the leaf of Rend.cpp.
  *
- * The 4.3.4 client's text of Rend's bleed (94009) reads "an additional
- * ${0.25*6*(($MWB+$mwb)/2+$AP/14*$MWS)} (based on weapon damage) over $d": a quarter of the weapon
- * term on each of its six ticks, the first at the application. Spell.dbc holds the 0.25 and the 14
- * only in that text, so both are typed here. Rend.cpp registers two rows, the aura-amount row of 94009
- * at its first effect; the caster's done bonuses and the crit follow as for any periodic damage. It
- * also holds the bleed's removal row, which ends Blood Frenzy's debuff with the warrior's last bleed
- * (BloodFrenzy.h).
+ * The 4.3.4 client's text of Rend's bleed (94009) reads "an additional ${0.25*6*(($MWB+$mwb)/2+$AP/14*$MWS)} (based on
+ * weapon damage) over $d": a quarter of the weapon term on each of its six ticks, the first at the application.
+ * Spell.dbc holds the 0.25 and the 14 only in that text, so both are typed here. Rend.cpp registers two rows: the
+ * aura-amount row of 94009 at its first effect (the caster's done bonuses and the crit follow as for any periodic
+ * damage) and the bleed's removal row, which ends Blood Frenzy's debuff with the warrior's last bleed (BloodFrenzy.h).
  */
 
 namespace Warrior

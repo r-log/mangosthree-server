@@ -24,9 +24,10 @@
  */
 
 /// Tests of warrior/arms/Juggernaut.cpp: the one check-proc row on the charged modifier 65156 (in the game's table and
-/// the golden too); that it refuses an event of Slam's cast (1464) and leaves every other event, Mortal Strike's,
-/// Slam's hit's and a swing's, to the engine; and the three spell ids Charge's row names. Scenario 1897 records the
-/// charge kept through Slam's cast end, spent by its hit, and spent by Mortal Strike.
+/// the golden too); that it leaves Mortal Strike's event and Slam's hit's to the engine and refuses every other event
+/// (Slam's cast 1464, a swing with no spell, Blood Frenzy's casts, a root, a racial); and the three spell ids Charge's
+/// row names. Scenario 1897 records the charge kept through Slam's cast end, spent by its hit, spent by Mortal Strike,
+/// and kept through a Rend with Blood Frenzy.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -43,8 +44,7 @@
 
 namespace
 {
-    // A creature with its update fields allocated and no world, map, template or AI. The holders HoldAura put in the
-    // holder map are the test's own storage and leave the map first.
+    // A creature with its update fields allocated and no world, map, template or AI.
     class BareCreature : public Creature
     {
         public:
@@ -55,15 +55,8 @@ namespace
 
             ~BareCreature()
             {
-                m_auras.Holders().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
-            }
-
-            // Puts `holder` in the holder map under `spellId`.
-            void HoldAura(uint32 spellId, SpellAuraHolder& holder)
-            {
-                m_auras.AddHolder(spellId, &holder);
             }
     };
 
@@ -120,16 +113,19 @@ TEST(WarriorJuggernaut_TheFileHoldsOneCheckProcRowForTheChargedModifierInTheGame
     CHECK(registry.Find<CheckProcHook>(96216) == NULL);
 }
 
-TEST(WarriorJuggernaut_OnlySlamsCastIsKeptFromTheCharge)
+TEST(WarriorJuggernaut_OnlyMortalStrikeAndSlamsHitMaySpendTheCharge)
 {
-    CHECK(Warrior::JuggernautKeepsChargeFrom(1464));
-    for (uint32 spellId : { 0u, 50782u, 12294u, 100u, 20252u, 78u, 86346u })
+    CHECK(Warrior::JuggernautSpendsChargeFrom(12294));
+    CHECK(Warrior::JuggernautSpendsChargeFrom(50782));
+    CHECK_EQ(Warrior::MORTAL_STRIKE, uint32(12294));
+    // Slam's cast, no spell, Charge, Intercept, Rend, Blood Frenzy's two spells, a root, a racial and Heroic Strike
+    for (uint32 spellId : { 1464u, 0u, 100u, 20252u, 94009u, 30070u, 46857u, 23694u, 69041u, 20549u, 78u })
     {
-        CHECK(!Warrior::JuggernautKeepsChargeFrom(spellId));
+        CHECK(!Warrior::JuggernautSpendsChargeFrom(spellId));
     }
 }
 
-TEST(WarriorJuggernaut_TheCheckProcRowRefusesSlamsCastAndLeavesTheRestToTheEngine)
+TEST(WarriorJuggernaut_TheCheckProcRowLeavesMortalStrikeAndSlamsHitToTheEngineAndRefusesTheRest)
 {
     SpellHandlerRegistry registry;
     Warrior::RegisterJuggernaut(registry);
@@ -139,24 +135,26 @@ TEST(WarriorJuggernaut_TheCheckProcRowRefusesSlamsCastAndLeavesTheRestToTheEngin
     SpellRowStorage auraRow;
     SpellRowStorage eventRow;
 
-    // Slam's cast: Return(false), its cast end does not spend the charge
+    // Mortal Strike and Slam's hit: Continue, the engine's own mask test decides
+    for (uint32 spellId : { 12294u, 50782u })
     {
-        SpellEntry const& slam = SpellRow(eventRow, 1464);
-        CheckProcContext ctx(owner, NULL, SpellRow(auraRow, 65156), AuraHandle(holder), &slam,
+        SpellEntry const& event = SpellRow(eventRow, spellId);
+        CheckProcContext ctx(owner, NULL, SpellRow(auraRow, 65156), AuraHandle(holder), &event,
                              PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT, PROC_EX_CAST_END, 0);
         SpellHandlerOutcome<bool> const outcome = registry.Dispatch<CheckProcHook>(65156, ctx);
-        CHECK(outcome.IsReturn());
-        CHECK(!outcome.GetValue());
+        CHECK(outcome.IsContinue());
+        CHECK(!outcome.IsReturn());
     }
 
-    // Slam's hit, Mortal Strike and a swing with no spell: Continue, the engine's own mask test decides
-    for (uint32 spellId : { 50782u, 12294u, 0u })
+    // Slam's cast, Blood Frenzy's two spells, a root, a racial, Charge, Intercept and a swing with no spell:
+    // Return(false), the charge is not spent
+    for (uint32 spellId : { 1464u, 30070u, 46857u, 23694u, 69041u, 20549u, 100u, 20252u, 78u, 0u })
     {
         SpellEntry const& event = SpellRow(eventRow, spellId);
         CheckProcContext ctx(owner, NULL, SpellRow(auraRow, 65156), AuraHandle(holder), spellId ? &event : NULL,
                              PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT, PROC_EX_CAST_END, 0);
         SpellHandlerOutcome<bool> const outcome = registry.Dispatch<CheckProcHook>(65156, ctx);
-        CHECK(outcome.IsContinue());
-        CHECK(!outcome.IsReturn());
+        CHECK(outcome.IsReturn());
+        CHECK(!outcome.GetValue());
     }
 }

@@ -95,16 +95,16 @@ namespace Harness
          *  2. a Mortal Strike (12294) that crits: Deep Wounds' bleed 12721 is on the Camel; then, in the read, Rend's
          *     bleed taken off by call: 30070 stays (Deep Wounds is left); then Deep Wounds' bleed taken off: 30070 goes
          *     and 46857 stays;
-         *  3. a white swing with Blood Frenzy's rage chance answered as failed, and another answered
-         *     as landed: the rage after the second holds the proc's 20 (200 in the code's tenths) on
-         *     top of the swing's own. The two removals are of the warrior's holders by his guid
+         *  3. a white swing with Blood Frenzy's rage chance answered as failed, and another answered as landed (his
+         *     rage is 0 before each): the second leaves the swing's own rage and the proc's 20 (200 in the code's
+         *     tenths) on top, so the two differ by 200. The two removals are of the warrior's holders by his guid
          *     (RemoveAurasByCasterSpell), so another warrior's would stay.
          *
          * `bloodFrenzy`: `rend=<30070 y/n>/<46857 y/n>,deepWounds=<y/n>,rendGone=<30070 y/n>,bleedsGone=<30070
-         * y/n>/<46857 y/n>, rage=<after the failed swing>/<after the landed swing>`. OK at
-         * `rend=y/y,deepWounds=y,rendGone=y,bleedsGone=n/y` and rage under 200 then 200 or more. The arm that ended the
-         * debuffs moved from the family switch of the holder's boosts to the removal rows of the two bleeds: the line
-         * reads the same on both trees.
+         * y/n>/<46857 y/n>,rage=<after the failed swing>/<after the landed swing>`. OK at
+         * `rend=y/y,deepWounds=y,rendGone=y,bleedsGone=n/y,rage=292/492`: the failed swing pays its own 292 tenths
+         * and the landed one 200 more. The arm that ended the debuffs moved from the family switch of the holder's
+         * boosts to the removal rows of the two bleeds: the line reads the same on both trees.
          */
         class WarriorBloodFrenzy : public WarriorStrikeScenario
         {
@@ -127,11 +127,13 @@ namespace Harness
                 rend.aura = true;
                 rend.clearCooldown = true;
                 steps.push_back(rend);
-                Step strike = Cast(kMortalStrike, false);       // k2: a crit
+                // k2: a crit, forced by the step (the crit aura 23434 on him, which has no proc options), so the steps
+                // category does not judge it a crit nobody wanted
+                Step strike = Cast(kMortalStrike, true);
                 strike.clearCooldown = true;
                 steps.push_back(strike);
-                steps.push_back(Wait(1500));                    // k3: the white swing, the rage chance answered as failed
-                steps.push_back(Wait(1500));                    // k4: the white swing, the rage chance answered as landed
+                steps.push_back(Wait(1500));    // k3: the white swing, the rage chance answered as failed
+                steps.push_back(Wait(1500));    // k4: the white swing, the rage chance answered as landed
                 return steps;
             }
 
@@ -235,8 +237,11 @@ namespace Harness
                                           (deepWounds ? "y" : "n") + ",rendGone=" + (rendGone ? "y" : "n") + ",bleedsGone=" +
                                           (frenzyGone ? "y" : "n") + "/" + (traumaGone ? "y" : "n") + ",rage=" + std::to_string(failed) + "/" +
                                           std::to_string(landed);
-                bool const ok = rend && frenzy && trauma && deepWounds && rendGone && !frenzyGone && traumaGone && failed >= 0 &&
-                                failed < kProcRage && landed >= kProcRage;
+                // the failed swing pays its own rage, 292 tenths: floor(65 x 3600 x 125 / 100000) for the 3.6 s
+                // two-hander (70224) with Anger Management's 25 percent (12296, aura 213), and the landed swing pays
+                // that and 92576's 200 on top
+                bool const ok = rend && frenzy && trauma && deepWounds && rendGone && !frenzyGone && traumaGone && failed > 0 &&
+                                landed - failed == kProcRage;
                 std::string const detail =
                     "Rend puts both Blood Frenzy debuffs on its target, which stay while the warrior's Deep Wounds bleed stands "
                     "when his Rend is taken off, and 30070 goes with the last bleed while 46857 (Trauma, 60 s) stays, as the 4.3.4 "
@@ -249,7 +254,7 @@ namespace Harness
             static constexpr uint32 kRendBleed = 94009;
             static constexpr uint32 kDeepWoundsBleed = 12721;
             static constexpr uint32 kMortalStrike = 12294;
-            static constexpr uint32 kBloodFrenzy = 29859;               ///< Blood Frenzy rank 2: aura 109 x2 and aura 42 -> 92576
+            static constexpr uint32 kBloodFrenzy = 29859;       ///< Blood Frenzy rank 2: aura 109 x2, aura 42 -> 92576
             static constexpr uint32 kDebuff = 30070;                    ///< +4% physical damage taken
             static constexpr uint32 kTrauma = 46857;                    ///< +30% bleed damage taken, 60000 ms
             static constexpr uint32 kWarAcademyRank3 = 84572;           ///< War Academy (10134), rank 3: tier 0

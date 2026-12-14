@@ -79,13 +79,13 @@ namespace Harness
          * damage for 12000 ms) put on him by call with him its caster (a deep talent is never taught), and a Camel.
          * Every strike is armed to crit in the act of the step before it:
          *  1. a Mortal Strike (12294): the Enrage 57519 is on him with most of its 12000 ms;
-         *  2. a second Mortal Strike 2.5 s on: the Enrage's time left is back near 12000 ms (a renewed Enrage, not the
-         *     first one 4.3 s on, which would have under 8000 ms);
+         *  2. a second Mortal Strike 2.5 s on: the Enrage's time left is back close to 12000 ms (a renewed Enrage, not
+         *     the first one 4.3 s on, which would have under 8000 ms);
          *  3. the Enrage taken off him and a Heroic Strike (78) that crits: no Enrage (DB-WR2 gives the rows Mortal
          *     Strike's mask; the data's own mask holds Charge's and Intercept's bits);
-         *  4. rank 2 taken off and rank 1 (46867: chance 50, a trigger of 57518) put on him by call:
-         *     a Mortal Strike crit with the chance's roll answered as failed (no Enrage), then one
-         *     answered as landed (the Enrage 57518).
+         *  4. rank 2 taken off and rank 1 (46867: chance 50, a trigger of 57518) put on him by call: a Mortal Strike
+         *     crit with the chance's roll answered as failed (no Enrage), then one answered as landed (the Enrage
+         *     57518, rank 1's own).
          *
          * `wreckingCrew`:
          * `rank2=<y/n>/<left>,renewed=<left>,heroic=<none/enrage>,rank1fail=<none/enrage>,rank1land=<y/n>`. OK at
@@ -212,17 +212,19 @@ namespace Harness
         private:
             static constexpr uint32 kMortalStrike = 12294;
             static constexpr uint32 kHeroicStrike = 78;
-            static constexpr uint32 kRank1 = 46867;                     ///< Wrecking Crew rank 1: aura 42 -> 57518, chance 50
-            static constexpr uint32 kRank2 = 56611;                     ///< rank 2: aura 42 -> 57519, chance 100
+            static constexpr uint32 kRank1 = 46867;             ///< Wrecking Crew rank 1: aura 42 -> 57518, chance 50
+            static constexpr uint32 kRank2 = 56611;             ///< rank 2: aura 42 -> 57519, chance 100
             static constexpr uint32 kRank1Enrage = 57518;
-            static constexpr uint32 kRank2Enrage = 57519;               ///< +10% damage, 12000 ms
-            static constexpr uint32 kWarAcademyRank3 = 84572;           ///< War Academy (10134), rank 3: tier 0
+            static constexpr uint32 kRank2Enrage = 57519;       ///< +10% damage, 12000 ms
+            static constexpr uint32 kWarAcademyRank3 = 84572;   ///< War Academy (10134), rank 3: tier 0
             static constexpr size_t kSteps = 6;
 
-            /// A strike of `spell`, its cooldown taken off first.
+            /// A strike of `spell` that crits, its cooldown taken off first. The crit is forced (ArmCrit in the act of
+            /// the step before), and a step built with `Cast(spell, false)` would read the forced crit as a BUG in the
+            /// steps category of the record.
             static Step Strike(uint32 spell)
             {
-                Step strike = Cast(spell, false);
+                Step strike = Cast(spell, true);
                 strike.clearCooldown = true;
                 return strike;
             }

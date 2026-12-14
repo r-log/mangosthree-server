@@ -25,6 +25,7 @@
 
 #include "scenarios/warrior/WarriorScenarioHelpers.h"
 #include "spells/SpellModMgr.h"
+#include "spells/pipeline/Spell.h"
 
 #include <map>
 #include <string>
@@ -75,31 +76,49 @@ namespace Harness
 
         /**
          * S1900 `warrior-improved-slam`: a level 85 human warrior in Battle Stance with a two-hander, staged by War
-         * Academy rank 3 (the first Arms talent), spells taught as a kit (Slam 1464), and a Camel. Improved Slam's
-         * ranks are put on him by call, he the caster (a deep talent is never taught), one at a time, and in the act of
-         * each step the scenario reads what his spell modifiers do to Slam's cast time (SPELLMOD_CASTING_TIME on the
-         * data's 1500 ms) and to the damage of Slam's hit 50782 (SPELLMOD_DAMAGE on 100): the two effects of each rank
-         * (a cast time of -500 / -1000 ms, +10 / +20% damage) are generic spell modifiers on Slam's mask, which both
-         * Slam's spells hold:
+         * Academy rank 3 (the first Arms talent), spells taught as a kit (Slam 1464), and a Camel three yards ahead.
+         * Improved Slam's ranks are put on him by call, he the caster (a deep talent is never taught), one at a time,
+         * each in the read of the step before the Slam that needs it. Each step casts a real Slam with its hit rolls
+         * forced, and in the act, right after the cast has started, reads
+         *  - the cast time the spell itself holds (`Spell::GetCastTime`: the 1500 ms of the data with his
+         *    SPELLMOD_CASTING_TIME and haste applied by `GetSpellCastTime(spell, caster)`, the path a real cast takes);
+         *  - what his spell modifiers do to the damage of Slam's hit 50782 (SPELLMOD_DAMAGE on 100: the same
+         *    `ApplySpellMod` call the hit's damage takes; the hit's own amount has a random weapon range, so a ratio
+         *    of two casts cannot be judged exactly).
+         * The two effects of each rank (a cast time of -500 / -1000 ms, +10 / +20% damage) are generic spell
+         * modifiers on Slam's mask, which both Slam's spells hold:
          *  1. with no rank;
          *  2. with rank 2 (12330);
          *  3. with rank 1 (86655). The retail 4.3.4 sniff (build 15595, 2012-05-28) shows all 8 Slam casts with a cast
-         *     time of 489 or 493 ms: rank 2's 500 with the haste of the character.
+         *     time of 489 or 493 ms: rank 2's 500 with the haste of the character, which the staged warrior does not
+         *     have.
          *
          * `improvedSlam`: `none=<ms>/<percent>,rank2=<ms>/<percent>,rank1=<ms>/<percent>`. OK at
-         * `none=1500/100,rank2=500/120, rank1=1000/110`, on both trees (the modifiers are generic: no row reads them).
+         * `none=1500/100,rank2=500/120,rank1=1000/110`, on both trees (the modifiers are generic: no row reads them).
          */
-        class WarriorImprovedSlam : public WarriorProofScenario
+        class WarriorImprovedSlam : public WarriorStrikeScenario
         {
         public:
-            WarriorImprovedSlam() : WarriorProofScenario("warrior-improved-slam", 1900, "improvedSlam") {}
+            WarriorImprovedSlam() : WarriorStrikeScenario("warrior-improved-slam", 1900, "improvedSlam") {}
 
         protected:
             std::vector<std::pair<uint32, uint32> > Talents() const override { return ArmsTalents({ kWarAcademyRank3 }); }
 
             std::vector<uint32> KitSpells() const override { return { kSlam }; }
 
-            std::vector<Step> Steps() const override { return { Wait(1000), Wait(1000), Wait(1000) }; }
+            // a Slam, its cast, its hit and the read after them
+            uint32 CastEveryMs() const override { return 3200; }
+            uint32 CastReadMs() const override { return 2400; }
+
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps;
+                steps.push_back(Wait(600));         // k0: its read arms the first Slam
+                steps.push_back(SlamStep());        // k1: no rank
+                steps.push_back(SlamStep());        // k2: rank 2, put on him in the read of k1
+                steps.push_back(SlamStep());        // k3: rank 1, put on him in the read of k2
+                return steps;
+            }
 
             std::vector<SpellPrint> Prints() const override { return ImprovedSlamPrints(); }
 
@@ -118,8 +137,24 @@ namespace Harness
                     return;
                 }
                 Mark(st, k, atRead);
-                if (atRead)
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (!atRead)
                 {
+                    if (k >= 1)
+                    {
+                        // the cast has started (it is a cast with a time): the spell holds the cast time it was
+                        // given, and his modifiers still give the damage of its hit
+                        Spell const* const cast = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                        reads["castTime"] = cast && cast->m_spellInfo->ID == kSlam ? int64(cast->GetCastTime()) : -1;
+                        float damage = 100.0f;
+                        if (SpellModMgr* mods = p->GetSpellMods())
+                        {
+                            mods->ApplySpellMod(kSlamHit, SPELLMOD_DAMAGE, damage);
+                        }
+                        reads["damage"] = int64(damage + 0.5f);
+                        m_rec.Note("right after Slam started: its cast time " + std::to_string(reads["castTime"]) +
+                                   " ms, its hit's damage " + std::to_string(reads["damage"]) + " percent of the base");
+                    }
                     return;
                 }
                 if (k == 1)
@@ -133,23 +168,17 @@ namespace Harness
                     PutAura(p, kRank1, p);
                     m_rec.Note("rank 2 off him and Improved Slam rank 1's " + U(kRank1) + " put on him by call: " + HolderOf(p, kRank1));
                 }
-                std::map<std::string, int64>& reads = st.seen[k].reads;
-                SpellEntry const* const slam = sSpellStore.LookupEntry(kSlam);
-                int32 castTime = slam ? int32(GetSpellCastTime(slam)) : 0;
-                float damage = 100.0f;
-                if (SpellModMgr* mods = p->GetSpellMods())
+                if (k + 1 < kSteps)
                 {
-                    mods->ApplySpellMod(kSlam, SPELLMOD_CASTING_TIME, castTime);
-                    mods->ApplySpellMod(kSlamHit, SPELLMOD_DAMAGE, damage);
+                    // all the rage, and a hit for Slam's cast and one for its hit
+                    SetRage(*p, 1000);
+                    ForceCleanHits(*p, 2);
                 }
-                reads["castTime"] = int64(castTime);
-                reads["damage"] = int64(damage + 0.5f);
-                m_rec.Note("Slam's cast time " + std::to_string(reads["castTime"]) + " ms, its hit's damage " + std::to_string(reads["damage"]) +
-                           " percent of the base");
             }
 
             std::string Own(St const& st) const override
             {
+                EndForced();
                 if (!m_weapon)
                 {
                     return "INVALID(his two-hander did not hold in his main hand; the gear notes name what he holds)";
@@ -158,22 +187,33 @@ namespace Harness
                 {
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
                 }
-                std::string const value = "none=" + Pair(st, 0) + ",rank2=" + Pair(st, 1) + ",rank1=" + Pair(st, 2);
-                bool const ok = Kept(st, 0, "castTime") == 1500 && Kept(st, 0, "damage") == 100 && Kept(st, 1, "castTime") == 500 &&
-                                Kept(st, 1, "damage") == 120 && Kept(st, 2, "castTime") == 1000 && Kept(st, 2, "damage") == 110;
+                std::string const value = "none=" + Pair(st, 1) + ",rank2=" + Pair(st, 2) + ",rank1=" + Pair(st, 3);
+                bool const ok = Kept(st, 1, "castTime") == 1500 && Kept(st, 1, "damage") == 100 && Kept(st, 2, "castTime") == 500 &&
+                                Kept(st, 2, "damage") == 120 && Kept(st, 3, "castTime") == 1000 && Kept(st, 3, "damage") == 110;
                 std::string const detail =
-                    "Improved Slam takes 500 ms (rank 2, 12330) or 1000 ms (rank 1, 86655) off Slam's 1500 ms cast and adds 20% or 10% "
-                    "to the damage of Slam's hit (50782), as generic spell modifiers on the mask both of Slam's spells hold";
+                    "Improved Slam takes 1000 ms (rank 2, 12330) or 500 ms (rank 1, 86655) off Slam's 1500 ms cast, read from the "
+                    "cast itself, and adds 20% or 10% to the damage of Slam's hit (50782), as generic spell modifiers on the mask "
+                    "both of Slam's spells hold";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
             static constexpr uint32 kSlam = 1464;
             static constexpr uint32 kSlamHit = 50782;
-            static constexpr uint32 kRank1 = 86655;                     ///< -500 ms and +10% on Slam's mask
-            static constexpr uint32 kRank2 = 12330;                     ///< -1000 ms and +20% on Slam's mask
-            static constexpr uint32 kWarAcademyRank3 = 84572;           ///< War Academy (10134), rank 3: tier 0
-            static constexpr size_t kSteps = 3;
+            static constexpr uint32 kRank1 = 86655;             ///< -500 ms and +10% on Slam's mask
+            static constexpr uint32 kRank2 = 12330;             ///< -1000 ms and +20% on Slam's mask
+            static constexpr uint32 kWarAcademyRank3 = 84572;   ///< War Academy (10134), rank 3: tier 0
+            static constexpr size_t kSteps = 4;
+
+            /// A cast of Slam at the Camel. No category of the steps judges it (the damage log is of the hit 50782,
+            /// whose amount has a random weapon range): the scenario's own reads judge the cast.
+            static Step SlamStep()
+            {
+                Step slam = Cast(kSlam, false);
+                slam.clearCooldown = true;
+                slam.refusal = true;
+                return slam;
+            }
 
             /// Step k's cast time and damage percent as the line prints them.
             static std::string Pair(St const& st, uint32 k)

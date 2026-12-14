@@ -24,9 +24,9 @@
  */
 
 /// Tests of warrior/arms/LambsToTheSlaughter.cpp: the three on-proc rows (one per rank, in the game's table and the
-/// golden too) and that a proc of a victim who holds no Rend of the warrior's, of no victim and of another effect goes
-/// on to the handler untouched. A victim that holds a Rend is refreshed through AuraHandle::Refresh, which scenario
-/// 1895 records on a cast Rend.
+/// golden too) and that a proc of a victim who holds no Rend of the warrior's (none at all, or one of another caster),
+/// of no victim and of another effect goes on to the handler untouched. A victim that holds the warrior's Rend is
+/// refreshed through AuraHandle::Refresh, which scenario 1895 records on a cast Rend.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -65,6 +65,16 @@ namespace
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
                 m_auras.AddHolder(spellId, &holder);
+            }
+    };
+
+    // A bare creature that a unit guid of its own names.
+    class NamedCreature : public BareCreature
+    {
+        public:
+            explicit NamedCreature(uint32 low)
+            {
+                Object::_Create(low, 50249, HIGHGUID_UNIT);
             }
     };
 
@@ -160,4 +170,34 @@ TEST(WarriorLambsToTheSlaughter_AProcWithNoRendToRefreshGoesOnToTheHandler)
                              ObjectGuid(), 0, NULL, cooldowns);
         CHECK(registry.Dispatch<OnProcHook>(84588, second).IsContinue());
     }
+}
+
+TEST(WarriorLambsToTheSlaughter_ARendOfAnotherCasterIsLeftAlone)
+{
+    SpellHandlerRegistry registry;
+    Warrior::RegisterLambsToTheSlaughter(registry);
+    NamedCreature warrior(7001);
+    BareCreature victim;
+    SpellCooldownMgr cooldowns;
+    SpellRowStorage auraRow;
+    SpellRowStorage eventRow;
+    HolderStorage storage;
+    HolderStorage rendStorage;
+    SpellEntry const& mortalStrike = SpellRow(eventRow, 12294);
+
+    // the victim holds a Rend, but its caster guid is the empty one, not the warrior's: the lookup by the warrior's
+    // guid finds nothing, nothing is refreshed, and the proc goes on to the handler
+    SpellAuraHolder& otherRend = EmptyHolder(rendStorage);
+    CHECK(otherRend.GetCasterGuid() != warrior.GetObjectGuid());
+    victim.HoldAura(Warrior::REND_BLEED, otherRend);
+    CHECK(victim.GetSpellAuraHolder(Warrior::REND_BLEED, warrior.GetObjectGuid()) == NULL);
+    for (uint32 rank : { 84583u, 84587u, 84588u })
+    {
+        OnProcContext ctx(warrior, &victim, SpellRow(auraRow, rank), EFFECT_INDEX_0, AuraHandle(EmptyHolder(storage)),
+                          &mortalStrike, PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT, PROC_EX_NORMAL_HIT, 100, 1,
+                          ObjectGuid(), 0, NULL, cooldowns);
+        SpellHandlerOutcome<SpellAuraProcResult> const outcome = registry.Dispatch<OnProcHook>(rank, ctx);
+        CHECK(outcome.IsContinue());
+    }
+    CHECK_EQ(victim.GetSpellAuraHolderMap().size(), std::size_t(1));
 }

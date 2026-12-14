@@ -29,15 +29,17 @@
 
 namespace
 {
-    /// 65156, the check-proc row: an event of Slam's cast (1464) is refused, so the charge stays for Slam's hit; any
-    /// other event is the engine's to judge (Mortal Strike's cast end spends it, a spell outside its mask does not).
+    /// 65156, the check-proc row: only Mortal Strike (12294) and Slam's hit (50782) may spend the charge, and the
+    /// engine's mask test goes on for them. Every other event is refused, Slam's cast (1464) included: its cast end
+    /// comes before its hit, and a cast with no class options of its own (Blood Frenzy's 30070 and 46857, a root, a
+    /// racial) would pass the engine's mask test and spend the charge before the Mortal Strike.
     SpellHandlerOutcome<bool> JuggernautCheckProc(CheckProcContext& ctx)
     {
-        if (Warrior::JuggernautKeepsChargeFrom(ctx.procSpell ? ctx.procSpell->ID : 0))
+        if (Warrior::JuggernautSpendsChargeFrom(ctx.procSpell ? ctx.procSpell->ID : 0))
         {
-            return SpellHandlerOutcome<bool>::Return(false);
+            return SpellHandlerOutcome<bool>::Continue();
         }
-        return SpellHandlerOutcome<bool>::Continue();
+        return SpellHandlerOutcome<bool>::Return(false);
     }
 }
 
@@ -46,7 +48,7 @@ uint32 Warrior::RegisterJuggernaut(SpellHandlerRegistry& registry)
     return RegisterScript<CheckProcHook>(registry, JUGGERNAUT_CHARGE, &JuggernautCheckProc) ? 1 : 0;
 }
 
-bool Warrior::JuggernautKeepsChargeFrom(uint32 spellId)
+bool Warrior::JuggernautSpendsChargeFrom(uint32 spellId)
 {
-    return spellId == SLAM;
+    return spellId == MORTAL_STRIKE || spellId == SLAM_HIT;
 }
