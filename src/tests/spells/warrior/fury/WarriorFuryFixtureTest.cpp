@@ -81,7 +81,7 @@ namespace
         { 9612,  2, 3, { 12317, 13045, 13046 }, 0 },        // Enrage
         { 11414, 3, 2, { 81913, 81914, 0 },     0 },        // Die by the Sword
         { 11208, 3, 1, { 85288, 0, 0 },         9630 },     // Raging Blow: needs Death Wish
-        { 9650,  3, 1, { 29801, 0, 0 },         0 },        // Rampage
+        { 9650,  3, 1, { 29801, 0, 0 },         11208 },    // Rampage: needs Raging Blow
         { 9648,  3, 1, { 60970, 0, 0 },         0 },        // Heroic Fury
         { 9634,  4, 1, { 46910, 0, 0 },         0 },        // Furious Attacks
         { 9642,  4, 2, { 12329, 12950, 0 },     0 },        // Meat Cleaver
@@ -246,7 +246,7 @@ TEST(WarriorFuryFixture_FuryPathHoldsThirtyPointsByTierInTheOrderTheStageTakesTh
     CHECK_EQ(byTier[5], uint32(5));
     CHECK_EQ(total, uint32(30));
 
-    // a talent comes after the one it needs: Death Wish before Raging Blow, Raging Blow before Bloodsurge
+    // a talent comes after the one it needs: Death Wish before Raging Blow, Raging Blow before Rampage and Bloodsurge
     for (std::size_t i = 0; i < path.size(); ++i)
     {
         FuryTalentRow const* talent = RowOfTalent(path[i].first);

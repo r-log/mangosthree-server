@@ -537,7 +537,9 @@ namespace Harness
         }
 
         /// Both hands emptied (the main hand and the off hand destroyed). The start outfit's two-hander holds his main
-        /// hand and so the off hand, and no gear set equips under it: every set starts here.
+        /// hand and so the off hand, and no gear set equips under it: every set starts here. Player::DestroyItem keeps
+        /// Titan's Grip's penalty 49152 (only Player::RemoveItem takes it off), so a 49152 left by the Titan's Grip set
+        /// is taken off by call, noted: staging only.
         void EmptyHands(Player& p)
         {
             for (uint8 slot : { uint8(EQUIPMENT_SLOT_MAINHAND), uint8(EQUIPMENT_SLOT_OFFHAND) })
@@ -547,6 +549,11 @@ namespace Harness
                     m_rec.Note("his " + U(held->GetEntry()) + " at equipment slot " + U(uint32(slot)) + " goes, so that the set takes the slot");
                     p.DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
                 }
+            }
+            if (p.HasAura(kTitansGripPenalty))
+            {
+                p.RemoveAurasDueToSpell(kTitansGripPenalty);
+                m_rec.Note("49152 taken off by call: Player::DestroyItem keeps it (only Player::RemoveItem takes it off)");
             }
         }
 
@@ -615,15 +622,23 @@ namespace Harness
         /// takes Player::CanEquipNewItem's Titan's Grip branches (CanDualWield and CanTitanGrip both on), and the
         /// engine then casts 49152 at him (Player::EquipNewItem, a two-hander in one hand with Titan's Grip on).
         /// Titan's Grip comes from the talent 46917 taught with his stage (a rank in Talents(), or in KitSpells); when
-        /// it is not taught it is turned on by call (SetCanTitanGrip, noted), and so is dual wield. In combat the
-        /// weapon-change timer is cleared before each weapon (GiveWeapon does).
+        /// it is not taught it is turned on by call (SetCanTitanGrip, noted), and so is dual wield. When 46917 is
+        /// taught and the flag is still off, the flag stays off (noted) and the set fails. In combat the weapon-change
+        /// timer is cleared before each weapon (GiveWeapon does).
         bool GiveTitanGrip(Player& p)
         {
             EmptyHands(p);
             if (!p.CanTitanGrip())
             {
-                p.SetCanTitanGrip(true);
-                m_rec.Note("Titan's Grip turned on by call (no Titan's Grip spell taught)");
+                if (p.HasSpell(kTitansGrip))
+                {
+                    m_rec.Note("Titan's Grip 46917 taught but its flag is off: not turned on by call");
+                }
+                else
+                {
+                    p.SetCanTitanGrip(true);
+                    m_rec.Note("Titan's Grip turned on by call (no Titan's Grip spell taught)");
+                }
             }
             if (!p.CanDualWield())
             {
@@ -713,7 +728,8 @@ namespace Harness
         ///  - tier 3 (5): Raging Blow 85288 (1), Rampage 29801 (1), Heroic Fury 60970 (1), Die by the Sword 81914 (2);
         ///  - tier 4 (5): Intensify Rage 46909 (2), Meat Cleaver 12950 (2), Furious Attacks 46910 (1);
         ///  - tier 5 (5): Skirmisher 29889 (2), Bloodsurge 46915 (3).
-        /// Raging Blow needs Death Wish (its prerequisite) and Bloodsurge needs Raging Blow, so each comes after it.
+        /// Raging Blow needs Death Wish (its prerequisite), and Rampage and Bloodsurge need Raging Blow, so each comes
+        /// after it.
         /// Each tier holds at least five times its index in points before it (Player::LearnTalent), so a tier-6 talent
         /// can follow. His mastery is 0 with it, and the mastery raises nothing, unless the scenario lists Mastery
         /// 86479 in KitSpells: then it is 2.00 at no rating (Mastery 8, Precision -6). A scenario that reads Slam,
@@ -769,10 +785,9 @@ namespace Harness
         /// caster's own current generic spell) as Spark 32110 does (2000 ms, Nature, no cost, interruptible). It makes
         /// no outcome certain and drops none of the armed ones: his armed hit for a Pummel at the cast stays armed
         /// (EnemyCastsAt drops its caster's own). True when the caster's current generic spell is `spellId` afterwards.
-        /// The Camel's faction must be back before the step that began the cast ends, whatever the cast did (an
-        /// interrupt included): call EnemyCastDone in that step, after the interrupt or the read that the cast is for.
-        /// The cast runs its cast time (Spark's 2000 ms) on the game clock, so what interrupts it (a Pummel) acts
-        /// inside that time.
+        /// Call EnemyCastDone in the act of the step whose cast interrupts it (after that cast), or in the read the
+        /// cast is for, whatever the cast did (an interrupt included). The cast runs its cast time (Spark's 2000 ms) on
+        /// the game clock, which must cover the time from the start to that act.
         static bool EnemyStartsCast(Unit& caster, Unit& victim, uint32 spellId)
         {
             std::map<uint64, uint32>& natives = EnemyNatives();

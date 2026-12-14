@@ -49,9 +49,8 @@ namespace WarriorTests
         return ObjectGuid(HIGHGUID_UNIT, entry, counter);
     }
 
-    // The Fury talent tab (Talent.dbc tab 815), the tier-0 rank its staging starts with (Cruelty rank 2, talent 9608)
-    // and the two tier-6 talents a scenario appends to the Fury path (30 points before them).
-    uint32 const FURY_TAB = 815;
+    // The tier-0 rank the Fury staging starts with (Cruelty rank 2, talent 9608 of Talent.dbc tab 815) and the two
+    // tier-6 talents a scenario appends to the Fury path (30 points before them).
     uint32 const CRUELTY_RANK_2 = 12852;
     uint32 const TITANS_GRIP = 46917;
     uint32 const SINGLE_MINDED_FURY = 81099;

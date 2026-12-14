@@ -157,8 +157,8 @@ namespace Harness
          *    holds no talent that adds to it);
          *  - the gear sets (the first step's act): GiveTitanGrip holds the two-handed mace 70224 and the two-handed axe
          *    72814, with Titan's Grip on from the talent (CanTitanGrip before the set) and 49152 on him; then
-         *    GiveDualWield holds the one-handers 70229 and 63799 with no call (Dual Wield Specialization taught:
-         *    CanDualWield before it);
+         *    GiveDualWield holds the one-handers 70229 and 63799 with no call (dual wield from his weapon skills,
+         *    Dual Wield 674: CanDualWield before it);
          *  - the enemy's cast (the first step's act): EnemyStartsCast leaves the Camel hostile (faction 14) and casting
          *    Spark 32110 (2000 ms, Nature, interruptible); the cast is interrupted and EnemyCastDone puts its faction
          *    back;
@@ -296,7 +296,7 @@ namespace Harness
                 bool const ok = treeOk && masteryOk && tgOk && dwOk && handsOk && castingOk && enrageOk && readyOk;
                 std::string const detail =
                     "the Fury staging teaches the primary tree's four spells and the mastery counts the path's points; Titan's Grip "
-                    "taught by the talent holds a two-hander in each hand with 49152 on him, and dual wield from its specialization "
+                    "taught by the talent holds a two-hander in each hand with 49152 on him, and dual wield from his weapon skills "
                     "holds a one-hander in each; both hands' forced outcomes are taken by two white swings in order; the Camel's "
                     "cast stays running until it is cut and its faction comes back; the enrage state is set at the holder's apply; "
                     "ReadyAgain takes off the spell's cooldown, its category's and the global cooldown, and the next Bloodthirst "
