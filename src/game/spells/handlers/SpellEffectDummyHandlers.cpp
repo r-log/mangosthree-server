@@ -3457,15 +3457,6 @@ static SpellHandlerOutcome<void> EffectDummyWarriorLastStand(SpellEffectDummyWar
     int32 healthModSpellBasePoints0 = int32(ctx.m_caster->GetMaxHealth() * 0.3);
     ctx.m_caster->CastCustomSpell(ctx.m_caster, 12976, &healthModSpellBasePoints0, NULL, NULL, true, NULL);
     return SpellHandlerOutcome<void>::Return();
-// Bloodthirst
-}
-
-/// 23881: Bloodthirst: the caster casts Bloodthirst (23885) on the unit target with the damage as its base points; the
-/// effect ends
-static SpellHandlerOutcome<void> EffectDummyWarriorBloodthirst(SpellEffectDummyWarriorContext& ctx)
-{
-    ctx.m_caster->CastCustomSpell(ctx.unitTarget, 23885, &ctx.damage, NULL, NULL, true, NULL);
-    return SpellHandlerOutcome<void>::Return();
 }
 
 /// 30284: Change Facing: the unit target, if any, casts Chess: Face Square (30270) on the caster; the effect ends
@@ -4049,7 +4040,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
     {
         { 21977, &EffectDummyWarriorWarriorsWrath },
         { 12975, &EffectDummyWarriorLastStand },
-        { 23881, &EffectDummyWarriorBloodthirst },
         { 30012, &EffectDummyWarriorMove },
         { 30284, &EffectDummyWarriorChangeFacing },
         { 37144, &EffectDummyWarriorChessMove },
