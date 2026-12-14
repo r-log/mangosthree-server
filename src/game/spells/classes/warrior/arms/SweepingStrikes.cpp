@@ -26,6 +26,7 @@
 #include "spells/classes/warrior/arms/SweepingStrikes.h"
 #include "spells/classes/warrior/arms/ArmsShared.h"
 #include "spells/classes/warrior/arms/Bladestorm.h"
+#include "spells/classes/warrior/arms/StrikesOfOpportunity.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
 
@@ -57,11 +58,12 @@ namespace
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
         bool const tick = ctx.procSpell && Warrior::IsBladestormTick(ctx.procSpell->ID);
-        // a tick's two casts are one cast: both are counted under the whirlwind's id
-        bool const first = tick
+        // a tick's two casts are one cast: both are counted under the whirlwind's id; an Opportunity Strike comes inside
+        // another cast's hit and keeps no key, so that cast's later targets stay later targets
+        bool const first = (ctx.procSpell && Warrior::SweepingStrikesOwnStrike(ctx.procSpell->ID)) || (tick
             ? Warrior::FirstOfCast(ctx.aura.ScriptWord(LAST_SPELL_WORD), ctx.aura.ScriptWord(LAST_UPDATE_WORD),
                                    Warrior::BLADESTORM_WHIRLWIND, int32(GameTime::GetGameTimeMS()))
-            : Warrior::FirstProcOfCast(ctx.aura, ctx.procSpell, LAST_SPELL_WORD, LAST_UPDATE_WORD);
+            : Warrior::FirstProcOfCast(ctx.aura, ctx.procSpell, LAST_SPELL_WORD, LAST_UPDATE_WORD));
         if (!first || !ctx.damage)
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
@@ -90,4 +92,9 @@ uint32 Warrior::RegisterSweepingStrikes(SpellHandlerRegistry& registry)
 bool Warrior::IsSweepingStrikesCopy(uint32 procSpellId)
 {
     return procSpellId == SWEEPING_STRIKES_COPY || procSpellId == SWEEPING_STRIKES_OLD_COPY;
+}
+
+bool Warrior::SweepingStrikesOwnStrike(uint32 procSpellId)
+{
+    return procSpellId == OPPORTUNITY_STRIKE;
 }
