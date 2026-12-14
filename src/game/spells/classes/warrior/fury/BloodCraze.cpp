@@ -31,7 +31,11 @@
 
 namespace
 {
-    /// The effect of 16491 that heals (aura 20, a percent of the maximum health every 1000 ms).
+    /// 16488, 16490, 16491: the buffs of the three ranks (1%, 2% and 3% of his maximum health in all).
+    uint32 const BLOOD_CRAZE_BUFFS[] = { Warrior::BLOOD_CRAZE_BUFF_RANK_1, Warrior::BLOOD_CRAZE_BUFF_RANK_2,
+                                         Warrior::BLOOD_CRAZE_BUFF };
+
+    /// The effect of each buff that heals (aura 20, a percent of the maximum health every 1000 ms).
     SpellEffectIndex const HEAL_EFFECT = EFFECT_INDEX_0;
 
     /// The ticks the buff makes: its duration over its heal effect's period; 0 when it has no period.
@@ -46,12 +50,12 @@ namespace
         return uint32(duration) / effect->EffectAuraPeriod;
     }
 
-    /// 16491, its heal tick: the amount of one tick is the effect's points, halved, as a percent of his maximum health
-    /// over the buff's ticks (the text's 0.6% a second, where the aura alone would heal the whole 6% a tick), then the
-    /// caster's DoT operation once (Field Dressing's +20%). The buff has no SpellCategories row in the 15595 data (2463
-    /// is missing), so its damage class is none and SpellHealingBonusDone returns before its own DoT step
-    /// (UnitSpellBonus.cpp, the class-none return); nothing else applies the operation, so it is applied here, once.
-    /// The healing he receives (Field Dressing's own effect 0, 6%) still comes at the tick.
+    /// 16488, 16490, 16491, their heal tick: the amount of one tick is the effect's points, halved, as a percent of his
+    /// maximum health over the buff's ticks (the text's 0.6% a second, where the aura alone would heal the whole 6% a
+    /// tick), then the caster's DoT operation once (Field Dressing's +20%). The buff has no SpellCategories row in the
+    /// 15595 data (2463 is missing), so its damage class is none and SpellHealingBonusDone returns before its own DoT
+    /// step (UnitSpellBonus.cpp, the class-none return); nothing else applies the operation, so it is applied here,
+    /// once. The healing he receives (Field Dressing's own effect 0, 6%) still comes at the tick.
     SpellHandlerOutcome<void> BloodCrazeHeal(PeriodicTickContext& ctx)
     {
         if (ctx.effIndex != HEAL_EFFECT)
@@ -73,7 +77,7 @@ namespace
 
 uint32 Warrior::RegisterBloodCraze(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<PeriodicTickHook>(registry, BLOOD_CRAZE_BUFF, &BloodCrazeHeal) ? 1 : 0;
+    return RegisterRanks<PeriodicTickHook>(registry, BLOOD_CRAZE_BUFFS, &BloodCrazeHeal);
 }
 
 int32 Warrior::BloodCrazeTick(uint32 maxHealth, int32 percent, uint32 ticks)

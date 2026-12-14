@@ -23,10 +23,10 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of warrior/protection/Incite.cpp: the three on-proc rows (one on each rank, in the game's table and the golden
-/// too), the word the row keeps (the end of the last buff, never 0) and the guaranteed-critical rule: a word whose time
-/// is not reached while he holds no 86627 is the guaranteed critical (the proc fails); a word past its time, a cleared
-/// word and a held buff are not. Scenario 1905 records the guaranteed critical on the engine's path.
+/// Tests of warrior/protection/Incite.cpp: the four on-proc rows (one on each rank and one on 86627, in the game's
+/// table and the golden too), the stamp the row on 86627 keeps (the game time of Heroic Strike's cast end, never 0) and
+/// the guaranteed-critical rule: a critical at the stamped game time is the guaranteed one (the proc fails); a critical
+/// at another time and a cleared stamp are not. Scenario 1905 records the guaranteed critical on the engine's path.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -37,63 +37,46 @@
 #include <cstddef>
 #include <utility>
 
-TEST(WarriorIncite_TheFileHoldsAnOnProcRowOnEachRank)
+TEST(WarriorIncite_TheFileHoldsAnOnProcRowOnEachRankAndOnTheBuff)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warrior::RegisterIncite(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(3));
+    CHECK_EQ(Warrior::RegisterIncite(registry), uint32(4));
+    CHECK_EQ(registry.Count(), std::size_t(4));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(3));
+    CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(4));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (uint32 rank : { Warrior::INCITE_RANK_1, Warrior::INCITE_RANK_2, Warrior::INCITE_RANK_3 })
+    for (uint32 id : { Warrior::INCITE_RANK_1, Warrior::INCITE_RANK_2, Warrior::INCITE_RANK_3, Warrior::INCITE_BUFF })
     {
-        CHECK(registry.Find<OnProcHook>(rank) != NULL);
-        CHECK(game.Find<OnProcHook>(rank) == registry.Find<OnProcHook>(rank));
-        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(OnProcHook::Key), rank)));
+        CHECK(registry.Find<OnProcHook>(id) != NULL);
+        CHECK(game.Find<OnProcHook>(id) == registry.Find<OnProcHook>(id));
+        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(OnProcHook::Key), id)));
     }
-
-    // the buff itself carries no row
-    CHECK(registry.Find<OnProcHook>(Warrior::INCITE_BUFF) == NULL);
 }
 
-TEST(WarriorIncite_TheWordIsTheEndOfTheBuffAndNeverZero)
+TEST(WarriorIncite_TheStampIsTheGameTimeAndNeverZero)
 {
-    CHECK_EQ(Warrior::InciteWord(1000, 10000), int32(11000));
-    CHECK_EQ(Warrior::InciteWord(0, 10000), int32(10000));
-    // a buff of no duration ends now: the word stays set
-    CHECK_EQ(Warrior::InciteWord(1000, 0), int32(1000));
-    CHECK_EQ(Warrior::InciteWord(1000, -1), int32(1000));
-    // the one moment that would read as no word is moved by a millisecond
-    CHECK_EQ(Warrior::InciteWord(4294957296u, 10000), int32(1));
-    // the clock wraps
-    CHECK_EQ(Warrior::InciteWord(4294967295u, 10000), int32(9999));
+    CHECK_EQ(Warrior::InciteStamp(1000), int32(1000));
+    CHECK_EQ(Warrior::InciteStamp(4294967295u), int32(-1));
+    // the one moment that would read as no stamp is moved by a millisecond
+    CHECK_EQ(Warrior::InciteStamp(0), int32(1));
 }
 
-TEST(WarriorIncite_ACriticalInTimeWithNoBuffIsTheGuaranteedOne)
+TEST(WarriorIncite_ACriticalAtTheStampedTimeIsTheGuaranteedOne)
 {
-    int32 const word = Warrior::InciteWord(1000, 10000);
+    int32 const stamp = Warrior::InciteStamp(5000);
 
-    // inside the ten seconds, no 86627 held: the guaranteed critical
-    CHECK(Warrior::InciteIsGuaranteed(word, 1001, false));
-    CHECK(Warrior::InciteIsGuaranteed(word, 5000, false));
-    CHECK(Warrior::InciteIsGuaranteed(word, 10999, false));
+    // the cast end and the hit run at one game time: the guaranteed critical
+    CHECK(Warrior::InciteIsGuaranteed(stamp, 5000));
 
-    // at and past the end the buff has run out unspent: a natural critical
-    CHECK(!Warrior::InciteIsGuaranteed(word, 11000, false));
-    CHECK(!Warrior::InciteIsGuaranteed(word, 20000, false));
+    // a critical at any other time, earlier or later: a natural one
+    CHECK(!Warrior::InciteIsGuaranteed(stamp, 5001));
+    CHECK(!Warrior::InciteIsGuaranteed(stamp, 4999));
+    CHECK(!Warrior::InciteIsGuaranteed(stamp, 15000));
 
-    // 86627 still held (a critical that did not spend its charge): not the guaranteed one
-    CHECK(!Warrior::InciteIsGuaranteed(word, 5000, true));
+    // no stamp, or a cleared one: a natural critical
+    CHECK(!Warrior::InciteIsGuaranteed(0, 5000));
+    CHECK(!Warrior::InciteIsGuaranteed(0, 0));
 
-    // the word of a holder that let no buff through, or that was cleared
-    CHECK(!Warrior::InciteIsGuaranteed(0, 5000, false));
-}
-
-TEST(WarriorIncite_TheGuaranteedRuleHoldsAcrossTheClockWrap)
-{
-    int32 const word = Warrior::InciteWord(4294967295u, 10000);
-    CHECK(Warrior::InciteIsGuaranteed(word, 4294967295u, false));
-    CHECK(Warrior::InciteIsGuaranteed(word, 5000, false));
-    CHECK(!Warrior::InciteIsGuaranteed(word, 10000, false));
-    CHECK(!Warrior::InciteIsGuaranteed(word, 20000, false));
+    // a stamp and a critical at game time 0 meet at 1
+    CHECK(Warrior::InciteIsGuaranteed(Warrior::InciteStamp(0), 0));
 }

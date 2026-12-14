@@ -94,7 +94,8 @@ namespace Harness
          *
          * `glyphKit`: `ms=<the modifier on a base of 1000 without>/<with the glyph>,hits=<y/n: both Mortal Strikes
          * landed>, ss=<rage taken by Sweeping Strikes, tenths>/<with the glyph>`. OK at `ms=1150/1250,hits=y,ss=300/0`
-         * (the 150 is War Academy's, the 100 the glyph's) on both trees: the glyphs are data (spell modifiers on the
+         * (the 150 is War Academy's, the 100 the glyph's) on both trees, and the cast of step 3 leaves Sweeping Strikes
+         * on him (a free cast that never happened would read the same): the glyphs are data (spell modifiers on the
          * cost and damage operations).
          */
         class WarriorArmsGlyphKit : public WarriorStrikeScenario
@@ -173,6 +174,7 @@ namespace Harness
                 reads["cast"] = int64(CastAsHandler(p, spell, camel, uint8(k + 1)));
                 p->AttackStop();
                 reads["cost"] = int64(before) - int64(p->GetPower(POWER_RAGE));
+                reads["held"] = Holds(p, kSweepingStrikes);         // what a cast of Sweeping Strikes leaves on him
                 DropForced();
                 m_rec.Note("his " + U(spell) + ": cast " + std::to_string(reads["cast"]) + ", rage taken " + std::to_string(reads["cost"]) +
                            (k < 2 ? ", the modifier on a base of 1000: " + std::to_string(reads["mod"]) : std::string()));
@@ -200,19 +202,22 @@ namespace Harness
                                           (landed ? "y" : "n") + ",ss=" + std::to_string(ss) + "/" + std::to_string(ssGlyph);
                 bool const ok = Kept(st, 0, "cast") == int64(kMortalStrike) && Kept(st, 1, "cast") == int64(kMortalStrike) &&
                                 Kept(st, 2, "cast") == int64(kSweepingStrikes) && Kept(st, 3, "cast") == int64(kSweepingStrikes) &&
-                                modWith - modWithout == 100 && landed && ss == 300 && ssGlyph == 0;
+                                modWith - modWithout == 100 && landed && ss == 300 && ssGlyph == 0 && Kept(st, 3, "held") == 1;
                 std::string const detail =
                     "Glyph of Mortal Strike (58368) adds 10 percent to Mortal Strike's damage modifier (1000 becomes 100 more than "
-                    "without it) and Glyph of Sweeping Strikes (58384) takes Sweeping Strikes' 30 rage to nothing";
+                    "without it) and Glyph of Sweeping Strikes (58384) takes Sweeping Strikes' 30 rage to nothing, the cast that took none leaving the aura on him";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
             static constexpr uint32 kMortalStrike = 12294;
             static constexpr uint32 kSweepingStrikes = 12328;           ///< 30 rage, 10000 ms, 60 s cooldown
-            static constexpr uint32 kGlyphOfMortalStrike = 58368;       ///< +10 percent on the damage operation, Mortal Strike's mask
-            static constexpr uint32 kGlyphOfSweepingStrikes = 58384;    ///< -100 percent on the cost operation, its mask
-            static constexpr uint32 kWarAcademyRank3 = 84572;           ///< War Academy (10134), rank 3: names the Arms tree
+            /// +10 percent on the damage operation, Mortal Strike's mask
+            static constexpr uint32 kGlyphOfMortalStrike = 58368;
+            /// -100 percent on the cost operation, its mask
+            static constexpr uint32 kGlyphOfSweepingStrikes = 58384;
+            /// War Academy (10134), rank 3: names the Arms tree
+            static constexpr uint32 kWarAcademyRank3 = 84572;
             static constexpr size_t kSteps = 4;
 
             bool m_weapon = false;

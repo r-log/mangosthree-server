@@ -177,10 +177,13 @@ namespace Harness
             }
 
         private:
-            static constexpr uint32 kBuff = 90806;                      ///< Executioner's buff: aura 319 bp 5, 9000 ms, 5 stacks
-            static constexpr uint32 kExecutionerRank2 = 20503;          ///< Executioner (Fury), rank 2: the proc of 90806
+            /// Executioner's buff: aura 319 bp 5, 9000 ms, 5 stacks
+            static constexpr uint32 kBuff = 90806;
+            /// Executioner (Fury), rank 2: the proc of 90806
+            static constexpr uint32 kExecutionerRank2 = 20503;
             static constexpr uint32 kExecute = 5308;
-            static constexpr uint32 kWarAcademyRank3 = 84572;           ///< War Academy (10134), rank 3: names the Arms tree
+            /// War Academy (10134), rank 3: names the Arms tree
+            static constexpr uint32 kWarAcademyRank3 = 84572;
             static constexpr uint32 kCamelHealth = 3000000;
             static constexpr uint32 kSteps = 5;
 

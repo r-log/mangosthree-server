@@ -80,10 +80,11 @@ namespace Harness
          *  0. Heroic Strike, a forced critical: Incite's buff (86627: +200 percent critical on Heroic Strike, one
          *     charge, 10000 ms) on him;
          *  1. Heroic Strike, no critical forced: the buff makes it a critical (its charge goes at the cast end, before
-         *     the hit), and the guaranteed critical starts the buff no more;
+         *     the hit, where Incite's row on 86627 stamps the game time into his Incite holder), and the guaranteed
+         *     critical, at the stamped time, starts the buff no more;
          *  2. the buff taken off him, Mortal Strike, a forced critical: no buff (Incite answers Heroic Strike's
          *     criticals only: the database row of Rel22_16_039);
-         *  3. Heroic Strike, a forced critical again: the buff (the guaranteed critical cleared the note, so a natural
+         *  3. Heroic Strike, a forced critical again: the buff (the guaranteed critical cleared the stamp, so a natural
          *     one starts it as step 0 did).
          *
          * The client's text of Incite reads "... gives your Heroic Strike criticals a $h% chance to cause the next
@@ -92,8 +93,8 @@ namespace Harness
          * again and a rank 3 warrior's Heroic Strikes crit for as long as he keeps casting them.
          *
          * `incite`: `first=<buff y/n>/<crit c or h>,second=<crit c or h>/<buff y/n>,mortal=<buff y/n>,again=<buff
-         * y/n>`. OK at `incite=first=y/c,second=c/n,mortal=n,again=y`; the master's step 1 starts
-         * the buff again (`second=c/y`: BUG).
+         * y/n>`. OK at `incite=first=y/c,second=c/n,mortal=n,again=y`, with step 2's Mortal Strike a
+         * critical that landed; the master's step 1 starts the buff again (`second=c/y`: BUG).
          */
         class WarriorIncite : public WarriorStrikeScenario
         {
@@ -186,7 +187,7 @@ namespace Harness
                 bool const crit1 = CritIn(1, kHeroicStrike);
                 std::string const value = std::string("first=") + yes(first) + "/" + (crit0 ? "c" : "h") + ",second=" +
                                           (crit1 ? "c" : "h") + "/" + yes(second) + ",mortal=" + yes(mortal) + ",again=" + yes(again);
-                bool const ok = first == 1 && crit0 && Kept(st, 1, "held") == 1 && crit1 && second == 0 && mortal == 0 && again == 1 &&
+                bool const ok = first == 1 && crit0 && Kept(st, 1, "held") == 1 && crit1 && second == 0 && mortal == 0 && CritIn(2, kMortalStrike) && again == 1 &&
                                 Kept(st, 0, "cast") == int64(kHeroicStrike) && Kept(st, 1, "cast") == int64(kHeroicStrike) &&
                                 Kept(st, 2, "cast") == int64(kMortalStrike) && Kept(st, 3, "cast") == int64(kHeroicStrike);
                 std::string const detail =
@@ -197,11 +198,14 @@ namespace Harness
             }
 
         private:
-            static constexpr uint32 kBuff = 86627;                      ///< Incite's buff: +200 critical on Heroic Strike, one charge
-            static constexpr uint32 kInciteRank3 = 50687;               ///< Incite (Protection), rank 3: the proc of 86627
+            /// Incite's buff: +200 critical on Heroic Strike, one charge
+            static constexpr uint32 kBuff = 86627;
+            /// Incite (Protection), rank 3: the proc of 86627
+            static constexpr uint32 kInciteRank3 = 50687;
             static constexpr uint32 kMortalStrike = 12294;
             static constexpr uint32 kHeroicStrike = 78;
-            static constexpr uint32 kWarAcademyRank3 = 84572;           ///< War Academy (10134), rank 3: names the Arms tree
+            /// War Academy (10134), rank 3: names the Arms tree
+            static constexpr uint32 kWarAcademyRank3 = 84572;
             static constexpr size_t kSteps = 4;
 
             bool m_weapon = false;

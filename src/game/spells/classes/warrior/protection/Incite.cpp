@@ -25,8 +25,8 @@
 
 #include "spells/classes/warrior/protection/Incite.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/SpellScriptQueries.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
 #include "GameTime.h"
 
 namespace
@@ -39,49 +39,63 @@ namespace
     /// The effect of each rank that casts the buff (aura 42).
     SpellEffectIndex const PROC_EFFECT = EFFECT_INDEX_1;
 
-    /// The script word of the rank's holder that keeps the end of the last buff.
-    SpellEffectIndex const BUFF_END_WORD = EFFECT_INDEX_0;
+    /// The script word of the rank's holder that keeps the stamp of 86627's last spend (Warrior::InciteStamp).
+    SpellEffectIndex const STAMP_WORD = EFFECT_INDEX_0;
 
-    /// The buff's duration in milliseconds from the client data; 0 when the spell is not found.
-    int32 BuffDurationMs()
+    /// 86627, its first effect, at the cast end that spends its charge: when that cast is Heroic Strike's, the game
+    /// time is stamped into the word of the warrior's Incite holder, and the engine then drops the charge as it does
+    /// for any proc. Heroic Strike's cast end and its hit run in one Spell::cast, so the critical of that hit finds
+    /// the stamp equal to its own game time (the guaranteed critical); a charge spent by another spell stamps the time
+    /// of that cast, which no Heroic Strike critical shares, so it marks nothing.
+    ProcOutcome InciteSpend(OnProcContext& ctx)
     {
-        SpellEntry const* buff = sSpellStore.LookupEntry(Warrior::INCITE_BUFF);
-        return buff ? GetSpellDuration(buff) : 0;
+        if (ctx.effIndex != EFFECT_INDEX_0 || !(ctx.procEx & PROC_EX_CAST_END) || !ctx.procSpell ||
+            ctx.procSpell->ID != Warrior::HEROIC_STRIKE)
+        {
+            return ProcOutcome::Continue();
+        }
+        for (uint32 rank : INCITE_RANKS)
+        {
+            if (int32* word = ScriptWordOf(ctx.caster, rank, STAMP_WORD))
+            {
+                *word = Warrior::InciteStamp(GameTime::GetGameTimeMS());
+                break;
+            }
+        }
+        return ProcOutcome::Continue();
     }
 
-    /// 50685, 50686, 50687, their second effect: a critical that is the guaranteed one (the word's time not reached and
-    /// no 86627 held, the charge having gone at the cast end) fails the proc and clears the word; any other critical
-    /// sets the word to the end of the buff the proc casts and lets the engine's handler cast it.
+    /// 50685, 50686, 50687, their second effect: a critical at the game time the stamp holds is the guaranteed one,
+    /// which fails the proc; any other critical lets the engine's handler cast 86627. Every critical clears the stamp.
     ProcOutcome InciteProc(OnProcContext& ctx)
     {
         if (ctx.effIndex != PROC_EFFECT || !(ctx.procEx & PROC_EX_CRITICAL_HIT))
         {
             return ProcOutcome::Continue();
         }
-        int32& word = ctx.aura.ScriptWord(BUFF_END_WORD);
-        uint32 const now = GameTime::GetGameTimeMS();
-        if (Warrior::InciteIsGuaranteed(word, now, ctx.caster.HasAura(Warrior::INCITE_BUFF)))
+        int32& word = ctx.aura.ScriptWord(STAMP_WORD);
+        int32 const stamp = word;
+        word = 0;
+        if (Warrior::InciteIsGuaranteed(stamp, GameTime::GetGameTimeMS()))
         {
-            word = 0;
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
-        word = Warrior::InciteWord(now, BuffDurationMs());
         return ProcOutcome::Continue();
     }
 }
 
 uint32 Warrior::RegisterIncite(SpellHandlerRegistry& registry)
 {
-    return RegisterRanks<OnProcHook>(registry, INCITE_RANKS, &InciteProc);
+    uint32 const rows = RegisterRanks<OnProcHook>(registry, INCITE_RANKS, &InciteProc);
+    return RegisterScript<OnProcHook>(registry, Warrior::INCITE_BUFF, &InciteSpend) ? rows + 1 : rows;
 }
 
-int32 Warrior::InciteWord(uint32 nowMs, int32 durationMs)
+int32 Warrior::InciteStamp(uint32 nowMs)
 {
-    int32 const word = int32(nowMs + uint32(durationMs > 0 ? durationMs : 0));
-    return word ? word : 1;
+    return nowMs ? int32(nowMs) : 1;
 }
 
-bool Warrior::InciteIsGuaranteed(int32 word, uint32 nowMs, bool holdsBuff)
+bool Warrior::InciteIsGuaranteed(int32 stamp, uint32 nowMs)
 {
-    return word != 0 && !holdsBuff && int32(uint32(word) - nowMs) > 0;
+    return stamp != 0 && stamp == InciteStamp(nowMs);
 }

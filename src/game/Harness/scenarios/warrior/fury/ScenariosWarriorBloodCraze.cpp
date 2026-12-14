@@ -77,7 +77,11 @@ namespace Harness
          * half and a Camel three yards ahead. Each of the two steps is one blow:
          *  0. the Camel's white swing at him, a forced plain hit (a plain hit forced for it,
          *     Unit::AttackerStateUpdate), with Blood Craze's roll answered through the proc seam (ForceProc): 16491 on
-         *     him for its 5000 ms, and the five ticks of its heal in the six seconds that follow;
+         *     him for its 5000 ms, and the five ticks of its heal in the six seconds that follow. The blow is a plain
+         *     hit on purpose: it needs world content 22.16.040 (DB-WR3 deletes the proc row (16487, 127, ..., procEx 2)
+         *     the 3.3.5 data left, which lets Blood Craze proc from critical hits taken alone; the 4.3.4 text says
+         *     "after taking any damage"). On world 039 neither tree reads the buff, and a critical blow would hide the
+         *     missing fix;
          *  1. Field Dressing rank 2 (84580) put on him by call, he its caster (a talent put on by call: rule 22 of the
          *     Warlock round), then the same blow: the same five ticks with the caster's +20% and the 6% healing
          *     received. The buff is taken off him between the blows and his health put back to half, so that every tick
@@ -95,8 +99,8 @@ namespace Harness
          *
          * `bloodCraze`: `held=<buff>/<its duration in ms>,ticks=<ticks of the first blow>x<ticks of the second>,
          * heal=<a tick>,fd=<a tick with Field Dressing>`. OK at `held=16491/5000,ticks=5x5,heal=900,fd=1144` (the Field
-         * Dressing tick 1143 to 1145) on the head; the master's buff heals the whole 6% a tick (heal=9000, and fd=9540
-         * with the healing received: BUG).
+         * Dressing tick 1143 to 1145) on the head, world 22.16.040; the master's buff heals the whole 6% a tick
+         * (heal=9000, and fd=9540 with the healing received: BUG). Every tick of each blow is judged.
          */
         class WarriorBloodCraze : public WarriorProofScenario
         {
@@ -176,25 +180,28 @@ namespace Harness
                 int64 const fd = withFieldDressing.empty() ? -1 : withFieldDressing[0].amount;
                 bool const held = Kept(st, 0, "held") == 1;
                 int64 const left = Kept(st, 0, "left");
-                // the tick the text and the data give at the maximum health the hook read: the effect's 6 halved (the text's
-                // $16491m1/2) over the five ticks of 5000 ms every 1000 ms, as a percent of it
+                // the tick the text and the data give at the maximum health the hook read: the effect's 6 halved (the
+                // text's $16491m1/2) over the five ticks of 5000 ms every 1000 ms, as a percent of it
                 int64 const wantHeal = Kept(st, 0, "maxHealth") * kPoints / kHalving / kTicks / 100;
                 int64 const wantFd = int64(double(Kept(st, 1, "maxHealth") * kPoints / kHalving / kTicks / 100 * 12 / 10) * 1.06);
                 bool crit = false;
+                bool everyHeal = !first.empty();
+                bool everyFd = !withFieldDressing.empty();
                 for (PeriodicTickRead const& tick : first)
                 {
                     crit = crit || tick.crit;
+                    everyHeal = everyHeal && tick.amount == wantHeal;
                 }
                 for (PeriodicTickRead const& tick : withFieldDressing)
                 {
                     crit = crit || tick.crit;
+                    everyFd = everyFd && tick.amount >= wantFd - 1 && tick.amount <= wantFd + 1;
                 }
                 std::string const value = std::string("held=") + (held ? U(kBuff) : "0") + "/" + std::to_string(left) + ",ticks=" +
                                           U(uint32(first.size())) + "x" + U(uint32(withFieldDressing.size())) + ",heal=" +
                                           std::to_string(heal) + ",fd=" + std::to_string(fd);
                 bool const ok = held && left == 5000 && first.size() == kTicks && withFieldDressing.size() == kTicks && !crit &&
-                                heal == wantHeal && Kept(st, 1, "fieldDressing") == 1 && Kept(st, 1, "held") == 1 &&
-                                fd >= wantFd - 1 && fd <= wantFd + 1;
+                                everyHeal && Kept(st, 1, "fieldDressing") == 1 && Kept(st, 1, "held") == 1 && everyFd;
                 std::string const detail =
                     "Blood Craze's buff (16491) heals half of its first effect's 6 as a percent of his maximum health over its five "
                     "ticks, 0.6% a tick, never a critical; with Field Dressing the tick is 1.2 x 1.06 of that, each taken once; the "
@@ -203,10 +210,14 @@ namespace Harness
             }
 
         private:
-            static constexpr uint32 kBuff = 16491;                      ///< Blood Craze's heal: aura 20 bp 6, every 1000 ms, 5000 ms
-            static constexpr uint32 kBloodCrazeRank3 = 16492;           ///< Blood Craze (Fury), rank 3: the proc of 16491
-            static constexpr uint32 kWarAcademyRank3 = 84572;           ///< War Academy (10134), rank 3: names the Arms tree
-            static constexpr uint32 kFieldDressingRank2 = 84580;        ///< Field Dressing (11163), rank 2: put on by call
+            /// Blood Craze's heal: aura 20 bp 6, every 1000 ms, 5000 ms
+            static constexpr uint32 kBuff = 16491;
+            /// Blood Craze (Fury), rank 3: the proc of 16491
+            static constexpr uint32 kBloodCrazeRank3 = 16492;
+            /// War Academy (10134), rank 3: names the Arms tree
+            static constexpr uint32 kWarAcademyRank3 = 84572;
+            /// Field Dressing (11163), rank 2: put on by call
+            static constexpr uint32 kFieldDressingRank2 = 84580;
             static constexpr int64 kPoints = 6;                         ///< 16491's first effect
             static constexpr int64 kHalving = 2;                        ///< the text's $16491m1/2
             static constexpr size_t kTicks = 5;                         ///< 5000 ms over 1000 ms

@@ -44,9 +44,9 @@ namespace Harness
     {
         /// The fingerprints of 1904: Mortal Strike (12294), Anger Management (12296), Two-Handed Weapon Specialization
         /// (12712), Strikes of Opportunity (76838) and War Academy rank 3 (84572) the Arms staging puts on him, Battle
-        /// Trance rank 3 (85742) and the buff it casts (12964), and Heroic Strike (78), as prints.py writes them from
-        /// the client data; the base prints (the stances, Defensive State, Victorious State and
-        /// Victorious) come from WarriorPrints.
+        /// Trance rank 3 (85742) and the buff it casts (12964), Heroic Strike (78) and the two other sources the
+        /// 12322 row names (23881 and 23922), as prints.py writes them from the client data; the base prints (the
+        /// stances, Defensive State, Victorious State and Victorious) come from WarriorPrints.
         std::vector<SpellPrint> const& BattleTrancePrints()
         {
             static std::vector<SpellPrint> const prints = WarriorPrints(
@@ -67,6 +67,10 @@ namespace Harness
 { 12964, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", -100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 14 }, { "eff0.EffectSpellClassMask.Flags", 5782875239358677218 }, { "eff0.EffectSpellClassMask.Flags2", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 78: 49 fields, fnv 9ebf1251
 { 78, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 3 }, { "eff1.EffectBasePoints", 60 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRealPointsPerLevel", 1056964608 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 23881: 49 fields, fnv 73827e35
+{ 23881, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 43 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRealPointsPerLevel", 1057451147 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 3 }, { "eff1.EffectBasePoints", 500 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 23922: 49 fields, fnv e61c2d66
+{ 23922, { { "eff0.present", 1 }, { "eff0.Effect", 38 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 2 }, { "eff1.EffectBasePoints", 293 }, { "eff1.EffectBonusCoefficient", 1065353216 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectDieSides", 15 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
             });
             return prints;
         }
@@ -138,7 +142,8 @@ namespace Harness
                     m_rec.Note(std::string("Battle Trance's buff ") + (reads["trance"] ? "on him" : "not on him"));
                     return;
                 }
-                // he and the Camel in combat first, then the rage set, the cooldown off and every outcome and proc answer armed
+                // he and the Camel in combat first, then the rage set, the cooldown off and every outcome and proc
+                // answer armed
                 camel->AddThreat(p, 100.0f);
                 p->SetInCombatWith(camel);
                 camel->SetInCombatWith(p);
@@ -196,11 +201,14 @@ namespace Harness
             }
 
         private:
-            static constexpr uint32 kBuff = 12964;                      ///< Battle Trance's buff: -100% cost, one charge, 15000 ms
-            static constexpr uint32 kBattleTranceRank3 = 85742;         ///< Battle Trance (Fury), rank 3: the proc of 12964
+            /// Battle Trance's buff: -100% cost, one charge, 15000 ms
+            static constexpr uint32 kBuff = 12964;
+            /// Battle Trance (Fury), rank 3: the proc of 12964
+            static constexpr uint32 kBattleTranceRank3 = 85742;
             static constexpr uint32 kMortalStrike = 12294;
             static constexpr uint32 kHeroicStrike = 78;
-            static constexpr uint32 kWarAcademyRank3 = 84572;           ///< War Academy (10134), rank 3: names the Arms tree
+            /// War Academy (10134), rank 3: names the Arms tree
+            static constexpr uint32 kWarAcademyRank3 = 84572;
             static constexpr size_t kSteps = 3;
 
             bool m_weapon = false;

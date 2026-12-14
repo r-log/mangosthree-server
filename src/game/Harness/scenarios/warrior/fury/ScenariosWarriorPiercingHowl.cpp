@@ -86,7 +86,7 @@ namespace Harness
          * (question 8 of the web answers: part B).
          *
          * `piercingHowl`: `a=<A's slow duration in ms>,b=<B's>,glyph=<A's>/<B's>,cost=<rage taken,
-         * tenths>,player=<ms>`. OK at `a=6000,b=0,glyph=6000/6000,cost=100,player=<ms>` on both trees: the spell, its
+         * tenths>,player=<ms>`. OK at `a=6000,b=-1,glyph=6000/6000,cost=100,player=<ms>` on both trees: the spell, its
          * slow and its glyph are data (the cast runs through the engine's own area targeting and
          * the glyph's spell modifier).
          */
@@ -212,9 +212,11 @@ namespace Harness
             }
 
         private:
-            static constexpr uint32 kPiercingHowl = 12323;              ///< aura 33 -50 percent, 10 yards, 6000 ms, 10 rage
+            /// aura 33 -50 percent, 10 yards, 6000 ms, 10 rage
+            static constexpr uint32 kPiercingHowl = 12323;
             static constexpr uint32 kGlyph = 58372;                     ///< Glyph of Piercing Howl: +50 percent radius
-            static constexpr uint32 kWarAcademyRank3 = 84572;           ///< War Academy (10134), rank 3: names the Arms tree
+            /// War Academy (10134), rank 3: names the Arms tree
+            static constexpr uint32 kWarAcademyRank3 = 84572;
             static constexpr float kNearYards = 8.0f;
             static constexpr float kFarYards = 14.0f;
             static constexpr size_t kSteps = 2;
