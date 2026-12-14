@@ -2867,6 +2867,59 @@ TEST(SpellTables_TheWarriorsHamstringRendAndStanceAurasStandTogetherWithTheirPar
     }
 }
 
+TEST(SpellTables_TheWarriorsStackingPairsReachTheStackingRuleAndTheTableBeatsTheSameIconRule)
+{
+    // Rows of the client's ids and icons, with no effects and no class options, so that the generic rule of one icon
+    // answers true (no stack) for any two of them that the table does not name: Defensive Stance (71) and the Armor
+    // scroll
+    // (89344), both icon 276; Hamstring (1715) and its root (23694), one icon; Rend (772) and Deep Wounds' bleed
+    // (12721),
+    // one icon; and a spare row of each icon that no table names.
+    uint32 const kSpareStanceIcon = 94457;
+    uint32 const kSpareHamstringIcon = 94458;
+    uint32 const kSpareRendIcon = 94459;
+    struct Row
+    {
+        uint32 spellId;
+        uint32 icon;
+    };
+    Row const stored[] =
+    {
+        { 71, 276 }, { 89344, 276 }, { 1715, 1486 }, { 23694, 1486 }, { 772, 1900 }, { 12721, 1900 },
+        { kSpareStanceIcon, 276 }, { kSpareHamstringIcon, 1486 }, { kSpareRendIcon, 1900 },
+    };
+    static ServerSpell rows[9];
+    for (std::size_t i = 0; i < 9; ++i)
+    {
+        SpellEntry& row = rows[i].Entry();
+        row.ID = stored[i].spellId;
+        row.SpellIconID = stored[i].icon;
+        sSpellStore.SetEntry(stored[i].spellId, &row);
+    }
+
+    // The three pairs stand together in either order, through the table
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(71, 89344));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(89344, 71));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(1715, 23694));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(23694, 1715));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(772, 12721));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(12721, 772));
+
+    // The controls: another aura of each icon is a rival of the generic rule, which the table does not touch
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(71, kSpareStanceIcon));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(kSpareStanceIcon, 89344));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(1715, kSpareHamstringIcon));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(kSpareHamstringIcon, 23694));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(772, kSpareRendIcon));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(kSpareRendIcon, 12721));
+
+    for (Row const& row : stored)
+    {
+        sSpellStore.SetEntry(row.spellId, NULL);
+    }
+    CHECK(sSpellStore.LookupEntry(71) == NULL);
+}
+
 TEST(SpellTables_TheShamansStackingPairsReachTheStackingRuleAndTheShieldsStayOnePerTarget)
 {
     // Rows of the client's ids, icons and class options, with no effects, so that the generic rule of one icon answers

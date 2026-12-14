@@ -33,11 +33,11 @@
  * @brief Improved Hamstring's root and what it needs of Hamstring: the leaf of ImprovedHamstring.cpp.
  *
  * Improved Hamstring (12289 rank 1, 12668 rank 2) roots the target (23694: 5 seconds) only when the warrior re-applies
- * his Hamstring (1715), and at most once every 60 (rank 1) or 30 seconds (rank 2): the first effect's points. The aura's
- * proc runs after the hit has added the new Hamstring holder, so whether the target held his Hamstring before the hit
- * is noted by a row at the pre-hit hook of 1715, in the first script word of the talent's holder. The proc row at the
- * first effect of each rank reads the word: 0 fails the proc; 1 clears it, sets the proc cooldown and casts the root.
- * The retail 4.3.4 sniff (build 15595, 2012-05-28) shows 18 casts of 23694; 17 of the 20 repeat Hamstrings within 8
+ * his Hamstring (1715), and at most once every 60 (rank 1) or 30 seconds (rank 2): the first effect's points.
+ * The aura's proc runs after the hit has added the new Hamstring holder, so whether the target held his Hamstring
+ * before the hit is noted by a row at the pre-hit hook of 1715, in the first script word of the talent's holder. The
+ * proc row at the first effect of each rank reads the word: 0 fails the proc; 1 clears it, sets the proc cooldown and
+ * casts the root. The retail 4.3.4 sniff (build 15595, 2012-05-28) shows 18 casts of 23694; 17 of the 20 repeat Hamstrings within 8
  * seconds got one, the 3 without inside 30 seconds of the last.
  */
 

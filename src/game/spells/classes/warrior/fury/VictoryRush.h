@@ -35,7 +35,8 @@
  * Victory Rush (34428) holds 56 in its first effect, the percent of attack power the client's text names ("$AP*$m1/100").
  * VictoryRush.cpp registers one row, the effect-value row of 34428 at its first effect: the value becomes that percent of
  * the caster's attack power, raised by his War Academy rank's percent (84570, 84571, 84572: 5, 10, 15, read from the
- * client's data; the ranks' own class mask does not reach Victory Rush), and the aura state Victory Rush needs (Victorious, 32216) is cleared, as the cast spends
+ * client's data; the ranks' own class mask does not reach Victory Rush), and the aura state Victory Rush needs
+ * (Victorious, 32216) is cleared, as the cast spends
  * it. The heal (the third effect's 20 percent, 30 with Glyph of Victory Rush) and the cast's refusal without the state
  * are the spell's own data.
  */

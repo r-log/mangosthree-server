@@ -366,9 +366,9 @@ namespace Spells
     bool ShamanSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether two spells held on one unit stand together by the warrior's stacking rules, in either order: a Hamstring
-    /// (1715, 24428) with Improved Hamstring's root (23694), a Rend (772, 84939, 94009, the Gushing Wounds 84124 and 84154)
-    /// with a Deep Wounds (12721, 43104), and Defensive Stance (71) with an Armor scroll (8091, 8094, 8095, 9234, 12175,
-    /// 33079, 43196, 58452, 58453, 89344). False for every other pair, a spell beside itself included.
+    /// (1715, 24428) with Improved Hamstring's root (23694), a Rend (772, 84939, 94009, the Gushing Wounds 84124 and
+    /// 84154) with a Deep Wounds (12721, 43104), and Defensive Stance (71) with an Armor scroll (8091, 8094, 8095,
+    /// 9234, 12175, 33079, 43196, 58452, 58453, 89344). False for every other pair, a spell beside itself included.
     bool WarriorSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
     /// The diminishing-returns group the table names for a spell, DIMINISHING_NONE for any other: Dragon's Breath (31661,

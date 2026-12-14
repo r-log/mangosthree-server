@@ -41,10 +41,14 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of what the Arms staging puts on him (Mortal Strike 12294, Anger Management 12296, Two-Handed
-        /// Weapon Specialization 12712, Strikes of Opportunity 76838), of the talents that carry Improved Hamstring's tier (War
-        /// Academy rank 3 84572, Field Dressing rank 2 84580, Blitz rank 2 80977, Tactical Mastery rank 2 12676, Drums of War
-        /// rank 2 12963), of Improved Hamstring (12668, 12289) and its root (23694), and of Hamstring (1715), as prints.py writes
+        /// The fingerprints of what the Arms staging puts on him (Mortal Strike 12294, Anger Management 12296,
+        /// Two-Handed
+        /// Weapon Specialization 12712, Strikes of Opportunity 76838), of the talents that carry Improved Hamstring's
+        /// tier (War
+        /// Academy rank 3 84572, Field Dressing rank 2 84580, Blitz rank 2 80977, Tactical Mastery rank 2 12676, Drums
+        /// of War
+        /// rank 2 12963), of Improved Hamstring (12668, 12289) and its root (23694), and of Hamstring (1715), as
+        /// prints.py writes
         /// them from the client data; the base prints come from WarriorPrints.
         std::vector<SpellPrint> const& HamstringRootPrints()
         {
@@ -86,7 +90,8 @@ namespace Harness
             return prints;
         }
 
-        /// The fingerprints of the pairs 1879 puts together: Hamstring (1715) and its root (23694), Rend's bleed (94009) and
+        /// The fingerprints of the pairs 1879 puts together: Hamstring (1715) and its root (23694), Rend's bleed
+        /// (94009) and
         /// Deep Wounds' bleed (12721), and the Armor scroll 89344 (Defensive Stance 71 is in the base prints).
         std::vector<SpellPrint> const& StackingPrints()
         {
@@ -102,18 +107,27 @@ namespace Harness
 { 12721, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 1000 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 15 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 89344: 26 fields, fnv cbf3c2ac
 { 89344, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 22 }, { "eff0.EffectBasePoints", 400 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 772: 26 fields, fnv c2ae2765
+{ 772, { { "eff0.present", 1 }, { "eff0.Effect", 64 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 94009 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             });
             return prints;
         }
 
         /**
-         * S1878 `warrior-improved-hamstring`: a level 85 human warrior in Battle Stance, Improved Hamstring rank 2 (12668: a
-         * proc cooldown of 30 s, a root of 5 s, effect 0) staged by its talents (War Academy rank 3, Field Dressing rank 2 and
-         * Blitz rank 2 are tier 0's seven points, Tactical Mastery rank 2 and Drums of War rank 2 tier 1's four: the ten points
-         * tier 2 asks for), and a Camel three yards ahead. Each Hamstring (1715) is cast by call from his own spell list at the
-         * Camel (rage full, the cooldown off, a plain hit armed), the Camel's root (23694) taken off it first, so that a root
-         * at the read is the root that cast gave; the casts are 10 s apart or less, so that the Camel (15 s of Hamstring)
-         * holds the warrior's Hamstring at every re-application but the first. The proc cooldown runs on the stepped clock:
+         * S1878 `warrior-improved-hamstring`: a level 85 human warrior in Battle Stance, Improved Hamstring rank 2
+         * (12668: a
+         * proc cooldown of 30 s, a root of 5 s, effect 0) staged by its talents (War Academy rank 3, Field Dressing
+         * rank 2 and
+         * Blitz rank 2 are tier 0's seven points, Tactical Mastery rank 2 and Drums of War rank 2 tier 1's four: the
+         * ten points
+         * tier 2 asks for), and a Camel three yards ahead. Each Hamstring (1715) is cast by call from his own spell
+         * list at the
+         * Camel (rage full, the cooldown off, a plain hit armed), the Camel's root (23694) taken off it first, so that
+         * a root
+         * at the read is the root that cast gave; the casts are 12 s apart or less, so that the Camel (15 s of
+         * Hamstring)
+         * holds the warrior's Hamstring at every re-application but the first. The proc cooldown runs on the stepped
+         * clock:
          *  - `first`: no Hamstring on the Camel before: no root;
          *  - `second`: 1.6 s after (a re-application, past the 1 s global cooldown of the rank): the root;
          *  - `third`: 2 s after that, inside the 30 s: no root;
@@ -121,12 +135,16 @@ namespace Harness
          *  - then rank 1 (12289: 60 s) in place of rank 2, put on him by call, he its caster: `r1first`, 32 s after
          *    `after30` (the cooldown of rank 2 over): the root; `r1after30`, 30 s on: no root; `r1after60`, 62 s after
          *    `r1first`: the root.
-         * Retail (the retail 4.3.4 sniff, build 15595, 2012-05-28, packet 34066 among 18 casts of 23694): 17 of 20 repeat
-         * Hamstrings within 8 s got a root, the 3 without inside 30 s of the last; the patch 4.0.1 cooldowns are 60 and 30 s.
+         * Retail (the retail 4.3.4 sniff, build 15595, 2012-05-28, packet 34066 among 18 casts of 23694): 17 of 20
+         * repeat
+         * Hamstrings within 8 s got a root, the 3 without inside 30 s of the last; the patch 4.0.1 cooldowns are 60 and
+         * 30 s.
          *
-         * `improvedHamstring`: `first=<root>,second=..,third=..,after30=..,r1first=..,r1after30=..,r1after60=..,rootMs=<the
+         * `improvedHamstring`:
+         * `first=<root>,second=..,third=..,after30=..,r1first=..,r1after30=..,r1after60=..,rootMs=<the
          * second's root length>`, a root as `23694` or `none`. OK at `first=none,second=23694,third=none,after30=23694,
-         * r1first=23694,r1after30=none,r1after60=23694,rootMs=5000` on the head. Master reads `23694` at every cast (BUG): the
+         * r1first=23694,r1after30=none,r1after60=23694,rootMs=5000` on the head. Master reads `23694` at every cast
+         * (BUG): the
          * aura's trigger spell goes off on every Hamstring. `r1first` is a key the plan's line does not name: it primes
          * rank 1's 60 s so that the two reads after it are meaningful.
          */
@@ -182,6 +200,11 @@ namespace Harness
                     ForceCleanHit(*p);
                     reads["held"] = Holds(camel, kHamstring);
                     p->CastSpell(camel, kHamstring, false);
+                    // the cast landed: the Camel holds his Hamstring at its full duration (nothing runs between the
+                    // cast and
+                    // this read, so a fresh or just refreshed holder reads equal)
+                    SpellAuraHolder* const held = camel->GetSpellAuraHolder(kHamstring, p->GetObjectGuid());
+                    reads["landed"] = held && held->GetAuraDuration() == held->GetAuraMaxDuration() ? 1 : 0;
                     return;
                 }
                 reads["root"] = Holds(camel, kRoot);
@@ -206,6 +229,7 @@ namespace Harness
                 static char const* const names[] = { "first", "second", "third", "after30", "r1first", "r1after30", "r1after60" };
                 static bool const wantRoot[] = { false, true, false, true, true, false, true };
                 std::string value;
+                std::string landed;
                 bool ok = true;
                 for (size_t i = 0; i < 7; ++i)
                 {
@@ -214,13 +238,17 @@ namespace Harness
                     ok = ok && root == (wantRoot[i] ? 1 : 0);
                     // every re-application finds the warrior's Hamstring on the Camel; the first finds none
                     ok = ok && Kept(st, roles[i], "held") == (i == 0 ? 0 : 1);
+                    // a read of none means a cast that landed and gave no root, not a cast that never landed
+                    landed += (i ? "/" : "") + std::to_string(Kept(st, roles[i], "landed"));
+                    ok = ok && Kept(st, roles[i], "landed") == 1;
                 }
                 int64 const rootMs = Kept(st, kSecond, "rootMs");
                 value += ",rootMs=" + std::to_string(rootMs);
                 ok = ok && rootMs == 5000;
                 std::string const detail =
                     "Improved Hamstring roots (23694, 5 s) only a re-applied Hamstring, at most once in 30 s at rank 2 and in 60 s "
-                    "at rank 1 (the cooldown runs on the stepped clock)";
+                    "at rank 1 (the cooldown runs on the stepped clock); each cast landed (the Camel held his Hamstring at its "
+                    "full duration after it), landed=" + landed;
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -236,7 +264,8 @@ namespace Harness
             static constexpr uint32 kDrumsOfWarRank2 = 12963;
             static constexpr uint32 kImprovedHamstringRank2 = 12668;
 
-            /// The steps and the time each takes to the next: the settle, the three casts of the first 4 s, casts 10 s apart
+            /// The steps and the time each takes to the next: the settle, the three casts of the first 4 s, casts 10 s
+            /// apart
             /// to the one 32 s after the second, and the same for rank 1 (32 s after the swap, then 30 s, then 32 s).
             static constexpr uint32 kSteps = 16;
             static constexpr uint32 kFirst = 1;
@@ -251,13 +280,18 @@ namespace Harness
         };
 
         /**
-         * S1879 `warrior-arms-stacking`: a level 85 human warrior and a Camel. By call, with him the caster, the pairs that
-         * stand together at retail are put on one unit in both orders: Hamstring (1715) and its root (23694), Rend's bleed
-         * (94009) and Deep Wounds' bleed (12721) on the Camel; Defensive Stance (71, entered by its triggered self-cast)
+         * S1879 `warrior-arms-stacking`: a level 85 human warrior and a Camel. By call, with him the caster, the pairs
+         * that
+         * stand together at retail are put on one unit in both orders: Hamstring (1715) and its root (23694), Rend's
+         * bleed
+         * (94009) and Deep Wounds' bleed (12721) on the Camel; Defensive Stance (71, entered by its triggered
+         * self-cast)
          * and the Armor scroll 89344 on him. Each aura is taken off before the pair is put on.
          *
-         * `armsStacking`: `hamstring=<both held in the first order>/<in the second>,rend=../..,stance=../..`, each `yes` or
-         * `no`. OK at `hamstring=yes/yes,rend=yes/yes,stance=yes/yes` on both trees: the master's stacking arms and the head's
+         * `armsStacking`: `hamstring=<both held in the first order>/<in the second>,rend=../..,stance=../..`, each
+         * `yes` or
+         * `no`. OK at `hamstring=yes/yes,rend=yes/yes,stance=yes/yes` on both trees: the master's stacking arms and the
+         * head's
          * table (Spells::WarriorSpellsStack) answer the same pairs.
          */
         class WarriorArmsStacking : public WarriorProofScenario
@@ -331,7 +365,8 @@ namespace Harness
             static constexpr uint32 kScroll = 89344;
             static constexpr uint32 kSteps = 2;
 
-            /// `first` and `second` put on `camel` by call, he their caster, `second` first when `reversed`; 1 when both are
+            /// `first` and `second` put on `camel` by call, he their caster, `second` first when `reversed`; 1 when
+            /// both are
             /// held afterwards. Both are taken off first.
             static int64 Together(Unit* camel, Unit* caster, uint32 first, uint32 second, bool reversed)
             {

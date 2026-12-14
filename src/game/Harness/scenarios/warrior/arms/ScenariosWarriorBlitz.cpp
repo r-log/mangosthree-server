@@ -41,9 +41,12 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of what the Arms staging puts on him (Mortal Strike 12294, Anger Management 12296, Two-Handed
-        /// Weapon Specialization 12712, Strikes of Opportunity 76838), of Blitz (80977, 80976), of Charge (100) and the spells it
-        /// casts, Charge Stun (7922), Charge Rage Bonus (109128) and the old rage energize (34846), as prints.py writes them from
+        /// The fingerprints of what the Arms staging puts on him (Mortal Strike 12294, Anger Management 12296,
+        /// Two-Handed
+        /// Weapon Specialization 12712, Strikes of Opportunity 76838), of Blitz (80977, 80976), of Charge (100) and the
+        /// spells it
+        /// casts, Charge Stun (7922), Charge Rage Bonus (109128) and the old rage energize (34846), as prints.py writes
+        /// them from
         /// the client data; the base prints come from WarriorPrints.
         std::vector<SpellPrint> const& BlitzPrints()
         {
@@ -76,22 +79,32 @@ namespace Harness
         /**
          * S1880 `warrior-blitz`: a level 85 human warrior in Battle Stance, Blitz rank 2 staged by its talent (a tier 0
          * talent), and nine level 81 Camels in three clusters of three, three yards apart inside a cluster (the stun's
-         * jump reaches its own cluster), the first cluster 20 yards ahead of him, the second 20 yards to its side and the third
-         * 20 yards beyond the second: each Charge starts 20 yards from the cluster it charges (Charge's range is 8 to 25
-         * yards) and ends next to it, which is 20 yards from the next. The Camels are level 81 so that Charge Stun, a magic
-         * spell, cannot miss (1814's reasoning). Three Charges at the first Camel of each cluster, his combat and the Camels'
+         * jump reaches its own cluster), the first cluster 20 yards ahead of him, the second 20 yards to its side and
+         * the third
+         * 20 yards beyond the second: each Charge starts 20 yards from the cluster it charges (Charge's range is 8 to
+         * 25
+         * yards) and ends next to it, which is 20 yards from the next. The Camels are level 81 so that Charge Stun, a
+         * magic
+         * spell, cannot miss (1814's reasoning). Three Charges at the first Camel of each cluster, his combat and the
+         * Camels'
          * ended by call before each, his Charge cooldown taken off, rage 0, the cast through the cast handler's calls:
          *  1. no Blitz (rank 2 taken off him by call);
-         *  2. Blitz rank 1 (80976) put on him by call, he its caster: its effect 1 raises Charge's second effect by 50, its
+         *  2. Blitz rank 1 (80976) put on him by call, he its caster: its effect 1 raises Charge's second effect by 50,
+         *  its
          *     effect 0 gives the stun one more target;
          *  3. Blitz rank 2 (80977) in place of rank 1: +100 and two more targets.
-         * Charge casts Charge Rage Bonus (109128) with its second effect's value (150, 200, 250 in the data and with the
-         * ranks), and Charge Stun (7922) at the target and its jumps. Retail (the retail 4.3.4 sniff, build 15595, 2012-05-28,
+         * Charge casts Charge Rage Bonus (109128) with its second effect's value (150, 200, 250 in the data and with
+         * the
+         * ranks), and Charge Stun (7922) at the target and its jumps. Retail (the retail 4.3.4 sniff, build 15595,
+         * 2012-05-28,
          * packets 35807, 20491, 39043): 83 energizes of 109128, 28 of 150, 26 of 200 and 29 of 250.
          *
-         * `blitz`: `rage=<energize amount of 109128 with no rank>/<rank 1>/<rank 2>,stunned=<Camels holding 7922 in each
-         * charge>/../..`. OK at `rage=150/200/250,stunned=1/2/3` on the head. Master reads `rage=150/150/150,stunned=1/2/3`
-         * (BUG on the rage): Charge casts 109128 with no base points, so its own 150. The jump radius of 7922 is the engine's.
+         * `blitz`: `rage=<energize amount of 109128 with no rank>/<rank 1>/<rank 2>,stunned=<Camels holding 7922 in
+         * each
+         * charge>/../..`. OK at `rage=150/200/250,stunned=1/2/3` on the head. Master reads
+         * `rage=150/150/150,stunned=1/2/3`
+         * (BUG on the rage): Charge casts 109128 with no base points, so its own 150. The jump radius of 7922 is the
+         * engine's.
          */
         class WarriorBlitz : public WarriorProofScenario
         {
@@ -106,7 +119,8 @@ namespace Harness
 
             std::vector<std::pair<float, float> > ExtraTargets() const override
             {
-                // (yards ahead of the first Camel, yards to its side): the first cluster's other two, then the second and the third
+                // (yards ahead of the first Camel, yards to its side): the first cluster's other two, then the second
+                // and the third
                 return { { 0.0f, 3.0f }, { 0.0f, -3.0f },
                          { 0.0f, kClusterYards }, { 0.0f, kClusterYards + 3.0f }, { 3.0f, kClusterYards },
                          { kClusterYards, kClusterYards }, { kClusterYards, kClusterYards + 3.0f }, { kClusterYards + 3.0f, kClusterYards } };
