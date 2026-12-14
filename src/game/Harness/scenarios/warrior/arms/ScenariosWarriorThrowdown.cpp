@@ -75,8 +75,8 @@ namespace Harness
          * Stance with 50 rage he casts it with a plain hit forced: the Camel is stunned (aura 12, 5000 ms), 15 rage are
          * spent and the spell's cooldown stored is 45 s, counted from the stored entry's end and the clock read before
          * and after the cast (no wall-clock value is kept or printed). Then, in Defensive Stance with the Camel's stun
-         * taken off, his cooldown taken off by call and 50 rage, he casts it again: the cast is refused (the spell asks
-         * for Battle Stance).
+         * taken off, his cooldown and global cooldown taken off by call and 50 rage, he casts it again: the cast is
+         * refused (the spell asks for Battle Stance).
          *
          * `throwdown`: `stun=<ms>,spent=<tenths of rage>,cooldown=<ms>,defensive=<refusal>`. OK at
          * `stun=5000,spent=150,cooldown=45000,defensive=<a refusal>` (a shapeshift error: only-shapeshift or
@@ -139,6 +139,9 @@ namespace Harness
                     // act, his cooldown taken off by call
                     Arm(*p, *camel);
                     p->RemoveSpellCooldown(kThrowdown, true);
+                    // the global cooldown his first cast started 600 ms ago (1500 ms) taken off too: the cast check
+                    // answers it (NOT_READY) before the stance
+                    p->GetGlobalCooldownMgr().CancelGlobalCooldown(sSpellStore.LookupEntry(kThrowdown));
                     reads["cast"] = int64(CastAsHandler(p, kThrowdown, camel, uint8(k + 1)));
                     m_rec.Note("his second cast of Throwdown (spell " + std::to_string(reads["cast"]) + ")");
                 }

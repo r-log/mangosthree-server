@@ -250,12 +250,10 @@ namespace Harness
                            ", stored cooldown " + std::to_string(reads["cooldown"]) + " ms, " + HolderOf(&p, kBladestorm));
             }
 
-            /// Whether a SPELL_GO of `spell` in step k's windows names a unit missed for an immunity
-            /// (SPELL_MISS_IMMUNE): the cast reached its target and met the immunity, which a cast that never went off
-            /// does not show.
-            bool ImmuneGo(uint32 k, uint32 spell) const
+            /// Whether a SPELL_GO of `spell` in step k's windows names him in its list `list` (" hit=[" or " miss=[")
+            /// as the entry `entry`: "self" in the hit list, "self:<SpellMissInfo>" in the miss list.
+            bool GoNamesHim(uint32 k, uint32 spell, std::string const& list, std::string const& entry) const
             {
-                std::string const immune = ":" + U(uint32(SPELL_MISS_IMMUNE)) + "]";
                 std::vector<std::string> const windows = StepWindows(k);
                 for (size_t w = 0; w < windows.size(); ++w)
                 {
@@ -270,15 +268,26 @@ namespace Harness
                         {
                             continue;
                         }
-                        size_t const at = go.find(" miss=[");
+                        size_t const at = go.find(list);
                         size_t const end = at == std::string::npos ? at : go.find(']', at);
-                        if (end != std::string::npos && end >= immune.size() && go.compare(end + 1 - immune.size(), immune.size(), immune) == 0)
+                        if (end != std::string::npos &&
+                            ("," + go.substr(at + list.size(), end - at - list.size()) + ",").find("," + entry + ",") != std::string::npos)
                         {
                             return true;
                         }
                     }
                 }
                 return false;
+            }
+
+            /// Whether a SPELL_GO of `spell` in step k's windows names him missed for an immunity: SPELL_MISS_IMMUNE
+            /// (7), a whole-spell immunity (the spell's own mechanic, Unit::IsImmuneToSpell), or SPELL_MISS_IMMUNE2
+            /// (8), every effect dropped for an effect immunity (Spell::AddUnitTarget, then
+            /// Spell::ClassifyGoTargets). A cast that never went off names him in neither.
+            bool ImmuneGo(uint32 k, uint32 spell) const
+            {
+                return GoNamesHim(k, spell, " miss=[", "self:" + U(uint32(SPELL_MISS_IMMUNE))) ||
+                       GoNamesHim(k, spell, " miss=[", "self:" + U(uint32(SPELL_MISS_IMMUNE2)));
             }
 
             /// The hits of the whirlwind (50622) in step k's windows.
@@ -637,8 +646,10 @@ namespace Harness
          * second tick): the whirlwinds of that tick are never cast. The snare and the root stay immune.
          *
          * `bladestormDisarm`: `disarm=<y/n>,ticks=<whirlwind ticks until the fresh cast>,gone=<y/n at 1400 ms>,
-         * snare=<y/n>/<immune or none>,root=<y/n>/<immune or none>` (the second word is whether the cast's SPELL_GO
-         * names him missed for an immunity: a cast that never went off reads `none`). OK at
+         * snare=<y/n>/<immune or none>,root=<y/n>/<immune or none>` (the second word: for the snare, whether its
+         * SPELL_GO names him missed for an immunity, 7 or 8 (its one effect dropped); for the root, whether Frost
+         * Nova's SPELL_GO names him hit (its damage, under no mechanic) with no root on him (its root effect dropped);
+         * a cast that never reached him reads `none`). The Camel's Frost Nova damages him: the plan takes damage. OK at
          * `disarm=y,ticks=1,gone=y,snare=n/immune,root=n/immune` on the head. The master's aura makes him immune to the
          * disarm and runs its seven ticks: `disarm=n,ticks=7,gone=n,snare=n/immune,root=n/immune` (BUG).
          */
@@ -649,6 +660,10 @@ namespace Harness
 
         protected:
             std::vector<uint32> KitSpells() const override { return { kBladestorm }; }
+
+            /// Frost Nova's damage effect is under no mechanic: it lands on him through Bladestorm (1870 declares the
+            /// same cast).
+            bool TakesDamage() const override { return true; }
 
             std::vector<std::pair<float, float> > ExtraTargets() const override { return NearCamels(1); }
 
@@ -747,9 +762,11 @@ namespace Harness
                 bool const gone = Kept(st, kGoneStep, "gone") == 1;
                 bool const snare = Kept(st, kFresh + 1, "snare") == 1;
                 bool const root = Kept(st, kFresh + 1, "root") == 1;
-                // each cast reached him and met the immunity: its SPELL_GO names him missed for it
+                // the snare reached him and met the immunity: its SPELL_GO names him missed for it
                 bool const snareImmune = ImmuneGo(kFresh + 1, kSnare);
-                bool const rootImmune = ImmuneGo(kFresh + 1, kRoot);
+                // Frost Nova's damage effect hits him (its SPELL_GO names him hit) while its root effect (mechanic 7)
+                // is dropped for the immunity: the root reads immune when the cast reached him and no root is on him
+                bool const rootImmune = GoNamesHim(kFresh + 1, kRoot, " hit=[", "self") && !root;
                 std::string const value = std::string("disarm=") + (disarm ? "y" : "n") + ",ticks=" + U(ticks) + ",gone=" + (gone ? "y" : "n") +
                                           ",snare=" + (snare ? "y" : "n") + (snareImmune ? "/immune" : "/none") + ",root=" + (root ? "y" : "n") +
                                           (rootImmune ? "/immune" : "/none");
