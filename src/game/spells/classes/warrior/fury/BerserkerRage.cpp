@@ -24,10 +24,22 @@
  */
 
 #include "spells/classes/warrior/fury/BerserkerRage.h"
+#include "spells/classes/warrior/fury/EnragedRegeneration.h"
 #include "entities/Unit.h"
 
 namespace
 {
+    /// 18499 (Berserker Rage), the check of the cast: refused (can't do that right now) while Enraged Regeneration
+    /// heals the caster, which lets no new Enrage effect start. A refused cast starts no cooldown.
+    SpellHandlerOutcome<SpellCastResult> BerserkerRageCheck(CheckCastContext& ctx)
+    {
+        if (Warrior::NewEnrageBlocked(ctx.caster))
+        {
+            return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW);
+        }
+        return SpellHandlerOutcome<SpellCastResult>::Continue();
+    }
+
     /// 18499 (Berserker Rage), after the cast: the caster, when he holds Glyph of Berserker Rage, casts 23690 at
     /// himself, triggered.
     SpellHandlerOutcome<void> BerserkerRageAfterCast(AfterCastContext& ctx)
@@ -42,5 +54,8 @@ namespace
 
 uint32 Warrior::RegisterBerserkerRage(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<AfterCastHook>(registry, BERSERKER_RAGE, &BerserkerRageAfterCast) ? 1 : 0;
+    uint32 rows = 0;
+    rows += RegisterScript<CheckCastHook>(registry, BERSERKER_RAGE, &BerserkerRageCheck) ? 1 : 0;
+    rows += RegisterScript<AfterCastHook>(registry, BERSERKER_RAGE, &BerserkerRageAfterCast) ? 1 : 0;
+    return rows;
 }

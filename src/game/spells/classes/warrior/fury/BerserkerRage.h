@@ -30,17 +30,20 @@
 
 /**
  * @file BerserkerRage.h
- * @brief The Glyph of Berserker Rage: the ids of BerserkerRage.cpp.
+ * @brief Berserker Rage and its glyph: the ids of BerserkerRage.cpp.
  *
  * Glyph of Berserker Rage (58096) says Berserker Rage generates the rage of 23690 when used; 23690 is an energize of 50
- * internal units (5 rage). BerserkerRage.cpp registers one row, the after-cast row of Berserker Rage (18499): a warrior
- * who holds the glyph casts 23690 at himself, triggered. The glyph's aura never procs (its mask fits only Bloodrage),
- * so this row is the whole glyph. Retail 4.3.4 sniff (build 15595, 2012-05-28): 23690 follows 14 of 16 Berserker Rages.
+ * internal units (5 rage). BerserkerRage.cpp registers two rows on Berserker Rage (18499). The after-cast row: a
+ * warrior who holds the glyph casts 23690 at himself, triggered. The glyph's aura never procs (its mask fits only
+ * Bloodrage), so this row is the whole glyph. Retail 4.3.4 sniff (build 15595, 2012-05-28): 23690 follows 14 of 16
+ * Berserker Rages. The cast-check row: Berserker Rage is an Enrage (dispel type 9), and while Enraged Regeneration
+ * heals him no new Enrage effect may be gained (fury/EnragedRegeneration.h), so the cast is refused with "can't do
+ * that right now".
  */
 
 namespace Warrior
 {
-    /// Registers Berserker Rage's row on `registry`; answers 1, the rows registered.
+    /// Registers Berserker Rage's two rows on `registry`; answers 2, the rows registered.
     uint32 RegisterBerserkerRage(SpellHandlerRegistry& registry);
 
     /// Berserker Rage.

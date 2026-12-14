@@ -888,6 +888,110 @@ namespace Harness
                 return int64(p.MeleeDamageBonusDone(victim, kDoneDamage, BASE_ATTACK, info, info ? SPELL_DIRECT_DAMAGE : DIRECT_DAMAGE));
             }
         };
+
+        /**
+         * What the scenarios of the Enrage state, the Enrage talent, Death Wish and Enraged Regeneration share (1920 to
+         * 1923): the Fury staging with the 30-point path (WarriorFuryScenario), the Enrage talent's third rank added to
+         * the path's tier 2 when the scenario says so (StagesEnrage: tier 2 then holds 7 points, and the path's later
+         * tiers still have their 5 points a tier before them), the spells every one of them casts or puts on him, and
+         * the reads of an Enrage state, of a holder's time left and of a cast's end as a line prints it.
+         *
+         * An Enrage is an aura of a spell with dispel type 9 (Death Wish 12292, Berserker Rage 18499, the Enrage
+         * talent's buffs 12880, 14201, 14202, Wrecking Crew's 57518 and 57519, Unholy Frenzy 49016): while one stands
+         * his Enrage aura state (AURA_STATE_ENRAGE, which Enraged Regeneration's cast needs) is set. A holder that
+         * reaches him is read at once: the state is set at the holder's apply and needs no step.
+         */
+        class WarriorEnrageScenario : public WarriorFuryScenario
+        {
+        public:
+            WarriorEnrageScenario(char const* name, int order, char const* ownCategory)
+                : WarriorFuryScenario(name, order, ownCategory) {}
+
+        protected:
+            /// Death Wish (12292), Berserker Rage (18499), Enraged Regeneration (55694) and Unholy Frenzy (49016).
+            static constexpr uint32 kDeathWish = 12292;
+            static constexpr uint32 kBerserkerRage = 18499;
+            static constexpr uint32 kEnragedRegeneration = 55694;
+            static constexpr uint32 kUnholyFrenzy = 49016;
+            /// The Enrage talent's third rank (aura 42, 9 percent, triggers 14202) and its buff (physical damage +10,
+            /// 9000 ms, dispel type 9); the ranks below hold 12317 -> 12880 and 13045 -> 14201.
+            static constexpr uint32 kEnrageTalent = 13046;
+            static constexpr uint32 kEnrageBuff = 14202;
+            /// Enraged Regeneration's cost (150 tenths of rage: 15) taken with a margin, his maximum health, and the
+            /// time it heals (10000 ms, a tick every 1000 ms of 3 percent of the maximum health).
+            static constexpr uint32 kRegenRage = 500;
+            static constexpr uint32 kEnrageHealth = 150000;
+            static constexpr uint32 kRegenMs = 10000;
+            /// The waits of a step: a short one that only marks a moment, and one that holds a cast and its read.
+            static constexpr uint32 kShortMs = 500;
+            static constexpr uint32 kStepMs = 2500;
+
+            /// Whether the staging holds the Enrage talent's third rank (13046): the scenarios of 1921 and 1923.
+            virtual bool StagesEnrage() const { return false; }
+
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return FuryTalents(StagesEnrage() ? FuryPathWithEnrage() : FuryPath());
+            }
+
+            /// The Fury path (FuryPath()) with the Enrage talent's third rank (13046: tier 2, column 2) after the tier
+            /// 2 talents the path holds (Death Wish, Flurry), before tier 3's: 33 points, 18 of them before tier 3.
+            static std::vector<uint32> FuryPathWithEnrage()
+            {
+                std::vector<uint32> path = FuryPath();
+                std::vector<uint32>::iterator flurry = std::find(path.begin(), path.end(), 12972u);
+                if (flurry != path.end())
+                {
+                    path.insert(flurry + 1, kEnrageTalent);
+                }
+                return path;
+            }
+
+            /// Whether `unit` has its Enrage aura state set.
+            static bool Enraged(Unit const& unit)
+            {
+                return unit.HasAuraState(AURA_STATE_ENRAGE);
+            }
+
+            /// The time left, in ms, of `unit`'s holder of `spell`; -1 for none.
+            static int64 LeftMsOf(Unit* unit, uint32 spell)
+            {
+                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                return holder ? int64(holder->GetAuraDuration()) : -1;
+            }
+
+            /// How a cast ended, as a line prints it: the number of its refusal when the client was told one (`refusal`
+            /// is the result of CastFailedResult, -1 for none), `lands` when it was not refused and its aura stands,
+            /// `none` when it was not refused and no aura stands (an aura that never was put on him).
+            static std::string EndWord(int32 refusal, bool held)
+            {
+                if (refusal >= 0)
+                {
+                    return std::to_string(refusal);
+                }
+                return held ? "lands" : "none";
+            }
+
+            /// One white swing of his `hand` at `camel` by call, `outcome` armed for its roll and `lands` armed for the
+            /// roll of the Enrage talent's chance (kEnrageTalent), whatever was armed before dropped, both dropped
+            /// again after it. `asked` is the number of times the proc seam was asked for the talent's chance during
+            /// the swing: 1 for a swing that hits (the chance is rolled once and the armed answer taken), 0 for one
+            /// that misses (the talent has no proc row, so only an event that deals damage rolls its chance).
+            static SwingRead EnrageSwing(Player& p, Creature& camel, WeaponAttackType hand, Combat::ForcedOutcome outcome,
+                                         bool lands, uint32& asked)
+            {
+                DropForced();
+                DropForcedProcs();
+                Force(p, Combat::ForcedRoll::WhiteSwing, outcome);
+                ForceProc(p, kEnrageTalent, lands);
+                size_t const before = ForcedProcs::LogSize();
+                SwingRead const swing = StrikeRead(p, &camel, hand);
+                asked = uint32(ForcedProcs::LogSize() - before);
+                DropForced();
+                DropForcedProcs();
+                return swing;
+            }
+        };
     }
 }
 
