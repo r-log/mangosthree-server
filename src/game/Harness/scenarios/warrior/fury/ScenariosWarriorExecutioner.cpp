@@ -139,6 +139,8 @@ namespace Harness
                 DropForcedProcs();
                 camel->SetMaxHealth(kCamelHealth);
                 camel->SetHealth(kCamelHealth * 15 / 100);
+                // the state its next update would set
+                camel->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
                 p->RemoveSpellCooldown(kExecute, true);
                 SetRage(*p, 500);
                 ForceCleanHits(*p, 1);
@@ -165,7 +167,8 @@ namespace Harness
                 for (uint32 k = 0; k < kSteps; ++k)
                 {
                     stacks += (k ? "/" : "") + std::to_string(Kept(st, k, "stacks"));
-                    casts = casts && Kept(st, k, "cast") == int64(kExecute);
+                    // no Execute was refused: the cast read alone is the spell's id once the spellbook has it
+                    casts = casts && Kept(st, k, "cast") == int64(kExecute) && CastFailedResult(k, kExecute) == -1;
                 }
                 int64 const ms = Kept(st, kSteps - 1, "ms");
                 std::string const value = "stacks=" + stacks + ",ms=" + std::to_string(ms);

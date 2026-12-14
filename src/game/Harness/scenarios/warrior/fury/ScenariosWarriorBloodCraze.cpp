@@ -100,7 +100,8 @@ namespace Harness
          * `bloodCraze`: `held=<buff>/<its duration in ms>,ticks=<ticks of the first blow>x<ticks of the second>,
          * heal=<a tick>,fd=<a tick with Field Dressing>`. OK at `held=16491/5000,ticks=5x5,heal=900,fd=1144` (the Field
          * Dressing tick 1143 to 1145) on the head, world 22.16.040; the master's buff heals the whole 6% a tick
-         * (heal=9000, and fd=9540 with the healing received: BUG). Every tick of each blow is judged.
+         * (heal=9000, and fd=9539, the engine's rounding of 9000 x 1.06, with the healing received: BUG). Every tick of
+         * each blow is judged.
          */
         class WarriorBloodCraze : public WarriorProofScenario
         {
