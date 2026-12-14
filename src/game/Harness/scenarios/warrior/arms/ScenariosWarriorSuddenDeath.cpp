@@ -106,8 +106,9 @@ namespace Harness
          *     cooldown;
          *  7. the Item - Warrior T10 Melee 4P Bonus (70847) put on him by call with its chance made 100, a white swing
          *     with its roll landed: the buff, and Extra Charge! (70849) it makes the buff cast;
-         *  8, 9, 10. Execute at the Camel at 15% of its health with 30, 50 and 30 rage held before the cast (rank 1,
-         *            29723, for the third): the rage left after the cast.
+         *  8, 9, 10. Execute at the Camel at 15% of its health (its 20 percent state set by call with the
+         *            health) with 30, 50 and 30 rage held before the cast (rank 1, 29723, for the third): the rage left
+         *            after the cast.
          *
          * The client's text of Sudden Death reads "Your melee hits have a 3% / 6% chance of resetting the cooldown on
          * your Colossus Smash, and you keep 5 / 10 rage after using Execute" (effect 0 of each rank holds 5 / 10 and
@@ -230,6 +231,8 @@ namespace Harness
                         Ready(*p, *camel);
                         p->RemoveSpellCooldown(kExecute, true);
                         camel->SetHealth(camel->GetMaxHealth() * 15 / 100);
+                        // the state its next update would set
+                        camel->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
                         SetRage(*p, k == 9 ? 500 : 300);
                         ForceCleanHit(*p);
                         reads["cast"] = int64(CastAsHandler(p, kExecute, camel, uint8(k + 1)));
