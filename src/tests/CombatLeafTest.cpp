@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-// The nine combat leaves decoupling D5b moved out of Unit and Player, and the ten pure
+// The nine combat leaves decoupling D5b moved out of Unit and Player, and the nine pure
 // sub-blocks D5c moved out of the orchestration functions around them, checked against
 // golden vectors that a Python transcription of the ORIGINAL bodies produced BEFORE each
 // move (src/tests/tools/gen_combat_vectors.py, bodies at ce20c27db and 82e9c4f65). This
@@ -266,23 +266,6 @@ TEST(CombatBlock_MeleeDamageDoneWeaponBased)
         CHECK(NearF(Combat::MeleeDamageDoneWeaponBased(v.doneTotal, v.apBonus, v.doneFlat,
                                                        v.apMultiplier, v.damageTotalPct),
                     v.expected));
-    }
-}
-
-TEST(CombatBlock_SpellLegacyScalingPoints)
-{
-    for (size_t i = 0; i < golden::kSpellLegacyScalingPointsVectorCount; ++i)
-    {
-        const golden::SpellLegacyScalingPointsVector& v =
-            golden::kSpellLegacyScalingPointsVectors[i];
-        const Combat::SpellLegacyScaling legacy = Combat::SpellLegacyScalingPoints(
-                    v.level, v.spellLevel, v.maxLevel, v.baseLevel, v.basePointsPerLevel,
-                    v.hasEffBasePoints, v.effBasePoints, v.effectBasePoints, v.effectDieSides,
-                    v.effectPointsPerResource);
-        CHECK_EQ(legacy.level, v.expectedLevel);
-        CHECK_EQ(legacy.basePoints, v.expectedBasePoints);
-        CHECK_EQ(legacy.randomPoints, v.expectedRandomPoints);
-        CHECK(NearF(legacy.comboDamage, v.expectedComboDamage));
     }
 }
 

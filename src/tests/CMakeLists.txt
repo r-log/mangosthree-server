@@ -161,6 +161,7 @@ set(SRC_GRP_TESTS
     UnitSubtypeTest.cpp
     SpellHitResultTest.cpp
     SpellCoefficientTest.cpp
+    SpellLegacyValueTest.cpp
     PeriodicTimingTest.cpp
     SpellRulesTest.cpp
     ActionBarOverrideTest.cpp

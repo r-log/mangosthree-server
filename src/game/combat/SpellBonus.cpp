@@ -28,6 +28,8 @@
 #include "SharedDefines.h"
 
 #include <algorithm>
+#include <cmath>
+#include <limits>
 
 namespace Combat
 {
@@ -149,29 +151,65 @@ namespace Combat
         return TakenTotalMod;
     }
 
-    SpellLegacyScaling SpellLegacyScalingPoints(uint32 level, uint32 spellLevel, uint32 maxLevel,
-                                                uint32 baseLevel, float basePointsPerLevel,
-                                                bool hasEffBasePoints, int32 effBasePoints,
-                                                int32 effectBasePoints, int32 effectDieSides,
-                                                float effectPointsPerResource)
+    SpellLegacyValue SpellLegacyValueRange(uint32 level, uint32 maxLevel, uint32 baseLevel,
+                                           float pointsPerLevel, int32 basePoints, int32 dieSides,
+                                           float pointsPerResource)
     {
         if (maxLevel)
         {
             level = std::min(level, maxLevel);
         }
-        level = std::max(level, baseLevel);
-        level = std::max(level, spellLevel) - spellLevel;
+        if (baseLevel)
+        {
+            level = level > baseLevel ? level - baseLevel : 0;
+        }
 
-        int32 basePoints = hasEffBasePoints ? effBasePoints - 1 : effectBasePoints;
-        basePoints += int32(level * basePointsPerLevel);
-        int32 randomPoints = int32(effectDieSides);
-        float comboDamage = effectPointsPerResource;
+        // a spell with no level part, or a caster with no level bonus, keeps its base points exactly: a float holds 24 bits
+        int32 base = basePoints;
+        if (pointsPerLevel != 0.0f && level != 0)
+        {
+            float const levelPart = pointsPerLevel * float(level);
+            float x = float(basePoints) + levelPart;
+            // the client snaps the sum to 1/128 before the final round (Spell_C.cpp:4425-4431); from 2^16 a float holds no
+            // finer step than 1/128 and from 2^23 no fraction at all, where adding 0.5 would round a tie to even instead
+            if (std::fabs(x) < 65536.0f)
+            {
+                x = std::floor(x * 128.0f + 0.5f) / 128.0f;
+            }
+            if (std::fabs(x) < 8388608.0f)
+            {
+                x = std::floor(x + 0.5f);
+            }
+            // 2147483648.0f is 2^31: the first float above the int32 range
+            if (x >= 2147483648.0f)
+            {
+                base = std::numeric_limits<int32>::max();
+            }
+            else if (x <= -2147483648.0f)
+            {
+                base = std::numeric_limits<int32>::min();
+            }
+            else
+            {
+                base = int32(x);
+            }
+        }
 
-        SpellLegacyScaling result;
+        SpellLegacyValue result;
         result.level = level;
-        result.basePoints = basePoints;
-        result.randomPoints = randomPoints;
-        result.comboDamage = comboDamage;
+        if (dieSides == 0)
+        {
+            result.minPoints = base;
+            result.maxPoints = base;
+        }
+        else
+        {
+            int64 const low = int64(base) + std::min(int32(1), dieSides);
+            int64 const high = int64(base) + std::max(int32(1), dieSides);
+            result.minPoints = int32(std::max<int64>(std::numeric_limits<int32>::min(), std::min<int64>(std::numeric_limits<int32>::max(), low)));
+            result.maxPoints = int32(std::max<int64>(std::numeric_limits<int32>::min(), std::min<int64>(std::numeric_limits<int32>::max(), high)));
+        }
+        result.comboDamage = pointsPerResource;
         return result;
     }
 

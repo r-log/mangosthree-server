@@ -68,14 +68,13 @@ namespace Harness
          * to 4 or more targets with the main-hand weapon, its cooldown will be reduced by $m3 sec": the second effect of
          * Whirlwind and of its off-hand hit (44949), the third (6) of Whirlwind. Its own cooldown is 10 s. The second effect
          * holds the base points 46 with 0.432 a level from level 36 to 80, which the engine scales at every cast to 65 at level
-         * 85 (46 + int(44 x 0.432) = 65), as the client's tooltip and patch 4.1.0's 65 percent say; it is read here as the
-         * engine's own value at his level (Unit::CalculateSpellDamage), not as the raw points. The engine adds 1 to an effect
-         * whose die sides are 0 (`case 0: case 1: basePoints += 1;`, the 3.3.5 convention), so it reads 66 where the client data
-         * gives 65 (#941): the class code applies the engine's value, this scenario judges that (any value above 0, the same for
-         * both hands) and prints the client's 65 beside it; the engine PR will move these lines to the client value.
+         * 85 (46 + 44 x 0.432 = 65.008, rounded as the client rounds), as the client's tooltip and patch 4.1.0's 65 percent say; it is read here as the
+         * engine's own value at his level (Unit::CalculateSpellDamage, without base points), not as the raw points. The cast always
+         * gave 65 (a cast passes the effect's base points); only this read gave 66, one more, until the legacy value rule (#941), which
+         * reads a die-0 effect as its base points. The scenario judges 65 for both hands.
          *
          * `whirlwind`: `whirlwind=pct=<1680's second effect at his level>/<44949's>,hits=<main hand>/<off hand> of the first cast,<the
-         * same of the second>,cooldown=<seconds left after the first cast>/<after the second>`. OK at `pct=<engine value>/<same>(client 65),hits=4/4,3/3`
+         * same of the second>,cooldown=<seconds left after the first cast>/<after the second>`. OK at `pct=65/65,hits=4/4,3/3`
          * with a cooldown of 4 s after the first cast (10 s less the 6 s cut) and 10 s after the second. The master cuts
          * nothing: 10 s both times (BUG).
          */
@@ -187,11 +186,11 @@ namespace Harness
                 }
                 int64 const cooldownFour = Kept(st, 1, "cooldown");
                 int64 const cooldownThree = Kept(st, 2, "cooldown");
-                std::string const value = "pct=" + std::to_string(Kept(st, 0, "main")) + "/" + std::to_string(Kept(st, 0, "off")) + "(client 65),hits=" +
+                std::string const value = "pct=" + std::to_string(Kept(st, 0, "main")) + "/" + std::to_string(Kept(st, 0, "off")) + ",hits=" +
                                           std::to_string(Kept(st, 1, "main")) + "/" + std::to_string(Kept(st, 1, "off")) + "," +
                                           std::to_string(Kept(st, 2, "main")) + "/" + std::to_string(Kept(st, 2, "off")) + ",cooldown=" +
                                           std::to_string(cooldownFour) + "/" + std::to_string(cooldownThree);
-                bool const ok = Kept(st, 0, "dual") == 1 && Kept(st, 0, "main") > 0 && Kept(st, 0, "off") == Kept(st, 0, "main") &&
+                bool const ok = Kept(st, 0, "dual") == 1 && Kept(st, 0, "main") == 65 && Kept(st, 0, "off") == 65 &&
                                 Kept(st, 1, "main") == 4 && Kept(st, 1, "off") == 4 && Kept(st, 2, "main") == 3 && Kept(st, 2, "off") == 3 &&
                                 cooldownFour == 4 && cooldownThree == 10;
                 std::string const detail =

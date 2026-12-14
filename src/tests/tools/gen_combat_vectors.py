@@ -2,11 +2,11 @@
 """gen_combat_vectors.py [output-path]
 
 Generate src/tests/CombatGoldenVectors.h: golden vectors for the nine combat leaves
-that decoupling D5b moves out of Unit/Player into src/game/combat/, and for the ten
+that decoupling D5b moves out of Unit/Player into src/game/combat/, and for the nine
 pure sub-blocks INSIDE the orchestration functions that D5c moves next to them.
 
 Every function below is a transcription of the ORIGINAL body as it stood BEFORE the
-move -- at ce20c27db for the nine D5b leaves, at 82e9c4f65 for the ten D5c blocks, and
+move -- at ce20c27db for the nine D5b leaves, at 82e9c4f65 for the nine D5c blocks, and
 each docstring cites file:lines at the commit that applies to it. The
 transcription is deliberately literal: it keeps the branches, the clamps, the casts
 and the order of the arithmetic, and it models the fixed-width conversions the C++
@@ -85,7 +85,7 @@ import struct
 import sys
 
 BASE_COMMIT = "ce20c27db"       # D5b: the nine whole-function leaves
-D5C_BASE_COMMIT = "82e9c4f65"   # D5c: the ten sub-blocks inside the orchestrators
+D5C_BASE_COMMIT = "82e9c4f65"   # D5c: the nine sub-blocks inside the orchestrators
 
 TRUNC_TOLERANCE = 1e-3          # absolute, around the nearest integer
 CLAMP_TOLERANCE = 1e-5          # absolute, around a clamp edge the result did not reach
@@ -600,7 +600,7 @@ def calculate_min_max_damage(att_type, attack_speed_multiplier, modifier_base_va
 
 
 # ===========================================================================
-# D5c -- the ten pure sub-blocks INSIDE the orchestration functions. Every
+# D5c -- the nine pure sub-blocks INSIDE the orchestration functions. Every
 # transcription below is of the ORIGINAL host body at D5C_BASE_COMMIT, BEFORE
 # the move, and each docstring cites file:lines at that commit.
 # ===========================================================================
@@ -860,47 +860,6 @@ def melee_damage_done_weapon_based(done_total, ap_bonus, done_flat, ap_multiplie
     done_total = f32(done_total * damage_total_pct)
 
     out.values = (done_total,)
-    return out
-
-
-# ---------------------------------------------------------------------------
-# S12 -- the legacy level clamps and base points, inside Unit::CalculateSpellDamage
-# ---------------------------------------------------------------------------
-
-def spell_legacy_scaling_points(level, spell_level, max_level, base_level,
-                                base_points_per_level, has_eff_base_points, eff_base_points,
-                                effect_base_points, effect_die_sides,
-                                effect_points_per_resource):
-    """Unit.cpp:4721-4736 at 82e9c4f65 (Unit::CalculateSpellDamage).
-
-    spellProto->GetSpellLevel()/GetMaxLevel()/GetBaseLevel() -> spell_level/max_level/
-    base_level, the four spellEffect fields -> base_points_per_level/effect_base_points/
-    effect_die_sides/effect_points_per_resource, and the nullable `int32 const*
-    effBasePoints` -> has_eff_base_points + eff_base_points, resolved by the host.
-    All level arithmetic is uint32, as the original's locals are.
-    """
-    out = Result(0)
-
-    # if (maxLevel) { level = std::min(level, maxLevel); }
-    if max_level:
-        level = min(level, max_level)
-    # level = std::max(level, baseLevel);
-    level = max(level, base_level)
-    # level = std::max(level, spellLevel) - spellLevel;
-    level = u32(max(level, spell_level) - spell_level)
-
-    # basePoints = effBasePoints ? *effBasePoints - 1 : spellEffect->EffectBasePoints;
-    base_points = i32(eff_base_points - 1) if has_eff_base_points else effect_base_points
-    # basePoints += int32(level * basePointsPerLevel);
-    pre = f32(f32(level) * base_points_per_level)
-    base_points = i32(base_points + out.trunc(pre, -(1 << 31), (1 << 31) - 1))
-
-    # int32 randomPoints = int32(spellEffect->EffectDieSides);
-    random_points = effect_die_sides
-    # comboDamage = spellEffect->EffectPointsPerResource;
-    combo_damage = effect_points_per_resource
-
-    out.values = (level, base_points, random_points, combo_damage)
     return out
 
 
@@ -1332,34 +1291,6 @@ def s10_candidates():
     return out
 
 
-def s12_candidates():
-    out = []
-    # the level clamps: the caster's level against the spell's own bounds, at 1/59/60/61/85
-    for level in (1, 59, 60, 61, 85):
-        for max_level, base_level, spell_level in ((0, 0, 0), (60, 1, 1), (0, 70, 20),
-                                                   (80, 60, 40), (60, 60, 60), (0, 0, 85)):
-            out.append((level, spell_level, max_level, base_level, 1.0,
-                        False, 0, 120, 7, 0.0))
-            out.append((level, spell_level, max_level, base_level, 2.5,
-                        True, 51, 120, 7, 1.5))
-    # EffectRealPointsPerLevel, positive, negative and the exact-zero case
-    for points_per_level in (0.0, 0.5, 1.0, 2.5, -1.5, -0.5):
-        for level in (1, 60, 61, 85):
-            out.append((level, 20, 0, 0, points_per_level, False, 0, -300, -5, 0.0))
-            out.append((level, 20, 0, 0, points_per_level, True, 1, -300, -5, 0.0))
-    # effBasePoints present (`*effBasePoints - 1`) and absent (EffectBasePoints)
-    for eff_base_points in (-100, 0, 1, 51, 1000):
-        out.append((70, 1, 0, 1, 1.0, True, eff_base_points, 999, 3, 2.0))
-        out.append((70, 1, 0, 1, 1.0, False, eff_base_points, 999, 3, 2.0))
-    # EffectDieSides and EffectPointsPerResource pass straight through the block
-    for die_sides in (0, 1, 2, 10, -3):
-        out.append((60, 1, 0, 1, 1.0, False, 0, 42, die_sides, 1.0))
-    # a points-per-level that is not representable: some of these are rejected
-    for level in (10, 11, 60, 61):
-        out.append((level, 0, 0, 0, 3.7, False, 0, 0, 1, 0.0))
-    return out
-
-
 def s13_candidates():
     out = []
     # Both lchance arms x a level spread that covers leveldif < 3 and the PvE penalty.
@@ -1503,7 +1434,7 @@ LEAVES = [
         "results": [("expectedMin", F), ("expectedMax", F)],
     },
 
-    # --- D5c: the ten sub-blocks, transcribed from the hosts at 82e9c4f65 -----------
+    # --- D5c: the nine sub-blocks, transcribed from the hosts at 82e9c4f65 -----------
     {
         "name": "SpellCritDamageBonusBase",
         "source": "UnitSpellBonus.cpp:995-1010 (Unit::SpellCriticalDamageBonus) at 82e9c4f65",
@@ -1575,19 +1506,6 @@ LEAVES = [
         "fields": [("doneTotal", F), ("apBonus", I32), ("doneFlat", I32),
                    ("apMultiplier", F), ("damageTotalPct", F)],
         "results": [("expected", F)],
-    },
-    {
-        "name": "SpellLegacyScalingPoints",
-        "source": "Unit.cpp:4721-4736 (Unit::CalculateSpellDamage) at 82e9c4f65",
-        "fn": spell_legacy_scaling_points,
-        "candidates": s12_candidates,
-        "fields": [("level", U32), ("spellLevel", U32), ("maxLevel", U32),
-                   ("baseLevel", U32), ("basePointsPerLevel", F),
-                   ("hasEffBasePoints", B), ("effBasePoints", I32),
-                   ("effectBasePoints", I32), ("effectDieSides", I32),
-                   ("effectPointsPerResource", F)],
-        "results": [("expectedLevel", U32), ("expectedBasePoints", I32),
-                    ("expectedRandomPoints", I32), ("expectedComboDamage", F)],
     },
     {
         "name": "MagicSpellBaseHitChance",
@@ -1700,7 +1618,7 @@ def main(argv):
     lines.append("// GENERATED FILE -- do not edit by hand.")
     lines.append("// Generator: src/tests/tools/gen_combat_vectors.py, whose Python transcribes the")
     lines.append("// ORIGINAL bodies BEFORE they moved under src/game/combat/: the nine whole-function")
-    lines.append("// leaves at commit %s (decoupling D5b), and the ten pure sub-blocks inside the"
+    lines.append("// leaves at commit %s (decoupling D5b), and the nine pure sub-blocks inside the"
                  % BASE_COMMIT)
     lines.append("// orchestration functions at commit %s (decoupling D5c). Each table names its"
                  % D5C_BASE_COMMIT)

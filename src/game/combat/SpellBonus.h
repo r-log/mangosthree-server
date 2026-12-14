@@ -128,41 +128,41 @@ namespace Combat
     float SpellHealingTakenPercent(int32 healingPctNegative, int32 healingPctPositive);
 
     /// What the legacy (non-GtSpellScaling) arm of Unit::CalculateSpellDamage assigns.
-    struct SpellLegacyScaling
+    struct SpellLegacyValue
     {
-        /// The caster level after the spell's own max/base/spell level clamps.
+        /// The caster's level bonus: the client's Spell_C_GetSpellLevelBonus. The host also feeds it to the
+        /// level-damage attribute formula.
         uint32 level;
-        /// The effect's base points, level scaling included, before the die roll.
-        int32 basePoints;
-        /// The die sides the host's switch then rolls.
-        int32 randomPoints;
+        /// The lowest value the effect can give, level scaling included.
+        int32 minPoints;
+        /// The highest value; equal to minPoints for die 0 and die 1.
+        int32 maxPoints;
         /// The effect's points per combo point.
         float comboDamage;
     };
 
     /**
-     * @brief The legacy level clamps and base points of a spell effect.
+     * @brief The value range of a legacy effect, as the 4.3.4 client reads it.
      *
-     * The `else` arm of Unit::CalculateSpellDamage, src/game/entities/Unit.cpp:4721-4736 at
-     * 82e9c4f65, moved verbatim. It stops before the die-sides switch, which rolls.
+     * Spell_C_GetMinMaxPoints (Spell_C.cpp:4266-4283, 4425-4447): the base is the effect's base points (a value
+     * passed by the caller stands where they stand) plus pointsPerLevel * level bonus, rounded half up once
+     * (CMath.cpp:611); die 0 gives that base, any other die gives [base + min(1, die), base + max(1, die)], so a
+     * die of 1 is exactly base + 1. The level bonus is the client's Spell_C_GetSpellLevelBonus
+     * (Spell_C.cpp:1789-1806): min(level, maxLevel) when maxLevel is set, minus baseLevel when baseLevel is set,
+     * floored at 0; the spell's own level plays no part. The host draws the die between the two bounds.
      *
      * @param level The caster's level, or the target's where the scaling arm took it.
-     * @param spellLevel spellProto->GetSpellLevel().
      * @param maxLevel spellProto->GetMaxLevel().
      * @param baseLevel spellProto->GetBaseLevel().
-     * @param basePointsPerLevel spellEffect->EffectRealPointsPerLevel.
-     * @param hasEffBasePoints effBasePoints != NULL, resolved by the host.
-     * @param effBasePoints *effBasePoints where it is present, 0 otherwise.
-     * @param effectBasePoints spellEffect->EffectBasePoints.
-     * @param effectDieSides spellEffect->EffectDieSides.
-     * @param effectPointsPerResource spellEffect->EffectPointsPerResource.
-     * @return The values the block assigns.
+     * @param pointsPerLevel spellEffect->EffectRealPointsPerLevel.
+     * @param basePoints The passed base points, or spellEffect->EffectBasePoints when none is passed.
+     * @param dieSides spellEffect->EffectDieSides.
+     * @param pointsPerResource spellEffect->EffectPointsPerResource.
+     * @return The level bonus, the value bounds and the combo-point points.
      */
-    SpellLegacyScaling SpellLegacyScalingPoints(uint32 level, uint32 spellLevel, uint32 maxLevel,
-                                                uint32 baseLevel, float basePointsPerLevel,
-                                                bool hasEffBasePoints, int32 effBasePoints,
-                                                int32 effectBasePoints, int32 effectDieSides,
-                                                float effectPointsPerResource);
+    SpellLegacyValue SpellLegacyValueRange(uint32 level, uint32 maxLevel, uint32 baseLevel,
+                                           float pointsPerLevel, int32 basePoints, int32 dieSides,
+                                           float pointsPerResource);
 
     /**
      * @brief The attack-power part of one hit or tick.
