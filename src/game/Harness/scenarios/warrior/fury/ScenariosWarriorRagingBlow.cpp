@@ -45,8 +45,8 @@ namespace Harness
     {
         /// The fingerprints of Raging Blow (85288) and its two hits (96103, 85384), Glyph of Raging Blow (58370), Death
         /// Wish (12292), Berserker Rage (18499), the Enrage talent's buff (14202) and Unholy Frenzy (49016), as
-        /// prints.py writes them from the client data, besides the Fury path's (FuryPathPrints, which holds the first
-        /// four of them: one the path holds is printed once).
+        /// prints.py writes them from the client data, besides the Fury path's (FuryPathPrints, which holds 85288,
+        /// 96103, 85384 and 12292: one the path holds is printed once).
         std::vector<SpellPrint> const& RagingBlowPrints()
         {
             static std::vector<SpellPrint> const prints = FuryPathPrints(
@@ -103,7 +103,7 @@ namespace Harness
             static constexpr int64 kCooldownSeconds = 6;
             static constexpr int64 kGlobalCooldownMs = 1500;
             /// The attack power added to his own as an item's stat adds it, so that the spread of a weapon's damage is
-            /// a small part of a hit and 100 percent of the weapon cannot be taken for 72.
+            /// a slight part of a hit and 100 percent of the weapon cannot be taken for 72.
             static constexpr int32 kMoreAttackPower = 15000;
             /// The off hand's damage over the main hand's, in thousandths: the off hand's 0.5 (the game's rule, as 1916
             /// reads it) times Dual Wield Specialization's +25 percent (23588, aura 122), 0.625.
@@ -511,7 +511,7 @@ namespace Harness
          * `ragingBlowEnraged`: `alone=<the blow landed with each Enrage alone, in the order above>,none=<how the cast
          * with none ended>,later=<the state>/<Death Wish held>/<Berserker Rage held>/<how the cast ended>,glyph=<the
          * main hit's modifier before>/<the off hit's>><the main hit's after>/<the off hit's>`. OK at
-         * `alone=1/1/1/1,none=23,later=1/1/0/lands, glyph=0/0>5/5` on both trees (the W5 master holds the state rule:
+         * `alone=1/1/1/1,none=23,later=1/1/0/lands,glyph=0/0>5/5` on both trees (the W5 master holds the state rule:
          * WR22).
          */
         class WarriorRagingBlowEnraged : public RagingBlowScenario

@@ -83,7 +83,7 @@ namespace Harness
          * stores read from the stored entry against the clock read before and after the cast:
          *  1. Berserker Rage: 30000 ms, Intensify Rage's op 11 percent -20 on it (mask 0x10100010): 24000;
          *  2. Recklessness: 300000 ms and a 12000 ms category (1330), the same cut on both: 240000 for its own entry;
-         *     the entry its category stores for another spell of it is read as the engine whole seconds hold it,
+         *     the entry its category stores for another spell of it is read as the engine holds it, in whole seconds,
          *     printed;
          *  3. Death Wish (cost 10 rage): 180000 ms, the same cut: 144000;
          *  4. Heroic Leap at the point kLeapYards yards ahead, as 1818 casts it (the client's cast packet with the
@@ -225,7 +225,7 @@ namespace Harness
             static constexpr int64 kWishSeconds = 144;
             static constexpr int64 kInterceptSeconds = 20;
             static constexpr int64 kLeapSeconds = 40;
-            /// The Camel stands as far ahead of him as it stands in 1816's Intercept scenario plus the leap, so that
+            /// The Camel stands at 1816's Intercept distance ahead of him plus the leap, so that
             /// after the leap Intercept's range (8 to 25 yards) holds; four levels below him, so that Intercept's stun
             /// cannot miss.
             static constexpr float kLeapYards = 15.0f;

@@ -220,7 +220,7 @@ namespace Harness
             static constexpr int64 kInterceptSeconds = 20;
             static constexpr int64 kHeroicFurySeconds = 30;
             static constexpr uint32 kMaxRage = 1000;
-            /// The Camel is as far as 1816 puts it, and four levels below him, so that Intercept's stun (a magic spell)
+            /// The Camel stands where 1816 puts it, four levels below him, so that Intercept's stun (a magic spell)
             /// cannot miss.
             static constexpr float kCamelYards = 20.0f;
             static constexpr uint32 kCamelLevel = 81;

@@ -48,7 +48,8 @@ namespace
 
     // Battle Shout and Rampage as the data holds them: the warrior's family (class set 4), icons 456 and 2006, and the
     // attribute words 0x00050010 and 0x00000050 (Rampage holds the passive bit, 0x40). Rows the test stores under ids
-    // no data holds, so that no other test's spell is touched; the arm it checks was by icon and family alone.
+    // no other test uses (the test binary loads no client data), so that no other test's spell is touched; the arm it
+    // checks was by icon and family alone.
     uint32 const SHOUT_ROW = 94620;
     uint32 const RAMPAGE_ROW = 94621;
     uint32 const SHOUT_RIVAL_ROW = 94622;
