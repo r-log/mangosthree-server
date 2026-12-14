@@ -1019,6 +1019,23 @@ bool Spells::RollsUnspentDamage(uint32 spellId)
 
 namespace
 {
+    /// The melee-class hits that roll no miss, dodge or parry of their own.
+    constexpr uint32 ROLLS_NO_AVOIDANCE[] =
+    {
+        85384,  // Raging Blow's off-hand hit: the blow 85288 rolled miss, dodge and parry for both of its hits
+        96103,  // Raging Blow's main-hand hit
+    };
+
+    static_assert(SortedBySpellId(ROLLS_NO_AVOIDANCE), "no-avoidance ids are sorted, each once");
+}
+
+bool Spells::RollsNoAvoidance(uint32 spellId)
+{
+    return Holds(ROLLS_NO_AVOIDANCE, spellId);
+}
+
+namespace
+{
     /// A spell whose holder sets an aura state on the unit that holds it.
     struct HolderAuraStateRow
     {
