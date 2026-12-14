@@ -106,9 +106,11 @@ namespace Harness
          * answered by the fixture's proc seam (ForceProc), in the order the ticks ask it:
          *  1. Rend (772), its apply tick answered as landed: 60503 is on him with one charge and most of its 9000 ms;
          *  2. the next tick (3 s on) answered as failed: the window is not renewed (its time left is what the first leaves);
-         *  3. Rend cast again 5.5 s after the first (the first proc 5.2 s or more before its apply tick, which lands): the
+         *  3. the first Rend taken off the Camel (by caster) and Rend cast again 5.5 s after the first: a fresh holder, so
+         *     its apply tick asks about 5.5 s after the first proc (a Rend that replaced the running one would carry the old
+         *     tick schedule, CarryPeriodicTimers, and tick at 6.0 s, one frame from a 6000 ms limiter), and it lands: the
          *     window is renewed. The data's limiter is 5000 ms (the retail sniff's shortest gap is 5.210 s); world 22.16.038
-         *     held 6000 and refused this proc;
+         *     held 6000 and refuses this proc, about 500 ms from either limit;
          *  4. Overpower (7384) with no dodge: it is castable through the window (aura 262) and hits, and the window is spent
          *     (its charge) when the cast is read;
          *  5. Rend cast again more than six seconds after the last proc, with a Power Word: Shield (17) on the Camel whose
@@ -192,7 +194,9 @@ namespace Harness
                 }
                 else if (k == 2)
                 {
-                    // the second Rend: its apply tick answered as landed
+                    // the first Rend off the Camel, so that the second is a fresh holder whose apply tick asks at its cast
+                    // (a replaced Rend would keep the first one's tick schedule); its apply tick answered as landed
+                    camel->RemoveAurasByCasterSpell(kRendBleed, p->GetObjectGuid());
                     PrepareRend(*p, true);
                 }
                 else if (k == 3)
@@ -265,6 +269,7 @@ namespace Harness
 
         private:
             static constexpr uint32 kRend = 772;
+            static constexpr uint32 kRendBleed = 94009;                 ///< Rend's bleed: aura 3, period 3000
             static constexpr uint32 kOverpower = 7384;
             static constexpr uint32 kWindow = 60503;                    ///< aura 262, 9000 ms, one charge
             static constexpr uint32 kTasteForBlood = 56637;             ///< rank 2: chance 66 (aura 42, trigger 60503)

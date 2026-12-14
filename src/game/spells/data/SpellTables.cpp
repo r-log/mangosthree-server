@@ -995,7 +995,6 @@ namespace
     /// The damage spells that take none of their caster's damage-done bonus.
     constexpr uint32 DAMAGE_WITHOUT_DONE_BONUS[] =
     {
-        12721,  // Deep Wounds' tick (a share of the weapon's damage, a field that already holds the percent mods)
         17962,  // Conflagrate's hit (a share of the Immolate tick, which holds the done bonus)
         63675,  // Improved Devouring Plague's hit
         85421,  // Burning Embers' tick (a share of a hit that already holds the warlock's bonus)

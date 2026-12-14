@@ -200,15 +200,16 @@ namespace Harness
          * cannot crit (Ex2 0x20000004), so the tick never reaches the roll and the answer stays unspent (DW-6: the
          * crit-rolls count reads 1 after the first bleed, 2 after the second, one each of the two hits). Then Enrage
          * (57519, +10% physical damage done) is put on him by call and a second Mortal Strike crit makes a second bleed,
-         * judged against the average that holds Enrage. The field average is printed (the normalized-speed alternative
-         * is the average plus his attack power over 14 of 3.3 s, which the note of attack power below gives the terms of).
+         * judged against the average that holds Enrage. The field average is printed (it holds his attack power x the
+         * weapon's own speed / 14; the normalized-speed alternative of part A question 2 swaps that speed for 3.3 s, and the
+         * note below prints its terms: the attack power and the main hand's speed).
          *
          * `deepWounds`: `tick=<first tick>/<wanted>,ticks=<n>,enrage=<first tick>/<wanted>,ticks=<n>,crits=<crit ticks>,
          * rolls=<crit rolls answered after the first bleed>/<after the second>,field=<average>/<average with Enrage>`. OK
          * when all six ticks of each bleed are within 1% (or 2) of the wanted one and none crit, and rolls read 1/2. The
-         * master's bleed takes the warrior's damage bonuses a second time (the field holds them; the tick takes the done
-         * bonuses of Battle Stance's 5% and, in the second bleed, Enrage's 10% once more: BUG, the ticks above wanted); the
-         * head's takes them once (OK).
+         * bleed takes the warrior's damage bonuses once on both trees: the field holds them, and the client marks 12721 with
+         * no damage mods (Ex6 0x20000000), so its done step returns before the percent auras (Battle Stance's 5%, Enrage's
+         * 10%) could count again. OK on the master and on the head (part A DW-2 works).
          */
         class WarriorDeepWounds : public DeepWoundsScenario
         {

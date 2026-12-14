@@ -36,8 +36,9 @@
  * for 16% / 32% / 48% of your weapon's average damage over 6 sec"; their effect holds 0, so the three percents are
  * typed here. DeepWounds.cpp registers the on-proc rows of the three ranks at their first effect: a critical strike of
  * a living victim casts the bleed (12721) with the share of the weapon's average damage a tick takes. A bleed the
- * warrior already holds on the victim rolls its unspent damage into the new one (Spells::RollsUnspentDamage), and the
- * bleed takes the warrior's damage bonuses once (Spells::DamageTakesNoDoneBonus): the average already holds them.
+ * warrior already holds on the victim rolls its unspent damage into the new one (Spells::RollsUnspentDamage). The
+ * bleed takes the warrior's damage bonuses once: the average already holds them, and the client marks the bleed with
+ * no damage mods (Ex6 0x20000000), so its done step adds no percent of its own.
  */
 
 namespace Warrior
