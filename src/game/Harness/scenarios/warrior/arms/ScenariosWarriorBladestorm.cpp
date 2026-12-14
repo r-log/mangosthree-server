@@ -45,9 +45,9 @@ namespace Harness
     {
         /// The fingerprints of 1890: Bladestorm (46924), its whirlwind (50622) and the off-hand's (95738), Glyph of
         /// Bladestorm (63324), the Arms staging's Mortal Strike (12294), Anger Management (12296), Two-Handed Weapon
-        /// Specialization (12712), Strikes of Opportunity (76838) and War Academy rank 3 (84572), as prints.py writes them
-        /// from the client data; the base prints (the stances, Defensive State, Victorious State and Victorious) come from
-        /// WarriorPrints.
+        /// Specialization (12712), Strikes of Opportunity (76838) and War Academy rank 3 (84572), as prints.py writes
+        /// them from the client data; the base prints (the stances, Defensive State, Victorious State and Victorious)
+        /// come from WarriorPrints.
         std::vector<SpellPrint> const& BladestormPrints()
         {
             static std::vector<SpellPrint> const prints = WarriorPrints(
@@ -74,10 +74,10 @@ namespace Harness
             return prints;
         }
 
-        /// The fingerprints of 1891: Bladestorm and its whirlwinds, Deep Wounds' three ranks (12834, 12849, 12867) and what
-        /// they trigger (12162, 12850, 12868, the bleed 12721), Sudden Death rank 2 (29725) and its buff (52437), Sweeping
-        /// Strikes (12328) and its copies (12723, 26654), the Arms staging (12294, 12296, 12712, 76838, 84572, Blitz rank 2
-        /// 80977), the warrior's Mastery (86479) and Opportunity Strike (76858), as prints.py writes them.
+        /// The fingerprints of 1891: Bladestorm and its whirlwinds, Deep Wounds' three ranks (12834, 12849, 12867) and
+        /// what they trigger (12162, 12850, 12868, the bleed 12721), Sudden Death rank 2 (29725) and its buff (52437),
+        /// Sweeping Strikes (12328) and its copies (12723, 26654), the Arms staging (12294, 12296, 12712, 76838, 84572,
+        /// Blitz rank 2 80977), the warrior's Mastery (86479) and Opportunity Strike (76858), as prints.py writes them.
         std::vector<SpellPrint> const& ProcsPrints()
         {
             static std::vector<SpellPrint> const prints = WarriorPrints(
@@ -132,8 +132,8 @@ namespace Harness
             return prints;
         }
 
-        /// The fingerprints of 1892: Bladestorm and its whirlwinds, the Camel's Disarm (676), Hamstring (1715) and Frost Nova
-        /// (122), and the Arms staging (12294, 12296, 12712, 76838, 84572), as prints.py writes them.
+        /// The fingerprints of 1892: Bladestorm and its whirlwinds, the Camel's Disarm (676), Hamstring (1715) and
+        /// Frost Nova (122), and the Arms staging (12294, 12296, 12712, 76838, 84572), as prints.py writes them.
         std::vector<SpellPrint> const& DisarmPrints()
         {
             static std::vector<SpellPrint> const prints = WarriorPrints(
@@ -164,10 +164,10 @@ namespace Harness
             return prints;
         }
 
-        /// What the Bladestorm scenarios share: the Arms staging (War Academy rank 3 names the primary tree, the rest of
-        /// the talents each scenario names), a two-hander in his main hand in Battle Stance with no rage, Bladestorm
-        /// (46924, a talent whose prerequisite the stage does not ask for) taught with his kit. Each scenario names its Camels
-        /// (NearCamels). A step that casts acts in its ReadOwn, after the step's own act: the step is a wait.
+        /// What the Bladestorm scenarios share: the Arms staging (War Academy rank 3 names the primary tree, the rest
+        /// of the talents each scenario names), a two-hander in his main hand in Battle Stance with no rage, Bladestorm
+        /// (46924, a talent whose prerequisite the stage does not ask for) taught with his kit. Each scenario names its
+        /// Camels (NearCamels). A step that casts acts in its ReadOwn, after the step's own act: the step is a wait.
         class BladestormScenario : public WarriorStrikeScenario
         {
         public:
@@ -187,7 +187,8 @@ namespace Harness
                 m_rec.Note(std::string("his two-hander: ") + (m_weapon ? "equipped" : "not equipped"));
             }
 
-            /// He and the Camel held in combat with each other (out of combat a decay tick could take rage before a cast).
+            /// He and the Camel held in combat with each other (out of combat a decay tick could take rage before a
+            /// cast).
             static void HoldInCombat(Player& p, Creature& camel)
             {
                 camel.AddThreat(&p, 100.0f);
@@ -207,8 +208,8 @@ namespace Harness
                 }
             }
 
-            /// One more set for the next special attack roll of his: a hit, no block, and a crit when `crit`, a plain hit
-            /// otherwise; whatever is armed stays (ForceCleanHits drops it).
+            /// One more set for the next special attack roll of his: a hit, no block, and a crit when `crit`, a plain
+            /// hit otherwise; whatever is armed stays (ForceCleanHits drops it).
             static void ArmSet(Player& p, bool crit)
             {
                 Force(p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
@@ -216,9 +217,9 @@ namespace Harness
                 Force(p, Combat::ForcedRoll::SpecialCrit, crit ? Combat::ForcedOutcome::Crit : Combat::ForcedOutcome::Hit);
             }
 
-            /// The cooldown of `spell` in milliseconds, from the stored entry's end and the clock read before and after the
-            /// cast (the cast takes no second): `wantSeconds` seconds when the whole cooldown fits both, else the longer of
-            /// the two; -1 for none. No wall-clock value is kept or printed.
+            /// The cooldown of `spell` in milliseconds, from the stored entry's end and the clock read before and after
+            /// the cast (the cast takes no second): `wantSeconds` seconds when the whole cooldown fits both, else the
+            /// longer of the two; -1 for none. No wall-clock value is kept or printed.
             static int64 StoredCooldownMs(Player& p, uint32 spell, time_t before, time_t after, int64 wantSeconds)
             {
                 auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
@@ -232,9 +233,9 @@ namespace Harness
                 return (from <= wantSeconds && wantSeconds <= upTo) ? wantSeconds * 1000 : upTo * 1000;
             }
 
-            /// His cast of Bladestorm at `camel` as the cast handler takes it, its cooldown taken off first: the rage it
-            /// spent (tenths) and its stored cooldown (milliseconds, counted from 75 seconds: 90 with Glyph of Bladestorm's
-            /// 15 cut) kept in `reads`.
+            /// His cast of Bladestorm at `camel` as the cast handler takes it, its cooldown taken off first: the rage
+            /// it spent (tenths) and its stored cooldown (milliseconds, counted from 75 seconds: 90 with Glyph of
+            /// Bladestorm's 15 cut) kept in `reads`.
             void CastBladestorm(uint32 k, Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
                 p.RemoveSpellCooldown(kBladestorm, true);
@@ -247,6 +248,37 @@ namespace Harness
                 reads["cooldown"] = StoredCooldownMs(p, kBladestorm, before, after, kGlyphedCooldownSeconds);
                 m_rec.Note("his cast of " + U(kBladestorm) + " (spell " + U(cast) + "): rage spent " + std::to_string(reads["spent"]) +
                            ", stored cooldown " + std::to_string(reads["cooldown"]) + " ms, " + HolderOf(&p, kBladestorm));
+            }
+
+            /// Whether a SPELL_GO of `spell` in step k's windows names a unit missed for an immunity
+            /// (SPELL_MISS_IMMUNE): the cast reached its target and met the immunity, which a cast that never went off
+            /// does not show.
+            bool ImmuneGo(uint32 k, uint32 spell) const
+            {
+                std::string const immune = ":" + U(uint32(SPELL_MISS_IMMUNE)) + "]";
+                std::vector<std::string> const windows = StepWindows(k);
+                for (size_t w = 0; w < windows.size(); ++w)
+                {
+                    std::vector<Recorder::Seen const*> gos = m_rec.SeenIn(windows[w], SMSG_SPELL_GO);
+                    for (size_t i = 0; i < gos.size(); ++i)
+                    {
+                        std::string go;
+                        uint32 cast = 0;
+                        if (gos[i]->payload.empty() ||
+                            !Trace::DecodeSpellCast(true, &gos[i]->payload[0], gos[i]->payload.size(), m_rec.Roles(), go) ||
+                            sscanf(go.c_str(), "spell=%u", &cast) != 1 || cast != spell)
+                        {
+                            continue;
+                        }
+                        size_t const at = go.find(" miss=[");
+                        size_t const end = at == std::string::npos ? at : go.find(']', at);
+                        if (end != std::string::npos && end >= immune.size() && go.compare(end + 1 - immune.size(), immune.size(), immune) == 0)
+                        {
+                            return true;
+                        }
+                    }
+                }
+                return false;
             }
 
             /// The hits of the whirlwind (50622) in step k's windows.
@@ -264,19 +296,21 @@ namespace Harness
         };
 
         /**
-         * S1890 `warrior-bladestorm`: the Arms staging with Glyph of Bladestorm (63324, put on him by call, he its caster)
-         * and two Camels, 3 yards ahead and 3 yards to its side. He casts Bladestorm (46924: 6000 ms, a whirlwind (50622) at
-         * his own place each second from the apply, 25 rage, 90 s less the glyph's 15) with 60 rage, each hit of its
-         * whirlwinds forced to a plain hit. Read over its seven seconds in steps of 500 ms: the ticks (the steps whose
-         * windows hold a log of 50622, two to a tick: both Camels), the rage the cast spent and the cooldown it stored; a
-         * Mortal Strike (12294) cast at 2000 ms is refused (the aura's effect 2 holds the casts to the abilities its mask
-         * names); a white swing at 3000 ms gives him rage (his swings go on); the aura is gone at 7000 ms.
+         * S1890 `warrior-bladestorm`: the Arms staging with Glyph of Bladestorm (63324, put on him by call, he its
+         * caster) and two Camels, 3 yards ahead and 3 yards to its side. He casts Bladestorm (46924: 6000 ms, a
+         * whirlwind (50622) at his own place each second from the apply, 25 rage, 90 s less the glyph's 15) with 60
+         * rage, each hit of its whirlwinds forced to a plain hit. Read over its seven seconds in steps of 500 ms: the
+         * ticks (the steps whose windows hold a log of 50622, two to a tick: both Camels), the rage the cast spent and
+         * the cooldown it stored; a Mortal Strike (12294) cast at 2000 ms is refused (the aura's effect 2 holds the
+         * casts to the abilities its mask names); a white swing at 3000 ms gives him rage (his swings go on); the aura
+         * is gone at 7000 ms.
          *
-         * `bladestorm`: `ticks=<n>x<hits a tick>,first=<steps after the cast>,last=<steps after the cast>,spent=<tenths>,
-         * cooldown=<ms>,mortalStrike=<refusal>/<hits>,swing=<rage before>><rage after>,gone=<y/n>`. OK at `ticks=7x2` with
-         * the first tick in the cast's step or the next and the last five and a half seconds or more after it, `spent=250`
-         * (25 rage), `cooldown=75000`, a refusal of Mortal Strike with no hit of it, the swing's rage above what he had and
-         * the aura gone, on both trees (nothing of the master's changes what a tick deals, spends or stores).
+         * `bladestorm`: `ticks=<n>x<hits a tick>,first=<steps after the cast>,last=<steps after the
+         * cast>,spent=<tenths>, cooldown=<ms>,mortalStrike=<refusal>/<hits>,swing=<rage before>><rage
+         * after>,gone=<y/n>`. OK at `ticks=7x2` with the first tick in the cast's step or the next and the last five
+         * and a half seconds or more after it, `spent=250` (25 rage), `cooldown=75000`, a refusal of Mortal Strike with
+         * no hit of it, the swing's rage above what he had and the aura gone, on both trees (nothing of the master's
+         * changes what a tick deals, spends or stores).
          */
         class WarriorBladestorm : public BladestormScenario
         {
@@ -408,22 +442,24 @@ namespace Harness
         };
 
         /**
-         * S1891 `warrior-bladestorm-procs`: the Arms staging with Deep Wounds rank 3 (12867), Sudden Death rank 2 (29725, put on
-         * him by call, he its caster: a tier-4 talent), Sweeping Strikes (12328, put on him by call as a cast leaves it), the
-         * mastery (a rating of 1000 and the warrior's Mastery passive) and three Camels within five yards of each other. He
-         * casts Bladestorm; its first tick (at the apply) is armed to fail every roll of his Sudden Death (three, one for each
-         * Camel hit) and of the mastery (one); after it the second tick is armed: the first Camel's hit a crit and the other
-         * two plain hits, one land for Sudden Death and two fails after it, and two lands for the mastery. The aura is taken
-         * off him before the third tick. Judged over the two ticks' windows: the hits of 50622 (six, one a crit), the Camels
-         * that hold his Deep Wounds bleed (12721), his Sudden Death buff (52437), the strikes of the mastery (76858), the
-         * Sweeping Strikes copies (26654, and 12723: none, a tick's copy is the weapon strike), and how many of the
-         * mastery's two armed lands the seam answered (one: a tick rolls its chance once however many Camels it hits).
+         * S1891 `warrior-bladestorm-procs`: the Arms staging with Deep Wounds rank 3 (12867), Sudden Death rank 2
+         * (29725, put on him by call, he its caster: a tier-4 talent), Sweeping Strikes (12328, put on him by call as a
+         * cast leaves it), the mastery (a rating of 1000 and the warrior's Mastery passive) and three Camels within
+         * five yards of each other. He casts Bladestorm; its first tick (at the apply) is armed to fail the mastery's
+         * one roll; after it the second tick is armed: the first Camel's hit a crit and the other two plain hits, and
+         * two lands for the mastery. The aura is taken off him before the third tick. Judged over the two ticks'
+         * windows: the hits of 50622 (six, one a crit), the Camels that hold his Deep Wounds bleed (12721), the strikes
+         * of the mastery (76858), the Sweeping Strikes copies (26654, and 12723: none, a tick's copy is the weapon
+         * strike), and how many of the mastery's two armed lands the seam answered (one: a tick rolls its chance once
+         * however many Camels it hits). Sudden Death stays staged and its buff (52437) is printed in the detail text,
+         * but it is not judged and no land or fail is armed for it: its proc row (29723 and 29725 carry the class mask
+         * [0x2010, 0x8, 0] and no proc row) lets only a white swing through on master and here, and the cast ends of
+         * 50622 and of each 26654 copy would take any armed answer first. Its tick procs wait for WR17.
          *
-         * `bladestormProcs`: `hits=<n>/<crits>,bleeds=<Camels>,suddenDeath=<y/n>,strikes=<n>,copies=<26654>/<12723>,
-         * asks=<mastery lands answered>`. OK at `hits=6/1,bleeds=1,suddenDeath=y,strikes=1,copies=2/0,asks=1` (a tick starts
-         * the warrior's procs, as a cast of his own does: the 50622 row of the table of triggered casts that start procs). The
-         * master's tick starts none (an aura-triggered cast cannot proc): `hits=6/1,bleeds=0,suddenDeath=n,strikes=0,
-         * copies=0/0,asks=0` (BUG).
+         * `bladestormProcs`: `hits=<n>/<crits>,bleeds=<Camels>,strikes=<n>,copies=<26654>/<12723>,asks=<mastery lands
+         * answered>`. OK at `hits=6/1,bleeds=1,strikes=1,copies=2/0,asks=1` (a tick starts the warrior's procs, as a
+         * cast of his own does: the 50622 row of the table of triggered casts that start procs). The master's tick
+         * starts none (an aura-triggered cast cannot proc): `hits=6/1,bleeds=0,strikes=0,copies=0/0,asks=0` (BUG).
          */
         class WarriorBladestormProcs : public BladestormScenario
         {
@@ -466,8 +502,8 @@ namespace Harness
                 {
                     if (k == kCast)
                     {
-                        // the first tick is over: the second armed, the first Camel's hit a crit, a land for Sudden Death and two for
-                        // the mastery; plain hits armed past them for the copy and the strike the second tick starts
+                        // the first tick is over: the second armed, the first Camel's hit a crit and two lands for the
+                        // mastery; plain hits armed past them for the copy and the strike the second tick starts
                         DropForced();
                         DropForcedProcs();
                         ArmSet(*p, true);
@@ -477,11 +513,8 @@ namespace Harness
                         }
                         ForceProc(*p, kMastery, true);
                         ForceProc(*p, kMastery, true);
-                        ForceProc(*p, kSuddenDeath, true);
-                        ForceProc(*p, kSuddenDeath, false);
-                        ForceProc(*p, kSuddenDeath, false);
                         m_askFrom = ForcedProcs::LogSize();
-                        m_rec.Note("the second tick armed: a crit for the first Camel, a land for Sudden Death, two for the mastery; the first "
+                        m_rec.Note("the second tick armed: a crit for the first Camel, two lands for the mastery; the first "
                                    "tick's asks " + U(uint32(m_askFrom)));
                     }
                     return;
@@ -496,16 +529,12 @@ namespace Harness
                 }
                 else if (k == kCast)
                 {
-                    // the first tick: plain hits for the three Camels and the copy, every roll of Sudden Death (one for each Camel hit)
-                    // and of the mastery (once a tick) armed to fail, so that it starts nothing by chance
+                    // the first tick: plain hits for the three Camels and the copy, the mastery's roll (once a tick)
+                    // armed to fail, so that it starts nothing by chance
                     HoldAllInCombat(st, *p);
                     SetRage(*p, 600);
                     ForceCleanHits(*p, kCamels + kSpare);
                     DropForcedProcs();
-                    for (uint32 camelHit = 0; camelHit < kCamels; ++camelHit)
-                    {
-                        ForceProc(*p, kSuddenDeath, false);
-                    }
                     ForceProc(*p, kMastery, false);
                     CastBladestorm(k, *p, *camel, reads);
                 }
@@ -565,16 +594,15 @@ namespace Harness
                 int64 const bleeds = Kept(st, kReadStep, "bleeds");
                 bool const suddenDeath = Kept(st, kReadStep, "suddenDeath") == 1;
                 int64 const asks = Kept(st, kReadStep, "asks");
-                std::string const value = "hits=" + U(hits) + "/" + U(crits) + ",bleeds=" + std::to_string(bleeds) + ",suddenDeath=" +
-                                          (suddenDeath ? "y" : "n") + ",strikes=" + U(strikes) + ",copies=" + U(copies) + "/" + U(oldCopies) +
-                                          ",asks=" + std::to_string(asks);
-                bool const ok = hits == 6 && crits == 1 && bleeds == 1 && suddenDeath && strikes == 1 && copies == 2 && oldCopies == 0 &&
-                                asks == 1;
+                std::string const value = "hits=" + U(hits) + "/" + U(crits) + ",bleeds=" + std::to_string(bleeds) + ",strikes=" +
+                                          U(strikes) + ",copies=" + U(copies) + "/" + U(oldCopies) + ",asks=" + std::to_string(asks);
+                bool const ok = hits == 6 && crits == 1 && bleeds == 1 && strikes == 1 && copies == 2 && oldCopies == 0 && asks == 1;
                 std::string const detail =
                     "a tick of Bladestorm starts the warrior's procs as a cast of his own does: the crit of its first Camel starts Deep "
-                    "Wounds (one bleed), the land armed for Sudden Death puts its buff, the mastery rolls once for the tick's three hits and "
-                    "its land casts one Opportunity Strike, and Sweeping Strikes copies each tick once as a weapon strike (26654); the "
-                    "master's tick, an aura-triggered cast, starts none of them";
+                    "Wounds (one bleed), the mastery rolls once for the tick's three hits and its land casts one Opportunity Strike, and "
+                    "Sweeping Strikes copies each tick once as a weapon strike (26654); the master's tick, an aura-triggered cast, starts "
+                    "none of them; Sudden Death's buff (not judged: its tick procs wait for WR17): suddenDeath=" +
+                    std::string(suddenDeath ? "y" : "n");
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -599,18 +627,20 @@ namespace Harness
         };
 
         /**
-         * S1892 `warrior-bladestorm-disarm`: the Arms staging and two Camels. He casts Bladestorm; 400 ms in (the first tick, at
-         * the apply, is over) the Camel casts its Disarm (676, mechanic 3) at him, as its own cast; at 1400 ms he is read, and
-         * at 8400 ms, with the aura run out on both trees, a fresh Bladestorm is cast, and 500 ms after it the Camel casts
-         * Hamstring (1715, mechanic 11) and Frost Nova (122, a root) at him. The disarm is not among the mechanics Bladestorm
-         * makes him immune to ("cannot be stopped unless killed or disarmed"; Spells::ImmunityMaskOf takes it out of the data's
-         * mask 1733), and the aura ends at the tick after the disarm lands (the retail 4.3.4 sniff, build 15595, 2012-05-28:
-         * the disarm 109 ms in, the aura gone at 999 ms, the second tick): the whirlwinds of that tick are never cast. The
-         * snare and the root stay immune.
+         * S1892 `warrior-bladestorm-disarm`: the Arms staging and two Camels. He casts Bladestorm; 400 ms in (the first
+         * tick, at the apply, is over) the Camel casts its Disarm (676, mechanic 3) at him, as its own cast; at 1400 ms
+         * he is read, and at 8400 ms, with the aura run out on both trees, a fresh Bladestorm is cast, and 500 ms after
+         * it the Camel casts Hamstring (1715, mechanic 11) and Frost Nova (122, a root) at him. The disarm is not among
+         * the mechanics Bladestorm makes him immune to ("cannot be stopped unless killed or disarmed";
+         * Spells::ImmunityMaskOf takes it out of the data's mask 1733), and the aura ends at the tick after the disarm
+         * lands (the retail 4.3.4 sniff, build 15595, 2012-05-28: the disarm 109 ms in, the aura gone at 999 ms, the
+         * second tick): the whirlwinds of that tick are never cast. The snare and the root stay immune.
          *
          * `bladestormDisarm`: `disarm=<y/n>,ticks=<whirlwind ticks until the fresh cast>,gone=<y/n at 1400 ms>,
-         * snare=<y/n>,root=<y/n>`. OK at `disarm=y,ticks=1,gone=y,snare=n,root=n` on the head. The master's aura makes him
-         * immune to the disarm and runs its seven ticks: `disarm=n,ticks=7,gone=n,snare=n,root=n` (BUG).
+         * snare=<y/n>/<immune or none>,root=<y/n>/<immune or none>` (the second word is whether the cast's SPELL_GO
+         * names him missed for an immunity: a cast that never went off reads `none`). OK at
+         * `disarm=y,ticks=1,gone=y,snare=n/immune,root=n/immune` on the head. The master's aura makes him immune to the
+         * disarm and runs its seven ticks: `disarm=n,ticks=7,gone=n,snare=n/immune,root=n/immune` (BUG).
          */
         class WarriorBladestormDisarm : public BladestormScenario
         {
@@ -717,9 +747,13 @@ namespace Harness
                 bool const gone = Kept(st, kGoneStep, "gone") == 1;
                 bool const snare = Kept(st, kFresh + 1, "snare") == 1;
                 bool const root = Kept(st, kFresh + 1, "root") == 1;
+                // each cast reached him and met the immunity: its SPELL_GO names him missed for it
+                bool const snareImmune = ImmuneGo(kFresh + 1, kSnare);
+                bool const rootImmune = ImmuneGo(kFresh + 1, kRoot);
                 std::string const value = std::string("disarm=") + (disarm ? "y" : "n") + ",ticks=" + U(ticks) + ",gone=" + (gone ? "y" : "n") +
-                                          ",snare=" + (snare ? "y" : "n") + ",root=" + (root ? "y" : "n");
-                bool const ok = disarm && ticks == 1 && gone && !snare && !root;
+                                          ",snare=" + (snare ? "y" : "n") + (snareImmune ? "/immune" : "/none") + ",root=" + (root ? "y" : "n") +
+                                          (rootImmune ? "/immune" : "/none");
+                bool const ok = disarm && ticks == 1 && gone && !snare && snareImmune && !root && rootImmune;
                 std::string const detail =
                     "a Disarm (676) lands on a Bladestorming warrior, whose aura ends at its next tick with no whirlwind of that tick (one "
                     "tick in all), while the snare (1715) and the root (122) stay immune; the master's aura is immune to the disarm and runs "

@@ -340,7 +340,7 @@ namespace
         45284,  // Lightning Bolt's overload copy, cast by the Mastery aura at the target of the shaman's Lightning Bolt
         45297,  // Chain Lightning's overload copy, cast by the Mastery aura at each target of the shaman's Chain Lightning
         50622,  // Bladestorm's whirlwind, cast by its aura each second at the warrior's own place
-        63544, // Divine Touch's heal, cast by the talent's aura at the target of the priest's Renew
+        63544,  // Divine Touch's heal, cast by the talent's aura at the target of the priest's Renew
         63675,  // Improved Devouring Plague's hit, cast by the talent's aura at the target of the priest's Devouring Plague
         83154,  // Piercing Chill's chill, cast by the talent's aura at the target of a Frostbolt crit
     };

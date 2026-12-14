@@ -34,13 +34,14 @@
  *
  * The 4.3.4 client's text of the mastery (76838) reads "Grants a chance for your melee attacks to instantly trigger an
  * additional melee attack for 100% normal damage. Each point of Mastery increases this chance by 2.2%": the chance is
- * the first effect's bonus coefficient (2.2) times the warrior's mastery points, to the hundredth (the aura's own amount
- * holds the whole percent, which nothing reads). StrikesOfOpportunity.cpp registers two rows of 76838: a check-proc row
- * that lets every melee event of the warrior reach the proc but Heroic Throw's, Execute's, Slam's hit and Opportunity
- * Strike's own (the retail 4.3.4 sniff, build 15595, 2012-05-28: Heroic Throw 0 of 17, Execute 1 of 19, Slam's hit 1 of
- * 12) and for every off-hand event, and the on-proc row of the first effect: a cast rolls once, at its first hit (a
- * Cleave or a Whirlwind that hits several units rolls one chance), and a roll that lands casts Opportunity Strike
- * (76858, 100 percent normalized weapon damage) at the unit hit.
+ * the first effect's bonus coefficient (2.2) times the warrior's mastery points, to the hundredth (the aura's own
+ * amount holds the whole percent, which nothing reads). StrikesOfOpportunity.cpp registers two rows of 76838: a
+ * check-proc row that lets every melee event of the warrior reach the proc but Heroic Throw's, Execute's, Slam's (1464)
+ * and its hit's (50782) and Opportunity Strike's own (the retail 4.3.4 sniff, build 15595, 2012-05-28: Heroic Throw 0
+ * of 17, Execute 1 of 19, Slam 1 of 12) and every off-hand cast (an off-hand white swing rolls, as it did), and the
+ * on-proc row of the first effect: a cast rolls once, at its first hit (a Cleave or a Whirlwind that hits several units
+ * rolls one chance), and a roll that lands casts Opportunity Strike (76858, 100 percent normalized weapon damage) at
+ * the unit hit.
  */
 
 namespace Warrior
@@ -54,9 +55,10 @@ namespace Warrior
     /// The extra strike a proc casts.
     uint32 const OPPORTUNITY_STRIKE = 76858;
 
-    /// Whether an event of `spellId` (0 for a white swing) may start the mastery: every spell but Heroic Throw, Execute,
-    /// Slam's hit and Opportunity Strike, and no off-hand event (`offHand`: a swing or a cast of the off hand, Bladestorm's
-    /// 95738 and Whirlwind's 44949 among them), so that a tick or a Whirlwind of two weapons rolls once.
+    /// Whether an event of `spellId` (0 for a white swing) may start the mastery: every spell but Heroic Throw,
+    /// Execute, Slam and its hit and Opportunity Strike, and no off-hand cast (`offHand` with a spell: Bladestorm's
+    /// 95738 and Whirlwind's 44949 among them), so that a tick or a Whirlwind of two weapons rolls once; an off-hand
+    /// white swing (spell 0) rolls.
     bool StrikesOfOpportunityProcsFrom(uint32 spellId, bool offHand);
 
     /// The chance, in percent, of one cast or swing: the effect's bonus coefficient times the mastery points, unrounded

@@ -25,9 +25,9 @@
 
 /// Tests of warrior/arms/Bladestorm.cpp: the one row it registers, at the periodic-tick hook of Bladestorm (46924), in
 /// the game's table too; the leaves that end the aura at the tick of a warrior who holds a disarm (never at another
-/// effect's tick, never for a warrior who holds none) and name the two casts of a tick; that a tick's two casts count as
-/// one for Sweeping Strikes' tick copy. Scenarios 1890 to 1892 record the seven ticks, the procs a tick starts and the
-/// disarm that ends the aura at its next tick.
+/// effect's tick, never for a warrior who holds none) and name the two casts of a tick; that a tick's two casts count
+/// as one for Sweeping Strikes' tick copy. Scenarios 1890 to 1892 record the seven ticks, the procs a tick starts and
+/// the disarm that ends the aura at its next tick.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -146,9 +146,10 @@ TEST(WarriorBladestorm_ARowRunsTheTickOfAWarriorWhoHoldsNoDisarm)
     CHECK(outcome.IsContinue());
 }
 
-TEST(WarriorBladestorm_ATicksTwoCastsCountAsOneCastForTheSweepingStrikesCopy)
+TEST(WarriorBladestorm_FirstOfCastKeyedUnderTheWhirlwindCountsATicksTwoCastsAsOne)
 {
-    // Sweeping Strikes' tick copy keys the whirlwind (50622) and the off-hand's one (95738) under the whirlwind: the
+    // the counter Sweeping Strikes' tick branch calls (the branch itself takes the proc context's aura words and casts,
+    // so scenario 1891 reads it): it keys the whirlwind (50622) and the off-hand's one (95738) under the whirlwind: the
     // first event of a tick copies, every later event of it, either cast, does not, and the next tick copies again
     int32 spell = 0;
     int32 update = 0;

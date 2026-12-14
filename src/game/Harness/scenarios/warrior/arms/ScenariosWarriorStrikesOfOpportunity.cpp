@@ -32,9 +32,9 @@
 #include <vector>
 
 /**
- * @file ScenariosWarriorStrikesOfOpportunity.cpp
- * @brief The scenario of Strikes of Opportunity, the Arms mastery: the chance it holds, the strike a white swing starts,
- * the casts that never start one and the one roll of a cast that hits several targets (1893).
+ * @file ScenariosWarriorStrikesOfOpportunity.cpp @brief The scenario of Strikes of Opportunity, the Arms mastery: the
+ * chance it holds, the strike a white swing starts, the casts that never start one and the one roll of a cast that hits
+ * several targets (1893).
  */
 
 namespace Harness
@@ -43,11 +43,11 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of 1893: Strikes of Opportunity (76838) and Opportunity Strike (76858), the Arms staging's Mortal
-        /// Strike (12294), Anger Management (12296), Two-Handed Weapon Specialization (12712) and War Academy rank 3 (84572),
-        /// the warrior's Mastery (86479), Heroic Throw (57755), Execute (5308), Slam (1464) and the hit it casts (50782) and
-        /// Cleave (845), as prints.py writes them from the client data; the base prints (the stances, Defensive State,
-        /// Victorious State and Victorious) come from WarriorPrints.
+        /// The fingerprints of 1893: Strikes of Opportunity (76838) and Opportunity Strike (76858), the Arms staging's
+        /// Mortal Strike (12294), Anger Management (12296), Two-Handed Weapon Specialization (12712) and War Academy
+        /// rank 3 (84572), the warrior's Mastery (86479), Heroic Throw (57755), Execute (5308), Slam (1464) and the hit
+        /// it casts (50782) and Cleave (845), as prints.py writes them from the client data; the base prints (the
+        /// stances, Defensive State, Victorious State and Victorious) come from WarriorPrints.
         std::vector<SpellPrint> const& StrikesPrints()
         {
             static std::vector<SpellPrint> const prints = WarriorPrints(
@@ -81,26 +81,29 @@ namespace Harness
         }
 
         /**
-         * S1893 `warrior-strikes-of-opportunity`: the Arms staging with a mastery rating of 8000 and the warrior's Mastery
-         * passive, which put his chance past 100% (2.2 a point of mastery: the roll of every swing or cast that may start
-         * the mastery lands on both trees, so what a cast starts depends on the rules alone), a two-hander in Battle Stance
-         * and two Camels, 3 yards ahead and 3 yards to its side, each hit made a plain one. Read: his mastery, the chance the
-         * text gives (2.2 a point, to the hundredth) and the aura's whole amount beside it. A land is armed too for each
-         * step, as the seam answers a chance below 100% (a sure chance never asks it). Then, counting the strikes (76858)
-         * each step's windows hold:
+         * S1893 `warrior-strikes-of-opportunity`: the Arms staging with a mastery rating of 8000 and the warrior's
+         * Mastery passive, which put his chance past 100% (2.2 a point of mastery: the roll of every swing or cast that
+         * may start the mastery lands on both trees, so what a cast starts depends on the rules alone), a two-hander in
+         * Battle Stance and two Camels, 3 yards ahead and 3 yards to its side, each hit made a plain one. Read: his
+         * mastery, the chance the text gives (2.2 a point, to the hundredth) and the aura's whole amount beside it. A
+         * land is armed too for each step, as the seam answers a chance below 100% (a sure chance never asks it). Then,
+         * counting the strikes (76858) each step's windows hold:
          *  1. a white swing: one strike, for the normalized weapon damage of the main hand (a band around the average of the
          *     damage fields with the swing's speed taken out and the normalized 3.3 s of a two-hander put in, after the Camel's
          *     armor), and none from the strike's own hit (one log in all);
          *  2. Heroic Throw (57755), 3. Slam (1464, its hit 50782), 4. Execute (5308, the Camel at 15%): none;
          *  5. Cleave (845), the Camel at full health again, two Camels hit: one strike.
-         * The mastery's text reads "your melee attacks"; no capture shows a strike after Heroic Throw (0 of 17), Execute (1 of
-         * 19) or Slam's hit (1 of 12), and a cast that hits several units rolls once (section 7, ruling 1 and the mastery's
-         * own roll).
+         * The mastery's text reads "your melee attacks"; no capture shows a strike after Heroic Throw (0 of 17),
+         * Execute (1 of 19) or Slam's hit (1 of 12), and a cast that hits several units rolls once (section 7, ruling 1
+         * and the mastery's own roll).
          *
          * `strikesOfOpportunity`: `mastery=<m>,chance=<c>/<whole amount>,sure=<y/n>,swing=<n>,strike=<ok/off>,
-         * throw=<n>,slam=<n>,execute=<n>,cleave=<n>`. OK at `sure=y`, a whole amount that is the chance's whole part, `swing=1`,
-         * `strike=ok`, `throw=0,slam=0,execute=0,cleave=1` on the head. The master's mastery strikes after each cast, and after
-         * each Camel Cleave hits: `throw=1,slam=1,execute=1,cleave=2` (BUG).
+         * throw=<n>,slam=<n>,slamHit=<n>,execute=<n>,cleave=<n>`. OK at `sure=y`, a whole amount that is the chance's
+         * whole part, `swing=1`, `strike=ok`, `throw=0,slam=0,slamHit=1,execute=0,cleave=1` on the head (`slamHit` is
+         * the count of Slam's own damage logs, 50782, in its step: without it a Slam that never hit would read
+         * `slam=0`). The master's mastery strikes after each cast, and after each Camel Cleave hits:
+         * `throw=1,slam=2,slamHit=1,execute=1,cleave=2` (BUG; Slam's cast 1464 and its hit 50782 each start a roll
+         * there).
          */
         class WarriorStrikesOfOpportunity : public WarriorStrikeScenario
         {
@@ -182,7 +185,8 @@ namespace Harness
                 }
                 else if (k == kSwing)
                 {
-                    // the swing: a plain hit for it, the strike it starts and every strike the master would start after it
+                    // the swing: a plain hit for it, the strike it starts and every strike the master would start after
+                    // it
                     ArmCast(st, *p);
                     Force(*p, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
                     reads["band"] = ArmorKeptMillionths(*p, *camel);
@@ -209,31 +213,33 @@ namespace Harness
                 uint32 const swing = uint32(swingStrike.size());
                 uint32 const heroicThrow = uint32(HitAmounts(kThrow, kOpportunityStrike).size());
                 uint32 const slam = uint32(HitAmounts(kSlamStep, kOpportunityStrike).size());
+                uint32 const slamHit = uint32(HitAmounts(kSlamStep, kSlamHit).size());
                 uint32 const execute = uint32(HitAmounts(kExecuteStep, kOpportunityStrike).size());
                 uint32 const cleave = uint32(HitAmounts(kCleaveStep, kOpportunityStrike).size());
 
-                // the strike's amount: the normalized average (the damage fields' average with the swing's speed taken out and
-                // the normalized 3.3 s put in) after the Camel's armor, within the band the weapon's own spread and the stance's
-                // and the talents' percents leave
+                // the strike's amount: the normalized average (the damage fields' average with the swing's speed taken
+                // out and the normalized 3.3 s put in) after the Camel's armor, within the band the weapon's own spread
+                // and the stance's and the talents' percents leave
                 double const kept = double(Kept(st, kSwing, "band")) / 1000000.0;
                 double const want = double(Kept(st, kSwing, "want")) / 100.0 * kept;
                 bool const inBand = !swingStrike.empty() && kept > 0.0 && double(swingStrike[0]) >= want * 0.5 && double(swingStrike[0]) <= want * 1.6;
                 bool const sure = chance >= 10000;
                 std::string const value = "mastery=" + Hundredths(mastery) + ",chance=" + Hundredths(chance) + "/" + std::to_string(amount) +
                                           ",sure=" + (sure ? "y" : "n") + ",swing=" + U(swing) + ",strike=" + (inBand ? "ok" : "off") +
-                                          ",throw=" + U(heroicThrow) + ",slam=" + U(slam) + ",execute=" + U(execute) + ",cleave=" + U(cleave);
+                                          ",throw=" + U(heroicThrow) + ",slam=" + U(slam) + ",slamHit=" + U(slamHit) + ",execute=" + U(execute) + ",cleave=" + U(cleave);
                 bool const ok = mastery > 0 && sure && amount == chance / 100 && swing == 1 && inBand && heroicThrow == 0 && slam == 0 &&
-                                execute == 0 && cleave == 1;
+                                slamHit == 1 && execute == 0 && cleave == 1;
                 std::string const detail =
                     "Strikes of Opportunity (76838), a chance of 2.2 a point of mastery to the hundredth, starts one Opportunity Strike "
-                    "(76858, the normalized weapon damage) after a white swing and none after its own hit, none after Heroic Throw, Slam's hit "
-                    "or Execute, and one for a Cleave that hits two Camels; the master's mastery rolls a whole-percent chance for each Camel "
+                    "(76858, the normalized weapon damage) after a white swing and none after its own hit, none after Heroic Throw, Slam or "
+                    "Execute, and one for a Cleave that hits two Camels; the master's mastery rolls a whole-percent chance for each Camel "
                     "and after every cast";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
-            /// He and every Camel held in combat with each other (out of combat a decay tick could take rage before a cast).
+            /// He and every Camel held in combat with each other (out of combat a decay tick could take rage before a
+            /// cast).
             void HoldAllInCombat(St const& st, Player& p)
             {
                 for (size_t i = 0; i < st.targets.size(); ++i)
@@ -247,8 +253,8 @@ namespace Harness
                 }
             }
 
-            /// The next cast: both held in combat, all the rage, plain hits armed for it and the strikes it starts, and two
-            /// lands armed for the mastery (a chance below 100% asks the seam; his, past 100%, never does).
+            /// The next cast: both held in combat, all the rage, plain hits armed for it and the strikes it starts, and
+            /// two lands armed for the mastery (a chance below 100% asks the seam; his, past 100%, never does).
             void ArmCast(St const& st, Player& p)
             {
                 HoldAllInCombat(st, p);
@@ -265,9 +271,10 @@ namespace Harness
                 return int64(p.CalcArmorReducedDamage(&camel, 1000000));
             }
 
-            /// The average of a swing of his normalized as the text of Opportunity Strike reads (NORMALIZED_WEAPON_DMG): the
-            /// damage fields' average (the weapon's own plus attack power times the weapon's speed over 14) less that term plus
-            /// the same with the normalized 3.3 s of a two-hander, in hundredths.
+            /// The average of a swing of his normalized as the text of Opportunity Strike reads
+            /// (NORMALIZED_WEAPON_DMG): the damage fields' average (the weapon's own plus attack power times the
+            /// weapon's speed over 14) less that term plus the same with the normalized 3.3 s of a two-hander, in
+            /// hundredths.
             static int64 NormalizedAverageHundredths(Player const& p)
             {
                 double const average = (double(p.GetFloatValue(UNIT_FIELD_MINDAMAGE)) + double(p.GetFloatValue(UNIT_FIELD_MAXDAMAGE))) / 2.0;
@@ -290,6 +297,7 @@ namespace Harness
             static constexpr uint32 kOpportunityStrike = 76858;         ///< NORMALIZED_WEAPON_DMG, WEAPON_PERCENT 100
             static constexpr uint32 kHeroicThrow = 57755;
             static constexpr uint32 kSlam = 1464;                       ///< casts 50782
+            static constexpr uint32 kSlamHit = 50782;                   ///< Slam's own damage, which its step must log once
             static constexpr uint32 kExecute = 5308;
             static constexpr uint32 kCleave = 845;
             static constexpr double kCoefficient = 2.2;                 ///< 76838's first effect's bonus coefficient, in the client data

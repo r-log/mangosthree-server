@@ -42,7 +42,7 @@ namespace
     SpellEffectIndex const LAST_UPDATE_WORD = EFFECT_INDEX_2;
 
     /// 76838, the check-proc row: the event reaches the proc, which skips the class-mask test of the aura's data (the
-    /// mastery's mask is narrow), unless it is one of the spells the mastery never starts from or an off-hand event.
+    /// mastery's mask is narrow), unless it is one of the spells the mastery never starts from or an off-hand cast.
     SpellHandlerOutcome<bool> StrikesOfOpportunityCheckProc(CheckProcContext& ctx)
     {
         return SpellHandlerOutcome<bool>::Return(Warrior::StrikesOfOpportunityProcsFrom(
@@ -83,7 +83,8 @@ uint32 Warrior::RegisterStrikesOfOpportunity(SpellHandlerRegistry& registry)
 
 bool Warrior::StrikesOfOpportunityProcsFrom(uint32 spellId, bool offHand)
 {
-    return !offHand && spellId != HEROIC_THROW && spellId != EXECUTE && spellId != SLAM_HIT && spellId != OPPORTUNITY_STRIKE;
+    return !(offHand && spellId != 0) && spellId != HEROIC_THROW && spellId != EXECUTE && spellId != SLAM
+        && spellId != SLAM_HIT && spellId != OPPORTUNITY_STRIKE;
 }
 
 float Warrior::StrikesOfOpportunityChance(float coefficient, float masteryPoints)

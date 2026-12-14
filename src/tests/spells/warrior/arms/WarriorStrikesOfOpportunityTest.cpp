@@ -25,10 +25,10 @@
 
 /// Tests of warrior/arms/StrikesOfOpportunity.cpp: the two rows it registers at Strikes of Opportunity (76838), the
 /// check-proc row and the on-proc row, in the game's table too; the events the check-proc row refuses (Heroic Throw,
-/// Execute, Slam's hit, Opportunity Strike's own hit, and every off-hand event) and lets through (a white swing and every
-/// other spell); the chance, the first effect's bonus coefficient 2.2 times the mastery points to the hundredth (22.66 at
-/// 10.3 points, not 22). Scenario 1893 records Opportunity Strike after a white swing and after the melee abilities, with
-/// a forced roll armed for each.
+/// Execute, Slam and its hit, Opportunity Strike's own hit, and every off-hand cast) and lets through (a white swing of
+/// either hand and every other spell); the chance, the first effect's bonus coefficient 2.2 times the mastery points to
+/// the hundredth (22.66 at 10.3 points, not 22). Scenario 1893 records Opportunity Strike after a white swing and after
+/// the melee abilities, with a forced roll armed for each.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -115,23 +115,28 @@ TEST(WarriorStrikesOfOpportunity_TheFileHoldsTheCheckProcRowAndTheOnProcRowInThe
     CHECK_EQ(Warrior::OPPORTUNITY_STRIKE, uint32(76858));
 }
 
-TEST(WarriorStrikesOfOpportunity_HeroicThrowExecuteSlamsHitAndTheStrikeItselfNeverStartItAndNoOffHandEventDoes)
+TEST(WarriorStrikesOfOpportunity_HeroicThrowExecuteSlamAndItsHitAndTheStrikeItselfNeverStartItAndNoOffHandCastDoes)
 {
-    // Heroic Throw (57755), Execute (5308), Slam's hit (50782) and Opportunity Strike (76858), in either hand
-    for (uint32 spellId : { 57755u, 5308u, 50782u, 76858u })
+    // Heroic Throw (57755), Execute (5308), Slam (1464) and its hit (50782) and Opportunity Strike (76858), in either
+    // hand
+    for (uint32 spellId : { 57755u, 5308u, 1464u, 50782u, 76858u })
     {
         CHECK(!Warrior::StrikesOfOpportunityProcsFrom(spellId, false));
         CHECK(!Warrior::StrikesOfOpportunityProcsFrom(spellId, true));
     }
 
     // a white swing (0), Heroic Strike (78), Cleave (845), Mortal Strike (12294), Overpower (7384), Whirlwind (1680),
-    // Bladestorm's whirlwind (50622), Slam itself (1464) and Colossus Smash (86346) start it from the main hand, and
-    // none of them from the off hand
-    for (uint32 spellId : { 0u, 78u, 845u, 12294u, 7384u, 1680u, 50622u, 1464u, 86346u })
+    // Bladestorm's whirlwind (50622) and Colossus Smash (86346) start it from the main hand, and none of the casts from
+    // the off hand
+    for (uint32 spellId : { 78u, 845u, 12294u, 7384u, 1680u, 50622u, 86346u })
     {
         CHECK(Warrior::StrikesOfOpportunityProcsFrom(spellId, false));
         CHECK(!Warrior::StrikesOfOpportunityProcsFrom(spellId, true));
     }
+
+    // a white swing (spell 0) rolls from either hand
+    CHECK(Warrior::StrikesOfOpportunityProcsFrom(0, false));
+    CHECK(Warrior::StrikesOfOpportunityProcsFrom(0, true));
 
     // the off hand's whirlwinds, Bladestorm's (95738) and Whirlwind's (44949), are off-hand events
     CHECK(!Warrior::StrikesOfOpportunityProcsFrom(95738, true));
@@ -164,7 +169,7 @@ TEST(WarriorStrikesOfOpportunity_TheCheckProcRowAnswersTrueForASwingAndAMeleeAbi
     uint32 const mainHand = PROC_FLAG_SUCCESSFUL_MELEE_HIT;
     uint32 const offHand = PROC_FLAG_SUCCESSFUL_MELEE_HIT | PROC_FLAG_SUCCESSFUL_OFFHAND_HIT;
 
-    // a white swing of the main hand: let through, past the class-mask test; of the off hand: dropped
+    // a white swing of the main hand or of the off hand: let through, past the class-mask test
     {
         CheckProcContext main(owner, NULL, SpellRow(auraRow, Warrior::STRIKES_OF_OPPORTUNITY), AuraHandle(holder), NULL,
                               mainHand, PROC_EX_NORMAL_HIT, 100);
@@ -174,13 +179,24 @@ TEST(WarriorStrikesOfOpportunity_TheCheckProcRowAnswersTrueForASwingAndAMeleeAbi
 
         CheckProcContext off(owner, NULL, SpellRow(auraRow, Warrior::STRIKES_OF_OPPORTUNITY), AuraHandle(holder), NULL,
                              offHand, PROC_EX_NORMAL_HIT, 100);
-        SpellHandlerOutcome<bool> const refused = registry.Dispatch<CheckProcHook>(Warrior::STRIKES_OF_OPPORTUNITY, off);
-        CHECK(refused.IsReturn());
-        CHECK(!refused.GetValue());
+        SpellHandlerOutcome<bool> const second = registry.Dispatch<CheckProcHook>(Warrior::STRIKES_OF_OPPORTUNITY, off);
+        CHECK(second.IsReturn());
+        CHECK(second.GetValue());
     }
 
-    // Mortal Strike's hit: let through; Heroic Throw's, Execute's, Slam's and Opportunity Strike's: dropped
-    for (uint32 spellId : { 12294u, 57755u, 5308u, 50782u, 76858u })
+    // an off-hand cast (Bladestorm's 95738): dropped
+    {
+        SpellEntry const& event = SpellRow(eventRow, 95738);
+        CheckProcContext ctx(owner, NULL, SpellRow(auraRow, Warrior::STRIKES_OF_OPPORTUNITY), AuraHandle(holder), &event,
+                             offHand, PROC_EX_NORMAL_HIT, 100);
+        SpellHandlerOutcome<bool> const outcome = registry.Dispatch<CheckProcHook>(Warrior::STRIKES_OF_OPPORTUNITY, ctx);
+        CHECK(outcome.IsReturn());
+        CHECK(!outcome.GetValue());
+    }
+
+    // Mortal Strike's hit: let through; Heroic Throw's, Execute's, Slam's and its hit's and Opportunity Strike's:
+    // dropped
+    for (uint32 spellId : { 12294u, 57755u, 5308u, 1464u, 50782u, 76858u })
     {
         SpellEntry const& event = SpellRow(eventRow, spellId);
         CheckProcContext ctx(owner, NULL, SpellRow(auraRow, Warrior::STRIKES_OF_OPPORTUNITY), AuraHandle(holder), &event,

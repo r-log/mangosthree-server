@@ -42,10 +42,11 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of 1894: Throwdown (85388), Juggernaut (64976, taught with it: the talent Throwdown follows), and
-        /// the Arms staging's Mortal Strike (12294), Anger Management (12296), Two-Handed Weapon Specialization (12712),
-        /// Strikes of Opportunity (76838) and War Academy rank 3 (84572), as prints.py writes them from the client data; the
-        /// base prints (the stances, Defensive State, Victorious State and Victorious) come from WarriorPrints.
+        /// The fingerprints of 1894: Throwdown (85388), Juggernaut (64976, taught with it: the talent Throwdown
+        /// follows), and the Arms staging's Mortal Strike (12294), Anger Management (12296), Two-Handed Weapon
+        /// Specialization (12712), Strikes of Opportunity (76838) and War Academy rank 3 (84572), as prints.py writes
+        /// them from the client data; the base prints (the stances, Defensive State, Victorious State and Victorious)
+        /// come from WarriorPrints.
         std::vector<SpellPrint> const& ThrowdownPrints()
         {
             static std::vector<SpellPrint> const prints = WarriorPrints(
@@ -69,16 +70,17 @@ namespace Harness
         }
 
         /**
-         * S1894 `warrior-throwdown`: the Arms staging with Throwdown (85388, Arms talent 11167: taught by its rank spell with
-         * Juggernaut, 64976, whose talent it follows), a two-hander and a Camel three yards ahead. In Battle Stance with 50 rage
-         * he casts it with a plain hit forced: the Camel is stunned (aura 12, 5000 ms), 15 rage are spent and the spell's
-         * cooldown stored is 45 s, counted from the stored entry's end and the clock read before and after the cast (no
-         * wall-clock value is kept or printed). Then, in Defensive Stance with the Camel's stun taken off, his cooldown taken off
-         * by call and 50 rage, he casts it again: the cast is refused (the spell asks for Battle Stance).
+         * S1894 `warrior-throwdown`: the Arms staging with Throwdown (85388, Arms talent 11167: taught by its rank
+         * spell with Juggernaut, 64976, whose talent it follows), a two-hander and a Camel three yards ahead. In Battle
+         * Stance with 50 rage he casts it with a plain hit forced: the Camel is stunned (aura 12, 5000 ms), 15 rage are
+         * spent and the spell's cooldown stored is 45 s, counted from the stored entry's end and the clock read before
+         * and after the cast (no wall-clock value is kept or printed). Then, in Defensive Stance with the Camel's stun
+         * taken off, his cooldown taken off by call and 50 rage, he casts it again: the cast is refused (the spell asks
+         * for Battle Stance).
          *
-         * `throwdown`: `stun=<ms>,spent=<tenths of rage>,cooldown=<ms>,defensive=<refusal>`. OK at `stun=5000,spent=150,
-         * cooldown=45000,defensive=<a refusal>` (a shapeshift error: only-shapeshift or not-shapeshift) on both trees: nothing
-         * of the master's changes the spell.
+         * `throwdown`: `stun=<ms>,spent=<tenths of rage>,cooldown=<ms>,defensive=<refusal>`. OK at
+         * `stun=5000,spent=150,cooldown=45000,defensive=<a refusal>` (a shapeshift error: only-shapeshift or
+         * not-shapeshift) on both trees: nothing of the master's changes the spell.
          */
         class WarriorThrowdown : public WarriorStrikeScenario
         {
@@ -101,16 +103,9 @@ namespace Harness
             std::vector<Step> Steps() const override
             {
                 std::vector<Step> steps;
-                steps.push_back(Wait(600));                 // k0: its read arms the cast
-                Step first = Cast(kThrowdown, false);       // k1: in Battle Stance; an aura cast: the stun
-                first.aura = true;
-                first.clearCooldown = true;
-                steps.push_back(first);
-                Step second = Cast(kThrowdown, false);      // k2: in Defensive Stance, refused
-                second.aura = true;
-                second.clearCooldown = true;
-                second.refusal = true;
-                steps.push_back(second);
+                steps.push_back(Wait(600));                 // k0
+                steps.push_back(Wait(600));                 // k1: the cast in Battle Stance, in the step's own act: the stun
+                steps.push_back(Wait(600));                 // k2: the cast in Defensive Stance, in the step's own act: refused
                 return steps;
             }
 
@@ -126,13 +121,7 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (atRead)
                 {
-                    if (k == 0)
-                    {
-                        // the first cast: held in combat, 50 rage, a plain hit, the clock read before it
-                        Arm(*p, *camel);
-                        m_before = time(NULL);
-                    }
-                    else if (k == 1)
+                    if (k == 1)
                     {
                         reads["stun"] = HolderDuration(camel, kThrowdown);
                         m_rec.Note("the Camel's stun from Throwdown: " + HolderOf(camel, kThrowdown) + ", maximum duration " +
@@ -141,13 +130,27 @@ namespace Harness
                         camel->RemoveAurasDueToSpell(kThrowdown);
                         bool const stance = EnterStance(*p, kDefensiveStance);
                         m_rec.Note(std::string("Defensive Stance ") + (stance ? "entered" : "not entered"));
-                        Arm(*p, *camel);
                     }
                     return;
                 }
-                if (k == 1)
+                if (k == 2)
                 {
-                    // right after the cast: the rage it spent and the cooldown it stored
+                    // the second cast, in Defensive Stance: held in combat, 50 rage and a plain hit in the cast's own
+                    // act, his cooldown taken off by call
+                    Arm(*p, *camel);
+                    p->RemoveSpellCooldown(kThrowdown, true);
+                    reads["cast"] = int64(CastAsHandler(p, kThrowdown, camel, uint8(k + 1)));
+                    m_rec.Note("his second cast of Throwdown (spell " + std::to_string(reads["cast"]) + ")");
+                }
+                else if (k == 1)
+                {
+                    // the first cast: held in combat, 50 rage, a plain hit and the clock read before it, all in the
+                    // cast's own act (a cast regenerates first, and out of combat rage decays before its cost is
+                    // taken), his cooldown taken off by call; then the rage it spent and the cooldown it stored
+                    Arm(*p, *camel);
+                    p->RemoveSpellCooldown(kThrowdown, true);
+                    m_before = time(NULL);
+                    reads["cast"] = int64(CastAsHandler(p, kThrowdown, camel, uint8(k + 1)));
                     time_t const after = time(NULL);
                     reads["spent"] = int64(kRageBefore) - int64(p->GetPower(POWER_RAGE));
                     auto const& stored = p->GetSpellCooldownMgr().GetSpellCooldownMap();
@@ -190,8 +193,8 @@ namespace Harness
             }
 
         private:
-            /// He and the Camel held in combat with each other (out of combat a decay tick could take rage before a cast), 50
-            /// rage and a plain hit armed for the next cast.
+            /// He and the Camel held in combat with each other (out of combat a decay tick could take rage before a
+            /// cast), 50 rage and a plain hit armed for the next cast.
             static void Arm(Player& p, Creature& camel)
             {
                 camel.AddThreat(&p, 100.0f);
