@@ -24,12 +24,26 @@
  */
 
 #include "spells/classes/warrior/fury/Slam.h"
+#include "spells/classes/warrior/fury/Bloodsurge.h"
 #include "entities/Unit.h"
+#include "entities/Item.h"
+#include "DBCStores.h"
 
 namespace
 {
+    /// Whether the weapon in `hand` of the caster fits `requirement`, Single-Minded Fury's own (its weapon class and
+    /// the subclasses it takes), and is usable: the test the passive's modifier takes for the weapon of a swing.
+    bool HandFits(Unit const& caster, WeaponAttackType hand, SpellEntry const& requirement)
+    {
+        Item const* weapon = caster.GetWeaponForAttack(hand, true, true);
+        return weapon && weapon->IsFitToSpellRequirements(&requirement);
+    }
+
     /// 1464 (Slam), its first effect, the dummy effect at the target: the caster casts the hit at the target with the
-    /// dummy's value as the hit's first effect, triggered; the effect ends, with no target as with one.
+    /// dummy's value as the hit's first effect, triggered (50782; 50783 under Bloodsurge), and with Single-Minded Fury
+    /// and a fitting weapon in each hand the off-hand hit after it (81101; 97992 under Bloodsurge), with the same
+    /// points; the effect ends, with no target as with one. Bloodsurge's buff and the hands are read once, before the
+    /// first hit: that hit's cast end spends the buff.
     SpellHandlerOutcome<void> SlamDummy(DummyEffectContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
@@ -38,8 +52,21 @@ namespace
         }
         if (ctx.target)
         {
+            bool const bloodsurge = ctx.caster.HasAura(Warrior::BLOODSURGE_BUFF);
+            bool bothHands = false;
+            if (ctx.caster.HasAura(Warrior::SINGLE_MINDED_FURY))
+            {
+                SpellEntry const* requirement = sSpellStore.LookupEntry(Warrior::SINGLE_MINDED_FURY);
+                bothHands = requirement &&
+                            Warrior::SlamStrikesWithBothHands(true, HandFits(ctx.caster, BASE_ATTACK, *requirement),
+                                                              HandFits(ctx.caster, OFF_ATTACK, *requirement));
+            }
             int32 const points[MAX_EFFECT_INDEX] = { ctx.value, 0, 0 };
-            ctx.CastTriggered(*ctx.target, Warrior::SLAM_HIT, points);
+            ctx.CastTriggered(*ctx.target, Warrior::SlamHitFor(bloodsurge), points);
+            if (bothHands)
+            {
+                ctx.CastTriggered(*ctx.target, Warrior::SlamOffHitFor(bloodsurge), points);
+            }
         }
         return SpellHandlerOutcome<void>::Return();
     }
@@ -48,4 +75,19 @@ namespace
 uint32 Warrior::RegisterSlam(SpellHandlerRegistry& registry)
 {
     return RegisterScript<DummyEffectHook>(registry, SLAM, &SlamDummy);
+}
+
+uint32 Warrior::SlamHitFor(bool bloodsurge)
+{
+    return bloodsurge ? SLAM_HIT_BLOODSURGE : SLAM_HIT;
+}
+
+uint32 Warrior::SlamOffHitFor(bool bloodsurge)
+{
+    return bloodsurge ? SLAM_OFF_HIT_BLOODSURGE : SLAM_OFF_HIT;
+}
+
+bool Warrior::SlamStrikesWithBothHands(bool singleMindedFury, bool mainHandFits, bool offHandFits)
+{
+    return singleMindedFury && mainHandFits && offHandFits;
 }
