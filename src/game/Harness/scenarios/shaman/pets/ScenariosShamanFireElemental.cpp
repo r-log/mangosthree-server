@@ -246,8 +246,8 @@ namespace Harness
 
         private:
             /// The least and the greatest hit a Fire Blast may deal. Its effect's value as the elemental's cast reckons it
-            /// (Unit::CalculateSpellDamage with the cast's points: the base 23 and a die of 6, 23 to 28; the client's rule
-            /// reads 24 to 29, so the span is 23 to 29), times the level rule of SPELL_ATTR_LEVEL_DAMAGE_CALCULATION, which
+            /// (Unit::CalculateSpellDamage with the cast's points: the base 23 and a die of 6, 24 to 29 as the client's rule
+            /// reads it; the span taken here, 23 to 29, is a point wider at the low end), times the level rule of SPELL_ATTR_LEVEL_DAMAGE_CALCULATION, which
             /// 57984 holds (0.25 x e^(L x (70 - S) / 1000), S the spell's level 20, L the caster's level above it, 85 - 20:
             /// x 6.4476, truncated, 148 to 186), plus its bonus coefficient of the elemental's bonus damage, 55 percent of
             /// `power`, truncated; a few points either side. `bare` is the greatest hit with no share. False when the data is

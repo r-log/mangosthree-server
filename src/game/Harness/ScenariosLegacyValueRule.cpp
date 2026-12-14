@@ -42,7 +42,7 @@ namespace Harness
     namespace
     {
         /// The fingerprints of the three stances and their passives, Defensive State, Victorious State and Victorious (the
-        /// warrior's base prints), Spark (32110), Shoot (20463) and Rallying Cry (97462), as prints.py writes them from the
+        /// warrior's base prints), Spark (32110), Bleeding Wound (74846) and Rallying Cry (97462), as prints.py writes them from the
         /// client data.
         std::vector<SpellPrint> const& LegacyValuePrints()
         {
@@ -50,8 +50,8 @@ namespace Harness
             {
 // 32110: 26 fields, fnv 56b50723
 { 32110, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 2 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 3 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 20463: 26 fields, fnv 954928db
-{ 20463, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectBasePoints", -1 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 1 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 74846: 49 fields, fnv 62693e31
+{ 74846, { { "eff0.present", 1 }, { "eff0.Effect", 58 }, { "eff0.EffectBasePoints", -1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 1 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 3 }, { "eff1.EffectAuraPeriod", 2000 }, { "eff1.EffectBasePoints", 5549 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectDieSides", 901 }, { "eff1.EffectMechanic", 15 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 97462: 26 fields, fnv dca06fae
 { 97462, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 10 }, { "eff0.EffectRadiusIndex_1", 10 }, { "eff0.ImplicitTarget_0", 56 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             });
@@ -65,9 +65,9 @@ namespace Harness
          *     triggered and instant (it has no travel time), a clean hit armed before each (the crit roll is forced off and the
          *     block roll to none; the magic hit roll has no seam, so a cast that misses deals nothing and is not counted), the
          *     damage of each read as the health he lost to it;
-         *  2. the value of Shoot's first effect (20463: base points -1, die sides 1) as a cast reads it, the effect's own base
-         *     points passed to Unit::CalculateSpellDamage (a read without base points gave 0 before the rule as well: the die-1
-         *     error was in the cast);
+         *  2. the value of Bleeding Wound's first effect (74846: base points -1, die sides 1, no level damage attribute) as a
+         *     cast reads it, the effect's own base points passed to Unit::CalculateSpellDamage (a read without base points gave
+         *     0 before the rule as well: the die-1 error was in the cast);
          *  3. the value of Rallying Cry's first effect (97462: base points 20, die sides 0) as a read without base points
          *     gets it, from Unit::CalculateSpellDamage with none passed.
          * The client's rule (Spell_C_GetMinMaxPoints, Spell_C.cpp:4266-4283, 4425-4447) gives a die of 3 on base 2 the range
@@ -76,7 +76,7 @@ namespace Harness
          * value of the range with a chance of (2/3)^40 at most, and fewer than twenty landed casts leave the run INVALID.
          *
          * `legacyValue`: `spark=min=<the least damage>,max=<the greatest>,below=<the casts that dealt less than 3>,
-         * die1=<20463's value>,die0=<97462's value>`. OK at `spark=min=3,max=5,below=0,die1=0,die0=20`. On the master with
+         * die1=<74846's value>,die0=<97462's value>`. OK at `spark=min=3,max=5,below=0,die1=0,die0=20`. On the master with
          * these files it reads `spark=min=2,max=4,below=<about a third of the casts>,die1=-1,die0=21` (BUG).
          */
         class EngineLegacyValueRule : public WarriorProofScenario
@@ -137,10 +137,10 @@ namespace Harness
                     DropForced();
                 }
                 // a cast's read of a die-1 effect: the effect's own base points passed, as a cast passes them
-                if (SpellEntry const* shoot = sSpellStore.LookupEntry(kShoot))
+                if (SpellEntry const* wound = sSpellStore.LookupEntry(kBleedingWound))
                 {
-                    int32 const points = shoot->CalculateSimpleValue(EFFECT_INDEX_0);
-                    m_die1 = int64(camel->CalculateSpellDamage(p, shoot, EFFECT_INDEX_0, &points));
+                    int32 const points = wound->CalculateSimpleValue(EFFECT_INDEX_0);
+                    m_die1 = int64(camel->CalculateSpellDamage(p, wound, EFFECT_INDEX_0, &points));
                 }
                 // a read without base points of a die-0 effect
                 if (SpellEntry const* cry = sSpellStore.LookupEntry(kRallyingCry))
@@ -148,7 +148,7 @@ namespace Harness
                     m_die0 = int64(p->CalculateSpellDamage(p, cry, EFFECT_INDEX_0));
                 }
                 m_rec.Note("Spark landed " + std::to_string(m_landed) + " of " + U(kCasts) + ", " + std::to_string(m_least) + " to " +
-                           std::to_string(m_greatest) + "; Shoot's first effect " + std::to_string(m_die1) + "; Rallying Cry's " +
+                           std::to_string(m_greatest) + "; Bleeding Wound's first effect " + std::to_string(m_die1) + "; Rallying Cry's " +
                            std::to_string(m_die0));
             }
 
@@ -171,7 +171,7 @@ namespace Harness
                 }
                 bool const ok = m_least == kClientLeast && m_greatest == kClientGreatest && m_below == 0 && m_die1 == 0 && m_die0 == 20;
                 std::string const detail =
-                    "Spark (32110, base 2, die 3) deals 3 to 5 as the client's tooltip reads it (base + 1 to base + die), Shoot's (20463, "
+                    "Spark (32110, base 2, die 3) deals 3 to 5 as the client's tooltip reads it (base + 1 to base + die), Bleeding Wound's (74846, "
                     "base -1, die 1) first effect is exactly 0 and Rallying Cry's (97462, base 20, die 0) is exactly 20, on a read without "
                     "base points as on a cast; before the legacy value rule the range was 2 to 4, the die-1 value -1 and the read 21";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
@@ -179,7 +179,7 @@ namespace Harness
 
         private:
             static constexpr uint32 kSpark = 32110;
-            static constexpr uint32 kShoot = 20463;
+            static constexpr uint32 kBleedingWound = 74846;
             static constexpr uint32 kRallyingCry = 97462;
             static constexpr uint32 kCasts = 40;
             static constexpr uint32 kLeastLanded = 20;

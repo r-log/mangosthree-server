@@ -2,11 +2,11 @@
 """gen_combat_vectors.py [output-path]
 
 Generate src/tests/CombatGoldenVectors.h: golden vectors for the nine combat leaves
-that decoupling D5b moves out of Unit/Player into src/game/combat/, and for the ten
+that decoupling D5b moves out of Unit/Player into src/game/combat/, and for the nine
 pure sub-blocks INSIDE the orchestration functions that D5c moves next to them.
 
 Every function below is a transcription of the ORIGINAL body as it stood BEFORE the
-move -- at ce20c27db for the nine D5b leaves, at 82e9c4f65 for the ten D5c blocks, and
+move -- at ce20c27db for the nine D5b leaves, at 82e9c4f65 for the nine D5c blocks, and
 each docstring cites file:lines at the commit that applies to it. The
 transcription is deliberately literal: it keeps the branches, the clamps, the casts
 and the order of the arithmetic, and it models the fixed-width conversions the C++
@@ -85,7 +85,7 @@ import struct
 import sys
 
 BASE_COMMIT = "ce20c27db"       # D5b: the nine whole-function leaves
-D5C_BASE_COMMIT = "82e9c4f65"   # D5c: the ten sub-blocks inside the orchestrators
+D5C_BASE_COMMIT = "82e9c4f65"   # D5c: the nine sub-blocks inside the orchestrators
 
 TRUNC_TOLERANCE = 1e-3          # absolute, around the nearest integer
 CLAMP_TOLERANCE = 1e-5          # absolute, around a clamp edge the result did not reach
@@ -600,7 +600,7 @@ def calculate_min_max_damage(att_type, attack_speed_multiplier, modifier_base_va
 
 
 # ===========================================================================
-# D5c -- the ten pure sub-blocks INSIDE the orchestration functions. Every
+# D5c -- the nine pure sub-blocks INSIDE the orchestration functions. Every
 # transcription below is of the ORIGINAL host body at D5C_BASE_COMMIT, BEFORE
 # the move, and each docstring cites file:lines at that commit.
 # ===========================================================================
@@ -1434,7 +1434,7 @@ LEAVES = [
         "results": [("expectedMin", F), ("expectedMax", F)],
     },
 
-    # --- D5c: the ten sub-blocks, transcribed from the hosts at 82e9c4f65 -----------
+    # --- D5c: the nine sub-blocks, transcribed from the hosts at 82e9c4f65 -----------
     {
         "name": "SpellCritDamageBonusBase",
         "source": "UnitSpellBonus.cpp:995-1010 (Unit::SpellCriticalDamageBonus) at 82e9c4f65",
@@ -1618,7 +1618,7 @@ def main(argv):
     lines.append("// GENERATED FILE -- do not edit by hand.")
     lines.append("// Generator: src/tests/tools/gen_combat_vectors.py, whose Python transcribes the")
     lines.append("// ORIGINAL bodies BEFORE they moved under src/game/combat/: the nine whole-function")
-    lines.append("// leaves at commit %s (decoupling D5b), and the ten pure sub-blocks inside the"
+    lines.append("// leaves at commit %s (decoupling D5b), and the nine pure sub-blocks inside the"
                  % BASE_COMMIT)
     lines.append("// orchestration functions at commit %s (decoupling D5c). Each table names its"
                  % D5C_BASE_COMMIT)

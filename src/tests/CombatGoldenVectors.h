@@ -26,7 +26,7 @@
 // GENERATED FILE -- do not edit by hand.
 // Generator: src/tests/tools/gen_combat_vectors.py, whose Python transcribes the
 // ORIGINAL bodies BEFORE they moved under src/game/combat/: the nine whole-function
-// leaves at commit ce20c27db (decoupling D5b), and the ten pure sub-blocks inside the
+// leaves at commit ce20c27db (decoupling D5b), and the nine pure sub-blocks inside the
 // orchestration functions at commit 82e9c4f65 (decoupling D5c). Each table names its
 // own source above. Regenerate with
 //     python src/tests/tools/gen_combat_vectors.py

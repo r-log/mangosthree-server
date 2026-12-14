@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-// The nine combat leaves decoupling D5b moved out of Unit and Player, and the ten pure
+// The nine combat leaves decoupling D5b moved out of Unit and Player, and the nine pure
 // sub-blocks D5c moved out of the orchestration functions around them, checked against
 // golden vectors that a Python transcription of the ORIGINAL bodies produced BEFORE each
 // move (src/tests/tools/gen_combat_vectors.py, bodies at ce20c27db and 82e9c4f65). This
