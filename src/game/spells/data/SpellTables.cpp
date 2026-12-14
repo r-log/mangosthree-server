@@ -422,13 +422,6 @@ namespace
         { 25914, 20473 },
     };
 
-    constexpr SpellAnswer DEEP_WOUNDS_WEAPON_PERCENT[] =
-    {
-        { 12834, 16 },
-        { 12849, 32 },
-        { 12867, 48 },
-    };
-
     constexpr uint32 BLAZING_SPEED_RANKS[] =
     {
         31641,
@@ -707,7 +700,6 @@ namespace
     static_assert(SortedBySpellId(BLESSED_RECOVERY), "Blessed Recovery rows are sorted, each once");
     static_assert(SortedBySpellId(THREAT_OF_THASSARIAN), "Threat of Thassarian rows are sorted, each once");
     static_assert(SortedBySpellId(HOLY_SHOCK_OF_HEAL), "Holy Shock rows are sorted, each once");
-    static_assert(SortedBySpellId(DEEP_WOUNDS_WEAPON_PERCENT), "Deep Wounds rows are sorted, each once");
     static_assert(SortedBySpellId(BLAZING_SPEED_RANKS), "Blazing Speed ranks are sorted, each once");
     static_assert(SortedBySpellId(INCANTERS_ABSORPTION_SHIELDS), "Incanter's Absorption shields are sorted, each once");
     static_assert(SortedBySpellId(DEATH_PREVENTION), "death-prevention rows are sorted, each once");
@@ -907,11 +899,6 @@ uint32 GetHolyShockOfHeal(uint32 healSpellId)
     return AnswerOf(HOLY_SHOCK_OF_HEAL, healSpellId);
 }
 
-uint32 GetDeepWoundsWeaponDamagePercent(uint32 rankSpellId)
-{
-    return AnswerOf(DEEP_WOUNDS_WEAPON_PERCENT, rankSpellId);
-}
-
 bool IsBlazingSpeedRank(uint32 spellId)
 {
     return Holds(BLAZING_SPEED_RANKS, spellId);
@@ -1020,6 +1007,22 @@ namespace
 bool Spells::DamageTakesNoDoneBonus(uint32 spellId)
 {
     return Holds(DAMAGE_WITHOUT_DONE_BONUS, spellId);
+}
+
+namespace
+{
+    /// The periodic damage spells whose recast rolls the damage the old one had not dealt into the new one's ticks.
+    constexpr uint32 ROLLS_UNSPENT_DAMAGE[] =
+    {
+        12721,  // Deep Wounds: the retail sniff's 72 refreshes (new tick = (own x 6 + old x ticks left) / 7)
+    };
+
+    static_assert(SortedBySpellId(ROLLS_UNSPENT_DAMAGE), "unspent-damage rolling ids are sorted, each once");
+}
+
+bool Spells::RollsUnspentDamage(uint32 spellId)
+{
+    return Holds(ROLLS_UNSPENT_DAMAGE, spellId);
 }
 
 namespace

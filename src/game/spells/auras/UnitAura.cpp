@@ -616,7 +616,8 @@ bool Unit::AddSpellAuraHolder(SpellAuraHolder* holder)
 
                 // Carry over removed Aura's remaining damage if Aura still has ticks remaining, as it was before the
                 // removed aura's done-side step: the new aura takes that step at its apply, once for all of it
-                if (foundHolder->GetSpellProto()->HasAttribute(SPELL_ATTR_EX4_STACK_DOT_MODIFIER))
+                if (foundHolder->GetSpellProto()->HasAttribute(SPELL_ATTR_EX4_STACK_DOT_MODIFIER) ||
+                    Spells::RollsUnspentDamage(foundHolder->GetId()))
                 {
                     for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
                     {

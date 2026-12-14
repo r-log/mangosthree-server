@@ -240,6 +240,47 @@ namespace Harness
                 }
                 return k < st.seen.size() && st.seen[k].logRead ? "hit" : "none";
             }
+
+            /// One periodic damage tick of his, as the log reader gives it.
+            struct PeriodicTickRead
+            {
+                int64 amount = 0;
+                bool crit = false;
+            };
+
+            /// The periodic damage logs of `spell` he dealt in step k's windows, in order, each with its crit flag.
+            std::vector<PeriodicTickRead> PeriodicTicksOf(uint32 k, uint32 spell) const
+            {
+                std::vector<PeriodicTickRead> ticks;
+                std::string const head = "tick self.tick." + U(spell) + "=";
+                std::vector<std::string> const windows = StepWindows(k);
+                for (size_t w = 0; w < windows.size(); ++w)
+                {
+                    std::vector<Recorder::Seen const*> logs = m_rec.SeenIn(windows[w], SMSG_PERIODICAURALOG);
+                    for (size_t i = 0; i < logs.size(); ++i)
+                    {
+                        if (logs[i]->payload.empty())
+                        {
+                            continue;
+                        }
+                        std::vector<std::string> const fields = Trace::CombatLogFields(SMSG_PERIODICAURALOG, &logs[i]->payload[0],
+                                                                                       logs[i]->payload.size(), m_rec.Roles());
+                        for (size_t f = 0; f < fields.size(); ++f)
+                        {
+                            unsigned amount = 0, crit = 0;
+                            if (fields[f].compare(0, head.size(), head) == 0 &&
+                                sscanf(fields[f].c_str() + head.size(), "%u/%u", &amount, &crit) == 2)
+                            {
+                                PeriodicTickRead tick;
+                                tick.amount = amount;
+                                tick.crit = crit != 0;
+                                ticks.push_back(tick);
+                            }
+                        }
+                    }
+                }
+                return ticks;
+            }
         };
 
         /// A spline as an SMSG_MONSTER_MOVE tells it to the clients, read with the wire codec.
