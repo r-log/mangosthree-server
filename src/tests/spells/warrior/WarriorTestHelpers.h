@@ -32,9 +32,9 @@
 #include "ObjectGuid.h"
 #include "SharedDefines.h"
 
-/// What the warrior test files share, kept once here in namespace WarriorTests: the spell ids of the stances and a unit
-/// guid. A file adds what its own bodies need below the last one, in the stack order of the PRs that add them; no
-/// mutable object is shared between files.
+/// What the warrior test files share, kept once here in namespace WarriorTests: the spell ids of the stances, a unit
+/// guid and the Fury tab's ids. A file adds what its own bodies need below the last one, in the stack order of the PRs
+/// that add them; no mutable object is shared between files.
 
 namespace WarriorTests
 {
@@ -48,6 +48,12 @@ namespace WarriorTests
     {
         return ObjectGuid(HIGHGUID_UNIT, entry, counter);
     }
+
+    // The tier-0 rank the Fury staging starts with (Cruelty rank 2, talent 9608 of Talent.dbc tab 815) and the two
+    // tier-6 talents a scenario appends to the Fury path (30 points before them).
+    uint32 const CRUELTY_RANK_2 = 12852;
+    uint32 const TITANS_GRIP = 46917;
+    uint32 const SINGLE_MINDED_FURY = 81099;
 }
 
 #endif
