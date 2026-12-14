@@ -67,6 +67,71 @@
 
 #include <algorithm>
 
+namespace
+{
+    /**
+     * @brief Holds the armor-ignoring auras (aura 345) of a hit's own holder at 0 for as long as it lives.
+     *
+     * A spell whose hit puts an armor-ignoring aura on the unit it damages (Colossus Smash) is reckoned against the
+     * unit's full armor: the aura starts with the caster's next attack (Unit::CalcArmorReducedDamage sums the amounts
+     * of the attacker's holders on the victim). The amounts are written straight into the auras, which nothing but that
+     * sum reads, so nothing is sent to a client; the destructor puts them back.
+     */
+    class OwnBlowArmorHold
+    {
+        public:
+            /// Holds every aura of `holder` that ignores armor; a NULL holder holds nothing.
+            explicit OwnBlowArmorHold(SpellAuraHolder* holder) : m_count(0)
+            {
+                for (int32 i = 0; holder && i < MAX_EFFECT_INDEX; ++i)
+                {
+                    Aura* aura = holder->GetAuraByEffectIndex(SpellEffectIndex(i));
+                    if (aura && aura->GetModifier()->m_auraname == SPELL_AURA_MOD_IGNORE_ARMOR_PCT)
+                    {
+                        m_auras[m_count] = aura;
+                        m_amounts[m_count] = aura->GetModifier()->m_amount;
+                        aura->GetModifier()->m_amount = 0;
+                        ++m_count;
+                    }
+                }
+            }
+
+            ~OwnBlowArmorHold()
+            {
+                for (int32 i = 0; i < m_count; ++i)
+                {
+                    m_auras[i]->GetModifier()->m_amount = m_amounts[i];
+                }
+            }
+
+        private:
+            OwnBlowArmorHold(OwnBlowArmorHold const&);
+            OwnBlowArmorHold& operator=(OwnBlowArmorHold const&);
+
+            Aura* m_auras[MAX_EFFECT_INDEX];
+            int32 m_amounts[MAX_EFFECT_INDEX];
+            int32 m_count;
+    };
+
+    /// Whether `unit` holds `holder` among its holders of `spellId`: the pointer is compared, never read.
+    bool UnitHoldsHolder(Unit const* unit, uint32 spellId, SpellAuraHolder const* holder)
+    {
+        if (!unit || !holder)
+        {
+            return false;
+        }
+        Unit::SpellAuraHolderConstBounds bounds = unit->GetSpellAuraHolderBounds(spellId);
+        for (Unit::SpellAuraHolderMap::const_iterator iter = bounds.first; iter != bounds.second; ++iter)
+        {
+            if (iter->second == holder)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
 /**
  * @brief Applies all pending spell effects to a unit target entry.
  *
@@ -139,6 +204,12 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         // maybe used in effects that are handled on hit
         m_damage += target->damage;
     }
+
+    // the unit the hit lands on, and whether it held this caster's holder of the spell before the hit: an
+    // armor-ignoring aura the hit puts on does not reach the hit's own blow (reckoned below)
+    Unit* const hitUnit = missInfo == SPELL_MISS_NONE ? unit
+                        : (missInfo == SPELL_MISS_REFLECT && target->reflectResult == SPELL_MISS_NONE ? m_caster : NULL);
+    bool const heldBefore = hitUnit && real_caster && hitUnit->GetSpellAuraHolder(m_spellInfo->ID, real_caster->GetObjectGuid());
 
     if (missInfo == SPELL_MISS_NONE)                        // In case spell hit target, do all effect on that target
     {
@@ -229,6 +300,11 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         // Add bonuses and fill damageInfo struct
         else
         {
+            // the blow of a hit that has just put an armor-ignoring aura on its target (Colossus Smash) is reckoned
+            // against the full armor: the aura stands for the caster's next attack. An aura the target held before the
+            // hit stays in force.
+            OwnBlowArmorHold ownBlow(!heldBefore && real_caster && UnitHoldsHolder(hitUnit, m_spellInfo->ID, m_spellAuraHolder)
+                                         ? m_spellAuraHolder : NULL);
             caster->CalculateSpellDamage(&damageInfo, m_damage, m_spellInfo, m_attackType);
             // a chain's jump cuts the whole hit, spell power share included
             if (m_hitMultiplier != 1.0f)
@@ -482,7 +558,8 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
         }
     }
 
-    // Get Data Needed for Diminishing Returns, some effects may have multiple auras, so this must be done on spell hit, not aura add
+    // Get Data Needed for Diminishing Returns, some effects may have multiple auras, so this must be done on spell hit,
+    // not aura add
     m_diminishGroup = GetDiminishingReturnsGroupForSpell(m_spellInfo, m_triggeredByAuraSpell);
     m_diminishLevel = unit->GetDiminishing(m_diminishGroup);
     // Increase Diminishing on unit, current informations for actually casts will use values above
