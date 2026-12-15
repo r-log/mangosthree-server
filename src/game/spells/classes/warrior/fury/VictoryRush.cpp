@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/warrior/fury/VictoryRush.h"
+#include "spells/classes/warrior/protection/ImpendingVictory.h"
 #include "entities/Unit.h"
 #include "DBCStores.h"
 
@@ -48,9 +49,32 @@ namespace
         return 0;
     }
 
+    /// 80129, 80128: the ranks of Impending Victory, the highest first.
+    uint32 const IMPENDING_VICTORY_RANKS[] = { Warrior::IMPENDING_VICTORY_RANK_2, Warrior::IMPENDING_VICTORY_RANK_1 };
+
+    /// The percent of his health the caster's Impending Victory rank lets Victory Rush heal: its first effect's points
+    /// in the client's data (5); 0 when he holds no rank.
+    int32 ImpendingVictoryPercent(Unit const& caster)
+    {
+        for (uint32 rank : IMPENDING_VICTORY_RANKS)
+        {
+            if (caster.HasAura(rank))
+            {
+                SpellEntry const* spell = sSpellStore.LookupEntry(rank);
+                int32 const percent = spell ? spell->CalculateSimpleValue(EFFECT_INDEX_0) : 0;
+                return percent > 0 ? percent : 0;
+            }
+        }
+        return 0;
+    }
+
+    /// The effect of Victory Rush (34428) that heals the caster, a percent of his maximum health.
+    SpellEffectIndex const HEAL_EFFECT = EFFECT_INDEX_2;
+
     /// 34428 (Victory Rush), its first effect: the value is the spell's percent of the caster's attack power, raised by
     /// his War Academy rank's percent (the data's mask for it does not reach Victory Rush), and he loses the aura state
-    /// the cast needs.
+    /// the cast needs. Its third effect, the heal: the value is Impending Victory's percent while he holds the
+    /// Victorious that talent casts (82368) and not the one a kill gives (32216), else the spell's own.
     SpellHandlerOutcome<void> VictoryRushEffect(EffectValueContext& ctx)
     {
         if (ctx.effIndex == EFFECT_INDEX_0)
@@ -59,6 +83,12 @@ namespace
                 Warrior::VictoryRushValue(ctx.value, ctx.caster.GetTotalAttackPowerValue(BASE_ATTACK)),
                 WarAcademyPercent(ctx.caster));
             ctx.caster.ModifyAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH, false);
+        }
+        else if (ctx.effIndex == HEAL_EFFECT)
+        {
+            ctx.value = Warrior::VictoryRushHealPercent(ctx.value, ctx.caster.HasAura(Warrior::IMPENDING_VICTORIOUS),
+                                                        ctx.caster.HasAura(Warrior::VICTORIOUS),
+                                                        ImpendingVictoryPercent(ctx.caster));
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -77,4 +107,9 @@ int32 Warrior::VictoryRushValue(int32 percent, float attackPower)
 int32 Warrior::WarAcademyValue(int32 value, int32 percent)
 {
     return int32(int64(value) * (100 + percent) / 100);
+}
+
+int32 Warrior::VictoryRushHealPercent(int32 value, bool impendingHeld, bool victoriousHeld, int32 impendingPercent)
+{
+    return impendingHeld && !victoriousHeld && impendingPercent > 0 ? impendingPercent : value;
 }

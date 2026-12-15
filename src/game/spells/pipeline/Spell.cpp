@@ -1126,18 +1126,6 @@ void Spell::GetSpellRangeAndRadius(SpellEffectEntry const* spellEffect, float& r
             }
             break;
         }
-        case SPELLFAMILY_WARRIOR:
-        {
-            // Sunder Armor (main spell)
-            if (m_spellInfo->IsFitToFamilyMask(UI64LIT(0x0000000000004000), 0x00000000) && m_spellInfo->SpellVisualID[0] == 406)
-            {
-                if (m_caster->HasAura(58387))               // Glyph of Sunder Armor
-                {
-                    EffectChainTarget = 2;
-                }
-            }
-            break;
-        }
         case SPELLFAMILY_DRUID:
         {
             // Starfall
