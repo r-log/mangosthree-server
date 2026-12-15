@@ -38,9 +38,10 @@
  * effects are the stat and the block chance; the second is a dummy aura holding 50. The aura's proc flags are 4 (his
  * white melee hits) and the world database's proc row takes every white swing that pays rage (a hit, a critical, a
  * dodge, a parry or a block). The row on the second effect adds the effect's percent of the rage the swing itself paid
- * (the weapon's base attack time over the rage income: combat/Rage.h) when the swing had no spell (a special attack's
- * proc carries one), came from the main hand (the off hand's event carries the main hand's flag as well) and its victim
- * is not targeting him (a victim with no target is not).
+ * (its hand's base attack time over the rage income, halved for the off hand: combat/Rage.h) when the swing had no
+ * spell (a special attack's proc carries one) and its victim is not targeting him (a victim with no target is not).
+ * The text names no hand, and the client's proc flag 4 takes both hands' white swings, so the off hand pays too: half
+ * of its own swing's rage, by its own base attack time.
  */
 
 namespace Warrior

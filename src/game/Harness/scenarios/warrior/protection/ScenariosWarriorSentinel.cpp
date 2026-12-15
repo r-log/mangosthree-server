@@ -201,7 +201,9 @@ namespace Harness
          * s weapon pays 65 x 2.6 = 169, Sentinel's effect 1 (50) adds half of it, 84, for a swing at an enemy that is
          * not targeting him, hit or dodged, and nothing for one that is; effects 0 and 2 (+15% Stamina, +15 block)
          * hold. On the master the dummy effect pays nothing (BUG:
-         * `untargeted=169,targeted=169,dodged=169,stamina=1.15,block=+15`).
+         * `untargeted=169,targeted=169,dodged=169,stamina=1.15,block=+15`). On world 22.16.042 (no 29144 row: only a
+         * landed hit starts the proc) the head reads `untargeted=253,targeted=169,dodged=169,...`: a dodge
+         * pays no bonus there.
          */
         class WarriorSentinel : public WarriorProofScenario
         {

@@ -181,8 +181,9 @@ namespace Harness
          * 97954 on him, joined by +, or none>,cd=<Shield Block's stored cooldown>/<Shield Wall's>` in milliseconds. OK
          * at `block=97954/6000/-20,others=none,cd=30000/120000` on both trees on world 22.16.043 (DB-WR6's row names
          * Shield Block alone; Shield Mastery's two cooldown cuts, 84608's effects 0 and 1, are -30 s of Shield Block's
-         * 60 and -180 s of Shield Wall's 300). On world 22.16.042 every ability of his starts 97954
-         * (`others=23922+78+6572`).
+         * 60 and -180 s of Shield Wall's 300). On world 22.16.042 (no 29598 row: effect 2's empty class mask takes any
+         * hit that deals damage) 97954 comes from his damaging abilities and never from Shield Block, whose own hit
+         * deals none: `block=none,others=23922+78+6572,cd=30000/120000`.
          */
         class WarriorShieldMastery : public WarriorProofScenario
         {

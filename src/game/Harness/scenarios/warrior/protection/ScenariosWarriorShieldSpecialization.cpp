@@ -154,12 +154,14 @@ namespace Harness
          * Stance. The rage of each reading is the amount of the energize's own log (SMSG_SPELLENERGIZELOG of 84993 for
          * rank 3, of 23602 for rank 1), not his rage total, which rage from damage taken (WR27) moves: the Camel's
          * white swing at him forced to a block, then to a dodge and to a parry (each made and read from its own log:
-         * CamelSwingsAt), then Spell Reflection (23920) cast at himself and the Camel's Spark (32110, its 2 s cast, a
-         * magic spell) cast at him by EnemyCastsAt, read in the next step (the cast lands inside the wait, the
-         * reflection spends its one charge). Then his rank 3 holder is taken off and the first rank (12298) put on him
-         * by call (the Protection stage teaches no other rank; its caster is he, as the data's own cast has it), and
-         * the block and the reflect are made again (Spell Reflection made ready again first: its charge went, and its
-         * cooldown is on the wall clock).
+         * CamelSwingsAt), then Spell Reflection (23920) cast at himself and the Camel's own cast of Spark (32110, its
+         * 2 s cast, a magic spell) at him by EnemyStartsCast, read in the next step (the cast lands inside the wait,
+         * the reflection spends its one charge, and EnemyCastDone puts the Camel's own faction back). Spark is a plain
+         * cast, not a triggered one (EnemyCastsAt's): a triggered spell with a cast time never enters the caster's cast
+         * slot, which is what the read of the cast's start and end looks at. Then his rank 3 holder is taken off and
+         * the first rank (12298) put on him by call (the Protection stage teaches no other rank; its caster is he, as
+         * the data's own cast has it), and the block and the reflect are made again (Spell Reflection made ready
+         * again first: its charge went, and its cooldown is on the wall clock).
          * A hit on him gives Vengeance (WR28) and rage from damage taken (WR27); neither is read here, and neither
          * changes an energize log.
          *
@@ -295,9 +297,9 @@ namespace Harness
             };
 
             /// What one Spell Reflection and the Camel's Spark at him did: whether the reflection was held after its
-            /// cast and the Camel's cast was running after its start, the recorder's packet count before the Spark (the
-            /// energize logs are looked for from there on), whether the Camel's cast was over at the read and the
-            /// reflection's charge gone, and the amounts of the energize log.
+            /// cast and the Camel's cast was running after its start (its current generic spell), the recorder's
+            /// packet count before the Spark (the energize logs are looked for from there on), whether the Camel's cast
+            /// was over at the read and the reflection's charge gone, and the amounts of the energize log.
             struct Reflection
             {
                 bool held = false;
@@ -308,9 +310,8 @@ namespace Harness
                 std::string energize = "-";
             };
 
-            /// The amounts of the energize logs of `spell` that the recorder holds from its `from`th packet on, joined
-            /// by
-            /// `+`; `-` for none.
+            /// The amounts of the energize logs of `spell` that the recorder holds from its `from`th packet on,
+            /// joined by `+`; `-` for none.
             std::string EnergizeSince(size_t from, uint32 spell) const
             {
                 std::vector<Recorder::Seen> const& packets = m_rec.Packets();
@@ -363,7 +364,8 @@ namespace Harness
             }
 
             /// Spell Reflection cast at himself (made ready first, triggered: his rage, the stance and the stored
-            /// cooldown are not what is judged) and the Camel's Spark at him by call, which the Camel casts in 2 s. The
+            /// cooldown are not what is judged) and the Camel's own cast of Spark at him by call (EnemyStartsCast: a
+            /// plain cast, which fills the Camel's cast slot for its 2 s, and leaves it hostile until the read). The
             /// recorder's packet count before the Spark is kept.
             void StartReflect(Player& p, Creature& camel, Reflection& read)
             {
@@ -372,15 +374,15 @@ namespace Harness
                 p.CastSpell(&p, kSpellReflection, true);
                 read.held = Holds(&p, kSpellReflection) == 1;
                 read.mark = m_rec.Packets().size();
-                EnemyCastsAt(camel, p, kSpark);
-                read.casting = camel.IsNonMeleeSpellCasted(false);
+                read.casting = EnemyStartsCast(camel, p, kSpark);
             }
 
-            /// The read of a reflection a step later: the Camel's cast is over, the reflection's charge is gone, and
-            /// the amounts of the energize `energize` logged since the Spark began.
+            /// The read of a reflection a step later: the Camel's cast is over (its faction put back after it), the
+            /// reflection's charge is gone, and the amounts of the energize `energize` logged since the Spark began.
             void FinishReflect(Player& p, Creature& camel, uint32 energize, Reflection& read)
             {
                 read.ended = !camel.IsNonMeleeSpellCasted(false);
+                EnemyCastDone(camel);
                 read.spent = !Holds(&p, kSpellReflection);
                 read.energize = EnergizeSince(read.mark, energize);
             }

@@ -37,21 +37,22 @@ namespace
     SpellEffectIndex const RAGE_EFFECT = EFFECT_INDEX_1;
 
     /// 29144, its dummy effect, at a white swing of his: the effect's percent of the rage the swing itself paid is
-    /// added to his rage. The swing paid it before its procs run (Unit::AttackerStateUpdate), by the main hand's base
-    /// attack time and his Anger Management, times the server's rage income; the row reckons it again from the same
-    /// three. A swing with a spell (a special attack), one of the off hand (its event carries the main hand's flag too)
-    /// and one at a victim that is targeting him answer nothing and leave the engine's handler its event.
+    /// added to his rage. The swing paid it before its procs run (Unit::AttackerStateUpdate), by its hand's base attack
+    /// time (halved for the off hand) and his Anger Management, times the server's rage income; the row reckons it
+    /// again from the same three, the hand read from the event (the off hand's event carries the main hand's flag too).
+    /// A swing with a spell (a special attack) and one at a victim that is targeting him answer nothing and leave the
+    /// engine's handler its event.
     ProcOutcome SentinelPays(OnProcContext& ctx)
     {
-        if (ctx.effIndex != RAGE_EFFECT || ctx.procSpell || (ctx.procFlag & PROC_FLAG_SUCCESSFUL_OFFHAND_HIT) ||
-            !ctx.victim || ctx.victim->GetTargetGuid() == ctx.caster.GetObjectGuid() ||
-            ctx.caster.GetPowerType() != POWER_RAGE)
+        if (ctx.effIndex != RAGE_EFFECT || ctx.procSpell || !ctx.victim ||
+            ctx.victim->GetTargetGuid() == ctx.caster.GetObjectGuid() || ctx.caster.GetPowerType() != POWER_RAGE)
         {
             return ProcOutcome::Continue();
         }
+        bool const offHand = (ctx.procFlag & PROC_FLAG_SUCCESSFUL_OFFHAND_HIT) != 0;
         int32 const percentMore = ctx.caster.GetTotalAuraModifier(SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT);
-        uint32 const baseMs = Combat::SwingBaseTimeMs(ctx.caster, BASE_ATTACK);
-        uint32 const swing = Combat::WhiteSwingRage(baseMs, false, percentMore,
+        uint32 const baseMs = Combat::SwingBaseTimeMs(ctx.caster, offHand ? OFF_ATTACK : BASE_ATTACK);
+        uint32 const swing = Combat::WhiteSwingRage(baseMs, offHand, percentMore,
                                                     sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RAGE_INCOME));
         if (uint32 const bonus = Warrior::SentinelBonus(swing, ctx.triggerAmount))
         {
