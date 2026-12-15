@@ -2089,6 +2089,31 @@ TEST(SpellTables_DeepWoundsBleedAloneRollsItsUnspentDamageByTable)
     CHECK_EQ(rows, uint32(1));
 }
 
+TEST(SpellTables_RagingBlowsTwoHitsRollNoAvoidanceOfTheirOwn)
+{
+    // The main-hand hit (96103) and the off-hand hit (85384): the blow (85288) rolled miss, dodge and parry for both.
+    CHECK(Spells::RollsNoAvoidance(96103));
+    CHECK(Spells::RollsNoAvoidance(85384));
+
+    // The blow itself rolls, as do Slam's hits, Whirlwind's, Mutilate's and Stormstrike's hits (the data's same
+    // pattern, not built), Bloodthirst, and an id no table holds.
+    for (uint32 spellId : { 85288u, 50782u, 50783u, 81101u, 97992u, 44949u, 5374u, 27576u, 32175u, 32176u, 23881u,
+                            12345u, 0u })
+    {
+        CHECK(!Spells::RollsNoAvoidance(spellId));
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::RollsNoAvoidance(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(2));
+}
+
 TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
 {
     CHECK_EQ(int(Spells::HolderAuraState(348)), int(AURA_STATE_CONFLAGRATE));

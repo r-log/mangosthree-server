@@ -2196,13 +2196,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         case SPELLFAMILY_WARRIOR:
             if (classOptions2 && classOptions1->SpellClassSet == SPELLFAMILY_WARRIOR )
             {
-                // Battle Shout and Rampage
-                if ((spellInfo_1->SpellIconID == 456 && spellInfo_2->SpellIconID == 2006) ||
-                    (spellInfo_2->SpellIconID == 456 && spellInfo_1->SpellIconID == 2006))
-                {
-                    return false;
-                }
-
                 // Glyph of Revenge (triggered), and Sword and Board (triggered)
                 if ((spellInfo_1->SpellIconID == 856 && spellInfo_2->SpellIconID == 2780) ||
                         (spellInfo_2->SpellIconID == 856 && spellInfo_1->SpellIconID == 2780))

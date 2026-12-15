@@ -37,6 +37,7 @@
 #include "GridMap.h"
 #include "ObjectGuid.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/data/SpellTables.h"
 #include "QuestDef.h"
 #include "Player.h"
 #include "PlayerRegistry.h"
@@ -704,6 +705,13 @@ float Unit::MeleeSpellMissChance(Unit* pVictim, WeaponAttackType attType, int32 
 // Melee based spells hit result calculations
 SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
 {
+    // a hit whose blow rolled miss, dodge and parry once for all its hits (Raging Blow's two) rolls none of them and
+    // takes no armed outcome; its block and crit roll as any hit's do
+    if (Spells::RollsNoAvoidance(spell->ID))
+    {
+        return SPELL_MISS_NONE;
+    }
+
     WeaponAttackType attType = BASE_ATTACK;
 
     if (spell->GetDmgClass() == SPELL_DAMAGE_CLASS_RANGED)
