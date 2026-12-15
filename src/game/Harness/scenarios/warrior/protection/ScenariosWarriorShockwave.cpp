@@ -514,7 +514,8 @@ namespace Harness
             }
 
             static constexpr uint32 kBlockSpell = 107;
-            static constexpr uint32 kShockwave = 46968;             ///< effect 0 a stun (4000 ms), 1 school damage, 2 a dummy of 75
+            /// effect 0 a stun (4000 ms), 1 school damage, 2 a dummy of 75
+            static constexpr uint32 kShockwave = 46968;
             static constexpr uint32 kGlyph = 63325;                 ///< Glyph of Shockwave: -3000 ms of the cooldown
             static constexpr int64 kCostRage = 150;                 ///< 46968's power cost in tenths: 15 rage
             static constexpr int64 kCooldownSeconds = 20;           ///< its category's recovery (1201), 20000 ms

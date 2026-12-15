@@ -1043,7 +1043,9 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
         {
             // The client's target 104 ("enemies in a cone in front"): the width is the spell's SpellTargetRestrictions
             // field 1 in degrees (the struct names it MaxTargetRadius, which it is not); a spell with no angle there
-            // keeps the 30 degree fill.
+            // keeps the 30 degree fill. A negative angle (-82 on five creature spells: Tail Lash 77827, 94128, 94129,
+            // 94130 and Lightning Discharge 77838) reads as a cone behind the caster; it gets the front fill too,
+            // as before: left for #941.
             SpellTargetRestrictionsEntry const* restrictions = m_spellInfo->GetSpellTargetRestrictions();
             float const coneDegrees = restrictions ? restrictions->MaxTargetRadius : 0.0f;
             if (coneDegrees > 0.0f)

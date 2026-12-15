@@ -23,15 +23,16 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of warrior/protection/Shockwave.cpp: its one effect-value row on Shockwave (46968), in the game's table and
-/// the golden too; the damage (the percent of attack power, the fraction cut off: 7500 of 10000 at 75 percent); the row
-/// run on a bare unit at the effects that do not reach the percent's own reckoning (the stun and the dummy effect leave
-/// the value alone); and the rule of the engine's cone for the spells that aim at the enemies in front of the caster
-/// (spells/pipeline/SpellTargeting.cpp, the client's target 104): the angle the spell's client data names (90 degrees
-/// for Shockwave, Cone of Cold, Dragon's Breath and Typhoon) keeps the units that far off either side of his facing
-/// and drops the ones beyond, a spell with no angle keeps the 30 degree fill (15 degrees either side). The school
-/// damage effect's own value (the percent the dummy effect holds as a cast reckons it) needs the spell's records:
-/// scenario 1973 records the damage at two attack powers, the cone, the stun and the cooldown.
+/// Tests of warrior/protection/Shockwave.cpp: its effect-value row on Shockwave (46968) and the five creature copies,
+/// in the game's table and the golden too; the damage (the percent of attack power, the fraction cut off: 7500 of
+/// 10000 at 75 percent); the row run on a bare unit at the effects that do not reach the percent's own reckoning (the
+/// stun and the dummy effect leave the value alone); and the rule of the engine's cone for the spells that aim at the
+/// enemies in front of the caster (spells/pipeline/SpellTargeting.cpp, the client's target 104): the angle the
+/// spell's client data names (90 degrees for Shockwave, Cone of Cold, Dragon's Breath and Typhoon) keeps the units
+/// that far off either side of his facing and drops the ones beyond, a spell with no angle keeps the 30 degree fill
+/// (15 degrees either side). The school damage effect's own value (the percent the dummy effect holds as a cast
+/// reckons it) needs the spell's records: scenario 1973 records the damage at two attack powers, the cone, the stun
+/// and the cooldown.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -99,18 +100,27 @@ namespace
     }
 }
 
-TEST(WarriorShockwave_TheFileHoldsOneEffectValueRowInTheGame)
+TEST(WarriorShockwave_TheFileHoldsSixEffectValueRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warrior::RegisterShockwave(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Warrior::RegisterShockwave(registry), uint32(6));
+    CHECK_EQ(registry.Count(), std::size_t(6));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(6));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<EffectValueHook>(Warrior::SHOCKWAVE) != NULL);
     CHECK(game.Find<EffectValueHook>(Warrior::SHOCKWAVE) == registry.Find<EffectValueHook>(Warrior::SHOCKWAVE));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(EffectValueHook::Key), Warrior::SHOCKWAVE)));
     CHECK_EQ(Warrior::SHOCKWAVE, uint32(46968));
+    // the creature copies: Shockwave 79872, 83370 and 99610, Flame Blast 84165 and 91313
+    for (uint32 const copy : Warrior::SHOCKWAVE_CREATURE_COPIES)
+    {
+        CHECK(registry.Find<EffectValueHook>(copy) != NULL);
+        CHECK(game.Find<EffectValueHook>(copy) == registry.Find<EffectValueHook>(copy));
+        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(EffectValueHook::Key), copy)));
+    }
+    CHECK_EQ(Warrior::SHOCKWAVE_CREATURE_COPIES[0], uint32(79872));
+    CHECK_EQ(Warrior::SHOCKWAVE_CREATURE_COPIES[4], uint32(99610));
 }
 
 TEST(WarriorShockwave_TheValueIsThePercentOfAttackPowerWithTheFractionCutOff)
@@ -120,6 +130,8 @@ TEST(WarriorShockwave_TheValueIsThePercentOfAttackPowerWithTheFractionCutOff)
     CHECK_EQ(Warrior::ShockwaveValue(75, 100.0f), int32(75));
     // the fraction is cut off: 925.875
     CHECK_EQ(Warrior::ShockwaveValue(75, 1234.5f), int32(925));
+    // a creature copy adds to the base of its own school damage: a 38 on a base of 50 with 1000 attack power
+    CHECK_EQ(int32(50) + Warrior::ShockwaveValue(38, 1000.0f), int32(430));
     // no percent or no attack power: nothing
     CHECK_EQ(Warrior::ShockwaveValue(0, 10000.0f), int32(0));
     CHECK_EQ(Warrior::ShockwaveValue(-75, 10000.0f), int32(0));

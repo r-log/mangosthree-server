@@ -33,8 +33,9 @@ namespace
     SpellEffectIndex const DAMAGE_EFFECT = EFFECT_INDEX_1;
     SpellEffectIndex const PERCENT_EFFECT = EFFECT_INDEX_2;
 
-    /// 46968, its school damage effect: the percent the dummy effect holds (75, as a cast reckons it, spell modifiers
-    /// of the effect included) of the caster's attack power is added to the value, which is 0 in the client's data.
+    /// 46968 and the five creature copies, the school damage effect: the percent the dummy effect holds (75 for the
+    /// talent, as a cast reckons it, spell modifiers of the effect included) of the caster's attack power is added to
+    /// the value: 0 for the talent's spell, the spell's own base for a creature's.
     SpellHandlerOutcome<void> ShockwaveEffect(EffectValueContext& ctx)
     {
         if (ctx.effIndex == DAMAGE_EFFECT)
@@ -48,7 +49,9 @@ namespace
 
 uint32 Warrior::RegisterShockwave(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<EffectValueHook>(registry, SHOCKWAVE, &ShockwaveEffect) ? 1 : 0;
+    uint32 rows = RegisterScript<EffectValueHook>(registry, SHOCKWAVE, &ShockwaveEffect) ? 1 : 0;
+    rows += RegisterRanks<EffectValueHook>(registry, SHOCKWAVE_CREATURE_COPIES, &ShockwaveEffect);
+    return rows;
 }
 
 int32 Warrior::ShockwaveValue(int32 percent, float attackPower)

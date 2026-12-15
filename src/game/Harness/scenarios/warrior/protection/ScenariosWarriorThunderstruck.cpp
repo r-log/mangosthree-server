@@ -366,12 +366,14 @@ namespace Harness
             }
 
             static constexpr uint32 kBlockSpell = 107;
-            static constexpr uint32 kThunderClap = 6343;                ///< 200 rage, effect 0 radius 8 yards, no category
+            /// 200 rage, effect 0 radius 8 yards, no category
+            static constexpr uint32 kThunderClap = 6343;
             static constexpr uint32 kRend = 772;
             static constexpr uint32 kCleave = 845;
             static constexpr uint32 kShockwave = 46968;
             static constexpr uint32 kThunderstruck = 80980;             ///< Thunderstruck rank 2 (on the path)
-            static constexpr uint32 kBuff = 87096;                      ///< what it triggers: +10% of Shockwave, 3 stacks, 1 charge
+            /// what it triggers: +10% of Shockwave, 3 stacks, 1 charge
+            static constexpr uint32 kBuff = 87096;
             static constexpr uint32 kCamels = 3;
             static constexpr uint32 kMaxRage = 1000;
             static constexpr uint32 kFirstMs = 600;
