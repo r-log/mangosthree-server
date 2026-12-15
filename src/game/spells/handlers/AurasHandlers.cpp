@@ -1866,13 +1866,6 @@ static SpellHandlerOutcome<void> AuraBoostGeneric55053(AuraBoostContext& ctx)
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 50720: Vigilance
-static SpellHandlerOutcome<void> AuraBoostGeneric50720(AuraBoostContext& ctx)
-{
-    ctx.spellId1 = 68066;                       // Damage Reduction
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// 57350: Illusionary Barrier
 static SpellHandlerOutcome<void> AuraBoostGeneric57350(AuraBoostContext& ctx)
 {
@@ -2372,7 +2365,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
     {
         { 29865, &AuraBoostGeneric29865 },
         { 55053, &AuraBoostGeneric55053 },
-        { 50720, &AuraBoostGeneric50720 },
         { 57350, &AuraBoostGeneric57350 },
         { 58914, &AuraBoostGeneric58914 },
         { 62692, &AuraBoostGeneric62692 },

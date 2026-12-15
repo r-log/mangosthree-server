@@ -1761,18 +1761,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
         }
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Sword and Board
-}
-
-/// 50227: Sword and Board: ends a player's category 1209 cooldown
-static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggered50227(ProcTriggerSpellAuraProcContext& ctx)
-{
-    // Remove cooldown on Shield Slam
-    if (ctx.unit->GetTypeId() == TYPEID_PLAYER)
-    {
-        ctx.unit->RemoveSpellCategoryCooldown(1209, true);
-    }
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 // Astral Shift
 }
 
@@ -1993,7 +1981,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 30824, &ProcTriggerSpellAuraProcTriggered30824 },
         { 35095, &ProcTriggerSpellAuraProcTriggered35095 },
         { 48090, &ProcTriggerSpellAuraProcTriggered48090 },
-        { 50227, &ProcTriggerSpellAuraProcTriggered50227 },
         { 52179, &ProcTriggerSpellAuraProcTriggered52179 },
         { 54748, &ProcTriggerSpellAuraProcTriggered54748 },
         { 56453, &ProcTriggerSpellAuraProcTriggered56453 },
