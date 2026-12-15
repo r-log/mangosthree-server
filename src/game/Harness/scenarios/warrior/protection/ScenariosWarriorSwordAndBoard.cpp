@@ -248,8 +248,9 @@ namespace Harness
                     case kDevastateStep:
                         Prime(*p, *camel, *second, kDevastate);
                         reads["slamBefore"] = OnCooldown(*p, kShieldSlam) ? 1 : 0;
-                        ArmRolls(*p);
+                        ArmRolls(*p, kDevastateAnswers);
                         reads["cast"] = int64(CastAsHandler(p, kDevastate, camel, uint8(k + 1)));
+                        DropForcedProcs();
                         p->AttackStop();
                         break;
                     case kFreeStep:
@@ -280,7 +281,7 @@ namespace Harness
                         Prime(*p, *camel, *second, kRevenge);
                         reads["slamBefore"] = OnCooldown(*p, kShieldSlam) ? 1 : 0;
                         reads["buffBefore"] = Holds(p, kBuff);
-                        ArmRolls(*p);
+                        ArmRolls(*p, kProcAnswers);
                         size_t const from = ForcedProcs::LogSize();
                         reads["cast"] = int64(CastAsHandler(p, kRevenge, camel, uint8(k + 1)));
                         p->AttackStop();
@@ -362,11 +363,15 @@ namespace Harness
             }
 
             /// Sword and Board's roll forced to land for every ask a cast makes (the hit of each target and the cast
-            /// end), Impending Victory's forced to fail.
-            static void ArmRolls(Player& p)
+            /// end), Impending Victory's forced to fail: `answers` pairs. A roll is drawn for every triggered melee hit
+            /// of a cast before the proc row's class mask is read, so Devastate's own Sunder Armor (58567) and its cast
+            /// end draw too and spend an answer the mask then refuses: Devastate arms a margin, so its own hit's roll is
+            /// always forced, and the leftovers are dropped right after the cast. Revenge applies no Sunder and its asks
+            /// are counted, so it arms the plain count.
+            static void ArmRolls(Player& p, uint32 answers)
             {
                 DropForcedProcs();
-                for (uint32 answer = 0; answer < kProcAnswers; ++answer)
+                for (uint32 answer = 0; answer < answers; ++answer)
                 {
                     ForceProc(p, kSwordAndBoard, true);
                     ForceProc(p, kImpendingVictory, false);
@@ -435,6 +440,7 @@ namespace Harness
             static constexpr uint32 kRage = 1000;
             static constexpr uint32 kHitSets = 6;
             static constexpr uint32 kProcAnswers = 6;
+            static constexpr uint32 kDevastateAnswers = 16;         ///< margin: Sunder Armor's draws spend answers too
             static constexpr uint32 kPrepMs = 500;
             static constexpr uint32 kGapMs = 2500;
 
