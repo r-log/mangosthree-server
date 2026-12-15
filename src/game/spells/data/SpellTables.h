@@ -241,6 +241,23 @@ namespace Spells
     /// holders set stays with their family cases.
     AuraState HolderAuraState(uint32 spellId);
 
+    /// Whether a holder of `spellId` sets no Enrage aura state on its unit (AURA_STATE_ENRAGE, which a holder whose
+    /// dispel type is Enrage sets and Enraged Regeneration's cast needs) though its dispel type is Enrage: Vengeance's
+    /// buff (76691), whose text reads "can be disabled by abilities which dispel Enrage, but does not activate Enraged
+    /// Regeneration". A dispel still takes it off; the state a holder of any other Enrage spell sets is unchanged.
+    bool SetsNoEnrageState(uint32 spellId);
+
+    /// Whether an aura of critical block chance (SPELL_AURA_MOD_BLOCK_CRIT_CHANCE) of `spellId` adds the excess of
+    /// its holder's miss, dodge, parry and block chances above 100% to that chance (Combat::CriticalBlockChance):
+    /// Shield Block (2565), whose effect 2 is the aura with base points 0 and whose text reads "if your total chance
+    /// to block or avoid an attack exceeds 100%, your chance to critically block is increased by the excess" (patch
+    /// 4.0.3a).
+    bool ExcessToCriticalBlock(uint32 spellId);
+
+    /// The spell at `index` of ExcessToCriticalBlock's table, by ascending id: 2565 at 0; 0 at any later index. A unit
+    /// that holds any of them is found by asking the unit for each (Unit::HasAura), without the aura headers.
+    uint32 ExcessToCriticalBlockSpellAt(uint32 index);
+
     /// Whether a heal of `spellId` whose damage class is none acts as a spell heal, as HealRuleDamageClass takes it:
     ///  - it takes its caster's healing-done bonus (Unit::SpellHealingBonusDone): its spell power at its coefficient,
     ///    his healing-done percent and his spell modifiers;

@@ -237,6 +237,11 @@ void SelectTargetsContext::RaidOrPartyByHealthWithPets(uint32 count)
     m_cast->FillRaidOrPartyHealthPriorityTargets(targets, &caster, center, m_radius, count, true, true, true);
 }
 
+void SelectTargetsContext::EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const
+{
+    FillEnemiesAround(caster, center, radius, out);
+}
+
 void DummyEffectContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
 {
     CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(), &spell);
@@ -637,6 +642,73 @@ uint32 PreHitContext::InterruptibleSchools() const
         }
     }
     return 0;
+}
+
+void DamageTakenContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints)
+{
+    CastTriggeredSpell(from, to, spellId, basePoints, NULL, NULL, ObjectGuid(), NULL);
+}
+
+std::vector<uint32> Spells::DamageTakenSpells(SpellHandlerRegistry const& registry)
+{
+    std::vector<uint32> ids;
+    std::vector<std::pair<uint32, uint32> > const keys = registry.Keys();
+    for (std::vector<std::pair<uint32, uint32> >::const_iterator key = keys.begin(); key != keys.end(); ++key)
+    {
+        if (key->first == DamageTakenHook::Key)
+        {
+            ids.push_back(key->second);
+        }
+    }
+    return ids;
+}
+
+void Spells::DispatchDamageTaken(SpellHandlerRegistry const& registry, std::vector<uint32> const& spellIds,
+                                 Unit& victim, Unit& attacker, uint32 damage, uint32 absorbed)
+{
+    // every holder is collected and held in use before the first row runs: a row may remove a holder (the engine then
+    // keeps it until it is no longer in use) or add one (not dispatched for this hit)
+    std::vector<SpellAuraHolder*> held;
+    for (std::vector<uint32>::const_iterator id = spellIds.begin(); id != spellIds.end(); ++id)
+    {
+        Unit::SpellAuraHolderBounds bounds = victim.GetSpellAuraHolderBounds(*id);
+        for (Unit::SpellAuraHolderMap::iterator itr = bounds.first; itr != bounds.second; ++itr)
+        {
+            SpellAuraHolder* holder = itr->second;
+            if (holder->GetState() != SPELLAURAHOLDER_STATE_READY || holder->IsDeleted())
+            {
+                continue;
+            }
+            holder->SetInUse(true);
+            held.push_back(holder);
+        }
+    }
+
+    for (std::vector<SpellAuraHolder*>::const_iterator itr = held.begin(); itr != held.end(); ++itr)
+    {
+        SpellAuraHolder* holder = *itr;
+        if (holder->IsDeleted())
+        {
+            continue;
+        }
+        DamageTakenContext context(victim, attacker, *holder->GetSpellProto(), AuraHandle(*holder), damage, absorbed);
+        registry.Dispatch<DamageTakenHook>(holder->GetId(), context);
+    }
+
+    for (std::vector<SpellAuraHolder*>::const_iterator itr = held.begin(); itr != held.end(); ++itr)
+    {
+        (*itr)->SetInUse(false);
+    }
+}
+
+void Spells::DispatchDamageTaken(Unit& victim, Unit& attacker, uint32 damage, uint32 absorbed)
+{
+    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
+    static std::vector<uint32> const spellIds = DamageTakenSpells(game);
+    if (!spellIds.empty())
+    {
+        DispatchDamageTaken(game, spellIds, victim, attacker, damage, absorbed);
+    }
 }
 
 void AbsorbContext::Reflect(uint32 spellId, int32 damage)

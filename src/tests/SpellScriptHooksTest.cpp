@@ -556,16 +556,16 @@ namespace
     }
 }
 
-TEST(SpellScriptHooks_TheTwentyKeysAre100To119AboveEveryLegacySite)
+TEST(SpellScriptHooks_TheTwentyOneKeysAre100To120AboveEveryLegacySite)
 {
     uint32 const keys[] =
     {
         CheckCastHook::Key, SelectTargetsHook::Key, EffectValueHook::Key, DummyEffectHook::Key, AfterHitHook::Key,
         AuraAmountHook::Key, AuraApplyHook::Key, AuraRemoveHook::Key, PeriodicTickHook::Key, CheckProcHook::Key,
         OnProcHook::Key, DamageDoneHook::Key, CritChanceHook::Key, DummyAuraHook::Key, AfterCastHook::Key,
-        LaunchHook::Key, CastStartHook::Key, PetDeathHook::Key, PreHitHook::Key, AbsorbHook::Key,
+        LaunchHook::Key, CastStartHook::Key, PetDeathHook::Key, PreHitHook::Key, AbsorbHook::Key, DamageTakenHook::Key,
     };
-    CHECK_EQ(sizeof(keys) / sizeof(keys[0]), std::size_t(20));
+    CHECK_EQ(sizeof(keys) / sizeof(keys[0]), std::size_t(21));
     for (std::size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i)
     {
         CHECK_EQ(keys[i], uint32(100 + i));
@@ -578,8 +578,9 @@ TEST(SpellScriptHooks_TheTwentyKeysAre100To119AboveEveryLegacySite)
     CHECK(PetDeathHook::Key > CastStartHook::Key);
     CHECK(PreHitHook::Key > PetDeathHook::Key);
     CHECK(AbsorbHook::Key > PreHitHook::Key);
+    CHECK(DamageTakenHook::Key > AbsorbHook::Key);
 
-    // Every key the game registers sits at a legacy site, below the first hook, or at one of the twenty hooks,
+    // Every key the game registers sits at a legacy site, below the first hook, or at one of the twenty-one hooks,
     // where the class scripts' rows are (SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow).
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     std::size_t belowHooks = 0;
@@ -2405,7 +2406,7 @@ TEST(SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow)
         CheckCastHook::Key, SelectTargetsHook::Key, EffectValueHook::Key, DummyEffectHook::Key, AfterHitHook::Key,
         AuraAmountHook::Key, AuraApplyHook::Key, AuraRemoveHook::Key, PeriodicTickHook::Key, CheckProcHook::Key,
         OnProcHook::Key, DamageDoneHook::Key, CritChanceHook::Key, DummyAuraHook::Key, AfterCastHook::Key,
-        LaunchHook::Key, CastStartHook::Key, PetDeathHook::Key, PreHitHook::Key, AbsorbHook::Key,
+        LaunchHook::Key, CastStartHook::Key, PetDeathHook::Key, PreHitHook::Key, AbsorbHook::Key, DamageTakenHook::Key,
     };
     SpellHandlerRegistry const& classes = SpellHandlerGolden::ClassScripts();
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();

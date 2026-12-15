@@ -33,6 +33,7 @@
 #include <list>
 #include <map>
 #include <utility>
+#include <vector>
 
 class Item;
 class GameObject;
@@ -155,10 +156,18 @@ struct SpellEntry;
  *   the blow itself: the old `continue`); Continue(): the shield is spent as any (the old `break`). The Druid, Shaman
  *   and Death Knight arms of the same switch are the next users: their `RemainingDamage -= ...; continue` becomes
  *   `ctx.remaining -= ...; Return()`.
+ * - DamageTaken: `Unit::DealDamageMods`, at its end, for a hit on the victim that left damage or an absorbed part
+ *   (`damage + absorbed` above 0), keyed by the spell of an aura the victim holds: once for each holder of each spell
+ *   with a row (Spells::DispatchDamageTaken), each held in use through its row. Every path that deals damage passes
+ *   there with the hit's absorbed part, after armor and block: the white swing, the spell hit, the periodic ticks, a
+ *   proc's damage, the environmental hit and the `.damage` command. The attacker is the victim himself for an
+ *   environmental hit and for damage he does himself. It runs before `Unit::DealDamage`, so a body neither deals
+ *   damage nor removes the victim: it may cast (DamageTakenContext::CastTriggeredFrom) and write the amounts of the
+ *   holder's auras (AuraHandle::ChangeAmount, SetAmount).
  *
- * EffectValue, AfterHit, AuraAmount, DamageDone, CritChance, AfterCast, Launch, CastStart, PetDeath and PreHit read no
- * outcome: a body changes the context's values or casts, and answers Continue(). On a Continue() or a Miss() every hook leaves
- * the steps after it as they are.
+ * EffectValue, AfterHit, AuraAmount, DamageDone, CritChance, AfterCast, Launch, CastStart, PetDeath, PreHit and
+ * DamageTaken read no outcome: a body changes the context's values or casts, and answers Continue(). On a Continue()
+ * or a Miss() every hook leaves the steps after it as they are.
  *
  * A context holds references to the live objects and to the values a script may change. Built, it checks that this
  * thread owns the unit the hook runs on (`Unit::AssertSpellSeamOwner`).
@@ -186,7 +195,8 @@ enum SpellScriptHook
     SPELL_SCRIPT_HOOK_CAST_START        = 116,
     SPELL_SCRIPT_HOOK_PET_DEATH         = 117,
     SPELL_SCRIPT_HOOK_PRE_HIT           = 118,
-    SPELL_SCRIPT_HOOK_ABSORB            = 119
+    SPELL_SCRIPT_HOOK_ABSORB            = 119,
+    SPELL_SCRIPT_HOOK_DAMAGE_TAKEN      = 120
 };
 
 struct AuraApplyContext;
@@ -214,6 +224,15 @@ class AuraHandle
         /// Writes the amount of the holder's aura at `eff`, when there is one, without applying the aura again. When the
         /// amount changes and the holder sends its effects' amounts (AFLAG_EFFECT_AMOUNT_SEND), the clients are told.
         void SetAmount(SpellEffectIndex eff, int32 amount);
+        /// Writes the amount of the holder's aura at `eff` and applies the aura again with it, as a mastery update
+        /// does: the aura's modifier is taken off (Aura::ApplyModifier, not a real application), the amount written
+        /// and the modifier put on again, so a stat aura moves the unit's stat (Vengeance's attack power) where
+        /// SetAmount writes the number alone. Nothing when the holder has no aura at `eff` or it holds `amount`
+        /// already. The holder's stacks and duration are left alone, and so are the unit's health and powers (an aura
+        /// that changes a maximum clamps the current value while it is off: it is put back, up to the new maximum).
+        /// When the holder sends its effects' amounts (AFLAG_EFFECT_AMOUNT_SEND) the clients are told. Its body sits
+        /// in AuraHandle.cpp.
+        void ChangeAmount(SpellEffectIndex eff, int32 amount);
         /// Writes the amount the holder's aura at `eff` holds before its caster's done-side bonus (what a script reads as
         /// PeriodicDamageView::amountBeforeDone), when there is one; the aura's amount is not changed.
         void SetAmountBeforeDone(SpellEffectIndex eff, int32 amount);
@@ -368,6 +387,12 @@ struct SelectTargetsContext
     /// of the cast, for the whole raid, with the pets and the caster. Circle of Healing's pick. A context built outside
     /// a cast leaves the list empty.
     void RaidOrPartyByHealthWithPets(uint32 count);
+    /// Fills `out`, cleared first, with the units an area spell of the caster that strikes enemies takes within
+    /// `radius` yards of `center`, as AfterHitContext::EnemiesAround takes them: alive and attackable, no totem, in the
+    /// caster's phase, not friendly to a player-controlled caster (hostile to any other), then in the caster's line of
+    /// sight. `center` itself among them when it qualifies. Empty when `center` is in no world. Its body sits in
+    /// SpellScriptHooks.cpp.
+    void EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const;
 
     Unit& caster;                                   ///< the caster
     SpellEntry const& spell;                        ///< the spell cast
@@ -1081,6 +1106,34 @@ struct AbsorbContext
         Aura* m_aura;                               ///< the shield's aura; NULL for a context built by a unit test
 };
 
+/// DamageTaken's context: a hit on the victim that left damage or an absorbed part, after armor and block, for one
+/// holder of the spell the row is keyed by. Value: void. `damage` is what the hit leaves for the victim's health and
+/// `absorbed` the part his absorbs took; both are the hit's, and a body changes neither.
+struct DamageTakenContext
+{
+    DamageTakenContext(Unit& hitUnit, Unit& attackerUnit, SpellEntry const& heldSpell, AuraHandle const& holder,
+                       uint32 damageTaken, uint32 absorbedPart)
+        : victim(hitUnit), attacker(attackerUnit), spell(heldSpell), aura(holder), damage(damageTaken),
+          absorbed(absorbedPart)
+    {
+        victim.AssertSpellSeamOwner();
+    }
+
+    /// `from` casts `spellId` at `to`, triggered, with no trigger spell and no triggering aura: as the victim's own
+    /// cast when `from` is the victim (Vengeance's tank casts its buff at himself, also when the hit was his Vigilance
+    /// target's). `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value. Its
+    /// body sits in SpellScriptHooks.cpp.
+    void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+
+    Unit& victim;                                   ///< the unit hit, which holds the aura
+    Unit& attacker;                                 ///< the unit that hit him: the victim himself for an environmental
+                                                    ///< hit and for damage he does himself
+    SpellEntry const& spell;                        ///< the spell of the aura the row is keyed by
+    AuraHandle aura;                                ///< the victim's holder of that spell
+    uint32 damage;                                  ///< what the hit leaves for the victim's health
+    uint32 absorbed;                                ///< what the victim's absorbs took of it
+};
+
 /// `Spell::CheckCast`, after the checks of the spell's aura effects. Return(result) refuses the cast unless the result
 /// is SPELL_CAST_OK.
 struct CheckCastHook
@@ -1257,6 +1310,35 @@ struct AbsorbHook
     typedef void Value;
     typedef AbsorbContext Context;
 };
+
+/// `Unit::DealDamageMods`, at its end, for a hit that left damage or an absorbed part: once for each holder of a spell
+/// with a row that the victim holds. The outcome is not read: Return() is the same as Continue().
+struct DamageTakenHook
+{
+    static constexpr uint32 Key = SPELL_SCRIPT_HOOK_DAMAGE_TAKEN;
+    typedef void Value;
+    typedef DamageTakenContext Context;
+};
+
+namespace Spells
+{
+    /// The spell ids that hold a DamageTaken row in `registry`, ascending. Its body sits in SpellScriptHooks.cpp.
+    std::vector<uint32> DamageTakenSpells(SpellHandlerRegistry const& registry);
+
+    /// The DamageTaken rows of `registry` for a hit on `victim` by `attacker` that left `damage` and an absorbed
+    /// part `absorbed`: for each of `spellIds` (the ids DamageTakenSpells gave) the victim's holders of it that are
+    /// ready and not deleted, one dispatch each. The holders are collected first and each held in use through the
+    /// dispatches, so a row that removes a holder, its own or another's, leaves the rest to run on live holders (a
+    /// deleted one is skipped). Its body sits in SpellScriptHooks.cpp.
+    void DispatchDamageTaken(SpellHandlerRegistry const& registry, std::vector<uint32> const& spellIds, Unit& victim,
+                             Unit& attacker, uint32 damage, uint32 absorbed);
+
+    /// The game's DamageTaken rows for a hit on `victim` by `attacker` (the dispatch above over the game's
+    /// registry): the spell ids that hold a row are read once, from the game's table, at the first hit that reaches
+    /// here (the table is built at world start, before any hit). Unit::DealDamageMods calls it at its end. Its body
+    /// sits in SpellScriptHooks.cpp.
+    void DispatchDamageTaken(Unit& victim, Unit& attacker, uint32 damage, uint32 absorbed);
+}
 
 /// Registers `f` for `spellId` on `Hook`; false, and nothing changes, when the key is taken or `f` is NULL. A legacy
 /// site of SpellHandlerRegistry.h does not compile here: its rows are lines of its table.

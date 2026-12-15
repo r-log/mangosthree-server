@@ -255,10 +255,10 @@ TEST(WarlockSoulburnSeed_TheDeadCasesAreGoneFromTheSourceAndTheSearchIsOneBody)
     // The file does not name the client's second detonation row (87385).
     CHECK(seed.find("87385") == std::string::npos);
 
-    // One area search, written once and called by the after-hit and the aura-remove contexts.
+    // One area search, written once and called by the after-hit, the aura-remove and the select-targets contexts.
     std::string const hooks = GameFile("spells", "SpellScriptHooks.cpp");
     CHECK(!hooks.empty());
     CHECK_EQ(Count(hooks, "UnitListSearcher<"), std::size_t(1));
-    CHECK_EQ(Count(hooks, "FillEnemiesAround("), std::size_t(3));
-    CHECK_EQ(Count(hooks, "Context::EnemiesAround("), std::size_t(2));
+    CHECK_EQ(Count(hooks, "FillEnemiesAround("), std::size_t(4));
+    CHECK_EQ(Count(hooks, "Context::EnemiesAround("), std::size_t(3));
 }

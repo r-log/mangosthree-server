@@ -27,17 +27,23 @@
 #define MANGOSSERVER_COMBAT_RAGE_H
 
 #include "Platform/Define.h"
+#include "SharedDefines.h"
 
+class Unit;
 struct CalcDamageInfo;
 
 /**
  * @file Rage.h
- * @brief The rage a white swing pays its attacker.
+ * @brief The rage a white swing pays its attacker, and the rage a hit pays the unit it lands on.
  *
  * A warrior or a bear-form druid gains a fixed amount from each white swing that is not a miss, set by the weapon's base
  * attack time alone: 6.5 rage per second of it (the retail 4.3.4 sniff, build 15595), half for the off hand (patch 4.0.1),
  * more by the percent Anger Management (aura 213) gives. The damage of the swing, its crit, and whether the victim
  * dodged, parried, blocked, absorbed it or was immune to it change nothing. Rage is held in tenths: 10 is one rage.
+ *
+ * A hit pays the unit it lands on a share of his maximum health, whatever his level: 0.4 rage for each 1% of it the hit
+ * takes (the retail 4.3.4 capture of 2012-05-28: 0.38 for five warriors, the range 0.33 to 0.45), at least 1 rage.
+ * Berserker Rage (18499) does not scale it: the retail 4.3.4 capture shows no scaling under Berserker Rage.
  */
 
 namespace Combat
@@ -54,6 +60,19 @@ namespace Combat
     /// The rage the swing pays its attacker, in tenths; 0 unless the attacker is a player whose power type is rage and
     /// the swing pays. It reads the attacker's base attack time of the swing's hand and his aura 213.
     uint32 SwingRage(CalcDamageInfo const& swing);
+
+    /// The base attack time of `attacker`'s weapon in `hand`, in milliseconds, to the millisecond: the base time field
+    /// over the attack speed percent (a float quotient of GetAttackTime can fall one short under haste). The one
+    /// reading SwingRage and a script's rage from a swing share.
+    uint32 SwingBaseTimeMs(Unit const& attacker, WeaponAttackType hand);
+
+    /// The rage a hit pays the unit it lands on, in tenths: max(10, round(400 x damage / maxHealth)) (0.4 rage for each
+    /// 1% of his maximum health the hit takes, at least 1 rage), times `rate` (the server's rage income rate), the
+    /// whole tenths. `damage` is what the hit left after armor and block with the part the victim's absorbs took; 0 for
+    /// no damage, for no maximum health and for a rate of 0 or less. Berserker Rage does not change it (the retail
+    /// 4.3.4 capture shows no scaling under Berserker Rage). The one place the constant lives (the retail 4.3.4
+    /// capture of 2012-05-28); the unit that is hit is a warrior or a bear.
+    uint32 RageFromDamageTaken(uint32 damage, uint32 maxHealth, float rate);
 }
 
 #endif

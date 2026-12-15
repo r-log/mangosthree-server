@@ -1096,6 +1096,40 @@ AuraState Spells::HolderAuraState(uint32 spellId)
 
 namespace
 {
+    /// The Enrage-dispel spells whose holders set no Enrage aura state.
+    constexpr uint32 SETS_NO_ENRAGE_STATE[] =
+    {
+        76691,  // Vengeance: its text, "but does not activate Enraged Regeneration" (dispel type 9 in the data)
+    };
+
+    static_assert(SortedBySpellId(SETS_NO_ENRAGE_STATE), "no-enrage-state ids are sorted, each once");
+
+    /// The spells whose aura of critical block chance takes the excess of its holder's avoidance as well.
+    constexpr uint32 EXCESS_TO_CRITICAL_BLOCK[] =
+    {
+        2565,   // Shield Block: effect 2 (aura 253, base points 0), the text's "increased by the excess"
+    };
+
+    static_assert(SortedBySpellId(EXCESS_TO_CRITICAL_BLOCK), "excess-to-critical-block ids are sorted, each once");
+}
+
+bool Spells::SetsNoEnrageState(uint32 spellId)
+{
+    return Holds(SETS_NO_ENRAGE_STATE, spellId);
+}
+
+bool Spells::ExcessToCriticalBlock(uint32 spellId)
+{
+    return Holds(EXCESS_TO_CRITICAL_BLOCK, spellId);
+}
+
+uint32 Spells::ExcessToCriticalBlockSpellAt(uint32 index)
+{
+    return index < std::size(EXCESS_TO_CRITICAL_BLOCK) ? EXCESS_TO_CRITICAL_BLOCK[index] : 0;
+}
+
+namespace
+{
     /// The heals of damage class none that act as spell heals: done bonus, taken bonuses and crit roll.
     constexpr uint32 CLASS_NONE_SPELL_HEALS[] =
     {

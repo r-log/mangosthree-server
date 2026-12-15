@@ -41,6 +41,7 @@
 #include "DB2Stores.h"
 #include "Vehicle.h"
 #include "DisableMgr.h"
+#include "combat/Rage.h"
 
 #include <cmath>
 
@@ -48,9 +49,12 @@
  * @brief Awards rage generated from receiving damage.
  *
  * The rage of dealing damage is paid by the white swing itself (Combat::SwingRage, Unit::AttackerStateUpdate), by the
- * weapon's base speed and not by the damage, so a call that says the player dealt the damage pays nothing.
+ * weapon's base speed and not by the damage, so a call that says the player dealt the damage pays nothing. The rage of
+ * receiving damage is a share of the player's maximum health (Combat::RageFromDamageTaken), the same under Berserker
+ * Rage (the retail 4.3.4 capture shows no scaling under Berserker Rage), and Unit::DealDamageMods calls this for each
+ * hit that left something.
  *
- * @param damage The raw damage amount taken.
+ * @param damage The hit taken: what it left after armor and block, with the part his absorbs took.
  */
 void Player::RewardRage(uint32 damage, uint32 /*weaponSpeedHitFactor*/, bool attacker)
 {
@@ -60,19 +64,12 @@ void Player::RewardRage(uint32 damage, uint32 /*weaponSpeedHitFactor*/, bool att
         return;
     }
 
-    float const rageconversion = float((0.0091107836 * getLevel() * getLevel()) + 3.225598133 * getLevel()) + 4.2652911f;
-
-    float addRage = damage / rageconversion * 2.5f;
-
-    // Berserker Rage effect
-    if (HasAura(18499, EFFECT_INDEX_0))
+    uint32 const rage = Combat::RageFromDamageTaken(damage, GetMaxHealth(),
+                                                    sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RAGE_INCOME));
+    if (rage)
     {
-        addRage *= 1.3f;
+        ModifyPower(POWER_RAGE, int32(rage));
     }
-
-    addRage *= sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RAGE_INCOME);
-
-    ModifyPower(POWER_RAGE, uint32(addRage * 10));
 }
 
 /**
