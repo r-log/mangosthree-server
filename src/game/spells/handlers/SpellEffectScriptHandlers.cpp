@@ -1907,19 +1907,6 @@ static SpellHandlerOutcome<void> EffectScriptGeneric50630(SpellEffectScriptConte
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 50725: Vigilance
-static SpellHandlerOutcome<void> EffectScriptGeneric50725(SpellEffectScriptContext& ctx)
-{
-    Unit* caster = ctx.spell->GetAffectiveCaster();
-    if (!caster || caster->GetTypeId() != TYPEID_PLAYER)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    caster->RemoveSpellCategoryCooldown(82, true);
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 50742: Ooze Combine
 static SpellHandlerOutcome<void> EffectScriptGeneric50742(SpellEffectScriptContext& ctx)
 {
@@ -3826,7 +3813,6 @@ uint32 RegisterSpellEffectScriptHandlers(SpellHandlerRegistry& registry)
         { 59331, &EffectScriptGenericPoisonedSpear },
         { 50439, &EffectScriptGeneric50439 },
         { 50630, &EffectScriptGeneric50630 },
-        { 50725, &EffectScriptGeneric50725 },
         { 50742, &EffectScriptGeneric50742 },
         { 50810, &EffectScriptGenericShatter },
         { 61546, &EffectScriptGenericShatter },

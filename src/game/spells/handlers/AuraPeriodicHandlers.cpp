@@ -39,23 +39,6 @@ static SpellHandlerOutcome<void> AuraProcTriggerAscendance(AuraProcTriggerContex
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 50720: Vigilance: the threat transfer cast at apply, reset at remove
-static SpellHandlerOutcome<void> AuraProcTriggerVigilance(AuraProcTriggerContext& ctx)
-{
-    if (ctx.apply)
-    {
-        if (Unit* caster = ctx.aura->GetCaster())
-        {
-            ctx.target->CastSpell(caster, 59665, true);
-        }
-    }
-    else
-    {
-        ctx.target->GetHostileRefManager().ResetThreatRedirection();
-    }
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// every other id: nothing
 static SpellHandlerOutcome<void> AuraProcTriggerDefault(AuraProcTriggerContext& /*ctx*/)
 {
@@ -277,7 +260,6 @@ uint32 RegisterAuraPeriodicHandlers(SpellHandlerRegistry& registry)
     static AuraPeriodicRow<AuraProcTriggerSite> const procTrigger[] =
     {
         { 28200, &AuraProcTriggerAscendance },
-        { 50720, &AuraProcTriggerVigilance },
     };
 
     static AuraPeriodicRow<AuraPeriodicTriggerSite> const triggerRemove[] =
