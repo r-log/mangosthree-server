@@ -60,22 +60,13 @@ struct AuraDummyApplyGenericContext
     int32& m_periodicTimer;    ///< the aura's own `m_periodicTimer`
 };
 
-/// `Aura::HandleAuraDummy`, AT APPLY, SPELLFAMILY_GENERIC's `switch (GetId())`: no `default:`, so a miss goes on to
-/// the AT APPLY & REMOVE family switch.
+/// `Aura::HandleAuraDummy`, AT APPLY, every family without an apply case of its own (the hunter's is the one left): a
+/// miss goes on to the AT APPLY & REMOVE family switch.
 struct AuraDummyApplyGenericSite
 {
     static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_DUMMY_APPLY_GENERIC;
     typedef void Value;
     typedef AuraDummyApplyGenericContext Context;
-};
-
-/// `Aura::HandleAuraDummy`, AT APPLY, SPELLFAMILY_WARRIOR's `switch (GetId())`: no `default:`,
-/// so a miss continues at the Overpower block after it.
-struct AuraDummyApplyWarriorSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_DUMMY_APPLY_WARRIOR;
-    typedef void Value;
-    typedef AuraDummyApplyContext Context;
 };
 
 /// `Aura::HandleAuraDummy`, AT APPLY, SPELLFAMILY_HUNTER's `switch (GetId())`: no `default:`, so a miss goes

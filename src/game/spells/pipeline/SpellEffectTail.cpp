@@ -977,12 +977,6 @@ void Spell::EffectRedirectThreat(SpellEffectEntry const* /*effect*/)
         return;
     }
 
-    if (m_spellInfo->ID == 59665)                           // Vigilance
-        if (Aura* glyph = unitTarget->GetDummyAura(63326))  // Glyph of Vigilance
-        {
-            damage += glyph->GetModifier()->m_amount;
-        }
-
     m_caster->GetHostileRefManager().SetThreatRedirection(unitTarget->GetObjectGuid(), uint32(damage));
 }
 

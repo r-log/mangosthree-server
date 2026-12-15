@@ -77,35 +77,13 @@ struct SpellEffectDummyGenericContext
     SpellEffectEntry const* const& effect;           ///< the function's parameter `SpellEffectEntry const* effect`
 };
 
-/// `Spell::EffectDummy`, SPELLFAMILY_GENERIC: its `switch (m_spellInfo->ID)`. Every registered label ends the effect;
-/// there is no `default:`, so a miss goes on to the code after the family switch.
+/// `Spell::EffectDummy`, every family without a case of its own: its `switch (m_spellInfo->ID)`. Every registered label
+/// ends the effect; a miss goes on to the code after the family switch.
 struct SpellEffectDummyGenericSite
 {
     static constexpr uint32 Key = SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_GENERIC;
     typedef void Value;
     typedef SpellEffectDummyGenericContext Context;
-};
-
-/// What the bodies of `Spell::EffectDummy`'s SPELLFAMILY_WARRIOR switch read: the spell's caster, its unit target and
-/// the damage.
-struct SpellEffectDummyWarriorContext
-{
-    SpellEffectDummyWarriorContext(Unit*& casterMember, Unit*& targetMember, int32& damageMember)
-        : m_caster(casterMember), unitTarget(targetMember), damage(damageMember) {}
-
-    Unit*& m_caster;    ///< the spell's member `Unit* m_caster;`
-    Unit*& unitTarget;  ///< the spell's member `Unit* unitTarget;`
-    int32& damage;      ///< the spell's member `int32 damage;`
-};
-
-/// `Spell::EffectDummy`, SPELLFAMILY_WARRIOR, after the class-mask checks: its `switch (m_spellInfo->ID)`. Every label
-/// ends the effect, Move's after Change Facing's body; there is no `default:`, so a miss leaves the family case for the
-/// pet aura, script and database script steps.
-struct SpellEffectDummyWarriorSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_WARRIOR;
-    typedef void Value;
-    typedef SpellEffectDummyWarriorContext Context;
 };
 
 /// What the bodies of `Spell::EffectDummy`'s SPELLFAMILY_ROGUE switch read: the spell's caster and its unit target.

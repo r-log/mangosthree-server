@@ -925,8 +925,9 @@ static SpellHandlerOutcome<void> EffectDummyGenericFocusFire(SpellEffectDummyGen
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 32312: Move 1; 37388: Move 2: the caster casts Move (30012) on a creature target; the effect ends
-static SpellHandlerOutcome<void> EffectDummyGenericMove1(SpellEffectDummyGenericContext& ctx)
+/// 32312: Move 1; 37388: Move 2; 37144, 37146, 37148, 37151, 37152, 37153: Move: the caster casts Move (30012) on a
+/// creature target; the effect ends
+static SpellHandlerOutcome<void> EffectDummyGenericMove(SpellEffectDummyGenericContext& ctx)
 {
     if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_UNIT)
     {
@@ -936,6 +937,43 @@ static SpellHandlerOutcome<void> EffectDummyGenericMove1(SpellEffectDummyGeneric
     // cast generic move spell
     ctx.m_caster->CastSpell(ctx.unitTarget, 30012, true);
     return SpellHandlerOutcome<void>::Return();
+}
+
+/// 21977: Warrior's Wrath: the caster casts Warrior's Wrath (21887) on the unit target, if any; the effect ends
+static SpellHandlerOutcome<void> EffectDummyGenericWarriorsWrath(SpellEffectDummyGenericContext& ctx)
+{
+    // Warrior's Wrath
+    if (!ctx.unitTarget)
+    {
+        return SpellHandlerOutcome<void>::Return();
+    }
+    ctx.m_caster->CastSpell(ctx.unitTarget, 21887, true); // spell mod
+    return SpellHandlerOutcome<void>::Return();
+}
+
+/// 30284: Change Facing: the unit target, if any, casts Chess: Face Square (30270) on the caster; the effect ends
+static SpellHandlerOutcome<void> EffectDummyGenericChangeFacing(SpellEffectDummyGenericContext& ctx)
+{
+    if (!ctx.unitTarget)
+    {
+        return SpellHandlerOutcome<void>::Return();
+    }
+
+    ctx.unitTarget->CastSpell(ctx.m_caster, 30270, true);
+    return SpellHandlerOutcome<void>::Return();
+}
+
+/// 30012: Move: a unit target without the chess square-occupied aura (39400) casts Chess: Move to Square (30253) on the
+/// caster, then Change Facing's body runs
+static SpellHandlerOutcome<void> EffectDummyGenericMoveToSquare(SpellEffectDummyGenericContext& ctx)
+{
+    if (!ctx.unitTarget || ctx.unitTarget->HasAura(39400))
+    {
+        return SpellHandlerOutcome<void>::Return();
+    }
+
+    ctx.unitTarget->CastSpell(ctx.m_caster, 30253, true);
+    return EffectDummyGenericChangeFacing(ctx);
 }
 
 /// 33060: Make a Wish: a player caster casts on itself one of five spells at random (Mr Pinchy's Blessing 33053, Summon
@@ -3438,56 +3476,6 @@ static SpellHandlerOutcome<void> EffectDummyGenericConflagration(SpellEffectDumm
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 21977: Warrior's Wrath: the caster casts Warrior's Wrath (21887) on the unit target, if any; the effect ends
-static SpellHandlerOutcome<void> EffectDummyWarriorWarriorsWrath(SpellEffectDummyWarriorContext& ctx)
-{
-    // Warrior's Wrath
-    if (!ctx.unitTarget)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-    ctx.m_caster->CastSpell(ctx.unitTarget, 21887, true); // spell mod
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// 30284: Change Facing: the unit target, if any, casts Chess: Face Square (30270) on the caster; the effect ends
-static SpellHandlerOutcome<void> EffectDummyWarriorChangeFacing(SpellEffectDummyWarriorContext& ctx)
-{
-    if (!ctx.unitTarget)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    ctx.unitTarget->CastSpell(ctx.m_caster, 30270, true);
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// 30012: Move: a unit target without the chess square-occupied aura (39400) casts Chess: Move to Square (30253) on the
-/// caster, then Change Facing's body runs
-static SpellHandlerOutcome<void> EffectDummyWarriorMove(SpellEffectDummyWarriorContext& ctx)
-{
-    if (!ctx.unitTarget || ctx.unitTarget->HasAura(39400))
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    ctx.unitTarget->CastSpell(ctx.m_caster, 30253, true);
-    return EffectDummyWarriorChangeFacing(ctx);
-}
-
-/// 37144, 37146, 37148, 37151, 37152, 37153: Move: the caster casts Move (30012) on a creature target; the effect ends
-static SpellHandlerOutcome<void> EffectDummyWarriorChessMove(SpellEffectDummyWarriorContext& ctx)
-{
-    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_UNIT)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // cast generic move spell
-    ctx.m_caster->CastSpell(ctx.unitTarget, 30012, true);
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 5938: Shiv: a player caster casts each poison spell of its off-hand weapon's temporary enchantment on the unit
 /// target, then Shiv (5940); the effect ends
 static SpellHandlerOutcome<void> EffectDummyRogueShiv(SpellEffectDummyRogueContext& ctx)
@@ -3835,6 +3823,7 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
         { 20037, &EffectDummyGenericExplodeOrbEffect },
         { 20577, &EffectDummyGenericCannibalize },
         { 21147, &EffectDummyGenericArcaneVacuum },
+        { 21977, &EffectDummyGenericWarriorsWrath },
         { 23019, &EffectDummyGenericCrystalPrisonDummyDND },
         { 23074, &EffectDummyGenericArcaniteDragonling },
         { 23075, &EffectDummyGenericMithrilMechanicalDragonling },
@@ -3860,19 +3849,27 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
         { 29969, &EffectDummyGenericSummonBlizzard },
         { 29979, &EffectDummyGenericMassiveMagneticPull },
         { 30004, &EffectDummyGenericFlameWreath },
+        { 30012, &EffectDummyGenericMoveToSquare },
+        { 30284, &EffectDummyGenericChangeFacing },
         { 30458, &EffectDummyGenericNighInvulnerability },
         { 30507, &EffectDummyGenericPoultryizer },
         { 32027, &EffectDummyGenericExpeditionFlare },
         { 32146, &EffectDummyGenericLiquidFire },
         { 32300, &EffectDummyGenericFocusFire },
-        { 32312, &EffectDummyGenericMove1 },
-        { 37388, &EffectDummyGenericMove1 },
+        { 32312, &EffectDummyGenericMove },
+        { 37388, &EffectDummyGenericMove },
         { 33060, &EffectDummyGenericMakeAWish },
         { 34803, &EffectDummyGenericSummonReinforcements },
         { 36677, &EffectDummyGenericChaosBreath },
         { 33923, &EffectDummyGenericSonicBoom },
         { 38796, &EffectDummyGenericSonicBoom },
         { 35745, &EffectDummyGenericSocretharsStone },
+        { 37144, &EffectDummyGenericMove },
+        { 37146, &EffectDummyGenericMove },
+        { 37148, &EffectDummyGenericMove },
+        { 37151, &EffectDummyGenericMove },
+        { 37152, &EffectDummyGenericMove },
+        { 37153, &EffectDummyGenericMove },
         { 37674, &EffectDummyGenericChaosBlast },
         { 39189, &EffectDummyGenericShatariTorch },
         { 39635, &EffectDummyGenericThrowGlaive },
@@ -4027,19 +4024,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
         { 74452, &EffectDummyGenericConflagration },
     };
 
-    static SpellEffectDummyRow<SpellEffectDummyWarriorSite> const warrior[] =
-    {
-        { 21977, &EffectDummyWarriorWarriorsWrath },
-        { 30012, &EffectDummyWarriorMove },
-        { 30284, &EffectDummyWarriorChangeFacing },
-        { 37144, &EffectDummyWarriorChessMove },
-        { 37146, &EffectDummyWarriorChessMove },
-        { 37148, &EffectDummyWarriorChessMove },
-        { 37151, &EffectDummyWarriorChessMove },
-        { 37152, &EffectDummyWarriorChessMove },
-        { 37153, &EffectDummyWarriorChessMove },
-    };
-
     static SpellEffectDummyRow<SpellEffectDummyRogueSite> const rogue[] =
     {
         { 5938, &EffectDummyRogueShiv },
@@ -4070,7 +4054,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
     };
 
     uint32 rows = RegisterSpellEffectDummyRows(registry, generic);
-    rows += RegisterSpellEffectDummyRows(registry, warrior);
     rows += RegisterSpellEffectDummyRows(registry, rogue);
     rows += RegisterSpellEffectDummyRows(registry, hunter);
     rows += RegisterSpellEffectDummyRows(registry, paladin);

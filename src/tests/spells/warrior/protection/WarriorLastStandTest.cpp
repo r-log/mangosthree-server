@@ -90,8 +90,8 @@ TEST(WarriorLastStand_TheFileHoldsOneDummyEffectRowInTheGameAndTheLegacyRowIsGon
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(DummyEffectHook::Key), Warrior::LAST_STAND)));
 
     // The warrior dummy-effect row of 12975 is gone, in the golden and the game's table; the aura holds no row.
-    CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(SpellEffectDummyWarriorSite::Key), Warrior::LAST_STAND)));
-    CHECK(game.Find<SpellEffectDummyWarriorSite>(Warrior::LAST_STAND) == NULL);
+    CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(SpellEffectDummyGenericSite::Key), Warrior::LAST_STAND)));
+    CHECK(game.Find<SpellEffectDummyGenericSite>(Warrior::LAST_STAND) == NULL);
     CHECK(registry.Find<DummyEffectHook>(Warrior::LAST_STAND_HEALTH) == NULL);
 
     CHECK_EQ(Warrior::LAST_STAND, uint32(12975));

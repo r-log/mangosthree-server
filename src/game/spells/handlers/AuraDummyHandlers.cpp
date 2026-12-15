@@ -367,7 +367,7 @@ static SpellHandlerOutcome<void> AuraDummyApplyGeneric71563(AuraDummyApplyGeneri
 }
 
 /// SPELLFAMILY_WARRIOR 41099: Battle Stance
-static SpellHandlerOutcome<void> AuraDummyApplyWarrior41099(AuraDummyApplyContext& ctx)
+static SpellHandlerOutcome<void> AuraDummyApplyGeneric41099(AuraDummyApplyGenericContext& ctx)
 {
     Creature* targetCreature = ctx.target->ToCreature();
     if (!targetCreature)
@@ -389,7 +389,7 @@ static SpellHandlerOutcome<void> AuraDummyApplyWarrior41099(AuraDummyApplyContex
 }
 
 /// SPELLFAMILY_WARRIOR 41100: Berserker Stance
-static SpellHandlerOutcome<void> AuraDummyApplyWarrior41100(AuraDummyApplyContext& ctx)
+static SpellHandlerOutcome<void> AuraDummyApplyGeneric41100(AuraDummyApplyGenericContext& ctx)
 {
     Creature* targetCreature = ctx.target->ToCreature();
     if (!targetCreature)
@@ -411,7 +411,7 @@ static SpellHandlerOutcome<void> AuraDummyApplyWarrior41100(AuraDummyApplyContex
 }
 
 /// SPELLFAMILY_WARRIOR 41101: Defensive Stance
-static SpellHandlerOutcome<void> AuraDummyApplyWarrior41101(AuraDummyApplyContext& ctx)
+static SpellHandlerOutcome<void> AuraDummyApplyGeneric41101(AuraDummyApplyGenericContext& ctx)
 {
     Creature* targetCreature = ctx.target->ToCreature();
     if (!targetCreature)
@@ -433,7 +433,7 @@ static SpellHandlerOutcome<void> AuraDummyApplyWarrior41101(AuraDummyApplyContex
 }
 
 /// SPELLFAMILY_WARRIOR 53790: Defensive Stance
-static SpellHandlerOutcome<void> AuraDummyApplyWarrior53790(AuraDummyApplyContext& ctx)
+static SpellHandlerOutcome<void> AuraDummyApplyGeneric53790(AuraDummyApplyGenericContext& ctx)
 {
     Creature* targetCreature = ctx.target->ToCreature();
     if (!targetCreature)
@@ -455,7 +455,7 @@ static SpellHandlerOutcome<void> AuraDummyApplyWarrior53790(AuraDummyApplyContex
 }
 
 /// SPELLFAMILY_WARRIOR 53791: Berserker Stance
-static SpellHandlerOutcome<void> AuraDummyApplyWarrior53791(AuraDummyApplyContext& ctx)
+static SpellHandlerOutcome<void> AuraDummyApplyGeneric53791(AuraDummyApplyGenericContext& ctx)
 {
     Creature* targetCreature = ctx.target->ToCreature();
     if (!targetCreature)
@@ -477,7 +477,7 @@ static SpellHandlerOutcome<void> AuraDummyApplyWarrior53791(AuraDummyApplyContex
 }
 
 /// SPELLFAMILY_WARRIOR 53792: Battle Stance
-static SpellHandlerOutcome<void> AuraDummyApplyWarrior53792(AuraDummyApplyContext& ctx)
+static SpellHandlerOutcome<void> AuraDummyApplyGeneric53792(AuraDummyApplyGenericContext& ctx)
 {
     Creature* targetCreature = ctx.target->ToCreature();
     if (!targetCreature)
@@ -1439,6 +1439,9 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
         { 37096, &AuraDummyApplyGenericGenderIllusion },
         { 46354, &AuraDummyApplyGenericGenderIllusion },
         { 39850, &AuraDummyApplyGeneric39850 },
+        { 41099, &AuraDummyApplyGeneric41099 },
+        { 41100, &AuraDummyApplyGeneric41100 },
+        { 41101, &AuraDummyApplyGeneric41101 },
         { 43873, &AuraDummyApplyGeneric43873 },
         { 45963, &AuraDummyApplyGeneric45963 },
         { 46637, &AuraDummyApplyGeneric46637 },
@@ -1448,6 +1451,9 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
         { 47593, &AuraDummyApplyGeneric47593 },
         { 48143, &AuraDummyApplyGeneric48143 },
         { 51405, &AuraDummyApplyGeneric51405 },
+        { 53790, &AuraDummyApplyGeneric53790 },
+        { 53791, &AuraDummyApplyGeneric53791 },
+        { 53792, &AuraDummyApplyGeneric53792 },
         { 61187, &AuraDummyApplyGenericTwilightShift },
         { 61190, &AuraDummyApplyGenericTwilightShift },
         { 62061, &AuraDummyApplyGeneric62061 },
@@ -1462,16 +1468,6 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
         { 70623, &AuraDummyApplyGeneric70623 },
         { 70638, &AuraDummyApplyGeneric70638 },
         { 71563, &AuraDummyApplyGeneric71563 },
-    };
-
-    static AuraDummyRow<AuraDummyApplyWarriorSite> const warriorApply[] =
-    {
-        { 41099, &AuraDummyApplyWarrior41099 },
-        { 41100, &AuraDummyApplyWarrior41100 },
-        { 41101, &AuraDummyApplyWarrior41101 },
-        { 53790, &AuraDummyApplyWarrior53790 },
-        { 53791, &AuraDummyApplyWarrior53791 },
-        { 53792, &AuraDummyApplyWarrior53792 },
     };
 
     static AuraDummyRow<AuraDummyApplyHunterSite> const hunterApply[] =
@@ -1605,7 +1601,6 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
     };
 
     uint32 rows = RegisterAuraDummyRows(registry, genericApply);
-    rows += RegisterAuraDummyRows(registry, warriorApply);
     rows += RegisterAuraDummyRows(registry, hunterApply);
     rows += RegisterAuraDummyRows(registry, questTame);
     rows += RegisterAuraDummyRows(registry, removal);
