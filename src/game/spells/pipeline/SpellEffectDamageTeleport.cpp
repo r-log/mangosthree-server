@@ -159,20 +159,6 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
                 }
                 break;
             }
-            case SPELLFAMILY_WARRIOR:
-            {
-                // Shockwave ${$m3/100*$AP}
-                if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000800000000000))
-                {
-                    int32 pct = m_caster->CalculateSpellDamage(unitTarget, m_spellInfo, EFFECT_INDEX_2);
-                    if (pct > 0)
-                    {
-                        damage += int32(m_caster->GetTotalAttackPowerValue(BASE_ATTACK) * pct / 100);
-                    }
-                    break;
-                }
-                break;
-            }
             case SPELLFAMILY_DRUID:
             {
                 // Ferocious Bite

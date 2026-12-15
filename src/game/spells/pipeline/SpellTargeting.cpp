@@ -1040,8 +1040,33 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
             break;
         }
         case TARGET_IN_FRONT_OF_CASTER_30:
-            FillAreaTargets(targetUnitMap, radius, PUSH_IN_FRONT_30, SPELL_TARGETS_AOE_DAMAGE);
+        {
+            // The client's target 104 ("enemies in a cone in front"): the width is the spell's SpellTargetRestrictions
+            // field 1 in degrees (the struct names it MaxTargetRadius, which it is not); a spell with no angle there
+            // keeps the 30 degree fill.
+            SpellTargetRestrictionsEntry const* restrictions = m_spellInfo->GetSpellTargetRestrictions();
+            float const coneDegrees = restrictions ? restrictions->MaxTargetRadius : 0.0f;
+            if (coneDegrees > 0.0f)
+            {
+                UnitList inRadius;
+                FillAreaTargets(inRadius, radius, PUSH_SELF_CENTER, SPELL_TARGETS_AOE_DAMAGE);
+                WorldObject* const center = GetCastingObject();
+                // a full circle is no cone (an arc of 360 degrees normalizes to none): every unit in the radius
+                float const arc = coneDegrees * M_PI_F / 180.0f;
+                for (UnitList::const_iterator itr = inRadius.begin(); itr != inRadius.end(); ++itr)
+                {
+                    if (center && (coneDegrees >= 360.0f || InFrontPhased(*center, **itr, radius, arc)))
+                    {
+                        targetUnitMap.push_back(*itr);
+                    }
+                }
+            }
+            else
+            {
+                FillAreaTargets(targetUnitMap, radius, PUSH_IN_FRONT_30, SPELL_TARGETS_AOE_DAMAGE);
+            }
             break;
+        }
         case TARGET_DUELVSPLAYER:
         {
             if (Unit* target = m_targets.getUnitTarget())
