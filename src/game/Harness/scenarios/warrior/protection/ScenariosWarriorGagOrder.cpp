@@ -152,16 +152,16 @@ namespace Harness
          *
          * The 4.3.4 client data: 12311 / 12958 (effect 0 a dummy aura that names 18498, proc chance 50 / 100, effect 1
          * op 11 of -15000 / -30000 on Heroic Throw's mask), 18498 (aura 27, silence, mechanic 9, 3000 ms), Pummel
-         * (6552: INTERRUPT_CAST, 10 rage, category 88) and Heroic Throw (57755: 60000 ms, speed 50). The dummy aura
-         * casts nothing by itself: the class script of the on-proc row does, and the world database's proc row names
-         * the two spells (spell_proc_event, 22.16.043). Pummel's class mask is word 0 bit 0x8 in the client's data;
-         * the row must name that mask for the first read to hold.
+         * (6552: INTERRUPT_CAST, 10 rage, category 88) and Heroic Throw (57755: 60000 ms, speed 50). The engine casts
+         * the silence itself: the legacy dummy proc path (Unit::HandleDummyAuraProc) casts the dummy aura's own trigger
+         * spell at the victim, and the world database's proc row admits the two spells (spell_proc_event, 22.16.043:
+         * Pummel's word 0 bit 0x8 as the client's data has it, Heroic Throw's word 1 bit 0x1). No class script is
+         * involved: the scenario proves that the rule works, on both trees.
          *
          * `gagOrder`: `pummel=<18498 or none>/<its maximum duration in ms, -1 for none>,throw=<the same for the
          * Heroic Throw>,cd=<Heroic Throw's stored cooldown in ms>,failed=<18498 or none for rank 1 with its roll
-         * failed>`. OK at `pummel=18498/3000,throw=18498/3000,cd=30000,failed=none` (head, on the world 22.16.043).
-         * Master reads `pummel=none/-1,throw=none/-1,cd=30000,failed=none` (BUG): the dummy aura casts nothing, and
-         * the cooldown cut is the engine's modifier.
+         * failed>`. OK at `pummel=18498/3000,throw=18498/3000,cd=30000,failed=none` on both trees, on the world
+         * 22.16.043: master reads the same line, the cooldown cut being the engine's modifier.
          */
         class WarriorGagOrder : public WarriorProofScenario
         {
@@ -291,7 +291,7 @@ namespace Harness
                 std::string const detail =
                     "at rank 2 a Pummel that stops the Camel's cast (its school locked) and a Heroic Throw at an idle Camel each "
                     "put the silence 18498 on it for 3 s, Heroic Throw's cooldown is 30 s (60 s less the talent's 30 s), and rank 1 "
-                    "with its 50 percent failed casts no silence; master casts no silence at all";
+                    "with its 50 percent failed casts no silence; master reads the same";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

@@ -132,24 +132,32 @@ namespace Harness
          * forced either way; rank 2's is 100 and never asks), a one-hander and a shield in his hands, Battle Stance,
          * held in combat with three Camels (NearCamels(2)) at three, four and four yards from him, all inside Thunder
          * Clap's eight. A hit on him gives Vengeance (WR28) and rage from damage taken (WR27); no Camel hits him here.
-         * Six steps, each a wait whose act is a cast of his through the cast handler's calls (his rage 1000, the
-         * cooldown, its category and the global cooldown taken off first, a plain hit forced for each target), read
-         * one update after it:
+         * Eight steps, each a wait whose act is a cast of his through the cast handler's calls (his rage 1000, the
+         * cooldown, its category and the global cooldown taken off first), read one update after it. Every hit roll is
+         * forced, the bleeds' too: a Rend (772) and its bleed (94009) are two casts, and each bleed that the talent
+         * casts is another, each a melee-class cast that rolls its own dodge. So a Rend arms two plain hits and a
+         * Thunder Clap six: its three targets and the three bleeds the talent can cast.
          *  1. the talent held, and what Thunderstruck 80980 holds (printed);
          *  2. Rend (772) at the first Camel: his bleed 94009 stands on the first Camel and on no other;
          *  3. Thunder Clap (6343) with the talent's roll forced to land: his bleed stands on all three Camels;
          *  4. the bleeds and Thunder Clap's debuff taken off by call, Rend at the first Camel again;
          *  5. Thunder Clap with the roll forced to fail: his bleed stands on the first Camel only;
          *  6. the bleeds taken off, Thunder Clap with the roll armed to land: no Camel holds a bleed, and the armed
-         *     answer is never taken (no roll is made when no Rend is in reach).
+         *     answer is never taken (no roll is made when no Rend is in reach);
+         *  7. the bleeds and Thunder Clap's debuff taken off by call, Rend at the first Camel again;
+         *  8. rank 1 (84614) taken off him by call and rank 2 (84615) put on him, he its caster, one answer armed as
+         *     failed for rank 2's roll, Thunder Clap: his bleed stands on all three Camels, and the answer is never
+         *     taken (rank 2's chance of 100 lands without asking the seam).
          * Thunderstruck's stacks after each Thunder Clap are printed, not judged (W8's rule).
          *
          * `bloodAndThunder`: `spread=<the Camels holding his 94009 after the roll forced to land>/<after the roll
-         * forced to fail>/<with no Rend>,rolls=<asks of the talent's roll in the three casts>`, each set the Camels'
-         * numbers joined by +, or `none`. OK at `spread=1+2+3/1/none,rolls=1/1/0`: one roll for a cast that hit three
-         * Camels, one for the cast that failed it, none for the cast with no Rend in reach (the data's 4.3.4 text: "a
-         * chance to affect every target with Rend"; patch 4.1.0, hotfix 2011-12-06). On the master Thunder Clap casts
-         * no Rend: `spread=1/1/none,rolls=0/0/0` (BUG).
+         * forced to fail>/<with no Rend>,rolls=<asks of the talent's roll in the three casts>,rank2=<the Camels holding
+         * his 94009 after the clap under rank 2>/<asks of rank 2's roll>`, each set the Camels' numbers joined by +, or
+         * `none`. OK at `spread=1+2+3/1/none,rolls=1/1/0,rank2=1+2+3/0`: one roll for a cast that hit three Camels, one
+         * for the cast that failed it, none for the cast with no Rend in reach (the data's 4.3.4 text: "a chance to
+         * affect every target with Rend"; patch 4.1.0, hotfix 2011-12-06), and none under rank 2, whose chance of 100
+         * lands with the armed failed answer left untaken. On the master Thunder Clap casts no Rend:
+         * `spread=1/1/none,rolls=0/0/0,rank2=1/0` (BUG).
          */
         class WarriorBloodAndThunder : public WarriorStrikeScenario
         {
@@ -219,43 +227,56 @@ namespace Harness
                                ", his stance " + StanceName(p->GetShapeshiftForm()));
                     return;
                 }
-                if (k == kRendFirst || k == kRendSecond)
+                if (k == kRendFirst || k == kRendSecond || k == kRendThird)
                 {
                     RemoveBleeds(st, *p);
                     ReadyAgain(*p, kRend);
                     HoldInCombat(*p, *camel);
                     SetRage(*p, kMaxRage);
-                    ForceCleanHit(*p);
+                    ForceCleanHits(*p, kHitsPerTarget);
                     reads["cast"] = int64(CastAsHandler(p, kRend, camel, uint8(k + 1)));
                     DropForced();
                     m_rec.Note("his Rend at the first Camel: cast " + std::to_string(reads["cast"]));
                     return;
                 }
-                // the three Thunder Claps: the bleeds of the third are taken off first, and the roll is armed
+                // the four Thunder Claps: the bleeds of the third are taken off first, and the roll is armed; the
+                // fourth is cast under rank 2, put on him in place of rank 1, and arms a failed answer for it
                 if (k == kClapNoRend)
                 {
                     RemoveBleeds(st, *p);
+                }
+                bool const rankTwo = k == kClapRankTwo;
+                uint32 const rank = rankTwo ? kRankTwo : kRankOne;
+                if (rankTwo)
+                {
+                    p->RemoveAurasDueToSpell(kRankOne);
+                    PutAura(p, kRankTwo, p);
+                    reads["rankTwo"] = Holds(p, kRankTwo);
+                    reads["rankOneGone"] = Holds(p, kRankOne) ? 0 : 1;
+                    m_rec.Note("his Blood and Thunder rank 2 " + U(kRankTwo) + " put on him by call, rank 1's off: " +
+                               HolderOf(p, kRankTwo));
                 }
                 RemoveClapDebuffs(st);
                 ReadyAgain(*p, kThunderClap);
                 HoldInCombat(*p, *camel);
                 SetRage(*p, kMaxRage);
-                ForceCleanHits(*p, kCamels);
+                ForceCleanHits(*p, kHitsPerTarget * kCamels);
                 DropForcedProcs();
-                ForceProc(*p, kRankOne, k != kClapFails);
+                ForceProc(*p, rank, !rankTwo && k != kClapFails);
                 size_t const asked = ForcedProcs::LogSize();
                 reads["cast"] = int64(CastAsHandler(p, kThunderClap, camel, uint8(k + 1)));
                 int64 rolls = 0;
                 for (ForcedProcs::Asked const& ask : ForcedProcs::LogFrom(asked))
                 {
-                    rolls += (ask.owner == p->GetObjectGuid().GetRawValue() && ask.aura == kRankOne) ? 1 : 0;
+                    rolls += (ask.owner == p->GetObjectGuid().GetRawValue() && ask.aura == rank) ? 1 : 0;
                 }
                 reads["rolls"] = rolls;
                 reads["unused"] = int64(ForcedProcs::Pending());
                 DropForced();
                 DropForcedProcs();
                 SpellAuraHolder* const buff = p->GetSpellAuraHolder(kThunderstruckBuff);
-                m_rec.Note("his Thunder Clap, the roll armed to " + std::string(k == kClapFails ? "fail" : "land") + ": cast " +
+                bool const failing = k == kClapFails || rankTwo;
+                m_rec.Note("his Thunder Clap, the roll armed to " + std::string(failing ? "fail" : "land") + ": cast " +
                            std::to_string(reads["cast"]) + ", the roll asked " + std::to_string(rolls) + " time(s), " +
                            std::to_string(reads["unused"]) + " armed answer(s) not taken; Thunderstruck's " + U(kThunderstruckBuff) +
                            " stacks " + U(buff ? buff->GetStackAmount() : 0) + " (W8's rule, not judged)");
@@ -271,36 +292,50 @@ namespace Harness
                 int64 const landed = Kept(st, kClapLands, "has");
                 int64 const failed = Kept(st, kClapFails, "has");
                 int64 const none = Kept(st, kClapNoRend, "has");
+                int64 const rankTwo = Kept(st, kClapRankTwo, "has");
                 int64 const rolls[3] = { Kept(st, kClapLands, "rolls"), Kept(st, kClapFails, "rolls"), Kept(st, kClapNoRend, "rolls") };
                 std::string const value = "spread=" + SpreadText(landed) + "/" + SpreadText(failed) + "/" + SpreadText(none) +
                                           ",rolls=" + std::to_string(rolls[0]) + "/" + std::to_string(rolls[1]) + "/" +
-                                          std::to_string(rolls[2]);
+                                          std::to_string(rolls[2]) + ",rank2=" + SpreadText(rankTwo) + "/" +
+                                          std::to_string(Kept(st, kClapRankTwo, "rolls"));
                 bool const casts = Kept(st, kRendFirst, "cast") == int64(kRend) && Kept(st, kRendSecond, "cast") == int64(kRend) &&
+                                   Kept(st, kRendThird, "cast") == int64(kRend) &&
                                    Kept(st, kClapLands, "cast") == int64(kThunderClap) &&
                                    Kept(st, kClapFails, "cast") == int64(kThunderClap) &&
                                    Kept(st, kClapNoRend, "cast") == int64(kThunderClap) &&
+                                   Kept(st, kClapRankTwo, "cast") == int64(kThunderClap) &&
                                    CastFailedResult(kRendFirst, kRend) == -1 && CastFailedResult(kRendSecond, kRend) == -1 &&
+                                   CastFailedResult(kRendThird, kRend) == -1 &&
                                    CastFailedResult(kClapLands, kThunderClap) == -1 &&
                                    CastFailedResult(kClapFails, kThunderClap) == -1 &&
-                                   CastFailedResult(kClapNoRend, kThunderClap) == -1;
+                                   CastFailedResult(kClapNoRend, kThunderClap) == -1 &&
+                                   CastFailedResult(kClapRankTwo, kThunderClap) == -1;
                 bool const staged = m_shield && m_stance && Kept(st, kStage, "rankOne") == 1 && Kept(st, kStage, "rankTwo") == 0 &&
                                     Kept(st, kStage, "stance") == 1 && casts && Kept(st, kRendFirst, "has") == 1 &&
-                                    Kept(st, kRendSecond, "has") == 1 && Kept(st, kClapLands, "clap") == int64(kCamels) &&
-                                    Kept(st, kClapFails, "clap") == int64(kCamels) && Kept(st, kClapNoRend, "clap") == int64(kCamels);
+                                    Kept(st, kRendSecond, "has") == 1 && Kept(st, kRendThird, "has") == 1 &&
+                                    Kept(st, kClapRankTwo, "rankTwo") == 1 &&
+                                    Kept(st, kClapRankTwo, "rankOneGone") == 1 &&
+                                    Kept(st, kClapLands, "clap") == int64(kCamels) &&
+                                    Kept(st, kClapFails, "clap") == int64(kCamels) &&
+                                    Kept(st, kClapNoRend, "clap") == int64(kCamels) &&
+                                    Kept(st, kClapRankTwo, "clap") == int64(kCamels);
                 if (!staged)
                 {
                     return value + "(INVALID: his staging, the casts or the Camels' Rend and Thunder Clap before the roll did not hold as "
                            "the scenario needs them; the notes name each read)";
                 }
                 // the forced roll is asked once for a cast of three hits, once for the one that fails it, and not
-                // at all with no Rend in reach, where the answer armed for it is left untaken
+                // at all with no Rend in reach, where the answer armed for it is left untaken; under rank 2 it is not
+                // asked either (a chance of 100 asks nothing), and the failed answer armed for it is left untaken too
                 bool const ok = landed == kAllCamels && failed == 1 && none == 0 && rolls[0] == 1 && rolls[1] == 1 && rolls[2] == 0 &&
                                 Kept(st, kClapLands, "unused") == 0 && Kept(st, kClapFails, "unused") == 0 &&
-                                Kept(st, kClapNoRend, "unused") == 1;
+                                Kept(st, kClapNoRend, "unused") == 1 && rankTwo == kAllCamels &&
+                                Kept(st, kClapRankTwo, "rolls") == 0 && Kept(st, kClapRankTwo, "unused") == 1;
                 std::string const detail =
                     "a Thunder Clap that hits an enemy bleeding from his Rend rolls Blood and Thunder's chance once for the cast; a "
                     "roll that lands puts his Rend on every enemy the clap hits, one that fails puts it on none, and a clap with no "
-                    "Rend in reach makes no roll; the master casts no Rend from Thunder Clap";
+                    "Rend in reach makes no roll, and rank 2's chance of 100 makes none and puts his Rend on every "
+                    "enemy; the master casts no Rend from Thunder Clap";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -308,7 +343,7 @@ namespace Harness
             /// The steps, in order.
             enum : uint32
             {
-                kStage, kRendFirst, kClapLands, kRendSecond, kClapFails, kClapNoRend,
+                kStage, kRendFirst, kClapLands, kRendSecond, kClapFails, kClapNoRend, kRendThird, kClapRankTwo,
                 kSteps
             };
 
@@ -386,6 +421,7 @@ namespace Harness
             static constexpr uint32 kThunderstruck = 80980;             ///< Thunderstruck rank 2 (on the path)
             static constexpr uint32 kThunderstruckBuff = 87096;         ///< what it triggers
             static constexpr uint32 kCamels = 3;
+            static constexpr uint32 kHitsPerTarget = 2;                 ///< a target's hit roll and its bleed's
             static constexpr int64 kAllCamels = 7;                      ///< the three bits
             static constexpr uint32 kMaxRage = 1000;
             static constexpr uint32 kFirstMs = 600;

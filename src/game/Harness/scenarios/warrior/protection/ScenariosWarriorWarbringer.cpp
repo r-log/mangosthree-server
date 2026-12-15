@@ -148,7 +148,9 @@ namespace Harness
          *     cooldown off; his Charge at the second Camel, in combat and in Battle Stance (the talent's other two
          *     effects);
          *  4. (c) in Defensive Stance with Warbringer taken off by call and the friend's buff off, Intervene's
-         *     cooldown off, rooted by the Camel again: his Intervene at the friend;
+         *     cooldown off, rooted by the Camel again: his Intervene at the friend. After (b)'s Charge he stands about
+         *     ten yards from the first Camel, inside the twelve of its Frost Nova (122's radius): the act measures it,
+         *     and the line is INVALID, naming the distance, when he is outside them;
          *  5. the group broken.
          *
          * `warbringer`: `intervene=<landed, rooted or refused:<name>>/<freed or kept>,charge=<freed or kept>,
@@ -293,9 +295,14 @@ namespace Harness
                     p->RemoveAurasDueToSpell(kHamstring);
                     mate->RemoveAurasDueToSpell(kInterveneBuff);
                     ReadyAgain(*p, kIntervene);
+                    float const novaYards = p->Where().DistanceTo(camel->Where());
+                    reads["novaChecked"] = 1;
+                    reads["novaYards"] = int64(novaYards);
+                    reads["inNova"] = novaYards <= kFrostNovaYards ? 1 : 0;
                     EnemyCastsAt(*camel, *p, kFrostNova);
                     m_rec.Note("in " + StanceName(p->GetShapeshiftForm()) + " stance with Warbringer " +
-                               std::to_string(Holds(p, kWarbringer)) + " (taken off by call), the friend's buff off");
+                               std::to_string(Holds(p, kWarbringer)) + " (taken off by call), the friend's buff off; " +
+                               "he is " + (reads["inNova"] ? "inside" : "outside") + " the first Camel's Frost Nova");
                     CastAtTarget(st, k, *p, *mate, kIntervene, reads);
                     reads["talent"] = Holds(p, kWarbringer);
                 }
@@ -320,6 +327,12 @@ namespace Harness
                 bool const freedB = Kept(st, kChargeStep, "snared") == 0;
                 std::string const value = std::string("intervene=") + Word(refusedA, landedA) + "/" + (goneA ? "freed" : "kept") +
                                           ",charge=" + (freedB ? "freed" : "kept") + ",no-talent=" + Word(refusedC, landedC);
+                if (Kept(st, kNoTalentStep, "novaChecked") == 1 && Kept(st, kNoTalentStep, "inNova") == 0)
+                {
+                    return value + "(INVALID: at (c) he stood " + std::to_string(Kept(st, kNoTalentStep, "novaYards")) +
+                           " yards from the Camel whose Frost Nova roots him, outside its " +
+                           std::to_string(int(kFrostNovaYards)) + ": (b)'s Charge left him too far for (c)'s root)";
+                }
                 bool const staged = m_shield && m_stance && Kept(st, kStage, "talent") == 1 && Kept(st, kStage, "stance") == 1 &&
                                     Kept(st, kStage, "party") == 2 && Kept(st, kStage, "mate") == 1 &&
                                     Kept(st, kStage, "second") == 1 && Kept(st, kInterveneStep, "frost") == 1 && Kept(st, kInterveneStep, "snare") == 1 &&
@@ -383,6 +396,7 @@ namespace Harness
             static constexpr uint32 kWarbringer = 57499;
             static constexpr uint32 kFrostNova = 122;                   ///< root, mechanic 7, 8 s; the Camel's cast
             static constexpr uint32 kHamstring = 1715;                  ///< snare, mechanic 11, 15 s; the Camel's cast
+            static constexpr float kFrostNovaYards = 12.0f;             ///< 122's area radius (the client's radius 32)
             static constexpr uint32 kCamels = 2;
             static constexpr uint32 kFriendLevel = 85;
             static constexpr float kFriendYards = 15.0f;                ///< to his side: inside Intervene's 25 yards
