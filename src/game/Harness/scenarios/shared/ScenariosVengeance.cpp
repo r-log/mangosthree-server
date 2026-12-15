@@ -178,7 +178,9 @@ namespace Harness
 
         /// The fingerprints of what the death knight scenario stages: the passive (93099), the buff (76691) and
         /// Tranquilized (84958), and the passives a new death knight holds that can proc or sit beside them: Offensive
-        /// State (45903) and its trigger (45904), Death Strike Enabler (89832) and Frost Presence (48266).
+        /// State (45903) and its trigger (45904, which the spell store does not hold), Death Strike Enabler (89832),
+        /// Rune Strike's passive (56816, taught by the skill-level spells at level 67) and its trigger (56817), and
+        /// Frost Presence (48266).
         std::vector<SpellPrint> const& DeathKnightVengeancePrints()
         {
             static std::vector<SpellPrint> const prints =
@@ -191,10 +193,14 @@ namespace Harness
 { 84958, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 25 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 45903: 26 fields, fnv 666c5c65
 { 45903, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 45904 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 45904: 3 fields, fnv ca03f015
-{ 45904, { { "eff0.present", 0 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 45904: absent from the 4.3.4 client data and the spell store
+{ 45904, { { "absent", 1 } } },
 // 89832: 26 fields, fnv ba87eed9
 { 89832, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 56816: 26 fields, fnv 3c5ee47e
+{ 56816, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 56817 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 56817: 26 fields, fnv ba87eed9
+{ 56817, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 48266: 72 fields, fnv 175894d5
 { 48266, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 329 }, { "eff1.EffectBasePoints", 10 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 108 }, { "eff2.EffectBasePoints", 10 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 8 }, { "eff2.EffectSpellClassMask.Flags2", 32768 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
             };
@@ -555,6 +561,8 @@ namespace Harness
          *    SPELL_FAILED_CASTER_AURASTATE);
          *  - the buff dispelled by call (Unit::RemoveAuraHolderDueToSpellByDispel): Tranquilized 84958 on him with
          *    20000 ms left, and a blow of 6000 from the Camel under it: none.
+         * The friend's blow and the blow under Tranquilized must each take 6000 health, so that "none" means no
+         * Vengeance from a hit that landed; if either took another amount the line reads INVALID, not BUG.
          *
          * `vengeanceSources`: `absorbed=<amount>/<2S>,full=<amount>,player=<amount>,enrage=<0 or 1>,er=<the refusal's
          * number>,tranq=<ms left>,under=<amount>`. OK at `absorbed=<33% of 2S, up, or the cap>/<2S>,full=0,player=0,
@@ -608,7 +616,8 @@ namespace Harness
                                       m_partlySwing.absorbed == m_shieldOne && m_partlySwing.total == 2 * m_shieldOne &&
                                       m_partlySwing.damage == m_shieldOne && m_fullySwing.answered &&
                                       m_fullySwing.logged && m_fullySwing.damage == 0 &&
-                                      m_fullySwing.absorbed == m_shieldTwo * 4 / 5 && m_friendSpawned && m_cap > 0;
+                                      m_fullySwing.absorbed == m_shieldTwo * 4 / 5 && m_friendSpawned && m_cap > 0 &&
+                                      m_friendHit.lost == kBlow && m_underHit.lost == kBlow;
                 if (!stagedOk)
                 {
                     return value + "(INVALID: the staging did not hold: maximum health " + YesNo(m_maxHealthOk) +
@@ -620,7 +629,9 @@ namespace Harness
                            " in all), the second swing's log " + YesNo(m_fullySwing.logged) + " (" +
                            std::to_string(m_fullySwing.absorbed) + " absorbed, " +
                            std::to_string(m_fullySwing.damage) + " taken), the friend " + YesNo(m_friendSpawned) +
-                           ", the cap " + std::to_string(m_cap) + ")";
+                           " (his blow took " + std::to_string(m_friendHit.lost) + " health, the blow under "
+                           "Tranquilized " + std::to_string(m_underHit.lost) + ", " + U(kBlow) + " each), the cap " +
+                           std::to_string(m_cap) + ")";
                 }
                 int64 const partly = ShownOf(FirstValue(m_partlySwing.total, m_cap));
                 int64 const blow = ShownOf(FirstValue(kBlow, m_cap));
@@ -708,9 +719,10 @@ namespace Harness
                 }
                 mate->SetLevel(85);
                 mate->InitStatsForLevel(true);
-                BlowAt(*mate, p, kBlow, SPELL_SCHOOL_MASK_NORMAL);
+                m_friendHit = BlowAt(*mate, p, kBlow, SPELL_SCHOOL_MASK_NORMAL);
                 m_friend = VengeanceRead(p);
-                m_rec.Note("a blow of " + U(kBlow) + " from his friend: the buff " + ShownText(m_friend));
+                m_rec.Note("a blow of " + U(kBlow) + " from his friend took " + std::to_string(m_friendHit.lost) +
+                           " health: the buff " + ShownText(m_friend));
             }
 
             /// A blow of 6000 from the Camel: the buff, his Enrage state, Enraged Regeneration cast through the cast
@@ -733,11 +745,11 @@ namespace Harness
                 p.RemoveAuraHolderDueToSpellByDispel(kBuff, 1, p.GetObjectGuid(), &camel);
                 SpellAuraHolder const* tranquilized = p.GetSpellAuraHolder(kTranquilized);
                 m_tranqMs = tranquilized ? int64(tranquilized->GetAuraDuration()) : -1;
-                BlowAt(camel, p, kBlow, SPELL_SCHOOL_MASK_NORMAL);
+                m_underHit = BlowAt(camel, p, kBlow, SPELL_SCHOOL_MASK_NORMAL);
                 m_under = VengeanceRead(p);
                 m_rec.Note(std::string("the buff dispelled: Tranquilized ") + (tranquilized ? "held" : "not held") +
-                           ", " + std::to_string(m_tranqMs) + " ms left; a blow of " + U(kBlow) +
-                           " under it: the buff " + ShownText(m_under));
+                           ", " + std::to_string(m_tranqMs) + " ms left; a blow of " + U(kBlow) + " under it took " +
+                           std::to_string(m_underHit.lost) + " health: the buff " + ShownText(m_under));
             }
 
             static constexpr uint32 kShieldSpell = 17;               ///< Power Word: Shield
@@ -768,13 +780,18 @@ namespace Harness
             Veng m_friend;
             Veng m_afterBlow;
             Veng m_under;
+            HitRead m_friendHit;
+            HitRead m_underHit;
         };
 
         /**
          * What the scenarios of the other three tanks share: a level 85 human (a night elf for the druid: StagedRace)
-         * of the class, who knows the Vengeance passive of the class (the stage teaches it: the passive casts itself
-         * when learned), and a Camel three yards ahead. The steps are waits kStepMs apart; the acts are in ReadOwn. No
-         * outcome is forced: the hits are blows of the Camel's by call and an environmental hit.
+         * of the class, who knows the Vengeance passive of the class (the stage teaches it), and a Camel three yards
+         * ahead. The paladin's and the death knight's passives carry no shapeshift mask, so learning them casts them
+         * (Player::IsNeedCastPassiveLikeSpellAtLearn). The druid's does not: 84840 carries Bear Form's mask (16), so
+         * learning it in caster form casts nothing, and it is cast when Bear Form applies (HandleShapeshiftBoosts,
+         * IsNeedCastSpellAtFormApply) and taken off when the form is lost. The steps are waits kStepMs apart; the acts
+         * are in ReadOwn. No outcome is forced: the hits are blows of the Camel's by call and an environmental hit.
          */
         class VengeanceTankScenario : public StagedCasterScenario
         {
@@ -840,6 +857,11 @@ namespace Harness
          *  - Cat Form (768): the buff is gone (the passive's text: "Entering Cat Form will cancel this effect");
          *  - Cat Form taken off by call, then a blow of 12000 in caster form: none (the passive gives Vengeance in Bear
          *    Form only).
+         * The druid knows 84840 but holds no aura of it until Bear Form applies: its data (ShapeshiftID 1137, mask 16)
+         * has the form's apply cast it, and the holder is taken off when the form is lost. So `caster=0` proves that
+         * data (a druid in caster form has no holder for a hit to reach); it does not reach the row's own Bear Form
+         * guard (`InBearForm` in `Vengeance.cpp`), a second fence that no step here exercises (none holds 84840
+         * outside Bear Form) and no unit test reaches either: it stands on reading the code.
          *
          * `druidVengeance`: `bear=<amount>,cat=<amount or gone>,caster=<amount>`. OK at `bear=3960,cat=gone,caster=0`
          * (the first held to the cap, which is printed in a note); on a base where no hit gives Vengeance `bear=0`

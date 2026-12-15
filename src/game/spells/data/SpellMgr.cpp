@@ -2566,6 +2566,14 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         return false;
     }
 
+    // Vengeance (76691) stacks with every other aura: it shares its icon (71) with 144 other client spells (the fears
+    // of Bellowing Roar, Fixated, Uncontrollable Frenzy, Potion of Illusion), and a tank under it must not lose it to
+    // one of them, nor take one off by getting it
+    if ((spellId_1 == 76691) != (spellId_2 == 76691))
+    {
+        return false;
+    }
+
     // Healing Rain's (73920) and Earthquake's (61882) auras stack with every other aura of their icons: Darkglow (75173)
     // beside his Healing Rain, Earthquake's knock-down (77505) beside the area's aura on an enemy
     if ((spellId_1 == 73920) != (spellId_2 == 73920) || (spellId_1 == 61882) != (spellId_2 == 61882))

@@ -29,13 +29,18 @@
 /// 12% step of an empty window, the cap, the whole point the effects show) on the numbers of the retail 4.3.4 capture
 /// (2012-05-28: a hit of 12 gave 4 and a series of 4, 4, 4, 3, 3, 2, 2, 1, 1 followed it; a hit of 9 gave 3, then 3, 3,
 /// 3, 2, 2, 2, 1, 1, 1); the update of the words (VengeanceTicked); and the keys of Vengeance's rows: the four tanks'
-/// passives by id at the DamageTaken hook, the buff's tick and removal, Cat Form's apply. Scenarios 1950 to 1955 record
-/// the rule in play.
+/// passives by id at the DamageTaken hook, the buff's tick and removal, Cat Form's apply; and the no-stack rule's
+/// exception for the buff, which shares its icon with 144 other client spells. Scenarios 1950 to 1955 record the rule
+/// in play.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
 #include "spells/classes/shared/Shared.h"
 #include "spells/classes/shared/Vengeance.h"
+#include "spells/data/SpellMgr.h"
+#include "data/ServerSpellStore.h"
+#include "DBCStores.h"
+#include "DBCStructure.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -335,4 +340,41 @@ TEST(Vengeance_TheListIsEveryMechanicFileOfTheSharedFolderByFileName)
         CHECK_STR(listed[i], onDisk[i]);
     }
     CHECK(std::find(listed.begin(), listed.end(), std::string("Vengeance")) != listed.end());
+}
+
+namespace
+{
+    // The no-stack test's rows: Vengeance's buff and two Bellowing Roar fears (22686, 36922), each of icon 71 as the
+    // client's data has them, with no effects and no class options. The test puts back what the spell store held.
+    uint32 const BUFF_IDS[] = { 76691, 22686, 36922 };
+    uint32 const BUFF_ICON = 71;
+    ServerSpell s_buffRows[sizeof(BUFF_IDS) / sizeof(BUFF_IDS[0])];
+}
+
+TEST(Vengeance_TheBuffStacksWithAnAuraOfItsIconWhichTheGenericRuleWouldRefuse)
+{
+    // Two auras of one icon with no spell modifier effect do not stack (the generic same-icon rule), so a unit that
+    // takes a fear of icon 71 under Vengeance (76691) would lose one of the two. The buff is exempt, both ways round;
+    // the rule itself stands between two other auras of the icon.
+    SpellEntry const* held[sizeof(BUFF_IDS) / sizeof(BUFF_IDS[0])];
+    for (std::size_t i = 0; i < sizeof(BUFF_IDS) / sizeof(BUFF_IDS[0]); ++i)
+    {
+        held[i] = sSpellStore.LookupEntry(BUFF_IDS[i]);
+        SpellEntry& row = s_buffRows[i].Entry();
+        row.ID = BUFF_IDS[i];
+        row.SpellIconID = BUFF_ICON;
+        sSpellStore.SetEntry(BUFF_IDS[i], &row);
+    }
+
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(22686, 36922));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(36922, 22686));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(76691, 22686));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(22686, 76691));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(76691, 36922));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(36922, 76691));
+
+    for (std::size_t i = 0; i < sizeof(BUFF_IDS) / sizeof(BUFF_IDS[0]); ++i)
+    {
+        sSpellStore.SetEntry(BUFF_IDS[i], const_cast<SpellEntry*>(held[i]));
+    }
 }
