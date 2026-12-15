@@ -291,33 +291,69 @@ namespace Harness
         };
 
         /**
-         * S1980 `warrior-victory-rush-spend`: S1834's stage (a level 85 human warrior in Battle Stance with the Camel
-         * three yards ahead, held in combat), his maximum health 150000, taught Victory Rush (34428) and Impending
-         * Victory's second rank (80129, so that the heal row reads its 5; it procs only from Devastate, which is never
-         * cast: a melee hit still draws its chance before its mask, so three failing answers are armed for each cast,
-         * one more than the draws a cast makes, and the ones left are dropped after it). Before each cast his health
-         * is halved, a plain hit is forced and the cooldown is taken off him. Each cast's buffs are put on him by call
-         * and nothing else is taken off him between the casts, so that what a cast leaves on him is what the next one
-         * finds:
+         * S1980 `warrior-victory-rush-spend`: S1834's stage (a level 85 human warrior in Battle Stance with three
+         * Camels in reach: the first three yards ahead of him, held in combat, the other two a yard and a half to
+         * either side of it), his maximum health 150000, taught Victory Rush (34428) and Impending Victory's second
+         * rank (80129, so that the heal row reads its 5; it procs only from Devastate, which is never cast, but a melee
+         * hit still draws its chance before its mask). Each step is its own act: a cast is made, or a white swing, and
+         * before each one his health is halved, a plain hit forced (a hit, no block and no crit for the cast, a hit for
+         * the swing), the failing answer of 80129's chance armed, each three times (the margin of three for every draw
+         * point), and the cooldown taken off him; what no roll took is dropped after the act. Nothing is taken off him
+         * between the acts, so that what an act leaves on him is what the next one finds:
          *  1. Victorious (32216) is put on him, he its caster, as a buff from a kill a second ago (a second of its
-         *     length taken off, as an earlier kill's buff has lost it when the cast begins); Victory Rush at the Camel:
-         *     the heal log on him is 20% of 150000, 30000, and the retail 4.3.4 sniff (build 15595, 2012-05-28) shows
-         *     the buff's slot cleared within 0 to 405 ms after each of its 14 casts: 32216 is gone after the cast;
+         *     length taken off, as an earlier kill's buff has lost it when the cast begins); Victory Rush at the first
+         *     Camel: the heal log on him is 20% of 150000, 30000, and the retail 4.3.4 sniff (build 15595, 2012-05-28)
+         *     shows the buff's slot cleared within 0 to 405 ms after each of its 14 casts: 32216 is gone after the
+         *     cast;
          *  2. Victorious of Impending Victory (82368) is put on him: the heal is 5%, 7500, and 82368 is gone;
-         *  3. both are put on him: the kill's buff wins, 30000, and both are gone;
-         *  4. the Camel's health is set to 1 and Victory Rush kills it: the kill's proc gives him a fresh Victorious
-         *     (32216) inside the cast, before the after-cast row runs, and the row leaves that one: 32216 is held
-         *     after the cast, its length 20000. Master reads the same (it never takes the buff), so this field is OK
-         *     on both trees.
+         *  3. the second Camel's health is set to 1 and a plain white swing kills it: Victorious State (32215) procs
+         *     and casts 32216 by the engine's path (no put). Read: whether 32216 is held, how long it has left, and
+         *     what is left of Impending Victory's 82368 (noted only);
+         *  4. Victory Rush at the first Camel again, with nothing put on him: it is cast or refused (the result is
+         *     read);
+         *  5. Victorious (32216) is put on him as in step 1, the third Camel's health is set to 1 and Victory Rush
+         *     kills it: the kill's proc gives him a fresh 32216 inside the cast, before the after-cast row runs, and
+         *     the row leaves that one: 32216 is held after the cast, its length 20000.
          *
-         * `victoryRushSpend`: `spend=kill:<heal>:<32216 held after>,impending:<heal>:<82368 held after>,both:<heal>:
-         * <both held after>,<his Victory Rush state after the third cast>,kills=<32216 held after the killing
-         * cast>/<its length>`. OK at `spend=kill:30000:0,impending:7500:0,both:30000:0,0,kills=1/20000`. The master
-         * keeps the buffs a cast used and, with no other removal between the casts, the kill's buff of the first
-         * cast stands through the later ones on the stepped clock, so the Victory Rush after Impending Victory heals
-         * 20% (#959's row) and both buffs stand after the third: `spend=kill:30000:1,impending:30000:1,both:30000:2,
-         * 0,kills=1/20000` (BUG on the first three fields; the last holds, and the state is 0 because the first
-         * effect's row clears it there too).
+         * The kills give experience, which Victorious State's proc asks for (UnitAuraProcHandler.cpp:587-596: the
+         * killer is a player and `Player::isHonorOrXPTarget` is true, PlayerReward.cpp:50-62): the Camel (50249) is
+         * level 85, above the gray level of a level 85 player, and `Creature::GrantsXPAtKill` (Creature.h:242) is true
+         * for a creature that is no totem, no pet and has no no-experience flag; the first kill of 1811 and 1834
+         * (`kill=11`, `victorious=20000/25000`, OK on the record run) is the same Camel killed the same way
+         * (`Unit::DealDamage`).
+         *
+         * The rule that makes the two Victorious auras replace one another, read and not changed. 32216 and 82368 are
+         * both family 4 with mask word 1 bit 18, one DUMMY aura effect, 20 s, the same name and the same icon (2053),
+         * and neither has a modifier aura. `Unit::AddSpellAuraHolder` (UnitAura.cpp:711-716) asks
+         * `RemoveNoStackAurasDueToAuraHolder` (:917) for each holder the unit has. Both are SPELL_NORMAL
+         * (`GetSpellSpecific`), so the spell-specific branches (:993-1055) pass, and the generic branch (:1058-1086)
+         * asks `SpellMgr::IsNoStackSpellDueToSpell` (:1066). Neither the warrior's stacking table
+         * (`WarriorSpellsStack`) nor the stance table names them, and the family switch has no warrior case, so the
+         * answer is the "more generic checks" of SpellMgr.cpp:2565-2591: the same non-zero icon and no ADD_FLAT or
+         * ADD_PCT modifier aura means they do not stack, and the branch takes the HELD holder off
+         * (`RemoveAurasDueToSpell(i_spellId)`, UnitAura.cpp:1074) before the new one is added. So whichever Victorious
+         * comes last replaces the other, in either order, and none is ever refused. The record run's "the put of 32216
+         * did not take" was the old third step's own order: it put 32216 and at once 82368, which took the 32216 off.
+         * The exception for a spell a talent aura can affect (:1060-1064) does not reach the kill's proc: it asks the
+         * class mask of Victorious State's effect (`IsSpellCanAffectSpell`, SpellMgr.cpp:2644-2654) and that effect has
+         * none (fingerprint 32215).
+         *
+         * What each tree leaves after step 2: the head's after-cast row takes 82368 off, so nothing stands; the master
+         * leaves it (82368 having replaced the kill's 32216 of step 1 at its put). The real kill of step 3 casts a new
+         * 32216, which by the rule above replaces the 82368 that lingers at the master, so the step reads the same on
+         * both trees: it is a proof, not a bug of the master (the lingering buff never blocks the next kill's buff, and
+         * Victory Rush can be cast after it). The spend's fix shows in `kill` and `impending`, and in the heal of the
+         * cast after a kill and an Impending Victory that a lingering 32216 would have made 20% (#959's edge: it cannot
+         * happen, the put of 82368 takes the 32216 away).
+         *
+         * `victoryRushSpend`: `spend=kill:<heal>:<32216 held after>,impending:<heal>:<82368 held after>,next=<32216
+         * held after the real kill>/<its length>/<step 4's cast>,kills=<32216 held after the killing cast>/<its
+         * length>`. The remaining time of the real kill's 32216 is read and noted, and judged to be more than none and
+         * not more than its length (the stepped clock decides the exact value, so it is not printed). OK at
+         * `spend=kill:30000:0,impending:7500:0,next=1/20000/hit,kills=1/20000`. The master keeps the buffs a cast used:
+         * `spend=kill:30000:1,impending:7500:1,next=1/20000/hit,kills=1/20000` (BUG on the first two held fields only;
+         * the heals are the design's on both trees: 82368 has taken the kill's 32216 off before the second cast, so the
+         * heal is 5% there too, and `next` and `kills` read the same).
          */
         class WarriorVictoryRushSpend : public WarriorStrikeScenario
         {
@@ -329,6 +365,12 @@ namespace Harness
 
             bool Heals() const override { return true; }
 
+            std::vector<std::pair<float, float> > ExtraTargets() const override
+            {
+                // the second and the third Camel, to either side of the first
+                return { std::make_pair(0.0f, 1.5f), std::make_pair(0.0f, -1.5f) };
+            }
+
             void AfterStage(Player& p) override
             {
                 EnterStance(p, kBattleStance);
@@ -339,14 +381,14 @@ namespace Harness
             {
                 std::vector<Step> steps;
                 steps.push_back(Wait(500));
-                for (uint32 cast = 0; cast < 3; ++cast)
-                {
-                    Step strike = Cast(kVictoryRush, false);
-                    strike.clearCooldown = true;
-                    steps.push_back(strike);
-                }
-                // the Camel's health is 1 by then: the hit kills it
-                Step killing = KillingCast(kVictoryRush, false);
+                steps.push_back(RushStep(0));                               // 1: the kill's Victorious put on him
+                steps.push_back(RushStep(0));                               // 2: Impending Victory's put on him
+                Step kill = Wait(1000);                                     // 3: a white swing kills the second Camel
+                kill.target = 1;
+                steps.push_back(kill);
+                steps.push_back(RushStep(0));                               // 4: nothing put on him
+                Step killing = KillingCast(kVictoryRush, false);            // 5: the third Camel's health is 1 by then
+                killing.target = 2;
                 killing.clearCooldown = true;
                 steps.push_back(killing);
                 return steps;
@@ -356,7 +398,7 @@ namespace Harness
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
-                // the Camel is dead in the last step's read: only the preparations need it
+                // a Camel is dead in the read of a kill: only the preparations need the next one
                 if (k >= kSteps || !p)
                 {
                     return;
@@ -365,6 +407,12 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (!atRead)
                 {
+                    if (k == kRealKill && camel)
+                    {
+                        WhiteSwingKill(*p, *camel, reads);
+                    }
+                    // every answer and outcome the act left unspent dropped
+                    ClearForced();
                     return;
                 }
                 if (k >= kKillCast)
@@ -373,21 +421,28 @@ namespace Harness
                     reads["impending"] = Holds(p, kImpendingVictorious);
                     reads["state"] = p->HasAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH) ? 1 : 0;
                     reads["length"] = int64(HolderDuration(p, kVictorious));
+                    SpellAuraHolder* held = p->GetSpellAuraHolder(kVictorious);
+                    reads["left"] = held ? int64(held->GetAuraDuration()) : -1;
                     m_rec.Note("step " + U(k) + ": Victorious " + U(uint32(reads["kill"])) + " (length " +
-                               std::to_string(reads["length"]) + " ms), Victorious of Impending Victory " +
-                               U(uint32(reads["impending"])) + ", Victory Rush's state " + U(uint32(reads["state"])));
+                               std::to_string(reads["length"]) + " ms, left " + std::to_string(reads["left"]) +
+                               " ms), Victorious of Impending Victory " + U(uint32(reads["impending"])) +
+                               ", Victory Rush's state " + U(uint32(reads["state"])));
                 }
-                if (k < kSteps - 1)
+                if (k == kRealKill)
                 {
-                    if (camel)
+                    reads["slain"] = camel && !camel->IsAlive() ? 1 : 0;
+                }
+                if (k + 1 < kSteps && k + 1 != kRealKill)
+                {
+                    if (Creature* next = Get(TargetOf(st, k + 1)))
                     {
-                        PrepareCast(*p, *camel, k + 1, reads);
+                        PrepareCast(*p, *next, k + 1, reads);
                     }
                 }
-                else
+                else if (k + 1 == kRealKill)
                 {
-                    // every answer and outcome the last act left unspent dropped
-                    ClearForced();
+                    // the swing is made in its own act
+                    reads["maxHealth"] = int64(StageMaxHealth(*p, kHealth));
                 }
             }
 
@@ -401,42 +456,48 @@ namespace Harness
                 }
                 int64 const healKill = HealOf(st, kKillCast);
                 int64 const healImpending = HealOf(st, kImpendingCast);
-                int64 const healBoth = HealOf(st, kBothCast);
                 int64 const heldKill = Kept(st, kKillCast, "kill");
                 int64 const heldImpending = Kept(st, kImpendingCast, "impending");
-                int64 const heldBoth = Kept(st, kBothCast, "kill") + Kept(st, kBothCast, "impending");
-                int64 const state = Kept(st, kBothCast, "state");
+                int64 const heldNext = Kept(st, kRealKill, "kill");
+                int64 const lengthNext = Kept(st, kRealKill, "length");
+                int64 const leftNext = Kept(st, kRealKill, "left");
+                std::string const castNext = CastWord(st, kNextCast, kVictoryRush);
                 int64 const heldKilling = Kept(st, kKillingCast, "kill");
                 int64 const lengthKilling = Kept(st, kKillingCast, "length");
                 std::string const value = "spend=kill:" + std::to_string(healKill) + ":" +
                                           std::to_string(heldKill) + ",impending:" + std::to_string(healImpending) +
-                                          ":" + std::to_string(heldImpending) + ",both:" + std::to_string(healBoth) +
-                                          ":" + std::to_string(heldBoth) + "," + std::to_string(state) + ",kills=" +
-                                          std::to_string(heldKilling) + "/" + std::to_string(lengthKilling);
-                // the read before each cast keeps what it staged for it
+                                          ":" + std::to_string(heldImpending) + ",next=" +
+                                          std::to_string(heldNext) + "/" + std::to_string(lengthNext) + "/" +
+                                          castNext + ",kills=" + std::to_string(heldKilling) + "/" +
+                                          std::to_string(lengthKilling);
+                // the read before each act keeps what it staged for it, and the swing did what it was armed to do
                 bool const staged = Kept(st, kBeforeKill, "maxHealth") == int64(kHealth) &&
                                     Kept(st, kKillCast, "maxHealth") == int64(kHealth) &&
                                     Kept(st, kImpendingCast, "maxHealth") == int64(kHealth) &&
+                                    Kept(st, kRealKill, "maxHealth") == int64(kHealth) &&
+                                    Kept(st, kNextCast, "maxHealth") == int64(kHealth) &&
                                     Kept(st, kBeforeKill, "put") == 1 && Kept(st, kKillCast, "put") == 1 &&
-                                    Kept(st, kImpendingCast, "put") == 1 && Kept(st, kBothCast, "put") == 1 &&
-                                    Kept(st, kBothCast, "camelHealth") == 1 &&
-                                    CastFailedResult(kKillingCast, kVictoryRush) < 0 &&
+                                    Kept(st, kNextCast, "put") == 1 && Kept(st, kNextCast, "camelHealth") == 1 &&
+                                    Kept(st, kRealKill, "swungHealth") == 1 && Kept(st, kRealKill, "answered") == 1 &&
+                                    Kept(st, kRealKill, "slain") == 1 &&
                                     CastFailedResult(kKillCast, kVictoryRush) < 0 &&
                                     CastFailedResult(kImpendingCast, kVictoryRush) < 0 &&
-                                    CastFailedResult(kBothCast, kVictoryRush) < 0 && healKill >= 0 &&
-                                    healImpending >= 0 && healBoth >= 0;
+                                    CastFailedResult(kKillingCast, kVictoryRush) < 0 && healKill >= 0 &&
+                                    healImpending >= 0;
                 if (!staged)
                 {
-                    return value + "(INVALID: a cast was refused, the buffs were not put on him or his health "
-                                   "was not as set)";
+                    return value + "(INVALID: a cast was refused, the buffs were not put on him, the white swing did "
+                                   "not kill the Camel it was forced against, or a health was not as set)";
                 }
-                bool const ok = healKill == kHealth / 5 && healImpending == kHealth / 20 &&
-                                healBoth == kHealth / 5 && heldKill == 0 && heldImpending == 0 && heldBoth == 0 &&
-                                state == 0 && heldKilling == 1 && lengthKilling == int64(kVictoriousLength);
+                bool const ok = healKill == kHealth / 5 && healImpending == kHealth / 20 && heldKill == 0 &&
+                                heldImpending == 0 && heldNext == 1 && lengthNext == int64(kVictoriousLength) &&
+                                leftNext > 0 && leftNext <= int64(kVictoriousLength) && castNext == "hit" &&
+                                heldKilling == 1 && lengthKilling == int64(kVictoriousLength);
                 std::string const detail =
-                    "each Victory Rush takes the Victorious it used off him as it is cast (32216, 82368, both), as "
-                    "the retail sniff shows, and leaves the one its own killing blow gave; the heal is 20% of his "
-                    "maximum health after a kill, 5% after Impending Victory alone and 20% with both held";
+                    "each Victory Rush takes the Victorious it used off him as it is cast (32216, 82368), as the "
+                    "retail sniff shows, and leaves the one its own killing blow gave; the heal is 20% of his maximum "
+                    "health after a kill and 5% after Impending Victory; a kill by a white swing gives him 32216 "
+                    "whatever lingered, and Victory Rush can be cast after it";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -447,28 +508,82 @@ namespace Harness
             static constexpr uint32 kImpendingVictory = 80129;
             static constexpr uint32 kHealth = 150000;
             static constexpr uint32 kCamelHealth = 3000000;
-            static constexpr uint32 kProcAnswers = 3;
-            static constexpr uint32 kSteps = 5;
+            static constexpr uint32 kAnswers = 3;
+            static constexpr uint32 kSteps = 6;
             static constexpr uint32 kBeforeKill = 0;
             static constexpr uint32 kKillCast = 1;
             static constexpr uint32 kImpendingCast = 2;
-            static constexpr uint32 kBothCast = 3;
-            static constexpr uint32 kKillingCast = 4;
+            static constexpr uint32 kRealKill = 3;
+            static constexpr uint32 kNextCast = 4;
+            static constexpr uint32 kKillingCast = 5;
             static constexpr int32 kVictoriousLength = 20000;
             static constexpr int32 kAgedMs = 1000;
 
-            /// Everything the cast of step `next` needs, in the read before it: him and the Camel held in combat, the
-            /// Camel's health large (1 for the killing cast), the buffs of that cast put on him by call (what an
-            /// earlier cast left on him stays: that is the engine's rule at work, and the master's), his maximum
-            /// health staged and half of it set, a plain hit forced and failing answers armed for Impending Victory:
-            /// kProcAnswers, a spare beyond the draws a cast makes, and the earlier ones' leftovers dropped first.
+            /// A cast of Victory Rush at the Camel `camel`, its cooldown taken off him first.
+            static Step RushStep(uint32 camel)
+            {
+                Step rush = Cast(kVictoryRush, false);
+                rush.target = camel;
+                rush.clearCooldown = true;
+                return rush;
+            }
+
+            /// `kAnswers` answers for every roll the next act draws, the earlier ones' leftovers dropped first: for a
+            /// cast a hit, no block and no crit; for a white swing a hit; and for each, the failing answer of 80129's
+            /// chance (a melee hit draws it before its mask).
+            static void ArmAnswers(Player& p, bool whiteSwing)
+            {
+                DropForced();
+                DropForcedProcs();
+                for (uint32 answer = 0; answer < kAnswers; ++answer)
+                {
+                    if (whiteSwing)
+                    {
+                        Force(p, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
+                    }
+                    else
+                    {
+                        Force(p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
+                        Force(p, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);
+                        Force(p, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
+                    }
+                    ForceProc(p, kImpendingVictory, false);
+                }
+            }
+
+            /// The act of the real kill: him and the Camel held in combat, its health set to 1, a plain white swing
+            /// forced, and one white swing at it by call (StrikeRead): Victorious State's proc gives him 32216 by the
+            /// engine's path. What the swing did is kept for the read.
+            void WhiteSwingKill(Player& p, Creature& camel, std::map<std::string, int64>& reads)
+            {
+                HoldInCombat(p, camel);
+                camel.SetHealth(1);
+                reads["swungHealth"] = int64(camel.GetHealth());
+                ArmAnswers(p, true);
+                SwingRead const swing = StrikeRead(p, &camel);
+                reads["answered"] = swing.answered && swing.forced == Combat::ForcedOutcome::Hit ? 1 : 0;
+                reads["swingDamage"] = swing.damage;
+                m_rec.Note("a plain white swing at the Camel of health 1: " +
+                           std::string(swing.answered ? "answered" : "not answered") + ", it lost " +
+                           std::to_string(swing.damage) + " health, " + (camel.IsAlive() ? "alive" : "dead") +
+                           "; Victorious " + HolderOf(&p, kVictorious) + ", Victorious of Impending Victory " +
+                           HolderOf(&p, kImpendingVictorious));
+            }
+
+            /// Everything the cast of step `next` needs, in the read before it: him and its Camel held in combat, the
+            /// Camel's health large (1 for the killing cast), the buffs of that cast put on him by call (32216 aged by
+            /// a second for the casts of a kill's buff; what an earlier act left on him stays: that is the engine's
+            /// rule at work, and the master's), his maximum health staged and half of it set, and the answers armed.
             void PrepareCast(Player& p, Creature& camel, uint32 next, std::map<std::string, int64>& reads)
             {
                 HoldInCombat(p, camel);
-                camel.SetMaxHealth(kCamelHealth);
+                if (next != kKillingCast)
+                {
+                    camel.SetMaxHealth(kCamelHealth);
+                }
                 camel.SetHealth(next == kKillingCast ? 1 : kCamelHealth);
-                bool const kill = next == kKillCast || next == kBothCast;
-                bool const impending = next == kImpendingCast || next == kBothCast;
+                bool const kill = next == kKillCast || next == kKillingCast;
+                bool const impending = next == kImpendingCast;
                 if (kill)
                 {
                     PutAura(&p, kVictorious, &p);
@@ -483,13 +598,7 @@ namespace Harness
                 {
                     PutAura(&p, kImpendingVictorious, &p);
                 }
-                DropForced();
-                DropForcedProcs();
-                ForceCleanHit(p);
-                for (uint32 answer = 0; answer < kProcAnswers; ++answer)
-                {
-                    ForceProc(p, kImpendingVictory, false);
-                }
+                ArmAnswers(p, false);
                 reads["maxHealth"] = int64(StageMaxHealth(p, kHealth));
                 reads["camelHealth"] = int64(camel.GetHealth());
                 p.SetHealth(kHealth / 2);
@@ -498,7 +607,7 @@ namespace Harness
                 m_rec.Note("for the cast of step " + U(next) + ": Victorious " + HolderOf(&p, kVictorious) +
                            ", Victorious of Impending Victory " + HolderOf(&p, kImpendingVictorious) +
                            ", his health set to " + U(p.GetHealth()) + " of " + U(p.GetMaxHealth()) +
-                           ", a plain hit forced");
+                           ", the Camel's " + U(camel.GetHealth()) + ", a plain hit forced");
             }
 
             /// What the heal logs of Victory Rush on him in step k's windows healed, with the overheal; -1 for no log.
