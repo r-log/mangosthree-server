@@ -29,10 +29,9 @@
 
 namespace
 {
-    /// 46916, the check-proc row: only Slam's hit under the buff (50783) may spend the charge, and the engine's mask
-    /// test goes on for it. Every other event is refused, Slam's cast (1464) included: its cast end comes before its
-    /// dummy effect, which reads the buff to pick the hit, and a cast with no class options of its own would pass the
-    /// engine's mask test and spend the charge on the way.
+    /// 46916, the check-proc row: only Slam's own cast (1464) may spend the charge, and the engine's mask test goes on
+    /// for it. Every other event is refused: the hits Slam casts (50783 and the other three) change nothing the buff
+    /// holds, and a cast with no class options of its own would pass the engine's mask test and take the charge.
     SpellHandlerOutcome<bool> BloodsurgeCheckProc(CheckProcContext& ctx)
     {
         if (Warrior::BloodsurgeSpendsChargeFrom(ctx.procSpell ? ctx.procSpell->ID : 0))
@@ -50,5 +49,5 @@ uint32 Warrior::RegisterBloodsurge(SpellHandlerRegistry& registry)
 
 bool Warrior::BloodsurgeSpendsChargeFrom(uint32 spellId)
 {
-    return spellId == SLAM_HIT_BLOODSURGE;
+    return spellId == SLAM;
 }

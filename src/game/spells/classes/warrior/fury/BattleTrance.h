@@ -37,10 +37,10 @@
  * Rage". The buff (12964: one charge, 15000 ms) holds a -100 percent modifier on the cost of the abilities of its class
  * mask, which holds Slam's bit (0x200000), so the engine's cast-end rule spends the charge at the first cast end of
  * Slam that reaches it: Slam's own cast (1464), or, when that is refused, the cast of the hit it casts (50782, 50783,
- * 81101 or 97992, which cost nothing). BattleTrance.cpp registers one check-proc row on 12964 that refuses the hits:
- * a hit of Slam never spends the charge, and neither does Slam's cast while Bloodsurge's buff (46916) is on him,
- * since Bloodsurge made that Slam free and the charge was not needed for it. Every other event is left to the
- * engine, so a Slam that is paid for spends the charge at its own cast end, as it did.
+ * 81101 or 97992, which cost nothing). BattleTrance.cpp registers one check-proc row on 12964 that refuses the hits: a
+ * hit of Slam never spends the charge, and neither does Slam's cast while Bloodsurge's buff (46916) is on him, since
+ * Bloodsurge made that Slam free and the charge was not needed for it. Every other event is left to the engine, so a
+ * Slam that is paid for spends the charge at its own cast end, as it did.
  */
 
 namespace Warrior

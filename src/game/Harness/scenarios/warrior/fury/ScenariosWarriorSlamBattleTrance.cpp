@@ -53,16 +53,16 @@ namespace Harness
          *     talent): Slam is instant (the cast time 0), costs nothing, casts 50783, and the buff of Battle Trance is
          *     still on him with its one charge, Bloodsurge's gone;
          *  2. Heroic Strike with rage 60 (the buff still on him): it costs nothing, and the buff is gone;
-         *  3. Battle Trance's buff alone, rage 60 set, Slam: the cast costs nothing (the live cast's cost 0) and takes
-         *     its 1500 ms, and the buff is spent at its cast end (read a step later), as a Slam that is paid for spends
-         *     it;
+         *  3. Battle Trance's buff alone, his rage set full, Slam: the cast costs nothing (the live cast's cost 0) and
+         *     takes its 1500 ms, and the buff is spent at its cast end (read a step later), as a Slam that is paid for
+         *     spends it;
          *  4. a one-hander in each hand (the sword 70229 and the mace 63799), both buffs put on him: Slam casts 50783
          *     and the off hand's 97992, and the buff of Battle Trance is still on him.
          *
          * The client's text of Battle Trance reads "Your Bloodthirst, Mortal Strike and Shield Slam hits have a chance
          * to make your next special attack that costs more than 5 Rage consume no Rage"; the buff's class mask holds
-         * Slam's bit, so the engine's cast-end rule for a charged modifier spends the charge at the first cast end of
-         * a Slam that reaches it. On the master that is Slam's own cast, whether it was paid for or Bloodsurge made it
+         * Slam's bit, so the engine's cast-end rule for a charged modifier spends the charge at the first cast end of a
+         * Slam that reaches it. On the master that is Slam's own cast, whether it was paid for or Bloodsurge made it
          * free. On the head the cast end of a Slam that Bloodsurge made free, and the cast end of every hit of Slam,
          * are refused the charge (ruling 32: the live bug of February 2011, when a free Slam spent the Trance, is not
          * copied), and a Slam that is paid for spends it at its own cast end as before.
@@ -214,8 +214,7 @@ namespace Harness
             static constexpr uint32 kStrikeStartRage = 600;
 
             /// Battle Trance's buff put on him by call, fresh (one charge), he its caster, and Bloodsurge's too when
-            /// `withSurge` (the holder taken off first). Kept in `reads`: `putTrance` and `putSurge`
-            /// (held right after).
+            /// `withSurge` (the holder taken off first). Kept in `reads`: `putTrance` and `putSurge`, held right after.
             void PutBuffs(Player& p, bool withSurge, std::map<std::string, int64>& reads)
             {
                 p.RemoveAurasDueToSpell(kBattleTranceBuff);
@@ -243,8 +242,8 @@ namespace Harness
             }
 
             /// His Heroic Strike at the Camel with rage 60 and Battle Trance's buff as the last step left it. Kept in
-            /// `reads`: `before` and `after` (his rage in tenths around the call), `cast` and `trance` (the buff
-            /// held right after).
+            /// `reads`: `before` and `after` (his rage in tenths around the call), `cast` and `trance` (the buff held
+            /// right after).
             void CastStrike(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
                 DropForced();

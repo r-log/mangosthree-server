@@ -24,12 +24,13 @@
  */
 
 /// Tests of warrior/fury/Slam.cpp: the one row it registers at the dummy-effect hook of Slam (1464), in the game's
-/// table too; that it runs for the first effect alone, ends the effect with Return, with a target and without one,
-/// and, with none of the hits in the test's spell store, casts nothing (the unit's cast returns on the store miss
-/// before it touches a map), whether the caster holds Bloodsurge and Single-Minded Fury or not; the hits it picks
-/// (50782, or 50783 under Bloodsurge; 81101, or 97992) and the rule for the off hand's hit (the talent and a fitting
-/// weapon in each hand); and the spells it names. Scenario 1833 records the hit a cast Slam lands, and scenarios 1936
-/// to 1939 the hits under Bloodsurge and with the talent.
+/// table too; that it runs for the first effect alone, ends the effect with Return, with a target and without one, and,
+/// with none of the hits in the test's spell store, casts nothing (the unit's cast returns on the store miss before it
+/// touches a map), whether the caster holds Bloodsurge and Single-Minded Fury or not; the hits it picks (50782, or
+/// 50783 under Bloodsurge; 81101, or 97992), the rule that tells a Slam Bloodsurge made instant (the cast's own cast
+/// time of 0) and the rule for the off hand's hit (the talent and a fitting weapon in each hand); and the spells it
+/// names. Scenario 1833 records the hit a cast Slam lands, and scenarios 1936 to 1939 the hits under Bloodsurge and
+/// with the talent.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -172,9 +173,10 @@ TEST(WarriorSlam_TheRowEndsTheEffectForACasterWithBloodsurgeAndSingleMindedFury)
     int32 value = 250;
     int32 word = 3;
 
-    // Both held: the row reads them before it casts anything; the test store holds none of the four hits and the bare
-    // caster holds no weapon in either hand, so nothing lands, and the effect ends with its value and the word as they
-    // were, the two holders where they were.
+    // Both held: the row reads the talent and the hands, and Bloodsurge from the cast under way (the bare caster has
+    // none, and the row never spends the buff itself) before it casts anything; the test store holds none of the four
+    // hits and the bare caster holds no weapon in either hand, so nothing lands, and the effect ends with its value and
+    // the word as they were, the two holders where they were.
     DummyEffectContext first(caster, &target, NULL, NULL, SpellRow(row, Warrior::SLAM), EFFECT_INDEX_0, value,
                              ObjectGuid(), &target, word);
     CHECK(registry.Dispatch<DummyEffectHook>(Warrior::SLAM, first).IsReturn());
@@ -221,6 +223,25 @@ TEST(WarriorSlam_TheOffHandStrikesOnlyWithTheTalentAndAFittingWeaponInEachHand)
         {
             CHECK(!Warrior::SlamStrikesWithBothHands(false, main, off));
         }
+    }
+}
+
+TEST(WarriorSlam_OnlyASlamCastAtNoCastTimeUsedBloodsurge)
+{
+    // Slam at the cast time 0 that Bloodsurge's -100 percent leaves it
+    CHECK(Warrior::SlamUsedBloodsurge(1464, 0));
+    CHECK_EQ(Warrior::SLAM, uint32(1464));
+
+    // Slam at its own 1500 ms, and at the 1000 and 500 ms Improved Slam's two ranks leave it (never 0)
+    for (int32 castTimeMs : { 1500, 1000, 500 })
+    {
+        CHECK(!Warrior::SlamUsedBloodsurge(1464, castTimeMs));
+    }
+
+    // another spell at 0 (the hits Slam casts are instant), whatever it is
+    for (uint32 spellId : { 50782u, 50783u, 81101u, 97992u, 78u, 23881u, 0u })
+    {
+        CHECK(!Warrior::SlamUsedBloodsurge(spellId, 0));
     }
 }
 

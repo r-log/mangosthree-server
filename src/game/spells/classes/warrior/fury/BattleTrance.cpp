@@ -32,7 +32,8 @@ namespace
 {
     /// 12964, the check-proc row: Slam's four hits never spend the charge (they cost nothing; the cast that paid for
     /// Slam spent it at its own cast end), and Slam's cast does not while Bloodsurge's buff is on him (Bloodsurge made
-    /// that Slam free). Every other event goes on to the engine's own mask test, which this row only narrows.
+    /// that Slam free; the check pass of a cast end runs before any charge of it drops, so the buff is still on him).
+    /// Every other event goes on to the engine's own mask test, which this row only narrows.
     SpellHandlerOutcome<bool> BattleTranceCheckProc(CheckProcContext& ctx)
     {
         uint32 const spellId = ctx.procSpell ? ctx.procSpell->ID : 0;

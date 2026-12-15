@@ -210,12 +210,6 @@ namespace Harness
                 kSteps
             };
 
-            /// An armed outcome as a number the seam log kept it, as a line prints it; `none` for -1.
-            static std::string OutcomeOf(int64 outcome)
-            {
-                return outcome < 0 ? std::string("none") : std::string(ForcedName(Combat::ForcedOutcome(outcome)));
-            }
-
             bool m_weapons = false;             ///< the one-hander held in each hand
         };
     }

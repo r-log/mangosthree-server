@@ -40,13 +40,15 @@
  *
  * Two talents change the hits. Bloodsurge (46916, "Your next Slam is instant, free, and deals 20% more damage") makes
  * Slam cast 50783, the data's twin of 50782 whose weapon percent is 132 plus 1.168 a level (174 at level 85, 1.2 times
- * 50782's 145), in its place; the buff is read once, before the first hit, because the hit's own cast end spends it
- * (fury/Bloodsurge.cpp). Single-Minded Fury (81099, "When you dual-wield one-handed weapons, you deal 20% additional
- * damage and Slam hits with both weapons") adds a second hit with the off-hand weapon, Slam Off-Hand (81101: the data's
- * twin of 50782 for the off hand, which takes the off hand's damage share), and 97992 under Bloodsurge (the same twin
- * as 50783, 174 at level 85). It is cast when both hands hold a weapon that talent's own requirement takes (one-handed
- * axes, maces, swords, fist weapons and daggers): Titan's Grip's two-handers, a shield and an empty hand do not. Each
- * hit is its own cast, and rolls its own miss, dodge and parry.
+ * 50782's 145), in its place. The cast of Slam spends the buff at its own cast end, before the dummy effect runs
+ * (fury/Bloodsurge.cpp), so the dummy reads the cast under way instead: Bloodsurge's -100 percent is the only thing in
+ * the client's data that brings Slam's 1.5 second cast time to 0 (Improved Slam's cuts stop at 0.5 seconds, and haste
+ * does not touch an ability). Single-Minded Fury (81099, "When you dual-wield one-handed weapons, you deal 20%
+ * additional damage and Slam hits with both weapons") adds a second hit with the off-hand weapon, Slam Off-Hand (81101:
+ * the data's twin of 50782 for the off hand, which takes the off hand's damage share), and 97992 under Bloodsurge (the
+ * same twin as 50783, 174 at level 85). It is cast when both hands hold a weapon that talent's own requirement takes
+ * (one-handed axes, maces, swords, fist weapons and daggers): Titan's Grip's two-handers, a shield and an empty hand do
+ * not. Each hit is its own cast, and rolls its own miss, dodge and parry.
  */
 
 namespace Warrior
@@ -76,6 +78,10 @@ namespace Warrior
     /// Whether Slam strikes with the off hand too: the caster holds Single-Minded Fury (`singleMindedFury`) and the
     /// weapon in each hand fits its requirement (`mainHandFits`, `offHandFits`).
     bool SlamStrikesWithBothHands(bool singleMindedFury, bool mainHandFits, bool offHandFits);
+
+    /// Whether a cast of `castSpellId`, with the cast time `castTimeMs` its start fixed, was a Slam that Bloodsurge
+    /// made instant: only the buff's -100 percent takes Slam's 1.5 seconds to 0.
+    bool SlamUsedBloodsurge(uint32 castSpellId, int32 castTimeMs);
 }
 
 #endif

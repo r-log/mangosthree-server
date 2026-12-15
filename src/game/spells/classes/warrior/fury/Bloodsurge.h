@@ -34,12 +34,13 @@
  *
  * The 4.3.4 client's text of Bloodsurge (46913 to 46915, which trigger 46916) reads "Your Bloodthirst hits have a
  * chance of making your next Slam instant, free, and deal 20% more damage for 10 sec". The buff (46916: one charge,
- * 10000 ms) holds two modifiers of -100 percent on Slam's class mask, one on the cast time and one on the cost, and
- * has no proc row of its own, so the engine's cast-end rule for a charged modifier decides which cast spends the
- * charge. Bloodsurge.cpp registers one check-proc row on 46916 that lets only Slam's hit under the buff (50783)
- * spend it. The cast of Slam (1464) is refused because its cast end runs before its dummy effect, and the dummy reads
- * the buff to pick the hit (fury/Slam.cpp): a charge spent at the cast end would leave the dummy no buff to read. Slam
- * Off-Hand under the buff (97992) comes after the hit that spent it.
+ * 10000 ms) holds two modifiers of -100 percent on Slam's class mask, one on the cast time and one on the cost, and has
+ * no proc row of its own, so the engine's cast-end rule for a charged modifier decides which cast spends the charge:
+ * the cast of Slam (1464), whose cost and cast time the buff changed, hit or miss. Bloodsurge.cpp registers one
+ * check-proc row on 46916 that lets only that cast spend it and refuses every other event, the four hits Slam casts
+ * included, so that no hit takes a charge the cast has already taken and a cast with no class options of its own takes
+ * none. Slam's dummy effect runs after that cast end, so it does not read the buff: it reads the cast time the cast
+ * began with, which is 0 only when the buff made it instant (fury/Slam.cpp).
  */
 
 namespace Warrior
@@ -47,13 +48,12 @@ namespace Warrior
     /// Registers the buff's row on `registry`; answers 1, the rows registered.
     uint32 RegisterBloodsurge(SpellHandlerRegistry& registry);
 
-    /// Bloodsurge's buff: Slam instant and free, one charge, 10 seconds; the hit it makes Slam cast deals
-    /// 20 percent more.
+    /// Bloodsurge's buff: Slam instant and free, one charge, 10 seconds; the hit Slam then casts deals 20 percent more.
     uint32 const BLOODSURGE_BUFF = 46916;
 
-    /// Whether an event of `spellId` may spend the buff's charge: Slam's hit under the buff (50783), whose cast end
-    /// spends it. Slam's cast (1464), the hit without the buff (50782), the off-hand hits (81101 and 97992), a swing
-    /// with no spell and every other spell may not.
+    /// Whether an event of `spellId` may spend the buff's charge: Slam's cast (1464), at its cast end, whether the Slam
+    /// then hits or misses. The four hits Slam casts (50782, 50783, 81101 and 97992), a swing with no spell and every
+    /// other spell may not.
     bool BloodsurgeSpendsChargeFrom(uint32 spellId);
 }
 

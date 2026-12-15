@@ -1020,8 +1020,7 @@ namespace Harness
                 : WarriorFuryScenario(name, order, ownCategory) {}
 
         protected:
-            /// Slam, its main-hand hit and the same hit under Bloodsurge, its off-hand hit and the
-            /// same under Bloodsurge.
+            /// Slam, its main-hand hit and the same under Bloodsurge, its off-hand hit and the same under Bloodsurge.
             static constexpr uint32 kSlam = 1464;
             static constexpr uint32 kMainHit = 50782;
             static constexpr uint32 kMainHitSurge = 50783;
@@ -1140,13 +1139,15 @@ namespace Harness
                 }
             }
 
-            /// Armed for the next Slam, in the order the rolls ask: a plain hit for the dummy cast's own roll, `main`
-            /// for the main hand's hit and `off` for the off hand's, then no block and no crit for each hit's. What no
-            /// roll took stays armed until the next act drops it: a cast with a cast time rolls at its end.
-            static void ArmSlam(Player& p, Combat::ForcedOutcome main, Combat::ForcedOutcome off)
+            /// Armed for the next Slam, in the order the rolls ask: `dummy` (a plain hit unless a step names another)
+            /// for the dummy cast's own roll, `main` for the main hand's hit and `off` for the off hand's, then no
+            /// block and no crit for each hit's. What no roll took stays armed until the next act drops it: a cast with
+            /// a cast time rolls at its end, and a cast whose own roll is avoided never reaches its hits.
+            static void ArmSlam(Player& p, Combat::ForcedOutcome main, Combat::ForcedOutcome off,
+                                Combat::ForcedOutcome dummy = Combat::ForcedOutcome::Hit)
             {
                 DropForced();
-                Force(p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
+                Force(p, Combat::ForcedRoll::SpecialHit, dummy);
                 ForceHands(p, main, off);
                 for (uint32 hit = 0; hit < 2; ++hit)
                 {
@@ -1166,8 +1167,8 @@ namespace Harness
             }
 
             /// The Camel made ready for a hit of his: its armor taken to 0 (the hits' bands read none), its health
-            /// full, him and it held in combat (rage does not decay, a cast with a power cost regenerates first),
-            /// his rage set.
+            /// full, him and it held in combat (rage does not decay, a cast with a power cost regenerates first), and
+            /// his rage set to `rage`.
             static void ReadyFoe(Player& p, Creature& camel, uint32 rage)
             {
                 camel.SetArmor(0);
@@ -1176,16 +1177,17 @@ namespace Harness
                 SetRage(p, rage);
             }
 
-            /// His Slam at `camel` in the act of step k, `main` and `off` armed for the hits' rolls, every answer of
-            /// Bloodsurge's chance armed to fail (nothing here may start the buff). Kept in `reads`: the bands of the
-            /// hits (ReadHitBands), `askMark` (the size of the forced-outcome log, for SettleSlam), `rageBefore`,
-            /// `cast` (the spell the cast handler took), `cost` (the rage the live cast fixed at its start: -1 for a
-            /// cast that had already ended, an instant one), `rageAfter` (his rage right after the call: an instant
-            /// Slam has taken its cost, one with a cast time has not yet) and `bloodsurgeBefore` / `bloodsurgeAfter`
-            /// (the buff held at the call's start and end). A cast with a cast time ends 1.5 s later, so what it leaves
-            /// is read by the next act (SettleSlam), and what it armed is dropped there too.
+            /// His Slam at `camel` in the act of step k, `dummy` (a plain hit unless a step names another) armed for
+            /// the cast's own roll, `main` and `off` for the hits' rolls, every answer of Bloodsurge's chance armed to
+            /// fail (nothing here may start the buff). Kept in `reads`: the bands of the hits (ReadHitBands), `askMark`
+            /// (the size of the forced-outcome log, for SettleSlam), `rageBefore`, `cast` (the spell the cast handler
+            /// took), `cost` (the rage the live cast fixed at its start: -1 for a cast that had already ended, an
+            /// instant one), `rageAfter` (his rage right after the call: an instant Slam has taken its cost, one with a
+            /// cast time has not yet) and `bloodsurgeBefore` / `bloodsurgeAfter` (the buff held at the call's start and
+            /// end). A cast with a cast time ends 1.5 s later, so what it leaves is read by the next act (SettleSlam),
+            /// and what it armed is dropped there too.
             void CastSlam(Player& p, Creature& camel, uint32 k, Combat::ForcedOutcome main, Combat::ForcedOutcome off,
-                          std::map<std::string, int64>& reads)
+                          std::map<std::string, int64>& reads, Combat::ForcedOutcome dummy = Combat::ForcedOutcome::Hit)
             {
                 DropForced();
                 DropForcedProcs();
@@ -1200,7 +1202,7 @@ namespace Harness
                              std::to_string(reads["low" + name]) + " to " + std::to_string(reads["high" + name]);
                 }
                 m_rec.Note("the bands a hit's amount lies in: " + bands);
-                ArmSlam(p, main, off);
+                ArmSlam(p, main, off, dummy);
                 ArmBloodsurge(p, false);
                 reads["askMark"] = int64(ForcedOutcomes::LogSize());
                 reads["rageBefore"] = int64(p.GetPower(POWER_RAGE));
@@ -1254,14 +1256,19 @@ namespace Harness
                 before["pending"] = int64(ForcedOutcomes::Pending());
             }
 
+            /// The outcome the seam log kept as armed (SettleSlam's `lastOutcome`), as a line prints it; `none` for -1.
+            static std::string OutcomeOf(int64 outcome)
+            {
+                return outcome < 0 ? std::string("none") : std::string(ForcedName(Combat::ForcedOutcome(outcome)));
+            }
+
             /// What step k's Slam logged: the spells of the hits whose damage logs came in the step's windows, in
-            /// SlamHits() order and joined by `+` (`none` for no log), whether each amount lies in its band (the band
-            /// read at the act), and how many logs came.
+            /// SlamHits() order and joined by `+` (`none` for no log), and whether each amount lies in its band (the
+            /// band read at the act).
             struct SlamLogs
             {
                 std::string spells = "none";
                 bool inBand = true;
-                uint32 count = 0;
                 std::vector<uint32> hits;
             };
 
@@ -1277,7 +1284,6 @@ namespace Harness
                     int64 const high = Kept(st, k, ("high" + name).c_str());
                     for (int64 amount : amounts)
                     {
-                        ++logs.count;
                         logs.inBand = logs.inBand && low >= 0 && amount >= low && amount <= high;
                     }
                     if (!amounts.empty())
@@ -1302,8 +1308,7 @@ namespace Harness
                 return top > 0 && bottom > 0 ? int64(std::lround(double(top) / double(bottom) * 1000.0)) : -1;
             }
 
-            /// The cast time, in ms, that step k's SMSG_SPELL_START told for Slam (cast count k + 1); -1
-            /// when none came.
+            /// The cast time, in ms, that step k's SMSG_SPELL_START told for Slam (cast count k + 1); -1 for none.
             int64 CastMsOf(uint32 k) const
             {
                 CastPath const path = CastPathOf(k);

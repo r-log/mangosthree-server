@@ -24,9 +24,9 @@
  */
 
 /// Tests of warrior/fury/Bloodsurge.cpp: the one check-proc row on the buff 46916 (in the game's table and the golden
-/// too); that it leaves Slam's hit under the buff (50783) to the engine and refuses every other event (Slam's cast
-/// 1464, the hit without the buff, both off-hand hits, a swing with no spell, Bloodthirst, Heroic Strike, Whirlwind);
-/// and the buff's id. Scenario 1936 records the buff spent by the hit of Slam and kept through its cast end.
+/// too); that it leaves Slam's cast (1464) to the engine and refuses every other event (the four hits Slam casts, a
+/// swing with no spell, Bloodthirst, Heroic Strike, Whirlwind); and the buff's id. Scenario 1936 records the buff spent
+/// at the cast end of a Slam, one that hits and one whose own roll is dodged.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -112,20 +112,20 @@ TEST(WarriorBloodsurge_TheFileHoldsOneCheckProcRowForTheBuffInTheGame)
     }
 }
 
-TEST(WarriorBloodsurge_OnlySlamsHitUnderTheBuffMaySpendTheCharge)
+TEST(WarriorBloodsurge_OnlySlamsCastMaySpendTheCharge)
 {
-    CHECK(Warrior::BloodsurgeSpendsChargeFrom(50783));
-    CHECK_EQ(Warrior::SLAM_HIT_BLOODSURGE, uint32(50783));
+    CHECK(Warrior::BloodsurgeSpendsChargeFrom(1464));
+    CHECK_EQ(Warrior::SLAM, uint32(1464));
 
-    // Slam's cast, its hit without the buff, both off-hand hits, no spell, Bloodthirst, Heroic Strike, Whirlwind, a
-    // potion's spell, Battle Trance's buff
-    for (uint32 spellId : { 1464u, 50782u, 81101u, 97992u, 0u, 23881u, 78u, 1680u, 2457u, 12964u })
+    // the four hits Slam casts, no spell, Bloodthirst, Heroic Strike, Whirlwind, Battle Stance (2457), Battle Trance's
+    // buff
+    for (uint32 spellId : { 50782u, 50783u, 81101u, 97992u, 0u, 23881u, 78u, 1680u, 2457u, 12964u })
     {
         CHECK(!Warrior::BloodsurgeSpendsChargeFrom(spellId));
     }
 }
 
-TEST(WarriorBloodsurge_TheCheckProcRowLeavesSlamsHitToTheEngineAndRefusesTheRest)
+TEST(WarriorBloodsurge_TheCheckProcRowLeavesSlamsCastToTheEngineAndRefusesTheRest)
 {
     SpellHandlerRegistry registry;
     Warrior::RegisterBloodsurge(registry);
@@ -135,9 +135,9 @@ TEST(WarriorBloodsurge_TheCheckProcRowLeavesSlamsHitToTheEngineAndRefusesTheRest
     SpellRowStorage auraRow;
     SpellRowStorage eventRow;
 
-    // Slam's hit under the buff: Continue, the engine's own mask test decides
+    // Slam's cast, whose cast end spends the charge: Continue, the engine's own mask test decides
     {
-        SpellEntry const& event = SpellRow(eventRow, 50783);
+        SpellEntry const& event = SpellRow(eventRow, 1464);
         CheckProcContext ctx(owner, NULL, SpellRow(auraRow, 46916), AuraHandle(holder), &event,
                              PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT, PROC_EX_CAST_END, 0);
         SpellHandlerOutcome<bool> const outcome = registry.Dispatch<CheckProcHook>(46916, ctx);
@@ -145,9 +145,9 @@ TEST(WarriorBloodsurge_TheCheckProcRowLeavesSlamsHitToTheEngineAndRefusesTheRest
         CHECK(!outcome.IsReturn());
     }
 
-    // Slam's cast (its cast end comes before the dummy that reads the buff), the hit without the buff, the off-hand
-    // hits, another spell and a swing with no spell: Return(false), the charge is not spent
-    for (uint32 spellId : { 1464u, 50782u, 81101u, 97992u, 23881u, 78u, 1680u, 0u })
+    // the four hits Slam casts (the one under the buff, 50783, included), another spell and a swing with no spell:
+    // Return(false), the charge is not spent
+    for (uint32 spellId : { 50783u, 50782u, 81101u, 97992u, 23881u, 78u, 1680u, 0u })
     {
         SpellEntry const& event = SpellRow(eventRow, spellId);
         CheckProcContext ctx(owner, NULL, SpellRow(auraRow, 46916), AuraHandle(holder), spellId ? &event : NULL,

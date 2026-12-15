@@ -55,25 +55,32 @@ namespace Harness
          *  3. Slam with the buff: a cast time of 0, no rage taken, and the hit 50783 (the data's twin of 50782 whose
          *     weapon percent is 174 against 145 at level 85) logged with its amount inside its own band; the buff gone
          *     at the call's end;
-         *  4. Heroic Strike (78), every answer armed to land: no buff on him (the proc row names Bloodthirst alone);
-         *  5. Whirlwind (1680, Berserker Stance), every answer armed to land: no buff on him.
+         *  4. Slam with the buff put on him by call and its own roll armed to miss (Slam's attributes make it
+         *     impossible to dodge or parry, so a forced dodge would let it through): a cast time of 0, the roll asked
+         *     once and answered with the miss, none of the four hits logged, and the buff gone at the call's end: the
+         *     cast spends the buff, hit or miss;
+         *  5. Heroic Strike (78), every answer armed to land: its hit logged, and no buff on him (the proc row names
+         *     Bloodthirst alone);
+         *  6. Whirlwind (1680, Berserker Stance), every answer armed to land: its hit logged, and no buff on him.
          *
          * The client's text of Bloodsurge reads "Your Bloodthirst hits have a chance of making your next Slam instant,
          * free, and deal 20% more damage for 10 sec": the buff 46916 holds -100 percent on the cast time and the cost
          * of Slam's class mask, one charge, 10000 ms. With the database rows of Rel22_16_042 (world 22.16.042, which
          * gives Bloodsurge's proc to Bloodthirst alone and its buff no row of its own) the buff is spent by Slam's cast
          * end on the master, before the dummy effect that casts the hit looks for it, and the hit is 50782: the Slam is
-         * instant and free but deals the plain amount. On the head the cast end of Slam is refused the buff and the
-         * dummy casts 50783, whose cast end spends it.
+         * instant and free but deals the plain amount. On the head Slam's cast end spends the buff too (the row lets
+         * the cast through and refuses the hits), and the dummy, which reads the cast's own cast time (0 when the buff
+         * made it instant), casts 50783 in place of 50782.
          *
          * `bloodsurge`: `land=<buff's length ms>/<its charges>,plain=<cast time ms>/<rage cost in tenths>/<the hit
          * logged>/<its amount in band>,surge=<cast time ms>/<rage taken in tenths>/<the hit logged>/<its amount in
-         * band>,percent=<the surge hit's weapon percent over the plain hit's in thousandths>,gone=<buff held after
-         * the Slam>,strike=<held after Heroic Strike>,whirl=<held after Whirlwind>`. Master (world 22.16.042):
-         * `land=10000/1,plain=1500/150/50782/yes,surge=0/0/50782/yes,percent=1000,gone=0,strike=0,whirl=0` (BUG: the
-         * hit is 50782 at 1.000). Head:
-         * `land=10000/1,plain=1500/150/50782/yes,surge=0/0/50783/yes,percent=1200,gone=0,strike=0,whirl=0` (OK: 174
-         * over 145, 1.200).
+         * band>,percent=<the surge hit's weapon percent over the plain hit's in thousandths>,gone=<buff held after the
+         * Slam>,avoid=<cast time ms>/<hits logged>/<seam asks>/<last outcome armed>/<buff held after>, strike=<held
+         * after Heroic Strike>,whirl=<held after Whirlwind>`. Master (world 22.16.042):
+         * `land=10000/1,plain=1500/150/50782/yes,surge=0/0/50782/yes,percent=1000,gone=0,avoid=0/none/1/miss/0,
+         * strike=0,whirl=0` (BUG: the hit is 50782 at 1.000). Head:
+         * `land=10000/1,plain=1500/150/50782/yes,surge=0/0/50783/yes,percent=1200,gone=0,avoid=0/none/1/miss/0,
+         * strike=0,whirl=0` (OK: 174 over 145, 1.200; the avoided Slam reads the same on both trees).
          */
         class WarriorBloodsurge : public WarriorSlamScenario
         {
@@ -124,6 +131,7 @@ namespace Harness
                 {
                     return;
                 }
+                SettleSlam(st, k, *p);
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 switch (k)
                 {
@@ -142,6 +150,13 @@ namespace Harness
                         break;
                     case kBloodthirst:
                         CastBloodthirst(*p, *camel, k, reads);
+                        break;
+                    case kAvoided:
+                        // the buff by call: this step judges the Slam's cast end, not the proc that gave it
+                        PutAura(p, kBloodsurgeBuff, p);
+                        reads["put"] = Holds(p, kBloodsurgeBuff);
+                        CastSlam(*p, *camel, k, Combat::ForcedOutcome::Hit, Combat::ForcedOutcome::Hit, reads,
+                                 Combat::ForcedOutcome::Miss);
                         break;
                     case kStrike:
                         CastSpecial(*p, *camel, k, kHeroicStrike, reads);
@@ -164,8 +179,10 @@ namespace Harness
                 auto read = [&st](uint32 k, char const* name) { return Kept(st, k, name); };
                 SlamLogs const plain = LogsOf(st, kPlain);
                 SlamLogs const surge = LogsOf(st, kSurge);
+                SlamLogs const avoided = LogsOf(st, kAvoided);
                 int64 const plainMs = CastMsOf(kPlain);
                 int64 const surgeMs = CastMsOf(kSurge);
+                int64 const avoidedMs = CastMsOf(kAvoided);
                 int64 const taken = read(kSurge, "rageBefore") - read(kSurge, "rageAfter");
                 int64 const percent = plain.hits.size() == 1 && surge.hits.size() == 1
                                           ? PercentRatio(st, kSurge, surge.hits[0], kPlain, plain.hits[0])
@@ -175,23 +192,31 @@ namespace Harness
                     "land=" + land + ",plain=" + std::to_string(plainMs) + "/" + std::to_string(read(kPlain, "cost")) + "/" + plain.spells +
                     "/" + Word(plain.inBand) + ",surge=" + std::to_string(surgeMs) + "/" + std::to_string(taken) + "/" + surge.spells + "/" +
                     Word(surge.inBand) + ",percent=" + std::to_string(percent) + ",gone=" + std::to_string(read(kSurge, "bloodsurgeAfter")) +
+                    ",avoid=" + std::to_string(avoidedMs) + "/" + avoided.spells + "/" + std::to_string(read(kAvoided, "asked")) + "/" +
+                    OutcomeOf(read(kAvoided, "lastOutcome")) + "/" + std::to_string(read(kAvoided, "bloodsurgeAfter")) +
                     ",strike=" + std::to_string(read(kStrike, "buff")) + ",whirl=" + std::to_string(read(kWhirl, "buff"));
                 bool const staged = m_weapon && read(kStage, "talent") == 1 && read(kStage, "known") == 1 &&
                                     read(kPlain, "cast") == int64(kSlam) && read(kBloodthirst, "cast") == int64(kBloodthirst) &&
-                                    read(kSurge, "cast") == int64(kSlam) && read(kStrike, "cast") == int64(kHeroicStrike) &&
-                                    read(kWhirl, "cast") == int64(kWhirlwind) && read(kWhirl, "stance") == 1;
+                                    read(kSurge, "cast") == int64(kSlam) && read(kAvoided, "cast") == int64(kSlam) &&
+                                    read(kAvoided, "put") == 1 && read(kAvoided, "bloodsurgeBefore") == 1 && avoidedMs == 0 &&
+                                    read(kAvoided, "asked") == 1 && read(kAvoided, "lastOutcome") == int64(Combat::ForcedOutcome::Miss) &&
+                                    read(kStrike, "cast") == int64(kHeroicStrike) && !AmountsIn(kStrike, kHeroicStrike).empty() &&
+                                    read(kWhirl, "cast") == int64(kWhirlwind) && !AmountsIn(kWhirl, kWhirlwind).empty() &&
+                                    read(kWhirl, "stance") == 1;
                 if (!staged)
                 {
-                    return "INVALID(his two-hander did not hold, Bloodsurge or Slam was not his, a cast was not taken by the spellbook, or "
-                           "Berserker Stance was not entered; the notes name which: " + value + ")";
+                    return "INVALID(his two-hander did not hold, Bloodsurge or Slam was not his, a cast was not taken by the spellbook, the "
+                           "avoided Slam was not instant, did not roll its miss once or had no buff to spend, a Heroic Strike or Whirlwind "
+                           "hit did not land, or Berserker Stance was not entered; the notes name which: " + value + ")";
                 }
                 bool const ok = land == "10000/1" && plainMs == 1500 && read(kPlain, "cost") == 150 && plain.spells == "50782" &&
                                 plain.inBand && surgeMs == 0 && taken == 0 && surge.spells == "50783" && surge.inBand && percent == 1200 &&
-                                read(kSurge, "bloodsurgeAfter") == 0 && read(kStrike, "buff") == 0 && read(kWhirl, "buff") == 0;
+                                read(kSurge, "bloodsurgeAfter") == 0 && avoided.spells == "none" && read(kAvoided, "bloodsurgeAfter") == 0 &&
+                                read(kStrike, "buff") == 0 && read(kWhirl, "buff") == 0;
                 std::string const detail =
                     "a Bloodthirst hit that the proc lands on gives Bloodsurge's buff (10 s, one charge); the next Slam is instant and free, "
-                    "casts 50783 (a weapon percent of 174 against 50782's 145, 1.200) and spends the buff; Heroic Strike and Whirlwind hits "
-                    "give none";
+                    "casts 50783 (a weapon percent of 174 against 50782's 145, 1.200) and spends the buff, and so does a Slam whose own roll "
+                    "misses (no hit follows); Heroic Strike and Whirlwind hits give none";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -199,7 +224,7 @@ namespace Harness
             /// The steps, in order.
             enum : uint32
             {
-                kStage, kPlain, kBloodthirst, kSurge, kStrike, kWhirl,
+                kStage, kPlain, kBloodthirst, kSurge, kAvoided, kStrike, kWhirl,
                 kSteps
             };
 
