@@ -46,8 +46,9 @@ namespace Shared
     /// Whether `unit` holds the lockout of any haste spell of LustLockoutOf's table.
     bool HoldsLustLockout(Unit const& unit);
 
-    /// Registers the target and aura-apply scripts of every haste spell LustSpellAt names. Returns the rows registered; a
-    /// row whose key was taken does not change the table, so a caller that finds fewer keys than rows has a duplicate.
+    /// Registers the target and aura-apply scripts of every haste spell LustSpellAt names. Returns the rows
+    /// registered; a row whose key was taken does not change the table, so a caller that finds fewer keys than rows
+    /// has a duplicate.
     uint32 RegisterLustLockout(SpellHandlerRegistry& registry);
 }
 

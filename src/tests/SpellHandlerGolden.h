@@ -89,7 +89,7 @@ namespace SpellHandlerGolden
         return std::binary_search(Keys().begin(), Keys().end(), key);
     }
 
-    /// The class scripts' rows (RegisterClassScripts: the mage's, the haste spells' and the priest's) on a table of
+    /// The class scripts' rows (RegisterClassScripts: every class folder's and the shared folder's) on a table of
     /// their own, built once.
     inline SpellHandlerRegistry const& ClassScripts()
     {

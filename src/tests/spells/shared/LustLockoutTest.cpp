@@ -24,10 +24,10 @@
  */
 
 /// Tests of the lockout the four haste spells share: the rows Shared::RegisterLustLockout registers, in the game's
-/// table too; Shared::HoldsLustLockout on a unit that holds each lockout, a haste or nothing; the target script, which drops the
-/// units that hold a lockout and keeps the others in their order; the aura-apply script, which casts nothing at the
-/// call before the holder is added and leaves a unit that holds a lockout as it is, whose calls each continue so the
-/// holder's boosts run; and the no-stack check, which lets each lockout stand with its haste spell and with another
+/// table too; Shared::HoldsLustLockout on a unit that holds each lockout, a haste or nothing; the target script, which
+/// drops the units that hold a lockout and keeps the others in their order; the aura-apply script, which casts nothing
+/// at the call before the holder is added and leaves a unit that holds a lockout as it is, whose calls each continue so
+/// the holder's boosts run; and the no-stack check, which lets each lockout stand with its haste spell and with another
 /// aura of its icon. The cast the apply makes needs a live unit and the lockout in the spell store, so the test's
 /// unit, a bare Creature (update fields allocated; no map, template or AI), sees the store refuse it; scenario 1123
 /// records the cast. A holder put in the creature's holder map stands for an aura it holds.
