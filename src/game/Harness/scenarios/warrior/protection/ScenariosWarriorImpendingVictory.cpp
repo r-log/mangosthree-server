@@ -139,7 +139,7 @@ namespace Harness
          * call) and a second Camel a yard and a half to its side, which he kills. Each cast is made by call in the act
          * of a wait: him and the Camel held in combat, the cooldown and the global cooldown off (ReadyAgain), 100 rage,
          * plain hits forced, Sword and Board's roll (46953) forced to fail and the roll of Impending Victory (80129)
-         * forced to land (two answers armed: the cast end asks too), the Camel's health set first:
+         * forced to land (six answers armed: the cast end, each Sunder Armor it applies and its hit each draw), the Camel's health set first:
          *  1. the Camel at 19%: Devastate. Victorious (82368) comes on him with the state Victory Rush needs, which
          *     is read a step later;
          *  2. his health set to 50%: Victory Rush at the Camel, healing him by 5% of his maximum, 7500 (the heal
@@ -320,10 +320,23 @@ namespace Harness
                 reads["state"] = p.HasAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH) ? 1 : 0;
             }
 
+            /// The armor of `unit` taken to 0 so that any rebuild of it yields 0 (SetArmor alone is rebuilt from the base
+            /// and total of UNIT_MOD_ARMOR by every armor aura that applies, Sunder Armor's debuff 58567 among them).
+            static bool NoArmor(Unit& unit)
+            {
+                unit.SetModifierValue(UNIT_MOD_ARMOR, BASE_VALUE, 0.0f);
+                unit.SetModifierValue(UNIT_MOD_ARMOR, TOTAL_VALUE, 0.0f);
+                unit.UpdateArmor();
+                unit.SetArmor(0);
+                return unit.GetArmor() == 0;
+            }
+
             /// A cast of `spell` (Devastate or Heroic Strike) at `camel` with its health at `percent` of its maximum,
             /// by call in this act: the cooldown off, 100 rage, plain hits forced and Impending Victory's roll forced
-            /// to land twice (the cast end asks too) with Sword and Board's forced to fail; what the cast and the
-            /// Camel's health were are kept in `reads`.
+            /// to land for every draw the cast makes (the cast end, each Sunder Armor 58567 it applies, its hit: the
+            /// holder has no class mask, so each melee-spell hit draws), with Sword and Board's forced to fail; the
+            /// answers no draw took are dropped after the cast, so that only the 20% check can refuse. What the cast
+            /// and the Camel's health were are kept in `reads`.
             void Strike(Player& p, Creature& camel, uint32 spell, uint32 percent, uint32 k, std::map<std::string, int64>& reads)
             {
                 HoldInCombat(p, camel);
@@ -342,6 +355,7 @@ namespace Harness
                 reads["percent"] = int64(uint64(camel.GetHealth()) * 100 / camel.GetMaxHealth());
                 reads["cast"] = int64(CastAsHandler(&p, spell, &camel, uint8(k + 1)));
                 p.AttackStop();
+                DropForcedProcs();
                 m_rec.Note("his " + U(spell) + " at the Camel at " + std::to_string(reads["percent"]) + "% health: cast " +
                            std::to_string(reads["cast"]) + ", Impending Victory's Victorious held " + U(uint32(Holds(&p, kImpendingVictorious))));
             }
@@ -407,7 +421,7 @@ namespace Harness
             static constexpr uint32 kCamelHealth = 3000000;
             static constexpr uint32 kRage = 1000;
             static constexpr uint32 kHitSets = 6;
-            static constexpr uint32 kProcAnswers = 2;
+            static constexpr uint32 kProcAnswers = 6;                   ///< a margin over every draw a cast makes
             static constexpr uint32 kPrepMs = 500;
             static constexpr uint32 kGapMs = 2500;
             static constexpr uint32 kKillMs = 1500;

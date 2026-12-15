@@ -176,6 +176,18 @@ namespace Harness
                 return holder ? int64(holder->GetStackAmount()) : 0;
             }
 
+            /// The armor of `unit` taken to 0 so that any rebuild of it yields 0: SetArmor alone is rebuilt from the base
+            /// and total of UNIT_MOD_ARMOR by every armor aura that applies (Creature::UpdateArmor; Sunder Armor's
+            /// debuff 58567 is one), so the base and the total are zeroed and the armor rebuilt. True when it reads 0.
+            static bool NoArmor(Unit& unit)
+            {
+                unit.SetModifierValue(UNIT_MOD_ARMOR, BASE_VALUE, 0.0f);
+                unit.SetModifierValue(UNIT_MOD_ARMOR, TOTAL_VALUE, 0.0f);
+                unit.UpdateArmor();
+                unit.SetArmor(0);
+                return unit.GetArmor() == 0;
+            }
+
             /// He and `camel` held in combat, its armor taken to 0 and its health made large and full, so that no hit
             /// of the act kills it and none is reduced by its armor.
             static bool Ready(Player& p, Creature& camel)
@@ -223,7 +235,7 @@ namespace Harness
             static constexpr uint32 kCamelHealth = 3000000;
             static constexpr uint32 kRage = 1000;
             static constexpr uint32 kHitSets = 6;
-            static constexpr uint32 kProcAnswers = 3;
+            static constexpr uint32 kProcAnswers = 6;            ///< a margin over every draw a cast makes (its end, each Sunder Armor it applies, its hit)
             static constexpr uint32 kPrepMs = 500;
             static constexpr uint32 kGapMs = 2500;
             static constexpr uint32 kPrepStep = 0;
@@ -247,7 +259,8 @@ namespace Harness
          * to its high end (as S1430 pins its Felguard's), so the range is one number and the bands sit 854 x his total
          * percent x the done step apart, against a slack of a few points (the staged one-hander's own range, 1.5 times
          * it, is wider than 854). The stacks it leaves on the Camel are
-         * read after the cast. The Camel's armor is taken to 0 after the Sunder Armor casts (the debuff changes it), no
+         * read after the cast. The Camel's armor base and total are taken to 0 after the Sunder Armor casts (the debuff rebuilds the armor
+         * from them, so it stays 0 and is read again after the cast), no
          * mastery is taught, no hit is made on him (no Vengeance and no rage from damage taken) and Sword and Board's
          * and Impending Victory's rolls are forced to fail.
          *
@@ -302,7 +315,8 @@ namespace Harness
                 reads["done"] = DoneStepOf(*p, camel);
                 reads["cast"] = int64(CastReady(*p, kDevastate, *camel, uint8(k + 1)));
                 reads["after"] = StacksOf(camel, *p);
-                m_rec.Note("his Devastate at the Camel (armor " + U(camel->GetArmor()) + ", " + (noArmor ? "set to 0" : "not 0") +
+                reads["armorAfter"] = int64(camel->GetArmor());
+                m_rec.Note("his Devastate at the Camel (armor " + U(camel->GetArmor()) + " after the cast, " + (noArmor ? "set to 0" : "not 0") +
                            ") with " + std::to_string(reads["before"]) + " of his Sunder Armor staged by " + U(staged) +
                            " casts: cast " + std::to_string(reads["cast"]) + ", main-hand roll pinned, normalized weapon damage " +
                            std::to_string(reads["low"]) + " to " + std::to_string(reads["high"]) + ", his weapon total percent " +
@@ -334,7 +348,7 @@ namespace Harness
                     amounts += (before ? "/" : "") + std::to_string(amount);
                     staged = staged && Kept(st, step, "before") == int64(before) && amount > 0 &&
                              Kept(st, step, "cast") == int64(kDevastate) && Kept(st, step, "done") > 0 &&
-                             CastFailedResult(step, kDevastate) < 0;
+                             Kept(st, step, "armorAfter") == 0 && CastFailedResult(step, kDevastate) < 0;
                     wanted = wanted && count == int64(std::min<uint32>(before + 1, kStackLimit)) &&
                              after == int64(std::min<uint32>(before + 1, kStackLimit));
                 }
