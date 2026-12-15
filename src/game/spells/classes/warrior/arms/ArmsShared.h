@@ -31,16 +31,17 @@
 
 /**
  * @file ArmsShared.h
- * @brief What the Arms folder's mechanic files share, header only: FirstProcOfCast (SweepingStrikes.cpp; Bladestorm's
- * tick copy uses it too).
+ * @brief What the warrior's mechanic files share, header only: FirstProcOfCast (SweepingStrikes.cpp; Bladestorm's
+ * tick copy uses it too) and its rule FirstOfCast.
  *
  * A cast that hits several targets procs a holder once for each target it hits, all in one server update. A row that
  * must act once for the cast (Sweeping Strikes copies the first target's hit, once) asks FirstProcOfCast, which keeps
  * the last spell and the server update that proc came in, in two script words of the holder. A cast is keyed by its
  * spell (CastKeyOf: Whirlwind's off-hand hit 44949, which 1680's effect 2 triggers in the same cast, is keyed as 1680, so
  * a dual-wield Whirlwind copies once). Two casts of one spell in one server update share a key and copy once: the
- * Retaliation case, where two attackers' 20240 hits land in one update. Only this folder's files and tests include this
- * header.
+ * Retaliation case, where two attackers' 20240 hits land in one update. Meat Cleaver counts each hand's pass of
+ * Whirlwind and keeps its own rule (fury/MeatCleaver.cpp, MeatCleaverFirstOfPass). Only the warrior's files and tests
+ * include this header.
  */
 
 namespace Warrior

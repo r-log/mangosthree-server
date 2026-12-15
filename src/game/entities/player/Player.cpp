@@ -37,6 +37,7 @@
 #include "Database/SqlOperations.h"
 #include "Log.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/data/SpellTables.h"
 #include "data/ResetSchedule.h"
 #include "data/GameConfig.h"
 #include "GameTime.h"
@@ -4654,9 +4655,18 @@ void Player::AutoUnequipOffhandIfNeed()
         return;
     }
 
-    // need unequip offhand for 2h-weapon without TitanGrip (in any from hands)
+    // The main hand takes both hands: any two-hander without Titan's Grip, and with it a two-hander its weapon mask
+    // does not hold (a polearm, a staff). IsTwoHandUsed answers false whenever Titan's Grip is on, so it cannot tell
+    // the second case.
+    Item const* mainItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+    bool const mainTakesBothHands =
+        IsTwoHandUsed() || (CanTitanGrip() && mainItem && mainItem->GetProto()->InventoryType == INVTYPE_2HWEAPON &&
+                            !Spells::TitanGripHolds(mainItem->GetProto()->SubClass));
+
+    // need unequip offhand for 2h-weapon without TitanGrip (in any from hands); the off hand goes to the bags whatever
+    // it holds when the main hand takes both hands
     if ((CanDualWield() || offItem->GetProto()->InventoryType == INVTYPE_SHIELD || offItem->GetProto()->InventoryType == INVTYPE_HOLDABLE) &&
-            (CanTitanGrip() || (offItem->GetProto()->InventoryType != INVTYPE_2HWEAPON && !IsTwoHandUsed())))
+            !mainTakesBothHands && (CanTitanGrip() || offItem->GetProto()->InventoryType != INVTYPE_2HWEAPON))
     {
         return;
     }

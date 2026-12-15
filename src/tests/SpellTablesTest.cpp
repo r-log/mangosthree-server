@@ -2114,6 +2114,48 @@ TEST(SpellTables_RagingBlowsTwoHitsRollNoAvoidanceOfTheirOwn)
     CHECK_EQ(rows, uint32(2));
 }
 
+TEST(SpellTables_TitanGripHoldsTheAxesMacesSwordsFistsAndDaggersAndNotThePolearmsNorTheStaves)
+{
+    // Titan's Grip's weapon mask in the client data (46917: 41395) names the item subclasses 0 and 1 (axes), 4 and 5
+    // (maces), 7 and 8 (swords), 13 (fist weapons) and 15 (daggers).
+    for (uint32 subclass : { 0u, 1u, 4u, 5u, 7u, 8u, 13u, 15u })
+    {
+        CHECK(Spells::TitanGripHolds(subclass));
+    }
+
+    // The two-handed weapons it does not hold: the polearm (6) and the staff (10), and every other subclass, the
+    // bows (2), guns (3), the exotics (11, 12), the miscellaneous (14), thrown (16), spears (17), crossbows (18),
+    // wands (19), fishing poles (20) and a subclass past the mask's width.
+    for (uint32 subclass : { 2u, 3u, 6u, 9u, 10u, 11u, 12u, 14u, 16u, 17u, 18u, 19u, 20u, 31u, 32u, 200u })
+    {
+        CHECK(!Spells::TitanGripHolds(subclass));
+    }
+
+    uint32 held = 0;
+    for (uint32 subclass = 0; subclass < 64; ++subclass)
+    {
+        if (Spells::TitanGripHolds(subclass))
+        {
+            ++held;
+        }
+    }
+    CHECK_EQ(held, uint32(8));
+}
+
+TEST(SpellTables_AnItemSubclassMaskHoldsItsBitsAndNoSubclassPastTheWord)
+{
+    CHECK(Spells::ItemSubclassInMask(41395, 1));
+    CHECK(!Spells::ItemSubclassInMask(41395, 6));
+    CHECK(Spells::ItemSubclassInMask(1 << 10, 10));
+    CHECK(!Spells::ItemSubclassInMask(1 << 10, 9));
+    CHECK(!Spells::ItemSubclassInMask(0, 0));
+
+    // The all-bits mask a spell with no equipped item restriction could hold: every subclass of the word, none past it.
+    CHECK(Spells::ItemSubclassInMask(-1, 0));
+    CHECK(Spells::ItemSubclassInMask(-1, 31));
+    CHECK(!Spells::ItemSubclassInMask(-1, 32));
+}
+
 TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
 {
     CHECK_EQ(int(Spells::HolderAuraState(348)), int(AURA_STATE_CONFLAGRATE));
