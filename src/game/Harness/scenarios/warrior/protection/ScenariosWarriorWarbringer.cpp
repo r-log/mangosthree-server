@@ -148,9 +148,11 @@ namespace Harness
          *     cooldown off; his Charge at the second Camel, in combat and in Battle Stance (the talent's other two
          *     effects);
          *  4. (c) in Defensive Stance with Warbringer taken off by call and the friend's buff off, Intervene's
-         *     cooldown off, rooted by the Camel again: his Intervene at the friend. After (b)'s Charge he stands about
-         *     ten yards from the first Camel, inside the twelve of its Frost Nova (122's radius): the act measures it,
-         *     and the line is INVALID, naming the distance, when he is outside them;
+         *     cooldown off, rooted by the Camel again: his Intervene at the friend, his rage set to the most after the
+         *     stance entry (a stance switch empties it, and a cast refused for power, 87, would come before the rooted
+         *     refusal), in combat, just before the cast. After (b)'s Charge he stands about ten yards from the first
+         *     Camel, inside the twelve of its Frost Nova (122's radius): the act measures it, and the line is INVALID,
+         *     naming the distance, when he is outside them;
          *  5. the group broken.
          *
          * `warbringer`: `intervene=<landed, rooted or refused:<name>>/<freed or kept>,charge=<freed or kept>,
@@ -300,9 +302,13 @@ namespace Harness
                     reads["novaYards"] = int64(novaYards);
                     reads["inNova"] = novaYards <= kFrostNovaYards ? 1 : 0;
                     EnemyCastsAt(*camel, *p, kFrostNova);
+                    // the stance entry emptied his rage: it is set again here, in combat, just before the cast
+                    HoldInCombat(*p, *camel);
+                    SetRage(*p, kMaxRage);
                     m_rec.Note("in " + StanceName(p->GetShapeshiftForm()) + " stance with Warbringer " +
                                std::to_string(Holds(p, kWarbringer)) + " (taken off by call), the friend's buff off; " +
-                               "he is " + (reads["inNova"] ? "inside" : "outside") + " the first Camel's Frost Nova");
+                               "he is " + (reads["inNova"] ? "inside" : "outside") + " the first Camel's Frost Nova; " +
+                               "his rage " + std::to_string(int64(p->GetPower(POWER_RAGE))) + " set after the stance");
                     CastAtTarget(st, k, *p, *mate, kIntervene, reads);
                     reads["talent"] = Holds(p, kWarbringer);
                 }

@@ -179,11 +179,13 @@ namespace Harness
          *     glyph is taken off). The master's SpellCast.cpp held a branch for this glyph that cast 58374 for a
          *     category 1209 that Shield Slam (971) never has: it never ran, and this step reads the same on both trees;
          *  3. Toughness (12762, aura 142 on armor, +10): the armor's base percent modifier (UNIT_MOD_ARMOR, BASE_PCT)
-         *     reads 1100 thousandths with it and 1000 once it is taken off by call; Cruelty rank 2 (12852) taught
-         *     (TeachRank, listed in SpellsLearnedLater) and read in the next step;
-         *  4. Cruelty's critical modifier on Shield Slam (op 7, +10, mask word 1 0x600 which holds Shield Slam's 0x200)
-         *     reads 10 (0 before it was taught), and 0 on Heroic Strike (word 0 0x40); Battle Trance rank 3 (85742)
-         *     taught;
+         *     reads 1100 thousandths with it and 1000 once it is taken off by call; Heroic Strike's critical modifier
+         *     is read (Incite rank 2, 50686: +10 on word 0 0x40, which is Heroic Strike's 78), then Cruelty rank 2
+         *     (12852) taught (TeachRank, listed in SpellsLearnedLater) and read in the next step;
+         *  4. Cruelty's critical modifier on Shield Slam (op 7, +10, mask word 0 0x2000000 and word 1 0x600, which
+         *     holds Shield Slam's 0x200) reads 10 (0 before it was taught); Heroic Strike's (word 0 0x40, outside that
+         *     mask) reads what it read before, Incite's +10 in both, so Cruelty changes it by 0; Battle Trance rank 3
+         *     (85742) taught;
          *  5. Shield Slam with Battle Trance's two proc answers forced to land (the hit asks one and the cast end
          *     another): the buff 12964 (one charge, -100% on the cost operation) is on him at the read;
          *  6. Heroic Strike (78, 30 rage), his rage set to 60 first, its proc answers armed to fail: the rage left is
@@ -193,13 +195,15 @@ namespace Harness
          *  8. a read-only step.
          *
          * `shieldSlam`: `hits=<ok or off>/<ok or off>,dispel=<the buff held before>/<after>,glyph=<ok or
-         * off>/<the modifier's 1000 with it>,cruelty=<Shield Slam's critical modifier>/<Heroic Strike's>,
-         * trance=<12964 held>/<rage before>/<rage after the Heroic Strike>,armor=<thousandths with Toughness>/<without
-         * it>,reset=<known before>/<after>`. OK at `hits=ok/ok,dispel=1/0,glyph=ok/1100,cruelty=10/0,trance=1/600/600,
-         * armor=1100/1000,reset=3/0` on both trees (the rage in tenths: 60 rage). A hit is `ok` when it was logged, was
-         * no critical and its amount over its factor minus 0.6 of the attack power read in its act lies inside 1872 to
-         * 1968, less two for the truncations of the share and of the glyph's factor and plus one for the share's float
-         * product.
+         * off>/<the modifier's 1000 with it>,cruelty=<Shield Slam's critical modifier>/<the change Cruelty makes to
+         * Heroic Strike's>,trance=<12964 held>/<rage before>/<rage after the Heroic Strike>,armor=<thousandths with
+         * Toughness>/<without it>,reset=<known before>/<after>`. OK at `hits=ok/ok,dispel=1/0,glyph=ok/1100,
+         * cruelty=10/0,trance=1/600/600,armor=1100/1000,reset=3/0` on both trees (the rage in tenths: 60 rage).
+         * Heroic Strike's own modifier is 10 before and after Cruelty (Incite rank 2's +10, the staging's, on word 0
+         * 0x40): the line prints the change Cruelty makes to it, 0, never the 10 Incite holds. A hit is `ok` when it
+         * was logged, was no critical and its amount over its factor minus 0.6 of the attack power read in its act
+         * lies inside 1872 to 1968, less two for the truncations of the share and of the glyph's factor and plus one
+         * for the share's float product.
          */
         class WarriorShieldSlam : public WarriorStrikeScenario
         {
@@ -313,6 +317,9 @@ namespace Harness
                            (cast ? "were made" : "were not all made") + "; the notes name each read)";
                 }
 
+                // Heroic Strike's critical modifier holds Incite's +10 before and after Cruelty is taught: the control
+                // is the change Cruelty makes (both reads were made in acts the staging guard above found taught)
+                int64 const strikeChange = read(kCrueltyStep, "strikeAfter") - read(kToughnessStep, "strikeBefore");
                 SlamRead const first = ReadSlam(kFirstStep, double(m_attackPower[kFirstStep]), 1.0);
                 SlamRead const second = ReadSlam(kSecondStep, double(m_attackPower[kSecondStep]), 1.0);
                 SlamRead const glyph = ReadSlam(kGlyphStep, double(m_attackPower[kGlyphStep]), kGlyphFactor);
@@ -321,8 +328,7 @@ namespace Harness
                     hits + ",dispel=" + std::to_string(read(kFirstStep, "buffBefore")) + "/" +
                     std::to_string(read(kFirstStep, "buffAfter")) + ",glyph=" + Word(glyph) + "/" +
                     std::to_string(read(kGlyphStep, "modWith")) + ",cruelty=" +
-                    std::to_string(read(kCrueltyStep, "cruelty")) + "/" +
-                    std::to_string(read(kCrueltyStep, "crueltyOther")) + ",trance=" +
+                    std::to_string(read(kCrueltyStep, "cruelty")) + "/" + std::to_string(strikeChange) + ",trance=" +
                     std::to_string(read(kTranceStep, "trance")) + "/" + std::to_string(read(kFreeStep, "before")) +
                     "/" + std::to_string(read(kFreeStep, "after")) + ",armor=" +
                     std::to_string(read(kToughnessStep, "armorWith")) + "/" +
@@ -333,7 +339,7 @@ namespace Harness
                                 read(kFirstStep, "buffBefore") == 1 && read(kFirstStep, "buffAfter") == 0 &&
                                 read(kGlyphStep, "modBefore") == 1000 && read(kGlyphStep, "modWith") == 1100 &&
                                 read(kGlyphStep, "modAfter") == 1000 && read(kToughnessStep, "crueltyBefore") == 0 &&
-                                read(kCrueltyStep, "cruelty") == 10 && read(kCrueltyStep, "crueltyOther") == 0 &&
+                                read(kCrueltyStep, "cruelty") == 10 && strikeChange == 0 &&
                                 read(kTranceStep, "trance") == 1 && read(kFreeStep, "before") == kFreeRage &&
                                 read(kFreeStep, "after") == kFreeRage && read(kToughnessStep, "armorWith") == 1100 &&
                                 read(kToughnessStep, "armorWithout") == 1000 && read(kResetStep, "resetRan") == 1 &&
@@ -417,7 +423,7 @@ namespace Harness
             }
 
             /// Toughness: the armor's base percent modifier with the talent and after it is taken off by call, then
-            /// Cruelty rank 2 taught, its modifier read before.
+            /// Cruelty rank 2 taught, its modifier on Shield Slam and Heroic Strike's (Incite's +10) read before.
             void ActToughness(Player& p, std::map<std::string, int64>& reads)
             {
                 reads["toughness"] = Holds(&p, kToughness);
@@ -427,23 +433,26 @@ namespace Harness
                 reads["armorWithout"] = ArmorPercent(p);
                 int64 const armorStatWithout = int64(p.GetArmor());
                 reads["crueltyBefore"] = ModFloat(p, kShieldSlam, SPELLMOD_CRITICAL_CHANCE, 0.0f);
+                reads["strikeBefore"] = ModFloat(p, kStrikeSpell, SPELLMOD_CRITICAL_CHANCE, 0.0f);
                 reads["taught"] = TeachRank(p, kCruelty) ? 1 : 0;
                 m_rec.Note("his armor's base percent modifier " + std::to_string(reads["armorWith"]) +
                            " thousandths with Toughness (his armor " + std::to_string(armorStatWith) + "), " +
                            std::to_string(reads["armorWithout"]) + " without it (" + std::to_string(armorStatWithout) +
-                           "); Shield Slam's critical modifier before Cruelty " +
-                           std::to_string(reads["crueltyBefore"]) + "; Cruelty " +
+                           "); the critical modifier before Cruelty: Shield Slam's " +
+                           std::to_string(reads["crueltyBefore"]) + ", Heroic Strike's " +
+                           std::to_string(reads["strikeBefore"]) + " (Incite's); Cruelty " +
                            (reads["taught"] ? "taught" : "not taught"));
             }
 
-            /// Cruelty's critical modifier on Shield Slam and on Heroic Strike; Battle Trance rank 3 taught.
+            /// Cruelty's critical modifier on Shield Slam and on Heroic Strike (after it was taught: the change is
+            /// the difference with the read before it); Battle Trance rank 3 taught.
             void ActCruelty(Player& p, std::map<std::string, int64>& reads)
             {
                 reads["cruelty"] = ModFloat(p, kShieldSlam, SPELLMOD_CRITICAL_CHANCE, 0.0f);
-                reads["crueltyOther"] = ModFloat(p, kStrikeSpell, SPELLMOD_CRITICAL_CHANCE, 0.0f);
+                reads["strikeAfter"] = ModFloat(p, kStrikeSpell, SPELLMOD_CRITICAL_CHANCE, 0.0f);
                 reads["taught"] = TeachRank(p, kBattleTrance) ? 1 : 0;
                 m_rec.Note("Cruelty's critical modifier on Shield Slam " + std::to_string(reads["cruelty"]) +
-                           ", on Heroic Strike " + std::to_string(reads["crueltyOther"]) + "; Battle Trance " +
+                           ", Heroic Strike's after it " + std::to_string(reads["strikeAfter"]) + "; Battle Trance " +
                            (reads["taught"] ? "taught" : "not taught"));
             }
 
