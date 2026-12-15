@@ -28,6 +28,7 @@
 #include "Utilities/MathDefines.h"
 #include "Unit.h"
 #include "Log.h"
+#include "combat/Block.h"
 #include "combat/CombatNotices.h"
 #include "combat/ForcedMeleeOutcome.h"
 #include "ObjectMgr.h"
@@ -215,13 +216,14 @@ void Unit::CalculateMeleeDamage(Unit* pVictim, CalcDamageInfo* damageInfo, Weapo
             damageInfo->TargetState = VICTIMSTATE_NORMAL;
             damageInfo->HitInfo    |= HITINFO_BLOCK;
             damageInfo->procEx     |= PROC_EX_BLOCK;
-            damageInfo->blocked_amount = damageInfo->target->GetShieldBlockDamageValue() * damageInfo->damage / 100.0f;
+            damageInfo->blocked_amount = Combat::BlockedAmount(damageInfo->damage,
+                                                               float(damageInfo->target->GetShieldBlockDamageValue()));
 
-            // Target has a chance to double the blocked amount if it has SPELL_AURA_MOD_BLOCK_CRIT_CHANCE. A fixture's
-            // forced critical block (null outside a harness run) asks first: a forced Crit doubles it and any other
-            // forced kind does not; the ask tells the chance, in hundredths of a percent. Unforced, the roll draws as
-            // before.
-            int32 const criticalBlockChance = pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE);
+            // Target has a chance to double the blocked amount (Combat::CriticalBlockChance: its critical block auras,
+            // and the excess of its avoidance above 100% while Shield Block is up). A fixture's forced critical block
+            // (null outside a harness run) asks first: a forced Crit doubles it and any other forced kind does not; the
+            // ask tells the chance, in hundredths of a percent. Unforced, the roll draws as before.
+            int32 const criticalBlockChance = Combat::CriticalBlockChance(*pVictim, *this);
             Combat::ForcedOutcome forcedBlock = Combat::ForcedOutcome::Hit;
             bool const criticalBlock =
                 Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::CriticalBlock,

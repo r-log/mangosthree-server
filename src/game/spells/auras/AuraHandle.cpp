@@ -92,6 +92,53 @@ void AuraHandle::SetAmount(SpellEffectIndex eff, int32 amount)
     }
 }
 
+void AuraHandle::ChangeAmount(SpellEffectIndex eff, int32 amount)
+{
+    Aura* aura = m_holder.GetAuraByEffectIndex(eff);
+    if (!aura || aura->GetModifier()->m_amount == amount)
+    {
+        return;
+    }
+
+    Unit* const target = m_holder.GetTarget();
+    if (!target || m_holder.GetState() != SPELLAURAHOLDER_STATE_READY)
+    {
+        // a holder that is not applied yet takes the amount when it is
+        aura->GetModifier()->m_amount = amount;
+        return;
+    }
+
+    // an aura that changes a maximum clamps the current value while it is off: the unit's health and powers, as they
+    // were, are put back after it is on again (up to the new maximum)
+    uint32 const health = target->GetHealth();
+    uint32 powers[MAX_POWERS];
+    for (uint32 power = 0; power < MAX_POWERS; ++power)
+    {
+        powers[power] = target->GetPower(Powers(power));
+    }
+
+    aura->ApplyModifier(false, false);
+    aura->GetModifier()->m_amount = amount;
+    aura->ApplyModifier(true, false);
+
+    if (target->IsAlive() && target->GetHealth() < health)
+    {
+        target->SetHealth(health);
+    }
+    for (uint32 power = 0; power < MAX_POWERS; ++power)
+    {
+        if (target->GetPower(Powers(power)) < powers[power])
+        {
+            target->SetPower(Powers(power), int32(powers[power]));
+        }
+    }
+
+    if (m_holder.GetAuraFlags() & AFLAG_EFFECT_AMOUNT_SEND)
+    {
+        m_holder.SendAuraUpdate(false);
+    }
+}
+
 void AuraHandle::SetAmountBeforeDone(SpellEffectIndex eff, int32 amount)
 {
     if (Aura* aura = m_holder.GetAuraByEffectIndex(eff))

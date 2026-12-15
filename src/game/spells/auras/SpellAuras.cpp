@@ -2978,8 +2978,9 @@ void SpellAuraHolder::_AddSpellAuraHolder()
             m_target->ModifyAuraState(AURA_STATE_DEADLY_POISON, true);
         }
 
-        // Enrage aura state
-        if (m_spellProto->GetDispel() == DISPEL_ENRAGE)
+        // Enrage aura state (not for a holder the table names: Vengeance's buff is an Enrage to dispel and no Enrage to
+        // regenerate from)
+        if (m_spellProto->GetDispel() == DISPEL_ENRAGE && !Spells::SetsNoEnrageState(GetId()))
         {
             m_target->ModifyAuraState(AURA_STATE_ENRAGE, true);
         }
@@ -3064,15 +3065,16 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
         //*****************************************************
         // Update target aura state flag (at last aura remove)
         //*****************************************************
-        // Enrage aura state: kept while another holder of an enrage spell stands
-        if (m_spellProto->GetDispel() == DISPEL_ENRAGE)
+        // Enrage aura state: kept while another holder of an enrage spell that sets it stands
+        if (m_spellProto->GetDispel() == DISPEL_ENRAGE && !Spells::SetsNoEnrageState(GetId()))
         {
             bool found = false;
 
             Unit::SpellAuraHolderMap const& holders = m_target->GetSpellAuraHolderMap();
             for (Unit::SpellAuraHolderMap::const_iterator itr = holders.begin(); itr != holders.end(); ++itr)
             {
-                if (itr->second->GetSpellProto()->GetDispel() == DISPEL_ENRAGE)
+                if (itr->second->GetSpellProto()->GetDispel() == DISPEL_ENRAGE &&
+                    !Spells::SetsNoEnrageState(itr->second->GetId()))
                 {
                     found = true;
                     break;

@@ -28,7 +28,9 @@
 #include <vector>
 #include "Unit.h"
 #include "combat/ArmorReduction.h"
+#include "combat/Block.h"
 #include "combat/DeathPrevention.h"
+#include "combat/ForcedMeleeOutcome.h"
 #include "Log.h"
 #include "ObjectMgr.h"
 #include "GridMap.h"
@@ -707,7 +709,22 @@ void Unit::CalculateAbsorbResistBlock(Unit* pCaster, SpellNonMeleeDamage* damage
 
     if (blocked)
     {
-        damageInfo->blocked = uint32(damageInfo->damage * GetShieldBlockDamageValue() / 100.0f);
+        damageInfo->blocked = Combat::BlockedAmount(damageInfo->damage, float(GetShieldBlockDamageValue()));
+
+        // A special attack or a spell-class hit rolls the critical block as a white swing does: it doubles the blocked
+        // part. A fixture's forced roll (null outside a harness run) asks first, and is told the chance in hundredths
+        // of a percent. With no chance the roll takes no draw (the white swing's own roll always draws).
+        int32 const criticalBlockChance = Combat::CriticalBlockChance(*this, *pCaster);
+        Combat::ForcedOutcome forcedBlock = Combat::ForcedOutcome::Hit;
+        bool const criticalBlock =
+            Combat::TakeForcedOutcome(pCaster->GetObjectGuid(), GetObjectGuid(), Combat::ForcedRoll::CriticalBlock,
+                                      forcedBlock, criticalBlockChance * 100)
+                ? forcedBlock == Combat::ForcedOutcome::Crit
+                : (criticalBlockChance > 0 && roll_chance_i(criticalBlockChance));
+        if (criticalBlock)
+        {
+            damageInfo->blocked = uint32(std::min<uint64>(uint64(damageInfo->blocked) * 2, damageInfo->damage));
+        }
         if (damageInfo->damage < damageInfo->blocked)
         {
             damageInfo->blocked = damageInfo->damage;
@@ -815,7 +832,15 @@ void Unit::CalculateHealAbsorb(const uint32 heal, uint32* absorb)
 }
 
 /**
- * @brief Applies script-driven damage modifications before damage is dealt.
+ * @brief Applies script-driven damage modifications before damage is dealt, and tells the victim of a hit that left
+ * something: the point every damage path passes, with the hit's absorbed part, after armor and block.
+ *
+ * For a hit that left damage or an absorbed part (`damage + absorbed` above 0, `absorbed` what `absorb` held when the
+ * call began: the part the victim's absorbs took, not the part this function's own checks add), a player victim whose
+ * power type is rage (a warrior, a druid in bear form) who is not the attacker gains rage by the hit's whole size
+ * (Combat::RageFromDamageTaken: damage and absorbed part counted, a hit that was avoided or fully blocked is no hit),
+ * and the victim's DamageTaken rows run (Spells::DispatchDamageTaken). Environmental damage and a unit's own damage pay
+ * no rage.
  *
  * @param pVictim The victim taking damage.
  * @param damage The mutable damage amount.
@@ -832,6 +857,8 @@ void Unit::DealDamageMods(Unit* pVictim, uint32& damage, uint32* absorb)
         damage = 0;
         return;
     }
+
+    uint32 const absorbed = absorb ? *absorb : 0;
 
     // You don't lose health from damage taken from another player while in a sanctuary
     // You still see it in the combat log though
@@ -861,6 +888,19 @@ void Unit::DealDamageMods(Unit* pVictim, uint32& damage, uint32* absorb)
     {
         *absorb += (originalDamage - damage);
     }
+
+    if (uint64(damage) + absorbed == 0)
+    {
+        return;
+    }
+
+    // Rage from the hit taken: its size is what it left and what his absorbs took
+    if (this != pVictim && pVictim->GetTypeId() == TYPEID_PLAYER && pVictim->GetPowerType() == POWER_RAGE)
+    {
+        pVictim->RewardRage(damage + absorbed, 0, false);
+    }
+
+    Spells::DispatchDamageTaken(*pVictim, *this, damage, absorbed);
 }
 
 // Obsolete func need remove, here only for comotability vs another patches
@@ -1116,12 +1156,6 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
 
     if (!damage)
     {
-        // Rage from physical damage received .
-        if (cleanDamage && cleanDamage->damage && (damageSchoolMask & SPELL_SCHOOL_MASK_NORMAL) && victimPlayer && (pVictim->GetPowerType() == POWER_RAGE))
-        {
-            victimPlayer->RewardRage(cleanDamage->damage, 0, false);
-        }
-
         return 0;
     }
 
@@ -1452,13 +1486,6 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
         }
         else                                                // victim is a player
         {
-            // Rage from damage received
-            if (this != pVictim && pVictim->GetPowerType() == POWER_RAGE)
-            {
-                uint32 rage_damage = damage + (cleanDamage ? cleanDamage->damage : 0);
-                victimPlayer->RewardRage(rage_damage, 0, false);
-            }
-
             // random durability for items (HIT TAKEN)
             if (roll_chance_f(sGameConfig.getConfig(CONFIG_FLOAT_RATE_DURABILITY_LOSS_DAMAGE)))
             {

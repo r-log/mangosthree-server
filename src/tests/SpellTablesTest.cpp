@@ -3113,3 +3113,54 @@ TEST(SpellTables_HeroicLeapFliesFiftyYardsASecondOnItsOwnHeightsAndLeapOfFaithOn
         CHECK(!Spells::JumpFliesFloorBow(spellId));
     }
 }
+
+TEST(SpellTables_ShieldBlockAlonePutsTheExcessOfItsHoldersAvoidanceIntoCriticalBlock)
+{
+    // Shield Block (2565): its effect 2 is the critical block aura (base points 0) and its text names the excess
+    CHECK(Spells::ExcessToCriticalBlock(2565));
+
+    // Defensive Stance, the stances, the mastery's Critical Block (76857), Hold the Line's buff (84620) and an id no
+    // table holds do not
+    for (uint32 spellId : { 2457u, 71u, 2458u, 76857u, 84620u, 12975u, 12345u, 0u })
+    {
+        CHECK(!Spells::ExcessToCriticalBlock(spellId));
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::ExcessToCriticalBlock(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(1));
+
+    // the table by index: Shield Block at 0, nothing after
+    CHECK_EQ(Spells::ExcessToCriticalBlockSpellAt(0), uint32(2565));
+    CHECK_EQ(Spells::ExcessToCriticalBlockSpellAt(1), uint32(0));
+    CHECK_EQ(Spells::ExcessToCriticalBlockSpellAt(100), uint32(0));
+}
+
+TEST(SpellTables_VengeancesBuffAloneSetsNoEnrageStateThoughItsDispelTypeIsEnrage)
+{
+    // Vengeance's buff (76691): the text reads "does not activate Enraged Regeneration"
+    CHECK(Spells::SetsNoEnrageState(76691));
+
+    // Death Wish (12292), Berserker Rage (18499), the Enrage buff (14202), Enraged Regeneration (55694), Vengeance's
+    // passives (93098) and an id no table holds set it as they did
+    for (uint32 spellId : { 12292u, 18499u, 14202u, 55694u, 93098u, 84839u, 12345u, 0u })
+    {
+        CHECK(!Spells::SetsNoEnrageState(spellId));
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::SetsNoEnrageState(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(1));
+}
