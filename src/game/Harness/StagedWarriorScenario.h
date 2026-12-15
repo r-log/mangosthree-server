@@ -65,16 +65,20 @@
  * mastery (MasteryText). The Fury services are the Fury staging (FuryTalents, FuryPath), the Titan's Grip gear set
  * (GiveTitanGrip), the outcomes of both hands (ForceHands), a swing read (StrikeRead), the enraged state (EnrageBy),
  * the enemy's cast left running (EnemyStartsCast, EnemyCastDone), combat held (HoldInCombat) and a cast made ready
- * again (ReadyAgain).
+ * again (ReadyAgain). The Protection services are the Protection staging (ProtectionTalents, ProtectionPath), the
+ * Camel's swing at him (CamelDamage, NoArmor, CamelSwingsAt), a critical block forced and the chance a roll told read
+ * back (ForceCriticalBlock, AskedChance), a blow and an environmental hit with his health read in the same act
+ * (BlowAt, EnvironmentalHit) and his Vengeance read (VengeanceRead).
  */
 
 namespace Harness
 {
     /**
      * The store behind the seam's source: the outcomes armed for an attacker and a roll kind, in the order they were
-     * armed, each handed out once to the first roll that asks for its attacker and kind (the victim does not matter), and
-     * a log of every ask by an attacker and a kind that was ever armed (the free roll after a use shows as an ask that was
-     * not answered). One lock guards it: the rolls are made on the map's update.
+     * armed, each handed out once to the first roll that asks for its attacker and kind (the victim does not matter),
+     * and a log of every ask by an attacker and a kind that was ever armed (the free roll after a use shows as an ask
+     * that was not answered), each with the chance the roll told (AskedChance reads it). One lock guards it: the rolls
+     * are made on the map's update.
      */
     class ForcedOutcomes
     {
@@ -86,6 +90,7 @@ namespace Harness
             Combat::ForcedRoll roll = Combat::ForcedRoll::WhiteSwing;
             bool answered = false;                      ///< a forced outcome was handed out
             Combat::ForcedOutcome outcome = Combat::ForcedOutcome::Hit;   ///< the one handed out, when answered
+            int32 chance = -1;                          ///< the chance the roll told (hundredths of %); -1: none
         };
 
         /// Empties the store and sets the seam's source to it.
@@ -195,13 +200,15 @@ namespace Harness
         }
 
         /// The seam's source: the first armed outcome of the attacker and the kind, taken out of the store.
-        static bool Source(ObjectGuid attacker, ObjectGuid /*victim*/, Combat::ForcedRoll roll, Combat::ForcedOutcome& outcome)
+        static bool Source(ObjectGuid attacker, ObjectGuid /*victim*/, Combat::ForcedRoll roll,
+                           Combat::ForcedOutcome& outcome, int32 chance)
         {
             std::lock_guard<std::mutex> guard(Lock());
             uint64 const raw = attacker.GetRawValue();
             Asked asked;
             asked.attacker = raw;
             asked.roll = roll;
+            asked.chance = chance;
             std::vector<Armed>& armed = ArmedList();
             for (size_t i = 0; i < armed.size(); ++i)
             {
@@ -382,9 +389,14 @@ namespace Harness
      *    two-hander in each hand), ForceHands (the outcomes of both hands, in roll order), StrikeRead (one white swing
      *    of a hand and what it did), EnrageBy (an enrage cast at himself, the Enrage state read), EnemyStartsCast and
      *    EnemyCastDone (the Camel's own cast left running, its faction put back), HoldInCombat (threat and combat both
-     *    ways) and ReadyAgain (a cast's cooldown, its category's and the global cooldown taken off).
-     * The scenario's own spells go in KitSpells; the casts run at CastEveryMs (2.5 s) and are read at CastReadMs (1.8 s).
-     * No pet number or guid reaches a trace or a note.
+     *    ways) and ReadyAgain (a cast's cooldown, its category's and the global cooldown taken off);
+     *  - the Protection services: ProtectionTalents and ProtectionPath (the Protection staging: the primary tree is
+     *    Protection), CamelDamage and NoArmor (the Camel's swing carries a known total), CamelSwingsAt (one white swing
+     *    of the Camel at him, read), ForceCriticalBlock (the blocked swing's critical block forced) and AskedChance
+     *    (the chance a roll told the seam), BlowAt and EnvironmentalHit (a hit on a unit, its health set to the maximum
+     *    before and read in the same act, its absorbed part read) and VengeanceRead (the Vengeance holder and what it
+     *    adds). The scenario's own spells go in KitSpells; the casts run at CastEveryMs (2.5 s) and are read at
+     *    CastReadMs (1.8 s). No pet number or guid reaches a trace or a note.
      */
     class StagedWarriorScenario : public StagedCasterScenario
     {
@@ -747,6 +759,52 @@ namespace Harness
             };
         }
 
+        /// The (talent id, rank index) pairs of the rank spells `rankSpells`, as ArmsTalents answers them (the same
+        /// body), for a Protection staging: the first must be a rank of a Protection tier-0 talent (Incite 50686,
+        /// Toughness 12762 or Blood and Thunder 84615), so that the primary tree is Protection, and the stage teaches
+        /// Shield Slam 23922, Sentinel 29144 and Vengeance 93098 and the mastery Critical Block 76857 with it
+        /// (TalentTreePrimarySpells of tab 845; ApplyPrimaryTalentTree). The rank spell named is the rank taken: its
+        /// pair spends rank index + 1 points. The Protection path goes through here:
+        /// `ProtectionTalents(ProtectionPath())`, or a copy of the path with a rank appended.
+        static std::vector<std::pair<uint32, uint32> > ProtectionTalents(std::vector<uint32> const& rankSpells)
+        {
+            return TalentPairsOf(rankSpells);
+        }
+
+        /// The Protection path, as the rank spells of Talent.dbc's tab 845 that ProtectionTalents turns into pairs: 34
+        /// points through tier 6 in the tier order of the tab, holding no talent that changes a hit's damage by chance
+        /// (no Bastion of Defense, whose enrage proc adds 5 or 10% physical damage; no Blood and Thunder, whose roll
+        /// spreads Rend). Each entry names the rank taken, the points in brackets:
+        ///  - tier 0 (5): Incite 50686 (2), Toughness 12762 (3);
+        ///  - tier 1 (10): Shield Specialization 12725 (3), Shield Mastery 84608 (3), Hold the Line 84621 (2), Gag
+        ///    Order 12958 (2);
+        ///  - tier 2 (3): Last Stand 12975 (1), Concussion Blow 12809 (1), Warbringer 57499 (1);
+        ///  - tier 3 (5): Improved Revenge 12799 (2), Devastate 20243 (1), Impending Victory 80129 (2);
+        ///  - tier 4 (5): Thunderstruck 80980 (2), Vigilance 50720 (1), Heavy Repercussions 86896 (2);
+        ///  - tier 5 (5): Safeguard 46949 (2), Sword and Board 46953 (3);
+        ///  - tier 6 (1): Shockwave 46968 (1). Vigilance needs Concussion Blow, and Sword and Board and Impending
+        ///    Victory need Devastate (their prerequisites), so each comes after it. Each tier holds at least five times
+        ///    its index in points before it (5, 15, 18, 23, 28, 33: Player::LearnTalent), so the next tier can follow.
+        ///    His mastery is 0 with it, and the mastery raises nothing, unless the scenario lists Mastery 86479 in
+        ///    KitSpells: then it is 8 points at no rating (86479 effect 0, base points 8), which Critical Block 76857
+        ///    turns into 12% block and 12% critical block (effects 0 and 1, coefficient 1.5). A scenario appends
+        ///    Bastion of Defense 29594, Blood and Thunder 84615 or its own ranks; one that reads Devastate or Revenge
+        ///    damage forces Sword and Board's roll to fail, one that casts Thunder Clap says what Thunderstruck adds,
+        ///    and one that is hit says what Vengeance and Hold the Line add. A rank beyond the path that a step teaches
+        ///    later (TeachRank) is listed in SpellsLearnedLater.
+        static std::vector<uint32> ProtectionPath()
+        {
+            return {
+                50686, 12762,
+                12725, 84608, 84621, 12958,
+                12975, 12809, 57499,
+                12799, 20243, 80129,
+                80980, 50720, 86896,
+                46949, 46953,
+                46968
+            };
+        }
+
         /// The rank spell `rankSpell`, one that his stage does not teach (Battle Trance, Blood Craze, Executioner, Incite,
         /// Piercing Howl, or a rank of a talent past the points staged), taught by call (Player::learnSpell); true when he
         /// knows it afterwards. A talent rank spends talent points that the stage read counts only for the ranks of
@@ -923,6 +981,185 @@ namespace Harness
             read.damage = int64(healthBefore) - int64(victim->GetHealth());
             read.rage = int64(p.GetPower(POWER_RAGE)) - int64(rageBefore);
             return read;
+        }
+
+        /// What AskedChance answers when no ask of the attacker and the roll kind is in the log.
+        static constexpr int32 kChanceNotAsked = -2;
+
+        /// The Camel's white damage pinned to `amount`: its minimum and maximum (UNIT_FIELD_MINDAMAGE and MAXDAMAGE,
+        /// which Unit::CalculateDamage rolls between) both set to it, so that each white swing of it carries `amount`
+        /// before armor, block and the taken modifiers. Its own stat update (UpdateDamagePhysical) writes the fields
+        /// again: call this in the act that swings, after anything that updates the Camel's stats. True when both
+        /// fields hold it.
+        static bool CamelDamage(Unit& camel, uint32 amount)
+        {
+            camel.SetFloatValue(UNIT_FIELD_MINDAMAGE, float(amount));
+            camel.SetFloatValue(UNIT_FIELD_MAXDAMAGE, float(amount));
+            return uint32(camel.GetFloatValue(UNIT_FIELD_MINDAMAGE)) == amount &&
+                   uint32(camel.GetFloatValue(UNIT_FIELD_MAXDAMAGE)) == amount;
+        }
+
+        /// The armor of `unit` set to 0 by call (UNIT_FIELD_RESISTANCES of the physical school), so that a swing at it
+        /// is not reduced by armor (Unit::CalcArmorReducedDamage). Any stat update of the unit (a gear change, an aura
+        /// that changes stats) writes its armor again: call this in the act that swings. True when its armor reads 0.
+        static bool NoArmor(Unit& unit)
+        {
+            unit.SetArmor(0);
+            return unit.GetArmor() == 0;
+        }
+
+        /// What one white swing of the Camel at him did, read by CamelSwingsAt.
+        struct CamelSwing
+        {
+            bool answered = false;                      ///< the seam handed the swing's outcome roll an armed outcome
+            MeleeHitOutcome outcome = MELEE_HIT_NORMAL; ///< the outcome the engine answered
+            int64 total = 0;                            ///< the swing's damage before the block and the absorbs
+            int64 blocked = 0;                          ///< the part his shield blocked
+            int64 left = 0;                             ///< what the swing leaves for his health
+        };
+
+        /// One white swing of `camel` at `victim` by call (Unit::CalculateMeleeDamage: the outcome and the damage, none
+        /// dealt), `forced` armed for its outcome roll: the outcome the engine answered, whether the seam answered the
+        /// roll, the swing's total (what is left of it, what was blocked, absorbed and resisted, added up: the Camel's
+        /// damage after armor and the taken modifiers, before the block) and the blocked part. A blocked swing asks the
+        /// critical block roll too (ForceCriticalBlock arms it; unarmed it draws against the aura 253 total, 0 for a
+        /// warrior with no mastery). CamelDamage and NoArmor make the total a known number.
+        static CamelSwing CamelSwingsAt(Unit& camel, Unit& victim, Combat::ForcedOutcome forced)
+        {
+            CamelSwing read;
+            size_t const logged = ForcedOutcomes::LogSize();
+            Force(camel, Combat::ForcedRoll::WhiteSwing, forced);
+            CalcDamageInfo info;
+            camel.CalculateMeleeDamage(&victim, &info, BASE_ATTACK);
+            uint64 const mine = camel.GetObjectGuid().GetRawValue();
+            for (ForcedOutcomes::Asked const& ask : ForcedOutcomes::LogFrom(logged))
+            {
+                if (ask.attacker == mine && ask.roll == Combat::ForcedRoll::WhiteSwing)
+                {
+                    read.answered = ask.answered;
+                    break;
+                }
+            }
+            read.outcome = info.hitOutCome;
+            read.blocked = int64(info.blocked_amount);
+            read.left = int64(info.damage);
+            read.total = int64(info.damage) + int64(info.blocked_amount) + int64(info.absorb) + int64(info.resist);
+            return read;
+        }
+
+        /// Arms the critical block roll of `attacker`'s next blocked white swing: a critical block when `critical` (the
+        /// blocked amount doubles), none when not (the roll takes no draw). The roll takes it once.
+        static void ForceCriticalBlock(Unit const& attacker, bool critical)
+        {
+            Force(attacker, Combat::ForcedRoll::CriticalBlock,
+                  critical ? Combat::ForcedOutcome::Crit : Combat::ForcedOutcome::Hit);
+        }
+
+        /// The chance the last ask of `attacker`'s roll of kind `roll` told the seam (in hundredths of a percent: the
+        /// critical block roll tells 100 times the aura 253 total, the special attacks' block roll 100 times its
+        /// percent; -1 when the roll told none), from the `from`th ask of the log on (ForcedOutcomes::LogSize before
+        /// the act); kChanceNotAsked when the log holds no ask of the attacker and the kind there. Only asks of an
+        /// attacker and a kind that was armed in this run are logged: arm one (ForceCriticalBlock) before the roll is
+        /// read.
+        static int32 AskedChance(Unit const& attacker, Combat::ForcedRoll roll, size_t from = 0)
+        {
+            int32 chance = kChanceNotAsked;
+            uint64 const mine = attacker.GetObjectGuid().GetRawValue();
+            for (ForcedOutcomes::Asked const& ask : ForcedOutcomes::LogFrom(from))
+            {
+                if (ask.attacker == mine && ask.roll == roll)
+                {
+                    chance = ask.chance;
+                }
+            }
+            return chance;
+        }
+
+        /// What a blow or an environmental hit did to its victim, read in the act that made it.
+        struct HitRead
+        {
+            int64 before = 0;                           ///< the victim's health after it was set to the maximum
+            int64 after = 0;                            ///< the victim's health after the hit
+            int64 lost = 0;                             ///< before less after
+            int64 absorbed = 0;                         ///< the absorbed part (a blow); what took no health (a fall)
+        };
+
+        /// `attacker` strikes `victim` for `amount` of the school `school` by call, as the harness's blow step does
+        /// through the calls the `.damage <amount> <school>` command makes: the victim's health set to its maximum
+        /// first, then its CalculateDamageAbsorbAndResist, and, when anything is left, the attacker's DealDamageMods,
+        /// DealDamage and SendAttackStateUpdate (no armor step: `amount` is what the victim takes before absorbs). The
+        /// victim's health is read before and after in the same act (no regeneration, no aura state is read). The
+        /// damage starts the attacker's own auto-attack (Unit::DealDamage, Attack), which would swing again on the next
+        /// tick: it is stopped after the hit, as StrikeAt stops his. Combat between the two is left as DealDamage made
+        /// it, and no duel starts.
+        static HitRead BlowAt(Unit& attacker, Unit& victim, uint32 amount, SpellSchoolMask school)
+        {
+            HitRead read;
+            victim.SetHealth(victim.GetMaxHealth());
+            read.before = int64(victim.GetHealth());
+            uint32 absorb = 0;
+            uint32 resist = 0;
+            victim.CalculateDamageAbsorbAndResist(&attacker, school, SPELL_DIRECT_DAMAGE, amount, &absorb, &resist);
+            if (amount > absorb + resist)
+            {
+                uint32 left = amount - absorb - resist;
+                attacker.DealDamageMods(&victim, left, &absorb);
+                attacker.DealDamage(&victim, left, NULL, DIRECT_DAMAGE, school, NULL, false);
+                attacker.SendAttackStateUpdate(HITINFO_NORMALSWING2, &victim, school, left, absorb, resist,
+                                               VICTIMSTATE_NORMAL, 0);
+            }
+            attacker.AttackStop();
+            read.after = int64(victim.GetHealth());
+            read.lost = read.before - read.after;
+            read.absorbed = int64(absorb);
+            return read;
+        }
+
+        /// An environmental hit of `amount` on `p` by call (Player::EnvironmentalDamage of `type`: fire, lava, slime,
+        /// fall, drowning), his health set to the maximum first and read before and after in the same act. The hit
+        /// deals no proc; it takes lava's and slime's absorbs and resists and the DealDamageMods the blow takes, and it
+        /// sends the log to his client. `absorbed` is the part of `amount` that took no health.
+        static HitRead EnvironmentalHit(Player& p, EnviromentalDamage type, uint32 amount)
+        {
+            HitRead read;
+            p.SetHealth(p.GetMaxHealth());
+            read.before = int64(p.GetHealth());
+            p.EnvironmentalDamage(type, amount);
+            read.after = int64(p.GetHealth());
+            read.lost = read.before - read.after;
+            read.absorbed = int64(amount) - read.lost;
+            return read;
+        }
+
+        /// What VengeanceRead found on a unit: Vengeance's buff 76691 held or not, and the amounts of its first two
+        /// effects (MOD_ATTACK_POWER and MOD_RANGED_ATTACK_POWER), 0 when it is not held.
+        struct VengeanceState
+        {
+            bool held = false;
+            int32 melee = 0;
+            int32 ranged = 0;
+        };
+
+        /// Vengeance's buff 76691 on `unit` (any caster), whether it is held and the amounts of its attack power
+        /// effects.
+        static VengeanceState VengeanceRead(Unit const& unit)
+        {
+            VengeanceState state;
+            SpellAuraHolder const* holder = unit.GetSpellAuraHolder(76691);
+            if (!holder)
+            {
+                return state;
+            }
+            state.held = true;
+            if (Aura const* melee = holder->GetAuraByEffectIndex(EFFECT_INDEX_0))
+            {
+                state.melee = melee->GetModifier()->m_amount;
+            }
+            if (Aura const* ranged = holder->GetAuraByEffectIndex(EFFECT_INDEX_1))
+            {
+                state.ranged = ranged->GetModifier()->m_amount;
+            }
+            return state;
         }
 
         /// The shared body of ArmsTalents and FuryTalents: the (talent id, rank index) pair of each rank spell of

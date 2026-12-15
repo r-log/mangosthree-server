@@ -30,7 +30,8 @@
 
 /**
  * @file ScenariosWarriorForcedOutcomes.cpp
- * @brief The scenario of the forced melee outcomes (1800): the fixture's self-test of the seam.
+ * @brief The scenario of the forced melee outcomes (1800): the fixture's self-test of the seam, the critical block
+ * roll of a blocked swing included.
  */
 
 namespace Harness
@@ -64,12 +65,19 @@ namespace Harness
          *    Unit::IsSpellCrit forced crit;
          *  - after each of those thirteen uses, the same roll once more with nothing armed: the log shows the seam asked and
          *    answered none, and nothing is left armed. The Camel's special attack on him forced block (Unit::IsSpellBlocked
-         *    at him, which holds a shield) is read the same way and kept in the detail, not in the value.
+         *    at him, which holds a shield) is read the same way and kept in the detail, not in the value;
+         *  - the critical block roll of the Camel's blocked swing (the last group, since its arming makes the Camel's
+         *    later asks of the kind log): the Camel's damage pinned to 2000 and his armor off, a swing forced to a
+         *    block (his shield takes 30%, 600) with a critical block forced (the blocked amount doubles, 1200) and one
+         *    with none forced (600); each of those two uses is followed by the same swing with nothing armed, whose
+         *    roll draws against his critical block chance, 0 here, and tells the seam 0.
          *
-         * `forced`: `white=<the six outcomes>,taken=<the three>,special=<the three>,cleared=<the uses that were cleared>/<the
-         * uses>`. OK at `white=miss/dodge/parry/block/crit/hit,taken=block/dodge/parry,special=dodge/parry/crit,cleared=13/13`
-         * with the block read as asked: every forced outcome is the engine's outcome, each used once and cleared. On the
-         * master nothing sets the seam and the scenario cannot build; on the head both lines read OK.
+         * `forced`: `white=<the six outcomes>,taken=<the three>,special=<the three>,critical=<the blocked amount with a
+         * critical block forced>/<with none forced>,cleared=<the uses that were cleared>/<the uses>`. OK at
+         * `white=miss/dodge/parry/block/crit/hit,taken=block/dodge/parry,special=dodge/parry/crit,critical=1200/600,
+         * cleared=15/15` with the block read as asked: every forced outcome is the engine's outcome, each used once and
+         * cleared. On the master nothing sets the seam and the scenario cannot build; on the head both lines read OK.
+         * The line is the one the critical block group moves: the group and its count are the new kind's self-test.
          */
         class WarriorForcedOutcomes : public WarriorProofScenario
         {
@@ -78,6 +86,10 @@ namespace Harness
 
         protected:
             bool TakesDamage() const override { return true; }
+
+            /// Block (107) taught with his kit: its one effect (SPELL_EFFECT_BLOCK) sets the ability to block that a
+            /// blocked swing's 30% reads.
+            std::vector<uint32> KitSpells() const override { return { kBlockSpell }; }
 
             std::vector<Step> Steps() const override
             {
@@ -133,8 +145,16 @@ namespace Harness
                     // the block site: the Camel's special attack on him, which holds a shield
                     m_block = Special(camel, p, strike, Combat::ForcedOutcome::Block);
                 }
-                m_rec.Note("white " + m_white + "; taken " + m_taken + "; special " + m_special + "; block site " + m_block + "; uses " +
-                           std::to_string(m_uses) + ", cleared " + std::to_string(m_cleared));
+                // the critical block of a blocked swing: last, since arming it makes the Camel's later asks of the kind
+                // log
+                CamelDamage(*camel, uint32(kBlowTotal));
+                NoArmor(*p);
+                int64 const crit = CriticalBlockUse(camel, p, true);
+                int64 const plain = CriticalBlockUse(camel, p, false);
+                m_critical = std::to_string(crit) + "/" + std::to_string(plain);
+                m_rec.Note("white " + m_white + "; taken " + m_taken + "; special " + m_special + "; block site " +
+                           m_block + "; critical " + m_critical + "; uses " + std::to_string(m_uses) + ", cleared " +
+                           std::to_string(m_cleared));
             }
 
             std::string Own(St const& st) const override
@@ -148,13 +168,17 @@ namespace Harness
                 {
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
                 }
-                std::string const value = "white=" + m_white + ",taken=" + m_taken + ",special=" + m_special + ",cleared=" +
-                                          std::to_string(m_cleared) + "/" + std::to_string(m_uses);
+                std::string const value = "white=" + m_white + ",taken=" + m_taken + ",special=" + m_special +
+                                          ",critical=" + m_critical + ",cleared=" + std::to_string(m_cleared) + "/" +
+                                          std::to_string(m_uses);
                 bool const ok = m_white == "miss/dodge/parry/block/crit/hit" && m_taken == "block/dodge/parry" &&
-                                m_special == "dodge/parry/crit" && m_block == "block" && m_uses == kUses && m_cleared == kUses;
+                                m_special == "dodge/parry/crit" && m_block == "block" && m_critical == "1200/600" &&
+                                m_uses == kUses && m_cleared == kUses;
                 std::string const detail =
                     "each forced outcome is the engine's own, used once and cleared by the roll after it; the Camel's special attack "
-                    "forced block read " + m_block + "; his shield " + (m_shield ? "on" : "not on");
+                    "forced block read " + m_block + "; a blocked swing of " + std::to_string(kBlowTotal) +
+                    " blocks 30% (600), and a forced critical block doubles it; his shield " +
+                    (m_shield ? "on" : "not on");
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -206,6 +230,42 @@ namespace Harness
                 return word;
             }
 
+            /// The critical block roll of the Camel's blocked white swing at him, forced to a critical block when
+            /// `critical` and to none when not, then the same swing with nothing armed: the blocked amount of the first
+            /// swing as the engine answered it. The log must show the roll asked twice since the swing: the first
+            /// answered as armed, the second not answered, each told his critical block chance (0 here); a use counts
+            /// as cleared then, both swings blocks of the pinned total, with nothing left armed.
+            int64 CriticalBlockUse(Unit* attacker, Unit* victim, bool critical)
+            {
+                size_t const before = ForcedOutcomes::LogSize();
+                ForceCriticalBlock(*attacker, critical);
+                CamelSwing const first = CamelSwingsAt(*attacker, *victim, Combat::ForcedOutcome::Block);
+                CamelSwing const second = CamelSwingsAt(*attacker, *victim, Combat::ForcedOutcome::Block);
+                std::vector<ForcedOutcomes::Asked> rolls;
+                for (ForcedOutcomes::Asked const& ask : ForcedOutcomes::LogFrom(before))
+                {
+                    if (ask.roll == Combat::ForcedRoll::CriticalBlock)
+                    {
+                        rolls.push_back(ask);
+                    }
+                }
+                ++m_uses;
+                Combat::ForcedOutcome const want = critical ? Combat::ForcedOutcome::Crit : Combat::ForcedOutcome::Hit;
+                bool const swings = first.outcome == MELEE_HIT_BLOCK && second.outcome == MELEE_HIT_BLOCK &&
+                                    first.total == kBlowTotal && second.total == kBlowTotal;
+                if (swings && rolls.size() == 2 && rolls[0].answered && rolls[0].outcome == want &&
+                    !rolls[1].answered && rolls[0].chance == 0 && rolls[1].chance == 0 &&
+                    ForcedOutcomes::Pending() == 0)
+                {
+                    ++m_cleared;
+                }
+                m_rec.Note(std::string("critical block ") + (critical ? "forced" : "not forced") + ": blocked " +
+                           std::to_string(first.blocked) + " of " + std::to_string(first.total) +
+                           ", the free swing blocked " + std::to_string(second.blocked) + " of " +
+                           std::to_string(second.total));
+                return first.blocked;
+            }
+
             /// Counts one use, and one cleared use when the two asks since `before` were as the swing or roll wanted.
             void Settle(size_t before, Combat::ForcedOutcome forced)
             {
@@ -218,11 +278,16 @@ namespace Harness
             }
 
             static constexpr uint32 kStrike = 88161;
+            static constexpr uint32 kBlockSpell = 107;
             static constexpr uint32 kActMs = 1500;
             static constexpr uint32 kEndMs = 500;
             static constexpr uint32 kActStep = 0;
             static constexpr size_t kSteps = 2;
-            static constexpr uint32 kUses = 13;     ///< six white swings of his, three of the Camel's, three of his specials, one block site
+            /// six white swings of his, three of the Camel's, three of his specials, one block site, two critical
+            /// block uses
+            static constexpr uint32 kUses = 15;
+            /// the Camel's pinned white damage: its swing's total with his armor off
+            static constexpr int64 kBlowTotal = 2000;
 
             bool m_shield = false;
             bool m_ran = false;
@@ -232,6 +297,7 @@ namespace Harness
             std::string m_taken;
             std::string m_special;
             std::string m_block = "none";
+            std::string m_critical = "none";
         };
     }
 

@@ -248,9 +248,10 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
         return MELEE_HIT_EVADE;
     }
 
-    // a fixture's forced outcome (null outside a harness run)
+    // a fixture's forced outcome (null outside a harness run); the roll tells no chance (-1)
     Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
-    if (Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::WhiteSwing, forced))
+    if (Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::WhiteSwing, forced,
+                                  -1))
     {
         switch (forced)
         {
@@ -596,13 +597,6 @@ bool Unit::IsSpellBlocked(Unit* pCaster, SpellEntry const* spellEntry, WeaponAtt
         return false;
     }
 
-    // a fixture's forced block (null outside a harness run); this unit is the one that blocks
-    Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
-    if (Combat::TakeForcedOutcome(pCaster->GetObjectGuid(), GetObjectGuid(), Combat::ForcedRoll::SpecialBlock, forced))
-    {
-        return forced == Combat::ForcedOutcome::Block;
-    }
-
     float blockChance = GetUnitBlockChance();
     // For each point of difference between the attacker's level and the defender's level,
     // the block chance is modified by 0.5% if the target is a mob and 0.2% if the target is a player.
@@ -610,6 +604,15 @@ bool Unit::IsSpellBlocked(Unit* pCaster, SpellEntry const* spellEntry, WeaponAtt
     if (blockChance < 0.0f)
     {
         blockChance = 0.0f;
+    }
+
+    // a fixture's forced block (null outside a harness run); this unit is the one that blocks. The ask tells the chance
+    // the roll draws against, in hundredths of a percent.
+    Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
+    if (Combat::TakeForcedOutcome(pCaster->GetObjectGuid(), GetObjectGuid(), Combat::ForcedRoll::SpecialBlock, forced,
+                                  int32(blockChance * 100.0f)))
+    {
+        return forced == Combat::ForcedOutcome::Block;
     }
 
     return roll_chance_f(blockChance);
@@ -730,9 +733,10 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
 
     // a fixture's forced miss, dodge, parry or hit (null outside a harness run): the one ask is made here, and a forced
     // outcome replaces a chance, never a spell's rule: no miss for a spell that cannot miss, no dodge or parry for a spell
-    // that cannot be dodged or parried or for a ranged one (it can only be deflected)
+    // that cannot be dodged or parried or for a ranged one (it can only be deflected); the roll tells no chance (-1)
     Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
-    if (Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::SpecialHit, forced))
+    if (Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::SpecialHit, forced,
+                                  -1))
     {
         bool const noDodgeParry = spell->HasAttribute(SPELL_ATTR_IMPOSSIBLE_DODGE_PARRY_BLOCK) || attType == RANGED_ATTACK;
         switch (forced)

@@ -37,7 +37,8 @@ void Combat::SetForcedOutcomeSource(ForcedOutcomeSource source)
     g_source.store(source);
 }
 
-bool Combat::TakeForcedOutcome(ObjectGuid attacker, ObjectGuid victim, ForcedRoll roll, ForcedOutcome& outcome)
+bool Combat::TakeForcedOutcome(ObjectGuid attacker, ObjectGuid victim, ForcedRoll roll, ForcedOutcome& outcome,
+                               int32 chance)
 {
     ForcedOutcomeSource const source = g_source.load();
     if (!source)
@@ -45,7 +46,7 @@ bool Combat::TakeForcedOutcome(ObjectGuid attacker, ObjectGuid victim, ForcedRol
         return false;
     }
     ForcedOutcome forced = ForcedOutcome::Hit;
-    if (!source(attacker, victim, roll, forced))
+    if (!source(attacker, victim, roll, forced, chance))
     {
         return false;
     }
