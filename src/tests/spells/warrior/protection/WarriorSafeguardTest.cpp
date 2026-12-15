@@ -36,7 +36,7 @@
 #include "spells/classes/warrior/protection/Intervene.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "SpellMgr.h"
+#include "spells/data/SpellMgr.h"
 
 #include <cstddef>
 #include <utility>
