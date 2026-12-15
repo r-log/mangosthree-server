@@ -96,13 +96,36 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// 34428, once the cast is over: both Victorious buffs, the kill's (32216) and Impending Victory's (82368), end,
-    /// whether or not the strike landed. The retail 4.3.4 sniff (build 15595, 2012-05-28) shows the caster's 32216 slot
-    /// cleared within 0 to 405 ms after each of its 14 Victory Rush casts. The heal read them when it was valued, which
-    /// is before the cast is finished.
+    /// Whether the caster's Victorious (32216) was put on in this cast, by its killing blow: its remaining time still
+    /// equals its full length. This is exact because a holder's timer runs only in the world's ticks and no tick runs
+    /// inside an instant cast, so a holder that was on when the cast began has already lost time to the ticks since it
+    /// was put on, and one put on inside the cast has lost none. The one limit: a kill by another swing in the same
+    /// server tick, just before the cast, leaves a holder that has not ticked either, and the row then keeps it.
+    bool FreshVictorious(Unit const& caster)
+    {
+        SpellAuraHolder* const holder = caster.GetSpellAuraHolder(Warrior::VICTORIOUS);
+        if (!holder)
+        {
+            return false;
+        }
+        AuraHandle const handle(*holder);
+        return handle.Duration() >= handle.MaxDuration();
+    }
+
+    /// 34428, once the cast is over: the Victorious buffs the cast used end, whether or not the strike landed. The
+    /// retail 4.3.4 sniff (build 15595, 2012-05-28) shows the caster's 32216 slot cleared within 0 to 405 ms after each
+    /// of its 14 Victory Rush casts. The heal read them when it was valued, which is before the cast is finished.
+    /// Impending Victory's (82368) always ends: Victory Rush never gives it. The kill's (32216) ends unless this cast's
+    /// own killing blow has just given a fresh one, which `FreshVictorious` tells apart: the cast's hit runs inside the
+    /// cast and the kill's proc casts the new 32216 before this row, so taking it off too would leave a warrior who
+    /// has just killed with Victory Rush without the buff the kill earned (master leaves it, as does the 4.3.4 text:
+    /// "within 20 sec after you kill an enemy that yields experience or honor").
     SpellHandlerOutcome<void> VictoryRushAfterCast(AfterCastContext& ctx)
     {
-        ctx.caster.RemoveAurasDueToSpell(Warrior::VICTORIOUS);
+        if (!FreshVictorious(ctx.caster))
+        {
+            ctx.caster.RemoveAurasDueToSpell(Warrior::VICTORIOUS);
+        }
         ctx.caster.RemoveAurasDueToSpell(Warrior::IMPENDING_VICTORIOUS);
         return SpellHandlerOutcome<void>::Continue();
     }

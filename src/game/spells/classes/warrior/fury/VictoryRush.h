@@ -35,7 +35,9 @@
  * Victory Rush (34428) holds 56 in its first effect, the percent of attack power the client's text names
  * ("$AP*$m1/100"). VictoryRush.cpp registers two rows: the effect-value row of 34428 at its first and third effects,
  * and an after-cast row that takes both Victorious buffs (32216 and Impending Victory's 82368) off the caster when the
- * cast is over, as the retail 4.3.4 sniff shows, whether or not the strike landed. At the first effect the value
+ * cast is over, as the retail 4.3.4 sniff shows, whether or not the strike landed; the one exception is a 32216 that
+ * the cast's own killing blow has just put on (its remaining time still equals its full length, the world's ticks run
+ * none inside the cast), which stays. At the first effect the value
  * becomes that percent of the caster's attack power, raised by his War Academy rank's percent (84570, 84571, 84572: 5,
  * 10, 15, read from the client's data; the ranks' own class mask does not reach Victory Rush), and the aura state
  * Victory Rush needs (Victorious, 32216) is cleared, as the cast spends it. The cast's refusal without the state is the

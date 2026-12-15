@@ -48,9 +48,6 @@ namespace DeathKnight
     /// The buff a rank of the talent casts, and the energize its proc casts at the death knight: 10 runic power.
     uint32 const SCENT_OF_BLOOD_BUFF = 50421;
     uint32 const SCENT_OF_BLOOD_POWER = 50422;
-
-    /// The stacks the buff keeps after a proc takes one off `stacks`: stacks - 1, and 0 at 1 or 0.
-    uint32 ScentOfBloodSpends(uint32 stacks);
 }
 
 #endif

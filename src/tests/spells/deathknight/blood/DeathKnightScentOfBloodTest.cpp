@@ -24,11 +24,11 @@
  */
 
 /// Tests of deathknight/blood/ScentOfBlood.cpp: the one on-proc row it registers on the buff 50421 (in the game's
-/// table and the golden too), the stacks the buff keeps after a proc, and the row's answer. The proc casts the energize
-/// 50422, which needs a map, and takes a stack off the buff; the spell store of these tests holds neither spell, so a
-/// proc on a bare creature ends at the store check of the cast and reaches the row's own answer, OK, with no holder to
-/// take a stack off. Scenarios of the death knight's campaign judge the energize and the stack; the row is the arm of
-/// UnitAuraProcHandler.cpp that Scent of Blood held, moved.
+/// table and the golden too) and the row's answer. The proc casts the energize 50422, which needs a map, and takes a
+/// stack off the buff; the spell store of these tests holds neither spell, so a proc on a bare creature ends at the
+/// store check of the cast and reaches the row's own answer, OK, with no holder to take a stack off. The stack-off is
+/// proven by no test here: a scenario of the death knight's campaign judges the energize and the stack; the row is the
+/// arm of UnitAuraProcHandler.cpp that Scent of Blood held, moved.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -112,14 +112,6 @@ TEST(DeathKnightScentOfBlood_TheFileHoldsOneOnProcRowForTheBuffInTheGame)
     {
         CHECK(registry.Find<OnProcHook>(spellId) == NULL);
     }
-}
-
-TEST(DeathKnightScentOfBlood_AProcTakesOneStackOffAndTheLastOneEndsTheBuff)
-{
-    CHECK_EQ(DeathKnight::ScentOfBloodSpends(3), uint32(2));
-    CHECK_EQ(DeathKnight::ScentOfBloodSpends(2), uint32(1));
-    CHECK_EQ(DeathKnight::ScentOfBloodSpends(1), uint32(0));
-    CHECK_EQ(DeathKnight::ScentOfBloodSpends(0), uint32(0));
 }
 
 TEST(DeathKnightScentOfBlood_TheRowAnswersTheProcItself)

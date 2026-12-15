@@ -25,6 +25,7 @@
 
 #include "scenarios/warrior/WarriorScenarioHelpers.h"
 
+#include <ctime>
 #include <map>
 #include <string>
 #include <vector>
@@ -40,8 +41,8 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprint of Strike (88161), as prints.py writes it from the client data; the base prints (the stances,
-        /// Defensive State, Victorious State and Victorious) come from WarriorPrints.
+        /// The fingerprint of Strike (88161), as prints.py writes it from the client data; the base prints (the
+        /// stances, Defensive State, Victorious State and Victorious) come from WarriorPrints.
         std::vector<SpellPrint> const& StrikePrints()
         {
             static std::vector<SpellPrint> const prints = WarriorPrints(
@@ -53,26 +54,38 @@ namespace Harness
         }
 
         /**
-         * S1981 `warrior-strike`: a level 85 human warrior in Battle Stance, taught Strike (88161), with a Camel three yards
-         * ahead whose armor is zero (its UNIT_MOD_ARMOR base and total, rebuilt by no armor aura) and held in combat. His rage
-         * is set to 100 after the stance entry, a plain hit is forced (no miss, no block, no crit) and the cooldown is off
-         * him; he casts Strike once.
+         * S1981 `warrior-strike`: a level 85 human warrior in Battle Stance, taught Strike (88161), with a Camel three
+         * yards ahead whose armor is zero (its UNIT_MOD_ARMOR base and total, rebuilt by no armor aura) and held in
+         * combat. In one act, so that no regeneration or decay tick runs between the set and the spend, his rage is set
+         * to 100, a plain hit is forced (no miss, no block, no crit), the cooldown is off him and he casts Strike once,
+         * the clock read before and after the cast.
          *
-         * The client data gives Strike (SkillLine 26, learned at creation, SpellLevels 1 to 10) a school damage effect of
-         * 9 plus 1.0 per level with a roll of 1 to 6, 20 rage and 3 s in category 971 (with Bloodthirst). The base-points
-         * rule holds the level at the spell's MaxLevel 10 from level 10 up, so a cast at level 85 reads 19 to 24 before the
-         * stance's done percent: the percent is read from the stance passive he holds (21156, its first effect) and widens
-         * the band. Whether the client's book drops the spell at level 10 is the client's, not this scenario's.
+         * The client data gives Strike (SkillLine 26, learned at creation, SpellLevels 1 to 10) a school damage effect
+         * of 9 plus 1.0 per level with a roll of 1 to 6 (die sides 6), 20 rage and 3 s in category 971 (with
+         * Bloodthirst). The base-points rule holds the level at the spell's MaxLevel 10 from level 10 up, so a cast at
+         * level 85 reads 9 + 9 at the level clamp + 1 to 6, 19 to 24, before the stance's done percent: the percent is
+         * read from the stance passive he holds (21156, its first effect) and widens the band. Whether the client's
+         * book drops the spell at level 10 is the client's, not this scenario's.
          *
          * `strike`: `band=<1 when the logged damage is in the band>,cost=<rage spent, in tenths>,cat971=<the stored
-         * cooldown in ms>`. OK at `band=1,cost=200,cat971=3000` on both trees: this is a proof of the rule, not a change.
+         * cooldown in ms of the spell's category, named for the category it reads>`. OK at
+         * `band=1,cost=200,cat971=3000` on both trees: this is a proof of the rule, not a change.
          */
-        class WarriorStrike : public WarriorStrikeScenario
+        class WarriorStrike : public WarriorBloodthirstScenario
         {
         public:
-            WarriorStrike() : WarriorStrikeScenario("warrior-strike", 1981, "strike") {}
+            WarriorStrike() : WarriorBloodthirstScenario("warrior-strike", 1981, "strike") {}
 
         protected:
+            // Bloodthirst's scenarios hold the helper that reads a stored cooldown exactly; his stage here stays the
+            // plain warrior's (no talents, no heals), as the scenario was staged before
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return StagedWarriorScenario::Talents();
+            }
+
+            bool Heals() const override { return false; }
+
             std::vector<uint32> KitSpells() const override { return { kStrike }; }
 
             void AfterStage(Player& p) override
@@ -83,12 +96,8 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
-                std::vector<Step> steps;
-                steps.push_back(Wait(600));
-                Step strike = Cast(kStrike, false);
-                strike.clearCooldown = true;
-                steps.push_back(strike);
-                return steps;
+                // the cast is made by call in the act of step 1, so these are waits
+                return { Wait(600), Wait(kCastGapMs) };
             }
 
             std::vector<SpellPrint> Prints() const override { return StrikePrints(); }
@@ -100,33 +109,39 @@ namespace Harness
                     return;
                 }
                 Mark(st, k, atRead);
-                std::map<std::string, int64>& reads = st.seen[k].reads;
-                if (!atRead)
+                if (atRead)
                 {
                     return;
                 }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                ZeroArmor(*camel);
                 if (k == kWait)
                 {
-                    // the cast of the next step: him and the Camel held in combat, the Camel's armor 0 at its base, all the
-                    // rage, a plain hit forced, and the stance's done percent read
-                    HoldInCombat(*p, *camel);
-                    ZeroArmor(*camel);
-                    SetRage(*p, kRage);
-                    ForceCleanHit(*p);
-                    reads["rage"] = int64(p->GetPower(POWER_RAGE));
-                    Aura const* passive = p->GetAura(kBattleStancePassive, EFFECT_INDEX_0);
-                    reads["percent"] = passive ? int64(passive->GetModifier()->m_amount) : 0;
-                    m_rec.Note("his rage set to " + U(uint32(reads["rage"])) + ", the Camel's armor " + U(camel->GetArmor()) +
-                               ", the stance passive's done percent " + std::to_string(reads["percent"]));
+                    return;
                 }
-                else
-                {
-                    reads["left"] = int64(p->GetPower(POWER_RAGE));
-                    // the stored cooldown in whole seconds, as the store keeps it: a read a second late is one short
-                    reads["cooldown"] = int64(p->GetSpellCooldownDelay(kStrike));
-                    m_rec.Note("after the cast: rage " + std::to_string(reads["left"]) + ", the stored cooldown " +
-                               (reads["cooldown"] >= 2 && reads["cooldown"] <= 3 ? "about 3 s" : "not 3 s"));
-                }
+                // in one act: him and the Camel held in combat, the cooldowns off, all the rage, a plain hit forced,
+                // the stance's done percent read, and the clock read around the cast
+                HoldInCombat(*p, *camel);
+                ReadyAgain(*p, kStrike);
+                SetRage(*p, kRage);
+                ForceCleanHit(*p);
+                reads["rage"] = int64(p->GetPower(POWER_RAGE));
+                Aura const* passive = p->GetAura(kBattleStancePassive, EFFECT_INDEX_0);
+                reads["percent"] = passive ? int64(passive->GetModifier()->m_amount) : 0;
+                time_t const before = time(NULL);
+                reads["cast"] = int64(CastAsHandler(p, kStrike, camel, uint8(k + 1)));
+                time_t const after = time(NULL);
+                p->AttackStop();
+                SpellEntry const* info = sSpellStore.LookupEntry(kStrike);
+                reads["left"] = int64(p->GetPower(POWER_RAGE));
+                reads["category"] = info ? int64(info->GetCategory()) : -1;
+                reads["cooldown"] = StoredCooldownMsOf(*p, kStrike, before, after, kCooldownSeconds);
+                m_rec.Note("his rage set to " + U(uint32(reads["rage"])) + ", the Camel's armor " +
+                           U(camel->GetArmor()) + ", the stance passive's done percent " +
+                           std::to_string(reads["percent"]) + "; after the cast " + std::to_string(reads["cast"]) +
+                           ": rage " + std::to_string(reads["left"]) + ", category " +
+                           std::to_string(reads["category"]) + " stored " + std::to_string(reads["cooldown"]) +
+                           " ms");
             }
 
             std::string Own(St const& st) const override
@@ -134,31 +149,38 @@ namespace Harness
                 EndForced();
                 if (!AllStepsRan(st, kSteps))
                 {
-                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(kSteps) + ")";
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " +
+                           U(kSteps) + ")";
                 }
-                int64 const rage = Kept(st, kWait, "rage");
+                int64 const rage = Kept(st, kStrikeCast, "rage");
                 int64 const left = Kept(st, kStrikeCast, "left");
-                int64 const percent = Kept(st, kWait, "percent");
-                int64 const amount = st.seen[kStrikeCast].logRead ? int64(st.seen[kStrikeCast].amount) : 0;
+                int64 const percent = Kept(st, kStrikeCast, "percent");
+                std::vector<int64> const hits = AmountsIn(kStrikeCast, kStrike);
+                int64 const amount = hits.empty() ? 0 : hits[0];
+                int64 const category = Kept(st, kStrikeCast, "category");
                 int64 const cooldown = Kept(st, kStrikeCast, "cooldown");
-                // the band 19 to 24 times the stance's done percent, the truncations at each step widening it by one point
+                // the band 19 to 24 times the stance's done percent, the truncations at each step widening it by one
+                // point
                 int64 const low = 19 * (100 + percent) / 100 - 1;
                 int64 const high = (24 * (100 + percent) + 99) / 100 + 1;
                 bool const inBand = amount >= low && amount <= high;
                 int64 const cost = rage - left;
-                // a read made a second late reads one second short: 3000 either way, as long as the store holds 2 or 3 s
-                bool const cooldownKept = cooldown >= 2 && cooldown <= 3;
-                std::string const value = std::string("band=") + (inBand ? "1" : "0") + ",cost=" + std::to_string(cost) +
-                                          ",cat971=" + (cooldownKept ? "3000" : std::to_string(cooldown * 1000));
-                bool const staged = rage == int64(kRage) && amount > 0 && CastFailedResult(kStrikeCast, kStrike) < 0;
+                std::string const value = std::string("band=") + (inBand ? "1" : "0") + ",cost=" +
+                                          std::to_string(cost) + ",cat" + std::to_string(category) + "=" +
+                                          std::to_string(cooldown);
+                bool const staged = rage == int64(kRage) && amount > 0 &&
+                                    Kept(st, kStrikeCast, "cast") == int64(kStrike);
                 if (!staged)
                 {
                     return value + "(INVALID: his rage was not as set, the cast was refused or no damage log came)";
                 }
-                bool const ok = inBand && cost == int64(kCost) && cooldownKept;
+                bool const ok = inBand && cost == int64(kCost) && category == kCategory &&
+                                cooldown == kCooldownSeconds * 1000;
                 std::string const detail =
-                    "Strike (88161) at level 85 hits for " + std::to_string(amount) + " (the level held at the spell's maximum 10: 9 plus 10 "
-                    "plus a roll of 0 to 5, 19 to 24, times the stance's " + std::to_string(percent) + " percent), spends 20 rage and starts 3 s";
+                    "Strike (88161) at level 85 hits for " + std::to_string(amount) + " (the level held at the "
+                    "spell's maximum 10: 9 plus 9 at the level clamp plus a roll of 1 to 6, 19 to 24, times the "
+                    "stance's " + std::to_string(percent) + " percent), spends 20 rage and stores 3 s in "
+                    "category 971";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -167,12 +189,15 @@ namespace Harness
             static constexpr uint32 kBattleStancePassive = 21156;
             static constexpr uint32 kRage = 1000;
             static constexpr uint32 kCost = 200;
+            static constexpr int64 kCategory = 971;
+            static constexpr int64 kCooldownSeconds = 3;
+            static constexpr uint32 kCastGapMs = 1000;
             static constexpr uint32 kSteps = 2;
             static constexpr uint32 kWait = 0;
             static constexpr uint32 kStrikeCast = 1;
 
-            /// The armor of `unit` taken to 0 so that any rebuild of it yields 0 (SetArmor alone is rebuilt from the base
-            /// and total of UNIT_MOD_ARMOR by every armor aura that applies).
+            /// The armor of `unit` taken to 0 so that any rebuild of it yields 0 (SetArmor alone is rebuilt from the
+            /// base and total of UNIT_MOD_ARMOR by every armor aura that applies).
             static void ZeroArmor(Unit& unit)
             {
                 unit.SetModifierValue(UNIT_MOD_ARMOR, BASE_VALUE, 0.0f);

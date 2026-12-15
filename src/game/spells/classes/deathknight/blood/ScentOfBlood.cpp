@@ -49,8 +49,3 @@ uint32 DeathKnight::RegisterScentOfBlood(SpellHandlerRegistry& registry)
 {
     return RegisterScript<OnProcHook>(registry, SCENT_OF_BLOOD_BUFF, &ScentOfBloodProc) ? 1 : 0;
 }
-
-uint32 DeathKnight::ScentOfBloodSpends(uint32 stacks)
-{
-    return stacks > 1 ? stacks - 1 : 0;
-}

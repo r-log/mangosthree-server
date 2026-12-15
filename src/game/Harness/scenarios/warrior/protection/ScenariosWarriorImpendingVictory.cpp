@@ -139,7 +139,8 @@ namespace Harness
          * call) and a second Camel a yard and a half to its side, which he kills. Each cast is made by call in the act
          * of a wait: him and the Camel held in combat, the cooldown and the global cooldown off (ReadyAgain), 100 rage,
          * plain hits forced, Sword and Board's roll (46953) forced to fail and the roll of Impending Victory (80129)
-         * forced to land (six answers armed: the cast end, each Sunder Armor it applies and its hit each draw), the Camel's health set first:
+         * forced to land (six answers armed: the cast end, each Sunder Armor it applies and its hit each draw), the
+         * Camel's health set first:
          *  1. the Camel at 19%: Devastate. Victorious (82368) comes on him with the state Victory Rush needs, which
          *     is read a step later;
          *  2. his health set to 50%: Victory Rush at the Camel, healing him by 5% of his maximum, 7500 (the heal
@@ -150,16 +151,16 @@ namespace Harness
          *  6. he kills the second Camel (a plain blow): Victorious (32216) comes on him with the state;
          *  7. his health set to 50%: Victory Rush at the first Camel, healing him by 20%, 30000 (the kill's Victorious,
          *     not Impending Victory's, is held).
-         * Each Victory Rush takes the Victorious it used off him (the retail 4.3.4 sniff, build 15595, 2012-05-28, shows the
-         * buff's slot cleared after each of its 14 casts): read after steps 2 and 7.
+         * Each Victory Rush takes the Victorious it used off him (the retail 4.3.4 sniff, build 15595, 2012-05-28,
+         * shows the buff's slot cleared after each of its 14 casts): read after steps 2 and 7.
          *
          * `impendingVictory`: `devastate19=<82368 or none>,heal=<step 2's heal>,devastate21=<82368 or
-         * none>,strike=<82368 or none>,kill=<step 7's heal>,spent=<82368 held after step 2>/<32216 held after step 7>`. OK
-         * at `devastate19=82368,heal=7500,devastate21=none,strike=none,kill=30000,spent=0/0`. The master procs it from any
-         * melee ability at any health, heals 20% after it and keeps the buffs after the casts: `devastate19=82368,
-         * heal=30000,devastate21=82368,strike=82368,kill=30000,spent=1/1` (BUG); the head's check-proc row of the two ranks passes Devastate
-         * at 20% health or less alone, and Victory Rush's heal row gives the talent's 5 while 82368 is held and 32216
-         * is not.
+         * none>,strike=<82368 or none>,kill=<step 7's heal>,spent=<82368 held after step 2>/<32216 held after step
+         * 7>`. OK at `devastate19=82368,heal=7500,devastate21=none,strike=none,kill=30000,spent=0/0`. Master
+         * (`4653bb1e1`) already holds the check-proc row of the two ranks (Devastate at 20% health or less alone) and
+         * Victory Rush's heal row (the talent's 5 while 82368 is held and 32216 is not), and keeps the buffs after the
+         * casts: `devastate19=82368,heal=7500,devastate21=none,strike=none,kill=30000,spent=1/1`, BUG on `spent`
+         * alone.
          */
         class WarriorImpendingVictory : public WarriorStrikeScenario
         {
@@ -282,8 +283,8 @@ namespace Harness
                 int64 const killHeal = HealOf(kSecondRush);
                 std::string const value = "devastate19=" + Word(Kept(st, kFirstRush, "held")) + ",heal=" + std::to_string(heal) +
                                           ",devastate21=" + Word(Kept(st, kLowStrike, "held")) + ",strike=" +
-                                          Word(Kept(st, kReadStrike, "held")) + ",kill=" + std::to_string(killHeal) + ",spent=" +
-                                          std::to_string(Kept(st, kFirstRush, "after")) + "/" +
+                                          Word(Kept(st, kReadStrike, "held")) + ",kill=" + std::to_string(killHeal) +
+                                          ",spent=" + std::to_string(Kept(st, kFirstRush, "after")) + "/" +
                                           std::to_string(Kept(st, kSecondRush, "after"));
                 bool const staged = m_shield && m_stance && m_maxHealth == kHealth &&
                                     Kept(st, kFirstDevastate, "cast") == int64(kDevastate) &&
@@ -317,7 +318,8 @@ namespace Harness
                     "Devastate (20243) on a target at 19% health puts Impending Victory's Victorious (82368) on him and the "
                     "Victory Rush it allows heals 5% of his maximum health, " + std::to_string(heal) +
                     "; Devastate at 21% and Heroic Strike (78) at 19% put none; with the Victorious of a kill (32216) Victory "
-                    "Rush heals 20%, " + std::to_string(killHeal) + "; each Victory Rush takes the Victorious it used off him (spent)";
+                    "Rush heals 20%, " + std::to_string(killHeal) +
+                    "; each Victory Rush takes the Victorious it used off him (spent)";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

@@ -2152,25 +2152,7 @@ namespace
         53792,                                      // Battle Stance (Bjarngrim's)
     };
 
-    template <std::size_t N>
-    constexpr bool SortedIds(uint32 const (&ids)[N])
-    {
-        for (std::size_t i = 1; i < N; ++i)
-        {
-            if (!(ids[i - 1] < ids[i]))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    static_assert(SortedIds(WARRIOR_STANCES), "warrior stance ids are sorted, each once");
-
-    bool IsWarriorStance(uint32 spellId)
-    {
-        return std::binary_search(std::begin(WARRIOR_STANCES), std::end(WARRIOR_STANCES), spellId);
-    }
+    static_assert(SortedBySpellId(WARRIOR_STANCES), "warrior stance ids are sorted, each once");
 
     /// A spell and the diminishing-returns group its control effect belongs to.
     struct DiminishingRow
@@ -2477,7 +2459,7 @@ bool Spells::WarriorSpellsStack(uint32 spellId_1, uint32 spellId_2)
 
 bool Spells::WarriorStancesExclude(uint32 spellId_1, uint32 spellId_2)
 {
-    return spellId_1 != spellId_2 && IsWarriorStance(spellId_1) && IsWarriorStance(spellId_2);
+    return spellId_1 != spellId_2 && Holds(WARRIOR_STANCES, spellId_1) && Holds(WARRIOR_STANCES, spellId_2);
 }
 
 uint32 Spells::ImmunityMaskOf(uint32 spellId, uint32 dataMask)

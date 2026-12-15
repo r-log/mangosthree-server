@@ -57,17 +57,21 @@ namespace Harness
         /**
          * S1811 `warrior-victorious-state`: a level 85 human warrior, taught Victory Rush (34428), with two Camels ahead of him.
          * He kills the first (a plain blow, no spell): Victorious (32216) comes on him and with it the aura state Victory Rush
-         * needs (AURA_STATE_WARRIOR_VICTORY_RUSH). He casts Victory Rush at the second, a plain hit forced: it hits, the state
-         * is cleared and Victorious (32216) goes with it, as the retail 4.3.4 sniff (build 15595, 2012-05-28) shows after each of
-         * its 14 Victory Rush casts (the buff's slot is cleared within 0 to 405 ms); he casts it again, which the client is told is
-         * refused for his missing aura state (V5). Victorious of Impending Victory (82368) is then put on him by call, and the
-         * state comes back with it; one step later 82368 is taken off by call and the state goes with it, which proves the clear
-         * on its own, since Victory Rush had already cleared it.
+         * needs (AURA_STATE_WARRIOR_VICTORY_RUSH). He casts Victory Rush at the second, a plain hit forced: it hits,
+         * the state is cleared and Victorious (32216) goes with it, as the retail 4.3.4 sniff (build 15595, 2012-05-28)
+         * shows after each of its 14 Victory Rush casts (the buff's slot is cleared within 0 to 405 ms); he casts it
+         * again, which the client is told is refused for his missing aura state (V5). Victorious of Impending Victory
+         * (82368) is then put on him by call, and the state comes back with it; one step later 82368 is taken off by
+         * call and the state goes with it, which proves the clear on its own, since Victory Rush had already cleared
+         * it.
          *
-         * `victorious`: `kill=<32216 held><state>,cast=<the cast's word><state after>,spent=<32216 held after the cast>,
-         * again=<the refusal>,expired=<32216 held><state>,impending=<82368 held><state>,removed=<82368 held><state>`. OK at
-         * `kill=11,cast=hit0,spent=0,again=caster-aurastate,expired=00,impending=11,removed=00`; at master the buff stays on him
-         * after the cast and `spent=1` reads BUG.
+         * `victorious`: `kill=<32216 held><state>,cast=<the cast's word><state after>,spent=<32216 held after the
+         * cast>, again=<the refusal>,before=<32216 held><state, just before 82368 is put on>,impending=<82368
+         * held><state>, removed=<82368 held><state>`. OK at
+         * `kill=11,cast=hit0,spent=0,again=caster-aurastate,before=00, impending=11,removed=00`. At master the buff
+         * stays on him after the cast (its first effect clears the state alone):
+         * `kill=11,cast=hit0,spent=1,again=caster-aurastate,before=10,impending=11,removed=01`, BUG on `spent` and
+         * `before`, and on `removed` (32216 still stands, so taking 82368 off leaves the state).
          */
         class WarriorVictorious : public WarriorProofScenario
         {
@@ -142,10 +146,6 @@ namespace Harness
                     ForceCleanHit(*p);
                     p->RemoveSpellCooldown(kVictoryRush, true);
                 }
-                else if (k == kAgain)
-                {
-                    // Victorious is gone with the cast: this step reads the state alone
-                }
             }
 
             std::string Own(St const& st) const override
@@ -161,18 +161,24 @@ namespace Harness
                 std::string const again = RefusalName(result);
                 // the buff the cast's own read finds: the cast has spent it
                 int64 const spent = Kept(st, kCast, "held");
-                std::string const expired = U(uint32(Kept(st, kLast, "heldBefore"))) + U(uint32(Kept(st, kLast, "stateBefore")));
+                // what stands on him before Victorious of Impending Victory is put on: 32216 held and the state
+                std::string const before = U(uint32(Kept(st, kLast, "heldBefore"))) +
+                                           U(uint32(Kept(st, kLast, "stateBefore")));
                 // the last step's read: the aura put by call and the state it gives
                 std::string const given = U(uint32(Kept(st, kLast, "impending"))) + U(uint32(Kept(st, kLast, "state")));
                 // the step after: the aura taken off by call and the state it gave
                 std::string const removed = U(uint32(Kept(st, kRemoved, "impending"))) + U(uint32(Kept(st, kRemoved, "state")));
-                std::string const value = "kill=" + kill + ",cast=" + cast + ",spent=" + std::to_string(spent) + ",again=" + again + ",expired=" + expired +
-                                          ",impending=" + given + ",removed=" + removed;
-                bool const ok = kill == "11" && cast == "hit0" && spent == 0 && result == SPELL_FAILED_CASTER_AURASTATE && expired == "00" &&
-                                given == "11" && removed == "00";
+                std::string const value = "kill=" + kill + ",cast=" + cast + ",spent=" + std::to_string(spent) +
+                                          ",again=" + again + ",before=" + before + ",impending=" + given +
+                                          ",removed=" + removed;
+                bool const ok = kill == "11" && cast == "hit0" && spent == 0 &&
+                                result == SPELL_FAILED_CASTER_AURASTATE && before == "00" && given == "11" &&
+                                removed == "00";
                 std::string const detail =
-                    "the kill puts Victorious (32216) on him and the state with it, Victory Rush hits, clears the state and takes Victorious off him, a second cast is "
-                    "refused for his aura state, Victorious of Impending Victory (82368) gives the state back, and taking it off by call takes the state away again";
+                    "the kill puts Victorious (32216) on him and the state with it, Victory Rush hits, clears the "
+                    "state and takes Victorious off him, a second cast is refused for his aura state, Victorious of "
+                    "Impending Victory (82368) gives the state back, and taking it off by call takes the state away "
+                    "again";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
