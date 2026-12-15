@@ -184,7 +184,7 @@ TEST(WarriorProtectionFixture_ProtectionTalentsAnswersTheTalentAndRankIndexOfEac
     ProtectionSpellPositions const positions;
     std::vector<uint32> const spells = { WarriorTests::INCITE_RANK_2, 12975, 20243, 84615 };
     std::vector<std::pair<uint32, uint32> > const pairs = Fixture::ProtectionTalents(spells);
-    CHECK_EQ(pairs.size(), spells.size());
+    REQUIRE(pairs.size() == spells.size());
     // Incite rank 2 (index 1) of the first tier first, then Last Stand, Devastate and Blood and Thunder rank 2 (index
     // 1)
     CHECK(pairs[0] == std::make_pair(uint32(10464), uint32(1)));
@@ -201,7 +201,7 @@ TEST(WarriorProtectionFixture_ProtectionTalentsAnswersTheTalentAndRankIndexOfEac
     // the order is the order named
     std::vector<uint32> const reversed(spells.rbegin(), spells.rend());
     std::vector<std::pair<uint32, uint32> > const back = Fixture::ProtectionTalents(reversed);
-    CHECK_EQ(back.size(), pairs.size());
+    REQUIRE(back.size() == pairs.size());
     for (std::size_t i = 0; i < pairs.size(); ++i)
     {
         CHECK(back[i] == pairs[pairs.size() - 1 - i]);
@@ -209,7 +209,7 @@ TEST(WarriorProtectionFixture_ProtectionTalentsAnswersTheTalentAndRankIndexOfEac
 
     // a spell that is no talent's rank answers (0, 0), which the stage refuses as an unknown talent
     std::vector<std::pair<uint32, uint32> > const unknown = Fixture::ProtectionTalents({ 23922 });
-    CHECK_EQ(unknown.size(), std::size_t(1));
+    REQUIRE(unknown.size() == std::size_t(1));
     CHECK(unknown[0] == std::make_pair(uint32(0), uint32(0)));
     CHECK(Fixture::ProtectionTalents(std::vector<uint32>()).empty());
 
@@ -223,8 +223,8 @@ TEST(WarriorProtectionFixture_ProtectionPathHoldsThirtyFourPointsByTierInTheOrde
     ProtectionSpellPositions const positions;
     std::vector<uint32> const rankSpells = Fixture::ProtectionPath();
     std::vector<std::pair<uint32, uint32> > const path = Fixture::ProtectionTalents(rankSpells);
-    CHECK_EQ(path.size(), std::size_t(18));
-    CHECK_EQ(rankSpells.size(), std::size_t(18));
+    REQUIRE(path.size() == std::size_t(18));
+    REQUIRE(rankSpells.size() == std::size_t(18));
     // the path starts with Incite rank 2, a tier-0 talent of the Protection tab
     CHECK(path[0] == std::make_pair(uint32(10464), uint32(1)));
     CHECK_EQ(rankSpells[0], WarriorTests::INCITE_RANK_2);
@@ -309,7 +309,7 @@ TEST(WarriorProtectionFixture_ARankFollowsThePathWithThirtyFourPointsBeforeIt)
         std::vector<uint32> spells = Fixture::ProtectionPath();
         spells.push_back(spell);
         std::vector<std::pair<uint32, uint32> > const pairs = Fixture::ProtectionTalents(spells);
-        CHECK_EQ(pairs.size(), std::size_t(19));
+        REQUIRE(pairs.size() == std::size_t(19));
         CHECK(pairs[0] == Fixture::ProtectionTalents(Fixture::ProtectionPath())[0]);
         ProtectionTalentRow const* last = RowOfTalent(pairs.back().first);
         CHECK(last != NULL);

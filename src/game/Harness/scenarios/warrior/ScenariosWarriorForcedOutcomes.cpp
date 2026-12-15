@@ -68,9 +68,10 @@ namespace Harness
          *    at him, which holds a shield) is read the same way and kept in the detail, not in the value;
          *  - the critical block roll of the Camel's blocked swing (the last group, since its arming makes the Camel's
          *    later asks of the kind log): the Camel's damage pinned to 2000 and his armor off, a swing forced to a
-         *    block (his shield takes 30%, 600) with a critical block forced (the blocked amount doubles, 1200) and one
-         *    with none forced (600); each of those two uses is followed by the same swing with nothing armed, whose
-         *    roll draws against his critical block chance, 0 here, and tells the seam 0.
+         *    block (CamelSwingsAt makes it, so it is dealt: his shield takes 30%, 600, and the rest comes off his
+         *    health) with a critical block forced (the blocked amount doubles, 1200) and one with none forced (600),
+         *    the blocked amounts read from each swing's own log; each of those two uses is followed by the same swing
+         *    with nothing armed, whose roll draws against his critical block chance, 0 here, and tells the seam 0.
          *
          * `forced`: `white=<the six outcomes>,taken=<the three>,special=<the three>,critical=<the blocked amount with a
          * critical block forced>/<with none forced>,cleared=<the uses that were cleared>/<the uses>`. OK at
@@ -87,8 +88,8 @@ namespace Harness
         protected:
             bool TakesDamage() const override { return true; }
 
-            /// Block (107) taught with his kit: its one effect (SPELL_EFFECT_BLOCK) sets the ability to block that a
-            /// blocked swing's 30% reads.
+            /// Block (107), taught at creation and listed so that a stage change cannot lose it: its one effect
+            /// (SPELL_EFFECT_BLOCK) sets the ability to block that a blocked swing's 30% reads.
             std::vector<uint32> KitSpells() const override { return { kBlockSpell }; }
 
             std::vector<Step> Steps() const override
@@ -232,15 +233,16 @@ namespace Harness
 
             /// The critical block roll of the Camel's blocked white swing at him, forced to a critical block when
             /// `critical` and to none when not, then the same swing with nothing armed: the blocked amount of the first
-            /// swing as the engine answered it. The log must show the roll asked twice since the swing: the first
-            /// answered as armed, the second not answered, each told his critical block chance (0 here); a use counts
-            /// as cleared then, both swings blocks of the pinned total, with nothing left armed.
+            /// swing as its own log shows it (the swings are made and dealt). The log must show the roll asked twice
+            /// since the swing: the first answered as armed, the second not answered, each told his critical block
+            /// chance (0 here); a use counts as cleared then, both swings blocks of the pinned total, with nothing left
+            /// armed.
             int64 CriticalBlockUse(Unit* attacker, Unit* victim, bool critical)
             {
                 size_t const before = ForcedOutcomes::LogSize();
                 ForceCriticalBlock(*attacker, critical);
-                CamelSwing const first = CamelSwingsAt(*attacker, *victim, Combat::ForcedOutcome::Block);
-                CamelSwing const second = CamelSwingsAt(*attacker, *victim, Combat::ForcedOutcome::Block);
+                CamelSwing const first = CamelSwingsAt(*attacker, *victim, Combat::ForcedOutcome::Block, m_rec);
+                CamelSwing const second = CamelSwingsAt(*attacker, *victim, Combat::ForcedOutcome::Block, m_rec);
                 std::vector<ForcedOutcomes::Asked> rolls;
                 for (ForcedOutcomes::Asked const& ask : ForcedOutcomes::LogFrom(before))
                 {
@@ -251,8 +253,9 @@ namespace Harness
                 }
                 ++m_uses;
                 Combat::ForcedOutcome const want = critical ? Combat::ForcedOutcome::Crit : Combat::ForcedOutcome::Hit;
-                bool const swings = first.outcome == MELEE_HIT_BLOCK && second.outcome == MELEE_HIT_BLOCK &&
-                                    first.total == kBlowTotal && second.total == kBlowTotal;
+                bool const swings = first.logged && second.logged && first.outcome == MELEE_HIT_BLOCK &&
+                                    second.outcome == MELEE_HIT_BLOCK && first.total == kBlowTotal &&
+                                    second.total == kBlowTotal;
                 if (swings && rolls.size() == 2 && rolls[0].answered && rolls[0].outcome == want &&
                     !rolls[1].answered && rolls[0].chance == 0 && rolls[1].chance == 0 &&
                     ForcedOutcomes::Pending() == 0)

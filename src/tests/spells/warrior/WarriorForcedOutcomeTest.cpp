@@ -128,27 +128,27 @@ TEST(WarriorForcedOutcome_ASourceThatAnswersTheCriticalBlockRollIsToldTheChanceI
     ForcedOutcome outcome = ForcedOutcome::Hit;
     CHECK(Combat::TakeForcedOutcome(him, victim, ForcedRoll::CriticalBlock, outcome, 1200));
     CHECK(outcome == ForcedOutcome::Crit);
-    CHECK_EQ(g_chances.size(), std::size_t(1));
+    REQUIRE(g_chances.size() == std::size_t(1));
     CHECK_EQ(g_chances[0], 1200);
 
     // the second answers the armed plain hit, told 0 (a chance of nothing is still told)
     CHECK(Combat::TakeForcedOutcome(him, victim, ForcedRoll::CriticalBlock, outcome, 0));
     CHECK(outcome == ForcedOutcome::Hit);
-    CHECK_EQ(g_chances.size(), std::size_t(2));
+    REQUIRE(g_chances.size() == std::size_t(2));
     CHECK_EQ(g_chances[1], 0);
 
     // the third finds nothing armed: declined, and the source is still told the chance, so that a log can read it
     outcome = ForcedOutcome::Parry;
     CHECK(!Combat::TakeForcedOutcome(him, victim, ForcedRoll::CriticalBlock, outcome, 1200));
     CHECK(outcome == ForcedOutcome::Parry);
-    CHECK_EQ(g_chances.size(), std::size_t(3));
+    REQUIRE(g_chances.size() == std::size_t(3));
     CHECK_EQ(g_chances[2], 1200);
 
     // an ask that passes no chance is told -1, "not told"
     Arm(him, ForcedRoll::WhiteSwing, ForcedOutcome::Dodge);
     CHECK(Combat::TakeForcedOutcome(him, victim, ForcedRoll::WhiteSwing, outcome));
     CHECK(outcome == ForcedOutcome::Dodge);
-    CHECK_EQ(g_chances.size(), std::size_t(4));
+    REQUIRE(g_chances.size() == std::size_t(4));
     CHECK_EQ(g_chances[3], -1);
 }
 

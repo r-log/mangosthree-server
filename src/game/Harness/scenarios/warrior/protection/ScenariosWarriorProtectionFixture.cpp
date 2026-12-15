@@ -133,30 +133,33 @@ namespace Harness
          * 21156 takes 5% and Defensive Stance's 7376 10% off the damage he takes, which would move the swing's total
          * off the Camel's pinned damage), staged as a Protection warrior (ProtectionTalents of ProtectionPath(): the
          * first talent, Incite rank 2, is a tier-0 talent of the Protection tab, so the primary tree is Protection; the
-         * Mastery passive 86479 and Block 107 taught with his kit), and a Camel three yards ahead. One step acts (the
+         * Mastery passive 86479 taught with his kit, and Block 107, taught at creation and listed so that a stage
+         * change cannot lose it), and a Camel three yards ahead. One step acts (the
          * other only reads at its end), at 0.3 s, each read made inside the act:
          *  - the staging: the primary tree's three spells (Shield Slam 23922, Sentinel 29144, Vengeance 93098) known,
          *    the mastery spell Critical Block 76857 known, his primary tree the Protection tab 845, and his mastery
          *    (PLAYER_MASTERY) at no rating: Mastery's 8 (86479 effect 0, base points 8), 8.00 (ProtectionPath() holds
          *    no talent that adds to it); his Vengeance read (VengeanceRead: the buff 76691 held or not and the amounts
-         *    of its two attack power effects) before any hit: not held, 0 and 0;
+         *    of its three effects, with his attack power) before any hit: not held, 0, 0 and 0;
          *  - the gear: GiveOneHandAndShield holds the one-hander 70229 and the shield 73446 (equipped in the act,
          *    before the reads that follow);
          *  - the Camel's swing: CamelDamage pins its white damage to 2000 and NoArmor takes his armor off, so that each
          *    swing's total is 2000 (the damage after armor and the taken modifiers, before the block); CamelSwingsAt, a
-         *    block forced for each (a white swing forced to a block; his shield takes 30%, base block value 30%): the
-         *    first with no critical block forced (ForceCriticalBlock false: the roll takes no draw) blocks 600 of 2000;
-         *    the second with a critical block forced (ForceCriticalBlock true) blocks 1200 of 2000, the master rule's
-         *    doubling of the 600; the third with nothing forced for the critical block roll asks it and draws, and the
-         *    log's chance for it (AskedChance, read from the mark taken before the swing) is 1200: aura 253 (Critical
-         *    Block 76857 effect 1, coefficient 1.5 of 8.00: 12) times 100; that ask was not answered by the seam;
+         *    block forced for each (a white swing forced to a block; his shield takes 30%, base block value 30%), makes
+         *    the swing and reads its own log (the recorder's SMSG_ATTACKERSTATEUPDATE) and his health before and after:
+         *    the first with no critical block forced (ForceCriticalBlock false: the roll takes no draw) blocks 600 of
+         *    2000 and deals the 1400 left, which his health falls by; the second with a critical block forced
+         *    (ForceCriticalBlock true) blocks 1200 of 2000, the master rule's doubling of the 600, and deals 800; the
+         *    third with nothing forced for the critical block roll asks it and draws, and the log's chance for it
+         *    (AskedChance, read from the mark taken before the swing) is 1200: aura 253 (Critical Block 76857
+         *    effect 0, coefficient 1.5 of 8.00: 12) times 100; that ask was not answered by the seam;
          *  - the blow: BlowAt, the Camel striking him for 1000 physical (his health set to the maximum first, read
          *    before and after in the act): 1000 lower; then EnvironmentalHit, fire for 12
          *    (Player::EnvironmentalDamage): 12 lower.
          *
          * `fixture`: `tree=<the three spells>,mastery=<m>,shield=<main>/<off>,block=<blocked>/<total>,
          * crit=<blocked>/<total>,chance=<the told chance>,blow=<the health lost>,env=<the health lost>,
-         * veng=<0 when none, else held/melee/ranged>`. OK at
+         * veng=<0 when none, else held/melee/ranged/periodic>`. OK at
          * `tree=23922/29144/93098,mastery=8.00,shield=70229/73446,block=600/2000,crit=1200/2000,chance=1200,blow=1000,
          * env=12,veng=0`. The scenario file builds only on the head of the PR that adds the services (master has none
          * of them), so the wave's BUG base is that head and the line reads OK there; at the heads after it the blow and
@@ -206,34 +209,36 @@ namespace Harness
             std::string Own(St const& st) const override
             {
                 EndForced();
-                if (!m_shield)
-                {
-                    return "INVALID(his one-hander and shield did not hold in his hands; the gear notes name what he "
-                           "holds)";
-                }
                 if (!AllStepsRan(st, kSteps) || !m_ran)
                 {
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " +
                            U(uint32(kSteps)) + ")";
                 }
+                if (!m_shield)
+                {
+                    return "INVALID(his one-hander and shield did not hold in his hands; the gear notes name what he "
+                           "holds)";
+                }
 
                 bool const treeOk = m_treeKnown == 3 && m_criticalBlockKnown && m_tab == kProtectionTab;
                 bool const masteryOk = m_masteryHundredths == kMasteryHundredths;
                 bool const pinnedOk = m_damagePinned && m_armorOff && m_canBlock;
-                bool const plainOk = m_plain.answered && m_plain.outcome == MELEE_HIT_BLOCK &&
-                                     m_plain.blocked == kBlockedPlain && m_plain.total == kSwingTotal;
-                bool const critOk = m_crit.answered && m_crit.outcome == MELEE_HIT_BLOCK &&
-                                    m_crit.blocked == 2 * kBlockedPlain && m_crit.total == kSwingTotal;
-                bool const chanceOk = m_free.answered && m_free.outcome == MELEE_HIT_BLOCK &&
-                                      m_chance == kCriticalBlockChance && !m_askAnswered && m_pendingAfterSwings == 0;
+                // each swing was made: its log was read, and his health fell by the damage the log shows (the
+                // total less the blocked part, nothing absorbed or resisted)
+                bool const plainOk = Made(m_plain, kBlockedPlain) && m_plain.answered;
+                bool const critOk = Made(m_crit, 2 * kBlockedPlain) && m_crit.answered;
+                bool const chanceOk = m_free.logged && m_free.answered && m_free.outcome == MELEE_HIT_BLOCK &&
+                                      m_chance == kCriticalBlockChance && !m_askAnswered && m_pendingAfterSwings == 0 &&
+                                      m_free.healthBefore - m_free.healthAfter == m_free.damage;
                 bool const blowOk = m_blow.lost == kBlow && m_blow.absorbed == 0;
                 bool const envOk = m_env.lost == kEnvironment;
-                bool const vengOk = !m_veng.held && m_veng.melee == 0 && m_veng.ranged == 0;
+                bool const vengNone = !m_veng.held && m_veng.melee == 0 && m_veng.ranged == 0 && m_veng.periodic == 0;
+                bool const vengOk = vengNone && m_veng.attackPower > 0;
 
                 std::string const veng =
-                    vengOk ? std::string("0")
-                           : std::string(m_veng.held ? "1" : "0") + "/" + std::to_string(m_veng.melee) + "/" +
-                                 std::to_string(m_veng.ranged);
+                    vengNone ? std::string("0")
+                             : std::string(m_veng.held ? "1" : "0") + "/" + std::to_string(m_veng.melee) + "/" +
+                                   std::to_string(m_veng.ranged) + "/" + std::to_string(m_veng.periodic);
                 std::string const value =
                     "tree=" + m_treeText + ",mastery=" + m_mastery + ",shield=" + m_held + ",block=" +
                     std::to_string(m_plain.blocked) + "/" + std::to_string(m_plain.total) + ",crit=" +
@@ -279,8 +284,9 @@ namespace Harness
                 m_veng = VengeanceRead(p);
                 m_rec.Note("his primary tree " + U(m_tab) + ", spells known " + m_treeText + ", Critical Block " +
                            (m_criticalBlockKnown ? "known" : "not known") + "; mastery " + m_mastery + "; Vengeance " +
-                           (m_veng.held ? "held" : "not held") + ", attack power amounts " +
-                           std::to_string(m_veng.melee) + " and " + std::to_string(m_veng.ranged));
+                           (m_veng.held ? "held" : "not held") + ", amounts " + std::to_string(m_veng.melee) + ", " +
+                           std::to_string(m_veng.ranged) + " and " + std::to_string(m_veng.periodic) +
+                           "; his attack power " + (m_veng.attackPower > 0 ? "read above 0" : "read as 0"));
             }
 
             /// The one-hander and the shield, equipped in the act; they add no mastery rating (items 70229 and 73446
@@ -302,11 +308,11 @@ namespace Harness
                 m_damagePinned = CamelDamage(camel, uint32(kSwingTotal));
                 m_armorOff = NoArmor(p);
                 ForceCriticalBlock(camel, false);
-                m_plain = CamelSwingsAt(camel, p, Combat::ForcedOutcome::Block);
+                m_plain = CamelSwingsAt(camel, p, Combat::ForcedOutcome::Block, m_rec);
                 ForceCriticalBlock(camel, true);
-                m_crit = CamelSwingsAt(camel, p, Combat::ForcedOutcome::Block);
+                m_crit = CamelSwingsAt(camel, p, Combat::ForcedOutcome::Block, m_rec);
                 size_t const mark = ForcedOutcomes::LogSize();
-                m_free = CamelSwingsAt(camel, p, Combat::ForcedOutcome::Block);
+                m_free = CamelSwingsAt(camel, p, Combat::ForcedOutcome::Block, m_rec);
                 m_chance = AskedChance(camel, Combat::ForcedRoll::CriticalBlock, mark);
                 uint64 const mine = camel.GetObjectGuid().GetRawValue();
                 for (ForcedOutcomes::Asked const& ask : ForcedOutcomes::LogFrom(mark))
@@ -318,14 +324,33 @@ namespace Harness
                 }
                 m_pendingAfterSwings = ForcedOutcomes::Pending();
                 m_rec.Note(std::string("the Camel's damage ") + (m_damagePinned ? "pinned" : "not pinned") +
-                           ", his armor " + (m_armorOff ? "off" : "not off") + "; swing one: " +
-                           SwingName(m_plain.outcome) + ", blocked " + std::to_string(m_plain.blocked) + " of " +
-                           std::to_string(m_plain.total) + "; swing two, critical block forced: " +
-                           SwingName(m_crit.outcome) + ", blocked " + std::to_string(m_crit.blocked) + " of " +
-                           std::to_string(m_crit.total) + "; swing three, nothing forced for the critical block: " +
-                           SwingName(m_free.outcome) + ", its roll told " + std::to_string(m_chance) +
+                           ", his armor " + (m_armorOff ? "off" : "not off") + "; swing one: " + SwingText(m_plain) +
+                           "; swing two, critical block forced: " + SwingText(m_crit) +
+                           "; swing three, nothing forced for the critical block: " + SwingName(m_free.outcome) +
+                           ", dealt " + std::to_string(m_free.damage) + ", its roll told " + std::to_string(m_chance) +
                            (m_askAnswered ? " and was answered" : " and was not answered") +
                            "; armed outcomes left " + U(m_pendingAfterSwings));
+            }
+
+            /// What one swing read: its outcome from its log, the blocked part of its total, what it dealt (the logged
+            /// damage) and what his health fell by (the same number when the swing was made as the log says), and
+            /// whether his rage rose (the swing's damage pays rage; the amount is not printed).
+            static std::string SwingText(CamelSwing const& swing)
+            {
+                return std::string(swing.logged ? "" : "not logged, ") + SwingName(swing.outcome) + ", blocked " +
+                       std::to_string(swing.blocked) + " of " + std::to_string(swing.total) + ", dealt " +
+                       std::to_string(swing.damage) + ", his health fell by " +
+                       std::to_string(swing.healthBefore - swing.healthAfter) + ", his rage " +
+                       (swing.rageAfter > swing.rageBefore ? "rose" : "did not rise");
+            }
+
+            /// A Camel swing that was made and read as asked: its log was found and it was a block of `blocked` out of
+            /// the swing's total, which dealt the rest (nothing absorbed or resisted), and his health fell by that.
+            static bool Made(CamelSwing const& swing, int64 blocked)
+            {
+                return swing.logged && swing.outcome == MELEE_HIT_BLOCK && swing.blocked == blocked &&
+                       swing.total == kSwingTotal && swing.damage == kSwingTotal - blocked && swing.absorbed == 0 &&
+                       swing.resisted == 0 && swing.healthBefore - swing.healthAfter == swing.damage;
             }
 
             /// The Camel's blow of 1000 physical at him and the environmental hit of 12 fire, each read in its own act.
@@ -344,7 +369,7 @@ namespace Harness
             // 845)
             static constexpr uint32 kMasteryPassive = 86479;
             // Block (107; its one effect, SPELL_EFFECT_BLOCK, sets Player::m_canBlock, which the 30% a block takes
-            // reads)
+            // reads; taught at creation, and listed so that a stage change cannot lose it)
             static constexpr uint32 kBlockSpell = 107;
             static constexpr uint32 kShieldSlam = 23922;
             static constexpr uint32 kSentinel = 29144;
@@ -354,7 +379,7 @@ namespace Harness
             static constexpr int64 kMasteryHundredths = 800;        ///< 86479's 8 at no rating
             static constexpr int64 kSwingTotal = 2000;          ///< the Camel's pinned damage, armor off, no stance
             static constexpr int64 kBlockedPlain = 600;         ///< a block takes 30% of it (BASE_BLOCK_DAMAGE_PERCENT)
-            static constexpr int32 kCriticalBlockChance = 1200;     ///< 76857 effect 1: 8.00 x 1.5 = 12, times 100
+            static constexpr int32 kCriticalBlockChance = 1200;     ///< 76857 effect 0: 8.00 x 1.5 = 12, times 100
             static constexpr int64 kBlow = 1000;
             static constexpr int64 kEnvironment = 12;
             static constexpr uint32 kActMs = 1500;
