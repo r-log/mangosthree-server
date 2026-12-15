@@ -194,6 +194,19 @@ float Spells::LowHealthDamageMultiplier(Unit const& caster, Unit const& victim, 
     return multiplier;
 }
 
+bool Spells::ClassScriptTakesSpell(Unit const& unit, int32 scriptId, SpellEntry const& spell)
+{
+    Unit::AuraList const& scripts = unit.GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
+    for (Unit::AuraList::const_iterator i = scripts.begin(); i != scripts.end(); ++i)
+    {
+        if ((*i)->GetModifier()->m_miscvalue == scriptId && (*i)->isAffectedOnSpell(&spell))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 float Spells::DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry const& spell)
 {
     SpellEntry const* spellProto = &spell;

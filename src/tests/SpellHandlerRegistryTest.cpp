@@ -97,7 +97,7 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsTenLabelsAndNoDefault,
+///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsNineLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_ThePaladinSiteHoldsItsFourLabelsAndNoDefault,
@@ -143,7 +143,7 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsTenLabelsAndNoDefault,
+///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsNineLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_ThePaladinSiteHoldsItsFourLabelsAndNoDefault,
@@ -186,7 +186,7 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsTenLabelsAndNoDefault,
+///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsNineLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_ThePaladinSiteHoldsItsFourLabelsAndNoDefault,
@@ -237,7 +237,7 @@
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsSevenLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsTenLabelsAndNoDefault,
+///                            SpellEffectDummyHandlers_TheWarriorSiteHoldsItsNineLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_ThePaladinSiteHoldsItsFourLabelsAndNoDefault,
@@ -3936,7 +3936,7 @@ namespace
         65869, 66312, 66314, 66390, 67019, 69922, 71307, 71445, 71471, 71718, 72040, 71837, 71861, 72202, 72254,
         72261, 72285, 74452
     };
-    uint32 const DUMMY_WARRIOR_IDS[] = { 21977, 12975, 30012, 30284, 37144, 37146, 37148, 37151, 37152, 37153 };
+    uint32 const DUMMY_WARRIOR_IDS[] = { 21977, 30012, 30284, 37144, 37146, 37148, 37151, 37152, 37153 };
     uint32 const DUMMY_ROGUE_IDS[] = { 5938, 14185, 31231, 51662 };
     uint32 const DUMMY_HUNTER_IDS[] = { 23989, 37506, 53478, 53271 };
     uint32 const DUMMY_PALADIN_IDS[] = { 19740, 20217, 31789, 37877 };
@@ -3944,9 +3944,9 @@ namespace
     // The six chess moves share one body.
     uint32 const DUMMY_CHESS_MOVE_IDS[] = { 37144, 37146, 37148, 37151, 37152, 37153 };
 
-    // The file registers 215 + 10 + 4 + 4 + 4 + 1 rows and no default. Bloodthirst's (23881) is a hook row of the
-    // warrior's files.
-    uint32 const DUMMY_ROWS = 238;
+    // The file registers 215 + 9 + 4 + 4 + 4 + 1 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
+    // are hook rows of the warrior's files.
+    uint32 const DUMMY_ROWS = 237;
 }
 
 TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
@@ -4269,14 +4269,14 @@ TEST(SpellEffectDummyHandlers_TheGenericContextAliasesTheSpell)
     CHECK_EQ(ctx.effect->EffectIndex, uint32(1));
 }
 
-TEST(SpellEffectDummyHandlers_TheWarriorSiteHoldsItsTenLabelsAndNoDefault)
+TEST(SpellEffectDummyHandlers_TheWarriorSiteHoldsItsNineLabelsAndNoDefault)
 {
     SpellHandlerRegistry registry;
     CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyWarriorSite::Key), std::size_t(10));
+    CHECK_EQ(registry.CountAt(SpellEffectDummyWarriorSite::Key), std::size_t(9));
 
-    // Ten labels, five bodies: the six chess moves share one; every other label has its own.
+    // Nine labels, four bodies: the six chess moves share one; every other label has its own.
     typedef SpellHandler<SpellEffectDummyWarriorSite>::Function WarriorBody;
     WarriorBody chessMove = registry.Find<SpellEffectDummyWarriorSite>(37144);
     for (uint32 spellId : DUMMY_CHESS_MOVE_IDS)
@@ -4289,7 +4289,7 @@ TEST(SpellEffectDummyHandlers_TheWarriorSiteHoldsItsTenLabelsAndNoDefault)
         bodies.insert(registry.Find<SpellEffectDummyWarriorSite>(spellId));
     }
     CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(5));
+    CHECK_EQ(bodies.size(), std::size_t(4));
     CHECK(registry.Find<SpellEffectDummyWarriorSite>(30012) != registry.Find<SpellEffectDummyWarriorSite>(30284));
 
     // No default: an id with no row (the hunter pet's Last Stand) finds nothing, and its dispatch is a miss, so the
@@ -4308,7 +4308,7 @@ TEST(SpellEffectDummyHandlers_TheWarriorSiteHoldsItsTenLabelsAndNoDefault)
     CHECK_EQ(damage, int32(90));
 
     // With no unit target, Warrior's Wrath, Move (before it reaches Change Facing's body), Change Facing and the
-    // chess moves end the effect. Last Stand casts and needs a live unit.
+    // chess moves end the effect.
     for (uint32 spellId : { 21977u, 30012u, 30284u, 37144u, 37146u, 37148u, 37151u, 37152u, 37153u })
     {
         SpellHandlerOutcome<void> noTarget = registry.Dispatch<SpellEffectDummyWarriorSite>(spellId, ctx);
@@ -4322,7 +4322,7 @@ TEST(SpellEffectDummyHandlers_TheWarriorSiteHoldsItsTenLabelsAndNoDefault)
     // Registering again on the same table changes nothing.
     CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
     CHECK_EQ(registry.Count(), std::size_t(DUMMY_ROWS));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyWarriorSite::Key), std::size_t(10));
+    CHECK_EQ(registry.CountAt(SpellEffectDummyWarriorSite::Key), std::size_t(9));
     CHECK(registry.Find<SpellEffectDummyWarriorSite>(37153) == chessMove);
 
     // Keyed on the warrior site only; the game's table holds the same rows and no default.

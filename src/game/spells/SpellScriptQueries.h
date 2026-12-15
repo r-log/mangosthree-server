@@ -111,6 +111,15 @@ namespace Spells
     int32 StatAuraAmounts(Unit const& unit, Stats stat, uint32 spellId);
 
     /**
+     * @brief Whether `unit` holds a class script of the id `scriptId` that takes `spell`.
+     *
+     * True when one of the unit's SPELL_AURA_OVERRIDE_CLASS_SCRIPTS auras has that script id as its misc value and its
+     * class mask fits the spell's family (the aura's own affect test). Warbringer's script (6953) is asked this at the
+     * charge check, to free the warrior of roots and snares before the rooted refusal.
+     */
+    bool ClassScriptTakesSpell(Unit const& unit, int32 scriptId, SpellEntry const& spell);
+
+    /**
      * @brief Whether the spell's own rows deal damage.
      *
      * A SCHOOL_DAMAGE, WEAPON_DAMAGE, WEAPON_DAMAGE_NOSCHOOL, WEAPON_PERCENT_DAMAGE, NORMALIZED_WEAPON_DMG, HEALTH_LEECH
