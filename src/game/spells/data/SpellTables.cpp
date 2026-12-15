@@ -1036,6 +1036,23 @@ bool Spells::RollsNoAvoidance(uint32 spellId)
 
 namespace
 {
+    /// Titan's Grip's weapon mask: the equipped item subclass of 46917 in the client data (the item subclasses 0, 1, 4,
+    /// 5, 7, 8, 13 and 15: axes, maces and swords of one and of two hands, fist weapons and daggers).
+    constexpr int32 TITAN_GRIP_WEAPONS = 41395;
+}
+
+bool Spells::ItemSubclassInMask(int32 mask, uint32 itemSubclass)
+{
+    return itemSubclass < 32 && (uint32(mask) & (1u << itemSubclass)) != 0;
+}
+
+bool Spells::TitanGripHolds(uint32 itemSubclass)
+{
+    return ItemSubclassInMask(TITAN_GRIP_WEAPONS, itemSubclass);
+}
+
+namespace
+{
     /// A spell whose holder sets an aura state on the unit that holds it.
     struct HolderAuraStateRow
     {

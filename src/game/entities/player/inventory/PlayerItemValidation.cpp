@@ -39,6 +39,7 @@
 #include "Bag.h"
 #include "DBCStores.h"
 #include "BattleGround.h"
+#include "spells/data/SpellTables.h"
 
 namespace
 {
@@ -254,6 +255,11 @@ InventoryResult Player::CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool
 
             uint32 type = pProto->InventoryType;
 
+            // Titan's Grip holds a two-hander in one hand only for the weapons of its own weapon mask (the axes,
+            // maces and swords, the fist weapons and the daggers): a polearm or a staff takes both hands, as it does
+            // without Titan's Grip
+            bool const titanGripsIt = CanTitanGrip() && Spells::TitanGripHolds(pProto->SubClass);
+
             if (eslot == EQUIPMENT_SLOT_OFFHAND)
             {
                 if (type == INVTYPE_WEAPON || type == INVTYPE_WEAPONOFFHAND)
@@ -265,13 +271,19 @@ InventoryResult Player::CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool
                 }
                 else if (type == INVTYPE_2HWEAPON)
                 {
-                    if (!CanDualWield() || !CanTitanGrip())
+                    if (!CanDualWield() || !titanGripsIt)
                     {
                         return EQUIP_ERR_CANT_DUAL_WIELD;
                     }
                 }
 
-                if (IsTwoHandUsed())
+                // IsTwoHandUsed answers false whenever Titan's Grip is on, so a polearm or a staff in the main hand,
+                // which it does not hold, is asked for here
+                Item const* mainItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+                bool const mainTakesBothHands = CanTitanGrip() && mainItem &&
+                                                mainItem->GetProto()->InventoryType == INVTYPE_2HWEAPON &&
+                                                !Spells::TitanGripHolds(mainItem->GetProto()->SubClass);
+                if (IsTwoHandUsed() || mainTakesBothHands)
                 {
                     return EQUIP_ERR_CANT_EQUIP_WITH_TWOHANDED;
                 }
@@ -282,7 +294,7 @@ InventoryResult Player::CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool
             {
                 if (eslot == EQUIPMENT_SLOT_OFFHAND)
                 {
-                    if (!CanTitanGrip())
+                    if (!titanGripsIt)
                     {
                         return EQUIP_ERR_ITEM_CANT_BE_EQUIPPED;
                     }
@@ -292,11 +304,17 @@ InventoryResult Player::CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool
                     return EQUIP_ERR_ITEM_CANT_BE_EQUIPPED;
                 }
 
-                if (!CanTitanGrip())
+                if (!titanGripsIt)
                 {
                     // offhand item must can be stored in inventory for offhand item and it also must be unequipped
                     Item* offItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
                     ItemPosCountVec off_dest;
+                    // with Titan's Grip on, AutoUnequipOffhandIfNeed leaves the off hand alone, so a polearm or a staff
+                    // waits for an empty one
+                    if (offItem && CanTitanGrip())
+                    {
+                        return EQUIP_ERR_CANT_EQUIP_WITH_TWOHANDED;
+                    }
                     if (offItem && (!direct_action ||
                                     CanUnequipItem(uint16(INVENTORY_SLOT_BAG_0) << 8 | EQUIPMENT_SLOT_OFFHAND, false) !=  EQUIP_ERR_OK ||
                                     CanStoreItem(NULL_BAG, NULL_SLOT, off_dest, offItem, false) !=  EQUIP_ERR_OK))

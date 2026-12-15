@@ -219,6 +219,16 @@ namespace Spells
     /// for all of its hits. Raging Blow's two weapon hits, 96103 and 85384, whose blow 85288 is the cast that rolls.
     bool RollsNoAvoidance(uint32 spellId);
 
+    /// Whether the weapon subclass `itemSubclass` (ITEM_SUBCLASS_WEAPON_*) is one of the item subclasses of the mask
+    /// `mask` (bit n for subclass n, as a spell's equipped item subclass holds it).
+    bool ItemSubclassInMask(int32 mask, uint32 itemSubclass);
+
+    /// Whether Titan's Grip (46917) lets a two-handed weapon of the subclass `itemSubclass` into one hand: the
+    /// subclasses of its own weapon mask in the client data, the one-handed and two-handed axes, maces and swords, the
+    /// fist weapons and the daggers. A polearm and a staff are two-handed weapons it does not hold; they take both
+    /// hands as without it (Player::CanEquipItem).
+    bool TitanGripHolds(uint32 itemSubclass);
+
     /// What a unit takes no aura state as: the aura states start at 1, so 0 stands for none.
     constexpr AuraState NoAuraState = AuraState(0);
 
