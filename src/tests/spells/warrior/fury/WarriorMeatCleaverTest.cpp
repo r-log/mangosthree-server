@@ -167,14 +167,14 @@ TEST(WarriorMeatCleaver_TheRowLetsTheFirstHitOfACastGoOnAndFailsAnEventWithNoSpe
         SpellAuraHolder& holder = storage.Holder();
         SpellEntry const& cleave = SpellRow(eventRow, 845);
 
-        // the first hit of Cleave: it goes on, and the holder's words keep the spell
+        // the first hit of Cleave: it goes on, and the holder's first word keeps Cleave's pass (0x1)
         OnProcContext first(warrior, &victim, SpellRow(auraRow, rank), EFFECT_INDEX_0, AuraHandle(holder), &cleave,
                             PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT, PROC_EX_NORMAL_HIT, 100, 0, ObjectGuid(), 0, NULL,
                             cooldowns);
         SpellHandlerOutcome<SpellAuraProcResult> const went = registry.Dispatch<OnProcHook>(rank, first);
         CHECK(went.IsContinue());
         CHECK(!went.IsReturn());
-        CHECK_EQ(holder.ScriptWord(EFFECT_INDEX_0), int32(845));
+        CHECK_EQ(holder.ScriptWord(EFFECT_INDEX_0), int32(0x1));
     }
 
     // an event with no spell is no Cleave or Whirlwind hit: it fails, and the words stay 0
