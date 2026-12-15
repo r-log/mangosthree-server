@@ -285,7 +285,8 @@ TEST(Vengeance_TheGamesTableHoldsEachRowOnce)
     CHECK(game.Find<DamageTakenHook>(76691) == NULL);
     CHECK(game.Find<DamageTakenHook>(84958) == NULL);
 
-    // the folder's files register their rows once, each a key of the game's table, none two files'
+    // the folder's files register their rows once, each a key of the game's table, none two files' (the folder's rows:
+    // Vengeance 7, LustLockout 8)
     std::vector<std::pair<uint32, uint32> > const all = game.Keys();
     uint32 answered = 0;
     std::size_t keys = 0;
@@ -304,7 +305,7 @@ TEST(Vengeance_TheGamesTableHoldsEachRowOnce)
         answered += rows;
         keys += own.Count();
     }
-    CHECK_EQ(answered, uint32(7));
+    CHECK_EQ(answered, uint32(15));
     SpellHandlerRegistry registry;
     CHECK_EQ(RegisterSharedScripts(registry), answered);
     CHECK_EQ(registry.Count(), keys);

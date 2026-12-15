@@ -42,9 +42,11 @@
  * <Mechanic>.cpp, its name unique within the folder, which defines Shared::Register<Mechanic> and answers the rows and
  * defaults it registered. src/game/CMakeLists.txt lists the folder's mechanic files at configure time, in file-name
  * order (from ClassScriptFiles.inc.in, see ClassScripts.h), and RegisterSharedScripts calls each of them, so a new
- * mechanic file needs no line in any other file. A mechanic is shared when its rule is one rule for several classes
- * and is keyed by each class's own spell ids (Vengeance: the four tanks' passives); a mechanic of one class stays in
- * that class's folder.
+ * mechanic file needs no line in any other file.
+ * A mechanic belongs here when its spells belong to two or more classes and the client data does not express the
+ * rule (Vengeance: the four tanks' passives, one rule keyed by each class's id; the haste lockout: Bloodlust,
+ * Heroism, Time Warp and Ancient Hysteria, one lockout rule); a helper of one class stays in that class's folder;
+ * a rule for every spell goes to the engine (spells/, combat/), as the lockout's table does.
  */
 
 /// Registers every shared row: those of each mechanic file under the folder, in file-name order (Shared::ScriptFiles).

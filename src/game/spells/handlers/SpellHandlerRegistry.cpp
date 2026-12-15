@@ -49,13 +49,11 @@
 #include "spells/classes/shared/Shared.h"
 #include "spells/classes/warlock/Warlock.h"
 #include "spells/classes/warrior/Warrior.h"
-#include "spells/LustLockout.h"
 #include "Utilities/Errors.h"
 
 uint32 RegisterClassScripts(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterMageScripts(registry);
-    rows += RegisterLustScripts(registry);
     rows += RegisterSharedScripts(registry);
     rows += RegisterPriestScripts(registry);
     rows += RegisterShamanScripts(registry);

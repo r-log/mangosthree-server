@@ -23,8 +23,8 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of the lockout the four haste spells share: the rows RegisterLustScripts registers, in the game's table too;
-/// Spells::HoldsLustLockout on a unit that holds each lockout, a haste or nothing; the target script, which drops the
+/// Tests of the lockout the four haste spells share: the rows Shared::RegisterLustLockout registers, in the game's
+/// table too; Shared::HoldsLustLockout on a unit that holds each lockout, a haste or nothing; the target script, which drops the
 /// units that hold a lockout and keeps the others in their order; the aura-apply script, which casts nothing at the
 /// call before the holder is added and leaves a unit that holds a lockout as it is, whose calls each continue so the
 /// holder's boosts run; and the no-stack check, which lets each lockout stand with its haste spell and with another
@@ -33,7 +33,7 @@
 /// records the cast. A holder put in the creature's holder map stands for an aura it holds.
 
 #include "TestHarness.h"
-#include "spells/LustLockout.h"
+#include "spells/classes/shared/LustLockout.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/SpellTables.h"
@@ -116,7 +116,7 @@ TEST(LustLockout_TheFourHasteSpellsHoldTheTargetAndAuraApplyScriptsInTheGame)
 {
     // Each haste spell of the table at the target and the aura-apply hooks: 8 rows, 8 keys, no default, none twice.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterLustScripts(registry), uint32(8));
+    CHECK_EQ(Shared::RegisterLustLockout(registry), uint32(8));
     CHECK_EQ(registry.Count(), std::size_t(8));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(SelectTargetsHook::Key), std::size_t(4));
@@ -146,7 +146,7 @@ TEST(LustLockout_TheFourHasteSpellsHoldTheTargetAndAuraApplyScriptsInTheGame)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterLustScripts(registry), uint32(8));
+    CHECK_EQ(Shared::RegisterLustLockout(registry), uint32(8));
     CHECK_EQ(registry.Count(), std::size_t(8));
 }
 
@@ -154,12 +154,12 @@ TEST(LustLockout_AUnitHoldsALockoutWhileItHoldsAnyOfTheFour)
 {
     // A unit that holds nothing, a haste alone or another aura holds no lockout.
     BareCreature bare;
-    CHECK(!Spells::HoldsLustLockout(bare));
+    CHECK(!Shared::HoldsLustLockout(bare));
     HolderStorage hasteStorage;
     HolderStorage otherStorage;
     bare.HoldAura(80353, EmptyHolder(hasteStorage));
     bare.HoldAura(116, EmptyHolder(otherStorage));
-    CHECK(!Spells::HoldsLustLockout(bare));
+    CHECK(!Shared::HoldsLustLockout(bare));
 
     // A unit that holds any one of the four lockouts holds one, whichever haste spell's it is.
     for (uint32 lockout : LOCKOUT_IDS)
@@ -167,14 +167,14 @@ TEST(LustLockout_AUnitHoldsALockoutWhileItHoldsAnyOfTheFour)
         BareCreature unit;
         HolderStorage storage;
         unit.HoldAura(lockout, EmptyHolder(storage));
-        CHECK(Spells::HoldsLustLockout(unit));
+        CHECK(Shared::HoldsLustLockout(unit));
     }
 }
 
 TEST(LustLockout_TheTargetScriptDropsTheUnitsThatHoldALockoutAndKeepsTheRest)
 {
     SpellHandlerRegistry registry;
-    RegisterLustScripts(registry);
+    Shared::RegisterLustLockout(registry);
     BareCreature caster;
     BareCreature first;
     BareCreature sated;
@@ -222,7 +222,7 @@ TEST(LustLockout_TheTargetScriptDropsTheUnitsThatHoldALockoutAndKeepsTheRest)
 TEST(LustLockout_TheAuraApplyScriptCastsNothingBeforeTheAddAndLetsTheBoostsRun)
 {
     SpellHandlerRegistry registry;
-    RegisterLustScripts(registry);
+    Shared::RegisterLustLockout(registry);
     SpellRowStorage row;
     HolderStorage storage;
     SpellAuraHolder& holder = EmptyHolder(storage);
@@ -240,7 +240,7 @@ TEST(LustLockout_TheAuraApplyScriptCastsNothingBeforeTheAddAndLetsTheBoostsRun)
             CHECK(registry.Dispatch<AuraApplyHook>(LUST_IDS[i], ctx).IsContinue());
         }
         CHECK(unit.GetSpellAuraHolderMap().empty());
-        CHECK(!Spells::HoldsLustLockout(unit));
+        CHECK(!Shared::HoldsLustLockout(unit));
     }
 
     // A unit that holds a lockout already, as one whose saved auras load its haste after its lockout does, is left as

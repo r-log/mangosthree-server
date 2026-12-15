@@ -171,8 +171,8 @@ set(SRC_GRP_TESTS
     SpellHandlerRegistryTest.cpp
     SpellHandlerGolden.h
     SpellScriptHooksTest.cpp
+    DamageTakenHookTest.cpp
     PetAssistTest.cpp
-    LustLockoutTest.cpp
     CreatureHoverTest.cpp
     SpellProcEventRowsTest.cpp
     RaidBuffTest.cpp

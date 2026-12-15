@@ -23,8 +23,8 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#ifndef MANGOSSERVER_SPELLS_LUSTLOCKOUT_H
-#define MANGOSSERVER_SPELLS_LUSTLOCKOUT_H
+#ifndef MANGOSSERVER_SPELLS_CLASSES_SHARED_LUSTLOCKOUT_H
+#define MANGOSSERVER_SPELLS_CLASSES_SHARED_LUSTLOCKOUT_H
 
 #include "Platform/Define.h"
 
@@ -41,14 +41,14 @@ class Unit;
  * unless it holds a lockout already.
  */
 
-namespace Spells
+namespace Shared
 {
     /// Whether `unit` holds the lockout of any haste spell of LustLockoutOf's table.
     bool HoldsLustLockout(Unit const& unit);
-}
 
-/// Registers the target and aura-apply scripts of every haste spell LustSpellAt names. Returns the rows registered; a
-/// row whose key was taken does not change the table, so a caller that finds fewer keys than rows has a duplicate.
-uint32 RegisterLustScripts(SpellHandlerRegistry& registry);
+    /// Registers the target and aura-apply scripts of every haste spell LustSpellAt names. Returns the rows registered; a
+    /// row whose key was taken does not change the table, so a caller that finds fewer keys than rows has a duplicate.
+    uint32 RegisterLustLockout(SpellHandlerRegistry& registry);
+}
 
 #endif
