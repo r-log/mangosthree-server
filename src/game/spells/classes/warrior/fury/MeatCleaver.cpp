@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warrior/fury/MeatCleaver.h"
-#include "spells/classes/warrior/arms/ArmsShared.h"
+#include "GameTime.h"
 
 namespace
 {
@@ -32,14 +32,14 @@ namespace
 
     uint32 const MEAT_CLEAVER_RANKS[] = { Warrior::MEAT_CLEAVER_RANK_1, Warrior::MEAT_CLEAVER_RANK_2 };
 
-    /// The script words of the aura's holder: the last proc spell and the server update it came in.
-    SpellEffectIndex const LAST_SPELL_WORD = EFFECT_INDEX_0;
+    /// The script words of the aura's holder: the passes counted in the server update, and that update.
+    SpellEffectIndex const SEEN_PASSES_WORD = EFFECT_INDEX_0;
     SpellEffectIndex const LAST_UPDATE_WORD = EFFECT_INDEX_1;
 
-    /// 12329, 12950, the proc of the first effect: the first hit of each spell in a server update goes on (the
-    /// handler casts the buff, one stack), every other hit of that spell in the update fails. The hit's own spell is
-    /// the key, not Whirlwind's (CastKeyOf): the off-hand hit is a pass of its own. A proc with no spell is not one
-    /// of Cleave or Whirlwind, and fails.
+    /// 12329, 12950, the proc of the first effect: the first hit of each pass in a server update goes on (the handler
+    /// casts the buff, one stack), every other hit of that pass in the update fails, whatever order the hits of the
+    /// two hands come in. The off-hand hit (44949) is a pass of its own. A proc with no spell is not one of Cleave or
+    /// Whirlwind, and fails.
     ProcOutcome MeatCleaverProc(OnProcContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
@@ -47,13 +47,29 @@ namespace
             return ProcOutcome::Continue();
         }
         if (!ctx.procSpell ||
-            !Warrior::FirstOfCast(ctx.aura.ScriptWord(LAST_SPELL_WORD), ctx.aura.ScriptWord(LAST_UPDATE_WORD), ctx.procSpell->ID,
-                                  int32(GameTime::GetGameTimeMS())))
+            !Warrior::MeatCleaverFirstOfPass(ctx.aura.ScriptWord(SEEN_PASSES_WORD), ctx.aura.ScriptWord(LAST_UPDATE_WORD),
+                                             ctx.procSpell->ID, int32(GameTime::GetGameTimeMS())))
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
         return ProcOutcome::Continue();
     }
+}
+
+bool Warrior::MeatCleaverFirstOfPass(int32& seenPasses, int32& lastUpdate, uint32 spellId, int32 update)
+{
+    int32 const pass = spellId == 845 ? 0x1 : spellId == 1680 ? 0x2 : spellId == 44949 ? 0x4 : 0x8;
+    if (lastUpdate != update)
+    {
+        seenPasses = 0;
+        lastUpdate = update;
+    }
+    if (seenPasses & pass)
+    {
+        return false;
+    }
+    seenPasses |= pass;
+    return true;
 }
 
 uint32 Warrior::RegisterMeatCleaver(SpellHandlerRegistry& registry)

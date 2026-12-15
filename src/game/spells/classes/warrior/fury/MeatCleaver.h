@@ -39,9 +39,11 @@
  * reaches, and each hit would proc the holder once: MeatCleaver.cpp registers one on-proc row on each rank that counts
  * a cast once. The cast is keyed by the spell of the hit, so Whirlwind's main-hand hit (1680) and its off-hand hit
  * (44949, which 1680's third effect casts once at the caster) are each a pass, and a Whirlwind with a weapon in each
- * hand gives two stacks. The rule keeps the spell and the server update of the last proc in the first two script words
- * of the holder (ArmsShared.h). The row lets the first hit of a pass go on to the engine's handler, which casts the
- * buff at him, and fails the others.
+ * hand gives two stacks. The rule keeps, in the first two script words of the holder, the passes already counted and
+ * the server update they came in (MeatCleaverFirstOfPass): the events of a dual-wield Whirlwind come as the main hand's
+ * hits, the off hand's hits and then one more of the main hand's, so a rule that kept only the last spell counted that
+ * last one again (the W6 box: three stacks from one Whirlwind). The row lets the first hit of a pass go on to the
+ * engine's handler, which casts the buff at him, and fails the others.
  */
 
 namespace Warrior
@@ -56,6 +58,12 @@ namespace Warrior
     /// The buffs the ranks cast at him: 5 and 10 percent a stack, 3 stacks, 10 s.
     uint32 const MEAT_CLEAVER_BUFF_RANK_1 = 85738;
     uint32 const MEAT_CLEAVER_BUFF_RANK_2 = 85739;
+
+    /// Whether the proc of `spellId` in the server update `update` is the first of its pass: Cleave (845),
+    /// Whirlwind's main-hand hit (1680) and its off-hand hit (44949) are each a pass, counted once in an update
+    /// whatever order their hits come in; any other spell is a pass of its own bit. `seenPasses` holds the passes
+    /// counted in `lastUpdate`; a new update starts them afresh.
+    bool MeatCleaverFirstOfPass(int32& seenPasses, int32& lastUpdate, uint32 spellId, int32 update);
 }
 
 #endif

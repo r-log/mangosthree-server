@@ -24,8 +24,9 @@
  */
 
 /// Tests of warrior/fury/MeatCleaver.cpp: the two on-proc rows (one a rank, in the game's table and the golden too),
-/// the count of a cast by the rule of FirstOfCast on raw spell ids (each hit of a spell in one server update after
-/// the first is not a pass, Whirlwind's two hands are two passes), and the row's body on a bare unit: the first hit of
+/// the count of a cast by MeatCleaverFirstOfPass (each hit of a pass in one server update after the first is not a
+/// pass, whatever order the two hands' hits come in; Whirlwind's two hands are two passes), and the row's body on a
+/// bare unit: the first hit of
 /// a cast goes on, a later hit of it in the same update and an event with no spell fail, an effect other than the
 /// first is left alone. Scenario 1941 records the stacks of casts at several targets.
 
@@ -33,7 +34,6 @@
 #include "SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/MeatCleaver.h"
-#include "spells/classes/warrior/arms/ArmsShared.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/auras/SpellAuras.h"
@@ -130,26 +130,25 @@ TEST(WarriorMeatCleaver_ACastIsOnePassWhateverTheTargetsAndWhirlwindsTwoHandsAre
 {
     // Whirlwind's main-hand hit (1680), then its off-hand hit (44949, which 1680's third effect casts at the caster)
     // in one server update, three targets each: the first of each spell is a pass, the other two hits are not.
-    int32 spell = 0;
+    int32 seen = 0;
     int32 update = 0;
-    CHECK(Warrior::FirstOfCast(spell, update, 1680, 5000));
-    CHECK(!Warrior::FirstOfCast(spell, update, 1680, 5000));
-    CHECK(!Warrior::FirstOfCast(spell, update, 1680, 5000));
-    CHECK(Warrior::FirstOfCast(spell, update, 44949, 5000));
-    CHECK(!Warrior::FirstOfCast(spell, update, 44949, 5000));
-    CHECK(!Warrior::FirstOfCast(spell, update, 44949, 5000));
+    CHECK(Warrior::MeatCleaverFirstOfPass(seen, update, 1680, 5000));
+    CHECK(!Warrior::MeatCleaverFirstOfPass(seen, update, 1680, 5000));
+    CHECK(!Warrior::MeatCleaverFirstOfPass(seen, update, 1680, 5000));
+    CHECK(Warrior::MeatCleaverFirstOfPass(seen, update, 44949, 5000));
+    CHECK(!Warrior::MeatCleaverFirstOfPass(seen, update, 44949, 5000));
+    CHECK(!Warrior::MeatCleaverFirstOfPass(seen, update, 44949, 5000));
+    // one more event of the main hand after the off hand's hits (the W6 box's order) is no third pass
+    CHECK(!Warrior::MeatCleaverFirstOfPass(seen, update, 1680, 5000));
 
     // Cleave (845) on two targets in one update: one pass; the next update is a pass again
-    CHECK(Warrior::FirstOfCast(spell, update, 845, 6000));
-    CHECK(!Warrior::FirstOfCast(spell, update, 845, 6000));
-    CHECK(Warrior::FirstOfCast(spell, update, 845, 7000));
+    CHECK(Warrior::MeatCleaverFirstOfPass(seen, update, 845, 6000));
+    CHECK(!Warrior::MeatCleaverFirstOfPass(seen, update, 845, 6000));
+    CHECK(Warrior::MeatCleaverFirstOfPass(seen, update, 845, 7000));
 
-    // the key of Sweeping Strikes' count keys 44949 as 1680; Meat Cleaver's own does not
-    CHECK_EQ(Warrior::CastKeyOf(44949), uint32(1680));
-    int32 meatSpell = 0;
-    int32 meatUpdate = 0;
-    CHECK(Warrior::FirstOfCast(meatSpell, meatUpdate, 1680, 8000));
-    CHECK(Warrior::FirstOfCast(meatSpell, meatUpdate, 44949, 8000));
+    // a new update counts Whirlwind's two passes again
+    CHECK(Warrior::MeatCleaverFirstOfPass(seen, update, 1680, 8000));
+    CHECK(Warrior::MeatCleaverFirstOfPass(seen, update, 44949, 8000));
 }
 
 TEST(WarriorMeatCleaver_TheRowLetsTheFirstHitOfACastGoOnAndFailsAnEventWithNoSpell)
