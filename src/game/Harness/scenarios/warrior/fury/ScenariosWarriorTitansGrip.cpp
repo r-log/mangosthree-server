@@ -28,6 +28,7 @@
 #include <cmath>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 /**
@@ -161,7 +162,8 @@ namespace Harness
                 switch (k)
                 {
                     case kStage:
-                        reads["talent"] = Holds(p, kTitansGrip);
+                        // 46917's effects (155, 140) put no aura on him: the talent is the spell known and its flag on
+                        reads["talent"] = p->HasSpell(kTitansGrip) && p->CanTitanGrip() ? 1 : 0;
                         reads["set"] = m_set && HandsHold(*p, kTwoHander, kTitanOffHander) ? 1 : 0;
                         reads["penalty"] = Holds(p, kTitansGripPenalty);
                         reads["amount"] = FirstAmountOf(p, kTitansGripPenalty);
@@ -228,22 +230,34 @@ namespace Harness
                 {
                     return read(k, name) == EQUIP_ERR_OK || read(k, name) == refusal;
                 };
-                bool const staged = m_alone && m_set && read(kStage, "talent") == 1 && read(kStage, "set") == 1 &&
-                                    read(kStage, "skills") == 1 && read(kPolearmOff, "set") == 1 && read(kStaffOff, "set") == 1 &&
-                                    read(kPolearmMain, "set") == 1 && read(kPolearmMain, "hole") == 1 &&
-                                    read(kOverOne, "set") == 1 && read(kOverOne, "hole") == 1 && read(kClick, "set") == 1 &&
-                                    read(kClickOver, "set") == 1 &&
-                                    known(kPolearmOff, "code", EQUIP_ERR_CANT_DUAL_WIELD) &&
-                                    known(kStaffOff, "code", EQUIP_ERR_CANT_DUAL_WIELD) &&
-                                    known(kPolearmMain, "code", EQUIP_ERR_CANT_EQUIP_WITH_TWOHANDED) &&
-                                    known(kOverOne, "code", EQUIP_ERR_CANT_EQUIP_WITH_TWOHANDED) &&
-                                    known(kClick, "clickCode", EQUIP_ERR_CANT_DUAL_WIELD) &&
-                                    known(kClickOver, "clickOneCode", EQUIP_ERR_CANT_EQUIP_WITH_TWOHANDED) &&
-                                    known(kClickOver, "clickAxeCode", EQUIP_ERR_CANT_EQUIP_WITH_TWOHANDED);
-                if (!staged)
+                // each staging term by name, so that an INVALID line names the ones that did not hold
+                std::vector<std::pair<char const*, bool> > const terms = {
+                    { "alone", m_alone }, { "set", m_set }, { "talent", read(kStage, "talent") == 1 },
+                    { "stageSet", read(kStage, "set") == 1 }, { "skills", read(kStage, "skills") == 1 },
+                    { "polearmOffSet", read(kPolearmOff, "set") == 1 }, { "staffOffSet", read(kStaffOff, "set") == 1 },
+                    { "polearmMainSet", read(kPolearmMain, "set") == 1 },
+                    { "polearmMainHole", read(kPolearmMain, "hole") == 1 },
+                    { "overOneSet", read(kOverOne, "set") == 1 }, { "overOneHole", read(kOverOne, "hole") == 1 },
+                    { "clickSet", read(kClick, "set") == 1 }, { "clickOverSet", read(kClickOver, "set") == 1 },
+                    { "polearmOffCode", known(kPolearmOff, "code", EQUIP_ERR_CANT_DUAL_WIELD) },
+                    { "staffOffCode", known(kStaffOff, "code", EQUIP_ERR_CANT_DUAL_WIELD) },
+                    { "polearmMainCode", known(kPolearmMain, "code", EQUIP_ERR_CANT_EQUIP_WITH_TWOHANDED) },
+                    { "overOneCode", known(kOverOne, "code", EQUIP_ERR_CANT_EQUIP_WITH_TWOHANDED) },
+                    { "clickCode", known(kClick, "clickCode", EQUIP_ERR_CANT_DUAL_WIELD) },
+                    { "clickOneCode", known(kClickOver, "clickOneCode", EQUIP_ERR_CANT_EQUIP_WITH_TWOHANDED) },
+                    { "clickAxeCode", known(kClickOver, "clickAxeCode", EQUIP_ERR_CANT_EQUIP_WITH_TWOHANDED) } };
+                std::string failed;
+                for (std::pair<char const*, bool> const& term : terms)
+                {
+                    if (!term.second)
+                    {
+                        failed += failed.empty() ? term.first : std::string("/") + term.first;
+                    }
+                }
+                if (!failed.empty())
                 {
                     return "INVALID(the Titan's Grip set, its talent or the two skills did not hold, or an equip was refused for a reason the "
-                           "scenario does not judge; the notes name which: " + value + ")";
+                           "scenario does not judge; failed: " + failed + "; " + value + ")";
                 }
                 // a polearm into the main hand is equipped and takes both hands: the off hand, whatever it holds, is
                 // empty after the equip handlers' call and its item is in the bags
