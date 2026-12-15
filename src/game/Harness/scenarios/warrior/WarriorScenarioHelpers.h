@@ -992,6 +992,332 @@ namespace Harness
                 return swing;
             }
         };
+
+        /**
+         * What the Slam scenarios share (1936 to 1939): the Fury staging with the 30-point path (WarriorFuryScenario),
+         * Single-Minded Fury (81099, tier 6, 30 points before it) after it when the scenario says so
+         * (StagesSingleMindedFury), Slam (1464) and the four hits it can cast, and a Slam made by call (CastSlam).
+         *
+         * Slam (1464: 15 rage, a 1.5 s cast, no cooldown but the global one) is a dummy effect that starts the hit that
+         * holds the damage: 50782 with the main hand (effect 0 a normalized weapon blow at 250, effect 1 a weapon
+         * percent of 110 and 0.973 a level, which is 145 at level 85), or 50783 under Bloodsurge (132 and 1.168 a
+         * level, 174); with Single-Minded Fury and a fitting one-hander in each hand the off hand's hit follows, 81101
+         * (the data's off-hand twin of 50782) or 97992 (the twin of 50783). The hits are cast by the dummy, triggered,
+         * so the cast's own roll of miss, dodge and parry comes first and each hit rolls its own after it: the outcomes
+         * a Slam arms are, in order, the dummy's, the main hit's and the off hit's (ArmSlam).
+         *
+         * A hit's amount is judged against the band the engine's own pieces give for its spell at the act
+         * (ReadHitBands): the hand's normalized weapon range (CalculateMinMaxDamage, which holds the hand's total
+         * percent: the off hand's 0.625 with Dual Wield Specialization) times the hit's weapon percent, the fixed bonus
+         * of effect 0 times the percent and the hand's total percent, then the done step of the hit's own spell,
+         * widened by kBandPercent and kBandPoints for the engine's truncations. The Camel's armor is taken to 0 and no
+         * hit crits or is blocked, and his attack power is raised so that the weapon's spread is a minor part of a hit.
+         */
+        class WarriorSlamScenario : public WarriorFuryScenario
+        {
+        public:
+            WarriorSlamScenario(char const* name, int order, char const* ownCategory)
+                : WarriorFuryScenario(name, order, ownCategory) {}
+
+        protected:
+            /// Slam, its main-hand hit and the same under Bloodsurge, its off-hand hit and the same under Bloodsurge.
+            static constexpr uint32 kSlam = 1464;
+            static constexpr uint32 kMainHit = 50782;
+            static constexpr uint32 kMainHitSurge = 50783;
+            static constexpr uint32 kOffHit = 81101;
+            static constexpr uint32 kOffHitSurge = 97992;
+            /// Bloodsurge rank 3 (the proc, 30 percent), its buff (instant, free, one charge, 10000 ms), Single-Minded
+            /// Fury, and Whirlwind (Berserker Stance).
+            static constexpr uint32 kBloodsurgeRank3 = 46915;
+            static constexpr uint32 kBloodsurgeBuff = 46916;
+            static constexpr uint32 kSingleMindedFury = 81099;
+            static constexpr uint32 kWhirlwind = 1680;
+            /// His rage at the act of a cast (the most), and the answers armed for each ask of Bloodsurge's chance.
+            static constexpr uint32 kFullRage = 1000;
+            static constexpr uint32 kAnswers = 4;
+            /// The attack power added to his own as an item's stat adds it, and what a band is widened by: two percent
+            /// and three points.
+            static constexpr int32 kMoreAttackPower = 15000;
+            static constexpr double kBandPercent = 0.02;
+            static constexpr int64 kBandPoints = 3;
+            /// The waits of a step: a short one that only marks a moment, and one that holds a cast and its read.
+            static constexpr uint32 kShortMs = 600;
+            static constexpr uint32 kStepMs = 2500;
+
+            /// Whether the staging holds Single-Minded Fury after the path (31 points): 1937 to 1939.
+            virtual bool StagesSingleMindedFury() const { return false; }
+
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                std::vector<uint32> path = FuryPath();
+                if (StagesSingleMindedFury())
+                {
+                    path.push_back(kSingleMindedFury);
+                }
+                return FuryTalents(path);
+            }
+
+            /// The prints of a Slam scenario: Slam, its four hits and Single-Minded Fury, then `extras`, all after the
+            /// Bloodthirst scenarios' (BloodthirstPrints: the path's, Bloodthirst's buff and its heal).
+            static std::vector<SpellPrint> SlamPrints(std::vector<SpellPrint> const& extras = std::vector<SpellPrint>())
+            {
+                std::vector<SpellPrint> prints =
+                {
+// 1464: 26 fields, fnv 2c6ccd5e
+{ 1464, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectBasePoints", 32 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 50782: 49 fields, fnv 0b46d066
+{ 50782, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBasePoints", 250 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 110 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRealPointsPerLevel", 1064900231 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 50783: 49 fields, fnv 4de5fbcd
+{ 50783, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBasePoints", 250 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 132 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRealPointsPerLevel", 1066762502 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 81101: 49 fields, fnv 0b46d066
+{ 81101, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBasePoints", 250 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 110 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRealPointsPerLevel", 1064900231 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 97992: 49 fields, fnv 4de5fbcd
+{ 97992, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBasePoints", 250 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 132 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRealPointsPerLevel", 1066762502 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 81099: 26 fields, fnv aed242d0
+{ 81099, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectSpellClassMask.Flags", 549755879424 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+                prints.insert(prints.end(), extras.begin(), extras.end());
+                return BloodthirstPrints(prints);
+            }
+
+            /// The four hits a Slam can cast, in the order a line prints them.
+            static std::vector<uint32> SlamHits() { return { kMainHit, kMainHitSurge, kOffHit, kOffHitSurge }; }
+
+            /// The hand that strikes a hit.
+            static WeaponAttackType HandOf(uint32 hit) { return hit == kOffHit || hit == kOffHitSurge ? OFF_ATTACK : BASE_ATTACK; }
+
+            /// Whether the weapon in `hand` fits Single-Minded Fury's weapon requirement (class 2, the one-handed axes,
+            /// maces, swords, fist weapons and daggers): the test the talent's own modifier takes.
+            static bool HandFits(Player& p, WeaponAttackType hand)
+            {
+                SpellEntry const* requirement = sSpellStore.LookupEntry(kSingleMindedFury);
+                Item const* weapon = p.GetWeaponForAttack(hand, true, true);
+                return requirement && weapon && weapon->IsFitToSpellRequirements(requirement);
+            }
+
+            /// The main and the off hand's total percent group of his damage (the off hand's 0.5, with Dual Wield
+            /// Specialization 0.625, and Single-Minded Fury's 20 percent on each hand whose weapon fits), the off
+            /// hand's over the main hand's in thousandths; -1 when the main hand's is 0.
+            static int64 OffOverMainShare(Player& p)
+            {
+                double const main = double(p.GetModifierValue(UNIT_MOD_DAMAGE_MAINHAND, TOTAL_PCT));
+                double const off = double(p.GetModifierValue(UNIT_MOD_DAMAGE_OFFHAND, TOTAL_PCT));
+                return main > 0.0 ? int64(std::lround(off / main * 1000.0)) : -1;
+            }
+
+            /// Kept in `reads` for each of the four hits `<hit>`: `pct<hit>` (the weapon percent of its effect 1 as a
+            /// cast reckons it), `low<hit>` and `high<hit>` (the band a logged amount of it lies in, as the class
+            /// comment says; -1 when the spell is not in the store).
+            static void ReadHitBands(Player& p, Creature& camel, std::map<std::string, int64>& reads)
+            {
+                for (uint32 hit : SlamHits())
+                {
+                    std::string const name = std::to_string(hit);
+                    WeaponAttackType const hand = HandOf(hit);
+                    SpellEntry const* info = sSpellStore.LookupEntry(hit);
+                    reads["pct" + name] = CastValueOf(p, &camel, hit, EFFECT_INDEX_1);
+                    reads["low" + name] = -1;
+                    reads["high" + name] = -1;
+                    if (!info)
+                    {
+                        continue;
+                    }
+                    float low = 0.0f;
+                    float high = 0.0f;
+                    static_cast<Unit&>(p).CalculateMinMaxDamage(hand, true, low, high);
+                    double const fixed = double(CastValueOf(p, &camel, hit, EFFECT_INDEX_0));
+                    double const percent = double(reads["pct" + name]) / 100.0;
+                    double const total = double(p.GetModifierValue(hand == OFF_ATTACK ? UNIT_MOD_DAMAGE_OFFHAND : UNIT_MOD_DAMAGE_MAINHAND,
+                                                                   TOTAL_PCT));
+                    double const done = double(p.MeleeDamageBonusDone(&camel, kDoneDamage, hand, info, SPELL_DIRECT_DAMAGE)) /
+                                        double(kDoneDamage);
+                    double const flat = std::floor(std::floor(fixed * percent) * total);
+                    reads["low" + name] = int64(std::floor((flat + std::floor(double(low)) * percent) * done * (1.0 - kBandPercent))) -
+                                          kBandPoints;
+                    reads["high" + name] = int64(std::ceil((flat + std::ceil(double(high)) * percent) * done * (1.0 + kBandPercent))) +
+                                           kBandPoints;
+                }
+            }
+
+            /// Armed for the next Slam, in the order the rolls ask: `dummy` (a plain hit unless a step names another)
+            /// for the dummy cast's own roll, `main` for the main hand's hit and `off` for the off hand's, then no
+            /// block and no crit for each hit's. What no roll took stays armed until the next act drops it: a cast with
+            /// a cast time rolls at its end, and a cast whose own roll is avoided never reaches its hits.
+            static void ArmSlam(Player& p, Combat::ForcedOutcome main, Combat::ForcedOutcome off,
+                                Combat::ForcedOutcome dummy = Combat::ForcedOutcome::Hit)
+            {
+                DropForced();
+                Force(p, Combat::ForcedRoll::SpecialHit, dummy);
+                ForceHands(p, main, off);
+                for (uint32 hit = 0; hit < 2; ++hit)
+                {
+                    Force(p, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);
+                    Force(p, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
+                }
+            }
+
+            /// The answers armed for each ask of Bloodsurge's chance (kBloodsurgeRank3): `lands` for every one.
+            static void ArmBloodsurge(Player& p, bool lands)
+            {
+                DropForcedProcs();
+                for (uint32 answer = 0; answer < kAnswers; ++answer)
+                {
+                    ForceProc(p, kBloodsurgeRank3, lands);
+                }
+            }
+
+            /// The Camel made ready for a hit of his: its armor taken to 0 (the hits' bands read none), its health
+            /// full, him and it held in combat (rage does not decay, a cast with a power cost regenerates first), and
+            /// his rage set to `rage`.
+            static void ReadyFoe(Player& p, Creature& camel, uint32 rage)
+            {
+                camel.SetArmor(0);
+                camel.SetHealth(camel.GetMaxHealth());
+                HoldInCombat(p, camel);
+                SetRage(p, rage);
+            }
+
+            /// His Slam at `camel` in the act of step k, `dummy` (a plain hit unless a step names another) armed for
+            /// the cast's own roll, `main` and `off` for the hits' rolls, every answer of Bloodsurge's chance armed to
+            /// fail (nothing here may start the buff). Kept in `reads`: the bands of the hits (ReadHitBands), `askMark`
+            /// (the size of the forced-outcome log, for SettleSlam), `rageBefore`, `cast` (the spell the cast handler
+            /// took), `cost` (the rage the live cast fixed at its start: -1 for a cast that had already ended, an
+            /// instant one), `rageAfter` (his rage right after the call: an instant Slam has taken its cost, one with a
+            /// cast time has not yet) and `bloodsurgeBefore` / `bloodsurgeAfter` (the buff held at the call's start and
+            /// end). A cast with a cast time ends 1.5 s later, so what it leaves is read by the next act (SettleSlam),
+            /// and what it armed is dropped there too.
+            void CastSlam(Player& p, Creature& camel, uint32 k, Combat::ForcedOutcome main, Combat::ForcedOutcome off,
+                          std::map<std::string, int64>& reads, Combat::ForcedOutcome dummy = Combat::ForcedOutcome::Hit)
+            {
+                DropForced();
+                DropForcedProcs();
+                ReadyFoe(p, camel, kFullRage);
+                ReadyAgain(p, kSlam);
+                ReadHitBands(p, camel, reads);
+                std::string bands;
+                for (uint32 hit : SlamHits())
+                {
+                    std::string const name = std::to_string(hit);
+                    bands += (bands.empty() ? "" : "; ") + name + " at " + std::to_string(reads["pct" + name]) + " percent in " +
+                             std::to_string(reads["low" + name]) + " to " + std::to_string(reads["high" + name]);
+                }
+                m_rec.Note("the bands a hit's amount lies in: " + bands);
+                ArmSlam(p, main, off, dummy);
+                ArmBloodsurge(p, false);
+                reads["askMark"] = int64(ForcedOutcomes::LogSize());
+                reads["rageBefore"] = int64(p.GetPower(POWER_RAGE));
+                reads["bloodsurgeBefore"] = Holds(&p, kBloodsurgeBuff);
+                reads["cast"] = int64(CastAsHandler(&p, kSlam, &camel, uint8(k + 1)));
+                Spell const* live = p.GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                reads["cost"] = live ? int64(live->GetPowerCost()) : -1;
+                reads["rageAfter"] = int64(p.GetPower(POWER_RAGE));
+                reads["bloodsurgeAfter"] = Holds(&p, kBloodsurgeBuff);
+                m_rec.Note("his Slam at the Camel: cast " + std::to_string(reads["cast"]) + ", rage " + std::to_string(reads["rageBefore"]) +
+                           " before and " + std::to_string(reads["rageAfter"]) + " right after, the cost its live cast fixed " +
+                           std::to_string(reads["cost"]) + ", Bloodsurge's buff " + std::to_string(reads["bloodsurgeBefore"]) + " before and " +
+                           std::to_string(reads["bloodsurgeAfter"]) + " after");
+            }
+
+            /// Step k's act first closes step k - 1's Slam: the rolls of special hits that cast asked of the seam since
+            /// `askMark`, kept in that step's reads as `asked`, `answered` (of them armed) and `lastOutcome` (the last
+            /// armed one's outcome as a number, -1 for none), and the outcomes left armed (`pending`). A step with no
+            /// Slam kept no `askMark` and is left alone. Called before the next Slam drops what is armed.
+            static void SettleSlam(St& st, uint32 k, Player const& p)
+            {
+                if (k == 0 || k > st.seen.size())
+                {
+                    return;
+                }
+                std::map<std::string, int64>& before = st.seen[k - 1].reads;
+                std::map<std::string, int64>::const_iterator mark = before.find("askMark");
+                if (mark == before.end())
+                {
+                    return;
+                }
+                uint32 asked = 0;
+                uint32 answered = 0;
+                int64 last = -1;
+                uint64 const mine = p.GetObjectGuid().GetRawValue();
+                for (ForcedOutcomes::Asked const& ask : ForcedOutcomes::LogFrom(size_t(mark->second)))
+                {
+                    if (ask.attacker == mine && ask.roll == Combat::ForcedRoll::SpecialHit)
+                    {
+                        ++asked;
+                        if (ask.answered)
+                        {
+                            ++answered;
+                            last = int64(ask.outcome);
+                        }
+                    }
+                }
+                before["asked"] = int64(asked);
+                before["answered"] = int64(answered);
+                before["lastOutcome"] = last;
+                before["pending"] = int64(ForcedOutcomes::Pending());
+            }
+
+            /// The outcome the seam log kept as armed (SettleSlam's `lastOutcome`), as a line prints it; `none` for -1.
+            static std::string OutcomeOf(int64 outcome)
+            {
+                return outcome < 0 ? std::string("none") : std::string(ForcedName(Combat::ForcedOutcome(outcome)));
+            }
+
+            /// What step k's Slam logged: the spells of the hits whose damage logs came in the step's windows, in
+            /// SlamHits() order and joined by `+` (`none` for no log), and whether each amount lies in its band (the
+            /// band read at the act).
+            struct SlamLogs
+            {
+                std::string spells = "none";
+                bool inBand = true;
+                std::vector<uint32> hits;
+            };
+
+            SlamLogs LogsOf(St const& st, uint32 k) const
+            {
+                SlamLogs logs;
+                std::string text;
+                for (uint32 hit : SlamHits())
+                {
+                    std::vector<int64> const amounts = AmountsIn(k, hit);
+                    std::string const name = std::to_string(hit);
+                    int64 const low = Kept(st, k, ("low" + name).c_str());
+                    int64 const high = Kept(st, k, ("high" + name).c_str());
+                    for (int64 amount : amounts)
+                    {
+                        logs.inBand = logs.inBand && low >= 0 && amount >= low && amount <= high;
+                    }
+                    if (!amounts.empty())
+                    {
+                        text += (text.empty() ? "" : "+") + name + (amounts.size() > 1 ? "x" + std::to_string(amounts.size()) : std::string());
+                        logs.hits.push_back(hit);
+                    }
+                }
+                if (!text.empty())
+                {
+                    logs.spells = text;
+                }
+                return logs;
+            }
+
+            /// The weapon percent of the hit `spell` as step k read it at its act, over that of `base` read at step
+            /// `baseK`, in thousandths; -1 when either was not read.
+            static int64 PercentRatio(St const& st, uint32 k, uint32 spell, uint32 baseK, uint32 base)
+            {
+                int64 const top = Kept(st, k, ("pct" + std::to_string(spell)).c_str());
+                int64 const bottom = Kept(st, baseK, ("pct" + std::to_string(base)).c_str());
+                return top > 0 && bottom > 0 ? int64(std::lround(double(top) / double(bottom) * 1000.0)) : -1;
+            }
+
+            /// The cast time, in ms, that step k's SMSG_SPELL_START told for Slam (cast count k + 1); -1 for none.
+            int64 CastMsOf(uint32 k) const
+            {
+                CastPath const path = CastPathOf(k);
+                return path.start == kSlam ? int64(path.castTime) : -1;
+            }
+
+            /// `yes` or `no`, as a line prints a judged fact.
+            static char const* Word(bool value) { return value ? "yes" : "no"; }
+        };
     }
 }
 
