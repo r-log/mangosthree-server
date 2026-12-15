@@ -49,8 +49,9 @@ namespace Harness
          * Camels (the first three yards ahead, the others three yards to its sides: NearCamels), him and the first
          * Camel held in combat, his rage at the most, the cooldown and the global cooldown of each cast taken off by
          * call, a plain hit armed for each roll the cast asks (no crit: Flurry's proc is not asked) and every answer of
-         * Bloodsurge's chance armed "no". Each cast is made in the act of a wait by the cast handler, and the stacks of
-         * 85739 on him are read at the act, the cast's procs having run inside it:
+         * Bloodsurge's chance armed "no". Rank 1 (12329) and its buff (85738) are printed beside rank 2's as the plan's
+         * fingerprints; the stage holds neither. Each cast is made in the act of a wait by the cast handler, and the
+         * stacks of 85739 on him are read at the act, the cast's procs having run inside it:
          *  1. a two-handed mace (70224), Cleave: it hits two Camels (its chain of 2);
          *  2. the same hands, Whirlwind: it hits all three (a main-hand hit each, no off-hand hit with no weapon
          *     there);
@@ -58,9 +59,9 @@ namespace Harness
          *  4. the buff taken off, Heroic Strike: no stack (it hits one Camel);
          *  5. Bloodthirst: no stack;
          *  6. the buff taken off, Whirlwind again with a weapon in each hand: three hits of each hand;
-         *  7. Cleave: the buff is at 3 stacks; the done step of 10000 (Unit::MeleeDamageBonusDone, as
-         *     WarriorFuryScenario reads it) for Whirlwind, Cleave and Bloodthirst with the three stacks, over the same
-         *     read with the buff taken off.
+         *  7. Cleave (it hits two Camels, which the file judges by its hits: a refused cast reads INVALID): the buff
+         *     is at 3 stacks; the done step of 10000 (Unit::MeleeDamageBonusDone, as WarriorFuryScenario reads it) for
+         *     Whirlwind, Cleave and Bloodthirst with the three stacks, over the same read with the buff taken off.
          *
          * The client's text reads "Dealing damage with Cleave or Whirlwind increases the damage of Cleave and Whirlwind
          * by 10% for 10 sec. This effect stacks up to 3 times": the buff's first effect adds 10 percent a stack on the
@@ -116,6 +117,10 @@ namespace Harness
 { 44949, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 14 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 46 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRadiusIndex_1", 14 }, { "eff1.EffectRealPointsPerLevel", 1054682907 }, { "eff1.ImplicitTarget_0", 22 }, { "eff1.ImplicitTarget_1", 15 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 78: 49 fields, fnv 9ebf1251
 { 78, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 3 }, { "eff1.EffectBasePoints", 60 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRealPointsPerLevel", 1056964608 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 12329: 26 fields, fnv d1332bd8
+{ 12329, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 85738 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 85738: 26 fields, fnv 2f36dea3
+{ 85738, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 17184063488 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 });
             }
 
@@ -195,7 +200,8 @@ namespace Harness
                                     hits(kWhirlwindStep, kWhirlwind) == 3 && hits(kWhirlwindStep, kOffHandHit) == 0 &&
                                     hits(kDualStep, kWhirlwind) == 3 && hits(kDualStep, kOffHandHit) == 3 &&
                                     hits(kStrikeStep, kHeroicStrike) == 1 && hits(kThirstStep, kBloodthirst) == 1 &&
-                                    hits(kPairStep, kWhirlwind) == 3 && hits(kPairStep, kOffHandHit) == 3;
+                                    hits(kPairStep, kWhirlwind) == 3 && hits(kPairStep, kOffHandHit) == 3 &&
+                                    hits(kDoneStep, kCleave) == 2;
                 if (!staged)
                 {
                     return "INVALID(his two-hander or his dual-wield set did not hold, Meat Cleaver was not his, or a cast did not reach "

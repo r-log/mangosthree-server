@@ -44,6 +44,17 @@
 #include "DB2Stores.h"
 #include "Vehicle.h"
 #include "DisableMgr.h"
+#include "spells/data/SpellTables.h"
+
+namespace
+{
+    /// Whether the weapon `proto` takes both hands of a player who holds Titan's Grip: a two-hander its weapon mask
+    /// does not hold (a polearm, a staff). Without Titan's Grip every two-hander does (Player::IsTwoHandUsed).
+    bool TakesBothHandsUnderTitanGrip(ItemPrototype const* proto)
+    {
+        return proto && proto->InventoryType == INVTYPE_2HWEAPON && !Spells::TitanGripHolds(proto->SubClass);
+    }
+}
 
 /*********************************************************/
 /***                    STORAGE SYSTEM                 ***/
@@ -72,13 +83,20 @@ uint8 Player::FindEquipSlot(ItemPrototype const* proto, uint32 slot, bool swap) 
     }
     else
     {
+        // under titan grip the off hand is empty but not free as well when the item or the main-hand weapon is a
+        // two-hander its mask does not hold: the click then swaps into the main hand, as without titan grip
+        Item const* mainItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+        bool const offHandNotFree = IsTwoHandUsed() ||
+                                    (CanTitanGrip() && (TakesBothHandsUnderTitanGrip(proto) ||
+                                                        (mainItem && TakesBothHandsUnderTitanGrip(mainItem->GetProto()))));
+
         // search free slot at first
         for (int i = 0; i < 4; ++i)
         {
             if (slots[i] != NULL_SLOT && !m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, slots[i]))
             {
                 // in case 2hand equipped weapon (without titan grip) offhand slot empty but not free
-                if (slots[i] != EQUIPMENT_SLOT_OFFHAND || !IsTwoHandUsed())
+                if (slots[i] != EQUIPMENT_SLOT_OFFHAND || !offHandNotFree)
                 {
                     return slots[i];
                 }

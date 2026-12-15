@@ -309,12 +309,8 @@ InventoryResult Player::CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool
                     // offhand item must can be stored in inventory for offhand item and it also must be unequipped
                     Item* offItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
                     ItemPosCountVec off_dest;
-                    // with Titan's Grip on, AutoUnequipOffhandIfNeed leaves the off hand alone, so a polearm or a staff
-                    // waits for an empty one
-                    if (offItem && CanTitanGrip())
-                    {
-                        return EQUIP_ERR_CANT_EQUIP_WITH_TWOHANDED;
-                    }
+                    // a polearm or a staff under Titan's Grip takes both hands as without it: the off hand goes to the
+                    // bags (AutoUnequipOffhandIfNeed), and the refusal comes only when they have no room
                     if (offItem && (!direct_action ||
                                     CanUnequipItem(uint16(INVENTORY_SLOT_BAG_0) << 8 | EQUIPMENT_SLOT_OFFHAND, false) !=  EQUIP_ERR_OK ||
                                     CanStoreItem(NULL_BAG, NULL_SLOT, off_dest, offItem, false) !=  EQUIP_ERR_OK))

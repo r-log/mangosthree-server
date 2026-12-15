@@ -48,8 +48,9 @@ namespace Harness
          * 2.6 s in each hand (70229, 63799), a Camel three yards ahead and the proc seam's answer armed for each swing.
          * Every swing is made by call (StrikeRead) with its outcome armed for its roll and its answer armed for the
          * chance of 46910, the Camel's 56112 taken off first unless the step says otherwise:
-         *  1. the chance of 46910 for each hand: the procs a minute of the world's row (spell_proc_event: 5.5) over 60
-         *     s times the hand's swing time, which the data's 100 percent does not give;
+         *  1. the chance of 46910 for each hand: the engine's own Unit::GetPPMProcChance of the hand's swing time and
+         *     the procs a minute of the world's row (spell_proc_event: 5.5), which the data's 100 percent does not
+         *     give;
          *  2. a main-hand hit with the land armed: 56112 on the Camel (10000 ms), and the healing he takes from a heal
          *     of 10000 (a Flash Heal through Unit::SpellHealingBonusTaken) is 7500: the aura's -25 percent;
          *  3. a main-hand hit with the fail armed: no 56112, and the chance was asked once;
@@ -218,17 +219,18 @@ namespace Harness
                 return heal ? int64(camel.SpellHealingBonusTaken(&p, heal, kHeal, HEAL, 1)) : -1;
             }
 
-            /// The chance of 46910 for each hand, in hundredths of a percent: the procs a minute of the world's row
-            /// (spell_proc_event, the 5.5 of DB-WR5) times the hand's swing time, over 600 (Unit::GetPPMProcChance's
-            /// rule, reckoned here from the row). Kept in `reads` as `ppm` (the row's rate in tenths, 0 for none),
-            /// `main` and `off`; the main hand's alone at a later read.
+            /// The chance of 46910 for each hand, in hundredths of a percent: the engine's own
+            /// Unit::GetPPMProcChance of the hand's swing time (Unit::GetAttackTime) and the procs a minute of the
+            /// world's row (spell_proc_event, the 5.5 of DB-WR5), the call Unit::IsTriggeredAtSpellProcEvent makes; 0
+            /// when the world has no row. Kept in `reads` as `ppm` (the row's rate in tenths, 0 for none), `main` and
+            /// `off`; the main hand's alone at a later read.
             void ReadChances(Player& p, std::map<std::string, int64>& reads)
             {
                 SpellProcEventEntry const* row = sSpellMgr.GetSpellProcEvent(kFuriousAttacks);
                 double const ppm = row ? double(row->ppmRate) : 0.0;
                 reads["ppm"] = int64(std::lround(ppm * 10.0));
-                reads["main"] = Hundredths(ppm * double(p.GetAttackTime(BASE_ATTACK)) / 600.0);
-                reads["off"] = Hundredths(ppm * double(p.GetAttackTime(OFF_ATTACK)) / 600.0);
+                reads["main"] = row ? Hundredths(double(p.GetPPMProcChance(p.GetAttackTime(BASE_ATTACK), row->ppmRate))) : 0;
+                reads["off"] = row ? Hundredths(double(p.GetPPMProcChance(p.GetAttackTime(OFF_ATTACK), row->ppmRate))) : 0;
                 m_rec.Note("the procs a minute of the world's row " + std::to_string(reads["ppm"]) + " tenths; his swing times " +
                            U(p.GetAttackTime(BASE_ATTACK)) + " and " + U(p.GetAttackTime(OFF_ATTACK)) + " ms: the chances " +
                            std::to_string(reads["main"]) + " and " + std::to_string(reads["off"]) + " hundredths of a percent");

@@ -31,9 +31,9 @@ namespace
     uint32 const DIE_BY_THE_SWORD_RANKS[] = { Warrior::DIE_BY_THE_SWORD_RANK_1, Warrior::DIE_BY_THE_SWORD_RANK_2 };
 
     /// 81913, 81914, the check-proc row: a hit he takes that carries damage and leaves him at 20 percent of his maximum
-    /// health or less goes on to the engine's own test (the world's row decides the school, the 120 s cooldown and
-    /// the chance), while he holds neither buff; every other event is refused. The proc is made before the hit's
-    /// damage is dealt, so his health is still the one the hit finds.
+    /// health or less goes on to the engine's own test (the world's row decides the school and the 120 s cooldown, and
+    /// holds no chance of its own: the chance is the spell's own 100), while he holds neither buff; every other event
+    /// is refused. The proc is made before the hit's damage is dealt, so his health is still the one the hit finds.
     SpellHandlerOutcome<bool> DieByTheSwordCheckProc(CheckProcContext& ctx)
     {
         bool const buffed = ctx.owner.HasAura(Warrior::DIE_BY_THE_SWORD_BUFF_RANK_1) ||
