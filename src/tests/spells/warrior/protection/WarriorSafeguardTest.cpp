@@ -56,9 +56,10 @@ TEST(WarriorSafeguard_TheTalentAndItsBuffsHoldNoClassScriptRow)
     }
 }
 
-TEST(WarriorSafeguard_InterveneCastsAPositiveSpellWhoseHitCarriesTheSuccessfulPositiveSpellFlag)
+TEST(WarriorSafeguard_PinTheSuccessfulPositiveSpellFlagIsTheValueOfTheProcRowsMask)
 {
-    // Intervene (3411: defence type 0, positive) takes the default branch of the target list's flag choice
+    // A pin of the constant only; scenario 1976 proves the proc itself. Intervene (3411: defence type 0, positive)
+    // takes the default branch of the target list's flag choice
     // (SpellTargetList.cpp: IsPositiveSpell -> PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL for the attacker)
     CHECK_EQ(uint32(PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL), uint32(0x4000));
     CHECK_EQ(Warrior::INTERVENE_BUFF, uint32(3411));

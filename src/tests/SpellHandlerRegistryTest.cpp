@@ -1974,8 +1974,9 @@ namespace
     // The ids a pair of listed sites both register, each site's switch holding the label, with the two sites:
     // Cannibalize, at the dummy-effect targeting site and the generic dummy-effect site; Doom, at the all-enemy-in-area
     // targeting site and the generic trigger-spell aura site; Frenzied Regeneration, at the druid trigger-spell aura
-    // site and the druid periodic dummy tick site; Haunting Spirits, at the generic aura dummy apply site and the generic periodic dummy tick
-    // site; Master's Call, at the hunter dummy-effect site and the hunter script-effect site; eight Cleansing Flames ids, at the generic dummy-effect site and the
+    // site and the druid periodic dummy tick site; Haunting Spirits, at the generic aura dummy apply site and the
+    // generic periodic dummy tick site; Master's Call, at the hunter dummy-effect site and the hunter script-effect
+    // site; eight Cleansing Flames ids, at the generic dummy-effect site and the
     // generic script-effect site; Pick Red Riding Hood, at the all-enemy-in-area targeting site and the generic
     // script-effect site; Signal Alliance and the portals to Orgrimmar and Stormwind, at the generic dummy-effect
     // site and the generic script-effect site; Clear Insane, at the generic aura dummy apply site and the generic

@@ -26,7 +26,7 @@
 /// Tests of warrior/protection/SwordAndBoard.cpp: its one aura-apply row on Sword and Board's buff (50227), in the
 /// game's table and the golden too, and the legacy proc-trigger row it replaces (the triggered-spell site's row of
 /// 50227, which ended the cooldown of category 1209 that Shield Slam no longer has), in neither; the row run on bare
-/// units (a holder that is not a real apply, and a target that is no player, end no cooldown); and the ids. The reset
+/// units (pins only: they continue and add nothing); and the ids. The reset
 /// itself (the category of Shield Slam, 971 in the client data, ended at the real apply) and the roll for each target
 /// need a live world: scenario 1977 records them.
 
@@ -122,7 +122,7 @@ TEST(WarriorSwordAndBoard_TheFileHoldsOneAuraApplyRowInTheGameAndTheLegacyRowIsG
     CHECK_EQ(Warrior::SHIELD_SLAM, uint32(23922));
 }
 
-TEST(WarriorSwordAndBoard_TheRowEndsNoCooldownBeforeTheRealApplyOrForATargetThatIsNoPlayer)
+TEST(WarriorSwordAndBoard_PinTheRowContinuesAndAddsNothingOnABareUnit)
 {
     SpellHandlerRegistry registry;
     Warrior::RegisterSwordAndBoard(registry);
@@ -131,8 +131,10 @@ TEST(WarriorSwordAndBoard_TheRowEndsNoCooldownBeforeTheRealApplyOrForATargetThat
     HolderStorage storage;
     SpellAuraHolder& holder = EmptyHolder(storage);
 
-    // the call before the stacking checks (not real) and the real apply of a unit that is no player: Continue (the
-    // holder's boosts go on), nothing cast, nothing added to the unit
+    // A pin only: the call before the stacking checks (not real) and the real apply of a unit that is no player both
+    // Continue (the holder's boosts go on), with nothing cast and nothing added. The spell store is empty and a bare
+    // unit has no cooldowns, so this cannot tell whether the real or the player guard is there; scenario 1977 proves
+    // the reset
     for (bool real : { false, true })
     {
         AuraApplyContext ctx(target, &target, SpellRow(row, Warrior::SWORD_AND_BOARD_BUFF), AuraHandle(holder), real);

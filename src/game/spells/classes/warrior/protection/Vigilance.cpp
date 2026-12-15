@@ -48,7 +48,7 @@ namespace
             return Outcome::Continue();
         }
         Unit* warrior = ctx.aura.Caster();
-        if (!warrior || warrior == &ctx.victim || !warrior->HasAura(Shared::VENGEANCE_WARRIOR))
+        if (!Warrior::VigilanceFeedsVengeance(warrior, ctx.victim))
         {
             return Outcome::Continue();
         }
@@ -85,6 +85,11 @@ uint32 Warrior::RegisterVigilance(SpellHandlerRegistry& registry)
     uint32 rows = RegisterScript<DamageTakenHook>(registry, VIGILANCE, &VigilanceTaken) ? 1 : 0;
     rows += RegisterScript<DummyEffectHook>(registry, VIGILANCE_RESET, &VigilanceReset) ? 1 : 0;
     return rows;
+}
+
+bool Warrior::VigilanceFeedsVengeance(Unit const* warrior, Unit const& victim)
+{
+    return warrior && warrior != &victim && warrior->HasAura(Shared::VENGEANCE_WARRIOR);
 }
 
 uint32 Warrior::VigilanceShare(uint32 hit, int32 percent)

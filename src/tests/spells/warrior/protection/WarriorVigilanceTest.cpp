@@ -28,8 +28,8 @@
 /// legacy rows they replace (the proc-trigger row and the generic boost row of 50720, the generic script-effect row of
 /// 50725), in neither; the share (20 percent of the hit, the fraction cut off: 2000 of 10000); the damage-taken row on
 /// a hit that left no damage; the dummy-effect row on bare units (the first effect ends the effect, any other leaves
-/// it, a caster that is no player resets nothing); and the ids. The Vengeance the share gives, the redirect that is no
-/// longer cast and the Taunt reset (the category of 355, 82 in the client data) need a live world: scenario 1975
+/// it); the leaf that decides whether the warrior takes Vengeance (a warrior who holds no 93098 gets none); and the
+/// ids. The Vengeance the share gives, the redirect that is no longer cast and the Taunt reset (the category of 355, 82 in the client data) need a live world: scenario 1975
 /// records them.
 
 #include "TestHarness.h"
@@ -169,7 +169,7 @@ TEST(WarriorVigilance_TheDamageTakenRowLeavesAHitThatLeftNoDamageAlone)
     CHECK(warrior.GetSpellAuraHolderMap().empty());
 }
 
-TEST(WarriorVigilance_TheDummyRowEndsTheFirstEffectAndResetsNothingForACasterThatIsNoPlayer)
+TEST(WarriorVigilance_PinTheDummyRowEndsTheFirstEffectAndLeavesTheOthers)
 {
     SpellHandlerRegistry registry;
     Warrior::RegisterVigilance(registry);
@@ -188,11 +188,30 @@ TEST(WarriorVigilance_TheDummyRowEndsTheFirstEffectAndResetsNothingForACasterTha
         CHECK(!outcome.IsReturn());
     }
 
-    // the first effect ends the effect; a caster that is no player (the cast has no original caster) resets nothing
+    // the first effect ends the effect. A pin only: the caster is a bare creature and the spell store is empty, so
+    // this cannot tell whether the player guard or the category read is there; scenario 1975 proves the Taunt reset
     DummyEffectContext first(caster, &caster, NULL, NULL, SpellRow(row, Warrior::VIGILANCE_RESET), EFFECT_INDEX_0,
                              value, ObjectGuid(), &caster, word);
     SpellHandlerOutcome<void> outcome = registry.Dispatch<DummyEffectHook>(Warrior::VIGILANCE_RESET, first);
     CHECK(outcome.IsReturn());
     CHECK_EQ(value, int32(0));
     CHECK_EQ(word, int32(5));
+}
+
+TEST(WarriorVigilance_AWarriorWithoutVengeanceOrTheFriendHimselfTakesNoVengeance)
+{
+    BareCreature friendUnit;
+    BareCreature warrior;
+    HolderStorage storage;
+    SpellAuraHolder& holder = EmptyHolder(storage);
+
+    // no warrior, the friend himself, and a warrior who holds no 93098: none of them gets Vengeance
+    CHECK(!Warrior::VigilanceFeedsVengeance(NULL, friendUnit));
+    CHECK(!Warrior::VigilanceFeedsVengeance(&friendUnit, friendUnit));
+    CHECK(!Warrior::VigilanceFeedsVengeance(&warrior, friendUnit));
+
+    // the same warrior once he holds the passive does
+    warrior.GetSpellAuraHolderMap().insert(std::make_pair(uint32(93098), &holder));
+    CHECK(Warrior::VigilanceFeedsVengeance(&warrior, friendUnit));
+    CHECK(!Warrior::VigilanceFeedsVengeance(&warrior, warrior));
 }

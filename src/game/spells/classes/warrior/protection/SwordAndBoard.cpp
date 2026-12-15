@@ -30,7 +30,9 @@
 namespace
 {
     /// 50227, at the holder's real apply: the warrior's cooldown of Shield Slam's category ends (and his client is
-    /// told). A buff that lands again on a running one is not a real apply, so it resets nothing.
+    /// told). A second 50227 from the same caster removes the running holder by stack (UnitAura.cpp), and the new
+    /// holder takes the real apply, so every proc resets. Shield Slam cannot be on cooldown while 50227 is held: its
+    /// one charge is dropped in the cast that starts the cooldown.
     SpellHandlerOutcome<void> SwordAndBoardApplied(AuraApplyContext& ctx)
     {
         if (!ctx.real || ctx.target.GetTypeId() != TYPEID_PLAYER)

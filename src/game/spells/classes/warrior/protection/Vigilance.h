@@ -60,6 +60,10 @@ namespace Warrior
     /// The effect of 50725 that is the script effect.
     SpellEffectIndex const VIGILANCE_RESET_EFFECT = EFFECT_INDEX_0;
 
+    /// Whether the warrior who cast Vigilance takes Vengeance from a hit on `victim`, the friend: there is a warrior,
+    /// he is not the victim himself, and he holds the passive Vengeance (93098); a warrior without it gets none.
+    bool VigilanceFeedsVengeance(Unit const* warrior, Unit const& victim);
+
     /// What the warrior takes of a hit of `hit` (the damage left and the part absorbed) on his Vigilance friend:
     /// `percent` percent of it, the fraction cut off; 0 for a percent of 0 or less.
     uint32 VigilanceShare(uint32 hit, int32 percent);
