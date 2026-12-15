@@ -349,11 +349,11 @@ namespace Harness
                 }
                 auto read = [&st](uint32 k, char const* name) { return Kept(st, k, name); };
                 bool const staged = m_weapons && read(kLands, "enraged") == 1 && read(kBattle, "enraged") == 1 && read(kBattle, "battle") == 1 &&
-                                    read(kBattle, "back") == 1 && read(kCalm, "state") == 0 && read(kTwoHander, "held") == 1 &&
-                                    read(kTwoHander, "enraged") == 1 && Took(st, kLands) && Took(st, kBattle) && Took(st, kCalm) &&
-                                    Took(st, kTwoHander);
-                std::string const twoHander = AmountsIn(kTwoHander, kMainHit).size() == 1 && AmountsIn(kTwoHander, kOffHit).empty() &&
-                                              HitInBand(st, kTwoHander, kMainHit, "main") ? "main-only" : "main " + HitsOf(kTwoHander);
+                                    read(kBattle, "back") == 1 && read(kCalm, "state") == 0 && read(kTwoHanderStep, "held") == 1 &&
+                                    read(kTwoHanderStep, "enraged") == 1 && Took(st, kLands) && Took(st, kBattle) && Took(st, kCalm) &&
+                                    Took(st, kTwoHanderStep);
+                std::string const twoHander = AmountsIn(kTwoHanderStep, kMainHit).size() == 1 && AmountsIn(kTwoHanderStep, kOffHit).empty() &&
+                                              HitInBand(st, kTwoHanderStep, kMainHit, "main") ? "main-only" : "main " + HitsOf(kTwoHanderStep);
                 std::string const battle = read(kBattle, "rage") == 0 && HitsOf(kBattle) == "0/0" ? BlowWord(kBattle) : "cast " + HitsOf(kBattle);
                 std::string const value = "percent=" + std::to_string(read(kLands, "percentMain")) + "/" + std::to_string(read(kLands, "percentOff")) +
                                           ",hits=" + Word(HitInBand(st, kLands, kMainHit, "main")) + "/" + Word(HitInBand(st, kLands, kOffHit, "off")) +
@@ -380,7 +380,7 @@ namespace Harness
             /// The steps, in order.
             enum : uint32
             {
-                kStage, kLands, kBattle, kCalm, kTwoHander,
+                kStage, kLands, kBattle, kCalm, kTwoHanderStep,
                 kSteps
             };
         };
