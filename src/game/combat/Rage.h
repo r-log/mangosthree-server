@@ -42,8 +42,8 @@ struct CalcDamageInfo;
  * dodged, parried, blocked, absorbed it or was immune to it change nothing. Rage is held in tenths: 10 is one rage.
  *
  * A hit pays the unit it lands on a share of his maximum health, whatever his level: 0.4 rage for each 1% of it the hit
- * takes (the retail 4.3.4 capture of 2012-05-28: 0.38 for five warriors, the range 0.33 to 0.45), at least 1 rage, 30%
- * more under Berserker Rage (18499).
+ * takes (the retail 4.3.4 capture of 2012-05-28: 0.38 for five warriors, the range 0.33 to 0.45), at least 1 rage.
+ * Berserker Rage (18499) does not scale it: the retail 4.3.4 capture shows no scaling under Berserker Rage.
  */
 
 namespace Combat
@@ -66,12 +66,13 @@ namespace Combat
     /// reading SwingRage and a script's rage from a swing share.
     uint32 SwingBaseTimeMs(Unit const& attacker, WeaponAttackType hand);
 
-    /// The rage a hit pays the unit it lands on, in tenths: max(10, round(400 x damage x (1.3 under Berserker Rage) /
-    /// maxHealth)) (0.4 rage for each 1% of his maximum health the hit takes, at least 1 rage), times `rate` (the
-    /// server's rage income rate), the whole tenths. `damage` is what the hit left after armor and block with the part
-    /// the victim's absorbs took; 0 for no damage, for no maximum health and for a rate of 0 or less. The one place the
-    /// constant lives (the retail 4.3.4 capture of 2012-05-28); the unit that is hit is a warrior or a bear.
-    uint32 RageFromDamageTaken(uint32 damage, uint32 maxHealth, bool berserker, float rate);
+    /// The rage a hit pays the unit it lands on, in tenths: max(10, round(400 x damage / maxHealth)) (0.4 rage for each
+    /// 1% of his maximum health the hit takes, at least 1 rage), times `rate` (the server's rage income rate), the
+    /// whole tenths. `damage` is what the hit left after armor and block with the part the victim's absorbs took; 0 for
+    /// no damage, for no maximum health and for a rate of 0 or less. Berserker Rage does not change it (the retail
+    /// 4.3.4 capture shows no scaling under Berserker Rage). The one place the constant lives (the retail 4.3.4
+    /// capture of 2012-05-28); the unit that is hit is a warrior or a bear.
+    uint32 RageFromDamageTaken(uint32 damage, uint32 maxHealth, float rate);
 }
 
 #endif

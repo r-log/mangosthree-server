@@ -50,8 +50,9 @@
  *
  * The rage of dealing damage is paid by the white swing itself (Combat::SwingRage, Unit::AttackerStateUpdate), by the
  * weapon's base speed and not by the damage, so a call that says the player dealt the damage pays nothing. The rage of
- * receiving damage is a share of the player's maximum health (Combat::RageFromDamageTaken), 30% more under Berserker
- * Rage, and Unit::DealDamageMods calls this for each hit that left something.
+ * receiving damage is a share of the player's maximum health (Combat::RageFromDamageTaken), the same under Berserker
+ * Rage (the retail 4.3.4 capture shows no scaling under Berserker Rage), and Unit::DealDamageMods calls this for each
+ * hit that left something.
  *
  * @param damage The hit taken: what it left after armor and block, with the part his absorbs took.
  */
@@ -63,8 +64,7 @@ void Player::RewardRage(uint32 damage, uint32 /*weaponSpeedHitFactor*/, bool att
         return;
     }
 
-    // Berserker Rage effect: extra rage generation when taking damage
-    uint32 const rage = Combat::RageFromDamageTaken(damage, GetMaxHealth(), HasAura(18499, EFFECT_INDEX_0),
+    uint32 const rage = Combat::RageFromDamageTaken(damage, GetMaxHealth(),
                                                     sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RAGE_INCOME));
     if (rage)
     {

@@ -40,10 +40,6 @@ namespace
     /// The least a hit pays, in tenths: 1 rage a hit.
     constexpr uint32 RAGE_TAKEN_FLOOR_TENTHS = 10;
 
-    /// What Berserker Rage (18499) multiplies a hit's rage by (the text's "extra Rage generation when taking damage";
-    /// the retail 4.3.4 capture measured 1.29).
-    constexpr double RAGE_TAKEN_BERSERKER_FACTOR = 1.3;
-
     /// Far more tenths than a rage bar holds (1000) and few enough for a 32-bit word: a hit of many times the
     /// victim's health, and a large rate, are held here before the amount is rounded to a whole number.
     constexpr double RAGE_TAKEN_TENTHS_CAP = 1.0e9;
@@ -104,14 +100,14 @@ uint32 Combat::SwingBaseTimeMs(Unit const& attacker, WeaponAttackType hand)
                               attacker.m_modAttackSpeedPct[hand]));
 }
 
-uint32 Combat::RageFromDamageTaken(uint32 damage, uint32 maxHealth, bool berserker, float rate)
+uint32 Combat::RageFromDamageTaken(uint32 damage, uint32 maxHealth, float rate)
 {
     if (!damage || !maxHealth || rate <= 0.0f)
     {
         return 0;
     }
-    double const share = RAGE_TAKEN_TENTHS_PER_FULL_HEALTH * double(damage) *
-                         (berserker ? RAGE_TAKEN_BERSERKER_FACTOR : 1.0) / double(maxHealth);
+    // no Berserker Rage factor: the retail 4.3.4 capture shows no scaling of this rage under Berserker Rage (18499)
+    double const share = RAGE_TAKEN_TENTHS_PER_FULL_HEALTH * double(damage) / double(maxHealth);
     uint32 const tenths =
         std::max(RAGE_TAKEN_FLOOR_TENTHS, uint32(std::lround(std::min(share, RAGE_TAKEN_TENTHS_CAP))));
     return uint32(std::floor(std::min(double(tenths) * double(rate), RAGE_TAKEN_TENTHS_CAP)));

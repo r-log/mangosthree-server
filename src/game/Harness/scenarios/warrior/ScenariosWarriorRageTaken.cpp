@@ -174,7 +174,8 @@ namespace Harness
          * of the Camel's (CamelSwingsAt, a forced outcome), an environmental hit (Player::EnvironmentalDamage):
          *  - the blows of 750, 7500 and 30000 (0.5%, 5% and 20% of his health): 0.4 rage for each 1% of it, at least 1
          *    rage: 2 tenths floored to 10, 20 and 80;
-         *  - a 7500 blow under Berserker Rage (18499, its cooldown taken off, cast at himself by call): 30% more, 26;
+         *  - a 7500 blow under Berserker Rage (18499, its cooldown taken off, cast at himself by call): no more than
+         *    without it, 20 (the retail 4.3.4 capture shows no scaling of the rage taken under Berserker Rage);
          *  - a swing of the Camel fully absorbed by a Power Word: Shield (17, cast at himself by call, the amount read
          *    from its holder) with the Camel's damage pinned to 80% of that amount (CamelDamage, his armor off by
          *    NoArmor), a forced plain hit: the whole hit was absorbed, none reached his health, and the hit pays at its
@@ -184,11 +185,12 @@ namespace Harness
          *  - a swing of the Camel forced to a dodge, its damage pinned to 7500: nothing, since no hit landed.
          *
          * `rageTaken`: `blows=<750>/<7500>/<30000>,berserker=<7500 under Berserker Rage>,absorbed=<rage>/<size>,
-         * env=<rage>,dodge=<rage>`, every rage in tenths. OK at `blows=10/20/80,berserker=26,absorbed=<max(10, 400 x
+         * env=<rage>,dodge=<rage>`, every rage in tenths. OK at `blows=10/20/80,berserker=20,absorbed=<max(10, 400 x
          * size / 150000)>/<size>,env=0,dodge=0` (the size is printed, the shield's loss). On the master the rage
          * follows a level constant: 750 / 344.27 x 2.5 = 5.4 rage (54 tenths), 54.5 (544) and 217.9 capped at 100
-         * (1000), Berserker Rage's 1.3 of the second (708), the absorbed swing pays 0 (its damage and its clean damage
-         * are 0), the environmental hit 0, and the dodge pays the dodged swing's damage as rage, `dodge=544` (BUG).
+         * (1000), Berserker Rage's 1.3 of the second (708: the master still scales it on the old formula, BUG), the
+         * absorbed swing pays 0 (its damage and its clean damage are 0), the environmental hit 0, and the dodge pays
+         * the dodged swing's damage as rage, `dodge=544` (BUG).
          */
         class WarriorRageTaken : public WarriorProofScenario
         {
@@ -243,7 +245,7 @@ namespace Harness
                 bool const stagedOk = m_maxHealthOk && m_berserkerHeld && m_shieldHeld && m_sizeOk && m_dodgePinned &&
                                       m_absorbedSwing && m_dodgeSwing;
                 bool const blowsOk = m_blows[0] == 10 && m_blows[1] == 20 && m_blows[2] == 80;
-                bool const berserkerOk = m_berserker == 26;
+                bool const berserkerOk = m_berserker == 20;
                 bool const absorbedOk = m_absorbed == wantAbsorbed && m_absorbedHealth == 0;
                 bool const envOk = m_env == 0;
                 bool const dodgeOk = m_dodge == 0 && m_dodgeHealth == 0;
@@ -265,7 +267,7 @@ namespace Harness
                 }
                 bool const ok = blowsOk && berserkerOk && absorbedOk && envOk && dodgeOk;
                 std::string const detail =
-                    "a hit pays 0.4 rage for each 1% of his 150000 health it takes, at least 1 rage, 30% more under "
+                    "a hit pays 0.4 rage for each 1% of his 150000 health it takes, at least 1 rage, the same under "
                     "Berserker Rage; the absorbed part counts, so a hit the shield took whole pays at its size (" +
                     std::to_string(wantAbsorbed) + " tenths for " + std::to_string(m_size) +
                     "); his own damage and an avoided swing pay nothing";
@@ -375,7 +377,7 @@ namespace Harness
                 return shield ? int64(shield->GetModifier()->m_amount) : 0;
             }
 
-            // Berserker Rage (18499: effect 0 is the aura Player::RewardRage reads) and Power Word: Shield (17)
+            // Berserker Rage (18499: its effect 0 is read as held, no rage factor follows) and Power Word: Shield (17)
             static constexpr uint32 kBerserkerRage = 18499;
             static constexpr uint32 kShield = 17;
             static constexpr uint32 kBlows[3] = { 750, 7500, 30000 };
