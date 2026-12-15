@@ -33,8 +33,8 @@
 #include "SharedDefines.h"
 
 /// What the warrior test files share, kept once here in namespace WarriorTests: the spell ids of the stances, a unit
-/// guid and the Fury tab's ids. A file adds what its own bodies need below the last one, in the stack order of the PRs
-/// that add them; no mutable object is shared between files.
+/// guid and the Fury and Protection tabs' ids. A file adds what its own bodies need below the last one, in the stack
+/// order of the PRs that add them; no mutable object is shared between files.
 
 namespace WarriorTests
 {
@@ -54,6 +54,11 @@ namespace WarriorTests
     uint32 const CRUELTY_RANK_2 = 12852;
     uint32 const TITANS_GRIP = 46917;
     uint32 const SINGLE_MINDED_FURY = 81099;
+
+    // The tier-0 rank the Protection staging starts with (Incite rank 2, talent 10464 of Talent.dbc tab 845) and the
+    // last talent of its path, Shockwave (talent 10498, tier 6, 33 points before it).
+    uint32 const INCITE_RANK_2 = 50686;
+    uint32 const SHOCKWAVE = 46968;
 }
 
 #endif

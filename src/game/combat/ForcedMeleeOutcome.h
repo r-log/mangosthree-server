@@ -34,10 +34,11 @@
  * @file ForcedMeleeOutcome.h
  * @brief The seam through which a test fixture forces the outcome of one melee roll.
  *
- * The melee rolls (a white swing's outcome, a special attack's miss, dodge and parry, its block and its crit) each ask
- * Combat::TakeForcedOutcome before they roll. The answer is "none" while no source is set, which is always the case in
- * the running server: only the harness's staged warrior calls Combat::SetForcedOutcomeSource. A source that answers
- * true hands the roll its outcome and the roll does not draw.
+ * The melee rolls (a white swing's outcome, a special attack's miss, dodge and parry, its block and its crit, a blocked
+ * swing's critical block) each ask Combat::TakeForcedOutcome before they roll. The answer is "none" while no source is
+ * set, which is always the case in the running server: only the harness's staged warrior calls
+ * Combat::SetForcedOutcomeSource. A source that answers true hands the roll its outcome and the roll does not draw.
+ * The ask can tell the source the chance the roll would draw against (`chance`), so that a fixture reads it back.
  */
 
 namespace Combat
@@ -48,12 +49,14 @@ namespace Combat
         WhiteSwing,     ///< a white swing's outcome (Unit::RollMeleeOutcomeAgainst)
         SpecialHit,     ///< a special attack's miss, dodge and parry (Unit::MeleeSpellHitResult)
         SpecialBlock,   ///< a special attack's block (Unit::IsSpellBlocked; the victim is the unit that blocks)
-        SpecialCrit     ///< a special attack's or a tick's crit (Unit::IsSpellCrit)
+        SpecialCrit,    ///< a special attack's or a tick's crit (Unit::IsSpellCrit)
+        CriticalBlock   ///< a blocked white swing's critical block (Unit::CalculateMeleeDamage; the victim blocks)
     };
 
     /// What a source forces. A roll takes the kinds it decides: a special attack's hit roll takes Miss, Dodge and
     /// Parry and reads every other kind as a hit; its block roll takes Block and its crit roll takes Crit, and each
-    /// reads every other kind as none of its own; a white swing takes every kind.
+    /// reads every other kind as none of its own; a white swing takes every kind. The critical block roll takes Crit
+    /// (the blocked amount doubles) and reads every other kind as no critical block.
     enum class ForcedOutcome : std::uint8_t
     {
         Hit,
@@ -65,15 +68,18 @@ namespace Combat
     };
 
     /// A source of forced outcomes: answers true and sets `outcome` for the roll of `attacker` against `victim`, false
-    /// to let the roll draw.
-    typedef bool (*ForcedOutcomeSource)(ObjectGuid attacker, ObjectGuid victim, ForcedRoll roll, ForcedOutcome& outcome);
+    /// to let the roll draw. `chance` is what the roll was told to draw against, in hundredths of a percent (1200 is
+    /// 12%): the critical block roll and the special attacks' block roll tell it, and -1 stands for "not told".
+    typedef bool (*ForcedOutcomeSource)(ObjectGuid attacker, ObjectGuid victim, ForcedRoll roll, ForcedOutcome& outcome,
+                                        int32 chance);
 
     /// Sets the source every roll asks; a null pointer (the start-up state) leaves every roll to its own draw.
     void SetForcedOutcomeSource(ForcedOutcomeSource source);
 
-    /// Asks the source for the roll of `attacker` against `victim`. False when no source is set or the source declines;
-    /// `outcome` is left as it was then.
-    bool TakeForcedOutcome(ObjectGuid attacker, ObjectGuid victim, ForcedRoll roll, ForcedOutcome& outcome);
+    /// Asks the source for the roll of `attacker` against `victim`, telling it `chance` (-1: not told). False when no
+    /// source is set or the source declines, whatever the chance; `outcome` is left as it was then.
+    bool TakeForcedOutcome(ObjectGuid attacker, ObjectGuid victim, ForcedRoll roll, ForcedOutcome& outcome,
+                           int32 chance = -1);
 }
 
 #endif

@@ -29,6 +29,7 @@
 #include "Unit.h"
 #include "Log.h"
 #include "combat/CombatNotices.h"
+#include "combat/ForcedMeleeOutcome.h"
 #include "ObjectMgr.h"
 #include "GridMap.h"
 #include "ObjectGuid.h"
@@ -216,8 +217,18 @@ void Unit::CalculateMeleeDamage(Unit* pVictim, CalcDamageInfo* damageInfo, Weapo
             damageInfo->procEx     |= PROC_EX_BLOCK;
             damageInfo->blocked_amount = damageInfo->target->GetShieldBlockDamageValue() * damageInfo->damage / 100.0f;
 
-            // Target has a chance to double the blocked amount if it has SPELL_AURA_MOD_BLOCK_CRIT_CHANCE
-            if (roll_chance_i(pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE)))
+            // Target has a chance to double the blocked amount if it has SPELL_AURA_MOD_BLOCK_CRIT_CHANCE. A fixture's
+            // forced critical block (null outside a harness run) asks first: a forced Crit doubles it and any other
+            // forced kind does not; the ask tells the chance, in hundredths of a percent. Unforced, the roll draws as
+            // before.
+            int32 const criticalBlockChance = pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE);
+            Combat::ForcedOutcome forcedBlock = Combat::ForcedOutcome::Hit;
+            bool const criticalBlock =
+                Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::CriticalBlock,
+                                          forcedBlock, criticalBlockChance * 100)
+                    ? forcedBlock == Combat::ForcedOutcome::Crit
+                    : roll_chance_i(criticalBlockChance);
+            if (criticalBlock)
             {
                 damageInfo->blocked_amount *= 2;
             }

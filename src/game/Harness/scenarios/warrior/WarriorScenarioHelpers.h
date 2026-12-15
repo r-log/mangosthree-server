@@ -1318,6 +1318,46 @@ namespace Harness
             /// `yes` or `no`, as a line prints a judged fact.
             static char const* Word(bool value) { return value ? "yes" : "no"; }
         };
+
+        /**
+         * The prints every Protection scenario reaches, after the warrior base (WarriorPrints): the primary tree's own
+         * spells, which the Protection staging teaches with its first talent (ProtectionTalents; Player::LearnTalent,
+         * ApplyPrimaryTalentTree): Shield Slam (23922), Sentinel (29144), Vengeance (93098) and the mastery Critical
+         * Block (76857), and the warrior's Mastery passive (86479), as prints.py writes them from the client data.
+         * `extras` are the scenario's own spells, put after them; one the list already holds (a scenario that names the
+         * tree's spells in its own fingerprint) is printed once.
+         */
+        inline std::vector<SpellPrint> ProtectionPrints(
+            std::vector<SpellPrint> const& extras = std::vector<SpellPrint>())
+        {
+            static std::vector<SpellPrint> const tree =
+            {
+// 23922: 49 fields, fnv e61c2d66
+{ 23922, { { "eff0.present", 1 }, { "eff0.Effect", 38 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 2 }, { "eff1.EffectBasePoints", 293 }, { "eff1.EffectBonusCoefficient", 1065353216 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectDieSides", 15 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 29144: 72 fields, fnv 37ace947
+{ 29144, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 137 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.EffectMiscValue_1", 4 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 50 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 51 }, { "eff2.EffectBasePoints", 15 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 93098: 26 fields, fnv 2a1aaa36
+{ 93098, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 17184063488 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 76857: 72 fields, fnv 0e1d4dd3
+{ 76857, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 253 }, { "eff0.EffectBonusCoefficient", 1069547520 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 8 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 51 }, { "eff1.EffectBonusCoefficient", 1069547520 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 4 }, { "eff2.EffectBasePoints", 150 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 86479: 26 fields, fnv d7de8265
+{ 86479, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 318 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+            };
+            std::vector<SpellPrint> prints = tree;
+            for (SpellPrint const& extra : extras)
+            {
+                bool held = false;
+                for (SpellPrint const& own : tree)
+                {
+                    held = held || own.spell == extra.spell;
+                }
+                if (!held)
+                {
+                    prints.push_back(extra);
+                }
+            }
+            return WarriorPrints(prints);
+        }
     }
 }
 
