@@ -150,12 +150,14 @@ namespace Harness
          *  6. he kills the second Camel (a plain blow): Victorious (32216) comes on him with the state;
          *  7. his health set to 50%: Victory Rush at the first Camel, healing him by 20%, 30000 (the kill's Victorious,
          *     not Impending Victory's, is held).
+         * Each Victory Rush takes the Victorious it used off him (the retail 4.3.4 sniff, build 15595, 2012-05-28, shows the
+         * buff's slot cleared after each of its 14 casts): read after steps 2 and 7.
          *
          * `impendingVictory`: `devastate19=<82368 or none>,heal=<step 2's heal>,devastate21=<82368 or
-         * none>,strike=<82368 or none>,kill=<step 7's heal>`. OK at
-         * `devastate19=82368,heal=7500,devastate21=none,strike=none,kill=30000`. The master procs it from any melee
-         * ability at any health and heals 20% after it: `devastate19=82368,heal=30000,
-         * devastate21=82368,strike=82368,kill=30000` (BUG); the head's check-proc row of the two ranks passes Devastate
+         * none>,strike=<82368 or none>,kill=<step 7's heal>,spent=<82368 held after step 2>/<32216 held after step 7>`. OK
+         * at `devastate19=82368,heal=7500,devastate21=none,strike=none,kill=30000,spent=0/0`. The master procs it from any
+         * melee ability at any health, heals 20% after it and keeps the buffs after the casts: `devastate19=82368,
+         * heal=30000,devastate21=82368,strike=82368,kill=30000,spent=1/1` (BUG); the head's check-proc row of the two ranks passes Devastate
          * at 20% health or less alone, and Victory Rush's heal row gives the talent's 5 while 82368 is held and 32216
          * is not.
          */
@@ -219,6 +221,16 @@ namespace Harness
                 Mark(st, k, atRead);
                 if (atRead)
                 {
+                    // what each Victory Rush left of the Victorious it read: the cast spends it, as the retail 4.3.4
+                    // sniff (build 15595, 2012-05-28) shows after each of its 14 casts
+                    if (k == kFirstRush)
+                    {
+                        st.seen[k].reads["after"] = Holds(p, kImpendingVictorious);
+                    }
+                    else if (k == kSecondRush)
+                    {
+                        st.seen[k].reads["after"] = Holds(p, kVictorious);
+                    }
                     return;
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
@@ -270,7 +282,9 @@ namespace Harness
                 int64 const killHeal = HealOf(kSecondRush);
                 std::string const value = "devastate19=" + Word(Kept(st, kFirstRush, "held")) + ",heal=" + std::to_string(heal) +
                                           ",devastate21=" + Word(Kept(st, kLowStrike, "held")) + ",strike=" +
-                                          Word(Kept(st, kReadStrike, "held")) + ",kill=" + std::to_string(killHeal);
+                                          Word(Kept(st, kReadStrike, "held")) + ",kill=" + std::to_string(killHeal) + ",spent=" +
+                                          std::to_string(Kept(st, kFirstRush, "after")) + "/" +
+                                          std::to_string(Kept(st, kSecondRush, "after"));
                 bool const staged = m_shield && m_stance && m_maxHealth == kHealth &&
                                     Kept(st, kFirstDevastate, "cast") == int64(kDevastate) &&
                                     Kept(st, kFirstDevastate, "percent") == int64(kLowPercent) &&
@@ -297,12 +311,13 @@ namespace Harness
                 bool const ok = Kept(st, kFirstRush, "held") == 1 &&
                                 heal == Kept(st, kFirstRush, "maxHealth") * kImpendingPercent / 100 &&
                                 Kept(st, kLowStrike, "held") == 0 && Kept(st, kReadStrike, "held") == 0 &&
-                                killHeal == Kept(st, kSecondRush, "maxHealth") * kRushPercent / 100;
+                                killHeal == Kept(st, kSecondRush, "maxHealth") * kRushPercent / 100 &&
+                                Kept(st, kFirstRush, "after") == 0 && Kept(st, kSecondRush, "after") == 0;
                 std::string const detail =
                     "Devastate (20243) on a target at 19% health puts Impending Victory's Victorious (82368) on him and the "
                     "Victory Rush it allows heals 5% of his maximum health, " + std::to_string(heal) +
                     "; Devastate at 21% and Heroic Strike (78) at 19% put none; with the Victorious of a kill (32216) Victory "
-                    "Rush heals 20%, " + std::to_string(killHeal);
+                    "Rush heals 20%, " + std::to_string(killHeal) + "; each Victory Rush takes the Victorious it used off him (spent)";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

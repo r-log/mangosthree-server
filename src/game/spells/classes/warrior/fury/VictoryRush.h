@@ -33,19 +33,24 @@
  * @brief Victory Rush's damage and the state it uses up: the leaf of VictoryRush.cpp.
  *
  * Victory Rush (34428) holds 56 in its first effect, the percent of attack power the client's text names
- * ("$AP*$m1/100"). VictoryRush.cpp registers one row, the effect-value row of 34428 at its first and third effects.
- * At the first effect the value becomes that percent of the caster's attack power, raised by his War Academy rank's
- * percent (84570, 84571, 84572: 5, 10, 15, read from the client's data; the ranks' own class mask does not reach
- * Victory Rush), and the aura state Victory Rush needs (Victorious, 32216) is cleared, as the cast spends it. The cast's refusal without the state is the spell's own data, and so is the heal (the third effect's 20 percent,
- * 30 with Glyph of Victory Rush, whose modifier the engine applies before the row) except after Impending Victory: the
- * row of the third effect scales the value it is handed by that talent's first effect (5) over the spell's own 20
- * while the caster holds the Victorious the talent casts (82368) and not the one a kill gives (32216), so 20 gives 5
- * and 30 with the glyph gives 7 (the engine's whole-number percent), which VictoryRushHealPercent reckons.
+ * ("$AP*$m1/100"). VictoryRush.cpp registers two rows: the effect-value row of 34428 at its first and third effects,
+ * and an after-cast row that takes both Victorious buffs (32216 and Impending Victory's 82368) off the caster when the
+ * cast is over, as the retail 4.3.4 sniff shows, whether or not the strike landed. At the first effect the value
+ * becomes that percent of the caster's attack power, raised by his War Academy rank's percent (84570, 84571, 84572: 5,
+ * 10, 15, read from the client's data; the ranks' own class mask does not reach Victory Rush), and the aura state
+ * Victory Rush needs (Victorious, 32216) is cleared, as the cast spends it. The cast's refusal without the state is the
+ * spell's own data, and so is the heal (the third effect's 20 percent, 30 with Glyph of Victory Rush, whose modifier
+ * the engine applies before the row) except after Impending Victory: the row of the third effect scales the value it
+ * is handed by that talent's first effect (5) over the spell's own 20 while the caster holds the Victorious the talent
+ * casts (82368) and not the one a kill gives (32216), so 20 gives 5 and 30 with the glyph gives 7 (the engine's
+ * whole-number percent), which VictoryRushHealPercent reckons. The heal reads the buffs when it is valued, before the
+ * after-cast row runs.
  */
 
 namespace Warrior
 {
-    /// Registers Victory Rush's row on `registry`; answers 1, the rows registered.
+    /// Registers Victory Rush's two rows on `registry`, the effect-value row and the after-cast row; answers 2,
+    /// the rows registered.
     uint32 RegisterVictoryRush(SpellHandlerRegistry& registry);
 
     /// Victory Rush.

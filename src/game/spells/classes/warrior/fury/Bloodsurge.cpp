@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/warrior/fury/Bloodsurge.h"
+#include "spells/classes/warrior/arms/SuddenDeath.h"
 #include "spells/classes/warrior/fury/Slam.h"
 #include "entities/Unit.h"
 
@@ -44,7 +45,10 @@ namespace
 
 uint32 Warrior::RegisterBloodsurge(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<CheckProcHook>(registry, BLOODSURGE_BUFF, &BloodsurgeCheckProc) ? 1 : 0;
+    uint32 rows = 0;
+    rows += RegisterScript<CheckProcHook>(registry, BLOODSURGE_BUFF, &BloodsurgeCheckProc) ? 1 : 0;
+    rows += RegisterScript<AfterCastHook>(registry, BLOODSURGE_BUFF, &ExtraChargeAfterCast) ? 1 : 0;
+    return rows;
 }
 
 bool Warrior::BloodsurgeSpendsChargeFrom(uint32 spellId)

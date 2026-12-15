@@ -95,11 +95,25 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// 34428, once the cast is over: both Victorious buffs, the kill's (32216) and Impending Victory's (82368), end,
+    /// whether or not the strike landed. The retail 4.3.4 sniff (build 15595, 2012-05-28) shows the caster's 32216 slot
+    /// cleared within 0 to 405 ms after each of its 14 Victory Rush casts. The heal read them when it was valued, which
+    /// is before the cast is finished.
+    SpellHandlerOutcome<void> VictoryRushAfterCast(AfterCastContext& ctx)
+    {
+        ctx.caster.RemoveAurasDueToSpell(Warrior::VICTORIOUS);
+        ctx.caster.RemoveAurasDueToSpell(Warrior::IMPENDING_VICTORIOUS);
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Warrior::RegisterVictoryRush(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<EffectValueHook>(registry, VICTORY_RUSH, &VictoryRushEffect);
+    uint32 rows = 0;
+    rows += RegisterScript<EffectValueHook>(registry, VICTORY_RUSH, &VictoryRushEffect) ? 1 : 0;
+    rows += RegisterScript<AfterCastHook>(registry, VICTORY_RUSH, &VictoryRushAfterCast) ? 1 : 0;
+    return rows;
 }
 
 int32 Warrior::VictoryRushValue(int32 percent, float attackPower)

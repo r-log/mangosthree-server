@@ -358,8 +358,9 @@ write_source_file_list(Harness/HarnessScenarioFiles.inc.in
     ${CMAKE_CURRENT_BINARY_DIR}/generated/HarnessScenarioFiles.inc
     HARNESS_SCENARIO_FILE "^Scenarios([A-Za-z0-9_]+)\\.cpp$" ${SRC_GRP_HARNESS})
 
-# Every class folder spells/classes/<class>/ (lower case, the SPELLFAMILY_ spelling): each .cpp under it but
-# <Class>.cpp, <Mechanic>.cpp in the class folder or in a folder below it (a spec folder, pets/), registers its rows
+# Every class folder spells/classes/<class>/ (lower case, the family's spelling; deathknight is DeathKnight in code,
+# the one folder name that is two words): each .cpp under it but <Class>.cpp, <Mechanic>.cpp in the class folder or in
+# a folder below it (a spec folder, pets/), registers its rows
 # through <Class>::Register<Mechanic>, which <Class>.cpp calls from generated/<Class>ScriptFiles.inc (the domain
 # target's generated directory), written here from ClassScriptFiles.inc.in. A mechanic's file name is unique within its
 # class. A new class folder needs no line here.
@@ -373,6 +374,9 @@ foreach(CLASS_FOLDER IN LISTS CLASS_SCRIPT_FOLDERS)
     string(TOUPPER ${CLASS_INITIAL} CLASS_INITIAL)
     string(SUBSTRING ${CLASS_FOLDER} 1 -1 CLASS_REST)
     set(CLASS_NAME "${CLASS_INITIAL}${CLASS_REST}")
+    if(CLASS_FOLDER STREQUAL "deathknight")
+        set(CLASS_NAME "DeathKnight")
+    endif()
     file(GLOB_RECURSE CLASS_SCRIPT_SOURCES spells/classes/${CLASS_FOLDER}/*.cpp)
     list(FILTER CLASS_SCRIPT_SOURCES EXCLUDE REGEX "/${CLASS_FOLDER}/${CLASS_NAME}\\.cpp$")
     write_source_file_list(spells/classes/ClassScriptFiles.inc.in

@@ -63,22 +63,6 @@ namespace
         }
         return ProcOutcome::Continue();
     }
-
-    /// 52437, once the buff is cast: a warrior who wears the T10 piece (70847) casts Extra Charge! (70849) at himself
-    /// with the chance of the piece's first effect, a percent, rolled through the proc seam.
-    SpellHandlerOutcome<void> SuddenDeathBuffAfterCast(AfterCastContext& ctx)
-    {
-        SpellAuraHolder* const piece = ctx.caster.GetSpellAuraHolder(Warrior::T10_MELEE_4P_BONUS);
-        if (piece)
-        {
-            float const chance = float(AuraHandle(*piece).Amount(EFFECT_INDEX_0));
-            if (Combat::ProcChanceLands(ctx.caster.GetObjectGuid(), Warrior::T10_MELEE_4P_BONUS, chance))
-            {
-                ctx.CastTriggered(ctx.caster, Warrior::EXTRA_CHARGE);
-            }
-        }
-        return SpellHandlerOutcome<void>::Continue();
-    }
 }
 
 uint32 Warrior::RegisterSuddenDeath(SpellHandlerRegistry& registry)
@@ -86,8 +70,22 @@ uint32 Warrior::RegisterSuddenDeath(SpellHandlerRegistry& registry)
     uint32 rows = 0;
     rows += RegisterRanks<CheckProcHook>(registry, SUDDEN_DEATH_RANKS, &SuddenDeathCheckProc);
     rows += RegisterRanks<OnProcHook>(registry, SUDDEN_DEATH_RANKS, &SuddenDeathProc);
-    rows += RegisterScript<AfterCastHook>(registry, SUDDEN_DEATH_BUFF, &SuddenDeathBuffAfterCast) ? 1 : 0;
+    rows += RegisterScript<AfterCastHook>(registry, SUDDEN_DEATH_BUFF, &ExtraChargeAfterCast) ? 1 : 0;
     return rows;
+}
+
+SpellHandlerOutcome<void> Warrior::ExtraChargeAfterCast(AfterCastContext& ctx)
+{
+    SpellAuraHolder* const piece = ctx.caster.GetSpellAuraHolder(T10_MELEE_4P_BONUS);
+    if (piece)
+    {
+        float const chance = float(AuraHandle(*piece).Amount(EFFECT_INDEX_0));
+        if (Combat::ProcChanceLands(ctx.caster.GetObjectGuid(), T10_MELEE_4P_BONUS, chance))
+        {
+            ctx.CastTriggered(ctx.caster, EXTRA_CHARGE);
+        }
+    }
+    return SpellHandlerOutcome<void>::Continue();
 }
 
 bool Warrior::SuddenDeathProcsFrom(uint32 spellId)
