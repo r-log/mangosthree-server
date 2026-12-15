@@ -73,6 +73,7 @@
 #include "spells/data/SpellTables.h"
 #include "spells/pipeline/SpellRules.h"
 #include "spells/SpellScriptHooks.h"
+#include "spells/SpellScriptQueries.h"
 
 /**
  * @brief Validates whether the spell can currently be cast.
@@ -1142,6 +1143,14 @@ SpellCastResult Spell::CheckCast(bool strict)
             }
             case SPELL_EFFECT_CHARGE:
             {
+                // Warbringer: a caster holding class script 6953 whose class mask takes this spell is freed of roots
+                // and snares as the cast is checked, before the rooted refusal. The range, power and caster-aura
+                // checks have run above this case, so a cast they refuse frees nobody.
+                if (strict && Spells::ClassScriptTakesSpell(*m_caster, 6953, *m_spellInfo))
+                {
+                    m_caster->RemoveAurasAtMechanicImmunity(IMMUNE_TO_ROOT_AND_SNARE_MASK, 0, true);
+                }
+
                 if (m_caster->Blocked(Motion::ReasonRooted))
                 {
                     return SPELL_FAILED_ROOTED;

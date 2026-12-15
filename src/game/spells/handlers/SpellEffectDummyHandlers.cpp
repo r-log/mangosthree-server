@@ -3448,15 +3448,6 @@ static SpellHandlerOutcome<void> EffectDummyWarriorWarriorsWrath(SpellEffectDumm
     }
     ctx.m_caster->CastSpell(ctx.unitTarget, 21887, true); // spell mod
     return SpellHandlerOutcome<void>::Return();
-// Last Stand
-}
-
-/// 12975: Last Stand: the caster casts Last Stand (12976) on itself for 30% of its maximum health; the effect ends
-static SpellHandlerOutcome<void> EffectDummyWarriorLastStand(SpellEffectDummyWarriorContext& ctx)
-{
-    int32 healthModSpellBasePoints0 = int32(ctx.m_caster->GetMaxHealth() * 0.3);
-    ctx.m_caster->CastCustomSpell(ctx.m_caster, 12976, &healthModSpellBasePoints0, NULL, NULL, true, NULL);
-    return SpellHandlerOutcome<void>::Return();
 }
 
 /// 30284: Change Facing: the unit target, if any, casts Chess: Face Square (30270) on the caster; the effect ends
@@ -4039,7 +4030,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
     static SpellEffectDummyRow<SpellEffectDummyWarriorSite> const warrior[] =
     {
         { 21977, &EffectDummyWarriorWarriorsWrath },
-        { 12975, &EffectDummyWarriorLastStand },
         { 30012, &EffectDummyWarriorMove },
         { 30284, &EffectDummyWarriorChangeFacing },
         { 37144, &EffectDummyWarriorChessMove },

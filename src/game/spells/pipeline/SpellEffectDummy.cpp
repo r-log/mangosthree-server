@@ -95,14 +95,6 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
         }
         case SPELLFAMILY_WARRIOR:
         {
-            SpellClassOptionsEntry const* warClassOptions = m_spellInfo->GetSpellClassOptions();
-            // Concussion Blow
-            if (warClassOptions && warClassOptions->SpellClassMask & UI64LIT(0x0000000004000000))
-            {
-                m_damage += uint32(damage * m_caster->GetTotalAttackPowerValue(BASE_ATTACK) / 100);
-                return;
-            }
-
             SpellEffectDummyWarriorContext ctx(m_caster, unitTarget, damage);
             if (SpellHandlerRegistry::Game().Dispatch<SpellEffectDummyWarriorSite>(m_spellInfo->ID, ctx).IsReturn())
             {
