@@ -57,6 +57,7 @@
 #include "MotionMaster.h"
 #include <random>
 #include "spells/handlers/SpellEffectSkillEnchantPetHandlers.h"
+#include "spells/SpellScriptHooks.h"
 
 /**
  * @brief Teaches a spell to the target player or pet.
@@ -1064,30 +1065,6 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
 
     switch(m_spellInfo->GetSpellFamilyName())
     {
-        case SPELLFAMILY_WARRIOR:
-        {
-            // Devastate
-            if (m_spellInfo->SpellVisualID[0] == 12295 && m_spellInfo->SpellIconID == 1508)
-            {
-                // Sunder Armor
-                Aura* sunder = unitTarget->GetAura(SPELL_AURA_MOD_RESISTANCE_PCT, SPELLFAMILY_WARRIOR, UI64LIT(0x0000000000004000), 0x00000000, m_caster->GetObjectGuid());
-
-                // Devastate bonus and sunder armor refresh
-                if (sunder)
-                {
-                    sunder->GetHolder()->RefreshHolder();
-                    spell_bonus += sunder->GetStackAmount() * CalculateDamage(EFFECT_INDEX_2, unitTarget);
-                }
-
-                // Devastate causing Sunder Armor Effect
-                // and no need to cast over max stack amount
-                if (!sunder || sunder->GetStackAmount() < sunder->GetSpellProto()->GetStackAmount())
-                {
-                    m_caster->CastSpell(unitTarget, 58567, true);
-                }
-            }
-            break;
-        }
         case SPELLFAMILY_ROGUE:
         {
             // Mutilate (for each hand)
@@ -1229,6 +1206,18 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
         spellBonusNeedWeaponDamagePercentMod = true;
     }
 
+    // Each weapon effect's value for this target is its base value with the effect's EffectValue row applied, as
+    // HandleEffects dispatches it (the value HandleEffects hands that row is not read by this handler, which reckons
+    // the effects again here). A row on a weapon effect reaches the damage through this call: a spell whose weapon
+    // effect gains such a row has it read from here on (Devastate's per-Sunder part, warrior/protection/Devastate.cpp).
+    auto const weaponEffectValue = [this](SpellEffectIndex index) -> int32
+    {
+        int32 value = CalculateDamage(index, unitTarget);
+        EffectValueContext effectValueCtx(*m_caster, unitTarget, *m_spellInfo, index, value);
+        SpellHandlerRegistry::Game().Dispatch<EffectValueHook>(m_spellInfo->ID, effectValueCtx);
+        return value;
+    };
+
     int32 fixed_bonus = 0;
     for (int j = 0; j < MAX_EFFECT_INDEX; ++j)
     {
@@ -1242,14 +1231,14 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
         {
             case SPELL_EFFECT_WEAPON_DAMAGE:
             case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
-                fixed_bonus += CalculateDamage(SpellEffectIndex(j), unitTarget);
+                fixed_bonus += weaponEffectValue(SpellEffectIndex(j));
                 break;
             case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
-                fixed_bonus += CalculateDamage(SpellEffectIndex(j), unitTarget);
+                fixed_bonus += weaponEffectValue(SpellEffectIndex(j));
                 normalized = true;
                 break;
             case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
-                weaponDamagePercentMod *= float(CalculateDamage(SpellEffectIndex(j), unitTarget)) / 100.0f;
+                weaponDamagePercentMod *= float(weaponEffectValue(SpellEffectIndex(j))) / 100.0f;
 
                 // applied only to prev.effects fixed damage
                 fixed_bonus = int32(fixed_bonus * weaponDamagePercentMod);

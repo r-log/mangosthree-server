@@ -32,13 +32,15 @@
  * @file VictoryRush.h
  * @brief Victory Rush's damage and the state it uses up: the leaf of VictoryRush.cpp.
  *
- * Victory Rush (34428) holds 56 in its first effect, the percent of attack power the client's text names ("$AP*$m1/100").
- * VictoryRush.cpp registers one row, the effect-value row of 34428 at its first effect: the value becomes that percent of
- * the caster's attack power, raised by his War Academy rank's percent (84570, 84571, 84572: 5, 10, 15, read from the
- * client's data; the ranks' own class mask does not reach Victory Rush), and the aura state Victory Rush needs
- * (Victorious, 32216) is cleared, as the cast spends
- * it. The heal (the third effect's 20 percent, 30 with Glyph of Victory Rush) and the cast's refusal without the state
- * are the spell's own data.
+ * Victory Rush (34428) holds 56 in its first effect, the percent of attack power the client's text names
+ * ("$AP*$m1/100"). VictoryRush.cpp registers one row, the effect-value row of 34428 at its first and third effects.
+ * At the first effect the value becomes that percent of the caster's attack power, raised by his War Academy rank's
+ * percent (84570, 84571, 84572: 5, 10, 15, read from the client's data; the ranks' own class mask does not reach
+ * Victory Rush), and the aura state Victory Rush needs (Victorious, 32216) is cleared, as the cast spends it. The cast's refusal without the state is the spell's own data, and so is the heal (the third effect's 20 percent,
+ * 30 with Glyph of Victory Rush, whose modifier the engine applies before the row) except after Impending Victory: the
+ * row of the third effect scales the value it is handed by that talent's first effect (5) over the spell's own 20
+ * while the caster holds the Victorious the talent casts (82368) and not the one a kill gives (32216), so 20 gives 5
+ * and 30 with the glyph gives 7 (the engine's whole-number percent), which VictoryRushHealPercent reckons.
  */
 
 namespace Warrior
@@ -54,6 +56,15 @@ namespace Warrior
 
     /// `value` raised by War Academy's `percent`: (100 + percent) / 100 of it, the fraction cut off; `value` for 0.
     int32 WarAcademyValue(int32 value, int32 percent);
+
+    /// The Victorious a kill gives, and the aura state Victory Rush needs with it.
+    uint32 const VICTORIOUS = 32216;
+
+    /// The heal's percent of maximum health: `value` (the spell's own `own`, 20, as the engine's modifiers have left
+    /// it) times `impendingPercent` (Impending Victory's first effect) over `own`, the fraction cut off, while the
+    /// caster holds the Victorious of Impending Victory (`impendingHeld`) and not the one a kill gives
+    /// (`victoriousHeld`), when both percents are above 0; else `value`.
+    int32 VictoryRushHealPercent(int32 value, int32 own, bool impendingHeld, bool victoriousHeld, int32 impendingPercent);
 }
 
 #endif
