@@ -43,9 +43,9 @@ struct DummyEffectContext;
  * contexts hold the spell's target list by its own type, so this header includes the spell's.
  */
 
-/// What the bodies of `Spell::EffectDummy`'s SPELLFAMILY_GENERIC switch read: the spell, its entry, its base points,
-/// its cast item, its caster, its original caster and that caster's guid, its duration, its unit and item targets, the
-/// damage, its targets, the aura that triggered it and the dummy effect.
+/// What the bodies of `Spell::EffectDummy`'s generic switch (the family switch's `default:`) read: the spell, its
+/// entry, its base points, its cast item, its caster, its original caster and that caster's guid, its duration, its
+/// unit and item targets, the damage, its targets, the aura that triggered it and the dummy effect.
 struct SpellEffectDummyGenericContext
 {
     SpellEffectDummyGenericContext(Spell* thisSpell, SpellEntry const*& spellInfoMember,

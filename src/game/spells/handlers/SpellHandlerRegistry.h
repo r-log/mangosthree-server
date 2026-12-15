@@ -72,7 +72,8 @@
 /// The sites the game registers. One value per site, never reused.
 enum SpellHandlerSite
 {
-    // 1 was Aura::HandleAuraDummy's AT APPLY SPELLFAMILY_WARRIOR site: retired with the warrior's last case there, never reused.
+    // 1 was Aura::HandleAuraDummy's AT APPLY SPELLFAMILY_WARRIOR site: retired with the warrior's last case there,
+    // never reused.
     /// `Aura::HandleAuraDummy`, AT APPLY & REMOVE, SPELLFAMILY_DRUID's `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_DUMMY_DRUID = 3,
     /// `Aura::HandleAuraDummy`, AT REMOVE: the family-independent `switch (GetId())`.

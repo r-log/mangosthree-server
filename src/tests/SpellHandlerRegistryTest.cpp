@@ -869,9 +869,9 @@ namespace
 
 TEST(AuraDummyHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 47 generic apply labels (the six creature stances among them), 1 hunter apply label, 18 quest-tame labels, 34 removal labels, 40
-    // generic apply and remove labels, 2 druid labels, 1 rogue, 1 hunter and 1 paladin label: 145 rows and 145 keys,
-    // none twice, and no default. (The shaman apply site went with the shaman's last case there.)
+    // 47 generic apply labels (the six creature stances among them), 1 hunter apply label, 18 quest-tame labels, 34
+    // removal labels, 40 generic apply and remove labels, 2 druid labels, 1 rogue, 1 hunter and 1 paladin label: 145
+    // rows and 145 keys, none twice, and no default. (The shaman apply site went with the shaman's last case there.)
     SpellHandlerRegistry registry;
     CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(145));
     CHECK_EQ(registry.Count(), std::size_t(145));
@@ -1529,7 +1529,7 @@ TEST(AuraDummyHandlers_TheThreatRedirectionBodiesReturnOnTheDefaultRemovalMode)
     CHECK(target == NULL);
 }
 
-TEST(AuraDummyHandlers_TheGenericApplySiteHoldsItsFortyOneLabelsAndNoDefault)
+TEST(AuraDummyHandlers_TheGenericApplySiteHoldsItsFortySevenLabelsAndNoDefault)
 {
     static uint32 const labels[] = { 1515, 7057, 10255, 13139, 28832, 28833, 28834, 28835, 31606, 32045, 32051, 32052,
                                      33326, 36587, 38224, 37096, 46354, 39850, 43873, 45963, 46637, 46699, 47190, 47563,
@@ -3949,11 +3949,12 @@ TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
     CHECK_EQ(registry.CountAt(SpellEffectDummyGenericSite::Key), std::size_t(224));
 
     // Two hundred and twenty-four labels, a hundred and eighty-three functions: the five Cleansing Flames cities share
-    // one, as do Move 1, Move 2 and the six chess moves, the two Sonic Booms, the two Throw Glaives, the two Open Portals, the ten cover
-    // spells, the two Exodar and Silvermoon Cleansing Flames, the five Reagent Checks, the three Ley Line Focus
-    // Controls, Sara's Anger, Blessing and Fervor, the two Twilight Bloodbolts, Conjure Flame with Conjure Empowered
-    // Flame, Capture Worg Pup with Capture Female Kaliri Hatchling, the two Lava Bombs, the two Detonate Explosives,
-    // Rune of Cinderglacier with Rune of Razorice, the three Oracle and Wolvar faction spells, and the two Portals.
+    // one, as do Move 1, Move 2 and the six chess moves, the two Sonic Booms, the two Throw Glaives, the two Open
+    // Portals, the ten cover spells, the two Exodar and Silvermoon Cleansing Flames, the five Reagent Checks, the three
+    // Ley Line Focus Controls, Sara's Anger, Blessing and Fervor, the two Twilight Bloodbolts, Conjure Flame with
+    // Conjure Empowered Flame, Capture Worg Pup with Capture Female Kaliri Hatchling, the two Lava Bombs, the two
+    // Detonate Explosives, Rune of Cinderglacier with Rune of Razorice, the three Oracle and Wolvar faction spells, and
+    // the two Portals.
     typedef SpellHandler<SpellEffectDummyGenericSite>::Function GenericBody;
     GenericBody cleansingFlames = registry.Find<SpellEffectDummyGenericSite>(29135);
     for (uint32 spellId : { 29136u, 29137u, 29138u, 29139u })
@@ -4268,9 +4269,9 @@ TEST(SpellEffectDummyHandlers_TheGenericContextAliasesTheSpell)
 
 TEST(SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows)
 {
-    // Warrior's Wrath, Move, Change Facing and the six chess moves are family 4 in the client data, cast by an event and
-    // by creatures' spell bars, never by a player class; they are rows of the generic site, which every family without
-    // a case of its own reaches.
+    // Warrior's Wrath, Move, Change Facing and the six chess moves are family 4 in the client data, cast by an event
+    // and by creatures' spell bars, never by a player class; they are rows of the generic site, which every family
+    // without a case of its own reaches.
     SpellHandlerRegistry registry;
     CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
@@ -4341,7 +4342,7 @@ TEST(SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows)
     CHECK(game.FindDefault<SpellEffectDummyGenericSite>() == NULL);
 }
 
-TEST(SpellEffectDummyHandlers_TheGenericDummyTablesHoldOnlyGenericFamilyKeysAndTheFifteenMovedIds)
+TEST(SpellEffectDummyHandlers_TheGenericTablesPinTheirKeyCountsAndTheFifteenMovedIds)
 {
     // The two generic sites now run for every family without a case of its own (the dummy-effect site for all but the
     // druid, rogue, hunter, paladin and death knight; the apply site for all but the hunter). That is safe because
