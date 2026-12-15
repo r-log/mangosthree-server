@@ -1910,14 +1910,15 @@ void Aura::PeriodicTick()
             DETAIL_FILTER_LOG(LOG_FILTER_PERIODIC_AFFECTS, "PeriodicTick: %s attacked %s for %u dmg inflicted by %u abs is %u",
                               GetCasterGuid().GetString().c_str(), target->GetGuidStr().c_str(), pdamage, GetId(), absorb);
 
+            // The tick as it reaches him: absorbs and resists come off before the hit-taken point (rage, the
+            // DamageTaken rows), which counts the absorbed part on its own.
+            pdamage = (pdamage <= absorb + resist) ? 0 : (pdamage - absorb - resist);
             pCaster->DealDamageMods(target, pdamage, &absorb);
 
             // Set trigger flag
             uint32 procAttacker = PROC_FLAG_ON_DO_PERIODIC; //  | PROC_FLAG_SUCCESSFUL_HARMFUL_SPELL_HIT;
             uint32 procVictim   = PROC_FLAG_ON_TAKE_PERIODIC;// | PROC_FLAG_TAKEN_HARMFUL_SPELL_HIT;
             uint32 procEx = isCrit ? PROC_EX_CRITICAL_HIT : PROC_EX_NORMAL_HIT;
-
-            pdamage = (pdamage <= absorb + resist) ? 0 : (pdamage - absorb - resist);
 
             uint32 overkill = pdamage > target->GetHealth() ? pdamage - target->GetHealth() : 0;
             SpellPeriodicAuraLogInfo pInfo(this, pdamage, overkill, absorb, resist, 0.0f, isCrit);
@@ -2005,9 +2006,13 @@ void Aura::PeriodicTick()
             DETAIL_FILTER_LOG(LOG_FILTER_PERIODIC_AFFECTS, "PeriodicTick: %s health leech of %s for %u dmg inflicted by %u abs is %u",
                               GetCasterGuid().GetString().c_str(), target->GetGuidStr().c_str(), pdamage, GetId(), absorb);
 
+            // The tick as it reaches him: absorbs and resists come off before the hit-taken point (rage, the
+            // DamageTaken rows), which counts the absorbed part on its own.
+            pdamage = (pdamage <= absorb + resist) ? 0 : (pdamage - absorb - resist);
             pCaster->DealDamageMods(target, pdamage, &absorb);
 
-            pCaster->SendSpellNonMeleeDamageLog(target, GetId(), pdamage, GetSpellSchoolMask(spellProto), absorb, resist, false, 0, isCrit);
+            // the log takes the whole tick and takes the absorbed and resisted parts off itself
+            pCaster->SendSpellNonMeleeDamageLog(target, GetId(), pdamage + absorb + resist, GetSpellSchoolMask(spellProto), absorb, resist, false, 0, isCrit);
 
             float multiplier = m_spellEffect->EffectAmplitude > 0 ? m_spellEffect->EffectAmplitude : 1;
 
@@ -2016,7 +2021,6 @@ void Aura::PeriodicTick()
             uint32 procVictim   = PROC_FLAG_ON_TAKE_PERIODIC;// | PROC_FLAG_TAKEN_HARMFUL_SPELL_HIT;
             uint32 procEx = isCrit ? PROC_EX_CRITICAL_HIT : PROC_EX_NORMAL_HIT;
 
-            pdamage = (pdamage <= absorb + resist) ? 0 : (pdamage - absorb - resist);
             if (pdamage)
             {
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;

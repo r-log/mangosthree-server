@@ -861,8 +861,9 @@ void Unit::DealDamageMods(Unit* pVictim, uint32& damage, uint32* absorb)
     uint32 const absorbed = absorb ? *absorb : 0;
 
     // You don't lose health from damage taken from another player while in a sanctuary
-    // You still see it in the combat log though
-    if (!IsAllowedDamageInArea(pVictim))
+    // You still see it in the combat log though; such a hit pays no rage and reaches no DamageTaken row
+    bool const sanctuary = !IsAllowedDamageInArea(pVictim);
+    if (sanctuary)
     {
         if (absorb)
         {
@@ -889,7 +890,7 @@ void Unit::DealDamageMods(Unit* pVictim, uint32& damage, uint32* absorb)
         *absorb += (originalDamage - damage);
     }
 
-    if (uint64(damage) + absorbed == 0)
+    if (sanctuary || uint64(damage) + absorbed == 0)
     {
         return;
     }
