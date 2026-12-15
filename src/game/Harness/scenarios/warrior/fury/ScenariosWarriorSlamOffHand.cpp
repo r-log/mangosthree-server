@@ -146,7 +146,7 @@ namespace Harness
                         reads["penalty"] = Holds(p, kTitansGripPenalty);
                         CastSlam(*p, *camel, k, Combat::ForcedOutcome::Hit, Combat::ForcedOutcome::Hit, reads);
                         break;
-                    case kShield:
+                    case kShieldStep:
                         reads["gear"] = GiveOneHandAndShield(*p) ? 1 : 0;
                         CastSlam(*p, *camel, k, Combat::ForcedOutcome::Hit, Combat::ForcedOutcome::Hit, reads);
                         break;
@@ -167,7 +167,7 @@ namespace Harness
                 SlamLogs const miss = LogsOf(st, kMiss);
                 SlamLogs const surge = LogsOf(st, kSurge);
                 SlamLogs const titan = LogsOf(st, kTitan);
-                SlamLogs const shield = LogsOf(st, kShield);
+                SlamLogs const shield = LogsOf(st, kShieldStep);
                 int64 const mainPercent = !pair.hits.empty() && !surge.hits.empty()
                                               ? PercentRatio(st, kSurge, surge.hits[0], kPair, pair.hits[0])
                                               : -1;
@@ -183,8 +183,8 @@ namespace Harness
                 bool const staged = m_weapons && read(kStage, "talent") == 1 && read(kStage, "fitMain") == 1 && read(kStage, "fitOff") == 1 &&
                                     read(kPair, "cast") == int64(kSlam) && read(kMiss, "cast") == int64(kSlam) &&
                                     read(kSurge, "cast") == int64(kSlam) && read(kSurge, "put") == 1 && read(kSurge, "bloodsurgeBefore") == 1 &&
-                                    read(kTitan, "gear") == 1 && read(kTitan, "cast") == int64(kSlam) && read(kShield, "gear") == 1 &&
-                                    read(kShield, "cast") == int64(kSlam);
+                                    read(kTitan, "gear") == 1 && read(kTitan, "cast") == int64(kSlam) && read(kShieldStep, "gear") == 1 &&
+                                    read(kShieldStep, "cast") == int64(kSlam);
                 if (!staged)
                 {
                     return "INVALID(a gear set did not hold, Single-Minded Fury or a weapon that fits it was not his, Bloodsurge's buff was not "
@@ -206,7 +206,7 @@ namespace Harness
             /// The steps, in order.
             enum : uint32
             {
-                kStage, kPair, kMiss, kSurge, kTitan, kShield, kEnd,
+                kStage, kPair, kMiss, kSurge, kTitan, kShieldStep, kEnd,
                 kSteps
             };
 

@@ -69,8 +69,9 @@ namespace Harness
          * field with over without>/<the off hand's>,mods=<the damage operation on 81101 in thousandths>/<the critical
          * chance operation on it in tenths>/<the same two on 97992>/<the same two on Bloodthirst>,titan=<the done step
          * ratio>/<the main hand's field ratio>/<the off hand's>/<49152 held>`, the ratios in thousandths. OK at
-         * `dual=1200/1200/1200,mods=1150/50/1150/50/1000/0,titan=1000/1000/1000/1` on both trees: the 20 percent and
-         * the modifiers are the engine's and the data's, no class script reads them.
+         * `dual=1200/1200/1200,mods=1150/50/1150/50/1000/100,titan=1000/1000/1000/1` on both trees: the 20 percent and
+         * the modifiers are the engine's and the data's, no class script reads them. The control's 100 is Cruelty rank
+         * 2's +10 on Bloodthirst (on the path; 1913 reads it): War Academy and Glyph of Slam reach only Slam's blows.
          */
         class WarriorSingleMindedFury : public WarriorSlamScenario
         {
@@ -195,7 +196,7 @@ namespace Harness
                                 Ratio(read(kDual, "mainWith"), read(kDual, "mainWithout")) == 1200 &&
                                 Ratio(read(kDual, "offWith"), read(kDual, "offWithout")) == 1200 && read(kMods, "damageOff") == 1150 &&
                                 read(kMods, "critOff") == 50 && read(kMods, "damageSurge") == 1150 && read(kMods, "critSurge") == 50 &&
-                                read(kMods, "damageBlood") == 1000 && read(kMods, "critBlood") == 0 &&
+                                read(kMods, "damageBlood") == 1000 && read(kMods, "critBlood") == 100 &&
                                 Ratio(read(kTitan, "doneWith"), read(kTitan, "doneWithout")) == 1000 &&
                                 Ratio(read(kTitan, "mainWith"), read(kTitan, "mainWithout")) == 1000 &&
                                 Ratio(read(kTitan, "offWith"), read(kTitan, "offWithout")) == 1000 && read(kTitan, "penalty") == 1;

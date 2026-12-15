@@ -148,7 +148,7 @@ namespace Harness
                     case kSurge:
                         CastSlam(*p, *camel, k, Combat::ForcedOutcome::Hit, Combat::ForcedOutcome::Hit, reads);
                         break;
-                    case kBloodthirst:
+                    case kBloodthirstStep:
                         CastBloodthirst(*p, *camel, k, reads);
                         break;
                     case kAvoided:
@@ -187,7 +187,7 @@ namespace Harness
                 int64 const percent = plain.hits.size() == 1 && surge.hits.size() == 1
                                           ? PercentRatio(st, kSurge, surge.hits[0], kPlain, plain.hits[0])
                                           : -1;
-                std::string const land = std::to_string(read(kBloodthirst, "ms")) + "/" + std::to_string(read(kBloodthirst, "charges"));
+                std::string const land = std::to_string(read(kBloodthirstStep, "ms")) + "/" + std::to_string(read(kBloodthirstStep, "charges"));
                 std::string const value =
                     "land=" + land + ",plain=" + std::to_string(plainMs) + "/" + std::to_string(read(kPlain, "cost")) + "/" + plain.spells +
                     "/" + Word(plain.inBand) + ",surge=" + std::to_string(surgeMs) + "/" + std::to_string(taken) + "/" + surge.spells + "/" +
@@ -196,7 +196,7 @@ namespace Harness
                     OutcomeOf(read(kAvoided, "lastOutcome")) + "/" + std::to_string(read(kAvoided, "bloodsurgeAfter")) +
                     ",strike=" + std::to_string(read(kStrike, "buff")) + ",whirl=" + std::to_string(read(kWhirl, "buff"));
                 bool const staged = m_weapon && read(kStage, "talent") == 1 && read(kStage, "known") == 1 &&
-                                    read(kPlain, "cast") == int64(kSlam) && read(kBloodthirst, "cast") == int64(kBloodthirst) &&
+                                    read(kPlain, "cast") == int64(kSlam) && read(kBloodthirstStep, "cast") == int64(kBloodthirst) &&
                                     read(kSurge, "cast") == int64(kSlam) && read(kAvoided, "cast") == int64(kSlam) &&
                                     read(kAvoided, "put") == 1 && read(kAvoided, "bloodsurgeBefore") == 1 && avoidedMs == 0 &&
                                     read(kAvoided, "asked") == 1 && read(kAvoided, "lastOutcome") == int64(Combat::ForcedOutcome::Miss) &&
@@ -224,7 +224,7 @@ namespace Harness
             /// The steps, in order.
             enum : uint32
             {
-                kStage, kPlain, kBloodthirst, kSurge, kAvoided, kStrike, kWhirl,
+                kStage, kPlain, kBloodthirstStep, kSurge, kAvoided, kStrike, kWhirl,
                 kSteps
             };
 
