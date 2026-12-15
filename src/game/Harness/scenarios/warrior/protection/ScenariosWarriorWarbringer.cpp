@@ -288,8 +288,9 @@ namespace Harness
                     EnemyCastsAt(*camel, *p, kHamstring);
                     m_rec.Note("his Frost Nova and Hamstring taken off by call, then the Camel's Hamstring on him");
                     // (a)'s Intervene, landing on the head, carries him to the friend: he faces the second Camel again,
-                    // or Charge is refused 136 (not in front) on the head and not on the record
-                    p->SetFacingToObject(second);
+                    // or Charge is refused 136 (not in front) on the head and not on the record. SetInFront turns him at
+                    // once (SetFacingToObject only starts a spline, which has not turned him by the same act's cast)
+                    p->SetInFront(second);
                     CastAtTarget(st, k, *p, *second, kCharge, reads);
                 }
                 else
