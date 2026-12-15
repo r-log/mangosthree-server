@@ -214,7 +214,8 @@ namespace Harness
             static constexpr uint32 kBlockSpell = 107;
             static constexpr uint32 kSunderArmor = 7386;
             static constexpr uint32 kSunderDebuff = 58567;          ///< 7386's trigger: aura 101 -4, 3 stacks, 30000 ms
-            static constexpr uint32 kDevastate = 20243;             ///< effect 0 weapon percent (150), 1 normalized (854)
+            /// Devastate: effect 0 the weapon percent (150), effect 1 the normalized weapon damage (854).
+            static constexpr uint32 kDevastate = 20243;
             static constexpr uint32 kGlyphOfSunderArmor = 58387;
             static constexpr uint32 kGlyphOfDevastate = 58388;      ///< +5 critical chance on Devastate's mask
             static constexpr uint32 kSwordAndBoard = 46953;         ///< rank 3: +15 critical chance on Devastate's mask
@@ -242,7 +243,10 @@ namespace Harness
          * percent typed from the client's data (effect 1 of 20243: 58 scaled, 0.759 x 1125.2274; effect 0: 109 and one
          * a level from 39 to 80), each part taken with his weapon total percent and the done step of his stance (read
          * for 10000 damage as the cast reads it: Defensive Stance holds no damage done, 1.00); the bands of k = 1, 2
-         * and 3 do not overlap, a one-hander's range times 1.5 being under 854. The stacks it leaves on the Camel are
+         * and 3 do not overlap because his main-hand roll is pinned: the act sets the low end of his base weapon damage
+         * to its high end (as S1430 pins its Felguard's), so the range is one number and the bands sit 854 x his total
+         * percent x the done step apart, against a slack of a few points (the staged one-hander's own range, 1.5 times
+         * it, is wider than 854). The stacks it leaves on the Camel are
          * read after the cast. The Camel's armor is taken to 0 after the Sunder Armor casts (the debuff changes it), no
          * mastery is taught, no hit is made on him (no Vengeance and no rage from damage taken) and Sword and Board's
          * and Impending Victory's rolls are forced to fail.
@@ -251,7 +255,7 @@ namespace Harness
          * none) and the stacks after each cast. OK at `k=1/2/3/3,sunder=1/2/3/3` (the damage counts the Sunder Armor
          * the hit applies, up to the debuff's limit of 3): the master takes the 854 once whatever the stacks,
          * `k=1/1/1/1` with the same stacks (BUG), the head's effect-value row of Devastate counts them and its
-         * after-hit row applies the Sunder Armor.
+         * pre-hit row applies the Sunder Armor first.
          */
         class WarriorDevastate : public WarriorDevastateBase
         {
@@ -286,6 +290,9 @@ namespace Harness
                 }
                 bool const noArmor = NoArmor(*camel);
                 reads["before"] = StacksOf(camel, *p);
+                // his main-hand roll pinned to the top of the weapon's range, so the damage has one value and the bands
+                // of k = 1, 2 and 3 cannot overlap (the staged weapon's range times 1.5 is wider than 854)
+                p->SetBaseWeaponDamage(BASE_ATTACK, MINDAMAGE, p->GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE));
                 float low = 0.0f;
                 float high = 0.0f;
                 p->CalculateMinMaxDamage(BASE_ATTACK, true, low, high);
@@ -297,7 +304,7 @@ namespace Harness
                 reads["after"] = StacksOf(camel, *p);
                 m_rec.Note("his Devastate at the Camel (armor " + U(camel->GetArmor()) + ", " + (noArmor ? "set to 0" : "not 0") +
                            ") with " + std::to_string(reads["before"]) + " of his Sunder Armor staged by " + U(staged) +
-                           " casts: cast " + std::to_string(reads["cast"]) + ", normalized weapon damage " +
+                           " casts: cast " + std::to_string(reads["cast"]) + ", main-hand roll pinned, normalized weapon damage " +
                            std::to_string(reads["low"]) + " to " + std::to_string(reads["high"]) + ", his weapon total percent " +
                            std::to_string(reads["pct"]) + " thousandths, the done step of " + U(kDoneDamage) + " damage " +
                            std::to_string(reads["done"]) + ", stacks after " + std::to_string(reads["after"]));

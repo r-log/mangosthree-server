@@ -39,7 +39,8 @@
  * ImpendingVictory.cpp registers one row for each rank, at the check-proc hook: an event is refused unless it is
  * Devastate's (20243) and its target holds at most IMPENDING_VICTORY_HEALTH_PERCENT of its maximum health before the
  * hit's damage is dealt (the check runs before the damage), and every other event that fits goes on to the engine's own
- * tests, which roll the chance. The heal's 5 is read by Victory Rush's row (fury/VictoryRush.cpp).
+ * tests. The engine draws the chance before it runs the check, so every melee special draws, a refused one too. The
+ * heal's 5 is read by Victory Rush's row (fury/VictoryRush.cpp).
  */
 
 namespace Warrior

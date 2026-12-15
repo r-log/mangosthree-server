@@ -51,9 +51,9 @@ namespace
     }
 
     /// 20243, its second effect, as the weapon damage handler reads it for each unit it hits: the value is taken once
-    /// for each Sunder Armor the caster has on the unit and once for the one the hit applies (the after-hit row, which
-    /// follows the damage), up to the debuff's stack limit. HandleEffects dispatches the row for this effect as well,
-    /// where nothing reads the value: the row changes nothing but the value it is handed.
+    /// for each Sunder Armor the caster has on the unit, up to the debuff's stack limit. The pre-hit row of 20243 has
+    /// cast the hit's own Sunder Armor by then, so the stacks read include it. HandleEffects dispatches the row for
+    /// this effect as well, where nothing reads the value: the row changes nothing but the value it is handed.
     SpellHandlerOutcome<void> DevastateEffect(EffectValueContext& ctx)
     {
         if (ctx.effIndex == STACK_EFFECT && ctx.target)
@@ -63,18 +63,22 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// 20243, after a hit of it lands: the caster casts the Sunder Armor effect at the target (one more stack, a
-    /// refresh at the limit while it lives) and, with Glyph of Sunder Armor, at the nearest other enemy within the
-    /// glyph's reach of the target.
+    /// 20243, on the unit a landed hit reaches (a dodged, parried or missed one never gets here), before the hit's
+    /// effects and its armor step: the caster casts the Sunder Armor effect at the target (one more stack, a refresh
+    /// at the limit), so the hit's damage counts it and the armor it takes is cut by it.
+    SpellHandlerOutcome<void> DevastatePreHit(PreHitContext& ctx)
+    {
+        ctx.CastTriggered(ctx.target, Warrior::SUNDER_ARMOR_EFFECT);
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 20243, after a hit of it lands: with Glyph of Sunder Armor, the caster casts the Sunder Armor effect at the
+    /// nearest other enemy within the glyph's reach of the target too.
     SpellHandlerOutcome<void> DevastateAfterHit(AfterHitContext& ctx)
     {
         if (ctx.heal)
         {
             return SpellHandlerOutcome<void>::Continue();
-        }
-        if (ctx.target.IsAlive())
-        {
-            ctx.CastTriggered(ctx.target, Warrior::SUNDER_ARMOR_EFFECT);
         }
         if (ctx.caster.HasAura(Warrior::GLYPH_OF_SUNDER_ARMOR))
         {
@@ -93,6 +97,7 @@ namespace
 uint32 Warrior::RegisterDevastate(SpellHandlerRegistry& registry)
 {
     uint32 rows = 0;
+    rows += RegisterScript<PreHitHook>(registry, DEVASTATE, &DevastatePreHit) ? 1 : 0;
     rows += RegisterScript<EffectValueHook>(registry, DEVASTATE, &DevastateEffect) ? 1 : 0;
     rows += RegisterScript<AfterHitHook>(registry, DEVASTATE, &DevastateAfterHit) ? 1 : 0;
     return rows;
@@ -100,6 +105,7 @@ uint32 Warrior::RegisterDevastate(SpellHandlerRegistry& registry)
 
 int32 Warrior::DevastateValue(int32 value, uint32 stacks, uint32 limit)
 {
-    uint32 const counted = std::min(stacks + 1, limit > 0 ? limit : 1u);
+    // no stack at all (an immune or refused Sunder Armor) still takes one application's worth, as the text gives
+    uint32 const counted = std::min(std::max(stacks, 1u), limit > 0 ? limit : 1u);
     return int32(int64(value) * int64(counted));
 }

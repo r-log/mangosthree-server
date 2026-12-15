@@ -33,8 +33,9 @@ namespace
     uint32 const IMPENDING_VICTORY_RANKS[] = { Warrior::IMPENDING_VICTORY_RANK_1, Warrior::IMPENDING_VICTORY_RANK_2 };
 
     /// 80128, 80129, the check of the proc: only an event of Devastate against a target at 20 percent of its health or
-    /// less goes on to the engine's own tests (the proc flags and the rank's chance); every other event is refused. The
-    /// proc is made before the hit's damage is dealt, so the target's health is the one the hit finds.
+    /// less goes on to the engine's own tests (the proc flags); every other event is refused. The engine has drawn the
+    /// rank's chance before this check runs, for a refused event too. The proc is made before the hit's damage is
+    /// dealt, so the target's health is the one the hit finds.
     SpellHandlerOutcome<bool> ImpendingVictoryCheckProc(CheckProcContext& ctx)
     {
         bool const devastate = ctx.procSpell && ctx.procSpell->ID == Warrior::DEVASTATE;

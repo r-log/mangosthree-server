@@ -207,16 +207,19 @@ TEST(WarriorImpendingVictory_TheRowsLetOnlyDevastateAtTwentyPercentOrLessThrough
 
 TEST(WarriorImpendingVictory_VictoryRushHealsTheTalentsPercentWhileOnlyItsVictoriousIsHeld)
 {
-    // 5 with Impending Victory's Victorious alone; the spell's own 20 with the kill's Victorious (whichever is also
-    // held) or with neither, and with the talent's percent missing; the 30 of Glyph of Victory Rush is replaced too
-    CHECK_EQ(Warrior::VictoryRushHealPercent(20, true, false, 5), int32(5));
-    CHECK_EQ(Warrior::VictoryRushHealPercent(30, true, false, 5), int32(5));
-    CHECK_EQ(Warrior::VictoryRushHealPercent(20, true, true, 5), int32(20));
-    CHECK_EQ(Warrior::VictoryRushHealPercent(20, false, true, 5), int32(20));
-    CHECK_EQ(Warrior::VictoryRushHealPercent(20, false, false, 5), int32(20));
-    CHECK_EQ(Warrior::VictoryRushHealPercent(30, false, true, 5), int32(30));
-    CHECK_EQ(Warrior::VictoryRushHealPercent(20, true, false, 0), int32(20));
-    CHECK_EQ(Warrior::VictoryRushHealPercent(20, true, false, -5), int32(20));
+    // 5 with Impending Victory's Victorious alone (the spell's own is 20); the 30 of Glyph of Victory Rush, which the
+    // engine has applied before the row, scales to 7 (7.5 cut off); the spell's own value with the kill's Victorious
+    // (whichever is also held) or with neither, and with the talent's percent or the spell's own missing
+    CHECK_EQ(Warrior::VictoryRushHealPercent(20, 20, true, false, 5), int32(5));
+    CHECK_EQ(Warrior::VictoryRushHealPercent(30, 20, true, false, 5), int32(7));
+    CHECK_EQ(Warrior::VictoryRushHealPercent(20, 20, true, true, 5), int32(20));
+    CHECK_EQ(Warrior::VictoryRushHealPercent(30, 20, true, true, 5), int32(30));
+    CHECK_EQ(Warrior::VictoryRushHealPercent(20, 20, false, true, 5), int32(20));
+    CHECK_EQ(Warrior::VictoryRushHealPercent(20, 20, false, false, 5), int32(20));
+    CHECK_EQ(Warrior::VictoryRushHealPercent(30, 20, false, true, 5), int32(30));
+    CHECK_EQ(Warrior::VictoryRushHealPercent(20, 20, true, false, 0), int32(20));
+    CHECK_EQ(Warrior::VictoryRushHealPercent(20, 20, true, false, -5), int32(20));
+    CHECK_EQ(Warrior::VictoryRushHealPercent(20, 0, true, false, 5), int32(20));
 }
 
 TEST(WarriorImpendingVictory_TheThirdEffectOfVictoryRushTakesTheRanksPercentFromTheClientsData)
@@ -235,6 +238,15 @@ TEST(WarriorImpendingVictory_TheThirdEffectOfVictoryRushTakesTheRanksPercentFrom
     AddSpellEffectEntry(&effect);
     sSpellStore.SetEntry(Warrior::IMPENDING_VICTORY_RANK_1, &rank.Entry());
 
+    // Victory Rush's third effect as the client's data holds it (HEAL_PCT, 20), which the row scales from
+    static SpellEffectEntry heal;
+    heal = SpellEffectEntry();
+    heal.SpellID = Warrior::VICTORY_RUSH;
+    heal.EffectIndex = EFFECT_INDEX_2;
+    heal.Effect = SPELL_EFFECT_HEAL_PCT;
+    heal.EffectBasePoints = 20;
+    AddSpellEffectEntry(&heal);
+
     SpellHandlerRegistry registry;
     Warrior::RegisterVictoryRush(registry);
     SpellRowStorage row;
@@ -246,15 +258,18 @@ TEST(WarriorImpendingVictory_TheThirdEffectOfVictoryRushTakesTheRanksPercentFrom
         bool rank;                                  // the first rank held
         bool impending;                             // Impending Victory's Victorious held
         bool kill;                                  // the kill's Victorious held
+        int32 value;                                // the value the engine hands the row
         int32 want;
     };
     Case const cases[] =
     {
-        { true,  true,  false, 5 },
-        { true,  true,  true,  20 },
-        { true,  false, true,  20 },
-        { true,  false, false, 20 },
-        { false, true,  false, 20 },                // the Victorious without the talent: the spell's own
+        { true,  true,  false, 20, 5 },
+        { true,  true,  false, 30, 7 },             // with Glyph of Victory Rush: the engine's 30 scales to 7
+        { true,  true,  true,  20, 20 },
+        { true,  true,  true,  30, 30 },
+        { true,  false, true,  20, 20 },
+        { true,  false, false, 20, 20 },
+        { false, true,  false, 20, 20 },            // the Victorious without the talent: the spell's own
     };
     for (Case const& one : cases)
     {
@@ -274,7 +289,7 @@ TEST(WarriorImpendingVictory_TheThirdEffectOfVictoryRushTakesTheRanksPercentFrom
         {
             caster.HoldAura(Warrior::VICTORIOUS, killStorage.Holder());
         }
-        int32 value = 20;
+        int32 value = one.value;
         EffectValueContext context(caster, &target, SpellRow(row, Warrior::VICTORY_RUSH), EFFECT_INDEX_2, value);
         CHECK(registry.Dispatch<EffectValueHook>(Warrior::VICTORY_RUSH, context).IsContinue());
         CHECK_EQ(value, one.want);

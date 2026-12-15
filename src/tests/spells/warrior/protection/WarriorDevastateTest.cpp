@@ -132,32 +132,37 @@ namespace
     }
 }
 
-TEST(WarriorDevastate_TheFileHoldsAnEffectValueRowAndAnAfterHitRowForDevastateInTheGame)
+TEST(WarriorDevastate_TheFileHoldsAPreHitRowAnEffectValueRowAndAnAfterHitRowForDevastateInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warrior::RegisterDevastate(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(Warrior::RegisterDevastate(registry), uint32(3));
+    CHECK_EQ(registry.Count(), std::size_t(3));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
+    CHECK_EQ(registry.CountAt(PreHitHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AfterHitHook::Key), std::size_t(1));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
+    CHECK(registry.Find<PreHitHook>(Warrior::DEVASTATE) != NULL);
     CHECK(registry.Find<EffectValueHook>(Warrior::DEVASTATE) != NULL);
     CHECK(registry.Find<AfterHitHook>(Warrior::DEVASTATE) != NULL);
+    CHECK(game.Find<PreHitHook>(Warrior::DEVASTATE) == registry.Find<PreHitHook>(Warrior::DEVASTATE));
     CHECK(game.Find<EffectValueHook>(Warrior::DEVASTATE) == registry.Find<EffectValueHook>(Warrior::DEVASTATE));
     CHECK(game.Find<AfterHitHook>(Warrior::DEVASTATE) == registry.Find<AfterHitHook>(Warrior::DEVASTATE));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(PreHitHook::Key), Warrior::DEVASTATE)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(EffectValueHook::Key), Warrior::DEVASTATE)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterHitHook::Key), Warrior::DEVASTATE)));
     CHECK_EQ(Warrior::DEVASTATE, uint32(20243));
     CHECK_EQ(Warrior::SUNDER_ARMOR_EFFECT, uint32(58567));
 }
 
-TEST(WarriorDevastate_TheValueIsTakenOnceForEachStackAndOnceForTheOneTheHitApplies)
+TEST(WarriorDevastate_TheValueIsTakenOnceForEachStackTheHitLeavesAndOnceForNone)
 {
-    // the second effect's 854 at level 85, with the debuff's three stacks
-    CHECK_EQ(Warrior::DevastateValue(854, 0, 3), int32(854));
-    CHECK_EQ(Warrior::DevastateValue(854, 1, 3), int32(1708));
-    CHECK_EQ(Warrior::DevastateValue(854, 2, 3), int32(2562));
+    // the second effect's 854 at level 85, with the debuff's three stacks, read after the hit's own Sunder Armor
+    CHECK_EQ(Warrior::DevastateValue(854, 1, 3), int32(854));
+    CHECK_EQ(Warrior::DevastateValue(854, 2, 3), int32(1708));
     CHECK_EQ(Warrior::DevastateValue(854, 3, 3), int32(2562));
+    // no stack (an immune or refused Sunder Armor) still counts as one application
+    CHECK_EQ(Warrior::DevastateValue(854, 0, 3), int32(854));
     // never above the limit, whatever the stacks the target holds
     CHECK_EQ(Warrior::DevastateValue(854, 100, 3), int32(2562));
     // a limit of 0 (the debuff's row missing) counts as 1: the value as it was

@@ -73,8 +73,10 @@ namespace
 
     /// 34428 (Victory Rush), its first effect: the value is the spell's percent of the caster's attack power, raised by
     /// his War Academy rank's percent (the data's mask for it does not reach Victory Rush), and he loses the aura state
-    /// the cast needs. Its third effect, the heal: the value is Impending Victory's percent while he holds the
-    /// Victorious that talent casts (82368) and not the one a kill gives (32216), else the spell's own.
+    /// the cast needs. Its third effect, the heal: while he holds the Victorious that talent casts (82368) and not the
+    /// one a kill gives (32216), the value the engine hands the row (the spell's 20, 30 with Glyph of Victory Rush,
+    /// which the engine has applied) is scaled to Impending Victory's percent (5, 7 with the glyph); else the spell's
+    /// own.
     SpellHandlerOutcome<void> VictoryRushEffect(EffectValueContext& ctx)
     {
         if (ctx.effIndex == EFFECT_INDEX_0)
@@ -86,7 +88,8 @@ namespace
         }
         else if (ctx.effIndex == HEAL_EFFECT)
         {
-            ctx.value = Warrior::VictoryRushHealPercent(ctx.value, ctx.caster.HasAura(Warrior::IMPENDING_VICTORIOUS),
+            ctx.value = Warrior::VictoryRushHealPercent(ctx.value, ctx.spell.CalculateSimpleValue(HEAL_EFFECT),
+                                                        ctx.caster.HasAura(Warrior::IMPENDING_VICTORIOUS),
                                                         ctx.caster.HasAura(Warrior::VICTORIOUS),
                                                         ImpendingVictoryPercent(ctx.caster));
         }
@@ -109,7 +112,12 @@ int32 Warrior::WarAcademyValue(int32 value, int32 percent)
     return int32(int64(value) * (100 + percent) / 100);
 }
 
-int32 Warrior::VictoryRushHealPercent(int32 value, bool impendingHeld, bool victoriousHeld, int32 impendingPercent)
+int32 Warrior::VictoryRushHealPercent(int32 value, int32 own, bool impendingHeld, bool victoriousHeld,
+                                      int32 impendingPercent)
 {
-    return impendingHeld && !victoriousHeld && impendingPercent > 0 ? impendingPercent : value;
+    if (!impendingHeld || victoriousHeld || impendingPercent <= 0 || own <= 0)
+    {
+        return value;
+    }
+    return int32(int64(value) * impendingPercent / own);
 }
