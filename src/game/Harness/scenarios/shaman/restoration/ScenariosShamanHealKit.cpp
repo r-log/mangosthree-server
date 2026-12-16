@@ -112,9 +112,11 @@ namespace Harness
          * `V - r / 2` to `V + r / 2`), plus the effect's spell power coefficient times his read healing power as an integer, through
          * the product of his healing-done percent auras and Deep Healing's term (`3.0 x M x (1 - h / H)` percent for his mastery M
          * and the friend's health h of H as it stands in the act; the aura's mask names all four heals), then the percent his spell
-         * modifiers make of 100 for the heal's kind. The engine's own bonus calls are never made. A Riptide tick's band runs from
-         * the Deep Healing term at the health the direct heal leaves to the term at the health the act found, as the apply takes the
-         * health at its moment. A heal is in its band within three points and a third of a percent. A cost is the spell's percent of his base mana through his cost modifiers (Tidal Focus's -2), paid at the cast's end and read
+         * modifiers make of 100 for the heal's kind. The engine's own bonus calls are never made. A Riptide tick takes Deep
+         * Healing at the friend's health at its own moment, which climbs with the direct heal and each tick before it: its band runs
+         * from the term at the highest health the step's last tick can meet (the act's health plus the direct heal's band high plus
+         * the band highs of the ticks before it) to the term at the health the act found, and no tick is larger than the one
+         * before. A heal is in its band within three points and a third of a percent. A cost is the spell's percent of his base mana through his cost modifiers (Tidal Focus's -2), paid at the cast's end and read
          * by the next act as a fall of mana; Player::Regenerate (every 2 s, no fraction carried between calls) adds `UNIT_FIELD_POWER_
          * REGEN_(INTERRUPTED_)FLAT_MODIFIER x the mana rate x 2` per call, read in the cast's act with his combat state, so the judge
          * takes the smallest n of 0 to 2 for which `fall + n x tick` equals the cost within 2 points, prints n and the tick, and refuses
@@ -123,7 +125,7 @@ namespace Harness
          *
          * Twelve keys (OK when every one holds):
          *  wave, surge, ghw: the heal in its band as one non-critical log, its cost and its casting time (2500, 1500, 2500);
-         *  rip: Riptide's direct heal in its band, five ticks in 15 s of 3000 ms, each in the tick band;
+         *  rip: Riptide's direct heal in its band, five ticks in 15 s of 3000 ms, each in the tick band and none larger than the one before;
          *  glyph: the glyph's seven ticks in 21 000 ms of 3000 ms;
          *  haste: the period the hasted caster's rounding gives (the engine's rule: 3000 times his cast haste rounded to even),
          *    the duration a whole number of those periods closest to 21 000, and that many ticks;
@@ -665,11 +667,22 @@ namespace Harness
                 }
                 p.RemoveSpellCooldown(kRiptide, true);
                 KeepBand(reads, p, target, kRiptide, EFFECT_INDEX_0, SPELLMOD_DAMAGE, "", -1.0f);
-                // the aura is added to the target (SpellHit.cpp, DoSpellHitOnUnit) before the direct heal lands (DealHeal), so the
-                // heal over time's amount is fixed at the health the act found
-                KeepBand(reads, p, target, kRiptide, EFFECT_INDEX_1, SPELLMOD_DOT, "t", -1.0f);
+                // each tick takes Deep Healing at the friend's health at that tick, which the direct heal and the ticks before it
+                // raise: the first read gives the tick band's high edge (the act's health), the band's highs give the highest health
+                // the step's last tick can meet, and the second read takes the low edge from it
                 SpellEntry const* info = sSpellStore.LookupEntry(kRiptide);
                 SpellEffectEntry const* periodic = info ? info->GetSpellEffect(EFFECT_INDEX_1) : NULL;
+                KeepBand(reads, p, target, kRiptide, EFFECT_INDEX_1, SPELLMOD_DOT, "t", -1.0f);
+                {
+                    double const period = periodic ? double(periodic->EffectAuraPeriod) * double(p.GetFloatValue(UNIT_MOD_CAST_HASTE)) : 0.0;
+                    double const unhasted = info ? double(GetSpellDuration(info)) * double(ModifiedPercent(p, kRiptide, SPELLMOD_DURATION)) / 100.0 : 0.0;
+                    int64 const periods = period > 0.0 ? int64(std::nearbyint(unhasted / std::nearbyint(period))) : 0;
+                    int64 const ticksToCome = k == kUlRiptideB ? 1 : std::max<int64>(periods, 1);
+                    float const maxHealth = float(target.GetMaxHealth());
+                    float const meets = float(target.GetHealth()) + float(reads["hi"]) + float(ticksToCome - 1) * float(reads["thi"]);
+                    float const missingAfter = maxHealth > 0.0f ? std::max(0.0f, 1.0f - meets / maxHealth) : 0.0f;
+                    KeepBand(reads, p, target, kRiptide, EFFECT_INDEX_1, SPELLMOD_DOT, "t", missingAfter);
+                }
                 reads["dataPeriod"] = periodic ? int64(periodic->EffectAuraPeriod) : -1;
                 reads["dataDuration"] = info ? int64(GetSpellDuration(info)) : -1;
                 reads["durationPct"] = ModifiedPercent(p, kRiptide, SPELLMOD_DURATION);
@@ -773,19 +786,19 @@ namespace Harness
                 return amounts;
             }
 
-            /// Riptide's direct heal on A in step k in its band, and its ticks (`ticks` of them, each in the tick band, all alike) with
+            /// Riptide's direct heal on A in step k in its band, and its ticks (`ticks` of them, each in the tick band, none larger than the one before) with
             /// the aura read at the step's read: a period of `period` ms and a duration of `duration` ms.
             bool RiptideBand(St const& st, uint32 k, ObjectGuid const& target, int64 period, int64 duration, uint32 ticks, std::string& detail, char const* name) const
             {
                 Landed const heal = LandedOf(k, kRiptide, target);
                 std::vector<int64> const tick = TicksOf(k, target);
                 bool const direct = heal.plain + heal.crits == 1 && !heal.firstCrit && InBandOf(heal.first, Kept(st, k, "lo"), Kept(st, k, "hi"));
-                bool alike = !tick.empty();
+                bool falling = !tick.empty();
                 bool inBand = !tick.empty();
                 std::string amounts;
                 for (size_t i = 0; i < tick.size(); ++i)
                 {
-                    alike = alike && tick[i] == tick[0];
+                    falling = falling && (i == 0 || tick[i] <= tick[i - 1]);
                     inBand = inBand && InBandOf(tick[i], Kept(st, k, "tlo"), Kept(st, k, "thi"));
                     amounts += (amounts.empty() ? "" : "+") + std::to_string(tick[i]);
                 }
@@ -795,7 +808,7 @@ namespace Harness
                           std::to_string(Kept(st, k, "hi")) + ", " + U(uint32(tick.size())) + " ticks (" + U(ticks) + " wanted) " + (amounts.empty() ? std::string("none") : amounts) +
                           " against " + std::to_string(Kept(st, k, "tlo")) + " to " + std::to_string(Kept(st, k, "thi")) + ", the aura's period " + std::to_string(Kept(st, k, "period")) +
                           " and duration " + std::to_string(Kept(st, k, "duration")) + " (wanted " + std::to_string(period) + " and " + std::to_string(duration) + ")";
-                return direct && alike && inBand && aura && count;
+                return direct && falling && inBand && aura && count;
             }
 
             /// Key of Riptide at its plain and its glyphed duration: the data's duration times the modifiers' percent is the wanted

@@ -39,7 +39,8 @@
  * health" (the talent's text). The database widens the proc row to hit and crit and to the heals the two effects name
  * (the masks decide which heal reaches which effect); the engine's trigger handler would give Fortitude on every hit,
  * so the on-proc row answers both effects itself: Fortitude on a critical heal only, Vigor for a heal that is not a
- * proc's. The event's damage is the whole heal, overheal included; each heal adds its share to the Vigor the ally holds, up to the cap.
+ * proc's. The event's damage is the whole heal, overheal included; each heal adds its share to the Vigor the ally
+ * holds, up to the cap.
  */
 
 namespace Shaman

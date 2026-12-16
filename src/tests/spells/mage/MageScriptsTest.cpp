@@ -466,8 +466,8 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
     // dealt), and Fire and Brimstone's three ranks 47266 to 47268 (a dummy aura and a spell modifier each), whose row
     // tests the damage spell itself (Incinerate's and Chaos Bolt's direct hit at a target that holds the caster's
     // Immolate). Smite's row (585, Glyph of Smite) and Lava Lash's (60103, the Flametongue bonus) apply no aura, and
-    // the shaman's seven heal rows (Nature's Blessing on 331, 1064, 8004, 61295, 73685 and 77472, and Healing Rain's split on 73921)
-    // sit on spells with no dummy aura (Riptide's periodic heal, Unleash Life's two spell
+    // the shaman's seven heal rows (Nature's Blessing on 331, 1064, 8004, 61295, 73685 and 77472, and Healing Rain's
+    // split on 73921) sit on spells with no dummy aura (Riptide's periodic heal, Unleash Life's two spell
     // modifiers). A new key fails here until its auras
     // are listed.
     struct KeyAuras
@@ -522,6 +522,6 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
             registered.insert(key.second);
         }
     }
-    CHECK_EQ(registered.size(), std::size_t(61));
+    CHECK_EQ(registered.size(), std::size_t(60));
     CHECK(registered == listed);
 }

@@ -66,15 +66,15 @@ namespace Harness
         /**
          * S1720 `shaman-earth-shield`: the Restoration stage (a level 85 dwarf shaman at 3000 spell power, the crit aura at
          * -100, Tidal Focus's rank, the Mastery passive learnt and a mastery rating added), two friends of his in his group
-         * (the first 15 yards ahead, the second 15 yards to the side), a Camel. Five steps of 4 s, each acting at its start
+         * (the first and the second both 15 yards ahead, where he stands), a Camel. Five steps of 4 s, each acting at its start
          * and read at its end:
          *  1. the first friend at half health, Earth Shield (974) cast at him, triggered: the stage reads his Nature healing
          *     power and works out what a shield cast now holds; the holder's charges and its effect 0 amount are read;
-         *  2. the second friend at nine tenths of his health, the shield cast at him (it leaves the first friend): its amount;
-         *  3-4. the second friend holds Attuned to Nature (62519, aura 118: healing taken up by 9 percent), put on by call; in
-         *     each step three times his health is set to half again, his cooldown of the heal 379 is taken off by call (the
-         *     heal's 3 s proc cooldown runs on the clock the harness does not step) and the Camel swings at him
-         *     (Unit::AttackerStateUpdate); the heal logs of 379 on him and the holder's charges are read;
+         *  2. the second friend at nine tenths of his health, Attuned to Nature (62519, aura 118: healing taken up by 8 percent, the
+         *     client data's value) put on him by call, then the shield cast at him (it leaves the first friend): its amount;
+         *  3-4. the second friend still holds Attuned to Nature; in each step three times his health is set to half again, his
+         *     cooldown of the heal 379 is taken off by call (the heal's 3 s proc cooldown runs on the clock the harness does not
+         *     step) and the Camel swings at him (Unit::AttackerStateUpdate); the heal logs of 379 on him and the holder's charges are read;
          *  5. Attuned to Nature taken off, Glyph of Earth Shield (63279) put on him by call, the first friend at full health,
          *     the shield cast at him again: the holder's amount.
          *
@@ -84,12 +84,12 @@ namespace Harness
          * casts; the done percents are 1 on this stage), within one point, not the bare base and, the friends being at half and
          * at nine tenths of their health, equal to each other (neither Deep Healing nor the holder's healing taken is in the
          * amount: the retail 4.3.4 sniff, build 15595, shows 5155 on two holders at 0.627 and 0.766 of their health, and the
-         * holder's 1.0601 only in the heals), every heal landed on the second friend equals the amount taken once by his
-         * healing-taken percent, at least one landed (a melee roll: nine swings), every landed heal is logged with the shaman
+         * holder's 1.0601 only in the heals), every heal landed on the second friend equals the rule's amount (the base and
+         * the share, read in the act) taken once by his healing-taken percent, within two points, at least one landed (a melee roll: nine swings), every landed heal is logged with the shaman
          * as its caster, the holder's charges after each step are 9 less the heals landed so far, and the glyphed holder's
          * amount is the same rule raised by Glyph of Earth Shield's 20 percent, within one point and not the bare base. The
          * master takes Deep Healing and the taken percent in the amount: BUG at `amount=<n>,second=<m>` with the two parted
-         * and the heals the taken percent twice.
+         * (the second raised by both factors) and the heals the taken percent twice.
          */
         class ShamanEarthShield : public RestorationProofScenario
         {
@@ -181,6 +181,13 @@ namespace Harness
                         HalveHealth(target);
                     }
                     target->RemoveAurasDueToSpell(kEarthShield);
+                    if (k == 1)
+                    {
+                        // before the cast that fixes the amount: an amount that took the holder's healing taken would show here
+                        PutAura(secondPlayer, kAttunedToNature, secondPlayer);
+                        reads["taken"] = AmountOf(secondPlayer, kAttunedToNature, EFFECT_INDEX_0);
+                        m_rec.Note("Attuned to Nature put on the second friend by call, before the cast: healing taken up by " + std::to_string(reads["taken"]) + " percent");
+                    }
                     RecordWant(*p, *target, reads, glyphed);
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                     p->RemoveSpellCooldown(kEarthShield, true);
@@ -188,12 +195,6 @@ namespace Harness
                                (glyphed ? "at full health with the glyph" : k == 1 ? "at nine tenths of his health" : "at half health"));
                     p->CastSpell(target, kEarthShield, true);
                     return;
-                }
-                if (k == 2)
-                {
-                    PutAura(secondPlayer, kAttunedToNature, secondPlayer);
-                    reads["taken"] = AmountOf(secondPlayer, kAttunedToNature, EFFECT_INDEX_0);
-                    m_rec.Note("Attuned to Nature put on the second friend by call: healing taken up by " + std::to_string(reads["taken"]) + " percent");
                 }
                 for (uint32 swing = 0; swing < kSwingsPerStep; ++swing)
                 {
@@ -217,9 +218,10 @@ namespace Harness
                 int64 const base = Kept(st, 0, "base");
                 int64 const glyphAmount = Kept(st, kSteps - 1, "amount");
                 int64 const glyphWant = Kept(st, kSteps - 1, "want");
-                // the heal the holder's healing-taken percent makes of the second amount: taken once, as the engine's rule gives it
-                int64 const taken = Kept(st, 2, "taken");
-                int64 const healWant = taken > 0 ? second * (100 + taken) / 100 : -1;
+                // the heal the rule gives: the amount without either factor (the base and the share, read in the act) taken once by the
+                // holder's healing-taken percent, never the amount that was read
+                int64 const taken = Kept(st, 1, "taken");
+                int64 const healWant = taken > 0 ? Kept(st, 1, "want") * (100 + taken) / 100 : -1;
                 uint32 landed = 0;
                 uint32 equal = 0;
                 uint32 fromShaman = 0;
@@ -234,7 +236,7 @@ namespace Harness
                         for (size_t i = 0; i < logs.size(); ++i)
                         {
                             landed += 1;
-                            equal += (int64(logs[i].heal) >= healWant - 1 && int64(logs[i].heal) <= healWant + 1) ? 1 : 0;
+                            equal += (int64(logs[i].heal) >= healWant - 2 && int64(logs[i].heal) <= healWant + 2) ? 1 : 0;
                             fromShaman += logs[i].caster == m_shaman.GetRawValue() ? 1 : 0;
                         }
                         // the charges after the step fall by one per landed heal, from 9
@@ -269,7 +271,7 @@ namespace Harness
             static constexpr float kShieldCoefficient = 0.1949f;   ///< the 4.3 theorycraft's per-charge coefficient (Nature healing power)
             static constexpr uint32 kDeepHealing = 77226;          ///< the Restoration mastery: effect 0's bonus coefficient is 3.0
 
-            static constexpr uint32 kAttunedToNature = 62519;      ///< aura 118: the healing the holder takes up by 9 percent
+            static constexpr uint32 kAttunedToNature = 62519;      ///< aura 118: the healing the holder takes up by 8 percent
 
             bool m_staged = false;
             ObjectGuid m_shaman;

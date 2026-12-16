@@ -80,7 +80,8 @@ namespace Harness
          *
          * Who is picked: the friend whose log of 52752 the step holds, named by its letter (`S` for him). The pick is the lowest
          * health percent within 40 yards of him: A in steps 1 and 2 (B is lower but 45 yards away), N in step 3 (B, now the
-         * highest, is passed over). The master's branch casts 52759 at the lowest within 50 yards: B in steps 1 and 2.
+         * highest, is passed over). The master picks the same friends (its Deep Healing term is what parts its
+         * amount).
          *
          * The amount: 52752's log is the rank's percent of the whole heal (the heal log's amount word, which holds the overheal
          * with the rest: the proc sees the heal before the overheal is cut), with no Deep Healing for the picked friend's health

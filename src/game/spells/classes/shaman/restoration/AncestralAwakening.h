@@ -46,7 +46,7 @@
 namespace Shaman
 {
     /// Registers Ancestral Awakening's rows on `registry`: an on-proc row on each rank (51556, 51557, 51558), a
-    /// target-selection and a dummy-effect row on 52759 and a done row on 52752; answers 6, the rows registered.
+    /// target-selection and a dummy-effect row on 52759; answers 5, the rows registered.
     uint32 RegisterAncestralAwakening(SpellHandlerRegistry& registry);
 
     /// The base point 52759 carries: `percent` of `heal`, rounded down; 0 for a percent or a heal of 0 or less.

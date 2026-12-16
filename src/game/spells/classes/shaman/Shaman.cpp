@@ -62,17 +62,3 @@ float Shaman::DeepHealingMultiplier(float coefficient, float points, uint32 heal
     float const missing = health >= maxHealth ? 0.0f : 1.0f - float(health) / float(maxHealth);
     return 1.0f + Combat::MasteryAmount(coefficient, points) * missing / 100.0f;
 }
-
-float Shaman::DeepHealingMultiplier(Unit const& caster, Unit const& target)
-{
-    // Deep Healing: the Restoration mastery
-    uint32 const deepHealing = 77226;
-    SpellEntry const* mastery = sSpellStore.LookupEntry(deepHealing);
-    if (!mastery || caster.GetTypeId() != TYPEID_PLAYER || !caster.GetSpellAuraHolder(deepHealing))
-    {
-        return 1.0f;
-    }
-    float const coefficient = MasteryCoefficient(mastery, mastery->GetSpellEffect(EFFECT_INDEX_0));
-    return DeepHealingMultiplier(coefficient, caster.GetFloatValue(PLAYER_MASTERY), target.GetHealth(),
-                                 target.GetMaxHealth());
-}

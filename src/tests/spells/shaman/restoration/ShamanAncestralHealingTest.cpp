@@ -24,9 +24,10 @@
  */
 
 /// Tests of spells/classes/shaman/restoration/AncestralHealing.cpp: the two rows it registers (an on-proc row on each
-/// rank, one body), in the game's table too; the Vigor amount (the rank's share of the heal, the cap, the added share of a
-/// Vigor already held); the list of heals that give none (the procs, the totem and Cleansing Waters); and what the rows
-/// answer for an event with no victim or no spell. Scenario 1723 records Fortitude and Vigor on the friends in play.
+/// rank, one body), in the game's table too; the Vigor amount (the rank's share of the heal, the cap, the added share
+/// of a Vigor already held); the list of heals that give none (the procs, the totem and Cleansing Waters); and what the
+/// rows answer for an event with no victim or no spell. Scenario 1723 records Fortitude and Vigor on the friends in
+/// play.
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/restoration/AncestralHealing.h"

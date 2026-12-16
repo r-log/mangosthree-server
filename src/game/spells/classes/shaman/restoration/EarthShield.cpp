@@ -50,9 +50,9 @@ namespace
 
     /// 974 effect 0, at the aura's construction: the amount a charge heals for, fixed now (Shaman::EarthShieldShare,
     /// the done call for 974, the glyph). Neither Deep Healing nor the holder's healing taken is in it: the retail
-    /// 4.3.4 sniff (build 15595) shows the same amount, 5155, on two holders at 0.627 and 0.766 of their health, and the
-    /// holder's bonus (1.0601) only in the heals, 5465 = 5155 x 1.0601, which take it themselves (the heal 379's own
-    /// taken call). A player caster only; a unit with no caster, a creature's cast and an aura loaded from the
+    /// 4.3.4 sniff (build 15595) shows the same amount, 5155, on two holders at 0.627 and 0.766 of their health, and
+    /// the holder's bonus (1.0601) only in the heals, 5465 = 5155 x 1.0601, which take it themselves (the heal 379's
+    /// own taken call). A player caster only; a unit with no caster, a creature's cast and an aura loaded from the
     /// character's saved list keep the amount they hold (a saved amount already carries the bonuses).
     SpellHandlerOutcome<void> EarthShieldAmount(AuraAmountContext& ctx)
     {
