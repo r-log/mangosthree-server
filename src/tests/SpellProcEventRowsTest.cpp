@@ -381,9 +381,14 @@ namespace
     }
 
     /// The proc spell's class mask against the row's family mask of each of the three effects; false when they
-    /// disagree between effects.
+    /// disagree between effects. A row with no mask on any effect fits every spell: the proc handler reads an
+    /// effect's mask only when it is set (UnitAuraProcHandler.cpp), so the gate alone decides (Permafrost's row).
     bool FitsMask(SpellProcEventEntry const& row, ProcSpell const& spell)
     {
+        if (row.spellFamilyMask[0].Empty() && row.spellFamilyMask[1].Empty() && row.spellFamilyMask[2].Empty())
+        {
+            return true;
+        }
         bool const fits = Row(spell)->IsFitToFamilyMask(row.spellFamilyMask[0]);
         for (int i = 1; i < MAX_EFFECT_INDEX; ++i)
         {
