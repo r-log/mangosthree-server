@@ -38,7 +38,7 @@
  * swing's critical block) each ask Combat::TakeForcedOutcome before they roll. The answer is "none" while no source is
  * set, which is always the case in the running server: only the harness's staged warrior calls
  * Combat::SetForcedOutcomeSource. A source that answers true hands the roll its outcome and the roll does not draw.
- * The ask can tell the source the chance the roll would draw against (`chance`), so that a fixture reads it back.
+ * The magic rolls ask too (a harmful spell's hit roll, its resist roll, a damage hit's resist step). The ask can tell the source the chance the roll would draw against (`chance`), so that a fixture reads it back.
  */
 
 namespace Combat
@@ -50,7 +50,10 @@ namespace Combat
         SpecialHit,     ///< a special attack's miss, dodge and parry (Unit::MeleeSpellHitResult)
         SpecialBlock,   ///< a special attack's block (Unit::IsSpellBlocked; the victim is the unit that blocks)
         SpecialCrit,    ///< a special attack's or a tick's crit (Unit::IsSpellCrit)
-        CriticalBlock   ///< a blocked white swing's critical block (Unit::CalculateMeleeDamage; the victim blocks)
+        CriticalBlock,  ///< a blocked white swing's critical block (Unit::CalculateMeleeDamage; the victim blocks)
+        MagicHit,       ///< a harmful magic spell's hit roll (Unit::MagicSpellHitResult; takes Miss; the chance is the miss chance)
+        MagicResist,    ///< a magic spell's resist roll (Unit::MagicSpellHitResult; takes Resist; the chance is the resist chance)
+        PartialResist   ///< a magic damage hit's resist step (Unit::CalculateDamageAbsorbAndResist; Hit: no step; the chance is the average resistance x 10000, in hundredths of a percent)
     };
 
     /// What a source forces. A roll takes the kinds it decides: a special attack's hit roll takes Miss, Dodge and
@@ -64,7 +67,8 @@ namespace Combat
         Dodge,
         Parry,
         Block,
-        Crit
+        Crit,
+        Resist
     };
 
     /// A source of forced outcomes: answers true and sets `outcome` for the roll of `attacker` against `victim`, false

@@ -73,6 +73,57 @@ namespace
     };
 
     AuraStorage s_reflect = {};
+    AuraStorage s_mechanic = {};
+
+    // The spells of the magic hit and resist checks: a fire spell with a dummy effect (binary: resistance can wholly
+    // resist it), a fire spell with one school damage effect (pure damage), and a pure damage spell whose category
+    // holds the root mechanic. Each has its SpellEffect row in the effect map, kept alive here.
+    const uint32 kSpellBinary = 93702;
+    const uint32 kSpellPure = 93703;
+    const uint32 kSpellRoot = 93704;
+    const uint32 kCategoriesRoot = 93704;
+    SpellCategoriesEntry s_catRoot = { 0, SPELL_DAMAGE_CLASS_MAGIC, 0, MECHANIC_ROOT, 0, 0 };
+    SpellRowStorage s_binaryRow = {};
+    SpellRowStorage s_pureRow = {};
+    SpellRowStorage s_rootRow = {};
+    SpellEffectEntry s_binaryEffect = {};
+    SpellEffectEntry s_pureEffect = {};
+    SpellEffectEntry s_rootEffect = {};
+
+    SpellEntry const* MakeSpell(SpellRowStorage& storage, uint32 id, uint32 categories, SpellEffectEntry& effect,
+                                uint32 effectType)
+    {
+        SpellEntry* row = reinterpret_cast<SpellEntry*>(storage.bytes);
+        if (row->ID != id)
+        {
+            row->ID = id;
+            row->CategoriesID = categories;
+            row->SchoolMask = SPELL_SCHOOL_MASK_FIRE;
+            effect.SpellID = id;
+            effect.EffectIndex = 0;
+            effect.Effect = effectType;
+            AddSpellEffectEntry(&effect);
+        }
+        return row;
+    }
+
+    SpellEntry const* BinarySpell()
+    {
+        sSpellCategoriesStore.SetEntry(kCategoriesMagic, &s_catMagic);
+        return MakeSpell(s_binaryRow, kSpellBinary, kCategoriesMagic, s_binaryEffect, SPELL_EFFECT_DUMMY);
+    }
+
+    SpellEntry const* PureSpell()
+    {
+        sSpellCategoriesStore.SetEntry(kCategoriesMagic, &s_catMagic);
+        return MakeSpell(s_pureRow, kSpellPure, kCategoriesMagic, s_pureEffect, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+
+    SpellEntry const* RootSpell()
+    {
+        sSpellCategoriesStore.SetEntry(kCategoriesRoot, &s_catRoot);
+        return MakeSpell(s_rootRow, kSpellRoot, kCategoriesRoot, s_rootEffect, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
 
     /// A REFLECT_SPELLS aura whose only written field is its amount: a 100% reflect chance.
     Aura* ReflectEverything()
@@ -111,6 +162,7 @@ namespace
             ~BareUnit()
             {
                 m_auras.ByType(SPELL_AURA_REFLECT_SPELLS).clear();
+                m_auras.ByType(SPELL_AURA_MOD_MECHANIC_RESISTANCE).clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -120,12 +172,28 @@ namespace
             {
                 m_auras.ByType(SPELL_AURA_REFLECT_SPELLS).push_back(reflect);
             }
+
+            /// Puts a mechanic resistance of 100 to `mechanic` on the unit.
+            void CarryMechanicResistance(uint32 mechanic)
+            {
+                Aura* aura = reinterpret_cast<Aura*>(s_mechanic.bytes);
+                aura->GetModifier()->m_amount = 100;
+                aura->GetModifier()->m_miscvalue = int32(mechanic);
+                m_auras.ByType(SPELL_AURA_MOD_MECHANIC_RESISTANCE).push_back(aura);
+            }
+
+            /// Sets the unit's spell hit chance modifier (a bare unit starts at -100).
+            void SetSpellHit(float percent) { m_modSpellHitChance = percent; }
     };
 
     /// How many of kCalls seeded calls answered `result`.
-    int Count(Unit& unit, SpellHitFor hitFor, SpellMissInfo result, bool canReflect = false)
+    int Count(Unit& unit, SpellHitFor hitFor, SpellMissInfo result, bool canReflect = false,
+              SpellEntry const* spell = nullptr)
     {
-        SpellEntry const* spell = FireSpell();
+        if (!spell)
+        {
+            spell = FireSpell();
+        }
         RNG::Seed(1949);
         int n = 0;
         for (int i = 0; i < kCalls; ++i)
@@ -183,4 +251,52 @@ TEST(SpellHitResult_ASelfCastKeepsItsDamageImmunity)
     unit.ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_FIRE, true);
     CHECK(!unit.IsImmuneToSpell(FireSpell(), true));
     CHECK_EQ(Count(unit, SpellHitFor::Cast, SPELL_MISS_IMMUNE), kCalls);
+}
+
+// A caster that misses nearly always (-100 hit) shows Miss, never Resist: the hit roll is the only one rolled while
+// the victim holds no mechanic, dispel or school resistance.
+TEST(SpellHitResult_AFailedHitRollIsAMissNeverAResist)
+{
+    BareUnit unit;
+    CHECK(Count(unit, SpellHitFor::Reflection, SPELL_MISS_MISS, false, BinarySpell()) > kCalls / 2);
+    CHECK_EQ(Count(unit, SpellHitFor::Reflection, SPELL_MISS_RESIST, false, BinarySpell()), 0);
+}
+
+// A victim that resists the spell's mechanic wholly shows Resist and never Miss when the hit roll cannot fail.
+TEST(SpellHitResult_AMechanicResistanceShowsAsAResistNotAMiss)
+{
+    BareUnit unit;
+    unit.SetSpellHit(100.0f);
+    unit.CarryMechanicResistance(MECHANIC_ROOT);
+    CHECK_EQ(Count(unit, SpellHitFor::Reflection, SPELL_MISS_RESIST, false, RootSpell()), kCalls);
+    CHECK_EQ(Count(unit, SpellHitFor::Reflection, SPELL_MISS_MISS, false, RootSpell()), 0);
+    // another mechanic's spell is not resisted by it
+    CHECK_EQ(Count(unit, SpellHitFor::Reflection, SPELL_MISS_RESIST, false, BinarySpell()), 0);
+}
+
+TEST(SpellHitResult_ASpellWithANonDamageEffectIsNeverResistedByNoResistance)
+{
+    BareUnit unit;
+    unit.SetSpellHit(100.0f);
+    CHECK_EQ(Count(unit, SpellHitFor::Reflection, SPELL_MISS_RESIST, false, BinarySpell()), 0);
+}
+
+TEST(SpellHitResult_ASpellWithANonDamageEffectCanBeResistedByResistance)
+{
+    BareUnit unit;
+    unit.SetSpellHit(100.0f);
+    unit.SetResistance(SPELL_SCHOOL_FIRE, 10000);
+    int const resisted = Count(unit, SpellHitFor::Reflection, SPELL_MISS_RESIST, false, BinarySpell());
+    CHECK(resisted > 0);
+    CHECK(resisted < kCalls);
+    CHECK_EQ(Count(unit, SpellHitFor::Reflection, SPELL_MISS_MISS, false, BinarySpell()), 0);
+}
+
+TEST(SpellHitResult_APureDamageSpellIsNeverResistedByResistance)
+{
+    BareUnit unit;
+    unit.SetSpellHit(100.0f);
+    unit.SetResistance(SPELL_SCHOOL_FIRE, 10000);
+    CHECK_EQ(Count(unit, SpellHitFor::Reflection, SPELL_MISS_RESIST, false, PureSpell()), 0);
+    CHECK_EQ(Count(unit, SpellHitFor::Reflection, SPELL_MISS_NONE, false, PureSpell()), kCalls);
 }
