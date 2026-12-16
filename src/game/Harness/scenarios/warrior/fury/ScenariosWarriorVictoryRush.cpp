@@ -192,8 +192,10 @@ namespace Harness
                 }
                 int64 const lengthFirst = Kept(st, kKill, "length");
                 int64 const lengthSecond = Kept(st, kSecondKill, "length");
-                int64 const afterFirst = Kept(st, kFirstCast, "length");
-                int64 const afterSecond = Kept(st, kSecondCast, "length");
+                // after each cast: Victorious's length while he still holds it, 0 when the cast took it off (HolderDuration
+                // reads -1 for no holder)
+                int64 const afterFirst = std::max<int64>(Kept(st, kFirstCast, "length"), 0);
+                int64 const afterSecond = std::max<int64>(Kept(st, kSecondCast, "length"), 0);
                 int64 const stateFirst = Kept(st, kFirstCast, "state");
                 int64 const stateSecond = Kept(st, kSecondCast, "state");
                 int32 const refusal = CastFailedResult(kRefused, kVictoryRush);
