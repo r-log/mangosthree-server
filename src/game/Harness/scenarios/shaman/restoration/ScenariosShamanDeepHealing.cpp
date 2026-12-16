@@ -60,26 +60,31 @@ namespace Harness
          * mastery, with its fraction and without, part by several points) and his mastery rating staged at 956 (5.33 points at
          * 179.28 a rating point, so that his mastery is a whole number of points and 5.33, and three times it 39.99 a Deep Healing
          * percent, which the aura's integer holds as 39), and one level 85 human mage friend 20 yards ahead of him in his
-         * group at half health. Three steps, each acting at its start:
-         *  1. the friend's health set to half and Riptide cast at him, triggered, its cooldown taken off by call; the periodic
-         *     amount its aura stored at its apply (the done amount of one tick, which the tick's heal takes at 100 percent) read
-         *     at the step's read, against the two wants below;
-         *  2. Riptide taken off the friend, his health set to a fifth, a combat flag put on him (the Camel) and Healing Stream Totem dropped (his triggered cast of
+         * group. Four steps, each acting at its start:
+         *  1. Riptide cast at the friend, triggered, its cooldown taken off by call, his crit taken off; then, after the cast (its
+         *     direct heal has landed), the friend's health set to half and a combat flag put on him (the Camel), so that his
+         *     out-of-combat regeneration gives him nothing before the tick; the first tick of the periodic effect (3 s after the
+         *     cast) read from the step's windows;
+         *  2. the friend's health set to nine tenths and the flag renewed: the second tick (3 s later) read from the step's windows;
+         *  3. Riptide taken off the friend, his health set to a fifth, a combat flag put on him (the Camel) and Healing Stream Totem dropped (his triggered cast of
          *     5394, as 1600 does); the first heal of 52042 the friend takes (the totem's first tick, about 2.1 s after the drop,
-         *     before the second) read from the step's windows, against the two wants;
-         *  3. the totem ended and the group left.
+         *     before the second) read from the step's windows;
+         *  4. the totem ended and the group left.
          *
          * The wants are the engine's rule read in the act, never through Unit::SpellHealingBonusDone: the effect's own value as
          * a cast takes it (Riptide's effect 1 holds no variance; the totem's own 5672 aura amount) plus the share of his healing
          * power (the effect's client coefficient, 0.1125 for Riptide's periodic effect and 0.0827 for 5672, times his healing
          * power, the integer of the product), times his healing-done percents, times 1 plus Deep Healing's term: the coefficient
          * of 77226 (3.0) times his mastery points, divided by 100 and times the health the friend lacks as a part of his maximum,
-         * in the act that heals, and times the spell modifiers of the heal's kind. `float` keeps the mastery's fraction (39.99),
-         * `int` takes the aura's stored amount as it stands (the integer 39).
+         * at the tick (the health set in the act: nothing else heals or hurts him before it), and times the spell modifiers of the
+         * heal's kind. `float` keeps the mastery's fraction (39.99), `int` takes the aura's stored amount as it stands (the integer
+         * 39). Retail's Riptide ticks follow the target's health at each tick (the retail 4.3.4 sniff, build 15595: r 0.9996).
          *
-         * `deepHealing`: `tick=<float|int|other>,totem=<float|int|other>`: the reading each amount is within 2 points of. OK at
-         * `tick=float,totem=float`; the master's loop reads the aura's integer: BUG at `tick=int,totem=int`. If the two wants lie
-         * less than 18 points apart, the friend, the totem or the mastery's fraction were not staged as wanted: BUG (staging).
+         * `deepHealing`: `tick1=<float|int|other>,tick2=<...>,totem=<...>`: the reading each amount is within 2 points of. OK at
+         * `tick1=float,tick2=float,totem=float`; the master's tick reads the health at the application, so its two ticks are equal
+         * and the second is `other`: BUG. If the two wants of a step lie less than 18 points apart (the totem's, as the integer
+         * and the fraction part), or the two ticks' wants less than 18, the friend, the totem or the mastery's fraction were
+         * not staged as wanted: BUG (staging).
          */
         class ShamanDeepHealing : public RestorationProofScenario
         {
@@ -109,7 +114,7 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
-                return { Wait(kRiptideMs), Wait(kTotemMs), Wait(kEndMs) };
+                return { Wait(kFirstTickMs), Wait(kSecondTickMs), Wait(kTotemMs), Wait(kEndMs) };
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
@@ -123,10 +128,6 @@ namespace Harness
                 if (atRead)
                 {
                     reads["read"] = 1;
-                    if (k == kRiptideStep)
-                    {
-                        reads["tick"] = AmountOf(friendPlayer, kRiptide, EFFECT_INDEX_1);
-                    }
                     return;
                 }
                 reads["ran"] = 1;
@@ -136,9 +137,23 @@ namespace Harness
                     return;
                 }
                 reads["staged"] = 1;
-                if (k == kRiptideStep)
+                if (k == kRiptideStep || k == kSecondStep)
                 {
-                    HalveHealth(friendPlayer);
+                    if (k == kRiptideStep)
+                    {
+                        SetCrit(*p, false);
+                        p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                        p->RemoveSpellCooldown(kRiptide, true);
+                        p->CastSpell(friendPlayer, kRiptide, true);
+                        m_rec.Note("Riptide cast at the friend, triggered, his crit taken off");
+                    }
+                    // the health the tick will read, set after the cast (its direct heal has landed) and held by a combat flag
+                    friendPlayer->SetHealth(k == kRiptideStep ? friendPlayer->GetMaxHealth() / 2 : friendPlayer->GetMaxHealth() / 10 * 9);
+                    if (camel)
+                    {
+                        friendPlayer->SetInCombatState(true, camel);
+                    }
+                    reads["combat"] = friendPlayer->IsInCombat() ? 1 : 0;
                     SpellEntry const* riptide = sSpellStore.LookupEntry(kRiptide);
                     SpellEffectEntry const* periodic = riptide ? riptide->GetSpellEffect(EFFECT_INDEX_1) : NULL;
                     if (!periodic)
@@ -148,13 +163,10 @@ namespace Harness
                     int32 points = periodic->EffectBasePoints;
                     int32 const base = p->CalculateSpellDamage(friendPlayer, riptide, EFFECT_INDEX_1, &points);
                     KeepWants(*p, *friendPlayer, double(base), periodic->EffectBonusCoefficient, SPELLMOD_DOT, kRiptide, reads);
-                    m_rec.Note("his mastery " + std::to_string(int64(p->GetFloatValue(PLAYER_MASTERY) * 1000.0f)) + " thousandths of a point; Deep Healing's stored amount " +
-                               std::to_string(reads["stored"]) + "; the wants for a periodic amount of base " + std::to_string(base) + ": " + std::to_string(reads["wantFloat"]) +
+                    m_rec.Note(std::string("the friend at ") + (k == kRiptideStep ? "half" : "nine tenths") + " of his health, in combat: " + (reads["combat"] ? "yes" : "no") +
+                               "; his mastery " + std::to_string(int64(p->GetFloatValue(PLAYER_MASTERY) * 1000.0f)) + " thousandths of a point; Deep Healing's stored amount " +
+                               std::to_string(reads["stored"]) + "; the wants for a tick of base " + std::to_string(base) + ": " + std::to_string(reads["wantFloat"]) +
                                " with the fraction, " + std::to_string(reads["wantInt"]) + " with the integer");
-                    p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
-                    p->RemoveSpellCooldown(kRiptide, true);
-                    p->CastSpell(friendPlayer, kRiptide, true);
-                    m_rec.Note("Riptide cast at the friend, triggered");
                 }
                 else if (k == kTotemStep)
                 {
@@ -191,32 +203,44 @@ namespace Harness
 
             std::string Own(St const& st) const override
             {
-                if (!AllStepsRan(st, kSteps) || Kept(st, kRiptideStep, "staged") != 1 || Kept(st, kTotemStep, "staged") != 1 || Kept(st, kTotemStep, "totem") != 1 ||
+                if (!AllStepsRan(st, kSteps) || Kept(st, kRiptideStep, "staged") != 1 || Kept(st, kSecondStep, "staged") != 1 || Kept(st, kTotemStep, "staged") != 1 ||
+                    Kept(st, kTotemStep, "totem") != 1 || Kept(st, kRiptideStep, "combat") != 1 || Kept(st, kSecondStep, "combat") != 1 ||
                     Kept(st, kTotemStep, "combat") != 1)
                 {
                     return "BUG(staging: the steps did not all run, or the friend and the totem were not staged as wanted)";
                 }
                 Player* friendPlayer = Friend();
-                std::vector<uint32> const ticks = friendPlayer ? HealsOn(kTotemStep, kHealingStreamHeal, friendPlayer->GetObjectGuid()) : std::vector<uint32>();
-                int64 const riptide = Kept(st, kRiptideStep, "tick");
+                ObjectGuid const friendGuid = friendPlayer ? friendPlayer->GetObjectGuid() : ObjectGuid();
+                std::vector<uint32> const ticks = friendPlayer ? HealsOn(kTotemStep, kHealingStreamHeal, friendGuid) : std::vector<uint32>();
+                std::vector<RiptideTick> const first = friendPlayer ? RiptideTicks(kRiptideStep, friendGuid) : std::vector<RiptideTick>();
+                std::vector<RiptideTick> const second = friendPlayer ? RiptideTicks(kSecondStep, friendGuid) : std::vector<RiptideTick>();
+                int64 const tick1 = first.empty() ? -1 : int64(first[0].amount);
+                int64 const tick2 = second.empty() ? -1 : int64(second[0].amount);
                 int64 const totem = ticks.empty() ? -1 : int64(ticks[0]);
                 // the mastery's fraction: three times his points must lie close under a whole number, so that the integer and the fraction part
                 int64 const thousandths = Kept(st, kRiptideStep, "threeTimes");
                 bool const fraction = thousandths >= 0 && thousandths % 1000 >= 900;
-                bool const apart = Apart(st, kRiptideStep) && Apart(st, kTotemStep);
-                std::string const tick = Reading(st, kRiptideStep, riptide);
+                // the two ticks' wants part by the health they were set at (half, nine tenths); the totem's by the integer and the fraction
+                int64 const firstWant = Kept(st, kRiptideStep, "wantFloat");
+                int64 const secondWant = Kept(st, kSecondStep, "wantFloat");
+                bool const apart = firstWant > 0 && secondWant > 0 && std::llabs(firstWant - secondWant) >= kApartFloor && Apart(st, kTotemStep);
+                bool const plain = (first.empty() || !first[0].crit) && (second.empty() || !second[0].crit);
+                std::string const tick1Reading = Reading(st, kRiptideStep, tick1);
+                std::string const tick2Reading = Reading(st, kSecondStep, tick2);
                 std::string const totemReading = Reading(st, kTotemStep, totem);
-                bool const staged = fraction && apart && Kept(st, kRiptideStep, "stored") > 0;
-                bool const ok = staged && tick == "float" && totemReading == "float";
-                std::string const line = "tick=" + tick + ",totem=" + totemReading;
+                bool const staged = fraction && apart && plain && Kept(st, kRiptideStep, "stored") > 0;
+                bool const ok = staged && tick1Reading == "float" && tick2Reading == "float" && totemReading == "float";
+                std::string const line = "tick1=" + tick1Reading + ",tick2=" + tick2Reading + ",totem=" + totemReading;
                 std::string const detail =
                     "Deep Healing (77226: the Restoration mastery, 3.0 a point) raises the amount a heal of his takes by the mastery times the health the "
-                    "target lacks, with the mastery's fraction kept, not the aura's integer; Riptide's periodic amount stored " + std::to_string(riptide) + " (wanted " +
-                    std::to_string(Kept(st, kRiptideStep, "wantFloat")) + " with the fraction, " + std::to_string(Kept(st, kRiptideStep, "wantInt")) + " with the integer) and the "
-                    "totem's first tick healed " + std::to_string(totem) + " (wanted " + std::to_string(Kept(st, kTotemStep, "wantFloat")) + " and " +
+                    "target lacks, with the mastery's fraction kept, not the aura's integer, and a heal over time takes it at each tick; Riptide's first tick healed " +
+                    std::to_string(tick1) + " at half health (wanted " + std::to_string(firstWant) + " with the fraction, " + std::to_string(Kept(st, kRiptideStep, "wantInt")) +
+                    " with the integer), its second " + std::to_string(tick2) + " at nine tenths (wanted " + std::to_string(secondWant) + " and " +
+                    std::to_string(Kept(st, kSecondStep, "wantInt")) + "), the ticks " + (plain ? "plain" : "critical") + " and the totem's first tick healed " +
+                    std::to_string(totem) + " (wanted " + std::to_string(Kept(st, kTotemStep, "wantFloat")) + " and " +
                     std::to_string(Kept(st, kTotemStep, "wantInt")) + "); his mastery's three times " + std::to_string(thousandths) + " thousandths of a Deep Healing percent, "
-                    "the aura's integer " + std::to_string(Kept(st, kRiptideStep, "stored")) + "; staged as wanted (the fraction near a whole number, the two readings "
-                    "parted by 18 or more: " + (staged ? "yes" : "no") + "; the two wants' gap " + std::to_string(std::llabs(Kept(st, kRiptideStep, "wantFloat") - Kept(st, kRiptideStep, "wantInt"))) + " and " +
+                    "the aura's integer " + std::to_string(Kept(st, kRiptideStep, "stored")) + "; staged as wanted (the fraction near a whole number, the two ticks' wants "
+                    "parted by 18 or more and the totem's two readings too: " + (staged ? "yes" : "no") + "; the totem's gap " +
                     std::to_string(std::llabs(Kept(st, kTotemStep, "wantFloat") - Kept(st, kTotemStep, "wantInt"))) + "; the totem healed " + U(uint32(ticks.size())) + " times in its step";
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
@@ -226,14 +250,53 @@ namespace Harness
             static constexpr int32 kMasteryRating = 956;       ///< 5.33 mastery points at 179.28 a rating point
             static constexpr uint32 kDeepHealing = 77226;
             static constexpr float kFriendYards = 20.0f;
-            static constexpr uint32 kRiptideMs = 2500;
+            static constexpr uint32 kFirstTickMs = 3500;       ///< Riptide's first tick comes 3 s after the cast, the second 3 s later
+            static constexpr uint32 kSecondTickMs = 3000;
             static constexpr uint32 kTotemMs = 3200;           ///< the totem's first tick comes about 2.1 s after the drop, the second 2 s later
             static constexpr uint32 kEndMs = 1500;
-            static constexpr uint32 kSteps = 3;
+            static constexpr uint32 kSteps = 4;
             static constexpr uint32 kRiptideStep = 0;
-            static constexpr uint32 kTotemStep = 1;
+            static constexpr uint32 kSecondStep = 1;
+            static constexpr uint32 kTotemStep = 2;
             static constexpr int64 kApartFloor = 18;           ///< the least gap between the two wants: nine times the tolerance
             static constexpr int64 kTolerance = 2;             ///< the points a reading may differ from its want: the roundings of the engine's float arithmetic
+
+            /// One tick of Riptide's periodic heal on the friend: what it carried before the overheal, and whether it crit.
+            struct RiptideTick
+            {
+                uint32 amount = 0;
+                bool crit = false;
+            };
+
+            /// The ticks of Riptide's periodic heal (aura 8) on `target` in step k's windows, in order.
+            std::vector<RiptideTick> RiptideTicks(uint32 k, ObjectGuid const& target) const
+            {
+                std::vector<RiptideTick> ticks;
+                std::vector<std::string> const windows = StepWindows(k);
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = 0; i < packets.size(); ++i)
+                {
+                    Trace::PeriodicAuraLog log;
+                    if (packets[i].opcode != SMSG_PERIODICAURALOG || packets[i].payload.empty() ||
+                        std::find(windows.begin(), windows.end(), packets[i].window) == windows.end() ||
+                        !Trace::ReadPeriodicAuraLog(&packets[i].payload[0], packets[i].payload.size(), log) ||
+                        log.spell != kRiptide || log.target != target.GetRawValue())
+                    {
+                        continue;
+                    }
+                    for (Trace::PeriodicAuraLogEntry const& entry : log.entries)
+                    {
+                        if (entry.aura == SPELL_AURA_PERIODIC_HEAL)
+                        {
+                            RiptideTick tick;
+                            tick.amount = entry.amount;
+                            tick.crit = entry.critical != 0;
+                            ticks.push_back(tick);
+                        }
+                    }
+                }
+                return ticks;
+            }
 
             /// What step k kept as the wants: whether they part by 18 points or more.
             static bool Apart(St const& st, uint32 k)

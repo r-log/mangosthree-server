@@ -43,8 +43,8 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of Earth Shield (974) and the heal its charge casts (379), Glyph of Earth Shield (63279) and
-        /// Healing Wave (331), as prints.py writes them from the client data.
+        /// The fingerprints of Earth Shield (974) and the heal its charge casts (379), Glyph of Earth Shield (63279), Attuned
+        /// to Nature (62519: aura 118, the healing taken the friend holds) and Healing Wave (331), as prints.py writes them from the client data.
         std::vector<SpellPrint> const& EarthShieldPrints()
         {
             static std::vector<SpellPrint> const prints =
@@ -55,6 +55,8 @@ namespace Harness
                 { 379, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 63279: 26 fields, fnv c7b6154d
                 { 63279, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 4398046511104 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 62519: 26 fields, fnv ef0c297f
+                { 62519, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 118 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 331: 26 fields, fnv aa4b5bdb
                 { 331, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 33 }, { "eff0.EffectBonusCoefficient", 1050320830 }, { "eff0.EffectChainAmplitude", 1045220557 }, { "eff0.EffectDieSides", 11 }, { "eff0.EffectRealPointsPerLevel", 1060320051 }, { "eff0.ImplicitTarget_0", 45 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             };
@@ -63,25 +65,31 @@ namespace Harness
 
         /**
          * S1720 `shaman-earth-shield`: the Restoration stage (a level 85 dwarf shaman at 3000 spell power, the crit aura at
-         * -100, Tidal Focus's rank, the Mastery passive learnt and a mastery rating added), a friend of his 15 yards away in
-         * his group, a Camel. Five steps of 4 s, each acting at its start and read at its end:
-         *  1. the friend at half health, Earth Shield (974) cast at him, triggered: the stage reads his Nature healing power,
-         *     his mastery points and the friend's health and maximum, and works out what a shield cast now holds; the
-         *     holder's charges and its effect 0 amount are read;
-         *  2-4. three times in each step the friend's health is set to half again, his cooldown of the heal 379 is taken
-         *     off by call (the heal's 3 s proc cooldown runs on the clock the harness does not step) and the Camel swings
-         *     at him (Unit::AttackerStateUpdate); the heal logs of 379 on the friend and the holder's charges are read;
-         *  5. Glyph of Earth Shield (63279) put on him by call, the friend at full health, the shield taken off the friend
-         *     and cast again: the holder's amount.
+         * -100, Tidal Focus's rank, the Mastery passive learnt and a mastery rating added), two friends of his in his group
+         * (the first 15 yards ahead, the second 15 yards to the side), a Camel. Five steps of 4 s, each acting at its start
+         * and read at its end:
+         *  1. the first friend at half health, Earth Shield (974) cast at him, triggered: the stage reads his Nature healing
+         *     power and works out what a shield cast now holds; the holder's charges and its effect 0 amount are read;
+         *  2. the second friend at nine tenths of his health, the shield cast at him (it leaves the first friend): its amount;
+         *  3-4. the second friend holds Attuned to Nature (62519, aura 118: healing taken up by 9 percent), put on by call; in
+         *     each step three times his health is set to half again, his cooldown of the heal 379 is taken off by call (the
+         *     heal's 3 s proc cooldown runs on the clock the harness does not step) and the Camel swings at him
+         *     (Unit::AttackerStateUpdate); the heal logs of 379 on him and the holder's charges are read;
+         *  5. Attuned to Nature taken off, Glyph of Earth Shield (63279) put on him by call, the first friend at full health,
+         *     the shield cast at him again: the holder's amount.
          *
-         * `earthShield`: `earthShield=amount=<the holder's amount>,heals=<heals equal to it>/<heals landed>:<the amount>,
-         * glyphed=<the glyphed holder's amount>`. OK when the amount is the one the client rule gives, taken(done(1416 +
-         * 0.1949 x P) x (1 + 3 x M x (1 - h / H) / 100)), the base 1416 read from the spell's scaling and P, M, h and H from
-         * him and the friend in the act that casts (the done and taken percents are 1 on this stage), within one point of
-         * it and not the bare base, every heal landed equals the holder's amount (the friend's taken percent is 1) and at
-         * least one landed (a melee roll: nine swings), every landed heal is logged with the shaman as its caster, the holder's charges after each step are 9 less the heals landed so far, and the glyphed holder's amount is the same rule at full health
-         * raised by Glyph of Earth Shield's 20 percent, within one point and not the bare base. The master adds no power
-         * share, no Deep Healing and no glyph at the cast: BUG at `amount=1416,heals=<n>/<n>:1416,glyphed=1416`.
+         * `earthShield`: `earthShield=amount=<the first holder's amount>,second=<the second's>,heals=<heals equal to the wanted
+         * heal>/<heals landed>:<the heal wanted>,glyphed=<the glyphed holder's amount>`. OK when both amounts are the one the
+         * client rule gives, done(1416 + 0.1949 x P) (the base 1416 read from the spell's scaling and P from him in the act that
+         * casts; the done percents are 1 on this stage), within one point, not the bare base and, the friends being at half and
+         * at nine tenths of their health, equal to each other (neither Deep Healing nor the holder's healing taken is in the
+         * amount: the retail 4.3.4 sniff, build 15595, shows 5155 on two holders at 0.627 and 0.766 of their health, and the
+         * holder's 1.0601 only in the heals), every heal landed on the second friend equals the amount taken once by his
+         * healing-taken percent, at least one landed (a melee roll: nine swings), every landed heal is logged with the shaman
+         * as its caster, the holder's charges after each step are 9 less the heals landed so far, and the glyphed holder's
+         * amount is the same rule raised by Glyph of Earth Shield's 20 percent, within one point and not the bare base. The
+         * master takes Deep Healing and the taken percent in the amount: BUG at `amount=<n>,second=<m>` with the two parted
+         * and the heals the taken percent twice.
          */
         class ShamanEarthShield : public RestorationProofScenario
         {
@@ -96,7 +104,9 @@ namespace Harness
             {
                 RestorationProofScenario::AfterStage(p);
                 m_staged = StageFriend(p, kAheadYards);
-                m_rec.Note(std::string("the friend ") + (m_staged ? "spawned" : "not spawned") + ", 15 yards from him, in his group");
+                Player* second = m_staged ? StageSecondFriend(kAheadYards) : NULL;
+                m_second = second ? second->GetObjectGuid() : ObjectGuid();
+                m_rec.Note(std::string("the friends ") + (m_staged && second ? "spawned" : "not spawned") + ", 15 yards from him, in his group");
             }
 
             std::vector<Step> Steps() const override
@@ -124,11 +134,14 @@ namespace Harness
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 Player* friendPlayer = Friend();
+                Player* secondPlayer = m_second ? sPlayerRegistry.Find(m_second) : NULL;
+                // the holder of the step: the second friend from the second step on until the glyphed one
+                Player* holder = (k >= 1 && k + 1 < kSteps) ? secondPlayer : friendPlayer;
                 if (atRead)
                 {
                     reads["read"] = 1;
-                    reads["charges"] = ChargesOfHolder(friendPlayer, kEarthShield);
-                    reads["amount"] = AmountOf(friendPlayer, kEarthShield, EFFECT_INDEX_0);
+                    reads["charges"] = ChargesOfHolder(holder, kEarthShield);
+                    reads["amount"] = AmountOf(holder, kEarthShield, EFFECT_INDEX_0);
                     if (k == kSteps - 1)
                     {
                         LeaveTheGroup(p);
@@ -136,7 +149,8 @@ namespace Harness
                     return;
                 }
                 reads["ran"] = 1;
-                bool const here = m_staged && friendPlayer && camel && friendPlayer->GetGroup() == m_group.get();
+                bool const here = m_staged && friendPlayer && secondPlayer && camel && friendPlayer->GetGroup() == m_group.get() &&
+                                  secondPlayer->GetGroup() == m_group.get();
                 reads["staged"] = here ? 1 : 0;
                 if (!here)
                 {
@@ -144,64 +158,83 @@ namespace Harness
                     return;
                 }
                 m_shaman = p->GetObjectGuid();
-                if (k == 0 || k == kSteps - 1)
+                if (k <= 1 || k == kSteps - 1)
                 {
-                    bool const glyphed = k != 0;
+                    bool const glyphed = k == kSteps - 1;
+                    Player* target = k == 1 ? secondPlayer : friendPlayer;
                     if (glyphed)
                     {
+                        secondPlayer->RemoveAurasDueToSpell(kAttunedToNature);
                         if (!p->HasAura(kGlyphOfEarthShield))
                         {
                             PutAura(p, kGlyphOfEarthShield, p);
                         }
                         m_rec.Note(std::string("Glyph of Earth Shield put on him by call: ") + (p->HasAura(kGlyphOfEarthShield) ? "held" : "not held"));
-                        friendPlayer->SetHealth(friendPlayer->GetMaxHealth());
+                        target->SetHealth(target->GetMaxHealth());
+                    }
+                    else if (k == 1)
+                    {
+                        target->SetHealth(target->GetMaxHealth() / 10 * 9);
                     }
                     else
                     {
-                        HalveHealth(friendPlayer);
+                        HalveHealth(target);
                     }
-                    friendPlayer->RemoveAurasDueToSpell(kEarthShield);
-                    RecordWant(*p, *friendPlayer, reads, glyphed);
+                    target->RemoveAurasDueToSpell(kEarthShield);
+                    RecordWant(*p, *target, reads, glyphed);
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                     p->RemoveSpellCooldown(kEarthShield, true);
-                    m_rec.Note(std::string("Earth Shield cast at the friend, triggered, ") + (glyphed ? "at full health with the glyph" : "at half health"));
-                    p->CastSpell(friendPlayer, kEarthShield, true);
+                    m_rec.Note(std::string("Earth Shield cast at the ") + (k == 1 ? "second" : "first") + " friend, triggered, " +
+                               (glyphed ? "at full health with the glyph" : k == 1 ? "at nine tenths of his health" : "at half health"));
+                    p->CastSpell(target, kEarthShield, true);
                     return;
+                }
+                if (k == 2)
+                {
+                    PutAura(secondPlayer, kAttunedToNature, secondPlayer);
+                    reads["taken"] = AmountOf(secondPlayer, kAttunedToNature, EFFECT_INDEX_0);
+                    m_rec.Note("Attuned to Nature put on the second friend by call: healing taken up by " + std::to_string(reads["taken"]) + " percent");
                 }
                 for (uint32 swing = 0; swing < kSwingsPerStep; ++swing)
                 {
-                    HalveHealth(friendPlayer);
-                    friendPlayer->RemoveSpellCooldown(kEarthShieldHeal, true);
-                    camel->AttackerStateUpdate(friendPlayer);
+                    HalveHealth(secondPlayer);
+                    secondPlayer->RemoveSpellCooldown(kEarthShieldHeal, true);
+                    camel->AttackerStateUpdate(secondPlayer);
                 }
-                m_rec.Note("three swings of the Camel at the friend, his health halved and the heal's cooldown taken off before each");
+                m_rec.Note("three swings of the Camel at the second friend, his health halved and the heal's cooldown taken off before each");
             }
 
             std::string Own(St const& st) const override
             {
-                if (!AllStepsRan(st, kSteps) || Kept(st, 0, "staged") != 1 || Kept(st, 0, "inputs") != 1 || Kept(st, kSteps - 1, "inputs") != 1)
+                if (!AllStepsRan(st, kSteps) || Kept(st, 0, "staged") != 1 || Kept(st, 0, "inputs") != 1 || Kept(st, 1, "inputs") != 1 ||
+                    Kept(st, kSteps - 1, "inputs") != 1)
                 {
-                    return "BUG(staging: the steps did not all run, or the friend and the inputs were not staged as wanted)";
+                    return "BUG(staging: the steps did not all run, or the friends and the inputs were not staged as wanted)";
                 }
                 int64 const amount = Kept(st, 0, "amount");
+                int64 const second = Kept(st, 1, "amount");
                 int64 const want = Kept(st, 0, "want");
                 int64 const base = Kept(st, 0, "base");
                 int64 const glyphAmount = Kept(st, kSteps - 1, "amount");
                 int64 const glyphWant = Kept(st, kSteps - 1, "want");
+                // the heal the holder's healing-taken percent makes of the second amount: taken once, as the engine's rule gives it
+                int64 const taken = Kept(st, 2, "taken");
+                int64 const healWant = taken > 0 ? second * (100 + taken) / 100 : -1;
                 uint32 landed = 0;
                 uint32 equal = 0;
                 uint32 fromShaman = 0;
-                bool chargesOk = Kept(st, 0, "charges") == 9;
-                std::string chargeText = U(uint32(Kept(st, 0, "charges")));
-                if (m_friend)
+                bool chargesOk = Kept(st, 1, "charges") == 9;
+                std::string chargeText = U(uint32(Kept(st, 1, "charges")));
+                Player const* secondPlayer = m_second ? sPlayerRegistry.Find(m_second) : NULL;
+                if (secondPlayer)
                 {
-                    for (uint32 k = 1; k + 1 < kSteps; ++k)
+                    for (uint32 k = 2; k + 1 < kSteps; ++k)
                     {
-                        std::vector<HealLog> const logs = HealLogsOf(k, kEarthShieldHeal, m_friend);
+                        std::vector<HealLog> const logs = HealLogsOf(k, kEarthShieldHeal, m_second);
                         for (size_t i = 0; i < logs.size(); ++i)
                         {
                             landed += 1;
-                            equal += logs[i].heal == amount ? 1 : 0;
+                            equal += (int64(logs[i].heal) >= healWant - 1 && int64(logs[i].heal) <= healWant + 1) ? 1 : 0;
                             fromShaman += logs[i].caster == m_shaman.GetRawValue() ? 1 : 0;
                         }
                         // the charges after the step fall by one per landed heal, from 9
@@ -211,19 +244,20 @@ namespace Harness
                     }
                 }
                 bool const amountOk = amount >= want - 1 && amount <= want + 1 && amount != base;
+                bool const secondOk = second >= want - 1 && second <= want + 1 && second != base && std::llabs(amount - second) <= 1;
                 bool const glyphOk = glyphAmount >= glyphWant - 1 && glyphAmount <= glyphWant + 1 && glyphAmount != base;
                 bool const casterOk = fromShaman == landed;
-                bool const ok = amountOk && glyphOk && landed >= 1 && equal == landed && casterOk && chargesOk;
-                std::string const line = "amount=" + std::to_string(amount) + ",heals=" + U(equal) + "/" + U(landed) + ":" + std::to_string(amount) +
-                                         ",glyphed=" + std::to_string(glyphAmount);
+                bool const ok = amountOk && secondOk && glyphOk && landed >= 1 && equal == landed && casterOk && chargesOk;
+                std::string const line = "amount=" + std::to_string(amount) + ",second=" + std::to_string(second) + ",heals=" + U(equal) + "/" + U(landed) + ":" +
+                                         std::to_string(healWant) + ",glyphed=" + std::to_string(glyphAmount);
                 std::string const detail =
-                    "Earth Shield's amount is fixed when it is cast: the base " + std::to_string(base) + " plus 0.1949 of his Nature healing power " +
-                    std::to_string(Kept(st, 0, "power")) + ", raised by Deep Healing for the friend's health then (mastery " +
-                    std::to_string(Kept(st, 0, "mastery1000")) + " thousandths), is " + std::to_string(want) + " (" + (amountOk ? "so it was" : "it was not") +
-                    "); each charge heals that amount (" + (equal == landed && landed >= 1 ? "so it did" : "it did not") +
-                    ", the heals credited to the shaman: " + U(fromShaman) + " of " + U(landed) + (casterOk ? ", so all" : ", not all") +
-                    "; the charges after the steps " + chargeText + (chargesOk ? ", one fewer per heal" : ", not one fewer per heal") + "); with Glyph of Earth Shield at full health it is " +
-                    std::to_string(glyphWant) + " (" + (glyphOk ? "so it was" : "it was not") + ")";
+                    "Earth Shield's amount is fixed when it is cast and holds neither Deep Healing nor the holder's healing taken: the base " + std::to_string(base) +
+                    " plus 0.1949 of his Nature healing power " + std::to_string(Kept(st, 0, "power")) + " is " + std::to_string(want) + " on a friend at half health (" +
+                    (amountOk ? "so it was" : "it was not") + ") and on one at nine tenths (" + (secondOk ? "the same, so it was" : "it was not") +
+                    "); each charge heals that amount once raised by the holder's " + std::to_string(taken) + " percent of healing taken, " + std::to_string(healWant) + " (" +
+                    (equal == landed && landed >= 1 ? "so it did" : "it did not") + ", the heals credited to the shaman: " + U(fromShaman) + " of " + U(landed) +
+                    (casterOk ? ", so all" : ", not all") + "; the charges after the steps " + chargeText + (chargesOk ? ", one fewer per heal" : ", not one fewer per heal") +
+                    "); with Glyph of Earth Shield at full health it is " + std::to_string(glyphWant) + " (" + (glyphOk ? "so it was" : "it was not") + ")";
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -235,22 +269,22 @@ namespace Harness
             static constexpr float kShieldCoefficient = 0.1949f;   ///< the 4.3 theorycraft's per-charge coefficient (Nature healing power)
             static constexpr uint32 kDeepHealing = 77226;          ///< the Restoration mastery: effect 0's bonus coefficient is 3.0
 
+            static constexpr uint32 kAttunedToNature = 62519;      ///< aura 118: the healing the holder takes up by 9 percent
+
             bool m_staged = false;
             ObjectGuid m_shaman;
+            ObjectGuid m_second;
 
             /// What a shield cast now holds, by the client rule, kept in `reads`: the base (Earth Shield's effect 0 scaled
-            /// as a cast scales it), his Nature healing power and mastery points, the friend's health and maximum, and
-            /// the amount `want`: (base + the share) x (1 + coefficient x points x (1 - h / H) / 100), raised by the glyph's
-            /// 20 percent when `glyphed`. The mastery counts only while he holds Deep Healing.
+            /// as a cast scales it), his Nature healing power and the amount `want`: base + the share, raised by the glyph's
+            /// 20 percent when `glyphed`. The mastery and the holder's healing taken are not in it.
             void RecordWant(Player& p, Player& friendPlayer, std::map<std::string, int64>& reads, bool glyphed)
             {
                 SpellEntry const* shield = sSpellStore.LookupEntry(kEarthShield);
-                SpellEntry const* deep = sSpellStore.LookupEntry(kDeepHealing);
                 SpellEffectEntry const* shieldEffect = shield ? shield->GetSpellEffect(EFFECT_INDEX_0) : NULL;
-                SpellEffectEntry const* deepEffect = deep ? deep->GetSpellEffect(EFFECT_INDEX_0) : NULL;
                 SpellEntry const* glyph = sSpellStore.LookupEntry(kGlyphOfEarthShield);
                 SpellEffectEntry const* glyphEffect = glyph ? glyph->GetSpellEffect(EFFECT_INDEX_0) : NULL;
-                if (!shieldEffect || !deepEffect || !glyphEffect)
+                if (!shieldEffect || !glyphEffect)
                 {
                     reads["inputs"] = 0;
                     return;
@@ -261,9 +295,7 @@ namespace Harness
                 int32 const share = int32(power * kShieldCoefficient);
                 float const mastery = p.GetFloatValue(PLAYER_MASTERY);
                 uint32 const maxHealth = friendPlayer.GetMaxHealth();
-                float const missing = maxHealth ? 1.0f - float(friendPlayer.GetHealth()) / float(maxHealth) : 0.0f;
-                float const factor = p.HasAura(kDeepHealing) ? 1.0f + deepEffect->EffectBonusCoefficient * mastery * missing / 100.0f : 1.0f;
-                int64 want = int32(float(base + share) * factor);
+                int64 want = base + share;
                 if (glyphed)
                 {
                     want = want * (100 + glyphEffect->EffectBasePoints) / 100;
