@@ -50,10 +50,12 @@ namespace Harness
          * 19886 to 19889), 85768 on him with the target as its caster; a critical periodic tick of the target's gives him
          * the variant of Dark Intent of his class (94310, 3 percent) and a critical periodic tick of his gives the target
          * that of the target's class (85759 for a mage, 1 percent: "the target gains 1%"), each for 7 s, up to 3 stacks;
-         * a direct critical hit gives nothing, nor does anything to a demon. A level 85 human warlock with no talents,
-         * Precision (13843, by call), his Felhunter at his side, a level 85 human mage, the friend, 4 yards to his side
-         * and in his group (linked to an in-memory Group by Player::SetGroup), and the Camel ten yards ahead. Dark Intent
-         * and Shadow Bolt (686) are learned; his mana is set to its maximum before each cast. A critical tick is made
+         * a direct critical hit gives nothing; a demon takes the variant of its template's class, so a critical
+         * periodic tick of his gives his Felhunter (class 2) 94323, the paladin's (1 percent on both effects, 7 s). A
+         * level 85 human warlock with no talents, Precision (13843, by call), his Felhunter at his side, a level 85
+         * human mage, the friend, 4 yards to his side and in his group (linked to an in-memory Group by
+         * Player::SetGroup), and the Camel ten yards ahead. Dark Intent and Shadow Bolt (686) are learned; his mana is
+         * set to its maximum before each cast. A critical tick is made
          * the way the engine makes the proc call of one (Unit::ProcDamageAndSpell with the flags of a periodic tick that
          * crit) at the Camel, of the friend's by the mage's Ignite (12654) and of his by his Corruption (172). Steps, each
          * a wait whose act is named:
@@ -71,10 +73,12 @@ namespace Harness
          * friend's 85759's stacks>x<its first effect>%+<its second>%/<its full duration in ms>ms,bolt=<1 when the Shadow
          * Bolt crit>/<his 94310's stacks>/<the friend's 85759's stacks>,three=<his 94310's stacks after the three
          * ticks>,pet=<1 when the Felhunter holds 85767 from him>/<1 when he holds 85768 from the Felhunter>/<1 when the
-         * friend still holds 85767>/<1 when he still holds 85768 from the friend>/<the variants the Felhunter holds>`.
-         * OK at `link=1/1,friendTick=1x3%/7000ms,warlockTick=1x1%+1%/7000ms,bolt=1/1/1,three=3,pet=1/1/0/0/0`. The master
-         * puts 85767 on the friend, no 85768 on him and no variant: `link=1/0,friendTick=0x0%/0ms,warlockTick=0x0%+0%/0ms,
-         * bolt=1/0/0,three=0,pet=1/0/0/0/0` (BUG).
+         * friend still holds 85767>/<1 when he still holds 85768 from the friend>/<what the Felhunter holds of 94323 after
+         * his tick: `94323x<stacks>x<first effect>%/<full duration in ms>ms`, or 0 when it holds none>`. OK at
+         * `link=1/1,friendTick=1x3%/7000ms,warlockTick=1x1%+1%/7000ms,bolt=1/1/1,three=3,pet=1/1/0/0/94323x1x1%/7000ms`
+         * (the variant's second effect, 1 percent too, is judged in the same line). The master puts 85767 on the friend, no
+         * 85768 on him and no variant: `link=1/0,friendTick=0x0%/0ms,warlockTick=0x0%+0%/0ms,bolt=1/0/0,three=0,
+         * pet=1/0/0/0/0` (BUG); with the link but a demon given nothing the last part reads 0 (BUG).
          */
         class WarlockDarkIntent : public WarlockFelArmorDarkIntentScenario
         {
@@ -131,6 +135,8 @@ namespace Harness
                     // 23434: 26 fields, fnv 6bb46cc2
                     { 23434, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 57 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 };
+                // 94323: 49 fields, fnv 080a9f24
+                prints.push_back({ 94323, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 22 }, { "eff0.EffectSpellClassMask.Flags", 9126805504 }, { "eff0.EffectSpellClassMask.Flags2", 16896 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBasePoints", 3 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 32 }, { "eff1.EffectSpellClassMask.Flags2", 512 }, { "eff1.ImplicitTarget_0", 25 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } });
                 AppendDemonPrints(prints, DEMON_FELHUNTER);
                 return prints;
             }
@@ -227,6 +233,10 @@ namespace Harness
                 int64 const warlockStill = Kept(st, kPetStep, "wLinkF");
                 int64 const variants = Kept(st, kEndStep, "petVariants");
                 int64 const variantsAtTick = Kept(st, kPetStep, "petVariants");
+                int64 const petStacks = Kept(st, kPetStep, "p94323");
+                int64 const petA0 = Kept(st, kPetStep, "p94323a");
+                int64 const petA1 = Kept(st, kPetStep, "p94323b");
+                int64 const petMs = Kept(st, kPetStep, "p94323ms");
 
                 std::string const value =
                     "darkintent=link=" + std::to_string(link0) + "/" + std::to_string(link1) + ",friendTick=" +
@@ -235,18 +245,22 @@ namespace Harness
                     std::to_string(warlockMs) + "ms,bolt=" + std::to_string(boltCrit) + "/" + std::to_string(afterBoltW) + "/" +
                     std::to_string(afterBoltF) + ",three=" + std::to_string(three) + ",pet=" + std::to_string(petLink) + "/" +
                     std::to_string(petWarlock) + "/" + std::to_string(friendStill) + "/" + std::to_string(warlockStill) + "/" +
-                    std::to_string(variants);
+                    (petStacks > 0 ? U(kPaladinVariant) + "x" + std::to_string(petStacks) + "x" + std::to_string(petA0) + "%/" +
+                                         std::to_string(petMs) + "ms"
+                                   : std::string("0"));
                 bool const ok = link0 == 1 && link1 == 1 && friendStacks == 1 && friendAmount == 3 && friendMs == 7000 &&
                                 warlockStacks == 1 && warlockA0 == 1 && warlockA1 == 1 && warlockMs == 7000 && boltCrit == 1 &&
                                 afterBoltW == 1 && afterBoltF == 1 && three == 3 && petLink == 1 && petWarlock == 1 &&
-                                friendStill == 0 && warlockStill == 0 && variants == 0 && variantsAtTick == 0;
+                                friendStill == 0 && warlockStill == 0 && petStacks == 1 && petA0 == 1 && petA1 == 1 && petMs == 7000 &&
+                                variants == 1 && variantsAtTick == 1;
                 std::string const detail =
                     "Dark Intent (" + U(kDarkIntent) + ") puts " + U(kTargetLink) + " on the friend and " + U(kWarlockLink) +
                     " on him with the friend as its caster; the friend's critical tick gives him " + U(kWarlockVariant) + " at 3 percent for 7 s, "
                     "his own gives the friend " + U(kMageVariant) + " at 1 percent for 7 s; the Shadow Bolt's critical hit gives nothing, "
                     "three more ticks of the friend's take " + U(kWarlockVariant) + " to 3 stacks, and Dark Intent at the Felhunter moves the "
                     "link to it: " + U(kTargetLink) + " on the Felhunter, " + U(kWarlockLink) + " on him from it, none left of the friend's, "
-                    "and no variant on the Felhunter";
+                    "and his critical tick then gives the Felhunter " + U(kPaladinVariant) + " (its class's variant) at 1 percent on both effects "
+                    "for 7 s";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -256,6 +270,7 @@ namespace Harness
             static constexpr uint32 kWarlockLink = 85768;
             static constexpr uint32 kWarlockVariant = 94310;
             static constexpr uint32 kMageVariant = 85759;
+            static constexpr uint32 kPaladinVariant = 94323;
             static constexpr uint32 kIgnite = 12654;
             static constexpr uint32 kFriendLevel = 85;
             static constexpr float kFriendSide = 4.0f;
@@ -325,6 +340,7 @@ namespace Harness
                 reads["petLink"] = HoldsFrom(pet, kTargetLink, p);
                 ReadHolder(reads, "w94310", p, kWarlockVariant);
                 ReadHolder(reads, "f85759", friendPlayer, kMageVariant);
+                ReadHolder(reads, "p94323", pet, kPaladinVariant);
                 int64 held = 0;
                 for (uint32 variant : kVariants)
                 {

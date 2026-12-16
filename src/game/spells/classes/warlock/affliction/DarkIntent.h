@@ -45,7 +45,8 @@ class Unit;
  * (85759 mage, 94310 warlock, 94311 priest, 94312 death knight, 94313 warrior, 94318 druid, 94319 shaman, 94320 hunter,
  * 94323 paladin, 94324 rogue), three stacks of 7 s each. The variant's own value (3) is the warlock's; the target gets
  * a third of it ("the target gains 1%", patch 4.1.0), and direct critical hits give nothing (the hotfix of 2011-04-27).
- * A demon receives no variant: none of the ten names a pet.
+ * A demon receives the variant of its template's class: the Felhunter's and the Succubus' are class 2 (the paladin's
+ * 94323, which the sniff shows on a warlock's Felhunters) and the Imp's class 8 (the mage's 85759).
  *
  * DarkIntent.cpp registers seven rows: the aura-apply row of 85767, which has the warlock cast 85768 on himself for
  * the target; the aura-remove rows of 85767 and 85768, each taking the other off; and a check-proc and an on-proc row
@@ -62,8 +63,8 @@ namespace Warlock
     /// the class's family among the ten; 0 for a class that has none.
     uint32 DarkIntentVariant(uint32 classId);
 
-    /// The variant `receiver` receives: DarkIntentVariant of his class when he is a player, 0 for any other unit (a
-    /// demon has a class of its template's, which no variant names).
+    /// The variant `receiver` receives: DarkIntentVariant of his class, whether he is a player or a creature (a
+    /// creature's class is its template's: the Felhunter and the Succubus hold 2, the Imp 8); 0 for a class with none.
     uint32 DarkIntentVariantOf(Unit const& receiver);
 
     /// Whether an event gives the other side a stack: the holder's own periodic tick (`procFlag` holds

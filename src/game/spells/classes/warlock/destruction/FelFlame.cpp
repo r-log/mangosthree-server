@@ -39,7 +39,8 @@ namespace
     int32 const MILLISECONDS_PER_SECOND = 1000;
 
     /// 77799: Fel Flame's hit. The warlock's own holder of Immolate and of Unstable Affliction on the target, each when
-    /// he has it, is lengthened by the seconds of the spell's second effect, up to its whole duration.
+    /// he has it, is lengthened by the seconds of the spell's second effect, up to its whole duration plus the time to
+    /// its next tick.
     SpellHandlerOutcome<void> FelFlameHit(AfterHitContext& ctx)
     {
         if (ctx.heal)

@@ -116,8 +116,16 @@ namespace Harness
             /// Voidwalker, Succubus and Felguard the Felhunter's); typed here so the file also builds on master.
             static double HealthShare(uint32 entry) { return entry == kImpEntry ? 0.6450 : 0.6916; }
 
-            /// The share of his maximum mana, as Warlock::DemonManaShare holds it: the Imp 0.6584, the others 0.5655.
-            static double ManaShare(uint32 entry) { return entry == kImpEntry ? 0.6584 : 0.5655; }
+            /// The share of his maximum mana, as Warlock::DemonManaShare holds it: the Imp 0.6584, the Felhunter and the
+            /// Succubus 0.5316455 (13 pairs of the retail 4.3.4 sniff), the Voidwalker and the Felguard 0.5655.
+            static double ManaShare(uint32 entry)
+            {
+                if (entry == kImpEntry)
+                {
+                    return 0.6584;
+                }
+                return entry == kFelhunterEntry || entry == kSuccubusEntry ? 0.5316455 : 0.5655;
+            }
 
             /// `templateMs` x `castHaste` rounded to the millisecond, as Pet::DemonSwingTime reckons a demon's swing.
             static uint32 SwingTime(uint32 templateMs, float castHaste)

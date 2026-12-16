@@ -43,7 +43,7 @@
 
 using namespace WarlockTests;
 
-TEST(WarlockFelArmorDarkIntent_TheTenVariantsAreTheClassesAndADemonReceivesNone)
+TEST(WarlockFelArmorDarkIntent_TheTenVariantsAreTheClassesAndADemonReceivesItsClassVariant)
 {
     // One variant of the client's data for each of the ten classes, each a spell of its own.
     struct Pair
@@ -74,13 +74,20 @@ TEST(WarlockFelArmorDarkIntent_TheTenVariantsAreTheClassesAndADemonReceivesNone)
     CHECK_EQ(Warlock::DarkIntentVariant(12), uint32(0));
     CHECK_EQ(Warlock::DarkIntentVariant(255), uint32(0));
 
-    // A demon (a creature) has a class of its template's, and gets none whichever it is; a player gets his class's.
+    // A demon (a creature) takes the variant of its template's class: a Felhunter or Succubus (class 2, paladin) 94323,
+    // an Imp (class 8, mage) 85759, the same as DarkIntentVariant of that class; a class with no variant none.
     BareCreatureLeavingAuras demon;
     for (uint32 classId : { uint32(CLASS_WARRIOR), uint32(CLASS_MAGE), uint32(CLASS_WARLOCK), uint32(CLASS_ROGUE) })
     {
         demon.BeClass(uint8(classId));
-        CHECK_EQ(Warlock::DarkIntentVariantOf(demon), uint32(0));
+        CHECK_EQ(Warlock::DarkIntentVariantOf(demon), Warlock::DarkIntentVariant(classId));
     }
+    demon.BeClass(uint8(CLASS_PALADIN));
+    CHECK_EQ(Warlock::DarkIntentVariantOf(demon), uint32(94323));
+    demon.BeClass(uint8(CLASS_MAGE));
+    CHECK_EQ(Warlock::DarkIntentVariantOf(demon), uint32(85759));
+    demon.BeClass(uint8(0));
+    CHECK_EQ(Warlock::DarkIntentVariantOf(demon), uint32(0));
 }
 
 TEST(WarlockFelArmorDarkIntent_OnlyACriticalPeriodicTickGivesAStack)

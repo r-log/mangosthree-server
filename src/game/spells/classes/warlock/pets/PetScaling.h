@@ -65,8 +65,9 @@ namespace Warlock
     double DemonHealthShare(uint32 entry);
 
     /// The share of its owner's maximum mana that the demon of creature entry `entry` takes, on top of its base mana,
-    /// from the same pairs: the Felhunter's 0.5655, the Imp's 0.6584, the other three the Felhunter's; 0 for any other
-    /// creature.
+    /// from the retail 4.3.4 sniff (build 15595): the Felhunter's and the Succubus' 0.5316455 (13 pairs fit "base +
+    /// int(0.5316455 x his)"), the Imp's 0.6584, the Voidwalker's and the Felguard's 0.5655 (no pair of theirs); 0 for
+    /// any other creature.
     double DemonManaShare(uint32 entry);
 
     /// The amount of the maximum health effect of Scaling 01 for the demon of creature entry `entry`, whose base health
