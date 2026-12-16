@@ -71,14 +71,19 @@ namespace Harness
          *     kRenewMs, its one tick coming a period (3 s) later, a crit, in this step's windows;
          *  5. whether the friend holds his Echo read; the friend's health set to kLowPercent; a third Flash Heal at the
          *     friend, a crit; his Echo read at the step's read;
-         *  6. after that Echo's last tick, whether the friend holds it read.
+         *  6. after that Echo's last tick, whether the friend holds it read;
+         *  7. his crit held off again, the friend's health set to kLowPercent, and two Flash Heals (2061, twice in one
+         *     act, no new spell) cast at the friend, triggered, one right after the other: the server's update is the
+         *     same for both; his Echo on the friend read at the step's read. The second heal's Echo is rolled into
+         *     the running one read live from its holder, so the second heal of one update adds to the first's share
+         *     and does not replace it (retail lost such a share to its delayed processing; the server does not copy it).
          *
          * `echoOfLight`: `first=<the 77489 tick logs of his about the friend in step 1's windows>,merged=<in step
          * 2's>+<in step 3's>,phase=<his Echo's time to its next tick right after the second heal>/<right before
          * it>@<its duration right after it>,guardian=<the friend's healing-taken percent at step 3>,renew=<the Renew
          * tick log in step 4's windows, c for a crit>/<1 when the friend holds his Echo at step 5, else 0>,crit=<the
-         * tick logs in step 5's windows>,critTicks=<the 77489 tick logs that are crits>`, a run of equal ticks written
-         * <amount>x<count>. With D = 77489's duration, P its effect 0 period, F = D / P, p = his heal mastery (77485's
+         * tick logs in step 5's windows>,critTicks=<the 77489 tick logs that are crits>,same=<the Echo's total after the two heals of step 7>/<the mastery's
+         * share of both>`, a run of equal ticks written <amount>x<count>. With D = 77489's duration, P its effect 0 period, F = D / P, p = his heal mastery (77485's
          * effect 0 coefficient times his mastery points, as Combat::MasteryAmount reckons it), H1, H2 and H3 the three
          * Flash Heal logs and Spread(x, n) = x / n rounded to the nearest, a half up: OK when his mastery is the
          * passive's 8 points and the coefficient 1.25, the first two heals are not crits and the third is, step 1 holds
@@ -88,7 +93,8 @@ namespace Harness
          * healing-taken percent is 47788's effect 0 value; step 4 holds a critical Renew tick and no tick of his Echo,
          * no Echo was cast in it and the friend holds none at step 5; step 5 holds F ticks of A3 = Spread(H3 x p / 100,
          * F), the critical heal's whole amount, and his Echo then lasts D; the friend holds none at step 6; and no tick
-         * of his Echo crits.
+         * of his Echo crits; and after step 7's two heals (neither a crit, H4 and H5) his Echo's tick times its F + 1
+         * ticks is within F + 1 of p x (H4 + H5) / 100, the share of both and not of the second alone.
          */
         class PriestEchoOfLight : public StagedCasterScenario
         {
@@ -122,7 +128,7 @@ namespace Harness
             std::vector<Step> Steps() const override
             {
                 return { Wait(kFirstStepMs), Wait(kMergeStepMs), Wait(kGuardianStepMs), Wait(kRenewStepMs),
-                         Wait(kCritStepMs), Wait(kLastStepMs) };
+                         Wait(kCritStepMs), Wait(kLastStepMs), Wait(kSameStepMs) };
             }
 
             std::vector<SpellPrint> Prints() const override
@@ -167,7 +173,13 @@ namespace Harness
                 }
                 if (atRead)
                 {
-                    if (k == kFirstStep || k == kCritStep)
+                    if (k == kSameStep)
+                    {
+                        KeepEcho(seen, "same", p, friendPlayer);
+                        m_rec.Note("his " + U(kEchoHeal) + " on the friend after the two heals: " +
+                                   EchoText(seen, "same"));
+                    }
+                    else if (k == kFirstStep || k == kCritStep)
                     {
                         KeepEcho(seen, "echo", p, friendPlayer);
                         m_rec.Note("his " + U(kEchoHeal) + " on the friend: " + EchoText(seen, "echo"));
@@ -223,6 +235,16 @@ namespace Harness
                                U(friendPlayer->GetHealth()) + "; his spell crit held at " +
                                std::to_string(kCritAuraPoints) + "; his " + U(kRenew) + " put on the friend: " +
                                HolderOf(friendPlayer, kRenew) + " for " + U(kRenewMs) + " ms");
+                }
+                else if (k == kSameStep)
+                {
+                    HoldCrit(p, -kCritAuraPoints);
+                    LowerHealth(friendPlayer);
+                    p->CastSpell(friendPlayer, kFlashHeal, true);
+                    p->CastSpell(friendPlayer, kFlashHeal, true);
+                    m_rec.Note("his spell crit held at " + std::to_string(-kCritAuraPoints) + "; the friend's health set to " +
+                               U(friendPlayer->GetMaxHealth() * kLowPercent / 100) + "; he casts " + U(kFlashHeal) +
+                               " twice at the friend in this act, triggered");
                 }
                 else if (k == kCritStep)
                 {
@@ -290,6 +312,15 @@ namespace Harness
                 const int64 firstLasts = Kept(st, kFirstStep, "echoMaxDuration");
                 const int64 critLasts = Kept(st, kCritStep, "echoMaxDuration");
 
+                // the same-act pair: the two heals' logs, and the Echo's total after them against the mastery's share
+                // of both, within the rounding of its two spreads (a tick each over F and over F + 1)
+                const std::vector<HealRead> pair = HealsOf(kSameStep, self, healed);
+                const int64 sameAmount = Kept(st, kSameStep, "sameAmount");
+                const int64 sameTotal = sameAmount > 0 && fresh > 0 ? sameAmount * (fresh + 1) : -1;
+                const int64 sameWanted = pair.size() == 2 ? int64(Echo(pair[0].heal) + Echo(pair[1].heal) + 0.5) : -1;
+                const bool sameOk = pair.size() == 2 && !pair[0].crit && !pair[1].crit && sameTotal > 0 &&
+                                    sameTotal >= sameWanted - (fresh + 1) && sameTotal <= sameWanted + (fresh + 1);
+
                 const bool ok =
                     fresh > 0 && coefficientMilli == kCoefficientMilli && masteryCenti == passive * 100 &&
                     first.seen && !first.crit && second.seen && !second.crit && third.seen && third.crit &&
@@ -303,7 +334,7 @@ namespace Harness
                     renewCrit && ticks[kRenewStep].empty() && !Triggered(st.seen[kRenewStep], kEchoHeal) &&
                     heldAtCrit == 0 && int64(ticks[kCritStep].size()) == fresh &&
                     AllAre(ticks[kCritStep], critWanted) && ticks[kLastStep].empty() && heldAtLast == 0 &&
-                    critTicks == 0 && two == 2;
+                    critTicks == 0 && two == 2 && sameOk;
 
                 const std::string value =
                     "first=" + TicksText(ticks[kFirstStep]) + ",merged=" + TicksText(ticks[kMergeStep]) + "+" +
@@ -311,7 +342,7 @@ namespace Harness
                     Shown(afterDuration) + ",guardian=" + Shown(guardian) + ",renew=" +
                     (renew.empty() ? std::string("none") : U(renew[0].amount) + (renewCrit ? "c" : "")) + "/" +
                     Shown(heldAtCrit) + ",crit=" + TicksText(ticks[kCritStep]) + ",critTicks=" + U(critTicks) +
-                    ",two=" + Shown(two);
+                    ",two=" + Shown(two) + ",same=" + Shown(sameTotal) + "/" + Shown(sameWanted);
                 const std::string detail =
                     "his mastery " + Shown(masteryCenti) + "/100 points (the passive's " + Shown(passive) +
                     ") at " + Shown(coefficientMilli) + "/1000 (wanted " + std::to_string(kCoefficientMilli) +
@@ -325,7 +356,10 @@ namespace Harness
                     " ms, those under " + U(kGuardianSpirit) + "'s +" + Shown(guardianData) +
                     "% the same; a critical " + U(kRenew) + " tick and no Echo after it; " + Shown(fresh) +
                     " ticks of " + Shown(critWanted) + " after the critical heal; none left at the end; no critical " +
-                    "tick of " + U(kEchoHeal) + "; another caster's " + U(kEchoHeal) + " and his standing together";
+                    "tick of " + U(kEchoHeal) + "; another caster's " + U(kEchoHeal) + " and his standing together; "
+                    "two heals in one act: his Echo's " + Shown(sameAmount) + " a tick over " + Shown(fresh + 1) +
+                    " ticks within " + Shown(fresh + 1) + " of the share of both, " + Shown(sameWanted) +
+                    ", and not of the second alone";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -351,13 +385,15 @@ namespace Harness
             static constexpr uint32 kRenewStepMs = 4000;
             static constexpr uint32 kCritStepMs = 6500;
             static constexpr uint32 kLastStepMs = 1000;
-            static constexpr size_t kSteps = 6;
+            static constexpr uint32 kSameStepMs = 2000;
+            static constexpr size_t kSteps = 7;
             static constexpr uint32 kFirstStep = 0;
             static constexpr uint32 kMergeStep = 1;
             static constexpr uint32 kGuardianStep = 2;
             static constexpr uint32 kRenewStep = 3;
             static constexpr uint32 kCritStep = 4;
             static constexpr uint32 kLastStep = 5;
+            static constexpr uint32 kSameStep = 6;
 
             ObjectGuid m_friend;        ///< the friend every heal goes to, spawned after the stage
             float m_percent = 0.0f;     ///< his heal mastery at step 1, as Combat::MasteryAmount reckons it
@@ -566,6 +602,28 @@ namespace Harness
                     }
                 }
                 return read;
+            }
+
+            /// Every Flash Heal log of `caster` about `target` in step k's windows, in the order they were sent.
+            std::vector<HealRead> HealsOf(uint32 k, uint64 caster, uint64 target) const
+            {
+                std::vector<HealRead> reads;
+                std::vector<Recorder::Seen const*> packets = StepPackets(k);
+                for (size_t i = 0; i < packets.size(); ++i)
+                {
+                    Trace::SpellHealLog log;
+                    if (packets[i]->opcode == SMSG_SPELLHEALLOG && !packets[i]->payload.empty() &&
+                        Trace::ReadSpellHealLog(&packets[i]->payload[0], packets[i]->payload.size(), log) &&
+                        log.spell == kFlashHeal && log.caster == caster && log.target == target)
+                    {
+                        HealRead read;
+                        read.seen = true;
+                        read.heal = log.heal + log.absorb;
+                        read.crit = log.critical != 0;
+                        reads.push_back(read);
+                    }
+                }
+                return reads;
             }
 
             /// The tick logs of `spell` of `caster` about `target` in step k's windows, in the order they were sent.

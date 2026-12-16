@@ -35,18 +35,29 @@
 
 using namespace MageTests;
 
-TEST(MageScripts_PermafrostHealsTheRanksPercentOfTheHitTruncated)
+TEST(MageScripts_PermafrostHealsTheRanksPercentOfTheHitRounded)
 {
     CHECK_EQ(Mage::PermafrostHeal(800, 15), int32(120));
     CHECK_EQ(Mage::PermafrostHeal(800, 10), int32(80));
     CHECK_EQ(Mage::PermafrostHeal(800, 5), int32(40));
-    CHECK_EQ(Mage::PermafrostHeal(801, 15), int32(120));
-    CHECK_EQ(Mage::PermafrostHeal(806, 15), int32(120));
-    CHECK_EQ(Mage::PermafrostHeal(807, 15), int32(121));
+    CHECK_EQ(Mage::PermafrostHeal(1000, 15), int32(150));
+    CHECK_EQ(Mage::PermafrostHeal(1003, 15), int32(150));
+    CHECK_EQ(Mage::PermafrostHeal(1004, 15), int32(151));
+    CHECK_EQ(Mage::PermafrostHeal(806, 15), int32(121));
     CHECK_EQ(Mage::PermafrostHeal(800, 0), int32(0));
     CHECK_EQ(Mage::PermafrostHeal(800, -5), int32(0));
     CHECK_EQ(Mage::PermafrostHeal(0, 15), int32(0));
     CHECK_EQ(Mage::PermafrostHeal(4000000000u, 15), int32(600000000));
+}
+
+TEST(MageScripts_PermafrostHealsFromTheDamageThatReachedTheVictimsHealthAlone)
+{
+    // A hit of 22565 on a victim with 14596 health left: the overkill is left out.
+    CHECK_EQ(Mage::PermafrostBase(22565, 14596), uint32(14596));
+    // A hit the victim's health covers keeps its damage; a victim with no health gives nothing.
+    CHECK_EQ(Mage::PermafrostBase(1000, 14596), uint32(1000));
+    CHECK_EQ(Mage::PermafrostBase(1000, 1000), uint32(1000));
+    CHECK_EQ(Mage::PermafrostBase(1000, 0), uint32(0));
 }
 
 TEST(MageScripts_PermafrostsProcHealsNothingWithoutAPetAndLeavesItsModifiersAlone)

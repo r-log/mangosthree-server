@@ -47,8 +47,13 @@ namespace
     uint32 const PERMAFROST_PET_HEAL = 91394;
 
     /// 11175, 12569, 12571: Permafrost: its dummy effect's proc heals the caster's pet through 91394 for the effect's
-    /// percent of the hit's damage (Mage::PermafrostHeal), cast at the pet with that heal as its value
-    /// (Mage::CastProcSpell). FAILED, with nothing cast, when he has no living pet or the heal is 0.
+    /// percent of the damage of every direct spell hit of the mage that reached the victim's health: no overkill (the
+    /// proc runs before the damage is dealt, so the victim's health now is its health before the hit: Mage::
+    /// PermafrostBase) and no absorbed part (ctx.damage is what got through), rounded to the nearest point (Mage::
+    /// PermafrostHeal). The retail 4.3.4 sniff (build 15595) shows it: 218 of 223 heals are 15% of the damage minus
+    /// the overkill within one point, and 16 partly absorbed hits heal the part that reached health. Cast at the pet
+    /// with that heal as its value (Mage::CastProcSpell). FAILED, with nothing cast, when he has no living pet or the
+    /// heal is 0.
     ProcOutcome PermafrostProc(OnProcContext& ctx)
     {
         if (!Mage::ProcEffectIs(ctx, SPELL_AURA_DUMMY))
@@ -60,7 +65,8 @@ namespace
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
-        int32 const heal = Mage::PermafrostHeal(ctx.damage, ctx.triggerAmount);
+        uint32 const base = ctx.victim ? Mage::PermafrostBase(ctx.damage, ctx.victim->GetHealth()) : ctx.damage;
+        int32 const heal = Mage::PermafrostHeal(base, ctx.triggerAmount);
         if (heal <= 0)
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
@@ -72,13 +78,18 @@ namespace
     uint32 const PERMAFROST[] = { 11175, 12569, 12571 };
 }
 
-int32 Mage::PermafrostHeal(uint32 damage, int32 percent)
+uint32 Mage::PermafrostBase(uint32 damage, uint32 victimHealth)
+{
+    return std::min(damage, victimHealth);
+}
+
+int32 Mage::PermafrostHeal(uint32 base, int32 percent)
 {
     if (percent <= 0)
     {
         return 0;
     }
-    int64 const heal = int64(damage) * percent / 100;
+    int64 const heal = (int64(base) * percent + 50) / 100;
     return heal > std::numeric_limits<int32>::max() ? std::numeric_limits<int32>::max() : int32(heal);
 }
 

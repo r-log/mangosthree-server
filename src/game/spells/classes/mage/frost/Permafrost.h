@@ -35,9 +35,14 @@
 
 namespace Mage
 {
-    /// The heal Permafrost gives the pet from a hit of `damage` at `percent`: damage * percent / 100, truncated; 0 for
-    /// a percent of 0 or below. Defined in Permafrost.cpp.
-    int32 PermafrostHeal(uint32 damage, int32 percent);
+    /// The part of a hit of `damage` Permafrost heals from: what reached the victim's health, `damage` capped at the
+    /// `victimHealth` he had before the hit (no overkill). Defined in Permafrost.cpp.
+    uint32 PermafrostBase(uint32 damage, uint32 victimHealth);
+
+    /// The heal Permafrost gives the pet from `base` (Mage::PermafrostBase) at `percent`: base * percent / 100, rounded
+    /// to the nearest point (the retail 4.3.4 sniff's heals are 15% of the hit rounded); 0 for a percent of 0 or
+    /// below. Defined in Permafrost.cpp.
+    int32 PermafrostHeal(uint32 base, int32 percent);
 }
 
 #endif

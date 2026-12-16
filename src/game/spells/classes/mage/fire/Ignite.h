@@ -35,17 +35,6 @@
 
 namespace Mage
 {
-    /// Whether an Ignite crit in the server update `now` replaces the share of an earlier crit instead of adding to it:
-    /// the victim's Ignite took its last share in that same update (`bankUpdate`, the update GameTime::GetGameTimeMS
-    /// read then) and has not ticked since (`ticksLeft` is still the `bankTicks` it had then). Never for an Ignite no
-    /// crit banked in (`bankTicks` 0). Defined in Ignite.cpp.
-    bool IgniteMunches(uint32 bankUpdate, uint32 bankTicks, uint32 now, uint32 ticksLeft);
-
-    /// The tick, before its caster's bonus, an Ignite whose share is replaced takes before the later crit's Ignite
-    /// rolls it over: `leftover`, the damage the Ignite before that share had left, over the `ticksLeft` it has,
-    /// truncated; 0 when it has no tick left. The later Ignite then carries that leftover and not the replaced share.
-    /// Defined in Ignite.cpp.
-    int32 IgniteMunchedTick(int32 leftover, uint32 ticksLeft);
 }
 
 #endif

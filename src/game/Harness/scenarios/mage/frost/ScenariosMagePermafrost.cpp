@@ -84,16 +84,21 @@ namespace Harness
 {
     /**
      * S1013 `mage-frost-permafrost`: Permafrost's heal (91394) on the Water Elemental, for a staged Frost mage:
-     * Piercing Ice 3 and Shatter 2, then Permafrost 3 (12571); Frostbolt (116), Cone of Cold (120), Ice Lance (30455)
-     * and Fire Blast (2136) learned, kSpellPower spell power; a Water Elemental (510) built for him after he is
-     * staged, at half its health from the first step's act. Steps, each read kCastReadMs after it, none of which may
-     * crit but the last: Frostbolt, Cone of Cold, Ice Lance and Fire Blast (its cooldown taken off first) at the
-     * Camel, then a Frostbolt that must crit.
+     * Piercing Ice 3 and Shatter 2, then Permafrost 3 (12571); Frostbolt (116), Cone of Cold (120), Ice Lance (30455),
+     * Fire Blast (2136) and Frost Nova (122) learned, kSpellPower spell power; a Water Elemental (510) built for him
+     * after he is staged, at half its health from the first step's act. Steps, each read kCastReadMs after it, none
+     * of which may crit: Frostbolt, Cone of Cold, Ice Lance, Fire Blast and Frost Nova (their cooldowns taken off
+     * first) at the Camel; an Ice Lance at the Camel under a Power Word: Shield (17, put on by call at the previous
+     * step's read, its absorb set to kShieldAmount); the Camel's health set to kLowestPct percent of its maximum, and
+     * an Ice Lance that kills it.
      *
-     * `permafrost`: `heals=<the 91394 heals logged at his pet in each step's windows>,wanted=<15% of each step's hit,
-     * truncated, for Frostbolt and Cone of Cold; none for the others>`. OK when each step's heals are exactly the
-     * wanted ones: Frostbolt's and Cone of Cold's hits, the crit's included, heal the pet for the talent's percent of
-     * the damage, and Ice Lance and Fire Blast, outside the talent's class mask, heal nothing.
+     * `permafrost`: `heals=<the 91394 heals logged at his pet in each step's windows>,wanted=<each step's wanted
+     * heal>`. The wanted heal of a hit is 15% of the damage that reached the Camel's health (the logged damage, which
+     * leaves out the absorbed part, capped at the health the Camel had before the hit: no overkill), rounded to the
+     * nearest point. OK when each cast step's heals are exactly that one heal: the five direct hits (Ice Lance, Fire
+     * Blast and Frost Nova are outside the old mask of Frostbolt, Cone of Cold and Chilled, and the retail 4.3.4
+     * sniff shows them healing too), the shielded hit's unabsorbed part and the killing hit's health before it. The
+     * step that sets the Camel's health prints `-`.
      */
     class MageFrostPermafrost : public MageProcScenario
     {
@@ -105,7 +110,7 @@ namespace Harness
         {
             return { { 11157, 2 }, { 11158, 1 }, { 9854, 2 } };
         }
-        std::vector<uint32> Spells() const override { return { kFrostbolt, kConeOfCold, kIceLance, kFireBlast }; }
+        std::vector<uint32> Spells() const override { return { kFrostbolt, kConeOfCold, kIceLance, kFireBlast, kFrostNova }; }
         int32 SpellPower() const override { return kSpellPower; }
         uint32 PetEntry() const override { return kWaterElemental; }
         bool Heals() const override { return true; }
@@ -117,8 +122,10 @@ namespace Harness
         {
             Step fireBlast = Cast(kFireBlast, false);
             fireBlast.clearCooldown = true;
-            return { Cast(kFrostbolt, false), Cast(kConeOfCold, false), Cast(kIceLance, false), fireBlast,
-                     Cast(kFrostbolt, true) };
+            Step frostNova = Cast(kFrostNova, false);
+            frostNova.clearCooldown = true;
+            return { Cast(kFrostbolt, false), Cast(kConeOfCold, false), Cast(kIceLance, false), fireBlast, frostNova,
+                     Cast(kIceLance, false), TargetHealth(kLowestPct, kHealthEveryMs), KillingCast(kIceLance, false) };
         }
 
         std::vector<SpellPrint> Prints() const override
@@ -132,6 +139,10 @@ namespace Harness
                 { 30455, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 160 }, { "eff0.EffectBonusCoefficient", 1052870967 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 27 }, { "eff0.EffectRealPointsPerLevel", 1078774989 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 3 }, { "eff1.EffectBasePoints", 100 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
                 // 2136: 26 fields, fnv 30ec504c
                 { 2136, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 23 }, { "eff0.EffectBonusCoefficient", 1054582243 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 9 }, { "eff0.EffectRealPointsPerLevel", 1058642330 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 122: 49 fields, fnv 2ec0d9e1
+                { 122, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 18 }, { "eff0.EffectBonusCoefficient", 1044750795 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 3 }, { "eff0.EffectRadiusIndex_1", 32 }, { "eff0.EffectRealPointsPerLevel", 1056964608 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 26 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMechanic", 7 }, { "eff1.EffectRadiusIndex_1", 32 }, { "eff1.ImplicitTarget_0", 22 }, { "eff1.ImplicitTarget_1", 15 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 17: 26 fields, fnv bff13de9
+                { 17, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 69 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 12571: 72 fields, fnv 72a29738
                 { 12571, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 17592187093536 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", -10 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 3 }, { "eff1.EffectSpellClassMask.Flags", 17592187093536 }, { "eff1.EffectSpellClassMask.Flags2", 24576 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 107 }, { "eff2.EffectBasePoints", -10 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 23 }, { "eff2.EffectSpellClassMask.Flags", 1049120 }, { "eff2.EffectSpellClassMask.Flags2", 24592 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
                 // 91394: 26 fields, fnv 4d0666bf
@@ -155,9 +166,21 @@ namespace Harness
             };
         }
 
-        /// The first step's act: his pet's guid kept, and its health set to half its maximum.
-        void ReadOwn(St& /*st*/, uint32 k, bool atRead, Player* p, Creature* /*target*/) override
+        /// The first step's act: his pet's guid kept, and its health set to half its maximum. The read of the step
+        /// before the shielded Ice Lance: Power Word: Shield put on the Camel by call, its absorb set to kShieldAmount.
+        void ReadOwn(St& /*st*/, uint32 k, bool atRead, Player* p, Creature* target) override
         {
+            if (atRead && k + 1 == kShieldedStep && target)
+            {
+                PutReadyAura(target, kShield, kShieldMs, p);
+                if (Aura* shield = target->GetAura(kShield, EFFECT_INDEX_0))
+                {
+                    shield->GetModifier()->m_amount = kShieldAmount;
+                }
+                m_rec.Note(U(kShield) + " put on the Camel by call: " + HolderOf(target, kShield) + ", absorb set to " +
+                           U(kShieldAmount));
+                return;
+            }
             if (atRead || k != 0)
             {
                 return;
@@ -175,7 +198,7 @@ namespace Harness
 
         std::string Own(St const& st) const override
         {
-            if (st.steps.size() != 5 || st.seen.size() != 5)
+            if (st.steps.size() != kStepCount || st.seen.size() != kStepCount)
             {
                 return "BUG(the steps did not run)";
             }
@@ -184,19 +207,38 @@ namespace Harness
             for (uint32 k = 0; k < st.steps.size(); ++k)
             {
                 Seen const& seen = st.seen[k];
-                const bool inMask = st.steps[k].spell == kFrostbolt || st.steps[k].spell == kConeOfCold;
-                const std::vector<uint32> logged = PetHeals(k);
-                std::string want = "none";
-                if (inMask)
+                if (k == kHealthStep)
                 {
-                    want = seen.logRead ? U(uint64(seen.amount) * kPercent / 100) : std::string("unread");
-                    ok = ok && seen.logRead && logged.size() == 1 && logged[0] == uint64(seen.amount) * kPercent / 100;
+                    heals += "/-";
+                    wanted += "/-";
+                    continue;
+                }
+                Hit hit;
+                const bool read = HitOf(st, k, hit);
+                const std::vector<uint32> logged = PetHeals(k);
+                std::string want = "unread";
+                if (read)
+                {
+                    // 15% of what reached the Camel's health: the logged damage (the absorbed part is not in it),
+                    // capped at the health it had before the hit, rounded to the nearest point
+                    const uint64 base = std::min<uint64>(hit.damage, seen.healthBefore);
+                    const uint64 heal = (base * kPercent + 50) / 100;
+                    want = U(heal);
+                    ok = ok && logged.size() == 1 && logged[0] == heal && heal > 0;
+                    if (k == kShieldedStep)
+                    {
+                        ok = ok && hit.absorb > 0 && hit.damage > 0;
+                    }
+                    if (k == kKillStep)
+                    {
+                        ok = ok && hit.damage > seen.healthBefore;
+                    }
                 }
                 else
                 {
-                    ok = ok && seen.logRead && logged.empty();
+                    ok = false;
                 }
-                ok = ok && seen.crit == st.steps[k].crit;
+                ok = ok && seen.logRead && seen.crit == st.steps[k].crit;
                 std::string got;
                 for (size_t i = 0; i < logged.size(); ++i)
                 {
@@ -206,10 +248,11 @@ namespace Harness
                 wanted += (k ? "/" : "") + want;
             }
             const std::string value = "heals=" + heals + ",wanted=" + wanted;
-            const std::string detail = "wanted one 91394 heal at his pet of 15% of the hit, truncated, for each "
-                                       "Frostbolt and Cone of Cold, the crit's included, and none for Ice Lance and "
-                                       "Fire Blast)";
-            return ok ? value + "(OK: " + detail : "BUG(" + value + ": " + detail;
+            const std::string detail = "wanted one 91394 heal at his pet of 15% of the damage that reached the Camel's "
+                                       "health, rounded to the nearest point, for each Frostbolt, Cone of Cold, Ice "
+                                       "Lance, Fire Blast and Frost Nova, for an Ice Lance under a shield (the "
+                                       "absorbed part left out) and for one that kills (the overkill left out)";
+            return ok ? value + "(OK: " + detail + ")" : "BUG(" + value + ": " + detail + ")";
         }
 
     private:
@@ -217,6 +260,16 @@ namespace Harness
         static constexpr uint32 kConeOfCold = 120;
         static constexpr uint32 kIceLance = 30455;
         static constexpr uint32 kFireBlast = 2136;
+        static constexpr uint32 kFrostNova = 122;
+        static constexpr uint32 kShield = 17;
+        static constexpr uint32 kShieldedStep = 5;
+        static constexpr uint32 kHealthStep = 6;
+        static constexpr uint32 kKillStep = 7;
+        static constexpr uint32 kStepCount = 8;
+        static constexpr uint32 kLowestPct = 1;
+        static constexpr uint32 kHealthEveryMs = 400;
+        static constexpr uint32 kShieldAmount = 300;
+        static constexpr int32 kShieldMs = 15000;
         static constexpr uint32 kPetHeal = 91394;
         static constexpr uint32 kWaterElemental = 510;
         static constexpr uint64 kPercent = 15;
@@ -225,6 +278,37 @@ namespace Harness
         static constexpr uint32 kCastReadMs = 3000;
 
         uint64 m_pet = 0;
+
+        /// What the damage log of a step's own spell at the Camel held.
+        struct Hit
+        {
+            uint32 damage = 0, absorb = 0, overkill = 0;
+        };
+
+        /// The damage log of step k's spell at the Camel in its windows, when exactly one is there.
+        bool HitOf(St const& st, uint32 k, Hit& hit) const
+        {
+            uint32 count = 0;
+            const std::vector<std::string> windows = StepWindows(k);
+            for (size_t w = 0; w < windows.size(); ++w)
+            {
+                std::vector<Recorder::Seen const*> logs = m_rec.SeenIn(windows[w], SMSG_SPELLNONMELEEDAMAGELOG);
+                for (size_t i = 0; i < logs.size(); ++i)
+                {
+                    Trace::SpellDamageLog log;
+                    if (!logs[i]->payload.empty() &&
+                        Trace::ReadSpellDamageLog(&logs[i]->payload[0], logs[i]->payload.size(), log) &&
+                        log.spell == st.steps[k].spell && log.target == st.target.GetRawValue())
+                    {
+                        hit.damage = log.damage;
+                        hit.absorb = log.absorb;
+                        hit.overkill = log.overkill;
+                        ++count;
+                    }
+                }
+            }
+            return count == 1;
+        }
 
         /// The amounts of the 91394 heal logs at his pet in step k's windows, in order.
         std::vector<uint32> PetHeals(uint32 k) const

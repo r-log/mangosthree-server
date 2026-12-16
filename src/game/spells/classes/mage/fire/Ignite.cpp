@@ -31,12 +31,10 @@
 #include "spells/data/SpellTables.h"
 #include "spells/SpellModMgr.h"
 #include "spells/SpellScriptQueries.h"
-#include "spells/PeriodicTiming.h"
 #include "combat/SpellBonus.h"
 #include "combat/ThreatManager.h"
 #include "entities/Unit.h"
 #include "DBCStores.h"
-#include "GameTime.h"
 #include "Log.h"
 #include "Utilities/Util.h"
 
@@ -66,36 +64,16 @@ namespace
         return uint32(duration) / effect->EffectAuraPeriod;
     }
 
-    /// The script words of an Ignite (12654) holder that hold what IgniteProc banked in it last: the server update the
-    /// share was banked in (GameTime::GetGameTimeMS), the damage before its caster's bonus that the Ignite it replaced
-    /// had left, and the ticks the holder had right after the bank. A holder no crit banked in holds 0 in all three.
-    SpellEffectIndex const IGNITE_BANK_UPDATE = EFFECT_INDEX_0;
-    SpellEffectIndex const IGNITE_BANK_LEFTOVER = EFFECT_INDEX_1;
-    SpellEffectIndex const IGNITE_BANK_TICKS = EFFECT_INDEX_2;
-
-    /// The caster's Ignite (12654) on `victim`, its periodic damage read into `view`; NULL when the victim holds none
-    /// of his.
-    SpellAuraHolder* CastersIgnite(Unit& victim, ObjectGuid const& caster, PeriodicDamageView& view)
-    {
-        uint32 const dot[] = { IGNITE_DOT };
-        std::vector<PeriodicDamageView> found;
-        if (!FindPeriodicDamage(victim, caster, dot, 1, found))
-        {
-            return NULL;
-        }
-        view = found[0];
-        return victim.GetSpellAuraHolder(IGNITE_DOT, caster);
-    }
-
     /// 11119, 11120, 12846: Ignite: a critical strike of one of the mage's direct Fire spells puts the aura's percent of
     /// its damage on the victim as Ignite (12654), two ticks over its duration; the caster's Ignite it replaces rolls
     /// what it had left into it. The hit of Molten Armor (34913), the explosion of Living Bomb (44461), Flame Orb's
     /// hits (82739), Fire Power's explosion (83619) and the Frostfire Orb's hits (95969, 84721) do not ignite. A share
     /// below one point per tick banks nothing, so a running Ignite is left as it is.
-    /// A crit that lands in the same server update as the crit whose share the caster's Ignite took last, before that
-    /// Ignite ticked (Mage::IgniteMunches), replaces that share: the Ignite is first set to carry only what the Ignite
-    /// before it had left (Mage::IgniteMunchedTick), so the new one rolls over that leftover and this share. When the
-    /// cast puts no new Ignite on, the Ignite keeps its amount. The new holder keeps the bank in its script words.
+    /// Two crits that land in the same server update both feed the Ignite: each is rolled into the running one by the
+    /// engine's rollover, which reads the Ignite live, so the second share is added to what the first left. Retail's
+    /// 4.3.4 client lost the earlier share of such a pair because of its delayed roll processing (Ghostcrawler,
+    /// Blizzard, "Beta Class Balance Analysis", 2012-06-26: the Wowhead blue tracker's copy of the thread, reply #787);
+    /// that is an artifact and is not copied: the numbers and the roll rule of 4.3.4 are kept, and both shares count.
     ProcOutcome IgniteProc(OnProcContext& ctx)
     {
         if (!Mage::ProcEffectIs(ctx, SPELL_AURA_DUMMY))
@@ -126,47 +104,7 @@ namespace
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
         int32 const basePoints[MAX_EFFECT_INDEX] = { tick, 0, 0 };
-        ObjectGuid const caster = ctx.caster.GetObjectGuid();
-        uint32 const now = GameTime::GetGameTimeMS();
-
-        // what the caster's Ignite on the victim has left before his bonus: the new Ignite rolls it over
-        PeriodicDamageView earlier = PeriodicDamageView();
-        SpellAuraHolder* const held = CastersIgnite(*ctx.victim, caster, earlier);
-        int32 leftover = held ? earlier.amountBeforeDone * int32(earlier.remainingTicks) : 0;
-        bool munched = false;
-        if (held)
-        {
-            AuraHandle bank(*held);
-            uint32 const bankUpdate = uint32(bank.ScriptWord(IGNITE_BANK_UPDATE));
-            uint32 const bankTicks = uint32(bank.ScriptWord(IGNITE_BANK_TICKS));
-            if (Mage::IgniteMunches(bankUpdate, bankTicks, now, earlier.remainingTicks))
-            {
-                leftover = bank.ScriptWord(IGNITE_BANK_LEFTOVER);
-                bank.SetAmountBeforeDone(earlier.effIndex, Mage::IgniteMunchedTick(leftover, earlier.remainingTicks));
-                munched = true;
-            }
-        }
-
-        SpellAuraProcResult const result = Mage::CastProcSpell(ctx, *ctx.victim, IGNITE_DOT, basePoints);
-
-        // a holder with no bank takes this one: the holder the cast put on, or an earlier one no crit banked in, whose
-        // leftover is then its own; a holder with a bank is the earlier Ignite, which the cast did not replace
-        PeriodicDamageView current = PeriodicDamageView();
-        if (SpellAuraHolder* const after = CastersIgnite(*ctx.victim, caster, current))
-        {
-            AuraHandle bank(*after);
-            if (!bank.ScriptWord(IGNITE_BANK_TICKS))
-            {
-                bank.ScriptWord(IGNITE_BANK_UPDATE) = int32(now);
-                bank.ScriptWord(IGNITE_BANK_LEFTOVER) = leftover;
-                bank.ScriptWord(IGNITE_BANK_TICKS) = int32(current.remainingTicks);
-            }
-            else if (munched)
-            {
-                bank.SetAmountBeforeDone(current.effIndex, earlier.amountBeforeDone);
-            }
-        }
-        return ProcOutcome::Return(result);
+        return ProcOutcome::Return(Mage::CastProcSpell(ctx, *ctx.victim, IGNITE_DOT, basePoints));
     }
 
     uint32 const IGNITE[] = { 11119, 11120, 12846 };
@@ -179,20 +117,6 @@ uint32 Mage::ShareBase(uint32 dealt, float multiplier)
         return dealt;
     }
     return uint32(float(dealt) / multiplier + 0.5f);
-}
-
-bool Mage::IgniteMunches(uint32 bankUpdate, uint32 bankTicks, uint32 now, uint32 ticksLeft)
-{
-    return bankTicks != 0 && bankUpdate == now && ticksLeft == bankTicks;
-}
-
-int32 Mage::IgniteMunchedTick(int32 leftover, uint32 ticksLeft)
-{
-    if (!ticksLeft)
-    {
-        return 0;
-    }
-    return leftover / int32(ticksLeft);
 }
 
 namespace Mage
