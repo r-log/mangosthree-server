@@ -29,6 +29,7 @@
 #include <vector>
 #include "DBCStores.h"
 #include "Unit.h"
+#include "combat/PetOwnerShare.h"
 #include "combat/SpellBonus.h"
 #include "combat/WeaponDamage.h"
 #include "Player.h"
@@ -1155,9 +1156,11 @@ bool Pet::UpdateStats(Stats stat)
     Unit* owner = GetOwner();
     // a warlock's demon takes its health and mana from its owner through its scaling passives (UpdateOwnerScaling),
     // not through a share of his stamina and intellect
+    // (nor does a pet with a share of its owner's maximums: UpdateMaxHealth and UpdateMaxPower take them whole)
+    bool const ownerShare = Combat::PetOwnerShareOf(GetEntry()) != nullptr;
     if (stat == STAT_STAMINA)
     {
-        if (owner && !IsWarlockDemon())
+        if (owner && !IsWarlockDemon() && !ownerShare)
         {
             value += float(owner->GetStat(stat)) * 0.3f;
         }
@@ -1165,7 +1168,7 @@ bool Pet::UpdateStats(Stats stat)
     // mage's pets gain 30% of owner's intellect
     else if (stat == STAT_INTELLECT && getPetType() == SUMMON_PET)
     {
-        if (owner && owner->getClass() == CLASS_MAGE)
+        if (owner && owner->getClass() == CLASS_MAGE && !ownerShare)
         {
             value += float(owner->GetStat(stat)) * 0.3f;
         }
@@ -1271,7 +1274,17 @@ void Pet::UpdateMaxHealth()
     UnitMods unitMod = UNIT_MOD_HEALTH;
     float stamina = GetStat(STAT_STAMINA) - GetCreateStat(STAT_STAMINA);
 
-    float value   = GetModifierValue(unitMod, BASE_VALUE) + GetCreateHealth();
+    // a pet with a share of its owner's maximum health takes the base from it
+    uint32 createHealth = GetCreateHealth();
+    if (Combat::PetOwnerShare const* share = Combat::PetOwnerShareOf(GetEntry()))
+    {
+        if (Unit const* owner = GetOwner())
+        {
+            createHealth = Combat::PetMaxFromOwner(createHealth, owner->GetMaxHealth(), share->health);
+        }
+    }
+
+    float value   = GetModifierValue(unitMod, BASE_VALUE) + createHealth;
     value  *= GetModifierValue(unitMod, BASE_PCT);
     value  += GetModifierValue(unitMod, TOTAL_VALUE) + stamina * 10.0f;
     value  *= GetModifierValue(unitMod, TOTAL_PCT);
@@ -1292,7 +1305,20 @@ void Pet::UpdateMaxPower(Powers power)
 
     float addValue = (power == POWER_MANA) ? GetStat(STAT_INTELLECT) - GetCreateStat(STAT_INTELLECT) : 0.0f;
 
-    float value  = GetModifierValue(unitMod, BASE_VALUE) + GetCreateMaxPowers(power);
+    // a pet with a share of its owner's maximum mana takes the base from it
+    uint32 createPower = GetCreateMaxPowers(power);
+    if (power == POWER_MANA)
+    {
+        if (Combat::PetOwnerShare const* share = Combat::PetOwnerShareOf(GetEntry()))
+        {
+            if (Unit const* owner = GetOwner())
+            {
+                createPower = Combat::PetMaxFromOwner(createPower, owner->GetMaxPower(POWER_MANA), share->mana);
+            }
+        }
+    }
+
+    float value  = GetModifierValue(unitMod, BASE_VALUE) + createPower;
     value *= GetModifierValue(unitMod, BASE_PCT);
     value += GetModifierValue(unitMod, TOTAL_VALUE) +  addValue * 15.0f;
     value *= GetModifierValue(unitMod, TOTAL_PCT);

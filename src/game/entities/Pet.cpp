@@ -29,6 +29,7 @@
 #include "Pet.h"
 #include "Database/DatabaseEnv.h"
 #include "Log.h"
+#include "combat/PetOwnerShare.h"
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "InventoryMgr.h"
@@ -217,6 +218,13 @@ void Pet::Update(uint32 update_diff, uint32 diff)
                     Unsummon(getPetType() != SUMMON_PET ? PET_SAVE_AS_DELETED : PET_SAVE_NOT_IN_SLOT, owner);
                     return;
                 }
+            }
+
+            // a pet with a share of its master's maximums follows them within one update
+            if (Combat::PetOwnerShareOf(GetEntry()))
+            {
+                UpdateMaxHealth();
+                UpdateMaxPower(POWER_MANA);
             }
 
             UpdateOwnerScaling();
@@ -883,9 +891,10 @@ void Pet::InitStatsForLevel(uint32 petlevel)
         health = 1;
     }
 
-    // A warlock's demon keeps its base health and mana in its create values alone: Pet::UpdateMaxHealth and
-    // Pet::UpdateMaxPower add the create value to the base modifier, so a base modifier that held it again would count
-    // it twice at the first update, and the scaling passives' amounts sit on top of the base once.
+    // A pet's base health and mana sit in its create values alone: Pet::UpdateMaxHealth and Pet::UpdateMaxPower add the
+    // create value to the base modifier, so a base modifier that held them again would count them twice at the first
+    // stat change. The base modifier of mana holds only what the create value does not (a guardian's create mana is its
+    // class's base, below the mana it was given); the scaling passives' amounts sit on top of the base once.
     bool const demon = IsWarlockDemon();
 
     // a warlock's demon follows the auras on it from its summon on, as a pet loaded from the database does
@@ -897,17 +906,29 @@ void Pet::InitStatsForLevel(uint32 petlevel)
 
     // Set health
     SetCreateHealth(health);
-    SetMaxHealth(health);
-    SetHealth(health);
-    SetModifierValue(UNIT_MOD_HEALTH, BASE_VALUE, demon ? 0.0f : health);
+    SetModifierValue(UNIT_MOD_HEALTH, BASE_VALUE, 0.0f);
 
     // Set mana; a guardian's base mana is its class's player base mana at its level (CreatureInfo::BaseManaAt), a
     // hunter's or summoned pet's the mana it was given
     bool const classBaseMana = getPetType() == GUARDIAN_PET || getPetType() == PROTECTOR_PET;
     SetCreateMana(classBaseMana ? cInfo->BaseManaAt(petlevel) : uint32(mana));
-    SetMaxPower(POWER_MANA, mana);
-    SetPower(POWER_MANA, mana);
-    SetModifierValue(UNIT_MOD_MANA, BASE_VALUE, demon ? 0.0f : mana);
+    SetModifierValue(UNIT_MOD_MANA, BASE_VALUE, float(uint32(mana) > GetCreateMana() ? uint32(mana) - GetCreateMana() : 0u));
+
+    if (Combat::PetOwnerShareOf(GetEntry()))
+    {
+        // a pet with a share of its master's maximums appears full at its real size
+        UpdateMaxHealth();
+        UpdateMaxPower(POWER_MANA);
+        SetHealth(GetMaxHealth());
+        SetPower(POWER_MANA, GetMaxPower(POWER_MANA));
+    }
+    else
+    {
+        SetMaxHealth(health);
+        SetHealth(health);
+        SetMaxPower(POWER_MANA, mana);
+        SetPower(POWER_MANA, mana);
+    }
 
     // Remove rage bar from pets (By setting rage = 0, and ensuring it stays that way by setting max rage = 0 as well)
     SetMaxPower(POWER_RAGE, 0);
