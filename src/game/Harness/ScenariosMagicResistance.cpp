@@ -48,14 +48,14 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of the Camel's Frost Nova (122), Ice Lance (44176) and Precision (13843) and Mark of the
+        /// The fingerprints of the Camel's Frost Nova (122), Frost Arrow (29502) and Precision (13843) and Mark of the
         /// Wild (79061), as prints.py writes them from the client data.
         std::vector<SpellPrint> const& HitAndResistPrints()
         {
             static std::vector<SpellPrint> const prints = WarriorPrints(
             {
-// 44176: 26 fields, fnv f24e5505
-{ 44176, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 437 }, { "eff0.EffectBonusCoefficient", 1041395352 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 125 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 29502: 26 fields, fnv 6827dca7
+{ 29502, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 15 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 122: 49 fields, fnv 2ec0d9e1
 { 122, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 18 }, { "eff0.EffectBonusCoefficient", 1044750795 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 3 }, { "eff0.EffectRadiusIndex_1", 32 }, { "eff0.EffectRealPointsPerLevel", 1056964608 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 26 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMechanic", 7 }, { "eff1.EffectRadiusIndex_1", 32 }, { "eff1.ImplicitTarget_0", 22 }, { "eff1.ImplicitTarget_1", 15 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 79061: 49 fields, fnv cec2f244
@@ -74,8 +74,8 @@ namespace Harness
             {
 // 29712: 26 fields, fnv 077f6c86
 { 29712, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 3699 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 601 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 44176: 26 fields, fnv f24e5505
-{ 44176, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 437 }, { "eff0.EffectBonusCoefficient", 1041395352 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 125 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 29502: 26 fields, fnv 6827dca7
+{ 29502, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 15 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 122: 49 fields, fnv 2ec0d9e1
 { 122, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 18 }, { "eff0.EffectBonusCoefficient", 1044750795 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 3 }, { "eff0.EffectRadiusIndex_1", 32 }, { "eff0.EffectRealPointsPerLevel", 1056964608 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 26 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMechanic", 7 }, { "eff1.EffectRadiusIndex_1", 32 }, { "eff1.ImplicitTarget_0", 22 }, { "eff1.ImplicitTarget_1", 15 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 79061: 49 fields, fnv cec2f244
@@ -204,7 +204,10 @@ namespace Harness
             }
 
             static constexpr uint32 kFrostNova = 122;
-            static constexpr uint32 kIceLance = 44176;
+            /// Frost Arrow: one frost damage effect, instant and no missile (speed 0), so its hit and its partial
+            /// step land inside the cast; Ice Lance (44176) flies at 38 yd/s and its partial step is asked after
+            /// the act has read.
+            static constexpr uint32 kFrostArrow = 29502;
             static constexpr uint32 kMark = 79061;
             static constexpr uint32 kPrecision = 13843;
             static constexpr uint32 kStepMs = 2500;
@@ -221,15 +224,15 @@ namespace Harness
          *  3. the resist roll forced to a resist (the hit roll forced to land): the result of the Camel's hit roll for
          *     Frost Nova at him, read from the engine's Unit::MagicSpellHitResult;
          *  4. the hit roll forced to a miss: the result it answers;
-         *  5. the Camel's Ice Lance (44176: one frost damage effect, pure) at him with the same resistance: the resist
-         *     roll asks nothing, the damage hit's partial step asks the average resistance.
+         *  5. the Camel's Frost Arrow (29502: one frost damage effect, pure, instant: speed 0) at him with the same
+         *     resistance: the resist roll asks nothing, the damage hit's partial step asks the average resistance.
          * Frost Nova's root is taken off him after each cast, and his health is at its maximum before each.
          *
          * `rolls`: `res=<his frost resistance>,zero=<the resist ask at 0 resistance>,binary=<the ask of Frost Nova at
          * res>,forcedResist=<the result when forced to resist>,forcedMiss=<the result when forced to miss>,pure=<the
-         * resist ask of Ice Lance>,partial=<the partial step's ask of Ice Lance>`, an ask being the chance the roll
+         * resist ask of Frost Arrow>,partial=<the partial step's ask of Frost Arrow>`, an ask being the chance the roll
          * told in hundredths of a percent, or `none`. OK at `zero=none,binary=<10000 x R / (R + 5200)>,
-         * forcedResist=2,forcedMiss=1,pure=none,partial=<10000 x R / (R + 587.5)>` (R = res, 97 here: the retail 4.3.4
+         * forcedResist=2,forcedMiss=1,pure=none,partial=<10000 x R / (R + 587.5)>` (R = res, 269 here: the retail 4.3.4
          * sniff's fit and the client's resistance sheet, each truncated, within 1). On a build with no magic resist
          * roll nothing asks, and the forced hit roll gives no Miss:
          * `zero=none,binary=none,forcedResist=0,forcedMiss=0,pure=none,partial=none` reads BUG.
@@ -304,11 +307,11 @@ namespace Harness
                     default:
                         ReadyForCast(*p, *camel);
                         ArmReads(*camel);
-                        CamelCasts(*camel, *p, kIceLance);
+                        CamelCasts(*camel, *p, kFrostArrow);
                         reads["pure"] = AskedChance(*camel, Combat::ForcedRoll::MagicResist, before);
                         reads["partial"] = AskedChance(*camel, Combat::ForcedRoll::PartialResist, before);
                         DropForced();
-                        m_rec.Note("Ice Lance at him: the resist roll asked " + ChanceText(reads["pure"]) + ", the partial step asked " + ChanceText(reads["partial"]));
+                        m_rec.Note("Frost Arrow at him: the resist roll asked " + ChanceText(reads["pure"]) + ", the partial step asked " + ChanceText(reads["partial"]));
                         break;
                 }
             }
@@ -362,12 +365,13 @@ namespace Harness
         /**
          * S914 `magic-average-resistance`: the average resistance a damage hit meets, read from the chance its partial
          * step tells the seam, with the Camel as the caster of pure damage spells at the level 85 human warrior:
-         *  1. Shadow Shock (29712: one shadow damage effect) under Shadow Protection (79107: 195 shadow resistance at
-         *     his level) with the Camel at level 85;
+         *  1. Shadow Shock (29712: one shadow damage effect) under Shadow Protection (79107: 145 shadow resistance at
+         *     his level on today's scaling) with the Camel at level 85;
          *  2. the same with the Camel's level set to 80 by call;
-         *  3. the Camel back at level 85 and Mark of the Wild put on him (97 frost resistance): Ice Lance (44176);
-         *  4. his frost resistance raised by call to 10000 (UNIT_MOD_RESISTANCE_FROST, a total value): Ice Lance again,
-         *     the average held at 75%;
+         *  3. the Camel back at level 85 and Mark of the Wild put on him (269 frost resistance on today's
+         *     scaling): Frost Arrow (29502: instant, speed 0);
+         *  4. his frost resistance raised by call to 10000 (UNIT_MOD_RESISTANCE_FROST, a total value): Frost Arrow
+         *     again, the average held at 75%;
          *  5. his frost resistance set by call to 195 alone (the raise and Mark of the Wild taken off): Frost Nova
          *     (122), its resist roll's chance read.
          * Each resistance read is printed in a note; the judge reckons from it.
@@ -375,7 +379,7 @@ namespace Harness
          * `average`: `shadow85=<ask>,shadow80=<ask>,frost85=<ask>,cap=<ask>,binary195=<ask>`, the chance each roll told
          * in hundredths of a percent or `none`. OK at the average resistance R / (R + K) with K the client's level
          * constant of the caster (587.5 at 85, 400 at 80), held at 7500, and at 10000 x R / (R + 5200) for the binary
-         * roll, each from the R read and truncated, within 1 (2492, 3277, 1417, 7500 and 361 for R 195, 195, 97,
+         * roll, each from the R read and truncated, within 1 (1979, 2660, 3140, 7500 and 361 for R 145, 145, 269,
          * 10000 and 195). On a build that asks nothing, every field is `none` and the line reads BUG.
          */
         class MagicAverageResistance : public MagicRollScenario
@@ -431,16 +435,16 @@ namespace Harness
                         reads["mark"] = Holds(p, kMark);
                         reads["shadowProtectionStands"] = Holds(p, kShadowProtection);
                         reads["res"] = ResistanceOf(*p, SPELL_SCHOOL_FROST);
-                        reads["ask"] = CastRead(*p, *camel, kIceLance, before);
+                        reads["ask"] = CastRead(*p, *camel, kFrostArrow, before);
                         m_rec.Note("the Camel back at level " + std::to_string(reads["level"]) + ", Mark of the Wild " + HolderOf(p, kMark) + " (Shadow Protection " +
                                    std::string(reads["shadowProtectionStands"] ? "stands" : "replaced") + "), his frost resistance " + std::to_string(reads["res"]) +
-                                   ": Ice Lance's partial step asked " + ChanceText(reads["ask"]));
+                                   ": Frost Arrow's partial step asked " + ChanceText(reads["ask"]));
                         break;
                     case kCap:
                         p->HandleStatModifier(UNIT_MOD_RESISTANCE_FROST, TOTAL_VALUE, kHugeResistance, true);
                         reads["res"] = ResistanceOf(*p, SPELL_SCHOOL_FROST);
-                        reads["ask"] = CastRead(*p, *camel, kIceLance, before);
-                        m_rec.Note("his frost resistance raised by call to " + std::to_string(reads["res"]) + ": Ice Lance's partial step asked " + ChanceText(reads["ask"]));
+                        reads["ask"] = CastRead(*p, *camel, kFrostArrow, before);
+                        m_rec.Note("his frost resistance raised by call to " + std::to_string(reads["res"]) + ": Frost Arrow's partial step asked " + ChanceText(reads["ask"]));
                         break;
                     default:
                         p->HandleStatModifier(UNIT_MOD_RESISTANCE_FROST, TOTAL_VALUE, kHugeResistance, false);
