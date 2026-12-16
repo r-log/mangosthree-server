@@ -37,6 +37,29 @@ namespace Spells
     constexpr uint32 kTotemSummonPropertiesBattlestand = 121;
     constexpr uint32 kTotemSummonPropertiesAntiMagicZone = 647;
 
+    /// How far from the shaman a totem stands, in yards, when its effect's radius is 0: the retail 4.3.4 sniff (build
+    /// 15595) shows 19 of 21 totems at 3.000 yards, at bearings of +45 (fire), -45 (earth), -135 (water) and +135
+    /// degrees (air) from his facing. Most totem spells' "Self Only" range gives their targets 41-44 a radius of 0, so
+    /// this stands in for it. A totem effect whose client data gives a radius keeps it: Fire Elemental Totem 2894 and
+    /// Earth Elemental Totem 2062 stand at 5 yards, and 18 creature totem spells at 2 to 7 yards.
+    constexpr float kTotemPlacementDistance = 3.0f;
+
+    /// How far a totem may stand above or below the shaman, in yards, before it stands on his own spot instead.
+    constexpr float kTotemMaxHeightDifference = 5.0f;
+
+    /// Whether a totem's point may stand: the shaman sees it and its ground is within kTotemMaxHeightDifference of his.
+    /// Otherwise the totem stands on his own spot (the retail 4.3.4 sniff, build 15595: 2 of 12 fire totems stood on
+    /// the shaman's spot after a landing).
+    inline bool TotemPointUsable(bool inLineOfSight, float pointZ, float casterZ)
+    {
+        float const dz = pointZ - casterZ;
+        return inLineOfSight && dz <= kTotemMaxHeightDifference && dz >= -kTotemMaxHeightDifference;
+    }
+
+    /// How far from the shaman a summon that makes a totem without a destination stands, in yards (today's value;
+    /// Anti-Magic Zone and the battle standards come through here, and no evidence moves them).
+    constexpr float kTotemFallbackDistance = 2.0f;
+
     /// The summon title (SummonProperties.dbc `Title`) of a totem summon: UNITNAME_SUMMON_TITLE_TOTEM.
     constexpr uint32 kTotemSummonTitle = 4;
 
@@ -47,6 +70,13 @@ namespace Spells
     /// creature to tell a totem from a guardian after the list is laid out.
     /// `value` is the effect's value, `title` the properties' title and `propertiesId` their id.
     uint32 SummonPositionCount(int32 value, uint32 title, uint32 propertiesId);
+
+    /// Whether a summon effect makes a totem, the way Spell::EffectSummonType routes it to Spell::DoSummonTotem: a
+    /// wild or friendly summon of the totem title, of properties 121 and 647 (title none), or of properties 61 (title
+    /// guardian) whose spell icon is 2056 or whose creature is of the totem type. A pet, vehicle or controllable group
+    /// is never a totem. `control` and `title` are the properties' group and title, `propertiesId` their id,
+    /// `spellIconId` the spell's icon and `creatureType` the summoned creature template's type (0 when it has none).
+    bool SummonMakesTotem(uint32 control, uint32 title, uint32 propertiesId, uint32 spellIconId, uint32 creatureType);
 }
 
 #endif

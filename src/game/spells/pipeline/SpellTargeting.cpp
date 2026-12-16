@@ -50,6 +50,7 @@
 #include <list>
 #include "Utilities/MathDefines.h"
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/SummonRules.h"
 #include "spells/auras/SpellAuras.h"
 #include "Database/DatabaseEnv.h"
 #include "GridNotifiers.h"
@@ -158,6 +159,25 @@ class ChainHealingFullHealth
             return (Target != MainTarget && Target->GetHealth() == Target->GetMaxHealth());
         }
 };
+
+namespace
+{
+    /// Whether the effect is a summon that Spell::EffectSummonType hands to Spell::DoSummonTotem.
+    bool SummonEffectMakesTotem(SpellEffectEntry const& effect, uint32 spellIconId)
+    {
+        if (effect.Effect != SPELL_EFFECT_SUMMON)
+        {
+            return false;
+        }
+        SummonPropertiesEntry const* prop = sSummonPropertiesStore.LookupEntry(effect.EffectMiscValue_1);
+        if (!prop)
+        {
+            return false;
+        }
+        CreatureInfo const* info = ObjectMgr::GetCreatureTemplate(effect.EffectMiscValue_0);
+        return Spells::SummonMakesTotem(prop->Control, prop->Title, prop->ID, spellIconId, info ? info->CreatureType : 0);
+    }
+}
 
 // Helper for targets nearest to the spell target
 // The spell target is always first unless there is a target at _completely_ the same position (unbelievable case)
@@ -277,12 +297,27 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
 
             float x, y;
             float z = m_caster->Where().Z();
-            // Do not search for a free spot. TODO: Should there be searched for a free spot. There was once a discussion that in case this space was impossible (LOS) m_caster's position should be used.
-            // TODO Bring this back to memory and search for it!
-            const Geometry::Vector3 near_ = PointNear(*m_caster, radius, angle);
+            // a totem spell's "Self Only" range gives a radius of 0: the sniffed distance stands in for it, for an
+            // effect that summons a totem only (the client data gives targets 41-44 to other summons, which keep
+            // their radius, and the elemental totems' own 5 yards stand)
+            float placement = radius;
+            if (placement <= 0.0f && SummonEffectMakesTotem(*spellEffect, m_spellInfo->SpellIconID))
+            {
+                placement = Spells::kTotemPlacementDistance;
+            }
+            const Geometry::Vector3 near_ = PointNear(*m_caster, placement, angle);
             x = near_.x;
             y = near_.y;
             ClampToAllowedZ(*m_caster, x, y, z);
+            // a point out of his sight or off a ledge: the totem stands on his own spot (the retail 4.3.4 sniff, build
+            // 15595: 2 of 12 fire totems did after a landing)
+            bool const inSight = HasLineOfSight(*m_caster, Geometry::Vector3(x, y, z));
+            if (!Spells::TotemPointUsable(inSight, z, m_caster->Where().Z()))
+            {
+                x = m_caster->Where().X();
+                y = m_caster->Where().Y();
+                z = m_caster->Where().Z();
+            }
             m_targets.setDestination(x, y, z);
 
             // Add Summoner

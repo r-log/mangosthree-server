@@ -67,7 +67,7 @@ namespace Harness
         /**
          * S1693 `shaman-earths-grasp`: a level 85 dwarf shaman at 3000 spell power (his crit taken to none) and three Camels with
          * Hit Me (+20 percent spell hit for whoever casts at it, so that no root misses): A 5 yards ahead of him, B 3 yards beside
-         * A, both about 4 to 7 yards from the totem (it stands about 2 yards from him), and the distant one 20 yards ahead, beyond the
+         * A, both about 4 to 7 yards from the totem (it stands 3 yards from him), and the distant one 20 yards ahead, beyond the
          * root's 10 yards. He drops one totem with no rank of Earth's Grasp first; then the talent is put on him by call with him
          * as its caster: rank 2 (51485) first, rank 1 (51483) after. Each Earthbind Totem is his triggered cast of its summon (2484, whose totem casts 64695 as its second
          * spell); the summon's cooldown is taken off him by call before each drop (the store runs on time(NULL), which the harness

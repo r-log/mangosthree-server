@@ -207,7 +207,7 @@ namespace Harness
          * learned by call in its key, Stormstrike and Primal Strike, Earth Shock and the rest of his spells are learnt as spells. His
          * off hand holds a mace (the shield of his start outfit goes), the Camel stands 3 yards ahead, a friend of his group 46 yards on
          * his side and a second one 58 yards (a player is never moved by a teleport: the pair stands where the totem's reach is judged; the totem
-         * itself stands about 3.4 yards from him on the side away from them, so their distances from the totem are read and printed).
+         * itself stands 3.0 yards from him on the side away from them, so their distances from the totem are read and printed).
          * He is in combat from the first step (the Camel strikes back at nothing: it has no AI and never leaves it), so no step's cast
          * changes his combat state; every cast and swing is an act, made with his mana full, at the start of a step, and is read in the
          * logs of its step's windows or in the act of the step after. Each act's cast is made as the cast handler makes it. The steps:
@@ -917,8 +917,8 @@ namespace Harness
                 m_rec.Note(std::string("Strength of Earth Totem dropped: ") + (reads["totem"] ? "standing" : "not standing"));
             }
 
-            /// Who holds the totem's aura: him, the friend 46 yards from him, the one 58; then the totem ended. The totem stands about 3.4
-            /// yards from him on the side away from the friends (the slot's angle and the contact spread of the summon), so each friend's
+            /// Who holds the totem's aura: him, the friend 46 yards from him, the one 58; then the totem ended. The totem stands 3.0
+            /// yards from him on the side away from the friends (the slot's angle, the exact point), so each friend's
             /// distance from the totem itself is read and printed with the friends' heights.
             void TotemRead(Player& p, std::map<std::string, int64>& reads)
             {

@@ -216,7 +216,7 @@ namespace Harness
 
         /**
          * S1625 `shaman-searing-target`: a level 85 dwarf shaman at 3000 spell power and two Camels in a line ahead of him,
-         * A 10 yards from him and B 15 (the totem stands 2 yards from him, so about 8.7 and 13.7 yards from them), each with Hit Me. B holds his Flame Shock (put on it by call, as its caster), he attacks A, and Searing
+         * A 10 yards from him and B 15 (the totem stands 3 yards from him, so about 8.2 and 13.1 yards from them), each with Hit Me. B holds his Flame Shock (put on it by call, as its caster), he attacks A, and Searing
          * Totem is dropped (his triggered cast of 3599). Steps, each a wait whose act is named:
          *  1. at 0.3 s: Flame Shock on B, his attack on A, the totem dropped; the step lasts 7.0 s (the totem casts a bolt
          *     every 1.6 s or so: the first lands at about 2.7 s);
