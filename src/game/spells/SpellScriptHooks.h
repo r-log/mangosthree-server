@@ -292,9 +292,12 @@ class AuraHandle
         /// Aura::GetAuraTicks: the first tick reads 1); 0 when no aura is there. A refresh by the caster is a new aura,
         /// so its count starts again at 0. Its body sits in AuraHandle.cpp.
         uint32 Ticks(SpellEffectIndex eff) const;
-        /// Adds `ms` to the time the holder has left, at most up to its whole duration, then tells the clients; nothing
-        /// is added, and nothing sent, for a holder that does not run out, for `ms` of 0 or less and for a holder whose
-        /// time left is already its whole duration. Its body sits in AuraHandle.cpp.
+        /// Adds `ms` to the time the holder has left, at most up to its whole duration (the one a new holder of the
+        /// spell gets for its caster now) plus the time to the next tick of its first periodic aura, so the tick that
+        /// falls past the whole duration is kept; the holder's maximum becomes the larger of its old one and the new
+        /// time left, then the clients are told. Amounts, periods and tick counts are kept. Nothing is added, and
+        /// nothing sent, for a holder that does not run out, for `ms` of 0 or less and for a holder whose time left
+        /// already reaches that limit. Its body sits in AuraHandle.cpp.
         void Prolong(int32 ms);
         /// Makes the holder's time left its whole duration again and keeps the tick that is due, as a re-application by
         /// the holder's caster does (Unit::AddSpellAuraHolder): the whole duration is the one a new holder of the spell

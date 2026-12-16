@@ -1824,6 +1824,71 @@ TEST(SpellScriptHooks_TheAuraHandleRefreshesAHolderToItsWholeDurationPlusTheDueT
     delete holder;
 }
 
+namespace
+{
+    // A periodic damage holder of `kRefreshedDotSpell` (15 s whole, 3 s a tick) that `unit` cast at itself, `left` ms
+    // left and `timeToTick` ms to its next tick.
+    SpellAuraHolder* ProlongedHolder(StoredDot& rows, Unit& unit, int32 left, int32 timeToTick)
+    {
+        SpellEntry const* spell = StoreShadowDot(rows, kRefreshedDotSpell, 3000, 15000);
+        SpellAuraHolder* holder = PeriodicHolder(spell, unit, timeToTick);
+        holder->SetAuraDuration(left);
+        return holder;
+    }
+}
+
+TEST(SpellScriptHooks_TheAuraHandleProlongsUpToTheWholeDurationPlusTheTimeToTheNextTick)
+{
+    // 15 s whole, 3 s a tick, cast by the unit it is on: 13.8 s left with 1.8 s to the next tick, six seconds on. The
+    // limit is the whole duration plus the time to the tick, 16.8 s, so the time left and the maximum are both 16.8 s;
+    // the amount and the period are kept.
+    static StoredDot rows;
+    SpellPowerCaster unit;
+    SpellAuraHolder* holder = ProlongedHolder(rows, unit, 13800, 1800);
+    Aura* dot = holder->GetAuraByEffectIndex(EFFECT_INDEX_0);
+    CHECK(dot != NULL);
+    CHECK_EQ(holder->GetAuraMaxDuration(), int32(15000));
+    AuraHandle handle(*holder);
+    handle.Prolong(6000);
+    CHECK_EQ(holder->GetAuraDuration(), int32(16800));
+    CHECK_EQ(holder->GetAuraMaxDuration(), int32(16800));
+    CHECK_EQ(dot->GetPeriodicTimer(), int32(1800));
+    CHECK_EQ(handle.Period(EFFECT_INDEX_0), 3000);
+    CHECK_EQ(handle.Amount(EFFECT_INDEX_0), 500);
+
+    // Again at once: nothing more, the limit is reached.
+    handle.Prolong(6000);
+    CHECK_EQ(holder->GetAuraDuration(), int32(16800));
+    CHECK_EQ(holder->GetAuraMaxDuration(), int32(16800));
+    delete holder;
+}
+
+TEST(SpellScriptHooks_TheAuraHandleProlongsByTheWholeAmountWhileTheLimitIsFarAndNeverShrinksTheMaximum)
+{
+    // 5 s left: six seconds on is 11 s, well under the limit (15 s plus the time to the tick, less 5 s), the maximum as
+    // it was.
+    static StoredDot rows;
+    SpellPowerCaster unit;
+    SpellAuraHolder* holder = ProlongedHolder(rows, unit, 5000, 1000);
+    AuraHandle handle(*holder);
+    handle.Prolong(6000);
+    CHECK_EQ(holder->GetAuraDuration(), int32(11000));
+    CHECK_EQ(holder->GetAuraMaxDuration(), int32(15000));
+
+    // 0 and a negative amount add nothing.
+    handle.Prolong(0);
+    handle.Prolong(-6000);
+    CHECK_EQ(holder->GetAuraDuration(), int32(11000));
+
+    // A maximum already past the limit stays: 20 s kept, 9 s left, a tick 1 s away, +6 s is 15 s, the maximum kept.
+    holder->SetAuraMaxDuration(20000);
+    holder->SetAuraDuration(9000);
+    handle.Prolong(6000);
+    CHECK_EQ(holder->GetAuraDuration(), int32(15000));
+    CHECK_EQ(holder->GetAuraMaxDuration(), int32(20000));
+    delete holder;
+}
+
 TEST(SpellScriptHooks_TheAuraHandleRefreshesAtTheHasteAndTheSpellPowerOfTheCastersNow)
 {
     // The holder is made at no haste and no spell power: 18 s, a tick every 3 s, the aura's amount 500 before the

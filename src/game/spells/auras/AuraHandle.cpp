@@ -241,18 +241,51 @@ uint32 AuraHandle::Ticks(SpellEffectIndex eff) const
 void AuraHandle::Prolong(int32 ms)
 {
     int32 const left = m_holder.GetAuraDuration();
-    int32 const whole = m_holder.GetAuraMaxDuration();
-    if (ms <= 0 || left < 0 || whole < 0 || m_holder.IsPermanent())
+    int32 const kept = m_holder.GetAuraMaxDuration();
+    if (ms <= 0 || left < 0 || kept < 0 || m_holder.IsPermanent())
     {
         return;
     }
-    int32 const room = whole > left ? whole - left : 0;
+
+    // the whole duration a new holder of the spell gets for its caster now, as Refresh reckons it; a holder whose caster
+    // is gone, or whose spell has no duration for him, is lengthened up to its own maximum
+    SpellEntry const* const spell = m_holder.GetSpellProto();
+    Unit* const caster = m_holder.GetCaster();
+    int32 whole = caster ? CalculateSpellDuration(spell, caster) : 0;
+    if (whole <= 0)
+    {
+        whole = kept;
+    }
+
+    // the time to the next tick of the first periodic aura (as Refresh's carry: only a tick due within the aura's own
+    // period counts), so the last tick, which would fall past the whole duration, is not lost
+    int32 timeToNextTick = 0;
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        Aura const* aura = m_holder.GetAuraByEffectIndex(SpellEffectIndex(i));
+        if (!aura || !aura->GetModifier()->periodictime || !aura->IsPeriodic())
+        {
+            continue;
+        }
+        int32 const timer = aura->GetPeriodicTimer();
+        if (timer > 0 && timer <= int32(aura->GetModifier()->periodictime))
+        {
+            timeToNextTick = timer;
+            break;
+        }
+    }
+
+    int32 const room = whole + timeToNextTick > left ? whole + timeToNextTick - left : 0;
     int32 const added = ms < room ? ms : room;
     if (added <= 0)
     {
         return;
     }
     m_holder.SetAuraDuration(left + added);
+    if (left + added > kept)
+    {
+        m_holder.SetAuraMaxDuration(left + added);
+    }
     m_holder.SendAuraUpdate(false);
 }
 
