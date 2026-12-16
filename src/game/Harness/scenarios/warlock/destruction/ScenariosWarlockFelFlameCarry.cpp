@@ -129,22 +129,24 @@ namespace Harness
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 uint32 spell = 0;
                 uint32 hold = 0;
+                uint32 holdOn = 0;      // the Camel that holds `hold`: step 3 casts at A while B's holder is read
                 switch (k)
                 {
                     case 0:     spell = kUnstableAffliction; break;
-                    case 1:     spell = kFelFlame; hold = kUnstableAffliction; break;
-                    case 2:     spell = kImmolate; hold = kUnstableAffliction; break;
-                    case 3:     spell = kFelFlame; hold = kImmolate; break;
-                    case 4:     hold = kImmolate; break;
+                    case 1:     spell = kFelFlame; hold = kUnstableAffliction; holdOn = kCamelB; break;
+                    case 2:     spell = kImmolate; hold = kUnstableAffliction; holdOn = kCamelB; break;
+                    case 3:     spell = kFelFlame; hold = kImmolate; holdOn = kCamelA; break;
+                    case 4:     hold = kImmolate; holdOn = kCamelA; break;
                     case 5:     spell = kUnstableAffliction; break;
-                    case 6:     spell = kFelFlame; hold = kUnstableAffliction; break;
-                    case 7:     hold = kUnstableAffliction; break;
+                    case 6:     spell = kFelFlame; hold = kUnstableAffliction; holdOn = kCamelC; break;
+                    case 7:     hold = kUnstableAffliction; holdOn = kCamelC; break;
                     default:    break;
                 }
                 if (hold)
                 {
                     int32 period = 0, timer = 0, duration = 0, maxDuration = 0;
-                    bool const held = PeriodicOf(camel, hold, period, timer, duration, maxDuration);
+                    Creature* const holder = holdOn < st.targets.size() ? Get(st.targets[holdOn]) : NULL;
+                    bool const held = PeriodicOf(holder, hold, period, timer, duration, maxDuration);
                     reads["held"] = held ? 1 : 0;
                     reads["period"] = held ? period : 0;
                     reads["timer"] = held ? timer : 0;
