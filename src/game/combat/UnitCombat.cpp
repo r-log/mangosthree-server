@@ -27,6 +27,7 @@
 #include "Unit.h"
 #include "combat/ForcedMeleeOutcome.h"
 #include "combat/HitInheritance.h"
+#include "combat/MagicResistance.h"
 #include "combat/MeleeChances.h"
 #include "combat/Rage.h"
 #include "combat/WeaponDamage.h"
@@ -266,6 +267,7 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
             case Combat::ForcedOutcome::Crit:
                 return MELEE_HIT_CRIT;
             case Combat::ForcedOutcome::Hit:
+            case Combat::ForcedOutcome::Resist:     // a magic roll's answer: a white swing reads it as a plain hit
                 break;
         }
         return MELEE_HIT_NORMAL;
@@ -895,7 +897,31 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     return SPELL_MISS_NONE;
 }
 
-// TODO need use unit spell resistances in calculations
+namespace
+{
+    /// True when some effect of the spell is not plain damage (a slow, a root, a fear, a dummy, a script effect, a
+    /// trigger): such a spell can be wholly resisted by the target's resistance in its school.
+    bool IsBinarySpell(SpellEntry const* spell)
+    {
+        for (int eff = 0; eff < MAX_EFFECT_INDEX; ++eff)
+        {
+            SpellEffectEntry const* effectEntry = spell->GetSpellEffect(SpellEffectIndex(eff));
+            if (effectEntry && !Combat::IsDamageOnlyEffect(effectEntry->Effect, effectEntry->EffectAura))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+/**
+ * A harmful magic spell rolls twice: first to hit (a failure is a Miss, or a Deflect from the same draw), then, for a
+ * spell that hit, to resist (a failure is a Resist). The resist roll's chance is the victim's mechanic resistance, its
+ * dispel resistance for a dispel spell, and, for a magic school and a spell with a non-damage effect, the binary
+ * resist chance of the victim's resistance in the school (Combat::BinaryResistChance). Plain damage spells are
+ * never wholly resisted by resistance: their partial resist is Unit::CalculateDamageAbsorbAndResist's.
+ */
 SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
 {
     // Can`t miss on dead target (on skinning for example)
@@ -919,28 +945,26 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     }
     // Chance hit from victim SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE auras
     modHitChance += pVictim->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE, schoolMask);
-    // Reduce spell hit chance for dispel mechanic spells from victim SPELL_AURA_MOD_DISPEL_RESIST
-    if (IsDispelSpell(spell))
-    {
-        modHitChance -= pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_DISPEL_RESIST);
-    }
-    // Chance resist mechanic (select max value from every mechanic spell effect)
-    int32 resist_mech = 0;
-    // Get effects mechanic and chance
+
+    // The resist roll's chance (hundredths of a percent): the victim's mechanic resistance (the largest of the
+    // spell's effect mechanics) and, for a dispel spell, its dispel resistance
+    int32 resistChance = 0;
     for (int eff = 0; eff < MAX_EFFECT_INDEX; ++eff)
     {
         int32 effect_mech = GetEffectMechanic(spell, SpellEffectIndex(eff));
         if (effect_mech)
         {
             int32 temp = pVictim->GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_MECHANIC_RESISTANCE, effect_mech);
-            if (resist_mech < temp)
+            if (resistChance < temp * 100)
             {
-                resist_mech = temp;
+                resistChance = temp * 100;
             }
         }
     }
-    // Apply mod
-    modHitChance -= resist_mech;
+    if (IsDispelSpell(spell))
+    {
+        resistChance += pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_DISPEL_RESIST) * 100;
+    }
 
     int32 HitChance = modHitChance * 100;
     // Increase hit chance from attacker SPELL_AURA_MOD_SPELL_HIT_CHANCE and attacker ratings
@@ -956,20 +980,36 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
         HitChance = 10000;
     }
 
-    int32 tmp = spell->HasAttribute(SPELL_ATTR_EX3_CANT_MISS) ? 0 : (10000 - HitChance);
+    bool const cantMiss = spell->HasAttribute(SPELL_ATTR_EX3_CANT_MISS);
+    int32 tmp = cantMiss ? 0 : (10000 - HitChance);
 
-    // Why isn't this urand aswell just as in MeleeSpellHitResult?
-    int32 rand = irand(0, 10000);
-
-    if (rand < tmp)
+    // a fixture's forced hit roll (null outside a harness run): a forced Miss is a Miss unless the spell cannot miss,
+    // any other answer is a hit that is not deflected
+    bool forcedHit = false;
+    int32 rand = 0;
+    Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
+    if (Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::MagicHit, forced, tmp))
     {
-        return SPELL_MISS_MISS;
+        if (forced == Combat::ForcedOutcome::Miss && !cantMiss)
+        {
+            return SPELL_MISS_MISS;
+        }
+        forcedHit = true;
+    }
+    else
+    {
+        // Why isn't this urand aswell just as in MeleeSpellHitResult?
+        rand = irand(0, 10000);
+        if (rand < tmp)
+        {
+            return SPELL_MISS_MISS;
+        }
     }
 
     bool from_behind = !pVictim->Where().HasInArc(this->Where(), M_PI_F);
 
     // cast by caster in front of victim or behind with special ability
-    if (!from_behind || pVictim->HasAuraType(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT))
+    if (!forcedHit && (!from_behind || pVictim->HasAuraType(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT)))
     {
         int32 deflect_chance = pVictim->GetTotalAuraModifier(SPELL_AURA_DEFLECT_SPELLS) * 100;
 
@@ -980,6 +1020,43 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
         if (rand < tmp)
         {
             return SPELL_MISS_DEFLECT;
+        }
+    }
+
+    // The resist roll of a spell that hit. In 4.3.4 the victim's resistance wholly resists a spell only when it has an
+    // effect that is not plain damage (the retail 4.3.4 sniff, build 15595: 18 resistance-gated resists, none of a
+    // pure damage spell), and only in a magic school (a spell with no school bit never reads armor as resistance).
+    if (cantMiss)
+    {
+        return SPELL_MISS_NONE;
+    }
+    if (resistChance < 0)
+    {
+        resistChance = 0;
+    }
+    if ((schoolMask & SPELL_SCHOOL_MASK_MAGIC) != 0 && (schoolMask & SPELL_SCHOOL_MASK_NORMAL) == 0 &&
+        pVictim->GetResistance(GetFirstSchoolInMask(schoolMask)) > 0 && IsBinarySpell(spell))
+    {
+        int32 const resistance = Combat::ResistanceAgainst(*pVictim, *this, schoolMask);
+        resistChance += Combat::BinaryResistChance(resistance, getLevel());
+    }
+    if (resistChance > 10000)
+    {
+        resistChance = 10000;
+    }
+    if (resistChance > 0)
+    {
+        if (Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::MagicResist, forced,
+                                      resistChance))
+        {
+            if (forced == Combat::ForcedOutcome::Resist)
+            {
+                return SPELL_MISS_RESIST;
+            }
+        }
+        else if (irand(0, 9999) < resistChance)
+        {
+            return SPELL_MISS_RESIST;
         }
     }
 

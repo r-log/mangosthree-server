@@ -160,6 +160,7 @@ set(SRC_GRP_TESTS
     CreatureThreatTest.cpp
     UnitSubtypeTest.cpp
     SpellHitResultTest.cpp
+    MagicResistanceTest.cpp
     SpellCoefficientTest.cpp
     SpellLegacyValueTest.cpp
     PeriodicTimingTest.cpp

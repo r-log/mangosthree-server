@@ -31,6 +31,7 @@
 #include "combat/Block.h"
 #include "combat/DeathPrevention.h"
 #include "combat/ForcedMeleeOutcome.h"
+#include "combat/MagicResistance.h"
 #include "Log.h"
 #include "ObjectMgr.h"
 #include "GridMap.h"
@@ -138,6 +139,18 @@ uint32 Unit::CalcArmorReducedDamage(Unit* pVictim, const uint32 damage)
                                       attackerLevel, victimLevel, armorPenetrationPct);
 }
 
+int32 Combat::ResistanceAgainst(Unit const& victim, Unit const& caster, uint32 schoolMask)
+{
+    int32 penetration = 0;
+    if (Player const* casterPlayer = caster.ToPlayer())
+    {
+        penetration = casterPlayer->GetSpellPenetrationItemMod();
+    }
+    return EffectiveResistance(int32(victim.GetResistance(GetFirstSchoolInMask(SpellSchoolMask(schoolMask)))),
+                               caster.GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SpellSchoolMask(schoolMask)),
+                               penetration);
+}
+
 /**
  * @brief Calculates resistance, absorbs, and split-damage effects for incoming damage.
  *
@@ -163,49 +176,21 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
     // Magic damage, check for resists
     if ((schoolMask & SPELL_SCHOOL_MASK_NORMAL) == 0)
     {
-        // Get base victim resistance for school
-        float tmpvalue2 = (float)GetResistance(GetFirstSchoolInMask(schoolMask));
-        // Ignore resistance by self SPELL_AURA_MOD_TARGET_RESISTANCE aura
-        tmpvalue2 += (float)pCaster->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, schoolMask);
+        // The victim's resistance in the school, less the caster's target-resistance auras and its player's spell
+        // penetration, as an average share of the damage taken (the 4.3.4 client's R / (R + K) from the caster's level,
+        // at most 75%), lost in 10% steps around that average
+        int32 const resistance = Combat::ResistanceAgainst(*this, *pCaster, schoolMask);
+        float const average = Combat::AverageResistance(resistance, pCaster->getLevel());
 
-        if (Player* casterPlayer = pCaster->ToPlayer())
+        // one draw per magic damage hit, whatever the resistance (the fixture's forced Hit is "no step")
+        uint32 tenths = 0;
+        Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
+        if (!Combat::TakeForcedOutcome(pCaster->GetObjectGuid(), GetObjectGuid(), Combat::ForcedRoll::PartialResist, forced,
+                                       int32(average * 10000.0f)))
         {
-            tmpvalue2 -= (float)casterPlayer->GetSpellPenetrationItemMod();
+            tenths = Combat::PartialResistTenths(average, urand(0, 9999));
         }
-
-        tmpvalue2 *= (float)(0.15f / getLevel());
-        if (tmpvalue2 < 0.0f)
-        {
-            tmpvalue2 = 0.0f;
-        }
-        if (tmpvalue2 > 0.75f)
-        {
-            tmpvalue2 = 0.75f;
-        }
-        uint32 ran = urand(0, 100);
-        float faq[4] = {24.0f, 6.0f, 4.0f, 6.0f};
-        uint8 m = 0;
-        float Binom = 0.0f;
-        for (uint8 i = 0; i < 4; ++i)
-        {
-            Binom += 2400 * (powf(tmpvalue2, float(i)) * powf((1 - tmpvalue2), float(4 - i))) / faq[i];
-            if (ran > Binom)
-            {
-                ++m;
-            }
-            else
-            {
-                break;
-            }
-        }
-        if (damagetype == DOT && m == 4)
-        {
-            *resist += uint32(damage - 1);
-        }
-        else
-        {
-            *resist += uint32(damage * m / 4);
-        }
+        *resist += uint32(uint64(damage) * tenths / 10);
         if (*resist > damage)
         {
             *resist = damage;

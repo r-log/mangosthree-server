@@ -97,7 +97,8 @@ TEST(WarriorForcedOutcome_AnUnsetSeamAnswersNone)
     ObjectGuid const attacker = WarriorTests::UnitGuid(50249, 1);
     ObjectGuid const victim = WarriorTests::UnitGuid(50250, 2);
     ForcedRoll const rolls[] = { ForcedRoll::WhiteSwing, ForcedRoll::SpecialHit, ForcedRoll::SpecialBlock,
-                                 ForcedRoll::SpecialCrit, ForcedRoll::CriticalBlock };
+                                 ForcedRoll::SpecialCrit, ForcedRoll::CriticalBlock, ForcedRoll::MagicHit,
+                                 ForcedRoll::MagicResist, ForcedRoll::PartialResist };
     int32 const chances[] = { -1, 0, 1200, 10000 };
     for (ForcedRoll roll : rolls)
     {
@@ -190,4 +191,33 @@ TEST(WarriorForcedOutcome_ASetSourceGivesOneUsePerAttackerAndRoll)
     outcome = ForcedOutcome::Hit;
     CHECK(!Combat::TakeForcedOutcome(him, victim, ForcedRoll::SpecialHit, outcome));
     CHECK(outcome == ForcedOutcome::Hit);
+}
+
+TEST(WarriorForcedOutcome_ASourceThatAnswersTheMagicRollsIsToldTheChanceItPassed)
+{
+    SeamReset reset;
+    g_armed.clear();
+    g_chances.clear();
+    ObjectGuid const him = WarriorTests::UnitGuid(50249, 1);
+    ObjectGuid const victim = WarriorTests::UnitGuid(50250, 3);
+    Arm(him, ForcedRoll::MagicResist, ForcedOutcome::Resist);
+    Arm(him, ForcedRoll::MagicHit, ForcedOutcome::Miss);
+    Arm(him, ForcedRoll::PartialResist, ForcedOutcome::Hit);
+    Combat::SetForcedOutcomeSource(&Source);
+
+    ForcedOutcome outcome = ForcedOutcome::Hit;
+    CHECK(Combat::TakeForcedOutcome(him, victim, ForcedRoll::MagicResist, outcome, 183));
+    CHECK(outcome == ForcedOutcome::Resist);
+    CHECK(Combat::TakeForcedOutcome(him, victim, ForcedRoll::MagicHit, outcome, 400));
+    CHECK(outcome == ForcedOutcome::Miss);
+    outcome = ForcedOutcome::Crit;
+    CHECK(Combat::TakeForcedOutcome(him, victim, ForcedRoll::PartialResist, outcome, 1417));
+    CHECK(outcome == ForcedOutcome::Hit);
+    // each was used once
+    CHECK(!Combat::TakeForcedOutcome(him, victim, ForcedRoll::MagicResist, outcome, 183));
+    REQUIRE(g_chances.size() == std::size_t(4));
+    CHECK_EQ(g_chances[0], 183);
+    CHECK_EQ(g_chances[1], 400);
+    CHECK_EQ(g_chances[2], 1417);
+    CHECK_EQ(g_chances[3], 183);
 }
