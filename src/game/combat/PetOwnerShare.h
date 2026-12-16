@@ -35,7 +35,8 @@
  * The Water Elemental's maximum health is its level's base plus a share of its master's maximum health, and its mana
  * the level's base plus a share of his maximum mana (retail 4.3.4 sniff, build 15595: thirteen health pairs fit
  * 3946 + int(0.531632 x owner maximum health) and five mana pairs 6400 + int(0.5 x owner maximum mana), at three
- * owners). The shares are held as double, as a float loses the seventh digit the fit needs.
+ * owners). The shares are held as double: a float holds 0.531632 to the same results on those pairs, but not the
+ * demons' 0.5316455, whose fit needs the seventh digit.
  */
 
 namespace Combat

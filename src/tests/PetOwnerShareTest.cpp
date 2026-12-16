@@ -45,14 +45,26 @@ TEST(PetOwnerShare_Table)
 
 TEST(PetOwnerShare_Health)
 {
-    CHECK_EQ(Combat::PetMaxFromOwner(3946, 137065, 0.531632f), 76814u);
-    CHECK_EQ(Combat::PetMaxFromOwner(3946, 150673, 0.531632f), 84048u);
-    CHECK_EQ(Combat::PetMaxFromOwner(3946, 101267, 0.531632f), 57782u);
-    CHECK_EQ(Combat::PetMaxFromOwner(3946, 113083, 0.531632f), 64064u);
+    Combat::PetOwnerShare const* water = Combat::PetOwnerShareOf(510);
+    CHECK(water != nullptr);
+    if (!water)
+    {
+        return;
+    }
+    CHECK_EQ(Combat::PetMaxFromOwner(3946, 137065, water->health), 76814u);
+    CHECK_EQ(Combat::PetMaxFromOwner(3946, 150673, water->health), 84048u);
+    CHECK_EQ(Combat::PetMaxFromOwner(3946, 101267, water->health), 57782u);
+    CHECK_EQ(Combat::PetMaxFromOwner(3946, 113083, water->health), 64064u);
 }
 
 TEST(PetOwnerShare_Mana)
 {
-    CHECK_EQ(Combat::PetMaxFromOwner(6400, 102488, 0.5f), 57644u);
-    CHECK_EQ(Combat::PetMaxFromOwner(6400, 117154, 0.5f), 64977u);
+    Combat::PetOwnerShare const* water = Combat::PetOwnerShareOf(510);
+    CHECK(water != nullptr);
+    if (!water)
+    {
+        return;
+    }
+    CHECK_EQ(Combat::PetMaxFromOwner(6400, 102488, water->mana), 57644u);
+    CHECK_EQ(Combat::PetMaxFromOwner(6400, 117154, water->mana), 64977u);
 }
