@@ -879,6 +879,42 @@ uint32 Unit::SpellCriticalHealingBonus(SpellEntry const* /*spellProto*/, uint32 
 }
 
 /**
+ * The healing multiplier a caster's Deep Healing style auras give a heal on a victim (declared in combat/SpellBonus.h;
+ * defined here, beside the loop it was moved from, because the combat leaves hold no include of the aura header).
+ */
+float Combat::HealingFromHealthPctMultiplier(Unit const& caster, Unit const& victim, SpellEntry const& spell)
+{
+    float multiplier = 1.0f;
+    Unit::AuraList const& auras = caster.GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_FROM_PCT_HEALTH);
+    if (auras.empty())
+    {
+        return multiplier;
+    }
+    uint32 const maxHealth = victim.GetMaxHealth();
+    float const missing = maxHealth ? std::max(0.0f, 1.0f - float(victim.GetHealth()) / maxHealth) : 0.0f;
+    for (Unit::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
+    {
+        Aura const* aura = *i;
+        if (!aura->isAffectedOnSpell(&spell))
+        {
+            continue;
+        }
+        // a player's mastery keeps its fraction (the amount's integer would cut it), as a mastery spell
+        // modifier does (Aura constructor)
+        float amount = float(aura->GetModifier()->m_amount);
+        if (caster.GetTypeId() == TYPEID_PLAYER)
+        {
+            if (float const coefficient = MasteryCoefficient(aura->GetSpellProto(), aura->GetSpellEffect()))
+            {
+                amount = Combat::MasteryAmount(coefficient, caster.GetFloatValue(PLAYER_MASTERY));
+            }
+        }
+        multiplier *= (100.0f + amount * missing) / 100.0f;
+    }
+    return multiplier;
+}
+
+/**
  * Calculates caster part of healing spell bonuses,
  * also includes different bonuses dependent from target auras
  */

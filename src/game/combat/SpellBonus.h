@@ -210,6 +210,8 @@ namespace Combat
      * tick, not at its application (the retail 4.3.4 sniff, build 15595: Riptide's ticks follow the target's health
      * at the tick).
      *
+     * Defined in spells/pipeline/UnitSpellBonus.cpp, beside the aura reads the combat leaves leave to it.
+     *
      * @param caster The healer.
      * @param victim The unit healed.
      * @param spell The healing spell.
