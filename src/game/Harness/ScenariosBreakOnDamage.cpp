@@ -325,7 +325,8 @@ namespace Harness
          * A fear holds two auras that take the proc (the fear and its root), so two answers are armed for each cast.
          * Steps, each acting first:
          *  1. the Camel's Precision put on it, his maximum health staged;
-         *  2. the fear put on him, the Shock at him with a failed answer armed: held;
+         *  2. the fear put on him, the Shock at him with a failed answer armed: held, then taken off him (a held
+         *     fear would move him for the rest of the step);
          *  3. the same with a landed answer armed: gone.
          *
          * `fear`: `fail=<held>,land=<held>,hit=<the Shock's damage, taken off his health, of the failed cast>/<of the
@@ -383,6 +384,9 @@ namespace Harness
                            "; the Camel's Shadow Shock took " + std::to_string(hit) + " off his health: the break roll asked " + U(asks.asked) + " time" +
                            (asks.asked == 1 ? "" : "s") + ", " + (asks.answered ? (asks.lands ? "answered landed" : "answered failed") : "no answer armed") +
                            "; he " + (reads["held"] ? "still holds" : "no longer holds") + " it");
+                // a fear that holds moves him for the rest of the step, into areas the plan does not explore
+                // (noPersistence reads each EXPLORE_AREA criteria the run fires): it is taken off once read
+                p->RemoveAurasDueToSpell(kFear);
             }
 
             std::string Own(St const& st) const override
