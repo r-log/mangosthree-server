@@ -80,10 +80,11 @@ namespace Harness
      * health>/<wanted>,brilliance=<pet mana>/<wanted>,follow=<its health's rise>/<its maximum's rise>`; OK when each
      * pair is equal within 1, he held 79105 at the Fortitude's read, 23033 at the banner's and 79058 at the
      * Brilliance's, his maximum health rose at the first two and his maximum mana at the third, and the pet's own
-     * bonuses read 0. The follow pair is the pet's health from half its maximum at the Fortitude: the retail 4.3.4
-     * sniff moves a pet below full by exactly the change of its maximum (a full one stays full). On the master's code
-     * the summon reads the base alone and the Fortitude one twice the base plus three times his stamina (10 health a
-     * point of the 0.3 of his stamina it takes). The summoned pet is ended with its owner linked, so the
+     * bonuses read 0. The follow pair is the pet's health from half its maximum, read in the Fortitude's act before and
+     * after its maximum is reckoned (by call, as its next update would, so no regen tick falls between): the retail
+     * 4.3.4 sniff moves a pet below full by exactly the change of its maximum (a full one stays full). On the master's
+     * code the summon reads the base alone and the Fortitude one twice the base plus three times his stamina (10 health
+     * a point of the 0.3 of his stamina it takes). The summoned pet is ended with its owner linked, so the
      * `character_pet` row the summon saved goes with it.
      */
     class MageFrostElementalStats : public MageFrostProofScenario
@@ -185,6 +186,16 @@ namespace Harness
             {
                 PutReadyAura(p, kFortitude, kAuraMs, p);
                 m_rec.Note("his " + U(kFortitude) + (p->HasAura(kFortitude) ? " put on him" : " NOT put on him"));
+                // the follow, read in this act: his maximum is up now, the pet's is reckoned by its next update;
+                // that reckoning is made here by call, so no 4 s health regen tick falls between the two reads
+                if (pet && pet->IsAlive())
+                {
+                    reads["followCurrent"] = int64(pet->GetHealth());
+                    reads["followMax"] = int64(pet->GetMaxHealth());
+                    pet->UpdateMaxHealth();
+                    reads["followCurrentAfter"] = int64(pet->GetHealth());
+                    reads["followMaxAfter"] = int64(pet->GetMaxHealth());
+                }
             }
             else if (k == kBannerStep)
             {
@@ -265,12 +276,12 @@ namespace Harness
                 lastOwnerMana = ownerMana;
             }
 
-            // the pet below full moves by the change of its maximum when his maximum rises (the Fortitude): read at
-            // the half-health read, before the Fortitude, and at the Fortitude's read
-            const int64 halfCurrent = Kept(st, kFortStep, "petCurrent");
-            const int64 halfMax = Kept(st, kFortStep, "petHealth");
-            const int64 fortCurrent = Kept(st, kBannerStep, "petCurrent");
-            const int64 fortMax = Kept(st, kBannerStep, "petHealth");
+            // the pet below full moves by the change of its maximum when his maximum rises (the Fortitude): read in
+            // the Fortitude's act, before and after the pet's reckoning of its maximum
+            const int64 halfCurrent = Kept(st, kFortStep, "followCurrent");
+            const int64 halfMax = Kept(st, kFortStep, "followMax");
+            const int64 fortCurrent = Kept(st, kFortStep, "followCurrentAfter");
+            const int64 fortMax = Kept(st, kFortStep, "followMaxAfter");
             const bool followKnown = halfCurrent >= 0 && halfMax >= 0 && fortCurrent >= 0 && fortMax >= 0;
             const int64 maxRise = followKnown ? fortMax - halfMax : kNone;
             const int64 healthRise = followKnown ? fortCurrent - halfCurrent : kNone;
