@@ -619,7 +619,11 @@ namespace Harness
      *  16.-17. Polymorph and the shield taken off the Camel and Wyvern Sting put on; a Fireball, at whose read the
      *     damage over time is taken off the Camel;
      *  18. kHexHits times: Hex put on the Camel when it does not hold it, then the proc call a Living Bomb tick of
-     *     kTickDamage makes (Aura::PeriodicTick: Unit::ProcDamageAndSpell with the periodic and damage-taken flags).
+     *     a tick of half of 8% of the Camel's maximum health (read at the act) makes (Aura::PeriodicTick:
+     *     Unit::ProcDamageAndSpell with the periodic and damage-taken flags), Hex's age set to kAgeMs by call (the
+     *     holder's duration cut, its maximum kept) before each call: Hex breaks by a chance of the hit's damage over
+     *     8% of the holder's maximum health, and not in its first half second (the retail 4.3.4 sniff, build 15595),
+     *     so each call breaks it at one in two.
      *
      * `polymorphDamage`: `direct=<118 after the Fireball>,tick=<118 before the tick>/<after it>,armor=<118 after
      * 34913>/<after the Fireball>,absorbed=<118 after the absorbed Fireball>/<after the absorbed swings>,heal=<118
@@ -627,7 +631,8 @@ namespace Harness
      * for held and 0 for gone. OK when each Polymorph and the Wyvern Sting landed, the values read
      * `direct=0,tick=1/0,armor=1/0,absorbed=1/1,heal=1,sting=0,wakeUp=1`, the shield fell by the Fireball and by at
      * least one swing while the Camel's health did not fall, and Hex went on at least one hit and stayed on at least
-     * one (a chance of kTickDamage / (25 x 85 - 150) a hit).
+     * one (a chance of one in two a hit: forty hits all one way happen once in a trillion). Master breaks Hex by the
+     * hit over 25 x 85 - 150 = 1975, which a 3100 tick always passes: every hit breaks it and the line reads BUG.
      */
     class MagePolymorphDamage : public MageFireProofScenario
     {
@@ -762,6 +767,7 @@ namespace Harness
             else if (k == kHexStep)
             {
                 SpellEntry const* bomb = sSpellStore.LookupEntry(kLivingBomb);
+                const uint32 tickDamage = target->GetMaxHealth() * 8 / 100 / 2;
                 uint32 broke = 0;
                 for (uint32 i = 0; i < kHexHits; ++i)
                 {
@@ -769,13 +775,18 @@ namespace Harness
                     {
                         PutReadyAura(target, kHex, kAuraMs);
                     }
+                    if (SpellAuraHolder* hex = target->GetSpellAuraHolder(kHex))
+                    {
+                        hex->SetAuraDuration(hex->GetAuraMaxDuration() - kAgeMs);
+                    }
                     p->ProcDamageAndSpell(target, PROC_FLAG_ON_DO_PERIODIC,
                                           PROC_FLAG_ON_TAKE_PERIODIC | PROC_FLAG_TAKEN_ANY_DAMAGE, PROC_EX_NORMAL_HIT,
-                                          kTickDamage, BASE_ATTACK, bomb);
+                                          tickDamage, BASE_ATTACK, bomb);
                     broke += target->HasAura(kHex) ? 0 : 1;
                 }
                 seen.reads["hexBroke"] = broke;
-                m_rec.Note(U(kHexHits) + " tick procs of " + U(kTickDamage) + " at the Camel under " + U(kHex) +
+                m_rec.Note(U(kHexHits) + " tick procs of " + U(tickDamage) + " (the Camel's maximum health " +
+                           U(target->GetMaxHealth()) + ", Hex aged " + std::to_string(kAgeMs) + " ms) at the Camel under " + U(kHex) +
                            ": it went on " + U(broke));
             }
         }
@@ -847,7 +858,7 @@ namespace Harness
         static constexpr int32 kAuraMs = 60000;
         static constexpr uint32 kSwings = 6;
         static constexpr uint32 kHexHits = 40;
-        static constexpr uint32 kTickDamage = 400;
+        static constexpr int32 kAgeMs = 600;
         static constexpr uint32 kBombEveryMs = 2000;
         static constexpr uint32 kBeforeTickEveryMs = 1500;
         static constexpr uint32 kFirstPoly = 1;

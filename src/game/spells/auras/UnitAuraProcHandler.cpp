@@ -1939,7 +1939,8 @@ SpellAuraProcResult Unit::HandleModResistanceAuraProc(Unit* /*pVictim*/, uint32 
 /**
  * @brief Handles procs that remove an aura on incoming damage. A fear, a root, a pacify-silence and a stun that
  *        CountsPreventedDamage selects (Ring of Frost's freeze) are removed by a chance that grows with `damage`,
- *        which for them is the ThresholdDamage the proc loop counts; any other confuse or stun by each hit
+ *        which for them is the ThresholdDamage the proc loop counts (BreakOnDamageChance: the damage over 8% of the
+ *        holder's maximum health, none in the first 0.5 s); any other confuse or stun by each hit
  *        BreaksOnDamageProc accepts (Polymorph, Wyvern Sting). The holder is removed in AURA_REMOVE_BY_DAMAGE.
  *
  * @return SpellAuraProcResult The proc handling result. A confuse or a stun that stays without a roll answers OK, as an
@@ -1954,10 +1955,12 @@ SpellAuraProcResult Unit::HandleRemoveByDamageProc(Unit* /*pVictim*/, uint32 dam
     uint32 const charges = triggeredByAura->GetHolder()->GetAuraCharges();
     if (CountsPreventedDamage(type, spellInfo->GetAuraInterruptFlags(), charges))
     {
-        // the chance to remove the aura: the damage taken over 25 x the holder's level - 150, or over 50 to level 8
-        uint32 max_dmg = getLevel() > 8 ? 25 * getLevel() - 150 : 50;
-        float chance = float(damage) / max_dmg * 100.0f;
-        if (!roll_chance_f(chance))
+        // the chance to remove the aura: the hit's counted damage over 8% of the holder's maximum health, and none in
+        // the first half second after the aura landed (the retail 4.3.4 sniff, build 15595); a permanent holder is past it
+        int32 const maxDuration = triggeredByAura->GetAuraMaxDuration();
+        int32 const age = maxDuration > 0 ? maxDuration - triggeredByAura->GetAuraDuration() : kBreakWindowMs;
+        float const chance = BreakOnDamageChance(damage, GetMaxHealth(), age);
+        if (!Combat::ProcChanceLands(GetObjectGuid(), spellInfo->ID, chance))
         {
             return SPELL_AURA_PROC_FAILED;
         }

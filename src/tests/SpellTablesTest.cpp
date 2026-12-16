@@ -665,6 +665,27 @@ TEST(SpellTables_AStunWhoseFlagsHoldOnlyTheSecondDamageFlagIsAThresholdEffect)
     CHECK(!CountsPreventedDamage(SPELL_AURA_MOD_STUN, 0, 0));
 }
 
+TEST(SpellTables_ABreakOnDamageChanceIsTheHitOverEightPercentOfTheHoldersHealthAfterHalfASecond)
+{
+    auto closeTo = [](float got, float want) { return got > want - 0.01f && got < want + 0.01f; };
+
+    // 2000 on a 150000-health holder past the window: one time in six
+    CHECK(closeTo(BreakOnDamageChance(2000, 150000, 600), 16.67f));
+    CHECK(closeTo(BreakOnDamageChance(2000, 150000, 500), 16.67f));
+
+    // no hit breaks inside the first half second, whatever its size
+    CHECK(closeTo(BreakOnDamageChance(20000, 150000, 400), 0.0f));
+    CHECK(closeTo(BreakOnDamageChance(20000, 150000, 499), 0.0f));
+
+    // 8% of the maximum health or more breaks for certain, a point less does not
+    CHECK(closeTo(BreakOnDamageChance(12000, 150000, 600), 100.0f));
+    CHECK(closeTo(BreakOnDamageChance(11999, 150000, 600), 99.99f));
+
+    // no maximum health, or no damage, never breaks
+    CHECK(closeTo(BreakOnDamageChance(5000, 0, 600), 0.0f));
+    CHECK(closeTo(BreakOnDamageChance(0, 150000, 600), 0.0f));
+}
+
 TEST(SpellTables_AThresholdEffectCountsTheDamageAbsorbsAndReductionEffectsTook)
 {
     // no absorb and no reduction effect: the damage that got through

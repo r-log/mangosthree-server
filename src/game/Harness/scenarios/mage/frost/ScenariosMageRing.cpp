@@ -104,11 +104,14 @@ namespace Harness
      *     91264 read right after;
      *  4. a wait of kStepMs, read inside the marker's 3 s: W takes the Camel's side of the proc call a Fireball (133)
      *     hit makes (Unit::ProcDamageAndSpell with the taken-negative-spell and damage-taken flags), kProcHits times
-     *     of kSmallHit and kProcHits times of kBigHit, then once of kBigHit that a shield took whole and once of
-     *     kBigHit from Molten Armor's hit (34913, a reactive damage proc), its 82691 put back on before each call
-     *     (as PutReadyAura puts it, with him as its caster) when it does not hold it. W is level 85, so a hit that
-     *     counts 25 x 85 - 150 = 1975 or more breaks the freeze for certain and kSmallHit by a chance of
-     *     kSmallHit / 1975;
+     *     of the small hit and kProcHits times of the big hit, then once of the big hit that a shield took whole and
+     *     once of the big hit from Molten Armor's hit (34913, a reactive damage proc), its 82691 put back on before
+     *     each call (as PutReadyAura puts it, with him as its caster) when it does not hold it, and its age set to
+     *     kAgeMs by call (the holder's duration cut, its maximum kept: a freeze breaks only past its first half
+     *     second). A hit breaks the freeze by a chance of its counted damage over 8% of W's maximum health (the
+     *     retail 4.3.4 sniff, build 15595): the small hit is half of that share, so it breaks by a chance of one in
+     *     two, and the big hit is that share or more (a point over), so it breaks for certain; both are read from W's
+     *     maximum health at the act and printed;
      *  5. a wait of kStepMs: he casts Deep Freeze (44572) at P, triggered; read after the marker ran out;
      *  6. a wait of kStepMs: his cooldown of 82676 taken off by call, he casts 82676 at C2, kSecondRingAhead yards
      *     ahead of him and kSecondRingAcross across, far from every Camel, as in step 1.
@@ -125,7 +128,9 @@ namespace Harness
      * formed is kFormedLow..kFormedHigh for both, centre 0, walkIn 0/1, wall 0/blocked, immune 1/0, ring 1/34997, views
      * 38203:38203/38203:38203/34997:34997, pvp 8000, deepFreeze 2500 (half of 5000: the freeze raised the
      * diminishing returns the two share), marker 3000/0/1, rings 1/1, and damage broke the freeze on at least one
-     * small call and kept it on at least one, on every big call and on the absorbed call, and not on the reactive one.
+     * small call and kept it on at least one (twenty calls at one in two all go one way twice in a million), on every
+     * big call and on the absorbed call, and not on the reactive one. Master breaks every call over 25 x 85 - 150 =
+     * 1975 at once (the small hit is over it): every small call breaks, and the line reads BUG.
      */
     class MageFrostRing : public MageProcScenario
     {
@@ -321,8 +326,7 @@ namespace Harness
         static constexpr uint32 kFireball = 133;
         static constexpr uint32 kMoltenArmorHit = 34913;
         static constexpr uint32 kProcHits = 20;
-        static constexpr uint32 kSmallHit = 720;
-        static constexpr uint32 kBigHit = 2000;
+        static constexpr int32 kAgeMs = 600;
         static constexpr uint32 kHostileDisplay = 34997;
         static constexpr uint32 kFriendlyDisplay = 38203;
         static constexpr uint32 kLevel = 85;
@@ -386,8 +390,8 @@ namespace Harness
             bool refrozen = false;          ///< A held 82691 at the read after the marker
             int32 rings = -1;               ///< the 44199 alive near him after the second cast
             bool secondIsNew = false;       ///< the one alive is not the first ring
-            int32 smallBreaks = -1;         ///< the kSmallHit calls after which W did not hold 82691
-            int32 bigBreaks = -1;           ///< the kBigHit calls after which W did not hold 82691
+            int32 smallBreaks = -1;         ///< the small calls after which W did not hold 82691
+            int32 bigBreaks = -1;           ///< the big calls after which W did not hold 82691
             int32 absorbedBreak = -1;       ///< 1 when W did not hold 82691 after the absorbed call, else 0
             int32 reactiveBreak = -1;       ///< 1 when W did not hold 82691 after the reactive call, else 0
         };
@@ -540,6 +544,10 @@ namespace Harness
             {
                 PutReadyAura(w, kFreeze, kAuraMs, p);
             }
+            if (SpellAuraHolder* freeze = w->GetSpellAuraHolder(kFreeze))
+            {
+                freeze->SetAuraDuration(freeze->GetAuraMaxDuration() - kAgeMs);
+            }
             p->ProcDamageAndSpell(w, PROC_FLAG_NONE, PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE,
                                   PROC_EX_NORMAL_HIT | (absorb ? uint32(PROC_EX_ABSORB) : 0u), damage, BASE_ATTACK,
                                   hit, absorb);
@@ -558,21 +566,28 @@ namespace Harness
                 return;
             }
             const bool frozen = Frozen(w);
+            // 8% of W's maximum health: the small hit is half of it, the big hit a point over it
+            const uint32 share = w->GetMaxHealth() * 8 / 100;
+            m_smallHit = share / 2;
+            m_bigHit = share + 1;
             m_read.smallBreaks = 0;
             m_read.bigBreaks = 0;
             for (uint32 i = 0; i < kProcHits; ++i)
             {
-                m_read.smallBreaks += BreaksAfterHit(p, w, fireball, kSmallHit, 0) ? 1 : 0;
+                m_read.smallBreaks += BreaksAfterHit(p, w, fireball, m_smallHit, 0) ? 1 : 0;
             }
             for (uint32 i = 0; i < kProcHits; ++i)
             {
-                m_read.bigBreaks += BreaksAfterHit(p, w, fireball, kBigHit, 0) ? 1 : 0;
+                m_read.bigBreaks += BreaksAfterHit(p, w, fireball, m_bigHit, 0) ? 1 : 0;
             }
-            m_read.absorbedBreak = BreaksAfterHit(p, w, fireball, 0, kBigHit) ? 1 : 0;
-            m_read.reactiveBreak = BreaksAfterHit(p, w, reactive, kBigHit, 0) ? 1 : 0;
+            m_read.absorbedBreak = BreaksAfterHit(p, w, fireball, 0, m_bigHit) ? 1 : 0;
+            m_read.reactiveBreak = BreaksAfterHit(p, w, reactive, m_bigHit, 0) ? 1 : 0;
             m_rec.Note(std::string("W (level ") + U(w->getLevel()) + ") " + (frozen ? "frozen" : "not frozen") +
-                       " before the damage calls; " + U(kProcHits) + " of " + U(kSmallHit) + " broke the freeze " +
-                       std::to_string(m_read.smallBreaks) + " times, " + U(kProcHits) + " of " + U(kBigHit) + " " +
+                       " (maximum health " + U(w->GetMaxHealth()) + ") before the damage calls, the freeze aged " +
+                       std::to_string(kAgeMs) + " ms; " + U(kProcHits) + " of " + U(m_smallHit) + " (a chance of " +
+                       std::to_string(int(100.0f * float(m_smallHit) / (0.08f * float(w->GetMaxHealth())) + 0.5f)) +
+                       "%) broke the freeze " + std::to_string(m_read.smallBreaks) + " times, " + U(kProcHits) +
+                       " of " + U(m_bigHit) + " " +
                        std::to_string(m_read.bigBreaks) + " times; the absorbed one " +
                        (m_read.absorbedBreak ? "broke it" : "did not") + ", the reactive one " +
                        (m_read.reactiveBreak ? "broke it" : "did not") + "; W " +
@@ -720,6 +735,8 @@ namespace Harness
         }
 
         RingRead m_read;
+        uint32 m_smallHit = 0;          ///< the small call's damage: half of 8% of W's maximum health, read at the act
+        uint32 m_bigHit = 0;            ///< the big call's damage: 8% of it and a point
         std::vector<ObjectGuid> m_camels;   ///< every Camel, as St::targets holds them
         ObjectGuid m_pvp;                   ///< the second player, P
         ObjectGuid m_friend;                ///< the third player, F

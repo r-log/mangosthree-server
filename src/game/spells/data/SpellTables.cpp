@@ -854,6 +854,18 @@ uint32 ThresholdDamage(uint32 damage, uint32 absorbed, float reductionMultiplier
     return counted >= double(most) ? most : uint32(counted);
 }
 
+float BreakOnDamageChance(uint32 countedDamage, uint32 holderMaxHealth, int32 msSinceApplied)
+{
+    // the window and the health share quote the retail 4.3.4 sniff (build 15595): 62 hits inside 0.5 s broke nothing,
+    // and after it the chance fits the hit's damage over 0.080 of the holder's maximum health
+    if (msSinceApplied < kBreakWindowMs || !holderMaxHealth)
+    {
+        return 0.0f;
+    }
+    float const chance = 100.0f * float(countedDamage) / (kBreakHealthShare * float(holderMaxHealth));
+    return chance < 100.0f ? chance : 100.0f;
+}
+
 uint32 AuraTargetLimit(uint32 spellId)
 {
     return AnswerOf(AURA_TARGET_LIMITS, spellId);
