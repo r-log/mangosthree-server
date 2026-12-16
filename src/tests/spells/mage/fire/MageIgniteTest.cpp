@@ -30,7 +30,6 @@
 #include "TestHarness.h"
 #include "combat/SpellBonus.h"
 #include "spells/classes/mage/Mage.h"
-#include "spells/classes/mage/fire/Ignite.h"
 #include "spells/classes/mage/fire/FireShared.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/data/SpellTables.h"

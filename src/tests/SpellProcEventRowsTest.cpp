@@ -623,7 +623,7 @@ TEST(SpellProcEventRows_BrainFreezeRollsAtTheEndOfTheCastOfTheSameChillsLessFros
     }
 }
 
-TEST(SpellProcEventRows_EnduringWinterTakesFrostboltsHitAndPermafrostTheHitsOfItsChills)
+TEST(SpellProcEventRows_EnduringWinterTakesFrostboltsHitAndPermafrostEveryHitOfTheMage)
 {
     CHECK(Takes(kEnduringWinter, kFrostbolt, PROC_EX_NORMAL_HIT));
     CHECK(Takes(kEnduringWinter, kFrostbolt, PROC_EX_CRITICAL_HIT));
@@ -632,8 +632,9 @@ TEST(SpellProcEventRows_EnduringWinterTakesFrostboltsHitAndPermafrostTheHitsOfIt
     CHECK(!Takes(kEnduringWinter, kIceLance, PROC_EX_NORMAL_HIT));
 
     // Every direct hit of the mage, Ice Lance, Frost Nova, Fire Blast and Arcane Blast too. The row also takes the
-    // Blizzard tick's hit; the engine never calls the proc for a channel's aura-triggered hits (SpellHit.cpp:327-331),
-    // so Blizzard still heals nothing.
+    // Blizzard tick's hit, and the engine calls the proc for it: 42208 starts procs although an aura casts it
+    // (Spells::TriggeredOrItemCastStartsProcs), so each Blizzard tick heals the pet, as Arcane Missiles' missiles
+    // (7268) do.
     for (ProcSpell const& spell : { kFrostbolt, kConeOfCold, kFrostfireBolt, kIceLance, kFrostNova, kFireBlast,
                                     kArcaneBlast, kBlizzardTick })
     {

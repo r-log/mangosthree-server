@@ -110,7 +110,10 @@ namespace Harness
         {
             return { { 11157, 2 }, { 11158, 1 }, { 9854, 2 } };
         }
-        std::vector<uint32> Spells() const override { return { kFrostbolt, kConeOfCold, kIceLance, kFireBlast, kFrostNova }; }
+        std::vector<uint32> Spells() const override
+        {
+            return { kFrostbolt, kConeOfCold, kIceLance, kFireBlast, kFrostNova };
+        }
         int32 SpellPower() const override { return kSpellPower; }
         uint32 PetEntry() const override { return kWaterElemental; }
         bool Heals() const override { return true; }

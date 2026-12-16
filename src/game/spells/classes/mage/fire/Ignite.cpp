@@ -24,7 +24,6 @@
  */
 
 #include "spells/classes/mage/Mage.h"
-#include "spells/classes/mage/fire/Ignite.h"
 #include "spells/classes/mage/fire/FireShared.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/data/SpellMgr.h"
@@ -40,7 +39,6 @@
 
 #include <algorithm>
 #include <iterator>
-#include <vector>
 
 namespace
 {
@@ -70,8 +68,8 @@ namespace
     /// hits (82739), Fire Power's explosion (83619) and the Frostfire Orb's hits (95969, 84721) do not ignite. A share
     /// below one point per tick banks nothing, so a running Ignite is left as it is.
     /// Two crits that land in the same server update both feed the Ignite: each is rolled into the running one by the
-    /// engine's rollover, which reads the Ignite live, so the second share is added to what the first left. Retail's
-    /// 4.3.4 client lost the earlier share of such a pair because of its delayed roll processing (Ghostcrawler,
+    /// engine's rollover, which reads the Ignite live, so the second share is added to what the first left. Retail
+    /// 4.3.4 lost the earlier share of such a pair because of its delayed roll processing (Ghostcrawler,
     /// Blizzard, "Beta Class Balance Analysis", 2012-06-26: the Wowhead blue tracker's copy of the thread, reply #787);
     /// that is an artifact and is not copied: the numbers and the roll rule of 4.3.4 are kept, and both shares count.
     ProcOutcome IgniteProc(OnProcContext& ctx)

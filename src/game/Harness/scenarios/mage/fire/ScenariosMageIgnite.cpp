@@ -723,8 +723,8 @@ namespace Harness
      * ticks after them>,over=<tick(DR)>+<tick(D3)>+<tick(D4)>:<the 12654 ticks after them>,clearcasting=<kept or
      * gone>`, with tick(D) = int(D x 40 / 100) / 2 for a crit of D, the crits in the order their damage logs came. OK
      * when every Fireball crit; the pair's Ignite ticks three times for (2 x tick(D2) + 2 x tick(D1)) / 3, both
-     * shares (retail 4.3.4 lost the earlier one of a same-update pair to its delayed roll processing; master does the
-     * same through a munch, which makes it the later share alone); the spaced crits' Ignite ticks three times for
+     * shares (retail 4.3.4 lost the earlier one of a same-update pair to its delayed roll processing; the server's old
+     * munch kept only the later share); the spaced crits' Ignite ticks three times for
      * (2 x tick(DB) + 2 x tick(DA)) / 3, both shares; the pair on the running Ignite of step 4 rolls the first crit
      * into it, t1 = (2 x tick(D3) + 2 x tick(DR)) / 3, then the second into that,
      * (2 x tick(D4) + 3 x t1) / 3, three ticks of the last, both shares and what the running Ignite had left; and
@@ -830,7 +830,7 @@ namespace Harness
             const bool pairOk = pairCrit && AllAre(pairTicks, pairBoth);
             const bool spacedOk = spacedCrit && AllAre(spacedTicks, spacedBoth);
 
-            // the pair on a running Ignite: the later share and what the running one had left, spread over three ticks
+            // the pair on a running Ignite: both shares and what the running one had left, spread over three ticks
             const std::vector<std::pair<uint32, bool> > over = Hits(kOverStep, kOverStep + 1);
             const std::vector<uint32> overTicks = IgniteTicks(kOverStep, kOverStep + 1);
             const bool overCrit = over.size() == 3 && over[0].second && over[1].second && over[2].second;
@@ -858,13 +858,15 @@ namespace Harness
             char buf[896];
             snprintf(buf, sizeof(buf),
                      "the pair: Fireball %s, its Ignite's ticks [%s], wanted three of (2 x %u + 2 x %u) / 3 = %u, "
-                     "both shares (the later share alone would give %u); the spaced crits: Fireball %s, ticks [%s], wanted three "
-                     "of (2 x %u + 2 x %u) / 3 = %u; the pair on a running Ignite: Fireball %s, ticks [%s], wanted "
-                     "three of (2 x %u + 3 x %u) / 3 = %u, the later share and the first crit's roll into the running "
+                     "both shares (the later share alone would give %u); the spaced crits: Fireball %s, ticks [%s], "
+                     "wanted three of (2 x %u + 2 x %u) / 3 = %u; the pair on a running Ignite: Fireball %s, ticks "
+                     "[%s], wanted three of (2 x %u + 3 x %u) / 3 = %u, both shares and the first crit's roll into the "
+                     "running "
                      "Ignite, which had %u left; 12536 on him "
                      "when the Pyroblast! step ran: %s, right after its cast: %s, at its read: %s; the Pyroblast! "
                      "spell go %s",
-                     HitsText(pair).c_str(), TickText(pairTicks).c_str(), second, first, pairBoth, 2 * second / kRefreshedTicks,
+                     HitsText(pair).c_str(), TickText(pairTicks).c_str(), second, first, pairBoth,
+                     2 * second / kRefreshedTicks,
                      HitsText(spaced).c_str(), TickText(spacedTicks).c_str(), spacedSecond, spacedFirst, spacedBoth,
                      HitsText(over).c_str(), TickText(overTicks).c_str(), overSecond, overMid, overWanted,
                      runningLeft, cast.watchedBefore.empty() ? "unread" : cast.watchedBefore.c_str(),

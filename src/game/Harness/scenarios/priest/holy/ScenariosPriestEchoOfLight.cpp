@@ -76,14 +76,16 @@ namespace Harness
          *     act, no new spell) cast at the friend, triggered, one right after the other: the server's update is the
          *     same for both; his Echo on the friend read at the step's read. The second heal's Echo is rolled into
          *     the running one read live from its holder, so the second heal of one update adds to the first's share
-         *     and does not replace it (retail lost such a share to its delayed processing; the server does not copy it).
+         *     and does not replace it (retail lost such a share to its delayed processing; the server does not copy
+         *     it).
          *
          * `echoOfLight`: `first=<the 77489 tick logs of his about the friend in step 1's windows>,merged=<in step
          * 2's>+<in step 3's>,phase=<his Echo's time to its next tick right after the second heal>/<right before
          * it>@<its duration right after it>,guardian=<the friend's healing-taken percent at step 3>,renew=<the Renew
          * tick log in step 4's windows, c for a crit>/<1 when the friend holds his Echo at step 5, else 0>,crit=<the
-         * tick logs in step 5's windows>,critTicks=<the 77489 tick logs that are crits>,same=<the Echo's total after the two heals of step 7>/<the mastery's
-         * share of both>`, a run of equal ticks written <amount>x<count>. With D = 77489's duration, P its effect 0 period, F = D / P, p = his heal mastery (77485's
+         * tick logs in step 5's windows>,critTicks=<the 77489 tick logs that are crits>,same=<the Echo's total after
+         * the two heals of step 7>/<the mastery's share of both>`, a run of equal ticks written <amount>x<count>. With
+         * D = 77489's duration, P its effect 0 period, F = D / P, p = his heal mastery (77485's
          * effect 0 coefficient times his mastery points, as Combat::MasteryAmount reckons it), H1, H2 and H3 the three
          * Flash Heal logs and Spread(x, n) = x / n rounded to the nearest, a half up: OK when his mastery is the
          * passive's 8 points and the coefficient 1.25, the first two heals are not crits and the third is, step 1 holds
@@ -242,7 +244,8 @@ namespace Harness
                     LowerHealth(friendPlayer);
                     p->CastSpell(friendPlayer, kFlashHeal, true);
                     p->CastSpell(friendPlayer, kFlashHeal, true);
-                    m_rec.Note("his spell crit held at " + std::to_string(-kCritAuraPoints) + "; the friend's health set to " +
+                    m_rec.Note("his spell crit held at " + std::to_string(-kCritAuraPoints) +
+                               "; the friend's health set to " +
                                U(friendPlayer->GetMaxHealth() * kLowPercent / 100) + "; he casts " + U(kFlashHeal) +
                                " twice at the friend in this act, triggered");
                 }
