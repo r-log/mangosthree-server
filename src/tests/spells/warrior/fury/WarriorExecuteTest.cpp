@@ -23,11 +23,14 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of warrior/fury/Execute.cpp: the one row it registers at the effect-value hook of Execute (5308), in the game's
-/// table too; $m1 of the client's text at levels 15, 16, 80 and 85 (and with no maximum level); the extra rage taken at
-/// 0, 100, 150, 300 and 500 rage left after the cost; the value at attack power 0, 1000 and 1234.5 with none, a quarter,
-/// half, three quarters and all of the extra; and that the row leaves a spell the test's store does not hold alone.
-/// Scenario 1832 records the damage of three casts at 300, 150 and 100 rage and the rage left after each.
+/// Tests of warrior/fury/Execute.cpp: the two rows it registers for Execute (5308), one at the effect-value hook and
+/// one at the after-cast hook, both in the game's table too; $m1 of the client's text at levels 15, 16, 80 and 85
+/// (and with no maximum level); the extra rage taken at 0, 100, 150, 300 and 500 rage left after the cost; the value
+/// at attack power 0, 1000 and 1234.5 with none, a quarter, half, three quarters and all of the extra; that the
+/// effect-value row leaves a spell the test's store does not hold alone, and that the after-cast row leaves such a
+/// spell alone after a hit and after an avoided cast (the store holds no effect rows to take rage by; scenario 1982
+/// judges the rage it takes). Scenario 1832 records the damage of three casts at 300, 150 and 100 rage and the rage
+/// left after each.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -190,14 +193,14 @@ TEST(WarriorExecute_TheRowLeavesASpellTheStoreDoesNotHoldAlone)
     CHECK_EQ(value, int32(101));
 }
 
-TEST(WarriorExecute_TheAfterCastRowTakesNothingAfterAHitAndLeavesARowWithNoEffectsAlone)
+TEST(WarriorExecute_TheAfterCastRowLeavesARowWithNoEffectsAloneAfterAHitAndAfterAnAvoidedCast)
 {
     SpellHandlerRegistry registry;
     Warrior::RegisterExecute(registry);
     BareCreature caster;
     SpellRowStorage row;
 
-    // A hit (an enemy hit) leaves the rage to the effect row; a cast with no effect rows has no extra to take.
+    // With no effect rows there is no extra to take, on an avoided cast (0 enemies hit) as after a hit (1).
     for (uint32 enemiesHit : { 0u, 1u })
     {
         AfterCastContext context(caster, SpellRow(row, Warrior::EXECUTE), enemiesHit, NULL, false, 0.0f, 0.0f, 0.0f, 0);

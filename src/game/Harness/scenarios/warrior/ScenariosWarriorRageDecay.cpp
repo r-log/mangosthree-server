@@ -74,7 +74,8 @@ namespace Harness
          * `decay`: `fury=<the five steps>,arms=<the five steps>,shout=<the four steps>`, tenths. OK at `fury=-25` five times,
          * `arms` each -18 or -19 (the judge allows -25 to -11 a step) and -91 over the five (five Anger Management ticks pay
          * 34 exactly), and `shout` the first two steps +6 or +7 and the last -18 or -19. The master (BUG): `fury=-20` five
-         * times, `arms` -20 with +10 every third second, `shout=+0/+10 then -20`.
+         * times, `arms=-20/-20/-10/-10/-20` (-80; Anger Management's first tick 5 s after it lands, then +10 every 3 s) and
+         * `shout=0/0/+10/-10`.
          */
         class WarriorRageDecay : public WarriorProofScenario
         {

@@ -75,12 +75,12 @@ namespace Combat
     uint32 RageFromDamageTaken(uint32 damage, uint32 maxHealth, float rate);
 
     /// The rage an ability that missed or was dodged or parried still costs, in tenths: 20% of its cost, the 80% given
-    /// back truncated off (the retail 4.3.4 sniff, build 15595: ten clean avoided casts spent 0.163 to 0.193 of the cost
-    /// and reported 0.80 to 0.83 of it left; a full immunity gave back 0.01 to 0.08 and is not this).
+    /// back truncated off (the retail 4.3.4 sniff, build 15595: ten clean avoided casts spent 0.163 to 0.193 of the
+    /// cost and reported 0.80 to 0.83 of it left; a full immunity gave back 0.01 to 0.08 and is not this).
     uint32 RageSpentOnAvoidedCost(uint32 cost);
 
-    /// The rage a warrior or a bear loses at each out-of-combat regeneration tick of 2 s, in tenths: 2.5, that is 1.25 a
-    /// second (the retail 4.3.4 sniff: 243 out-of-combat steps, mean -18.27 with Anger Management running).
+    /// The rage a warrior or a bear loses at each out-of-combat regeneration tick of 2 s, in tenths: 2.5, that is 1.25
+    /// a second (the retail 4.3.4 sniff: 243 out-of-combat steps, mean -18.27 with Anger Management running).
     uint32 RageDecayPerRegenTick();
 
     /// The tenths Anger Management (aura 85, misc 1) pays at its tick number `tick` (1 for the first): the aura gives

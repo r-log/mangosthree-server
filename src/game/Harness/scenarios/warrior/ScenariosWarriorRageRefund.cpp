@@ -75,7 +75,8 @@ namespace Harness
          * the cast spent is what he held less what is left, in tenths. The casts:
          *  - Mortal Strike (12294, cost 200) at the Camel with a dodge, then a parry, then a miss forced on the special
          *    attack's hit roll (Force with SpecialHit);
-         *  - Mortal Strike at the Camel under Divine Shield (642, put on it by call, taken off after): a full immunity;
+         *  - Mortal Strike at the Camel under Divine Shield (642, put on it by call, taken off after), a dodge forced: the immunity is checked first, so
+         *    a shield that did not hold would read 40;
          *  - Heroic Strike (78, cost 300) with a parry forced;
          *  - Execute (5308, cost 100 and up to 200 more) with a parry forced, the Camel's health set to 15% of its
          *    maximum, in the same act.
@@ -135,13 +136,18 @@ namespace Harness
                 }
                 uint32 const spell = k < 4 ? kMortalStrike : (k == 4 ? kHeroicStrike : kExecute);
                 Combat::ForcedOutcome const forced[kSteps] = { Combat::ForcedOutcome::Dodge, Combat::ForcedOutcome::Parry,
-                                                               Combat::ForcedOutcome::Miss, Combat::ForcedOutcome::Hit,
+                                                               Combat::ForcedOutcome::Miss, Combat::ForcedOutcome::Dodge,
                                                                Combat::ForcedOutcome::Parry, Combat::ForcedOutcome::Parry };
                 HoldInCombat(*p, *camel);
                 SetRage(*p, kRageBefore);
                 DropForced();
                 ReadyAgain(*p, spell);
                 camel->SetHealth(k == 5 ? camel->GetMaxHealth() * 15 / 100 : camel->GetMaxHealth());
+                if (k == 5)
+                {
+                    // the state its next update would set: the cast is in this act, so no update comes between
+                    camel->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
+                }
                 if (k == 3)
                 {
                     PutAura(camel, kDivineShield, camel);
