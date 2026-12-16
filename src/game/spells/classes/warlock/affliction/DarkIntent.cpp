@@ -128,8 +128,10 @@ namespace
 
     /// 85768, on the warlock: a critical periodic tick of his gives the aura's caster, the linked target, the variant
     /// of the target's class with the target's percent (Warlock::DarkIntentTargetPercent) on both its effects,
-    /// triggered by the aura. CANT_TRIGGER and FAILED as for TargetTick; a target that is no player (a demon) has no
-    /// variant, so it gets nothing.
+    /// triggered by the aura. CANT_TRIGGER and FAILED as for TargetTick; a target of a class with no variant gets
+    /// nothing. A demon takes the variant of its template's class (the Felhunter's and the Succubus' class 2 gives the
+    /// paladin's 94323, the Imp's class 8 the mage's 85759): the retail 4.3.4 sniff (build 15595) shows 94323 on a
+    /// warlock's Felhunters, 1% a stack, 7 s, up to 3.
     ProcOutcome WarlockTick(OnProcContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0 || !Warlock::DarkIntentTakes(ctx.procFlag, ctx.procEx))
@@ -173,7 +175,7 @@ uint32 Warlock::DarkIntentVariant(uint32 classId)
 
 uint32 Warlock::DarkIntentVariantOf(Unit const& receiver)
 {
-    return receiver.GetTypeId() == TYPEID_PLAYER ? DarkIntentVariant(receiver.getClass()) : 0;
+    return DarkIntentVariant(receiver.getClass());
 }
 
 bool Warlock::DarkIntentTakes(uint32 procFlag, uint32 procEx)
