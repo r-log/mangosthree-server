@@ -23,17 +23,17 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "spells/LustLockout.h"
+#include "spells/classes/shared/LustLockout.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/data/SpellTables.h"
 
 namespace
 {
     /// Every haste spell of LustLockoutOf's table: of the units the engine found for an effect, drops every one that
-    /// holds a lockout (Spells::HoldsLustLockout); the rest keep the haste.
+    /// holds a lockout (Shared::HoldsLustLockout); the rest keep the haste.
     SpellHandlerOutcome<void> LustSelectTargets(SelectTargetsContext& ctx)
     {
-        ctx.targets.remove_if([](Unit const* unit) { return unit && Spells::HoldsLustLockout(*unit); });
+        ctx.targets.remove_if([](Unit const* unit) { return unit && Shared::HoldsLustLockout(*unit); });
         return SpellHandlerOutcome<void>::Continue();
     }
 
@@ -43,7 +43,7 @@ namespace
     /// its unit's saved auras may land.
     SpellHandlerOutcome<void> LustAuraApply(AuraApplyContext& ctx)
     {
-        if (ctx.real && !Spells::HoldsLustLockout(ctx.target))
+        if (ctx.real && !Shared::HoldsLustLockout(ctx.target))
         {
             ctx.CastTriggeredFrom(ctx.target, ctx.target, LustLockoutOf(ctx.spell.ID));
         }
@@ -51,7 +51,7 @@ namespace
     }
 }
 
-bool Spells::HoldsLustLockout(Unit const& unit)
+bool Shared::HoldsLustLockout(Unit const& unit)
 {
     for (uint32 index = 0; LustSpellAt(index); ++index)
     {
@@ -63,7 +63,7 @@ bool Spells::HoldsLustLockout(Unit const& unit)
     return false;
 }
 
-uint32 RegisterLustScripts(SpellHandlerRegistry& registry)
+uint32 Shared::RegisterLustLockout(SpellHandlerRegistry& registry)
 {
     uint32 rows = 0;
     for (uint32 index = 0; LustSpellAt(index); ++index)
