@@ -1955,8 +1955,9 @@ SpellAuraProcResult Unit::HandleRemoveByDamageProc(Unit* /*pVictim*/, uint32 dam
     uint32 const charges = triggeredByAura->GetHolder()->GetAuraCharges();
     if (CountsPreventedDamage(type, spellInfo->GetAuraInterruptFlags(), charges))
     {
-        // the chance to remove the aura: the hit's counted damage over 8% of the holder's maximum health, and none in
-        // the first half second after the aura landed (the retail 4.3.4 sniff, build 15595); a permanent holder is past it
+        // the chance to remove the aura: the hit's counted damage over 8% of the holder's maximum health, and none
+        // in the first half second after the aura landed (the retail 4.3.4 sniff, build 15595); a permanent holder is
+        // past it
         int32 const maxDuration = triggeredByAura->GetAuraMaxDuration();
         int32 const age = maxDuration > 0 ? maxDuration - triggeredByAura->GetAuraDuration() : kBreakWindowMs;
         float const chance = BreakOnDamageChance(damage, GetMaxHealth(), age);

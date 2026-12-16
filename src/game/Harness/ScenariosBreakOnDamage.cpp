@@ -48,8 +48,8 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of the root 83302, Fear (5782), Ice Lance (44176) and Precision (13843), as prints.py writes
-        /// them from the client data.
+        /// The fingerprints of the root 83302, Fear (5782), Shadow Shock (29712) and Precision (13843), as prints.py
+        /// writes them from the client data.
         std::vector<SpellPrint> const& BreakPrints()
         {
             static std::vector<SpellPrint> const prints = WarriorPrints(
@@ -58,8 +58,8 @@ namespace Harness
 { 83302, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 26 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 5782: 72 fields, fnv 0a17642c
 { 5782, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 7 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 31 }, { "eff1.EffectBasePoints", 25 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 26 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
-// 44176: 26 fields, fnv f24e5505
-{ 44176, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 437 }, { "eff0.EffectBonusCoefficient", 1041395352 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 125 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 29712: 26 fields, fnv 077f6c86
+{ 29712, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 3699 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 601 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 13843: 49 fields, fnv c66a1548
 { 13843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 54 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 55 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
             });
@@ -163,7 +163,7 @@ namespace Harness
 
             static constexpr uint32 kRoot = 83302;
             static constexpr uint32 kFear = 5782;
-            static constexpr uint32 kIceLance = 44176;
+            static constexpr uint32 kShadowShock = 29712;
             static constexpr uint32 kPrecision = 13843;
             static constexpr uint32 kHealth = 150000;           ///< his maximum health: 8% of it is 12000
             static constexpr uint32 kSureDamage = 12000;        ///< 8% of kHealth
@@ -175,23 +175,25 @@ namespace Harness
 
         /**
          * S915 `cc-break-root`: a root breaks on a hit by a chance of the hit's counted damage over 8% of the holder's
-         * maximum health, and never in its first half second (the retail 4.3.4 sniff, build 15595: 62 hits inside half a
-         * second broke nothing, and later the chance fits the damage over 0.080 of the maximum health). The root is
-         * 83302 (MOD_ROOT, 4000 ms, proc chance 100), the hit the Camel's white swing at him (forced to a plain hit, his
-         * armor off, its damage pinned), his maximum health 150000 (StageMaxHealth), set before each swing. Steps, each
-         * acting first:
+         * maximum health, and never in its first half second (the retail 4.3.4 sniff, build 15595: 62 hits inside half
+         * a second broke nothing, and later the chance fits the damage over 0.080 of the maximum health). The root is
+         * 83302 (MOD_ROOT, 4000 ms, proc chance 100), the hit the Camel's white swing at him (forced to a plain hit,
+         * his armor off, its damage pinned), his maximum health 150000 (StageMaxHealth), set before each swing. Steps,
+         * each acting first:
          *  1. the Camel's Precision put on it, his maximum health staged;
          *  2. the root put on him aged kYoungMs, a 20000 swing: held, with the seam asked nothing;
          *  3. the root aged kOldMs, a 2000 swing (a chance of 2000 / 12000, 16.7%) with a failed answer armed: held;
          *  4. the same with a landed answer armed: gone;
          *  5. the root aged kOldMs, a 13000 swing (8% of his maximum health or more: 100%), no answer armed: gone,
          *     with the seam asked nothing (a sure chance never asks).
-         * 13000 stands for the 12000 that is 8% of 150000, so that no rounding of the swing's damage can leave it short.
+         * 13000 stands for the 12000 that is 8% of 150000, so that no rounding of the swing's damage can leave it
+         * short.
          *
-         * `root`: `young=<held>,fail=<held>,land=<held>,sure=<held>`, 1 when he still holds 83302 right after the swing,
-         * else 0. OK at `young=1,fail=1,land=0,sure=0`: the window, the chance asked and failed, asked and landed, and a
-         * sure break without an ask. On a build that breaks a root by the hit over 25 x level - 150 (1975 at 85) at once,
-         * every swing of 2000 or more breaks it, the seam is never asked and `young=0,fail=0,land=0,sure=0` reads BUG.
+         * `root`: `young=<held>,fail=<held>,land=<held>,sure=<held>`, 1 when he still holds 83302 right after the
+         * swing, else 0. OK at `young=1,fail=1,land=0,sure=0`: the window, the chance asked and failed, asked and
+         * landed, and a sure break without an ask. On a build that breaks a root by the hit over 25 x level - 150
+         * (1975 at 85) at once, every swing of 2000 or more breaks it, the seam is never asked and
+         * `young=0,fail=0,land=0,sure=0` reads BUG.
          */
         class CcBreakRoot : public BreakScenario
         {
@@ -314,20 +316,22 @@ namespace Harness
         };
 
         /**
-         * S916 `cc-break-fear`: a fear breaks the same way: Fear (5782) on him aged kOldMs, the Camel's Ice Lance
-         * (44176, one frost damage effect, a plain hit) at him with its base points set to kLanceBase (a damage of
-         * about 3000: over 1975 and under 8% of his maximum health, 12000), made as EnemyCastsAt makes a cast of the
-         * Camel's (hostile for the cast alone, its spell hit raised by 100, the magic hit, resist and partial rolls forced
-         * to a plain hit and Precision on it, so that nothing misses or resists). A fear holds two auras that take the
-         * proc (the fear and its root), so two answers are armed for each cast. Steps, each acting first:
+         * S916 `cc-break-fear`: a fear breaks the same way: Fear (5782) on him aged kOldMs, the Camel's Shadow Shock
+         * (29712, one shadow damage effect, instant: speed 0, so its hit and the break roll land inside the cast, where
+         * a missile such as Ice Lance, speed 38, lands them after the reads) at him with its base points set to
+         * kShockBase (a damage of 3001 to 3601: over 1975 and under 8% of his maximum health, 12000), made as
+         * EnemyCastsAt makes a cast of the Camel's (hostile for the cast alone, its spell hit raised by 100, the magic
+         * hit, resist and partial rolls forced to a plain hit and Precision on it, so that nothing misses or resists).
+         * A fear holds two auras that take the proc (the fear and its root), so two answers are armed for each cast.
+         * Steps, each acting first:
          *  1. the Camel's Precision put on it, his maximum health staged;
-         *  2. the fear put on him, the Lance at him with a failed answer armed: held;
+         *  2. the fear put on him, the Shock at him with a failed answer armed: held;
          *  3. the same with a landed answer armed: gone.
          *
-         * `fear`: `fail=<held>,land=<held>,hit=<the Lance's damage, taken off his health, of the failed cast>/<of the
-         * landed one>`, 1 when he still holds 5782 right after the cast. OK at `fail=1,land=0` with each hit between 1975
-         * and 12000 (the chance 3000 / 12000, 25%, asked and answered). On a build that breaks a fear by the hit over 25 x
-         * level - 150 (1975 at 85) at once, both break and `fail=0,land=0` reads BUG.
+         * `fear`: `fail=<held>,land=<held>,hit=<the Shock's damage, taken off his health, of the failed cast>/<of the
+         * landed one>`, 1 when he still holds 5782 right after the cast. OK at `fail=1,land=0` with each hit between
+         * 1975 and 12000 (the chance about 3300 / 12000, 27%, asked and answered). On a build that breaks a fear by the
+         * hit over 25 x level - 150 (1975 at 85) at once, both break and `fail=0,land=0` reads BUG.
          */
         class CcBreakFear : public BreakScenario
         {
@@ -365,7 +369,7 @@ namespace Harness
                 int64 const before = int64(p->GetHealth());
                 size_t const mark = ForcedProcs::LogSize();
                 ArmBreak(*p, kFear, lands, 2);
-                LanceAt(*camel, *p);
+                ShockAt(*camel, *p);
                 int64 const hit = before - int64(p->GetHealth());
                 Asks const asks = AsksOf(*p, kFear, mark);
                 DropForcedProcs();
@@ -376,7 +380,7 @@ namespace Harness
                 reads["answered"] = int64(asks.answered);
                 reads["lands"] = asks.lands ? 1 : 0;
                 m_rec.Note("the fear " + HolderOf(p, kFear) + " aged " + std::to_string(reads["age"]) + " ms, his maximum health " + std::to_string(reads["max"]) +
-                           "; the Camel's Ice Lance took " + std::to_string(hit) + " off his health: the break roll asked " + U(asks.asked) + " time" +
+                           "; the Camel's Shadow Shock took " + std::to_string(hit) + " off his health: the break roll asked " + U(asks.asked) + " time" +
                            (asks.asked == 1 ? "" : "s") + ", " + (asks.answered ? (asks.lands ? "answered landed" : "answered failed") : "no answer armed") +
                            "; he " + (reads["held"] ? "still holds" : "no longer holds") + " it");
             }
@@ -404,7 +408,7 @@ namespace Harness
                                 Kept(st, kFail, "asked") >= 1 && Kept(st, kFail, "answered") >= 1 && Kept(st, kFail, "lands") == 0 &&
                                 Kept(st, kLand, "asked") >= 1 && Kept(st, kLand, "answered") >= 1 && Kept(st, kLand, "lands") == 1;
                 std::string const detail =
-                    "a fear breaks on a hit by the hit's counted damage over 8% of his maximum health (" + U(kHealth) + "): the Lance's hits of " +
+                    "a fear breaks on a hit by the hit's counted damage over 8% of his maximum health (" + U(kHealth) + "): the Shock's hits of " +
                     std::to_string(Kept(st, kFail, "hit")) + " and " + std::to_string(Kept(st, kLand, "hit")) + " are " + (hitsInBand ? "between" : "not between") +
                     " 1975 and " + U(kSureDamage) + "; the failed answer kept the fear (asked " + std::to_string(Kept(st, kFail, "asked")) +
                     "), the landed one broke it (asked " + std::to_string(Kept(st, kLand, "asked")) + "); wanted fail=1,land=0";
@@ -418,27 +422,27 @@ namespace Harness
                 return hit >= 1975 && hit < int64(kSureDamage);
             }
 
-            /// The Camel's Ice Lance at him with its base points set to kLanceBase, as EnemyCastsAt makes a cast of the
-            /// Camel's (hostile for the cast alone, its spell hit raised by 100, the Camel's own armed outcomes dropped
-            /// first) with the magic hit, resist and partial rolls forced to a plain hit.
-            static void LanceAt(Creature& camel, Player& victim)
+            /// The Camel's Shadow Shock at him with its base points set to kShockBase, as EnemyCastsAt makes a cast of
+            /// the Camel's (hostile for the cast alone, its spell hit raised by 100, the Camel's own armed outcomes
+            /// dropped first) with the magic hit, resist and partial rolls forced to a plain hit.
+            static void ShockAt(Creature& camel, Player& victim)
             {
                 float const owned = camel.m_modSpellHitChance;
                 uint32 const native = camel.getFaction();
-                int32 const base = kLanceBase;
+                int32 const base = kShockBase;
                 camel.m_modSpellHitChance = owned + 100.0f;
                 camel.setFaction(kHostileCasterFaction);
                 ForcedOutcomes::DropArmedOf(camel.GetObjectGuid());
                 Force(camel, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
                 Force(camel, Combat::ForcedRoll::MagicResist, Combat::ForcedOutcome::Hit);
                 Force(camel, Combat::ForcedRoll::PartialResist, Combat::ForcedOutcome::Hit);
-                camel.CastCustomSpell(&victim, kIceLance, &base, NULL, NULL, true, NULL, NULL, camel.GetObjectGuid());
+                camel.CastCustomSpell(&victim, kShadowShock, &base, NULL, NULL, true, NULL, NULL, camel.GetObjectGuid());
                 ForcedOutcomes::DropArmedOf(camel.GetObjectGuid());
                 camel.setFaction(native);
                 camel.m_modSpellHitChance = owned;
             }
 
-            static constexpr int32 kLanceBase = 3000;
+            static constexpr int32 kShockBase = 3000;
 
             /// The steps, in order.
             enum : uint32

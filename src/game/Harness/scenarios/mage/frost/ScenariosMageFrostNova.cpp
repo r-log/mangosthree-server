@@ -109,10 +109,10 @@ namespace Harness
      *  7.-8. Hex and the shield taken off the Camel, and Frost Nova, Shield Wall and Pain Suppression put on; a
      *     Fireball, which the two effects reduce to 0.36 of itself;
      *  9. kProcHits times: Frost Nova put on the Camel when it does not hold it, then the Camel's side of the proc call
-     *     a Fireball hit of kHitDamage makes (Spell::DoAllEffectOnTarget: Unit::ProcDamageAndSpell with the
-     *     taken-negative-spell and damage-taken flags), still under the two effects, Frost Nova's age set to kAgeMs
-     *     by call (the holder's duration cut, its maximum kept) before each call; kHitDamage is half of 8% of the
-     *     Camel's maximum health, read at the act;
+     *     a Fireball hit (half of 8% of the Camel's maximum health, read at the act) makes
+     *     (Spell::DoAllEffectOnTarget: Unit::ProcDamageAndSpell with the taken-negative-spell and damage-taken
+     *     flags), still under the two effects, Frost Nova's age set to kAgeMs by call (the holder's duration cut, its
+     *     maximum kept) before each call;
      *  10. Shield Wall and Pain Suppression taken off the Camel; the same kProcHits proc calls.
      *
      * `thresholdDamage`: `absorbed=<122 after its Fireball>/<5782 after its>/<51514 after its>,reducedHit=<122 after
@@ -121,7 +121,7 @@ namespace Harness
      * `absorbed=0/0/0,reducedHit=0,reduced=<calls>/<calls>`, the shield fell by each absorbed Fireball while the
      * Camel's health did not fall, the reduced Fireball took at most half of what the shield took of the first one,
      * and plain went on at least one call and stayed on at least one (a chance of one in two a call; twenty calls
-     * all one way twice in a million; the reduced calls count kHitDamage / 0.36, over 8% of the maximum health, so
+     * all one way twice in a million; the reduced calls count the hit / 0.36, over 8% of the maximum health, so
      * they break for certain). Master breaks every call over 25 x 85 - 150 = 1975 at once: plain breaks on every
      * call and the line reads BUG.
      */
@@ -279,7 +279,9 @@ namespace Harness
                 }
                 seen.reads["broke"] = broke;
                 m_rec.Note(U(kProcHits) + " Fireball hit procs of " + U(hitDamage) + " (the Camel's maximum health " +
-                           U(m_fullHealth) + ", Frost Nova aged " + std::to_string(kAgeMs) + " ms) at the Camel under " +
+                           U(m_fullHealth) + ", Frost Nova aged " + std::to_string(kAgeMs) + " ms, a break chance of " +
+                           std::to_string(int(100.0f * float(hitDamage) / (0.08f * float(m_fullHealth)) + 0.5f)) +
+                           "% a call before any reduction) at the Camel under " +
                            U(kFrostNova) + (k == kReducedProcStep ? ", " + U(kShieldWall) + " and " +
                            U(kPainSuppression) : std::string(" alone")) + ": they took it off " + U(broke));
             }

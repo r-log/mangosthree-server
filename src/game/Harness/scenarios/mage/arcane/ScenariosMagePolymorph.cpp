@@ -786,8 +786,9 @@ namespace Harness
                 }
                 seen.reads["hexBroke"] = broke;
                 m_rec.Note(U(kHexHits) + " tick procs of " + U(tickDamage) + " (the Camel's maximum health " +
-                           U(target->GetMaxHealth()) + ", Hex aged " + std::to_string(kAgeMs) + " ms) at the Camel under " + U(kHex) +
-                           ": it went on " + U(broke));
+                           U(target->GetMaxHealth()) + ", Hex aged " + std::to_string(kAgeMs) + " ms, a break chance of " +
+                           std::to_string(int(100.0f * float(tickDamage) / (0.08f * float(target->GetMaxHealth())) + 0.5f)) +
+                           "% a tick) at the Camel under " + U(kHex) + ": it went on " + U(broke));
             }
         }
 
