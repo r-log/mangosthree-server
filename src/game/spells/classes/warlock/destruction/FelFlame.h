@@ -37,7 +37,8 @@
  * 4.3.4 sniff (build 15595, 2012-05-28) shows the holders sent again after a Fel Flame (packets 114614, 15,025 ms,
  * and 87652, 14,554 ms). FelFlame.cpp registers one row, the after-hit row of 77799: after
  * the damage, the warlock's own Immolate (348) and Unstable Affliction (30108) on the target, whichever he has, are
- * each lengthened by those seconds (AuraHandle::Prolong), never past their whole duration (15 s).
+ * each lengthened by those seconds (AuraHandle::Prolong), up to their whole duration (15 s) plus the time to their
+ * next tick, so the tick due past the whole duration is kept (the same packets: 15,025 and 14,554 ms).
  */
 
 namespace Warlock
