@@ -24,7 +24,7 @@
  */
 
 /// Tests of spells/classes/shaman/restoration/AncestralHealing.cpp: the two rows it registers (an on-proc row on each
-/// rank, one body), in the game's table too; the Vigor amount (the rank's share of the heal, the cap, the floor of a
+/// rank, one body), in the game's table too; the Vigor amount (the rank's share of the heal, the cap, the added share of a
 /// Vigor already held); the list of heals that give none (the procs, the totem and Cleansing Waters); and what the rows
 /// answer for an event with no victim or no spell. Scenario 1723 records Fortitude and Vigor on the friends in play.
 
@@ -89,7 +89,7 @@ TEST(ShamanAncestralHealing_TheFileHoldsItsTwoRowsInTheGame)
     CHECK(registry.Find<OnProcHook>(105284) == NULL);
 }
 
-TEST(ShamanAncestralHealing_TheVigorIsTheRanksShareOfTheHealHeldToTenPercentOfTheMaximum)
+TEST(ShamanAncestralHealing_TheVigorAddsTheRanksShareOfTheHealUpToTenPercentOfTheMaximum)
 {
     // Rank 2 (10 percent) of a heal of 20,000 on an ally of 100,000 maximum: 2,000; rank 1 (5 percent): 1,000
     CHECK_EQ(Shaman::AncestralVigorAmount(10, 20000, 100000, 0), int32(2000));
@@ -99,17 +99,20 @@ TEST(ShamanAncestralHealing_TheVigorIsTheRanksShareOfTheHealHeldToTenPercentOfTh
     CHECK_EQ(Shaman::AncestralVigorAmount(5, 400000, 100000, 0), int32(10000));
     // Rounded down
     CHECK_EQ(Shaman::AncestralVigorAmount(10, 1239, 100000, 0), int32(123));
-    // The floor: a smaller heal never lowers a Vigor the ally holds, a larger one raises it
-    CHECK_EQ(Shaman::AncestralVigorAmount(10, 5000, 100000, 2000), int32(2000));
-    CHECK_EQ(Shaman::AncestralVigorAmount(10, 30000, 100000, 2000), int32(3000));
-    // The floor is not held to the cap of a lower maximum: it is what the ally holds
-    CHECK_EQ(Shaman::AncestralVigorAmount(10, 30000, 10000, 2000), int32(2000));
+    // It adds: each heal puts its share onto the Vigor held (the retail 4.3.4 sniff, build 15595: 19 of 19 steps add
+    // 10.0% of the heal), a share of the heal that follows the first
+    CHECK_EQ(Shaman::AncestralVigorAmount(10, 7739, 160000, 773), int32(1546));
+    CHECK_EQ(Shaman::AncestralVigorAmount(10, 3683, 160000, 1546), int32(1914));
+    CHECK_EQ(Shaman::AncestralVigorAmount(10, 5000, 100000, 2000), int32(2500));
+    // The sum is held to the cap too: 10 percent of the maximum
+    CHECK_EQ(Shaman::AncestralVigorAmount(10, 50000, 100000, 9000), int32(10000));
+    CHECK_EQ(Shaman::AncestralVigorAmount(10, 30000, 10000, 2000), int32(1000));
     // Nothing from nothing: no heal, no rank or no maximum, with no Vigor held
     CHECK_EQ(Shaman::AncestralVigorAmount(10, 0, 100000, 0), int32(0));
     CHECK_EQ(Shaman::AncestralVigorAmount(0, 20000, 100000, 0), int32(0));
     CHECK_EQ(Shaman::AncestralVigorAmount(-10, 20000, 100000, 0), int32(0));
     CHECK_EQ(Shaman::AncestralVigorAmount(10, 20000, 0, 0), int32(0));
-    // A held amount of 0 or less is no floor
+    // A held amount of 0 or less adds nothing
     CHECK_EQ(Shaman::AncestralVigorAmount(10, 20000, 100000, -50), int32(2000));
     // No overflow at the largest heal and maximum
     CHECK_EQ(Shaman::AncestralVigorAmount(10, 0xFFFFFFFFu, 0xFFFFFFFFu, 0), int32(429496729));

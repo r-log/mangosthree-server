@@ -49,9 +49,11 @@ namespace
     }
 
     /// 974 effect 0, at the aura's construction: the amount a charge heals for, fixed now (Shaman::EarthShieldShare,
-    /// the done call for 974, Deep Healing for the holder's health now, the holder's taken call, the glyph). A player
-    /// caster only; a unit with no caster, a creature's cast and an aura loaded from the character's saved list keep the
-    /// amount they hold (a saved amount already carries the bonuses).
+    /// the done call for 974, the glyph). Neither Deep Healing nor the holder's healing taken is in it: the retail
+    /// 4.3.4 sniff (build 15595) shows the same amount, 5155, on two holders at 0.627 and 0.766 of their health, and the
+    /// holder's bonus (1.0601) only in the heals, 5465 = 5155 x 1.0601, which take it themselves (the heal 379's own
+    /// taken call). A player caster only; a unit with no caster, a creature's cast and an aura loaded from the
+    /// character's saved list keep the amount they hold (a saved amount already carries the bonuses).
     SpellHandlerOutcome<void> EarthShieldAmount(AuraAmountContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.caster || ctx.caster->GetTypeId() != TYPEID_PLAYER ||
@@ -64,8 +66,6 @@ namespace
                                                      Shaman::EarthShieldCoefficient());
         int32 amount = int32(caster.SpellHealingBonusDone(&ctx.target, &ctx.spell, ctx.amount + share,
                                                           SPELL_DIRECT_DAMAGE));
-        amount = int32(amount * Shaman::DeepHealingMultiplier(caster, ctx.target));
-        amount = int32(ctx.target.SpellHealingBonusTaken(&caster, &ctx.spell, amount, SPELL_DIRECT_DAMAGE));
         ctx.amount = Shaman::EarthShieldGlyphed(amount, GlyphPercent(caster));
         return SpellHandlerOutcome<void>::Continue();
     }

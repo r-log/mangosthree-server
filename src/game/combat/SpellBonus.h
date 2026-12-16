@@ -30,6 +30,9 @@
 
 #include <vector>
 
+class Unit;
+struct SpellEntry;
+
 namespace Combat
 {
     /**
@@ -197,6 +200,22 @@ namespace Combat
     /// The damage one tick of a DoT deals when `percent` of `amount` is spread over `ticks` ticks: the share as an
     /// integer, then divided by the ticks. 0 when the share is below the tick count.
     int32 DotShareTick(float amount, uint32 percent, uint32 ticks);
+
+    /**
+     * @brief The healing multiplier a caster's Deep Healing style auras give a heal on a victim.
+     *
+     * The loop over the caster's SPELL_AURA_MOD_HEALING_DONE_FROM_PCT_HEALTH auras that affect the spell
+     * (Unit::SpellHealingBonusDone), moved here unchanged: each aura gives `1 + amount x (1 - health fraction) / 100`
+     * for the victim's health now, and a player's mastery keeps its fraction. A heal over time reads it at each
+     * tick, not at its application (the retail 4.3.4 sniff, build 15595: Riptide's ticks follow the target's health
+     * at the tick).
+     *
+     * @param caster The healer.
+     * @param victim The unit healed.
+     * @param spell The healing spell.
+     * @return The product of the auras' factors; 1 when the caster holds none that affects the spell.
+     */
+    float HealingFromHealthPctMultiplier(Unit const& caster, Unit const& victim, SpellEntry const& spell);
 }
 
 #endif // MANGOSSERVER_COMBAT_SPELLBONUS_H

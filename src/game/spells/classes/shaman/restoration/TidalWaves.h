@@ -54,6 +54,11 @@ namespace Shaman
     /// Whether a cast end of `spellId` may spend a charge of 53390: the spells its two masks name, Healing Wave (331),
     /// Healing Surge (8004) and Greater Healing Wave (77472).
     bool TidalWavesSpends(uint32 spellId);
+
+    /// Whether a cast end of `spellId` whose final cast time is `castTimeMs` may spend a charge: TidalWavesSpends, but
+    /// not a Healing Wave (331) or a Greater Healing Wave (77472) made instant (a cast time of 0 or less), as Nature's
+    /// Swiftness makes it.
+    bool TidalWavesSpendsAt(uint32 spellId, int32 castTimeMs);
 }
 
 #endif

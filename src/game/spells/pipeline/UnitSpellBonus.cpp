@@ -911,26 +911,11 @@ uint32 Unit::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, 
         DoneTotalMod *= (100.0f + (*i)->GetModifier()->m_amount) / 100.0f;
     }
 
-    AuraList const& mHealingFromHealthPct = GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_FROM_PCT_HEALTH);
-    if (!mHealingFromHealthPct.empty())
+    // Deep Healing: a heal over time takes it at each tick (Aura::PeriodicTick), for the target's health then; its
+    // application (damagetype DOT) leaves it out
+    if (pVictim && damagetype != DOT)
     {
-        uint32 maxHealth = pVictim->GetMaxHealth();
-        float healthPct = maxHealth ? std::max(0.0f, 1.0f - float(pVictim->GetHealth()) / maxHealth) : 0.0f;
-        for (AuraList::const_iterator i = mHealingFromHealthPct.begin();i != mHealingFromHealthPct.end(); ++i)
-            if ((*i)->isAffectedOnSpell(spellProto))
-            {
-                // a player's mastery keeps its fraction (the amount's integer would cut it), as a mastery spell
-                // modifier does (Aura constructor)
-                float amount = float((*i)->GetModifier()->m_amount);
-                if (GetTypeId() == TYPEID_PLAYER)
-                {
-                    if (float const coefficient = MasteryCoefficient((*i)->GetSpellProto(), (*i)->GetSpellEffect()))
-                    {
-                        amount = Combat::MasteryAmount(coefficient, GetFloatValue(PLAYER_MASTERY));
-                    }
-                }
-                DoneTotalMod *= (100.0f + amount * healthPct) / 100.0f;
-            }
+        DoneTotalMod *= Combat::HealingFromHealthPctMultiplier(*this, *pVictim, *spellProto);
     }
 
     // the rows of the heal's own done key: a heal reaches them with its victim as a damage spell reaches them in

@@ -26,6 +26,9 @@
 #include "combat/SpellBonus.h"
 
 #include "SharedDefines.h"
+#include "entities/Unit.h"
+#include "spells/auras/SpellAuras.h"
+#include "spells/data/SpellMgr.h"
 
 #include <algorithm>
 #include <cmath>
@@ -257,5 +260,36 @@ namespace Combat
             return 0;
         }
         return int32(amount * percent / 100) / int32(ticks);
+    }
+
+    float HealingFromHealthPctMultiplier(Unit const& caster, Unit const& victim, SpellEntry const& spell)
+    {
+        float multiplier = 1.0f;
+        auto const& auras = caster.GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_FROM_PCT_HEALTH);
+        if (auras.empty())
+        {
+            return multiplier;
+        }
+        uint32 const maxHealth = victim.GetMaxHealth();
+        float const missing = maxHealth ? std::max(0.0f, 1.0f - float(victim.GetHealth()) / maxHealth) : 0.0f;
+        for (Aura const* aura : auras)
+        {
+            if (!aura->isAffectedOnSpell(&spell))
+            {
+                continue;
+            }
+            // a player's mastery keeps its fraction (the amount's integer would cut it), as a mastery spell
+            // modifier does (Aura constructor)
+            float amount = float(aura->GetModifier()->m_amount);
+            if (caster.GetTypeId() == TYPEID_PLAYER)
+            {
+                if (float const coefficient = MasteryCoefficient(aura->GetSpellProto(), aura->GetSpellEffect()))
+                {
+                    amount = MasteryAmount(coefficient, caster.GetFloatValue(PLAYER_MASTERY));
+                }
+            }
+            multiplier *= (100.0f + amount * missing) / 100.0f;
+        }
+        return multiplier;
     }
 }

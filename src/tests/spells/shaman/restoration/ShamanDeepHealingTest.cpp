@@ -32,6 +32,9 @@
 #include "TestHarness.h"
 #include "combat/SpellBonus.h"
 #include "spells/classes/shaman/Shaman.h"
+#include "spells/shaman/ShamanTestHelpers.h"
+
+using namespace ShamanTests;
 
 namespace
 {
@@ -57,4 +60,18 @@ TEST(ShamanDeepHealing_AHalfEmptyTargetTakesTheFloatTermNotTheIntegerOne)
     // the integer 39 would give 1.195
     float const withInteger = (100.0f + 39.0f * 0.5f) / 100.0f;
     CHECK(withFraction > withInteger + 0.004f);
+}
+
+TEST(ShamanDeepHealing_ACasterWithNoDeepHealingGivesTheWholeMultiplier)
+{
+    // The per-tick read (Combat::HealingFromHealthPctMultiplier, which Riptide's and Earthliving's ticks and every
+    // direct heal call): a caster that holds no aura 354 changes nothing. The loop over a
+    // player's mastery needs a player in a world: scenario 1737 reads two Riptide ticks at two healths.
+    BareCreature caster;
+    caster.Be(50249, 12);
+    BareCreature target;
+    target.Be(50249, 15);
+    SpellRowStorage row;
+    SpellEntry const& riptide = SpellRow(row, 61295);
+    CHECK(Combat::HealingFromHealthPctMultiplier(caster, target, riptide) == 1.0f);
 }

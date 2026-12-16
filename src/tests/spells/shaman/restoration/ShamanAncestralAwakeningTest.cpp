@@ -23,8 +23,9 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/shaman/restoration/AncestralAwakening.cpp: the six rows it registers (three on-proc rows, a
-/// target-selection and a dummy-effect row on 52759, a done row on 52752; all in the game's table and the golden too),
+/// Tests of spells/classes/shaman/restoration/AncestralAwakening.cpp: the five rows it registers (three on-proc rows, a
+/// target-selection and a dummy-effect row on 52759; all in the game's table and the golden too, and none on the heal
+/// 52752, which takes no Deep Healing),
 /// the amount by rank, the pick over a list by health (the first within 40 yards, a far unit passed over, none when all
 /// are far), and what each row answers outside a cast. The pick's fill, pets included, is the engine's: the one Circle
 /// of Healing takes (SelectTargetsContext::RaidOrPartyByHealthWithPets). The heal on a live raid, the 40 yards and the
@@ -76,16 +77,16 @@ namespace
     }
 }
 
-TEST(ShamanAncestralAwakening_TheFileHoldsItsSixRowsInTheGame)
+TEST(ShamanAncestralAwakening_TheFileHoldsItsFiveRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Shaman::RegisterAncestralAwakening(registry), uint32(6));
-    CHECK_EQ(registry.Count(), std::size_t(6));
+    CHECK_EQ(Shaman::RegisterAncestralAwakening(registry), uint32(5));
+    CHECK_EQ(registry.Count(), std::size_t(5));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(SelectTargetsHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(DummyEffectHook::Key), std::size_t(1));
-    CHECK_EQ(registry.CountAt(DamageDoneHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(DamageDoneHook::Key), std::size_t(0));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 rank : ANCESTRAL_AWAKENING_RANKS)
     {
@@ -98,13 +99,13 @@ TEST(ShamanAncestralAwakening_TheFileHoldsItsSixRowsInTheGame)
     CHECK(registry.Find<OnProcHook>(51557) == registry.Find<OnProcHook>(51558));
     CHECK(registry.Find<SelectTargetsHook>(AWAKENING_PICK) != NULL);
     CHECK(registry.Find<DummyEffectHook>(AWAKENING_PICK) != NULL);
-    CHECK(registry.Find<DamageDoneHook>(AWAKENING_HEAL) != NULL);
+    CHECK(registry.Find<DamageDoneHook>(AWAKENING_HEAL) == NULL);
     CHECK(game.Find<SelectTargetsHook>(AWAKENING_PICK) == registry.Find<SelectTargetsHook>(AWAKENING_PICK));
     CHECK(game.Find<DummyEffectHook>(AWAKENING_PICK) == registry.Find<DummyEffectHook>(AWAKENING_PICK));
-    CHECK(game.Find<DamageDoneHook>(AWAKENING_HEAL) == registry.Find<DamageDoneHook>(AWAKENING_HEAL));
+    CHECK(game.Find<DamageDoneHook>(AWAKENING_HEAL) == NULL);
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(SelectTargetsHook::Key), AWAKENING_PICK)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(DummyEffectHook::Key), AWAKENING_PICK)));
-    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(DamageDoneHook::Key), AWAKENING_HEAL)));
+    CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(DamageDoneHook::Key), AWAKENING_HEAL)));
     // The legacy rows are gone: the generic dummy-effect label of 52759 and nothing else at the heal
     CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(SpellEffectDummyGenericSite::Key), AWAKENING_PICK)));
     CHECK(game.Find<SpellEffectDummyGenericSite>(AWAKENING_PICK) == NULL);
@@ -206,23 +207,6 @@ TEST(ShamanAncestralAwakening_TheEffectRowHealsNobodyWithNoTargetOrNoValueAndLea
     // Another effect of the spell is left to the engine
     DummyEffectContext other(shaman, &healed, NULL, NULL, spell, EFFECT_INDEX_1, value, ObjectGuid(), NULL, word);
     CHECK(registry.Dispatch<DummyEffectHook>(AWAKENING_PICK, other).IsContinue());
-}
-
-TEST(ShamanAncestralAwakening_TheDoneRowLeavesTheMultiplierOfACasterWithNoMastery)
-{
-    SpellHandlerRegistry registry;
-    Shaman::RegisterAncestralAwakening(registry);
-    BareCreature shaman;
-    shaman.Be(50249, 12);
-    BareCreature healed;
-    healed.Be(50249, 15);
-    SpellRowStorage row;
-    SpellEntry const& spell = SpellRow(row, AWAKENING_HEAL);
-    // A caster that is no player takes no Deep Healing: the multiplier stays whole, and the row continues
-    float multiplier = 1.0f;
-    DamageDoneContext ctx(shaman, healed, spell, HEAL, multiplier);
-    CHECK(registry.Dispatch<DamageDoneHook>(AWAKENING_HEAL, ctx).IsContinue());
-    CHECK(multiplier == 1.0f);
 }
 
 TEST(ShamanAncestralAwakening_TheProcRowLeavesTheTalentsOtherEffectsToTheEngine)

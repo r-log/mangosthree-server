@@ -39,8 +39,8 @@
  * Effect 0 of each rank holds the percent (10, 20, 30) and procs on a critical Healing Wave, Healing Surge, Riptide,
  * Greater Healing Wave or Unleash Life (the proc row's masks). The proc casts 52759 at the shaman with the percent of
  * the whole heal, overheal included; 52759 picks the friend (the raid or party and their pets by health, the first
- * within 40 yards of the shaman) and casts 52752, the heal, at it; 52752 takes Deep Healing for that friend's health,
- * which the engine's mastery loop cannot give it (the spell has no family).
+ * within 40 yards of the shaman) and casts 52752, the heal, at it; 52752 takes no Deep Healing (the
+ * retail 4.3.4 sniff, build 15595: 21864 = 0.30 x 68756 x 1.06 at 0.627 health).
  */
 
 namespace Shaman
