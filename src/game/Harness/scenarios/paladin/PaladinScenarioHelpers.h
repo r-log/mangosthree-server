@@ -1,0 +1,199 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#ifndef MANGOS_HARNESS_SCENARIOS_PALADIN_PALADINSCENARIOHELPERS_H
+#define MANGOS_HARNESS_SCENARIOS_PALADIN_PALADINSCENARIOHELPERS_H
+
+#include "StagedPaladinScenario.h"
+
+#include <algorithm>
+#include <cstdint>
+#include <map>
+#include <string>
+#include <vector>
+
+/**
+ * @file PaladinScenarioHelpers.h
+ * @brief What the paladin scenario files share, kept once here (in namespace PaladinScenarios): the base of the proof
+ * scenarios, whose steps are waits and casts and whose acts are in ReadOwn, the reads of what an act kept, and the
+ * fingerprints every staged paladin reaches.
+ *
+ * It names no spells/classes/paladin/ header and calls no Paladin:: leaf (the fixture builds on master as on the head);
+ * a value a leaf reckons is typed in the scenario as a local helper quoting its source. Later PRs append below.
+ */
+
+namespace Harness
+{
+    namespace PaladinScenarios
+    {
+        /**
+         * The prints every staged paladin reaches through the fixture: the four seals (Truth 31801, Righteousness
+         * 20154, Justice 20164, Insight 20165) and what they trigger (Seal of Truth's Censure 31803 and 42463,
+         * Righteousness' 25742, Justice's 20170, Insight's 20167), the five auras (465, 7294, 19746, 19891, 32223) and
+         * the three overflow casts they make (63510, 63514, 63531), as prints.py writes them from the client data.
+         * `extras` are the scenario's own spells, put after them; one the list already holds is printed once.
+         */
+        inline std::vector<SpellPrint> PaladinPrints(std::vector<SpellPrint> const& extras = std::vector<SpellPrint>())
+        {
+            std::vector<SpellPrint> prints =
+            {
+// 31801: 72 fields, fnv e1cbce91
+{ 31801, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 240 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 4 }, { "eff2.EffectBasePoints", 31804 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 31803: 26 fields, fnv 2385f526
+{ 31803, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBonusCoefficient", 1013276738 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 42463: 26 fields, fnv 36c4d654
+{ 42463, { { "eff0.present", 1 }, { "eff0.Effect", 31 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 20154: 72 fields, fnv fb33f470
+{ 20154, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 240 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 14 }, { "eff1.EffectSpellClassMask.Flags", 8388608 }, { "eff1.EffectSpellClassMask.Flags2", 8 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 4 }, { "eff2.EffectBasePoints", 20187 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectIndex", 2 } } },
+// 25742: 26 fields, fnv 96468cad
+{ 25742, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 20164: 26 fields, fnv 6de65eb7
+{ 20164, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 20170 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 20170: 49 fields, fnv 22c40ba2
+{ 20170, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 191 }, { "eff0.EffectBasePoints", 7 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 2 }, { "eff1.EffectBasePoints", 1 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 20165: 49 fields, fnv 3aa8f9a9
+{ 20165, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 20167 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 281478197968896 }, { "eff1.EffectSpellClassMask.Flags2", 280064 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 20167: 49 fields, fnv 0efcacc3
+{ 20167, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 30 }, { "eff1.EffectBasePoints", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 465: 26 fields, fnv 175efa4f
+{ 465, { { "eff0.present", 1 }, { "eff0.Effect", 65 }, { "eff0.EffectAura", 22 }, { "eff0.EffectBasePoints", 55 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.EffectRadiusIndex_0", 23 }, { "eff0.EffectRadiusIndex_1", 23 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 7294: 49 fields, fnv 73f12506
+{ 7294, { { "eff0.present", 1 }, { "eff0.Effect", 65 }, { "eff0.EffectAura", 15 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectBonusCoefficient", 1023879938 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 23 }, { "eff0.EffectRadiusIndex_1", 23 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 65 }, { "eff1.EffectAura", 79 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.EffectRadiusIndex_0", 23 }, { "eff1.EffectRadiusIndex_1", 23 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 19746: 26 fields, fnv ef8067f0
+{ 19746, { { "eff0.present", 1 }, { "eff0.Effect", 65 }, { "eff0.EffectAura", 149 }, { "eff0.EffectBasePoints", 35 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectMiscValue_1", 15 }, { "eff0.EffectRadiusIndex_0", 23 }, { "eff0.EffectRadiusIndex_1", 23 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 19891: 26 fields, fnv 17ff185a
+{ 19891, { { "eff0.present", 1 }, { "eff0.Effect", 65 }, { "eff0.EffectAura", 143 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 52 }, { "eff0.EffectRadiusIndex_0", 23 }, { "eff0.EffectRadiusIndex_1", 23 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 32223: 72 fields, fnv 283be67a
+{ 32223, { { "eff0.present", 1 }, { "eff0.Effect", 65 }, { "eff0.EffectAura", 172 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 23 }, { "eff0.EffectRadiusIndex_1", 23 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 65 }, { "eff1.EffectAura", 211 }, { "eff1.EffectBasePoints", 20 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRadiusIndex_0", 23 }, { "eff1.EffectRadiusIndex_1", 23 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 35 }, { "eff2.EffectAura", 210 }, { "eff2.EffectBasePoints", 20 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectRadiusIndex_0", 23 }, { "eff2.EffectRadiusIndex_1", 23 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 63510: 49 fields, fnv f09e0f52
+{ 63510, { { "eff0.present", 0 }, { "eff1.present", 1 }, { "eff1.Effect", 65 }, { "eff1.EffectAura", 234 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 26 }, { "eff1.EffectRadiusIndex_0", 10 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 65 }, { "eff2.EffectAura", 234 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 9 }, { "eff2.EffectRadiusIndex_0", 10 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 63514: 26 fields, fnv 580702ed
+{ 63514, { { "eff0.present", 0 }, { "eff1.present", 1 }, { "eff1.Effect", 65 }, { "eff1.EffectAura", 118 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.EffectRadiusIndex_0", 23 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 63531: 49 fields, fnv 28fd0e76
+{ 63531, { { "eff0.present", 1 }, { "eff0.Effect", 65 }, { "eff0.EffectAura", 342 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 23 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 65 }, { "eff1.EffectAura", 79 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.EffectRadiusIndex_0", 23 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+            };
+            for (SpellPrint const& extra : extras)
+            {
+                bool held = false;
+                for (SpellPrint const& print : prints)
+                {
+                    held = held || print.spell == extra.spell;
+                }
+                if (!held)
+                {
+                    prints.push_back(extra);
+                }
+            }
+            return prints;
+        }
+
+        /**
+         * What the paladin proof scenarios share: a level 85 human paladin with no talents (StagedPaladinScenario) and
+         * the reads of what each step's act kept. Every ReadOwn marks its step `ran` (at the act) and `read` (at the
+         * read); Kept reads a mark or a value, AllStepsRan checks the marks of every step.
+         */
+        class PaladinProofScenario : public StagedPaladinScenario
+        {
+        public:
+            PaladinProofScenario(char const* name, int order, char const* ownCategory)
+                : StagedPaladinScenario(name, order, ownCategory) {}
+
+        protected:
+            /// Marks step k `ran` at its act and `read` at its read; false for a step the scenario does not have.
+            static bool Mark(St& st, uint32 k, bool atRead)
+            {
+                if (k >= st.seen.size())
+                {
+                    return false;
+                }
+                st.seen[k].reads[atRead ? "read" : "ran"] = 1;
+                return true;
+            }
+
+            /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
+            static int64 Kept(St const& st, uint32 k, char const* name)
+            {
+                if (k >= st.seen.size())
+                {
+                    return -2;
+                }
+                std::map<std::string, int64>::const_iterator i = st.seen[k].reads.find(name);
+                return i == st.seen[k].reads.end() ? -2 : i->second;
+            }
+
+            /// Whether there are `steps` steps and every one of them ran and was read.
+            static bool AllStepsRan(St const& st, size_t steps)
+            {
+                if (st.steps.size() != steps)
+                {
+                    return false;
+                }
+                bool ran = true;
+                for (uint32 k = 0; k < steps; ++k)
+                {
+                    ran = ran && Kept(st, k, "ran") == 1 && Kept(st, k, "read") == 1;
+                }
+                return ran;
+            }
+
+            /// 1 when `unit` holds the aura `spell`, else 0.
+            static int64 Holds(Unit const* unit, uint32 spell)
+            {
+                return unit && unit->HasAura(spell) ? 1 : 0;
+            }
+
+            /// `yes` or `no`, as a trace prints a fact.
+            static char const* Word(bool value) { return value ? "yes" : "no"; }
+
+            /// A cast refusal's name, as the scenarios of the paladin read it; its number for any other.
+            static std::string RefusalName(int32 result)
+            {
+                switch (result)
+                {
+                    case -1:                                return "none";
+                    case SPELL_FAILED_CASTER_AURASTATE:     return "caster-aurastate";
+                    case SPELL_FAILED_TARGET_AURASTATE:     return "target-aurastate";
+                    case SPELL_FAILED_NOT_READY:            return "not-ready";
+                    case SPELL_FAILED_NO_POWER:             return "no-power";
+                    case SPELL_FAILED_OUT_OF_RANGE:         return "out-of-range";
+                    default:                                return "result" + std::to_string(result);
+                }
+            }
+
+            /// `values` joined by `/`, each as its decimal.
+            static std::string Slashed(std::vector<int64> const& values)
+            {
+                std::string text;
+                for (int64 value : values)
+                {
+                    text += (text.empty() ? "" : "/") + std::to_string(value);
+                }
+                return text;
+            }
+        };
+    }
+}
+
+#endif
