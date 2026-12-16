@@ -80,14 +80,18 @@ namespace
     int32 const EXTRA_RAGE = 20;
 }
 
-TEST(WarriorExecute_TheFileHoldsOneEffectValueRowForExecuteInTheGame)
+TEST(WarriorExecute_TheFileHoldsAnEffectValueRowAndAnAfterCastRowForExecuteInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warrior::RegisterExecute(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Warrior::RegisterExecute(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(1));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
+    CHECK(registry.Find<AfterCastHook>(Warrior::EXECUTE) != NULL);
+    CHECK(game.Find<AfterCastHook>(Warrior::EXECUTE) == registry.Find<AfterCastHook>(Warrior::EXECUTE));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterCastHook::Key), Warrior::EXECUTE)));
     CHECK(registry.Find<EffectValueHook>(Warrior::EXECUTE) != NULL);
     CHECK(game.Find<EffectValueHook>(Warrior::EXECUTE) == registry.Find<EffectValueHook>(Warrior::EXECUTE));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(EffectValueHook::Key), Warrior::EXECUTE)));
@@ -184,4 +188,20 @@ TEST(WarriorExecute_TheRowLeavesASpellTheStoreDoesNotHoldAlone)
     EffectValueContext untargeted(caster, NULL, SpellRow(row, Warrior::EXECUTE), EFFECT_INDEX_0, value);
     registry.Dispatch<EffectValueHook>(Warrior::EXECUTE, untargeted);
     CHECK_EQ(value, int32(101));
+}
+
+TEST(WarriorExecute_TheAfterCastRowTakesNothingAfterAHitAndLeavesARowWithNoEffectsAlone)
+{
+    SpellHandlerRegistry registry;
+    Warrior::RegisterExecute(registry);
+    BareCreature caster;
+    SpellRowStorage row;
+
+    // A hit (an enemy hit) leaves the rage to the effect row; a cast with no effect rows has no extra to take.
+    for (uint32 enemiesHit : { 0u, 1u })
+    {
+        AfterCastContext context(caster, SpellRow(row, Warrior::EXECUTE), enemiesHit, NULL, false, 0.0f, 0.0f, 0.0f, 0);
+        SpellHandlerOutcome<void> outcome = registry.Dispatch<AfterCastHook>(Warrior::EXECUTE, context);
+        CHECK(outcome.IsContinue());
+    }
 }

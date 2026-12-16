@@ -43,6 +43,10 @@ namespace
     /// Far more tenths than a rage bar holds (1000) and few enough for a 32-bit word: a hit of many times the
     /// victim's health, and a large rate, are held here before the amount is rounded to a whole number.
     constexpr double RAGE_TAKEN_TENTHS_CAP = 1.0e9;
+
+    /// The out-of-combat decay of one 2 s regeneration tick, in tenths (the retail 4.3.4 sniff: 243 steps, mean -18.27
+    /// with Anger Management's 6.8 a tick paid back: 25 - 6.8 = 18.2).
+    constexpr uint32 RAGE_DECAY_TENTHS_PER_TICK = 25;
 }
 
 uint32 Combat::WhiteSwingRage(uint32 baseAttackTimeMs, bool offHand, int32 rageFromDamageDealtPct, float rate)
@@ -111,4 +115,25 @@ uint32 Combat::RageFromDamageTaken(uint32 damage, uint32 maxHealth, float rate)
     uint32 const tenths =
         std::max(RAGE_TAKEN_FLOOR_TENTHS, uint32(std::lround(std::min(share, RAGE_TAKEN_TENTHS_CAP))));
     return uint32(std::floor(std::min(double(tenths) * double(rate), RAGE_TAKEN_TENTHS_CAP)));
+}
+
+uint32 Combat::RageSpentOnAvoidedCost(uint32 cost)
+{
+    // 80% given back, truncated: the 20% left is the rest
+    return cost - cost * 4 / 5;
+}
+
+uint32 Combat::RageDecayPerRegenTick()
+{
+    return RAGE_DECAY_TENTHS_PER_TICK;
+}
+
+uint32 Combat::AngerManagementTick(int32 tenthsPerFiveSeconds, uint32 periodMs, uint32 tick)
+{
+    if (tenthsPerFiveSeconds <= 0 || !tick)
+    {
+        return 0;
+    }
+    uint64 const perTick = uint64(tenthsPerFiveSeconds) * periodMs;
+    return uint32(perTick * tick / 5000 - perTick * (tick - 1) / 5000);
 }

@@ -73,6 +73,20 @@ namespace Combat
     /// 4.3.4 capture shows no scaling under Berserker Rage). The one place the constant lives (the retail 4.3.4
     /// capture of 2012-05-28); the unit that is hit is a warrior or a bear.
     uint32 RageFromDamageTaken(uint32 damage, uint32 maxHealth, float rate);
+
+    /// The rage an ability that missed or was dodged or parried still costs, in tenths: 20% of its cost, the 80% given
+    /// back truncated off (the retail 4.3.4 sniff, build 15595: ten clean avoided casts spent 0.163 to 0.193 of the cost
+    /// and reported 0.80 to 0.83 of it left; a full immunity gave back 0.01 to 0.08 and is not this).
+    uint32 RageSpentOnAvoidedCost(uint32 cost);
+
+    /// The rage a warrior or a bear loses at each out-of-combat regeneration tick of 2 s, in tenths: 2.5, that is 1.25 a
+    /// second (the retail 4.3.4 sniff: 243 out-of-combat steps, mean -18.27 with Anger Management running).
+    uint32 RageDecayPerRegenTick();
+
+    /// The tenths Anger Management (aura 85, misc 1) pays at its tick number `tick` (1 for the first): the aura gives
+    /// `tenthsPerFiveSeconds` each 5 s, paid at ticks of `periodMs`, as whole tenths: floor(r x p x tick / 5000) -
+    /// floor(r x p x (tick - 1) / 5000); 17 at 2000 ms gives 6, 7, 7, 7, 7 (6.8 a tick). 0 for tick 0.
+    uint32 AngerManagementTick(int32 tenthsPerFiveSeconds, uint32 periodMs, uint32 tick);
 }
 
 #endif

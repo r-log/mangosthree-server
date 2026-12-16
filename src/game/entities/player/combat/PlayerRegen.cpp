@@ -179,7 +179,8 @@ void Player::Regenerate(Powers power, uint32 diff)
         case POWER_RAGE:                                    // Regenerate rage
         {
             float RageDecreaseRate = sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RAGE_LOSS);
-            addvalue = 20 * RageDecreaseRate;               // 2 rage by tick (= 2 seconds => 1 rage/sec)
+            // 2.5 rage a tick of 2 s, 1.25 a second (the retail 4.3.4 sniff, build 15595: 243 out-of-combat steps)
+            addvalue = Combat::RageDecayPerRegenTick() * RageDecreaseRate;
             break;
         }
         case POWER_FOCUS:

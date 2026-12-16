@@ -39,6 +39,17 @@ namespace
     /// A point of rage is ten in the unit's power field.
     int32 const RAGE_UNIT = 10;
 
+    /// Sudden Death: the rage he keeps after the cast, when the take left him less.
+    void KeepSuddenDeathRage(Unit& caster)
+    {
+        uint32 const left = caster.GetPower(POWER_RAGE);
+        uint32 const kept = Warrior::ExecuteKeptRage(left, Warrior::SuddenDeathKeptRage(caster));
+        if (kept > left)
+        {
+            caster.SetPower(POWER_RAGE, int32(kept));
+        }
+    }
+
     /// 5308 (Execute), its first effect: the base damage and the extra the rage left buys. The rage is taken here, once
     /// the effect runs for a unit it hit.
     SpellHandlerOutcome<void> ExecuteEffect(EffectValueContext& ctx)
@@ -62,20 +73,40 @@ namespace
         {
             ctx.caster.ModifyPower(POWER_RAGE, -taken);
         }
-        // Sudden Death: the rage he keeps after the cast, when the take left him less
-        uint32 const left = ctx.caster.GetPower(POWER_RAGE);
-        uint32 const kept = Warrior::ExecuteKeptRage(left, Warrior::SuddenDeathKeptRage(ctx.caster));
-        if (kept > left)
+        KeepSuddenDeathRage(ctx.caster);
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 5308 (Execute), once the cast is over: a strike that was avoided (no enemy hit) never reaches the effect above,
+    /// and still spends its extra rage (the retail 4.3.4 sniff, build 15595: the one parried Execute spent the extra
+    /// rage and got back only the 80% of the base cost the engine gives back for any avoided rage ability). So the
+    /// rage the effect would have taken is taken here, once, and Sudden Death keeps its rage as on a hit.
+    SpellHandlerOutcome<void> ExecuteAfterCast(AfterCastContext& ctx)
+    {
+        if (ctx.enemiesHit != 0)
         {
-            ctx.caster.SetPower(POWER_RAGE, int32(kept));
+            return SpellHandlerOutcome<void>::Continue();
         }
+        SpellEffectEntry const* extra = ctx.spell.GetSpellEffect(EFFECT_INDEX_1);
+        if (!extra)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        int32 const taken = Warrior::ExecuteExtraRage(ctx.caster.GetPower(POWER_RAGE), extra->EffectBasePoints);
+        if (taken > 0)
+        {
+            ctx.caster.ModifyPower(POWER_RAGE, -taken);
+        }
+        KeepSuddenDeathRage(ctx.caster);
         return SpellHandlerOutcome<void>::Continue();
     }
 }
 
 uint32 Warrior::RegisterExecute(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<EffectValueHook>(registry, EXECUTE, &ExecuteEffect);
+    uint32 rows = RegisterScript<EffectValueHook>(registry, EXECUTE, &ExecuteEffect) ? 1 : 0;
+    rows += RegisterScript<AfterCastHook>(registry, EXECUTE, &ExecuteAfterCast) ? 1 : 0;
+    return rows;
 }
 
 int32 Warrior::ExecuteScale(int32 basePoints, float perLevel, uint32 baseLevel, uint32 maxLevel, uint32 level)

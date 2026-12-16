@@ -36,15 +36,16 @@
  * $m2 additional Rage to deal up to ${$ap*0.874*$m1/100-1} additional damage". Its 10, 0.437 and 0.874 are typed here
  * from the text. $m1 is the first effect's value as the client reckons it (57 and 0.672 a level from the spell's level
  * 16, held at its maximum level 80: 100 for a level 80 or 85 warrior) and $m2 the second effect's 20, both read from
- * the spell. Execute.cpp registers one row, the effect-value row of 5308 at its first effect: it takes the rage the
+ * the spell. Execute.cpp registers two rows. The effect-value row of 5308 at its first effect takes the rage the
  * caster has left after the spell's cost, up to $m2, and the value is the base damage and that share of the extra.
- * The extra rage is taken on a hit only: no effect runs on a miss or a dodge. A warrior with Sudden Death (29723,
+ * The after-cast row takes the same extra rage when the strike was avoided and no effect ran (the retail 4.3.4 sniff,
+ * build 15595: its one parried Execute spent the extra rage). A warrior with Sudden Death (29723,
  * 29725) keeps at least the rank's rage (5 or 10) after the cast (arms/SuddenDeath.h).
  */
 
 namespace Warrior
 {
-    /// Registers Execute's row on `registry`; answers 1, the rows registered.
+    /// Registers Execute's two rows on `registry`; answers 2, the rows registered.
     uint32 RegisterExecute(SpellHandlerRegistry& registry);
 
     /// Execute.

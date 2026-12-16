@@ -45,6 +45,7 @@
  */
 
 #include "spells/pipeline/Spell.h"
+#include "combat/Rage.h"
 #include "Database/DatabaseEnv.h"
 #include "GridNotifiersImpl.h"
 #include "Log.h"
@@ -165,6 +166,15 @@ void Spell::TakePower()
                             if (SpellModMgr* modOwner = m_caster->GetSpellMods())
                             {
                                 modOwner->ApplySpellMod(m_spellInfo->ID, SPELLMOD_SPELL_COST_REFUND_ON_FAIL, m_powerCost);
+                            }
+                            // a rage ability that missed or was dodged or parried gives 80% back (the retail 4.3.4 sniff,
+                            // build 15595: ten clean avoided casts spent 0.16 to 0.19 of the cost); a full immunity,
+                            // an evade, a deflect or a reflect gives nothing back
+                            if (m_spellInfo->PowerType == POWER_RAGE &&
+                                (ihit->missCondition == SPELL_MISS_MISS || ihit->missCondition == SPELL_MISS_DODGE ||
+                                 ihit->missCondition == SPELL_MISS_PARRY))
+                            {
+                                m_powerCost = Combat::RageSpentOnAvoidedCost(m_powerCost);
                             }
                         }
                         break;
