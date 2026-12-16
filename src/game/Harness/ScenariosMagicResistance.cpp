@@ -66,7 +66,8 @@ namespace Harness
             return prints;
         }
 
-        /// The same and Shadow Protection (79107) and the shadow damage spell the Camel casts in 914 (Shadow Shock 29712).
+        /// The same and Shadow Protection (79107) and the shadow damage spell the Camel casts in 914 (Shadow Shock
+        /// 29712).
         std::vector<SpellPrint> const& AverageResistancePrints()
         {
             static std::vector<SpellPrint> const prints = WarriorPrints(
@@ -87,8 +88,8 @@ namespace Harness
             return prints;
         }
 
-        /// The 4.3.4 client's level constant of the resistance sheet, as the scenario quotes it: a level below 20 counts
-        /// as 20; 20 to 60: 2.5 x level; above 60: level^2 - 127.5 x level + 4200.
+        /// The 4.3.4 client's level constant of the resistance sheet, as the scenario quotes it: a level below 20
+        /// counts as 20; 20 to 60: 2.5 x level; above 60: level^2 - 127.5 x level + 4200.
         double ClientLevelConstant(uint32 level)
         {
             double const l = double(std::max<uint32>(level, 20));
@@ -105,7 +106,8 @@ namespace Harness
         }
 
         /// The chance, in hundredths of a percent, that a spell with a non-damage effect is wholly resisted: the retail
-        /// 4.3.4 sniff's fit R / (R + 5200) at the caster's level 85 (12 resists in 540 casts at 85, 97 and 195 resistance).
+        /// 4.3.4 sniff's fit R / (R + 5200) at the caster's level 85 (12 resists in 540 casts at 85, 97 and 195
+        /// resistance).
         int64 WantedBinary(int64 resistance)
         {
             double const r = double(resistance);
@@ -154,8 +156,9 @@ namespace Harness
                 camel.m_CreatureSpellCooldowns.clear();
             }
 
-            /// A plain hit armed for each roll kind the scenario reads, so that the seam logs the ask and, when the roll
-            /// is made, lets it pass: the Camel's hit (it lands), its resist roll and the partial step of its damage.
+            /// A plain hit armed for each roll kind the scenario reads, so that the seam logs the ask and, when the
+            /// roll is made, lets it pass: the Camel's hit (it lands), its resist roll and the partial step of its
+            /// damage.
             static void ArmReads(Creature& camel)
             {
                 Force(camel, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
@@ -211,7 +214,8 @@ namespace Harness
          * S913 `magic-hit-and-resist-rolls`: the magic hit roll and the resist roll are two rolls, and the resist roll
          * wholly resists only a spell with a non-damage effect at a target holding resistance. A level 85 human warrior
          * (no resistance of his own) is the victim of the Camel's casts, read in steps:
-         *  1. Frost Nova (122: a damage effect and a root) at him with no frost resistance: the resist roll asks nothing;
+         *  1. Frost Nova (122: a damage effect and a root) at him with no frost resistance: the resist roll asks
+         *     nothing;
          *  2. Mark of the Wild (79061) put on him by call, he its caster (aura 143 on every school but the physical
          *     one), his frost resistance read: Frost Nova again, the resist roll asks with its chance;
          *  3. the resist roll forced to a resist (the hit roll forced to land): the result of the Camel's hit roll for
@@ -223,12 +227,12 @@ namespace Harness
          *
          * `rolls`: `res=<his frost resistance>,zero=<the resist ask at 0 resistance>,binary=<the ask of Frost Nova at
          * res>,forcedResist=<the result when forced to resist>,forcedMiss=<the result when forced to miss>,pure=<the
-         * resist ask of Ice Lance>,partial=<the partial step's ask of Ice Lance>`, an ask being the chance the roll told
-         * in hundredths of a percent, or `none`. OK at `zero=none,binary=<10000 x R / (R + 5200)>,forcedResist=2,
-         * forcedMiss=1,pure=none,partial=<10000 x R / (R + 587.5)>` (R = res, 97 here: the retail 4.3.4 sniff's fit and
-         * the client's resistance sheet, each truncated, within 1). On a build with no magic resist roll nothing asks, and
-         * the forced hit roll gives no Miss: `zero=none,binary=none,forcedResist=0,forcedMiss=0,pure=none,partial=none`
-         * reads BUG.
+         * resist ask of Ice Lance>,partial=<the partial step's ask of Ice Lance>`, an ask being the chance the roll
+         * told in hundredths of a percent, or `none`. OK at `zero=none,binary=<10000 x R / (R + 5200)>,
+         * forcedResist=2,forcedMiss=1,pure=none,partial=<10000 x R / (R + 587.5)>` (R = res, 97 here: the retail 4.3.4
+         * sniff's fit and the client's resistance sheet, each truncated, within 1). On a build with no magic resist
+         * roll nothing asks, and the forced hit roll gives no Miss:
+         * `zero=none,binary=none,forcedResist=0,forcedMiss=0,pure=none,partial=none` reads BUG.
          */
         class MagicHitAndResistRolls : public MagicRollScenario
         {
@@ -266,6 +270,7 @@ namespace Harness
                         reads["res"] = ResistanceOf(*p, SPELL_SCHOOL_FROST);
                         CamelCasts(*camel, *p, kFrostNova);
                         reads["ask"] = AskedChance(*camel, Combat::ForcedRoll::MagicResist, before);
+                        reads["hitAsk"] = AskedChance(*camel, Combat::ForcedRoll::MagicHit, before);
                         p->RemoveAurasDueToSpell(kFrostNova);
                         DropForced();
                         m_rec.Note("Frost Nova at him with " + std::to_string(reads["res"]) + " frost resistance: the resist roll asked " + ChanceText(reads["ask"]));
@@ -328,7 +333,10 @@ namespace Harness
                 {
                     return "INVALID(the Camel did not hold Precision at level 85, he held resistance before Mark of the Wild, or Mark of the Wild gave him no frost resistance: " + value + ")";
                 }
-                bool const ok = Kept(st, kZero, "ask") == kChanceNotAsked &&
+                // The Frost Nova of the zero step must have reached the hit roll, or its absent resist ask proves
+                // nothing.
+                bool const ok = Kept(st, kZero, "hitAsk") != kChanceNotAsked &&
+                                Kept(st, kZero, "ask") == kChanceNotAsked &&
                                 Within(Kept(st, kBinary, "ask"), WantedBinary(res)) &&
                                 Kept(st, kForcedResist, "reason") == int64(SPELL_MISS_RESIST) &&
                                 Kept(st, kForcedMiss, "reason") == int64(SPELL_MISS_MISS) &&
@@ -354,21 +362,21 @@ namespace Harness
         /**
          * S914 `magic-average-resistance`: the average resistance a damage hit meets, read from the chance its partial
          * step tells the seam, with the Camel as the caster of pure damage spells at the level 85 human warrior:
-         *  1. Shadow Shock (29712: one shadow damage effect) under Shadow Protection (79107: 195 shadow resistance at his
-         *     level) with the Camel at level 85;
+         *  1. Shadow Shock (29712: one shadow damage effect) under Shadow Protection (79107: 195 shadow resistance at
+         *     his level) with the Camel at level 85;
          *  2. the same with the Camel's level set to 80 by call;
          *  3. the Camel back at level 85 and Mark of the Wild put on him (97 frost resistance): Ice Lance (44176);
          *  4. his frost resistance raised by call to 10000 (UNIT_MOD_RESISTANCE_FROST, a total value): Ice Lance again,
          *     the average held at 75%;
-         *  5. his frost resistance set by call to 195 alone (the raise and Mark of the Wild taken off): Frost Nova (122),
-         *     its resist roll's chance read.
+         *  5. his frost resistance set by call to 195 alone (the raise and Mark of the Wild taken off): Frost Nova
+         *     (122), its resist roll's chance read.
          * Each resistance read is printed in a note; the judge reckons from it.
          *
-         * `average`: `shadow85=<ask>,shadow80=<ask>,frost85=<ask>,cap=<ask>,binary195=<ask>`, the chance each roll told in
-         * hundredths of a percent or `none`. OK at the average resistance R / (R + K) with K the client's level constant
-         * of the caster (587.5 at 85, 400 at 80), held at 7500, and at 10000 x R / (R + 5200) for the binary roll, each
-         * from the R read and truncated, within 1 (2492, 3277, 1417, 7500 and 361 for R 195, 195, 97, 10000 and 195). On
-         * a build that asks nothing, every field is `none` and the line reads BUG.
+         * `average`: `shadow85=<ask>,shadow80=<ask>,frost85=<ask>,cap=<ask>,binary195=<ask>`, the chance each roll told
+         * in hundredths of a percent or `none`. OK at the average resistance R / (R + K) with K the client's level
+         * constant of the caster (587.5 at 85, 400 at 80), held at 7500, and at 10000 x R / (R + 5200) for the binary
+         * roll, each from the R read and truncated, within 1 (2492, 3277, 1417, 7500 and 361 for R 195, 195, 97,
+         * 10000 and 195). On a build that asks nothing, every field is `none` and the line reads BUG.
          */
         class MagicAverageResistance : public MagicRollScenario
         {

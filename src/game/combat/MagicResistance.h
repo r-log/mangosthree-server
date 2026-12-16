@@ -43,7 +43,8 @@ class Unit;
 
 namespace Combat
 {
-    /// The binary roll's constant relative to the client's level constant: K_b(L) = K(L) x 5200 / 587.5 (5200 at level 85).
+    /// The binary roll's constant relative to the client's level constant: K_b(L) = K(L) x 5200 / 587.5 (5200 at
+    /// level 85).
     constexpr double kBinaryResistLevelFactor = 5200.0 / 587.5;
 
     /// The most a school's average resistance can reach.
@@ -53,28 +54,31 @@ namespace Combat
     /// level^2 - 127.5 x level + 4200 (587.5 at 85, 400 at 80).
     float ResistanceLevelConstant(uint32 casterLevel);
 
-    /// The average share of damage a school's resistance takes: 0 for resistance 0 or less, else R / (R + K), at most 0.75.
+    /// The average share of damage a school's resistance takes: 0 for resistance 0 or less, else R / (R + K), at most
+    /// 0.75.
     float AverageResistance(int32 resistance, uint32 casterLevel);
 
     /// The chance, in hundredths of a percent, that a spell with a non-damage effect is wholly resisted by resistance:
     /// 0 for resistance 0 or less, else 10000 x R / (R + K x kBinaryResistLevelFactor), truncated.
     int32 BinaryResistChance(int32 resistance, uint32 casterLevel);
 
-    /// The step, in tenths (0 to 10), a damage hit loses for a roll of 0 to 9999. Below an average of 0.10 the only step
-    /// is one tenth, taken when roll < average x 100000 (the mean stays the average); from 0.10 on, the steps k/10 whose
-    /// share 0.5 - 2.5 x |k/10 - average| is above 0, taken in rising order against the roll's cumulative share.
+    /// The step, in tenths (0 to 10), a damage hit loses for a roll of 0 to 9999. Below an average of 0.10 the only
+    /// step is one tenth, taken when roll < average x 100000 (the mean stays the average); from 0.10 on, the steps
+    /// k/10 whose share 0.5 - 2.5 x |k/10 - average| is above 0, taken in rising order against the roll's cumulative
+    /// share.
     uint32 PartialResistTenths(float averageResistance, uint32 roll);
 
     /// The resistance a hit meets: max(0, base + targetResistanceMod - penetration).
     int32 EffectiveResistance(int32 base, int32 targetResistanceMod, int32 penetration);
 
-    /// True when an effect is plain damage for the resist roll: no effect (0), SCHOOL_DAMAGE (2), HEALTH_LEECH (9), or an
-    /// aura effect (6, 35, 65, 119, 128, 129) whose aura is PERIODIC_DAMAGE (3), PERIODIC_LEECH (53) or
-    /// PERIODIC_DAMAGE_PERCENT (89). Every other pair (a dummy, a script effect, a trigger spell, any other aura) is not.
+    /// True when an effect is plain damage for the resist roll: no effect (0), SCHOOL_DAMAGE (2), HEALTH_LEECH (9), or
+    /// an aura effect (6, 35, 65, 119, 128, 129) whose aura is PERIODIC_DAMAGE (3), PERIODIC_LEECH (53) or
+    /// PERIODIC_DAMAGE_PERCENT (89). Every other pair (a dummy, a script effect, a trigger spell, any other aura) is
+    /// not.
     bool IsDamageOnlyEffect(uint32 effect, uint32 aura);
 
-    /// The resistance `victim` shows a spell of `caster` in the first school of `schoolMask`: its resistance there, plus
-    /// the caster's target-resistance auras, less a player caster's spell penetration from items, at least 0
+    /// The resistance `victim` shows a spell of `caster` in the first school of `schoolMask`: its resistance there,
+    /// plus the caster's target-resistance auras, less a player caster's spell penetration from items, at least 0
     /// (EffectiveResistance). Defined with Unit::CalculateDamageAbsorbAndResist (combat/UnitDamage.cpp), whose resist
     /// step and the magic hit roll's resist roll both read it.
     int32 ResistanceAgainst(Unit const& victim, Unit const& caster, uint32 schoolMask);

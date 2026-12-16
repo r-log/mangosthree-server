@@ -32,13 +32,14 @@
 
 /**
  * @file ForcedMeleeOutcome.h
- * @brief The seam through which a test fixture forces the outcome of one melee roll.
+ * @brief The seam through which a test fixture forces the outcome of one melee or magic roll.
  *
  * The melee rolls (a white swing's outcome, a special attack's miss, dodge and parry, its block and its crit, a blocked
  * swing's critical block) each ask Combat::TakeForcedOutcome before they roll. The answer is "none" while no source is
  * set, which is always the case in the running server: only the harness's staged warrior calls
  * Combat::SetForcedOutcomeSource. A source that answers true hands the roll its outcome and the roll does not draw.
- * The magic rolls ask too (a harmful spell's hit roll, its resist roll, a damage hit's resist step). The ask can tell the source the chance the roll would draw against (`chance`), so that a fixture reads it back.
+ * The magic rolls ask too (a harmful spell's hit roll, its resist roll, a damage hit's resist step). The ask can
+ * tell the source the chance the roll would draw against (`chance`), so that a fixture reads it back.
  */
 
 namespace Combat
@@ -51,15 +52,20 @@ namespace Combat
         SpecialBlock,   ///< a special attack's block (Unit::IsSpellBlocked; the victim is the unit that blocks)
         SpecialCrit,    ///< a special attack's or a tick's crit (Unit::IsSpellCrit)
         CriticalBlock,  ///< a blocked white swing's critical block (Unit::CalculateMeleeDamage; the victim blocks)
-        MagicHit,       ///< a harmful magic spell's hit roll (Unit::MagicSpellHitResult; takes Miss; the chance is the miss chance)
-        MagicResist,    ///< a magic spell's resist roll (Unit::MagicSpellHitResult; takes Resist; the chance is the resist chance)
-        PartialResist   ///< a magic damage hit's resist step (Unit::CalculateDamageAbsorbAndResist; Hit: no step; the chance is the average resistance x 10000, in hundredths of a percent)
+        MagicHit,       ///< a harmful magic spell's hit roll (Unit::MagicSpellHitResult; takes Miss; the chance is
+                        ///< the miss chance)
+        MagicResist,    ///< a magic spell's resist roll (Unit::MagicSpellHitResult; takes Resist; the chance is
+                        ///< the resist chance)
+        PartialResist   ///< a magic damage hit's resist step (Unit::CalculateDamageAbsorbAndResist; Hit: no step;
+                        ///< the chance is the average resistance x 10000, in hundredths of a percent)
     };
 
     /// What a source forces. A roll takes the kinds it decides: a special attack's hit roll takes Miss, Dodge and
     /// Parry and reads every other kind as a hit; its block roll takes Block and its crit roll takes Crit, and each
-    /// reads every other kind as none of its own; a white swing takes every kind. The critical block roll takes Crit
-    /// (the blocked amount doubles) and reads every other kind as no critical block.
+    /// reads every other kind as none of its own; a white swing takes every melee kind and reads Resist as a plain hit.
+    /// The critical block roll takes Crit (the blocked amount doubles) and reads every other kind as no critical
+    /// block. The magic hit roll takes Miss, the magic resist roll takes Resist, and the partial resist step takes
+    /// Hit as "no step"; each reads every other kind as a hit.
     enum class ForcedOutcome : std::uint8_t
     {
         Hit,

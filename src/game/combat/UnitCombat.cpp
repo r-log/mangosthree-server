@@ -1025,7 +1025,7 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
 
     // The resist roll of a spell that hit. In 4.3.4 the victim's resistance wholly resists a spell only when it has an
     // effect that is not plain damage (the retail 4.3.4 sniff, build 15595: 18 resistance-gated resists, none of a
-    // pure damage spell), and only in a magic school.
+    // pure damage spell), and only in a magic school (a spell with no school bit never reads armor as resistance).
     if (cantMiss)
     {
         return SPELL_MISS_NONE;
@@ -1034,8 +1034,8 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     {
         resistChance = 0;
     }
-    if ((schoolMask & SPELL_SCHOOL_MASK_NORMAL) == 0 && pVictim->GetResistance(GetFirstSchoolInMask(schoolMask)) > 0 &&
-        IsBinarySpell(spell))
+    if ((schoolMask & SPELL_SCHOOL_MASK_MAGIC) != 0 && (schoolMask & SPELL_SCHOOL_MASK_NORMAL) == 0 &&
+        pVictim->GetResistance(GetFirstSchoolInMask(schoolMask)) > 0 && IsBinarySpell(spell))
     {
         int32 const resistance = Combat::ResistanceAgainst(*pVictim, *this, schoolMask);
         resistChance += Combat::BinaryResistChance(resistance, getLevel());

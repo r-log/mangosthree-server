@@ -50,8 +50,8 @@ namespace Harness
         /// data: Purge (370), Hex (51514), Bind Elemental (76780), Heroism (32182) with its lockout Exhaustion (57723),
         /// Spiritwalker's Grace (79206), Lightning Bolt (403), Water Walking (546), Water Breathing (131), Reincarnation (20608
         /// the passive, 21169 the cast), the glyphs Unleashed Lightning (101052), Water Walking (58057), Water Breathing (89646)
-        /// and Renewed Life (58059), Ancestral Focus (89920), the magic buff the kit puts on the Camel (Power Word: Fortitude 79105: no resistance effect)
-        /// and Hit Me (100446).
+        /// and Renewed Life (58059), Ancestral Focus (89920), the magic buff the kit puts on the Camel (Power Word:
+        /// Fortitude 79105: no resistance effect) and Hit Me (100446).
         std::vector<SpellPrint> const& UtilityKitPrints()
         {
             static std::vector<SpellPrint> const prints =
@@ -104,7 +104,8 @@ namespace Harness
          * (17057) in his bags. Thirty-four steps, each acting at its start; what an act did is read in the act of the step after it or at
          * its read, and every cast is made as the cast handler makes it (his client's cast):
          *  0. the stage (1.5 s);
-         *  1. a magic buff (Power Word: Fortitude 79105, which holds no resistance effect, so that Purge meets no resist roll) put on the Camel by call, Purge cast at it (2.5 s);
+         *  1. a magic buff (Power Word: Fortitude 79105, which holds no resistance effect, so that Purge meets no
+         *     resist roll) put on the Camel by call, Purge cast at it (2.5 s);
          *  2. Hex cast at the Camel (3 s: a 1.5 s cast); 3. Hex read, then cast again with its 45 s cooldown running, and taken off (2.5 s);
          *  4. Bind Elemental cast at the Camel, a beast (2.5 s: refused); 5. Bind Elemental at the Burning Treant (2.5 s);
          *  6. Bind read, then Lightning Bolt triggered at the elemental (2.5 s);
@@ -415,7 +416,7 @@ namespace Harness
             static constexpr uint32 kBreathingGlyph = 89646;
             static constexpr uint32 kRenewedLifeGlyph = 58059;
             static constexpr uint32 kAncestralFocus = 89920;
-            static constexpr uint32 kMagicBuff = 79105;                ///< Power Word: Fortitude: a magic buff with no resistance effect
+            static constexpr uint32 kMagicBuff = 79105;                ///< Power Word: Fortitude (no resistance)
             static constexpr uint32 kHitMe = 100446;
             static constexpr uint32 kAnkh = 17030;
             static constexpr uint32 kFishOil = 17058;
