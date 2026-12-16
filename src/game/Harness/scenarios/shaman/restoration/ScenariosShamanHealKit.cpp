@@ -115,7 +115,8 @@ namespace Harness
          * modifiers make of 100 for the heal's kind. The engine's own bonus calls are never made. A Riptide tick takes Deep
          * Healing at the friend's health at its own moment, which climbs with the direct heal and each tick before it: its band runs
          * from the term at the highest health the step's last tick can meet (the act's health plus the direct heal's band high plus
-         * the band highs of the ticks before it) to the term at the health the act found, and no tick is larger than the one
+         * the band highs of the ticks before it, plus, out of combat, 1.5% of his maximum health per 2 s of regeneration to that
+         * tick and one more for the timer's phase) to the term at the health the act found, and no tick is larger than the one
          * before. A heal is in its band within three points and a third of a percent. A cost is the spell's percent of his base mana through his cost modifiers (Tidal Focus's -2), paid at the cast's end and read
          * by the next act as a fall of mana; Player::Regenerate (every 2 s, no fraction carried between calls) adds `UNIT_FIELD_POWER_
          * REGEN_(INTERRUPTED_)FLAT_MODIFIER x the mana rate x 2` per call, read in the cast's act with his combat state, so the judge
@@ -679,7 +680,15 @@ namespace Harness
                     int64 const periods = period > 0.0 ? int64(std::nearbyint(unhasted / std::nearbyint(period))) : 0;
                     int64 const ticksToCome = k == kUlRiptideB ? 1 : std::max<int64>(periods, 1);
                     float const maxHealth = float(target.GetMaxHealth());
-                    float const meets = float(target.GetHealth()) + float(reads["hi"]) + float(ticksToCome - 1) * float(reads["thi"]);
+                    // out of combat the friend also regains 1.5% of his maximum health at each
+                    // Player::RegenerateHealth call, one every REGEN_TIME_FULL (PlayerRegen.cpp): at most one per
+                    // 2 s to the last tick, and one more for the timer's phase
+                    int64 const lastTickMs = ticksToCome * int64(std::nearbyint(period));
+                    float const regenCalls = float(lastTickMs / REGEN_TIME_FULL + 1);
+                    float const regen = target.IsInCombat() ? 0.0f : float(uint32(0.015f * maxHealth));
+                    reads["regen"] = int64(regenCalls * regen);
+                    float const meets = float(target.GetHealth()) + float(reads["hi"]) +
+                                        float(ticksToCome - 1) * float(reads["thi"]) + regenCalls * regen;
                     float const missingAfter = maxHealth > 0.0f ? std::max(0.0f, 1.0f - meets / maxHealth) : 0.0f;
                     KeepBand(reads, p, target, kRiptide, EFFECT_INDEX_1, SPELLMOD_DOT, "t", missingAfter);
                 }
@@ -688,7 +697,8 @@ namespace Harness
                 reads["durationPct"] = ModifiedPercent(p, kRiptide, SPELLMOD_DURATION);
                 reads["castHaste"] = int64(std::lround(p.GetFloatValue(UNIT_MOD_CAST_HASTE) * 1000000.0f));
                 m_rec.Note("Riptide at A, triggered: the data's period " + std::to_string(reads["dataPeriod"]) + " and duration " + std::to_string(reads["dataDuration"]) +
-                           ", the duration modifiers' percent " + std::to_string(reads["durationPct"]));
+                           ", the duration modifiers' percent " + std::to_string(reads["durationPct"]) + ", the tick band's regeneration " +
+                           std::to_string(reads["regen"]));
                 p.CastSpell(&target, kRiptide, true);
             }
 
