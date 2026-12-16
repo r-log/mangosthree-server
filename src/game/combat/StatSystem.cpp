@@ -29,6 +29,7 @@
 #include <vector>
 #include "DBCStores.h"
 #include "Unit.h"
+#include "combat/PetOwnerShare.h"
 #include "combat/SpellBonus.h"
 #include "combat/WeaponDamage.h"
 #include "Player.h"
@@ -1155,9 +1156,11 @@ bool Pet::UpdateStats(Stats stat)
     Unit* owner = GetOwner();
     // a warlock's demon takes its health and mana from its owner through its scaling passives (UpdateOwnerScaling),
     // not through a share of his stamina and intellect
+    // (nor does a pet with a share of its owner's maximums: UpdateMaxHealth and UpdateMaxPower take them whole)
+    bool const ownerShare = Combat::PetOwnerShareOf(GetEntry()) != nullptr;
     if (stat == STAT_STAMINA)
     {
-        if (owner && !IsWarlockDemon())
+        if (owner && !IsWarlockDemon() && !ownerShare)
         {
             value += float(owner->GetStat(stat)) * 0.3f;
         }
@@ -1165,7 +1168,7 @@ bool Pet::UpdateStats(Stats stat)
     // mage's pets gain 30% of owner's intellect
     else if (stat == STAT_INTELLECT && getPetType() == SUMMON_PET)
     {
-        if (owner && owner->getClass() == CLASS_MAGE)
+        if (owner && owner->getClass() == CLASS_MAGE && !ownerShare)
         {
             value += float(owner->GetStat(stat)) * 0.3f;
         }
@@ -1271,12 +1274,42 @@ void Pet::UpdateMaxHealth()
     UnitMods unitMod = UNIT_MOD_HEALTH;
     float stamina = GetStat(STAT_STAMINA) - GetCreateStat(STAT_STAMINA);
 
-    float value   = GetModifierValue(unitMod, BASE_VALUE) + GetCreateHealth();
+    // a pet with a share of its owner's maximum health takes the base from it (a player owner's alone)
+    uint32 createHealth = GetCreateHealth();
+    bool followsOwner = false;
+    if (Combat::PetOwnerShare const* share = Combat::PetOwnerShareOf(GetEntry()))
+    {
+        Unit const* owner = GetOwner();
+        if (owner && owner->GetTypeId() == TYPEID_PLAYER)
+        {
+            createHealth = Combat::PetMaxFromOwner(createHealth, owner->GetMaxHealth(), share->health);
+            followsOwner = true;
+        }
+    }
+
+    float value   = GetModifierValue(unitMod, BASE_VALUE) + createHealth;
     value  *= GetModifierValue(unitMod, BASE_PCT);
     value  += GetModifierValue(unitMod, TOTAL_VALUE) + stamina * 10.0f;
     value  *= GetModifierValue(unitMod, TOTAL_PCT);
 
-    SetMaxHealth((uint32)value);
+    // the maximum is set only on a change: setting it reports a group fact for a controlled pet, and this runs on
+    // every update of a pet that follows its owner
+    uint32 const oldMax = GetMaxHealth();
+    uint32 const newMax = uint32(value);
+    if (newMax == oldMax)
+    {
+        return;
+    }
+    uint32 const oldHealth = GetHealth();
+    SetMaxHealth(newMax);
+
+    // The retail 4.3.4 sniff (build 15595): a full Water Elemental stays full when its owner's maximum health rises or
+    // falls, and one below full moves by exactly the change (72471 -> 71751 as the maximum fell 76814 -> 76094).
+    if (followsOwner && oldMax != 0 && IsAlive())
+    {
+        int64 const moved = int64(oldHealth) + int64(newMax) - int64(oldMax);
+        SetHealth(uint32(std::min<int64>(std::max<int64>(moved, 1), newMax)));
+    }
 }
 
 /**
@@ -1292,7 +1325,23 @@ void Pet::UpdateMaxPower(Powers power)
 
     float addValue = (power == POWER_MANA) ? GetStat(STAT_INTELLECT) - GetCreateStat(STAT_INTELLECT) : 0.0f;
 
-    float value  = GetModifierValue(unitMod, BASE_VALUE) + GetCreateMaxPowers(power);
+    // a pet with a share of its owner's maximum mana takes the base from it (a player owner's alone)
+    uint32 createPower = GetCreateMaxPowers(power);
+    bool followsOwner = false;
+    if (power == POWER_MANA)
+    {
+        if (Combat::PetOwnerShare const* share = Combat::PetOwnerShareOf(GetEntry()))
+        {
+            Unit const* owner = GetOwner();
+            if (owner && owner->GetTypeId() == TYPEID_PLAYER)
+            {
+                createPower = Combat::PetMaxFromOwner(createPower, owner->GetMaxPower(POWER_MANA), share->mana);
+                followsOwner = true;
+            }
+        }
+    }
+
+    float value  = GetModifierValue(unitMod, BASE_VALUE) + createPower;
     value *= GetModifierValue(unitMod, BASE_PCT);
     value += GetModifierValue(unitMod, TOTAL_VALUE) +  addValue * 15.0f;
     value *= GetModifierValue(unitMod, TOTAL_PCT);
@@ -1300,7 +1349,21 @@ void Pet::UpdateMaxPower(Powers power)
     // a warlock's demon whose mana was full stays full as its scaling passive raises the maximum
     bool const keepFull = power == POWER_MANA && IsWarlockDemon() && GetPower(power) == GetMaxPower(power);
 
-    SetMaxPower(power, uint32(value));
+    // the maximum is set only on a change (see UpdateMaxHealth); the demon's keepFull below still runs
+    uint32 const oldMax = GetMaxPower(power);
+    uint32 const newMax = uint32(value);
+    uint32 const oldPower = GetPower(power);
+    if (newMax != oldMax)
+    {
+        SetMaxPower(power, newMax);
+
+        // as for health: a full elemental stays full, one below full moves by the change of its maximum mana
+        if (followsOwner && oldMax != 0)
+        {
+            int64 const moved = int64(oldPower) + int64(newMax) - int64(oldMax);
+            SetPower(power, uint32(std::min<int64>(std::max<int64>(moved, 0), newMax)));
+        }
+    }
     if (keepFull)
     {
         SetPower(power, GetMaxPower(power));

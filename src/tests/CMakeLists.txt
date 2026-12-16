@@ -158,6 +158,7 @@ set(SRC_GRP_TESTS
     CombatGoldenVectors.h
     DeathPreventionTest.cpp
     CreatureThreatTest.cpp
+    PetOwnerShareTest.cpp
     UnitSubtypeTest.cpp
     SpellHitResultTest.cpp
     MagicResistanceTest.cpp
