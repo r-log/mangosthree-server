@@ -1353,6 +1353,9 @@ void Player::SetDeathState(DeathState s)
         SetDrunkValue(0);
         // lost combo points at any target (targeted combo points clear in Unit::SetDeathState)
         ClearComboPoints();
+        // Holy Power empties at death (the retail 4.3.4 sniff, build 15595: the bar drops to 0 in the update that ends
+        // the paladin's combat); a unit without the power is left alone by SetPower
+        SetPower(POWER_HOLY_POWER, 0);
 
         clearResurrectRequestData();
 

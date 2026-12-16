@@ -297,21 +297,21 @@ namespace Harness
          *    to 3 at the first act (Unit::SetPower restarts the fade timer, REGEN_TIME_HOLY_POWER, 10 s), read 21 times
          *    over 40 s. The player's regeneration pass (Player::RegenerateAll) runs every 2 s and takes 2 s off the
          *    timer; at 0 it takes 1 Holy Power off and restarts the timer: 3, 2, 1, 0, each step 10 s from the last,
-         *    the first one 10 to 12 s after the set (the reads are 2 s apart);
+         *    the first one 8 to 10 s after the set (the set lands between two passes), seen at a read 8 to 12 s
+         *    after it (the reads are 2 s apart; the retail 4.3.4 sniff's first steps fall 9.6 to 10.0 s after a
+         *    change);
          *  - steps 21 to 31, in combat: his Holy Power set to 3 and held in combat with the Camel (HoldInCombat, at
          *    every act): the timer restarts on every pass, so the bar holds 3 for the 20 s;
-         *  - steps 32 to 43, combat left (both units' combat taken off at step 32, the bar at 3): the first step 10 to
-         *    12 s after, then each 10 s from the last;
+         *  - steps 32 to 43, combat left (both units' combat taken off at step 32, the bar at 3): the first step 8 to
+         *    10 s after the last pass in combat, seen at a read 8 to 12 s after, then each 10 s from the last;
          *  - steps 44 and 45, dead: his Holy Power set to 3, his health set to 0 and his death state to JUST_DIED by
          *    call (Player::SetDeathState, as the taxi scenario kills him): the bar read at once and 2 s later.
          *
          * `decay`: `decay=<the three first-seen times after the set, in seconds>,combat=<reads at 3 in combat>/<reads>,
          * left=<the first-seen time after combat left>,dead=<the bar when dead>`. OK at `decay=10/20/30,combat=11/11,
-         * left=10,dead=0` (a first time of 12 instead of 10 is allowed: a read 2 s later sees the same pass). The
-         * regeneration pass runs only for the living and nothing in Player::SetDeathState or Unit::SetDeathState writes
-         * the bar, so the dead read is judged against 0, the retail behaviour (the retail 4.3.4 sniff, build 15595,
-         * 2012-05-28: the bar drops to 0 at death), while the engine leaves the bar as the death found it: the line
-         * then reads BUG on `dead` on both trees, and only on it, until the bar is emptied at death.
+         * left=10,dead=0` (a first time of 8 or 12 instead of 10 is allowed: the set's place between two passes and the
+         * 2 s reads move it). Player::SetDeathState empties the bar at death, the retail behaviour (the retail 4.3.4
+         * sniff, build 15595, 2012-05-28: the bar drops to 0 in the update that ends the paladin's combat).
          */
         class PaladinHolyPowerDecay : public PaladinProofScenario
         {
@@ -386,7 +386,7 @@ namespace Harness
                     never = never && (k == 0 || (m_hp[k] <= m_hp[k - 1] && m_hp[k - 1] - m_hp[k] <= 1));
                 }
                 bool const decayOk = outOfCombat && never && m_hp[0] == int32(kMaxHolyPower) &&
-                                     (first2 == 5 || first2 == 6) && first1 == first2 + 5 && first0 == first1 + 5;
+                                     (first2 >= 4 && first2 <= 6) && first1 == first2 + 5 && first0 == first1 + 5;
                 // in combat: three at every read
                 uint32 held = 0;
                 for (uint32 k = kCombatFirst; k < kLeftFirst; ++k)
@@ -396,7 +396,7 @@ namespace Harness
                 uint32 const combatReads = kLeftFirst - kCombatFirst;
                 // combat left: the first step down, in steps after the combat ended
                 int32 const left = FirstBelow(kLeftFirst, kDeadFirst, 3) - int32(kLeftFirst);
-                bool leftOk = m_hp[kLeftFirst] == int32(kMaxHolyPower) && (left == 5 || left == 6);
+                bool leftOk = m_hp[kLeftFirst] == int32(kMaxHolyPower) && (left >= 4 && left <= 6);
                 for (uint32 k = kLeftFirst; k < kDeadFirst; ++k)
                 {
                     leftOk = leftOk && m_combat[k] == 0;
@@ -409,10 +409,11 @@ namespace Harness
                                           Seconds(left) + ",dead=" + std::to_string(deadBar);
                 bool const ok = decayOk && held == combatReads && leftOk && dead && deadBar == 0 && m_hp[kDeadFirst] == 0;
                 std::string const detail =
-                    "out of combat at every read of the first phase: " + std::string(Word(outOfCombat)) + "; the bar steps down one "
-                    "at a time, each step 10 s from the last, the first 10 to 12 s after the set; in combat the timer restarts at "
-                    "every pass and the bar holds 3; after combat the first step comes 10 to 12 s after; the death state was set "
-                    "by call and read " + Word(dead) + "; the bar when dead reads " + std::to_string(deadBar);
+                    "out of combat at every read of the first phase: " + std::string(Word(outOfCombat)) +
+                    "; the bar steps down one at a time, each step 10 s from the last, the first 8 to 12 s after "
+                    "the set; in combat the timer restarts at every pass and the bar holds 3; after combat the first "
+                    "step comes 8 to 12 s after; the death state was set by call and read " + Word(dead) +
+                    "; the bar when dead reads " + std::to_string(deadBar);
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
