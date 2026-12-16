@@ -106,16 +106,19 @@ TEST(WarlockDemonScaling_TheFileHoldsItsThreeAuraAmountRowsInTheGame)
 
 TEST(WarlockDemonScaling_EachFamilyTakesItsShareOfItsOwnersHealthAndMana)
 {
-    // The Felhunter's: 0.6916 of his health and 0.5655 of his mana; the Imp's own pair; the Voidwalker, the Succubus and
-    // the Felguard take the Felhunter's.
+    // The Felhunter's: 0.6916 of his health and 0.5316455 of his mana (the Succubus' the same mana); the Imp's own pair;
+    // the Voidwalker, the Succubus and the Felguard take the Felhunter's health, the Voidwalker and the Felguard 0.5655
+    // of the mana.
     CHECK_EQ(Warlock::DemonHealthShare(FELHUNTER), 0.6916);
-    CHECK_EQ(Warlock::DemonManaShare(FELHUNTER), 0.5655);
+    CHECK_EQ(Warlock::DemonManaShare(FELHUNTER), 0.5316455);
+    CHECK_EQ(Warlock::DemonManaShare(SUCCUBUS), 0.5316455);
+    CHECK_EQ(Warlock::DemonManaShare(VOIDWALKER), 0.5655);
+    CHECK_EQ(Warlock::DemonManaShare(FELGUARD), 0.5655);
     CHECK_EQ(Warlock::DemonHealthShare(IMP), 0.6450);
     CHECK_EQ(Warlock::DemonManaShare(IMP), 0.6584);
     for (uint32 entry : { VOIDWALKER, SUCCUBUS, FELGUARD })
     {
         CHECK_EQ(Warlock::DemonHealthShare(entry), Warlock::DemonHealthShare(FELHUNTER));
-        CHECK_EQ(Warlock::DemonManaShare(entry), Warlock::DemonManaShare(FELHUNTER));
     }
 
     // Any other creature takes nothing: the Wolf (42716), the Water Elemental (510), an Infernal (89), a Doomguard
@@ -172,10 +175,14 @@ TEST(WarlockDemonScaling_TheGlyphOfVoidwalkerRaisesTheVoidwalkersTotalHealthAndN
 
 TEST(WarlockDemonScaling_ADemonsManaAmountIsItsShareOfHisManaCutToAWholeNumber)
 {
-    // A Felhunter beside a warlock of 100001 mana: 0.5655 of it is 56550.5655; an Imp: 0.6584 of it is 65840.6584.
-    CHECK_EQ(Warlock::DemonManaAmount(FELHUNTER, 100001), 56550);
+    // A Felhunter beside a warlock of 111518 mana: 0.5316455 of it is 59288.04, so 59288 on top of the base 6859 (66147
+    // in all, the retail pair); a Succubus the same; an Imp beside 100001: 0.6584 of it is 65840.6584; a Voidwalker and a
+    // Felguard 0.5655 of it, 56550.5655.
+    CHECK_EQ(Warlock::DemonManaAmount(FELHUNTER, 111518), 59288);
+    CHECK_EQ(6859 + Warlock::DemonManaAmount(FELHUNTER, 111518), 66147);
+    CHECK_EQ(Warlock::DemonManaAmount(SUCCUBUS, 111518), 59288);
     CHECK_EQ(Warlock::DemonManaAmount(IMP, 100001), 65840);
-    for (uint32 entry : { VOIDWALKER, SUCCUBUS, FELGUARD })
+    for (uint32 entry : { VOIDWALKER, FELGUARD })
     {
         CHECK_EQ(Warlock::DemonManaAmount(entry, 100001), 56550);
     }

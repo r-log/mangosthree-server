@@ -50,8 +50,15 @@ namespace
     /// its owner's" and whose maximum mana fits "base + 0.5655 x his"; its one pair of an owner and an Imp gives 0.6450
     /// and 0.6584. The sniff holds no pair of a Voidwalker, a Succubus or a Felguard, which take the Felhunter's
     /// shares until a capture shows theirs.
+    ///
+    /// The Felhunter and the Succubus take 0.5316455 of their owner's maximum mana, not 0.5655: the retail 4.3.4 sniff
+    /// (build 15595) holds 13 pairs of an owner and a Felhunter or a Succubus whose maximum mana fits "6859 (plus 2126
+    /// under its own Fel Intelligence, 54424 effect 0) + int(0.5316455 x the owner's)" in all 13 (0.531645 fits 12,
+    /// 0.5317 none); the 0.5655 above came from six pairs read before that fit. The Voidwalker and the Felguard have
+    /// no pair, differ from the Felhunter in their bases (5655 and 7274 at level 85) and keep 0.5655.
     double const FELHUNTER_HEALTH_SHARE = 0.6916;
     double const FELHUNTER_MANA_SHARE = 0.5655;
+    double const FELHUNTER_SUCCUBUS_MANA_SHARE = 0.5316455;
     double const IMP_HEALTH_SHARE = 0.6450;
     double const IMP_MANA_SHARE = 0.6584;
 
@@ -192,9 +199,10 @@ double Warlock::DemonManaShare(uint32 entry)
     {
         case IMP:
             return IMP_MANA_SHARE;
-        case VOIDWALKER:
         case SUCCUBUS:
         case FELHUNTER:
+            return FELHUNTER_SUCCUBUS_MANA_SHARE;
+        case VOIDWALKER:
         case FELGUARD:
             return FELHUNTER_MANA_SHARE;
         default:
