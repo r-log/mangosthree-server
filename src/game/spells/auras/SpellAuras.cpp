@@ -2111,6 +2111,13 @@ void Aura::PeriodicTick()
                     return;
                 }
 
+                // Deep Healing style auras take the target's health at the tick, not at the application
+                if (float const fromHealth = Combat::HealingFromHealthPctMultiplier(*pCaster, *target, *spellProto);
+                    fromHealth != 1.0f)
+                {
+                    pdamage = uint32(pdamage * fromHealth);
+                }
+
                 pdamage = target->SpellHealingBonusTaken(pCaster, spellProto, pdamage, DOT, GetStackAmount());
 
                 // a heal tick crits as a heal does: the heal's crit roll and the critical healing bonus (twice the

@@ -35,10 +35,12 @@
  * EarthShield.cpp registers an aura-amount row and an on-proc row on 974. The amount is fixed when the shield is cast:
  * the client's base (effect 0, scaled by level: 1,416 at level 85) plus the shaman's Nature healing power times
  * Earth Shield's coefficient (the 4.3 theorycraft's 0.1949 per charge, "the spell power at the time it is cast"), then
- * his healing-done percents (Improved Shields' third among them), Deep Healing for the holder's health at that moment,
- * the holder's own healing-taken percents, and Glyph of Earth Shield's percent (63279 effect 0: 20). Each charge casts the
- * heal 379 at the holder with that amount, as the shaman's heal. The engine adds no spell power share of its own to 974
- * (its effects are a dummy and a pushback aura, no heal or damage effect), so the share is the row's.
+ * his healing-done percents (Improved Shields' third among them) and Glyph of Earth Shield's percent (63279 effect 0:
+ * 20); neither Deep Healing nor the holder's healing taken is in it (the retail 4.3.4 sniff, build 15595: the same
+ * amount on holders at different health, the holder's bonus only in the heals). Each charge casts the heal 379 at the
+ * holder with that amount, as the shaman's heal, and that heal takes the holder's healing-taken percents once. The
+ * engine adds no spell power share of its own to 974 (its effects are a dummy and a pushback aura, no heal or damage
+ * effect), so the share is the row's.
  */
 
 namespace Shaman
@@ -53,7 +55,7 @@ namespace Shaman
     /// The spell power share of a charge: `healingPower` times `coefficient`, rounded down; 0 for a power of 0 or less.
     int32 EarthShieldShare(int32 healingPower, float coefficient);
 
-    /// The amount a charge heals for: `amount` (the shield's amount after the done and taken percents) raised by
+    /// The amount a charge heals for: `amount` (the shield's amount after the done percents) raised by
     /// `glyphPercent` (Glyph of Earth Shield's effect 0 amount, 20; 0 without the glyph), rounded down; 0 for an
     /// amount of 0 or less.
     int32 EarthShieldGlyphed(int32 amount, int32 glyphPercent);

@@ -39,7 +39,8 @@
  * health" (the talent's text). The database widens the proc row to hit and crit and to the heals the two effects name
  * (the masks decide which heal reaches which effect); the engine's trigger handler would give Fortitude on every hit,
  * so the on-proc row answers both effects itself: Fortitude on a critical heal only, Vigor for a heal that is not a
- * proc's. The event's damage is the whole heal, overheal included; a smaller heal never lowers a Vigor the ally holds.
+ * proc's. The event's damage is the whole heal, overheal included; each heal adds its share to the Vigor the ally
+ * holds, up to the cap.
  */
 
 namespace Shaman
@@ -47,9 +48,10 @@ namespace Shaman
     /// Registers Ancestral Healing's on-proc rows (16176, 16235) on `registry`; answers 2, the rows registered.
     uint32 RegisterAncestralHealing(SpellHandlerRegistry& registry);
 
-    /// The amount of the ally's maximum health a heal of `heal` gives: `rankPercent` of the heal, held to 10 percent of
-    /// `maxHealth` (the talent's text), and never below `current`, the amount of the Vigor the ally holds of the
-    /// shaman's (0 for none). 0 for a heal or a maximum of 0 with no Vigor held.
+    /// The amount of the ally's maximum health the Vigor gives after a heal of `heal`: `current` (the amount of the
+    /// Vigor the ally holds of the shaman's, 0 for none) plus `rankPercent` of the heal, the share held to 10 percent
+    /// of `maxHealth` and the sum held to the same cap (the talent's text). It adds: the retail 4.3.4 sniff (build
+    /// 15595) shows 19 of 19 steps adding 10.0% of the heal. 0 for a heal or a maximum of 0 with no Vigor held.
     int32 AncestralVigorAmount(int32 rankPercent, uint32 heal, uint32 maxHealth, int32 current);
 
     /// Whether a heal of `spellId` gives Ancestral Vigor: false for the procs and the totem (Earth Shield's heal 379,

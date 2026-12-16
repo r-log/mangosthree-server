@@ -88,14 +88,6 @@ namespace
         }
         return SpellHandlerOutcome<void>::Return();
     }
-
-    /// 52752: the heal takes Deep Healing for its target's health. The spell has no family, so the engine's mastery loop,
-    /// which reads the mastery's class mask, never fits it.
-    SpellHandlerOutcome<void> AwakeningDone(DamageDoneContext& ctx)
-    {
-        ctx.doneTotalMod *= Shaman::DeepHealingMultiplier(ctx.caster, ctx.victim);
-        return SpellHandlerOutcome<void>::Continue();
-    }
 }
 
 uint32 Shaman::RegisterAncestralAwakening(SpellHandlerRegistry& registry)
@@ -103,7 +95,6 @@ uint32 Shaman::RegisterAncestralAwakening(SpellHandlerRegistry& registry)
     uint32 rows = RegisterRanks<OnProcHook>(registry, ANCESTRAL_AWAKENING_RANKS, &AncestralAwakeningProc);
     rows += RegisterScript<SelectTargetsHook>(registry, AWAKENING_PICK, &AwakeningTargets) ? 1 : 0;
     rows += RegisterScript<DummyEffectHook>(registry, AWAKENING_PICK, &AwakeningEffect) ? 1 : 0;
-    rows += RegisterScript<DamageDoneHook>(registry, AWAKENING_HEAL, &AwakeningDone) ? 1 : 0;
     return rows;
 }
 

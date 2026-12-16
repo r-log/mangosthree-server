@@ -85,7 +85,8 @@ namespace Harness
          * told; 2. a Riptide at the friend, triggered, the buff read at the step's read; 3. a Healing Wave, the casting time
          * told; 4. a Healing Surge; 5. a Chain Heal, triggered, the buff read at the step's read, and the jumps counted;
          * 6. a Greater Healing Wave, the casting time told; 7. Nature's Swiftness at himself, triggered, then a Greater Healing
-         * Wave, whose casting time is told and whose charge is read at the step's read.
+         * Wave, whose casting time is told and whose charge is read at the step's read (Nature's Swiftness cast by its own
+         * spell, its cooldown taken off by call, so that the aura it leaves is the real one).
          *
          * The casting time of a wave with the buff is judged against the engine's own sum: the casting time of the spell at his
          * level, taken through his modifier manager as Spell::Prepare takes it (SpellModMgr::ApplySpellMod, the percent
@@ -95,8 +96,10 @@ namespace Harness
          *
          * `tidal`: `tidal=<held>[/<charges>/<effect 0>/<effect 1>/<ms>],wave=<told>/<charges>,surge=<charges>,chain=<charges>,
          * ghw=<told>/<charges>,ns=<told>/<charges>`, a charge count of `-` for a buff that is gone. OK at `tidal=1/2/-30/30/
-         * 15000,wave=1600/1,surge=-,chain=2,ghw=1600/1,ns=0/-` at his cast speed of 1 (3000 less 30 percent less Purification's
-         * 500). The master's Tidal Waves does nothing: BUG at `tidal=0,wave=2500/-,surge=-,chain=-,ghw=2500/-,ns=0/-`.
+         * 15000,wave=1600/1,surge=-,chain=2,ghw=1600/1,ns=0/1` at his cast speed of 1 (3000 less 30 percent less Purification's
+         * 500): the Greater Healing Wave Nature's Swiftness makes instant leaves the charge the buff held (the buff's cast-time
+         * effect has nothing to shorten: the retail 4.3.4 sniff, build 15595, one such cast left both charges). The master
+         * spends the charge: BUG at `tidal=1/2/-30/30/15000,wave=1600/1,surge=-,chain=2,ghw=1600/1,ns=0/-`.
          */
         class ShamanTidalWaves : public RestorationProofScenario
         {
@@ -219,6 +222,7 @@ namespace Harness
                     }
                     case 7:
                     {
+                        p->RemoveSpellCooldown(kNaturesSwiftness, true);
                         p->CastSpell(p, kNaturesSwiftness, true);
                         reads["swiftness"] = Holds(p, kNaturesSwiftness);
                         p->RemoveSpellCooldown(kGreaterHealingWave, true);
@@ -276,7 +280,8 @@ namespace Harness
                 bool const ghwOk = ghwTold == Kept(st, 6, "engine") && ghwTold < Kept(st, 0, "engineGhw") && Kept(st, 7, "charges") == 1;
                 bool const surgeOk = Kept(st, 5, "held") == 0 && Kept(st, 5, "charges") == 0;
                 bool const chainOk = Kept(st, 5, "heldNow") == 1 && Kept(st, 5, "chargesNow") == 2;
-                bool const swiftOk = swift.castTime == 0 && Kept(st, 7, "heldNow") == 0;
+                // the instant Greater Healing Wave spends no charge: the buff stands with the charge it held
+                bool const swiftOk = swift.castTime == 0 && Kept(st, 7, "heldNow") == 1 && Kept(st, 7, "chargesNow") == Kept(st, 7, "charges");
 
                 std::string const line = "tidal=" + tidal + ",wave=" + std::to_string(waveTold) + "/" + Left(Kept(st, 4, "held"), Kept(st, 4, "charges")) +
                                          ",surge=" + Left(Kept(st, 5, "held"), Kept(st, 5, "charges")) + ",chain=" +
@@ -291,7 +296,7 @@ namespace Harness
                     std::to_string(Kept(st, 0, "castSpeed")) + " thousandths), and takes one charge; a Healing Surge takes the other; Chain Heal gives it "
                     "back with two; a Greater Healing Wave is told in " + std::to_string(ghwTold) + " ms against " + std::to_string(Kept(st, 0, "engineGhw")) +
                     " ms plain, its sum with the buff " + std::to_string(Kept(st, 6, "engine")) + " ms, and takes one; under Nature's Swiftness a Greater "
-                    "Healing Wave is instant (told in " + std::to_string(swift.castTime) + " ms) and takes the last. Chain Heal's jumps, not judged: " +
+                    "Healing Wave is instant (told in " + std::to_string(swift.castTime) + " ms) and takes none. Chain Heal's jumps, not judged: " +
                     std::to_string(JumpsOf(5)) + " heals of it landed on units other than the friend in the step's windows";
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }

@@ -24,8 +24,11 @@
  */
 
 #include "spells/classes/shaman/restoration/TidalWaves.h"
+#include "spells/pipeline/Spell.h"
 #include "entities/Unit.h"
 #include "DBCStores.h"
+
+#include <cstdint>
 
 namespace
 {
@@ -60,9 +63,17 @@ namespace
     /// holder script-decided and drop the cast-end event).
     SpellHandlerOutcome<bool> BuffCheck(CheckProcContext& ctx)
     {
-        if (ctx.procSpell && Shaman::TidalWavesSpends(ctx.procSpell->ID))
+        if (ctx.procSpell)
         {
-            return SpellHandlerOutcome<bool>::Continue();
+            // the cast-end event is raised while the cast is still the caster's current spell, so its final cast time
+            // is there to read (a Nature's Swiftness cast has none); an event with no such cast keeps the spell's
+            // own answer
+            Spell const* cast = ctx.owner.FindCurrentSpellBySpellId(ctx.procSpell->ID);
+            int32 const castTime = cast ? cast->GetCastTime() : INT32_MAX;
+            if (Shaman::TidalWavesSpendsAt(ctx.procSpell->ID, castTime))
+            {
+                return SpellHandlerOutcome<bool>::Continue();
+            }
         }
         return SpellHandlerOutcome<bool>::Return(false);
     }
@@ -86,6 +97,22 @@ bool Shaman::TidalWavesSpends(uint32 spellId)
         default:
             return false;
     }
+}
+
+bool Shaman::TidalWavesSpendsAt(uint32 spellId, int32 castTimeMs)
+{
+    if (!TidalWavesSpends(spellId))
+    {
+        return false;
+    }
+    // the buff's cast-time effect names Healing Wave and Greater Healing Wave: one made instant (Nature's Swiftness)
+    // spends no charge (the retail 4.3.4 sniff, build 15595: an instant Greater Healing Wave left both charges);
+    // Healing Surge's effect is its crit, which an instant cast keeps
+    if ((spellId == 331 || spellId == 77472) && castTimeMs <= 0)
+    {
+        return false;
+    }
+    return true;
 }
 
 int32 Shaman::TidalWavesPoints(int32 percent, uint32 effect)

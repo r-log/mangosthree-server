@@ -95,8 +95,10 @@ int32 Shaman::AncestralVigorAmount(int32 rankPercent, uint32 heal, uint32 maxHea
 {
     int64_t const share = rankPercent > 0 ? int64_t(heal) * rankPercent / 100 : 0;
     int64_t const cap = int64_t(maxHealth) * VIGOR_CAP_PERCENT / 100;
-    int64_t const amount = std::min(share, cap);
-    int64_t const kept = std::max<int64_t>(amount, current > 0 ? current : 0);
+    int64_t const added = std::min(share, cap);
+    // a heal adds its share to the Vigor held, up to the cap: the retail 4.3.4 sniff (build 15595) shows 19 of 19 steps
+    // adding 10.0% of the heal onto the amount already there
+    int64_t const kept = std::min(added + (current > 0 ? current : 0), cap);
     return kept > INT32_MAX ? INT32_MAX : int32(kept);
 }
 

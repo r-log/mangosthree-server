@@ -110,6 +110,22 @@ TEST(ShamanTidalWaves_OnlyTheThreeHealsTheMasksNameMaySpendACharge)
     }
 }
 
+TEST(ShamanTidalWaves_AnInstantHealingWaveOrGreaterHealingWaveSpendsNoCharge)
+{
+    // Nature's Swiftness makes a Healing Wave or a Greater Healing Wave instant: its cast time is 0, and the buff's
+    // cast-time effect, which the charge is for, has nothing to shorten
+    CHECK(!Shaman::TidalWavesSpendsAt(77472, 0));
+    CHECK(!Shaman::TidalWavesSpendsAt(331, 0));
+    CHECK(Shaman::TidalWavesSpendsAt(77472, 2500));
+    CHECK(Shaman::TidalWavesSpendsAt(331, 3000));
+    // Healing Surge's effect is its crit, which an instant cast keeps
+    CHECK(Shaman::TidalWavesSpendsAt(8004, 0));
+    CHECK(Shaman::TidalWavesSpendsAt(8004, 1500));
+    // every other spell spends none, whatever its cast time
+    CHECK(!Shaman::TidalWavesSpendsAt(61295, 2500));
+    CHECK(!Shaman::TidalWavesSpendsAt(0, 2500));
+}
+
 TEST(ShamanTidalWaves_TheBuffsCheckRowContinuesForTheThreeHealsAndRefusesTheRestNeverAccepting)
 {
     SpellHandlerRegistry registry;

@@ -85,7 +85,7 @@ namespace Harness
          * in the act of a wait step, the friend's health halved and the cooldown taken off by call before each; the friend's
          * Fortitude (16236) and Vigor (105284) are taken off by call at the acts that say so. Steps:
          *  1. stage; 2. a Healing Wave, his crit made none (SetCrit); 3. a Greater Healing Wave, his crit certain, the Vigor of
-         *  step 2 left standing; 4. a Healing Surge, crit certain, the Vigor left standing (a smaller heal must not lower it);
+         *  step 2 left standing; 4. a Healing Surge, crit certain, the Vigor left standing (a smaller heal adds its own share to it);
          *  5. Riptide, crit certain (the friend's auras taken off first), read before its first tick; 6. the friend's auras
          *  taken off and his crit made certain, Riptide's first tick landing in this step's wait (three seconds after the cast);
          *  7. a step that touches nothing and reads the tick's Fortitude and Vigor and the holder's amount, then takes the Riptide off;
@@ -93,18 +93,18 @@ namespace Harness
          *  certain, read before its second tick, the rain taken off at the read; 10. the friend's auras taken off, Earth Shield
          *  on the friend and the Camel's swings at him: each swing is followed by the shield's heal 379.
          *
-         * Each Vigor is judged against its heal's log and the friend's maximum health as the act read it: `max(the Vigor held
-         * before the heal, min(the rank's percent of the heal, a tenth of the maximum))`, the percent read from the rank's
-         * effect 1 (10), within a point; Riptide's tick against its periodic log as logged (crit included), within a point.
+         * Each Vigor is judged against its heal's log and the friend's maximum health as the act read it: `min(the Vigor held
+         * before the heal + min(the rank's percent of the heal, a tenth of the maximum), a tenth of the maximum)`, the percent read
+         * from the rank's effect 1 (10), within a point (the retail 4.3.4 sniff, build 15595: 19 of 19 steps add 10.0% of the heal onto
+         * the Vigor held); Riptide's tick against its periodic log as logged (crit included), within a point.
          *
          * `ancestralHealing`: `fortCrit=<n>/5,fortNonCrit=<n>,vigor=<n>/6,procVigor=<n>`. fortCrit counts the critical heals of
          * Greater Healing Wave, Riptide, Riptide's first tick (its periodic log says critical), Unleash Life and Healing Rain whose friend held Fortitude (a 15 s holder) after it;
          * fortNonCrit the heals that did not crit (Healing Wave) that gave it; vigor the six heals (Healing Wave, Greater
          * Healing Wave, Healing Surge, Riptide by its heal and its tick, Unleash Life, Healing Rain) whose Vigor was as judged;
          * procVigor the Vigor holders the friend held after Earth Shield's heals (at least one landed). OK at
-         * `fortCrit=5/5,fortNonCrit=0,vigor=6/6,procVigor=0`. The master's trigger handler gives Fortitude on a hit that did
-         * not crit, puts a periodic event's Fortitude on the shaman and not the friend, and never gives a Vigor: BUG at
-         * `fortCrit=4/5,fortNonCrit=1,vigor=0/6,procVigor=0`.
+         * `fortCrit=5/5,fortNonCrit=0,vigor=6/6,procVigor=0`. The master keeps the larger of the Vigor held and a heal's share instead of
+         * adding them: BUG at `fortCrit=5/5,fortNonCrit=0,vigor=<fewer than 6>/6,procVigor=0`.
          */
         class ShamanAncestralHealing : public RestorationProofScenario
         {
@@ -300,7 +300,7 @@ namespace Harness
                 bool const ok = waveStaged && !shield.empty() && fortCrit == 5 && fortNonCrit == 0 && vigor == 6 && procVigor == 0;
                 std::string const line = "fortCrit=" + U(fortCrit) + "/5,fortNonCrit=" + U(fortNonCrit) + ",vigor=" + U(vigor) + "/6,procVigor=" + std::to_string(procVigor);
                 return line + (ok ? "(OK: " : "(BUG: ") + std::string("a critical heal of his gives its ally Ancestral Fortitude for 15 s, one that did not crit gives none, every heal but a proc's raises the ally's "
-                       "maximum health by ") + std::to_string(percent) + " percent of the heal up to a tenth of it and never lowers a Vigor held, and Earth Shield's heals (" +
+                       "maximum health by ") + std::to_string(percent) + " percent of the heal, added to the Vigor held, up to a tenth of it, and Earth Shield's heals (" +
                        U(uint32(shield.size())) + " landed) give none: " + detail + ")";
             }
 
@@ -343,10 +343,12 @@ namespace Harness
                 return unit && unit->GetSpellAuraHolder(kVigor) ? 1 : 0;
             }
 
-            /// The Vigor a heal of `heal` wants: the percent of it held to a tenth of `maxHealth`, and never below `held`.
+            /// The Vigor a heal of `heal` wants: the Vigor `held` plus the percent of the heal held to a tenth of `maxHealth`, the
+            /// sum held to the same tenth.
             static int64 VigorWant(int64 percent, uint32 heal, int64 maxHealth, int64 held)
             {
-                return std::max<int64>(std::max<int64>(0, held), std::min<int64>(int64(heal) * percent / 100, maxHealth / 10));
+                int64 const cap = maxHealth / 10;
+                return std::min<int64>(std::max<int64>(0, held) + std::min<int64>(int64(heal) * percent / 100, cap), cap);
             }
 
             /// Earth Shield's three steps: the Camel's swings at the friend with his health halved and the heal's cooldown

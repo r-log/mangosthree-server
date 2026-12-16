@@ -34,7 +34,7 @@
 /**
  * @file ScenariosShamanAncestralAwakening.cpp
  * @brief Ancestral Awakening (1728): a critical heal of his heals the lowest-percent friend within 40 yards for the
- * rank's percent of it, raised by Deep Healing for that friend's health.
+ * rank's percent of it, with no Deep Healing.
  */
 
 namespace Harness
@@ -80,19 +80,22 @@ namespace Harness
          *
          * Who is picked: the friend whose log of 52752 the step holds, named by its letter (`S` for him). The pick is the lowest
          * health percent within 40 yards of him: A in steps 1 and 2 (B is lower but 45 yards away), N in step 3 (B, now the
-         * highest, is passed over). The master's branch casts 52759 at the lowest within 50 yards: B in steps 1 and 2.
+         * highest, is passed over). The master picks the same friends (its Deep Healing term is what parts its
+         * amount).
          *
          * The amount: 52752's log is the rank's percent of the whole heal (the heal log's amount word, which holds the overheal
-         * with the rest: the proc sees the heal before the overheal is cut) raised by Deep Healing for the picked friend's health:
+         * with the rest: the proc sees the heal before the overheal is cut), with no Deep Healing for the picked friend's health
+         * (the retail 4.3.4 sniff, build 15595: 21864 = 0.30 x 68756 x 1.06 at 0.627 of his health, the 1.06 the friend's healing
+         * taken): `heal x 30 / 100`, one point of tolerance. The friends are staged under full health, so that Deep Healing, if it
+         * were taken, would part from the plain share by more than a point (`wantMastery`, kept for that check:
          * `heal x 30 / 100 x (1 + c x M x (1 - h / H) / 100)`, c the mastery's coefficient from 77226's effect 0, M his mastery
-         * points and h / H the friend's health and maximum read in the act that heals, one point of tolerance. 52752 has no family
-         * and cannot crit (attribute 0x20000000 of the second word, SPELL_ATTR_EX2_CANT_CRIT), so no class modifier of his and no
-         * crit scales it; the percent the heal can take is every healing-done percent aura of his and the damage modifiers
-         * (SPELLMOD_DAMAGE) that name it, read in the act and folded into the want. The master's heal takes no mastery: it is the
-         * percent of the whole heal alone.
+         * points and h / H the friend's health and maximum read in the act that heals). 52752 has no family and cannot crit
+         * (attribute 0x20000000 of the second word, SPELL_ATTR_EX2_CANT_CRIT), so no class modifier of his and no crit scales it;
+         * the percent the heal can take is every healing-done percent aura of his and the damage modifiers (SPELLMOD_DAMAGE)
+         * that name it, read in the act and folded into the want.
          *
-         * `pick=<step 1>/<step 2>/<step 3>,amount=<mastery|plain|other>`. OK at `pick=A/A/N,amount=mastery`; the master's branch
-         * reads BUG at `pick=B/B/N,amount=plain`.
+         * `pick=<step 1>/<step 2>/<step 3>,amount=<plain|mastery|other>`. OK at `pick=A/A/N,amount=plain`; the master's heal
+         * takes Deep Healing: BUG at `pick=A/A/N,amount=mastery`.
          */
         class ShamanAncestralAwakening : public RestorationProofScenario
         {
@@ -275,20 +278,22 @@ namespace Harness
                     int64 const wantPlain = int64(double(base) * done);
                     int64 const wantMastery = int64(double(base) * (1.0 + coefficient * (double(mastery) / 1000.0) * missing / 100.0) * done);
                     int64 const amount = int64(picked[0].heal);
-                    bool const plain = amount >= wantPlain - 1 && amount <= wantPlain + 1;
-                    bool const withMastery = wantMastery > wantPlain + 1 && amount >= wantMastery - 1 && amount <= wantMastery + 1;
+                    // the two wants must part, else a heal with Deep Healing could not be told from one without
+                    bool const parted = wantMastery > wantPlain + 1;
+                    bool const plain = parted && amount >= wantPlain - 1 && amount <= wantPlain + 1;
+                    bool const withMastery = parted && amount >= wantMastery - 1 && amount <= wantMastery + 1;
                     allMastery = allMastery && withMastery;
                     allPlain = allPlain && plain;
                     detail += "step " + U(k) + ": the heal " + std::to_string(whole) + " (overheal " + std::to_string(int64(heal[0].overheal)) + "), 52752 on " + pick +
-                              " for " + std::to_string(amount) + ", the plain share " + std::to_string(wantPlain) + ", with Deep Healing " +
+                              " for " + std::to_string(amount) + ", the plain share " + std::to_string(wantPlain) + ", what Deep Healing would give " +
                               std::to_string(wantMastery) + " (the friend's health " + std::to_string(h) + " of " + std::to_string(maxHealth) + "); ";
                 }
-                std::string const amount = allMastery ? "mastery" : allPlain ? "plain" : "other";
-                bool const ok = picks == "A/A/N" && allMastery;
+                std::string const amount = allPlain ? "plain" : allMastery ? "mastery" : "other";
+                bool const ok = picks == "A/A/N" && allPlain;
                 std::string const line = "pick=" + picks + ",amount=" + amount;
                 return line + (ok ? "(OK: " : "(BUG: ") +
                        std::string("a critical heal of his casts Ancestral Awakening, which picks the lowest-percent friend within 40 yards of him (A, not B at 45 yards; "
-                                   "then N, once B is the highest) and heals it for the rank's percent of the whole heal raised by Deep Healing for that friend's health: ") +
+                                   "then N, once B is the highest) and heals it for the rank's percent of the whole heal, with no Deep Healing for that friend's health: ") +
                        detail + ")";
             }
 

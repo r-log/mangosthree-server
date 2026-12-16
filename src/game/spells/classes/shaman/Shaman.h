@@ -70,12 +70,6 @@ namespace Shaman
     /// target of no maximum health, for a coefficient or points of 0 or less, and a target above its maximum health
     /// counts as full.
     float DeepHealingMultiplier(float coefficient, float points, uint32 health, uint32 maxHealth);
-
-    /// The same factor read from `caster` and `target`: the coefficient from 77226's effect 0, the points from the
-    /// caster's PLAYER_MASTERY, the health the target's now. 1 for a caster that is no player or holds no 77226. Used
-    /// where a heal's amount is fixed outside Unit::SpellHealingBonusDone's own Deep Healing loop (Earth Shield's, at
-    /// the cast).
-    float DeepHealingMultiplier(Unit const& caster, Unit const& target);
 }
 
 #endif
