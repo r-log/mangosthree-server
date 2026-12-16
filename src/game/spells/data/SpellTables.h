@@ -449,6 +449,11 @@ namespace Spells
     /// themselves, with Spell Lock's casts 24 s apart. Devour Magic (19505) stays off.
     bool DemonAutocastsByDefault(uint32 spellId);
 
+    /// Whether the duration of `spellId` is a duration for each Holy Power the cast spent (Unit::CalculateAuraDuration
+    /// multiplies it by Spell::GetUsedHolyPower): Inquisition (84963), 4 s for each of the 1 to 3 Holy Power spent. The
+    /// duration of every other spell is its own.
+    bool LastsPerHolyPower(uint32 spellId);
+
     /// Whether the creature a charm spell (a mind control aura, Aura::HandleModCharm) puts under a player's control
     /// takes the pet's AI, the one that obeys the pet bar's stance and command buttons (CreatureAISelector), instead of
     /// its own: Enslave Demon (1098). Its demon is a creature of the world, whose own AI ignores the bar, so that the

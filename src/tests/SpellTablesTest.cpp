@@ -2375,6 +2375,28 @@ TEST(SpellTables_TheSixDemonSpellsAreTheOnlyOnesThatStartOnAutocast)
     CHECK_EQ(rows, uint32(6));
 }
 
+TEST(SpellTables_InquisitionIsTheOnlySpellThatLastsItsDurationForEachHolyPower)
+{
+    // Inquisition 84963 lasts its 4 s for each Holy Power the cast spent; Word of Glory (85673), Guardian of Ancient
+    // Kings (86150), Avenging Wrath (31884), the Zealotry that gives Inquisition its free cast (85696), the ids beside
+    // 84963 and ids no table holds last their own duration.
+    CHECK(Spells::LastsPerHolyPower(84963));
+    for (uint32 spellId : { 85673u, 86150u, 31884u, 85696u, 84962u, 84964u, 12345u, 0u })
+    {
+        CHECK(!Spells::LastsPerHolyPower(spellId));
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::LastsPerHolyPower(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(1));
+}
+
 TEST(SpellTables_EnslaveDemonIsTheOnlyCharmWhoseCreatureRunsThePetBarsAI)
 {
     // Enslave Demon 1098.

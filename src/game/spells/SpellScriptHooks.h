@@ -416,18 +416,30 @@ private:
 /// EffectValue's context. Value: void.
 struct EffectValueContext
 {
+    /// `cast` is the cast the effect belongs to (Spell::HandleEffects and the weapon-damage effects pass theirs); a
+    /// context built outside a cast has none, and UsedHolyPower answers 0.
     EffectValueContext(Unit& casterUnit, Unit* targetUnit, SpellEntry const& spellEntry, SpellEffectIndex effectIndex,
-                       int32& effectValue)
-        : caster(casterUnit), target(targetUnit), spell(spellEntry), effIndex(effectIndex), value(effectValue)
+                       int32& effectValue, Spell* cast = NULL)
+        : caster(casterUnit), target(targetUnit), spell(spellEntry), effIndex(effectIndex), value(effectValue),
+          m_cast(cast)
     {
         caster.AssertSpellSeamOwner();
     }
+
+    /// The Holy Power the cast spent, as Spell::GetUsedHolyPower holds it: the power the cost took, 3 under Divine
+    /// Purpose (Spell::TakePower sets it so), and 0 for a spell that spends none and for a context built outside a
+    /// cast. The spend comes before the effects, so the value is read here as the cast made it. Its body sits in
+    /// SpellScriptHooks.cpp.
+    uint32 UsedHolyPower() const;
 
     Unit& caster;                                   ///< the caster
     Unit* target;                                   ///< the effect's unit target; NULL when it has none
     SpellEntry const& spell;                        ///< the spell cast
     SpellEffectIndex effIndex;                      ///< the effect handled
     int32& value;                                   ///< the effect's value for this target, which a body may change
+
+private:
+    Spell* m_cast;                                  ///< the cast the effect belongs to; NULL outside a cast
 };
 
 /// DummyEffect's context. Value: void.
@@ -937,6 +949,10 @@ struct AfterCastContext
     /// (a dispel that failed its roll removes none); 0 for a cast that dispelled nothing and for a context built
     /// outside a cast. Its body sits in SpellScriptHooks.cpp.
     uint32 Dispelled() const;
+    /// The Holy Power the finished cast spent, as Spell::GetUsedHolyPower holds it: the power the cost took, 3 under
+    /// Divine Purpose, and 0 for a spell that spends none and for a context built outside a cast. Its body sits in
+    /// SpellScriptHooks.cpp.
+    uint32 UsedHolyPower() const;
 
     Unit& caster;                                   ///< the caster
     SpellEntry const& spell;                        ///< the spell cast

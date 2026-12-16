@@ -2267,36 +2267,15 @@ int32 Unit::CalculateAuraDuration(SpellEntry const* spellProto, uint32 effectMas
                     }
                 }
                 break;
-            case SPELLFAMILY_PALADIN:
-                // Blessing of Might
-                if (spellProto->SpellIconID == 298 && spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000000002)))
-                {
-                    // Glyph of Blessing of Might
-                    if (Aura* aur = GetAura(57958, EFFECT_INDEX_0))
-                    {
-                        duration += aur->GetModifier()->m_amount * MINUTE * IN_MILLISECONDS;
-                    }
-                }
-                // Blessing of Wisdom
-                else if (spellProto->SpellIconID == 306 && spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000010000)))
-                {
-                    // Glyph of Blessing of Wisdom
-                    if (Aura* aur = GetAura(57979, EFFECT_INDEX_0))
-                    {
-                        duration += aur->GetModifier()->m_amount * MINUTE * IN_MILLISECONDS;
-                    }
-                }
-                // Inquisition
-                else if (spellProto->ID == 84963)
-                {
-                    if (spell && GetPowerIndex(POWER_HOLY_POWER) != INVALID_POWER_INDEX)
-                    {
-                        duration *= spell->GetUsedHolyPower();
-                    }
-                }
-                break;
             default:
                 break;
+        }
+
+        // A spell that lasts its duration for each Holy Power its cast spent (Inquisition)
+        if (spell && Spells::LastsPerHolyPower(spellProto->ID) &&
+            GetPowerIndex(POWER_HOLY_POWER) != INVALID_POWER_INDEX)
+        {
+            duration *= spell->GetUsedHolyPower();
         }
     }
 
