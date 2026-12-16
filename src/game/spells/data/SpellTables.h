@@ -404,6 +404,12 @@ namespace Spells
     /// 9234, 12175, 33079, 43196, 58452, 58453, 89344). False for every other pair, a spell beside itself included.
     bool WarriorSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
+    /// Whether two spells held on one unit exclude each other as warrior stances, in either order: true for two
+    /// different ids of the nine stances (the players' Battle, Defensive and Berserker Stance 2457, 71 and 2458, the
+    /// three of a Black Temple creature 41099, 41100 and 41101, and the three of Bjarngrim 53790, 53791 and 53792),
+    /// false for a stance beside itself and for every other pair.
+    bool WarriorStancesExclude(uint32 spellId_1, uint32 spellId_2);
+
     /// The mechanics a spell's mechanic immunity mask effect (SPELL_AURA_MECHANIC_IMMUNITY_MASK) makes its holder immune
     /// to, given the mask `dataMask` the effect holds in the client data: Bladestorm's (46924) 1733 without the disarm
     /// bit (mechanic 3), as its 4.3.4 text reads "cannot be stopped unless killed or disarmed"; the data's own mask for

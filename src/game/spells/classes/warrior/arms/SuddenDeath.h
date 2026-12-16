@@ -69,6 +69,11 @@ namespace Warrior
     uint32 const T10_MELEE_4P_BONUS = 70847;
     uint32 const EXTRA_CHARGE = 70849;
 
+    /// The after-cast row of a buff of the Item - Warrior T10 Melee 4P Bonus piece (70847): a warrior who wears it
+    /// casts Extra Charge! (70849) at himself with the chance of the piece's first effect, a percent, rolled through
+    /// the proc seam. Sudden Death's buff (52437) and Bloodsurge's (46916, fury/Bloodsurge.cpp) both register it.
+    SpellHandlerOutcome<void> ExtraChargeAfterCast(AfterCastContext& ctx);
+
     /// Whether an event of `spellId` (0 for a white swing) can start Sudden Death: every melee hit of the warrior can
     /// but Heroic Throw, Execute, Slam's hit and Retaliation's counterattack.
     bool SuddenDeathProcsFrom(uint32 spellId);

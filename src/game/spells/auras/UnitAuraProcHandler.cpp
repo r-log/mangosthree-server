@@ -1261,17 +1261,6 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
             }
             break;
         }
-        case SPELLFAMILY_WARRIOR:
-        {
-            if (auraSpellInfo->ID == 50421)                 // Scent of Blood
-            {
-                RemoveAuraHolderFromStack(50421);
-                trigger_spell_id = 50422;
-                target = this;
-                break;
-            }
-            break;
-        }
         case SPELLFAMILY_DRUID:
         {
             // Druid Forms Trinket

@@ -206,7 +206,7 @@ TEST(WarriorSuddenDeath_TheFileHoldsFiveRowsInTheGame)
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckProcHook::Key), rank)));
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(OnProcHook::Key), rank)));
     }
-    CHECK(registry.Find<AfterCastHook>(Warrior::SUDDEN_DEATH_BUFF) != NULL);
+    CHECK(registry.Find<AfterCastHook>(Warrior::SUDDEN_DEATH_BUFF) == &Warrior::ExtraChargeAfterCast);
     CHECK(game.Find<AfterCastHook>(Warrior::SUDDEN_DEATH_BUFF) == registry.Find<AfterCastHook>(Warrior::SUDDEN_DEATH_BUFF));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterCastHook::Key), Warrior::SUDDEN_DEATH_BUFF)));
     CHECK_EQ(Warrior::SUDDEN_DEATH_RANK_1, uint32(29723));

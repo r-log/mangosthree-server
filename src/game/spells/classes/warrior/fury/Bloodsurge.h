@@ -36,16 +36,20 @@
  * chance of making your next Slam instant, free, and deal 20% more damage for 10 sec". The buff (46916: one charge,
  * 10000 ms) holds two modifiers of -100 percent on Slam's class mask, one on the cast time and one on the cost, and has
  * no proc row of its own, so the engine's cast-end rule for a charged modifier decides which cast spends the charge:
- * the cast of Slam (1464), whose cost and cast time the buff changed, hit or miss. Bloodsurge.cpp registers one
- * check-proc row on 46916 that lets only that cast spend it and refuses every other event, the four hits Slam casts
+ * the cast of Slam (1464), whose cost and cast time the buff changed, hit or miss. Bloodsurge.cpp registers two rows.
+ * The check-proc row on 46916 lets only that cast spend it and refuses every other event, the four hits Slam casts
  * included, so that no hit takes a charge the cast has already taken and a cast with no class options of its own takes
- * none. Slam's dummy effect runs after that cast end, so it does not read the buff: it reads the cast time the cast
+ * none. The after-cast row is the body Sudden Death's buff has (Warrior::ExtraChargeAfterCast, arms/SuddenDeath.cpp): a
+ * warrior in four pieces of the Item - Warrior T10 Melee 4P Bonus (70847) casts Extra Charge! (70849) when the buff is
+ * cast, with the chance of the piece's first effect.
+ * Slam's dummy effect runs after that cast end, so it does not read the buff: it reads the cast time the cast
  * began with, which is 0 only when the buff made it instant (fury/Slam.cpp).
  */
 
 namespace Warrior
 {
-    /// Registers the buff's row on `registry`; answers 1, the rows registered.
+    /// Registers the buff's two rows on `registry`, the check-proc row and the after-cast row; answers 2, the rows
+    /// registered.
     uint32 RegisterBloodsurge(SpellHandlerRegistry& registry);
 
     /// Bloodsurge's buff: Slam instant and free, one charge, 10 seconds; the hit Slam then casts deals 20 percent more.

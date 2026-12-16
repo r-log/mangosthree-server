@@ -23,16 +23,18 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of warrior/fury/Bloodsurge.cpp: the one check-proc row on the buff 46916 (in the game's table and the golden
-/// too); that it leaves Slam's cast (1464) to the engine and refuses every other event (the four hits Slam casts, a
-/// swing with no spell, Bloodthirst, Heroic Strike, Whirlwind); and the buff's id. Scenario 1936 records the buff spent
-/// at the cast end of a Slam, one that hits and one whose own roll is dodged.
+/// Tests of warrior/fury/Bloodsurge.cpp: the check-proc row and the after-cast row on the buff 46916 (in the game's
+/// table and the golden too; the after-cast row is Warrior::ExtraChargeAfterCast, Sudden Death's body); that the
+/// check-proc row leaves Slam's cast (1464) to the engine and refuses every other event (the four hits Slam casts, a
+/// swing with no spell, Bloodthirst, Heroic Strike, Whirlwind); and the buff's id. Scenario 1936 records the buff
+/// spent at the cast end of a Slam, one that hits and one whose own roll is dodged.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/Bloodsurge.h"
 #include "spells/classes/warrior/fury/Slam.h"
+#include "spells/classes/warrior/arms/SuddenDeath.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
@@ -92,18 +94,32 @@ namespace
     }
 }
 
-TEST(WarriorBloodsurge_TheFileHoldsOneCheckProcRowForTheBuffInTheGame)
+TEST(WarriorBloodsurge_TheFileHoldsACheckProcRowAndAnAfterCastRowForTheBuffInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warrior::RegisterBloodsurge(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Warrior::RegisterBloodsurge(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(1));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<CheckProcHook>(46916) != NULL);
     CHECK(game.Find<CheckProcHook>(46916) == registry.Find<CheckProcHook>(46916));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckProcHook::Key), uint32(46916))));
     CHECK_EQ(Warrior::BLOODSURGE_BUFF, uint32(46916));
+
+    // the after-cast row is the body Sudden Death's buff has: one function, two keys
+    CHECK(registry.Find<AfterCastHook>(46916) == &Warrior::ExtraChargeAfterCast);
+    CHECK(game.Find<AfterCastHook>(46916) == &Warrior::ExtraChargeAfterCast);
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterCastHook::Key), uint32(46916))));
+
+    // a warrior without the piece (70847) casts nothing: the row lets the cast go on
+    {
+        BareCreature caster;
+        SpellRowStorage buffRow;
+        AfterCastContext ctx(caster, SpellRow(buffRow, 46916), 0, NULL, false, 0.0f, 0.0f, 0.0f, 0);
+        CHECK(registry.Dispatch<AfterCastHook>(46916, ctx).IsContinue());
+    }
 
     // the talent's three ranks, which trigger the buff, hold no row of this file
     for (uint32 rank : { 46913u, 46914u, 46915u })

@@ -2135,6 +2135,25 @@ namespace
                (a == WARRIOR_KIND_DEFENSIVE_STANCE && b == WARRIOR_KIND_ARMOR_SCROLL);
     }
 
+    /// The warrior's stances: the players' three, the three of a creature in the Black Temple that EventAI and spell
+    /// bars cast, and the three of the boss Bjarngrim in the Halls of Lightning. The client data marks them by one bit
+    /// of the class mask (bit 23 of the first word), which no other warrior spell holds.
+    // generated from the 4.3.4 client data: every warrior spell whose class mask holds bit 23 of the first word
+    constexpr uint32 WARRIOR_STANCES[] =
+    {
+        71,                                         // Defensive Stance
+        2457,                                       // Battle Stance
+        2458,                                       // Berserker Stance
+        41099,                                      // Battle Stance (the Black Temple creature's)
+        41100,                                      // Berserker Stance (the Black Temple creature's)
+        41101,                                      // Defensive Stance (the Black Temple creature's)
+        53790,                                      // Defensive Stance (Bjarngrim's)
+        53791,                                      // Berserker Stance (Bjarngrim's)
+        53792,                                      // Battle Stance (Bjarngrim's)
+    };
+
+    static_assert(SortedBySpellId(WARRIOR_STANCES), "warrior stance ids are sorted, each once");
+
     /// A spell and the diminishing-returns group its control effect belongs to.
     struct DiminishingRow
     {
@@ -2436,6 +2455,11 @@ bool Spells::ShamanSpellsStack(uint32 spellId_1, uint32 spellId_2)
 bool Spells::WarriorSpellsStack(uint32 spellId_1, uint32 spellId_2)
 {
     return WarriorKindsStand(WarriorKindOf(spellId_1), WarriorKindOf(spellId_2));
+}
+
+bool Spells::WarriorStancesExclude(uint32 spellId_1, uint32 spellId_2)
+{
+    return spellId_1 != spellId_2 && Holds(WARRIOR_STANCES, spellId_1) && Holds(WARRIOR_STANCES, spellId_2);
 }
 
 uint32 Spells::ImmunityMaskOf(uint32 spellId, uint32 dataMask)

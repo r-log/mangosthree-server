@@ -430,26 +430,6 @@ void Spell::cast(bool skipCheck)
             }
             break;
         }
-        case SPELLFAMILY_WARRIOR:
-        {
-            // Bloodrage
-            if (classOpt && (classOpt->SpellClassMask & UI64LIT(0x0000000000000100)))
-            {
-                if (m_caster->HasAura(70844))               // Item - Warrior T10 Protection 4P Bonus
-                {
-                    AddTriggeredSpell(70845);               // Stoicism
-                }
-            }
-            // Bloodsurge (triggered)
-            else if (m_spellInfo->ID == 46916)
-                // Item - Warrior T10 Melee 4P Bonus
-                if (Aura* aur = m_caster->GetAura(70847, EFFECT_INDEX_0))
-                    if (roll_chance_i(aur->GetModifier()->m_amount))
-                    {
-                        AddTriggeredSpell(70849);           // Extra Charge!
-                    }
-            break;
-        }
         case SPELLFAMILY_DRUID:
         {
             // Faerie Fire (Feral)

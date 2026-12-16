@@ -2940,6 +2940,147 @@ TEST(SpellTables_TheWarriorsHamstringRendAndStanceAurasStandTogetherWithTheirPar
     }
 }
 
+TEST(SpellTables_TheWarriorsNineStancesExcludeEachOtherInEitherOrderAndNothingElseDoes)
+{
+    // The players' three (2457, 71, 2458), the Black Temple creature's (41099, 41100, 41101) and Bjarngrim's (53790,
+    // 53791, 53792): every pair of two different ids, in both orders (36 pairs, 72 answers)
+    const uint32 stances[] = { 2457, 71, 2458, 41099, 41100, 41101, 53790, 53791, 53792 };
+    uint32 answers = 0;
+    for (uint32 a : stances)
+    {
+        for (uint32 b : stances)
+        {
+            if (a != b)
+            {
+                CHECK(Spells::WarriorStancesExclude(a, b));
+                ++answers;
+            }
+        }
+        // a stance beside itself is no pair
+        CHECK(!Spells::WarriorStancesExclude(a, a));
+    }
+    CHECK_EQ(answers, uint32(72));
+
+    // a stance with another warrior spell, the W1 pair, the shaman's pair and 0
+    CHECK(!Spells::WarriorStancesExclude(71, 8091));
+    CHECK(!Spells::WarriorStancesExclude(8091, 71));
+    CHECK(!Spells::WarriorStancesExclude(2457, 1715));
+    CHECK(!Spells::WarriorStancesExclude(23885, 2825));
+    CHECK(!Spells::WarriorStancesExclude(0, 2457));
+    CHECK(!Spells::WarriorStancesExclude(0, 0));
+
+    // each stance excludes exactly the eight others, counted over every id
+    for (uint32 stance : stances)
+    {
+        uint32 rows = 0;
+        for (uint32 spellId = 0; spellId < 100000; ++spellId)
+        {
+            if (Spells::WarriorStancesExclude(spellId, stance))
+            {
+                ++rows;
+            }
+        }
+        CHECK_EQ(rows, uint32(8));
+    }
+}
+
+TEST(SpellTables_TheWarriorsStancesReachTheStackingRuleInEitherOrder)
+{
+    // Rows with the client's ids and no icon, effects or class options, so that only the table can answer true
+    uint32 const ids[] = { 41099, 41100, 53790, 53792, 2457, 71, 8091 };
+    static ServerSpell rows[7];
+    for (std::size_t i = 0; i < 7; ++i)
+    {
+        SpellEntry& row = rows[i].Entry();
+        row.ID = ids[i];
+        sSpellStore.SetEntry(ids[i], &row);
+    }
+
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(41099, 41100));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(41100, 41099));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(53790, 53792));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(53792, 53790));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(2457, 71));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(71, 2457));
+
+    // the W1 pair stands: Defensive Stance with an Armor scroll
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(71, 8091));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(8091, 71));
+
+    // Bloodlust (2825) beside Bloodthirst's aura (23885) stands in both orders: the shaman's tests pin it, and the
+    // warrior's family case no longer holds a line for the pair
+
+    for (uint32 id : ids)
+    {
+        sSpellStore.SetEntry(id, NULL);
+    }
+}
+
+// The old stance rule (SpellMgr.cpp, the warrior case of the family switch) tested bit 23 of the class mask's first
+// word on both spells and the family of the first alone, so a stance gained (UnitAura.cpp's no-stack pass names the new
+// holder first) was answered "no stack" against any non-passive aura held, of any caster and of any family, whose mask
+// holds that bit: the client data holds 217 such spells outside the warrior's, among them Blood Pact (6307, a
+// warlock's), Rip (1079) and Hemorrhage (16511). The table names the nine stances and nothing else, so those auras now
+// stand beside a stance: the 4.3.4 client keeps them. Rows of the client's ids and class options (family and mask) with
+// distinct icons and no effects: only the table, or the old bit, could answer true.
+namespace
+{
+    const uint32 kOptionsStanceBattle = 94500;
+    const uint32 kOptionsStanceDefensive = 94501;
+    const uint32 kOptionsStanceOtherFamily = 94502;
+    const uint32 kOptionsStanceOtherFamilyTwo = 94503;
+    SpellClassOptionsEntry s_optionsStances[4];
+    ServerSpell s_stanceRows[4];
+}
+
+TEST(SpellTables_AStanceStandsBesideAnotherFamilysAuraThatHoldsBit23TheOldRuleStrippedAndStancesStillExcludeEachOther)
+{
+    struct Row
+    {
+        uint32 spellId;
+        uint32 icon;
+        uint32 options;
+        uint32 family;
+    };
+    // 2457 and 71 the warrior's (family 4), 6307 Blood Pact (family 5) and 1079 Rip (family 7), each on mask 0x800000
+    Row const rows[4] =
+    {
+        { 2457, 2001, kOptionsStanceBattle, SPELLFAMILY_WARRIOR },
+        { 71, 2002, kOptionsStanceDefensive, SPELLFAMILY_WARRIOR },
+        { 6307, 2003, kOptionsStanceOtherFamily, SPELLFAMILY_WARLOCK },
+        { 1079, 2004, kOptionsStanceOtherFamilyTwo, SPELLFAMILY_DRUID },
+    };
+    for (std::size_t i = 0; i < 4; ++i)
+    {
+        s_optionsStances[i].SpellClassSet = rows[i].family;
+        s_optionsStances[i].SpellClassMask = ClassFamilyMask(UI64LIT(0x800000));
+        sSpellClassOptionsStore.SetEntry(rows[i].options, &s_optionsStances[i]);
+        SpellEntry& row = s_stanceRows[i].Entry();
+        row.ID = rows[i].spellId;
+        row.SpellIconID = rows[i].icon;
+        row.ClassOptionsID = rows[i].options;
+        sSpellStore.SetEntry(rows[i].spellId, &row);
+    }
+
+    // A stance gained beside Blood Pact or Rip leaves it: the master answered "no stack" here (bit 23 on both)
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(2457, 6307));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(71, 6307));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(2457, 1079));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(71, 1079));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(6307, 2457));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(1079, 71));
+
+    // The stances against each other still replace one another, in both orders
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(2457, 71));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(71, 2457));
+
+    for (std::size_t i = 0; i < 4; ++i)
+    {
+        sSpellStore.SetEntry(rows[i].spellId, NULL);
+        sSpellClassOptionsStore.SetEntry(rows[i].options, NULL);
+    }
+}
+
 TEST(SpellTables_TheWarriorsStackingPairsReachTheStackingRuleAndTheTableBeatsTheSameIconRule)
 {
     // Rows of the client's ids and icons, with no effects and no class options, so that the generic rule of one icon

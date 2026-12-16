@@ -23,11 +23,12 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of warrior/fury/VictoryRush.cpp: the one row it registers at the effect-value hook of Victory Rush (34428), in
-/// the game's table too; the value the spell's 56 percent gives at attack power 0, 1000 and 1234.5; that the row sets the
-/// first effect's value from the caster's attack power and leaves the others alone. The aura state the row clears
-/// (Victorious's) is a flag of the unit's own field and is judged by scenario 1834, with the heal and the refused second
-/// cast.
+/// Tests of warrior/fury/VictoryRush.cpp: the two rows it registers for Victory Rush (34428), the effect-value row and
+/// the after-cast row that spends both Victorious buffs, in the game's table too; the value the spell's 56 percent
+/// gives at attack power 0, 1000 and 1234.5; that the row sets the first effect's value from the caster's attack power
+/// and leaves the others alone. The aura state the row clears (Victorious's) is a flag of the unit's own field and is
+/// judged by scenario 1834, with the heal and the refused second cast; the buffs the after-cast row takes off are
+/// judged by scenario 1980.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -105,18 +106,35 @@ namespace
     }
 }
 
-TEST(WarriorVictoryRush_TheFileHoldsOneEffectValueRowForVictoryRushInTheGame)
+TEST(WarriorVictoryRush_TheFileHoldsAnEffectValueRowAndAnAfterCastRowForVictoryRushInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warrior::RegisterVictoryRush(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Warrior::RegisterVictoryRush(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(1));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<EffectValueHook>(Warrior::VICTORY_RUSH) != NULL);
     CHECK(game.Find<EffectValueHook>(Warrior::VICTORY_RUSH) == registry.Find<EffectValueHook>(Warrior::VICTORY_RUSH));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(EffectValueHook::Key), Warrior::VICTORY_RUSH)));
     CHECK_EQ(Warrior::VICTORY_RUSH, uint32(34428));
+
+    // the after-cast row that spends both Victorious buffs
+    CHECK(registry.Find<AfterCastHook>(Warrior::VICTORY_RUSH) != NULL);
+    CHECK(game.Find<AfterCastHook>(Warrior::VICTORY_RUSH) == registry.Find<AfterCastHook>(Warrior::VICTORY_RUSH));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterCastHook::Key), Warrior::VICTORY_RUSH)));
+    CHECK(registry.Find<AfterCastHook>(32216) == NULL);
+
+    // a caster holding neither buff: the row takes nothing off and lets the cast go on (the buffs' removal is judged
+    // by scenario 1980, on a unit in a world)
+    {
+        BareCreature caster;
+        SpellRowStorage castRow;
+        AfterCastContext ctx(caster, SpellRow(castRow, Warrior::VICTORY_RUSH), 1, NULL, false, 0.0f, 0.0f, 0.0f, 0);
+        CHECK(registry.Dispatch<AfterCastHook>(Warrior::VICTORY_RUSH, ctx).IsContinue());
+        CHECK(caster.GetSpellAuraHolderMap().empty());
+    }
 
     // Victorious (32216) holds no row of this file.
     CHECK(registry.Find<EffectValueHook>(32216) == NULL);

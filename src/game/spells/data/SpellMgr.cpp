@@ -1831,6 +1831,12 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         return false;
     }
 
+    // The warrior's stances, the players' and the creatures', replace one another
+    if (Spells::WarriorStancesExclude(spellId_1, spellId_2))
+    {
+        return true;
+    }
+
     // Specific spell family spells
     switch(spellInfo_1->GetSpellFamilyName())
     {
@@ -2192,24 +2198,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
             {
                 return false;
             }
-            break;
-        case SPELLFAMILY_WARRIOR:
-            if (classOptions2 && classOptions1->SpellClassSet == SPELLFAMILY_WARRIOR )
-            {
-                // Defensive/Berserker/Battle stance aura can not stack (needed for dummy auras)
-                if (((classOptions1->SpellClassMask & UI64LIT(0x800000)) && (classOptions2->SpellClassMask & UI64LIT(0x800000))) ||
-                    ((classOptions2->SpellClassMask & UI64LIT(0x800000)) && (classOptions1->SpellClassMask & UI64LIT(0x800000))))
-                {
-                    return true;
-                }
-            }
-
-            // Bloodlust and Bloodthirst (multi-family check)
-            if (spellInfo_2->ID == 2825 && spellInfo_1->SpellIconID == 38 && spellInfo_1->SpellVisualID[0] == 0)
-            {
-                return false;
-            }
-
             break;
         case SPELLFAMILY_DRUID:
             if (classOptions2 && classOptions2->SpellClassSet == SPELLFAMILY_DRUID )

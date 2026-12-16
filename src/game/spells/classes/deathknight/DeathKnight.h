@@ -1,0 +1,69 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#ifndef MANGOSSERVER_SPELLS_CLASSES_DEATHKNIGHT_DEATHKNIGHT_H
+#define MANGOSSERVER_SPELLS_CLASSES_DEATHKNIGHT_DEATHKNIGHT_H
+
+#include "spells/classes/ClassScripts.h"
+#include "spells/SpellScriptHooks.h"
+
+#include <cstddef>
+#include <vector>
+
+/**
+ * @file DeathKnight.h
+ * @brief The death knight's spell scripts, registered by spell id in the spell handler registry.
+ *
+ * DeathKnight.cpp holds RegisterDeathKnightScripts and the list of the folder's mechanic files. Every other .cpp under
+ * this folder, in a spec folder below it (blood/, frost/, unholy/: the talent tree a talent sits in, the skill line a
+ * baseline spell is taught by), is a mechanic file: <Mechanic>.cpp, its name unique within the class, defines
+ * DeathKnight::Register<Mechanic>, which registers the file's rows (a Row table per legacy site of
+ * SpellHandlerRegistry.h through RegisterRows, and RegisterScript or RegisterRanks per script hook
+ * of SpellScriptHooks.h) and answers the rows and defaults it registered. src/game/CMakeLists.txt lists the folder's
+ * mechanic files at configure time, in file-name order (from ClassScriptFiles.inc.in, see ClassScripts.h; the folder is
+ * deathknight and the class DeathKnight), and RegisterDeathKnightScripts calls each of them, so a new mechanic file
+ * needs no line in any other file. A mechanic file declares its leaves in a header of its own, <Mechanic>.h, and
+ * includes this one for the helpers below.
+ */
+
+/// Registers every death knight row: those of each mechanic file under the folder, in file-name order
+/// (DeathKnight::ScriptFiles).
+/// Returns the rows and defaults registered; a row whose key was taken does not change the table, so a caller that
+/// finds fewer keys than rows has a duplicate.
+uint32 RegisterDeathKnightScripts(SpellHandlerRegistry& registry);
+
+namespace DeathKnight
+{
+    using ClassScripts::Row;
+    using ClassScripts::RegisterRows;
+    using ClassScripts::ScriptFile;
+    using ClassScripts::RegisterFiles;
+
+    /// Every mechanic file under the folder, by file name: each .cpp under spells/classes/deathknight but
+    /// DeathKnight.cpp, as src/game/CMakeLists.txt found them at configure time.
+    std::vector<ScriptFile> const& ScriptFiles();
+}
+
+#endif
