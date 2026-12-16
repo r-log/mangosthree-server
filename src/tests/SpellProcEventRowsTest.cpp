@@ -248,10 +248,12 @@ namespace
                                                         PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT, 0x00004000);
     SpellProcEventEntry const kBrainFreeze = ProcRow(0, SPELLFAMILY_MAGE, UI64LIT(0x0000000000100220), 0,
                                                      PROC_EX_CAST_END, 0x00004000);
-    /// Enduring Winter 44561: Frostbolt's hit. Permafrost 11175: the hits of the spells its dummy's mask names.
+    /// Enduring Winter 44561: Frostbolt's hit. Permafrost 11175: the hits of every spell of the mage.
     SpellProcEventEntry const kEnduringWinter = ProcRow(0, SPELLFAMILY_MAGE, UI64LIT(0x0000000000000020), 0,
                                                         PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT);
-    SpellProcEventEntry const kPermafrost = ProcRow(0, SPELLFAMILY_MAGE, UI64LIT(0x0000100000100220), 0,
+    /// The Permafrost row (Rel22_16_044): every school, family 3, no mask, a hit or a crit; a school mask makes the
+    /// engine skip the DBC dummy mask, and family 3 keeps it to the mage's spells.
+    SpellProcEventEntry const kPermafrost = ProcRow(SPELL_SCHOOL_MASK_ALL, SPELLFAMILY_MAGE, 0, 0,
                                                     PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT);
 
     /// `row` with a cooldown of `milliseconds` and a custom chance of `chance`.
@@ -379,9 +381,14 @@ namespace
     }
 
     /// The proc spell's class mask against the row's family mask of each of the three effects; false when they
-    /// disagree between effects.
+    /// disagree between effects. A row with no mask on any effect fits every spell: the proc handler reads an
+    /// effect's mask only when it is set (UnitAuraProcHandler.cpp), so the gate alone decides (Permafrost's row).
     bool FitsMask(SpellProcEventEntry const& row, ProcSpell const& spell)
     {
+        if (row.spellFamilyMask[0].Empty() && row.spellFamilyMask[1].Empty() && row.spellFamilyMask[2].Empty())
+        {
+            return true;
+        }
         bool const fits = Row(spell)->IsFitToFamilyMask(row.spellFamilyMask[0]);
         for (int i = 1; i < MAX_EFFECT_INDEX; ++i)
         {
@@ -621,7 +628,7 @@ TEST(SpellProcEventRows_BrainFreezeRollsAtTheEndOfTheCastOfTheSameChillsLessFros
     }
 }
 
-TEST(SpellProcEventRows_EnduringWinterTakesFrostboltsHitAndPermafrostTheHitsOfItsChills)
+TEST(SpellProcEventRows_EnduringWinterTakesFrostboltsHitAndPermafrostEveryHitOfTheMage)
 {
     CHECK(Takes(kEnduringWinter, kFrostbolt, PROC_EX_NORMAL_HIT));
     CHECK(Takes(kEnduringWinter, kFrostbolt, PROC_EX_CRITICAL_HIT));
@@ -629,13 +636,18 @@ TEST(SpellProcEventRows_EnduringWinterTakesFrostboltsHitAndPermafrostTheHitsOfIt
     CHECK(!Takes(kEnduringWinter, kConeOfCold, PROC_EX_NORMAL_HIT));
     CHECK(!Takes(kEnduringWinter, kIceLance, PROC_EX_NORMAL_HIT));
 
-    for (ProcSpell const& spell : { kFrostbolt, kConeOfCold, kFrostfireBolt })
+    // Every direct hit of the mage, Ice Lance, Frost Nova, Fire Blast and Arcane Blast too. The row also takes the
+    // Blizzard tick's hit, and the engine calls the proc for it: 42208 starts procs although an aura casts it
+    // (Spells::TriggeredOrItemCastStartsProcs), so each Blizzard tick heals the pet, as Arcane Missiles' missiles
+    // (7268) do.
+    for (ProcSpell const& spell : { kFrostbolt, kConeOfCold, kFrostfireBolt, kIceLance, kFrostNova, kFireBlast,
+                                    kArcaneBlast, kBlizzardTick })
     {
         CHECK(Takes(kPermafrost, spell, PROC_EX_NORMAL_HIT));
+        CHECK(Takes(kPermafrost, spell, PROC_EX_CRITICAL_HIT));
         CHECK(!Takes(kPermafrost, spell, PROC_EX_CAST_END));
     }
-    CHECK(!Takes(kPermafrost, kBlizzardTick, PROC_EX_NORMAL_HIT));
-    CHECK(!Takes(kPermafrost, kArcaneBlast, PROC_EX_NORMAL_HIT));
+    CHECK(!Takes(kPermafrost, kLightningBolt, PROC_EX_NORMAL_HIT));
 }
 
 TEST(SpellProcEventRows_TheInterruptMarkChangesNothingForARowThatDoesNotAskForIt)

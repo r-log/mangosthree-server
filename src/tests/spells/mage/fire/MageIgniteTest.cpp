@@ -30,7 +30,6 @@
 #include "TestHarness.h"
 #include "combat/SpellBonus.h"
 #include "spells/classes/mage/Mage.h"
-#include "spells/classes/mage/fire/Ignite.h"
 #include "spells/classes/mage/fire/FireShared.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/data/SpellTables.h"
@@ -131,56 +130,28 @@ TEST(MageScripts_IgniteBanksNothingForWhatIsNoDirectFireCritOrBelowATickAPoint)
     CHECK(victim.GetSpellAuraHolder(12654) == NULL);
 }
 
-TEST(MageScripts_IgniteMunchesACritOfTheUpdateOfItsLastBankBeforeItTicks)
-{
-    // An Ignite banked in update 5000 with two ticks: a crit of that update, while both ticks are left, replaces the
-    // banked share.
-    CHECK(Mage::IgniteMunches(5000, 2, 5000, 2));
-
-    // A crit of the next update adds to it, and so does one of the same update after the Ignite has ticked.
-    CHECK(!Mage::IgniteMunches(5000, 2, 5050, 2));
-    CHECK(!Mage::IgniteMunches(5000, 3, 5000, 2));
-
-    // An Ignite no crit banked in (a copy Impact spread) never munches.
-    CHECK(!Mage::IgniteMunches(0, 0, 0, 0));
-    CHECK(!Mage::IgniteMunches(5000, 0, 5000, 0));
-}
-
-TEST(MageScripts_AMunchedIgniteRollsOverTheLaterShareAndOnlyWhatTheIgniteBeforeTheEarlierHadLeft)
+TEST(MageScripts_TwoIgniteSharesRolledInOneUpdateKeepBoth)
 {
     // Ignite's two ticks, and the three of an Ignite that replaces one before its next tick and carries that tick's
     // time.
     uint32 const shareTicks = 2;
     uint32 const refreshed = 3;
 
-    // On a target with no Ignite the earlier crit banks 1000 a tick. A later crit of 1500 a tick in another update
-    // rolls both over: (2 x 1500 + 2 x 1000) / 3 = 1666 a tick.
+    // On a target with no Ignite the earlier crit banks 1000 a tick. A later crit of 1500 a tick rolls both over:
+    // (2 x 1500 + 2 x 1000) / 3 = 1666 a tick.
     CHECK_EQ(Spells::RolledOverTick(1500, shareTicks, 1000, shareTicks, refreshed), int32(1666));
 
-    // In the same update the earlier Ignite first carries what was left before it, nothing, so the later one ticks for
-    // (2 x 1500) / 3 = 1000: the later share alone.
-    int32 const nothingLeft = Mage::IgniteMunchedTick(0, shareTicks);
-    CHECK_EQ(nothingLeft, int32(0));
-    CHECK_EQ(Spells::RolledOverTick(1500, shareTicks, nothingLeft, shareTicks, refreshed), int32(1000));
+    // The same pair in one server update: the later crit reads the running Ignite live, so the earlier share counts as
+    // it does in another update, (2 x b + 2 x a) / 3.
+    CHECK_EQ(Spells::RolledOverTick(1000, shareTicks, 1500, shareTicks, refreshed), int32(1666));
+    CHECK_EQ(Spells::RolledOverTick(1500, shareTicks, 1000, shareTicks, refreshed),
+             Spells::RolledOverTick(1000, shareTicks, 1500, shareTicks, refreshed));
 
     // On a target whose Ignite has one tick of 600 left, the earlier crit's Ignite rolls it over, (2 x 1000 + 600) / 3
-    // = 866 a tick, and banks 600 as the leftover. A later crit of 1500 a tick in another update carries all of it:
-    // (2 x 1500 + 3 x 866) / 3 = 1866.
-    int32 const leftover = 600;
+    // = 866 a tick. A later crit of 1500 a tick carries all of it: (2 x 1500 + 3 x 866) / 3 = 1866.
     int32 const earlier = Spells::RolledOverTick(1000, shareTicks, 600, 1, refreshed);
     CHECK_EQ(earlier, int32(866));
     CHECK_EQ(Spells::RolledOverTick(1500, shareTicks, earlier, refreshed, refreshed), int32(1866));
-
-    // In the same update the earlier Ignite first carries 600 / 3 = 200 a tick, so the later one ticks for
-    // (2 x 1500 + 3 x 200) / 3 = 1200, what the later crit alone gives on the 600 left.
-    int32 const munched = Mage::IgniteMunchedTick(leftover, refreshed);
-    CHECK_EQ(munched, int32(200));
-    CHECK_EQ(Spells::RolledOverTick(1500, shareTicks, munched, refreshed, refreshed), int32(1200));
-    CHECK_EQ(Spells::RolledOverTick(1500, shareTicks, 600, 1, refreshed), int32(1200));
-
-    // A leftover its ticks do not divide drops the remainder: 601 over three is 200. No tick left carries nothing.
-    CHECK_EQ(Mage::IgniteMunchedTick(601, refreshed), int32(200));
-    CHECK_EQ(Mage::IgniteMunchedTick(600, 0), int32(0));
 }
 
 TEST(MageScripts_ASharesHitIsTheDealtDamageOverTheFactorsItsTicksTakeAgain)

@@ -698,9 +698,9 @@ namespace Harness
     };
 
     /**
-     * S1027 `mage-fire-ignite-munching`: two Ignite crits that land in the same server update feed Ignite once, the
-     * later share in place of the earlier; two that land a few updates apart both feed it; a pair that lands on a
-     * running Ignite rolls over what that Ignite had left and the later share; and Pyroblast! (92315) leaves
+     * S1027 `mage-fire-ignite-munching`: two Ignite crits that land in the same server update both feed Ignite, as
+     * two that land a few updates apart do (the server does not copy retail's lost share of such a pair); a pair that
+     * lands on a running Ignite rolls over what that Ignite had left and both shares; and Pyroblast! (92315) leaves
      * Clearcasting (12536) on. A Fire mage staged as MageFireProofScenario stages him, but with Burning Soul 3,
      * Improved Fire Blast 2 and Ignite 3 (12846), and Pyroblast! learned. The Mastery passive is not learned, so his
      * mastery is 0 and Flashburn adds nothing to Ignite. Each Fireball crit casts 12654 on the Camel with 40% of the
@@ -722,11 +722,13 @@ namespace Harness
      * `munching`: `pair=<tick(D1)>+<tick(D2)>:<the 12654 ticks after them>,spaced=<tick(DA)>+<tick(DB)>:<the 12654
      * ticks after them>,over=<tick(DR)>+<tick(D3)>+<tick(D4)>:<the 12654 ticks after them>,clearcasting=<kept or
      * gone>`, with tick(D) = int(D x 40 / 100) / 2 for a crit of D, the crits in the order their damage logs came. OK
-     * when every Fireball crit; the pair's Ignite ticks three times for (2 x tick(D2)) / 3, the later share alone; the
-     * spaced crits' Ignite ticks three times for (2 x tick(DB) + 2 x tick(DA)) / 3, both shares; the pair on the
-     * running Ignite of step 4 ticks three times for (2 x tick(D4) + 3 x ((2 x tick(DR)) / 3)) / 3, the later share
-     * and what the running Ignite had left over three ticks; and Clearcasting is on him when step 8 runs, right after
-     * the cast and at the read.
+     * when every Fireball crit; the pair's Ignite ticks three times for (2 x tick(D2) + 2 x tick(D1)) / 3, both
+     * shares (retail 4.3.4 lost the earlier one of a same-update pair to its delayed roll processing; the server's old
+     * munch kept only the later share); the spaced crits' Ignite ticks three times for
+     * (2 x tick(DB) + 2 x tick(DA)) / 3, both shares; the pair on the running Ignite of step 4 rolls the first crit
+     * into it, t1 = (2 x tick(D3) + 2 x tick(DR)) / 3, then the second into that,
+     * (2 x tick(D4) + 3 x t1) / 3, three ticks of the last, both shares and what the running Ignite had left; and
+     * Clearcasting is on him when step 8 runs, right after the cast and at the read.
      */
     class MageFireIgniteMunching : public MageFireProofScenario
     {
@@ -823,21 +825,23 @@ namespace Harness
             const uint32 second = pair.size() == 2 ? Share(pair[1].first) : 0;
             const uint32 spacedFirst = spaced.size() == 2 ? Share(spaced[0].first) : 0;
             const uint32 spacedSecond = spaced.size() == 2 ? Share(spaced[1].first) : 0;
-            const uint32 laterAlone = 2 * second / kRefreshedTicks;
             const uint32 pairBoth = (2 * second + 2 * first) / kRefreshedTicks;
             const uint32 spacedBoth = (2 * spacedSecond + 2 * spacedFirst) / kRefreshedTicks;
-            const bool pairOk = pairCrit && AllAre(pairTicks, laterAlone);
+            const bool pairOk = pairCrit && AllAre(pairTicks, pairBoth);
             const bool spacedOk = spacedCrit && AllAre(spacedTicks, spacedBoth);
 
-            // the pair on a running Ignite: the later share and what the running one had left, spread over three ticks
+            // the pair on a running Ignite: both shares and what the running one had left, spread over three ticks
             const std::vector<std::pair<uint32, bool> > over = Hits(kOverStep, kOverStep + 1);
             const std::vector<uint32> overTicks = IgniteTicks(kOverStep, kOverStep + 1);
             const bool overCrit = over.size() == 3 && over[0].second && over[1].second && over[2].second;
             const uint32 running = over.size() == 3 ? Share(over[0].first) : 0;
             const uint32 overFirst = over.size() == 3 ? Share(over[1].first) : 0;
             const uint32 overSecond = over.size() == 3 ? Share(over[2].first) : 0;
-            const uint32 runningLeft = kRefreshedTicks * (kShareTicks * running / kRefreshedTicks);
-            const uint32 overWanted = (kShareTicks * overSecond + runningLeft) / kRefreshedTicks;
+            // the running Ignite has both its ticks left; the first crit rolls into it, the second into the Ignite
+            // that makes: both shares count
+            const uint32 runningLeft = kShareTicks * running;
+            const uint32 overMid = (kShareTicks * overFirst + runningLeft) / kRefreshedTicks;
+            const uint32 overWanted = (kShareTicks * overSecond + kRefreshedTicks * overMid) / kRefreshedTicks;
             const bool overOk = overCrit && AllAre(overTicks, overWanted);
 
             Seen const& cast = st.seen[kPyroblastStep];
@@ -853,15 +857,18 @@ namespace Harness
                                       TickText(overTicks) + ",clearcasting=" + clearcasting;
             char buf[896];
             snprintf(buf, sizeof(buf),
-                     "the pair: Fireball %s, its Ignite's ticks [%s], wanted three of (2 x %u) / 3 = %u, the later "
-                     "share alone (both shares would give %u); the spaced crits: Fireball %s, ticks [%s], wanted three "
-                     "of (2 x %u + 2 x %u) / 3 = %u; the pair on a running Ignite: Fireball %s, ticks [%s], wanted "
-                     "three of (2 x %u + %u) / 3 = %u, the later share and the running Ignite's %u left; 12536 on him "
+                     "the pair: Fireball %s, its Ignite's ticks [%s], wanted three of (2 x %u + 2 x %u) / 3 = %u, "
+                     "both shares (the later share alone would give %u); the spaced crits: Fireball %s, ticks [%s], "
+                     "wanted three of (2 x %u + 2 x %u) / 3 = %u; the pair on a running Ignite: Fireball %s, ticks "
+                     "[%s], wanted three of (2 x %u + 3 x %u) / 3 = %u, both shares and the first crit's roll into the "
+                     "running "
+                     "Ignite, which had %u left; 12536 on him "
                      "when the Pyroblast! step ran: %s, right after its cast: %s, at its read: %s; the Pyroblast! "
                      "spell go %s",
-                     HitsText(pair).c_str(), TickText(pairTicks).c_str(), second, laterAlone, pairBoth,
+                     HitsText(pair).c_str(), TickText(pairTicks).c_str(), second, first, pairBoth,
+                     2 * second / kRefreshedTicks,
                      HitsText(spaced).c_str(), TickText(spacedTicks).c_str(), spacedSecond, spacedFirst, spacedBoth,
-                     HitsText(over).c_str(), TickText(overTicks).c_str(), overSecond, runningLeft, overWanted,
+                     HitsText(over).c_str(), TickText(overTicks).c_str(), overSecond, overMid, overWanted,
                      runningLeft, cast.watchedBefore.empty() ? "unread" : cast.watchedBefore.c_str(),
                      keptAtCast ? "held" : "gone", cast.holder.empty() ? "unread" : cast.holder.c_str(),
                      cast.goSeen ? "seen" : "not seen");
