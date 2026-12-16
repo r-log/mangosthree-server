@@ -143,6 +143,8 @@ namespace Harness
                     value += std::string(joins[i]) + std::to_string(mana) + "/" + std::to_string(wanted);
                     ok = ok && mana - wanted >= -1 && mana - wanted <= 1;
                 }
+                // the read after step 4 is judged only if the demon holds Fel Intelligence then (an amount above 0)
+                ok = ok && m_reads[kFel].fel > 0;
                 std::string const detail =
                     "each demon's maximum mana within 1 of " + U(kBase) + " plus int(0.5316455 x his maximum mana at the same read) "
                     "plus the Fel Intelligence (" + U(kFelIntelligence) + ") amount it holds; his maximum mana after the Intellect "

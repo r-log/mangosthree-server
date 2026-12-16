@@ -248,11 +248,13 @@ void AuraHandle::Prolong(int32 ms)
     }
 
     // the whole duration a new holder of the spell gets for its caster now, as Refresh reckons it; a holder whose caster
-    // is gone, or whose spell has no duration for him, is lengthened up to its own maximum
+    // is gone (or that has no target yet), or whose spell has no duration for him, is lengthened up to its own maximum
+    // and takes no carry
     SpellEntry const* const spell = m_holder.GetSpellProto();
-    Unit* const caster = m_holder.GetCaster();
+    Unit* const caster = m_holder.GetTarget() ? m_holder.GetCaster() : NULL;
     int32 whole = caster ? CalculateSpellDuration(spell, caster) : 0;
-    if (whole <= 0)
+    bool const fromCaster = whole > 0;
+    if (!fromCaster)
     {
         whole = kept;
     }
@@ -260,7 +262,7 @@ void AuraHandle::Prolong(int32 ms)
     // the time to the next tick of the first periodic aura (as Refresh's carry: only a tick due within the aura's own
     // period counts), so the last tick, which would fall past the whole duration, is not lost
     int32 timeToNextTick = 0;
-    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    for (int32 i = 0; fromCaster && i < MAX_EFFECT_INDEX; ++i)
     {
         Aura const* aura = m_holder.GetAuraByEffectIndex(SpellEffectIndex(i));
         if (!aura || !aura->GetModifier()->periodictime || !aura->IsPeriodic())

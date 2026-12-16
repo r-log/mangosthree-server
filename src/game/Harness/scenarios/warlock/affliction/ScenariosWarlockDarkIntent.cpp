@@ -50,11 +50,12 @@ namespace Harness
          * 19886 to 19889), 85768 on him with the target as its caster; a critical periodic tick of the target's gives him
          * the variant of Dark Intent of his class (94310, 3 percent) and a critical periodic tick of his gives the target
          * that of the target's class (85759 for a mage, 1 percent: "the target gains 1%"), each for 7 s, up to 3 stacks;
-         * a direct critical hit gives nothing; a demon takes the variant of its template's class, so a critical periodic tick
-         * of his gives his Felhunter (class 2) 94323, the paladin's (1 percent on both effects, 7 s). A level 85 human warlock with no talents,
-         * Precision (13843, by call), his Felhunter at his side, a level 85 human mage, the friend, 4 yards to his side
-         * and in his group (linked to an in-memory Group by Player::SetGroup), and the Camel ten yards ahead. Dark Intent
-         * and Shadow Bolt (686) are learned; his mana is set to its maximum before each cast. A critical tick is made
+         * a direct critical hit gives nothing; a demon takes the variant of its template's class, so a critical
+         * periodic tick of his gives his Felhunter (class 2) 94323, the paladin's (1 percent on both effects, 7 s). A
+         * level 85 human warlock with no talents, Precision (13843, by call), his Felhunter at his side, a level 85
+         * human mage, the friend, 4 yards to his side and in his group (linked to an in-memory Group by
+         * Player::SetGroup), and the Camel ten yards ahead. Dark Intent and Shadow Bolt (686) are learned; his mana is
+         * set to its maximum before each cast. A critical tick is made
          * the way the engine makes the proc call of one (Unit::ProcDamageAndSpell with the flags of a periodic tick that
          * crit) at the Camel, of the friend's by the mage's Ignite (12654) and of his by his Corruption (172). Steps, each
          * a wait whose act is named:

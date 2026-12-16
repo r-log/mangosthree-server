@@ -48,8 +48,8 @@ namespace
     /// The share of its owner's maximum health and mana a demon takes, on top of its base: the retail 4.3.4 sniff
     /// (build 15595, 2012-05-28) shows six pairs of an owner and a Felhunter whose maximum health fits "base + 0.6916 x
     /// its owner's" and whose maximum mana fits "base + 0.5655 x his"; its one pair of an owner and an Imp gives 0.6450
-    /// and 0.6584. The sniff holds no pair of a Voidwalker, a Succubus or a Felguard, which take the Felhunter's
-    /// shares until a capture shows theirs.
+    /// and 0.6584. The sniff holds no pair of a Voidwalker or a Felguard, which take the Felhunter's health
+    /// share until a capture shows theirs.
     ///
     /// The Felhunter and the Succubus take 0.5316455 of their owner's maximum mana, not 0.5655: the retail 4.3.4 sniff
     /// (build 15595) holds 13 pairs of an owner and a Felhunter or a Succubus whose maximum mana fits "6859 (plus 2126

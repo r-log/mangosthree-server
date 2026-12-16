@@ -1707,6 +1707,7 @@ namespace
     const uint32 kStaticDotSpell = 94242;       // 15 s of periodic damage with no period: nothing ticks
     const uint32 kSpellPowerSpell = 94243;      // +300 damage done at every school
     const uint32 kHastedDotSpell = 94244;       // the same damage over time, its period and duration cut by haste
+    const uint32 kProlongedDotSpell = 94247;    // a damage over time of 15 s with a tick every 3 s, as Immolate is
 
     // A bare creature that holds a spell power aura on the per-type list the engine reads it from, from a holder made
     // through its constructor; it deletes it when it goes. Its rank factor is 1, as a creature with no template reads
@@ -1826,11 +1827,11 @@ TEST(SpellScriptHooks_TheAuraHandleRefreshesAHolderToItsWholeDurationPlusTheDueT
 
 namespace
 {
-    // A periodic damage holder of `kRefreshedDotSpell` (15 s whole, 3 s a tick) that `unit` cast at itself, `left` ms
+    // A periodic damage holder of `kProlongedDotSpell` (15 s whole, 3 s a tick) that `unit` cast at itself, `left` ms
     // left and `timeToTick` ms to its next tick.
     SpellAuraHolder* ProlongedHolder(StoredDot& rows, Unit& unit, int32 left, int32 timeToTick)
     {
-        SpellEntry const* spell = StoreShadowDot(rows, kRefreshedDotSpell, 3000, 15000);
+        SpellEntry const* spell = StoreShadowDot(rows, kProlongedDotSpell, 3000, 15000);
         SpellAuraHolder* holder = PeriodicHolder(spell, unit, timeToTick);
         holder->SetAuraDuration(left);
         return holder;

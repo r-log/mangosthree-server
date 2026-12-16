@@ -72,11 +72,13 @@ namespace Harness
          * `left` the time left the Fel Flame gave the holder (L1 + e), each `max` the holder's whole duration after it
          * (M1), both to the nearest 100 ms, and `ticks` the ticks of B's Unstable Affliction in steps 1 to 5, to its
          * end. OK when each `left` is L0 plus the smaller of the six seconds and the cap (within 200 ms), each `max`
-         * the larger of M0 and that `left` (up to 400 ms short for the time the hit took) and the ticks are all the
-         * whole periods of the age at the hit plus that `left` (the tick that falls on the end counted). At about
-         * 13.8 s left with 1.8 s to the tick: `ua=16800/16800/6`; Immolate at about 14.0 s left, 2.0 s to the tick:
-         * `immolate=17000/17000`; Unstable Affliction at 5.0 s left: `short=11000/15000`. The master stops each at the
-         * whole duration and loses the due tick: `ua=15000/15000/5,immolate=15000/15000,short=11000/15000` (BUG).
+         * the larger of M0 and that `left` (up to 600 ms short for the time the hit took) and the ticks are all the
+         * whole periods of the age at the hit plus that `left` (the tick that falls on the end counted). The whole
+         * duration shown is the time left at the hit, so it falls short of the `left` by the Fel Flame's flight (about
+         * 300 ms to B, 500 ms to A and C). About: `ua=16800/16500/6` (13.8 s left with 1.8 s to the tick), Immolate at
+         * about 14.0 s left, 2.0 s to the tick: `immolate=17000/16500`; Unstable Affliction at 5.0 s left:
+         * `short=11000/15000`. The master stops each at the whole duration and loses the due tick; its `left` reckons back
+         * to the read before the hit: `ua=15300/15000/5,immolate=15500/15000,short=11000/15000` (BUG).
          */
         class WarlockFelFlameCarry : public WarlockDotsScenario
         {
@@ -205,7 +207,9 @@ namespace Harness
             static constexpr uint32 kFelFlame = 77799;
             static constexpr int64 kSeconds = 6;                ///< Fel Flame's second effect
             static constexpr int64 kLeftSlackMs = 200;          ///< the time left Fel Flame gave, read to the update
-            static constexpr int64 kMaxSlackMs = 400;           ///< the whole duration shown, less the time its hit took
+            /// The whole duration shown, less the time its hit took: Fel Flame flies at 38 yd/s, 263 ms to B at 10 yd and
+            /// 474 ms to A and C at 18 yd, plus a 50 ms tick.
+            static constexpr int64 kMaxSlackMs = 600;
             static constexpr int64 kTickSlackMs = 100;
             static constexpr uint32 kLandMs = 2700;             ///< the first Unstable Affliction lands at 1.5 s: 1.2 s old at the Fel Flame
             static constexpr uint32 kGcdMs = 1600;              ///< a Fel Flame's global cooldown, and the read lag

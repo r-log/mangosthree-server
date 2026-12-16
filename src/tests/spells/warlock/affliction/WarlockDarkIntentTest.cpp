@@ -43,7 +43,7 @@
 
 using namespace WarlockTests;
 
-TEST(WarlockFelArmorDarkIntent_TheTenVariantsAreTheClassesAndADemonReceivesNone)
+TEST(WarlockFelArmorDarkIntent_TheTenVariantsAreTheClassesAndADemonReceivesItsClassVariant)
 {
     // One variant of the client's data for each of the ten classes, each a spell of its own.
     struct Pair
