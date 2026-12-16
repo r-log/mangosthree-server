@@ -63,7 +63,7 @@ namespace Harness
         /**
          * S1628 `shaman-magma-totem`: a level 85 dwarf shaman at 3000 spell power (his crit taken to none) and two Camels
          * with Hit Me (+20 percent spell hit for whoever casts at it, so that no pulse misses), A 5 yards ahead of him and B 3
-         * yards beside A (the totem stands 2 yards from him: about 4 and 6 yards from them, inside the pulse's 8). Magma
+         * yards beside A (the totem stands 3 yards from him: about 3.6 and 5.9 yards from them, inside the pulse's 8). Magma
          * Totem is dropped (his triggered cast of 8190); its passive (8188) casts the pulse (8187) every 2 s at every enemy
          * within 8 yards of the totem. Steps, each a wait whose act is named:
          *  1. at 0.3 s: the totem dropped; the step lasts 5.0 s (pulses at about 2.3 and 4.3 s);

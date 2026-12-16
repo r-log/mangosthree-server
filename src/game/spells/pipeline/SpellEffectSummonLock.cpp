@@ -96,6 +96,28 @@ uint32 Spells::SummonPositionCount(int32 value, uint32 title, uint32 propertiesI
     return value > 0 ? uint32(value) : 1;
 }
 
+bool Spells::SummonMakesTotem(uint32 control, uint32 title, uint32 propertiesId, uint32 spellIconId, uint32 creatureType)
+{
+    // the routes of Spell::EffectSummonType's wild and friendly groups to Spell::DoSummonTotem; keep both in step
+    if (control != SUMMON_PROP_GROUP_WILD && control != SUMMON_PROP_GROUP_FRIENDLY)
+    {
+        return false;
+    }
+    if (title == UNITNAME_SUMMON_TITLE_TOTEM)
+    {
+        return true;
+    }
+    if (title == UNITNAME_SUMMON_TITLE_NONE)
+    {
+        return propertiesId == kTotemSummonPropertiesBattlestand || propertiesId == kTotemSummonPropertiesAntiMagicZone;
+    }
+    if (title == UNITNAME_SUMMON_TITLE_GUARDIAN && propertiesId == 61)
+    {
+        return spellIconId == 2056 || creatureType == CREATURE_TYPE_TOTEM;
+    }
+    return false;
+}
+
 /**
  * @brief Opens or sends loot for the specified object guid.
  *
@@ -456,6 +478,7 @@ void Spell::EffectSummonType(SpellEffectEntry const* effect)
         case SUMMON_PROP_GROUP_WILD:
         case SUMMON_PROP_GROUP_FRIENDLY:
         {
+            // Spells::SummonMakesTotem mirrors the routes below to DoSummonTotem; keep both in step
             switch (summon_prop->Title)                     // better from known way sorting summons by AI types
             {
                 case UNITNAME_SUMMON_TITLE_NONE:
@@ -870,11 +893,24 @@ bool Spell::DoSummonTotem(SpellEffectEntry const* effect, uint8 slot_dbc)
             OldTotem->UnSummon();
         }
 
-    // FIXME: Setup near to finish point because GetObjectBoundingRadius set in Create but some Create calls can be dependent from proper position
-    // if totem have creature_template_addon.auras with persistent point for example or script call
-    float angle = slot < MAX_TOTEM_SLOT ? M_PI_F / MAX_TOTEM_SLOT - (slot * 2 * M_PI_F / MAX_TOTEM_SLOT) : 0;
-
-    CreatureCreatePos pos(m_caster, m_caster->Where().Facing(), 2.0f, angle);
+    // the totem stands at the point the cast's target selection gave (a totem effect's targets 41-44 set it: 3 yards
+    // from the shaman at the slot's bearing where the effect has no radius, its own radius where it has one, his own
+    // spot out of sight), and that point never goes through ClosePointNear, which adds both units' placement extents;
+    // a cast with no destination keeps today's free-spot search at the slot's bearing, kTotemFallbackDistance plus
+    // both extents
+    float const angle = slot < MAX_TOTEM_SLOT ? M_PI_F / MAX_TOTEM_SLOT - (slot * 2 * M_PI_F / MAX_TOTEM_SLOT) : 0;
+    float const facing = m_caster->Where().Facing();
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    bool const totemTarget = (effect->ImplicitTarget_0 >= TARGET_TOTEM_EARTH && effect->ImplicitTarget_0 <= TARGET_TOTEM_FIRE) ||
+                            (effect->ImplicitTarget_1 >= TARGET_TOTEM_EARTH && effect->ImplicitTarget_1 <= TARGET_TOTEM_FIRE);
+    bool const hasDestination = totemTarget && (m_targets.m_targetMask & TARGET_FLAG_DEST_LOCATION) != 0;
+    if (hasDestination)
+    {
+        m_targets.getDestination(x, y, z);
+    }
+    CreatureCreatePos pos = hasDestination
+                                ? CreatureCreatePos(m_caster->GetMap(), x, y, z, facing, m_caster->GetPhaseMask())
+                                : CreatureCreatePos(m_caster, facing, Spells::kTotemFallbackDistance, angle);
 
     CreatureInfo const* cinfo = ObjectMgr::GetCreatureTemplate(effect->EffectMiscValue_0);
     if (!cinfo)
