@@ -72,8 +72,8 @@
 /// The sites the game registers. One value per site, never reused.
 enum SpellHandlerSite
 {
-    /// `Aura::HandleAuraDummy`, AT APPLY, SPELLFAMILY_WARRIOR's `switch (GetId())`.
-    SPELL_HANDLER_SITE_AURA_DUMMY_APPLY_WARRIOR = 1,
+    // 1 was Aura::HandleAuraDummy's AT APPLY SPELLFAMILY_WARRIOR site: retired with the warrior's last case there,
+    // never reused.
     /// `Aura::HandleAuraDummy`, AT APPLY & REMOVE, SPELLFAMILY_DRUID's `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_DUMMY_DRUID = 3,
     /// `Aura::HandleAuraDummy`, AT REMOVE: the family-independent `switch (GetId())`.
@@ -123,8 +123,7 @@ enum SpellHandlerSite
     /// `Spell::EffectTeleportUnits`, after a table-coordinates teleport: its second `switch (m_spellInfo->ID)`.
     SPELL_HANDLER_SITE_SPELL_EFFECT_TELEPORT_POST = 27,
     // 28 was Spell::EffectDummy's SPELLFAMILY_MAGE site: retired with the mage's last case there, never reused.
-    /// `Spell::EffectDummy`, SPELLFAMILY_WARRIOR: its `switch (m_spellInfo->ID)`.
-    SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_WARRIOR = 29,
+    // 29 was Spell::EffectDummy's SPELLFAMILY_WARRIOR site: retired with the warrior's last case there, never reused.
     /// `Spell::EffectDummy`, SPELLFAMILY_ROGUE: its `switch (m_spellInfo->ID)`.
     SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_ROGUE = 30,
     /// `Spell::EffectDummy`, SPELLFAMILY_HUNTER: its `switch (m_spellInfo->ID)`.

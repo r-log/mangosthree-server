@@ -90,24 +90,6 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
     {
         switch(GetSpellProto()->GetSpellFamilyName())
         {
-            case SPELLFAMILY_GENERIC:
-            {
-                AuraDummyApplyGenericContext ctx(this, target, m_periodicTimer);
-                if (SpellHandlerRegistry::Game().Dispatch<AuraDummyApplyGenericSite>(GetId(), ctx).IsReturn())
-                {
-                    return;
-                }
-                break;
-            }
-            case SPELLFAMILY_WARRIOR:
-            {
-                AuraDummyApplyContext ctx(this, target);
-                if (SpellHandlerRegistry::Game().Dispatch<AuraDummyApplyWarriorSite>(GetId(), ctx).IsReturn())
-                {
-                    return;
-                }
-                break;
-            }
             case SPELLFAMILY_HUNTER:
             {
                 AuraDummyApplyContext ctx(this, target);
@@ -118,7 +100,14 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
                 break;
             }
             default:
+            {
+                AuraDummyApplyGenericContext ctx(this, target, m_periodicTimer);
+                if (SpellHandlerRegistry::Game().Dispatch<AuraDummyApplyGenericSite>(GetId(), ctx).IsReturn())
+                {
+                    return;
+                }
                 break;
+            }
         }
     }
     // AT REMOVE

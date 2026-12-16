@@ -82,26 +82,6 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
     // selection by spell family
     switch(m_spellInfo->GetSpellFamilyName())
     {
-        case SPELLFAMILY_GENERIC:
-        {
-            SpellEffectDummyGenericContext ctx(this, m_spellInfo, m_currentBasePoints, m_CastItem, m_caster,
-                                               m_originalCasterGUID, m_originalCaster, m_duration, unitTarget,
-                                               itemTarget, damage, m_UniqueTargetInfo, m_triggeredByAuraSpell, effect);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectDummyGenericSite>(m_spellInfo->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
-        case SPELLFAMILY_WARRIOR:
-        {
-            SpellEffectDummyWarriorContext ctx(m_caster, unitTarget, damage);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectDummyWarriorSite>(m_spellInfo->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
         case SPELLFAMILY_DRUID:
         {
             // Starfall
@@ -381,7 +361,16 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
             break;
         }
         default:
+        {
+            SpellEffectDummyGenericContext ctx(this, m_spellInfo, m_currentBasePoints, m_CastItem, m_caster,
+                                               m_originalCasterGUID, m_originalCaster, m_duration, unitTarget,
+                                               itemTarget, damage, m_UniqueTargetInfo, m_triggeredByAuraSpell, effect);
+            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectDummyGenericSite>(m_spellInfo->ID, ctx).IsReturn())
+            {
+                return;
+            }
             break;
+        }
     }
 
     // pet auras

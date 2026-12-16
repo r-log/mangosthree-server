@@ -138,10 +138,10 @@ TEST(WarriorBloodthirst_TheFileHoldsFourRowsInTheGameAndTheTwoLegacyRowsAreGone)
 
     // The warrior dummy-effect row of 23881 and the triggered-spell proc row of 23880 are gone, in the golden and the
     // game's table.
-    CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(SpellEffectDummyWarriorSite::Key), Warrior::BLOODTHIRST)));
+    CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(SpellEffectDummyGenericSite::Key), Warrior::BLOODTHIRST)));
     CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(ProcTriggerSpellAuraProcTriggeredSite::Key),
                                                     Warrior::BLOODTHIRST_HEAL)));
-    CHECK(game.Find<SpellEffectDummyWarriorSite>(Warrior::BLOODTHIRST) == NULL);
+    CHECK(game.Find<SpellEffectDummyGenericSite>(Warrior::BLOODTHIRST) == NULL);
     CHECK(game.Find<ProcTriggerSpellAuraProcTriggeredSite>(Warrior::BLOODTHIRST_HEAL) == NULL);
 
     CHECK_EQ(Warrior::BLOODTHIRST, uint32(23881));
