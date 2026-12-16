@@ -389,9 +389,10 @@ namespace Harness
          * S1931 `warrior-raging-blow-avoidance`: the staging of 1930 (without the attack power: no amount is judged),
          * Berserker Stance, enraged by Berserker Rage at each act. Four steps, each a wait whose act is his blow at the
          * Camel by the cast handler:
-         *  1. the blow's roll of miss, dodge and parry forced a miss: the blow misses, so neither hit is cast, and the
-         *     rage is spent all the same (no refund: the cost is taken at the cast);
-         *  2. the same forced a parry: neither hit;
+         *  1. the blow's roll of miss, dodge and parry forced a miss: the blow misses, so neither hit is cast, and
+         *     20% of its 20 rage is spent (an avoided rage ability gives 80% back: the retail 4.3.4 sniff, build
+         *     15595);
+         *  2. the same forced a parry: neither hit, and the same 20% spent;
          *  3. the blow's roll forced a hit, and a miss and then a dodge armed behind it for the next two rolls of the
          *     same kind (ForceHands): on a tree whose hits roll again the main-hand hit takes the miss and the off-hand
          *     hit the dodge and neither lands; on the head the blow rolled once for both, the hits roll nothing, both
@@ -401,10 +402,10 @@ namespace Harness
          * `ragingBlowAvoidance`: `miss=<main hit logs>/<off hit logs>,parry=<the same>,spent=<tenths taken after the
          * miss>/<after the parry>,taken=<outcomes left after the miss>/<after the
          * parry>,landed=<main>/<off>,untaken=<outcomes left>`. OK at
-         * `miss=0/0,parry=0/0,spent=200/200,taken=0/0,landed=1/1,untaken=2` (head: ruling 21, the era model and the
-         * data's pattern of the parent's flags). Master reads
-         * `miss=0/0,parry=0/0,spent=200/200,taken=0/0,landed=0/0,untaken=0` (BUG: each hit rolls again, the main hand
-         * misses and the off hand is dodged).
+         * `miss=0/0,parry=0/0,spent=40/40,taken=0/0,landed=1/1,untaken=2` (head: ruling 21, the era model and the
+         * data's pattern of the parent's flags; 40 tenths, the 20% an avoided blow keeps of its 200). A tree with no
+         * refund reads `spent=200/200` (BUG); one whose hits roll again reads `landed=0/0,untaken=0` (BUG: the main
+         * hand misses and the off hand is dodged).
          */
         class WarriorRagingBlowAvoidance : public RagingBlowScenario
         {
@@ -478,9 +479,10 @@ namespace Harness
                 {
                     return "INVALID(a one-hander did not hold in each hand, he was not enraged, or a cast was refused: " + value + ")";
                 }
-                bool const ok = value == "miss=0/0,parry=0/0,spent=200/200,taken=0/0,landed=1/1,untaken=2";
+                bool const ok = value == "miss=0/0,parry=0/0,spent=40/40,taken=0/0,landed=1/1,untaken=2";
                 std::string const detail =
-                    "Raging Blow rolls miss, dodge and parry once, on the blow: a miss or a parry on it casts neither hit and the rage is spent; "
+                    "Raging Blow rolls miss, dodge and parry once, on the blow: a miss or a parry on it casts neither hit "
+                    "and 20% of its rage is spent (80% given back); "
                     "with a hit on it, a miss and a dodge armed for the next two rolls stay untaken and both hits land (a tree that rolls each "
                     "hit again gives the main hand the miss and the off hand the dodge)";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";

@@ -126,7 +126,7 @@ namespace Harness
                 if (k < kSteps - 1)
                 {
                     // the next cast: both held in combat first (out of combat a decay tick could take rage before the
-                    // cast: 20 tenths every 2 s), then its rage, the Camel wounded, a plain hit forced
+                    // cast: 25 tenths every 2 s), then its rage, the Camel wounded, a plain hit forced
                     camel->AddThreat(p, 100.0f);
                     p->SetInCombatWith(camel);
                     camel->SetInCombatWith(p);

@@ -31,7 +31,8 @@
 
 /**
  * @file ScenariosWarriorBearRage.cpp
- * @brief The scenario of the rage a bear-form druid's white swings pay (1807).
+ * @brief The scenarios of the rage a bear-form druid's white swings pay (1807), and of the rage an avoided ability gives
+ * back and an idle bear loses (1984).
  */
 
 namespace Harness
@@ -185,10 +186,164 @@ namespace Harness
             uint32 m_hit = 0;
             uint32 m_crit = 0;
         };
+
+        /// The fingerprints of 1984: those of 1807 and Maul (6807), as prints.py writes it from the client data.
+        std::vector<SpellPrint> const& BearRefundPrints()
+        {
+            static std::vector<SpellPrint> const prints = []()
+            {
+                std::vector<SpellPrint> all = BearRagePrints();
+                all.push_back(
+// 6807: 49 fields, fnv 97c1bb95
+{ 6807, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 18 }, { "eff0.EffectChainAmplitude", 1056964608 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.EffectBasePoints", 20 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } }
+                );
+                return all;
+            }();
+            return prints;
+        }
+
+        /**
+         * S1984 `warrior-bear-rage-refund`: 1807's staging (a level 85 night elf druid in Bear Form, put on him by a triggered
+         * self-cast, and a Camel three yards ahead). Rage is engine-wide, so what a warrior's avoided ability and his idle
+         * rage do reaches a bear. In the first act both are held in combat, his rage is set to 100 (1000 tenths) and Maul
+         * (6807, cost 300) is cast by call at the Camel with a dodge forced on the special attack's hit roll; his rage is
+         * read right after it. Then both are taken out of combat by call, his rage set to 50, and read at the start of
+         * each of four steps 2 s apart: three steps of decay.
+         *
+         * `bearRefund`: `maul=<spent>,decay=<the three steps>`, tenths. OK at `maul=60,decay=-25/-25/-25` (20% of the cost
+         * of an ability that was dodged, the retail 4.3.4 sniff, build 15595; 2.5 rage a tick of 2 s out of combat). The master
+         * (BUG): `maul=300,decay=-20/-20/-20`.
+         */
+        class WarriorBearRageRefund : public StagedCasterScenario
+        {
+        public:
+            WarriorBearRageRefund() : StagedCasterScenario("warrior-bear-rage-refund", 1984, "bearrefund", CLASS_DRUID) {}
+
+            /// The seam set and the store emptied, then the stage.
+            void Prepare() override
+            {
+                ForcedOutcomes::Install();
+                StagedCasterScenario::Prepare();
+            }
+
+        protected:
+            bool TakesDamage() const override { return true; }
+
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return std::vector<std::pair<uint32, uint32> >();
+            }
+
+            std::vector<uint32> Spells() const override { return { kBearForm, kMaul }; }
+
+            float TargetDistance() const override { return 3.0f; }
+
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps;
+                for (size_t k = 0; k < kSteps; ++k)
+                {
+                    steps.push_back(Wait(kStepMs));
+                }
+                return steps;
+            }
+
+            std::vector<SpellPrint> Prints() const override { return BearRefundPrints(); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps || k >= st.seen.size())
+                {
+                    return;
+                }
+                st.seen[k].reads[atRead ? "read" : "ran"] = 1;
+                if (atRead || !p || !camel)
+                {
+                    return;
+                }
+                if (k == 0)
+                {
+                    p->CastSpell(p, kBearForm, true);
+                    m_form = p->GetShapeshiftForm();
+                    camel->AddThreat(p, 100.0f);
+                    p->SetInCombatWith(camel);
+                    camel->SetInCombatWith(p);
+                    ForcedOutcomes::DropArmed();
+                    p->SetPower(POWER_RAGE, kRageBefore);
+                    ForcedOutcomes::Arm(p->GetObjectGuid(), Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Dodge);
+                    p->CastSpell(camel, kMaul, false);
+                    m_spent = int64(kRageBefore) - int64(p->GetPower(POWER_RAGE));
+                    ForcedOutcomes::DropArmed();
+                    m_rec.Note("his form " + std::to_string(uint32(m_form)) + ", Maul at the Camel dodged: his rage " +
+                               std::to_string(kRageBefore) + " before, " + std::to_string(p->GetPower(POWER_RAGE)) + " after");
+                    return;
+                }
+                if (k == 1)
+                {
+                    // out of combat: neither unit in combat with the other
+                    p->CombatStop();
+                    camel->CombatStop();
+                    p->SetPower(POWER_RAGE, kRageIdle);
+                }
+                m_rage[k - 1] = p->GetPower(POWER_RAGE);
+                m_combat[k - 1] = p->IsInCombat() ? 1 : 0;
+            }
+
+            std::string Own(St const& st) const override
+            {
+                ForcedOutcomes::Remove();
+                bool ran = st.steps.size() == kSteps && st.seen.size() == kSteps;
+                for (size_t k = 0; ran && k < st.seen.size(); ++k)
+                {
+                    std::map<std::string, int64>::const_iterator a = st.seen[k].reads.find("ran");
+                    std::map<std::string, int64>::const_iterator b = st.seen[k].reads.find("read");
+                    ran = a != st.seen[k].reads.end() && b != st.seen[k].reads.end() && a->second == 1 && b->second == 1;
+                }
+                if (!ran)
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                std::string decay;
+                bool steady = m_form == FORM_BEAR;
+                bool outOfCombat = true;
+                for (size_t i = 0; i < kReads; ++i)
+                {
+                    outOfCombat = outOfCombat && m_combat[i] == 0;
+                    if (i > 0)
+                    {
+                        int64 const step = int64(m_rage[i]) - int64(m_rage[i - 1]);
+                        decay += (decay.empty() ? "" : "/") + std::to_string(step);
+                        steady = steady && step == -25;
+                    }
+                }
+                std::string const value = "maul=" + std::to_string(m_spent) + ",decay=" + decay;
+                bool const ok = steady && outOfCombat && m_spent == 60;
+                std::string const detail =
+                    "a dodged Maul gives 80% of its 30 rage back and an idle bear loses 2.5 rage a tick of 2 s; his form " +
+                    std::string(m_form == FORM_BEAR ? "bear" : "not bear") + ", out of combat at every read: " +
+                    (outOfCombat ? "yes" : "no");
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kBearForm = 5487;
+            static constexpr uint32 kMaul = 6807;
+            static constexpr uint32 kRageBefore = 1000;
+            static constexpr uint32 kRageIdle = 500;
+            static constexpr uint32 kStepMs = 2000;
+            static constexpr size_t kSteps = 5;
+            static constexpr size_t kReads = 4;
+
+            ShapeshiftForm m_form = FORM_NONE;
+            int64 m_spent = 0;
+            uint32 m_rage[kReads] = {};
+            uint32 m_combat[kReads] = {};
+        };
     }
 
     void RegisterWarriorBearRageScenarios(Runner& r)
     {
         r.Register(new WarriorBearRage());
+        r.Register(new WarriorBearRageRefund());
     }
 }

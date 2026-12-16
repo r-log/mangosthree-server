@@ -347,6 +347,12 @@ namespace Harness
          * 7 ticks, between 6400 and 6500 ms, and both amounts within 1% (or 2) of the wanted one. The master's recast
          * replaces the bleed with the new tick alone (BUG: the unspent damage is lost); the head's rolls it (OK). The
          * ticks and the duration read the same on both trees.
+         *
+         * A last step guards the other way (no munching: two hits in one server update both count): in one act two white
+         * swings of his, both forced to crit, land on the Camel (the bleed taken off it first), the second one's bleed
+         * rolls the first one's six unspent ticks into its own six, so the holder read right after them is
+         * `same=<its tick>/<wanted>/<ticks>`, the wanted tick `12 x first / 7` over 7 ticks. OK on both trees: the master
+         * already rolls a second hit of the same update, and the line keeps it so.
          */
         class WarriorDeepWoundsRoll : public DeepWoundsScenario
         {
@@ -367,6 +373,7 @@ namespace Harness
                 steps.push_back(Wait(2500));                // k3
                 steps.push_back(Wait(2500));                // k4: the 7 ticks of the second bleed end 6.5 s after k2's hit
                 steps.push_back(Wait(2500));                // k5
+                steps.push_back(Wait(600));                 // k6: two crits of his white swings in its act
                 return steps;
             }
 
@@ -380,6 +387,26 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (!atRead)
                 {
+                    if (k == kSame)
+                    {
+                        // the bleed of the second part taken off, both held in combat, then two white swings, each a forced
+                        // crit, in this one act; the holder is read right after them
+                        camel->RemoveAurasByCasterSpell(kBleed, p->GetObjectGuid());
+                        HoldInCombat(*p, *camel);
+                        DropForced();
+                        Force(*p, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Crit);
+                        Force(*p, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Crit);
+                        StrikeAt(*p, camel);
+                        StrikeAt(*p, camel);
+                        DropForced();
+                        BleedRead const bleed = BleedView(*camel, p->GetObjectGuid(), kBleed);
+                        reads["sameHeld"] = bleed.found ? 1 : 0;
+                        reads["sameTicks"] = int64(bleed.remainingTicks);
+                        reads["sameAmount"] = int64(bleed.amount);
+                        m_rec.Note(std::string("two white crits in one act: the bleed ") + (bleed.found ? "held" : "not held") + ", " +
+                                   U(bleed.remainingTicks) + " ticks left, a tick of " + std::to_string(bleed.amount));
+                        return;
+                    }
                     if (k == kFirst || k == kSecond)
                     {
                         BleedRead const bleed = BleedView(*camel, p->GetObjectGuid(), kBleed);
@@ -419,12 +446,19 @@ namespace Harness
                 int64 const ms = Kept(st, kSecond, "ms");
                 int64 const holder = Kept(st, kSecond, "amount");
                 int64 const logged = after.empty() ? 0 : after[0].amount;
+                // two crits in one update: the second's bleed rolls the first's six ticks into its own six
+                double const wantedSame = double(firstTick) * 12.0 / 7.0;
+                int64 const same = Kept(st, kSame, "sameAmount");
+                int64 const sameTicks = Kept(st, kSame, "sameTicks");
                 std::string const value = "first=" + std::to_string(firstTick) + ",left=" + std::to_string(left) + "/7,ms=" + std::to_string(ms) +
                                           ",holder=" + std::to_string(holder) + "/" + std::to_string(std::lround(wanted)) +
-                                          ",logged=" + std::to_string(logged) + "/" + std::to_string(std::lround(wanted));
+                                          ",logged=" + std::to_string(logged) + "/" + std::to_string(std::lround(wanted)) +
+                                          ",same=" + std::to_string(same) + "/" + std::to_string(std::lround(wantedSame)) + "/" +
+                                          std::to_string(sameTicks);
                 bool const ok = firstTick > 0 && Kept(st, kFirst, "held") == 1 && Kept(st, kSecond, "held") == 1 && left == 7 &&
                                 ms >= 6400 && ms <= 6500 && NearTo(double(holder), wanted, 1.0, 2.0) &&
-                                !after.empty() && NearTo(double(logged), wanted, 1.0, 2.0);
+                                !after.empty() && NearTo(double(logged), wanted, 1.0, 2.0) && Kept(st, kSame, "sameHeld") == 1 &&
+                                sameTicks == 7 && NearTo(double(same), wantedSame, 1.0, 2.0);
                 std::string const detail =
                     "a second critical strike of the same warrior's while Deep Wounds runs puts a bleed of seven ticks and 6500 ms that "
                     "holds the unspent damage of the first, (6 ticks of the new amount and the 4 left of the old one) over 7, as the "
@@ -435,7 +469,8 @@ namespace Harness
         private:
             static constexpr uint32 kFirst = 1;
             static constexpr uint32 kSecond = 2;
-            static constexpr size_t kSteps = 6;
+            static constexpr uint32 kSame = 6;
+            static constexpr size_t kSteps = 7;
         };
 
         /**

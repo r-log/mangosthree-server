@@ -92,3 +92,37 @@ TEST(WarriorRage_ASwingWithNoAttackerPaysNothing)
     swing.TargetState = VICTIMSTATE_NORMAL;
     CHECK(Combat::SwingRage(swing) == 0);
 }
+
+TEST(WarriorRage_AnAvoidedAbilityCostsTwentyPercentOfItsRage)
+{
+    // 80% given back, the refund truncated: the cost in tenths
+    CHECK(Combat::RageSpentOnAvoidedCost(200) == 40);
+    CHECK(Combat::RageSpentOnAvoidedCost(300) == 60);
+    CHECK(Combat::RageSpentOnAvoidedCost(100) == 20);
+    CHECK(Combat::RageSpentOnAvoidedCost(0) == 0);
+    CHECK(Combat::RageSpentOnAvoidedCost(7) == 2);
+}
+
+TEST(WarriorRage_TheOutOfCombatDecayIsTwoAndAHalfRageATick)
+{
+    CHECK(Combat::RageDecayPerRegenTick() == 25);
+}
+
+TEST(WarriorRage_AngerManagementPaysSixOrSevenTenthsEveryTwoSeconds)
+{
+    uint32 const expected[5] = { 6, 7, 7, 7, 7 };
+    for (uint32 tick = 1; tick <= 5; ++tick)
+    {
+        CHECK(Combat::AngerManagementTick(17, 2000, tick) == expected[tick - 1]);
+    }
+    // 6.8 a tick on average: 340 tenths over 50 ticks
+    uint32 sum = 0;
+    for (uint32 tick = 1; tick <= 50; ++tick)
+    {
+        sum += Combat::AngerManagementTick(17, 2000, tick);
+    }
+    CHECK(sum == 340);
+    // the old 3 s tick, and no tick 0
+    CHECK(Combat::AngerManagementTick(17, 3000, 1) == 10);
+    CHECK(Combat::AngerManagementTick(17, 2000, 0) == 0);
+}

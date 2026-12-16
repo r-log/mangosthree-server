@@ -69,12 +69,13 @@ namespace Harness
          * rage, over each 5 s). Each read also notes whether he is in combat.
          *
          * `regen`: `<his rage gained over the nine intervals of the first ten reads>/<the same of the second ten>`. OK at
-         * `0/50` on this tree and on the master alike: no gain without Anger Management; with it the aura's own periodic
-         * pays 10 tenths (1 rage) every 3 s, the first tick 5 s after the aura lands (HandleModPowerRegen sets the period,
-         * Aura::PeriodicTick pays 17 x 3 / 5), so the 18 s of reads see the ticks at +5, +8, +11, +14 and +17 s, 50 tenths. The
-         * judge allows 40 to 60 in all, a read landing on either side of a tick, and each of the nine intervals of 2 s must be
-         * 0 or 10 (a tick every 3 s falls into one interval at most): a second source of rage paying beside the periodic
-         * would break the steps or the sum, BUG.
+         * `0/61` or `0/62` on this tree: no gain without Anger Management; with it the aura's own periodic pays every 2 s,
+         * the first tick 2 s after the aura lands (HandleModPowerRegen sets the period, Aura::PeriodicTick pays
+         * Combat::AngerManagementTick: floor(6.8 n) - floor(6.8 (n - 1)) tenths for its tick n, 6, 7, 7, 7, 7), so the nine
+         * intervals of 2 s each hold one tick of 6 or 7 tenths, 61 or 62 in all (the retail 4.3.4 sniff, build 15595: in-combat
+         * steps of +6.83 every 2 s). The judge needs each of the nine intervals to be 6 or 7 and the sum 61 or 62: a second
+         * source of rage paying beside the periodic would break the steps or the sum, BUG. The master paid 10 tenths every 3 s
+         * (`0/50`, steps of 0 or 10), BUG.
          *
          * LEDGER_CLASS_W1 R13 was wrong: the path exists. Rage does not regenerate in combat except through this aura, and
          * aura 85 is read by the periodic, which pays rage the same in combat and out of it.
@@ -158,15 +159,15 @@ namespace Harness
                     {
                         uint32 const step = m_rage[k] >= m_rage[k - 1] ? m_rage[k] - m_rage[k - 1] : 1000;
                         gains += (gains.empty() ? "" : "/") + std::to_string(step);
-                        steady = steady && (step == 0 || step == 10);
+                        steady = steady && (step == 6 || step == 7);
                     }
                 }
                 std::string const value = "regen=" + std::to_string(without) + "/" + std::to_string(with);
-                bool const ok = inCombat && heldRight && steady && without == 0 && with >= 40 && with <= 60;
+                bool const ok = inCombat && heldRight && steady && without == 0 && with >= 61 && with <= 62;
                 std::string const detail =
                     "in combat with the Camel at every read: " + std::string(inCombat ? "yes" : "no") + "; Anger Management held at the "
                     "second ten reads only: " + (heldRight ? "yes" : "no") + "; the gains of the nine intervals with it (tenths of a "
-                    "point, each 0 or 10): " + gains;
+                    "point, each 6 or 7): " + gains;
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

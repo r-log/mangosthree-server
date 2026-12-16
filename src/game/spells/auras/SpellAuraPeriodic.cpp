@@ -905,18 +905,13 @@ void Aura::HandleModPowerRegen(bool apply, bool Real)       // drinking
     Powers pt = GetTarget()->GetPowerType();
     if (m_modifier.periodictime == 0)
     {
-        // Anger Management (only spell use this aura for rage)
-        if (pt == POWER_RAGE)
-        {
-            m_modifier.periodictime = 3000;
-        }
-        else
-        {
-            m_modifier.periodictime = 2000;
-        }
+        // Anger Management (only spell use this aura for rage) pays every 2 s like the other regeneration
+        // auras (the retail 4.3.4 sniff, build 15595: in-combat steps of +6.83 every 2 s)
+        m_modifier.periodictime = 2000;
     }
 
-    m_periodicTimer = 5000;
+    // the first tick comes after one period for rage, after 5 s for the others
+    m_periodicTimer = (pt == POWER_RAGE) ? int32(m_modifier.periodictime) : 5000;
 
     Player* targetPlayer = GetTarget()->ToPlayer();
     if (targetPlayer && m_modifier.m_miscvalue == POWER_MANA)
