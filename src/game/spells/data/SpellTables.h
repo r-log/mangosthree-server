@@ -139,6 +139,18 @@ bool CountsPreventedDamage(uint32 auraType, uint32 auraInterruptFlags, uint32 ch
 /// whole point. A multiplier of 1 or more, or of 0 or less, leaves the sum as it is.
 uint32 ThresholdDamage(uint32 damage, uint32 absorbed, float reductionMultiplier);
 
+/// The first half second after a threshold effect lands, in which no hit breaks it, and the share of the holder's
+/// maximum health a hit must count to break it for certain.
+int32 const kBreakWindowMs = 500;
+float const kBreakHealthShare = 0.08f;
+
+/// The percent chance a hit of `countedDamage` (ThresholdDamage) breaks a threshold effect on a holder whose maximum
+/// health is `holderMaxHealth`, `msSinceApplied` milliseconds after the effect landed: the damage over 8% of the
+/// maximum health, 100 at most, and 0 inside the first half second (kBreakWindowMs) or for a holder with no maximum
+/// health. The retail 4.3.4 sniff (build 15595) shows no break in the first 500 ms and, after it, a chance of the
+/// hit's damage over 0.080 of the holder's maximum health (95% interval 0.068 to 0.102).
+float BreakOnDamageChance(uint32 countedDamage, uint32 holderMaxHealth, int32 msSinceApplied);
+
 /// The spells a proc casts for the rank of the aura or of the spell that procs it; 0 for a spell the table does not hold.
 uint32 GetArcanePotencyProcSpell(uint32 rankSpellId);
 uint32 GetRapidRecuperationProcSpell(uint32 rankSpellId);

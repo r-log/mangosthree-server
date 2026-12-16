@@ -90,8 +90,13 @@ namespace Harness
      * S1026 `mage-threshold-prevented`: a root (Frost Nova, 122), a fear (Fear, 5782) and Hex's pacify-silence (51514)
      * on the Camel break on a hit by a chance that grows with the damage, and they count the damage a shield absorbed
      * and the damage the Camel's damage-reduction effects took off the hit. A Fire mage staged as MageFireProofScenario
-     * stages him, with Fireball (133) learned and Precision on him before each cast; no cast crits. The Camel is level
-     * 85, so a hit that counts 25 x 85 - 150 = 1975 or more breaks for certain. Frost Nova, Fear and Hex are put on the
+     * stages him, with Fireball (133) learned and Precision on him before each cast; no cast crits. A hit breaks one of
+     * them by a chance of its counted damage over 8% of the Camel's maximum health, and none in the holder's first
+     * half second (the retail 4.3.4 sniff, build 15595); the age each aura holds at its Fireball's cast is read and
+     * printed, and the Camel's maximum health is set by call for each step so that the chance is certain or known:
+     * kTinyHealth for the three absorbed Fireballs (8% of it is under any Fireball), four times the first Fireball's
+     * damage for the reduced one (8% of it is a third of that damage, and the reduced hit takes 0.36 of it, so the
+     * Camel lives), and the Camel's own maximum for the proc calls. Frost Nova, Fear and Hex are put on the
      * Camel as PutReadyAura puts them with him as their caster, and so are Power Word: Shield (17) at kShieldAmount,
      * Shield Wall (871, -40% damage taken) and Pain Suppression (33206, -40% damage taken), with the Camel as theirs.
      * Steps:
@@ -104,8 +109,10 @@ namespace Harness
      *  7.-8. Hex and the shield taken off the Camel, and Frost Nova, Shield Wall and Pain Suppression put on; a
      *     Fireball, which the two effects reduce to 0.36 of itself;
      *  9. kProcHits times: Frost Nova put on the Camel when it does not hold it, then the Camel's side of the proc call
-     *     a Fireball hit of kHitDamage makes (Spell::DoAllEffectOnTarget: Unit::ProcDamageAndSpell with the
-     *     taken-negative-spell and damage-taken flags), still under the two effects;
+     *     a Fireball hit (half of 8% of the Camel's maximum health, read at the act) makes
+     *     (Spell::DoAllEffectOnTarget: Unit::ProcDamageAndSpell with the taken-negative-spell and damage-taken
+     *     flags), still under the two effects, Frost Nova's age set to kAgeMs by call (the holder's duration cut, its
+     *     maximum kept) before each call;
      *  10. Shield Wall and Pain Suppression taken off the Camel; the same kProcHits proc calls.
      *
      * `thresholdDamage`: `absorbed=<122 after its Fireball>/<5782 after its>/<51514 after its>,reducedHit=<122 after
@@ -113,8 +120,10 @@ namespace Harness
      * it off without them>/<calls>`, 1 for held and 0 for gone. OK when each aura landed, the values read
      * `absorbed=0/0/0,reducedHit=0,reduced=<calls>/<calls>`, the shield fell by each absorbed Fireball while the
      * Camel's health did not fall, the reduced Fireball took at most half of what the shield took of the first one,
-     * and plain went on at least one call and stayed on at least one (a chance of kHitDamage / 1975 a call;
-     * kHitDamage / 0.36 is over 1975).
+     * and plain went on at least one call and stayed on at least one (a chance of one in two a call; twenty calls
+     * all one way twice in a million; the reduced calls count the hit / 0.36, over 8% of the maximum health, so
+     * they break for certain). Master breaks every call over 25 x 85 - 150 = 1975 at once: plain breaks on every
+     * call and the line reads BUG.
      */
     class MageThresholdPreventedDamage : public MageFireProofScenario
     {
@@ -171,10 +180,22 @@ namespace Harness
             }
             seen.reads["healthBefore"] = target->GetHealth();
             seen.reads["shieldBefore"] = ShieldLeft(target);
+            if (k == kNovaHit || k == kFearHit || k == kHexHit || k == kReducedHit)
+            {
+                // the age of the aura the Fireball is about to hit, as of the cast's start: the hit is later still
+                const uint32 held = k == kFearHit ? kFear : k == kHexHit ? kHex : kFrostNova;
+                SpellAuraHolder* holder = target->GetSpellAuraHolder(held);
+                const int64 age = holder ? int64(holder->GetAuraMaxDuration() - holder->GetAuraDuration()) : -1;
+                seen.reads["age"] = age;
+                m_rec.Note("the Fireball's cast starts " + std::to_string(age) + " ms after " + U(held) + " was put on");
+            }
             if (k == kNovaStep)
             {
                 // a creature with no victim runs home when its fear ends, and evades every spell on the way; the
                 // silenced Camel takes the mage as its victim, as a creature fighting him has him
+                m_fullHealth = target->GetMaxHealth();
+                target->SetMaxHealth(kTinyHealth);
+                target->SetHealth(kTinyHealth);
                 const bool attacking = target->Attack(p, false);
                 PutReadyAura(target, kFrostNova, kAuraMs, p);
                 PutReadyAura(target, kShield, kAuraMs);
@@ -210,6 +231,13 @@ namespace Harness
             }
             else if (k == kReduceStep)
             {
+                // four times the first Fireball's damage (what the shield took of it): 8% of that is a third of it
+                const int64 first = Kept(st, kNovaHit, "shieldBefore") - Kept(st, kNovaHit, "shield");
+                const uint32 reducedMax = first > 0 ? uint32(first) * 4 : kTinyHealth;
+                target->SetMaxHealth(reducedMax);
+                target->SetHealth(reducedMax);
+                m_rec.Note("the first Fireball's damage " + std::to_string(first) + "; the Camel's maximum health set to " +
+                           U(target->GetMaxHealth()));
                 target->RemoveAurasDueToSpell(kHex);
                 target->RemoveAurasDueToSpell(kShield);
                 PutReadyAura(target, kFrostNova, kAuraMs, p);
@@ -230,6 +258,9 @@ namespace Harness
                     target->RemoveAurasDueToSpell(kPainSuppression);
                 }
                 SpellEntry const* fireball = sSpellStore.LookupEntry(kFireball);
+                target->SetMaxHealth(m_fullHealth);
+                target->SetHealth(m_fullHealth);
+                const uint32 hitDamage = m_fullHealth * 8 / 100 / 2;
                 uint32 broke = 0;
                 for (uint32 i = 0; i < kProcHits; ++i)
                 {
@@ -237,13 +268,20 @@ namespace Harness
                     {
                         PutReadyAura(target, kFrostNova, kAuraMs, p);
                     }
+                    if (SpellAuraHolder* nova = target->GetSpellAuraHolder(kFrostNova))
+                    {
+                        nova->SetAuraDuration(nova->GetAuraMaxDuration() - kAgeMs);
+                    }
                     p->ProcDamageAndSpell(target, PROC_FLAG_NONE,
                                           PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE,
-                                          PROC_EX_NORMAL_HIT, kHitDamage, BASE_ATTACK, fireball);
+                                          PROC_EX_NORMAL_HIT, hitDamage, BASE_ATTACK, fireball);
                     broke += target->HasAura(kFrostNova) ? 0 : 1;
                 }
                 seen.reads["broke"] = broke;
-                m_rec.Note(U(kProcHits) + " Fireball hit procs of " + U(kHitDamage) + " at the Camel under " +
+                m_rec.Note(U(kProcHits) + " Fireball hit procs of " + U(hitDamage) + " (the Camel's maximum health " +
+                           U(m_fullHealth) + ", Frost Nova aged " + std::to_string(kAgeMs) + " ms, a break chance of " +
+                           std::to_string(int(100.0f * float(hitDamage) / (0.08f * float(m_fullHealth)) + 0.5f)) +
+                           "% a call before any reduction) at the Camel under " +
                            U(kFrostNova) + (k == kReducedProcStep ? ", " + U(kShieldWall) + " and " +
                            U(kPainSuppression) : std::string(" alone")) + ": they took it off " + U(broke));
             }
@@ -293,6 +331,7 @@ namespace Harness
         }
 
     private:
+        uint32 m_fullHealth = 0;    ///< the Camel's maximum health before the steps set it
         static constexpr uint32 kFireball = 133;
         static constexpr uint32 kFrostNova = 122;
         static constexpr uint32 kFear = 5782;
@@ -303,7 +342,8 @@ namespace Harness
         static constexpr int32 kShieldAmount = 100000;
         static constexpr int32 kAuraMs = 60000;
         static constexpr uint32 kProcHits = 20;
-        static constexpr uint32 kHitDamage = 720;
+        static constexpr uint32 kTinyHealth = 400;
+        static constexpr int32 kAgeMs = 600;
         static constexpr uint32 kNovaStep = 0;
         static constexpr uint32 kNovaHit = 1;
         static constexpr uint32 kFearStep = 2;
