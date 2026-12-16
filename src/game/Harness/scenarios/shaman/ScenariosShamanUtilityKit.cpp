@@ -50,7 +50,7 @@ namespace Harness
         /// data: Purge (370), Hex (51514), Bind Elemental (76780), Heroism (32182) with its lockout Exhaustion (57723),
         /// Spiritwalker's Grace (79206), Lightning Bolt (403), Water Walking (546), Water Breathing (131), Reincarnation (20608
         /// the passive, 21169 the cast), the glyphs Unleashed Lightning (101052), Water Walking (58057), Water Breathing (89646)
-        /// and Renewed Life (58059), Ancestral Focus (89920), the magic buff the kit puts on the Camel (Blessing of Kings 79062)
+        /// and Renewed Life (58059), Ancestral Focus (89920), the magic buff the kit puts on the Camel (Power Word: Fortitude 79105: no resistance effect)
         /// and Hit Me (100446).
         std::vector<SpellPrint> const& UtilityKitPrints()
         {
@@ -88,8 +88,8 @@ namespace Harness
                 { 58059, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 256 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 11 }, { "eff0.EffectSpellClassMask.Flags", 512 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 89920: 26 fields, fnv 0ef9161f
                 { 89920, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 70 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 9 }, { "eff0.EffectSpellClassMask.Flags", 158329674402243 }, { "eff0.EffectSpellClassMask.Flags2", 1114240 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-                // 79062: 49 fields, fnv 37719b99
-                { 79062, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 137 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", -1 }, { "eff0.EffectMiscValue_1", 15 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 143 }, { "eff1.EffectBasePoints", 1 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 124 }, { "eff1.ImplicitTarget_0", 21 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                // 79105: 26 fields, fnv 11c93ce8
+                { 79105, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 29 }, { "eff0.EffectBasePoints", 43 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.EffectRadiusIndex_0", 12 }, { "eff0.ImplicitTarget_0", 56 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 100446: 72 fields, fnv d831e1e8
                 { 100446, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 49 }, { "eff0.EffectBasePoints", -10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 184 }, { "eff1.EffectBasePoints", 20 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 186 }, { "eff2.EffectBasePoints", 20 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
             };
@@ -104,7 +104,7 @@ namespace Harness
          * (17057) in his bags. Thirty-four steps, each acting at its start; what an act did is read in the act of the step after it or at
          * its read, and every cast is made as the cast handler makes it (his client's cast):
          *  0. the stage (1.5 s);
-         *  1. a Blessing of Kings (79062: a magic buff) put on the Camel by call, Purge cast at it (2.5 s);
+         *  1. a magic buff (Power Word: Fortitude 79105, which holds no resistance effect, so that Purge meets no resist roll) put on the Camel by call, Purge cast at it (2.5 s);
          *  2. Hex cast at the Camel (3 s: a 1.5 s cast); 3. Hex read, then cast again with its 45 s cooldown running, and taken off (2.5 s);
          *  4. Bind Elemental cast at the Camel, a beast (2.5 s: refused); 5. Bind Elemental at the Burning Treant (2.5 s);
          *  6. Bind read, then Lightning Bolt triggered at the elemental (2.5 s);
@@ -213,7 +213,7 @@ namespace Harness
                         reads["before"] = Holds(camel, kMagicBuff);
                         p->RemoveSpellCooldown(kPurge, true);
                         reads["cast"] = int64(CastAsHandler(p, kPurge, camel, uint8(k + 1)));
-                        m_rec.Note("a Blessing of Kings put on the Camel (" + std::string(reads["before"] ? "held" : "not held") + "), Purge cast at it");
+                        m_rec.Note("a magic buff put on the Camel (" + std::string(reads["before"] ? "held" : "not held") + "), Purge cast at it");
                         break;
                     case kHexStep:
                         reads["native"] = int64(camel->GetDisplayId());
@@ -415,7 +415,7 @@ namespace Harness
             static constexpr uint32 kBreathingGlyph = 89646;
             static constexpr uint32 kRenewedLifeGlyph = 58059;
             static constexpr uint32 kAncestralFocus = 89920;
-            static constexpr uint32 kMagicBuff = 79062;                ///< Blessing of Kings: a magic buff
+            static constexpr uint32 kMagicBuff = 79105;                ///< Power Word: Fortitude: a magic buff with no resistance effect
             static constexpr uint32 kHitMe = 100446;
             static constexpr uint32 kAnkh = 17030;
             static constexpr uint32 kFishOil = 17058;
@@ -695,7 +695,7 @@ namespace Harness
             bool PurgeKey(St const& st, std::string& detail) const
             {
                 bool const ok = Kept(st, kStageStep, "purgeData") == 1 && Kept(st, kPurgeStep, "before") == 1 && Kept(st, kPurgeStep, "cast") == int64(kPurge) && Kept(st, kPurgeStep, "after") == 0;
-                detail += std::string(detail.empty() ? "" : "; ") + "purge: the Camel's Blessing of Kings " + (Kept(st, kPurgeStep, "before") ? "held" : "not held") + " before Purge and " +
+                detail += std::string(detail.empty() ? "" : "; ") + "purge: the Camel's magic buff " + (Kept(st, kPurgeStep, "before") ? "held" : "not held") + " before Purge and " +
                           (Kept(st, kPurgeStep, "after") ? "still held" : "gone") + " after";
                 return ok;
             }

@@ -48,8 +48,8 @@ namespace Harness
          * cannot be resisted, and pierces through all absorption effects") and its passive (58284, put on a level 85
          * Destruction warlock by call when taught Chaos Bolt left him without it: the aura that makes the spell ignore
          * absorption) at a Camel whose fire resistance is raised by call to 10000 (UNIT_MOD_RESISTANCE_FIRE, a total value:
-         * the victim's resistance 10000 x 0.15 / 85, held at 0.75 by `UnitDamage.cpp` CalculateDamageAbsorbAndResist, so that
-         * most of an ordinary fire hit is resisted). Incinerate (29722) at the same Camel is the control. Chaos Bolt's cooldown
+         * the victim's resistance 10000 / (10000 + 587.5), held at 0.75 (the client's ResistancePercent at the caster's level 85) by
+         * `UnitDamage.cpp` CalculateDamageAbsorbAndResist, so that most of an ordinary fire hit is resisted: steps of 60 to 90 percent). Incinerate (29722) at the same Camel is the control. Chaos Bolt's cooldown
          * is taken off him by call before each cast; Glyph of Chaos Bolt (63304) is put on him by call (its cooldown is read
          * after the first Chaos Bolt, before the cooldown is taken off); a real absorb (Nether Ward's absorb, 91711, at 1,000,000: every magic school) is put
          * on the Camel by call at the start; his mana is set to its maximum before each cast, which is the cast

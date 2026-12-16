@@ -1396,6 +1396,7 @@ namespace Harness
                 case Combat::ForcedOutcome::Parry:  return "parry";
                 case Combat::ForcedOutcome::Block:  return "block";
                 case Combat::ForcedOutcome::Crit:   return "crit";
+                case Combat::ForcedOutcome::Resist: return "resist";
             }
             return "?";
         }
