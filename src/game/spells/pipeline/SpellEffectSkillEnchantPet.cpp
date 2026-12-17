@@ -1213,7 +1213,7 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
     auto const weaponEffectValue = [this](SpellEffectIndex index) -> int32
     {
         int32 value = CalculateDamage(index, unitTarget);
-        EffectValueContext effectValueCtx(*m_caster, unitTarget, *m_spellInfo, index, value);
+        EffectValueContext effectValueCtx(*m_caster, unitTarget, *m_spellInfo, index, value, this);
         SpellHandlerRegistry::Game().Dispatch<EffectValueHook>(m_spellInfo->ID, effectValueCtx);
         return value;
     };

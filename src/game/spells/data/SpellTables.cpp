@@ -2526,6 +2526,22 @@ bool Spells::DemonAutocastsByDefault(uint32 spellId)
 
 namespace
 {
+    /// The spells that last their duration for each Holy Power the cast spent.
+    constexpr uint32 LASTS_PER_HOLY_POWER[] =
+    {
+        84963,  // Inquisition
+    };
+
+    static_assert(SortedBySpellId(LASTS_PER_HOLY_POWER), "per-Holy-Power duration ids are sorted, each once");
+}
+
+bool Spells::LastsPerHolyPower(uint32 spellId)
+{
+    return Holds(LASTS_PER_HOLY_POWER, spellId);
+}
+
+namespace
+{
     /// The charm spells whose creature obeys the pet bar as a pet does.
     constexpr uint32 PET_BAR_CHARMS[] =
     {

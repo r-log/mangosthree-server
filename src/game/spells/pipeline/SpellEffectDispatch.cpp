@@ -95,7 +95,7 @@ void Spell::HandleEffects(Unit* pUnitTarget, Item* pItemTarget, GameObject* pGOT
         damage = int32(damage * DamageMultiplier);
     }
 
-    EffectValueContext effectValueCtx(*m_caster, unitTarget, *m_spellInfo, i, damage);
+    EffectValueContext effectValueCtx(*m_caster, unitTarget, *m_spellInfo, i, damage, this);
     SpellHandlerRegistry::Game().Dispatch<EffectValueHook>(m_spellInfo->ID, effectValueCtx);
 
     if (spellEffect)

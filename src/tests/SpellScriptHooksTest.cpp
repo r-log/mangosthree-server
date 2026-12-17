@@ -3147,6 +3147,29 @@ TEST(SpellScriptHooks_AnAfterCastContextBuiltOutsideACastReportsNoDispelledStack
     CHECK_EQ(triggered.Dispelled(), uint32(0));
 }
 
+TEST(SpellScriptHooks_TheContextsBuiltOutsideACastReportNoUsedHolyPower)
+{
+    // A context built outside a cast (the tests', which pass none) has no cast whose Holy Power spend it could read: 0
+    // for the effect-value context, with and without a target, and for the after-cast context, whatever the spell and
+    // triggered or not. The spend of a cast in play is scenario 2001's to read, by Inquisition's duration.
+    BareCreature caster;
+    BareCreature target;
+    SpellEntry const& spell = HookSpell();
+    int32 value = 0;
+    EffectValueContext withTarget(caster, &target, spell, EFFECT_INDEX_0, value);
+    CHECK_EQ(withTarget.UsedHolyPower(), uint32(0));
+    EffectValueContext withoutTarget(caster, NULL, spell, EFFECT_INDEX_1, value);
+    CHECK_EQ(withoutTarget.UsedHolyPower(), uint32(0));
+    EffectValueContext noCast(caster, &target, spell, EFFECT_INDEX_2, value, NULL);
+    CHECK_EQ(noCast.UsedHolyPower(), uint32(0));
+
+    AfterCastContext plain(caster, spell, 1, NULL, false, 0.0f, 0.0f, 0.0f, 0);
+    CHECK_EQ(plain.UsedHolyPower(), uint32(0));
+    AfterCastContext triggered(caster, spell, 1, NULL, false, 0.0f, 0.0f, 0.0f, 0, NULL, true);
+    CHECK_EQ(triggered.UsedHolyPower(), uint32(0));
+    CHECK_EQ(value, int32(0));
+}
+
 TEST(SpellScriptHooks_ALaunchContextCastsNothingForASpellTheStoreLacks)
 {
     // The launch context casts as the cast-start context does, from its caster alone and with no trigger spell or aura:

@@ -559,6 +559,16 @@ uint32 AfterCastContext::Dispelled() const
     return m_cast ? m_cast->GetDispelledStacks() : 0;
 }
 
+uint32 AfterCastContext::UsedHolyPower() const
+{
+    return m_cast ? m_cast->GetUsedHolyPower() : 0;
+}
+
+uint32 EffectValueContext::UsedHolyPower() const
+{
+    return m_cast ? m_cast->GetUsedHolyPower() : 0;
+}
+
 int32 DamageDoneContext::CastWord() const
 {
     return m_castWord ? *m_castWord : 0;

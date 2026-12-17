@@ -44,6 +44,7 @@
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/classes/deathknight/DeathKnight.h"
 #include "spells/classes/mage/Mage.h"
+#include "spells/classes/paladin/Paladin.h"
 #include "spells/classes/priest/Priest.h"
 #include "spells/classes/shaman/Shaman.h"
 #include "spells/classes/shared/Shared.h"
@@ -59,6 +60,7 @@ uint32 RegisterClassScripts(SpellHandlerRegistry& registry)
     rows += RegisterShamanScripts(registry);
     rows += RegisterWarlockScripts(registry);
     rows += RegisterWarriorScripts(registry);
+    rows += RegisterPaladinScripts(registry);
     rows += RegisterDeathKnightScripts(registry);
     return rows;
 }
