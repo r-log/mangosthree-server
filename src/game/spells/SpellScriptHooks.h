@@ -65,15 +65,21 @@ struct SpellEntry;
  *   run for an effect that takes the list of an earlier effect, nor when the target mode ends `Spell::SetTargetMap`
  *   itself.
  * - EffectValue: `Spell::HandleEffects`, after the effect's value for this target is calculated. A body changes only
- *   the value; it may read the Holy Power the cast spent (EffectValueContext::UsedHolyPower) and the cast's script word
- *   (EffectValueContext::CastWord).
+ *   the value; it may read the Holy Power the cast spent (EffectValueContext::UsedHolyPower), read the cast's script
+ *   word (EffectValueContext::CastWord) and set it (EffectValueContext::SetCastWord), which the done rows of the
+ *   cast's heals and the after-hit row read. An APPLY_AURA effect's aura ignores the value set here: the aura is built
+ *   from the effect's base points and its amount is recomputed in the `Aura` constructor, so the seams of an aura's
+ *   amount are AuraAmount and a write to the holder's amount once the hit has added it (AuraHandle::SetAmount at the
+ *   after-hit hook).
  * - DummyEffect: `Spell::EffectDummy` and `Spell::EffectScriptEffect`, before their family switches. Return() ends the
  *   effect; otherwise the family switches and the script library run. A body may cast, remove auras and shorten the
  *   time a unit's aura has left (AuraHandle::Shorten), cast a dispel and learn what it took off
  *   (DummyEffectContext::CastTriggeredDispel), end its cast (DummyEffectContext::FinishCast), and keep a count
  *   across the cast's effects and targets in the cast's script word.
  * - AfterHit: `Spell::DoAllEffectOnTarget`, after the heal or the damage is dealt; the target may be dead. A body may
- *   cast and remove auras, and set the stacks and amounts of a holder through AuraHandle.
+ *   cast and remove auras, set the stacks and amounts of a holder through AuraHandle, and read the cast's script word
+ *   (AfterHitContext::CastWord). The holder the hit put on its target stands: the hit's effects and the add of the
+ *   holder come before the heal is dealt.
  * - AuraAmount: the `Aura` constructor, after the effect's amount is calculated, before the stack multiplies it. A
  *   body changes only the amount: the aura is not built yet. For a school absorb the amount a body leaves is the whole
  *   absorb: the absorb aura's apply adds no spell power part to a spell with a row here (Aura::HandleSchoolAbsorb),
@@ -445,9 +451,13 @@ struct EffectValueContext
     /// SpellScriptHooks.cpp.
     uint32 UsedHolyPower() const;
     /// The word the cast's hits share (Spell::m_scriptWord), as the cast's target rows left it
-    /// (SelectTargetsContext::SetCastWord): 0 until a row sets it, and 0 for a context built outside a cast. Its body
-    /// sits in SpellScriptHooks.cpp.
+    /// (SelectTargetsContext::SetCastWord) or an effect-value row of an earlier hit: 0 until a row sets it, and 0 for
+    /// a context built outside a cast. Its body sits in SpellScriptHooks.cpp.
     int32 CastWord() const;
+    /// Sets the word the cast's hits share, which the heal's done row of the same hit reads (DamageDoneContext::
+    /// CastWord): the effect value is reckoned before the heal's done step. Nothing for a context built outside a
+    /// cast. Its body sits in SpellScriptHooks.cpp.
+    void SetCastWord(int32 value);
 
     Unit& caster;                                   ///< the caster
     Unit* target;                                   ///< the effect's unit target; NULL when it has none
@@ -527,10 +537,12 @@ private:
 /// AfterHit's context. Value: void.
 struct AfterHitContext
 {
+    /// `castWord`, when given, is the word the cast's hits share (Spell::m_scriptWord): the cast passes its own; a
+    /// context built outside a cast has none.
     AfterHitContext(Unit& casterUnit, Unit& targetUnit, SpellEntry const& spellEntry, uint32 dealt, bool critical,
-                    uint32 absorbedPart, uint32 resistedPart, bool isHeal)
+                    uint32 absorbedPart, uint32 resistedPart, bool isHeal, int32* castWord = NULL)
         : caster(casterUnit), target(targetUnit), spell(spellEntry), amount(dealt), crit(critical),
-          absorbed(absorbedPart), resisted(resistedPart), heal(isHeal)
+          absorbed(absorbedPart), resisted(resistedPart), heal(isHeal), m_castWord(castWord)
     {
         caster.AssertSpellSeamOwner();
     }
@@ -583,6 +595,9 @@ struct AfterHitContext
     /// kept by no store. Nothing for a caster that is not a player and nothing for an `ms` of 0. Its body sits in
     /// SpellScriptHooks.cpp.
     void StartCooldownOf(uint32 spellId, uint32 ms);
+    /// The word the cast's hits share (Spell::m_scriptWord), as the cast's target rows and effect-value rows left it:
+    /// 0 until a row sets it, and 0 for a context built outside a cast. Its body sits in SpellScriptHooks.cpp.
+    int32 CastWord() const;
 
     Unit& caster;                                   ///< the unit that dealt the heal or the damage
     Unit& target;                                   ///< the unit it was dealt to
@@ -592,6 +607,10 @@ struct AfterHitContext
     uint32 absorbed;                                ///< the part absorbed
     uint32 resisted;                                ///< the part resisted; 0 for a heal
     bool heal;                                      ///< true for a heal, false for damage
+
+private:
+    int32* m_castWord;                              ///< the cast's shared word (Spell::m_scriptWord); NULL outside
+                                                    ///< a cast
 };
 
 /// AuraAmount's context. Value: void. For a school absorb (SPELL_AURA_SCHOOL_ABSORB) the amount a body leaves is the

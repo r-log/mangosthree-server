@@ -3263,3 +3263,54 @@ TEST(SpellScriptHooks_ASelectTargetsContextSetsTheCastWordOnlyWithACastAndAnEffe
     CHECK_EQ(healDone.CastWord(), 12);
     CHECK_EQ(value, 0);
 }
+
+TEST(SpellScriptHooks_AnEffectValueContextSetsTheCastWordOnlyWithACastAndTheDoneContextReadsIt)
+{
+    BareCreature caster;
+    BareCreature target;
+    SpellEntry const& spell = HookSpell();
+    int32 value = 0;
+
+    // A context built with no word (outside a cast) sets nothing
+    EffectValueContext without(caster, &target, spell, EFFECT_INDEX_0, value);
+    without.SetCastWord(5);
+    CHECK_EQ(without.CastWord(), 0);
+
+    // A context built with the cast's word writes it: the done context of the heal that follows in the same hit, and
+    // the effect-value context of the next target, read what the row set; a later write replaces it
+    int32 word = 0;
+    EffectValueContext first(caster, &target, spell, EFFECT_INDEX_0, value, NULL, &word);
+    first.SetCastWord(3);
+    CHECK_EQ(word, 3);
+    CHECK_EQ(first.CastWord(), 3);
+    float done = 1.0f;
+    DamageDoneContext heal(caster, target, spell, HEAL, done, &word);
+    CHECK_EQ(heal.CastWord(), 3);
+    EffectValueContext next(caster, &target, spell, EFFECT_INDEX_0, value, NULL, &word);
+    CHECK_EQ(next.CastWord(), 3);
+    next.SetCastWord(1);
+    CHECK_EQ(heal.CastWord(), 1);
+    CHECK_EQ(value, 0);
+}
+
+TEST(SpellScriptHooks_AnAfterHitContextReadsTheCastWordOnlyWithACast)
+{
+    BareCreature caster;
+    BareCreature target;
+    SpellEntry const& spell = HookSpell();
+    int32 value = 0;
+
+    // A context built with no word (outside a cast, the tests') reads 0
+    AfterHitContext without(caster, target, spell, 100, false, 0, 0, true);
+    CHECK_EQ(without.CastWord(), 0);
+
+    // A context built with the cast's word reads what the effect-value row of the same hit wrote
+    int32 word = 0;
+    EffectValueContext row(caster, &target, spell, EFFECT_INDEX_0, value, NULL, &word);
+    row.SetCastWord(3);
+    AfterHitContext with(caster, target, spell, 100, false, 0, 0, true, &word);
+    CHECK_EQ(with.CastWord(), 3);
+    row.SetCastWord(1);
+    CHECK_EQ(with.CastWord(), 1);
+    CHECK_EQ(value, 0);
+}

@@ -582,6 +582,19 @@ int32 EffectValueContext::CastWord() const
     return m_castWord ? *m_castWord : 0;
 }
 
+int32 AfterHitContext::CastWord() const
+{
+    return m_castWord ? *m_castWord : 0;
+}
+
+void EffectValueContext::SetCastWord(int32 value)
+{
+    if (m_castWord)
+    {
+        *m_castWord = value;
+    }
+}
+
 int32 DamageDoneContext::CastWord() const
 {
     return m_castWord ? *m_castWord : 0;

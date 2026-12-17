@@ -33,19 +33,50 @@ namespace
     /// Glyph of the Long Word: the heal over time exists only while the paladin holds it.
     uint32 const GLYPH_OF_THE_LONG_WORD = 93466;
 
-    /// 85673, each effect's value: the direct heal (effect 0) is the value and the attack power share of one charge,
-    /// times the charges the cast spent; the heal over time (effect 1) is its value times the charges. The glyph's -50%
-    /// on the direct heal is its spell modifier, taken from the amount the engine reckons from this value.
+    /// 85673 effect 0's value: the direct heal is the value and the attack power share of one charge, and the charges
+    /// the cast spent go into the cast's word for the done row and the after-hit row. The glyph's -50% on the direct
+    /// heal is its spell modifier, taken from the amount the engine reckons from this value. Effect 1 has no part here:
+    /// it is an aura effect, whose aura is built from the effect's base points and ignores the value (the after-hit row
+    /// takes the heal over time's charges).
     SpellHandlerOutcome<void> WordOfGloryValue(EffectValueContext& ctx)
     {
         if (ctx.effIndex == EFFECT_INDEX_0)
         {
-            ctx.value = Paladin::WordOfGloryHeal(ctx.value, ctx.caster.GetTotalAttackPowerValue(BASE_ATTACK),
-                                                 ctx.UsedHolyPower());
+            ctx.value = Paladin::WordOfGloryHeal(ctx.value, ctx.caster.GetTotalAttackPowerValue(BASE_ATTACK));
+            ctx.SetCastWord(int32(Paladin::WordOfGloryCharges(ctx.UsedHolyPower())));
         }
-        else if (ctx.effIndex == EFFECT_INDEX_1)
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 85673, each heal's done step: the done total takes the charges the effect-value row wrote into the cast's word,
+    /// so the engine's (value + spell power share) x done becomes the whole amount of one charge times the charges. A
+    /// call with no word (the periodic heal's apply, a report of the amount) is one charge.
+    SpellHandlerOutcome<void> WordOfGloryDoneRow(DamageDoneContext& ctx)
+    {
+        ctx.doneTotalMod = Paladin::WordOfGloryDone(ctx.doneTotalMod, ctx.CastWord());
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 85673, after the heal is dealt (the hit's effects and the add of its holder come before it): the heal over time
+    /// the hit put on the friend, which only Glyph of the Long Word leaves (the pre-hit row below), stands with the
+    /// amount the apply step made, one tick with the spell power share and the done percents. The row multiplies it by
+    /// the charges in the cast's word, so each charge counts its tick, its share and the percents once. SetAmount
+    /// writes the number alone: ChangeAmount applies the aura again, and the apply would add the share and the percents
+    /// a second time. The holder's script word at effect 1 marks one multiplied already (the charges it was), so a
+    /// holder an earlier cast left, when this hit put none on, is left as it is; a holder this hit made holds 0 there.
+    SpellHandlerOutcome<void> WordOfGloryAfterHit(AfterHitContext& ctx)
+    {
+        SpellAuraHolder* holder = ctx.target.GetSpellAuraHolder(WORD_OF_GLORY, ctx.caster.GetObjectGuid());
+        if (!holder)
         {
-            ctx.value = Paladin::WordOfGloryOverTime(ctx.value, ctx.UsedHolyPower());
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        AuraHandle handle(*holder);
+        if (handle.HasEffect(EFFECT_INDEX_1) && handle.ScriptWord(EFFECT_INDEX_1) == 0)
+        {
+            int32 const tick = handle.Amount(EFFECT_INDEX_1);
+            handle.SetAmount(EFFECT_INDEX_1, Paladin::WordOfGloryOverTime(tick, ctx.CastWord()));
+            handle.ScriptWord(EFFECT_INDEX_1) = int32(Paladin::WordOfGloryChargesOf(ctx.CastWord()));
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -66,6 +97,8 @@ uint32 Paladin::RegisterWordOfGlory(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterScript<EffectValueHook>(registry, WORD_OF_GLORY, &WordOfGloryValue) ? 1 : 0;
     rows += RegisterScript<PreHitHook>(registry, WORD_OF_GLORY, &WordOfGloryHit) ? 1 : 0;
+    rows += RegisterScript<DamageDoneHook>(registry, WORD_OF_GLORY, &WordOfGloryDoneRow) ? 1 : 0;
+    rows += RegisterScript<AfterHitHook>(registry, WORD_OF_GLORY, &WordOfGloryAfterHit) ? 1 : 0;
     return rows;
 }
 
@@ -74,13 +107,22 @@ uint32 Paladin::WordOfGloryCharges(uint32 usedHolyPower)
     return usedHolyPower > 0 ? usedHolyPower : 1;
 }
 
-int32 Paladin::WordOfGloryHeal(int32 value, float attackPower, uint32 usedHolyPower)
+int32 Paladin::WordOfGloryHeal(int32 value, float attackPower)
 {
-    float const oneCharge = float(value) + WORD_OF_GLORY_ATTACK_POWER_SHARE * attackPower;
-    return int32(oneCharge * float(WordOfGloryCharges(usedHolyPower)));
+    return int32(float(value) + WORD_OF_GLORY_ATTACK_POWER_SHARE * attackPower);
 }
 
-int32 Paladin::WordOfGloryOverTime(int32 value, uint32 usedHolyPower)
+uint32 Paladin::WordOfGloryChargesOf(int32 castWord)
 {
-    return value * int32(WordOfGloryCharges(usedHolyPower));
+    return WordOfGloryCharges(castWord > 0 ? uint32(castWord) : 0);
+}
+
+float Paladin::WordOfGloryDone(float done, int32 castWord)
+{
+    return done * float(WordOfGloryChargesOf(castWord));
+}
+
+int32 Paladin::WordOfGloryOverTime(int32 amount, int32 castWord)
+{
+    return amount * int32(WordOfGloryChargesOf(castWord));
 }
