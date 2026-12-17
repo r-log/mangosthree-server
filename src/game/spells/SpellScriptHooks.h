@@ -55,7 +55,9 @@ struct SpellEntry;
  *   it changes nothing and gives the same answer each time. Its units are const.
  * - SelectTargets: `Spell::SetTargetMap`, after the target mode filled the effect's unit list. A body may remove, add
  *   or reorder units, put the caster's raid or party in their place by health
- *   (SelectTargetsContext::RaidOrPartyByHealthWithPets), and change the maximum target count the cut after it applies.
+ *   (SelectTargetsContext::RaidOrPartyByHealthWithPets), change the maximum target count the cut after it applies, and
+ *   set the cast's script word (SelectTargetsContext::SetCastWord), which the effect-value and done rows of the cast's
+ *   hits read.
  *   Return() skips the two filters after it: the caster's removal for SPELL_ATTR_EX_CANT_TARGET_SELF and the cut to the
  *   maximum target count; the game object targets, cut to the same count, and `Spell::CheckTarget` in
  *   `Spell::FillTargetMap` still apply. It runs once per call of `Spell::SetTargetMap`, so once for each of an effect's
@@ -63,7 +65,8 @@ struct SpellEntry;
  *   run for an effect that takes the list of an earlier effect, nor when the target mode ends `Spell::SetTargetMap`
  *   itself.
  * - EffectValue: `Spell::HandleEffects`, after the effect's value for this target is calculated. A body changes only
- *   the value.
+ *   the value; it may read the Holy Power the cast spent (EffectValueContext::UsedHolyPower) and the cast's script word
+ *   (EffectValueContext::CastWord).
  * - DummyEffect: `Spell::EffectDummy` and `Spell::EffectScriptEffect`, before their family switches. Return() ends the
  *   effect; otherwise the family switches and the script library run. A body may cast, remove auras and shorten the
  *   time a unit's aura has left (AuraHandle::Shorten), cast a dispel and learn what it took off
@@ -373,13 +376,15 @@ struct SelectTargetsContext
     /// random share of it (SpellTargeting.cpp:203-207); TARGET_91 and TARGET_RANDOM_NEARBY_DEST a random share of it
     /// when it is above 0 (:232); and each of the four dynamic-object modes, in a cast that carries no destination,
     /// 0 for an effect with no radius index and 10 yards for spell 50019 (:1415, :1420). A context built outside a
-    /// cast has neither.
+    /// cast has neither. `castWord`, when given, is the word the cast's hits share (Spell::m_scriptWord): the cast
+    /// passes its own; a context built outside a cast has none.
     SelectTargetsContext(Unit& casterUnit, SpellEntry const& spellEntry, SpellEffectIndex effectIndex,
                          uint32 implicitTargetMode, std::list<Unit*>& unitTargets, uint32& maxTargetCount,
-                         Unit* castTargetUnit = NULL, Spell* cast = NULL, float effectRadius = 0.0f)
+                         Unit* castTargetUnit = NULL, Spell* cast = NULL, float effectRadius = 0.0f,
+                         int32* castWord = NULL)
         : caster(casterUnit), spell(spellEntry), effIndex(effectIndex), targetMode(implicitTargetMode),
           targets(unitTargets), maxTargets(maxTargetCount), castTarget(castTargetUnit), m_cast(cast),
-          m_radius(effectRadius)
+          m_radius(effectRadius), m_castWord(castWord)
     {
         caster.AssertSpellSeamOwner();
     }
@@ -396,6 +401,11 @@ struct SelectTargetsContext
     /// sight. `center` itself among them when it qualifies. Empty when `center` is in no world. Its body sits in
     /// SpellScriptHooks.cpp.
     void EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const;
+    /// Sets the word the cast's hits share (Spell::m_scriptWord), which the done and the effect-value rows of the
+    /// cast's later hits read (DamageDoneContext::CastWord, EffectValueContext::CastWord): the count of the units the
+    /// fill kept, say. The cast's word is 0 until a body sets it. Nothing for a context built outside a cast. Its body
+    /// sits in SpellScriptHooks.cpp.
+    void SetCastWord(int32 value);
 
     Unit& caster;                                   ///< the caster
     SpellEntry const& spell;                        ///< the spell cast
@@ -411,17 +421,20 @@ private:
     float m_radius;                                 ///< the radius Spell::SetTargetMap holds when the hook runs: the
                                                     ///< effect's, rescaled first by the random-point and the
                                                     ///< dynamic-object target modes (the constructor's comment)
+    int32* m_castWord;                              ///< the cast's shared word (Spell::m_scriptWord); NULL outside
+                                                    ///< a cast
 };
 
 /// EffectValue's context. Value: void.
 struct EffectValueContext
 {
     /// `cast` is the cast the effect belongs to (Spell::HandleEffects and the weapon-damage effects pass theirs); a
-    /// context built outside a cast has none, and UsedHolyPower answers 0.
+    /// context built outside a cast has none, and UsedHolyPower answers 0. `castWord`, when given, is the word the
+    /// cast's hits share (Spell::m_scriptWord), which the same two callers pass; CastWord answers 0 without it.
     EffectValueContext(Unit& casterUnit, Unit* targetUnit, SpellEntry const& spellEntry, SpellEffectIndex effectIndex,
-                       int32& effectValue, Spell* cast = NULL)
+                       int32& effectValue, Spell* cast = NULL, int32* castWord = NULL)
         : caster(casterUnit), target(targetUnit), spell(spellEntry), effIndex(effectIndex), value(effectValue),
-          m_cast(cast)
+          m_cast(cast), m_castWord(castWord)
     {
         caster.AssertSpellSeamOwner();
     }
@@ -431,6 +444,10 @@ struct EffectValueContext
     /// cast. The spend comes before the effects, so the value is read here as the cast made it. Its body sits in
     /// SpellScriptHooks.cpp.
     uint32 UsedHolyPower() const;
+    /// The word the cast's hits share (Spell::m_scriptWord), as the cast's target rows left it
+    /// (SelectTargetsContext::SetCastWord): 0 until a row sets it, and 0 for a context built outside a cast. Its body
+    /// sits in SpellScriptHooks.cpp.
+    int32 CastWord() const;
 
     Unit& caster;                                   ///< the caster
     Unit* target;                                   ///< the effect's unit target; NULL when it has none
@@ -440,6 +457,8 @@ struct EffectValueContext
 
 private:
     Spell* m_cast;                                  ///< the cast the effect belongs to; NULL outside a cast
+    int32* m_castWord;                              ///< the cast's shared word (Spell::m_scriptWord); NULL outside
+                                                    ///< a cast
 };
 
 /// DummyEffect's context. Value: void.

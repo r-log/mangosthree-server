@@ -242,6 +242,14 @@ void SelectTargetsContext::EnemiesAround(Unit const& center, float radius, std::
     FillEnemiesAround(caster, center, radius, out);
 }
 
+void SelectTargetsContext::SetCastWord(int32 value)
+{
+    if (m_castWord)
+    {
+        *m_castWord = value;
+    }
+}
+
 void DummyEffectContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
 {
     CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(), &spell);
@@ -567,6 +575,11 @@ uint32 AfterCastContext::UsedHolyPower() const
 uint32 EffectValueContext::UsedHolyPower() const
 {
     return m_cast ? m_cast->GetUsedHolyPower() : 0;
+}
+
+int32 EffectValueContext::CastWord() const
+{
+    return m_castWord ? *m_castWord : 0;
 }
 
 int32 DamageDoneContext::CastWord() const

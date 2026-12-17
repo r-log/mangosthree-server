@@ -24,11 +24,16 @@
  */
 
 #include "spells/classes/paladin/holy/LayOnHands.h"
+#include "entities/Unit.h"
 
 namespace
 {
     /// Lay on Hands: the heal of the paladin's maximum health, at himself or a friend.
     uint32 const LAY_ON_HANDS = 633;
+    /// Glyph of Divinity: its one effect holds the percent of the paladin's maximum mana Lay on Hands gives him, and
+    /// the spell it casts, 54986, is the energize of that percent of the maximum mana.
+    uint32 const GLYPH_OF_DIVINITY = 54939;
+    uint32 const GLYPH_OF_DIVINITY_MANA = 54986;
 
     /// 633: Lay on Hands: before the unit it hits takes the spell's effects, Forbearance and its companion aura are
     /// cast at that unit.
@@ -37,9 +42,28 @@ namespace
         Paladin::PlaceForbearance(ctx);
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// 633, once the cast is over: a paladin who holds Glyph of Divinity casts its energize at himself, with the
+    /// percent the glyph holds (the energize is a percent of the maximum mana, so the glyph's 10 is its effect's
+    /// value).
+    SpellHandlerOutcome<void> LayOnHandsAfterCast(AfterCastContext& ctx)
+    {
+        if (SpellAuraHolder* glyph = ctx.caster.GetSpellAuraHolder(GLYPH_OF_DIVINITY))
+        {
+            int32 const percent = AuraHandle(*glyph).Amount(EFFECT_INDEX_0);
+            if (percent > 0)
+            {
+                int32 const basePoints[MAX_EFFECT_INDEX] = { percent, 0, 0 };
+                ctx.CastTriggered(ctx.caster, GLYPH_OF_DIVINITY_MANA, basePoints);
+            }
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Paladin::RegisterLayOnHands(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<PreHitHook>(registry, LAY_ON_HANDS, &LayOnHandsPreHit) ? 1 : 0;
+    uint32 rows = RegisterScript<PreHitHook>(registry, LAY_ON_HANDS, &LayOnHandsPreHit) ? 1 : 0;
+    rows += RegisterScript<AfterCastHook>(registry, LAY_ON_HANDS, &LayOnHandsAfterCast) ? 1 : 0;
+    return rows;
 }

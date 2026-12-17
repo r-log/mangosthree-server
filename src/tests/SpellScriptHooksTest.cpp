@@ -3225,3 +3225,41 @@ TEST(SpellScriptHooks_ADamageDoneContextReadsAndSetsTheCastWordOnlyWithACast)
     second.SetCastWord(0);
     CHECK_EQ(word, 0);
 }
+
+TEST(SpellScriptHooks_ASelectTargetsContextSetsTheCastWordOnlyWithACastAndAnEffectValueContextReadsIt)
+{
+    BareCreature caster;
+    BareCreature target;
+    SpellEntry const& spell = HookSpell();
+    std::list<Unit*> targets;
+    uint32 maxTargets = 0;
+    int32 value = 0;
+
+    // A context built with no word (outside a cast) sets nothing, and an effect-value context with none reads 0
+    SelectTargetsContext without(caster, spell, EFFECT_INDEX_1, 31, targets, maxTargets);
+    without.SetCastWord(7);
+    EffectValueContext readsNone(caster, &target, spell, EFFECT_INDEX_0, value);
+    CHECK_EQ(readsNone.CastWord(), 0);
+
+    // A context built with the cast's word writes it, so the effect-value context of a later hit of the cast reads what
+    // the target row set, and a later write replaces it
+    int32 word = 0;
+    SelectTargetsContext counted(caster, spell, EFFECT_INDEX_1, 31, targets, maxTargets, NULL, NULL, 0.0f, &word);
+    EffectValueContext before(caster, &target, spell, EFFECT_INDEX_0, value, NULL, &word);
+    CHECK_EQ(before.CastWord(), 0);
+    counted.SetCastWord(8);
+    CHECK_EQ(word, 8);
+    EffectValueContext after(caster, &target, spell, EFFECT_INDEX_0, value, NULL, &word);
+    CHECK_EQ(after.CastWord(), 8);
+    CHECK_EQ(before.CastWord(), 8);
+    counted.SetCastWord(0);
+    CHECK_EQ(word, 0);
+    CHECK_EQ(after.CastWord(), 0);
+
+    // The word is the one the done context reads: a heal's call passes the same
+    counted.SetCastWord(12);
+    float done = 1.0f;
+    DamageDoneContext healDone(caster, target, spell, HEAL, done, &word);
+    CHECK_EQ(healDone.CastWord(), 12);
+    CHECK_EQ(value, 0);
+}
