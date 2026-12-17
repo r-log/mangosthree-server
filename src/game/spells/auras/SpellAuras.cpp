@@ -3275,8 +3275,14 @@ bool SpellAuraHolder::ModStackAmount(int32 num)
  * A refreshed holder lasts its whole duration from now, and each periodic aura of it counts its ticks from now as an
  * aura does that has just been applied, the next tick where the running timer puts it and every one after it a period
  * later (Spells::RebasedTicks). Without it the ticks the aura reports as dealt and as left are those of the first
- * application's duration. An aura loaded with its whole duration left (Aura::SetLoadedState) is the one that has dealt
- * no tick; its tick amount before the done-side step and its timer are put back as they were.
+ * application's duration.
+ *
+ * The count of dealt ticks has no setter on Aura, and a new method would mean editing SpellAuras.h, which rebuilds most
+ * of the library. The aura goes through its public Aura::SetLoadedState instead, the state of an aura loaded with its
+ * whole duration left: no tick dealt, the first tick a full period away, the count over the whole duration. What that
+ * overwrites is put back: the amount before the done-side step (SetTickAmountBeforeDone; the amount and the period it
+ * is given are the aura's own) and the running timer, which Aura::CarryTickTimer sets again as the time to the next
+ * tick and the delay the count starts from (it also clears a held last tick, which no stacking spell has).
  *
  * @param holder The holder, refreshed to its maximum duration.
  */
