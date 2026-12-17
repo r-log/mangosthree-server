@@ -1,0 +1,121 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+/// Tests of spells/classes/paladin/holy/Consecration.cpp: the one row it registers, in the game's table and the golden
+/// too; what makes a creature the ground of a paladin (the entry 82366 summons, standing, summoned by him); and what
+/// the tick row does for a paladin who is in no world, whose ground no search can find (nothing is cast and the tick
+/// ends there), for another effect, and for an aura with no caster. The ticks on the consecrated ground are scenario
+/// 2052's.
+
+#include "TestHarness.h"
+#include "SpellHandlerGolden.h"
+#include "spells/classes/paladin/holy/Consecration.h"
+#include "spells/paladin/PaladinTestHelpers.h"
+
+#include <cstddef>
+#include <utility>
+
+using namespace PaladinTests;
+
+namespace
+{
+    uint32 const CONSECRATION = 26573;
+    uint32 const CONSECRATION_GROUND = 43499;
+
+    /// The guid of a unit of the entry and counter, as a summon carries it.
+    ObjectGuid GuidOf(uint32 entry, uint32 counter)
+    {
+        return UnitGuid(entry, counter);
+    }
+}
+
+TEST(PaladinConsecration_TheFileHoldsItsOneRowInTheGameAndTheGolden)
+{
+    SpellHandlerRegistry registry;
+    CHECK_EQ(Paladin::RegisterConsecration(registry), uint32(1));
+    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(registry.CountDefaults(), std::size_t(0));
+    CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(1));
+    CHECK(registry.Find<PeriodicTickHook>(CONSECRATION) != NULL);
+    CHECK(SpellHandlerRegistry::Game().Find<PeriodicTickHook>(CONSECRATION) ==
+          registry.Find<PeriodicTickHook>(CONSECRATION));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(PeriodicTickHook::Key), CONSECRATION)));
+
+    // The tick spell and the summon spell hold no row of this file.
+    for (uint32 spellId : { CONSECRATION_TICK, 82366u, CONSECRATION_GROUND })
+    {
+        CHECK(registry.Find<PeriodicTickHook>(spellId) == NULL);
+    }
+}
+
+TEST(PaladinConsecration_TheGroundIsTheStandingCreatureOfTheEntryTheSummonMakesSummonedByThePaladin)
+{
+    ObjectGuid const paladin = GuidOf(50249, 3);
+    ObjectGuid const other = GuidOf(50249, 4);
+
+    CHECK(Paladin::IsConsecrationGround(CONSECRATION_GROUND, true, paladin, paladin));
+
+    // Another entry, a dead ground, another paladin's ground: none is his.
+    CHECK(!Paladin::IsConsecrationGround(50249, true, paladin, paladin));
+    CHECK(!Paladin::IsConsecrationGround(CONSECRATION_GROUND, false, paladin, paladin));
+    CHECK(!Paladin::IsConsecrationGround(CONSECRATION_GROUND, true, other, paladin));
+
+    // A paladin with no guid owns no ground, not even one that names no summoner.
+    CHECK(!Paladin::IsConsecrationGround(CONSECRATION_GROUND, true, ObjectGuid(), ObjectGuid()));
+}
+
+TEST(PaladinConsecration_ATickWithNoGroundCastsNothingAndEndsTheTickOfItsOneEffect)
+{
+    SpellHandlerRegistry registry;
+    Paladin::RegisterConsecration(registry);
+    BareCreature paladin;
+    paladin.Be(50249, 3);
+    SpellRowStorage storage;
+    SpellEntry const& consecration = SpellRow(storage, CONSECRATION);
+    HolderStorage holderStorage;
+    uint32 amount = 0;
+
+    // The tick of the aura's second effect (the dummy that ticks every second): a paladin who is in no world has no
+    // ground to find; nothing is cast, and the tick is the script's whole.
+    {
+        PeriodicTickContext tick(paladin, &paladin, consecration, EFFECT_INDEX_1,
+                                 AuraHandle(EmptyHolder(holderStorage)), amount, true);
+        CHECK(registry.Dispatch<PeriodicTickHook>(CONSECRATION, tick).IsReturn());
+    }
+    CHECK(paladin.GetSpellAuraHolderMap().empty());
+
+    // The cast's other effects are not this row's: the engine goes on with them.
+    for (SpellEffectIndex effect : { EFFECT_INDEX_0, EFFECT_INDEX_2 })
+    {
+        PeriodicTickContext other(paladin, &paladin, consecration, effect, AuraHandle(EmptyHolder(holderStorage)),
+                                  amount, true);
+        CHECK(registry.Dispatch<PeriodicTickHook>(CONSECRATION, other).IsContinue());
+    }
+
+    // An aura whose caster is gone has no paladin to cast: the tick goes on.
+    PeriodicTickContext orphan(paladin, NULL, consecration, EFFECT_INDEX_1, AuraHandle(EmptyHolder(holderStorage)),
+                               amount, true);
+    CHECK(registry.Dispatch<PeriodicTickHook>(CONSECRATION, orphan).IsContinue());
+}
