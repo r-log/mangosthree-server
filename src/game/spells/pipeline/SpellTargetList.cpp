@@ -430,13 +430,6 @@ void Spell::prepareDataForTriggerSystem()
                     m_canTrigger = true;
                 }
                 break;
-            case SPELLFAMILY_PALADIN:
-                // For Judgements (all) / Holy Shock triggers need do it
-                if (m_spellInfo->IsFitToFamilyMask(UI64LIT(0x0001000900B80400)))
-                {
-                    m_canTrigger = true;
-                }
-                break;
             default:
                 break;
         }
