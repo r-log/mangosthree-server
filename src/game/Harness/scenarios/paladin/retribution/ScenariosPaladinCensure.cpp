@@ -47,14 +47,14 @@ namespace Harness
          * Truth on him (entered at step 0), and a Camel three yards ahead. Nine steps; each of steps 1 to 5 acts with
          * one white swing forced to a plain hit (the seal's casts of Censure and of its extra hit made certain too),
          * and the steps are spaced so that Censure's ticks (3 s) fall where the stacks are known:
-         *  - step 1 (0.5 s after the setup): the first swing; the first tick lands 3 s later, in this step's windows,
-         *    at 1 stack;
-         *  - steps 2 to 4 (3.5, 5.5 and 7.5 s after the setup): the second to fourth swings, 2 s apart; a tick lands
-         *    in step 3's windows (3 stacks) and in step 4's (4 stacks);
-         *  - step 5 (9.5 s): the fifth swing; the next tick lands in its windows, at 5 stacks, and the holder's whole
-         *    duration is read in the act;
-         *  - step 6 (13.5 s): nothing; step 7 (21.5 s, 12 s after the last swing): the holder's time left, 3 s of its
-         *    15; step 8 (25.5 s, 16 s after the last swing): the Camel's holder is gone.
+         *  - step 1 (0.5 s after the setup): the first swing; the first tick lands 3 s later (3.5 s), in this step's
+         *    windows, at 1 stack;
+         *  - steps 2 to 4 (4.0, 6.0 and 8.0 s after the setup): the second to fourth swings; a tick lands in step 3's
+         *    windows (6.5 s, 3 stacks) and in step 4's (9.5 s, 4 stacks);
+         *  - step 5 (10.0 s): the fifth swing; the next tick (12.5 s) lands in its windows, at 5 stacks, and the
+         *    holder's whole duration is read in the act;
+         *  - step 6 (14.0 s): nothing; step 7 (22.0 s, 12 s after the last swing): the holder's time left, 3 s of its
+         *    15; step 8 (26.0 s, 16 s after the last swing): the Camel's holder is gone.
          * The stacks are read at the next step's act, before it swings. Every tick amount is the first tick of its
          * step's windows (the harness's log of Censure's ticks, the amount the Camel took).
          *

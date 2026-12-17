@@ -23,10 +23,11 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/paladin/protection/SealOfRighteousness.cpp: the one row it registers, in the game's table too,
-/// the strike's damage at the two staged weapons (3.6 s and 2.6 s) against the amount the old arm gave (a whole number
-/// taken of the attack power and spell power part before the weapon's speed multiplied it), the spell power held at 0 or
-/// more, and the proc the row fails without a cast: the seal's second and third effects and an event with no victim.
+/// Tests of spells/classes/paladin/protection/SealOfRighteousness.cpp: the one row it registers, in the game's table
+/// too, the strike's damage at the two staged weapons (3.6 s and 2.6 s) against the amount the old arm gave (a whole
+/// number taken of the attack power and spell power part before the weapon's speed multiplied it), the spell power
+/// held at 0 or more, and the proc the row fails without a cast: the seal's second and third effects and an event with
+/// no victim.
 /// The strike's casts and its damage in play are scenario 2020's.
 
 #include "TestHarness.h"
@@ -73,9 +74,9 @@ TEST(PaladinSealOfRighteousness_TheFileHoldsItsOneRowInTheGame)
 
 TEST(PaladinSealOfRighteousness_TheStrikeIsOneProductOfTheWeaponsSpeedAndTheTextsShares)
 {
-    // MWS x (0.011 AP + 0.022 SP), the whole number below, taken once of the product: at 10080 attack power the share is
-    // 110.88, which the old arm cut to 110 before the speed multiplied it (3600 x 110 / 1000 = 396, 2600 x 110 / 1000 =
-    // 286); the product is 399.17 and 288.29.
+    // MWS x (0.011 AP + 0.022 SP), the whole number below, taken once of the product: at 10080 attack power the share
+    // is 110.88, which the old arm cut to 110 before the speed multiplied it (3600 x 110 / 1000 = 396, 2600 x 110 /
+    // 1000 = 286); the product is 399.17 and 288.29.
     CHECK_EQ(Paladin::SealOfRighteousnessDamage(3600, 10080.0f, 0), int32(399));
     CHECK_EQ(Paladin::SealOfRighteousnessDamage(2600, 10080.0f, 0), int32(288));
     // The same from spell power alone (0.022 x 5040 = 110.88), and with both: 3.6 x (110.88 + 44) = 557.57

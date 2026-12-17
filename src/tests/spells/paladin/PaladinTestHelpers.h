@@ -36,9 +36,8 @@
 #include "SharedDefines.h"
 
 /// What the paladin test files share, kept once here in namespace PaladinTests: the spell ids of the Holy Power
-/// mechanics and of the seals, a unit guid, a bare creature, a Spell.dbc row with only its id and a holder's storage. A
-/// file adds what its own bodies need below the last one, in the stack order of the PRs that add them; no mutable
-/// object is shared between files.
+/// mechanics and a unit guid. A file adds what its own bodies need below the last one, in the stack order of the PRs
+/// that add them; no mutable object is shared between files.
 
 namespace PaladinTests
 {
@@ -61,8 +60,8 @@ namespace PaladinTests
     }
 
     // The seals and what they cast (Spell.dbc): Seal of Truth and its Censure and extra hit, Seal of Righteousness and
-    // its strike, Seal of Justice and its strike, Seal of Insight and its proc; Judgement, Holy Wrath and Consecration's
-    // tick, the attacks the seals do and do not strike with.
+    // its strike, Seal of Justice and its strike, Seal of Insight and its proc; Judgement, Holy Wrath and
+    // Consecration's tick, the attacks the seals do and do not strike with.
     uint32 const SEAL_OF_TRUTH = 31801;
     uint32 const CENSURE = 31803;
     uint32 const SEAL_OF_TRUTH_HIT = 42463;

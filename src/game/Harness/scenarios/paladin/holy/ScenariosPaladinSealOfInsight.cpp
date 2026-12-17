@@ -25,6 +25,7 @@
 
 #include "scenarios/paladin/PaladinScenarioHelpers.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <map>
 #include <string>
@@ -63,7 +64,8 @@ namespace Harness
          * mana and health set to half their maximum before the act and read, with the proc's two logs, after it:
          *  - 1: one white swing forced to a plain hit: the mana the proc's energize gave (its log, and the mana after
          *    less the mana before) and the heal (his health after less before);
-         *  - 2: Judgement's hit (54158) cast at the Camel by call: no proc, so no energize log and no change;
+         *  - 2: Judgement's hit (54158) cast at the Camel by call: no proc (the seal's check-proc row refuses a
+         *    judgement's hit, though the hit is a melee-class spell), so no energize log and no change;
          *  - 3: Exorcism (879) cast at the Camel by call (a spell, not a melee hit): the same;
          *  - 4: nothing (the read of step 3).
          * The mana wanted is 4 percent of his base mana to the nearest point (20165's text: "restore $20167s1% of the
@@ -74,7 +76,8 @@ namespace Harness
          * `sealOfInsight`: `mana=<gained>,heal=<amount>,fromJudgement=<energize logs>,fromSpell=<energize logs>`. OK at
          * `mana=<4 percent of his base mana>,heal=<the text's amount>,fromJudgement=0,fromSpell=0`: the proc gives the
          * part of his base mana and the heal, and only a melee hit gives them. At the W1a master the energize gives
-         * its bare 4 (BUG).
+         * its bare 4 and Judgement's hit procs the seal like a swing, so the line reads `mana=4,heal=<the text's
+         * amount>,fromJudgement=1,fromSpell=0` (BUG).
          */
         class PaladinSealOfInsight : public PaladinSealScenario
         {
@@ -112,9 +115,8 @@ namespace Harness
                 Mark(st, k, atRead);
                 if (atRead)
                 {
-                    // every roll of the act (the swing's, the cast's, the seal's own spells') was made by its read, 300
-                    // ms
-                    // after it: what is left armed is dropped
+                    // every roll of the act (the swing's, the cast's, the seal's own spells') was made by its read,
+                    // 300 ms after it: what is left armed is dropped
                     DropForced();
                     return;
                 }

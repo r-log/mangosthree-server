@@ -1074,8 +1074,8 @@ namespace
     /// The spells whose holders set an aura state on their holder. Conflagrate's state is per caster
     /// (Unit::HasAuraStateForCaster): its cast check asks for the warlock's own Immolate. The warrior's Victorious
     /// states are the unit's: Victory Rush's usable state stands while either holder does. The paladin's seals are the
-    /// spells PALADIN_SPELL_SPECIFICS answers SPELL_SEAL for: the state Judgement's cast check asks for stands while any
-    /// seal does.
+    /// spells PALADIN_SPELL_SPECIFICS answers SPELL_SEAL for: the state Judgement's cast check asks for stands while
+    /// any seal does.
     constexpr HolderAuraStateRow HOLDER_AURA_STATES[] =
     {
         { 348, AURA_STATE_CONFLAGRATE },            // Immolate
@@ -2001,8 +2001,8 @@ namespace
     /// The spells of the paladin's family that the client's data gives a SpellSpecific by the old tests of the family's
     /// case of GetSpellSpecific, taken in their order: a seal (the family mask bits of the seals, with the first effect
     /// aimed at the caster), a blessing, a hand, a judgement (the judgements' mask bits with the third attribute word's
-    /// 0x200 and an icon other than the Heart of the Crusader's) and an aura (the third mask word's 0x20). Seal of Justice
-    /// is a seal by id: its mask bit is not among the old seal mask's.
+    /// 0x200 and an icon other than the Heart of the Crusader's) and an aura (the third mask word's 0x20). Seal of
+    /// Justice is a seal by id: its mask bit is not among the old seal mask's.
     // generated from the 4.3.4 client data (family 10)
     constexpr SpecificRow PALADIN_SPELL_SPECIFICS[] =
     {
@@ -2065,7 +2065,8 @@ namespace
         { 94289, SPELL_SEAL },      // Protector of the Innocent
     };
 
-    static_assert(SortedBySpellId(PALADIN_SPELL_SPECIFICS), "paladin spell specific rows are sorted by spell id, each once");
+    static_assert(SortedBySpellId(PALADIN_SPELL_SPECIFICS),
+                  "paladin spell specific rows are sorted by spell id, each once");
 
     /// The kinds of aura the old stacking case of the shaman's family told apart.
     enum ShamanKind

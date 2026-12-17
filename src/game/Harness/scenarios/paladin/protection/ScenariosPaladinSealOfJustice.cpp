@@ -25,6 +25,7 @@
 
 #include "scenarios/paladin/PaladinScenarioHelpers.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <map>
 #include <string>
@@ -62,13 +63,15 @@ namespace Harness
         /**
          * S2018 `paladin-seal-of-justice`: a level 85 human paladin with no talents, taught Crusader Strike and
          * Hammer of Wrath, a two-hander (3.6 s) in his hands and Seal of Justice on him (entered at step 0), and a
-         * Camel three yards ahead. Nine steps 2.5 s apart, each acting at its start, every roll of the attack and of
-         * the strike made a plain hit (ArmSealRolls), his attack power written to the field before each swing and read
-         * back (the strike reads it as the seal's text does: $MWS*(0.005*$AP+0.01*$SPH)):
+         * Camel three yards ahead whose maximum health is raised to 3,000,000 in every act (as Executioner's scenario
+         * stages its target), so that no hit of the scenario, Hammer of Wrath's included, kills it. Nine steps 2.5 s
+         * apart, each acting at its start, every roll of the attack and of the strike made a plain hit (ArmSealRolls),
+         * his attack power written to the field before each swing and read back (the strike reads it as the seal's
+         * text does: $MWS*(0.005*$AP+0.01*$SPH)):
          *  - 1: ten white swings at attack power A (the strikes counted, the first one's amount and the Camel's snare
-         *    holder read); 2: Crusader Strike; 3: Hammer of Wrath (the Camel's health set to a tenth of its maximum
-         *    and its under-20-percent state set by call); 4: Judgement (54158, cast at the Camel by call): each one
-         *    strike (the Camel's health put back first);
+         *    holder read); 2: Crusader Strike; 3: Hammer of Wrath (the Camel's health set to a tenth of its raised
+         *    maximum, 300,000, and its under-20-percent state set by call, in the act of the cast); 4: Judgement
+         *    (54158, cast at the Camel by call): each one strike (the Camel's health put back to its maximum first);
          *  - 5: one white swing at attack power B (the two-hander again);
          *  - 6: the one-hander (2.6 s) and a shield equipped, one white swing at A; 7: one white swing at B;
          *  - 8: nothing (the read of step 7).
@@ -76,12 +79,12 @@ namespace Harness
          * Camel of no armor class and no Holy resistance leaves whole) against the number the text gives from the
          * staged weapon speed (the unhasted base, noted), his attack power and Holy spell power at the act.
          *
-         * `sealOfJustice`: `procs=<the ten swings' strikes>/<the same>+<the three attacks' strikes>,dmg3.6=<at A>/<at
-         * B>,
-         * dmg2.6=<at A>/<at B>,snare=<ms>`. OK at `procs=10/10+3,dmg3.6=<..>/<..>,dmg2.6=<..>/<..>,snare=5000` (one
-         * line): a strike at every swing and every one of the three attacks (one each), each worth the text's number,
-         * and the snare 5 s. At the W1a master the seal strikes at the same hits (its proc row has no per-minute rate)
-         * for about 1 damage (BUG: the amounts).
+         * `sealOfJustice`: `procs=<strikes of the swings>/<swings>+<strikes of the attacks>/<attacks>,dmg3.6=<at A>/<at
+         * B>,dmg2.6=<at A>/<at B>,snare=<ms>`: each strike count stands beside the number of hits that should have
+         * struck, so that a missed proc cannot read like a full count. OK at
+         * `procs=10/10+3/3,dmg3.6=<..>/<..>,dmg2.6=<..>/<..>,snare=5000` (one line): a strike at every swing and every
+         * one of the three attacks (one each), each worth the text's number, and the snare 5 s. At the W1a master the
+         * seal strikes at the same hits (its proc row has no per-minute rate) for about 1 damage (BUG: the amounts).
          */
         class PaladinSealOfJustice : public PaladinSealScenario
         {
@@ -119,9 +122,8 @@ namespace Harness
                 Mark(st, k, atRead);
                 if (atRead)
                 {
-                    // every roll of the act (the swing's, the cast's, the seal's own spells') was made by its read, 300
-                    // ms
-                    // after it: what is left armed is dropped
+                    // every roll of the act (the swing's, the cast's, the seal's own spells') was made by its read,
+                    // 300 ms after it: what is left armed is dropped
                     DropForced();
                     return;
                 }
@@ -141,6 +143,9 @@ namespace Harness
                 {
                     m_oneHand = GiveOneHandAndShield(*p);
                 }
+                // a maximum no hit of the scenario empties (Hammer of Wrath's hit alone is larger than a tenth of the
+                // Camel's own), then its health full and the under-20-percent state off
+                camel->SetMaxHealth(kCamelHealth);
                 camel->SetHealth(camel->GetMaxHealth());
                 camel->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
                 HoldWeaponDamage(*p);
@@ -161,6 +166,7 @@ namespace Harness
                         break;
                     case kHammerStep:
                         SetAttackPower(*p, kAttackPowerA, reads);
+                        // under 20 percent of the raised maximum, the state set by call in the act of the cast
                         camel->SetHealth(camel->GetMaxHealth() / 10);
                         camel->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
                         CastKit(*p, *camel, k, kHammerOfWrath, reads);
@@ -219,7 +225,8 @@ namespace Harness
                 size_t const attacks = HitAmounts(kStrikeStep, kStrikeSpell).size() +
                                        HitAmounts(kHammerStep, kStrikeSpell).size() +
                                        HitAmounts(kJudgementStep, kStrikeSpell).size();
-                bool strikes = swings == kSwings && attacks == 3 &&
+                // the strikes counted against the hits that should have struck: ten swings and the three attacks
+                bool strikes = swings == kSwings && attacks == kAttackHits &&
                                HitAmounts(kStrikeStep, kStrikeSpell).size() == 1 &&
                                HitAmounts(kHammerStep, kStrikeSpell).size() == 1 &&
                                HitAmounts(kJudgementStep, kStrikeSpell).size() == 1;
@@ -239,9 +246,9 @@ namespace Harness
                     amounts = amounts && !logs.empty();
                 }
                 int64 const snare = Kept(st, kSwingsStep, "snare");
-                std::string const value = "procs=" + U(uint32(swings)) + "/" + U(uint32(swings)) + "+" +
-                                          U(uint32(attacks)) + ",dmg3.6=" + seen[0] + "/" + seen[1] + ",dmg2.6=" +
-                                          seen[2] + "/" + seen[3] + ",snare=" + std::to_string(snare);
+                std::string const value = "procs=" + U(uint32(swings)) + "/" + U(kSwings) + "+" + U(uint32(attacks)) +
+                                          "/" + U(kAttackHits) + ",dmg3.6=" + seen[0] + "/" + seen[1] +
+                                          ",dmg2.6=" + seen[2] + "/" + seen[3] + ",snare=" + std::to_string(snare);
                 bool const ok = strikes && amounts && snare == 5000;
                 std::string const detail =
                     "the seal strikes at every swing and at each of Crusader Strike, Hammer of Wrath and Judgement, "
@@ -252,10 +259,8 @@ namespace Harness
 
         private:
             /// His attack power written to its field as `power` and read back whole: the field the seal reads, his
-            /// multiplier
-            /// and bonus taken off, so the total is the number; the reads of the step: the power, his Holy spell power
-            /// and
-            /// the weapon's unhasted speed in milliseconds.
+            /// multiplier and bonus taken off, so the total is the number; the reads of the step: the power, his Holy
+            /// spell power and the weapon's unhasted speed in milliseconds.
             static void SetAttackPower(Player& p, int32 power, std::map<std::string, int64>& reads)
             {
                 p.SetInt32Value(UNIT_FIELD_ATTACK_POWER, power);
@@ -317,6 +322,10 @@ namespace Harness
             static constexpr uint32 kStrikeSpell = 20170;
             static constexpr uint32 kStepMs = 2500;
             static constexpr uint32 kSwings = 10;
+            /// The attacks after the swings that strike once each: Crusader Strike, Hammer of Wrath, Judgement's hit.
+            static constexpr uint32 kAttackHits = 3;
+            /// The Camel's maximum health (Executioner's scenario stages its target at the same number).
+            static constexpr uint32 kCamelHealth = 3000000;
             static constexpr int32 kAttackPowerA = 10040;
             static constexpr int32 kAttackPowerB = 7777;
             static constexpr uint32 kSetupStep = 0;
