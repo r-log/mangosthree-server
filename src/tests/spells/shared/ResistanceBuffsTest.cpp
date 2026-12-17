@@ -29,7 +29,8 @@
 /// halved); the rows run on bare creatures (update fields allocated; no world, map, template or AI), the amount being
 /// the formula at the lower of the caster's and the unit's level; Spells::HighestExclusive and Spells::ExclusiveChange
 /// (the highest-only rule of Aura::HandleAuraModResistanceExclusive: one effect, two, a negative, a removal);
-/// Spells::SameStatRaidBuff (Blessing of Kings and Mark of the Wild, both ways), the no-stack rule that reads it, and
+/// Spells::SameStatRaidBuff (Blessing of Kings, Mark of the Wild and Embrace of the Shale Spider, each pair both ways),
+/// the no-stack rule that reads it, and
 /// Spells::IsRaidStatBuffAura against RaidBuffTable. Scenarios 2008 to 2011 record the rule in play.
 
 #include "TestHarness.h"
@@ -340,7 +341,16 @@ TEST(SpellTables_BlessingOfKingsAndMarkOfTheWildAreTheSameStatBuffInEitherOrder)
             CHECK(Spells::SameStatRaidBuff(kings, mark));
             CHECK(Spells::SameStatRaidBuff(mark, kings));
         }
+        // and against Embrace of the Shale Spider, the exotic pet's same buff
+        CHECK(Spells::SameStatRaidBuff(kings, 90363));
+        CHECK(Spells::SameStatRaidBuff(90363, kings));
     }
+    for (uint32 mark : { 79060u, 79061u })
+    {
+        CHECK(Spells::SameStatRaidBuff(mark, 90363));
+        CHECK(Spells::SameStatRaidBuff(90363, mark));
+    }
+    CHECK(!Spells::SameStatRaidBuff(90363, 90363));
 
     // Two of one buff, a spell beside itself and the other raid buffs are no such pair: the two Kings, the two Marks, a
     // Kings beside itself, and each against Power Word: Fortitude, Might, Shadow Protection and the two Brilliances;
@@ -351,7 +361,7 @@ TEST(SpellTables_BlessingOfKingsAndMarkOfTheWildAreTheSameStatBuffInEitherOrder)
     CHECK(!Spells::SameStatRaidBuff(79061, 79060));
     CHECK(!Spells::SameStatRaidBuff(79062, 79062));
     CHECK(!Spells::SameStatRaidBuff(79061, 79061));
-    for (uint32 other : { 79104u, 79105u, 79101u, 79102u, 79106u, 79107u, 79057u, 79058u, 79039u, 79038u, 90363u,
+    for (uint32 other : { 79104u, 79105u, 79101u, 79102u, 79106u, 79107u, 79057u, 79058u, 79039u, 79038u,
                           1126u, 20217u, 0u })
     {
         CHECK(!Spells::SameStatRaidBuff(79062, other));

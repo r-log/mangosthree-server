@@ -478,10 +478,10 @@ namespace Spells
     /// empty amount carries in full: +`amount` on apply, -`amount` on removal.
     int32 ExclusiveChange(int32 const* others, std::size_t count, int32 amount, bool apply);
 
-    /// Whether two spells held on one unit are the one stat buff, in either order: a Blessing of Kings aura (79062 the
-    /// single, 79063 the raid) and a Mark of the Wild aura (79060, 79061). The later replaces the earlier
-    /// (SpellMgr::IsNoStackSpellDueToSpell). False for every other pair, two of one buff and a spell beside itself
-    /// included.
+    /// Whether two spells held on one unit are the one stat buff from two of its sources, in either order: a
+    /// Blessing of Kings aura (79062 the single, 79063 the raid), a Mark of the Wild aura (79060, 79061) and Embrace
+    /// of the Shale Spider (90363). The later replaces the earlier (SpellMgr::IsNoStackSpellDueToSpell). False for
+    /// every other pair, two of one source and a spell beside itself included.
     bool SameStatRaidBuff(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether `spellId` is the raid aura of a raid stat buff, the aura a raid buff's dummy effect makes the caster
