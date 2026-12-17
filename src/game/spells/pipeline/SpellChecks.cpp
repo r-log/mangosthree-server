@@ -172,21 +172,10 @@ SpellCastResult Spell::CheckCast(bool strict)
     {
         return SPELL_FAILED_CASTER_AURASTATE;
     }
-    if (auraRestrictions && auraRestrictions->ExcludeCasterAuraSpell)
+    if (auraRestrictions && auraRestrictions->ExcludeCasterAuraSpell &&
+        m_caster->HasAura(auraRestrictions->ExcludeCasterAuraSpell))
     {
-        // Special cases of non existing auras handling
-        if (auraRestrictions->ExcludeCasterAuraSpell == 61988)
-        {
-            // Avenging Wrath Marker
-            if (m_caster->HasAura(61987))
-            {
-                return SPELL_FAILED_CASTER_AURASTATE;
-            }
-        }
-        else if (m_caster->HasAura(auraRestrictions->ExcludeCasterAuraSpell))
-        {
-            return SPELL_FAILED_CASTER_AURASTATE;
-        }
+        return SPELL_FAILED_CASTER_AURASTATE;
     }
 
     if (casterPlayer)
@@ -235,21 +224,10 @@ SpellCastResult Spell::CheckCast(bool strict)
             return SPELL_FAILED_CASTER_AURASTATE;
         }
 
-        if (auraRestrictions && auraRestrictions->ExcludeTargetAuraSpell)
+        if (auraRestrictions && auraRestrictions->ExcludeTargetAuraSpell &&
+            target->HasAura(auraRestrictions->ExcludeTargetAuraSpell))
         {
-            // Special cases of non existing auras handling
-            if (auraRestrictions->ExcludeTargetAuraSpell == 61988)
-            {
-                // Avenging Wrath Marker
-                if (target->HasAura(61987))
-                {
-                    return SPELL_FAILED_CASTER_AURASTATE;
-                }
-            }
-            else if (target->HasAura(auraRestrictions->ExcludeTargetAuraSpell))
-            {
-                return SPELL_FAILED_CASTER_AURASTATE;
-            }
+            return SPELL_FAILED_CASTER_AURASTATE;
         }
 
         // totem immunity for channeled spells(needs to be before spell cast)
@@ -329,20 +307,6 @@ SpellCastResult Spell::CheckCast(bool strict)
             if (m_spellInfo->ID == 54646)
             {
                 return SPELL_FAILED_BAD_TARGETS;
-            }
-
-            // Lay on Hands (self cast)
-            if (classOptions && classOptions->SpellClassSet == SPELLFAMILY_PALADIN &&
-                classOptions->SpellClassMask & UI64LIT(0x0000000000008000))
-            {
-                if (target->HasAura(25771))                 // Forbearance
-                {
-                    return SPELL_FAILED_CASTER_AURASTATE;
-                }
-                if (target->HasAura(61987))                 // Avenging Wrath Marker
-                {
-                    return SPELL_FAILED_CASTER_AURASTATE;
-                }
             }
         }
 

@@ -427,6 +427,12 @@ namespace Spells
     /// 9234, 12175, 33079, 43196, 58452, 58453, 89344). False for every other pair, a spell beside itself included.
     bool WarriorSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
+    /// Whether two spells held on one unit stand together by the paladin's stacking rules, in either order:
+    /// Retribution Aura (7294) with Retribution Aura Overflow (63531), the placeholder another paladin's aura casts
+    /// beside itself as a party area aura; both carry icon 555 in the 4.3.4 client data, so the generic rule of one
+    /// icon would take the Retribution Aura off. False for every other pair, a spell beside itself included.
+    bool PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2);
+
     /// Whether two spells held on one unit exclude each other as warrior stances, in either order: true for two
     /// different ids of the nine stances (the players' Battle, Defensive and Berserker Stance 2457, 71 and 2458, the
     /// three of a Black Temple creature 41099, 41100 and 41101, and the three of Bjarngrim 53790, 53791 and 53792),

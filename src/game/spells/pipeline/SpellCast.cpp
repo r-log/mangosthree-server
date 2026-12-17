@@ -385,8 +385,6 @@ void Spell::cast(bool skipCheck)
         }
     }
 
-    SpellClassOptionsEntry const* classOpt = m_spellInfo->GetSpellClassOptions();
-
     // different triggered (for caster) and precast (casted before apply effect to target) cases
     switch(m_spellInfo->GetSpellFamilyName())
     {
@@ -491,34 +489,6 @@ void Spell::cast(bool skipCheck)
                 {
                     AddPrecastSpell(71166);                 // Divine Illumination
                 }
-            }
-            // Hand of Reckoning
-            else if (m_spellInfo->ID == 62124)
-            {
-                if (!m_targets.getUnitTarget() || m_targets.getUnitTarget()->GetTargetGuid() != m_caster->GetObjectGuid())
-                {
-                    AddPrecastSpell(67485);                 // Hand of Rekoning (no typos in name ;) )
-                }
-            }
-            // Divine Shield, Divine Protection or Hand of Protection
-            else if (classOpt && classOpt->SpellClassMask & UI64LIT(0x0000000000400080))
-            {
-                AddPrecastSpell(25771);                     // Forbearance
-                AddPrecastSpell(61987);                     // Avenging Wrath Marker
-            }
-            // Lay on Hands
-            else if (classOpt && classOpt->SpellClassMask & UI64LIT(0x0000000000008000))
-            {
-                // only for self cast
-                if (m_caster == m_targets.getUnitTarget())
-                {
-                    AddPrecastSpell(25771);                 // Forbearance
-                }
-            }
-            // Avenging Wrath
-            else if (classOpt && classOpt->SpellClassMask & UI64LIT(0x0000200000000000))
-            {
-                AddPrecastSpell(61987);                     // Avenging Wrath Marker
             }
             break;
         }

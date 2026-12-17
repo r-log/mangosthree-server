@@ -70,6 +70,23 @@ namespace Paladin
     /// at their on-proc rows; `procSpell` is the spell of the event, NULL for a swing, and `procFlag` its PROC_FLAG_*
     /// mask.
     bool IsSealTriggerAttack(SpellEntry const* procSpell, uint32 procFlag);
+
+    /// Forbearance: the aura Divine Shield, Hand of Protection and Lay on Hands leave on their target for 60 s.
+    inline constexpr uint32 FORBEARANCE = 25771;
+
+    /// The aura beside Forbearance that those three spells name in the client data as the one that refuses them
+    /// (the spell's ExcludeCasterAuraSpell or ExcludeTargetAuraSpell). The client data holds no record of it: the
+    /// server's spell_template does (Rel22_16_045_Paladin_Class_Rows).
+    inline constexpr uint32 FORBEARANCE_MARKER = 61988;
+
+    /// What PlaceForbearance casts at the unit, in the order it casts them.
+    inline constexpr uint32 FORBEARANCE_CASTS[] = { FORBEARANCE, FORBEARANCE_MARKER };
+
+    /// The pre-hit body of Divine Shield, Hand of Protection and Lay on Hands: the caster casts Forbearance and then
+    /// its companion aura at the unit the spell hits, as the cast's precast spells are cast
+    /// (PreHitContext::CastTriggered).
+    /// The three spells' rows each call it.
+    void PlaceForbearance(PreHitContext& ctx);
 }
 
 #endif
