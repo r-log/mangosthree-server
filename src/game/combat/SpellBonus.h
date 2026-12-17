@@ -177,6 +177,49 @@ namespace Combat
     int32 AttackPowerBonus(float coefficient, float attackPower);
 
     /**
+     * @brief Whether the done step of a melee- or ranged-class periodic damage aura runs on an amount of 0.
+     *
+     * Unit::MeleeDamageBonusDone leaves an amount of 0 at 0 before it reads any term. A periodic damage aura whose
+     * whole value is its coefficient terms holds 0 as its amount (Censure, 31803: base points 0, 0.014 of the spell
+     * power and 0.027 of the attack power a stack), so for the casters whose coefficients are the spell's own, a player
+     * and a pet, it takes the step; any other amount takes it, any other caster's 0 stays 0.
+     *
+     * @param amount The aura's amount before the done step (stacks included).
+     * @param coefficientCaster Whether the caster is a player or a pet.
+     * @return true when the done step is to run.
+     */
+    bool PeriodicDamageTakesDoneStep(uint32 amount, bool coefficientCaster);
+
+    /**
+     * @brief Whether a periodic damage aura's done step leaves an amount of 0 at 0.
+     *
+     * A spell with no coefficient term adds nothing to an amount of 0, and no spell modifier adds to it either: the
+     * step returns 0 as it did before it ran on a 0 amount.
+     *
+     * @param amount The aura's amount before the done step.
+     * @param terms The coefficient terms of one stack (spell power and attack power shares) the step reckoned.
+     * @return true when the result is 0 whatever the percents.
+     */
+    bool PeriodicDamageEndsAtZero(uint32 amount, float terms);
+
+    /**
+     * @brief Whether a damage-done percent aura applies to a melee- or ranged-class spell that is not weapon damage.
+     *
+     * The aura applies when its school bits meet the spell's school and, for a hit, the weapon's school (the percents
+     * already in a weapon's damage are not taken twice). A periodic damage aura of a spell with no physical school
+     * takes the percents of its own school alone: the weapon's school plays no part in a damage over time that is not
+     * the weapon's (Inquisition's +30% Holy damage done, school bit 2, reaches Censure, school 2, whose caster's
+     * weapon school is physical).
+     *
+     * @param miscValue The aura's school mask (its misc value).
+     * @param spellSchoolMask The spell's school mask.
+     * @param weaponSchoolMask The caster's melee damage school mask.
+     * @param periodic true for a periodic damage aura's amount.
+     * @return true when the aura applies.
+     */
+    bool DonePercentFitsSchool(int32 miscValue, uint32 spellSchoolMask, uint32 weaponSchoolMask, bool periodic);
+
+    /**
      * @brief The spell power a player's hit or tick takes its coefficient share of, by the spell's school.
      *
      * @param schoolMask The spell's school mask.
