@@ -86,7 +86,8 @@ namespace Harness
          *
          * `holyPower`: `cs=<the four gains>,zealotry=<the gain>,inq=<the three durations>,left=<the three bars>,dp=<the
          * duration>/<kept or spent>`. OK at `cs=1/1/1/0,zealotry=3,inq=4000/8000/12000,left=0/0/0,dp=12000/kept`:
-         * Crusader Strike gives 1 until the bar is full (the cap of 3; its log reads 1 each time), 3 under Zealotry,
+         * Crusader Strike gives 1 until the bar is full (the cap of 3; its log reads 1 each time, judged: the log of
+         * the cast at a full bar proves that cast acted), 3 under Zealotry (its log 3),
          * and Inquisition lasts 4 s for each Holy Power spent and spends all of it, under Divine Purpose the bar's 3
          * and none. The line reads OK on both trees: the table keeps the rule the family switch held.
          */
@@ -187,13 +188,18 @@ namespace Harness
                 std::string const value = "cs=" + Slashed(gains) + ",zealotry=" + std::to_string(zealotry) + ",inq=" +
                                           Slashed(durations) + ",left=" + Slashed(left) + ",dp=" +
                                           std::to_string(dpDuration) + "/" + (kept ? "kept" : "spent");
-                bool const ok = cast && gains == std::vector<int64>({ 1, 1, 1, 0 }) && zealotry == 3 &&
+                // each Crusader Strike acted: its energize log reads 1 even at a full bar (Unit::EnergizeBySpell sends
+                // the log before the cap), so a cast refused after the spellbook cannot pass as the cap's 0
+                bool const logged = m_logs[0] == "1" && m_logs[1] == "1" && m_logs[2] == "1" && m_logs[3] == "1" &&
+                                    m_logs[kZealotryStep] == "3";
+                bool const ok = cast && logged && gains == std::vector<int64>({ 1, 1, 1, 0 }) && zealotry == 3 &&
                                 durations == std::vector<int64>({ 4000, 8000, 12000 }) &&
                                 left == std::vector<int64>({ 0, 0, 0 }) && dpDuration == 12000 && kept;
                 std::string const detail =
                     std::string("every cast was taken by the spellbook: ") + Word(cast) + "; Crusader Strike's energize logs " +
-                    logs + " (one of 1 each time, the cap leaves the bar at 3); Zealotry added 2 to the energize; Inquisition "
-                    "lasts 4000 ms for each Holy Power spent and spends all of it; under Divine Purpose the cast counts the "
+                    logs + " (one of 1 each time, the cap leaves the bar at 3; judged: " + Word(logged) +
+                    "); Zealotry added 2 to the energize; Inquisition lasts 4000 ms for each Holy Power spent and "
+                    "spends all of it; under Divine Purpose the cast counts the "
                     "bar's 3 and spends none, 90174 gone at the read: " + Word(Kept(st, kDivinePurposeStep, "dpHeld") == 0) +
                     "; Word of Glory costs " + std::to_string(m_wordOfGloryCost) + " Holy Power";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";

@@ -30,7 +30,6 @@
 #include "ForcedSeams.h"
 #include "Group.h"
 #include "combat/ForcedMeleeOutcome.h"
-#include "combat/ForcedProcRoll.h"
 
 #include <algorithm>
 #include <memory>
@@ -319,13 +318,16 @@ namespace Harness
         }
 
         /// His main hand's damage held to one value, by call: the minimum of the weapon's range set to its maximum
-        /// (Unit::SetBaseWeaponDamage), so that a hit that reads the range (a weapon-percent or a normalized-weapon
-        /// effect) carries one value. The stat update of the unit writes the range again (a gear change, an aura that
-        /// changes stats): call it in the act that casts, after anything that updates his stats. The value held.
+        /// (Unit::SetBaseWeaponDamage), then the damage fields recomputed from it (Player::UpdateDamagePhysical), so a
+        /// white swing, a weapon-percent effect and a normalized-weapon effect of the main hand each carry one value: a
+        /// normalized attack reads the range itself (Unit::CalculateMinMaxDamage), every other attack reads
+        /// UNIT_FIELD_MINDAMAGE / MAXDAMAGE. A later stat update recomputes the fields from the held range and keeps
+        /// the hold; an equip change undoes it. The value held, the main hand's maximum damage field.
         static uint32 HoldWeaponDamage(Player& p)
         {
             p.SetBaseWeaponDamage(BASE_ATTACK, MINDAMAGE, p.GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE));
-            return uint32(p.GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE));
+            p.UpdateDamagePhysical(BASE_ATTACK);
+            return uint32(p.GetFloatValue(UNIT_FIELD_MAXDAMAGE));
         }
 
         /// The staged paladin: the first player the scenario spawned (Prepare spawns him before anyone else); NULL when
