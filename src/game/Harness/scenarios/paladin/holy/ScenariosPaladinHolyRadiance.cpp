@@ -114,9 +114,17 @@ namespace Harness
          * three yards ahead. All the mages stand within 5 yards of the fourth, whom he casts at, and he within 4. Two
          * steps 9 s apart, each acting at its start with his mana full, the cast made as the cast handler makes it
          * (CastAsHandler, 3 s) and every unit at half its health:
-         *  - 0: all but the fourth and fifth mage made hostile to him by call (faction 14), so that Holy Radiance's
-         *    area of 10 yards around the fourth takes three allies: the fourth, the fifth and himself;
-         *  - 1: their factions given back, so that the same cast takes eight: the seven mages and himself.
+         *  - 0: all but the fourth and fifth mage moved 20 yards further back by call (Map::PlayerRelocation), out of
+         *    the 10 yards of Holy Radiance's area (and of its pulse's) around the fourth, so that the cast takes three
+         *    allies: the fourth, the fifth and himself;
+         *  - 1: they are put back at their places, so that the same cast takes eight: the seven mages and himself.
+         * A faction given to a mage would not make him hostile: between two players Unit::IsFriendlyTo and IsHostileTo
+         * (UnitHostility.cpp) decide by duel, group, FFA flags and team before the faction template is read, and the
+         * area fill (SpellTargeting.cpp, TARGET_ALL_FRIENDLY_UNITS_IN_AREA: FillAreaTargets with SPELL_TARGETS_FRIENDLY
+         * around the destination, which the unit target gives) takes every unit he is friendly to within the radius,
+         * with no group or raid test. The allies of a step are therefore the units within the radius the data names of
+         * the fourth, and each step reads them (the mages friendly to him within that radius, and himself) before it
+         * casts.
          * Each step holds the first heal (82327 at 3 s) and the three pulses (86452 at 1, 2 and 3 s after the aura
          * lands) on every ally. A heal is judged in the band of its effect: the scaled value of the effect at level 85
          * (82327's second effect: the class 4 table's value times 2.59, with the roll the variance 0.2 gives; the
@@ -150,15 +158,14 @@ namespace Harness
                 m_friends.clear();
                 for (uint32 i = 0; i < kFriends; ++i)
                 {
-                    float const x = P0.x - kBehind;
-                    float const y = P0.y + (float(i) - float(kFriends - 1) / 2.0f) * kSpacing;
+                    float const x = RowX(false);
+                    float const y = RowY(i);
                     Load(x, y);
                     if (Player* mate = SpawnPlayer(x, y, Ground(x, y, P0.z), PlayerFacing(), CLASS_MAGE))
                     {
                         mate->SetLevel(kFriendLevel);
                         mate->InitStatsForLevel(true);
                         m_friends.push_back(mate->GetObjectGuid());
-                        m_native.push_back(mate->getFaction());
                     }
                 }
                 m_rec.Note(U(uint32(m_friends.size())) + " of " + U(kFriends) + " friends spawned");
@@ -189,8 +196,14 @@ namespace Harness
                     m_rec.Note("the friends were not all spawned");
                     return;
                 }
-                // step 0: the fourth and the fifth stay his allies; step 1: every one is
-                uint32 friendly = 0;
+                Player* target = sPlayerRegistry.Find(m_friends[kTarget]);
+                if (!target)
+                {
+                    m_rec.Note("his fourth friend was not found");
+                    return;
+                }
+                // step 0: the fourth and the fifth stay within the area around the fourth, the others are moved out of
+                // it; step 1: every one is put at his place
                 for (uint32 i = 0; i < kFriends; ++i)
                 {
                     Player* mate = sPlayerRegistry.Find(m_friends[i]);
@@ -198,20 +211,30 @@ namespace Harness
                     {
                         continue;
                     }
-                    bool const ally = k == 1 || i == kTarget || i == kTarget + 1;
-                    mate->setFaction(ally ? m_native[i] : kHostileFaction);
+                    bool const stays = k == 1 || i == kTarget || i == kTarget + 1;
+                    Stand(*mate, i, !stays);
                     mate->SetHealth(mate->GetMaxHealth() / 2);
-                    friendly += p->IsFriendlyTo(mate) ? 1 : 0;
                 }
-                reads["friendly"] = friendly;
+                // the allies of the step: the friends friendly to him within the radius of the area (the fill's own
+                // test, around the unit target) and himself
+                float const reach = Reach();
+                Geometry::Vector3 const centre(target->Where().X(), target->Where().Y(), target->Where().Z());
+                uint32 allies = p->Where().WithinDist(centre, reach) ? 1 : 0;
+                for (uint32 i = 0; i < kFriends; ++i)
+                {
+                    Player* mate = sPlayerRegistry.Find(m_friends[i]);
+                    allies += (mate && p->IsFriendlyTo(mate) && mate->Where().WithinDist(centre, reach)) ? 1 : 0;
+                }
+                reads["allies"] = allies;
+                reads["reach"] = int64(std::lround(reach * 100.0f));
                 p->SetHealth(p->GetMaxHealth() / 2);
                 ReadyAgain(*p, kHolyRadiance);
                 SetMana(*p, p->GetMaxPower(POWER_MANA));
                 KeepTerms(*p, reads);
-                Player* target = sPlayerRegistry.Find(m_friends[kTarget]);
-                reads["cast"] = target ? int64(CastAsHandler(p, kHolyRadiance, target, uint8(k + 1))) : 0;
-                m_rec.Note("step " + U(k) + ": Holy Radiance at his fourth friend with " + std::to_string(friendly) +
-                           " of the seven his allies: cast " + std::to_string(reads["cast"]));
+                reads["cast"] = int64(CastAsHandler(p, kHolyRadiance, target, uint8(k + 1)));
+                m_rec.Note("step " + U(k) + ": Holy Radiance at his fourth friend with " + std::to_string(allies) +
+                           " allies within " + std::to_string(reads["reach"]) + " hundredths of a yard of him (the " +
+                           "friends in reach and himself): cast " + std::to_string(reads["cast"]));
             }
 
             std::string Own(St const& st) const override
@@ -222,11 +245,12 @@ namespace Harness
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " +
                            U(uint32(kSteps)) + ")";
                 }
-                if (m_friends.size() != kFriends || Kept(st, 0, "friendly") != 2 || Kept(st, 1, "friendly") != 7)
+                if (m_friends.size() != kFriends || Kept(st, 0, "allies") != 3 || Kept(st, 1, "allies") != 8)
                 {
-                    return "INVALID(the seven friends were not staged, or the allies of each step were not the two "
-                           "and the seven wanted: " + std::to_string(Kept(st, 0, "friendly")) + " and " +
-                           std::to_string(Kept(st, 1, "friendly")) + ")";
+                    return "INVALID(the seven friends were not staged, or the allies of each step (the friends in "
+                           "reach of the fourth, and himself) were not the three and the eight wanted: " +
+                           std::to_string(Kept(st, 0, "allies")) + " and " + std::to_string(Kept(st, 1, "allies")) +
+                           ")";
                 }
                 if (Kept(st, 0, "cast") != int64(kHolyRadiance) || Kept(st, 1, "cast") != int64(kHolyRadiance) ||
                     Kept(st, 0, "term") != 1)
@@ -288,8 +312,8 @@ namespace Harness
             static constexpr uint32 kTarget = 3;                    ///< the friend he casts at: the middle one of seven
             static constexpr float kBehind = 4.0f;
             static constexpr float kSpacing = 1.5f;
-            /// The faction a friend is given while he is no ally: Monster, hostile to every player.
-            static constexpr uint32 kHostileFaction = 14;
+            /// How far further back a friend is moved to stand out of the area (its radius is 10 yards).
+            static constexpr float kAwayYards = 20.0f;
             /// The most allies each heal reaches in full: 82327's text, "beyond 6".
             static constexpr uint32 kFullTargets = 6;
             /// The pulses of the 3 s aura, one a second.
@@ -299,7 +323,44 @@ namespace Harness
             static constexpr uint32 kSteps = 2;
 
             std::vector<ObjectGuid> m_friends;
-            std::vector<uint32> m_native;           ///< each friend's own faction
+
+            /// The x of the row the friends stand in, behind him; `away` puts it kAwayYards further back.
+            float RowX(bool away) const
+            {
+                return P0.x - kBehind - (away ? kAwayYards : 0.0f);
+            }
+
+            /// The y of friend `i` in the row: 1.5 yards apart across his side.
+            float RowY(uint32 i) const
+            {
+                return P0.y + (float(i) - float(kFriends - 1) / 2.0f) * kSpacing;
+            }
+
+            /// Friend `i` put at his place in the row, or kAwayYards further back, by Map::PlayerRelocation (a staged
+            /// player is not moved by NearTeleportTo): his place is at once the one his area fills read.
+            void Stand(Player& mate, uint32 i, bool away)
+            {
+                float const x = RowX(away);
+                float const y = RowY(i);
+                Load(x, y);
+                mate.GetMap()->PlayerRelocation(&mate, x, y, Ground(x, y, P0.z), PlayerFacing());
+            }
+
+            /// The radius of effect `eff` of `spellId` in the client's data (its radius index); 0 when the store lacks
+            /// the spell or the effect.
+            static float YardsOf(uint32 spellId, SpellEffectIndex eff)
+            {
+                SpellEntry const* spell = sSpellStore.LookupEntry(spellId);
+                SpellEffectEntry const* effect = spell ? spell->GetSpellEffect(eff) : NULL;
+                return effect ? GetSpellRadius(sSpellRadiusStore.LookupEntry(effect->GetRadiusIndex())) : 0.0f;
+            }
+
+            /// The radius of the area around the fourth friend: the larger of the heal's (82327's second effect) and
+            /// the pulse's (86452's first), both 10 yards in the data.
+            static float Reach()
+            {
+                return std::max(YardsOf(kHolyRadiance, EFFECT_INDEX_1), YardsOf(kPulse, EFFECT_INDEX_0));
+            }
 
             /// One heal log of his: the 0-based step whose windows hold it, the unit healed, whether it is a pulse's
             /// (86452) or the first heal's (82327), the heal with what a shield took, and whether it crit.
