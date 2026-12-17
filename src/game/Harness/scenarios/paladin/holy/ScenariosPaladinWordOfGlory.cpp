@@ -132,8 +132,9 @@ namespace Harness
          * at level 85 (the class table's value times the coefficient 2.072) with the roll the effect's variance 0.108
          * gives it (`mid - half` to `mid + half`), read in the act from the client data. A heal is judged within that
          * band and a slack of 1.5 percent and 4 points for the float rounding. The heal over time (effect 1) is its
-         * scaled value (0.346 of the table's value, no roll) times the Holy Power spent each 2 s for 6 s, and stands
-         * only with the glyph.
+         * scaled value (0.346 of the table's value, no roll) plus its coefficient 0.0348 of his healing power (the
+         * glyph step stages no spell power, but his base healing power stands: 96 on the box), times his
+         * healing-done percents, times the Holy Power spent each 2 s for 6 s, and stands only with the glyph.
          *
          * `wordOfGlory`: `wog=<charges at 2000>/.../...,apShare=<yes|no>,spShare=<yes|no>,hot=<held after the eight
          * casts without the glyph>,glyph=<direct heal as wanted yes|no>/<ticks>`, where each charge count is the number
@@ -424,7 +425,8 @@ namespace Harness
                 reads["share"] = int64(int32(float(power) * direct.coefficient));
                 reads["done"] = int64(std::lround(done * 1000.0f));
                 reads["mod"] = int64(std::lround(modified));
-                reads["tickBase"] = int64(std::lround(tick.exact * 3.0f * 1000.0f));
+                reads["tickBase"] = int64(std::lround((tick.exact + float(power) * tick.coefficient) * done * 3.0f *
+                                                       1000.0f));
                 m_rec.Note("his healing power " + std::to_string(power) + ", the scaled base " +
                            std::to_string(direct.mid) + " with a roll of " + std::to_string(direct.half) +
                            " either way, his done percents " + std::to_string(reads["done"]) + " thousandths, the "
