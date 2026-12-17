@@ -55,11 +55,13 @@ namespace Harness
          * 2012-05-28) shows between its ticks, and its 15000 ms duration is cut to five of them, 14820 ms), and a Camel
          * three yards ahead. Forty-eight steps 500 ms apart; at steps 0, 4, 8, 12 and 16 (0, 2, 4, 6 and 8 s) he casts
          * Censure (31803: a periodic Holy damage aura, five stacks) at the Camel by call as a triggered cast, its hit
-         * made certain by the forced magic hit of the fixture. Each act reads the Camel's holder before the cast and
-         * after it: the time to the next tick (Aura::GetPeriodicTimer), the ticks dealt (Aura::GetAuraTicks), the ticks
-         * over the holder's duration (Aura::GetAuraMaxTicks, the count a script reads) and the holder's time left. The
-         * time the holder has run at an act is the sum of the durations it lost between the acts, and the next tick
-         * falls at that time plus the timer; a tick has fallen between two acts when that time moved.
+         * made certain by the fixture's forced clean hit (Censure's damage class is melee, DefenseType 2, so its hit is
+         * the special-attack roll, Unit::MeleeSpellHitResult, not the magic one). Each act reads the Camel's holder
+         * before the cast and after it: the time to the next tick (Aura::GetPeriodicTimer), the ticks dealt
+         * (Aura::GetAuraTicks), the ticks over the holder's duration (Aura::GetAuraMaxTicks, the count a script
+         * reads) and the holder's time left. The time the holder has run at an act is the sum of the durations it
+         * lost between the acts, and the next tick falls at that time plus the timer; a tick has fallen between two
+         * acts when that time moved.
          *
          * `stack`: `gaps=<the milliseconds between each two ticks>,count=<the ticks the holder reports over its
          * duration at the last application>,remainingAtBump=<the ticks it reports left at the last application: its
@@ -111,7 +113,8 @@ namespace Harness
                     CopyReads(reads, "pre", "post");
                     return;
                 }
-                Force(*p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
+                // Censure is a melee-class spell (DefenseType 2): its hit is the special-attack roll
+                ForceCleanHit(*p);
                 p->CastSpell(camel, kCensure, true);
                 DropForced();
                 ReadHolder(reads, "post", *p, *camel);
