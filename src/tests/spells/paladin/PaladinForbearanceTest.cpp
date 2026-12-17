@@ -84,10 +84,12 @@ TEST(PaladinForbearance_TheThreeSpellsEachHoldOnePreHitRowInTheGameAndTheGolden)
     SpellHandlerRegistry registry;
     CHECK_EQ(Paladin::RegisterDivineShield(registry), uint32(1));
     CHECK_EQ(Paladin::RegisterHandOfProtection(registry), uint32(1));
-    CHECK_EQ(Paladin::RegisterLayOnHands(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(3));
+    // Lay on Hands holds a second row, Glyph of Divinity's after-cast row (PaladinLayOnHandsTest)
+    CHECK_EQ(Paladin::RegisterLayOnHands(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(4));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(PreHitHook::Key), std::size_t(3));
+    CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(1));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 spellId : kRows)

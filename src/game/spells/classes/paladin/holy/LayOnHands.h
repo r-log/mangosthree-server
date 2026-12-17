@@ -35,11 +35,16 @@
  * LayOnHands.cpp registers a pre-hit row on 633 that places Forbearance and its companion aura on the unit the spell
  * hits (Paladin::PlaceForbearance), the paladin or the friend he cast it at. The client's text reads "Causes
  * Forbearance for $25771d", and the spell's data refuses the cast at a unit that holds the companion aura (61988).
+ *
+ * It registers an after-cast row on 633 for Glyph of Divinity (54939): "When you use Lay on Hands, you also gain 10% of
+ * your maximum mana". Once the cast is over, a paladin who holds the glyph casts 54986, an energize of a percent of the
+ * maximum mana, at himself with the percent the glyph's effect holds. The glyph's own effect is a dummy, which nothing
+ * in the engine reads.
  */
 
 namespace Paladin
 {
-    /// Registers Lay on Hands' pre-hit row on `registry`; answers 1, the rows registered.
+    /// Registers Lay on Hands' pre-hit row and after-cast row on `registry`; answers 2, the rows registered.
     uint32 RegisterLayOnHands(SpellHandlerRegistry& registry);
 }
 

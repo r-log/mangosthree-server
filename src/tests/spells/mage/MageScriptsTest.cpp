@@ -469,7 +469,8 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
     // (31804, the Censure stacks) apply no aura, and
     // the shaman's seven heal rows (Nature's Blessing on 331, 1064, 8004, 61295, 73685 and 77472, and Healing Rain's
     // split on 73921) sit on spells with no dummy aura (Riptide's periodic heal, Unleash Life's two spell
-    // modifiers). A new key fails here until its auras
+    // modifiers). Holy Radiance's two heal rows (82327 and its pulse 86452, the split past six allies) sit on a
+    // periodic dummy aura (aura 226, not the dummy aura 4) and on a heal. A new key fails here until its auras
     // are listed.
     struct KeyAuras
     {
@@ -495,6 +496,7 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
         { 55339, { 4, 0 } },    { 55340, { 4, 0 } },    { 60103, { 0, 0 } },    { 61295, { 8, 0 } },
         { 71757, { 0, 0 } },    { 73685, { 108, 0 } },  { 73921, { 0, 0 } },    { 77472, { 0, 0 } },
         { 77487, { 4, 0 } },
+        { 82327, { 226, 0 } },  { 86452, { 0, 0 } },
         { 87385, { 0, 0 } },    { 88148, { 3, 0 } },    { 89420, { 3, 0 } },
         { 92315, { 3, 0 } },
     };
@@ -524,6 +526,6 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
             registered.insert(key.second);
         }
     }
-    CHECK_EQ(registered.size(), std::size_t(61));
+    CHECK_EQ(registered.size(), std::size_t(63));
     CHECK(registered == listed);
 }
