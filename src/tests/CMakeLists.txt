@@ -604,13 +604,22 @@ else()
     set(SCRIPT_SURFACE_SYMBOL_FORMAT nm)
     set(SCRIPT_SURFACE_SYMBOL_TOOL "${CMAKE_NM}")
 endif()
+# The core libraries whose symbols a script may not use. The libraries of Harness/scenarios/ (src/game/CMakeLists.txt)
+# hold what world held before them, so they are listed with it.
+set(SCRIPT_SURFACE_CORE_LIBS "$<TARGET_FILE:world>")
+foreach(HARNESS_LIB IN LISTS HARNESS_SCENARIO_LIBS)
+    string(APPEND SCRIPT_SURFACE_CORE_LIBS "|$<TARGET_FILE:${HARNESS_LIB}>")
+endforeach()
+foreach(CORE_LIB session domain data persistence shared shared_db proto motion terrain mangos_crypto)
+    string(APPEND SCRIPT_SURFACE_CORE_LIBS "|$<TARGET_FILE:${CORE_LIB}>")
+endforeach()
 add_test(NAME script_surface
     COMMAND ${CMAKE_COMMAND}
         -DSOURCE_ROOT=${CMAKE_SOURCE_DIR}
         -DSCRIPT_SURFACE_PYTHON=${Python3_EXECUTABLE}
         -DSYMBOL_FORMAT=${SCRIPT_SURFACE_SYMBOL_FORMAT}
         -DSYMBOL_TOOL=${SCRIPT_SURFACE_SYMBOL_TOOL}
-        "-DCORE_LIBS=$<TARGET_FILE:world>|$<TARGET_FILE:session>|$<TARGET_FILE:domain>|$<TARGET_FILE:data>|$<TARGET_FILE:persistence>|$<TARGET_FILE:shared>|$<TARGET_FILE:shared_db>|$<TARGET_FILE:proto>|$<TARGET_FILE:motion>|$<TARGET_FILE:terrain>|$<TARGET_FILE:mangos_crypto>"
+        "-DCORE_LIBS=${SCRIPT_SURFACE_CORE_LIBS}"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/CheckScriptSurface.cmake)
 
 add_test(NAME raw_rand

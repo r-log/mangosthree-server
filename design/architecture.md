@@ -357,7 +357,7 @@ compile-and-pass, it fails to link. A library cannot lie about its dependencies.
 | data (`data/`, `data/dbc/`, `data/world/` and `spells/data/`) | `data`, no precompiled header | `persistence` |
 | domain (the domain directories of section 1, each whole) | `domain`, its own precompiled header (`pchdomain.h`) | `data`, `persistence`, `terrain`, `geometry`, `proto`, `motion`, Detour and zlib |
 | session (`session/`) | `session`, its own precompiled header (`pchsession.h`), the player dump (`session/PlayerDump`) among it | `domain` and what it links |
-| app (`app/`: the world tick, `WorldConfig`, the game event scheduler and the character database cleaner `World` calls; the harness and the auction bot) | `world`, its own precompiled header (`pchworld.h`) | `scripts` and what it links |
+| app (`app/`: the world tick, `WorldConfig`, the game event scheduler and the character database cleaner `World` calls; the harness and the auction bot) | `world`, its own precompiled header (`pchworld.h`), with the harness core and the auction bot; each folder of `Harness/scenarios/` is a static library of its own, `harness_<folder>`, that `world` links and that links `world` (a Windows archive cannot pass 4 GB) | `scripts` and what it links |
 | scripts (the dispatcher and the surface in `src/scripts/`, the chat commands with `Chat` and `CommandMgr` in `src/game/ChatCommands/`, and `ScriptMgr` and `ScriptAction` in `src/game/dbscripts/`) | `scripts`, its own precompiled header (`pchscripts.h`) | `session` and what it links |
 | scripts (SD3, `src/scripts/legacy/`) | `scripts_legacy` | `scripts` |
 | app | `mangosd` | `world`, `proto`, `scripts`, whose dispatcher it installs, and `scripts_legacy` when SD3 is built |

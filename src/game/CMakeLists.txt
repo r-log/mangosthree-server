@@ -536,10 +536,38 @@ set(GAME_SCRIPTS_SOURCES ${SRC_GRP_CHAT_COMMANDS} ${SRC_GRP_DBSCRIPTS} PARENT_SC
 
 configure_file(AuctionHouseBot/ahbot.conf.dist.in ${CMAKE_CURRENT_BINARY_DIR}/AuctionHouseBot/ahbot.conf.dist)
 
+# Each folder Harness/scenarios/<folder>/ (a class's scenarios, or shared/) builds as its own static library,
+# harness_<folder>, from the .cpp files under it at any depth: one archive holding all of them passes MSVC's 4 GB limit
+# on a static library (LNK1248) in a Release build with /Z7 (MSVC_DEBUG_IN_OBJECTS: the debug info lies in each object).
+# A new folder needs no line here. The registration list above (HarnessScenarioFiles.inc) still names every
+# Scenarios<Topic>.cpp; Harness.cpp, in world, calls each one's Register<Topic>Scenarios, which the linker finds in the
+# folder's library. A file directly in scenarios/, or in a folder with no .cpp, stays in world. The IDE's source
+# groups (the source_group(TREE ...) above) apply to every target of this directory, so the libraries need none.
+file(GLOB HARNESS_SCENARIO_FOLDERS LIST_DIRECTORIES true RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/Harness/scenarios
+     ${CMAKE_CURRENT_SOURCE_DIR}/Harness/scenarios/*)
+list(SORT HARNESS_SCENARIO_FOLDERS)
+set(SRC_GRP_HARNESS_WORLD ${SRC_GRP_HARNESS})
+set(HARNESS_SCENARIO_LIBS "")
+foreach(SCENARIO_FOLDER IN LISTS HARNESS_SCENARIO_FOLDERS)
+    if(NOT IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Harness/scenarios/${SCENARIO_FOLDER})
+        continue()
+    endif()
+    file(GLOB_RECURSE SCENARIO_FOLDER_SOURCES
+         Harness/scenarios/${SCENARIO_FOLDER}/*.cpp Harness/scenarios/${SCENARIO_FOLDER}/*.h)
+    set(SCENARIO_FOLDER_CPP ${SCENARIO_FOLDER_SOURCES})
+    list(FILTER SCENARIO_FOLDER_CPP INCLUDE REGEX "\\.cpp$")
+    if(NOT SCENARIO_FOLDER_CPP)
+        continue()
+    endif()
+    list(REMOVE_ITEM SRC_GRP_HARNESS_WORLD ${SCENARIO_FOLDER_SOURCES})
+    list(APPEND HARNESS_SCENARIO_LIBS harness_${SCENARIO_FOLDER})
+    add_library(harness_${SCENARIO_FOLDER} STATIC ${SCENARIO_FOLDER_SOURCES})
+endforeach()
+
 add_library(world STATIC
     ${SRC_GRP_AHBOT}
     ${SRC_GRP_APP}
-    ${SRC_GRP_HARNESS}
+    ${SRC_GRP_HARNESS_WORLD}
 )
 
 target_include_directories(world
@@ -579,6 +607,31 @@ target_link_libraries(world
 if(PCH)
     add_cxx_pch(world pchworld.h)
 endif()
+
+# The folder libraries of Harness/scenarios/, made above. world calls each folder's Register<Topic>Scenarios, and the
+# scenarios call the harness core and the game below world: a cycle of static libraries, which CMake writes on the GNU
+# link line as repeated groups (MSVC's linker searches all of them for each symbol). mangosd and the tests link world
+# and reach the folder libraries through its link interface, so neither names them. Each library compiles as world
+# does: the include directories come with world (PUBLIC ones only: none of its files includes the generated list),
+# /permissive- and the same precompiled header (a scenario file may lean on what pchworld.h includes). Both edges are
+# PRIVATE (for a static library CMake still hands them on to the executables as link-only), so no usage requirement
+# runs in a circle. LINK_INTERFACE_MULTIPLICITY: the cycle goes on the link line three times instead of CMake's two,
+# for GNU ld, which reads each archive in turn.
+foreach(HARNESS_LIB IN LISTS HARNESS_SCENARIO_LIBS)
+    target_link_libraries(${HARNESS_LIB} PRIVATE world)
+    if(MSVC)
+        target_compile_options(${HARNESS_LIB} PRIVATE /permissive-)
+    endif()
+    if(PCH)
+        add_cxx_pch(${HARNESS_LIB} pchworld.h)
+    endif()
+endforeach()
+if(HARNESS_SCENARIO_LIBS)
+    target_link_libraries(world PRIVATE ${HARNESS_SCENARIO_LIBS})
+    set_property(TARGET world PROPERTY LINK_INTERFACE_MULTIPLICITY 3)
+endif()
+# For the script surface gate (src/tests/CMakeLists.txt): their symbols are core symbols, as world's were.
+set(HARNESS_SCENARIO_LIBS ${HARNESS_SCENARIO_LIBS} PARENT_SCOPE)
 
 install(
     FILES ${CMAKE_CURRENT_BINARY_DIR}/AuctionHouseBot/ahbot.conf.dist
