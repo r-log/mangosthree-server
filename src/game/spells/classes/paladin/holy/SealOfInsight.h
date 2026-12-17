@@ -30,17 +30,21 @@
 
 /**
  * @file SealOfInsight.h
- * @brief Seal of Insight's proc (20167): the mana it restores: the leaves of SealOfInsight.cpp.
+ * @brief Seal of Insight's proc (20167): the mana it restores, and the hits that give none: the leaves of
+ * SealOfInsight.cpp.
  *
  * SealOfInsight.cpp registers an effect-value row on 20167's second effect. The seal's aura (20165) casts the proc, and
  * the client's text of the seal reads "restore $20167s1% of the Paladin's base mana": the effect holds that percent (4)
  * and an energize would give that many points, so the row turns it into the part of his base mana. The proc's heal
- * (its first effect) is the engine's own.
+ * (its first effect) is the engine's own. A check-proc row on the aura refuses the hit of a judgement (31804, 54158,
+ * 20187): the seal procs from melee only, and those hits are melee-class spells that the client's proc flags let
+ * through. Every other event goes on to the proc row's own checks.
  */
 
 namespace Paladin
 {
-    /// Registers Seal of Insight's effect-value row on `registry`; answers 1, the rows registered.
+    /// Registers Seal of Insight's effect-value row (20167) and check-proc row (20165) on `registry`; answers 2, the
+    /// rows registered.
     uint32 RegisterSealOfInsight(SpellHandlerRegistry& registry);
 
     /// The mana the proc restores: `percent` of `baseMana`, to the nearest whole point (4 percent of 23422 is 937).

@@ -28,8 +28,29 @@
 
 namespace
 {
-    /// The proc the seal casts: a heal and an energize of mana.
+    /// Seal of Insight's aura, whose proc these rows check, and the proc it casts: a heal and an energize of mana.
+    uint32 const SEAL_OF_INSIGHT = 20165;
     uint32 const SEAL_OF_INSIGHT_PROC = 20167;
+
+    /// The hits of the three judgements (Judgement of Truth, Judgement, Judgement of Righteousness). They are
+    /// melee-class spells in the 4.3.4 client data, so the seal's client proc flags (a melee hit or a melee spell hit)
+    /// would let them through; the retail 4.3.4 sniff shows Seal of Insight proc on melee only, none from 17
+    /// Judgement hits.
+    uint32 const JUDGEMENT_OF_TRUTH_HIT = 31804;
+    uint32 const JUDGEMENT_HIT = 54158;
+    uint32 const JUDGEMENT_OF_RIGHTEOUSNESS_HIT = 20187;
+
+    /// 20165: the proc is refused for the hit of a judgement; a white swing and every other melee hit (Crusader Strike,
+    /// Templar's Verdict) go on to the proc row's own checks.
+    SpellHandlerOutcome<bool> SealOfInsightCheckProc(CheckProcContext& ctx)
+    {
+        if (ctx.procSpell && (ctx.procSpell->ID == JUDGEMENT_OF_TRUTH_HIT || ctx.procSpell->ID == JUDGEMENT_HIT ||
+                              ctx.procSpell->ID == JUDGEMENT_OF_RIGHTEOUSNESS_HIT))
+        {
+            return SpellHandlerOutcome<bool>::Return(false);
+        }
+        return SpellHandlerOutcome<bool>::Continue();
+    }
 
     /// 20167 effect 1, the energize: the percent it holds, taken of the caster's base mana.
     SpellHandlerOutcome<void> SealOfInsightValue(EffectValueContext& ctx)
@@ -45,7 +66,9 @@ namespace
 
 uint32 Paladin::RegisterSealOfInsight(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<EffectValueHook>(registry, SEAL_OF_INSIGHT_PROC, &SealOfInsightValue) ? 1 : 0;
+    uint32 rows = RegisterScript<EffectValueHook>(registry, SEAL_OF_INSIGHT_PROC, &SealOfInsightValue) ? 1 : 0;
+    rows += RegisterScript<CheckProcHook>(registry, SEAL_OF_INSIGHT, &SealOfInsightCheckProc) ? 1 : 0;
+    return rows;
 }
 
 int32 Paladin::SealOfInsightMana(uint32 baseMana, int32 percent)

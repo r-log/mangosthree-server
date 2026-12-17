@@ -23,10 +23,11 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/paladin/holy/SealOfInsight.cpp: the one row it registers, in the game's table too, the mana
-/// 4 percent of the base mana of a level 85 paladin (23422) is, and what the row does for the proc's two effects: the
-/// energize takes its percent of the caster's base mana (a caster of 23422 gets 937 of the 4 the effect holds), the heal
-/// is left as it is. The proc in play is scenario 2019's.
+/// Tests of spells/classes/paladin/holy/SealOfInsight.cpp: the two rows it registers, in the game's table too, the mana
+/// 4 percent of the base mana of a level 85 paladin (23422) is, what the effect-value row does for the proc's two
+/// effects (the energize takes its percent of the caster's base mana, a caster of 23422 gets 937 of the 4 the effect
+/// holds; the heal is left as it is), and what the check-proc row on the seal's aura refuses: the hit of a judgement
+/// (31804, 54158, 20187), and nothing else. The proc in play is scenario 2019's.
 
 #include "TestHarness.h"
 #include "spells/classes/paladin/holy/SealOfInsight.h"
@@ -53,18 +54,24 @@ namespace
     }
 }
 
-TEST(PaladinSealOfInsight_TheFileHoldsItsOneRowInTheGame)
+TEST(PaladinSealOfInsight_TheFileHoldsItsTwoRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Paladin::RegisterSealOfInsight(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Paladin::RegisterSealOfInsight(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(1));
     CHECK(registry.Find<EffectValueHook>(SEAL_OF_INSIGHT_PROC) != NULL);
+    CHECK(registry.Find<CheckProcHook>(SEAL_OF_INSIGHT) != NULL);
     CHECK(SpellHandlerRegistry::Game().Find<EffectValueHook>(SEAL_OF_INSIGHT_PROC) ==
           registry.Find<EffectValueHook>(SEAL_OF_INSIGHT_PROC));
-    // The seal's own aura holds no row: its proc is the engine's.
+    CHECK(SpellHandlerRegistry::Game().Find<CheckProcHook>(SEAL_OF_INSIGHT) ==
+          registry.Find<CheckProcHook>(SEAL_OF_INSIGHT));
+    // The value row is the proc's and the check row the seal's own: neither stands on the other's spell, and the
+    // seal's proc is the engine's (no on-proc row).
     CHECK(registry.Find<EffectValueHook>(SEAL_OF_INSIGHT) == NULL);
+    CHECK(registry.Find<CheckProcHook>(SEAL_OF_INSIGHT_PROC) == NULL);
     CHECK(registry.Find<OnProcHook>(SEAL_OF_INSIGHT) == NULL);
 }
 
@@ -95,4 +102,43 @@ TEST(PaladinSealOfInsight_TheRowTurnsTheEnergizesPercentIntoManaAndLeavesTheHeal
     // The heal (effect 0) and the third effect keep their values.
     CHECK_EQ(ValueAt(registry, 23422, EFFECT_INDEX_0, 4), int32(4));
     CHECK_EQ(ValueAt(registry, 23422, EFFECT_INDEX_2, 4), int32(4));
+}
+
+TEST(PaladinSealOfInsight_TheSealRefusesTheHitOfAJudgementAndNoOtherEvent)
+{
+    SpellHandlerRegistry registry;
+    Paladin::RegisterSealOfInsight(registry);
+    BareCreature owner;
+    HolderStorage holderStorage;
+    SpellAuraHolder& holder = EmptyHolder(holderStorage);
+    SpellRowStorage sealStorage;
+    SpellEntry const& seal = SpellRow(sealStorage, SEAL_OF_INSIGHT);
+
+    // The hits of the three judgements (Judgement of Truth, Judgement, Judgement of Righteousness) are refused: the
+    // check answers false.
+    uint32 const judgementHits[] = { 31804, 54158, 20187 };
+    for (uint32 hit : judgementHits)
+    {
+        SpellRowStorage eventStorage;
+        CheckProcContext ctx(owner, NULL, seal, AuraHandle(holder), &SpellRow(eventStorage, hit),
+                             PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT, PROC_EX_NORMAL_HIT, 0);
+        SpellHandlerOutcome<bool> const outcome = registry.Dispatch<CheckProcHook>(SEAL_OF_INSIGHT, ctx);
+        CHECK(outcome.IsReturn());
+        CHECK(!outcome.GetValue());
+    }
+
+    // Every other trigger goes on to the proc row's own checks (the row answers Continue): a white swing (no spell),
+    // Crusader Strike, Templar's Verdict, and the spells the proc row's flags refuse on their own account (Judgement's
+    // cast, Holy Wrath, Consecration's tick, Exorcism).
+    uint32 const others[] = { CRUSADER_STRIKE, 85256, JUDGEMENT, HOLY_WRATH, CONSECRATION_TICK, 879 };
+    for (uint32 spellId : others)
+    {
+        SpellRowStorage eventStorage;
+        CheckProcContext ctx(owner, NULL, seal, AuraHandle(holder), &SpellRow(eventStorage, spellId),
+                             PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT, PROC_EX_NORMAL_HIT, 0);
+        CHECK(registry.Dispatch<CheckProcHook>(SEAL_OF_INSIGHT, ctx).IsContinue());
+    }
+    CheckProcContext swing(owner, NULL, seal, AuraHandle(holder), NULL, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
+                           PROC_EX_NORMAL_HIT, 0);
+    CHECK(registry.Dispatch<CheckProcHook>(SEAL_OF_INSIGHT, swing).IsContinue());
 }

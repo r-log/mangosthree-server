@@ -98,7 +98,7 @@ TEST(PaladinJudgement_EachSealJudgesWithTheSpellItsThirdEffectNamesAndASealWithN
     CHECK_EQ(Paladin::JudgementOfSeal(SPELL_EFFECT_APPLY_AURA, SPELL_AURA_DUMMY, -1), SEAL_JUDGEMENT);
 }
 
-TEST(PaladinJudgement_JudgementOfTruthDealsATwentiethPercentMoreForEachStackOfCensure)
+TEST(PaladinJudgement_JudgementOfTruthDealsTwentyPercentMoreForEachStackOfCensure)
 {
     // 31804's text: "increased by 20% for each application of Censure on the target": 100 percent plus 20 for each of
     // the five stacks Censure holds at most.

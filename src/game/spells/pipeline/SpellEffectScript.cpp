@@ -46,7 +46,6 @@
 #include "Geometry/Vector3.h"
 #include <random>
 #include "spells/handlers/SpellEffectScriptHandlers.h"
-#include "spells/data/SpellTables.h"
 #include "spells/SpellScriptHooks.h"
 
 /**

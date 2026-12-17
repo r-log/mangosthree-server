@@ -367,7 +367,7 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
     CHECK_EQ(rows, uint32(14));
 }
 
-TEST(SpellTables_TheMagesAndPriestsTriggeredCastsStartProcsWhenAnAuraOrAnItemCastsThem)
+TEST(SpellTables_TheMagesPriestsAndPaladinsTriggeredCastsStartProcsWhenAnAuraOrAnItemCastsThem)
 {
     // Arcane Missiles' and Blizzard's ids (the old mask 0x200080), Clearcasting's triggers and the family's other spells
     // of that mask (0x200000000 or the third word 0x8) and Replenish Mana (0x10000000000), each rank

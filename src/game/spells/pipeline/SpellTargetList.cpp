@@ -404,9 +404,10 @@ void Spell::prepareDataForTriggerSystem()
         m_canTrigger = true;
     }
 
-    // Arcane Missiles, Blizzard, Clearcasting's triggers and Replenish Mana (cast from a mana gem), and the priest's
-    // Mind Flay, Pain and Suffering, Penance bolts and Holy Word: Serenity (and the creatures' Mind Flays, Mind Sears
-    // and beams), start procs when an aura or an item cast them; the table names them by spell id
+    // Arcane Missiles, Blizzard, Clearcasting's triggers and Replenish Mana (cast from a mana gem), the priest's Mind
+    // Flay, Pain and Suffering, Penance bolts and Holy Word: Serenity (and the creatures' Mind Flays, Mind Sears and
+    // beams), and the paladin's judgements, Holy Shock's triggers and Consecration's tick start procs when an aura, a
+    // spell or an item cast them; the table names them by spell id
     if (!m_canTrigger && Spells::TriggeredOrItemCastStartsProcs(m_spellInfo->ID))
     {
         m_canTrigger = true;

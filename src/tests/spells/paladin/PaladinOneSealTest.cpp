@@ -69,8 +69,9 @@ TEST(PaladinOneSeal_TheSingleTargetAttacksAndTheJudgementsStrikeTheSealAndNoArea
     // Holy Wrath and Consecration's tick are area attacks; the rest are spells that hit but are no attack of the
     // list: Judgement itself (20271), the seals' own strikes, Censure, the proc of Insight, Shield of the Righteous
     // (53600), Avenger's Shield (31935), Hammer of Justice (853), a mage's Fireball, and an id of none.
-    for (uint32 spellId : { HOLY_WRATH, CONSECRATION_TICK, JUDGEMENT, SEAL_OF_JUSTICE_STRIKE, SEAL_OF_RIGHTEOUSNESS_STRIKE,
-                            SEAL_OF_TRUTH_HIT, CENSURE, SEAL_OF_INSIGHT_PROC, 53600u, 31935u, 853u, 133u, 0u })
+    for (uint32 spellId : { HOLY_WRATH, CONSECRATION_TICK, JUDGEMENT, SEAL_OF_JUSTICE_STRIKE,
+                            SEAL_OF_RIGHTEOUSNESS_STRIKE, SEAL_OF_TRUTH_HIT, CENSURE, SEAL_OF_INSIGHT_PROC, 53600u,
+                            31935u, 853u, 133u, 0u })
     {
         SpellEntry const& row = SpellRow(storage, spellId);
         CHECK(!Paladin::IsSealTriggerAttack(&row, PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT));
@@ -83,15 +84,17 @@ TEST(PaladinOneSeal_TheGamesTableHoldsEachSealsRowsAndSealOfTruthsLegacyRowIsGon
 {
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
 
-    // The on-proc rows of Truth, Justice and Righteousness; the effect-value rows of Justice's strike and Insight's proc.
+    // The on-proc rows of Truth, Justice and Righteousness; the effect-value rows of Justice's strike and Insight's
+    // proc; the check-proc row of Insight's own aura.
     CHECK(game.Find<OnProcHook>(SEAL_OF_TRUTH) != NULL);
     CHECK(game.Find<OnProcHook>(SEAL_OF_JUSTICE) != NULL);
     CHECK(game.Find<OnProcHook>(SEAL_OF_RIGHTEOUSNESS) != NULL);
     CHECK(game.Find<EffectValueHook>(SEAL_OF_JUSTICE_STRIKE) != NULL);
     CHECK(game.Find<EffectValueHook>(SEAL_OF_INSIGHT_PROC) != NULL);
+    CHECK(game.Find<CheckProcHook>(SEAL_OF_INSIGHT) != NULL);
 
-    // Insight's own aura is no row (its proc is the engine's: a proc trigger aura and a 20 per minute row), and nor are
-    // the strikes and Censure at the on-proc hook, nor the seals at the effect-value hook.
+    // Insight's own aura holds no on-proc row (its proc is the engine's: a proc trigger aura and a 20 per minute row),
+    // and nor do the strikes and Censure, nor the seals the effect-value hook.
     CHECK(game.Find<OnProcHook>(SEAL_OF_INSIGHT) == NULL);
     for (uint32 spellId : { SEAL_OF_JUSTICE_STRIKE, SEAL_OF_RIGHTEOUSNESS_STRIKE, SEAL_OF_TRUTH_HIT, CENSURE,
                             SEAL_OF_INSIGHT_PROC })

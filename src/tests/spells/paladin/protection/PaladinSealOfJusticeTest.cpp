@@ -23,10 +23,11 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/paladin/protection/SealOfJustice.cpp: the two rows it registers, in the game's table too, the
-/// strike's damage at the two staged weapons (3.6 s and 2.6 s) and two attack powers and spell powers, the spell power
-/// held at 0 or more, and what the rows answer without a unit's holders or a cast: the proc of an event no attack of
-/// the seal's list makes, of no victim and of another effect fails, and the strike's first effect keeps its value.
+/// Tests of spells/classes/paladin/protection/SealOfJustice.cpp: the two rows it registers, in the game's table too,
+/// the strike's damage at the two staged weapons (3.6 s and 2.6 s) and two attack powers and spell powers, the spell
+/// power held at 0 or more, and what the rows answer without a unit's holders or a cast: the proc of an event no
+/// attack of the seal's list makes, of no victim and of another effect fails, and the strike's first effect keeps its
+/// value.
 /// The strike's casts and its damage in play are scenario 2018's.
 
 #include "TestHarness.h"

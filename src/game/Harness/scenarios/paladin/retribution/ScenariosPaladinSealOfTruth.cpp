@@ -91,8 +91,9 @@ namespace Harness
          * stacks (the hit of the Judgement). The count of stacks before an attack is read from the size of the hit
          * (the hit at 5 stacks is the whole 15 percent of the weapon's damage), so it is proven by the amounts, not
          * by the order of the attacks. BUG at the W1a master: Censure from the swing alone, the extra hit only at 5
-         * stacks (the line then reads `censure=1/1/1/1/1/1/1/1,sot=none/none/none/none/none/none/none/none,
-         * ratio=none`, one line).
+         * stacks. The swing's Censure (applied in step 1) lasts 15 s and is gone before the last reads (the attacks of
+         * steps 2 to 6 do not renew it at the master), so the line reads `censure=1/1/1/1/1/1/0/0,
+         * sot=none/none/none/none/none/none/none/none,ratio=none` (one line).
          * Holy Wrath's and the tick's hits are proven by their damage logs: a scenario whose area attack hit nothing
          * reads INVALID.
          */
