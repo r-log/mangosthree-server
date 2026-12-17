@@ -36,9 +36,11 @@
  * Sanctified Wrath (53375, 90286 and 53376, whose text reads "allows the use of Hammer of Wrath at all times during
  * Avenging Wrath") casts the spell's own aura (57318) at himself as Avenging Wrath's holder lands, and it leaves with
  * the holder. 57318 is an ignore-unit-state aura that holds every state for Hammer of Wrath's class mask alone
- * (Unit::IsIgnoreUnitState), so the spell's target-health state (20% or less) no longer refuses the cast. The ranks'
- * own effects, Hammer of Wrath's critical strike chance and Avenging Wrath's cooldown, are spell modifiers the engine
- * applies without a script.
+ * (Unit::IsIgnoreUnitState), so neither the spell's target aura state (20% or less health) nor the health check of
+ * Spell::CheckCast refuses the cast. 57318 has a cooldown of its own (180 s) that every cast starts, triggered ones
+ * too, and the talent shortens Avenging Wrath's to 160, 140 or 120 s: the row takes it off the paladin before the
+ * cast, so that each Avenging Wrath gets the aura. The ranks' own effects, Hammer of Wrath's critical strike chance
+ * and Avenging Wrath's cooldown, are spell modifiers the engine applies without a script.
  */
 
 namespace Paladin

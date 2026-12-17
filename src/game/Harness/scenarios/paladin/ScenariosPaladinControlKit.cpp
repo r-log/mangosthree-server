@@ -83,9 +83,14 @@ namespace Harness
         /**
          * S2064 `paladin-control-kit`: a level 85 human paladin with no talents, taught Rebuke (96231), Hammer of
          * Justice (853), Turn Evil (10326), Hand of Reckoning (62124) and Righteous Defense (31789), a friend (a priest
-         * of level 85 in his group), the Camel three yards ahead and two more eight yards to either side of it. Six
-         * steps, each acting at its start with his mana full and the cooldowns of the spell it casts taken off first
-         * (each cast is made as the cast handler makes it, CastAsHandler):
+         * of level 85 in his group), the Camel three yards ahead, two more eight yards to either side of it and a
+         * Restless Infantry (46823: an Undead of level 85, hostile, no AI, no script) five yards to the side of the
+         * first. Eight steps, each acting at its start with his mana full and the cooldowns of the spell it casts taken
+         * off first (each cast is made as the cast handler makes it, CastAsHandler). The rolls are armed by each
+         * spell's damage class (SpellCategories DefenseType): Rebuke and Hand of Reckoning are melee-class (2) and take
+         * a plain special hit (ForceCleanHit); Hammer of Justice and Turn Evil are magic-class (1) and take the magic
+         * hit, resist and partial-resist rolls as plain hits; Righteous Defense and its taunt have no class and roll
+         * none:
          *  - 0 (0.8 s): the Camel starts its Spark (32110, 2 s, Nature) at him;
          *  - 1 (2.5 s): Rebuke at the Camel, a plain hit armed: whether it casts before and after, whether its Nature
          *    school is locked, and Rebuke's cost with Glyph of Rebuke (put on him by call) read from his spell
@@ -95,20 +100,23 @@ namespace Harness
          *    call);
          *  - 3 (2.5 s): Turn Evil at the Camel, a Beast: whether the cast is refused, and the spell's cast time (1500
          *    ms) and cooldown (none) with and without Glyph of Turn Evil (put on him by call);
-         *  - 4 (2.5 s): Hand of Reckoning at the Camel, a plain hit armed: its holder and the holder's maximum
+         *  - 4 (2.5 s): Turn Evil at the Restless Infantry, the glyph on him (no cast time), its magic rolls armed;
+         *  - 5 (2.5 s): the holder of Turn Evil on the Restless Infantry and its maximum duration;
+         *  - 6 (2.5 s): Hand of Reckoning at the Camel, a plain hit armed: its holder and the holder's maximum
          *    duration;
-         *  - 5: the three Camels made to attack the friend (Unit::Attack), Righteous Defense at him: how many of the
-         *    three hold the taunt 31790 afterwards.
-         * The Undead branch of Turn Evil (a 20 s fear) is not staged: the harness has no Undead creature to stand in
-         * for the Camel, and the spell's creature-type gate is read at the Beast.
+         *  - 7: the three Camels made to attack the friend (Unit::Attack), Righteous Defense at him: how many of the
+         *    three hold the taunt 31790 afterwards (the Restless Infantry attacks no one).
+         * Turn Evil's creature-type gate (Demon or Undead) is read at both: refused at the Camel (a Beast, as at the
+         * plan's Humanoid) and the 20 s fear held on the Undead.
          *
          * `controlKit`: `rebuke=<stopped or runs>/<locked or free>/<cost>/<glyphed cost>,hammer=<ms>/<range>/<glyphed
-         * range>,turnEvil=<refused or taken>/<cast ms>/<glyphed cast ms>/<cooldown ms>/<glyphed cooldown ms>,
-         * reckoning=<ms>,defense=<n>` (one line). OK at
-         * `rebuke=stopped/locked/100/0,hammer=6000/10/15,turnEvil=refused/1500/0/0/8000,reckoning=3000,defense=3`:
-         * the Camel's cast stopped and its school locked, the 6 s stun and the 3 s taunt held, Turn Evil refused at a
-         * Beast, each glyph's modifier (Rebuke free, +5 yd, no cast time and 8 s more cooldown) and all three attackers
-         * of the friend taunted. Master runs all of it already: the line reads the same at the W1 master.
+         * range>,turnEvil=<refused or taken>/<cast ms>/<glyphed cast ms>/<cooldown ms>/<glyphed cooldown ms>/<the
+         * fear's ms on the Undead, -1 for none>,reckoning=<ms>,defense=<n>` (one line). OK at
+         * `rebuke=stopped/locked/100/0,hammer=6000/10/15,turnEvil=refused/1500/0/0/8000/20000,reckoning=3000,
+         * defense=3`: the Camel's cast stopped and its school locked, the 6 s stun and the 3 s taunt held, Turn Evil
+         * refused at a Beast and held for 20 s on an Undead, each glyph's modifier (Rebuke free, +5 yd, no cast time
+         * and 8 s more cooldown) and all three attackers of the friend taunted. Master runs all of it already: the
+         * line reads the same at the W1 master with world 22.16.046.
          */
         class PaladinControlKit : public PaladinProofScenario
         {
@@ -125,9 +133,16 @@ namespace Harness
             /// and the taunts are read.
             bool TakesDamage() const override { return true; }
 
+            /// Two more Camels, to either side of the first, and the Restless Infantry beside it.
             std::vector<std::pair<float, float> > ExtraTargets() const override
             {
-                return { { 0.0f, kExtraSide }, { 0.0f, -kExtraSide } };
+                return { { 0.0f, kExtraSide }, { 0.0f, -kExtraSide }, { 0.0f, kUndeadSide } };
+            }
+
+            std::pair<uint32, uint32> ExtraTarget(size_t camel) const override
+            {
+                return camel == kUndeadIndex ? std::make_pair(kUndead, uint32(85))
+                                             : std::make_pair(TargetEntry(), TargetLevel());
             }
 
             void AfterStage(Player& /*p*/) override
@@ -141,7 +156,12 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
-                return { Wait(kLeadMs), Wait(kStepMs), Wait(kStepMs), Wait(kStepMs), Wait(kStepMs), Wait(kStepMs) };
+                std::vector<Step> steps = { Wait(kLeadMs) };
+                for (uint32 k = 1; k < kSteps; ++k)
+                {
+                    steps.push_back(Wait(kStepMs));
+                }
+                return steps;
             }
 
             std::vector<SpellPrint> Prints() const override { return ControlKitPrints(); }
@@ -168,7 +188,7 @@ namespace Harness
                 }
                 Player* mate = m_friend ? sPlayerRegistry.Find(m_friend) : NULL;
                 std::map<std::string, int64>& reads = st.seen[k].reads;
-                reads["friend"] = mate && st.targets.size() == 3 ? 1 : 0;
+                reads["friend"] = mate && st.targets.size() == kTargets ? 1 : 0;
                 switch (k)
                 {
                     case kStartStep:
@@ -186,8 +206,14 @@ namespace Harness
                     case kTurnEvilStep:
                         ReadTurnEvil(k, *p, *camel, reads);
                         break;
+                    case kTurnEvilUndeadStep:
+                        ReadUndeadCast(k, *p, st, reads);
+                        break;
+                    case kTurnEvilReadStep:
+                        ReadUndeadFear(st, reads);
+                        break;
                     case kReckoningStep:
-                        Magic(*p, kHandOfReckoning, reads);
+                        Ready(*p, kHandOfReckoning);
                         ForceCleanHit(*p);
                         reads["cast"] = CastAsHandler(p, kHandOfReckoning, camel, uint8(k + 1)) ? 1 : 0;
                         p->AttackStop();
@@ -215,8 +241,13 @@ namespace Harness
                     return "INVALID(the friend or the three Camels were not staged, or the Camel did not start its "
                            "cast)";
                 }
+                if (Kept(st, kTurnEvilUndeadStep, "undead") != 1)
+                {
+                    return "INVALID(the Restless Infantry was not staged)";
+                }
                 if (CastFailedResult(kRebukeStep, kRebuke) != -1 ||
                     CastFailedResult(kHammerStep, kHammerOfJustice) != -1 ||
+                    CastFailedResult(kTurnEvilUndeadStep, kTurnEvil) != -1 ||
                     CastFailedResult(kReckoningStep, kHandOfReckoning) != -1 ||
                     CastFailedResult(kDefenseStep, kRighteousDefense) != -1)
                 {
@@ -240,14 +271,16 @@ namespace Harness
                     std::to_string(Kept(st, kTurnEvilStep, "castMs")) + "/" +
                     std::to_string(Kept(st, kTurnEvilStep, "castMsGlyph")) + "/" +
                     std::to_string(Kept(st, kTurnEvilStep, "cooldown")) + "/" +
-                    std::to_string(Kept(st, kTurnEvilStep, "cooldownGlyph")) +
+                    std::to_string(Kept(st, kTurnEvilStep, "cooldownGlyph")) + "/" +
+                    std::to_string(Kept(st, kTurnEvilReadStep, "ms")) +
                     ",reckoning=" + std::to_string(Kept(st, kReckoningStep, "ms")) +
                     ",defense=" + std::to_string(Kept(st, kDefenseStep, "taunted"));
                 bool const ok = value == kWanted && Kept(st, kHammerStep, "held") == 1 &&
                                 Kept(st, kReckoningStep, "held") == 1;
                 std::string const detail =
                     "a Rebuke stops the Camel's Spark and locks its Nature school, a Hammer of Justice stuns it for 6 "
-                    "s and a Hand of Reckoning taunts it for 3 s, Turn Evil is refused at a Beast, the three glyphs' "
+                    "s and a Hand of Reckoning taunts it for 3 s, Turn Evil is refused at a Beast and fears an Undead "
+                    "for 20 s, the three glyphs' "
                     "modifiers read as their texts (Rebuke's cost gone, +5 yd of Hammer's range, Turn Evil without "
                     "its cast time and 8 s longer to wait), and Righteous Defense taunts all three attackers of the "
                     "friend";
@@ -255,14 +288,20 @@ namespace Harness
             }
 
         private:
-            /// The rolls of a magic-class spell (the magic hit, resist and partial-resist rolls) armed as plain hits,
-            /// and those of a melee-class one by ForceCleanHit; his cooldown and mana ready for `spell`. Nothing is
-            /// read.
-            void Magic(Player& p, uint32 spell, std::map<std::string, int64>& /*reads*/)
+            /// His cooldown of `spell`, its category's and the global cooldown off and his mana full: a cast of it in
+            /// this act is taken by the cooldowns (every one is stored on a clock the stepped harness never runs out).
+            void Ready(Player& p, uint32 spell)
             {
-                DropForced();
                 ReadyAgain(p, spell);
                 SetMana(p, p.GetMaxPower(POWER_MANA));
+            }
+
+            /// The rolls of a magic-class spell (Hammer of Justice, Turn Evil: DefenseType 1) armed as plain hits, the
+            /// magic hit, resist and partial-resist rolls, whatever was armed dropped first. A melee-class spell takes
+            /// ForceCleanHit instead, which drops every armed outcome: never call it after this.
+            void ArmMagic(Player& p)
+            {
+                DropForced();
                 Force(p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
                 Force(p, Combat::ForcedRoll::MagicResist, Combat::ForcedOutcome::Hit);
                 Force(p, Combat::ForcedRoll::PartialResist, Combat::ForcedOutcome::Hit);
@@ -290,7 +329,7 @@ namespace Harness
             void ReadRebuke(uint32 k, Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
                 HoldInCombat(p, camel);
-                Magic(p, kRebuke, reads);
+                Ready(p, kRebuke);
                 ForceCleanHit(p);
                 reads["castingBefore"] = CastsSpark(camel);
                 CastAsHandler(&p, kRebuke, &camel, uint8(k + 1));
@@ -309,12 +348,13 @@ namespace Harness
                                std::to_string(reads["costGlyph"]));
             }
 
-            /// Hammer of Justice at the Camel, its rolls made certain; the holder and its duration; the spell's range
-            /// with and without Glyph of Hammer of Justice.
+            /// Hammer of Justice at the Camel, its magic rolls made certain (a magic-class spell: no ForceCleanHit,
+            /// which would drop them); the holder and its duration; the spell's range with and without Glyph of Hammer
+            /// of Justice.
             void ReadHammer(uint32 k, Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
-                Magic(p, kHammerOfJustice, reads);
-                ForceCleanHit(p);
+                Ready(p, kHammerOfJustice);
+                ArmMagic(p);
                 CastAsHandler(&p, kHammerOfJustice, &camel, uint8(k + 1));
                 p.AttackStop();
                 reads["held"] = Holds(&camel, kHammerOfJustice);
@@ -332,7 +372,8 @@ namespace Harness
             /// the spell's cast time and cooldown with and without Glyph of Turn Evil.
             void ReadTurnEvil(uint32 k, Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
-                Magic(p, kTurnEvil, reads);
+                Ready(p, kTurnEvil);
+                ArmMagic(p);
                 CastAsHandler(&p, kTurnEvil, &camel, uint8(k + 1));
                 p.AttackStop();
                 reads["castMs"] = Modified(p, kTurnEvil, SPELLMOD_CASTING_TIME, 1500);
@@ -347,6 +388,32 @@ namespace Harness
                            " and " + std::to_string(reads["cooldownGlyph"]));
             }
 
+            /// Turn Evil at the Restless Infantry, its magic rolls made certain, with the glyph on him (the cast has
+            /// no cast time, so that the aura lands in the act).
+            void ReadUndeadCast(uint32 k, Player& p, St const& st, std::map<std::string, int64>& reads)
+            {
+                Creature* undead = st.targets.size() == kTargets ? Get(st.targets[kUndeadIndex + 1]) : NULL;
+                reads["undead"] = undead ? 1 : 0;
+                if (!undead)
+                {
+                    return;
+                }
+                Ready(p, kTurnEvil);
+                ArmMagic(p);
+                CastAsHandler(&p, kTurnEvil, undead, uint8(k + 1));
+                p.AttackStop();
+                m_rec.Note("his Turn Evil at the Restless Infantry: " + HolderOf(undead, kTurnEvil));
+            }
+
+            /// The holder of Turn Evil on the Restless Infantry and its maximum duration, a step after the cast.
+            void ReadUndeadFear(St const& st, std::map<std::string, int64>& reads)
+            {
+                Creature* undead = st.targets.size() == kTargets ? Get(st.targets[kUndeadIndex + 1]) : NULL;
+                reads["held"] = Holds(undead, kTurnEvil);
+                reads["ms"] = int64(HolderDuration(undead, kTurnEvil));
+                m_rec.Note("the Restless Infantry's Turn Evil: " + HolderOf(undead, kTurnEvil));
+            }
+
             /// The three Camels at the friend (each attacks him), then Righteous Defense at him: the friend's attackers
             /// and how many of the three Camels hold the taunt afterwards.
             void ReadDefense(uint32 k, Player& p, Player* mate, St const& st, std::map<std::string, int64>& reads)
@@ -355,9 +422,9 @@ namespace Harness
                 {
                     return;
                 }
-                for (ObjectGuid const& guid : st.targets)
+                for (size_t i = 0; i < kCamels; ++i)
                 {
-                    if (Creature* unit = Get(guid))
+                    if (Creature* unit = Get(st.targets[i]))
                     {
                         unit->Attack(mate, false);
                     }
@@ -367,9 +434,9 @@ namespace Harness
                 SetMana(p, p.GetMaxPower(POWER_MANA));
                 CastAsHandler(&p, kRighteousDefense, mate, uint8(k + 1));
                 reads["taunted"] = 0;
-                for (ObjectGuid const& guid : st.targets)
+                for (size_t i = 0; i < kCamels; ++i)
                 {
-                    reads["taunted"] += Holds(Get(guid), kRighteousDefenseTaunt);
+                    reads["taunted"] += Holds(Get(st.targets[i]), kRighteousDefenseTaunt);
                 }
                 m_rec.Note("the friend's attackers " + std::to_string(reads["attackers"]) + "; Righteous Defense: " +
                            std::to_string(reads["taunted"]) + " of the three Camels hold the taunt");
@@ -386,20 +453,29 @@ namespace Harness
             static constexpr uint32 kGlyphOfTurnEvil = 54931;
             static constexpr uint32 kSpark = 32110;             ///< the Camel's cast: 2000 ms, Nature, interruptible
             static constexpr uint32 kFriendLevel = 85;
+            /// Restless Infantry: an Undead of level 85, hostile (faction 14), no AI and no script.
+            static constexpr uint32 kUndead = 46823;
             static constexpr float kExtraSide = 8.0f;
+            static constexpr float kUndeadSide = 5.0f;          ///< within the 180 degrees ahead of him, 20 yd of range
+            static constexpr size_t kCamels = 3;                ///< the first Camel and the two beside it
+            static constexpr size_t kUndeadIndex = 2;           ///< the Undead's place among the extra targets
+            static constexpr size_t kTargets = 4;               ///< the Camels and the Undead
             static constexpr uint32 kLeadMs = 800;              ///< the Camel's cast to Rebuke, inside Spark's 2000 ms
             static constexpr uint32 kStepMs = 2500;
             static constexpr uint32 kStartStep = 0;
             static constexpr uint32 kRebukeStep = 1;
             static constexpr uint32 kHammerStep = 2;
             static constexpr uint32 kTurnEvilStep = 3;
-            static constexpr uint32 kReckoningStep = 4;
-            static constexpr uint32 kDefenseStep = 5;
-            static constexpr size_t kSteps = 6;
+            static constexpr uint32 kTurnEvilUndeadStep = 4;
+            static constexpr uint32 kTurnEvilReadStep = 5;
+            static constexpr uint32 kReckoningStep = 6;
+            static constexpr uint32 kDefenseStep = 7;
+            static constexpr size_t kSteps = 8;
 
             /// The value the line reads on both trees.
             static constexpr char const* kWanted =
-                "rebuke=stopped/locked/100/0,hammer=6000/10/15,turnEvil=refused/1500/0/0/8000,reckoning=3000,defense=3";
+                "rebuke=stopped/locked/100/0,hammer=6000/10/15,turnEvil=refused/1500/0/0/8000/20000,reckoning=3000,"
+                "defense=3";
 
             ObjectGuid m_friend;
         };

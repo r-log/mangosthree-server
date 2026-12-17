@@ -33,8 +33,8 @@
 /**
  * @file ScenariosPaladinDefensiveKit.cpp
  * @brief The scenario of the paladin's defensive spells as a kit (2065): Divine Protection with its glyph, Divine
- * Shield, Hand of Freedom, Hand of Protection, Cleanse with its glyph, Righteous Fury and Redemption's value. It proves
- * what master does already.
+ * Shield, Hand of Freedom, Hand of Protection, Cleanse with its glyph and Righteous Fury, with Redemption's value read
+ * from the data alone. It proves what master does already, but for Redemption (see below).
  */
 
 namespace Harness
@@ -104,20 +104,23 @@ namespace Harness
          *    each is gone, and Cleanse's cost as a percent of the cost without Glyph of Cleansing (54935, put on him by
          *    call) and with it;
          *  - 5: Righteous Fury at himself: the amount of its threat effect;
-         *  - 6: Redemption's first effect value, read from the spell (a resurrection needs a dead friend's acceptance,
-         *    which no record has made);
+         *  - 6: Redemption's first effect value, read from the spell data: a data read, not a server proof (a
+         *    resurrection needs a dead friend's acceptance, which no record has made), so no key of the line is judged
+         *    OK from it;
          *  - 7: a last wait.
          *
          * `defensiveKit`:
          * `protection=<e1>/<e2>,glyphed=<e1>/<e2>,shield=<e0>/<physical>/<magic>,freedom=<ms>/<effects>,
          * hand=<ms>/<physical>/<pacified>,cleanse=<poison>/<disease>/<cost>/<glyphed cost>,fury=<amount>,
-         * redemption=<value>` (one line). OK at `protection=-20/-20,glyphed=0/-40,shield=-50/yes/yes,freedom=6000/2,
-         * hand=10000/yes/yes,cleanse=gone/gone/100/80,fury=400,redemption=35`: the damage taken cut 20 and 20 percent,
+         * fury=<amount>,redemptionData=<value>` (one line). The first seven keys are judged; `redemptionData` is
+         * printed after them and judged by nothing. OK at `protection=-20/-20,glyphed=0/-40,shield=-50/yes/yes,
+         * freedom=6000/2,hand=10000/yes/yes,cleanse=gone/gone/100/80,fury=400,redemptionData=35`: the damage taken cut
+         * 20 and 20 percent,
          * the glyph taking the physical cut off and giving the magic one 40; the immunities and the -50 percent damage
          * done of Divine Shield; the 6 s of Hand of Freedom and the 10 s of Hand of Protection with its pacify; a
          * poison and a disease removed by one Cleanse, 80 percent of the cost with the glyph; Righteous Fury's +400
-         * percent threat and Redemption's 35 percent. Master runs all of it already: the line reads the same at the W1
-         * master.
+         * percent threat. Redemption (U3) stays unproven by the server: its 35 percent is the data's. Master runs all
+         * of it already: the line reads the same at the W1 master with world 22.16.046.
          */
         class PaladinDefensiveKit : public PaladinProofScenario
         {
@@ -303,8 +306,7 @@ namespace Harness
                     (Kept(st, kCleanseStep, "disease") == 0 ? "gone" : "stands") + "/" +
                     std::to_string(Kept(st, kCleanseStep, "cost")) + "/" +
                         std::to_string(Kept(st, kCleanseStep, "costGlyph")) +
-                    ",fury=" + std::to_string(Kept(st, kFuryStep, "amount")) +
-                    ",redemption=" + std::to_string(Kept(st, kRedemptionStep, "value"));
+                    ",fury=" + std::to_string(Kept(st, kFuryStep, "amount"));
                 bool const ok = value == kWanted && Kept(st, kShieldStep, "held") == 1 &&
                                 Kept(st, kFreedomStep, "held") == 1 && Kept(st, kHandStep, "held") == 1 &&
                                 Kept(st, kFuryStep, "held") == 1;
@@ -313,9 +315,10 @@ namespace Harness
                     "none and 40 percent; Divine Shield makes him immune to physical and magic damage at -50 percent "
                     "damage done; Hand of Freedom lasts 6 s and Hand of Protection 10 s with immunity to physical "
                     "damage and a pacify; one Cleanse takes a poison and a disease off the friend and costs 80 "
-                    "percent with its glyph; Righteous Fury adds 400 percent threat and Redemption's first effect "
-                    "holds 35 percent";
-                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+                    "percent with its glyph; Righteous Fury adds 400 percent threat; Redemption's first effect holds "
+                    "the printed value in the data alone (U3 is unproven by the server)";
+                return value + ",redemptionData=" + std::to_string(Kept(st, kRedemptionStep, "value")) +
+                       (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
@@ -408,7 +411,7 @@ namespace Harness
             /// The value the line reads on both trees.
             static constexpr char const* kWanted =
                 "protection=-20/-20,glyphed=0/-40,shield=-50/yes/yes,freedom=6000/2,hand=10000/yes/yes,"
-                "cleanse=gone/gone/100/80,fury=400,redemption=35";
+                "cleanse=gone/gone/100/80,fury=400";
 
             ObjectGuid m_friend;
         };

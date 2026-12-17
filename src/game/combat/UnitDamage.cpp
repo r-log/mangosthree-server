@@ -607,9 +607,9 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
             uint32 split_absorb = 0;
             pCaster->DealDamageMods(caster, splitted, &split_absorb);
 
-            // a spell with a cap (Hand of Sacrifice) counts in its holder's word what its caster took of the damage, and
-            // ends once that reaches the cap's share of the caster's maximum health; the holder is taken off after the
-            // loop, found again by its spell and caster
+            // a spell with a cap (Hand of Sacrifice) counts in its holder's word what its caster took of the damage,
+            // and ends once that reaches the cap's share of the caster's maximum health; the holder is taken off after
+            // the loop, found again by its spell and caster
             SpellEntry const* splitSpell = (*i)->GetSpellProto();
             int32 const capEffect = Spells::SplitDamageCapEffect(splitSpell->ID);
             if (capEffect != Spells::NoSplitDamageCap)
@@ -623,7 +623,8 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
                 }
             }
 
-            pCaster->SendSpellNonMeleeDamageLog(caster, splitSpell->ID, splitted, schoolMask, split_absorb, 0, false, 0, false);
+            pCaster->SendSpellNonMeleeDamageLog(caster, splitSpell->ID, splitted, schoolMask, split_absorb, 0, false, 0,
+                                                false);
 
             CleanDamage cleanDamage = CleanDamage(splitted, BASE_ATTACK, MELEE_HIT_NORMAL);
             pCaster->DealDamage(caster, splitted, &cleanDamage, DIRECT_DAMAGE, schoolMask, splitSpell, false);

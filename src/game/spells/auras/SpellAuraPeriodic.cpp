@@ -264,27 +264,9 @@ void Aura::HandlePeriodicHeal(bool apply, bool /*Real*/)
     }
 }
 
-void Aura::HandleDamagePercentTaken(bool apply, bool Real)
+void Aura::HandleDamagePercentTaken(bool apply, bool /*Real*/)
 {
     m_isPeriodic = apply;
-
-    Unit* target = GetTarget();
-
-    if (!Real)
-    {
-        return;
-    }
-
-    // For prevent double apply bonuses
-    bool loading = target->IsLoading();
-
-    if (apply)
-    {
-        if (loading)
-        {
-            return;
-        }
-    }
 }
 
 /**

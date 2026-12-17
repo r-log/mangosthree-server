@@ -44,11 +44,14 @@ namespace
 
     /// 31884: Avenging Wrath: once its holder is added to the paladin and its auras applied (not at the call before the
     /// stacking checks), a paladin who knows a rank of Sanctified Wrath casts the talent's aura at himself, triggered,
-    /// for the caster of the holder, as the holder's boosts cast.
+    /// for the caster of the holder, as the holder's boosts cast. The aura's own 180 s cooldown, which every cast
+    /// starts, triggered ones too, is taken off him first: the talent shortens Avenging Wrath's cooldown to 160, 140 or
+    /// 120 s, so the next Avenging Wrath would find the aura still on cooldown and get none.
     SpellHandlerOutcome<void> AvengingWrathApplied(AuraApplyContext& ctx)
     {
         if (ctx.real && ctx.caster && KnowsRank(*ctx.caster))
         {
+            ctx.target.RemoveSpellCooldown(Paladin::SANCTIFIED_WRATH_AURA);
             ctx.CastTriggered(ctx.target, Paladin::SANCTIFIED_WRATH_AURA);
         }
         return SpellHandlerOutcome<void>::Continue();

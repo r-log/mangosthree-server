@@ -67,26 +67,35 @@ namespace Harness
         /**
          * S2060 `paladin-avenging-wrath`: a level 85 human paladin with no talents, taught Sanctified Wrath's third
          * rank (53376), Avenging Wrath (31884) and Hammer of Wrath (24275), and the Camel three yards ahead at full
-         * health. Six steps, each acting at its start, his mana full and the cooldowns of the spell it casts taken off
-         * first (each cast is made as the cast handler makes it, CastAsHandler; a refusal is read from the step's own
-         * SMSG_CAST_FAILED), the Camel's health set to its maximum before each Hammer of Wrath:
+         * health. Seven steps, each acting at its start, his mana full and the cooldowns of the spell it casts taken
+         * off first (each cast is made as the cast handler makes it, CastAsHandler; a refusal is read from the step's
+         * own SMSG_CAST_FAILED), the Camel's health set to its maximum before each Hammer of Wrath. Only the cooldowns
+         * of the spell cast are taken off: Sanctified Wrath's own cooldown (57318, 180 s, started by every cast,
+         * triggered ones too) is never cleared by the scenario, and the stepped clock never runs it out:
          *  - 0: Avenging Wrath at himself: its holder and Sanctified Wrath's aura (57318) on him;
          *  - 1: Hammer of Wrath at the Camel at full health, his plain hit armed: taken or refused;
          *  - 2: a wait of 21 s, past Avenging Wrath's 20 s;
          *  - 3: both holders read, then Hammer of Wrath at the Camel at full health: taken or refused;
-         *  - 4: the rank taken off him by call (Player::removeSpell), Avenging Wrath at himself again: both holders
-         *    read, then Hammer of Wrath at the Camel: taken or refused;
-         *  - 5: a last wait.
+         *  - 4: the second Avenging Wrath with the rank, only 31884 made ready (57318's cooldown stands: whether the
+         *    store holds it is noted): 57318 on him again, then Hammer of Wrath at the Camel: taken or refused;
+         *  - 5: Avenging Wrath's holder taken off him by call (the remove row takes 57318 with it), the rank taken off
+         *    him by call (Player::removeSpell), Avenging Wrath at himself again: both holders read, then Hammer of
+         *    Wrath at the Camel: taken or refused;
+         *  - 6: a last wait.
          * Hammer of Wrath is usable on a target with 20 percent of its health or less (its target aura state, 24275's
-         * data); Sanctified Wrath's aura (an ignore-unit-state aura of misc 127 on its class mask) lets it be cast at
-         * any health, and goes with the holder of Avenging Wrath.
+         * data, and the health check of Spell::CheckCast, which the spell's visual 7250 names); Sanctified Wrath's aura
+         * (an ignore-unit-state aura of misc 127 on its class mask) lets both pass, and goes with the holder of
+         * Avenging Wrath. The talent shortens Avenging Wrath's cooldown to 120 s, under 57318's own 180 s: the second
+         * cast reads the aura only when the row takes that cooldown off him first.
          *
-         * `avengingWrath`: `rank=<buff>/<hammer>,after=<buff>/<hammer>,none=<buff>/<hammer>` (one line): `buff` is
-         * `held` or `none` for 57318 on him, `hammer` is `taken` or the cast's refusal. OK at
-         * `rank=held/taken,after=none/target-aurastate,none=none/target-aurastate`: with the rank 57318 is held with
-         * Avenging Wrath and Hammer of Wrath is taken at full health, and neither once the holder ended or without the
-         * rank. At the W1 master the aura is never cast (its apply path looks for a dummy aura the 4.3.4 talent does
-         * not hold): `rank=none/target-aurastate,after=none/target-aurastate,none=none/target-aurastate` (BUG).
+         * `avengingWrath`: `rank=<buff>/<hammer>,after=<buff>/<hammer>,again=<buff>/<hammer>,none=<buff>/<hammer>` (one
+         * line): `buff` is `held` or `none` for 57318 on him, `hammer` is `taken` or the cast's refusal. OK at
+         * `rank=held/taken,after=none/target-aurastate,again=held/taken,none=none/target-aurastate`: with the rank
+         * 57318 is held with each Avenging Wrath, the second one included, and Hammer of Wrath is taken at full health,
+         * and neither once the holder ended or without the rank. At the W1 master with world 22.16.046 the aura is
+         * never cast (its apply path looks for a dummy aura the 4.3.4 talent does not hold) and the target aura state
+         * refuses every cast: `rank=none/target-aurastate,after=none/target-aurastate,again=none/target-aurastate,
+         * none=none/target-aurastate` (BUG).
          */
         class PaladinAvengingWrath : public PaladinProofScenario
         {
@@ -140,7 +149,20 @@ namespace Harness
                         ReadWrath(reads, *p);
                         reads["cast"] = CastHammer(k, *p, *camel);
                         break;
+                    case kAgainStep:
+                        {
+                            // only 31884's cooldowns are taken off (Cast): 57318's stands, as the first cast left it
+                            auto const& stored = p->GetSpellCooldownMgr().GetSpellCooldownMap();
+                            reads["stored"] = stored.find(kSanctifiedWrathAura) != stored.end() ? 1 : 0;
+                            reads["cast"] = Cast(k, *p, kAvengingWrath, *p);
+                            ReadWrath(reads, *p);
+                            reads["hammer"] = CastHammer(k, *p, *camel);
+                            m_rec.Note(std::string("57318's cooldown stored before the second cast: ") +
+                                       Word(reads["stored"] == 1));
+                        }
+                        break;
                     case kWithoutStep:
+                        p->RemoveAurasDueToSpell(kAvengingWrath);
                         p->removeSpell(kRankThree, false, false);
                         reads["ranked"] = p->HasSpell(kRankThree) ? 1 : 0;
                         reads["cast"] = Cast(k, *p, kAvengingWrath, *p);
@@ -150,7 +172,7 @@ namespace Harness
                     default:
                         break;
                 }
-                if (k == kCastStep || k == kAfterStep || k == kWithoutStep)
+                if (k == kCastStep || k == kAfterStep || k == kAgainStep || k == kWithoutStep)
                 {
                     m_rec.Note("step " + U(k + 1) + ": his Avenging Wrath " + Word(reads["wrath"] == 1) +
                                ", Sanctified Wrath's aura " + Word(reads["buff"] == 1) + ", the rank known " +
@@ -171,26 +193,29 @@ namespace Harness
                     return "INVALID(the rank was not known at the first cast, or was known at the last)";
                 }
                 // each Avenging Wrath cast must have been taken and held, and each Hammer of Wrath cast made
-                if (Kept(st, kCastStep, "wrath") != 1 || Kept(st, kWithoutStep, "wrath") != 1 ||
-                    Kept(st, kAfterStep, "wrath") != 0)
+                if (Kept(st, kCastStep, "wrath") != 1 || Kept(st, kAgainStep, "wrath") != 1 ||
+                    Kept(st, kWithoutStep, "wrath") != 1 || Kept(st, kAfterStep, "wrath") != 0)
                 {
                     return "INVALID(his Avenging Wrath was not held after the casts and gone after 21 s)";
                 }
                 if (CastFailedResult(kCastStep, kAvengingWrath) != -1 ||
+                    CastFailedResult(kAgainStep, kAvengingWrath) != -1 ||
                     CastFailedResult(kWithoutStep, kAvengingWrath) != -1)
                 {
                     return "INVALID(a cast of Avenging Wrath was refused: " +
                            RefusalName(CastFailedResult(kCastStep, kAvengingWrath)) + "/" +
+                           RefusalName(CastFailedResult(kAgainStep, kAvengingWrath)) + "/" +
                            RefusalName(CastFailedResult(kWithoutStep, kAvengingWrath)) + ")";
                 }
                 std::string const value =
                     "rank=" + Pair(st, kCastStep, kHammerStep) + ",after=" + Pair(st, kAfterStep, kAfterStep) +
-                    ",none=" + Pair(st, kWithoutStep, kWithoutStep);
+                    ",again=" + Pair(st, kAgainStep, kAgainStep) + ",none=" + Pair(st, kWithoutStep, kWithoutStep);
                 bool const ok = value == kWanted;
                 std::string const detail =
-                    "with a rank of Sanctified Wrath his aura 57318 stands with Avenging Wrath and Hammer of Wrath is "
-                    "taken at a Camel at full health; once the holder ended after 21 s, or without the rank, 57318 is "
-                    "not held and the cast is refused for the target's health (the target aura state)";
+                    "with a rank of Sanctified Wrath his aura 57318 stands with Avenging Wrath, the second cast with "
+                    "the aura's own cooldown still stored included, and Hammer of Wrath is taken at a Camel at full "
+                    "health; once the holder ended after 21 s, or without the rank, 57318 is not held and the cast is "
+                    "refused for the target's health (the target aura state)";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -240,12 +265,13 @@ namespace Harness
             static constexpr uint32 kHammerStep = 1;
             static constexpr uint32 kWaitStep = 2;
             static constexpr uint32 kAfterStep = 3;
-            static constexpr uint32 kWithoutStep = 4;
-            static constexpr size_t kSteps = 6;
+            static constexpr uint32 kAgainStep = 4;
+            static constexpr uint32 kWithoutStep = 5;
+            static constexpr size_t kSteps = 7;
 
             /// The value the line reads at the head.
             static constexpr char const* kWanted =
-                "rank=held/taken,after=none/target-aurastate,none=none/target-aurastate";
+                "rank=held/taken,after=none/target-aurastate,again=held/taken,none=none/target-aurastate";
         };
     }
 
