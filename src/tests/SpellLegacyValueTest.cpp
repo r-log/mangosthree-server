@@ -26,7 +26,7 @@
 /// The legacy value rule of Unit::CalculateSpellDamage as the 4.3.4 client reads it (Spell_C_GetMinMaxPoints,
 /// Spell_C.cpp:4266-4283, 4425-4447): one leaf for both paths, so a cast (the effect's base points, passed) and a read
 /// without base points (the same base points, resolved by the host) are the same call. The numbers are 15595's, for
-/// the spells named.
+/// the spells named. The rounding of an aura's scaled amount (Combat::ScaledAuraPoints) is pinned at the end.
 
 
 #include "TestHarness.h"
@@ -125,4 +125,32 @@ TEST(SpellLegacyValue_LargeValuesStayExactAndNeverOverflow)
     CHECK(Is(Value(85, 0, 0, -1.0e10f, 0, 0), std::numeric_limits<int32>::min(), std::numeric_limits<int32>::min()));
     CHECK(Is(Value(1, 0, 0, 0.4921875f, 65536, 0), 65536, 65536));              // from 2^16 no snap: no tie to even
     CHECK(Is(Value(1, 0, 0, 1.0f, 8388608, 0), 8388609, 8388609));              // from 2^23 no round: already whole
+}
+
+TEST(SpellLegacyValue_AnAuraScaledByLevelRoundsToTheNearestWholeNumber)
+{
+    CHECK_EQ(Combat::ScaledAuraPoints(4075.6f), 4076);      // Devotion Aura 465 e0 at 85: the sniff's 4076
+    CHECK_EQ(Combat::ScaledAuraPoints(34.58f), 35);         // Retribution Aura 7294 e0 at 58: the sniff's 35
+    CHECK_EQ(Combat::ScaledAuraPoints(584.76f), 585);       // Power Word: Fortitude 79105 e0 at 85
+    CHECK_EQ(Combat::ScaledAuraPoints(531.6f), 532);        // Inner Fire 588 e1 at 85
+    CHECK_EQ(Combat::ScaledAuraPoints(637.92f), 638);       // Fel Armor 28176 e0 at 85
+    CHECK_EQ(Combat::ScaledAuraPoints(44.9918f), 45);       // Mage Armor 6117 e0 at 85
+    CHECK_EQ(Combat::ScaledAuraPoints(584.49f), 584);       // a fraction below a half stays
+    CHECK_EQ(Combat::ScaledAuraPoints(0.0f), 0);
+}
+
+TEST(SpellLegacyValue_AScaledAuraHalfGoesAwayFromZero)
+{
+    CHECK_EQ(Combat::ScaledAuraPoints(2.5f), 3);
+    CHECK_EQ(Combat::ScaledAuraPoints(0.5f), 1);
+    CHECK_EQ(Combat::ScaledAuraPoints(-2.5f), -3);          // a negative amount grows in size the same way
+    CHECK_EQ(Combat::ScaledAuraPoints(-183.8061f), -184);   // Curse of the Elements 1490 e0 at 85
+    CHECK_EQ(Combat::ScaledAuraPoints(-0.4f), 0);
+}
+
+TEST(SpellLegacyValue_AScaledAuraIsHeldToTheRangeOfAnInt)
+{
+    CHECK_EQ(Combat::ScaledAuraPoints(1.0e10f), std::numeric_limits<int32>::max());
+    CHECK_EQ(Combat::ScaledAuraPoints(-1.0e10f), std::numeric_limits<int32>::min());
+    CHECK_EQ(Combat::ScaledAuraPoints(std::numeric_limits<float>::quiet_NaN()), 0);
 }
