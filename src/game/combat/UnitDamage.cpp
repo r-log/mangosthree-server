@@ -579,6 +579,9 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
     // only split damage if not damaging yourself
     if (pCaster != this)
     {
+        // the holders that moved their cap's worth of damage to their caster in this blow, by spell and caster
+        std::vector<std::pair<uint32, ObjectGuid> > capReached;
+
         AuraList const& vSplitDamagePct = GetAurasByType(SPELL_AURA_SPLIT_DAMAGE_PCT);
         for (AuraList::const_iterator i = vSplitDamagePct.begin(), next; i != vSplitDamagePct.end() && RemainingDamage >= 0; i = next)
         {
@@ -604,10 +607,35 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
             uint32 split_absorb = 0;
             pCaster->DealDamageMods(caster, splitted, &split_absorb);
 
-            pCaster->SendSpellNonMeleeDamageLog(caster, (*i)->GetSpellProto()->ID, splitted, schoolMask, split_absorb, 0, false, 0, false);
+            // a spell with a cap (Hand of Sacrifice) counts in its holder's word what its caster took of the damage, and
+            // ends once that reaches the cap's share of the caster's maximum health; the holder is taken off after the
+            // loop, found again by its spell and caster
+            SpellEntry const* splitSpell = (*i)->GetSpellProto();
+            int32 const capEffect = Spells::SplitDamageCapEffect(splitSpell->ID);
+            if (capEffect != Spells::NoSplitDamageCap)
+            {
+                int32& word = (*i)->GetHolder()->ScriptWord(SpellEffectIndex(capEffect));
+                word = Spells::SplitDamageWord(word, splitted);
+                if (Spells::SplitDamageCapReached(word, caster->GetMaxHealth(),
+                                                  splitSpell->CalculateSimpleValue(SpellEffectIndex(capEffect))))
+                {
+                    capReached.push_back(std::make_pair(splitSpell->ID, caster->GetObjectGuid()));
+                }
+            }
+
+            pCaster->SendSpellNonMeleeDamageLog(caster, splitSpell->ID, splitted, schoolMask, split_absorb, 0, false, 0, false);
 
             CleanDamage cleanDamage = CleanDamage(splitted, BASE_ATTACK, MELEE_HIT_NORMAL);
-            pCaster->DealDamage(caster, splitted, &cleanDamage, DIRECT_DAMAGE, schoolMask, (*i)->GetSpellProto(), false);
+            pCaster->DealDamage(caster, splitted, &cleanDamage, DIRECT_DAMAGE, schoolMask, splitSpell, false);
+        }
+
+        for (std::vector<std::pair<uint32, ObjectGuid> >::const_iterator reached = capReached.begin();
+             reached != capReached.end(); ++reached)
+        {
+            if (SpellAuraHolder* holder = GetSpellAuraHolder(reached->first, reached->second))
+            {
+                RemoveSpellAuraHolder(holder);
+            }
         }
     }
 
