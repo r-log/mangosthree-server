@@ -28,8 +28,6 @@
 
 #include "StagedPaladinScenario.h"
 
-#include <algorithm>
-#include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
