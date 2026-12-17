@@ -63,7 +63,16 @@ namespace Harness
          * line), B within the stack count (4) of 5 x A: five stacks tick five times the amount of one, from the same
          * attack power and spell power, each application keeps the tick phase (every tick falls where the first one
          * put it: the ticks of steps 3 to 5 land inside their steps) and the holder ends 15 s after the last swing.
-         * It reads the same at the W1a master (PL2's tick rule is on both trees).
+         * A is above 0 (A and B are the attack power's share of the spell: 0.027 of the larger attack power for each
+         * stack, the spell power's share 0.014 added, all cut to integers, then the done percents once: at the
+         * stage's attack power 1395 and Holy spell power 96 (2026's stage on the record) 37 + 1 = 38 a stack, so A is
+         * about 38 and B about 190 with no done percent on him).
+         * Before the done step took a periodic damage aura's coefficient terms on an amount of 0 (Censure's base
+         * points are 0: Unit::MeleeDamageBonusDone returned it at once), every tick was 0, so the record (the W1a top,
+         * world 22.16.045) reads BUG `censure=stacks=1/2/3/4/5,tick=0/0,x5=no,duration=15000,end=gone` (one line;
+         * the stacks, the 15000 ms and the end hold, a tick read as 0 is the engine's bug and not a stage that did not
+         * hold), and the head reads the OK line above. INVALID only when no tick of Censure is logged in the windows
+         * of swing 1 or swing 5.
          */
         class PaladinCensure : public PaladinSealScenario
         {
@@ -140,16 +149,18 @@ namespace Harness
                 {
                     stacks += (k > kFirstSwing ? "/" : "") + std::to_string(Kept(st, k + 1, "prev"));
                 }
+                if (TickAmounts(kFirstSwing, kCensure).empty() || TickAmounts(kLastSwing, kCensure).empty())
+                {
+                    return "INVALID(no tick of Censure was logged in the windows of swing 1 or of swing 5; the "
+                           "tick logs of the windows name them)";
+                }
                 int64 const tick1 = FirstTick(kFirstSwing);
                 int64 const tick3 = FirstTick(kFirstSwing + 2);
                 int64 const tick4 = FirstTick(kFirstSwing + 3);
                 int64 const tick5 = FirstTick(kLastSwing);
-                if (tick1 <= 0 || tick5 <= 0)
-                {
-                    return "INVALID(a tick was not read: " + std::to_string(tick1) + " at 1 stack, " +
-                           std::to_string(tick5) + " at 5; Censure's tick logs of the windows name them)";
-                }
-                bool const x5 = Near(tick5, 5 * tick1) && Near(tick3, 3 * tick1) && Near(tick4, 4 * tick1);
+                // a tick read as 0 is the engine's amount, not a stage that did not hold: the line reads BUG
+                bool const dealt = tick1 > 0 && tick5 > 0;
+                bool const x5 = dealt && Near(tick5, 5 * tick1) && Near(tick3, 3 * tick1) && Near(tick4, 4 * tick1);
                 int64 const duration = Kept(st, kLastSwing, "max");
                 int64 const left = Kept(st, kLeftStep, "left");
                 bool const gone = Kept(st, kEndStep, "held") == 0;
@@ -159,6 +170,8 @@ namespace Harness
                                           std::to_string(duration) + ",end=" + (gone ? "gone" : "held");
                 bool const ok = stacks == "1/2/3/4/5" && x5 && duration == 15000 && timed && gone;
                 std::string const detail =
+                    std::string(dealt ? "" : "Censure ticks for 0 (its amount is its coefficient terms, the done step "
+                                            "returned the 0 base at once); ") +
                     "Censure stacks to 5 under the swings; its tick at 5 stacks is five times its tick at 1 (" +
                     std::to_string(tick5) + " against " + std::to_string(tick1) + ", the 3 and 4 stack ticks " +
                     std::to_string(tick3) + " and " + std::to_string(tick4) + "); the holder's whole duration " +
@@ -168,7 +181,7 @@ namespace Harness
             }
 
         private:
-            /// The first tick of Censure in the windows of step `k`: 0 when none came.
+            /// The first tick of Censure in the windows of step `k`: 0 when none came or the tick read 0.
             int64 FirstTick(uint32 k) const
             {
                 std::vector<uint32> const ticks = TickAmounts(k, kCensure);
