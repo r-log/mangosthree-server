@@ -24,10 +24,10 @@
  */
 
 /// Tests of Forbearance's placing: the two casts Paladin::PlaceForbearance makes, in their order (Forbearance 25771,
-/// then its companion aura 61988), and the three pre-hit rows that call it (Divine Shield 642, Hand of Protection 1022
-/// and Lay on Hands 633), in the game's table and the golden too, none on Divine Protection (498), Avenging Wrath (31884)
-/// or Hand of Reckoning (62124). The test's spell store holds neither aura, so a row's casts land nothing here; scenario
-/// 2030 reads the holders land.
+/// then its companion aura 61988), and the three pre-hit rows that call it (Divine Shield 642, Hand of Protection
+/// 1022 and Lay on Hands 633), in the game's table and the golden too, none on Divine Protection (498), Avenging Wrath
+/// (31884) or Hand of Reckoning (62124). The test's spell store holds neither aura, so a row's casts land nothing
+/// here; scenario 2030 reads the holders land.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"

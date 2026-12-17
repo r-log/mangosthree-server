@@ -452,9 +452,12 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
                 uint32 damage = (*i)->GetModifier()->m_amount;
                 SpellEntry const* i_spellProto = (*i)->GetSpellProto();
 
-                // The shield's amount takes its caster's done bonus (his spell power by the effect's coefficient and his
-                // damage done percents), read at each hit; the attacker's taken step is not added
-                if (Unit* shieldCaster = (*i)->GetCaster())
+                // The shield's amount takes its caster's done bonus (his spell power by the effect's coefficient and
+                // his damage done percents), read at each hit; the attacker's taken step is not added. Only a caster
+                // on the victim's map is read (GetCaster finds a player anywhere, and another map's thread owns him):
+                // else the base amount
+                Unit* shieldCaster = (*i)->GetCaster();
+                if (shieldCaster && shieldCaster->IsInWorld() && shieldCaster->GetMap() == pVictim->GetMap())
                 {
                     damage = shieldCaster->SpellDamageBonusDone(this, i_spellProto, damage, SPELL_DIRECT_DAMAGE);
                 }

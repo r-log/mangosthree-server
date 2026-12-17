@@ -30,8 +30,8 @@ namespace
     /// Lay on Hands: the heal of the paladin's maximum health, at himself or a friend.
     uint32 const LAY_ON_HANDS = 633;
 
-    /// 633: Lay on Hands: before the unit it hits takes the spell's effects, Forbearance and its companion aura are cast
-    /// at that unit.
+    /// 633: Lay on Hands: before the unit it hits takes the spell's effects, Forbearance and its companion aura are
+    /// cast at that unit.
     SpellHandlerOutcome<void> LayOnHandsPreHit(PreHitContext& ctx)
     {
         Paladin::PlaceForbearance(ctx);

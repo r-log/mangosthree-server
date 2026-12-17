@@ -82,8 +82,9 @@ namespace Paladin
     /// What PlaceForbearance casts at the unit, in the order it casts them.
     inline constexpr uint32 FORBEARANCE_CASTS[] = { FORBEARANCE, FORBEARANCE_MARKER };
 
-    /// The pre-hit body of Divine Shield, Hand of Protection and Lay on Hands: the caster casts Forbearance and then its
-    /// companion aura at the unit the spell hits, as the cast's precast spells are cast (PreHitContext::CastTriggered).
+    /// The pre-hit body of Divine Shield, Hand of Protection and Lay on Hands: the caster casts Forbearance and then
+    /// its companion aura at the unit the spell hits, as the cast's precast spells are cast
+    /// (PreHitContext::CastTriggered).
     /// The three spells' rows each call it.
     void PlaceForbearance(PreHitContext& ctx);
 }

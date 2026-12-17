@@ -179,11 +179,13 @@ namespace Harness
                     case kAgainStep:
                         reads["cast"] = Cast(k, *p, kDivineShield, *p);
                         ReadHolders(reads, "him", p);
+                        reads["own"] = p->HasAura(kDivineShield) ? 1 : 0;
                         break;
                     case kHandStep:
                         p->RemoveAurasDueToSpell(kDivineShield);
                         reads["cast"] = Cast(k, *p, kHandOfProtection, *mate);
                         ReadHolders(reads, "friend", mate);
+                        reads["own"] = mate->HasAura(kHandOfProtection) ? 1 : 0;
                         break;
                     case kLohAtFriendStep:
                         reads["cast"] = Cast(k, *p, kLayOnHands, *mate);
@@ -267,12 +269,16 @@ namespace Harness
                     ",protection=" + Both(st, kProtectionStep, "him", false) +
                     ",wrath=" + (Kept(st, kWrathStep, "wrath") == 1 ? "held" : "none") +
                     ",reckoning=" + (CastFailedResult(kReckoningStep, kHandOfReckoning) == -1 ? "taken" : "refused");
-                bool const ok = value == kWanted;
+                // Forbearance lands before the spell's own aura (the pre-hit moment): Divine Shield's immunity and Hand
+                // of Protection's must still land on the unit after it
+                bool const ownHeld = Kept(st, kShieldStep, "own") == 1 && Kept(st, kHandStep, "own") == 1;
+                bool const ok = value == kWanted && ownHeld;
                 std::string const detail =
                     "Divine Shield, Hand of Protection and Lay on Hands place Forbearance and the companion aura on "
                     "their target for 60 s (the maximum duration of each holder), himself or a friend; Divine "
                     "Protection, Avenging Wrath and Hand of Reckoning place none; a second Divine Shield and a Lay on "
-                    "Hands at a unit that holds the companion aura are refused with the caster aura state result";
+                    "Hands at a unit that holds the companion aura are refused with the caster aura state result; "
+                    "Divine Shield's and Hand of Protection's own auras held after Forbearance: " + std::string(Word(ownHeld));
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

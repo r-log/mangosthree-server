@@ -172,7 +172,8 @@ SpellCastResult Spell::CheckCast(bool strict)
     {
         return SPELL_FAILED_CASTER_AURASTATE;
     }
-    if (auraRestrictions && auraRestrictions->ExcludeCasterAuraSpell && m_caster->HasAura(auraRestrictions->ExcludeCasterAuraSpell))
+    if (auraRestrictions && auraRestrictions->ExcludeCasterAuraSpell &&
+        m_caster->HasAura(auraRestrictions->ExcludeCasterAuraSpell))
     {
         return SPELL_FAILED_CASTER_AURASTATE;
     }
@@ -223,7 +224,8 @@ SpellCastResult Spell::CheckCast(bool strict)
             return SPELL_FAILED_CASTER_AURASTATE;
         }
 
-        if (auraRestrictions && auraRestrictions->ExcludeTargetAuraSpell && target->HasAura(auraRestrictions->ExcludeTargetAuraSpell))
+        if (auraRestrictions && auraRestrictions->ExcludeTargetAuraSpell &&
+            target->HasAura(auraRestrictions->ExcludeTargetAuraSpell))
         {
             return SPELL_FAILED_CASTER_AURASTATE;
         }

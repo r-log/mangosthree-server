@@ -30,8 +30,8 @@ namespace
     /// Divine Shield: the paladin's immunity to every attack and spell, which he casts at himself.
     uint32 const DIVINE_SHIELD = 642;
 
-    /// 642: Divine Shield: before the unit it hits takes the spell's aura and effects, Forbearance and its companion aura
-    /// are cast at that unit.
+    /// 642: Divine Shield: before the unit it hits takes the spell's aura and effects, Forbearance and its companion
+    /// aura are cast at that unit.
     SpellHandlerOutcome<void> DivineShieldPreHit(PreHitContext& ctx)
     {
         Paladin::PlaceForbearance(ctx);
