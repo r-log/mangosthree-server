@@ -278,7 +278,8 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
 
         int32 gain = caster->DealHeal(unitTarget, addhealth, m_spellInfo, crit, absorb);
 
-        AfterHitContext afterHealCtx(*caster, *unitTarget, *m_spellInfo, addhealth, crit, absorb, 0, true);
+        AfterHitContext afterHealCtx(*caster, *unitTarget, *m_spellInfo, addhealth, crit, absorb, 0, true,
+                                     &m_scriptWord);
         SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(m_spellInfo->ID, afterHealCtx);
 
         if (real_caster)
@@ -343,7 +344,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
 
         AfterHitContext afterDamageCtx(*caster, *unitTarget, *m_spellInfo, damageInfo.damage,
                                        (damageInfo.HitInfo & SPELL_HIT_TYPE_CRIT) != 0, damageInfo.absorb,
-                                       damageInfo.resist, false);
+                                       damageInfo.resist, false, &m_scriptWord);
         SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(m_spellInfo->ID, afterDamageCtx);
 
         // Scourge Strike, here because needs to use final damage in second part of the spell
