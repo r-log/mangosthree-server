@@ -3270,7 +3270,45 @@ bool SpellAuraHolder::ModStackAmount(int32 num)
 }
 
 /**
+ * @brief Starts the tick count of each periodic aura of a holder again, for the duration it was just refreshed to.
+ *
+ * A refreshed holder lasts its whole duration from now, and each periodic aura of it counts its ticks from now as an
+ * aura does that has just been applied, the next tick where the running timer puts it and every one after it a period
+ * later (Spells::RebasedTicks). Without it the ticks the aura reports as dealt and as left are those of the first
+ * application's duration. An aura loaded with its whole duration left (Aura::SetLoadedState) is the one that has dealt
+ * no tick; its tick amount before the done-side step and its timer are put back as they were.
+ *
+ * @param holder The holder, refreshed to its maximum duration.
+ */
+static void RebasePeriodicTicks(SpellAuraHolder& holder)
+{
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        Aura* aur = holder.GetAuraByEffectIndex(SpellEffectIndex(i));
+        if (!aur || !aur->IsPeriodic() || !aur->GetModifier()->periodictime)
+        {
+            continue;
+        }
+
+        Spells::RebasedTickState const state = Spells::RebasedTicks(holder.GetAuraMaxDuration(),
+            int32(aur->GetModifier()->periodictime), aur->GetPeriodicTimer());
+        if (!state.rebased)
+        {
+            continue;
+        }
+
+        int32 const beforeDone = aur->GetTickAmountBeforeDone();
+        aur->SetLoadedState(aur->GetModifier()->m_amount, aur->GetModifier()->periodictime);
+        aur->SetTickAmountBeforeDone(beforeDone);
+        aur->CarryTickTimer(state.firstTickDelay);
+    }
+}
+
+/**
  * @brief Sets the holder stack amount and refreshes dependent aura values.
+ *
+ * A stack that does not fall refreshes the holder, and its periodic auras count their ticks again from the refresh
+ * with their timers running on (RebasePeriodicTicks).
  *
  * @param stackAmount The new stack amount.
  */
@@ -3309,6 +3347,7 @@ void SpellAuraHolder::SetStackAmount(uint32 stackAmount)
         // Stack increased refresh duration
     {
         RefreshHolder();
+        RebasePeriodicTicks(*this);
     }
     else
         // Stack decreased only send update

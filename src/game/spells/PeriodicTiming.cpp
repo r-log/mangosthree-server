@@ -119,6 +119,19 @@ namespace Spells
         return uint32((duration - firstTickDelay) / period + 1);
     }
 
+    RebasedTickState RebasedTicks(int32 duration, int32 period, int32 timeToNextTick)
+    {
+        RebasedTickState state = { false, 0, 0 };
+        if (duration <= 0 || period <= 0 || timeToNextTick <= 0 || timeToNextTick > period)
+        {
+            return state;
+        }
+        state.rebased = true;
+        state.firstTickDelay = timeToNextTick;
+        state.ticks = TickCount(duration, period, timeToNextTick);
+        return state;
+    }
+
     uint32 TicksBeforeLoad(uint32 maxTicks, int32 remaining, int32 period, int32 firstTickDelay)
     {
         const uint32 ticksLeft = TickCount(remaining, period, firstTickDelay);
