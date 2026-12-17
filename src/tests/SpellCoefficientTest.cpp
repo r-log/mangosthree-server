@@ -494,3 +494,76 @@ TEST(SpellCoefficient_ThePhysicalSpellsTextTermIsTheRowsSpellPowerPart)
     CHECK_EQ(TextSpellPowerCoefficient(NULL, SPELL_DIRECT_DAMAGE, false), 0.0f);
     CHECK_EQ(TextSpellPowerCoefficient(&earthquake, SPELL_DIRECT_DAMAGE, true), 0.0f);
 }
+
+TEST(SpellCoefficient_ACoefficientOnlyPeriodicDamageTakesTheDoneStepOnAnAmountOfZero)
+{
+    // Censure 31803: base points 0 (an amount of 0 at any stack), the whole value in the coefficients below.
+    SpellEffectEntry const censure = Effect(SPELL_EFFECT_APPLY_AURA, SPELL_AURA_PERIODIC_DAMAGE, 0.014f);
+    CHECK(NearF(Pick(&censure, NULL, NULL, SPELL_BONUS_KIND_DAMAGE, DOT), 0.014f));
+    CHECK(Takes(&censure, NULL, NULL, DOT));
+    CHECK(NearF(AttackPowerCoefficient(0.027f, true, NULL, DOT, true, false), 0.027f));
+
+    // A player's or a pet's amount of 0 takes the step for those terms; any other caster's 0 stays 0.
+    CHECK(Combat::PeriodicDamageTakesDoneStep(0, true));
+    CHECK(!Combat::PeriodicDamageTakesDoneStep(0, false));
+    // Any amount above 0 takes it, whoever casts.
+    CHECK(Combat::PeriodicDamageTakesDoneStep(40, false));
+    CHECK(Combat::PeriodicDamageTakesDoneStep(40, true));
+}
+
+TEST(SpellCoefficient_ACoefficientOnlyPeriodicDamageGrowsByTheStack)
+{
+    // Censure at 1 and 5 stacks, 1500 attack power and 3000 spell power: the terms of one stack (the done total of
+    // SpellBonusWithCoeffs: each share cut to an integer) times the stacks, then the percents once, as the done step
+    // reckons its amount.
+    int32 const terms = int32(3000 * 0.014f) + Combat::AttackPowerBonus(0.027f, 1500.0f);
+    CHECK_EQ(terms, int32(42 + 40));
+    CHECK_EQ(int32(float(0 + terms * 1) * 1.0f), int32(82));
+    CHECK_EQ(int32(float(0 + terms * 5) * 1.0f), int32(410));
+    // A done percent of 50 over one stack and over five (exact in a float).
+    CHECK_EQ(int32(float(0 + terms * 1) * 1.5f), int32(123));
+    CHECK_EQ(int32(float(0 + terms * 5) * 1.5f), int32(615));
+    // The terms read, an amount of 0 goes on to its percents; none read, it ends at 0.
+    CHECK(!Combat::PeriodicDamageEndsAtZero(0, float(terms)));
+    CHECK(Combat::PeriodicDamageEndsAtZero(0, 0.0f));
+    // An amount above 0 never ends there, terms or none (Rend, Rupture, Garrote: their amounts are their base).
+    CHECK(!Combat::PeriodicDamageEndsAtZero(300, 0.0f));
+    CHECK(!Combat::PeriodicDamageEndsAtZero(300, 82.0f));
+}
+
+TEST(SpellCoefficient_AHolyPeriodicDamageTakesTheHolyPercentsOfItsOwnSchool)
+{
+    uint32 const holy = SPELL_SCHOOL_MASK_HOLY;
+    uint32 const physical = SPELL_SCHOOL_MASK_NORMAL;
+    // Inquisition 84963: damage percent done, misc value 2 (Holy). Censure: school 2, the paladin's weapon physical.
+    CHECK(Combat::DonePercentFitsSchool(2, holy, physical, true));
+    // The same percent on a Holy hit that is not periodic needs the weapon's school too, as it did.
+    CHECK(!Combat::DonePercentFitsSchool(2, holy, physical, false));
+    // A percent of every school (127) fits both ways.
+    CHECK(Combat::DonePercentFitsSchool(127, holy, physical, true));
+    CHECK(Combat::DonePercentFitsSchool(127, holy, physical, false));
+    // A percent of another school never fits a Holy damage over time.
+    CHECK(!Combat::DonePercentFitsSchool(SPELL_SCHOOL_MASK_FIRE, holy, physical, true));
+    CHECK(!Combat::DonePercentFitsSchool(SPELL_SCHOOL_MASK_SHADOW, holy, physical, true));
+    // The physical bit alone (a percent of the weapon's damage) does not meet a Holy school.
+    CHECK(!Combat::DonePercentFitsSchool(physical, holy, physical, true));
+    CHECK(!Combat::DonePercentFitsSchool(physical, holy, physical, false));
+}
+
+TEST(SpellCoefficient_APhysicalPeriodicDamageKeepsTheDonePercentsItTook)
+{
+    uint32 const holy = SPELL_SCHOOL_MASK_HOLY;
+    uint32 const physical = SPELL_SCHOOL_MASK_NORMAL;
+    // Rend, Rupture, Garrote, Rake (school 1): the physical percents, hit or tick, and nothing of the Holy school.
+    CHECK(Combat::DonePercentFitsSchool(physical, physical, physical, true));
+    CHECK(Combat::DonePercentFitsSchool(physical, physical, physical, false));
+    CHECK(Combat::DonePercentFitsSchool(127, physical, physical, true));
+    CHECK(!Combat::DonePercentFitsSchool(holy, physical, physical, true));
+    CHECK(!Combat::DonePercentFitsSchool(holy, physical, physical, false));
+    // A creature whose weapon school is fire: its physical tick still needs the percent to meet that school as well.
+    CHECK(!Combat::DonePercentFitsSchool(physical, physical, SPELL_SCHOOL_MASK_FIRE, true));
+    CHECK(Combat::DonePercentFitsSchool(physical | SPELL_SCHOOL_MASK_FIRE, physical, SPELL_SCHOOL_MASK_FIRE, true));
+    // A Shadow percent on a Shadow tick (Black Arrow 3674, school 32): the school alone, as for a Holy tick.
+    CHECK(Combat::DonePercentFitsSchool(SPELL_SCHOOL_MASK_SHADOW, SPELL_SCHOOL_MASK_SHADOW, physical, true));
+    CHECK(!Combat::DonePercentFitsSchool(SPELL_SCHOOL_MASK_SHADOW, SPELL_SCHOOL_MASK_SHADOW, physical, false));
+}
