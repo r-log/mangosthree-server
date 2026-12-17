@@ -250,8 +250,9 @@ namespace Spells
     /// the table gives that state is left): AURA_STATE_CONFLAGRATE for Immolate (348) alone, the state Conflagrate's
     /// cast check reads on its target for the warlock's own holder (Unit::HasAuraStateForCaster); NoAuraState for every
     /// other spell, the Shadowflame damage over time (47960) and the NPC ranks of Immolate included; and
-    /// AURA_STATE_WARRIOR_VICTORY_RUSH for the two Victorious holders (32216, 82368). The state the other classes'
-    /// holders set stays with their family cases.
+    /// AURA_STATE_WARRIOR_VICTORY_RUSH for the two Victorious holders (32216, 82368), and AURA_STATE_JUDGEMENT for every
+    /// seal (the spells PaladinSpellSpecific answers SPELL_SEAL for: Judgement's cast check asks for it). The state the
+    /// other classes' holders set stays with their family cases.
     AuraState HolderAuraState(uint32 spellId);
 
     /// Whether a holder of `spellId` sets no Enrage aura state on its unit (AURA_STATE_ENRAGE, which a holder whose
@@ -405,6 +406,14 @@ namespace Spells
     /// Water and Earth Shield, their damage spells, the free shield of the Ten Storms bonus and the creatures' copies);
     /// SPELL_NORMAL for any other spell, which the generic rules of GetSpellSpecific then classify.
     SpellSpecific ShamanSpellSpecific(uint32 spellId);
+
+    /// What GetSpellSpecific answers for a spell of the paladin's family: SPELL_SEAL for the seals (Righteousness, Justice,
+    /// Insight and Truth, and the creatures' Seal of Command, Mark of Light, Seals of Blood and the Protector of the
+    /// Innocent heals), SPELL_BLESSING for the blessings, SPELL_HAND for the hands, SPELL_JUDGEMENT for the judgements and
+    /// SPELL_AURA for the auras; SPELL_NORMAL for any other spell, which the generic rules of GetSpellSpecific then
+    /// classify. The rows are what the old tests of the family's case caught in the client's data, and Seal of Justice,
+    /// which they missed (its family mask bit is outside the seals'): a paladin holds one seal, whichever it is.
+    SpellSpecific PaladinSpellSpecific(uint32 spellId);
 
     /// Whether two spells held on one unit stand together by the shaman's stacking rules, in either order: two Ghost Wolf
     /// auras (the form, its speed floor, a creature's transform and its speed aura) and a Bloodlust (2825) beside a

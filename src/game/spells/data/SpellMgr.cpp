@@ -830,6 +830,12 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
         return specific;
     }
 
+    // the paladin's spells by id; every other spell of the family reaches the rules below
+    if (SpellSpecific const specific = Spells::PaladinSpellSpecific(spellId))
+    {
+        return specific;
+    }
+
     switch(spellInfo->GetSpellFamilyName())
     {
         case SPELLFAMILY_GENERIC:
@@ -900,37 +906,6 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
             if (spellInfo->IsFitToFamilyMask(UI64LIT(0x0044000000380000), 0x00001010))
             {
                 return SPELL_ASPECT;
-            }
-
-            break;
-        }
-        case SPELLFAMILY_PALADIN:
-        {
-            if (IsSealSpell(spellInfo))
-            {
-                return SPELL_SEAL;
-            }
-
-            if (spellInfo->IsFitToFamilyMask(UI64LIT(0x0000000011010002)))
-            {
-                return SPELL_BLESSING;
-            }
-
-            if (spellInfo->IsFitToFamilyMask(UI64LIT(0x0000000000002190)))
-            {
-                return SPELL_HAND;
-            }
-
-            // skip Heart of the Crusader that have also same spell family mask
-            if (spellInfo->IsFitToFamilyMask(UI64LIT(0x00000820180400)) && spellInfo->HasAttribute(SPELL_ATTR_EX3_UNK9) && (spellInfo->SpellIconID != 237))
-            {
-                return SPELL_JUDGEMENT;
-            }
-
-            // only paladin auras have this (for palaldin class family)
-            if (spellInfo->IsFitToFamilyMask(UI64LIT(0x0000000000000000), 0x00000020))
-            {
-                return SPELL_AURA;
             }
 
             break;

@@ -1087,12 +1087,25 @@ namespace
 
     /// The spells whose holders set an aura state on their holder. Conflagrate's state is per caster
     /// (Unit::HasAuraStateForCaster): its cast check asks for the warlock's own Immolate. The warrior's Victorious
-    /// states are the unit's: Victory Rush's usable state stands while either holder does.
+    /// states are the unit's: Victory Rush's usable state stands while either holder does. The paladin's seals are the
+    /// spells PALADIN_SPELL_SPECIFICS answers SPELL_SEAL for: the state Judgement's cast check asks for stands while any
+    /// seal does.
     constexpr HolderAuraStateRow HOLDER_AURA_STATES[] =
     {
         { 348, AURA_STATE_CONFLAGRATE },            // Immolate
+        { 20154, AURA_STATE_JUDGEMENT },            // Seal of Righteousness
+        { 20164, AURA_STATE_JUDGEMENT },            // Seal of Justice
+        { 20165, AURA_STATE_JUDGEMENT },            // Seal of Insight
+        { 31801, AURA_STATE_JUDGEMENT },            // Seal of Truth
         { 32216, AURA_STATE_WARRIOR_VICTORY_RUSH }, // Victorious
+        { 33127, AURA_STATE_JUDGEMENT },            // Seal of Command, a creature's
+        { 37555, AURA_STATE_JUDGEMENT },            // Mark of Light, a creature's seal
+        { 38008, AURA_STATE_JUDGEMENT },            // Seal of Blood, a creature's
+        { 41459, AURA_STATE_JUDGEMENT },            // Seal of Blood, a creature's
         { 82368, AURA_STATE_WARRIOR_VICTORY_RUSH }, // Victorious (Impending Victory's)
+        { 94286, AURA_STATE_JUDGEMENT },            // Protector of the Innocent
+        { 94288, AURA_STATE_JUDGEMENT },            // Protector of the Innocent
+        { 94289, AURA_STATE_JUDGEMENT },            // Protector of the Innocent
     };
 
     static_assert(SortedBySpellId(HOLDER_AURA_STATES), "holder aura state rows are sorted by spell id, each once");
@@ -1999,6 +2012,75 @@ namespace
 
     static_assert(SortedBySpellId(SHAMAN_SPELL_SPECIFICS), "shaman spell specific rows are sorted by spell id, each once");
 
+    /// The spells of the paladin's family that the client's data gives a SpellSpecific by the old tests of the family's
+    /// case of GetSpellSpecific, taken in their order: a seal (the family mask bits of the seals, with the first effect
+    /// aimed at the caster), a blessing, a hand, a judgement (the judgements' mask bits with the third attribute word's
+    /// 0x200 and an icon other than the Heart of the Crusader's) and an aura (the third mask word's 0x20). Seal of Justice
+    /// is a seal by id: its mask bit is not among the old seal mask's.
+    // generated from the 4.3.4 client data (family 10)
+    constexpr SpecificRow PALADIN_SPELL_SPECIFICS[] =
+    {
+        { 465, SPELL_AURA },        // Devotion Aura
+        { 1022, SPELL_HAND },       // Hand of Protection
+        { 1038, SPELL_HAND },       // Hand of Salvation
+        { 1044, SPELL_HAND },       // Hand of Freedom
+        { 6940, SPELL_HAND },       // Hand of Sacrifice
+        { 7294, SPELL_AURA },       // Retribution Aura
+        { 19740, SPELL_BLESSING },  // Blessing of Might
+        { 19746, SPELL_AURA },      // Concentration Aura
+        { 19891, SPELL_AURA },      // Resistance Aura
+        { 20154, SPELL_SEAL },      // Seal of Righteousness
+        { 20164, SPELL_SEAL },      // Seal of Justice: by id, its mask bit 63 is outside the old seal mask
+        { 20165, SPELL_SEAL },      // Seal of Insight
+        { 20187, SPELL_JUDGEMENT }, // Judgement of Righteousness
+        { 20217, SPELL_BLESSING },  // Blessing of Kings
+        { 23415, SPELL_BLESSING },  // Improved Blessing of Protection
+        { 25282, SPELL_BLESSING },  // Shield of Rajaxx
+        { 29381, SPELL_BLESSING },  // Greater Blessing of Might
+        { 31745, SPELL_BLESSING },  // Salvation
+        { 31801, SPELL_SEAL },      // Seal of Truth
+        { 31804, SPELL_JUDGEMENT }, // Judgement of Truth
+        { 32223, SPELL_AURA },      // Crusader Aura
+        { 32770, SPELL_BLESSING },  // Blessing of Light
+        { 32778, SPELL_JUDGEMENT }, // Judgement of Command
+        { 33127, SPELL_SEAL },      // Seal of Command
+        { 33564, SPELL_BLESSING },  // Greater Blessing of Might
+        { 35360, SPELL_BLESSING },  // Salvation
+        { 36886, SPELL_BLESSING },  // Spiteful Fury
+        { 37555, SPELL_SEAL },      // Mark of Light
+        { 38008, SPELL_SEAL },      // Seal of Blood
+        { 41450, SPELL_BLESSING },  // Blessing of Protection
+        { 41459, SPELL_SEAL },      // Seal of Blood
+        { 41461, SPELL_JUDGEMENT }, // Judgement of Blood
+        { 43223, SPELL_BLESSING },  // Greater Blessing of Kings
+        { 43940, SPELL_BLESSING },  // Greater Blessing of Might
+        { 53733, SPELL_JUDGEMENT }, // Judgement of Corruption
+        { 56520, SPELL_BLESSING },  // Blessing of Might, rank 10
+        { 56521, SPELL_BLESSING },  // Blessing of Wisdom
+        { 56525, SPELL_BLESSING },  // Blessing of Kings
+        { 58054, SPELL_BLESSING },  // Blessing of Kings
+        { 59191, SPELL_BLESSING },  // Kingly
+        { 66115, SPELL_HAND },      // Hand of Freedom
+        { 68055, SPELL_JUDGEMENT }, // Judgements of the Just
+        { 68756, SPELL_HAND },      // Hand of Freedom
+        { 68757, SPELL_HAND },      // Hand of Freedom
+        { 68758, SPELL_HAND },      // Hand of Freedom
+        { 70115, SPELL_BLESSING },  // 1% Threat Aura
+        { 72065, SPELL_BLESSING },  // Shroud of Protection
+        { 74500, SPELL_BLESSING },  // 1% Threat Aura
+        { 79062, SPELL_BLESSING },  // Blessing of Kings
+        { 79063, SPELL_BLESSING },  // Blessing of Kings
+        { 79101, SPELL_BLESSING },  // Blessing of Might
+        { 79102, SPELL_BLESSING },  // Blessing of Might
+        { 79233, SPELL_BLESSING },  // 1% Threat Aura
+        { 93744, SPELL_BLESSING },  // Blessing of Might
+        { 94286, SPELL_SEAL },      // Protector of the Innocent
+        { 94288, SPELL_SEAL },      // Protector of the Innocent
+        { 94289, SPELL_SEAL },      // Protector of the Innocent
+    };
+
+    static_assert(SortedBySpellId(PALADIN_SPELL_SPECIFICS), "paladin spell specific rows are sorted by spell id, each once");
+
     /// The kinds of aura the old stacking case of the shaman's family told apart.
     enum ShamanKind
     {
@@ -2486,6 +2568,14 @@ SpellSpecific Spells::ShamanSpellSpecific(uint32 spellId)
 {
     SpecificRow const* end = std::end(SHAMAN_SPELL_SPECIFICS);
     SpecificRow const* row = std::lower_bound(std::begin(SHAMAN_SPELL_SPECIFICS), end, spellId,
+                                              [](SpecificRow const& r, uint32 id) { return r.spellId < id; });
+    return row != end && row->spellId == spellId ? row->specific : SPELL_NORMAL;
+}
+
+SpellSpecific Spells::PaladinSpellSpecific(uint32 spellId)
+{
+    SpecificRow const* end = std::end(PALADIN_SPELL_SPECIFICS);
+    SpecificRow const* row = std::lower_bound(std::begin(PALADIN_SPELL_SPECIFICS), end, spellId,
                                               [](SpecificRow const& r, uint32 id) { return r.spellId < id; });
     return row != end && row->spellId == spellId ? row->specific : SPELL_NORMAL;
 }

@@ -2189,7 +2189,7 @@ TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
     }
     CHECK_EQ(int(Spells::NoAuraState), 0);
 
-    // The table holds exactly its three rows (Immolate and the two Victorious holders).
+    // The table holds exactly its fourteen rows (Immolate, the two Victorious holders and the eleven seals).
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -2198,7 +2198,7 @@ TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(3));
+    CHECK_EQ(rows, uint32(14));
 }
 
 TEST(SpellTables_BothVictoriousHoldersSetVictoryRushsState)
@@ -3347,4 +3347,90 @@ TEST(SpellTables_VengeancesBuffAloneSetsNoEnrageStateThoughItsDispelTypeIsEnrage
         }
     }
     CHECK_EQ(rows, uint32(1));
+}
+
+TEST(SpellTables_ThePaladinsSealsBlessingsHandsJudgementsAndAurasAreClassifiedById)
+{
+    // The four seals of a player (Righteousness, Justice, Insight, Truth, Justice by id) and the creatures' (Seal of
+    // Command, Mark of Light, the two Seals of Blood, the three Protector of the Innocent heals) are seals.
+    for (uint32 spellId : { 20154u, 20164u, 20165u, 31801u, 33127u, 37555u, 38008u, 41459u, 94286u, 94288u, 94289u })
+    {
+        CHECK_EQ(int(Spells::PaladinSpellSpecific(spellId)), int(SPELL_SEAL));
+    }
+    // A blessing is a blessing whichever caster's: Might (19740, 79101), Kings (20217, 79062, 79063), the greater ones,
+    // Salvation and Light; a hand is a hand (Protection 1022, Salvation 1038, Freedom 1044, Sacrifice 6940)
+    for (uint32 spellId : { 19740u, 20217u, 29381u, 31745u, 32770u, 41450u, 43223u, 79062u, 79063u, 79101u, 79102u })
+    {
+        CHECK_EQ(int(Spells::PaladinSpellSpecific(spellId)), int(SPELL_BLESSING));
+    }
+    for (uint32 spellId : { 1022u, 1038u, 1044u, 6940u, 66115u, 68756u })
+    {
+        CHECK_EQ(int(Spells::PaladinSpellSpecific(spellId)), int(SPELL_HAND));
+    }
+    // The judgements the old test caught: Truth, Righteousness, Command, Blood, Corruption, the Just
+    for (uint32 spellId : { 31804u, 20187u, 32778u, 41461u, 53733u, 68055u })
+    {
+        CHECK_EQ(int(Spells::PaladinSpellSpecific(spellId)), int(SPELL_JUDGEMENT));
+    }
+    // The auras: Devotion, Retribution, Concentration, Resistance, Crusader
+    for (uint32 spellId : { 465u, 7294u, 19746u, 19891u, 32223u })
+    {
+        CHECK_EQ(int(Spells::PaladinSpellSpecific(spellId)), int(SPELL_AURA));
+    }
+
+    // The spells the paladin casts that are none of them, an id of another class and ids no table holds are normal:
+    // Judgement (20271), Judgement (54158, which the old test did not catch), Crusader Strike, Seal of Truth's Censure
+    // and its extra hit, Seal of Justice's strike, Seal of Insight's proc, Seal of Righteousness' strike, Hand of
+    // Reckoning, Divine Shield, a mage's Blink and a warlock's Demon Armor
+    for (uint32 spellId : { 0u, 12345u, 20271u, 54158u, 35395u, 31803u, 42463u, 20170u, 20167u, 25742u, 62124u, 642u,
+                            1953u, 687u })
+    {
+        CHECK_EQ(int(Spells::PaladinSpellSpecific(spellId)), int(SPELL_NORMAL));
+    }
+
+    // The table holds 57 rows: 11 seals, 27 blessings, 8 hands, 6 judgements and 5 auras
+    uint32 counts[5] = { 0, 0, 0, 0, 0 };
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        switch (Spells::PaladinSpellSpecific(spellId))
+        {
+            case SPELL_SEAL:        ++counts[0]; break;
+            case SPELL_BLESSING:    ++counts[1]; break;
+            case SPELL_HAND:        ++counts[2]; break;
+            case SPELL_JUDGEMENT:   ++counts[3]; break;
+            case SPELL_AURA:        ++counts[4]; break;
+            default:                break;
+        }
+    }
+    CHECK_EQ(counts[0], uint32(11));
+    CHECK_EQ(counts[1], uint32(27));
+    CHECK_EQ(counts[2], uint32(8));
+    CHECK_EQ(counts[3], uint32(6));
+    CHECK_EQ(counts[4], uint32(5));
+}
+
+TEST(SpellTables_EverySealAndNoOtherSpellSetsJudgementsStateOfItsHolder)
+{
+    // The state Judgement's cast check asks for (caster aura state 5) stands while any holder of a seal does: each seal
+    // is a holder row, and no spell of another kind is.
+    uint32 seals = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        bool const seal = Spells::PaladinSpellSpecific(spellId) == SPELL_SEAL;
+        CHECK((Spells::HolderAuraState(spellId) == AURA_STATE_JUDGEMENT) == seal);
+        seals += seal ? 1 : 0;
+    }
+    CHECK_EQ(seals, uint32(11));
+    CHECK_EQ(int(AURA_STATE_JUDGEMENT), 5);
+
+    // Seal of Justice is one of them, as the other three are
+    for (uint32 spellId : { 20154u, 20164u, 20165u, 31801u })
+    {
+        CHECK_EQ(int(Spells::HolderAuraState(spellId)), int(AURA_STATE_JUDGEMENT));
+    }
+    // and the judgements, the blessings and the strikes of the seals set none
+    for (uint32 spellId : { 31804u, 20187u, 54158u, 20271u, 19740u, 20170u, 25742u, 20167u, 31803u, 42463u })
+    {
+        CHECK_EQ(int(Spells::HolderAuraState(spellId)), int(Spells::NoAuraState));
+    }
 }
