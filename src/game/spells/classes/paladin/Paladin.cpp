@@ -72,3 +72,11 @@ bool Paladin::IsSealTriggerAttack(SpellEntry const* procSpell, uint32 procFlag)
             return false;
     }
 }
+
+void Paladin::PlaceForbearance(PreHitContext& ctx)
+{
+    for (uint32 spellId : FORBEARANCE_CASTS)
+    {
+        ctx.CastTriggered(ctx.target, spellId);
+    }
+}

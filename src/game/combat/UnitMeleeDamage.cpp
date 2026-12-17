@@ -452,6 +452,13 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
                 uint32 damage = (*i)->GetModifier()->m_amount;
                 SpellEntry const* i_spellProto = (*i)->GetSpellProto();
 
+                // The shield's amount takes its caster's done bonus (his spell power by the effect's coefficient and his
+                // damage done percents), read at each hit; the attacker's taken step is not added
+                if (Unit* shieldCaster = (*i)->GetCaster())
+                {
+                    damage = shieldCaster->SpellDamageBonusDone(this, i_spellProto, damage, SPELL_DIRECT_DAMAGE);
+                }
+
                 // Calculate absorb and resist for damage shield
                 uint32 absorb = 0;
                 uint32 resist = 0;
