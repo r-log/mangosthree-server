@@ -430,7 +430,9 @@ namespace Spells
     /// Whether two spells held on one unit stand together by the paladin's stacking rules, in either order:
     /// Retribution Aura (7294) with Retribution Aura Overflow (63531), the placeholder another paladin's aura casts
     /// beside itself as a party area aura; both carry icon 555 in the 4.3.4 client data, so the generic rule of one
-    /// icon would take the Retribution Aura off. False for every other pair, a spell beside itself included.
+    /// icon would take the Retribution Aura off; and Avenging Wrath (31884) with Sanctified Wrath's aura (57318), which
+    /// share icon 2168: the aura is cast at Avenging Wrath's apply, and the rule of one icon would take Avenging Wrath
+    /// off while its own holder is being applied. False for every other pair, a spell beside itself included.
     bool PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether two spells held on one unit exclude each other as warrior stances, in either order: true for two

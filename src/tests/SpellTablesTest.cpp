@@ -3506,3 +3506,15 @@ TEST(SpellTables_ASplitDamageHolderReachesItsCapAtTheSharesOfTheCastersMaximumHe
     CHECK(!Spells::SplitDamageCapReached(50000, 70000, 0));
     CHECK(!Spells::SplitDamageCapReached(50000, 70000, -10));
 }
+
+TEST(SpellTables_AvengingWrathStandsBesideSanctifiedWrathsAura)
+{
+    // Avenging Wrath (31884) and Sanctified Wrath's aura (57318) share icon 2168: they stand together, either order
+    CHECK(Spells::PaladinSpellsStack(31884, 57318));
+    CHECK(Spells::PaladinSpellsStack(57318, 31884));
+    // a spell beside itself and either with another paladin aura is no such pair
+    CHECK(!Spells::PaladinSpellsStack(31884, 31884));
+    CHECK(!Spells::PaladinSpellsStack(57318, 57318));
+    CHECK(!Spells::PaladinSpellsStack(31884, 7294));
+    CHECK(!Spells::PaladinSpellsStack(57318, 63531));
+}
