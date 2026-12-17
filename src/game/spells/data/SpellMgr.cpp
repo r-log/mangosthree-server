@@ -1813,6 +1813,13 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         return false;
     }
 
+    // The paladin's pairs that stand together (Retribution Aura beside another paladin's overflow placeholder), which
+    // the table names by spell id
+    if (Spells::PaladinSpellsStack(spellId_1, spellId_2))
+    {
+        return false;
+    }
+
     // The warrior's stances, the players' and the creatures', replace one another
     if (Spells::WarriorStancesExclude(spellId_1, spellId_2))
     {

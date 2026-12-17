@@ -3428,3 +3428,17 @@ TEST(SpellTables_EverySealAndNoOtherSpellSetsJudgementsStateOfItsHolder)
         CHECK_EQ(int(Spells::HolderAuraState(spellId)), int(Spells::NoAuraState));
     }
 }
+
+TEST(SpellTables_RetributionAuraStandsBesideAnotherPaladinsOverflowPlaceholder)
+{
+    // Retribution Aura (7294) and Retribution Aura Overflow (63531) share icon 555: they stand together, either order
+    CHECK(Spells::PaladinSpellsStack(7294, 63531));
+    CHECK(Spells::PaladinSpellsStack(63531, 7294));
+    // a spell beside itself, the other auras and the other overflows are no such pair
+    CHECK(!Spells::PaladinSpellsStack(7294, 7294));
+    CHECK(!Spells::PaladinSpellsStack(63531, 63531));
+    CHECK(!Spells::PaladinSpellsStack(465, 63531));
+    CHECK(!Spells::PaladinSpellsStack(7294, 63510));
+    CHECK(!Spells::PaladinSpellsStack(7294, 63514));
+    CHECK(!Spells::PaladinSpellsStack(7294, 465));
+}

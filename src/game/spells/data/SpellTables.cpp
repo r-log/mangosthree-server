@@ -2560,6 +2560,14 @@ bool Spells::WarriorSpellsStack(uint32 spellId_1, uint32 spellId_2)
     return WarriorKindsStand(WarriorKindOf(spellId_1), WarriorKindOf(spellId_2));
 }
 
+bool Spells::PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2)
+{
+    uint32 const retributionAura = 7294;       // Retribution Aura
+    uint32 const retributionOverflow = 63531;  // Retribution Aura Overflow, cast beside another paladin aura
+    return (spellId_1 == retributionAura && spellId_2 == retributionOverflow) ||
+           (spellId_1 == retributionOverflow && spellId_2 == retributionAura);
+}
+
 bool Spells::WarriorStancesExclude(uint32 spellId_1, uint32 spellId_2)
 {
     return spellId_1 != spellId_2 && Holds(WARRIOR_STANCES, spellId_1) && Holds(WARRIOR_STANCES, spellId_2);

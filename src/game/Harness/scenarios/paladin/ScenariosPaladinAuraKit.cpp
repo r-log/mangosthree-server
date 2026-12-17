@@ -65,10 +65,11 @@ namespace Harness
          * (no 63531 for Retribution), the second aura taking the first's place, two paladins' different auras
          * standing side by side and the same aura once.
          *
-         * The record (the W1a top, world 22.16.045) and the head read `auras=yyyy/yyyn/yyyy/yyyy/yyyy,replace=n/y,
-         * beside=n/n,same=1/1` (BUG), and the line reads OK only when another paladin's Devotion Aura leaves his
-         * Retribution Aura on him. The friend's Devotion Aura casts Retribution Aura Overflow (63531), a party area
-         * aura, beside itself (SpellAuras.cpp, SpellAuraHolder::HandleSpellSpecificBoosts), and
+         * The record (the W1a top, world 22.16.045) reads `auras=yyyy/yyyn/yyyy/yyyy/yyyy,replace=n/y,beside=n/n,
+         * same=1/1` (BUG); the head lets the pair stand (Spells::PaladinSpellsStack, read by
+         * SpellMgr::IsNoStackSpellDueToSpell before the icon rule) and reads OK. The cause on the record: the friend's
+         * Devotion Aura casts Retribution Aura Overflow (63531), a party area aura, beside itself (SpellAuras.cpp,
+         * SpellAuraHolder::HandleSpellSpecificBoosts), and
          * SpellMgr::IsNoStackSpellDueToSpell takes 63531 and Retribution Aura (7294) for one stack by their shared icon
          * 555 (its generic icon rule; the paladin family's exemptions before it name the icons 291, 3028 and 1487, not
          * 555), so the overflow landing on him takes his Retribution Aura off (Unit::RemoveNoStackAurasDueToAuraHolder)
