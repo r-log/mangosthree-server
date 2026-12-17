@@ -2961,13 +2961,7 @@ void SpellAuraHolder::_AddSpellAuraHolder()
             }
         }
 
-        // Update Seals information
-        if (IsSealSpell(m_spellProto))
-        {
-            m_target->ModifyAuraState(AURA_STATE_JUDGEMENT, true);
-        }
-
-        // The aura state the holder table gives the spell (Conflagrate's, on Immolate)
+        // The aura state the holder table gives the spell (Conflagrate's, on Immolate; Judgement's, on a seal)
         if (AuraState const state = Spells::HolderAuraState(GetId()))
         {
             m_target->ModifyAuraState(state, true);
@@ -3128,12 +3122,6 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
         ClassFamilyMask removeFamilyFlag = classOptions ? classOptions->SpellClassMask : ClassFamilyMask();
         switch(m_spellProto->GetSpellFamilyName())
         {
-            case SPELLFAMILY_PALADIN:
-                if (IsSealSpell(m_spellProto))
-                {
-                    removeState = AURA_STATE_JUDGEMENT;      // Update Seals information
-                }
-                break;
             case SPELLFAMILY_DRUID:
                 if (m_spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000000400)))
                 {

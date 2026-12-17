@@ -218,6 +218,32 @@ namespace Combat
         return int32(coefficient * attackPower);
     }
 
+    bool PeriodicDamageTakesDoneStep(uint32 amount, bool coefficientCaster)
+    {
+        return amount != 0 || coefficientCaster;
+    }
+
+    bool PeriodicDamageEndsAtZero(uint32 amount, float terms)
+    {
+        return amount == 0 && terms == 0.0f;
+    }
+
+    bool DonePercentFitsSchool(int32 miscValue, uint32 spellSchoolMask, uint32 weaponSchoolMask, bool periodic)
+    {
+        uint32 const misc = uint32(miscValue);
+        if (!(misc & spellSchoolMask))
+        {
+            return false;
+        }
+
+        if (periodic && !(spellSchoolMask & uint32(SPELL_SCHOOL_MASK_NORMAL)))
+        {
+            return true;
+        }
+
+        return (misc & weaponSchoolMask) != 0;
+    }
+
     int32 SpellPowerBenefit(uint32 schoolMask, int32 schoolSpellPower, int32 physicalDamageDone)
     {
         if (!(schoolMask & uint32(SPELL_SCHOOL_MASK_NORMAL)))

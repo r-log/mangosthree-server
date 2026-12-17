@@ -28,7 +28,10 @@
 
 #include "TestHarness.h"
 #include "spells/SpellScriptHooks.h"
+#include "spells/auras/SpellAuras.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "Creature.h"
+#include "DBCStructure.h"
 #include "ObjectGuid.h"
 #include "SharedDefines.h"
 
@@ -54,6 +57,84 @@ namespace PaladinTests
     inline ObjectGuid UnitGuid(uint32 entry, uint32 counter)
     {
         return ObjectGuid(HIGHGUID_UNIT, entry, counter);
+    }
+
+    // The seals and what they cast (Spell.dbc): Seal of Truth and its Censure and extra hit, Seal of Righteousness and
+    // its strike, Seal of Justice and its strike, Seal of Insight and its proc; Judgement, Holy Wrath and
+    // Consecration's tick, the attacks the seals do and do not strike with.
+    uint32 const SEAL_OF_TRUTH = 31801;
+    uint32 const CENSURE = 31803;
+    uint32 const SEAL_OF_TRUTH_HIT = 42463;
+    uint32 const SEAL_OF_RIGHTEOUSNESS = 20154;
+    uint32 const SEAL_OF_RIGHTEOUSNESS_STRIKE = 25742;
+    uint32 const SEAL_OF_JUSTICE = 20164;
+    uint32 const SEAL_OF_JUSTICE_STRIKE = 20170;
+    uint32 const SEAL_OF_INSIGHT = 20165;
+    uint32 const SEAL_OF_INSIGHT_PROC = 20167;
+    uint32 const JUDGEMENT = 20271;
+    uint32 const HOLY_WRATH = 2812;
+    uint32 const CONSECRATION_TICK = 81297;
+
+    // A creature with its update fields allocated and no world, map, template or AI.
+    class BareCreature : public Creature
+    {
+        public:
+            BareCreature()
+            {
+                _InitValues();
+            }
+
+            ~BareCreature()
+            {
+                m_auras.Holders().clear();
+                delete[] m_uint32Values;
+                m_uint32Values = NULL;
+            }
+
+            // His guid, as a unit of the entry and counter carries it, and his entry.
+            void Be(uint32 entry, uint32 counter)
+            {
+                SetGuidValue(OBJECT_FIELD_GUID, ObjectGuid(HIGHGUID_UNIT, entry, counter));
+                SetUInt32Value(OBJECT_FIELD_ENTRY, entry);
+            }
+
+            // His base mana, as the update field holds it.
+            void BeBaseMana(uint32 baseMana)
+            {
+                SetUInt32Value(UNIT_FIELD_BASE_MANA, baseMana);
+            }
+    };
+
+    struct SpellRowStorage
+    {
+        alignas(SpellEntry) unsigned char bytes[sizeof(SpellEntry)];
+    };
+
+    // A Spell.dbc row with only its id, which the contexts name; it is not in the spell store.
+    inline SpellEntry const& SpellRow(SpellRowStorage& storage, uint32 spellId)
+    {
+        for (unsigned char& byte : storage.bytes)
+        {
+            byte = 0;
+        }
+        SpellEntry* row = reinterpret_cast<SpellEntry*>(storage.bytes);
+        row->ID = spellId;
+        return *row;
+    }
+
+    struct HolderStorage
+    {
+        alignas(SpellAuraHolder) unsigned char bytes[sizeof(SpellAuraHolder)];
+    };
+
+    // A holder's storage without its constructor, every byte 0: it has no aura and only stands in the contexts.
+    inline SpellAuraHolder& EmptyHolder(HolderStorage& storage)
+    {
+        for (unsigned char& byte : storage.bytes)
+        {
+            byte = 0;
+        }
+        return *reinterpret_cast<SpellAuraHolder*>(storage.bytes);
     }
 }
 

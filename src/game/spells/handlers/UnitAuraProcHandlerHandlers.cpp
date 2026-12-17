@@ -1027,40 +1027,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin31785(DummyA
     ctx.target = ctx.unit;
     ctx.triggered_spell_id = 31786;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Seal of Vengeance (damage calc on apply aura)
-}
-
-/// 31801: Seal of Truth: on the first effect, triggers 31803 after a melee hit or 53595; at five stacks of the unit's
-/// 31803 on the target, casts 42463 on it; fails on the other effects
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin31801(DummyAuraProcContext& ctx)
-{
-    if (ctx.effIndex != EFFECT_INDEX_0)         // effect 1,2 used by seal unleashing code
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    // At melee attack or Hammer of the Righteous spell damage considered as melee attack
-    if ((ctx.procFlag & PROC_FLAG_SUCCESSFUL_MELEE_HIT) || (ctx.procSpell && ctx.procSpell->ID == 53595))
-    {
-        ctx.triggered_spell_id = 31803;         // Holy Vengeance
-    }
-
-    // Add 5-stack effect from Holy Vengeance
-    uint32 stacks = 0;
-    AuraList const& auras = ctx.target->GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE);
-    for (AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
-    {
-        if (((*itr)->GetId() == 31803) && (*itr)->GetCasterGuid() == ctx.unit->GetObjectGuid())
-        {
-            stacks = (*itr)->GetStackAmount();
-            break;
-        }
-    }
-    if (stacks >= 5)
-    {
-        ctx.unit->CastSpell(ctx.target, 42463, true, NULL, ctx.triggeredByAura);
-    }
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 // Judgements of the Wise
 }
 
@@ -1924,7 +1890,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 28789, &DummyAuraProcPaladin28789 },
         { 31785, &DummyAuraProcPaladin31785 },
         { 33776, &DummyAuraProcPaladin31785 },
-        { 31801, &DummyAuraProcPaladin31801 },
         { 31876, &DummyAuraProcPaladin31876 },
         { 31877, &DummyAuraProcPaladin31876 },
         { 31878, &DummyAuraProcPaladin31876 },

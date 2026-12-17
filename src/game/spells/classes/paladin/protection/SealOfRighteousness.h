@@ -1,0 +1,52 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#ifndef MANGOSSERVER_SPELLS_CLASSES_PALADIN_PROTECTION_SEALOFRIGHTEOUSNESS_H
+#define MANGOSSERVER_SPELLS_CLASSES_PALADIN_PROTECTION_SEALOFRIGHTEOUSNESS_H
+
+#include "spells/classes/paladin/Paladin.h"
+
+/**
+ * @file SealOfRighteousness.h
+ * @brief Seal of Righteousness (20154) and its strike (25742): the leaves of SealOfRighteousness.cpp.
+ *
+ * SealOfRighteousness.cpp registers an on-proc row on 20154. Each event the seal's proc row lets through casts the
+ * strike (25742: one Holy damage effect with no spell power share of its own) at the victim with the damage the
+ * client's text of 20154 gives, "$MWS*(0.011*$AP+0.022*$SPH)", reckoned as one product: no whole number is taken of
+ * the attack power and spell power part before the weapon's speed multiplies it.
+ */
+
+namespace Paladin
+{
+    /// Registers Seal of Righteousness' on-proc row on `registry`; answers 1, the rows registered.
+    uint32 RegisterSealOfRighteousness(SpellHandlerRegistry& registry);
+
+    /// The damage of the strike: the weapon's speed in seconds (`weaponSpeedMs`, its unhasted base) times 0.011 of the
+    /// attack power plus 0.022 of the spell power (the shares of the client's text of 20154), the whole number below;
+    /// `spellPower` below 0 counts as 0.
+    int32 SealOfRighteousnessDamage(uint32 weaponSpeedMs, float attackPower, int32 spellPower);
+}
+
+#endif

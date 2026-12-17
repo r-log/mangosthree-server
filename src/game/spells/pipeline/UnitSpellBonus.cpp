@@ -1364,10 +1364,21 @@ bool Unit::IsImmuneToSpellEffect(SpellEntry const* spellInfo, SpellEffectIndex i
 /**
  * Calculates caster part of melee damage bonuses,
  * also includes different bonuses dependent from target auras
+ *
+ * A periodic damage aura of a player or a pet takes the step on an amount of 0 too: its value may be its coefficient
+ * terms alone (Censure: base points 0, its spell power and attack power shares a stack), which the step adds as it adds
+ * them to any amount. It ends at 0 below when the spell holds none, and a damage over time of a school with no
+ * physical bit takes the done percents of its own school (Inquisition reaches Censure): Combat::DonePercentFitsSchool.
  */
 uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackType attType, SpellEntry const* spellProto, DamageEffectType damagetype, uint32 stack)
 {
-    if (!pVictim || pdamage == 0 || (spellProto && spellProto->HasAttribute(SPELL_ATTR_EX6_NO_DMG_MODS)))
+    if (!pVictim || (spellProto && spellProto->HasAttribute(SPELL_ATTR_EX6_NO_DMG_MODS)))
+    {
+        return pdamage;
+    }
+
+    bool const periodic = spellProto && damagetype == DOT;
+    if (pdamage == 0 && !(periodic && Combat::PeriodicDamageTakesDoneStep(pdamage, GetTypeId() == TYPEID_PLAYER || IsPet())))
     {
         return pdamage;
     }
@@ -1439,8 +1450,9 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
         AuraList const& mModDamagePercentDone = GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
         for (AuraList::const_iterator i = mModDamagePercentDone.begin(); i != mModDamagePercentDone.end(); ++i)
         {
-            if ((*i)->GetModifier()->m_miscvalue & schoolMask &&                         // schoolmask has to fit with the intrinsic spell school
-                (*i)->GetModifier()->m_miscvalue & GetMeleeDamageSchoolMask() &&         // AND schoolmask has to fit with weapon damage school (essential for non-physical spells)
+            // the school has to fit with the intrinsic spell school AND with the weapon damage school (essential for
+            // non-physical hits); a damage over time with no physical school takes its own school's alone
+            if (Combat::DonePercentFitsSchool((*i)->GetModifier()->m_miscvalue, schoolMask, GetMeleeDamageSchoolMask(), damagetype == DOT) &&
                 (((*i)->GetSpellProto()->GetEquippedItemClass()) == -1 ||                 // general, weapon independent
                 (pWeapon && pWeapon->IsFitToSpellRequirements((*i)->GetSpellProto()))))  // OR used weapon fits aura requirements
             {
@@ -1666,6 +1678,12 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
 
         DoneTotal = Combat::MeleeDamageDoneWeaponBased(DoneTotal, APbonus, DoneFlat,
                                                        apMultiplier, damageTotalPct);
+    }
+
+    // an amount of 0 that no coefficient term lifts ends at 0: the step ran on it only for the terms
+    if (Combat::PeriodicDamageEndsAtZero(pdamage, DoneTotal))
+    {
+        return 0;
     }
 
     float tmpDamage = float(int32(pdamage) + DoneTotal * int32(stack)) * DonePercent;

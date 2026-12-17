@@ -24,6 +24,8 @@
  */
 
 #include "spells/classes/paladin/Paladin.h"
+#include "spells/data/SpellMgr.h"
+#include "DBCStructure.h"
 
 namespace Paladin
 {
@@ -47,4 +49,26 @@ std::vector<Paladin::ScriptFile> const& Paladin::ScriptFiles()
 uint32 RegisterPaladinScripts(SpellHandlerRegistry& registry)
 {
     return Paladin::RegisterFiles(registry, Paladin::ScriptFiles());
+}
+
+bool Paladin::IsSealTriggerAttack(SpellEntry const* procSpell, uint32 procFlag)
+{
+    if (!procSpell)
+    {
+        return (procFlag & PROC_FLAG_SUCCESSFUL_MELEE_HIT) != 0;
+    }
+    switch (procSpell->ID)
+    {
+        case 35395:     // Crusader Strike
+        case 85256:     // Templar's Verdict
+        case 24275:     // Hammer of Wrath
+        case 879:       // Exorcism
+        case 31804:     // Judgement of Truth
+        case 54158:     // Judgement
+        case 20187:     // Judgement of Righteousness
+        case 53595:     // Hammer of the Righteous
+            return true;
+        default:
+            return false;
+    }
 }

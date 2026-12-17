@@ -191,6 +191,93 @@ namespace Harness
                 return text;
             }
         };
+
+        /**
+         * What the seal scenarios (2015 to 2020) share on top of the proof base: the rolls of an attack and of the
+         * spells a seal casts for it made certain (ArmSealRolls), a white swing forced to a plain hit (WhiteHit), a
+         * unit's stacks of a spell of his on a target (StacksOf), a spell made ready again with his mana full
+         * (ReadyCast) and every seal taken off him (SealsOff). Every armed answer is a hit and no crit, so a roll
+         * made more often than the margin arms leaves the rest to the engine's own draw, which a scenario never
+         * judges.
+         */
+        class PaladinSealScenario : public PaladinProofScenario
+        {
+        public:
+            PaladinSealScenario(char const* name, int order, char const* ownCategory)
+                : PaladinProofScenario(name, order, ownCategory) {}
+
+        protected:
+            /// Censure (Seal of Truth's damage over time), Judgement and Judgement's own hit.
+            static constexpr uint32 kCensure = 31803;
+            static constexpr uint32 kJudgement = 20271;
+
+            /// How many sets of rolls ArmSealRolls arms: a cast's own hit, block and crit rolls and those of each
+            /// spell the seal casts for it (Censure and the extra hit of Truth, the strikes of Justice and
+            /// Righteousness), the magic hit, resist and partial-resist rolls of the strike of Justice and the ticks'
+            /// crits.
+            static constexpr uint32 kRollSets = 8;
+
+            /// A plain hit armed for each roll the next kRollSets casts and swings of his make, whatever was armed
+            /// before dropped, in both kinds. A melee-class spell (Censure 31803, the extra hit 42463, Righteousness'
+            /// strike 25742, Judgement and its hits, Crusader Strike, Templar's Verdict, Hammer of Wrath) asks the
+            /// hit, block and crit rolls of a special attack (Unit::MeleeSpellHitResult, IsSpellBlocked, IsSpellCrit);
+            /// a magic-class spell (Justice's strike 20170, Exorcism, Holy Wrath, Consecration's tick) the magic hit,
+            /// resist and partial-resist rolls; Insight's proc 20167 has no damage class and rolls none. Both kinds
+            /// are armed because the kinds overlap: a magic-class spell also asks the melee crit roll (IsSpellCrit
+            /// takes it for every damage class but none), and every non-physical hit, whatever its class, asks the
+            /// partial-resist roll (CalculateDamageAbsorbAndResist). An answer no roll takes stays armed for a cast
+            /// with a cast time or a flight (Exorcism, Hammer of Wrath) and for a tick, and is dropped by the next
+            /// arming, by DropForced and by the scenario's Own.
+            static void ArmSealRolls(Player& p)
+            {
+                ForceCleanHit(p);
+                for (uint32 set = 1; set < kRollSets; ++set)
+                {
+                    Force(p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
+                    Force(p, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);
+                    Force(p, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
+                }
+                for (uint32 set = 0; set < kRollSets; ++set)
+                {
+                    Force(p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
+                    Force(p, Combat::ForcedRoll::MagicResist, Combat::ForcedOutcome::Hit);
+                    Force(p, Combat::ForcedRoll::PartialResist, Combat::ForcedOutcome::Hit);
+                }
+            }
+
+            /// One white swing of his main hand at `camel`, its outcome forced to a plain hit and the rolls of what the
+            /// swing starts armed (ArmSealRolls), his own attack stopped after it (StrikeAt).
+            static void WhiteHit(Player& p, Creature& camel)
+            {
+                ArmSealRolls(p);
+                Force(p, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
+                StrikeAt(p, &camel);
+            }
+
+            /// The stacks of `caster`'s holder of `spell` on `target`; 0 when it holds none.
+            static uint32 StacksOf(Unit const& caster, Unit const& target, uint32 spell)
+            {
+                SpellAuraHolder const* holder = target.GetSpellAuraHolder(spell, caster.GetObjectGuid());
+                return holder ? holder->GetStackAmount() : 0;
+            }
+
+            /// His cooldown of `spell`, its category's and the global cooldown off, his mana full: a cast of it in this
+            /// act is taken by the cooldowns (every one is stored on a clock the stepped harness never runs out).
+            static void ReadyCast(Player& p, uint32 spell)
+            {
+                ReadyAgain(p, spell);
+                SetMana(p, p.GetMaxPower(POWER_MANA));
+            }
+
+            /// Every seal off him.
+            static void SealsOff(Player& p)
+            {
+                for (uint32 seal : { kSealOfTruth, kSealOfRighteousness, kSealOfJustice, kSealOfInsight })
+                {
+                    p.RemoveAurasDueToSpell(seal);
+                }
+            }
+        };
     }
 }
 
