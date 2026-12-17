@@ -97,9 +97,9 @@ namespace Harness
 
         /// The ends of an aura effect (a tick of a damage or heal over time) with coefficient `coefficient` and
         /// variance `variance` at the scale `scale`: the base is the nearest whole number of the scaled value, a half
-        /// away from zero, where ScaledEndsOf cuts it (CW16: the client's rule for an aura's amount, as the engine's
-        /// Combat::ScaledAuraPoints gives it, typed here so that the scenarios build on a tree without it); the
-        /// spread is the same.
+        /// away from zero, where ScaledEndsOf cuts it (CW16: the retail server's rule for an aura's amount, as the
+        /// engine's Combat::ScaledAuraPoints gives it, typed here so that the scenarios build on a tree without it);
+        /// the spread is the same.
         inline ScaledEnds ScaledAuraEndsOf(float coefficient, float variance, float scale)
         {
             ScaledEnds ends = ScaledEndsOf(coefficient, variance, scale);

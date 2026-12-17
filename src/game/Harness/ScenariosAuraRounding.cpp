@@ -67,7 +67,7 @@ namespace Harness
          *  - step 0: he enters Devotion Aura (465) as a triggered self-cast, and Power Word: Fortitude (79105), Inner
          *    Fire (588), Fel Armor (28176) and Mage Armor (6117) are put on him by call (PutAura), he their caster; the
          *    amounts he holds are read: Fortitude's effect 0 (stamina), Inner Fire's effect 1 (spell power), Fel
-         *    Armor's effect 0 (spell power) and Mage Armor's effect 0 (armor);
+         *    Armor's effect 0 (spell power) and Mage Armor's effect 0 (magic resistance);
          *  - step 1: the amount of the Devotion Aura holder on each of the friends at 85, 19 and 9 (its effect 0, the
          *    armor bonus), the aura taken off him and Retribution Aura (7294) entered in its place;
          *  - step 2: the amount of the Retribution Aura holder on the friend at 58 (its effect 0, the damage shield);
@@ -226,7 +226,7 @@ namespace Harness
             static constexpr uint32 kFortitude = 79105;     ///< Power Word: Fortitude: effect 0, stamina
             static constexpr uint32 kInnerFire = 588;       ///< Inner Fire: effects 1 and 2, spell power
             static constexpr uint32 kFelArmor = 28176;      ///< Fel Armor: effect 0, spell power
-            static constexpr uint32 kMageArmor = 6117;      ///< Mage Armor: effect 0, armor
+            static constexpr uint32 kMageArmor = 6117;      ///< Mage Armor: effect 0, magic resistance
             static constexpr size_t kFriends = 4;
             static constexpr uint32 kFriendLevels[kFriends] = { 85, 19, 9, 58 };
             static constexpr uint32 kStepMs = 500;

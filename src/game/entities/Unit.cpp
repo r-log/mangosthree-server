@@ -2608,9 +2608,10 @@ void Unit::SetDeathState(DeathState s)
 
 namespace
 {
-    /// Whether the effect `effect_index` of `spellProto` holds the amount of an aura the client rounds when the level
-    /// scales it: an effect that applies an aura (the area auras among them) or a persistent area aura. A percent of
-    /// maximum mana tick (SPELL_AURA_OBS_MOD_MANA) keeps the fraction its spell modifiers give it and is left out.
+    /// Whether the effect `effect_index` of `spellProto` holds the amount of an aura the retail server rounds when the
+    /// level scales it: an effect that applies an aura (the area auras among them) or a persistent area aura. A
+    /// percent of maximum mana tick (SPELL_AURA_OBS_MOD_MANA) keeps the fraction its spell modifiers give it and is
+    /// left out.
     bool RoundsScaledAmount(SpellEntry const* spellProto, SpellEffectIndex effect_index)
     {
         SpellEffectEntry const* effect = spellProto->GetSpellEffect(effect_index);

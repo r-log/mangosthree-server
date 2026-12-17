@@ -191,9 +191,10 @@ namespace Combat
     /**
      * @brief The amount an aura effect of the client data's level scaling holds.
      *
-     * The client rounds the scaled amount of an aura to the nearest whole number (the retail 4.3.4 sniff, build 15595,
-     * 2012-05-28: at level 85 a 584.76 stat aura reads 585, a 4075.6 armor aura 4076, a 44.99 armor aura 45), where a
-     * damage or heal effect keeps its integer part and the fraction (#1042).
+     * The retail server rounds the scaled amount of an aura to the nearest whole number (the retail 4.3.4 sniff, build
+     * 15595, 2012-05-28: at level 85 a 584.76 stat aura reads 585, a 4075.6 armor aura 4076, a 44.99 magic resistance
+     * aura 45; the client's own tooltip, Spell_C_GetMinMaxPoints, truncates), where a damage or heal effect keeps its
+     * integer part and the fraction (#1042).
      *
      * @param scaledBase The effect's scaling coefficient times the level's scaling value.
      * @return `scaledBase` rounded to the nearest whole number, a half away from zero (2.5 gives 3, -2.5 gives -3);
