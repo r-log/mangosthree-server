@@ -68,13 +68,14 @@ namespace Harness
          *
          * The client's text of the bleed reads "bleed for $o1 damage plus an additional ${0.25*6*(($MWB+$mwb)/2+$AP/14*$MWS)}
          * over $d": a quarter of the weapon term on each of six ticks, $o1 the bleed's own base a tick. That base is scaled:
-         * 94009 holds scaling 753 (class 1, coefficient 0.094), so at level 85 it is int(0.094 x 1125.23) = 105 a tick, and the
-         * client's $o1 reads 525 at 85 (105 over the five periods of its 15 s; the sixth tick, at the application, comes from
-         * the apply tick, so six ticks deal 105 each). The bleed is not reduced by armor (its mechanic is bleed), and Battle
-         * Stance's passive (21156, +5% damage done) multiplies a bleed tick, so a tick is (105 + a quarter of (the mean of his
-         * main hand's damage + his attack power x his main hand's base attack time over 14000), the fraction cut off) x 1.05,
-         * the fraction cut off; his weapon and attack power are read at the cast, the base and the stance's percent as the
-         * engine gives them. A crit tick is twice it.
+         * 94009 holds scaling 753 (class 1, coefficient 0.094), so at level 85 it is 0.094 x 1125.23 = 105.77,
+         * which the engine rounds to 106 a tick (a scaled aura amount, CW16; the client's $o1 truncates and reads
+         * 525 at 85: 105 over the five periods of its 15 s; the sixth tick, at the application, comes from the
+         * apply tick, so six ticks deal the base each). The bleed is not reduced by armor (its mechanic is bleed),
+         * and Battle Stance's passive (21156, +5% damage done) multiplies a bleed tick, so a tick is (106 + a
+         * quarter of (the mean of his main hand's damage + his attack power x his main hand's base attack time
+         * over 14000), the fraction cut off) x 1.05, the fraction cut off; his weapon and attack power are read at
+         * the cast, the base and the stance's percent as the engine gives them. A crit tick is twice it.
          *
          * `rend`: `ticks=<n>,crits=<n>,tick=<first plain tick>/<wanted>,crit=<the crit tick>/<twice the wanted>,second=
          * <first tick of the second cast>/<wanted>`. OK at six ticks, one crit, and each amount within 1% (or 2 points) of its
@@ -212,8 +213,8 @@ namespace Harness
                 bool const ok = first.size() == 6 && crits == 1 && plainOk && critOk && secondOk &&
                                 Kept(st, kSecondCast, "ap") > Kept(st, kFirstCast, "ap");
                 std::string const detail =
-                    "Rend's bleed (94009) ticks six times, the first at the application, each for its own scaled base (105 at level "
-                    "85) and a quarter of the weapon term as the client's text reads (the mean of his main hand's damage and his "
+                    "Rend's bleed (94009) ticks six times, the first at the application, each for its own scaled base (105.77 held as 106 at "
+                    "level 85) and a quarter of the weapon term as the client's text reads (the mean of his main hand's damage and his "
                     "attack power over 14 of his main hand's base attack time), times Battle Stance's 5%, one tick forced to crit "
                     "for twice that; the second cast, made at " +
                     std::to_string(kAddedAttackPower) + " more attack power, ticks for the quarter of its own term";

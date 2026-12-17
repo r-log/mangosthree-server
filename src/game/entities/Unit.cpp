@@ -2606,6 +2606,23 @@ void Unit::SetDeathState(DeathState s)
 //======================================================================
 //======================================================================
 
+namespace
+{
+    /// Whether the effect `effect_index` of `spellProto` holds the amount of an aura the retail server rounds when the
+    /// level scales it: an effect that applies an aura (the area auras among them) or a persistent area aura. A
+    /// percent of maximum mana tick (SPELL_AURA_OBS_MOD_MANA) keeps the fraction its spell modifiers give it and is
+    /// left out.
+    bool RoundsScaledAmount(SpellEntry const* spellProto, SpellEffectIndex effect_index)
+    {
+        SpellEffectEntry const* effect = spellProto->GetSpellEffect(effect_index);
+        if (!effect || effect->EffectAura == SPELL_AURA_OBS_MOD_MANA)
+        {
+            return false;
+        }
+        return IsAuraApplyEffect(spellProto, effect_index) || effect->Effect == SPELL_EFFECT_PERSISTENT_AREA_AURA;
+    }
+}
+
 int32 Unit::CalculateSpellDamage(Unit const* target, SpellEntry const* spellProto, SpellEffectIndex effect_index, int32 const* effBasePoints,
                                  float* exactValue)
 {
@@ -2660,7 +2677,8 @@ int32 Unit::CalculateSpellDamage(Unit const* target, SpellEntry const* spellProt
     int32 basePoints = 0;
     uint32 spellLevel = 0;
     float comboDamage = 0.0f;
-    float scaledFraction = 0.0f;                // what the integer base of a scaled effect drops (758.4 keeps .4)
+    float scaledFraction = 0.0f;                // what the integer base of a scaled effect drops (758.4 keeps .4); an
+                                                // aura's rounded-up base leaves a negative rest (4075.6 gives -.4)
 
     SpellScalingEntry const* scalingEntry = spellProto->GetSpellScaling();
     GtSpellScalingEntry const* gtScalingEntry = NULL;
@@ -2697,7 +2715,10 @@ int32 Unit::CalculateSpellDamage(Unit const* target, SpellEntry const* spellProt
         }
 
         float const scaledBase = scalingEntry->Coefficient[effect_index] * Scale;
-        basePoints = int32(scaledBase);
+        // an aura's amount is the nearest whole number of the scaled base, a damage or heal effect's its integer part
+        // (the fraction goes on in `exact`: a rounded-up aura holds a negative rest)
+        basePoints = RoundsScaledAmount(spellProto, effect_index) ? Combat::ScaledAuraPoints(scaledBase)
+                                                                  : int32(scaledBase);
         scaledFraction = scaledBase - float(basePoints);
         int32 randomPoints = int32(scalingEntry->Coefficient[effect_index] * Scale * scalingEntry->Variance[effect_index]);
         basePoints += irand(-randomPoints, randomPoints) / 2;

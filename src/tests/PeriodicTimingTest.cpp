@@ -509,3 +509,70 @@ TEST(PeriodicTiming_APercentNotAbove0RestoresNothing)
     CHECK_EQ(Spells::PercentOfMaximumTick(100000, -3, -3.6f), uint32(0));
     CHECK_EQ(Spells::PercentOfMaximumTick(0, 3, 3.6f), uint32(0));
 }
+
+TEST(PeriodicTiming_ACensureAtItsFirstApplyHoldsItsFiveTicks)
+{
+    // Censure 31803 at the capture's haste: 3000 hasted to 2964, 15000 cut to 5 x 2964 = 14820; the first tick comes
+    // one period after the apply, the running timer of an aura not yet ticked
+    CHECK_EQ(Spells::HastedPeriod(3000, 0.988f), int32(2964));
+    CHECK_EQ(Spells::HastedDuration(15000, 2964), int32(14820));
+    Spells::RebasedTickState const first = Spells::RebasedTicks(14820, 2964, 2964);
+    CHECK(first.rebased);
+    CHECK_EQ(first.firstTickDelay, int32(2964));
+    CHECK_EQ(first.ticks, uint32(5));
+    CHECK_EQ(first.ticks, Spells::TickCount(14820, 2964, Spells::FirstTickDelay(2964, false)));
+}
+
+TEST(PeriodicTiming_ABumpKeepsTheRunningTimerAndRestartsTheCount)
+{
+    // bumps 2 s apart from the first application: ticks at 2964, 5928 and 8892 ms, the timer 964, 1928, 2892 and 892
+    // ms at the bumps of 2, 4, 6 and 8 s; each starts the five ticks of the refreshed duration at that timer
+    int32 const timers[] = { 964, 1928, 2892, 892 };
+    for (int32 timer : timers)
+    {
+        Spells::RebasedTickState const state = Spells::RebasedTicks(14820, 2964, timer);
+        CHECK(state.rebased);
+        CHECK_EQ(state.firstTickDelay, timer);
+        CHECK_EQ(state.ticks, uint32(5));
+    }
+    // the last of the five falls at the timer plus four periods, inside the refreshed duration
+    CHECK(892 + 4 * 2964 <= 14820);
+}
+
+TEST(PeriodicTiming_AWholeNumberOfPeriodsHoldsTheSameTicksFromAnyRunningTimer)
+{
+    // a duration of N periods holds N ticks from any timer of one tick to one period: the ticks left at a bump are
+    // the first application's count, whatever the phase
+    for (int32 timer = 1; timer <= 2964; ++timer)
+    {
+        Spells::RebasedTickState const state = Spells::RebasedTicks(14820, 2964, timer);
+        CHECK(state.rebased);
+        CHECK_EQ(state.ticks, uint32(5));
+    }
+    // an unhasted Censure: 15000 over 3000
+    CHECK_EQ(Spells::RebasedTicks(15000, 3000, 1).ticks, uint32(5));
+    CHECK_EQ(Spells::RebasedTicks(15000, 3000, 3000).ticks, uint32(5));
+}
+
+TEST(PeriodicTiming_ADurationThatIsNotWholePeriodsCountsTheTicksFromTheTimer)
+{
+    // a hasted duration of 5000 over a period of 1667 (the periods and the duration are rounded apart): a held last
+    // tick is not kept by a bump, the ticks are those the periods fit from the timer: 2 from a full period, 3 from
+    // 1000 and from 300 ms
+    CHECK_EQ(Spells::RebasedTicks(5000, 1667, 1667).ticks, uint32(2));
+    CHECK_EQ(Spells::RebasedTicks(5000, 1667, 1000).ticks, uint32(3));
+    CHECK_EQ(Spells::RebasedTicks(5000, 1667, 300).ticks, uint32(3));
+    // and none when the timer is past the duration
+    CHECK_EQ(Spells::RebasedTicks(1000, 3000, 2000).ticks, uint32(0));
+}
+
+TEST(PeriodicTiming_ABumpLeavesAnAuraWhoseTimerIsNotWithinOnePeriodAlone)
+{
+    CHECK(!Spells::RebasedTicks(14820, 2964, 0).rebased);       // a tick due at once (an aura that ticks at its apply)
+    CHECK(!Spells::RebasedTicks(14820, 2964, -5).rebased);
+    CHECK(!Spells::RebasedTicks(14820, 2964, 2965).rebased);    // a timer past the period
+    CHECK(!Spells::RebasedTicks(-1, 2964, 1000).rebased);       // a holder that does not run out
+    CHECK(!Spells::RebasedTicks(0, 2964, 1000).rebased);
+    CHECK(!Spells::RebasedTicks(14820, 0, 1000).rebased);       // no period
+    CHECK_EQ(Spells::RebasedTicks(14820, 2964, 0).ticks, uint32(0));
+}

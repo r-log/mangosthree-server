@@ -153,6 +153,36 @@ namespace Spells
      */
     uint32 TickCount(int32 duration, int32 period, int32 firstTickDelay);
 
+    /// The tick state of a periodic aura whose holder was refreshed to its whole duration while its timer runs, from
+    /// RebasedTicks.
+    struct RebasedTickState
+    {
+        bool rebased;                                   ///< false when the aura keeps the state it has
+        int32 firstTickDelay;                           ///< the time from the refresh to the next tick
+        uint32 ticks;                                   ///< the ticks the refreshed duration holds from that tick
+    };
+
+    /**
+     * @brief The tick state of a periodic aura whose holder a same-caster stack bump refreshed to its whole duration.
+     *
+     * The refresh restarts the holder's duration but not its aura's tick count: the aura keeps the first application's
+     * count and the ticks it has dealt, so the ticks it reports left are those of the first duration. The bump is a
+     * new start for both the duration and the count, and the ticks keep their phase: the next tick still falls where
+     * the running timer says, and every tick after it one period later (the retail 4.3.4 sniff, build 15595,
+     * 2012-05-28: Censure's ticks fall 2964 ms apart through every re-application). The aura is then as one whose
+     * first tick comes `timeToNextTick` after its apply (TickCount from that delay, no tick dealt yet), which is how
+     * a refreshed aura carries its timer (UnitAura.cpp CarryPeriodicTimers); a held last tick is not kept: the periods
+     * that fit the duration from the running timer are the ticks.
+     *
+     * @param duration The holder's whole duration after the refresh, in milliseconds.
+     * @param period The aura's period, in milliseconds.
+     * @param timeToNextTick The aura's running timer, the time to its next tick.
+     * @return Not rebased unless `duration` and `period` are positive and `timeToNextTick` is within the period (a tick
+     *         due at once, or a timer longer than the period, is left alone); otherwise the delay `timeToNextTick` and
+     *         TickCount of the duration, the period and that delay.
+     */
+    RebasedTickState RebasedTicks(int32 duration, int32 period, int32 timeToNextTick);
+
     /**
      * @brief How many ticks an aura loaded from the database had dealt before it was saved, so that the ticks it deals
      *        after the load end at its tick count.

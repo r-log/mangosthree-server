@@ -233,6 +233,24 @@ namespace Combat
         return std::max(schoolSpellPower, physicalDamageDone);
     }
 
+    int32 ScaledAuraPoints(float scaledBase)
+    {
+        float const rounded = std::round(scaledBase);           // half away from zero
+        if (std::isnan(rounded))
+        {
+            return 0;
+        }
+        if (rounded >= 2147483648.0f)
+        {
+            return std::numeric_limits<int32>::max();
+        }
+        if (rounded <= -2147483648.0f)
+        {
+            return std::numeric_limits<int32>::min();
+        }
+        return int32(rounded);
+    }
+
     float MasteryAmount(float coefficient, float masteryPoints)
     {
         return coefficient * masteryPoints;

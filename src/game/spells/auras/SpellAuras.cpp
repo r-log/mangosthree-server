@@ -3270,7 +3270,51 @@ bool SpellAuraHolder::ModStackAmount(int32 num)
 }
 
 /**
+ * @brief Starts the tick count of each periodic aura of a holder again, for the duration it was just refreshed to.
+ *
+ * A refreshed holder lasts its whole duration from now, and each periodic aura of it counts its ticks from now as an
+ * aura does that has just been applied, the next tick where the running timer puts it and every one after it a period
+ * later (Spells::RebasedTicks). Without it the ticks the aura reports as dealt and as left are those of the first
+ * application's duration.
+ *
+ * The count of dealt ticks has no setter on Aura, and a new method would mean editing SpellAuras.h, which rebuilds most
+ * of the library. The aura goes through its public Aura::SetLoadedState instead, the state of an aura loaded with its
+ * whole duration left: no tick dealt, the first tick a full period away, the count over the whole duration. What that
+ * overwrites is put back: the amount before the done-side step (SetTickAmountBeforeDone; the amount and the period it
+ * is given are the aura's own) and the running timer, which Aura::CarryTickTimer sets again as the time to the next
+ * tick and the delay the count starts from (it also clears a held last tick, which no stacking spell has).
+ *
+ * @param holder The holder, refreshed to its maximum duration.
+ */
+static void RebasePeriodicTicks(SpellAuraHolder& holder)
+{
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        Aura* aur = holder.GetAuraByEffectIndex(SpellEffectIndex(i));
+        if (!aur || !aur->IsPeriodic() || !aur->GetModifier()->periodictime)
+        {
+            continue;
+        }
+
+        Spells::RebasedTickState const state = Spells::RebasedTicks(holder.GetAuraMaxDuration(),
+            int32(aur->GetModifier()->periodictime), aur->GetPeriodicTimer());
+        if (!state.rebased)
+        {
+            continue;
+        }
+
+        int32 const beforeDone = aur->GetTickAmountBeforeDone();
+        aur->SetLoadedState(aur->GetModifier()->m_amount, aur->GetModifier()->periodictime);
+        aur->SetTickAmountBeforeDone(beforeDone);
+        aur->CarryTickTimer(state.firstTickDelay);
+    }
+}
+
+/**
  * @brief Sets the holder stack amount and refreshes dependent aura values.
+ *
+ * A stack that does not fall refreshes the holder, and its periodic auras count their ticks again from the refresh
+ * with their timers running on (RebasePeriodicTicks).
  *
  * @param stackAmount The new stack amount.
  */
@@ -3309,6 +3353,7 @@ void SpellAuraHolder::SetStackAmount(uint32 stackAmount)
         // Stack increased refresh duration
     {
         RefreshHolder();
+        RebasePeriodicTicks(*this);
     }
     else
         // Stack decreased only send update
