@@ -23,11 +23,11 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/shaman/totems/ElementalResistanceTotem.cpp: the two rows it registers, in the game's table
-/// too, the amount by the caster's level (the client's text of Glyph of Healing Stream Totem), which totems the check
-/// refuses, and the rows run on bare creatures (update fields allocated; no world, map, template or AI): the amount of
-/// a totem of level 85, and the cast of Healing Stream Totem and Elemental Resistance Totem with no owner. Scenarios 1601
-/// and 1602 record the aura on the shaman and on a friend 30 yards away, with and without the glyph.
+/// Tests of spells/classes/shaman/totems/ElementalResistanceTotem.cpp: the one row it registers, in the game's table
+/// too, which totems the check refuses, and the row run on bare creatures (update fields allocated; no world, map,
+/// template or AI): the cast of Healing Stream Totem and Elemental Resistance Totem with no owner. The aura's amount,
+/// the level formula, is the aura-amount row of spells/classes/shared/ResistanceBuffs.cpp (ResistanceBuffsTest.cpp).
+/// Scenarios 1601 and 1602 record the aura on the shaman and on a friend 30 yards away, with and without the glyph.
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/totems/ElementalResistanceTotem.h"
@@ -39,42 +39,25 @@
 
 using namespace ShamanTests;
 
-TEST(ShamanElementalResistanceTotem_TheFileHoldsItsTwoRowsInTheGame)
+TEST(ShamanElementalResistanceTotem_TheFileHoldsItsOneRowInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Shaman::RegisterElementalResistanceTotem(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(Shaman::RegisterElementalResistanceTotem(registry), uint32(1));
+    CHECK_EQ(registry.Count(), std::size_t(1));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(CheckCastHook::Key), std::size_t(1));
-    CHECK(registry.Find<AuraAmountHook>(ELEMENTAL_RESISTANCE) != NULL);
+    CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(0));
     CHECK(registry.Find<CheckCastHook>(ELEMENTAL_RESISTANCE) != NULL);
+    // The aura-amount row of 8185 is the shared resistance rule's, not this file's.
+    CHECK(registry.Find<AuraAmountHook>(ELEMENTAL_RESISTANCE) == NULL);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK(game.Find<AuraAmountHook>(ELEMENTAL_RESISTANCE) == registry.Find<AuraAmountHook>(ELEMENTAL_RESISTANCE));
     CHECK(game.Find<CheckCastHook>(ELEMENTAL_RESISTANCE) == registry.Find<CheckCastHook>(ELEMENTAL_RESISTANCE));
+    CHECK(game.Find<AuraAmountHook>(ELEMENTAL_RESISTANCE) != NULL);
     // Elemental Resistance Totem's summon (8184) and the glyph hold no row of the file.
     for (uint32 spellId : { 8184u, GLYPH_OF_HEALING_STREAM_TOTEM })
     {
         CHECK(registry.Find<AuraAmountHook>(spellId) == NULL);
         CHECK(registry.Find<CheckCastHook>(spellId) == NULL);
-    }
-}
-
-TEST(ShamanElementalResistanceTotem_TheAmountIsTheClientsLevelFormula)
-{
-    struct Vector
-    {
-        uint32 level;
-        int32 amount;
-    };
-    Vector const vectors[] =
-    {
-        // Up to level 70 the level; from 71 the level and 5 for each level above 70; from 81 7 more for each above 80.
-        { 1, 1 }, { 60, 60 }, { 70, 70 }, { 71, 76 }, { 75, 100 }, { 80, 130 }, { 81, 143 }, { 85, 195 },
-    };
-    for (Vector const& v : vectors)
-    {
-        CHECK_EQ(Shaman::ElementalResistanceAmount(v.level), v.amount);
     }
 }
 
@@ -88,7 +71,7 @@ TEST(ShamanElementalResistanceTotem_OnlyAHealingStreamTotemWithoutTheGlyphIsRefu
     CHECK(!Shaman::ElementalResistanceRefused(0, false));
 }
 
-TEST(ShamanElementalResistanceTotem_TheRowsRunOnTheCasterTheContextNames)
+TEST(ShamanElementalResistanceTotem_TheRowRunsOnTheCasterTheContextNames)
 {
     SpellRowStorage storage;
     SpellEntry const& resistance = SpellRow(storage, ELEMENTAL_RESISTANCE);
@@ -106,23 +89,4 @@ TEST(ShamanElementalResistanceTotem_TheRowsRunOnTheCasterTheContextNames)
     elementalResistance.Be(ELEMENTAL_RESISTANCE_TOTEM_ENTRY, 4);
     CheckCastContext passes(elementalResistance, &elementalResistance, resistance, true);
     CHECK(game.Dispatch<CheckCastHook>(ELEMENTAL_RESISTANCE, passes).IsContinue());
-
-    // The amount: the level of the caster for effect 0 (195 for level 85, in place of the effect's 30), nothing for
-    // another effect and nothing for an aura with no caster.
-    BareCreature totem;
-    totem.Be(HEALING_STREAM_TOTEM_ENTRY, 5);
-    totem.BeLevel(85);
-    BareCreature target;
-    target.Be(50249, 6);
-    int32 amount = 30;
-    AuraAmountContext first(&totem, target, resistance, EFFECT_INDEX_0, amount);
-    game.Dispatch<AuraAmountHook>(ELEMENTAL_RESISTANCE, first);
-    CHECK_EQ(amount, int32(195));
-    amount = 30;
-    AuraAmountContext second(&totem, target, resistance, EFFECT_INDEX_1, amount);
-    game.Dispatch<AuraAmountHook>(ELEMENTAL_RESISTANCE, second);
-    CHECK_EQ(amount, int32(30));
-    AuraAmountContext casterless(NULL, target, resistance, EFFECT_INDEX_0, amount);
-    game.Dispatch<AuraAmountHook>(ELEMENTAL_RESISTANCE, casterless);
-    CHECK_EQ(amount, int32(30));
 }

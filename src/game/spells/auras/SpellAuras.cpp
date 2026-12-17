@@ -1066,6 +1066,21 @@ void AreaAura::Update(uint32 diff)
                     continue;
                 }
 
+                // A pulse never takes a one-off cast of the same stat buff off its target: a unit holding Blessing of
+                // Kings or Mark of the Wild keeps it, and the pet's Embrace of the Shale Spider lands again once that
+                // is gone (Spells::SameStatRaidBuff; a cast still replaces the pulse's aura, as the later buff)
+                uint32 partners[4];
+                uint32 const partnerCount = Spells::StatRaidBuffPartners(actualSpellInfo->ID, partners);
+                bool partnerHeld = false;
+                for (uint32 p = 0; p < partnerCount && !partnerHeld; ++p)
+                {
+                    partnerHeld = (*tIter)->HasAura(partners[p]);
+                }
+                if (partnerHeld)
+                {
+                    continue;
+                }
+
                 // Skip some targets (TODO: Might require better checks, also unclear how the actual caster must/can be handled)
                 if (actualSpellInfo->HasAttribute(SPELL_ATTR_EX3_TARGET_ONLY_PLAYER) && (*tIter)->GetTypeId() != TYPEID_PLAYER)
                 {

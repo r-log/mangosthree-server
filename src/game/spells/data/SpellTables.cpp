@@ -2561,6 +2561,109 @@ uint32 Spells::PetBarCharmAt(uint32 index)
     return index < sizeof(PET_BAR_CHARMS) / sizeof(PET_BAR_CHARMS[0]) ? PET_BAR_CHARMS[index] : 0;
 }
 
+int32 Spells::HighestExclusive(int32 const* amounts, std::size_t count)
+{
+    int32 highest = 0;
+    for (std::size_t i = 0; i < count; ++i)
+    {
+        highest = std::max(highest, amounts[i]);
+    }
+    return highest;
+}
+
+int32 Spells::ExclusiveChange(int32 const* others, std::size_t count, int32 amount, bool apply)
+{
+    if (amount <= 0)
+    {
+        return apply ? amount : -amount;
+    }
+    int32 const alone = HighestExclusive(others, count);
+    int32 const together = std::max(alone, amount);
+    return apply ? together - alone : alone - together;
+}
+
+namespace
+{
+    /// The auras of Blessing of Kings (the single, the raid) and of Mark of the Wild (the single, the raid).
+    constexpr uint32 KINGS_AURAS[] =
+    {
+        79062,  // Blessing of Kings, single
+        79063,  // Blessing of Kings, raid
+    };
+
+    constexpr uint32 MARK_OF_THE_WILD_AURAS[] =
+    {
+        79060,  // Mark of the Wild, single
+        79061,  // Mark of the Wild, raid
+    };
+
+    /// Embrace of the Shale Spider, the exotic pet's raid aura: the same 5% to the four stats and the same resistance
+    /// formula as Kings and Mark of the Wild (the client's own text and effects).
+    constexpr uint32 SHALE_SPIDER_AURAS[] =
+    {
+        90363,  // Embrace of the Shale Spider
+    };
+
+    /// The raid auras of the raid buffs of RaidBuffTable.
+    constexpr uint32 RAID_STAT_BUFF_AURAS[] =
+    {
+        79038,  // Dalaran Brilliance
+        79058,  // Arcane Brilliance
+        79061,  // Mark of the Wild
+        79063,  // Blessing of Kings
+        79102,  // Blessing of Might
+        79105,  // Power Word: Fortitude
+        79107,  // Shadow Protection
+    };
+
+    static_assert(SortedBySpellId(KINGS_AURAS), "Blessing of Kings aura ids are sorted, each once");
+    static_assert(SortedBySpellId(MARK_OF_THE_WILD_AURAS), "Mark of the Wild aura ids are sorted, each once");
+    static_assert(SortedBySpellId(SHALE_SPIDER_AURAS), "Embrace of the Shale Spider aura ids are sorted, each once");
+    static_assert(SortedBySpellId(RAID_STAT_BUFF_AURAS), "raid stat buff aura ids are sorted, each once");
+}
+
+namespace
+{
+    /// Which of the one stat buff's three sources an aura is: 1 Kings, 2 Mark of the Wild, 3 Embrace of the Shale
+    /// Spider; 0 for any other spell.
+    uint32 StatRaidBuffSource(uint32 spellId)
+    {
+        return Holds(KINGS_AURAS, spellId) ? 1 : Holds(MARK_OF_THE_WILD_AURAS, spellId) ? 2 :
+               Holds(SHALE_SPIDER_AURAS, spellId) ? 3 : 0;
+    }
+}
+
+bool Spells::SameStatRaidBuff(uint32 spellId_1, uint32 spellId_2)
+{
+    uint32 const source_1 = StatRaidBuffSource(spellId_1);
+    uint32 const source_2 = StatRaidBuffSource(spellId_2);
+    return source_1 && source_2 && source_1 != source_2;
+}
+
+uint32 Spells::StatRaidBuffPartners(uint32 spellId, uint32 (&partners)[4])
+{
+    uint32 count = 0;
+    auto take = [&](uint32 const* ids, std::size_t size)
+    {
+        for (std::size_t i = 0; i < size; ++i)
+        {
+            if (count < 4 && SameStatRaidBuff(spellId, ids[i]))
+            {
+                partners[count++] = ids[i];
+            }
+        }
+    };
+    take(KINGS_AURAS, sizeof(KINGS_AURAS) / sizeof(KINGS_AURAS[0]));
+    take(MARK_OF_THE_WILD_AURAS, sizeof(MARK_OF_THE_WILD_AURAS) / sizeof(MARK_OF_THE_WILD_AURAS[0]));
+    take(SHALE_SPIDER_AURAS, sizeof(SHALE_SPIDER_AURAS) / sizeof(SHALE_SPIDER_AURAS[0]));
+    return count;
+}
+
+bool Spells::IsRaidStatBuffAura(uint32 spellId)
+{
+    return Holds(RAID_STAT_BUFF_AURAS, spellId);
+}
+
 namespace
 {
     /// The haste spells that put a lockout on each unit they haste, and that lockout, whose holder none of the four

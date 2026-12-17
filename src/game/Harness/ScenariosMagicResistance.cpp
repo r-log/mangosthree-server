@@ -232,7 +232,7 @@ namespace Harness
          * res>,forcedResist=<the result when forced to resist>,forcedMiss=<the result when forced to miss>,pure=<the
          * resist ask of Frost Arrow>,partial=<the partial step's ask of Frost Arrow>`, an ask being the chance the roll
          * told in hundredths of a percent, or `none`. OK at `zero=none,binary=<10000 x R / (R + 5200)>,
-         * forcedResist=2,forcedMiss=1,pure=none,partial=<10000 x R / (R + 587.5)>` (R = res, 269 here: the retail 4.3.4
+         * forcedResist=2,forcedMiss=1,pure=none,partial=<10000 x R / (R + 587.5)>` (R = res, 97 here: the retail 4.3.4
          * sniff's fit and the client's resistance sheet, each truncated, within 1). On a build with no magic resist
          * roll nothing asks, and the forced hit roll gives no Miss:
          * `zero=none,binary=none,forcedResist=0,forcedMiss=0,pure=none,partial=none` reads BUG.
@@ -365,11 +365,11 @@ namespace Harness
         /**
          * S914 `magic-average-resistance`: the average resistance a damage hit meets, read from the chance its partial
          * step tells the seam, with the Camel as the caster of pure damage spells at the level 85 human warrior:
-         *  1. Shadow Shock (29712: one shadow damage effect) under Shadow Protection (79107: 145 shadow resistance at
-         *     his level on today's scaling) with the Camel at level 85;
+         *  1. Shadow Shock (29712: one shadow damage effect) under Shadow Protection (79107: 195 shadow resistance at
+         *     his level, the client's level formula) with the Camel at level 85;
          *  2. the same with the Camel's level set to 80 by call;
-         *  3. the Camel back at level 85 and Mark of the Wild put on him (269 frost resistance on today's
-         *     scaling): Frost Arrow (29502: instant, speed 0);
+         *  3. the Camel back at level 85 and Mark of the Wild put on him (97 frost resistance, the formula's
+         *     half): Frost Arrow (29502: instant, speed 0);
          *  4. his frost resistance raised by call to 10000 (UNIT_MOD_RESISTANCE_FROST, a total value): Frost Arrow
          *     again, the average held at 75%;
          *  5. his frost resistance set by call to 195 alone (the raise and Mark of the Wild taken off): Frost Nova
@@ -379,7 +379,7 @@ namespace Harness
          * `average`: `shadow85=<ask>,shadow80=<ask>,frost85=<ask>,cap=<ask>,binary195=<ask>`, the chance each roll told
          * in hundredths of a percent or `none`. OK at the average resistance R / (R + K) with K the client's level
          * constant of the caster (587.5 at 85, 400 at 80), held at 7500, and at 10000 x R / (R + 5200) for the binary
-         * roll, each from the R read and truncated, within 1 (1979, 2660, 3140, 7500 and 361 for R 145, 145, 269,
+         * roll, each from the R read and truncated, within 1 (2492, 3277, 1417, 7500 and 361 for R 195, 195, 97,
          * 10000 and 195). On a build that asks nothing, every field is `none` and the line reads BUG.
          */
         class MagicAverageResistance : public MagicRollScenario

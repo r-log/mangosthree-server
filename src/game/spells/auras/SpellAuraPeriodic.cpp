@@ -44,6 +44,7 @@
  */
 
 #include <cmath>
+#include <vector>
 #include "Platform/Define.h"
 #include "Database/DatabaseEnv.h"
 #include "Log.h"
@@ -519,17 +520,49 @@ void Aura::HandlePeriodicHealthFunnel(bool apply, bool /*Real*/)
 /***        RESISTANCE        ***/
 /********************************/
 
+/**
+ * @brief Applies or removes an exclusive resistance (aura 143) amount: of every aura-143 effect on a school the unit
+ * carries the highest amount only, so a racial resistance, Mark of the Wild and Shadow Protection never add up.
+ *
+ * For each school of the mask the unit's base resistance, and a player's buff field, change by the difference the
+ * effect makes to the highest amount among the unit's effects of that school (Spells::ExclusiveChange): all of its
+ * amount while it is the highest, the part by which it passes the next one, nothing under a higher one; and the other
+ * way on removal, so that the next highest comes back as the highest leaves. The effect itself is skipped in the
+ * unit's list, which holds it while it is applied and drops it before it is removed. A negative amount carries in full.
+ *
+ * @param apply True to apply the amount; false to remove it.
+ * @param Real Unused.
+ */
 void Aura::HandleAuraModResistanceExclusive(bool apply, bool /*Real*/)
 {
+    Unit* const target = GetTarget();
+    Unit::AuraList const& exclusive = target->GetAurasByType(SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE);
     for (int8 x = SPELL_SCHOOL_NORMAL; x < MAX_SPELL_SCHOOL; ++x)
     {
-        if (m_modifier.m_miscvalue & int32(1 << x))
+        if (!(m_modifier.m_miscvalue & int32(1 << x)))
         {
-            GetTarget()->HandleStatModifier(UnitMods(UNIT_MOD_RESISTANCE_START + x), BASE_VALUE, float(m_modifier.m_amount), apply);
-            if (GetTarget()->GetTypeId() == TYPEID_PLAYER)
+            continue;
+        }
+
+        // the amounts the unit's other effects of this school hold
+        std::vector<int32> others;
+        for (Unit::AuraList::const_iterator itr = exclusive.begin(); itr != exclusive.end(); ++itr)
+        {
+            if (*itr != this && ((*itr)->GetModifier()->m_miscvalue & int32(1 << x)))
             {
-                GetTarget()->ApplyResistanceBuffModsMod(SpellSchools(x), m_positive, float(m_modifier.m_amount), apply);
+                others.push_back((*itr)->GetModifier()->m_amount);
             }
+        }
+
+        int32 const change = Spells::ExclusiveChange(others.data(), others.size(), m_modifier.m_amount, apply);
+        if (!change)
+        {
+            continue;
+        }
+        target->HandleStatModifier(UnitMods(UNIT_MOD_RESISTANCE_START + x), BASE_VALUE, float(change), true);
+        if (target->GetTypeId() == TYPEID_PLAYER)
+        {
+            target->ApplyResistanceBuffModsMod(SpellSchools(x), m_positive, float(change), true);
         }
     }
 }
