@@ -68,7 +68,13 @@ namespace Harness
          * no AI, no script and no spell of its own; the notes print each one's entry and type): an Undead (Restless
          * Infantry 46823), a Demon (Horrorguard 39724), a Dragonkin (Twilight Spellbinder 53423), an Elemental (Burning
          * Treant 53832) and a Humanoid (Sand Pygmy 45190), and a hostile player (a mage of level 85 with that level's
-         * stats, made hostile by his faction). Six steps: three casts, each in a step of 0.6 s followed by a step of
+         * stats, his enemy by free-for-all PvP: SetFFAPvP(true) on him and on the paladin, taken off again at the
+         * last read). A faction would not make him hostile: between two players Unit::IsHostileTo and IsFriendlyTo
+         * (UnitHostility.cpp) decide by duel, group, sanctuary, the two FFA flags and then the team, before the faction
+         * template is read; both FFA flags make him hostile and not friendly to the paladin (the area fill of a
+         * player-controlled caster takes the units he is not friendly to), and the test sits in the player-against-
+         * player branch alone, so the creatures, whose side comes from their faction templates, are not touched by it.
+         * Six steps: three casts, each in a step of 0.6 s followed by a step of
          * 1.9 s whose act reads the stuns (a cast every 2.5 s). A cast step acts at its start: the units that cast is
          * about made attackable and hostile and the others unattackable (the unit flags: the area fill takes only the
          * units that can be attacked), every roll of the cast made a plain hit (magic hit, no resist, no partial
@@ -120,18 +126,22 @@ namespace Harness
                 return std::make_pair(camel < kUnits - 1 ? kEntries[camel] : kEntries[0], uint32(85));
             }
 
-            void AfterStage(Player& /*p*/) override
+            void AfterStage(Player& p) override
             {
                 m_helper = ObjectGuid();
                 float const y = P0.y + kHelperSide;
+                bool hostile = false;
                 if (Player* other = SpawnPlayer(P0.x, y, Ground(P0.x, y, P0.z), PlayerFacing(), CLASS_MAGE))
                 {
                     other->SetLevel(kHelperLevel);
                     other->InitStatsForLevel(true);
-                    other->setFaction(kMonsterFaction);
+                    p.SetFFAPvP(true);
+                    other->SetFFAPvP(true);
+                    hostile = p.IsHostileTo(other) && !p.IsFriendlyTo(other);
                     m_helper = other->GetObjectGuid();
                 }
-                m_rec.Note(std::string("a hostile player of level 85: ") + (m_helper ? "spawned" : "NOT spawned"));
+                m_rec.Note(std::string("a hostile player of level 85: ") + (m_helper ? "spawned" : "NOT spawned") +
+                           "; his enemy by free-for-all PvP: " + (hostile ? "yes" : "no"));
             }
 
             std::vector<Step> Steps() const override
@@ -153,11 +163,29 @@ namespace Harness
                     return;
                 }
                 Mark(st, k, atRead);
+                Player* helper = m_helper ? sPlayerRegistry.Find(m_helper) : NULL;
+                if (atRead)
+                {
+                    // every step acts at its start and reads nothing at its read: a cast step's read would cast again
+                    // 0.3 s after the cast and a read step's would read the stuns a second time; the last read takes
+                    // the free-for-all PvP off him and the hostile player
+                    if (k == kSteps - 1)
+                    {
+                        if (p)
+                        {
+                            p->SetFFAPvP(false);
+                        }
+                        if (helper)
+                        {
+                            helper->SetFFAPvP(false);
+                        }
+                    }
+                    return;
+                }
                 if (!p || !camel || st.targets.size() < kUnits)
                 {
                     return;
                 }
-                Player* helper = m_helper ? sPlayerRegistry.Find(m_helper) : NULL;
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (!IsCastStep(k))
                 {
@@ -195,7 +223,10 @@ namespace Harness
                     {
                         held->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE);
                     }
-                    held->setFaction(kMonsterFaction);
+                    if (held != helper)
+                    {
+                        held->setFaction(kMonsterFaction);      // a creature's side; the player's is his FFA flag
+                    }
                     mask |= in ? (1u << unit) : 0u;
                 }
                 reads["mask"] = int64(mask);

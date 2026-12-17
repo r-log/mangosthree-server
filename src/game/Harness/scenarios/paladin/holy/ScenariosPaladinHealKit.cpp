@@ -118,11 +118,17 @@ namespace Harness
          * S2043 `paladin-heal-kit`: a level 85 human paladin with no talents and no gear at 3000 spell power, taught
          * Flash of Light (19750), Holy Light (635), Divine Light (82326) and Divine Plea (54428), his spell crit taken
          * to none (the crit aura 23434 at -100), a friend (a level 85 mage in his group) and the Camel three yards
-         * ahead, he held in combat with it (so that his mana is not regenerated while a cast is read). Seven steps,
-         * each acting at its start with his mana full unless it says, the friend at half his health and the cast made
-         * at him as the cast handler makes it (CastAsHandler):
+         * ahead, he held in combat with it (his mana still regenerates there, a tick every 2 s: Player::RegenerateAll
+         * and Regenerate, which is why no cost is read from his mana after the cast). Seven steps, each acting at its
+         * start with his mana full unless it says, the friend at half his health and the cast made at him as the cast
+         * handler makes it (CastAsHandler):
          *  - 0, 1 and 2 (4 s each): Flash of Light, Holy Light and Divine Light: the heal, the cast time (the
-         *    SMSG_SPELL_START's) and the mana the cast cost, read at the next step's start;
+         *    SMSG_SPELL_START's) and the mana the cast cost: his mana at the act (full, kept as `manaBefore`) less the
+         *    first SMSG_POWER_UPDATE of his mana below it in the step's windows, which is the cast's own power taken
+         *    (Spell::TakePower); a regeneration tick only adds to his mana, up to the full bar, so one before the
+         *    cost leaves the bar full (no update below it) and one after it comes later in the trace and is never
+         *    read (the earlier read, his mana at the next step's start, took the tick that follows Flash of Light's
+         *    1.5 s cast, +468, and read 6792 for 7260);
          *  - 3: Divine Plea at himself, his mana at 10 percent of its maximum: its three ticks of mana, one every 3 s
          *    for 9 s (read from the periodic logs over steps 3 to 5);
          *  - 4: Flash of Light at the friend under Divine Plea: the heal at the percent the spell modifiers of 19750
@@ -207,11 +213,6 @@ namespace Harness
                     return;
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
-                // the mana the previous cast cost, read before this step changes anything
-                if (k >= 1 && k <= kDivineLightStep + 1)
-                {
-                    st.seen[k - 1].reads["spent"] = st.seen[k - 1].reads["manaBefore"] - int64(p->GetPower(POWER_MANA));
-                }
                 HoldInCombat(*p, *camel);
                 if (k <= kDivineLightStep || k == kUnderPleaStep)
                 {
@@ -276,6 +277,7 @@ namespace Harness
                 bool costs[kDivineLightStep + 1];
                 bool all = true;
                 std::string amounts;
+                std::string paids;
                 for (uint32 k = 0; k <= kDivineLightStep; ++k)
                 {
                     std::vector<Heal> found = HealsOf(logs, k);
@@ -283,10 +285,12 @@ namespace Harness
                     casts3[k] = CastPathOf(k).castTime;
                     int64 const wantedCost = Kept(st, k, "base") * kCostPercent[k] / 100;
                     int64 const slack = Kept(st, k, "base") / 100;
-                    costs[k] = std::llabs(Kept(st, k, "spent") - wantedCost) <= slack;
+                    int64 const paid = PaidIn(st.player.GetRawValue(), k, Kept(st, k, "manaBefore"));
+                    costs[k] = paid >= 0 && std::llabs(paid - wantedCost) <= slack;
                     all = all && heals[k] && costs[k] && casts3[k] == int64(kCastMs[k]);
                     amounts += (amounts.empty() ? "" : "/") +
                                (found.empty() ? std::string("none") : std::to_string(found[0].amount));
+                    paids += (paids.empty() ? "" : "/") + std::to_string(paid);
                 }
                 std::vector<Heal> const under = HealsOf(logs, kUnderPleaStep);
                 bool const underOk = under.size() == 1 && !under[0].crit &&
@@ -305,7 +309,7 @@ namespace Harness
                 std::string const detail =
                     "Flash of Light, Holy Light and Divine Light healed the friend once each in the band of the data's "
                     "scaled value and 3000 spell power times the coefficient (the heals " + amounts + "), at the cast "
-                    "times and the mana the data names; Divine Plea restored its percent of his maximum mana in each "
+                    "times and the mana the data names (the costs paid " + paids + "); Divine Plea restored its percent of his maximum mana in each "
                     "of its three ticks, 4 and 6 with the glyph, and cut a Flash of Light cast under it to the percent "
                     "the modifiers make (" + Word(underOk) + ")";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
@@ -387,6 +391,30 @@ namespace Harness
                 double const centre = double(Kept(st, k, "mid") + Kept(st, k, "share")) * factor;
                 double const reach = double(Kept(st, k, "half")) * factor + 0.015 * centre + 4.0;
                 return std::fabs(double(amount) - centre) <= reach;
+            }
+
+            /// The mana step k's cast took: `manaBefore` (his mana at the act, the full bar) less the first
+            /// SMSG_POWER_UPDATE of his mana below it in step k's windows, in the order they were recorded; -1 for
+            /// none. Regeneration only adds to his mana (Player::Regenerate, capped at the bar), so an update below
+            /// the full bar can only be the cast's own cost, and a tick before it leaves the bar where it was.
+            int64 PaidIn(uint64 self, uint32 k, int64 manaBefore) const
+            {
+                std::vector<std::string> const windows = StepWindows(k);
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = 0; i < packets.size(); ++i)
+                {
+                    uint64 unit = 0;
+                    uint8 type = 0;
+                    uint32 value = 0;
+                    if (packets[i].opcode == SMSG_POWER_UPDATE && !packets[i].payload.empty() &&
+                        std::find(windows.begin(), windows.end(), packets[i].window) != windows.end() &&
+                        Trace::ReadPowerUpdate(&packets[i].payload[0], packets[i].payload.size(), unit, type, value) &&
+                        unit == self && type == POWER_MANA && int64(value) < manaBefore)
+                    {
+                        return manaBefore - int64(value);
+                    }
+                }
+                return -1;
             }
 
             /// The heal logs of step k.
