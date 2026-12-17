@@ -29,6 +29,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <string>
 #include <vector>
@@ -123,16 +124,15 @@ namespace Harness
          *  - 0, 1 and 2 (4 s each): Flash of Light, Holy Light and Divine Light: the heal, the cast time (the
          *    SMSG_SPELL_START's) and the mana the cast cost, read at the next step's start;
          *  - 3: Divine Plea at himself, his mana at 10 percent of its maximum: its three ticks of mana, one every 3 s
-         * for    9 s (read from the periodic logs over steps 3 to 5);
+         *    for 9 s (read from the periodic logs over steps 3 to 5);
          *  - 4: Flash of Light at the friend under Divine Plea: the heal at the percent the spell modifiers of 19750
          *    make of 100 (the aura's -50 on healing spells);
          *  - 5: nothing (Divine Plea's last ticks);
          *  - 6 (9.5 s): the aura taken off him, Glyph of Divine Plea (63223) put on him by call, his mana at 10
-         * percent,    Divine Plea cast again: its ticks of mana.
+         *    percent, Divine Plea cast again: its ticks of mana.
          * A heal is the scaled value of its effect at level 85 (the class 2 table's value times the coefficient of
-         * 19750
-         * 7.119, of 635 4.274, of 82326 11.397, with the roll the effect's variance gives: `mid - half` to `mid +
-         * half`), plus his spell power times the effect's coefficient (0.863, 0.432, 1.153), times his healing-done
+         * 19750 7.119, of 635 4.274, of 82326 11.397, with the roll the effect's variance gives: `mid - half` to `mid
+         * + half`), plus his spell power times the effect's coefficient (0.863, 0.432, 1.153), times his healing-done
          * percents and the percent the spell modifiers of the spell make of 100, read in the act from the client data;
          * a heal is judged in that band with a slack of 1.5 percent and 4 points. The cost is the spell's percent of
          * his base mana (31, 12 and 35: 19750, 635 and 82326's data), to the whole point with a slack of 1 percent of

@@ -29,6 +29,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <string>
 #include <vector>
@@ -114,32 +115,41 @@ namespace Harness
         /**
          * S2040 `paladin-word-of-glory`: a level 85 human paladin with no talents and no gear, taught Word of Glory
          * (85673), his spell crit taken to none (the crit aura 23434 at -100), a friend (a level 85 mage in his group)
-         * and the Camel three yards ahead. Nine steps, each acting at its start with his mana full, Word of Glory's
+         * and the Camel three yards ahead. Eleven steps, each acting at its start with his mana full, Word of Glory's
          * cooldown, its category's and the global cooldown off, the friend at half his health (heals are judged before
          * the overheal) and the cast made as the cast handler makes it (CastAsHandler):
          *  - steps 0 to 3: his attack power set to 2000, his Holy Power to 1, 2 and 3, and then to 1 under Divine
          *    Purpose (90174 put on him by call: the cast counts the bar's 3 and spends none);
          *  - steps 4 to 7: the same four casts at an attack power of 8000;
-         *  - step 8: Glyph of the Long Word (93466) put on him by call, his attack power 2000, his Holy Power 3: the
-         *    direct heal and, over the next 6 s, the heal over time (the step lasts 8 s).
-         * The heal of one cast is `(base + 0.198 x attack power) x the Holy Power spent` (85673's text, the cast's own
-         * spend), then his spell power share (the effect's coefficient 0.209 of his healing power, 0 here), his
-         * healing-done percents and the percent the spell modifiers of 85673 make of 100 (the glyph's -50 on the direct
-         * heal); `base` is the scaled value of effect 0 at level 85 (the class table's value times the coefficient
-         * 2.072) with the roll the effect's variance 0.108 gives it (`mid - half` to `mid + half`), read in the act
-         * from the client data. A heal is judged within that band and a slack of 1.5 percent and 4 points for the float
-         * rounding. The heal over time (effect 1) is its scaled value (0.346 of the table's value, no roll) times the
-         * Holy Power spent each 2 s for 6 s, and stands only with the glyph.
+         *  - steps 8 and 9: spell power of 6000 put on him by call for the cast (and taken off after it), his attack
+         *    power 2000, his Holy Power 1 and then 3: the heal of three charges against three times the heal of one;
+         *  - step 10: Glyph of the Long Word (93466) put on him by call, his attack power 2000, his Holy Power 3, no
+         *    spell power: the direct heal and, over the next 6 s, the heal over time (the step lasts 8 s).
+         * The heal of one cast is `(base + 0.198 x attack power + his spell power share) x the Holy Power spent`
+         * (85673's text, "per charge of Holy Power", the cast's own spend; the share is the effect's coefficient 0.209
+         * of his healing power, 0 but in steps 8 and 9), times his healing-done percents once and the percent the spell
+         * modifiers of 85673 make of 100 (the glyph's -50 on the direct heal); `base` is the scaled value of effect 0
+         * at level 85 (the class table's value times the coefficient 2.072) with the roll the effect's variance 0.108
+         * gives it (`mid - half` to `mid + half`), read in the act from the client data. A heal is judged within that
+         * band and a slack of 1.5 percent and 4 points for the float rounding. The heal over time (effect 1) is its
+         * scaled value (0.346 of the table's value, no roll) times the Holy Power spent each 2 s for 6 s, and stands
+         * only with the glyph.
          *
-         * `wordOfGlory`: `wog=<charges at 2000>/.../...,apShare=<yes|no>,hot=<held after the eight casts without the
-         * glyph>,glyph=<direct heal as wanted yes|no>/<ticks>`, where each charge count is the number of charges the
-         * cast's heal is (its heal less the spell power share, over one charge's mid value with the attack power
-         * share, rounded). OK at `wog=1/2/3/3,apShare=yes,hot=0,glyph=yes/3`: one charge's heal for each Holy Power
-         * spent and 3 under Divine Purpose (which keeps the bar), each charge adding 0.198 of the attack power (the
-         * heals at 8000 and 2000 differ by 0.198 times the 6000 difference), no heal over time on a cast without the
-         * glyph, and with it the direct heal at half and 3 ticks of three charges' value. At the W1 master the heal is
-         * one charge's for every spend, takes no attack power and the heal over time stands on every cast:
-         * `wog=1/1/1/1, apShare=no,hot=8,glyph=...` (BUG).
+         * `wordOfGlory`: `wog=<charges at 2000>/.../...,apShare=<yes|no>,spShare=<yes|no>,hot=<held after the eight
+         * casts without the glyph>,glyph=<direct heal as wanted yes|no>/<ticks>`, where each charge count is the number
+         * of charges the cast's heal is (its heal over one charge's mid value with the attack power and the spell power
+         * share, rounded) and `spShare` is whether the heal of three charges at 6000 spell power is three times the
+         * heal of one (to the rolls' band). OK at `wog=1/2/3/3,apShare=yes,spShare=yes,hot=0,glyph=yes/3`: one charge's
+         * heal for each Holy Power spent and 3 under Divine Purpose (which keeps the bar), each charge adding 0.198 of
+         * the attack power (the heals at 8000 and 2000 differ by 0.198 times the 6000 difference) and the spell power
+         * share, no heal over time on a cast without the glyph, and with it the direct heal at half and 3 ticks of
+         * three charges' value (the holder's amount is the data's tick times three: the apply step makes one tick, and
+         * the after-hit row of the hit multiplies it by the charges; step 10 stages no spell power and the done
+         * percents are 1, so the apply's share and percents are 0 and 1 in it). At the W1 master the heal is one
+         * charge's for every spend, takes no attack power and
+         * its spell power share once, and the heal over time stands on every cast:
+         * `wog=1/1/1/1,apShare=no,spShare=no,hot=8,glyph=no/3` (BUG: the master's heal over time is one charge's, so
+         * the holder and the ticks of three charges read no, and its three ticks stand).
          */
         class PaladinWordOfGlory : public PaladinProofScenario
         {
@@ -199,9 +209,11 @@ namespace Harness
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 bool const glyph = k == kGlyphStep;
-                bool const divine = !glyph && k % 4 == 3;
-                int32 const charges = glyph ? 3 : (divine ? 3 : int32(k % 4) + 1);
-                int32 const attackPower = glyph || k < 4 ? kLowAttackPower : kHighAttackPower;
+                bool const spellPower = k == kSpellPowerOneStep || k == kSpellPowerThreeStep;
+                bool const divine = k < kPlainSteps && k % 4 == 3;
+                int32 const charges = glyph || k == kSpellPowerThreeStep ? 3
+                                      : (k == kSpellPowerOneStep ? 1 : (divine ? 3 : int32(k % 4) + 1));
+                int32 const attackPower = k >= kPlainSteps || k < 4 ? kLowAttackPower : kHighAttackPower;
 
                 p->RemoveAurasDueToSpell(kDivinePurpose);
                 p->RemoveAurasDueToSpell(kLongWord);
@@ -221,8 +233,16 @@ namespace Harness
                 p->SetInt32Value(UNIT_FIELD_ATTACK_POWER_MOD_POS, 0);
                 reads["ap"] = int64(p->GetTotalAttackPowerValue(BASE_ATTACK));
                 reads["before"] = int64(SetHolyPower(*p, divine ? 1 : uint32(charges)));
+                if (spellPower)
+                {
+                    p->ApplySpellPowerBonus(kSpellPower, true);
+                }
                 KeepTerms(*p, reads);
                 reads["cast"] = int64(CastAsHandler(p, kWordOfGlory, mate, uint8(k + 1)));
+                if (spellPower)
+                {
+                    p->ApplySpellPowerBonus(kSpellPower, false);
+                }
                 reads["after"] = int64(HolyPower(*p));
                 reads["hot"] = mate->HasAura(kWordOfGlory) ? 1 : 0;
                 reads["amount"] = glyph ? FirstAmount(*mate, kWordOfGlory) : 0;
@@ -260,9 +280,9 @@ namespace Harness
                 bool bands = true;
                 bool single = true;
                 int64 held = 0;
-                int64 amounts[8] = {};
+                int64 amounts[kPlainSteps] = {};
                 std::string amountText;
-                for (uint32 k = 0; k < kGlyphStep; ++k)
+                for (uint32 k = 0; k < kPlainSteps; ++k)
                 {
                     std::vector<int64> direct = DirectOf(logs, k);
                     single = single && direct.size() == 1;
@@ -285,6 +305,22 @@ namespace Harness
                 int64 const gainSlack = 2 * int64(double(Kept(st, 0, "half")) * factor) + 10;
                 bool const apShare = single && std::llabs(gain - wantedGain) <= gainSlack && wantedGain > gainSlack;
 
+                // the spell power share: with 6000 spell power the heal of three charges is three times the heal of one
+                // (each charge takes the share), within the rolls of the two heals
+                std::vector<int64> one = DirectOf(logs, kSpellPowerOneStep);
+                std::vector<int64> three = DirectOf(logs, kSpellPowerThreeStep);
+                bool spShare = one.size() == 1 && three.size() == 1 && Kept(st, kSpellPowerOneStep, "share") > 0 &&
+                               InBand(st, kSpellPowerOneStep, one[0], 1) &&
+                               InBand(st, kSpellPowerThreeStep, three[0], 3);
+                if (spShare)
+                {
+                    double const spFactor = double(Kept(st, kSpellPowerOneStep, "done")) / 1000.0 *
+                                            double(Kept(st, kSpellPowerOneStep, "mod")) / 100.0;
+                    double const reach = 6.0 * double(Kept(st, kSpellPowerOneStep, "half")) * spFactor +
+                                         0.02 * double(three[0]) + 12.0;
+                    spShare = std::fabs(double(three[0]) - 3.0 * double(one[0])) <= reach;
+                }
+
                 // the glyph step: the direct heal at half, the holder of three charges' ticks and three tick logs
                 std::vector<int64> glyphDirect = DirectOf(logs, kGlyphStep);
                 bool const glyphDirectOk = glyphDirect.size() == 1 && InBand(st, kGlyphStep, glyphDirect[0], 3);
@@ -292,27 +328,32 @@ namespace Harness
                 double const wantedTick = Kept(st, kGlyphStep, "tickBase") / 1000.0;
                 bool const holder = Kept(st, kGlyphStep, "hot") == 1 &&
                                     std::fabs(double(Kept(st, kGlyphStep, "amount")) - wantedTick) <= 3.5;
+                // each tick is the holder's amount (the taken side of a friend with no healing-taken aura changes
+                // nothing): the amount already holds the apply step's share and done percents, none staged here
                 bool ticksOk = ticks.size() == 3;
                 for (int64 tick : ticks)
                 {
-                    int64 const wantedLog = int64(
-                        double(Kept(st, kGlyphStep, "amount") + Kept(st, kGlyphStep, "tickShare")) *
-                        double(Kept(st, kGlyphStep, "done")) / 1000.0);
-                    ticksOk = ticksOk && std::llabs(tick - wantedLog) <= 4;
+                    ticksOk = ticksOk && std::llabs(tick - Kept(st, kGlyphStep, "amount")) <= 4;
                 }
 
                 std::string const value = "wog=" + Slashed(std::vector<int64>(counts.begin(), counts.begin() + 4)) +
-                                          ",apShare=" + Word(apShare) + ",hot=" + std::to_string(held) + ",glyph=" +
-                                          Word(glyphDirectOk && holder) + "/" + U(uint32(ticks.size()));
-                bool const ok = single && bands && spent && dpKept && apShare && held == 0 && glyphDirectOk &&
-                                holder && ticksOk && counts == std::vector<int64>({ 1, 2, 3, 3, 1, 2, 3, 3 });
+                                          ",apShare=" + Word(apShare) + ",spShare=" + Word(spShare) + ",hot=" +
+                                          std::to_string(held) + ",glyph=" + Word(glyphDirectOk && holder) + "/" +
+                                          U(uint32(ticks.size()));
+                bool const ok = single && bands && spent && dpKept && apShare && spShare && held == 0 &&
+                                glyphDirectOk && holder && ticksOk &&
+                                counts == std::vector<int64>({ 1, 2, 3, 3, 1, 2, 3, 3 });
                 std::string const detail =
                     "each cast without the glyph healed once, its amount in the band of (base + 0.198 x attack power) "
                     "for the Holy Power spent (" + std::string(bands ? "all did" : "not all did") +
                     "; the heals " + amountText + "; each cast spent the bar: " + Word(spent) + "; Divine Purpose "
                     "counted 3 and kept the bar: " + Word(dpKept) + "); the heal at 8000 attack power was " +
                     std::to_string(gain) + " above the heal at 2000 for one charge (" + std::to_string(wantedGain) +
-                    " wanted, 0.198 x 6000 times the done percents); " + std::to_string(held) + " of the eight left "
+                    " wanted, 0.198 x 6000 times the done percents); at 6000 spell power the heal of three charges "
+                    "was " + (three.empty() ? std::string("none") : std::to_string(three[0])) + " and of one " +
+                    (one.empty() ? std::string("none") : std::to_string(one[0])) + ": three times one within the "
+                    "rolls, each charge with its spell power share: " + Word(spShare) + "; " + std::to_string(held) +
+                    " of the eight left "
                     "a heal over time on the friend; with Glyph of the Long Word the direct heal is its band at half "
                     "(" + Word(glyphDirectOk) + "), the holder's amount " +
                     std::to_string(Kept(st, kGlyphStep, "amount")) +
@@ -333,8 +374,16 @@ namespace Harness
             static constexpr uint32 kStepMs = 2500;
             /// The glyph step waits for the three ticks, 2 s apart, of the 6 s heal over time.
             static constexpr uint32 kLongMs = 8000;
-            static constexpr uint32 kGlyphStep = 8;
-            static constexpr size_t kSteps = 9;
+            /// The spell power put on him for steps 8 and 9, by call (Player::ApplySpellPowerBonus, as a stat of an
+            /// item adds it) and taken off after the cast.
+            static constexpr int32 kSpellPower = 6000;
+            /// The eight casts without the glyph or spell power, then the one-charge and the three-charge cast at
+            /// spell power, then the glyph step.
+            static constexpr uint32 kPlainSteps = 8;
+            static constexpr uint32 kSpellPowerOneStep = 8;
+            static constexpr uint32 kSpellPowerThreeStep = 9;
+            static constexpr uint32 kGlyphStep = 10;
+            static constexpr size_t kSteps = 11;
 
             ObjectGuid m_friend;
 
@@ -376,7 +425,6 @@ namespace Harness
                 reads["done"] = int64(std::lround(done * 1000.0f));
                 reads["mod"] = int64(std::lround(modified));
                 reads["tickBase"] = int64(std::lround(tick.exact * 3.0f * 1000.0f));
-                reads["tickShare"] = int64(int32(float(power) * tick.coefficient));
                 m_rec.Note("his healing power " + std::to_string(power) + ", the scaled base " +
                            std::to_string(direct.mid) + " with a roll of " + std::to_string(direct.half) +
                            " either way, his done percents " + std::to_string(reads["done"]) + " thousandths, the "
@@ -384,26 +432,25 @@ namespace Harness
             }
 
             /// Whether `amount`, the heal of step k that spent `charges`, lies in the band the terms read at that step
-            /// give: `((mid +- half) + 0.198 x attack power) x charges`, the spell power share, the done percents and
+            /// give: `((mid +- half) + 0.198 x attack power + the spell power share) x charges`, the done percents and
             /// the modifiers' percent, with a slack of 1.5 percent and 4 points.
             static bool InBand(St const& st, uint32 k, int64 amount, int64 charges)
             {
                 double const factor = double(Kept(st, k, "done")) / 1000.0 * double(Kept(st, k, "mod")) / 100.0;
                 int64 const apShare = int64(int32(float(Kept(st, k, "ap")) * kAttackPowerShare));
-                double const centre =
-                    (double((Kept(st, k, "mid") + apShare) * charges) + double(Kept(st, k, "share"))) * factor;
+                double const centre = double((Kept(st, k, "mid") + apShare + Kept(st, k, "share")) * charges) * factor;
                 double const reach = double(Kept(st, k, "half") * charges) * factor + 0.015 * centre + 4.0;
                 return std::fabs(double(amount) - centre) <= reach;
             }
 
-            /// The charges a heal of step k reads as: its amount less the share, over one charge's mid value with the
-            /// attack power share, rounded.
+            /// The charges a heal of step k reads as: its amount over one charge's mid value with the attack power and
+            /// the spell power share, rounded.
             static int64 ChargesOf(St const& st, uint32 k, int64 amount)
             {
                 double const factor = double(Kept(st, k, "done")) / 1000.0 * double(Kept(st, k, "mod")) / 100.0;
                 int64 const apShare = int64(int32(float(Kept(st, k, "ap")) * kAttackPowerShare));
-                double const one = double(Kept(st, k, "mid") + apShare);
-                return int64(std::llround((double(amount) / factor - double(Kept(st, k, "share"))) / one));
+                double const one = double(Kept(st, k, "mid") + apShare + Kept(st, k, "share"));
+                return int64(std::llround(double(amount) / factor / one));
             }
 
             /// The amounts of the direct heals (not ticks) of step k, in order; a crit is kept apart (never staged).
