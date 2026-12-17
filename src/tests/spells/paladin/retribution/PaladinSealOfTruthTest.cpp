@@ -75,7 +75,8 @@ TEST(PaladinSealOfTruth_TheFileHoldsItsOneRowInTheGame)
 
 TEST(PaladinSealOfTruth_TheExtraHitIsAFifthOfItsWeaponDamageForEachStackBeforeTheAttack)
 {
-    // 42463's first effect holds 15 (percent of the weapon's damage) and Censure holds 5 stacks at most: 3, 6, 9, 12, 15.
+    // 42463's first effect holds 15 (percent of the weapon's damage) and Censure holds 5 stacks at most: 3, 6, 9, 12,
+    // 15.
     for (uint32 stacks = 1; stacks <= 5; ++stacks)
     {
         CHECK_EQ(Paladin::SealOfTruthHitPoints(15, stacks, 5), int32(3 * stacks));

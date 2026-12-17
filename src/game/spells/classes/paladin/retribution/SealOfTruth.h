@@ -46,10 +46,10 @@ namespace Paladin
     /// Registers Seal of Truth's on-proc row on `registry`; answers 1, the rows registered.
     uint32 RegisterSealOfTruth(SpellHandlerRegistry& registry);
 
-    /// The base points of the extra hit (42463's first effect) when Censure held `stacks` before the attack: `full` (the
-    /// effect's own base points, the percent of the weapon's damage at the limit) times `stacks` over `limit` (the stacks
-    /// Censure holds at most), the whole number below; `stacks` past `limit` count as `limit`, and a `limit` of 0 gives
-    /// 0.
+    /// The base points of the extra hit (42463's first effect) when Censure held `stacks` before the attack: `full`
+    /// (the effect's own base points, the percent of the weapon's damage at the limit) times `stacks` over `limit`
+    /// (the stacks Censure holds at most), the whole number below; `stacks` past `limit` count as `limit`, and a
+    /// `limit` of 0 gives 0.
     int32 SealOfTruthHitPoints(int32 full, uint32 stacks, uint32 limit);
 }
 
