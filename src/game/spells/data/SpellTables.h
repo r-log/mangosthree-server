@@ -430,7 +430,9 @@ namespace Spells
     /// Whether two spells held on one unit stand together by the paladin's stacking rules, in either order:
     /// Retribution Aura (7294) with Retribution Aura Overflow (63531), the placeholder another paladin's aura casts
     /// beside itself as a party area aura; both carry icon 555 in the 4.3.4 client data, so the generic rule of one
-    /// icon would take the Retribution Aura off. False for every other pair, a spell beside itself included.
+    /// icon would take the Retribution Aura off; and Avenging Wrath (31884) with Sanctified Wrath's aura (57318), which
+    /// share icon 2168: the aura is cast at Avenging Wrath's apply, and the rule of one icon would take Avenging Wrath
+    /// off while its own holder is being applied. False for every other pair, a spell beside itself included.
     bool PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether two spells held on one unit exclude each other as warrior stances, in either order: true for two
@@ -470,6 +472,24 @@ namespace Spells
     /// multiplies it by Spell::GetUsedHolyPower): Inquisition (84963), 4 s for each of the 1 to 3 Holy Power spent. The
     /// duration of every other spell is its own.
     bool LastsPerHolyPower(uint32 spellId);
+
+    /// What SplitDamageCapEffect answers for a spell that has no cap.
+    constexpr int32 NoSplitDamageCap = -1;
+
+    /// The index of the effect of `spellId` whose base points are the share, in percent, of the aura's caster's maximum
+    /// health that the spell's split-damage aura (SPELL_AURA_SPLIT_DAMAGE_PCT) may move to him before it ends:
+    /// Hand of Sacrifice (6940) holds it at effect 1, an effect of no type, as its text reads "or until the caster has
+    /// transferred $s2% of their maximum health". NoSplitDamageCap (-1) for every other spell, which has none.
+    int32 SplitDamageCapEffect(uint32 spellId);
+
+    /// The damage a split-damage holder has moved once `moved` more of it is moved to its caster: the word `word` plus
+    /// `moved`, held to the most a word holds.
+    int32 SplitDamageWord(int32 word, uint32 moved);
+
+    /// Whether a split-damage holder that has moved `word` damage to its caster has reached its cap: the caster's
+    /// maximum health `casterMaxHealth` times `percent` over 100 (the cap effect's base points). A word of 0 and a
+    /// percent of 0 or less reach nothing.
+    bool SplitDamageCapReached(int32 word, uint32 casterMaxHealth, int32 percent);
 
     /// Whether the creature a charm spell (a mind control aura, Aura::HandleModCharm) puts under a player's control
     /// takes the pet's AI, the one that obeys the pet bar's stance and command buttons (CreatureAISelector), instead of

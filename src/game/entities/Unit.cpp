@@ -3940,12 +3940,21 @@ void Unit::KnockBackWithAngle(float angle, float horizontalSpeed, float vertical
     }
 }
 
+namespace
+{
+    /// The misc value of an ignore-unit-state aura (SPELL_AURA_IGNORE_UNIT_STATE) that stands for every state the
+    /// client ignores by the aura's class mask alone: Sanctified Wrath's 57318 holds it (a client-data scan finds no
+    /// other aura of that kind with it: the others hold 0, 1 and 126, the values of IgnoreUnitState).
+    int32 const IGNORE_EVERY_UNIT_STATE = 127;
+}
+
 bool Unit::IsIgnoreUnitState(SpellEntry const* spell, IgnoreUnitState ignoreState)
 {
     Unit::AuraList const& stateAuras = GetAurasByType(SPELL_AURA_IGNORE_UNIT_STATE);
     for (Unit::AuraList::const_iterator itr = stateAuras.begin(); itr != stateAuras.end(); ++itr)
     {
-        if ((*itr)->GetModifier()->m_miscvalue == ignoreState)
+        int32 const miscvalue = (*itr)->GetModifier()->m_miscvalue;
+        if (miscvalue == ignoreState || miscvalue == IGNORE_EVERY_UNIT_STATE)
         {
             if ((*itr)->isAffectedOnSpell(spell))
             {

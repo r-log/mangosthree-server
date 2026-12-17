@@ -3442,3 +3442,79 @@ TEST(SpellTables_RetributionAuraStandsBesideAnotherPaladinsOverflowPlaceholder)
     CHECK(!Spells::PaladinSpellsStack(7294, 63514));
     CHECK(!Spells::PaladinSpellsStack(7294, 465));
 }
+
+TEST(SpellTables_HandOfSacrificeIsTheOnlySplitDamageSpellWithACap)
+{
+    // Hand of Sacrifice 6940 holds its cap at effect 1, an effect of no type whose 100 base points are the percent of
+    // the caster's maximum health the Hand may move to him.
+    CHECK_EQ(Spells::SplitDamageCapEffect(6940), int32(EFFECT_INDEX_1));
+    CHECK_EQ(Spells::NoSplitDamageCap, int32(-1));
+
+    // The ids beside it, Hand of Salvation (1038), Avenging Wrath (31884) and ids no table holds have none.
+    for (uint32 spellId : { 6939u, 6941u, 1038u, 31884u, 86150u, 12345u, 0u })
+    {
+        CHECK_EQ(Spells::SplitDamageCapEffect(spellId), Spells::NoSplitDamageCap);
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::SplitDamageCapEffect(spellId) != Spells::NoSplitDamageCap)
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(1));
+}
+
+TEST(SpellTables_ASplitDamageWordAddsWhatTheCasterTookAndStopsAtTheMostAWordHolds)
+{
+    CHECK_EQ(Spells::SplitDamageWord(0, 500), int32(500));
+    CHECK_EQ(Spells::SplitDamageWord(500, 250), int32(750));
+    CHECK_EQ(Spells::SplitDamageWord(500, 0), int32(500));
+
+    // The word is a signed 32-bit number: a sum past it stays at the most one holds, and a damage that would not fit
+    // in it at all does the same.
+    int32 const most = 2147483647;
+    CHECK_EQ(Spells::SplitDamageWord(most - 10, 5), most - 5);
+    CHECK_EQ(Spells::SplitDamageWord(most - 10, 10), most);
+    CHECK_EQ(Spells::SplitDamageWord(most - 10, 100), most);
+    CHECK_EQ(Spells::SplitDamageWord(0, 4000000000u), most);
+    CHECK_EQ(Spells::SplitDamageWord(most, 4000000000u), most);
+}
+
+TEST(SpellTables_ASplitDamageHolderReachesItsCapAtTheSharesOfTheCastersMaximumHealth)
+{
+    // 100% of 70000 maximum health: 69999 is short of it, 70000 and more reach it.
+    CHECK(!Spells::SplitDamageCapReached(69999, 70000, 100));
+    CHECK(Spells::SplitDamageCapReached(70000, 70000, 100));
+    CHECK(Spells::SplitDamageCapReached(70001, 70000, 100));
+
+    // 30% of 100000: 30000; and the share is of the caster's maximum health as it is when the damage is moved.
+    CHECK(!Spells::SplitDamageCapReached(29999, 100000, 30));
+    CHECK(Spells::SplitDamageCapReached(30000, 100000, 30));
+    CHECK(!Spells::SplitDamageCapReached(30000, 110000, 30));
+    CHECK(Spells::SplitDamageCapReached(33000, 110000, 30));
+
+    // A large maximum health and percent do not overflow a 32-bit product: 4000000000 of it at 100% is 4000000000.
+    CHECK(!Spells::SplitDamageCapReached(2147483647, 4000000000u, 100));
+    CHECK(Spells::SplitDamageCapReached(2147483647, 2147483647u, 100));
+
+    // Nothing moved, or no share, reaches nothing.
+    CHECK(!Spells::SplitDamageCapReached(0, 70000, 100));
+    CHECK(!Spells::SplitDamageCapReached(0, 0, 100));
+    CHECK(!Spells::SplitDamageCapReached(50000, 70000, 0));
+    CHECK(!Spells::SplitDamageCapReached(50000, 70000, -10));
+}
+
+TEST(SpellTables_AvengingWrathStandsBesideSanctifiedWrathsAura)
+{
+    // Avenging Wrath (31884) and Sanctified Wrath's aura (57318) share icon 2168: they stand together, either order
+    CHECK(Spells::PaladinSpellsStack(31884, 57318));
+    CHECK(Spells::PaladinSpellsStack(57318, 31884));
+    // a spell beside itself and either with another paladin aura is no such pair
+    CHECK(!Spells::PaladinSpellsStack(31884, 31884));
+    CHECK(!Spells::PaladinSpellsStack(57318, 57318));
+    CHECK(!Spells::PaladinSpellsStack(31884, 7294));
+    CHECK(!Spells::PaladinSpellsStack(57318, 63531));
+}

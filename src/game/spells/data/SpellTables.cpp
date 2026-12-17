@@ -2564,8 +2564,12 @@ bool Spells::PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2)
 {
     uint32 const retributionAura = 7294;       // Retribution Aura
     uint32 const retributionOverflow = 63531;  // Retribution Aura Overflow, cast beside another paladin aura
+    uint32 const avengingWrath = 31884;        // Avenging Wrath
+    uint32 const sanctifiedWrath = 57318;      // Sanctified Wrath's aura, cast at Avenging Wrath's apply
     return (spellId_1 == retributionAura && spellId_2 == retributionOverflow) ||
-           (spellId_1 == retributionOverflow && spellId_2 == retributionAura);
+           (spellId_1 == retributionOverflow && spellId_2 == retributionAura) ||
+           (spellId_1 == avengingWrath && spellId_2 == sanctifiedWrath) ||
+           (spellId_1 == sanctifiedWrath && spellId_2 == avengingWrath);
 }
 
 bool Spells::WarriorStancesExclude(uint32 spellId_1, uint32 spellId_2)
@@ -2645,6 +2649,60 @@ namespace
 bool Spells::LastsPerHolyPower(uint32 spellId)
 {
     return Holds(LASTS_PER_HOLY_POWER, spellId);
+}
+
+namespace
+{
+    /// A spell and the index of its effect that holds the cap of its split-damage aura.
+    struct SplitCapRow
+    {
+        uint32 spellId;
+        int32 effect;
+    };
+
+    template <std::size_t N>
+    constexpr bool SortedBySpellId(SplitCapRow const (&rows)[N])
+    {
+        for (std::size_t i = 1; i < N; ++i)
+        {
+            if (!(rows[i - 1].spellId < rows[i].spellId))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// The split-damage spells that end once they have moved a share of their caster's maximum health.
+    constexpr SplitCapRow SPLIT_DAMAGE_CAPS[] =
+    {
+        { 6940, EFFECT_INDEX_1 },   // Hand of Sacrifice
+    };
+
+    static_assert(SortedBySpellId(SPLIT_DAMAGE_CAPS), "split-damage cap rows are sorted by spell id, each once");
+}
+
+int32 Spells::SplitDamageCapEffect(uint32 spellId)
+{
+    SplitCapRow const* end = std::end(SPLIT_DAMAGE_CAPS);
+    SplitCapRow const* row = std::lower_bound(std::begin(SPLIT_DAMAGE_CAPS), end, spellId,
+                                              [](SplitCapRow const& r, uint32 id) { return r.spellId < id; });
+    return row != end && row->spellId == spellId ? row->effect : NoSplitDamageCap;
+}
+
+int32 Spells::SplitDamageWord(int32 word, uint32 moved)
+{
+    int64 const total = int64(word) + int64(moved);
+    return int32(std::min<int64>(total, std::numeric_limits<int32>::max()));
+}
+
+bool Spells::SplitDamageCapReached(int32 word, uint32 casterMaxHealth, int32 percent)
+{
+    if (word <= 0 || percent <= 0)
+    {
+        return false;
+    }
+    return uint64(word) >= uint64(casterMaxHealth) * uint64(percent) / 100;
 }
 
 namespace

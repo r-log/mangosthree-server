@@ -898,7 +898,10 @@ SpellCastResult Spell::CheckCast(bool strict)
                         return SPELL_FAILED_BAD_IMPLICIT_TARGETS;
                     }
 
-                    if (m_targets.getUnitTarget()->GetHealth() > m_targets.getUnitTarget()->GetMaxHealth() * 0.2)
+                    // a caster whose aura ignores the target state for this spell (Sanctified Wrath's, misc 127)
+                    // may cast it at any health, as the target aura state check above lets it
+                    if (m_targets.getUnitTarget()->GetHealth() > m_targets.getUnitTarget()->GetMaxHealth() * 0.2 &&
+                        !m_caster->IsIgnoreUnitState(m_spellInfo, IGNORE_UNIT_TARGET_STATE))
                     {
                         return SPELL_FAILED_BAD_TARGETS;
                     }
