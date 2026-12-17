@@ -199,7 +199,7 @@ TEST(PaladinExorcism_TheDamageOverTimeIsTakenOffTheHitOfACasterWithoutTheGlyph)
     CHECK_EQ(effects, (1u << EFFECT_INDEX_0) | (1u << EFFECT_INDEX_1));
 }
 
-TEST(PaladinExorcism_TheCritRowAnswersOneHundredAgainstADemonAndAnUndeadAndLeavesOtherTypes)
+TEST(PaladinExorcism_TheCritRowAnswersOneHundredForTheHitAgainstADemonAndAnUndeadAndLeavesOtherTypes)
 {
     SpellHandlerRegistry registry;
     Paladin::RegisterExorcism(registry);
@@ -232,6 +232,13 @@ TEST(PaladinExorcism_TheCritRowAnswersOneHundredAgainstADemonAndAnUndeadAndLeave
         CHECK(registry.Dispatch<CritChanceHook>(EXORCISM, ctx).IsContinue());
         CHECK_EQ(chance, one.want);
     }
+
+    // A tick of the glyph's damage over time (the periodic kind) keeps the chance it rolls, an Undead's included.
+    victim.BeOfType(CREATURE_TYPE_UNDEAD);
+    float tickChance = 12.5f;
+    CritChanceContext tick(paladin, victim, exorcism, DOT, tickChance);
+    CHECK(registry.Dispatch<CritChanceHook>(EXORCISM, tick).IsContinue());
+    CHECK_EQ(tickChance, 12.5f);
 }
 
 TEST(PaladinExorcism_TheAfterHitRowChangesNothingWithoutTheGlyphOrWithoutItsHolderOnTheTarget)

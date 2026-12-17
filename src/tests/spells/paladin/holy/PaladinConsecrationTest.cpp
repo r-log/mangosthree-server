@@ -24,10 +24,11 @@
  */
 
 /// Tests of spells/classes/paladin/holy/Consecration.cpp: the one row it registers, in the game's table and the golden
-/// too; what makes a creature the ground of a paladin (the entry 82366 summons, standing, summoned by him); and what
+/// too; what makes a creature the ground of a paladin (the entry 82366 summons, standing, summoned by him); which
+/// holder of the aura casts (the paladin's own, not the ones the engine puts on the enemies around the cast); and what
 /// the tick row does for a paladin who is in no world, whose ground no search can find (nothing is cast and the tick
-/// ends there), for another effect, and for an aura with no caster. The ticks on the consecrated ground are scenario
-/// 2052's.
+/// ends there), for a holder on another unit (the tick ends there), for another effect, and for an aura with no
+/// caster. The ticks on the consecrated ground are scenario 2052's.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -118,4 +119,46 @@ TEST(PaladinConsecration_ATickWithNoGroundCastsNothingAndEndsTheTickOfItsOneEffe
     PeriodicTickContext orphan(paladin, NULL, consecration, EFFECT_INDEX_1, AuraHandle(EmptyHolder(holderStorage)),
                                amount, true);
     CHECK(registry.Dispatch<PeriodicTickHook>(CONSECRATION, orphan).IsContinue());
+}
+
+TEST(PaladinConsecration_OnlyTheHolderOnThePaladinHimselfCastsTheTick)
+{
+    ObjectGuid const paladin = GuidOf(50249, 3);
+    ObjectGuid const enemy = GuidOf(50249, 4);
+
+    // The holder on the paladin is the one that casts; one on an enemy the area aura reached is not, and a paladin with
+    // no guid owns no holder (two units of no guid are not the same unit).
+    CHECK(Paladin::IsConsecrationOwnHolder(paladin, paladin));
+    CHECK(!Paladin::IsConsecrationOwnHolder(enemy, paladin));
+    CHECK(!Paladin::IsConsecrationOwnHolder(paladin, enemy));
+    CHECK(!Paladin::IsConsecrationOwnHolder(ObjectGuid(), ObjectGuid()));
+}
+
+TEST(PaladinConsecration_ATickOfAHolderOnAnotherUnitEndsAtOnceAndCastsNothing)
+{
+    SpellHandlerRegistry registry;
+    Paladin::RegisterConsecration(registry);
+    BareCreature paladin;
+    paladin.Be(50249, 3);
+    BareCreature enemy;
+    enemy.Be(50249, 4);
+    SpellRowStorage storage;
+    SpellEntry const& consecration = SpellRow(storage, CONSECRATION);
+    HolderStorage holderStorage;
+    uint32 amount = 0;
+
+    // The holder on the enemy is the paladin's (he is its caster) and ticks the same effect; the row ends the tick
+    // before it looks for a ground, so nothing is cast (the enemies around a cast would otherwise each add one).
+    {
+        PeriodicTickContext tick(enemy, &paladin, consecration, EFFECT_INDEX_1,
+                                 AuraHandle(EmptyHolder(holderStorage)), amount, true);
+        CHECK(registry.Dispatch<PeriodicTickHook>(CONSECRATION, tick).IsReturn());
+    }
+    CHECK(paladin.GetSpellAuraHolderMap().empty());
+    CHECK(enemy.GetSpellAuraHolderMap().empty());
+
+    // Another effect of that holder is not this row's.
+    PeriodicTickContext other(enemy, &paladin, consecration, EFFECT_INDEX_2, AuraHandle(EmptyHolder(holderStorage)),
+                              amount, true);
+    CHECK(registry.Dispatch<PeriodicTickHook>(CONSECRATION, other).IsContinue());
 }

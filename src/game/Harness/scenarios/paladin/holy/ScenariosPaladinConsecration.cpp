@@ -26,7 +26,6 @@
 #include "scenarios/paladin/PaladinScenarioHelpers.h"
 
 #include <algorithm>
-#include <cstdlib>
 #include <map>
 #include <string>
 #include <utility>
@@ -46,8 +45,7 @@ namespace Harness
     {
         /// The fingerprints of what scenario 2052 casts, puts on him or reaches beyond the base prints: Consecration
         /// (26573), the spell that summons its ground (82366), the tick (81297) and Glyph of Consecration (54928, put
-        /// on
-        /// him by call), as prints.py writes them from the client data.
+        /// on him by call), as prints.py writes them from the client data.
         std::vector<SpellPrint> const& ConsecrationPrints()
         {
             static std::vector<SpellPrint> const prints = PaladinPrints(
@@ -66,32 +64,30 @@ namespace Harness
 
         /**
          * S2052 `paladin-consecration`: a level 85 human paladin with no talents, taught Consecration (26573), his
-         * attack power written to 10040 and his spell power what his stage gives, and three Camels: A three yards
-         * ahead,
+         * attack power written to 10040 and 6000 spell power as an item adds it, and three Camels: A three yards ahead,
          * B four yards beside it (both on the consecrated ground, which is 8 yards around his feet) and C ten yards
          * beyond A (13 from him, off it). Two steps, each acting at its start: his mana full and Consecration ready,
          * every roll of the ticks made a plain hit (magic hit, no resist, no partial resist, no crit: thirty sets, a
          * tick of each of the two Camels asking each for ten and for twelve seconds), and the cast made as the cast
-         * handler
-         * makes it (CastAsHandler, at himself):
+         * handler makes it (CastAsHandler, at himself):
          *  - step 0 (12 s): no glyph; the aura lasts 10 s and ticks every second, so ten ticks fall in the step's
-         *  windows;
+         *    windows;
          *  - step 1 (14 s): Glyph of Consecration (54928) put on him by call, the first ground gone by now: the aura
-         *  lasts
-         *    12 s, twelve ticks.
+         *    lasts 12 s, twelve ticks.
          * The tick (81297) is a triggered cast of his own, with no visual, so each tick is counted from its damage
-         * logs,
-         * by the Camel it hurt.
+         * logs, by the Camel it hurt.
          *
          * `consecration`: `ticks=<A>/<B>/<C>,glyph=<A>/<B>/<C>,dmg=<exact or the amount and the band>`. OK at
          * `ticks=10/10/0,glyph=12/12/0,dmg=exact` (one line): the Camels on the ground take a tick every second for the
          * aura's whole time, the one off it none, and each tick that did not crit is the base the client's scaling
-         * gives
-         * (the table's value times 0.079, no variance) plus 0.027 of his attack power (81297's coefficient field), and
-         * at
-         * most 0.027 of his spell power more (its spell power share), whole, a point or two either side. At the master
-         * (the W1 top) the aura's tick is a dummy that casts nothing, `ticks=0/0/0,glyph=0/0/0` (BUG, no damage log of
-         * the tick). INVALID when the spellbook refuses a cast or a Camel did not spawn.
+         * gives (the table's value times 0.079, no variance) plus 0.027 of his attack power (81297's coefficient field)
+         * and 0.027 of his spell power (its effect coefficient), whole, three points either way (his spell power is
+         * staged so that its share, about 160, sits outside the band). Only the paladin's own holder of Consecration
+         * ticks: the aura's second target type names the enemies around the cast, so the engine puts a holder on each
+         * Camel on the ground too (counted in the line's text, not judged), and a tick from each would read
+         * ticks=30/30/0. At the master (the W1 top) the aura's tick is a dummy that casts nothing,
+         * `ticks=0/0/0,glyph=0/0/0` (BUG, no damage log of the tick). INVALID when the spellbook refuses a cast or a
+         * Camel did not spawn.
          */
         class PaladinConsecration : public PaladinSealScenario
         {
@@ -101,6 +97,10 @@ namespace Harness
         protected:
             /// Consecration: his stage teaches it.
             std::vector<uint32> KitSpells() const override { return { kConsecration }; }
+
+            /// The spell power an item of that much adds, on top of what his intellect gives: its share of the tick
+            /// (0.027 of it) is well outside the band a tick must fall in, so a tick without it reads BUG.
+            int32 SpellPower() const override { return kStagedSpellPower; }
 
             /// B beside A, and C ten yards beyond A.
             std::vector<std::pair<float, float> > ExtraTargets() const override
@@ -127,11 +127,24 @@ namespace Harness
                     return;
                 }
                 Mark(st, k, atRead);
-                if (atRead || !p || !camel || st.targets.size() < kCamels)
+                if (!p || !camel || st.targets.size() < kCamels)
                 {
                     return;
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    // the holders of Consecration the engine put on the Camels (its second target type names the
+                    // enemies around the cast, so the Camels on the ground hold one each): counted, not judged; each
+                    // ticks nothing, and the ticks counted below are the paladin's own holder's
+                    int64 strays = 0;
+                    for (size_t c = 0; c < kCamels; ++c)
+                    {
+                        strays += Holds(Get(st.targets[c]), kConsecration);
+                    }
+                    reads["strays"] = strays;
+                    return;
+                }
                 for (size_t c = 0; c < kCamels; ++c)
                 {
                     if (Creature* each = Get(st.targets[c]))
@@ -196,8 +209,8 @@ namespace Harness
                 {
                     int64 const attack = Kept(st, k, "ap");
                     int64 const spell = Kept(st, k, "sp");
-                    int64 const low = int64(points) + int64(kShare * float(attack));
-                    int64 const high = low + int64(kShare * float(spell));
+                    int64 const low = int64(points) + int64(kShare * float(attack)) + int64(kShare * float(spell));
+                    int64 const high = low;
                     for (size_t c = 0; c < kCamels; ++c)
                     {
                         counts[k][c] = 0;
@@ -208,8 +221,7 @@ namespace Harness
                         if (!hurt.crit && (hurt.total + kSlack < low || hurt.total > high + kSlack))
                         {
                             amountsOk = false;
-                            worst = std::to_string(hurt.total) + " against " + std::to_string(low) + " to " +
-                                    std::to_string(high);
+                            worst = std::to_string(hurt.total) + "against" + std::to_string(low);
                         }
                     }
                     for (size_t c = 0; c < kCamels; ++c)
@@ -221,13 +233,16 @@ namespace Harness
                 bool const ok = counts[0][0] == kPlainTicks && counts[0][1] == kPlainTicks && counts[0][2] == 0 &&
                                 counts[kGlyphStep][0] == kGlyphTicks && counts[kGlyphStep][1] == kGlyphTicks &&
                                 counts[kGlyphStep][2] == 0 && amountsOk;
+                int64 const strays = Kept(st, 0, "strays");
                 return value + (ok ? "(OK: " : "(BUG: ") +
-                       "Consecration's ground (82366's summon) is cast on by his aura every second, and the tick "
-                       "(81297) hurts the Camels within 8 yards of it: " + U(uint32(kPlainTicks)) +
-                       " ticks for each of "
-                       "A and B in 10 s, " + U(uint32(kGlyphTicks)) + " in 12 s with the glyph, none for C, 13 yards "
-                       "away; each tick that did not crit is the base (" + std::to_string(points) + ") plus 0.027 of "
-                       "his attack power, and at most 0.027 of his spell power more)";
+                       "Consecration's ground (82366's summon) is cast on by his own aura every second, and the "
+                       "tick (81297) hurts the Camels within 8 yards of it: " + U(uint32(kPlainTicks)) +
+                       " ticks for each of A and B in 10 s, " + U(uint32(kGlyphTicks)) + " in 12 s with the glyph, "
+                       "none for C, 13 yards away, whatever other holders of the aura stand on the Camels (" +
+                       std::to_string(strays) + " of the three held one at the first cast's read: the engine "
+                       "names the enemies around the cast as the aura's targets, and a holder on another unit ticks "
+                       "nothing); each tick that did not crit is the base (" + std::to_string(points) +
+                       ") plus 0.027 of his attack power and 0.027 of his spell power, whole, 3 points either way)";
             }
 
         private:
@@ -310,9 +325,10 @@ namespace Harness
             static constexpr uint32 kGlyph = 54928;
             static constexpr size_t kCamels = 3;
             static constexpr int32 kAttackPower = 10040;
+            static constexpr int32 kStagedSpellPower = 6000;
             /// 81297's coefficient (0.027, the attack power share: the spell's own field), and the same of spell power.
             static constexpr float kShare = 0.027f;
-            static constexpr int64 kSlack = 2;
+            static constexpr int64 kSlack = 3;
             /// Two Camels for the twelve ticks of the longer cast, each tick asking its four rolls of each.
             static constexpr uint32 kMagicSets = 30;
             static constexpr uint32 kPlainTicks = 10;

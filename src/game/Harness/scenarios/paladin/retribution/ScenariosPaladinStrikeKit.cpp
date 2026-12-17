@@ -29,14 +29,13 @@
 #include <cstdlib>
 #include <map>
 #include <string>
-#include <utility>
 #include <vector>
 
 /**
  * @file ScenariosPaladinStrikeKit.cpp
  * @brief The scenario of the Retribution strikes the class waves leave to the engine (2053): Crusader Strike's Holy
- * Power, damage and cooldown, Hammer of Wrath's refusal above 20 percent and its damage below, the glyphs of both
- * and Inquisition's duration.
+ * Power, damage and cooldown, Hammer of Wrath's refusal above 20 percent and its damage below, the glyphs of both and
+ * Inquisition's duration.
  */
 
 namespace Harness
@@ -85,23 +84,22 @@ namespace Harness
         /**
          * S2053 `paladin-strike-kit`: a level 85 human paladin with no talents, taught Crusader Strike (35395), Hammer
          * of Wrath (24275) and Inquisition (84963), a two-hander (3.6 s) in his hands, his attack power written to
-         * 10040
-         * and 1500 spell power as an item adds it, and a Camel three yards ahead. Eight steps 2.5 s apart, each acting
-         * at its start; every roll a cast of his makes is a plain hit and no crit (ArmSealRolls), his mana full and the
-         * spell ready except where a step is about its cooldown, and the cast made as the cast handler makes it:
+         * 10040 and 1500 spell power as an item adds it, and a Camel three yards ahead. Eight steps 2.5 s apart, each
+         * acting at its start; every roll a cast of his makes is a plain hit and no crit (ArmSealRolls), his mana full
+         * and the spell ready except where a step is about its cooldown, and the cast made as the cast handler makes
+         * it:
          *  - step 0: Crusader Strike at the Camel with his Holy Power at 0: the Holy Power it gives, the damage it
-         *  dealt
-         *    (the Camel's health in the act, before and after), and its cooldown stored;
+         *    dealt (the Camel's health in the act, before and after, its armor off) against 135 percent of the
+         *    normalized damage the engine reckons for his main hand held to one value, cut, a point either way, and its
+         *    cooldown stored;
          *  - step 1: Crusader Strike again with its cooldown left standing: refused, not ready (the 4.5 s cooldown is
          *    the spell's), the bar unchanged;
          *  - step 2: Hammer of Wrath at the Camel at full health: refused, caster's target aura state (a target above
          *    20 percent health);
          *  - step 3: Hammer of Wrath at the Camel at 15 percent health (the aura state healthless 20 percent set by
-         *  call,
-         *    as a unit update sets it): its damage log, one log and no crit, against the client's rule (the table's
-         *    value times 3.9 with a variance of 0.1 half either way, 0.117 of his Holy spell power and 0.39 of his
-         *    attack
-         *    power, whole, three points either side);
+         *    call, as a unit update sets it): its damage log, one log and no crit, against the client's rule (the
+         *    table's value times 3.9 with a variance of 0.1 half either way, 0.117 of his Holy spell power and 0.39 of
+         *    his attack power, whole, three points either side);
          *  - step 4: the spell modifiers of the three glyphs read, each put on him by call and taken off: Hammer of
          *    Wrath's cost (12 percent of his base mana, none with 54926), Crusader Strike's cost (10 percent, less 30
          *    percent with 54938) and its crit chance (5 added with 54927);
@@ -110,10 +108,10 @@ namespace Harness
          *  - step 7: nothing (the last read).
          *
          * `strikeKit`: `cs=<Holy Power gained>/<damage>/<refusal>,how=<refusal>/<damage>,glyphs=<costs and crit>,
-         * inq=<ms>/<ms>`.
-         * OK at `cs=1/dealt/not-ready,how=target-aurastate/exact,glyphs=how0/cs7/crit5,inq=12000/36000` (one line; the
-         * glyphs' costs are whole percents of his base mana with the glyph on): the
-         * spells do what the 4.3.4 data gives them and nothing in PL8 moves them; the same at the W1 top.
+         * inq=<ms>/<ms>` (a damage is `exact`, or the amount dealt, `of` the amount wanted). OK at
+         * `cs=1/exact/not-ready,how=target-aurastate/exact,glyphs=how0/cs7/crit5,inq=12000/36000` (one line; the
+         * glyphs' costs are whole percents of his base mana with the glyph on): the spells do what the 4.3.4 data gives
+         * them and nothing in PL8 moves them; the same at the W1 top.
          */
         class PaladinStrikeKit : public PaladinSealScenario
         {
@@ -174,6 +172,12 @@ namespace Harness
                             p->SetFloatValue(UNIT_FIELD_ATTACK_POWER_MULTIPLIER, 0.0f);
                             ReadyCast(*p, kCrusaderStrike);
                             HoldWeaponDamage(*p);
+                            NoArmor(*camel);
+                            // the strike's damage by the engine's own rule (Spell::EffectWeaponDmg): the normalized
+                            // damage of the held main hand (one value: its range holds no spread) at the percent the
+                            // second effect holds, cut; the Camel's armor is off, so nothing reduces it
+                            reads["want"] = int64(int32(float(p->CalculateDamage(BASE_ATTACK, true)) *
+                                                        (float(kStrikePercent) / 100.0f)));
                         }
                         reads["before"] = int64(SetHolyPower(*p, k == kStrikeStep ? 0 : 1));
                         uint32 const health = camel->GetHealth();
@@ -252,7 +256,11 @@ namespace Harness
 
                 // Crusader Strike: the Holy Power it gives, the damage it dealt, and the cast again refused
                 int64 const gained = Kept(st, kStrikeStep, "after") - Kept(st, kStrikeStep, "before");
-                bool const dealt = Kept(st, kStrikeStep, "dealt") > 0;
+                int64 const struck = Kept(st, kStrikeStep, "dealt");
+                int64 const strike = Kept(st, kStrikeStep, "want");
+                bool const dealt = std::llabs(struck - strike) <= kStrikeSlack;
+                std::string const dealtWord = dealt ? std::string("exact") : std::to_string(struck) + "of" +
+                                                                              std::to_string(strike);
                 std::string const again = RefusalName(CastFailedResult(kAgainStep, kCrusaderStrike));
                 bool const kept = Kept(st, kAgainStep, "after") == Kept(st, kAgainStep, "before");
 
@@ -303,13 +311,15 @@ namespace Harness
                 int64 const plain = Kept(st, kPlainInquisitionStep, "dur");
                 int64 const faith = Kept(st, kFaithInquisitionStep, "dur");
 
-                std::string const value = "cs=" + std::to_string(gained) + "/" + (dealt ? "dealt" : "none") + "/" +
+                std::string const value = "cs=" + std::to_string(gained) + "/" + dealtWord + "/" +
                                           again + ",how=" + above + "/" + damage + ",glyphs=" + glyphs + ",inq=" +
                                           std::to_string(plain) + "/" + std::to_string(faith);
                 bool const ok = gained == 1 && dealt && again == "not-ready" && kept && above == "target-aurastate" &&
                                 exact && glyphsOk && plain == 12000 && faith == 36000;
                 return value + (ok ? "(OK: " : "(BUG: ") +
-                       "Crusader Strike gives 1 Holy Power, strikes for something and stands on its own cooldown; "
+                       "Crusader Strike gives 1 Holy Power, strikes for 135 percent of the normalized weapon damage of "
+                       "the held main hand (" + std::to_string(strike) + " wanted, " + std::to_string(struck) +
+                       " dealt) and stands on its own cooldown; "
                        "Hammer of Wrath is refused above 20 percent health and below it deals its base, 0.117 of his "
                        "spell power and 0.39 of his attack power (" + std::to_string(low) + " to " +
                        std::to_string(high) + " and " + std::to_string(share) + ", a log of " +
@@ -387,9 +397,8 @@ namespace Harness
             }
 
             /// Hammer of Wrath's base points at level 85 by the client's rule (Spell_C.cpp: the scaling coefficient
-            /// times
-            /// the gtSpellScaling value, its integer, then half the variance of that either side): false when the data
-            /// holds no such row.
+            /// times the gtSpellScaling value, its integer, then half the variance of that either side): false when the
+            /// data holds no such row.
             static bool ScaledBand(SpellEntry const& info, int32& low, int32& high)
             {
                 SpellScalingEntry const* scaling = info.GetSpellScaling();
@@ -432,6 +441,10 @@ namespace Harness
             static constexpr float kHammerAttackPower = 0.39f;
             static constexpr uint32 kLowHealthPercent = 15;
             static constexpr int64 kSlack = 3;
+            /// Crusader Strike's weapon damage percent (135, its second effect) and the points a strike may be off the
+            /// engine's own reckoning of it.
+            static constexpr int32 kStrikePercent = 135;
+            static constexpr int64 kStrikeSlack = 1;
             static constexpr size_t kSteps = 8;
             static constexpr uint32 kStepMs = 2500;
             static constexpr uint32 kStrikeStep = 0;

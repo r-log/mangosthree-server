@@ -42,7 +42,8 @@
  * row takes it off every hit of a caster who holds no 54934, and an after-hit row sets the amount of a tick of the
  * holder it leaves: the hit's damage with its absorbed and resisted parts, that percent, divided by the ticks.
  *
- * Against an Undead or a Demon the hit is a crit whatever the roll: a crit-chance row answers 100.
+ * Against an Undead or a Demon the hit is a crit whatever the roll: a crit-chance row answers 100 for the hit (the
+ * client's text names the hit; a tick of the glyph's damage over time keeps the chance it rolls).
  */
 
 namespace Paladin

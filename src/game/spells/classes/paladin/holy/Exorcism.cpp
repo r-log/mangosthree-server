@@ -65,7 +65,9 @@ namespace
     /// 879, after the hit: with the glyph, the tick of the caster's holder on the target is the glyph's percent of the
     /// hit (its absorbed and resisted parts too) over the holder's ticks. The holder stands by now: the engine puts a
     /// cast's aura on its target before it deals the damage (Spell::DoAllEffectOnTarget). A hit that left no holder
-    /// (the damage over time was skipped, or the target is immune to it) changes nothing.
+    /// (the damage over time was skipped, or the target is immune to it) changes nothing. The hit this row reads is
+    /// the dealt one, after the target's taken percents, which each tick takes again: no context holds the hit before
+    /// that step, so the glyph's part follows the taken percents twice (a known gap).
     SpellHandlerOutcome<void> ExorcismAfterHit(AfterHitContext& ctx)
     {
         SpellAuraHolder* glyph = ctx.caster.GetSpellAuraHolder(GLYPH_OF_EXORCISM);
@@ -87,10 +89,11 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// 879: against a Demon or an Undead the hit always crits.
+    /// 879: against a Demon or an Undead the hit always crits (the client's text names the hit: a tick of the glyph's
+    /// damage over time rolls its own chance).
     SpellHandlerOutcome<void> ExorcismCrit(CritChanceContext& ctx)
     {
-        if (Paladin::ExorcismAlwaysCrits(ctx.victim.GetCreatureTypeMask()))
+        if (ctx.damageType == SPELL_DIRECT_DAMAGE && Paladin::ExorcismAlwaysCrits(ctx.victim.GetCreatureTypeMask()))
         {
             ctx.critChance = 100.0f;
         }

@@ -25,6 +25,7 @@
 
 #include "spells/classes/paladin/holy/HolyWrath.h"
 #include "entities/Unit.h"
+#include "DisableMgr.h"
 
 #include <algorithm>
 #include <list>
@@ -43,15 +44,17 @@ namespace
     /// the caster's own point, holds no unit): the units the engine will hit are counted and the count is the cast's
     /// word, for the damage each of them takes. The hook runs before Spell::FillTargetMap drops the units
     /// Spell::CheckTarget refuses, so the count applies the line-of-sight test CheckTarget applies to this spell
-    /// (unless the spell ignores line of sight, a target other than the caster must be seen from the caster); the dead
-    /// and a null entry are not counted. The list is the engine's.
+    /// (unless the spell ignores line of sight, by its attribute or by a disables row for it, a target other than the
+    /// caster must be seen from the caster); the dead and a null entry are not counted. Any other refusal of
+    /// CheckTarget the area fill has not made already is not mirrored. The list is the engine's.
     SpellHandlerOutcome<void> HolyWrathTargets(SelectTargetsContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0 || ctx.targetMode != TARGET_ALL_ENEMY_IN_AREA)
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        bool const ignoresSight = ctx.spell.HasAttribute(SPELL_ATTR_EX2_IGNORE_LOS);
+        bool const ignoresSight = ctx.spell.HasAttribute(SPELL_ATTR_EX2_IGNORE_LOS) ||
+                                  DisableMgr::IsLineOfSightIgnoredFor(ctx.spell.ID);
         int32 struck = 0;
         for (std::list<Unit*>::const_iterator i = ctx.targets.begin(); i != ctx.targets.end(); ++i)
         {

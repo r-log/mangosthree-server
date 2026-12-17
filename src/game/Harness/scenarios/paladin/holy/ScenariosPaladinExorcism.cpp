@@ -34,8 +34,8 @@
 
 /**
  * @file ScenariosPaladinExorcism.cpp
- * @brief The scenario of Exorcism (2050): the power share of its hit, the certain crit against an Undead and the
- * damage over time that only Glyph of Exorcism brings.
+ * @brief The scenario of Exorcism (2050): the power share of its hit, the certain crit against an Undead and the damage
+ * over time that only Glyph of Exorcism brings.
  */
 
 namespace Harness
@@ -46,8 +46,7 @@ namespace Harness
     {
         /// The fingerprints of what scenario 2050 casts, puts on him or reaches beyond the base prints: Exorcism (879),
         /// Glyph of Exorcism (54934, put on him by call) and the aura the Undead's template carries (33900), as
-        /// prints.py
-        /// writes them from the client data.
+        /// prints.py writes them from the client data.
         std::vector<SpellPrint> const& ExorcismPrints()
         {
             static std::vector<SpellPrint> const prints = PaladinPrints(
@@ -76,39 +75,34 @@ namespace Harness
 
         /**
          * S2050 `paladin-exorcism`: a level 85 human paladin with no talents, taught Exorcism (879), 6000 spell power
-         * as
-         * an item adds it, and two creatures: the Camel (a Beast) three yards ahead and an Undead (Restless Infantry
+         * as an item adds it, and two creatures: the Camel (a Beast) three yards ahead and an Undead (Restless Infantry
          * 46823, hostile, spawned at level 85) four yards beyond it. Four steps, each acting at its start: his attack
          * power written to its field, his Holy spell power read back, his mana full and Exorcism ready, every magic
-         * roll
-         * of the cast made a plain hit (a magic hit, no resist, no partial resist) and, except at the Undead, the crit
-         * roll
-         * made a plain hit too (no crit), and the cast made as the cast handler makes it (CastAsHandler); the hit lands
-         * 1.5 s later, in the step's own windows:
+         * roll of the cast and of its ticks made a plain hit (a magic hit, no resist, no partial resist; four sets, for
+         * the glyph step's hit and its three ticks, each of which asks the crit roll through Unit::IsSpellCrit) and,
+         * except at the Undead, the crit roll made a plain hit too (no crit), and the cast made as the cast handler
+         * makes it (CastAsHandler); the hit lands 1.5 s later, in the step's own windows:
          *  - step 0: attack power 10040 above the spell power, the Camel, no glyph;
          *  - step 1: attack power 1000 below the spell power, the Camel, no glyph;
          *  - step 2: attack power 1000, the Undead, no glyph and no crit rolled (the crit is the spell's own);
          *  - step 3: attack power 10040, the Camel, Glyph of Exorcism (54934) put on him by call (the damage over time
          *    is its own: 9.5 s are left for its three ticks, 2 s apart, after the hit).
          * Each of steps 0 to 2 reads at the next act whether the target holds the damage over time (the holder of 879
-         * the
-         * cast would leave), and takes it off.
+         * the cast would leave), and takes it off.
          *
          * `exorcism`: `hits=<step 0>/<step 1>/<step 3>,crit=<yes or no>,dot=<steps 0 to 2>,glyph=<ticks>/<tick>`. OK at
          * `hits=exact/exact/exact,crit=yes,dot=no/no/no,glyph=3/exact` (one line): each hit of the Camel is one log, no
          * crit, of the base the client's scaling gives (the table's value times 2.663, a variance of 0.11 half either
-         * way)
-         * plus 0.344 of the greater of his attack power and his Holy spell power, whole (879's text: "(m1 + M1) / 2 +
-         * 0.344 x the greater of spell power and attack power"; his done percents are 1, his stage holds none); the
-         * Undead's is one log and a crit; no cast without the glyph leaves the damage over time; and with it the damage
-         * over time ticks three times, each tick a third of 20 percent of the hit (54934's text: "an additional 20% of
-         * its damage over 6 sec") cut to a whole number. At the master (the W1 top with world 22.16.046, which has
-         * taken
-         * the spell_bonus_data rows of 879 off) the hit holds the base alone (`hits=<amount>of<band>/...`, BUG) and
-         * every
-         * cast leaves the damage over time (`dot=yes/yes/yes`, BUG); the crit against the Undead holds there too.
-         * INVALID
-         * when the spellbook refuses a cast, a creature did not spawn or the glyph did not stand.
+         * way) plus 0.344 of the greater of his attack power and his Holy spell power, whole (879's text: "(m1 + M1) /
+         * 2 + 0.344 x the greater of spell power and attack power"; his done percents are 1, his stage holds none); the
+         * Undead's is one log and a crit (the certain crit is the hit's alone: the glyph's ticks roll their own chance,
+         * which the Camel's no-crit answers settle); no cast without the glyph leaves the damage over time; and with it
+         * the damage over time ticks three times, each tick a third of 20 percent of the hit (54934's text: "an
+         * additional 20% of its damage over 6 sec") cut to a whole number. At the master (the W1 top with world
+         * 22.16.046, which has taken the spell_bonus_data rows of 879 off) the hit holds the base alone
+         * (`hits=<amount>of<band>/...`, BUG) and every cast leaves the damage over time (`dot=yes/yes/yes`, BUG); the
+         * crit against the Undead holds there too. INVALID when the spellbook refuses a cast, a creature did not spawn
+         * or the glyph did not stand.
          */
         class PaladinExorcism : public PaladinSealScenario
         {
@@ -375,8 +369,7 @@ namespace Harness
             }
 
             /// A creature of the stage made hostile and attackable: its non-attackable and non-selectable flags taken
-            /// off (a
-            /// template's would take it out of every target list) and its faction the monsters'.
+            /// off (a template's would take it out of every target list) and its faction the monsters'.
             static void MakeHostile(Creature& creature)
             {
                 creature.RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE);
@@ -384,10 +377,13 @@ namespace Harness
             }
 
             /// A plain magic hit armed for each roll the next casts of his make: the magic hit, resist and
-            /// partial-resist
-            /// rolls of Exorcism (kMagicSets sets), whatever was armed before dropped, and, when `noCrit`, the crit
-            /// roll a
-            /// plain hit as well (no crit). An Undead's crit is the spell's own: its crit roll is left to the engine.
+            /// partial-resist rolls of Exorcism (kMagicSets sets), whatever was armed before dropped, and, when
+            /// `noCrit`, the crit roll a plain hit as well (no crit). The glyph's step makes four of each of the crit
+            /// and partial-resist rolls: the hit's and one for each of the three ticks (a tick asks the crit roll
+            /// through Aura::IsCritFromAbilityAura, which calls Unit::IsSpellCrit as the hit does, and its resist
+            /// through the partial-resist roll of Unit::CalculateDamageAbsorbAndResist), so four sets are armed; the
+            /// answers a cast does not take are dropped at the next arming. An Undead's crit is the spell's own: its
+            /// crit roll is left to the engine.
             static void ArmMagicRolls(Player& p, bool noCrit)
             {
                 DropForced();
@@ -415,7 +411,7 @@ namespace Harness
             static constexpr int64 kGlyphPercent = 20;
             static constexpr int64 kGlyphTicks = 3;
             static constexpr int64 kSlack = 2;
-            static constexpr uint32 kMagicSets = 3;
+            static constexpr uint32 kMagicSets = 4;
             static constexpr size_t kSteps = 4;
             static constexpr uint32 kUndeadStep = 2;
             static constexpr uint32 kGlyphStep = 3;

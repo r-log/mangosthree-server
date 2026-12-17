@@ -222,3 +222,65 @@ TEST(PaladinHolyWrath_TheTargetRowGoesOnAndLeavesTheEnginesList)
     CHECK(registry.Dispatch<SelectTargetsHook>(HOLY_WRATH, second).IsContinue());
     CHECK_EQ(targets.size(), std::size_t(2));
 }
+
+TEST(PaladinHolyWrath_TheTargetRowWritesTheCountAndTheValueRowDividesByIt)
+{
+    SpellHandlerRegistry registry;
+    Paladin::RegisterHolyWrath(registry);
+    TypedCreature paladin;
+    paladin.Be(50249, 3);
+    SpellRowStorage storage;
+    SpellEntry const& wrath = SpellRow(storage, HOLY_WRATH);
+
+    // The area fill's list holding the caster alone (the unit no line of sight test is asked of) writes 1; a null entry
+    // is not a unit and is not counted; an empty list writes 0.
+    int32 word = 99;
+    uint32 maxTargets = 0;
+    {
+        std::list<Unit*> alone = { &paladin };
+        SelectTargetsContext ctx(paladin, wrath, EFFECT_INDEX_0, TARGET_ALL_ENEMY_IN_AREA, alone, maxTargets, NULL,
+                                 NULL, 0.0f, &word);
+        CHECK(registry.Dispatch<SelectTargetsHook>(HOLY_WRATH, ctx).IsContinue());
+        CHECK_EQ(word, 1);
+    }
+    {
+        std::list<Unit*> withNull = { NULL, &paladin, NULL };
+        SelectTargetsContext ctx(paladin, wrath, EFFECT_INDEX_0, TARGET_ALL_ENEMY_IN_AREA, withNull, maxTargets, NULL,
+                                 NULL, 0.0f, &word);
+        CHECK(registry.Dispatch<SelectTargetsHook>(HOLY_WRATH, ctx).IsContinue());
+        CHECK_EQ(word, 1);
+    }
+    {
+        std::list<Unit*> none;
+        SelectTargetsContext ctx(paladin, wrath, EFFECT_INDEX_0, TARGET_ALL_ENEMY_IN_AREA, none, maxTargets, NULL, NULL,
+                                 0.0f, &word);
+        CHECK(registry.Dispatch<SelectTargetsHook>(HOLY_WRATH, ctx).IsContinue());
+        CHECK_EQ(word, 0);
+    }
+
+    // The effect's other target (the caster's own point) and the second effect leave the word as it is.
+    {
+        word = 7;
+        std::list<Unit*> alone = { &paladin };
+        SelectTargetsContext point(paladin, wrath, EFFECT_INDEX_0, 0, alone, maxTargets, NULL, NULL, 0.0f, &word);
+        CHECK(registry.Dispatch<SelectTargetsHook>(HOLY_WRATH, point).IsContinue());
+        CHECK_EQ(word, 7);
+        SelectTargetsContext second(paladin, wrath, EFFECT_INDEX_1, TARGET_ALL_ENEMY_IN_AREA, alone, maxTargets, NULL,
+                                    NULL, 0.0f, &word);
+        CHECK(registry.Dispatch<SelectTargetsHook>(HOLY_WRATH, second).IsContinue());
+        CHECK_EQ(word, 7);
+    }
+
+    // The value of 1000 (a bare caster holds no spell power) divided by the word the cast holds, one to five targets:
+    // 1000, 500, 333, 250, 200; no word (0) counts one.
+    int32 const wanted[] = { 1000, 1000, 500, 333, 250, 200 };
+    for (int32 count = 0; count <= 5; ++count)
+    {
+        int32 held = count;
+        int32 value = 1000;
+        EffectValueContext ctx(paladin, NULL, wrath, EFFECT_INDEX_0, value, NULL, &held);
+        CHECK(registry.Dispatch<EffectValueHook>(HOLY_WRATH, ctx).IsContinue());
+        CHECK_EQ(value, wanted[count]);
+        CHECK_EQ(held, count);
+    }
+}

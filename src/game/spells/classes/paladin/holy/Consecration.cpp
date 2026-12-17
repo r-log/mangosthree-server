@@ -69,12 +69,17 @@ namespace
 
     /// 26573 effect 1, every second: the paladin casts the tick at the point of his ground, triggered, with no
     /// triggering aura. With no ground standing nothing is cast. The tick of this effect is the script's whole: it ends
-    /// here.
+    /// here, and so does the tick of a holder the engine put on an enemy around the cast (its second target type): only
+    /// the paladin's own holder casts, once a second.
     SpellHandlerOutcome<void> ConsecrationTick(PeriodicTickContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_1 || !ctx.caster)
         {
             return SpellHandlerOutcome<void>::Continue();
+        }
+        if (!Paladin::IsConsecrationOwnHolder(ctx.target.GetObjectGuid(), ctx.caster->GetObjectGuid()))
+        {
+            return SpellHandlerOutcome<void>::Return();
         }
         if (Creature* ground = GroundOf(*ctx.caster))
         {
@@ -92,4 +97,9 @@ uint32 Paladin::RegisterConsecration(SpellHandlerRegistry& registry)
 bool Paladin::IsConsecrationGround(uint32 entry, bool alive, ObjectGuid const& summoner, ObjectGuid const& paladin)
 {
     return entry == CONSECRATION_GROUND && alive && !paladin.IsEmpty() && summoner == paladin;
+}
+
+bool Paladin::IsConsecrationOwnHolder(ObjectGuid const& holderUnit, ObjectGuid const& caster)
+{
+    return !caster.IsEmpty() && holderUnit == caster;
 }

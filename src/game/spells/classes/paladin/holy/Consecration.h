@@ -40,6 +40,12 @@
  * ground, triggered, as the paladin's own cast (PeriodicTickContext::CastTriggeredAt); the tick's own coefficients give
  * its spell power and attack power shares. A paladin whose ground is not found (the summon failed, the creature is
  * gone) deals nothing: the tick finds no point.
+ *
+ * Only the paladin's own holder ticks. The aura's second effect also names the enemies within 8 yards of the cast as
+ * its targets (its second target type is the destination's area of enemies), so the engine puts a holder of 26573 on
+ * each of them too, and each of those holders would cast the tick again every second. Retail's cast lists the paladin
+ * as its only target (the retail 4.3.4 sniff, build 15595, packets 34542, 67136 and 103805), so a holder on another
+ * unit is the engine's alone: its tick casts nothing and ends there.
  */
 
 namespace Paladin
@@ -50,6 +56,11 @@ namespace Paladin
     /// Whether a creature of `entry`, `alive` or not, summoned by `summoner`, is the ground of the paladin `paladin`:
     /// the ground's creature (43499), standing, and made by him.
     bool IsConsecrationGround(uint32 entry, bool alive, ObjectGuid const& summoner, ObjectGuid const& paladin);
+
+    /// Whether a holder of Consecration on the unit `holderUnit` is the paladin `caster`'s own, the one whose tick
+    /// casts the damage: the holder stands on the paladin himself. False for a holder on an enemy the area aura
+    /// reached, and for two units with no guid.
+    bool IsConsecrationOwnHolder(ObjectGuid const& holderUnit, ObjectGuid const& caster);
 }
 
 #endif
