@@ -2640,6 +2640,25 @@ bool Spells::SameStatRaidBuff(uint32 spellId_1, uint32 spellId_2)
     return source_1 && source_2 && source_1 != source_2;
 }
 
+uint32 Spells::StatRaidBuffPartners(uint32 spellId, uint32 (&partners)[4])
+{
+    uint32 count = 0;
+    auto take = [&](uint32 const* ids, std::size_t size)
+    {
+        for (std::size_t i = 0; i < size; ++i)
+        {
+            if (count < 4 && SameStatRaidBuff(spellId, ids[i]))
+            {
+                partners[count++] = ids[i];
+            }
+        }
+    };
+    take(KINGS_AURAS, sizeof(KINGS_AURAS) / sizeof(KINGS_AURAS[0]));
+    take(MARK_OF_THE_WILD_AURAS, sizeof(MARK_OF_THE_WILD_AURAS) / sizeof(MARK_OF_THE_WILD_AURAS[0]));
+    take(SHALE_SPIDER_AURAS, sizeof(SHALE_SPIDER_AURAS) / sizeof(SHALE_SPIDER_AURAS[0]));
+    return count;
+}
+
 bool Spells::IsRaidStatBuffAura(uint32 spellId)
 {
     return Holds(RAID_STAT_BUFF_AURAS, spellId);

@@ -484,6 +484,10 @@ namespace Spells
     /// every other pair, two of one source and a spell beside itself included.
     bool SameStatRaidBuff(uint32 spellId_1, uint32 spellId_2);
 
+    /// The auras of the one stat buff's other sources (SameStatRaidBuff's partners of `spellId`), written to
+    /// `partners`; their count, 0 for a spell that is none of the three sources.
+    uint32 StatRaidBuffPartners(uint32 spellId, uint32 (&partners)[4]);
+
     /// Whether `spellId` is the raid aura of a raid stat buff, the aura a raid buff's dummy effect makes the caster
     /// cast on himself (RaidBuffTable's raidSpellId): Power Word: Fortitude 79105, Shadow Protection 79107, Mark of the
     /// Wild 79061, Arcane Brilliance 79058, Dalaran Brilliance 79038, Blessing of Might 79102 and Blessing of Kings

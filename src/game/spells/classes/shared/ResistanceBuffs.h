@@ -59,7 +59,7 @@ namespace Shared
     {
         uint32 spellId;
         SpellEffectIndex effect;                    ///< the aura-143 effect whose amount the row sets
-        bool halved;                                ///< the amount is the formula's whole half (Kings, Mark)
+        bool halved;                                ///< the formula's whole half (Kings, Mark, Shale Spider)
     };
 
     /// The row of `spellId`; NULL for a spell the table does not hold.

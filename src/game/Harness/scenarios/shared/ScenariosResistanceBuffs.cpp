@@ -184,8 +184,9 @@ namespace Harness
          * Resistance (8185), Aspect of the Wild (20043), Shadow Protection (79107) give the resistance the client's
          * text of Resistance Aura prints as a function of the level, Blessing of Kings (79062 or 79063) and Mark of the
          * Wild (79061) its whole half; the level is the lower of the caster's and the unit's. Two steps, the second
-         * 1500 ms after the first:  - step 0: he enters Resistance Aura (EnterAura, a triggered self-cast): its area
-         *    aura reaches each friend at the next updates of the world;
+         * 1500 ms after the first:
+         *  - step 0: he enters Resistance Aura (EnterAura, a triggered self-cast): its area aura reaches each friend at
+         *    the next updates of the world;
          *  - step 1, in its act: each friend's fire resistance is read (Resistance Aura's misc value 52 holds fire,
          *    frost and shadow) and the aura taken off him and the friends; the group ended; Blessing of Kings (20217)
          *    cast by him at each friend, triggered, outside any group, so that its dummy casts the single-target aura

@@ -50,7 +50,6 @@
 #include <cstddef>
 #include <set>
 #include <utility>
-#include <vector>
 
 namespace
 {
@@ -352,6 +351,19 @@ TEST(SpellTables_BlessingOfKingsAndMarkOfTheWildAreTheSameStatBuffInEitherOrder)
     }
     CHECK(!Spells::SameStatRaidBuff(90363, 90363));
 
+    // each source's partners are the other two sources' auras, in table order; none for any other spell
+    uint32 partners[4] = {};
+    CHECK_EQ(Spells::StatRaidBuffPartners(90363, partners), 4u);
+    CHECK_EQ(partners[0], 79062u);
+    CHECK_EQ(partners[1], 79063u);
+    CHECK_EQ(partners[2], 79060u);
+    CHECK_EQ(partners[3], 79061u);
+    CHECK_EQ(Spells::StatRaidBuffPartners(79063, partners), 3u);
+    CHECK_EQ(partners[0], 79060u);
+    CHECK_EQ(partners[1], 79061u);
+    CHECK_EQ(partners[2], 90363u);
+    CHECK_EQ(Spells::StatRaidBuffPartners(79105, partners), 0u);
+
     // Two of one buff, a spell beside itself and the other raid buffs are no such pair: the two Kings, the two Marks, a
     // Kings beside itself, and each against Power Word: Fortitude, Might, Shadow Protection and the two Brilliances;
     // the cast spells, which hold no aura, and ids no table holds
@@ -371,13 +383,13 @@ TEST(SpellTables_BlessingOfKingsAndMarkOfTheWildAreTheSameStatBuffInEitherOrder)
     }
 }
 
-TEST(SpellTables_TheNoStackRuleLetsKingsAndMarkOfTheWildReplaceEachOtherAndNoOtherRaidBuff)
+TEST(SpellTables_TheNoStackRuleLetsKingsMarkOfTheWildAndTheShaleSpiderReplaceEachOtherAndNoOtherRaidBuff)
 {
     // Rows of the client's ids with no icon, class options or effects: the generic rules answer false for any two of
     // them, so that only the table can make a pair of them true.
-    uint32 const rowIds[] = { 79060, 79061, 79062, 79063, 79105, 79102, 79107 };
-    static ServerSpell rows[7];
-    for (std::size_t i = 0; i < 7; ++i)
+    uint32 const rowIds[] = { 79060, 79061, 79062, 79063, 79105, 79102, 79107, 90363 };
+    static ServerSpell rows[8];
+    for (std::size_t i = 0; i < 8; ++i)
     {
         SpellEntry& row = rows[i].Entry();
         row.ID = rowIds[i];
@@ -391,6 +403,13 @@ TEST(SpellTables_TheNoStackRuleLetsKingsAndMarkOfTheWildReplaceEachOtherAndNoOth
             CHECK(sSpellMgr.IsNoStackSpellDueToSpell(kings, mark));
             CHECK(sSpellMgr.IsNoStackSpellDueToSpell(mark, kings));
         }
+        CHECK(sSpellMgr.IsNoStackSpellDueToSpell(kings, 90363));
+        CHECK(sSpellMgr.IsNoStackSpellDueToSpell(90363, kings));
+    }
+    for (uint32 mark : { 79060u, 79061u })
+    {
+        CHECK(sSpellMgr.IsNoStackSpellDueToSpell(mark, 90363));
+        CHECK(sSpellMgr.IsNoStackSpellDueToSpell(90363, mark));
     }
     // the other raid buffs stand beside both
     for (uint32 other : { 79105u, 79102u, 79107u })
