@@ -77,17 +77,19 @@ namespace Harness
          * The tick (81297) is a triggered cast of his own, with no visual, so each tick is counted from its damage
          * logs, by the Camel it hurt.
          *
-         * `consecration`: `ticks=<A>/<B>/<C>,glyph=<A>/<B>/<C>,dmg=<exact or the amount and the band>`. OK at
-         * `ticks=10/10/0,glyph=12/12/0,dmg=exact` (one line): the Camels on the ground take a tick every second for the
-         * aura's whole time, the one off it none, and each tick that did not crit is the base the client's scaling
-         * gives (the table's value times 0.079, no variance) plus 0.027 of his attack power (81297's coefficient field)
-         * and 0.027 of his spell power (its effect coefficient), whole, three points either way (his spell power is
-         * staged so that its share, about 160, sits outside the band). Only the paladin's own holder of Consecration
-         * ticks: the aura's second target type names the enemies around the cast, so the engine puts a holder on each
-         * Camel on the ground too (counted in the line's text, not judged), and a tick from each would read
-         * ticks=30/30/0. At the master (the W1 top) the aura's tick is a dummy that casts nothing,
-         * `ticks=0/0/0,glyph=0/0/0` (BUG, no damage log of the tick). INVALID when the spellbook refuses a cast or a
-         * Camel did not spawn.
+         * `consecration`: `ticks=<A>/<B>/<C>,glyph=<A>/<B>/<C>,strays=<holders on the Camels at the first cast>/<at the
+         * second>,dmg=<exact or the amount and the band>`. OK at `ticks=10/10/0,glyph=12/12/0,strays=0/0,dmg=exact`
+         * (one line): the Camels on the ground take a tick every second for the aura's whole time, the one off it none,
+         * and each tick that did not crit is the base the client's scaling gives (the table's value times 0.079, no
+         * variance) plus 0.027 of his attack power (81297's coefficient field) and 0.027 of his spell power (its effect
+         * coefficient), whole, three points either way (his spell power is staged so that its share, about 160, sits
+         * outside the band). No holder of the aura lands on an enemy: the aura's second effect names the caster and the
+         * enemies around the cast, which the target row takes out of its list (retail's cast lists the caster alone),
+         * so `strays=0/0`; a holder on each Camel on the ground would read strays=2/2 (and, with a tick from each,
+         * ticks=30/30/0: the tick row also ends the tick of a holder on another unit, as a second line of defence). At
+         * the master (the W1 top, world 22.16.046) the aura has no target row and no tick row: the two Camels on the
+         * ground hold the aura and it casts nothing, `ticks=0/0/0,glyph=0/0/0,strays=2/2` (BUG, no damage log of the
+         * tick). INVALID when the spellbook refuses a cast or a Camel did not spawn.
          */
         class PaladinConsecration : public PaladinSealScenario
         {
@@ -134,9 +136,8 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (atRead)
                 {
-                    // the holders of Consecration the engine put on the Camels (its second target type names the
-                    // enemies around the cast, so the Camels on the ground hold one each): counted, not judged; each
-                    // ticks nothing, and the ticks counted below are the paladin's own holder's
+                    // the holders of Consecration on the Camels, 0.3 s after the cast: the aura's target row leaves the
+                    // caster alone in the list, so none lands on an enemy around the cast
                     int64 strays = 0;
                     for (size_t c = 0; c < kCamels; ++c)
                     {
@@ -229,19 +230,21 @@ namespace Harness
                         ticks[k] += (c ? "/" : "") + U(counts[k][c]);
                     }
                 }
-                std::string const value = "ticks=" + ticks[0] + ",glyph=" + ticks[kGlyphStep] + ",dmg=" + worst;
+                int64 const strays = Kept(st, 0, "strays");
+                int64 const glyphStrays = Kept(st, kGlyphStep, "strays");
+                std::string const value = "ticks=" + ticks[0] + ",glyph=" + ticks[kGlyphStep] + ",strays=" +
+                                          std::to_string(strays) + "/" + std::to_string(glyphStrays) + ",dmg=" + worst;
                 bool const ok = counts[0][0] == kPlainTicks && counts[0][1] == kPlainTicks && counts[0][2] == 0 &&
                                 counts[kGlyphStep][0] == kGlyphTicks && counts[kGlyphStep][1] == kGlyphTicks &&
-                                counts[kGlyphStep][2] == 0 && amountsOk;
-                int64 const strays = Kept(st, 0, "strays");
+                                counts[kGlyphStep][2] == 0 && strays == 0 && glyphStrays == 0 && amountsOk;
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "Consecration's ground (82366's summon) is cast on by his own aura every second, and the "
                        "tick (81297) hurts the Camels within 8 yards of it: " + U(uint32(kPlainTicks)) +
                        " ticks for each of A and B in 10 s, " + U(uint32(kGlyphTicks)) + " in 12 s with the glyph, "
-                       "none for C, 13 yards away, whatever other holders of the aura stand on the Camels (" +
-                       std::to_string(strays) + " of the three held one at the first cast's read: the engine "
-                       "names the enemies around the cast as the aura's targets, and a holder on another unit ticks "
-                       "nothing); each tick that did not crit is the base (" + std::to_string(points) +
+                       "none for C, 13 yards away, and no holder of the aura lands on a Camel (the aura's "
+                       "target row leaves the caster alone in the list: " + std::to_string(strays) + " and " +
+                       std::to_string(glyphStrays) + " of the three held one 0.3 s after the casts); each tick that "
+                       "did not crit is the base (" + std::to_string(points) +
                        ") plus 0.027 of his attack power and 0.027 of his spell power, whole, 3 points either way)";
             }
 

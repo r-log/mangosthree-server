@@ -23,10 +23,11 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/paladin/holy/Consecration.cpp: the one row it registers, in the game's table and the golden
-/// too; what makes a creature the ground of a paladin (the entry 82366 summons, standing, summoned by him); which
-/// holder of the aura casts (the paladin's own, not the ones the engine puts on the enemies around the cast); and what
-/// the tick row does for a paladin who is in no world, whose ground no search can find (nothing is cast and the tick
+/// Tests of spells/classes/paladin/holy/Consecration.cpp: the two rows it registers, in the game's table and the
+/// golden too; what the target row leaves of the aura effect's list (the caster alone: the enemies around the cast
+/// are taken out, the other effect's list is not touched); what makes a creature the ground of a paladin (the entry
+/// 82366 summons, standing, summoned by him); which holder of the aura casts (the paladin's own); and what the tick
+/// row does for a paladin who is in no world, whose ground no search can find (nothing is cast and the tick
 /// ends there), for a holder on another unit (the tick ends there), for another effect, and for an aura with no
 /// caster. The ticks on the consecrated ground are scenario 2052's.
 
@@ -36,6 +37,7 @@
 #include "spells/paladin/PaladinTestHelpers.h"
 
 #include <cstddef>
+#include <list>
 #include <utility>
 
 using namespace PaladinTests;
@@ -52,22 +54,83 @@ namespace
     }
 }
 
-TEST(PaladinConsecration_TheFileHoldsItsOneRowInTheGameAndTheGolden)
+TEST(PaladinConsecration_TheFileHoldsItsTwoRowsInTheGameAndTheGolden)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Paladin::RegisterConsecration(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Paladin::RegisterConsecration(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(SelectTargetsHook::Key), std::size_t(1));
     CHECK(registry.Find<PeriodicTickHook>(CONSECRATION) != NULL);
+    CHECK(registry.Find<SelectTargetsHook>(CONSECRATION) != NULL);
     CHECK(SpellHandlerRegistry::Game().Find<PeriodicTickHook>(CONSECRATION) ==
           registry.Find<PeriodicTickHook>(CONSECRATION));
+    CHECK(SpellHandlerRegistry::Game().Find<SelectTargetsHook>(CONSECRATION) ==
+          registry.Find<SelectTargetsHook>(CONSECRATION));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(PeriodicTickHook::Key), CONSECRATION)));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(SelectTargetsHook::Key), CONSECRATION)));
 
     // The tick spell and the summon spell hold no row of this file.
     for (uint32 spellId : { CONSECRATION_TICK, 82366u, CONSECRATION_GROUND })
     {
         CHECK(registry.Find<PeriodicTickHook>(spellId) == NULL);
+        CHECK(registry.Find<SelectTargetsHook>(spellId) == NULL);
+    }
+}
+
+TEST(PaladinConsecration_TheTargetRowLeavesTheCasterAloneInTheAuraEffectsList)
+{
+    SpellHandlerRegistry registry;
+    Paladin::RegisterConsecration(registry);
+    BareCreature paladin;
+    paladin.Be(50249, 3);
+    BareCreature first;
+    first.Be(50249, 4);
+    BareCreature second;
+    second.Be(50249, 5);
+    SpellRowStorage storage;
+    SpellEntry const& consecration = SpellRow(storage, CONSECRATION);
+    uint32 maxTargets = 0;
+
+    // The list the engine builds for effect 1: the caster (the first target type), then every enemy around the cast
+    // (the second). Both calls of the target fill pass the row the one list: it keeps the caster and nothing else, a
+    // null entry included, wherever the caster stands in it.
+    for (uint32 mode : { uint32(TARGET_SELF), uint32(TARGET_ALL_ENEMY_IN_AREA_INSTANT) })
+    {
+        std::list<Unit*> list = { &paladin, &first, NULL, &second };
+        SelectTargetsContext ctx(paladin, consecration, EFFECT_INDEX_1, mode, list, maxTargets);
+        CHECK(registry.Dispatch<SelectTargetsHook>(CONSECRATION, ctx).IsContinue());
+        CHECK_EQ(list.size(), std::size_t(1));
+        CHECK(list.front() == &paladin);
+        CHECK_EQ(maxTargets, uint32(0));
+    }
+    {
+        std::list<Unit*> middle = { &first, &paladin, &second };
+        SelectTargetsContext ctx(paladin, consecration, EFFECT_INDEX_1, TARGET_ALL_ENEMY_IN_AREA_INSTANT, middle,
+                                 maxTargets);
+        CHECK(registry.Dispatch<SelectTargetsHook>(CONSECRATION, ctx).IsContinue());
+        CHECK_EQ(middle.size(), std::size_t(1));
+        CHECK(middle.front() == &paladin);
+    }
+
+    // A list that holds the caster alone is left as it is.
+    {
+        std::list<Unit*> alone = { &paladin };
+        SelectTargetsContext ctx(paladin, consecration, EFFECT_INDEX_1, TARGET_SELF, alone, maxTargets);
+        CHECK(registry.Dispatch<SelectTargetsHook>(CONSECRATION, ctx).IsContinue());
+        CHECK_EQ(alone.size(), std::size_t(1));
+        CHECK(alone.front() == &paladin);
+    }
+
+    // The other effects have lists of their own (effect 2, the trigger of the summon, has the caster's point):
+    // untouched.
+    for (SpellEffectIndex effect : { EFFECT_INDEX_0, EFFECT_INDEX_2 })
+    {
+        std::list<Unit*> list = { &paladin, &first, &second };
+        SelectTargetsContext ctx(paladin, consecration, effect, TARGET_ALL_ENEMY_IN_AREA_INSTANT, list, maxTargets);
+        CHECK(registry.Dispatch<SelectTargetsHook>(CONSECRATION, ctx).IsContinue());
+        CHECK_EQ(list.size(), std::size_t(3));
     }
 }
 

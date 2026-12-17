@@ -41,16 +41,19 @@
  * its spell power and attack power shares. A paladin whose ground is not found (the summon failed, the creature is
  * gone) deals nothing: the tick finds no point.
  *
- * Only the paladin's own holder ticks. The aura's second effect also names the enemies within 8 yards of the cast as
- * its targets (its second target type is the destination's area of enemies), so the engine puts a holder of 26573 on
- * each of them too, and each of those holders would cast the tick again every second. Retail's cast lists the paladin
- * as its only target (the retail 4.3.4 sniff, build 15595, packets 34542, 67136 and 103805), so a holder on another
- * unit is the engine's alone: its tick casts nothing and ends there.
+ * The aura's second effect names the caster (its first target type) and the enemies within 8 yards of the cast (its
+ * second, which for an aura fills every enemy around the cast's destination into the list the first left), so the
+ * engine would put a holder of 26573 on each of them too, with its debuff and the combat it starts, and each of those
+ * holders would cast the tick again every second. Retail's cast lists the paladin as its only target (the retail
+ * 4.3.4 sniff, build 15595, packets 34542, 67136 and 103805). A target-selection row on effect 1 takes every unit but
+ * the caster out of the list, so no such holder lands; the tick row also ends the tick of a holder on any other unit,
+ * as a second line of defence. Effect 2, the trigger of the summon, has a list of its own and is not touched.
  */
 
 namespace Paladin
 {
-    /// Registers Consecration's periodic-tick row (26573, effect 1) on `registry`; answers 1, the rows registered.
+    /// Registers Consecration's target-selection and periodic-tick rows (both on 26573, effect 1) on `registry`;
+    /// answers 2, the rows registered.
     uint32 RegisterConsecration(SpellHandlerRegistry& registry);
 
     /// Whether a creature of `entry`, `alive` or not, summoned by `summoner`, is the ground of the paladin `paladin`:

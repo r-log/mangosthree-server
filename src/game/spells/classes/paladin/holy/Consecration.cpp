@@ -67,10 +67,26 @@ namespace
         return NULL;
     }
 
+    /// 26573 effect 1's targets: the caster alone. The effect names the caster (its first target type) and the enemies
+    /// within 8 yards of the cast (its second, which fills every enemy around the destination for an aura: the list is
+    /// the two calls' units together), and retail's cast lists the caster as its only target. The units the area adds
+    /// are taken out, so no holder of the aura, with its debuff and the combat it starts, lands on an enemy; the caster
+    /// stays. Effect 2 (the trigger of the summon) has a list of its own and is not touched.
+    SpellHandlerOutcome<void> ConsecrationTargets(SelectTargetsContext& ctx)
+    {
+        if (ctx.effIndex != EFFECT_INDEX_1)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        Unit* const paladin = &ctx.caster;
+        ctx.targets.remove_if([paladin](Unit* unit) { return unit != paladin; });
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
     /// 26573 effect 1, every second: the paladin casts the tick at the point of his ground, triggered, with no
     /// triggering aura. With no ground standing nothing is cast. The tick of this effect is the script's whole: it ends
-    /// here, and so does the tick of a holder the engine put on an enemy around the cast (its second target type): only
-    /// the paladin's own holder casts, once a second.
+    /// here, and so does the tick of a holder on any unit but the paladin (the target row leaves none: a second line of
+    /// defence): only the paladin's own holder casts, once a second.
     SpellHandlerOutcome<void> ConsecrationTick(PeriodicTickContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_1 || !ctx.caster)
@@ -91,7 +107,9 @@ namespace
 
 uint32 Paladin::RegisterConsecration(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<PeriodicTickHook>(registry, CONSECRATION, &ConsecrationTick) ? 1 : 0;
+    uint32 rows = RegisterScript<SelectTargetsHook>(registry, CONSECRATION, &ConsecrationTargets) ? 1 : 0;
+    rows += RegisterScript<PeriodicTickHook>(registry, CONSECRATION, &ConsecrationTick) ? 1 : 0;
+    return rows;
 }
 
 bool Paladin::IsConsecrationGround(uint32 entry, bool alive, ObjectGuid const& summoner, ObjectGuid const& paladin)
