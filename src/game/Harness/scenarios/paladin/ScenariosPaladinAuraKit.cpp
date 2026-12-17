@@ -61,9 +61,19 @@ namespace Harness
          * and the three overflow holders held; `replace` the holders of Devotion and of Retribution after the second
          * was entered over the first (y or n each); `beside` whether each paladin holds his own aura and the other's
          * (y or n); `same` how many holders of Devotion Aura each of the two holds. OK at
-         * `auras=yyyy/yyyn/yyyy/yyyy/yyyy,replace=n/y,beside=y/y,same=1/1` on both trees: one holder of each aura with
-         * its overflows (no 63531 for Retribution), the second aura taking the first's place, two paladins' different
-         * auras standing side by side and the same aura once.
+         * `auras=yyyy/yyyn/yyyy/yyyy/yyyy,replace=n/y,beside=y/y,same=1/1`: one holder of each aura with its overflows
+         * (no 63531 for Retribution), the second aura taking the first's place, two paladins' different auras
+         * standing side by side and the same aura once.
+         *
+         * The record (the W1a top, world 22.16.045) and the head read `auras=yyyy/yyyn/yyyy/yyyy/yyyy,replace=n/y,
+         * beside=n/n,same=1/1` (BUG), and the line reads OK only when another paladin's Devotion Aura leaves his
+         * Retribution Aura on him. The friend's Devotion Aura casts Retribution Aura Overflow (63531), a party area
+         * aura, beside itself (SpellAuras.cpp, SpellAuraHolder::HandleSpellSpecificBoosts), and
+         * SpellMgr::IsNoStackSpellDueToSpell takes 63531 and Retribution Aura (7294) for one stack by their shared icon
+         * 555 (its generic icon rule; the paladin family's exemptions before it name the icons 291, 3028 and 1487, not
+         * 555), so the overflow landing on him takes his Retribution Aura off (Unit::RemoveNoStackAurasDueToAuraHolder)
+         * before it reaches the friend; the other way round the same pair would take the friend's own overflow off.
+         * Every other pair of the five auras and their overflows stands.
          */
         class PaladinAuraKit : public PaladinProofScenario
         {
@@ -128,6 +138,12 @@ namespace Harness
                     case kBesideStep:
                         reads["himBoth"] = BothHeld(*p, kRetributionAura, *mate, kDevotionAura) ? 1 : 0;
                         reads["friendBoth"] = BothHeld(*mate, kDevotionAura, *p, kRetributionAura) ? 1 : 0;
+                        m_rec.Note("beside read: he holds Retribution Aura " + U(HoldersOf(*p, kRetributionAura)) +
+                                   ", Devotion Aura " + U(HoldersOf(*p, kDevotionAura)) + " and Retribution Aura "
+                                   "Overflow " + U(HoldersOf(*p, kRetributionOverflow)) + "; the friend holds Devotion "
+                                   "Aura " + U(HoldersOf(*mate, kDevotionAura)) + ", Retribution Aura " +
+                                   U(HoldersOf(*mate, kRetributionAura)) + " and Retribution Aura Overflow " +
+                                   U(HoldersOf(*mate, kRetributionOverflow)));
                         ClearAuras(*p);
                         ClearAuras(*mate);
                         EnterAura(*p, kDevotionAura);
@@ -259,6 +275,8 @@ namespace Harness
             {
                 kDevotionAura, kRetributionAura, kConcentrationAura, kResistanceAura, kCrusaderAura
             };
+            /// Retribution Aura Overflow: the placeholder cast beside every paladin aura but Retribution Aura.
+            static constexpr uint32 kRetributionOverflow = 63531;
             static constexpr uint32 kFriendLevel = 85;
             static constexpr uint32 kSingleMs = 1000;
             static constexpr uint32 kAreaMs = 1500;
@@ -269,7 +287,7 @@ namespace Harness
             static constexpr uint32 kSameStep = 3;
             static constexpr size_t kSteps = 4;
 
-            /// The value the line reads on both trees.
+            /// The value the line reads once the paladin's auras stand side by side (see the class comment).
             static constexpr char const* kWanted =
                 "auras=yyyy/yyyn/yyyy/yyyy/yyyy,replace=n/y,beside=y/y,same=1/1";
 
