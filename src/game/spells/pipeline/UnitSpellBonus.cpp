@@ -727,7 +727,6 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
                 CritChanceContext critChanceCtx(*this, *pVictim, *spellProto, damageType, crit_chance);
                 SpellHandlerRegistry::Game().Dispatch<CritChanceHook>(spellProto->ID, critChanceCtx);
 
-                SpellClassOptionsEntry const* classOptions = spellProto->GetSpellClassOptions();
                 // Custom crit by class
                 switch(spellProto->GetSpellFamilyName())
                 {
@@ -747,25 +746,6 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
                                         break;
                                     }
                                 }
-                            }
-                        }
-                        break;
-                    case SPELLFAMILY_PALADIN:
-                        // Sacred Shield
-                        if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000040000000))
-                        {
-                            Aura* aura = pVictim->GetDummyAura(58597);
-                            if (aura && aura->GetCasterGuid() == GetObjectGuid())
-                            {
-                                crit_chance += aura->GetModifier()->m_amount;
-                            }
-                        }
-                        // Exorcism
-                        else if (spellProto->GetCategory() == 19)
-                        {
-                            if (pVictim->GetCreatureTypeMask() & CREATURE_TYPEMASK_DEMON_OR_UNDEAD)
-                            {
-                                return true;
                             }
                         }
                         break;
