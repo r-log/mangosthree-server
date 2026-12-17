@@ -404,9 +404,10 @@ void Spell::prepareDataForTriggerSystem()
         m_canTrigger = true;
     }
 
-    // Arcane Missiles, Blizzard, Clearcasting's triggers and Replenish Mana (cast from a mana gem), and the priest's
-    // Mind Flay, Pain and Suffering, Penance bolts and Holy Word: Serenity (and the creatures' Mind Flays, Mind Sears
-    // and beams), start procs when an aura or an item cast them; the table names them by spell id
+    // Arcane Missiles, Blizzard, Clearcasting's triggers and Replenish Mana (cast from a mana gem), the priest's Mind
+    // Flay, Pain and Suffering, Penance bolts and Holy Word: Serenity (and the creatures' Mind Flays, Mind Sears and
+    // beams), and the paladin's judgements, Holy Shock's triggers and Consecration's tick start procs when an aura, a
+    // spell or an item cast them; the table names them by spell id
     if (!m_canTrigger && Spells::TriggeredOrItemCastStartsProcs(m_spellInfo->ID))
     {
         m_canTrigger = true;
@@ -426,13 +427,6 @@ void Spell::prepareDataForTriggerSystem()
             case SPELLFAMILY_HUNTER:
                 // Hunter Rapid Killing/Explosive Trap Effect/Immolation Trap Effect/Frost Trap Aura/Snake Trap Effect/Explosive Shot
                 if (m_spellInfo->IsFitToFamilyMask(UI64LIT(0x0100200000000214), 0x200))
-                {
-                    m_canTrigger = true;
-                }
-                break;
-            case SPELLFAMILY_PALADIN:
-                // For Judgements (all) / Holy Shock triggers need do it
-                if (m_spellInfo->IsFitToFamilyMask(UI64LIT(0x0001000900B80400)))
                 {
                     m_canTrigger = true;
                 }

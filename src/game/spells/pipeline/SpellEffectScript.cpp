@@ -46,7 +46,6 @@
 #include "Geometry/Vector3.h"
 #include <random>
 #include "spells/handlers/SpellEffectScriptHandlers.h"
-#include "spells/data/SpellTables.h"
 #include "spells/SpellScriptHooks.h"
 
 /**
@@ -83,72 +82,6 @@ void Spell::EffectScriptEffect(SpellEffectEntry const* effect)
                                          unitTarget, itemTarget, damage, effect);
             if (SpellHandlerRegistry::Game().Dispatch<SpellEffectScriptHunterSite>(m_spellInfo->ID, ctx).IsReturn())
             {
-                return;
-            }
-            break;
-        }
-        case SPELLFAMILY_PALADIN:
-        {
-            // Judgement (seal trigger)
-            if (m_spellInfo->GetCategory() == SPELLCATEGORY_JUDGEMENT)
-            {
-                if (!unitTarget || !unitTarget->IsAlive())
-                {
-                    return;
-                }
-
-                // Judgement self add
-                uint32 spellId1 = GetJudgementSelfSpell(m_spellInfo->ID);
-                uint32 spellId2 = 0;
-                if (!spellId1)
-                {
-                    sLog.outError("Unsupported Judgement (seal trigger) spell (Id: %u) in Spell::EffectScriptEffect", m_spellInfo->ID);
-                    return;
-                }
-
-                // offensive seals have aura dummy in 2 effect
-                Unit::AuraList const& m_dummyAuras = m_caster->GetAurasByType(SPELL_AURA_DUMMY);
-                for (Unit::AuraList::const_iterator itr = m_dummyAuras.begin(); itr != m_dummyAuras.end(); ++itr)
-                {
-                    // search seal (offensive seals have judgement's aura dummy spell id in 2 effect
-                    if ((*itr)->GetEffIndex() != EFFECT_INDEX_2 || !IsSealSpell((*itr)->GetSpellProto()))
-                    {
-                        continue;
-                    }
-                    spellId2 = (*itr)->GetModifier()->m_amount;
-                    SpellEntry const* judge = sSpellStore.LookupEntry(spellId2);
-                    if (!judge)
-                    {
-                        continue;
-                    }
-                    break;
-                }
-
-                // if there were no offensive seals than there is seal with proc trigger aura
-                if (!spellId2)
-                {
-                    Unit::AuraList const& procTriggerAuras = m_caster->GetAurasByType(SPELL_AURA_PROC_TRIGGER_SPELL);
-                    for (Unit::AuraList::const_iterator itr = procTriggerAuras.begin(); itr != procTriggerAuras.end(); ++itr)
-                    {
-                        if ((*itr)->GetEffIndex() != EFFECT_INDEX_0 || !IsSealSpell((*itr)->GetSpellProto()))
-                        {
-                            continue;
-                        }
-                        spellId2 = 20271;
-                        break;
-                    }
-                }
-
-                if (spellId1)
-                {
-                    m_caster->CastSpell(unitTarget, spellId1, true);
-                }
-
-                if (spellId2)
-                {
-                    m_caster->CastSpell(unitTarget, spellId2, true);
-                }
-
                 return;
             }
             break;

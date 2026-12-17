@@ -274,34 +274,8 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
             }
             case SPELLFAMILY_PALADIN:
             {
-                // Judgement of Truth/Corruption: + 10% for each application of Censure on the target
-                if ((classOptions && classOptions->SpellClassMask & UI64LIT(0x800000000)) && m_spellInfo->SpellIconID==2292)
-                {
-                    uint32 debuf_id = GetJudgementDebuffSpell(m_spellInfo->ID);
-                    if (!debuf_id)
-                    {
-                        return;
-                    }
-
-                    // Get stack of Holy Vengeance on the target added by caster
-                    uint32 stacks = 0;
-                    Unit::AuraList const& auras = unitTarget->GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE);
-                    for (Unit::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
-                    {
-                        if (((*itr)->GetId() == debuf_id) && (*itr)->GetCasterGuid() == m_caster->GetObjectGuid())
-                        {
-                            stacks = (*itr)->GetStackAmount();
-                            break;
-                        }
-                    }
-                    // + 10% for each application of Holy Vengeance on the target
-                    if (stacks)
-                    {
-                        damage += damage * stacks * 10 / 100;
-                    }
-                }
                 // Hammer of the Righteous
-                else if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0004000000000000))
+                if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0004000000000000))
                 {
                     // Add main hand dps * effect[2] amount
                     float average = (m_caster->GetFloatValue(UNIT_FIELD_MINDAMAGE) + m_caster->GetFloatValue(UNIT_FIELD_MAXDAMAGE)) / 2;

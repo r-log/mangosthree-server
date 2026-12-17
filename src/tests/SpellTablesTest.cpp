@@ -367,7 +367,7 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
     CHECK_EQ(rows, uint32(14));
 }
 
-TEST(SpellTables_TheMagesAndPriestsTriggeredCastsStartProcsWhenAnAuraOrAnItemCastsThem)
+TEST(SpellTables_TheMagesPriestsAndPaladinsTriggeredCastsStartProcsWhenAnAuraOrAnItemCastsThem)
 {
     // Arcane Missiles' and Blizzard's ids (the old mask 0x200080), Clearcasting's triggers and the family's other spells
     // of that mask (0x200000000 or the third word 0x8) and Replenish Mana (0x10000000000), each rank
@@ -438,7 +438,8 @@ TEST(SpellTables_TheMagesAndPriestsTriggeredCastsStartProcsWhenAnAuraOrAnItemCas
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(208));
+    // 208 mage, priest and creature rows and the 19 paladin ids (PaladinJudgementTest names them)
+    CHECK_EQ(rows, uint32(227));
 }
 
 TEST(SpellTables_MoltenArmorsHitAndTheChillsStartOnlyTheProcsOfAurasThatCanProcFromProcs)
@@ -913,10 +914,6 @@ TEST(SpellTables_TheEffectCastAuraAndPacketTablesAnswerTheirSwitchesLiveRows)
     CHECK_EQ(GetDisengageSpell(57635), uint32(57636));
     CHECK_EQ(GetDisengageSpell(61507), uint32(61508));
     CHECK_EQ(GetWyvernStingDotSpell(19386), uint32(24131));
-    CHECK_EQ(GetJudgementDebuffSpell(31804), uint32(31803));
-    CHECK_EQ(GetJudgementDebuffSpell(53733), uint32(53742));
-    CHECK_EQ(GetJudgementSelfSpell(20271), uint32(20185));
-    CHECK_EQ(GetJudgementSelfSpell(57774), uint32(20185));
     CHECK_EQ(GetSpellRequiredAreaId(41617), uint32(3905));
     CHECK_EQ(GetSpellRequiredAreaId(41619), uint32(3905));
     CHECK_EQ(GetSpellRequiredAreaId(41618), uint32(3842));
@@ -928,11 +925,8 @@ TEST(SpellTables_TheEffectCastAuraAndPacketTablesAnswerTheirSwitchesLiveRows)
     CHECK(FindHolyShockSpells(20929) == NULL);
     CHECK_EQ(GetStarfallStarSpell(53196), uint32(0));
     CHECK_EQ(GetWyvernStingDotSpell(24132), uint32(0));
-    CHECK_EQ(GetJudgementSelfSpell(53407), uint32(0));
-    CHECK_EQ(GetJudgementSelfSpell(53408), uint32(0));
     CHECK_EQ(GetSpellRequiredAreaId(12345), uint32(0));
     CHECK_EQ(GetDisengageSpell(12345), uint32(0));
-    CHECK_EQ(GetJudgementDebuffSpell(12345), uint32(0));
 }
 
 namespace

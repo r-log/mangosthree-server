@@ -475,18 +475,6 @@ namespace
         { 19386, 24131 },
     };
 
-    constexpr SpellAnswer JUDGEMENT_DEBUFF[] =
-    {
-        { 31804, 31803 },   // Judgement of Vengeance: Holy Vengeance
-        { 53733, 53742 },   // Judgement of Corruption: Blood Corruption
-    };
-
-    constexpr SpellAnswer JUDGEMENT_SELF[] =
-    {
-        { 20271, 20185 },   // Judgement of Light
-        { 57774, 20185 },   // Judgement of Light
-    };
-
     constexpr SpellAnswer REQUIRED_AREA[] =
     {
         { 41617, 3905 },    // Cenarion Mana Salve
@@ -701,8 +689,6 @@ namespace
     static_assert(SortedBySpellId(STARFALL_STAR), "Starfall rows are sorted, each once");
     static_assert(SortedBySpellId(DISENGAGE), "Disengage rows are sorted, each once");
     static_assert(SortedBySpellId(WYVERN_STING_DOT), "Wyvern Sting rows are sorted, each once");
-    static_assert(SortedBySpellId(JUDGEMENT_DEBUFF), "Judgement debuff rows are sorted, each once");
-    static_assert(SortedBySpellId(JUDGEMENT_SELF), "Judgement self rows are sorted, each once");
     static_assert(SortedBySpellId(REQUIRED_AREA), "required area rows are sorted, each once");
     static_assert(SortedBySpellId(PENANCE), "Penance rows are sorted, each once");
     static_assert(SortedBySpellId(HOLY_SHOCK), "Holy Shock rows are sorted, each once");
@@ -2298,7 +2284,10 @@ namespace
     /// each, as the union of the three. The priest's are Mind Flay (15407), Pain and Suffering (47581), Penance's bolts
     /// (47666, 47750, 47757) and Holy Word: Serenity (88684) (the masks 0x1800000800000 and, in the third word, 0x40),
     /// with the creatures' Mind Flays, Mind Sears and beams the two masks match; the player's Mind Sear tick (49821) is
-    /// not one.
+    /// not one. The paladin's are the Judgements (20187, 20271, 31804, 32778, 41461, 41467, 53733, 54158, 57774, 68055,
+    /// 85064), Holy Shock with its damage and heal (20473, 25912, 25914) and the creatures' (32771, 36340, 38921),
+    /// Consecration's tick (81297) and a set bonus (26135): the 19 spells of the paladin family the mask
+    /// 0x0001000900B80400 matches.
     // generated from the 4.3.4 client data (trigger-a, trigger-b and replenish: the union, each id once)
     // generated from the 4.3.4 client data (trigger)
     constexpr uint32 TRIGGERED_OR_ITEM_CASTS_STARTING_PROCS[] =
@@ -2326,6 +2315,9 @@ namespace
         15407,  // Mind Flay [class]
         16568,  // Mind Flay [other]
         17165,  // Mind Flay [other]
+        20187,  // Judgement of Righteousness [class]
+        20271,  // Judgement [class]
+        20473,  // Holy Shock [class]
         22203,  // Blue Beam [other]
         22205,  // Trigger Blue Beam [other]
         22313,  // Purple Hands [other]
@@ -2333,7 +2325,10 @@ namespace
         22802,  // Choking Spores [other]
         23642,  // Corruption [other]
         23953,  // Mind Flay [other]
+        25912,  // Holy Shock [class]
+        25914,  // Holy Shock [class]
         26044,  // Mind Flay [other]
+        26135,  // Battlegear of Eternal Justice [other]
         26143,  // Mind Flay [other]
         27103,  // Replenish Mana Rank 5 [other]
         27286,  // Shadow Wrath [other]
@@ -2348,6 +2343,7 @@ namespace
         30744,  // Lesser Shadow Fissure [other]
         31643,  // Blazing Speed [class]
         31751,  // Arcane Missiles [other]
+        31804,  // Judgement of Truth [class]
         31806,  // Blue Beam [other]
         31902,  // Purple Beam [other]
         32000,  // Mind Sear [other]
@@ -2358,6 +2354,8 @@ namespace
         32445,  // Holy Wrath [other]
         32612,  // Invisibility [other]
         32638,  // Divide Spirit [other]
+        32771,  // Holy Shock [other]
+        32778,  // Judgement of Command [other]
         32862,  // Drain Soul [other]
         32930,  // Blue Beam [other]
         33628,  // Lightning Tether [other]
@@ -2398,6 +2396,7 @@ namespace
         36032,  // Arcane Blast [other]
         36119,  // Void Zone [other]
         36314,  // The Seer's Presence [other]
+        36340,  // Holy Shock [other]
         36384,  // Skartax Purple Beam [other]
         36415,  // Arcane Glare [other]
         36416,  // Shadow Glare [other]
@@ -2433,6 +2432,7 @@ namespace
         38821,  // Lightning Tether [other]
         38822,  // Lightning Tether [other]
         38880,  // Forked Lightning Tether [other]
+        38921,  // Holy Shock [other]
         38985,  // Focused Bursts [other]
         38987,  // Focused Bursts [other]
         38988,  // Fiery Glare [other]
@@ -2446,6 +2446,8 @@ namespace
         40842,  // Mind Flay [other]
         40954,  // TEST - LAB - Shade of Akama Rank 7 [other]
         41264,  // Energy Surge [other]
+        41461,  // Judgement of Blood [other]
+        41467,  // Judgement [other]
         42208,  // Blizzard [class]
         42396,  // Mind Flay [other]
         42987,  // Replenish Mana Rank 6 [other]
@@ -2467,12 +2469,15 @@ namespace
         52292,  // Pestilience Test [other]
         52778,  // Welding Beam [other]
         53638,  // Holy Wrath [other]
+        53733,  // Judgement of Corruption [other]
+        54158,  // Judgement [other]
         54408,  // Conjure Mana Gem [other]
         54646,  // Focus Magic [class]
         54648,  // Focus Magic [class]
         57529,  // Arcane Potency [other]
         57531,  // Arcane Potency [other]
         57761,  // Brain Freeze [other]
+        57774,  // Judgement of Light [other]
         57941,  // Mind Flay [other]
         59166,  // Welding Beam [other]
         59367,  // Mind Flay [other]
@@ -2481,6 +2486,7 @@ namespace
         60472,  // Mind Flay [other]
         61978,  // Ron's Test Spell #5 Rank 9 [other]
         61998,  // Welding Beam [other]
+        68055,  // Judgements of the Just [other]
         69608,  // Fireball Rank 1 [other]
         71023,  // Languish [other]
         73910,  // Ron's Test Fireball [other]
@@ -2494,10 +2500,12 @@ namespace
         79579,  // Ron's Test Arcane Intellect [other]
         79711,  // Mind Flay [other]
         80819,  // Burning Hatred [other]
+        81297,  // Consecration [other]
         82664,  // Burning Hatred [other]
         82886,  // Living Bomb [other]
         83657,  // Hellgaze [other]
         83853,  // Combustion [other]
+        85064,  // Judgement [other]
         86572,  // Crimson Glare [other]
         87098,  // Invocation [other]
         88684,  // Holy Word: Serenity [other]
@@ -2823,16 +2831,6 @@ uint32 GetDisengageSpell(uint32 spellId)
 uint32 GetWyvernStingDotSpell(uint32 spellId)
 {
     return AnswerOf(WYVERN_STING_DOT, spellId);
-}
-
-uint32 GetJudgementDebuffSpell(uint32 spellId)
-{
-    return AnswerOf(JUDGEMENT_DEBUFF, spellId);
-}
-
-uint32 GetJudgementSelfSpell(uint32 spellId)
-{
-    return AnswerOf(JUDGEMENT_SELF, spellId);
 }
 
 uint32 GetSpellRequiredAreaId(uint32 spellId)
