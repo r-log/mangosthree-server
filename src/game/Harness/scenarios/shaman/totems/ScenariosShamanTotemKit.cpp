@@ -143,13 +143,14 @@ namespace Harness
 
         /// The drops, in the order of the steps. The amounts are the client's scaling at level 85, worked from the data:
         /// Strength of Earth 8076's two effects 1.24 x 443.0 (the table's row for the spells with no class, 443.0 at level 85)
-        /// is 549, Stoneskin 8072 9.2 x 443.0 is 4075 armor, Flametongue 52109 6 percent, Wrath of Air 2895 5 percent, Mana
-        /// Spring 5677 0.736 x 443.0 is 326, Windfury 8515 10 and 10, Elemental Resistance 8185 195 (1602's level formula).
+        /// is 549, Stoneskin 8072 9.2 x 443.0 is 4075.6, held as the aura's amount rounded to the nearest whole number
+        /// (CW16), 4076 armor, Flametongue 52109 6 percent, Wrath of Air 2895 5 percent, Mana Spring 5677 0.736 x 443.0
+        /// is 326, Windfury 8515 10 and 10, Elemental Resistance 8185 195 (1602's level formula).
         constexpr TotemDrop kDrops[] =
         {
             { 3599, 2523, 1, 5, 0, 0, -1, 6500, true, true },          // Searing Totem: type 1, active
             { 8075, 5874, -1, 5, 8076, 549, 549, 6000, true, true },   // Strength of Earth
-            { 8071, 5873, -1, 5, 8072, 4075, -1, 6000, false, true },  // Stoneskin
+            { 8071, 5873, -1, 5, 8072, 4076, -1, 6000, false, true },  // Stoneskin
             { 8227, 5950, -1, 5, 52109, 6, -1, 6000, false, true },    // Flametongue
             { 3738, 15447, -1, 5, 2895, 5, -1, 6000, false, true },    // Wrath of Air
             { 5675, 3573, -1, 5, 5677, 326, -1, 6000, false, true },   // Mana Spring

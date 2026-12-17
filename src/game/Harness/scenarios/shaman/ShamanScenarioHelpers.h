@@ -95,6 +95,20 @@ namespace Harness
             return ends;
         }
 
+        /// The ends of an aura effect (a tick of a damage or heal over time) with coefficient `coefficient` and
+        /// variance `variance` at the scale `scale`: the base is the nearest whole number of the scaled value, a half
+        /// away from zero, where ScaledEndsOf cuts it (CW16: the client's rule for an aura's amount, as the engine's
+        /// Combat::ScaledAuraPoints gives it, typed here so that the scenarios build on a tree without it); the
+        /// spread is the same.
+        inline ScaledEnds ScaledAuraEndsOf(float coefficient, float variance, float scale)
+        {
+            ScaledEnds ends = ScaledEndsOf(coefficient, variance, scale);
+            ends.points = int32(std::round(coefficient * scale));
+            ends.low = ends.points + (-ends.spread) / 2;
+            ends.high = ends.points + ends.spread / 2;
+            return ends;
+        }
+
         /**
          * What the shaman proof scenarios share: a level 85 dwarf shaman with no talents, 3000 spell power (staged as an
          * item's spell power stat adds it: to every school's damage and to his healing), his spell crit taken to none by the
@@ -406,8 +420,9 @@ namespace Harness
             /// The lowest and the highest amount a damage effect of `spell` gives before a crit, as the engine reckons it:
             /// the ends of the scaled effect `eff` (ScaledEndsOf at his level), his spell modifiers of all effects and of that
             /// effect on both, then Unit::SpellDamageBonusDone on `target` (the engine's own spell power term, percents and
-            /// truncation) for a direct hit or a tick (`type`). `known` is false when the effect is not a scaled one. No roll is
-            /// drawn: the ends are worked, not sampled, so the seeded stream is left alone.
+            /// truncation) for a direct hit or a tick (`type`); a tick's base is the nearest whole number
+            /// (ScaledAuraEndsOf). `known` is false when the effect is not a scaled one. No roll is drawn: the ends are
+            /// worked, not sampled, so the seeded stream is left alone.
             struct DamageBand
             {
                 bool known = false;
@@ -435,7 +450,8 @@ namespace Harness
                 }
                 float const scale = ScaleAtLevel(gt->value, int32(scaling->CastTimeMin), int32(scaling->CastTimeMax), int32(scaling->CastTimeMaxLevel),
                                                  scaling->NerfFactor, int32(scaling->NerfMaxLevel), int32(level));
-                ScaledEnds const ends = ScaledEndsOf(scaling->Coefficient[eff], scaling->Variance[eff], scale);
+                ScaledEnds const ends = type == DOT ? ScaledAuraEndsOf(scaling->Coefficient[eff], scaling->Variance[eff], scale)
+                                                    : ScaledEndsOf(scaling->Coefficient[eff], scaling->Variance[eff], scale);
                 int32 low = ends.low;
                 int32 high = ends.high;
                 if (SpellModMgr* mods = p.GetSpellMods())

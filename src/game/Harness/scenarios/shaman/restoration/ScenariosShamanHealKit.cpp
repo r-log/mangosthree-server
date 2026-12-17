@@ -559,7 +559,10 @@ namespace Harness
                     return;
                 }
                 float const scale = gt->value;
-                int32 const scaled = int32(scaling->Coefficient[eff] * scale);
+                // an aura's scaled base (a tick of Riptide) is the nearest whole number, a heal's its integer part
+                // (CW16)
+                int32 const scaled = effect->Effect == SPELL_EFFECT_APPLY_AURA ? int32(std::round(scaling->Coefficient[eff] * scale))
+                                                                               : int32(scaling->Coefficient[eff] * scale);
                 int32 const roll = int32(scaling->Coefficient[eff] * scale * scaling->Variance[eff]);
                 int32 const power = p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
                 int32 const share = int32(float(power) * effect->EffectBonusCoefficient);

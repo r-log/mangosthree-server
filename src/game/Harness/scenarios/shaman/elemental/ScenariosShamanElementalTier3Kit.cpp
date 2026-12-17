@@ -103,7 +103,9 @@ namespace Harness
             DamageEffectType type;
         };
 
-        /// The two ends of the amount the client's rule gives a spell, computed from the client's numbers alone (no modifier he holds is read).
+        /// The two ends of the amount the client's rule gives a spell, computed from the client's numbers alone (no
+        /// modifier he holds is read); a tick's scaled base is the nearest whole number (CW16), a hit's its integer
+        /// part.
         struct ClientBand
         {
             bool known = false;
@@ -130,7 +132,8 @@ namespace Harness
             }
             float const scale = ScaleAtLevel(gt->value, int32(scaling->CastTimeMin), int32(scaling->CastTimeMax), int32(scaling->CastTimeMaxLevel),
                                              scaling->NerfFactor, int32(scaling->NerfMaxLevel), int32(level));
-            ScaledEnds const ends = ScaledEndsOf(scaling->Coefficient[rule.effect], scaling->Variance[rule.effect], scale);
+            ScaledEnds const ends = rule.type == DOT ? ScaledAuraEndsOf(scaling->Coefficient[rule.effect], scaling->Variance[rule.effect], scale)
+                                                     : ScaledEndsOf(scaling->Coefficient[rule.effect], scaling->Variance[rule.effect], scale);
             float coefficient = effect->EffectBonusCoefficient * 100.0f + float(rule.coefficientPlus);
             coefficient /= 100.0f;
             int32 const power = p.SpellBaseDamageBonusDone(rule.school);

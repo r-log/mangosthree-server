@@ -119,10 +119,12 @@ namespace Harness
             DamageEffectType type;
         };
 
-        /// The two ends of the amount the client's rule gives a spell: the scaled effect (the table value at his level, the integer
-        /// of the coefficient times it, the integer spread), his spell power of the school times the effect's coefficient plus the
-        /// talent's points, the damage-done percent, then the added modifier percents, truncated. Nothing here reads a modifier he
-        /// holds: every number is the client's, so that a talent that is not applied makes the engine's band and this one differ.
+        /// The two ends of the amount the client's rule gives a spell: the scaled effect (the table value at his
+        /// level, the integer of the coefficient times it, or its nearest whole number for a tick of an aura (CW16),
+        /// the integer spread), his spell power of the school times the effect's coefficient plus the talent's
+        /// points, the damage-done percent, then the added modifier percents, truncated. Nothing here reads a
+        /// modifier he holds: every number is the client's, so that a talent that is not applied makes the engine's
+        /// band and this one differ.
         struct ClientBand
         {
             bool known = false;
@@ -149,7 +151,8 @@ namespace Harness
             }
             float const scale = ScaleAtLevel(gt->value, int32(scaling->CastTimeMin), int32(scaling->CastTimeMax), int32(scaling->CastTimeMaxLevel),
                                              scaling->NerfFactor, int32(scaling->NerfMaxLevel), int32(level));
-            ScaledEnds const ends = ScaledEndsOf(scaling->Coefficient[rule.effect], scaling->Variance[rule.effect], scale);
+            ScaledEnds const ends = rule.type == DOT ? ScaledAuraEndsOf(scaling->Coefficient[rule.effect], scaling->Variance[rule.effect], scale)
+                                                     : ScaledEndsOf(scaling->Coefficient[rule.effect], scaling->Variance[rule.effect], scale);
             float coefficient = effect->EffectBonusCoefficient * 100.0f + float(rule.coefficientPlus);
             coefficient /= 100.0f;
             int32 const power = p.SpellBaseDamageBonusDone(rule.school);

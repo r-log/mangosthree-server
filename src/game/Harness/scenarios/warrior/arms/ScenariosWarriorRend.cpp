@@ -212,8 +212,8 @@ namespace Harness
                 bool const ok = first.size() == 6 && crits == 1 && plainOk && critOk && secondOk &&
                                 Kept(st, kSecondCast, "ap") > Kept(st, kFirstCast, "ap");
                 std::string const detail =
-                    "Rend's bleed (94009) ticks six times, the first at the application, each for its own scaled base (105 at level "
-                    "85) and a quarter of the weapon term as the client's text reads (the mean of his main hand's damage and his "
+                    "Rend's bleed (94009) ticks six times, the first at the application, each for its own scaled base (105.77 held as 106 at "
+                    "level 85) and a quarter of the weapon term as the client's text reads (the mean of his main hand's damage and his "
                     "attack power over 14 of his main hand's base attack time), times Battle Stance's 5%, one tick forced to crit "
                     "for twice that; the second cast, made at " +
                     std::to_string(kAddedAttackPower) + " more attack power, ticks for the quarter of its own term";

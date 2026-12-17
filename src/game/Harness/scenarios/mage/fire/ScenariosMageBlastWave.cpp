@@ -99,8 +99,9 @@ namespace Harness
      *     kLastStepMs.
      * The cast the harness builds carries a unit target and no destination, so the free Flamestrike's point is Camel
      * A's position. Blast Wave hits for (851..1003 + int(1197 x 0.143)) x 1.2875 = 1315..1511, the free Flamestrike
-     * for (558..682 + int(1197 x 0.146)) x 1.2875 = 942..1102, and each of its ticks for (96 + int(1197 x 0.061)) x
-     * 1.2875 = 217; the spell power shares are read from the effects' coefficients.
+     * for (558..682 + int(1197 x 0.146)) x 1.2875 = 942..1102, and each of its ticks for (97 + int(1197 x 0.061)) x
+     * 1.2875 = 218 (the burn's scaled base is 96.545, held as the nearest whole number, 97: CW16); the spell power
+     * shares are read from the effects' coefficients.
      *
      * `flamestrike`: `free=<the 88148 casts in step 1's windows>/<in step 2's>,hits=<its hits in step 1's
      * windows>/<in step 2's>,ticks=<its ticks in step 1's windows>/<in step 2's>`, a step with no 88148 cast written
@@ -270,7 +271,7 @@ namespace Harness
         static constexpr int32 kBlastWaveHigh = 1003;
         static constexpr int32 kFlamestrikeLow = 558;
         static constexpr int32 kFlamestrikeHigh = 682;
-        static constexpr int32 kFlamestrikeTick = 96;
+        static constexpr int32 kFlamestrikeTick = 97;
         static constexpr float kDoneMultiplier = 1.25f * 1.03f;
 
         /// int(spellPower x the bonus coefficient of `spell`'s effect `eff`), as the done bonus takes it; 0 when the
