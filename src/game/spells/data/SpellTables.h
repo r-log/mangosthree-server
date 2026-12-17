@@ -30,6 +30,7 @@
 #include "data/dbc/SharedDefines.h"
 #include "spells/data/SpellMgr.h"
 
+#include <cstddef>
 #include <vector>
 
 /**
@@ -463,6 +464,31 @@ namespace Spells
 
     /// The charm spell at `index` of CharmRunsPetAI's table, by ascending id: 1098 at 0; 0 at any later index.
     uint32 PetBarCharmAt(uint32 index);
+
+    /// The most a unit's exclusive resistance auras (aura 143, Aura::HandleAuraModResistanceExclusive) give it in one
+    /// school: the highest of their `count` positive `amounts`, 0 when none is positive. Only the highest counts, so a
+    /// racial resistance, Mark of the Wild and Shadow Protection never add up; a negative amount is no buff and holds
+    /// no place in it.
+    int32 HighestExclusive(int32 const* amounts, std::size_t count);
+
+    /// What an exclusive resistance effect of `amount` changes in what a unit carries of its school when it is applied
+    /// (`apply`) or taken off, beside `others`, the `count` amounts of the unit's other aura-143 effects on the school:
+    /// the difference of HighestExclusive with and without it (the whole of `amount` while it is the highest, the
+    /// part by which it passes the next one, 0 under another one), taken off the other way on removal. A negative or
+    /// empty amount carries in full: +`amount` on apply, -`amount` on removal.
+    int32 ExclusiveChange(int32 const* others, std::size_t count, int32 amount, bool apply);
+
+    /// Whether two spells held on one unit are the one stat buff, in either order: a Blessing of Kings aura (79062 the
+    /// single, 79063 the raid) and a Mark of the Wild aura (79060, 79061). The later replaces the earlier
+    /// (SpellMgr::IsNoStackSpellDueToSpell). False for every other pair, two of one buff and a spell beside itself
+    /// included.
+    bool SameStatRaidBuff(uint32 spellId_1, uint32 spellId_2);
+
+    /// Whether `spellId` is the raid aura of a raid stat buff, the aura a raid buff's dummy effect makes the caster
+    /// cast on himself (RaidBuffTable's raidSpellId): Power Word: Fortitude 79105, Shadow Protection 79107, Mark of the
+    /// Wild 79061, Arcane Brilliance 79058, Dalaran Brilliance 79038, Blessing of Might 79102 and Blessing of Kings
+    /// 79063. Its target fill (UNIT_CASTER_AREA_RAID) takes the raid's players and no pets.
+    bool IsRaidStatBuffAura(uint32 spellId);
 }
 
 /// The lockout a haste spell puts on each unit it hastes: Temporal Displacement 80354 for Time Warp 80353, Sated 57724

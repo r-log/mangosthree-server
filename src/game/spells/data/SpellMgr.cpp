@@ -1796,6 +1796,13 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         return false;
     }
 
+    // Blessing of Kings and Mark of the Wild are one stat buff, which the table names by spell id: the later replaces
+    // the earlier
+    if (Spells::SameStatRaidBuff(spellId_1, spellId_2))
+    {
+        return true;
+    }
+
     // The warlock's pairs, which the table names by spell id; every other pair of the family reaches the rules below
     switch (Spells::WarlockStackingAnswer(spellId_1, spellId_2))
     {

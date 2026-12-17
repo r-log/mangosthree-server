@@ -29,28 +29,12 @@
 namespace
 {
     /// Elemental Resistance (8185): an area aura of the raid, MOD_RESISTANCE_EXCLUSIVE of Fire, Frost and Nature, 30
-    /// yards.
+    /// yards; its amount is the level formula of Shared::RegisterResistanceBuffs.
     uint32 const ELEMENTAL_RESISTANCE = 8185;
     /// Glyph of Healing Stream Totem: a dummy aura of the shaman that makes his Healing Stream Totem cast 8185.
     uint32 const GLYPH_OF_HEALING_STREAM_TOTEM = 55456;
     /// The creature entry of Healing Stream Totem, whose template carries 8185 as its second spell.
     uint32 const HEALING_STREAM_TOTEM_ENTRY = 3527;
-    /// The level the client's text counts at a flat rate up to, and the step it adds above it.
-    uint32 const FIRST_STEP_LEVEL = 70;
-    uint32 const SECOND_STEP_LEVEL = 80;
-    int32 const FIRST_STEP = 5;
-    int32 const SECOND_STEP = 7;
-
-    /// 8185 effect 0: the amount is the level formula of the caster (Shaman::ElementalResistanceAmount); the effect's
-    /// own 30 stays for an aura with no caster.
-    SpellHandlerOutcome<void> ElementalResistanceValue(AuraAmountContext& ctx)
-    {
-        if (ctx.effIndex == EFFECT_INDEX_0 && ctx.caster)
-        {
-            ctx.amount = Shaman::ElementalResistanceAmount(ctx.caster->getLevel());
-        }
-        return SpellHandlerOutcome<void>::Continue();
-    }
 
     /// 8185: a Healing Stream Totem whose owner holds no Glyph of Healing Stream Totem casts nothing; the refusal is
     /// SPELL_FAILED_DONT_REPORT, which no client is told of. Any other caster passes.
@@ -67,23 +51,7 @@ namespace
 
 uint32 Shaman::RegisterElementalResistanceTotem(SpellHandlerRegistry& registry)
 {
-    uint32 rows = RegisterScript<AuraAmountHook>(registry, ELEMENTAL_RESISTANCE, &ElementalResistanceValue) ? 1 : 0;
-    rows += RegisterScript<CheckCastHook>(registry, ELEMENTAL_RESISTANCE, &ElementalResistanceCheck) ? 1 : 0;
-    return rows;
-}
-
-int32 Shaman::ElementalResistanceAmount(uint32 level)
-{
-    int32 amount = int32(level);
-    if (level > FIRST_STEP_LEVEL)
-    {
-        amount += int32(level - FIRST_STEP_LEVEL) * FIRST_STEP;
-    }
-    if (level > SECOND_STEP_LEVEL)
-    {
-        amount += int32(level - SECOND_STEP_LEVEL) * SECOND_STEP;
-    }
-    return amount;
+    return RegisterScript<CheckCastHook>(registry, ELEMENTAL_RESISTANCE, &ElementalResistanceCheck) ? 1 : 0;
 }
 
 bool Shaman::ElementalResistanceRefused(uint32 casterEntry, bool ownerHoldsGlyph)

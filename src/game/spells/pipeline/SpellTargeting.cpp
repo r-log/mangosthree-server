@@ -811,7 +811,10 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
             }
             else
             {
-                FillRaidOrPartyTargets(targetUnitMap, m_caster, m_caster, radius, true, true, IsPositiveSpell(m_spellInfo->ID));
+                // the raid stat buffs reach the raid's players and no pets
+                bool const withPets = !Spells::IsRaidStatBuffAura(m_spellInfo->ID);
+                bool const withCaster = IsPositiveSpell(m_spellInfo->ID);
+                FillRaidOrPartyTargets(targetUnitMap, m_caster, m_caster, radius, true, withPets, withCaster);
             }
             break;
         }
