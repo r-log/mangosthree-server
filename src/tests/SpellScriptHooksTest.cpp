@@ -1217,6 +1217,12 @@ TEST(SpellScriptHooks_TheAuraHooksReturnWhatTheirBodiesAnswer)
     OnProcContext onProc(owner, &other, spell, EFFECT_INDEX_0, AuraHandle(holder), NULL, 0x10000, 0x2, 900, 13,
                          ObjectGuid(), 6, NULL, cooldowns);
     CHECK(onProc.CastItem() == NULL);
+    // The part of the event's hit the victim's absorbs took: 0 for a context built without it, as given otherwise.
+    CHECK_EQ(onProc.absorbed, uint32(0));
+    OnProcContext absorbedOnProc(owner, &other, spell, EFFECT_INDEX_0, AuraHandle(holder), NULL, 0x10, 0x1, 0, 13,
+                                 ObjectGuid(), 0, NULL, cooldowns, NULL, 15614);
+    CHECK_EQ(absorbedOnProc.damage, uint32(0));
+    CHECK_EQ(absorbedOnProc.absorbed, uint32(15614));
     SpellHandlerOutcome<SpellAuraProcResult> procResult = registry.Dispatch<OnProcHook>(kHookSpell, onProc);
     CHECK(procResult.IsReturn());
     CHECK_EQ(int(procResult.GetValue()), int(SPELL_AURA_PROC_CANT_TRIGGER));

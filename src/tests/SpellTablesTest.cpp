@@ -59,14 +59,15 @@ TEST(SpellTables_FerociousInspirationAnswersItsPetAuraAndNothingElse)
     CHECK_EQ(GetFerociousInspirationPetAura(12345), uint32(0));
 }
 
-TEST(SpellTables_TheThreeCoreHandledMasteryProcsAreTheSetAndNoOther)
+TEST(SpellTables_TheTwoCoreHandledMasteryProcsAreTheSetAndNoOther)
 {
-    for (uint32 spellId : { 76659u, 76669u, 76672u })
+    for (uint32 spellId : { 76659u, 76669u })
     {
         CHECK(IsCoreHandledMasteryProc(spellId));
     }
-    // Strikes of Opportunity (76838) is a warrior script's: its check-proc row decides the events the proc test skips
-    for (uint32 spellId : { 0u, 76658u, 76671u, 77222u, 77223u, 12345u, 76838u })
+    // Strikes of Opportunity (76838) is a warrior script's: its check-proc row decides the events the proc test skips;
+    // so is Hand of Light's (76672), whose check-proc row answers true for the hits it procs on
+    for (uint32 spellId : { 0u, 76658u, 76671u, 76672u, 77222u, 77223u, 12345u, 76838u })
     {
         CHECK(!IsCoreHandledMasteryProc(spellId));
     }
@@ -2104,16 +2105,19 @@ TEST(SpellTables_DeepWoundsBleedAloneRollsItsUnspentDamageByTable)
     CHECK_EQ(rows, uint32(1));
 }
 
-TEST(SpellTables_RagingBlowsTwoHitsRollNoAvoidanceOfTheirOwn)
+TEST(SpellTables_RagingBlowsTwoHitsAndHandOfLightRollNoAvoidanceOfTheirOwn)
 {
     // The main-hand hit (96103) and the off-hand hit (85384): the blow (85288) rolled miss, dodge and parry for both.
     CHECK(Spells::RollsNoAvoidance(96103));
     CHECK(Spells::RollsNoAvoidance(85384));
+    // Hand of Light's hit (96172): never dodged or parried, whatever its parent's hit rolled.
+    CHECK(Spells::RollsNoAvoidance(96172));
 
     // The blow itself rolls, as do Slam's hits, Whirlwind's, Mutilate's and Stormstrike's hits (the data's same
-    // pattern, not built), Bloodthirst, and an id no table holds.
+    // pattern, not built), Bloodthirst, the parents of Hand of Light (Templar's Verdict, Crusader Strike, Divine
+    // Storm), and an id no table holds.
     for (uint32 spellId : { 85288u, 50782u, 50783u, 81101u, 97992u, 44949u, 5374u, 27576u, 32175u, 32176u, 23881u,
-                            12345u, 0u })
+                            85256u, 35395u, 53385u, 12345u, 0u })
     {
         CHECK(!Spells::RollsNoAvoidance(spellId));
     }
@@ -2126,7 +2130,7 @@ TEST(SpellTables_RagingBlowsTwoHitsRollNoAvoidanceOfTheirOwn)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(2));
+    CHECK_EQ(rows, uint32(3));
 }
 
 TEST(SpellTables_TitanGripHoldsTheAxesMacesSwordsFistsAndDaggersAndNotThePolearmsNorTheStaves)
