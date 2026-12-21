@@ -23,19 +23,24 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/paladin/retribution/Judgement.cpp: the two rows it registers, in the game's table too, the
-/// judgement each seal casts (the third effect of the seal's data: Truth's 31804, Righteousness' 20187, and 54158 for
-/// Justice and Insight, which name none), the multiplier of Judgement of Truth at 0 to 5 stacks of Censure, what the
-/// two rows answer on a bare caster, and the 19 spells of the paladin family the engine's old exception let start
-/// procs from an aura or an item (Spells::TriggeredOrItemCastStartsProcs now names them by id). The casts of the
-/// judgements, the seal kept and the stacks read from the victim's holders are scenarios 2025 and 2026's.
+/// Tests of spells/classes/paladin/retribution/Judgement.cpp: the three rows it registers, in the game's table and the
+/// golden too, the bodies the cast-end row calls and their order, the judgement each seal casts (the third effect of
+/// the seal's data: Truth's 31804, Righteousness' 20187, and 54158 for Justice and Insight, which name none), the
+/// multiplier of Judgement of Truth at 0 to 5 stacks of Censure, what the rows answer on a bare caster, and the 19
+/// spells of the paladin family the engine's old exception let start procs from an aura or an item
+/// (Spells::TriggeredOrItemCastStartsProcs now names them by id). The casts of the judgements, the seal kept and the
+/// stacks read from the victim's holders are scenarios 2025 and 2026's; what the cast-end row gives (the mana, the
+/// Replenishment, the speed) is 2068 to 2070's.
 
 #include "TestHarness.h"
+#include "SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/Judgement.h"
 #include "spells/data/SpellTables.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 
 #include <cstddef>
+#include <utility>
+#include <vector>
 
 using namespace PaladinTests;
 
@@ -46,33 +51,69 @@ namespace
     uint32 const SEAL_JUDGEMENT = 54158;
 }
 
-TEST(PaladinJudgement_TheFileHoldsItsTwoRowsInTheGame)
+TEST(PaladinJudgement_TheFileHoldsItsThreeRowsInTheGameAndTheGolden)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Paladin::RegisterJudgement(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(Paladin::RegisterJudgement(registry), uint32(3));
+    CHECK_EQ(registry.Count(), std::size_t(3));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(DummyEffectHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(DamageDoneHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(1));
     CHECK(registry.Find<DummyEffectHook>(JUDGEMENT) != NULL);
     CHECK(registry.Find<DamageDoneHook>(JUDGEMENT_OF_TRUTH) != NULL);
+    CHECK(registry.Find<AfterCastHook>(JUDGEMENT) != NULL);
 
-    // The game's table holds the same two bodies.
+    // The game's table holds the same three bodies, and the golden the cast-end key.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<DummyEffectHook>(JUDGEMENT) == registry.Find<DummyEffectHook>(JUDGEMENT));
     CHECK(game.Find<DamageDoneHook>(JUDGEMENT_OF_TRUTH) == registry.Find<DamageDoneHook>(JUDGEMENT_OF_TRUTH));
+    CHECK(game.Find<AfterCastHook>(JUDGEMENT) == registry.Find<AfterCastHook>(JUDGEMENT));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterCastHook::Key), JUDGEMENT)));
 
     // Nothing else of the judgements holds a row: not the other two judgements, not Judgement at the damage hook, not
-    // Judgement of Truth at the effect hook; and Judgement's cast end is the spec waves' (no row here).
+    // Judgement of Truth at the effect hook, and the judgements hold no cast-end row (Judgement's is the one row that
+    // calls the talents' bodies).
     for (uint32 spellId : { JUDGEMENT_OF_RIGHTEOUSNESS, SEAL_JUDGEMENT, JUDGEMENT_OF_TRUTH })
     {
         CHECK(registry.Find<DummyEffectHook>(spellId) == NULL);
+        CHECK(registry.Find<AfterCastHook>(spellId) == NULL);
     }
     for (uint32 spellId : { JUDGEMENT_OF_RIGHTEOUSNESS, SEAL_JUDGEMENT, JUDGEMENT })
     {
         CHECK(registry.Find<DamageDoneHook>(spellId) == NULL);
     }
-    CHECK(registry.Find<AfterCastHook>(JUDGEMENT) == NULL);
+}
+
+TEST(PaladinJudgement_TheCastEndRowCallsTheThreeTalentBodiesInTheirOrder)
+{
+    // Judgements of the Bold, Communion and Long Arm of the Law, in that order (the one row a key allows; PL16's roll
+    // for Divine Purpose joins it later). Each is compared for equality with its function, never for difference: the
+    // linker may fold two bodies that compile alike.
+    std::vector<Paladin::JudgementAfterCastBody> const& bodies = Paladin::JudgementAfterCastBodies();
+    CHECK_EQ(bodies.size(), std::size_t(3));
+    CHECK(bodies[0] == &Paladin::JudgementsOfTheBoldAfter);
+    CHECK(bodies[1] == &Paladin::CommunionAfter);
+    CHECK(bodies[2] == &Paladin::LongArmOfTheLawAfter);
+}
+
+TEST(PaladinJudgement_TheCastEndRowOfAPaladinWithNoTalentCastsNothingAndTheCastGoesOn)
+{
+    SpellHandlerRegistry registry;
+    Paladin::RegisterJudgement(registry);
+    BareCreature caster;
+    caster.Be(50249, 2);
+    BareCreature victim;
+    victim.Be(50249, 3);
+    SpellRowStorage storage;
+
+    // a Judgement that landed and one that did not: the row answers Continue and no aura lands on either unit
+    AfterCastContext landed(caster, SpellRow(storage, JUDGEMENT), 1, &victim, false, 0.0f, 0.0f, 0.0f, 0);
+    CHECK(registry.Dispatch<AfterCastHook>(JUDGEMENT, landed).IsContinue());
+    AfterCastContext avoided(caster, SpellRow(storage, JUDGEMENT), 0, &victim, false, 0.0f, 0.0f, 0.0f, 0);
+    CHECK(registry.Dispatch<AfterCastHook>(JUDGEMENT, avoided).IsContinue());
+    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(victim.GetSpellAuraHolderMap().empty());
 }
 
 TEST(PaladinJudgement_EachSealJudgesWithTheSpellItsThirdEffectNamesAndASealWithNoneWith54158)
