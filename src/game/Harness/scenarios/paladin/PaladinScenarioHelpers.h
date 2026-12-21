@@ -338,8 +338,7 @@ namespace Harness
          *  - tier 0: Crusade rank 3 (31868, talent 10651, 3 points), Improved Judgement rank 2 (87175, talent 11612, 2
          *    points: Long Arm of the Law's prerequisite);
          *  - tier 1: Guardian's Favor rank 2 (20175, talent 12153, 2 points), Rule of Law rank 3 (87461, talent 11269,
-         *    3
-         *    points).
+         *    3 points).
          * Eye for an Eye (tier 0), Pursuit of Justice (tier 1) and every talent of tier 2 and above are left out: the
          * scenario of each names its own. Crusade's rank holds a proc (flag 2, the kill; its trigger 94686): a scenario
          * that stages the path prints both.

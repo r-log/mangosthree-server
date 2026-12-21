@@ -83,8 +83,7 @@ namespace Harness
          *    cast: the spend counts 3, so 235 percent, and takes no power (the engine's own read of the aura, which
          *    this PR keeps);
          *  - step 4: at 3 Holy Power a dodge forced for the cast's roll: no damage, and the Holy Power the engine
-         *    leaves
-         *    an avoided spender (a dodge takes the cost of 1: 2 left);
+         *    leaves an avoided spender (a dodge takes the cost of 1: 2 left);
          *  - step 5: nothing (the last read).
          *
          * `templarsVerdict`: `pct=1:<ratio>/2:<ratio>/3:<ratio>/dp:<ratio>,left=<after 1>/<after 2>/<after 3>/<after

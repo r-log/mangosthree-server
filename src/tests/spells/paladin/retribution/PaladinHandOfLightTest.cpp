@@ -47,8 +47,8 @@ using namespace PaladinTests;
 
 namespace
 {
-    // The mastery and the three hits it follows (Spell.dbc): Hand of Light, Templar's Verdict, Crusader Strike and Divine
-    // Storm; Exorcism and Judgement, which it does not.
+    // The mastery and the three hits it follows (Spell.dbc): Hand of Light, Templar's Verdict, Crusader Strike and
+    // Divine Storm; Exorcism and Judgement, which it does not.
     uint32 const kHandOfLight = 76672;
     uint32 const kTemplarsVerdict = 85256;
     uint32 const kDivineStorm = 53385;
@@ -71,9 +71,9 @@ namespace
         return outcome.IsReturn() && outcome.GetValue();
     }
 
-    // Whether the on-proc row, run for the hit of `procSpellId` at effect `eff` (a `victim` that is NULL or a unit), fails
-    // the proc (Return with SPELL_AURA_PROC_FAILED) before or at the point it would cast: the bare owner is no player,
-    // so the row reckons no mastery and casts nothing.
+    // Whether the on-proc row, run for the hit of `procSpellId` at effect `eff` (a `victim` that is NULL or a unit),
+    // fails the proc (Return with SPELL_AURA_PROC_FAILED) before or at the point it would cast: the bare owner is no
+    // player, so the row reckons no mastery and casts nothing.
     bool FailsTheProc(SpellHandlerRegistry& registry, BareCreature& owner, BareCreature* victim, SpellEffectIndex eff,
                       uint32 procSpellId, uint32 damage, uint32 absorbed)
     {
