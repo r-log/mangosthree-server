@@ -47,7 +47,7 @@ namespace Harness
         /// what they trigger): Rebuke (96231) with Glyph of Rebuke (54925), Hammer of Justice (853) with Glyph of
         /// Hammer of Justice (54923), Turn Evil (10326) with Glyph of Turn Evil (54931), Hand of Reckoning (62124)
         /// and the Camel's Spark (32110), as prints.py writes them from the client data. Righteous Defense (31789) is
-        /// not reached: the guard refuses it (see the scenario's comment).
+        /// not reached: it is scenario 2074's (see the scenario's comment).
         std::vector<SpellPrint> const& ControlKitPrints()
         {
             static std::vector<SpellPrint> const prints = PaladinPrints(
@@ -98,10 +98,10 @@ namespace Harness
          * plan's Humanoid) and the 20 s fear held on the Undead.
          *
          * Righteous Defense (31789) is not in this kit. Its body (EffectDummyPaladinRighteousDefense in
-         * SpellEffectDummyHandlers.cpp) picks up to three of the target's attackers at random (urand over the attacker
-         * set), and the reached-spell guard (kRawRandLabels in SpellScenario.h) refuses a label that picks at random:
-         * a scenario that fingerprints 31789 reads every key INVALID, whatever else it stages. Its taunt is left to the
-         * Paladin dev-client round.
+         * SpellEffectDummyHandlers.cpp) takes every attacker of the target when there are three or fewer and draws
+         * three of them (urand over the attacker set) only when there are more, so the reached-spell guard
+         * (kRawRandLabels in SpellScenario.h) no longer names it; scenario 2074 judges its taunt by the count of the
+         * attackers it takes, never by which.
          *
          * `controlKit`: `rebuke=<stopped or runs>/<locked or free>/<cost>/<glyphed cost>,hammer=<ms>/<range>/<glyphed
          * range>,turnEvil=<refused or taken>/<cast ms>/<glyphed cast ms>/<cooldown ms>/<glyphed cooldown ms>/<the

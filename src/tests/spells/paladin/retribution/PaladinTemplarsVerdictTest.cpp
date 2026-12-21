@@ -82,8 +82,8 @@ TEST(PaladinTemplarsVerdict_TheFileHoldsItsOneRowInTheGameAndTheGolden)
 
 TEST(PaladinTemplarsVerdict_TheWeaponPercentIs30And90And235ForOneTwoAndThreeHolyPower)
 {
-    // The 4.3.4 tooltip: 1 Holy Power 30%, 2 Holy Power 90%, 3 Holy Power 235% weapon damage. The effect's own value (30)
-    // never changes the answer for a spend the bar holds.
+    // The 4.3.4 tooltip: 1 Holy Power 30%, 2 Holy Power 90%, 3 Holy Power 235% weapon damage. The effect's own value
+    // (30) never changes the answer for a spend the bar holds.
     for (int32 own : { 0, 30, 99 })
     {
         CHECK_EQ(Paladin::TemplarsVerdictPercent(1, own), int32(30));
@@ -101,7 +101,7 @@ TEST(PaladinTemplarsVerdict_ASpendOfZeroOrBeyondTheBarGivesTheEffectsOwnValue)
     CHECK_EQ(Paladin::TemplarsVerdictPercent(99, 41), int32(41));
 }
 
-TEST(PaladinTemplarsVerdict_TheRowKeepsTheValueOfACallOutsideACastAndOfEveryEffectButTheFirst)
+TEST(PaladinTemplarsVerdict_TheRowKeepsTheValueOfEveryEffectOutsideACast)
 {
     SpellHandlerRegistry registry;
     Paladin::RegisterTemplarsVerdict(registry);
