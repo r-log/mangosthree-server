@@ -3700,8 +3700,9 @@ SpellHandlerOutcome<void> RaidBuffEffect(DummyEffectContext& ctx)
 }
 
 /// 31789: Righteous Defense: for a player caster and an attacked friendly target in its raid (the unit target, or a
-/// hostile target's victim), the second effect is aimed at up to three of the target's attackers at random; otherwise
-/// the cooldown is reset and the cast fails; the effect ends
+/// hostile target's victim), the second effect is aimed at every attacker of the target when it has three or fewer and
+/// at three of them drawn at random when it has more; otherwise the cooldown is reset and the cast fails; the effect
+/// ends
 static SpellHandlerOutcome<void> EffectDummyPaladinRighteousDefense(SpellEffectDummyPaladinContext& ctx)
 {
     Player* casterPlayer = ctx.m_caster->ToPlayer();
@@ -3740,11 +3741,18 @@ static SpellHandlerOutcome<void> EffectDummyPaladinRighteousDefense(SpellEffectD
     // not empty (checked), copy
     Unit::AttackerSet attackers = friendTarget->getAttackers();
 
-    // selected from list 3
-    for (uint32 i = 0; i < std::min(size_t(3), attackers.size()); ++i)
+    // up to three of them: the count is taken once, before the attackers are taken out of the copy (a bound that
+    // read the shrinking copy each turn stopped at two of three and at one of two); with three or fewer attackers
+    // every one is taken, with no draw, and only a larger set is drawn from
+    size_t const picks = std::min(size_t(3), attackers.size());
+    bool const draw = attackers.size() > picks;
+    for (size_t i = 0; i < picks; ++i)
     {
         Unit::AttackerSet::iterator aItr = attackers.begin();
-        std::advance(aItr, urand(0, attackers.size() - 1));
+        if (draw)
+        {
+            std::advance(aItr, urand(0, attackers.size() - 1));
+        }
         ctx.spell->AddUnitTarget((*aItr), EFFECT_INDEX_1);
         attackers.erase(aItr);
     }
