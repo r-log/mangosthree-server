@@ -107,7 +107,9 @@ TEST(PaladinJudgement_TheCastEndRowOfAPaladinWithNoTalentCastsNothingAndTheCastG
     victim.Be(50249, 3);
     SpellRowStorage storage;
 
-    // a Judgement that landed and one that did not: the row answers Continue and no aura lands on either unit
+    // a Judgement that landed and one that did not, by a caster with none of the three talents: the row answers
+    // Continue and no aura lands on either unit. The talents' landed-only gate (enemiesHit above 0) is not proven
+    // here: with no talent neither case casts anything, and every scenario's Judgement is forced clean.
     AfterCastContext landed(caster, SpellRow(storage, JUDGEMENT), 1, &victim, false, 0.0f, 0.0f, 0.0f, 0);
     CHECK(registry.Dispatch<AfterCastHook>(JUDGEMENT, landed).IsContinue());
     AfterCastContext avoided(caster, SpellRow(storage, JUDGEMENT), 0, &victim, false, 0.0f, 0.0f, 0.0f, 0);

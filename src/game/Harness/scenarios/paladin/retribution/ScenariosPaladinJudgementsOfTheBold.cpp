@@ -25,7 +25,6 @@
 
 #include "scenarios/paladin/PaladinScenarioHelpers.h"
 
-#include <cstdlib>
 #include <map>
 #include <string>
 #include <utility>

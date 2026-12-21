@@ -26,7 +26,6 @@
 #include "scenarios/paladin/PaladinScenarioHelpers.h"
 
 #include <cmath>
-#include <cstdlib>
 #include <map>
 #include <string>
 #include <utility>
@@ -122,7 +121,8 @@ namespace Harness
          * `d20=87173:+45:4000,d10=none,d25=87173:+45:4000,d40=out-of-range`: a Judgement at 15 yards or more gives the
          * speed, one nearer gives none, and the range is Improved Judgement's 30. At the W3 master nothing casts 87173:
          * `d20=none,d10=none,d25=none,d40=out-of-range` (BUG). INVALID when the stage did not teach Long Arm of the
-         * Law, a Camel was not at its step's distance, or a Judgement that should be dealt was refused.
+         * Law, a Camel was not at its step's distance, or the Judgement at 10 yards was refused; a refusal at 20 or
+         * 25 yards reads its token and BUG (at 25 yards that is the proof of Improved Judgement's range).
          */
         class PaladinLongArmOfTheLaw : public PaladinSealScenario
         {
