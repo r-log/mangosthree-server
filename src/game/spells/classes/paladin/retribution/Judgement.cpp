@@ -84,7 +84,9 @@ namespace
 
     /// 20271 at the cast's end: a Judgement that landed on an enemy runs the bodies of the talents that hang on it
     /// (Paladin::JudgementAfterCastBodies, in their order). A Judgement that missed or was avoided casts no judgement
-    /// and gives no talent's part.
+    /// and gives no talent's part. That is a ruling, not a captured fact (every Judgement in the retail capture
+    /// landed): it follows where the judgement itself is cast (Judgement's dummy effect, on a hit), and a Judgement
+    /// that landed is the one whose enemies hit are above 0, the reading Divine Purpose's roll on it takes too.
     SpellHandlerOutcome<void> JudgementAfterCast(AfterCastContext& ctx)
     {
         if (ctx.enemiesHit == 0)

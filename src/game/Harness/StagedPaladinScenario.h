@@ -110,8 +110,8 @@ namespace Harness
         static constexpr uint32 kCrusaderAura = 32223;
 
         /// The spells the engine casts at him beside an aura of his own, as the placeholders of the talents that change
-        /// an aura (the paladin case of SpellAuraHolder::HandleSpellSpecificBoosts): 63510 and 63514 with every aura,
-        /// 63531 with every aura but Retribution Aura.
+        /// an aura (the paladin case of SpellAuraHolder::HandleSpellSpecificBoosts): 63510, 63514 and 63531 with every
+        /// aura.
         static constexpr uint32 kAuraOverflows[] = { 63510, 63514, 63531 };
 
         /// The weapon skills a paladin of level 85 knows in play: the one-handed and two-handed axes, maces and swords,

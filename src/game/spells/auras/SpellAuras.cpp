@@ -3633,12 +3633,12 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
                 return;
             }
 
-            // Sanctified Retribution and Swift Retribution (they share one aura), but not Retribution Aura (already gets modded)
-            if (classOptions && (classOptions->SpellClassMask & UI64LIT(0x0000000000000008))==0)
-                spellId1 = 63531;                           // placeholder for talent spell mods
-            // Improved Concentration Aura (auras bonus)
+            // The three placeholders ride every paladin aura, Retribution Aura included: the talents' spell mods reach
+            // the aura's area through them. Communion's +3 percent damage (31876 effect 1, a modifier of the second
+            // effect of the spells of class mask word 2 bit 0x1000) reaches the raid through 63531's effect 1, the
+            // only spell of that bit.
+            spellId1 = 63531;                               // placeholder for talent spell mods
             spellId2 = 63510;                               // placeholder for talent spell mods
-            // Improved Devotion Aura (auras bonus)
             spellId3 = 63514;                               // placeholder for talent spell mods
             break;
         }

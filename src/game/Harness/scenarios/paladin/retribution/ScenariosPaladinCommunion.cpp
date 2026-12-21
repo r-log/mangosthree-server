@@ -97,18 +97,19 @@ namespace Harness
          * Communion (31876, tier 2: ten points in the tree before it), taught Judgement (20271), Seal of Truth on him
          * (entered at step 0), a friend (a paladin of level 85 in his group, four yards to his side) and a Camel three
          * yards ahead. Four steps:
-         *  - 0 (1.5 s): Retribution Aura entered (a triggered self-cast); its area update reaches the friend;
-         *  - 1 (1.5 s): the friend's holder of 63531 read under Retribution Aura (for the record, not judged), then
-         *    Devotion Aura entered in its place: the paladin case of SpellAuraHolder::HandleSpellSpecificBoosts puts
-         *    the placeholder 63531 beside it (it does so beside every aura but Retribution Aura), which reaches the
-         *    friend through its area update;
-         *  - 2 (2.5 s): the friend's mana set to 1000 and his own to 5000 after the cast; Judgement at the Camel as the
+         *  - 0 (1.5 s): Retribution Aura entered (a triggered self-cast); the paladin case of
+         *    SpellAuraHolder::HandleSpellSpecificBoosts casts the placeholder 63531 beside it, as beside every paladin
+         *    aura, and both reach the friend through their area updates;
+         *  - 1 (2.5 s): the friend's mana set to 1000 and his own to 5000 after the cast; Judgement at the Camel as the
          *    cast handler makes it (its rolls plain hits); right after the cast, in the same act, the holders of
          *    Replenishment (57669) on him and on the friend, the amount of Communion's own damage aura (effect 2 of
-         *    31876: 2) on him and of the overflow aura 63531 on the friend (effect 1, to which Communion's effect 1
-         *    adds 3: a spell modifier of the second effect of the spells of its mask); the ticks of 57669 in the step's
-         *    windows are read from the periodic log;
-         *  - 3 (1 s): the last read; the group is left.
+         *    31876: 2) on him and of his overflow aura 63531 on the friend under Retribution Aura (effect 1, to which
+         *    Communion's effect 1 adds 3: a spell modifier of the second effect of the spells of its mask); the ticks
+         *    of 57669 in the step's windows are read from the periodic log;
+         *  - 2 (1.5 s): Retribution Aura taken off him (its 63531 with it) and the friend's copy of his 63531 taken
+         *    off, then Devotion Aura entered: its own 63531 reaches the friend through its area update;
+         *  - 3 (1 s): the friend's 63531 of his read under Devotion Aura (effect 1), a second reading of the 3 percent;
+         *    the group is left.
          * Replenishment gives the unit one percent of its maximum mana for each ten seconds of its period, so a tick of
          * its 1000 ms is a thousandth of the maximum, rounded to the nearest mana (the text "Replenishes $s1% of
          * maximum mana per 10 sec"): the line reads each unit's maximum mana at the act and computes the wanted tick
@@ -117,14 +118,14 @@ namespace Harness
          * `communion`: `rep=<his holder of 57669>/<the friend's: yes or no>,tick=<exact when the ticks read in the
          * step are each the wanted tick of him or of the friend, and there are at least two; none for no tick; else the
          * amounts joined by +>,own=+<the amount of 31876's effect 2, none>,raid=+<the amount of the friend's 63531
-         * effect 1, none>,ret=<whether the friend holds 63531 under Retribution Aura: yes or no>`. OK at
-         * `rep=yes/yes,tick=exact,own=+2,raid=+3,ret=no`: a Judgement casts Replenishment on him and on his group, his
-         * own damage is 2 percent more, and the raid's 3 percent rides on 63531. `ret=no` is what the engine does
-         * today: it casts no 63531 beside Retribution Aura (SpellAuras.cpp, HandleSpellSpecificBoosts: "but not
-         * Retribution Aura"), so a Retribution Aura paladin's Communion gives his group none of its 3 percent (the
-         * ledger's question A5). At the W3 master nothing casts 57669: `rep=no/no,tick=none,own=+2,raid=+3,ret=no`
-         * (BUG). INVALID when the stage did not teach Communion, the friend was not staged or did not hold the aura,
-         * or the Judgement dealt no Judgement of Truth.
+         * effect 1 under Retribution Aura, none>,dev=+<the same under Devotion Aura, none>`. OK at
+         * `rep=yes/yes,tick=exact,own=+2,raid=+3,dev=+3`: a Judgement casts Replenishment on him and on his group, his
+         * own damage is 2 percent more, and the raid's 3 percent rides on 63531 under either aura. At the W3 master
+         * nothing casts 57669, and the engine casts no 63531 beside Retribution Aura (a 3.3.5 rule in
+         * HandleSpellSpecificBoosts), so a Retribution Aura paladin's Communion gives his group none of its 3 percent:
+         * `rep=no/no,tick=none,own=+2,raid=none,dev=+3` (BUG). INVALID when the stage did not teach Communion, the
+         * friend was not staged, Seal of Truth, Retribution Aura or Devotion Aura did not hold on him or did not reach
+         * the friend, or the Judgement dealt no Judgement of Truth.
          */
         class PaladinCommunion : public PaladinSealScenario
         {
@@ -154,8 +155,8 @@ namespace Harness
             {
                 std::vector<Step> steps;
                 steps.push_back(Wait(kAuraMs));
-                steps.push_back(Wait(kAuraMs));
                 steps.push_back(Wait(kJudgeMs));
+                steps.push_back(Wait(kAuraMs));
                 steps.push_back(Wait(kEndMs));
                 return steps;
             }
@@ -193,20 +194,25 @@ namespace Harness
                         reads["sealed"] = EnterSeal(*p, kSealOfTruth) ? 1 : 0;
                         reads["entered"] = EnterAura(*p, kRetributionAura).held ? 1 : 0;
                         break;
-                    case kDevotionStep:
-                    {
-                        reads["retFriend"] = mate && mate->HasAura(kRetributionAura) ? 1 : 0;
-                        reads["ret"] = mate && mate->GetSpellAuraHolder(kOverflow, p->GetObjectGuid()) ? 1 : 0;
-                        AuraRead const read = EnterAura(*p, kDevotionAura);
-                        reads["entered"] = read.held ? 1 : 0;
-                        reads["overflow"] = read.overflow[2] ? 1 : 0;
-                        break;
-                    }
                     case kJudgementStep:
                         if (mate)
                         {
                             Judge(*p, *camel, *mate, k, reads);
                         }
+                        break;
+                    case kDevotionStep:
+                        p->RemoveAurasDueToSpell(kRetributionAura);
+                        if (mate)
+                        {
+                            mate->RemoveAurasDueToSpell(kOverflow);
+                        }
+                        reads["entered"] = EnterAura(*p, kDevotionAura).held ? 1 : 0;
+                        break;
+                    case kLastStep:
+                        reads["devFriend"] = mate && mate->HasAura(kDevotionAura) ? 1 : 0;
+                        reads["dev"] = mate ? AmountAt(mate->GetSpellAuraHolder(kOverflow, p->GetObjectGuid()),
+                                                       EFFECT_INDEX_1)
+                                            : -1;
                         break;
                     default:
                         break;
@@ -228,12 +234,12 @@ namespace Harness
                     return "INVALID(Communion (" + U(kCommunion) + ") was not learned or the friend was not staged)";
                 }
                 if (Kept(st, kRetributionStep, "entered") != 1 || Kept(st, kRetributionStep, "sealed") != 1 ||
-                    Kept(st, kDevotionStep, "retFriend") != 1)
+                    Kept(st, kJudgementStep, "friendAura") != 1)
                 {
                     return "INVALID(Retribution Aura or Seal of Truth did not hold, or the aura did not reach the "
                            "friend)";
                 }
-                if (Kept(st, kDevotionStep, "entered") != 1 || Kept(st, kJudgementStep, "friendAura") != 1)
+                if (Kept(st, kDevotionStep, "entered") != 1 || Kept(st, kLastStep, "devFriend") != 1)
                 {
                     return "INVALID(Devotion Aura did not hold or did not reach the friend)";
                 }
@@ -264,15 +270,16 @@ namespace Harness
 
                 int64 const own = Kept(st, kJudgementStep, "own");
                 int64 const raid = Kept(st, kJudgementStep, "raid");
-                std::string const ret = Kept(st, kDevotionStep, "ret") == 1 ? "yes" : "no";
+                int64 const dev = Kept(st, kLastStep, "dev");
                 std::string const value = std::string("rep=") + Word(him) + "/" + Word(mate) + ",tick=" + tickText +
-                                          ",own=" + Signed(own) + ",raid=" + Signed(raid) + ",ret=" + ret;
-                bool const ok = him && mate && fits && own == kOwnPercent && raid == kRaidPercent;
+                                          ",own=" + Signed(own) + ",raid=" + Signed(raid) + ",dev=" + Signed(dev);
+                bool const ok = him && mate && fits && own == kOwnPercent && raid == kRaidPercent &&
+                                dev == kRaidPercent;
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "a Judgement casts Replenishment on him and on his group (a thousandth of each one's maximum "
-                       "mana a tick), Communion's own damage is 2 percent more, and the raid's 3 percent is the "
-                       "overflow aura's second effect plus Communion's 3; the engine casts no overflow beside "
-                       "Retribution Aura)";
+                       "mana a tick), Communion's own damage is 2 percent more, and the raid's 3 percent is "
+                       "Communion's 3 on the second effect of the overflow aura 63531, which rides every paladin aura, "
+                       "Retribution Aura as Devotion Aura)";
             }
 
         private:
@@ -285,7 +292,7 @@ namespace Harness
                 mate.SetPower(POWER_MANA, kFriendMana);
                 reads["mana.him"] = int64(p.GetMaxPower(POWER_MANA));
                 reads["mana.friend"] = int64(mate.GetMaxPower(POWER_MANA));
-                reads["friendAura"] = mate.HasAura(kDevotionAura) ? 1 : 0;
+                reads["friendAura"] = mate.HasAura(kRetributionAura) ? 1 : 0;
                 ReadyCast(p, kJudgement);
                 ArmSealRolls(p);
                 reads["cast"] = CastAsHandler(&p, kJudgement, &camel, uint8(k + 1)) ? 1 : 0;
@@ -332,8 +339,8 @@ namespace Harness
             static constexpr uint32 kJudgeMs = 2500;
             static constexpr uint32 kEndMs = 1000;
             static constexpr uint32 kRetributionStep = 0;
-            static constexpr uint32 kDevotionStep = 1;
-            static constexpr uint32 kJudgementStep = 2;
+            static constexpr uint32 kJudgementStep = 1;
+            static constexpr uint32 kDevotionStep = 2;
             static constexpr uint32 kLastStep = 3;
             static constexpr size_t kSteps = 4;
 
