@@ -395,6 +395,35 @@ namespace Harness
         {
             camel.RemoveAurasDueToSpell(kAbsorbOnCamelSpell);
         }
+
+        /// A pack of `n` Camels out of the `camels` the scenario spawned, all within reach of an area spell: the first
+        /// `n` made his foes (attackable and selectable, their health full, their armor off, held in combat with him),
+        /// every other one made unattackable, which the area fill of a spell takes no unit for. The Camels are the
+        /// scenario's to place (its first target and its extra targets, all within `yards` of him); the answer is how
+        /// many of the `n` stand within `yards` of him, centre to centre, so that a scenario judges the pack it made.
+        inline uint32 CamelPack(Player& p, std::vector<Creature*> const& camels, uint32 n, float yards)
+        {
+            uint32 within = 0;
+            for (size_t i = 0; i < camels.size(); ++i)
+            {
+                Creature* camel = camels[i];
+                if (!camel)
+                {
+                    continue;
+                }
+                if (i >= n)
+                {
+                    camel->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE);
+                    continue;
+                }
+                camel->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE);
+                camel->SetHealth(camel->GetMaxHealth());
+                StagedMeleeServices::NoArmor(*camel);
+                StagedMeleeServices::HoldInCombat(p, *camel);
+                within += camel->Where().DistanceTo(p.Where()) <= yards ? 1u : 0u;
+            }
+            return within;
+        }
     }
 }
 
