@@ -764,8 +764,8 @@ struct CheckProcContext
     uint32 procFlag;                                ///< the event's PROC_FLAG_* mask
     uint32 procEx;                                  ///< the event's PROC_EX_* mask
     uint32 damage;                                  ///< the event's damage or heal
-    uint32 absorbed;                                ///< the part of the hit the owner's absorbs took, when the owner
-                                                    ///< is the one hit; 0 otherwise
+    uint32 absorbed;                                ///< the part of the event's hit the victim's absorbs took, for the
+                                                    ///< owner on either side of it; 0 for an event with no hit
 };
 
 /// OnProc's context. Value: SpellAuraProcResult. After the effects of a proc that succeeded, the engine drops one of
@@ -776,10 +776,10 @@ struct OnProcContext
                   AuraHandle const& holder, SpellEntry const* triggeringSpell, uint32 flags, uint32 extraFlags,
                   uint32 eventDamage, int32 auraAmount, ObjectGuid const& itemGuid, uint32 procCooldown,
                   Aura* triggeringAura, SpellCooldownMgr& ownerCooldowns,
-                  CooldownModifiedSink const* ownerCutSink = NULL)
+                  CooldownModifiedSink const* ownerCutSink = NULL, uint32 eventAbsorbed = 0)
         : caster(ownerUnit), victim(victimUnit), spell(spellEntry), effIndex(effectIndex), aura(holder),
           procSpell(triggeringSpell), procFlag(flags), procEx(extraFlags), damage(eventDamage),
-          triggerAmount(auraAmount), cooldown(procCooldown), m_castItemGuid(itemGuid),
+          absorbed(eventAbsorbed), triggerAmount(auraAmount), cooldown(procCooldown), m_castItemGuid(itemGuid),
           m_triggeredByAura(triggeringAura), m_cooldowns(ownerCooldowns), m_cutSink(ownerCutSink)
     {
         caster.AssertSpellSeamOwner();
@@ -838,6 +838,8 @@ struct OnProcContext
     uint32 procFlag;                                ///< the event's PROC_FLAG_* mask
     uint32 procEx;                                  ///< the event's PROC_EX_* mask
     uint32 damage;                                  ///< the event's damage or heal
+    uint32 absorbed;                                ///< the part of the event's hit the victim's absorbs took, for the
+                                                    ///< owner on either side of it; 0 for an event with no hit
     int32 triggerAmount;                            ///< the amount of the aura at `effIndex`
     uint32 cooldown;                                ///< the proc's cooldown in seconds; 0 when it has none
 

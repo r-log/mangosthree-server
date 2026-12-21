@@ -95,7 +95,6 @@ namespace
     {
         76659,  // Wild Quiver (Marksmanship Hunter)
         76669,  // Illuminated Healing (Holy Paladin)
-        76672,  // Hand of Light (Retribution Paladin)
     };
 
     /// Soulstone Resurrection's aura, and the resurrection it grants.
