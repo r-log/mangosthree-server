@@ -26,9 +26,6 @@
 #include "scenarios/paladin/PaladinScenarioHelpers.h"
 
 #include <algorithm>
-#include <cmath>
-#include <cstdio>
-#include <cstdlib>
 #include <map>
 #include <string>
 #include <vector>
@@ -36,8 +33,8 @@
 /**
  * @file ScenariosPaladinDivineStorm.cpp
  * @brief The scenario of Divine Storm (2075): the Holy Power it gives only when it lands on 4 or more enemies, the heal
- * of 25 percent of its damage split among the 3 most injured members of his party, and the Hand of Light for each
- * enemy it damaged.
+ * of 25 percent of its damage split among the 3 most injured members of his party, and as many Hand of Light hits as
+ * enemies it damaged.
  */
 
 namespace Harness
@@ -115,7 +112,8 @@ namespace Harness
          *    injured of his party (the friends at 50, 75 and 90 percent: he stands at 100 and is left out), each a
          *    third of it, whole, so a friend's heals of the cast total the sum over the Camels of ((damage x 25 / 100)
          *    / 3);
-         *  - Hand of Light: one hit of 96172 for each Camel damaged (1, 3 and 4).
+         *  - Hand of Light: as many hits of 96172 as Camels damaged (1, 3 and 4), counted (a damage log names no
+         *    target, so the logs are not paired by Camel; the engine casts one for each damaged hit, PL10's row).
          *
          * `divineStorm`: `hp=<Holy Power after each cast>,heal=<each cast's heals>,pick=<who was healed in each
          * cast>,hol=<Hand of Light's hits in each cast>`; a heal token is `exact` when each of the three friends
@@ -125,7 +123,7 @@ namespace Harness
          * hol=1/3/4` (one line); at the W3 master (Divine Storm energizes on every cast and sends no heal, its
          * Hand of Light once for each damaged Camel as well) it reads `hp=1/1/1,heal=none/none/none,pick=-/-/-,
          * hol=1/3/4` (BUG). INVALID when the spellbook refuses a cast, a group or a Camel was not staged as the line
-         * needs it, or a cast did not strike the Camels of its pack alone, once each.
+         * needs it, or a cast's damage logs are not as many as the Camels of its pack.
          */
         class PaladinDivineStorm : public PaladinSealScenario
         {
@@ -269,7 +267,7 @@ namespace Harness
                 std::string detail;
                 for (uint32 k = 0; k < kCasts; ++k)
                 {
-                    // the Camels the cast struck: one log each, the pack's alone
+                    // the cast's damage logs: as many as the Camels of its pack (a log names no target)
                     std::vector<HitLog> const hits = HitLogs(k, kDivineStorm);
                     if (hits.size() != kPackSizes[k])
                     {
@@ -304,7 +302,7 @@ namespace Harness
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "Divine Storm gives a charge of Holy Power only on 4 or more enemies, and heals the 3 most "
                        "injured of his party for 25 percent of its damage, a third of each hit's share to each of "
-                       "them; Hand of Light follows each Camel it damaged; " + detail + "the friends stood at 50, "
+                       "them; as many Hand of Light hits as Camels it damaged; " + detail + "the friends stood at 50, "
                        "75 and 90 percent of " + U(kMateHealth) + " health and he at his full health)";
             }
 

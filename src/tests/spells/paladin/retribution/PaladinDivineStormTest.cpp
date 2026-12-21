@@ -27,9 +27,10 @@
 /// after-cast rows of Divine Storm 53385, the target-selection and dummy-effect rows of its heal trigger 54171), in the
 /// game's table and the golden too; the energize gate (3 and 4 enemies); the heal one enemy's hit sends and each
 /// member's share of it (1, 2 and 3 members); and what each body does on a bare caster outside any cast (the energize
-/// taken off the caster's own hit alone, nothing cast for a hit that dealt and lost nothing, a heal or the caster's own
-/// hit, the target row's empty list and its word, the dummy row's refusals). The Holy Power at 3 and 4 enemies, the heal
-/// on each of the three most injured members and the Hand of Light for each damaged enemy are scenario 2075's.
+/// taken off the caster's own hit alone, the outcome each row answers for a hit that dealt and lost nothing, a heal or
+/// the caster's own hit, the target row's empty list and its word, the dummy row's refusals). The Holy Power at 3 and 4
+/// enemies, the heal on each of the three most injured members and the Hand of Light hits, as many as the enemies
+/// damaged, are scenario 2075's.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -125,16 +126,16 @@ TEST(PaladinDivineStorm_TheChargeOfHolyPowerComesOnFourOrMoreEnemies)
     }
 }
 
-TEST(PaladinDivineStorm_TheAfterCastRowGivesNothingAtOneToThreeEnemies)
+TEST(PaladinDivineStorm_TheAfterCastRowGoesOnAtZeroToThreeEnemies)
 {
     SpellHandlerRegistry registry;
     Paladin::RegisterDivineStorm(registry);
     BareCreature paladin;
     paladin.Be(50249, 2);
 
-    // At 0 to 3 enemies the row goes on at once and gives nothing (a bare caster has no points to read before the
-    // gate, so a row that read them would stop the run). The charge at 4 enemies is scenario 2075's: the energize
-    // needs a caster in a world.
+    // At 0 to 3 enemies the row goes on at once (a bare caster has no points to read before the gate, so a row that
+    // read them would stop the run). The row goes on at every count, so whether it gives a charge is the gate's test
+    // (DivineStormGivesHolyPower) and scenario 2075's: the energize needs a caster in a world.
     for (uint32 enemies : { 0u, 1u, 2u, 3u })
     {
         CHECK(RowGoesOn(registry, paladin, enemies));
@@ -202,7 +203,7 @@ TEST(PaladinDivineStorm_ThePreHitRowTakesTheEnergizeOffTheCastersOwnHitAndNothin
     CHECK(KeepsTheEffect(registry, paladin, enemy, EFFECT_INDEX_2));
 }
 
-TEST(PaladinDivineStorm_TheAfterHitRowCastsNothingForAHealTheCastersOwnHitOrAHitThatDealtAndLostNothing)
+TEST(PaladinDivineStorm_TheAfterHitRowGoesOnForAHealTheCastersOwnHitOrAHitThatDealtAndLostNothing)
 {
     SpellHandlerRegistry registry;
     Paladin::RegisterDivineStorm(registry);
@@ -213,7 +214,8 @@ TEST(PaladinDivineStorm_TheAfterHitRowCastsNothingForAHealTheCastersOwnHitOrAHit
     SpellRowStorage storage;
     SpellEntry const& storm = SpellRow(storage, kDivineStorm);
 
-    // A hit that dealt nothing and lost nothing: nothing is read or cast.
+    // A hit that dealt nothing and lost nothing (the row goes on on every path, so the cast itself is scenario
+    // 2075's).
     {
         AfterHitContext ctx(paladin, enemy, storm, 0, false, 0, 0, false);
         CHECK(registry.Dispatch<AfterHitHook>(kDivineStorm, ctx).IsContinue());
@@ -266,7 +268,7 @@ TEST(PaladinDivineStorm_TheTargetRowKeepsTheEnginesPickAndWritesItsCountAsTheWor
     }
 }
 
-TEST(PaladinDivineStorm_TheDummyRowAnswersItsEffectHandledAndCastsNothingWithNoMemberOrNoShare)
+TEST(PaladinDivineStorm_TheDummyRowAnswersItsEffectHandledWithNoMemberOrNoShare)
 {
     SpellHandlerRegistry registry;
     Paladin::RegisterDivineStorm(registry);
@@ -279,7 +281,8 @@ TEST(PaladinDivineStorm_TheDummyRowAnswersItsEffectHandledAndCastsNothingWithNoM
     int32 word = 3;
 
     // The effect is the whole of the spell: the row answers it handled, with no member to heal and with a share of
-    // nothing (a heal of 2 divided among 3 members, and a heal of 0), and casts nothing for either.
+    // nothing (a heal of 2 divided among 3 members, and a heal of 0); the row answers handled on every path, so
+    // whether it casts is scenario 2075's.
     {
         int32 value = 2500;
         DummyEffectContext ctx(paladin, NULL, NULL, NULL, heals, EFFECT_INDEX_0, value, ObjectGuid(), NULL, word);
