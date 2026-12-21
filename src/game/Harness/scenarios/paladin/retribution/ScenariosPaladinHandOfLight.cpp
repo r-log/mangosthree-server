@@ -181,6 +181,10 @@ namespace Harness
                 return { { 0.0f, kSecondCamelSide } };
             }
 
+            /// Divine Storm heals the most injured of his party (54172, him alone here) for a share of its damage: the
+            /// persistence plan allows its healing criteria. A tree whose Divine Storm heals nothing fires none.
+            bool Heals() const override { return true; }
+
             void AfterStage(Player& p) override
             {
                 m_hands = GiveTwoHander(p) != NULL;
