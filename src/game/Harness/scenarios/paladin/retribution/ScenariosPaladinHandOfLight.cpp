@@ -151,11 +151,13 @@ namespace Harness
          * 1.00); `avoid` is `unasked` when the armed outcome was not taken by the cast's rolls, else `dodge` or
          * `parry`. OK at `pct=16.80/28.51,cs=exact,tv=exact,ds=2xexact,inq=x1.30,aw=x1.00,absorbed=exact,
          * avoid=unasked/unasked`; at the W3 master (Hand of Light's percent is the aura's whole number, 16 and 28, its
-         * hit is the percent of the damage dealt alone, 1 for an absorbed parent, Inquisition does not reach it and
-         * the roll is made) it reads
-         * `pct=16.00/28.00,cs=16.00,tv=16.00,ds=2x16.00,inq=x1.00,aw=x1.00,absorbed=<0.01 to 0.03>,avoid=dodge/parry`
-         * (BUG). INVALID when the spellbook refuses a cast, a parent hit is not as many plain logs as it should be, or
-         * an armed outcome was taken by the parent.
+         * hit is the percent of the damage dealt alone, truncated, 1 for an absorbed parent, Inquisition does not reach
+         * it and the roll is made) it reads
+         * `pct=<15.97-16.00>/<27.97-28.00>,cs=<15.97-16.00>,tv=<15.97-16.00>,ds=2x<15.97-16.00>,inq=x1.00,aw=x1.00,
+         * absorbed=<100 over the parent, about 0.03-0.04>,avoid=dodge/parry` (BUG): the truncation takes under a point,
+         * so a percent lies within 100 over the parent below 16 or 28 (parents of 3,000 or more), never above.
+         * INVALID when the spellbook refuses a cast, a parent hit is not as many plain logs as it should be, or an
+         * armed outcome was taken by the parent.
          */
         class PaladinHandOfLight : public PaladinSealScenario
         {
