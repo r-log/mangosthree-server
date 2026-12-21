@@ -28,6 +28,9 @@
 
 #include "StagedPaladinScenario.h"
 
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
 #include <map>
 #include <string>
 #include <vector>
@@ -190,6 +193,50 @@ namespace Harness
                 }
                 return text;
             }
+
+            /// One damage log of a spell he dealt, as the combat log writes it: `damage` the amount dealt, `crit` the
+            /// hit's crit flag, `absorb` the part the victim's absorbs took and `resist` the part resisted.
+            struct HitLog
+            {
+                uint32 damage = 0;
+                bool crit = false;
+                uint32 absorb = 0;
+                uint32 resist = 0;
+            };
+
+            /// The damage logs of `spell` he dealt in step k's windows, in order, each with its absorbed and resisted
+            /// part (HitAmounts keeps the damage and the crit flag alone).
+            std::vector<HitLog> HitLogs(uint32 k, uint32 spell) const
+            {
+                Trace::Roles const& roles = m_rec.Roles();
+                std::vector<HitLog> hits;
+                std::string const hit = "hit self.hit." + U(spell) + "=";
+                for (std::string const& window : StepWindows(k))
+                {
+                    for (Recorder::Seen const* log : m_rec.SeenIn(window, SMSG_SPELLNONMELEEDAMAGELOG))
+                    {
+                        if (log->payload.empty())
+                        {
+                            continue;
+                        }
+                        std::vector<std::string> const fields = Trace::CombatLogFields(
+                            SMSG_SPELLNONMELEEDAMAGELOG, &log->payload[0], log->payload.size(), roles);
+                        uint32 amount = 0, crit = 0, absorbed = 0, resisted = 0;
+                        if (fields.size() == 1 && fields[0].compare(0, hit.size(), hit) == 0 &&
+                            sscanf(fields[0].c_str() + hit.size(), "%u/%u/%u/%u", &amount, &crit, &absorbed,
+                                   &resisted) == 4)
+                        {
+                            HitLog entry;
+                            entry.damage = amount;
+                            entry.crit = crit != 0;
+                            entry.absorb = absorbed;
+                            entry.resist = resisted;
+                            hits.push_back(entry);
+                        }
+                    }
+                }
+                return hits;
+            }
         };
 
         /**
@@ -278,6 +325,76 @@ namespace Harness
                 }
             }
         };
+
+        // What the Retribution scenarios of the waves 3 and 4 share. Each helper is over public engine calls that exist
+        // on master, so every scenario builds on its wave's base; later PRs append below, in stack order.
+
+        /**
+         * The Retribution tab's filler talents, as the rank spells PaladinTalents reads (Talent.dbc, tab 855), in tier
+         * order: the highest rank of each talent, five points a tier, so that a talent of the tier above can be learned
+         * after them (Player::LearnTalent wants five points in the tree for each tier before it). The first is a tier-0
+         * talent, which names Retribution his primary tree and teaches the tree's primary spells and its mastery Hand
+         * of Light (76672). A scenario lists these first, then its own ranks:
+         *  - tier 0: Crusade rank 3 (31868, talent 10651, 3 points), Improved Judgement rank 2 (87175, talent 11612, 2
+         *    points: Long Arm of the Law's prerequisite);
+         *  - tier 1: Guardian's Favor rank 2 (20175, talent 12153, 2 points), Rule of Law rank 3 (87461, talent 11269,
+         *    3
+         *    points).
+         * Eye for an Eye (tier 0), Pursuit of Justice (tier 1) and every talent of tier 2 and above are left out: the
+         * scenario of each names its own. Crusade's rank holds a proc (flag 2, the kill; its trigger 94686): a scenario
+         * that stages the path prints both.
+         */
+        inline std::vector<uint32> RetPath()
+        {
+            return { 31868, 87175, 20175, 87461 };
+        }
+
+        /// The Paladin Mastery passive (86474, aura 318, 8 points) a Retribution scenario lists among its spells: his
+        /// mastery is 0 whatever his rating until he holds it.
+        inline std::vector<uint32> RetMasteryKit()
+        {
+            return { 86474 };
+        }
+
+        /// `a` and then `b`, the spells of `b` that `a` holds left out.
+        inline std::vector<uint32> Appended(std::vector<uint32> a, std::vector<uint32> const& b)
+        {
+            for (uint32 spell : b)
+            {
+                if (std::find(a.begin(), a.end(), spell) == a.end())
+                {
+                    a.push_back(spell);
+                }
+            }
+            return a;
+        }
+
+        /// His mastery points (PLAYER_MASTERY) in hundredths, rounded: 800 at the 8 points the passive gives, 1358 with
+        /// 1000 mastery rating at level 85 (179.28 rating a point).
+        inline int64 MasteryPoints(Unit const& unit)
+        {
+            return int64(std::lround(unit.GetFloatValue(PLAYER_MASTERY) * 100.0f));
+        }
+
+        /// The creature absorb AbsorbOnCamel casts: Shield of Bones (91629), one effect, an absorb of 100000 of every
+        /// school (aura 69, misc 127), 10 s, instant. Its client fingerprint goes in the scenario's prints.
+        constexpr uint32 kAbsorbOnCamelSpell = 91629;
+        constexpr int32 kAbsorbOnCamelAmount = 100000;
+
+        /// `camel` casts the absorb of kAbsorbOnCamelSpell at itself, triggered; true when its holder is on it
+        /// afterwards. It takes every hit of the next casts whole until it is gone (AbsorbOffCamel).
+        inline bool AbsorbOnCamel(Creature& camel)
+        {
+            camel.RemoveAurasDueToSpell(kAbsorbOnCamelSpell);
+            camel.CastSpell(&camel, kAbsorbOnCamelSpell, true);
+            return camel.HasAura(kAbsorbOnCamelSpell);
+        }
+
+        /// The absorb of AbsorbOnCamel taken off `camel`.
+        inline void AbsorbOffCamel(Creature& camel)
+        {
+            camel.RemoveAurasDueToSpell(kAbsorbOnCamelSpell);
+        }
     }
 }
 
