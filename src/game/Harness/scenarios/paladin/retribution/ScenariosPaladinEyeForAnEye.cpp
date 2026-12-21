@@ -26,6 +26,7 @@
 #include "scenarios/paladin/PaladinScenarioHelpers.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <map>
 #include <string>
@@ -102,7 +103,9 @@ namespace Harness
          *  - 0 (2.5 s): rank 1 (9799): the Camel's Fire Blast (20623: instant, Fire, a magic hit that deals damage);
          *  - 1 (2.5 s): rank 2 (25988): the same;
          *  - 2 (5 s): rank 2: the Camel's Serpent Strike (54593: a damage over time of 8 s and a tick each 2 s), whose
-         *    ticks are no hit that deals damage: Eye for an Eye's proc mask holds no periodic damage.
+         *    ticks are no hit that deals damage: Eye for an Eye's proc mask holds no periodic damage. The step arms
+         *    one forced answer more for each of the two ticks and keeps them, and his own rolls, armed through its
+         *    wait, so a tick that reached the proc's roll would land and show as a hit.
          * The cap (half his maximum health) is no step: 30 percent of a hit he survives is never more than 30 percent
          * of his maximum health, so the cap binds only on a hit that kills him; it is the unit test's.
          *
@@ -113,8 +116,8 @@ namespace Harness
          * the proc comes from a magic hit that is no crit, at both ranks, and from no tick. At the W3 master (world
          * 22.16.047, whose row deletion lets the first rank's dummy proc see any magic hit) the first rank gives its 30
          * percent through the legacy dummy-proc row and the second never casts, its trigger spell being none (BUG):
-         * `rank1=0.30,rank2=none,tick=none`. INVALID when a rank's holder is not on him, a bolt does not come as one
-         * hit of the Camel's, or a hit of the Camel reached him before the staging.
+         * `rank1=0.30,rank2=none,tick=none`. INVALID when a rank's holder is not on him or a bolt does not come as one
+         * hit of the Camel's.
          */
         class PaladinEyeForAnEye : public PaladinSealScenario
         {
@@ -165,9 +168,21 @@ namespace Harness
                 DropForcedProcs();
                 ArmSealRolls(*p);
                 ForceProc(*p, rank, true);
+                if (k == kTickStep)
+                {
+                    // one answer more for each tick, kept armed with his own rolls through the step's wait (Own's
+                    // EndForced drops what no roll took): a tick that reached the roll would land, not draw
+                    for (uint32 tick = 0; tick < kTicks; ++tick)
+                    {
+                        ForceProc(*p, rank, true);
+                    }
+                }
                 EnemyCastsAt(*camel, *p, enemySpell);
-                DropForced();
-                DropForcedProcs();
+                if (k != kTickStep)
+                {
+                    DropForced();
+                    DropForcedProcs();
+                }
                 m_rec.Note("step " + U(k + 1) + ": rank " + (k == kRankOneStep ? "1" : "2") + " " +
                            (reads["held"] ? "on him" : "NOT on him") + ", the Camel's " +
                            (k == kTickStep ? "Serpent Strike" : "Fire Blast") + " at him");
@@ -278,6 +293,7 @@ namespace Harness
             static constexpr uint32 kTickStep = 2;
             static constexpr uint32 kShortMs = 2500;
             /// The damage over time's two ticks at 2 s and 4 s after its cast, then a margin.
+            static constexpr uint32 kTicks = 2;
             static constexpr uint32 kTickMs = 5000;
         };
     }

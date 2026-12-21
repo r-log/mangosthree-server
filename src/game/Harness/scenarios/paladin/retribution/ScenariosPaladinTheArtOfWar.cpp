@@ -25,7 +25,7 @@
 
 #include "scenarios/paladin/PaladinScenarioHelpers.h"
 
-#include <algorithm>
+#include <cstdio>
 #include <map>
 #include <string>
 #include <vector>
@@ -119,8 +119,8 @@ namespace Harness
          * his hands, his main hand's damage held to one value, and the Camel three yards ahead, its health full before
          * each act. Five steps, each acting at its start, his rolls made certain by the fixture (ArmSealRolls: a hit,
          * no block and no crit for the swing and the cast) and every cast made as the cast handler makes it:
-         *  - 0 (2.5 s): Exorcism with no buff on him: the cast is in progress after it, costs mana, and its hit is the
-         *    plain one the later hits are measured against;
+         *  - 0 (2.5 s): Exorcism with no buff on him: the cast is in progress after it (its cost comes at its end,
+         *    after the step's read), and its hit is the plain one the later hits are measured against;
          *  - 1 (2.5 s): one white swing at the Camel, a plain hit (no crit), the talent's proc forced to land
          *    (ForceProc: its own chance is 20 percent): whether the buff 59578 and its companion 96287 stand on him;
          *  - 2 (2.5 s): Exorcism: whether the cast is in progress after it (the buff makes it instant), whether it
@@ -130,14 +130,17 @@ namespace Harness
          *    each a third of 20 percent of the whole hit (54934's text: "an additional 20% of its damage over 6 sec").
          *
          * `theArtOfWar`: `proc=<buff>/<companion>,exorcism=<instant or cast>/<free or paid>/<times>,spent=<buff after:
-         * held or gone>/<companion after: kept or gone>,glyph=<ticks>/<exact or off>/<times>` (one line). OK at
+         * held or gone>/<companion after: kept or gone>,glyph=<ticks>/<exact or off>/<times>` (one line), the two
+         * `proc` tokens the buff 59578 and the companion 96287 after step 1's swing, each on its own. OK at
          * `proc=yes/yes,exorcism=instant/free/x2,spent=gone/kept,glyph=3/exact/x2`: a landed swing that is no crit
          * gives the buff and its companion, the next Exorcism is instant, free and doubled, spends the buff and leaves
-         * the companion, and the glyph's ticks are the fifth of the doubled hit between them. At the W3 master the
-         * talent's own row takes critical hits alone (the world database's row 53486, which 22.16.047 deletes: the
-         * baseline of this line is that world), so no plain swing gives the buff (BUG): `proc=no/no,exorcism=cast/
-         * paid/x1.0,spent=gone/gone,glyph=3/exact/x1.0`. INVALID when the spellbook refuses a cast, a hit is not one
-         * plain log, the glyph did not stand or his two-hander did not hold.
+         * the companion, and the glyph's ticks are the fifth of the doubled hit between them. The line's world is
+         * 22.16.047, whose deletion of the critical-only row 53486 (the ranks' rows come down the talent's chain) is
+         * the database's part of the fix: on it the W3 master's generic proc-trigger path casts the buff from a plain
+         * swing too, and its Exorcism is instant, free and doubled by the buff's own modifiers; only the companion,
+         * which no master code casts, is missing (BUG): `proc=yes/no,exorcism=instant/free/x2,spent=gone/gone,glyph=3/
+         * exact/x2`. INVALID when the spellbook refuses a cast, a hit is not one plain log, the glyph did not stand or
+         * his two-hander did not hold.
          */
         class PaladinTheArtOfWar : public PaladinSealScenario
         {
@@ -186,8 +189,10 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (atRead)
                 {
-                    // a cast with a cast time takes its mana when it ends, by the read; an instant one at once: the
-                    // mana spent is read here, against his full mana at the act (the regen of 1.8 s is a few points)
+                    // the mana spent from the act to the read (300 ms after it), against his full mana at the act:
+                    // an instant cast takes its mana at once, so `paid` sees its cost; a cast with a cast time has
+                    // not ended by the read and shows none, which the judge never needs, as such a cast already
+                    // fails `instant`
                     if (reads.count("manaBefore"))
                     {
                         reads["paid"] = reads["manaBefore"] - int64(p->GetPower(POWER_MANA)) > 0 ? 1 : 0;
@@ -264,7 +269,9 @@ namespace Harness
                     tickExact = tickExact && int64(tick) == wanted;
                 }
 
-                bool const buff = Kept(st, kSwingStep, "buff") == 1 && Kept(st, kSwingStep, "companion") == 1;
+                bool const buffSeen = Kept(st, kSwingStep, "buff") == 1;
+                bool const companionSeen = Kept(st, kSwingStep, "companion") == 1;
+                bool const buff = buffSeen && companionSeen;
                 bool const buffAgain = Kept(st, kGlyphSwingStep, "buff") == 1 &&
                                        Kept(st, kGlyphSwingStep, "companion") == 1;
                 bool const instant = Kept(st, kBuffedStep, "casting") == 0;
@@ -275,7 +282,7 @@ namespace Harness
                 bool const companionKept = Kept(st, kBuffedStep, "companion") == 1;
 
                 std::string const value =
-                    std::string("proc=") + Word(buff) + "/" + Word(Kept(st, kSwingStep, "companion") == 1) +
+                    std::string("proc=") + Word(buffSeen) + "/" + Word(companionSeen) +
                     ",exorcism=" + (instant ? "instant" : "cast") + "/" + (costsNothing ? "free" : "paid") + "/" +
                     times + ",spent=" + (buffGone ? "gone" : "held") + "/" + (companionKept ? "kept" : "gone") +
                     ",glyph=" + U(uint32(ticks.size())) + "/" + (tickExact ? "exact" : "off") + "/" + glyphTimes;
@@ -307,9 +314,9 @@ namespace Harness
                            Word(reads["buff"] == 1) + ", its companion " + Word(reads["companion"] == 1));
             }
 
-            /// Exorcism at the Camel as the cast handler makes it, his mana full and every roll armed: whether the cast
-            /// is in progress after the call, his mana before it (the cost is read at the step's read) and what he holds
-            /// of the buff and its companion.
+            /// Exorcism at the Camel as the cast handler makes it, his mana full and every roll armed: whether the
+            /// cast is in progress after the call, his mana before it (the cost is read at the step's read) and what
+            /// he holds of the buff and its companion.
             void CastExorcism(uint32 k, Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
                 camel.RemoveAurasDueToSpell(kExorcism);

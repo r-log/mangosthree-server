@@ -51,11 +51,31 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// 59578: an event of a spell with no class options (a racial such as Arcane Torrent or Stoneform, a mount, an
+    /// item's spell) is dropped and spends no charge: the engine's class-mask test lets such a spell through the
+    /// buff's cast-end modifiers, whose class mask names Exorcism alone. Every other event, a melee one among them,
+    /// goes on to the engine's proc handling, which spends the charge at the end of a cast of a spell the mask names.
+    SpellHandlerOutcome<bool> TheArtOfWarCheckProc(CheckProcContext& ctx)
+    {
+        if (!Paladin::TheArtOfWarSpendsOn(ctx.procSpell))
+        {
+            return SpellHandlerOutcome<bool>::Return(false);
+        }
+        return SpellHandlerOutcome<bool>::Continue();
+    }
 }
 
 uint32 Paladin::RegisterTheArtOfWar(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<AuraApplyHook>(registry, THE_ART_OF_WAR_BUFF, &TheArtOfWarApplied) ? 1 : 0;
+    uint32 rows = RegisterScript<AuraApplyHook>(registry, THE_ART_OF_WAR_BUFF, &TheArtOfWarApplied) ? 1 : 0;
+    rows += RegisterScript<CheckProcHook>(registry, THE_ART_OF_WAR_BUFF, &TheArtOfWarCheckProc) ? 1 : 0;
+    return rows;
+}
+
+bool Paladin::TheArtOfWarSpendsOn(SpellEntry const* procSpell)
+{
+    return !procSpell || procSpell->GetSpellClassOptions() != NULL;
 }
 
 std::vector<uint32> Paladin::TheArtOfWarCasts()

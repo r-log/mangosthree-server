@@ -25,6 +25,8 @@
 
 #include "scenarios/paladin/PaladinScenarioHelpers.h"
 
+#include <cmath>
+#include <cstdio>
 #include <map>
 #include <string>
 #include <vector>
@@ -97,6 +99,15 @@ namespace Harness
             return prints;
         }
 
+        /// A rate in hundredths as a decimal with two places (`1.15`).
+        std::string HundredthsText(int64 hundredths)
+        {
+            char text[32];
+            std::snprintf(text, sizeof(text), "%lld.%02lld", static_cast<long long>(hundredths / 100),
+                          static_cast<long long>(hundredths % 100));
+            return text;
+        }
+
         /**
          * S2073 `paladin-pursuit-of-justice`: a level 85 human paladin who has learned the first two ranks of the
          * Retribution path (Crusade and Improved Judgement: five points in tier 0) and Pursuit of Justice's second rank
@@ -104,8 +115,9 @@ namespace Harness
          * casts at him with its own spells (EnemyCastsAt makes each cast certain to hit; the Camel is hostile for the
          * cast alone) while he is held in combat with it, his Holy Power set to 0 before each, and the control taken
          * off him right after it is read. Four steps 4 s apart, each acting at its start:
-         *  - 0: Charge Stun (7922, a stun of 1.5 s that deals no damage): the Holy Power he holds after it, whether the
-         *    limiter 32733 stands, and its maximum duration;
+         *  - 0: his run speed before any control (the talent's first effect: 15 percent; a fear's own quarter would
+         *    lift it), then Charge Stun (7922, a stun of 1.5 s that deals no damage): the Holy Power he holds after
+         *    it, whether the limiter 32733 stands, and its maximum duration;
          *  - 1: Fear (29168, 6 s, shadow, no damage), 4 s after the first, with 32733 still on him: the same reads (the
          *    limiter holds the gain off for 8 s, shared with Blessed Life's);
          *  - 2: 32733 taken off him by call, then Web (4167, a root of 5 s, nature, no damage): the same reads;
@@ -113,11 +125,12 @@ namespace Harness
          *    reads (no gain, and so no limiter).
          *
          * `pursuitOfJustice`: `gains=<stun>/<fear>/<root>/<freeze>,limit=<ms of 32733's duration after the stun, none
-         * for no aura>` (one line), each gain his Holy Power after the control landed. OK at
-         * `gains=1/0/1/0,limit=8000`. At the W3 master nothing casts the gain (the talent's three effects are speeds,
-         * whose proc handlers cast nothing), so no control gives any (BUG): `gains=0/0/0/0,limit=none`. INVALID when
-         * the control of a step did not land on him, when the limiter did not stand at the fear or stood at the root or
-         * the freeze before it, or the spellbook of the talent is not his.
+         * for no aura>,speed=<his run speed rate at step 0, two places>` (one line), each gain his Holy Power after
+         * the control landed. OK at `gains=1/0/1/0,limit=8000,speed=1.15`. At the W3 master nothing casts the gain
+         * (the talent's three effects are speeds, whose proc handlers cast nothing), so no control gives any; the
+         * speed is the generic aura's and holds there too (BUG): `gains=0/0/0/0,limit=none,speed=1.15`. INVALID when
+         * the control of a step did not land on him, when the limiter did not stand at the fear or stood at the root
+         * or the freeze before it, or the spellbook of the talent is not his.
          */
         class PaladinPursuitOfJustice : public PaladinSealScenario
         {
@@ -162,6 +175,12 @@ namespace Harness
                     p->RemoveAurasDueToSpell(kLimiter);
                 }
                 reads["rank"] = Holds(p, kRankTwo);
+                if (k == kStunStep)
+                {
+                    // before the first control: a fear's own quarter would lift the rate
+                    reads["speed"] = int64(std::lround(double(p->GetSpeedRate(MOVE_RUN)) * 100.0));
+                    m_rec.Note("step 1: his run speed rate " + HundredthsText(reads["speed"]) + " before the stun");
+                }
                 Struck(k, *p, *camel, kControls[k], reads);
             }
 
@@ -191,18 +210,21 @@ namespace Harness
                            "started it, off him before the root and the freeze)";
                 }
                 int64 const limitMs = Kept(st, kStunStep, "limitMs");
+                int64 const speed = Kept(st, kStunStep, "speed");
                 std::string const value =
                     "gains=" + std::to_string(Kept(st, kStunStep, "gain")) + "/" +
                     std::to_string(Kept(st, kFearStep, "gain")) + "/" + std::to_string(Kept(st, kRootStep, "gain")) +
                     "/" + std::to_string(Kept(st, kFreezeStep, "gain")) + ",limit=" +
-                    (limitMs > 0 ? std::to_string(limitMs) : std::string("none"));
+                    (limitMs > 0 ? std::to_string(limitMs) : std::string("none")) + ",speed=" +
+                    HundredthsText(speed);
                 bool const ok = Kept(st, kStunStep, "gain") == 1 && Kept(st, kFearStep, "gain") == 0 &&
                                 Kept(st, kRootStep, "gain") == 1 && Kept(st, kFreezeStep, "gain") == 0 &&
-                                limitMs == kLimitMs;
+                                limitMs == kLimitMs && speed == kSpeedHundredths;
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "a stun, a fear or a root that lands on him gives a charge of Holy Power and starts the 8 "
                        "second aura that holds the next gain off (the fear 4 s after the stun gives none; the root "
-                       "after the aura is off gives one), and a freeze gives none)";
+                       "after the aura is off gives one), a freeze gives none, and the talent's second rank makes him "
+                       "run 15 percent faster)";
             }
 
         private:
@@ -234,6 +256,8 @@ namespace Harness
             /// The aura the gain starts and its own restriction reads: a server spell of 8 s.
             static constexpr uint32 kLimiter = 32733;
             static constexpr int64 kLimitMs = 8000;
+            /// His run speed rate with the second rank's first effect (15 percent), in hundredths.
+            static constexpr int64 kSpeedHundredths = 115;
             /// The Camel's controls: a stun (mechanic 12) that deals no damage, a fear (5), a root (7) and a stun whose
             /// spell mechanic is a freeze (13), in the steps' order.
             static constexpr uint32 kControls[] = { 7922, 29168, 4167, 3355 };

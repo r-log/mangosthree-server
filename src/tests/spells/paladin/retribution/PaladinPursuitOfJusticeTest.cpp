@@ -25,12 +25,14 @@
 
 /// Tests of spells/classes/paladin/retribution/PursuitOfJustice.cpp: the two on-proc rows it registers (the ranks 26022
 /// and 26023, one body), in the game's table and the golden too; the mechanics that strike him (a stun, a fear or a
-/// root, the spell's own or an effect's, and no freeze); and the row's refusals before it casts: the aura's other
-/// effects, a melee event and a spell that holds none of the three mechanics. The gain, the 8 seconds shared with
-/// Blessed Life and the freeze that gives nothing are scenario 2073's.
+/// root, the spell's own or an effect's, and no freeze); and the row's answer, for spells whose category rows hold a
+/// stun, a fear, a root, a freeze or no mechanic: it casts the gain for the first three at its first effect and fails
+/// the proc at the aura's other effects, for a melee event, a freeze and a spell with no mechanic. The gain, the 8
+/// seconds shared with Blessed Life and the speed are scenario 2073's.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
+#include "DBCStores.h"
 #include "spells/classes/paladin/retribution/PursuitOfJustice.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
@@ -54,23 +56,78 @@ namespace
         return 1u << (mechanic - 1);
     }
 
-    // Whether the on-proc row of `rank`, run for an event of a spell of the id `procSpellId` (0: a melee event) at the
-    // aura's effect `eff`, fails the proc (Return with SPELL_AURA_PROC_FAILED) before it casts. The bare spell row
-    // holds no mechanic: the unit tests' spell store has no category or effect row for it.
-    bool FailsTheProc(SpellHandlerRegistry& registry, uint32 rank, BareCreature& owner, BareCreature& attacker,
-                      SpellEffectIndex eff, uint32 procSpellId)
+    // The Camel's four controls of scenario 2073 and a spell with no mechanic (Fire Blast), and the category rows the
+    // tests give the controls: each holds the spell's mechanic, as SpellCategories.dbc does (a stun 12, a fear 5, a
+    // root 7, a freeze 13). The unit tests' spell store holds no effect row for them, so the category's mechanic is
+    // the whole mask.
+    uint32 const kStun = 7922;
+    uint32 const kFear = 29168;
+    uint32 const kRoot = 4167;
+    uint32 const kFreeze = 3355;
+    uint32 const kNoMechanic = 20623;
+    uint32 const kFirstCategory = 94976;
+    uint32 const kMechanics[4] = { 12, 5, 7, 13 };
+    SpellCategoriesEntry s_categories[4];
+
+    // Puts the four category rows (kFirstCategory on, in the order of kMechanics) into the store once.
+    void StoreCategories()
     {
+        static bool stored = false;
+        if (stored)
+        {
+            return;
+        }
+        stored = true;
+        for (uint32 i = 0; i < 4; ++i)
+        {
+            s_categories[i].Mechanic = kMechanics[i];
+            sSpellCategoriesStore.SetEntry(kFirstCategory + i, &s_categories[i]);
+        }
+    }
+
+    // The category row of `spellId` among the four controls, 0 for any other spell.
+    uint32 CategoryOf(uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case kStun:     return kFirstCategory;
+            case kFear:     return kFirstCategory + 1;
+            case kRoot:     return kFirstCategory + 2;
+            case kFreeze:   return kFirstCategory + 3;
+            default:        return 0;
+        }
+    }
+
+    // The on-proc row's answer, for `rank`, to an event of the spell `procSpellId` (0: a melee event) at the aura's
+    // effect `eff`: 0 when it fails the proc (Return with SPELL_AURA_PROC_FAILED), 1 when it casts the gain (Return
+    // with SPELL_AURA_PROC_OK; the unit tests' spell store lacks 89024, so the cast lands nothing), -1 for any other
+    // outcome.
+    int ProcAnswer(SpellHandlerRegistry& registry, uint32 rank, BareCreature& owner, BareCreature& attacker,
+                   SpellEffectIndex eff, uint32 procSpellId)
+    {
+        StoreCategories();
         SpellRowStorage auraStorage;
         SpellRowStorage procStorage;
         SpellEntry const& aura = SpellRow(auraStorage, rank);
-        SpellEntry const* procSpell = procSpellId ? &SpellRow(procStorage, procSpellId) : NULL;
+        SpellEntry const* procSpell = NULL;
+        if (procSpellId)
+        {
+            SpellRow(procStorage, procSpellId);
+            SpellEntry* row = reinterpret_cast<SpellEntry*>(procStorage.bytes);
+            row->CategoriesID = CategoryOf(procSpellId);
+            procSpell = row;
+        }
         HolderStorage holderStorage;
         SpellCooldownMgr cooldowns;
         OnProcContext ctx(owner, &attacker, aura, eff, AuraHandle(EmptyHolder(holderStorage)), procSpell,
                           PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT, PROC_EX_NORMAL_HIT, 0, 0, ObjectGuid(), 0, NULL,
                           cooldowns);
         SpellHandlerOutcome<SpellAuraProcResult> outcome = registry.Dispatch<OnProcHook>(rank, ctx);
-        return outcome.IsReturn() && outcome.GetValue() == SPELL_AURA_PROC_FAILED;
+        if (!outcome.IsReturn())
+        {
+            return -1;
+        }
+        return outcome.GetValue() == SPELL_AURA_PROC_FAILED ? 0 : outcome.GetValue() == SPELL_AURA_PROC_OK ? 1 : -1;
     }
 }
 
@@ -115,7 +172,7 @@ TEST(PaladinPursuitOfJustice_AStunAFearAndARootStrikeHimAndNoOtherMechanicDoes)
     CHECK(!Paladin::PursuitOfJusticeStruck(Bit(11) | Bit(9) | Bit(2)));
 }
 
-TEST(PaladinPursuitOfJustice_TheRowsFailTheSpeedEffectsAMeleeEventAndASpellWithNoMechanic)
+TEST(PaladinPursuitOfJustice_TheRowsCastForAStunFearOrRootAndFailTheSpeedsAMeleeEventAFreezeAndNoMechanic)
 {
     SpellHandlerRegistry registry;
     Paladin::RegisterPursuitOfJustice(registry);
@@ -126,12 +183,18 @@ TEST(PaladinPursuitOfJustice_TheRowsFailTheSpeedEffectsAMeleeEventAndASpellWithN
 
     for (uint32 rank : { kRankOne, kRankTwo })
     {
-        // The second and third effects (the mounted and flight speeds) never cast.
-        CHECK(FailsTheProc(registry, rank, owner, attacker, EFFECT_INDEX_1, 7922));
-        CHECK(FailsTheProc(registry, rank, owner, attacker, EFFECT_INDEX_2, 7922));
+        // A stun, a fear and a root struck at the first effect cast the gain.
+        CHECK_EQ(ProcAnswer(registry, rank, owner, attacker, EFFECT_INDEX_0, kStun), 1);
+        CHECK_EQ(ProcAnswer(registry, rank, owner, attacker, EFFECT_INDEX_0, kFear), 1);
+        CHECK_EQ(ProcAnswer(registry, rank, owner, attacker, EFFECT_INDEX_0, kRoot), 1);
 
-        // A melee event holds no spell, and a spell with no category and no effect row holds no mechanic.
-        CHECK(FailsTheProc(registry, rank, owner, attacker, EFFECT_INDEX_0, 0));
-        CHECK(FailsTheProc(registry, rank, owner, attacker, EFFECT_INDEX_0, 7922));
+        // The second and third effects (the mounted and flight speeds) never cast, the stun's event or not.
+        CHECK_EQ(ProcAnswer(registry, rank, owner, attacker, EFFECT_INDEX_1, kStun), 0);
+        CHECK_EQ(ProcAnswer(registry, rank, owner, attacker, EFFECT_INDEX_2, kStun), 0);
+
+        // A melee event holds no spell; a freeze and a spell with no category row hold none of the three.
+        CHECK_EQ(ProcAnswer(registry, rank, owner, attacker, EFFECT_INDEX_0, 0), 0);
+        CHECK_EQ(ProcAnswer(registry, rank, owner, attacker, EFFECT_INDEX_0, kFreeze), 0);
+        CHECK_EQ(ProcAnswer(registry, rank, owner, attacker, EFFECT_INDEX_0, kNoMechanic), 0);
     }
 }

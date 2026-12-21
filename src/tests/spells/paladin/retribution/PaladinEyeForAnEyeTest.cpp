@@ -26,8 +26,9 @@
 /// Tests of spells/classes/paladin/retribution/EyeForAnEye.cpp: the two on-proc rows it registers (the ranks 9799 and
 /// 25988, one body), in the game's table and the golden too, and the generic dummy-proc rows they replace gone from
 /// both; the base points of the hit it casts (the aura's percent of the damage taken, whole, at most half the maximum
-/// health); and the row's refusals before it casts: the aura's other effects, a proc with no attacker, and a hit of
-/// less than a point. The hits themselves, the cap and the periodic tick that gives none are scenario 2072's.
+/// health), the cap among them; and the row's answer for a hit it casts and for each refusal before it casts: the
+/// aura's other effects, a proc with no attacker, a hit of less than a point and an owner with no health. The hits
+/// themselves and the periodic tick that gives none are scenario 2072's.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -51,11 +52,12 @@ namespace
     uint32 const kHit = 25997;
     int32 const kPercent = 30;
 
-    // Whether the on-proc row of `rank`, run for a hit of `damage` taken from `attacker` (a unit or NULL) at the aura's
-    // effect `eff`, fails the proc (Return with SPELL_AURA_PROC_FAILED) before it casts: the bare owner holds no
-    // health, so the cap is 0 and no point is a hit to cast.
-    bool FailsTheProc(SpellHandlerRegistry& registry, uint32 rank, BareCreature& owner, BareCreature* attacker,
-                      SpellEffectIndex eff, uint32 damage)
+    // The on-proc row's answer, for `rank`, to a hit of `damage` taken from `attacker` (a unit or NULL) at the aura's
+    // effect `eff`: 0 when it fails the proc (Return with SPELL_AURA_PROC_FAILED), 1 when it casts the hit (Return
+    // with SPELL_AURA_PROC_OK; the unit tests' spell store lacks 25997, so the cast lands nothing), -1 for any other
+    // outcome. The cap is half the owner's maximum health, so an owner with none has a cap of 0.
+    int ProcAnswer(SpellHandlerRegistry& registry, uint32 rank, BareCreature& owner, BareCreature* attacker,
+                   SpellEffectIndex eff, uint32 damage)
     {
         SpellRowStorage auraStorage;
         SpellRowStorage procStorage;
@@ -67,7 +69,11 @@ namespace
                           PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT, PROC_EX_NORMAL_HIT, damage, kPercent, ObjectGuid(), 0,
                           NULL, cooldowns);
         SpellHandlerOutcome<SpellAuraProcResult> outcome = registry.Dispatch<OnProcHook>(rank, ctx);
-        return outcome.IsReturn() && outcome.GetValue() == SPELL_AURA_PROC_FAILED;
+        if (!outcome.IsReturn())
+        {
+            return -1;
+        }
+        return outcome.GetValue() == SPELL_AURA_PROC_FAILED ? 0 : outcome.GetValue() == SPELL_AURA_PROC_OK ? 1 : -1;
     }
 }
 
@@ -132,24 +138,34 @@ TEST(PaladinEyeForAnEye_NoDamageNoPercentOrNoHealthGiveNoPointsAndAHugeHitSatura
     CHECK_EQ(Paladin::EyeForAnEyeDamage(4000000000u, 100, 4294967295u), std::numeric_limits<int32>::max());
 }
 
-TEST(PaladinEyeForAnEye_TheRowsFailTheAurasOtherEffectsAndAProcWithNoAttackerOrNoPoint)
+TEST(PaladinEyeForAnEye_TheRowsCastForAHitAndFailTheAurasOtherEffectsNoAttackerNoPointAndNoHealth)
 {
     SpellHandlerRegistry registry;
     Paladin::RegisterEyeForAnEye(registry);
     BareCreature owner;
     owner.Be(50249, 2);
+    owner.SetUInt32Value(UNIT_FIELD_MAXHEALTH, 100000);
+    BareCreature healthless;
+    healthless.Be(50249, 4);
     BareCreature attacker;
     attacker.Be(50249, 3);
 
     for (uint32 rank : { kRankOne, kRankTwo })
     {
-        // The second and third effects never cast; a proc with no attacker casts none.
-        CHECK(FailsTheProc(registry, rank, owner, &attacker, EFFECT_INDEX_1, 1000));
-        CHECK(FailsTheProc(registry, rank, owner, &attacker, EFFECT_INDEX_2, 1000));
-        CHECK(FailsTheProc(registry, rank, owner, NULL, EFFECT_INDEX_0, 1000));
+        // The first effect, an attacker and a hit of 1000 taken by an owner of 100000 health cast the hit (300
+        // points, below the cap of 50000): each refusal below differs from it in one thing.
+        CHECK_EQ(ProcAnswer(registry, rank, owner, &attacker, EFFECT_INDEX_0, 1000), 1);
 
-        // No damage taken is no point; an owner with no health has a cap of 0, so no point either.
-        CHECK(FailsTheProc(registry, rank, owner, &attacker, EFFECT_INDEX_0, 0));
-        CHECK(FailsTheProc(registry, rank, owner, &attacker, EFFECT_INDEX_0, 1000));
+        // The second and third effects never cast; a proc with no attacker casts none.
+        CHECK_EQ(ProcAnswer(registry, rank, owner, &attacker, EFFECT_INDEX_1, 1000), 0);
+        CHECK_EQ(ProcAnswer(registry, rank, owner, &attacker, EFFECT_INDEX_2, 1000), 0);
+        CHECK_EQ(ProcAnswer(registry, rank, owner, NULL, EFFECT_INDEX_0, 1000), 0);
+
+        // No damage taken, and a hit of 3 (0.9 of a point), are no point.
+        CHECK_EQ(ProcAnswer(registry, rank, owner, &attacker, EFFECT_INDEX_0, 0), 0);
+        CHECK_EQ(ProcAnswer(registry, rank, owner, &attacker, EFFECT_INDEX_0, 3), 0);
+
+        // An owner with no health has a cap of 0, so the same hit of 1000 is no point either.
+        CHECK_EQ(ProcAnswer(registry, rank, healthless, &attacker, EFFECT_INDEX_0, 1000), 0);
     }
 }
