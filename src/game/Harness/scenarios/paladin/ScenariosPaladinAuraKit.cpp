@@ -53,21 +53,24 @@ namespace Harness
          *  - 2 (1.5 s): each paladin's holders read (his own aura and the other's, by caster); both taken off, both
          *    paladins enter Devotion Aura;
          *  - 3 (0.5 s): the holders of Devotion Aura on each of the two read.
-         * The overflow casts are the engine's placeholders of the talents that change an aura: 63510 and 63514 beside
-         * each aura, 63531 beside every aura but Retribution Aura.
+         * The overflow casts are the engine's placeholders of the talents that change an aura: 63510, 63514 and 63531
+         * beside each aura, Retribution Aura included (the retail capture casts 63531 beside 7294 too).
          *
          * `auraKit`: `auras=<five>,replace=<old>/<new>,beside=<him>/<friend>,same=<him>/<friend>`: for each aura, in
          * the order Devotion, Retribution, Concentration, Resistance, Crusader, four letters (y or n): the aura held
          * and the three overflow holders held; `replace` the holders of Devotion and of Retribution after the second
          * was entered over the first (y or n each); `beside` whether each paladin holds his own aura and the other's
          * (y or n); `same` how many holders of Devotion Aura each of the two holds. OK at
-         * `auras=yyyy/yyyn/yyyy/yyyy/yyyy,replace=n/y,beside=y/y,same=1/1`: one holder of each aura with its overflows
-         * (no 63531 for Retribution), the second aura taking the first's place, two paladins' different auras
-         * standing side by side and the same aura once.
+         * `auras=yyyy/yyyy/yyyy/yyyy/yyyy,replace=n/y,beside=y/y,same=1/1`: one holder of each aura with its three
+         * overflows, the second aura taking the first's place, two paladins' different auras standing side by side and
+         * the same aura once.
          *
          * The record (the W1a top, world 22.16.045) reads `auras=yyyy/yyyn/yyyy/yyyy/yyyy,replace=n/y,beside=n/n,
-         * same=1/1` (BUG); the head lets the pair stand (Spells::PaladinSpellsStack, read by
-         * SpellMgr::IsNoStackSpellDueToSpell before the icon rule) and reads OK. The cause on the record: the friend's
+         * same=1/1` (BUG); the W1 head lets the pair stand (Spells::PaladinSpellsStack, read by
+         * SpellMgr::IsNoStackSpellDueToSpell before the icon rule) and reads `beside=y/y`. A tree that still casts no
+         * 63531 beside Retribution Aura (the 3.3.5 rule, dropped with Communion's fix) reads
+         * `auras=yyyy/yyyn/yyyy/yyyy/yyyy,replace=n/y,beside=y/y,same=1/1` (BUG on the second aura alone). The cause
+         * of `beside=n/n` on the record: the friend's
          * Devotion Aura casts Retribution Aura Overflow (63531), a party area aura, beside itself (SpellAuras.cpp,
          * SpellAuraHolder::HandleSpellSpecificBoosts), and
          * SpellMgr::IsNoStackSpellDueToSpell takes 63531 and Retribution Aura (7294) for one stack by their shared icon
@@ -195,9 +198,9 @@ namespace Harness
                     std::to_string(Kept(st, kSameStep, "friendCount"));
                 bool const ok = value == kWanted;
                 std::string const detail =
-                    "each aura is held with the overflow casts the engine makes beside it (Retribution Aura's without "
-                    "63531), a second aura takes the first's place, a friend paladin's other aura stands beside his "
-                    "own and his same aura is one holder";
+                    "each aura is held with the three overflow casts the engine makes beside it, a second aura takes "
+                    "the first's place, a friend paladin's other aura stands beside his own and his same aura is one "
+                    "holder";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -276,7 +279,7 @@ namespace Harness
             {
                 kDevotionAura, kRetributionAura, kConcentrationAura, kResistanceAura, kCrusaderAura
             };
-            /// Retribution Aura Overflow: the placeholder cast beside every paladin aura but Retribution Aura.
+            /// Retribution Aura Overflow: the placeholder cast beside every paladin aura.
             static constexpr uint32 kRetributionOverflow = 63531;
             static constexpr uint32 kFriendLevel = 85;
             static constexpr uint32 kSingleMs = 1000;
@@ -290,7 +293,7 @@ namespace Harness
 
             /// The value the line reads once the paladin's auras stand side by side (see the class comment).
             static constexpr char const* kWanted =
-                "auras=yyyy/yyyn/yyyy/yyyy/yyyy,replace=n/y,beside=y/y,same=1/1";
+                "auras=yyyy/yyyy/yyyy/yyyy/yyyy,replace=n/y,beside=y/y,same=1/1";
 
             ObjectGuid m_friend;
         };

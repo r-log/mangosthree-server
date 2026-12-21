@@ -338,8 +338,7 @@ namespace Harness
          *  - tier 0: Crusade rank 3 (31868, talent 10651, 3 points), Improved Judgement rank 2 (87175, talent 11612, 2
          *    points: Long Arm of the Law's prerequisite);
          *  - tier 1: Guardian's Favor rank 2 (20175, talent 12153, 2 points), Rule of Law rank 3 (87461, talent 11269,
-         *    3
-         *    points).
+         *    3 points).
          * Eye for an Eye (tier 0), Pursuit of Justice (tier 1) and every talent of tier 2 and above are left out: the
          * scenario of each names its own. Crusade's rank holds a proc (flag 2, the kill; its trigger 94686): a scenario
          * that stages the path prints both.
@@ -394,6 +393,16 @@ namespace Harness
         inline void AbsorbOffCamel(Creature& camel)
         {
             camel.RemoveAurasDueToSpell(kAbsorbOnCamelSpell);
+        }
+
+        /// `camel` moved by call (Unit::NearTeleportTo: a creature lands at once) to a point `yards` ahead of the
+        /// paladin `p` on his line, at the height `ground` (the scenario's Ground of that point); the distance between
+        /// their centres afterwards, in yards: their positions alone, no combat reach. A player is never moved this
+        /// way (his teleport lands on the client's acknowledgement); a Camel is.
+        inline float CamelAt(Player const& p, Creature& camel, float yards, float ground)
+        {
+            camel.NearTeleportTo(p.Where().X() + yards, p.Where().Y(), ground, camel.Where().Facing());
+            return (camel.Where().Pos() - p.Where().Pos()).length();
         }
     }
 }

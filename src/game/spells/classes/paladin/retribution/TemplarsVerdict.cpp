@@ -24,7 +24,6 @@
  */
 
 #include "spells/classes/paladin/retribution/TemplarsVerdict.h"
-#include "entities/Unit.h"
 
 namespace
 {

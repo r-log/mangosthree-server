@@ -81,13 +81,43 @@ namespace
         ctx.doneTotalMod *= Paladin::JudgementOfTruthBonus(censure ? AuraHandle(*censure).Stacks() : 0);
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// 20271 at the cast's end: a Judgement that landed on an enemy runs the bodies of the talents that hang on it
+    /// (Paladin::JudgementAfterCastBodies, in their order). A Judgement that missed or was avoided casts no judgement
+    /// and gives no talent's part. That is a ruling, not a captured fact (every Judgement in the retail capture
+    /// landed): it follows where the judgement itself is cast (Judgement's dummy effect, on a hit), and a Judgement
+    /// that landed is the one whose enemies hit are above 0, the reading Divine Purpose's roll on it takes too.
+    SpellHandlerOutcome<void> JudgementAfterCast(AfterCastContext& ctx)
+    {
+        if (ctx.enemiesHit == 0)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        for (Paladin::JudgementAfterCastBody body : Paladin::JudgementAfterCastBodies())
+        {
+            body(ctx);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Paladin::RegisterJudgement(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterScript<DummyEffectHook>(registry, JUDGEMENT, &JudgementEffect) ? 1 : 0;
     rows += RegisterScript<DamageDoneHook>(registry, JUDGEMENT_OF_TRUTH, &JudgementOfTruthDamage) ? 1 : 0;
+    rows += RegisterScript<AfterCastHook>(registry, JUDGEMENT, &JudgementAfterCast) ? 1 : 0;
     return rows;
+}
+
+std::vector<Paladin::JudgementAfterCastBody> const& Paladin::JudgementAfterCastBodies()
+{
+    static std::vector<JudgementAfterCastBody> const bodies =
+    {
+        &JudgementsOfTheBoldAfter,
+        &CommunionAfter,
+        &LongArmOfTheLawAfter,
+    };
+    return bodies;
 }
 
 uint32 Paladin::JudgementOfSeal(uint32 effect, uint32 aura, int32 points)
