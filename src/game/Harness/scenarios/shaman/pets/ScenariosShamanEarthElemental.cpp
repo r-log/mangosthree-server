@@ -24,6 +24,7 @@
  */
 
 #include "scenarios/shaman/ShamanScenarioHelpers.h"
+#include "ForcedSeams.h"
 
 #include <algorithm>
 #include <map>
@@ -65,34 +66,47 @@ namespace Harness
          * S1631 `shaman-earth-elemental`: a level 85 dwarf shaman at 3000 spell power and a Camel 10 yards ahead of him that
          * strikes him: the Camel's AI is restored (Creature::AIM_Initialize: the harness silences every spawned target, and a
          * silenced Camel has no victim for ATTACK_ME to take its place; `Scenario.cpp` Silence, as the Voidwalker's Suffering
-         * scenario 1409 does), his threat on it added, and the Camel made to attack him by call (Unit::Attack) and its victim
-         * chosen (Creature::SelectHostileTarget). Earth Elemental Totem is dropped (his triggered cast of 2062); at the end of
+         * scenario 1409 does), its white damage pinned to 1 (StagedMeleeServices::CamelDamage, called after the AI is
+         * restored), his threat on it added, and the Camel made to attack him by call (Unit::Attack) and its victim chosen
+         * (Creature::SelectHostileTarget). The damage is pinned because the Camel now turns on the elemental: its AI picks
+         * its victim on every tick, and once the list is in order of threat the elemental, whose melee takes it over the
+         * margin, is the victim (box run of f92641bad with the Camel's own damage: its two swings at the elemental, about
+         * 4,886 each at the shaman, ended its 10,048 health before the read, and `count` read 0). Earth Elemental Totem is
+         * dropped (his triggered cast of 2062); at the end of
          * that cast the class script casts 33663 at him, triggered, which calls the Greater Earth Elemental (creature 15352)
          * as his guardian. The elemental's AI takes the numbers of his snapshot at its first update, attacks the unit that
          * attacks him, and casts Angered Earth (36213) at once: a taunt and 1,100 threat on every enemy within 15 yards.
          * Steps, each a wait whose act is named:
          *  1. at 0.3 s: his stamina and his nature spell power read (the numbers the elemental takes), the Camel's AI
-         *     restored and made to attack him, Earth Elemental Totem dropped; the step lasts 8.0 s;
-         *  2. at 8.3 s: the elemental read (its owner, its level, its maximum health, its weapon, its swing, its attack power),
-         *     the elemental's and his threat on the Camel read, the Angered Earths of step 1 counted (its SPELL_GO packets); the
-         *     elemental and the totem ended.
+         *     restored, its damage pinned and made to attack him, Earth Elemental Totem dropped; the step lasts 8.0 s;
+         *  2. at 8.3 s: the elemental read (its owner, its level, its maximum health, its weapon, its swing, its attack power,
+         *     whether it lives), the elemental's and his threat on the Camel read, the Camel's victim read, the Angered Earths
+         *     of step 1 counted (its SPELL_GO packets); the elemental and the totem ended.
          *
          * `earth`: `earth=totem=<the totem's creature entry in his earth slot>,count=<the Earth Elementals>,his=<1 when its
          * owner is him>,health=<its maximum health>/<wanted>,weapon=<minimum>..<maximum>/<wanted minimum>..<wanted maximum>,
          * swing=<ms>,power=<its attack power>/<wanted>,taunts=<Angered Earths cast in step 1>,threat=<the elemental's threat on
-         * the Camel>/<his>`. The wants are from his staged values and the rulings: health 8,000 + 13.75 x his stamina
+         * the Camel>/<his>,turn=<the Camel's victim at the read: elemental, him, other or none>`. The wants are from his staged
+         * values and the rulings: health 8,000 + 13.75 x his stamina
          * (truncated), the weapon 370 to 409 at 2.0 s with a fourteenth of the attack power for each second of the swing on both
          * ends (the unit fields, truncated, a point of room), attack power his nature spell power (one for one). OK at
          * `earth=totem=15430,count=1,his=1,` the numbers equal, `taunts=<n>` with n at least 1 (the first attack's, and the next
-         * 15 s later is outside the step), the Camel's victim him before the elemental, and the elemental's threat over 130% of
-         * his: the Greater Earth Elemental is his, takes his numbers, casts Angered Earth at its first attack and holds the
-         * Camel's threat. Over 130% is the threat list's rule for taking a creature at any range (ThreatManager.cpp:594-595).
-         * The threat is judged, not the Camel's victim: the harness's Camel, ten yards off and made to attack him by call,
-         * picks no new victim in the step (box try 3: 2,389 against his 1,000 at the read, its victim still him, and it never
-         * reached him). Angered Earth is a melee-class spell (DefenseType 2, no SPELL_ATTR_EX3_CANT_MISS), so
-         * Unit::MeleeSpellHitResult rolls it like a melee ability, and the harness's seeded roll misses it in this scenario on
-         * every run; the elemental's melee makes the threat. The step runs 8.0 s. The line judges the cast and the threat, not
-         * the roll. The master has no elemental (its totem's 3.3.5 summon row is gone): BUG at `count=0`.
+         * 15 s later is outside the step), the Camel's victim him before the elemental, the elemental's threat over 130% of
+         * his and `turn=elemental`: the Greater Earth Elemental is his, takes his numbers, casts Angered Earth at its first
+         * attack, holds the Camel's threat, and the Camel that held him now holds the elemental. Over 130% is the threat
+         * list's rule for taking a creature at any range, over 110% in melee reach (ThreatManager.cpp:594-595; 1,354 after the
+         * elemental's second hit in the box run, over either margin), and the pick finds the elemental only when the list is
+         * in order of threat, which a threat change marks (UnitEvents.h, ThreatContainer::update). Angered Earth is a
+         * melee-class spell (DefenseType 2, no SPELL_ATTR_EX3_CANT_MISS), so Unit::MeleeSpellHitResult rolls it like a melee
+         * ability, and the harness's seeded roll misses it in this scenario on every run; the elemental's melee makes the
+         * threat. The step runs 8.0 s. The line judges the cast, the threat and the turn, not the roll.
+         * On the tree before the fix of the threat list (the W4 head, baseline `16316a3ed`) the list keeps its join order,
+         * [him, the elemental], his the front and the victim, so the Camel stays on him and never reaches the elemental:
+         * `turn=him` (BUG), every other key as the baseline reads it (`...,taunts=1,threat=2389/1000,turn=him`). Every key
+         * but `turn` and the number after `threat=` reads the same on both trees; those two differ (on the fixed tree the
+         * Camel faces the elemental, whose melee rolls then meet it from the front, and the shared roll stream shifts). The
+         * master with no elemental (its totem's 3.3.5 summon row is gone) reads BUG at `count=0`. INVALID when the Camel's
+         * damage did not hold its pin, or the elemental stands as a corpse at the read (the notes give its threat).
          */
         class ShamanEarthElemental : public ShamanProofScenario
         {
@@ -139,6 +153,9 @@ namespace Harness
                     reads["power"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE));
                     // the Camel's AI back, then the Camel's attack on him (see the scenario's comment: 1409's order)
                     camel->AIM_Initialize();
+                    // its blows pinned, after the AI is back: once the list is in order the Camel turns to the elemental, and
+                    // its own damage (4,886 a swing at the shaman) would end the 10,048 health before the read
+                    reads["pinned"] = StagedMeleeServices::CamelDamage(*camel, kCamelHit) ? 1 : 0;
                     camel->AddThreat(p, kThreat);
                     camel->Attack(p, false);
                     camel->SelectHostileTarget();
@@ -166,12 +183,15 @@ namespace Harness
                 reads["power"] = guardian ? int64(guardian->GetTotalAttackPowerValue(BASE_ATTACK)) : -1;
                 Unit* victim = camel->getVictim();
                 reads["victim"] = guardian && victim && victim->GetObjectGuid() == guardian->GetObjectGuid() ? 1 : 0;
+                reads["alive"] = guardian && guardian->IsAlive() ? 1 : 0;
+                reads["turn"] = reads["victim"] ? kTurnElemental : (victim == p ? kTurnHim : (victim ? kTurnOther : kTurnNone));
                 reads["itsThreat"] = guardian ? int64(camel->GetThreatManager().getThreat(guardian) + 0.5f) : 0;
                 reads["hisThreat"] = int64(camel->GetThreatManager().getThreat(p) + 0.5f);
                 m_rec.Note(GuardianText(read));
                 m_rec.Note("its attack power " + std::to_string(reads["power"]) + "; threat on the Camel: the elemental's " +
                            std::to_string(reads["itsThreat"]) + ", his " + std::to_string(reads["hisThreat"]) + "; the Camel's victim is " +
-                           (reads["victim"] ? "the elemental" : victim == p ? "him" : "another unit or none"));
+                           (reads["victim"] ? "the elemental" : victim == p ? "him" : "another unit or none") + "; the elemental " +
+                           (!guardian ? "is gone" : reads["alive"] ? "lives" : "is a corpse"));
                 EndGuardians(p, kEarthElemental);
                 EndTotems(p);
             }
@@ -181,6 +201,15 @@ namespace Harness
                 if (!AllStepsRan(st, kSteps))
                 {
                     return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                if (Kept(st, kDropStep, "camel") == 1 && Kept(st, kDropStep, "pinned") != 1)
+                {
+                    return "INVALID(the Camel's damage did not hold its pin, so what it does to the elemental it turns on is not "
+                           "the pin's)";
+                }
+                if (Kept(st, kReadStep, "present") == 1 && Kept(st, kReadStep, "alive") != 1)
+                {
+                    return "INVALID(the elemental stands as a corpse at the read: the notes give its threat and the Camel's victim)";
                 }
                 int64 const stamina = Kept(st, kDropStep, "stamina");
                 int64 const spellPower = Kept(st, kDropStep, "power");
@@ -205,22 +234,38 @@ namespace Harness
                 int64 const itsThreat = Kept(st, kReadStep, "itsThreat");
                 int64 const hisThreat = Kept(st, kReadStep, "hisThreat");
                 bool const draws = taunts >= kMinTaunts && hisThreat > 0 && itsThreat * 10 > hisThreat * kTakesTenths;
-                bool const ok = staged && made && numbers && draws;
+                int64 const turn = Kept(st, kReadStep, "turn");
+                bool const ok = staged && made && numbers && draws && turn == kTurnElemental;
                 std::string const value = "earth=totem=" + std::to_string(Kept(st, kDropStep, "totem")) + ",count=" + std::to_string(count) +
                                           ",his=" + std::to_string(Kept(st, kReadStep, "his")) + ",health=" + std::to_string(health) + "/" +
                                           std::to_string(healthWant) + ",weapon=" + std::to_string(weaponMin) + ".." + std::to_string(weaponMax) +
                                           "/" + std::to_string(minWant) + ".." + std::to_string(maxWant) + ",swing=" + std::to_string(swing) +
                                           ",power=" + std::to_string(power) + "/" + std::to_string(powerWant) + ",taunts=" + std::to_string(taunts) +
-                                          ",threat=" + std::to_string(itsThreat) + "/" + std::to_string(hisThreat);
+                                          ",threat=" + std::to_string(itsThreat) + "/" + std::to_string(hisThreat) + ",turn=" + TurnName(turn);
                 std::string const detail =
                     "Earth Elemental Totem (" + U(kEarthElementalTotemSpell) + ") calls the Greater Earth Elemental (" + U(kEarthElemental) +
                     ") as his guardian: it takes health 8,000 + 13.75 x his stamina, a weapon of 370 to 409 at 2.0 s and his spell power as "
                     "attack power once, casts Angered Earth (" + U(kAngeredEarth) + ") at its first attack, and holds the Camel's threat over "
-                    "130% of his; the master's totem calls none";
+                    "130% of his, which turns the Camel from him to the elemental (the threat list is in order of threat at the Camel's "
+                    "pick); the master's totem calls none";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
+            /// What the Camel's victim reads as at the read: the elemental, him, another unit, none.
+            static constexpr int64 kTurnElemental = 1;
+            static constexpr int64 kTurnHim = 2;
+            static constexpr int64 kTurnOther = 3;
+            static constexpr int64 kTurnNone = 0;
+
+            /// The Camel's white damage, pinned (a blow that cannot end the elemental's 10,048 health).
+            static constexpr uint32 kCamelHit = 1;
+
+            static char const* TurnName(int64 turn)
+            {
+                return turn == kTurnElemental ? "elemental" : (turn == kTurnHim ? "him" : (turn == kTurnOther ? "other" : "none"));
+            }
+
             /// How many times `spell` is among the spells of step k's SPELL_GO packets that were not the step's own.
             static int64 Went(St const& st, uint32 k, uint32 spell)
             {
