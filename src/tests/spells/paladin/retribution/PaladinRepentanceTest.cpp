@@ -25,10 +25,10 @@
 
 /// Tests of spells/classes/paladin/retribution/Repentance.cpp: the one row it registers (the check-proc row of 20066),
 /// in the game's table and the golden too; which events leave the stun on (Censure's and a disease's) and which wake
-/// its target (every other spell, a melee event); and the row's answer for each: Return false for an event that keeps
-/// it (the engine then spends no charge) and Continue for the rest, never Return true (the row only narrows the
-/// engine's proc). The disease is a spell of the test's stores, whose categories row names the dispel type. The stun in
-/// play, a Censure tick on it and the 6 s on a player are scenario 2091's.
+/// its target (every other damage, a melee hit; a heal is no damage and wakes none); and the row's answer for each:
+/// Return false for an event that keeps it (the engine then spends no charge) and Continue for the rest, never Return
+/// true (the row only narrows the engine's proc). The disease is a spell of the test's stores, whose categories row
+/// names the dispel type. The stun in play, a Censure tick on it and the 6 s on a player are scenario 2091's.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -85,9 +85,9 @@ namespace
         return *row;
     }
 
-    // The check-proc row's answer for an event of `procSpell` (NULL: a melee event) on the stun's holder: 1 for
-    // Return(true), 0 for Return(false), -1 for Continue.
-    int Answer(SpellHandlerRegistry& registry, SpellEntry const* procSpell)
+    // The check-proc row's answer for an event of `procSpell` (NULL: a melee event) on the stun's holder, with the
+    // event's proc flags `flag`: 1 for Return(true), 0 for Return(false), -1 for Continue.
+    int AnswerFlagged(SpellHandlerRegistry& registry, SpellEntry const* procSpell, uint32 flag)
     {
         BareCreature owner;
         owner.Be(50249, 5);
@@ -95,7 +95,6 @@ namespace
         attacker.Be(50249, 6);
         SpellRowStorage storage;
         HolderStorage holderStorage;
-        uint32 const flag = procSpell ? uint32(PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT) : uint32(PROC_FLAG_TAKEN_MELEE_HIT);
         CheckProcContext ctx(owner, &attacker, SpellRow(storage, kRepentance), AuraHandle(EmptyHolder(holderStorage)),
                              procSpell, flag, PROC_EX_NORMAL_HIT, 1000);
         SpellHandlerOutcome<bool> const outcome = registry.Dispatch<CheckProcHook>(kRepentance, ctx);
@@ -104,6 +103,14 @@ namespace
             return -1;
         }
         return outcome.IsReturn() && outcome.GetValue() ? 1 : 0;
+    }
+
+    // The same for a damaging event: the flags of a spell's hit taken or of a melee hit taken, with the flag every
+    // damaging event of the engine carries.
+    int Answer(SpellHandlerRegistry& registry, SpellEntry const* procSpell)
+    {
+        uint32 const hit = procSpell ? uint32(PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT) : uint32(PROC_FLAG_TAKEN_MELEE_HIT);
+        return AnswerFlagged(registry, procSpell, hit | PROC_FLAG_TAKEN_ANY_DAMAGE);
     }
 }
 
@@ -166,4 +173,21 @@ TEST(PaladinRepentance_TheRowRefusesAnEventOfCensureOrADiseaseAndLetsEveryOtherG
     CHECK_EQ(Answer(registry, &RowWithCategories(judgement, 31804, 0)), -1);
     CHECK_EQ(Answer(registry, NULL), -1);
     ForgetCategories();
+}
+
+TEST(PaladinRepentance_AHealIsNoDamageAndKeepsTheStunWhateverItsSpell)
+{
+    SpellHandlerRegistry registry;
+    Paladin::RegisterRepentance(registry);
+
+    // A direct heal and an area heal taken (the stun's proc flags hold both positive spell hits, and no heal carries
+    // the flag every damaging event does): refused, the charge kept, for a spell with no categories row.
+    SpellRowStorage heal;
+    CHECK_EQ(AnswerFlagged(registry, &RowWithCategories(heal, kPlainHit, 0), PROC_FLAG_TAKEN_POSITIVE_SPELL), 0);
+    SpellRowStorage areaHeal;
+    CHECK_EQ(AnswerFlagged(registry, &RowWithCategories(areaHeal, kPlainHit, 0), PROC_FLAG_TAKEN_POSITIVE_AOE), 0);
+
+    // The same spell as a damaging hit goes on, so the refusal is the event's and not the spell's.
+    SpellRowStorage damage;
+    CHECK_EQ(Answer(registry, &RowWithCategories(damage, kPlainHit, 0)), -1);
 }

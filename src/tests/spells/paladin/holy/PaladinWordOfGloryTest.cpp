@@ -26,12 +26,11 @@
 /// Tests of spells/classes/paladin/holy/WordOfGlory.cpp: the five rows it registers (effect value, pre-hit, done,
 /// after-hit, after-cast), in the game's table and the golden too; the heal of a cast, the whole amount of one
 /// charge (its value, 0.198 of the attack power and the engine's spell power share) times the Holy Power the cast
-/// spent (1, 2 or 3, 3
-/// under Divine Purpose, which the cast's own spend reports), the heal over time's amount the after-hit row leaves
-/// for the same charges, what the effect-value row writes into the cast's word and the done and after-hit rows take
-/// out of it, and what the pre-hit row does for a paladin with and without Glyph of the Long Word. A cast in play, with
-/// the spend of its Holy Power and the holder on its friend, is scenario 2040's; Selfless Healer's done and after-cast
-/// rows are tested in PaladinSelflessHealerTest.cpp.
+/// spent (1, 2 or 3, 3 under Divine Purpose, which the cast's own spend reports), the heal over time's amount the
+/// after-hit row leaves for the same charges, what the effect-value row writes into the cast's word and the done and
+/// after-hit rows take out of it, and what the pre-hit row does for a paladin with and without Glyph of the Long Word.
+/// A cast in play, with the spend of its Holy Power and the holder on its friend, is scenario 2040's; Selfless
+/// Healer's done and after-cast rows are tested in PaladinSelflessHealerTest.cpp.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"

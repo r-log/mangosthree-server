@@ -25,9 +25,10 @@
 
 /// Tests of spells/classes/paladin/retribution/SacredShield.cpp: the one row it registers (the check-proc row of the
 /// talent 85285), in the game's table and the golden too, and what it answers for a hit of a given damage at a given
-/// health: a hit that leaves the paladin below 30 percent of his maximum health goes on to the engine's proc
-/// (Continue), every other is refused (Return false). The absorb the proc casts (96263) holds no row; the once a
-/// minute is the world database's proc cooldown, and the absorb in play is scenario 2089's.
+/// health: a hit that takes health off the paladin and leaves him below 30 percent of his maximum health goes on to
+/// the engine's proc (Continue), every other is refused (Return false), a hit an absorb took whole among them. The
+/// absorb the proc casts (96263) holds no row; the once a minute is the world database's proc cooldown, and the
+/// absorb in play is scenario 2089's.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -58,14 +59,15 @@ namespace
             }
     };
 
-    // The check-proc row's answer for a hit of `damage` taken by `owner`: 1 when it lets the event go on to the
-    // engine's own proc handling (Continue), 0 when it refuses it (Return false), -1 for any other outcome.
-    int Answer(SpellHandlerRegistry& registry, Wounded& owner, uint32 damage)
+    // The check-proc row's answer for a hit of `damage` taken by `owner`, `absorbed` more taken by his absorbs: 1 when
+    // it lets the event go on to the engine's own proc handling (Continue), 0 when it refuses it (Return false), -1 for
+    // any other outcome.
+    int Answer(SpellHandlerRegistry& registry, Wounded& owner, uint32 damage, uint32 absorbed = 0)
     {
         SpellRowStorage storage;
         HolderStorage holderStorage;
         CheckProcContext ctx(owner, NULL, SpellRow(storage, kSacredShield), AuraHandle(EmptyHolder(holderStorage)),
-                             NULL, PROC_FLAG_TAKEN_MELEE_HIT, PROC_EX_NORMAL_HIT, damage);
+                             NULL, PROC_FLAG_TAKEN_MELEE_HIT, PROC_EX_NORMAL_HIT, damage, absorbed);
         SpellHandlerOutcome<bool> const outcome = registry.Dispatch<CheckProcHook>(kSacredShield, ctx);
         if (outcome.IsContinue())
         {
@@ -121,11 +123,23 @@ TEST(PaladinSacredShield_ADropBelowThirtyPercentOfTheMaximumHealthGoesOnAndNothi
         CHECK_EQ(Answer(registry, paladin, 2000), 1);
     }
     {
-        // already below the line, one more hit goes on, and so does a hit of nothing: the row asks the health after
-        // the hit alone, and the minute between two Sacred Shields is the proc cooldown's (scenario 2089's last hit)
+        // already below the line, one more hit that takes health goes on: the minute between two Sacred Shields is
+        // the proc cooldown's (scenario 2089's last hit)
         Wounded paladin(100000, 20000);
         CHECK_EQ(Answer(registry, paladin, 1000), 1);
-        CHECK_EQ(Answer(registry, paladin, 0), 1);
+        CHECK_EQ(Answer(registry, paladin, 1), 1);
+    }
+    {
+        // a hit an absorb took whole reduces nothing: refused, below the line or above it
+        Wounded below(100000, 20000);
+        CHECK_EQ(Answer(registry, below, 0, 3000), 0);
+        CHECK_EQ(Answer(registry, below, 0), 0);
+        Wounded above(100000, 50000);
+        CHECK_EQ(Answer(registry, above, 0, 3000), 0);
+        // the part an absorb took does not count against the line: 50000 less the 2000 that got through is 48000
+        CHECK_EQ(Answer(registry, above, 2000, 5000), 0);
+        // and a hit that gets some through to a unit below the line goes on, whatever its absorbs took
+        CHECK_EQ(Answer(registry, below, 200, 5000), 1);
     }
     {
         // a blow past his health leaves less than nothing, which is below the line
