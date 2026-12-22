@@ -64,10 +64,11 @@ namespace Harness
         /**
          * S2051 `paladin-holy-wrath`: a level 85 human paladin with no talents, taught Holy Wrath (2812), 6000 spell
          * power as an item adds it, the Camel three yards ahead (made unattackable, so that it is never struck) and
-         * five hostile creatures of level 85 within 10 yards of him, each of a type the stun answers to (every one has
-         * no AI, no script and no spell of its own; the notes print each one's entry and type): an Undead (Restless
-         * Infantry 46823), a Demon (Horrorguard 39724), a Dragonkin (Twilight Spellbinder 53423), an Elemental (Burning
-         * Treant 53832) and a Humanoid (Sand Pygmy 45190), and a hostile player (a mage of level 85 with that level's
+         * six hostile creatures of level 85 within 10 yards of him, each of a type the stun answers to or the
+         * divisor leaves out (every one has no AI, no script and no spell of its own; the notes print each one's entry
+         * and type): an Undead (Restless Infantry 46823), a Demon (Horrorguard 39724), a Dragonkin (Twilight
+         * Spellbinder 53423), an Elemental (Burning Treant 53832), a Humanoid (Sand Pygmy 45190) and a Critter (Shore
+         * Crab 6827, a creature of type 8), and a hostile player (a mage of level 85 with that level's
          * stats, his enemy by free-for-all PvP: SetFFAPvP(true) on him and on the paladin, taken off again at the
          * last read). A faction would not make him hostile: between two players Unit::IsHostileTo and IsFriendlyTo
          * (UnitHostility.cpp) decide by duel, group, sanctuary, the two FFA flags and then the team, before the faction
@@ -86,21 +87,24 @@ namespace Harness
          * has been hit and every stun still runs (the shortest, the Undead's third under diminishing returns, lasts
          * 0.75 s from its hit):
          *  - cast 0: the Undead alone;
-         *  - cast 1: the Undead, the Elemental, the Humanoid and the player, no glyph;
-         *  - cast 2: the five creatures and the player, Glyph of Holy Wrath (56420) put on him by call.
+         *  - cast 1: the Undead, the Elemental, the Humanoid, the Critter and the player, no glyph;
+         *  - cast 2: the six creatures and the player, Glyph of Holy Wrath (56420) put on him by call.
          *
          * `holyWrath`: `hits=<units struck>,dmg=<each step's damage>,stun=<units stunned>`; a unit's letter is U
-         * (Undead), D (Demon), K (Dragonkin), E (Elemental), H (Humanoid) and P (the player), in that order. OK at
-         * `hits=1/4/6,dmg=exact/exact/exact,stun=U/U/UDKE` (one line): each unit the cast hits takes one log of the
-         * base the client's scaling gives (the table's value times 2.333, no variance) plus 0.61 of his Holy spell
-         * power (2812's text: "${0.61 x $SPH + m1} Holy damage divided among all targets") divided by the number of
-         * units struck, whole (the creatures' logs are judged; the player's is counted: his taken modifiers are not the
-         * creatures'), and only the Undead is stunned without the glyph, and with it the Demon, the Dragonkin and the
-         * Elemental too, never the Humanoid or the player (the stun is 3 s, less under diminishing returns, read 0.6 s
-         * after the cast). At the master (the W1 top with world 22.16.046, which has taken the spell_bonus_data row of
-         * 2812 off) each unit takes the base whole (`dmg=<amount>of<wanted>/...`, BUG) and every unit it strikes is
-         * stunned (`stun=U/UEHP/UDKEHP`, BUG). INVALID when the spellbook refuses a cast, a creature or the player did
-         * not spawn or was not struck.
+         * (Undead), D (Demon), K (Dragonkin), E (Elemental), H (Humanoid), C (the Critter) and P (the player), in that
+         * order. OK at `hits=1/5/7,dmg=exact/exact/exact,stun=U/U/UDKE` (one line): each unit the cast hits takes one
+         * log of the base the client's scaling gives (the table's value times 2.333, no variance) plus 0.61 of his
+         * Holy spell power (2812's text: "${0.61 x $SPH + m1} Holy damage divided among all targets") divided by the
+         * number of units the divisor counts, whole: the units struck but for a Critter (patch 4.0.6: critters no
+         * longer count in the split; the Critter is struck and takes the same part as the others), the creatures' logs
+         * and the Critter's judged and the player's counted (his taken modifiers are not the creatures'), and only the
+         * Undead is stunned without the glyph, and with it the Demon, the Dragonkin and the Elemental too, never the
+         * Humanoid, the Critter or the player (the stun is 3 s, less under diminishing returns, read 0.6 s after the
+         * cast). At the W3 master (whose divisor counts the Critter) the two casts with the Critter divide by one
+         * more than they should: `hits=1/5/7,dmg=exact/<amount>of<wanted>/<amount>of<wanted>,stun=U/U/UDKE` (BUG).
+         * At the W1 master (world 22.16.046, which has taken the spell_bonus_data row of 2812 off) each unit took the
+         * base whole (`dmg=<amount>of<wanted>/...`) and every unit it struck was stunned (`stun=U/UEHP/UDKEHP`).
+         * INVALID when the spellbook refuses a cast, a creature or the player did not spawn or was not struck.
          */
         class PaladinHolyWrath : public PaladinSealScenario
         {
@@ -114,11 +118,12 @@ namespace Harness
             /// The spell power an item of that much adds, on top of what his intellect gives.
             int32 SpellPower() const override { return kStagedSpellPower; }
 
-            /// The five creatures, each at its offset from the Camel (ahead of it, then across his front): all within
+            /// The six creatures, each at its offset from the Camel (ahead of it, then across his front): all within
             /// 10 yards of him.
             std::vector<std::pair<float, float> > ExtraTargets() const override
             {
-                return { { 1.0f, 3.0f }, { 1.0f, -3.0f }, { 3.0f, 5.0f }, { 3.0f, -5.0f }, { 0.0f, 6.0f } };
+                return { { 1.0f, 3.0f }, { 1.0f, -3.0f }, { 3.0f, 5.0f }, { 3.0f, -5.0f }, { 0.0f, 6.0f },
+                         { 2.0f, 1.0f } };
             }
 
             std::pair<uint32, uint32> ExtraTarget(size_t camel) const override
@@ -307,7 +312,9 @@ namespace Harness
                                U(uint32(logs.size())) + " logs for " + U(struck) + " units; the damage logs name them)";
                     }
                     int64 const share = int64(kSpellPowerShare * float(Kept(st, k, "sp")));
-                    int64 const wanted = (int64(points) + share) / int64(std::max(struck, 1u));
+                    // the Critter is struck and not counted in the divisor (patch 4.0.6)
+                    uint32 const counted = struck - ((mask >> kCritterUnit) & 1u);
+                    int64 const wanted = (int64(points) + share) / int64(std::max(counted, 1u));
                     bool exact = true;
                     int64 worst = wanted;
                     for (uint32 unit = 0; unit < kUnits - 1; ++unit)
@@ -334,25 +341,29 @@ namespace Harness
                     }
                     stuns += (c ? "/" : "") + (stunned.empty() ? std::string("-") : stunned);
                     ok = ok && exact && stunned == kStunned[c];
-                    detail += "cast " + U(c + 1) + ": " + U(struck) + " struck, each creature wanted " +
-                              std::to_string(wanted) + " ((" + std::to_string(points) + " + " + std::to_string(share) +
-                              ") / " + U(struck) + "), stunned " + (stunned.empty() ? std::string("none") : stunned) +
-                              "; ";
+                    detail += "cast " + U(c + 1) + ": " + U(struck) + " struck, " + U(counted) + " counted, each "
+                              "creature wanted " + std::to_string(wanted) + " ((" + std::to_string(points) + " + " +
+                              std::to_string(share) + ") / " + U(counted) + "), stunned " +
+                              (stunned.empty() ? std::string("none") : stunned) + "; ";
                 }
                 std::string const value = "hits=" + hits + ",dmg=" + damage + ",stun=" + stuns;
                 return value + (ok ? "(OK: " : "(BUG: ") +
-                       "Holy Wrath divides its base and 0.61 of his spell power among the units it strikes and "
-                       "stuns only Demons and Undead, and with the glyph Dragonkin and Elementals too; " + detail +
+                       "Holy Wrath divides its base and 0.61 of his spell power among the units it strikes but for "
+                       "a critter and stuns only Demons and Undead, and with the glyph Dragonkin and Elementals too; " +
+                       detail +
                        "the notes print each creature's entry and type)";
             }
 
         private:
-            /// Every creature the scenario spawned has a letter, the hostile player the last: U, D, K, E, H, P.
-            static constexpr uint32 kUnits = 6;
-            static constexpr char kLetters[kUnits + 1] = "UDKEHP";
+            /// Every creature the scenario spawned has a letter, the hostile player the last: U, D, K, E, H, C, P.
+            static constexpr uint32 kUnits = 7;
+            static constexpr char kLetters[kUnits + 1] = "UDKEHCP";
+            /// The letter index of the Critter, the one unit the divisor leaves out.
+            static constexpr uint32 kCritterUnit = 5;
             /// The creatures' entries, in the letters' order, after the Camel: Restless Infantry (Undead), Horrorguard
-            /// (Demon), Twilight Spellbinder (Dragonkin), Burning Treant (Elemental) and Sand Pygmy (Humanoid).
-            static constexpr uint32 kEntries[kUnits - 1] = { 46823, 39724, 53423, 53832, 45190 };
+            /// (Demon), Twilight Spellbinder (Dragonkin), Burning Treant (Elemental), Sand Pygmy (Humanoid) and Shore
+            /// Crab (Critter, creature type 8).
+            static constexpr uint32 kEntries[kUnits - 1] = { 46823, 39724, 53423, 53832, 45190, 6827 };
 
             /// Whether step k is a cast's (the even steps); the odd ones read the stuns of the cast before.
             static bool IsCastStep(uint32 k) { return k % 2 == 0; }
@@ -471,7 +482,7 @@ namespace Harness
             /// 2812's text: 0.61 of the Holy spell power added to the base.
             static constexpr float kSpellPowerShare = 0.61f;
             static constexpr int64 kSlack = 2;
-            /// Enough sets for the six units of the last step.
+            /// Enough sets for the seven units of the last step.
             static constexpr uint32 kMagicSets = 8;
             /// Three casts, each followed by a step that reads the stuns: the cast's step lasts 0.6 s (the read comes
             /// after the last hit of the missile, which flies at 20 yd/s, and before the shortest stun ends), the read
@@ -480,9 +491,9 @@ namespace Harness
             static constexpr size_t kSteps = 2 * kCasts;
             static constexpr uint32 kStepMs[kSteps] = { 600, 1900, 600, 1900, 600, 1900 };
             static constexpr uint32 kGlyphCast = 2;
-            /// The units each step is about, by letter bits (U 1, D 2, K 4, E 8, H 16, P 32): the Undead; the Undead,
-            /// the Elemental, the Humanoid and the player; every one.
-            static constexpr uint32 kIncluded[kCasts] = { 1u, 1u | 8u | 16u | 32u, 63u };
+            /// The units each step is about, by letter bits (U 1, D 2, K 4, E 8, H 16, C 32, P 64): the Undead; the
+            /// Undead, the Elemental, the Humanoid, the Critter and the player; every one.
+            static constexpr uint32 kIncluded[kCasts] = { 1u, 1u | 8u | 16u | 32u | 64u, 127u };
             /// The letters of the units each step stuns.
             static constexpr char const* kStunned[kCasts] = { "U", "U", "UDKE" };
 
