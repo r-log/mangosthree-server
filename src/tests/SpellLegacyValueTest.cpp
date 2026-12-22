@@ -176,8 +176,9 @@ TEST(SpellLegacyValue_ACooldownKeepsItsValueForNothingToScale)
     CHECK_EQ(Combat::HasteScaledCooldown(4500, 0.0f, 100), 4500);
     CHECK_EQ(Combat::HasteScaledCooldown(4500, -1.0f, 100), 4500);
     CHECK_EQ(Combat::HasteScaledCooldown(4500, std::numeric_limits<float>::quiet_NaN(), 100), 4500);
-    // Only haste shortens it: a slower attack (1.25, the attack time over its base) and an unchanged one leave it as it
-    // is, and a percent past 100 never takes the cooldown below 0.
+    // Only haste shortens it (the chosen safe side while the client's own rule for a slow is unread): a slower attack
+    // (1.25, the attack time over its base) and an unchanged one leave it as it is, and a percent past 100 never takes
+    // the cooldown below 0.
     CHECK_EQ(Combat::HasteScaledCooldown(4500, 1.25f, 100), 4500);
     CHECK_EQ(Combat::HasteScaledCooldown(4500, 1.0f, 100), 4500);
     CHECK_EQ(Combat::HasteScaledCooldown(4500, 0.5f, 300), 0);

@@ -29,8 +29,9 @@ namespace
 {
     typedef SpellHandlerOutcome<SpellAuraProcResult> ProcOutcome;
 
-    /// 85126, every effect: the proc fails, and nothing is cast. The first effect names 20424 as its trigger spell on a
-    /// class mask that fits no seal's event, but the seals cast the strike themselves, once for each attack they strike
+    /// 85126, every effect: the proc fails, and nothing is cast. The first effect names 20424 as its trigger spell on
+    /// the class mask [8,0,0], which fits no seal's event or attack (only Retribution Aura, Battle Aura and the
+    /// Retribution Aura overflow hold it), but the seals cast the strike themselves, once for each attack they strike
     /// with, so the aura's own proc must never cast a second one.
     ProcOutcome SealsOfCommandProc(OnProcContext&)
     {

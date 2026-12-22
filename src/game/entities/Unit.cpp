@@ -1298,7 +1298,8 @@ namespace
     /// The cooldown of `spellId` after the haste its owner's auras of type MOD_CD_FROM_HASTE give (Sanctity of Battle):
     /// each such aura whose misc value is the cooldown spell modifier and whose class mask holds the spell scales the
     /// cooldown by the owner's main-hand haste, the hasted attack time (UNIT_FIELD_BASEATTACKTIME) over the unhasted
-    /// one (GetAttackTime), to the aura's percent.
+    /// one (GetAttackTime), to the aura's percent; a slower attack leaves the cooldown as it is
+    /// (Combat::HasteScaledCooldown).
     void ApplyHasteToCooldown(Unit* unit, uint32 spellId, int32& cooldown)
     {
         Unit::AuraList const& auras = unit->GetAurasByType(SPELL_AURA_MOD_CD_FROM_HASTE);
