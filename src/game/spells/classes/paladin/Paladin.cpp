@@ -25,9 +25,10 @@
 
 #include "spells/classes/paladin/Paladin.h"
 #include "combat/ForcedProcRoll.h"
-#include "entities/Unit.h"
 #include "spells/data/SpellMgr.h"
+#include "entities/Unit.h"
 #include "DBCStructure.h"
+#include "DisableMgr.h"
 
 namespace Paladin
 {
@@ -81,6 +82,17 @@ void Paladin::PlaceForbearance(PreHitContext& ctx)
     {
         ctx.CastTriggered(ctx.target, spellId);
     }
+}
+
+bool Paladin::CountsInSplit(Unit const& caster, Unit const& unit, SpellEntry const& spell)
+{
+    if (!unit.IsAlive() || unit.GetCreatureType() == CREATURE_TYPE_CRITTER)
+    {
+        return false;
+    }
+    bool const ignoresSight = spell.HasAttribute(SPELL_ATTR_EX2_IGNORE_LOS) ||
+                              DisableMgr::IsLineOfSightIgnoredFor(spell.ID);
+    return &unit == &caster || ignoresSight || HasLineOfSight(unit, caster);
 }
 
 uint32 Paladin::DivinePurposeRank(Unit const& caster)

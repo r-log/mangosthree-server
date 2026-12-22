@@ -1410,9 +1410,15 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
         {
             Unit* pTarget = NULL;
 
+            // a summon the table names, cast at the caster himself, stands in front of him whatever he attacks or has
+            // selected
+            if (m_targets.getUnitTarget() == m_caster && Spells::SummonsBeforeCaster(m_spellInfo->ID))
+            {
+                pTarget = m_caster;
+            }
             // explicit cast data from client or server-side cast
             // some spell at client send caster
-            if (m_targets.getUnitTarget() && m_targets.getUnitTarget() != m_caster)
+            else if (m_targets.getUnitTarget() && m_targets.getUnitTarget() != m_caster)
             {
                 pTarget = m_targets.getUnitTarget();
             }
@@ -1423,6 +1429,12 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
             else if (m_caster->GetTypeId() == TYPEID_PLAYER)
             {
                 pTarget = ObjectLookup::GetUnit(*m_caster, m_caster->GetSelectionGuid());
+
+                // a player with no victim and no selection is the point himself, as a creature with a unit target is
+                if (!pTarget)
+                {
+                    pTarget = m_caster;
+                }
             }
             else if (m_targets.getUnitTarget())
             {

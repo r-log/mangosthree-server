@@ -99,6 +99,12 @@ namespace Paladin
     /// caster casts 87173, the speed it gives.
     void LongArmOfTheLawAfter(AfterCastContext& ctx);
 
+    /// Whether `unit` is one of the units an area spell of `caster` divides its damage among: it is alive, it is not a
+    /// critter, and the caster sees it (he is always his own), unless the spell ignores line of sight (its attribute,
+    /// or a disables row for it). The rule of Holy Wrath's count, with the critters left out; Ancient Fury
+    /// (retribution/AncientKings.cpp) keeps exactly these units and divides by their number.
+    bool CountsInSplit(Unit const& caster, Unit const& unit, SpellEntry const& spell);
+
     /// Divine Purpose, the Retribution talent: rank 2 (86172, 15 percent) and rank 1 (85117, 7 percent), the higher
     /// first. Each holds its chance as the amount of its one dummy effect and no proc data of its own.
     inline constexpr uint32 DIVINE_PURPOSE_RANKS[] = { 86172, 85117 };

@@ -318,9 +318,22 @@ namespace Spells
 
     /// Whether the pet a summon spell of `spellId` makes for a player takes the Assist stance (REACT_ASSIST) in place of
     /// Defensive, and starts its attack on the cast's unit target at once (Spell::DoSummonPet), for a newly made pet
-    /// and for one loaded from its saved row. The Shadowfiend's summon (34433) alone, which the client's data gives a
-    /// target to attack and patch 4.2.0 gives the Assist stance; the pet of any other summon keeps Defensive.
+    /// and for one loaded from its saved row; and whether the guardian such a spell makes takes the Assist stance in
+    /// place of Aggressive (Spell::DoSummonGuardian) and starts its attack on what its summoner attacks or has
+    /// selected (Spell::EffectSummonType). The Shadowfiend's summon (34433), which the client's data gives a target
+    /// to attack and patch 4.2.0 gives the Assist stance, and the Retribution form of Guardian of Ancient Kings
+    /// (86698), whose guardian patch 4.2.0 sets to Assist as well; the pet or guardian of any other summon keeps its
+    /// stance.
     bool SummonedPetAssists(uint32 spellId);
+
+    /// Whether the summon a spell of `spellId` makes stands in front of its caster when the spell is cast at the caster
+    /// himself, whatever he attacks or has selected: the three forms of Guardian of Ancient Kings (86659, 86669,
+    /// 86698), which the dispatch of Guardian of Ancient Kings (86150) casts at the paladin, and which retail puts
+    /// about two yards in front of the paladin even when he has a victim. Spell::SetTargetMap reads it at the
+    /// spell's "in front of the victim" and the three other points around the victim (targets 64 to 67): the caster
+    /// is the point when the cast's unit target is the caster, and every other spell of those targets keeps its
+    /// victim first.
+    bool SummonsBeforeCaster(uint32 spellId);
 
     /// Whether `formId` and `lookId` are Shadowform (15473) and one of the looks it shows beside it, 107903 and Glyph of
     /// Shadow's 107904, in that order. The pair share an icon, which the generic no-stack rule reads as one aura

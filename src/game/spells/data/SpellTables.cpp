@@ -1268,10 +1268,11 @@ float Spells::ChargeSpeed(uint32 spellId)
 
 namespace
 {
-    /// The summon spells whose pet takes the Assist stance and attacks the cast's target at once.
+    /// The summon spells whose pet or guardian takes the Assist stance and attacks the target of its summoner.
     constexpr uint32 SUMMONS_OF_ASSISTING_PETS[] =
     {
         34433,  // Shadowfiend
+        86698,  // Guardian of Ancient Kings, the Retribution form
     };
 
     static_assert(SortedBySpellId(SUMMONS_OF_ASSISTING_PETS), "assisting pet summon ids are sorted, each once");
@@ -1280,6 +1281,24 @@ namespace
 bool Spells::SummonedPetAssists(uint32 spellId)
 {
     return Holds(SUMMONS_OF_ASSISTING_PETS, spellId);
+}
+
+namespace
+{
+    /// The summon spells whose summon stands in front of their caster when they are cast at him.
+    constexpr uint32 SUMMONS_BEFORE_THEIR_CASTER[] =
+    {
+        86659,  // Guardian of Ancient Kings, the Protection form
+        86669,  // Guardian of Ancient Kings, the Holy form
+        86698,  // Guardian of Ancient Kings, the Retribution form
+    };
+
+    static_assert(SortedBySpellId(SUMMONS_BEFORE_THEIR_CASTER), "summon-before-caster ids are sorted, each once");
+}
+
+bool Spells::SummonsBeforeCaster(uint32 spellId)
+{
+    return Holds(SUMMONS_BEFORE_THEIR_CASTER, spellId);
 }
 
 namespace
