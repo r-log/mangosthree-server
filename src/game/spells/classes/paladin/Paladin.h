@@ -87,6 +87,17 @@ namespace Paladin
     /// (PreHitContext::CastTriggered).
     /// The three spells' rows each call it.
     void PlaceForbearance(PreHitContext& ctx);
+
+    /// The cast-end bodies of Judgement's talents, each in its mechanic file and called by the one cast-end row on
+    /// Judgement (20271, retribution/Judgement.cpp), in this order. A body reads its talent on the caster and does
+    /// nothing for a caster that holds none.
+    /// Judgements of the Bold (89901): the caster casts 89906, the mana he regains over 10 s.
+    void JudgementsOfTheBoldAfter(AfterCastContext& ctx);
+    /// Communion (31876): the caster casts Replenishment (57669), which fills his party or raid.
+    void CommunionAfter(AfterCastContext& ctx);
+    /// Long Arm of the Law (87168, 87172): at the talent's chance, for a target 15 yards or more from the caster, the
+    /// caster casts 87173, the speed it gives.
+    void LongArmOfTheLawAfter(AfterCastContext& ctx);
 }
 
 #endif

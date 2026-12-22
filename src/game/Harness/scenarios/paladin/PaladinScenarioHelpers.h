@@ -394,6 +394,16 @@ namespace Harness
         {
             camel.RemoveAurasDueToSpell(kAbsorbOnCamelSpell);
         }
+
+        /// `camel` moved by call (Unit::NearTeleportTo: a creature lands at once) to a point `yards` ahead of the
+        /// paladin `p` on his line, at the height `ground` (the scenario's Ground of that point); the distance between
+        /// their centres afterwards, in yards: their positions alone, no combat reach. A player is never moved this
+        /// way (his teleport lands on the client's acknowledgement); a Camel is.
+        inline float CamelAt(Player const& p, Creature& camel, float yards, float ground)
+        {
+            camel.NearTeleportTo(p.Where().X() + yards, p.Where().Y(), ground, camel.Where().Facing());
+            return (camel.Where().Pos() - p.Where().Pos()).length();
+        }
     }
 }
 
