@@ -8,13 +8,16 @@
 # what it needs. Every apt step is a single layer without `apt-get upgrade`: the package
 # index and the packages are fetched together, so a mirror mid-sync cannot break the
 # build later from a stale cached index (which is what took the old images down).
+# The `build-deps` stage is the toolchain alone, so CI caches it apart from the compile.
 
-FROM ubuntu:22.04 AS build
+FROM ubuntu:22.04 AS build-deps
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential clang cmake ninja-build ca-certificates \
         libbz2-dev libmysqlclient-dev zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
+
+FROM build-deps AS build
 WORKDIR /src
 COPY . .
 # The two servers only -- deliberately NOT the same feature set as the Linux CI build,
