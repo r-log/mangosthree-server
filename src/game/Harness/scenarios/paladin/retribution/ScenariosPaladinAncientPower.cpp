@@ -25,7 +25,6 @@
 
 #include "scenarios/paladin/PaladinScenarioHelpers.h"
 
-#include <algorithm>
 #include <map>
 #include <string>
 #include <utility>
@@ -117,9 +116,10 @@ namespace Harness
          * read at the start of the next step, after the act's own wait (the ticks of an act that need one are in it):
          *  - step 0: Seal of Truth entered, his foes held in combat with him, no victim and nothing selected, Guardian
          *    of Ancient Kings cast as the cast handler makes it (his cooldown, its category's and the global cooldown
-         *    off first, his mana full); the form's guardian read (found, Ancient Crusader 86701 on him, 86703 on the
-         *    guardian), then ended as a fighter (its stance Passive and its attack stopped, so that nothing but the
-         *    steps' swing ever strikes: the stance is the scenario 2080's);
+         *    off first, his mana full; the form is cast at him, so Spells::SummonsBeforeCaster takes the summon, not
+         *    the fallback for a player with no victim and no selection); the form's guardian read (found, Ancient
+         *    Crusader 86701 on him, 86703 on the guardian), then ended as a fighter (its stance Passive and its attack
+         *    stopped, so that nothing but the steps' swing ever strikes: the stance is the scenario 2080's);
          *  - steps 1 to 8, one attack each: a white swing forced to a plain hit; Crusader Strike; Judgement (the hit of
          *    Judgement of Truth, 31804); Holy Wrath with both Camels in its area; a white swing forced to a dodge;
          *    Seal of Truth's extra hit (42463), cast as the seal's proc casts it (triggered by the seal's aura); the
@@ -136,10 +136,12 @@ namespace Harness
          * `ancientPower`: `stacks=<after each of the eight attacks>,cap=<the stacks>/<the milliseconds left>` (one
          * line). OK at `stacks=1/2/3/5/5/5/5/6,cap=20/30000` (the white swing 1, Crusader Strike 2, Judgement 3, Holy
          * Wrath's two Camels 5, the dodge, the extra hit, the tick 5, the guardian's swing 6; after 21 more swings the
-         * stacks stop at 20 and the 30 s begin again with the last one). At the W3 master the form casts neither
-         * Ancient Crusader nor gives a stack (BUG): `stacks=0/0/0/0/0/0/0/0,cap=0/0`. INVALID when the spellbook
-         * refuses a cast, a hit that must have landed has no damage log (a miss, or the Camels were not both in the
-         * area), the dodge was not forced, a stack stood before the first attack or the stage did not hold.
+         * stacks stop at 20 and the holder reads its 30 s: no clock runs between the last cast and the read, so
+         * 30000 shows the cap and a holder just cast, not that a stack at the cap renewed the time). At the W3 master
+         * the form casts neither Ancient Crusader nor gives a stack (BUG): `stacks=0/0/0/0/0/0/0/0,cap=0/0`. INVALID
+         * when the spellbook refuses a cast, a hit that must have landed has no damage log (a miss, or the Camels were
+         * not both in the area), the dodge was not forced or the stage did not hold; a stack that stood before the
+         * first attack, or no Ancient Crusader on him, moves the line (BUG), it is not invalid.
          */
         class PaladinAncientPower : public PaladinSealScenario
         {
@@ -302,7 +304,7 @@ namespace Harness
                     "each attack of his that dealt damage gave a stack of Ancient Power (the white swing, Crusader "
                     "Strike, Judgement's hit, each Camel Holy Wrath hit), and so did the guardian's swing; the "
                     "dodge, Seal of Truth's extra hit, Consecration's tick and Hand of Light's hit gave none, and 21 "
-                    "more swings stopped at 20 stacks with the 30 s begun again; Ancient Crusader on him: " +
+                    "more swings stopped at 20 stacks, the holder at its 30 s; Ancient Crusader on him: " +
                     std::string(Word(Kept(st, kSetupStep, "aura") == 1)) + ", on the guardian: " +
                     Word(Kept(st, kSetupStep, "gaura") == 1) + ", the guardian's swing dealt " +
                     std::to_string(Kept(st, kGuardianStep, "dealt")) + " to the Camel";
@@ -399,10 +401,6 @@ namespace Harness
                     {
                         return "the spellbook refused " + U(cast.second) + " at step " + U(cast.first + 1);
                     }
-                }
-                if (Kept(st, kWhiteStep + 1, "before") != 0 && Kept(st, kSetupStep, "aura") != 1)
-                {
-                    return "a stack stood with no Ancient Crusader on him";
                 }
                 if (Kept(st, kStrikeStep, "before") < 0 || Kept(st, kManyStep, "before") < 0)
                 {
