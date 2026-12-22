@@ -37,6 +37,7 @@
 #include "DBCStructure.h"
 #include "data/ServerSpellStore.h"
 #include "spells/classes/paladin/holy/WordOfGlory.h"
+#include "spells/data/SpellMgr.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 
 #include <cmath>
@@ -232,6 +233,37 @@ TEST(PaladinSelflessHealer_TheDoneRowAddsTheRanksPercentForAHealAtAFriendDirectO
         delete two;
     }
     ForgetRankRow();
+}
+
+TEST(PaladinSelflessHealer_NoEventReachesTheTalentsProcSoTheBuffIsTheAfterCastRowsAlone)
+{
+    SpellHandlerRegistry registry;
+    Paladin::RegisterWordOfGlory(registry);
+    BareCreature paladin;
+    paladin.Be(50249, 11);
+    BareCreature friendUnit;
+    friendUnit.Be(50249, 12);
+    HolderStorage holderStorage;
+
+    // Each rank refuses every event the dummy proc would reach, a positive spell of the paladin's own among them: the
+    // engine's cast of the trigger the talent's data names (Selfless with base points of 0) never lands, so no inert
+    // holder takes the place of the after-cast row's.
+    for (uint32 rank : { kRankOne, kRankTwo })
+    {
+        for (uint32 flag : { uint32(PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL), uint32(PROC_FLAG_SUCCESSFUL_MELEE_HIT) })
+        {
+            SpellRowStorage ranked;
+            SpellRowStorage procSpell;
+            CheckProcContext ctx(paladin, &friendUnit, SpellRow(ranked, rank), AuraHandle(EmptyHolder(holderStorage)),
+                                 &SpellRow(procSpell, kWordOfGlory), flag, PROC_EX_NORMAL_HIT, 0);
+            SpellHandlerOutcome<bool> const outcome = registry.Dispatch<CheckProcHook>(rank, ctx);
+            CHECK(outcome.IsReturn());
+            CHECK(!outcome.GetValue());
+        }
+    }
+    // The buff and the spell itself hold no such row.
+    CHECK(registry.Find<CheckProcHook>(kBuff) == NULL);
+    CHECK(registry.Find<CheckProcHook>(kWordOfGlory) == NULL);
 }
 
 TEST(PaladinSelflessHealer_TheAfterCastRowCastsNothingWithoutTheTalentOrAnyHolyPowerSpent)

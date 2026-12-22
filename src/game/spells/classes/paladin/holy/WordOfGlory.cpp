@@ -40,6 +40,7 @@ namespace
     uint32 const SELFLESS_HEALER_RANK_ONE = 85803;
     uint32 const SELFLESS_HEALER_RANK_TWO = 85804;
     uint32 const SELFLESS = 90811;
+    uint32 const SELFLESS_HEALER_RANKS[] = { SELFLESS_HEALER_RANK_ONE, SELFLESS_HEALER_RANK_TWO };
 
     /// The rank of Selfless Healer `paladin` holds, the second before the first; NULL when he holds neither.
     SpellAuraHolder* SelflessHealerRank(Unit const& paladin)
@@ -89,6 +90,17 @@ namespace
             }
         }
         return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 85803, 85804: no event reaches the talent's proc. The second effect of each rank is a dummy aura that names
+    /// Selfless (90811) as its trigger spell in the client data, and the engine's dummy proc casts the spell such an
+    /// aura names at each positive spell the paladin casts, with the buff's own base points of 0: an inert holder, whose
+    /// stack the explicit cast of the after-cast row below then takes in place of a new holder (a holder of a spell by
+    /// the same caster, with a stack limit of 1, never reads the amount of the one that joins it), so the buff would
+    /// never carry its percent. The buff is the after-cast row's alone.
+    SpellHandlerOutcome<bool> SelflessHealerCheckProc(CheckProcContext& /*ctx*/)
+    {
+        return SpellHandlerOutcome<bool>::Return(false);
     }
 
     /// 85673, once the cast is over: with Selfless Healer, a cast at a unit other than himself (an explicit target;
@@ -166,6 +178,7 @@ uint32 Paladin::RegisterWordOfGlory(SpellHandlerRegistry& registry)
     rows += RegisterScript<AfterHitHook>(registry, WORD_OF_GLORY, &WordOfGloryAfterHit) ? 1 : 0;
     rows += RegisterScript<LaunchHook>(registry, WORD_OF_GLORY, &WordOfGloryLaunch) ? 1 : 0;
     rows += RegisterScript<AfterCastHook>(registry, WORD_OF_GLORY, &WordOfGloryAfterCast) ? 1 : 0;
+    rows += RegisterRanks<CheckProcHook>(registry, SELFLESS_HEALER_RANKS, &SelflessHealerCheckProc);
     return rows;
 }
 

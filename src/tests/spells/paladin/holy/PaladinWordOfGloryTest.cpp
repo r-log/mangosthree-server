@@ -23,8 +23,9 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/paladin/holy/WordOfGlory.cpp: the six rows it registers (effect value, pre-hit, done,
-/// after-hit, launch, after-cast), in the game's table and the golden too; the heal of a cast, the whole amount of one
+/// Tests of spells/classes/paladin/holy/WordOfGlory.cpp: the eight rows it registers (effect value, pre-hit, done,
+/// after-hit, launch, after-cast, and the check-proc row of each of Selfless Healer's two ranks), in the game's table
+/// and the golden too; the heal of a cast, the whole amount of one
 /// charge (its value, 0.198 of the attack power and the engine's spell power share) times the Holy Power the cast
 /// spent (1, 2 or 3, 3 under Divine Purpose, which the cast's own spend reports), the heal over time's amount the
 /// after-hit row leaves for the same charges, what the effect-value row writes into the cast's word and the done and
@@ -137,11 +138,11 @@ namespace
     }
 }
 
-TEST(PaladinWordOfGlory_TheFileHoldsItsSixRowsInTheGameAndTheGolden)
+TEST(PaladinWordOfGlory_TheFileHoldsItsEightRowsInTheGameAndTheGolden)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Paladin::RegisterWordOfGlory(registry), uint32(6));
-    CHECK_EQ(registry.Count(), std::size_t(6));
+    CHECK_EQ(Paladin::RegisterWordOfGlory(registry), uint32(8));
+    CHECK_EQ(registry.Count(), std::size_t(8));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(PreHitHook::Key), std::size_t(1));
@@ -149,6 +150,7 @@ TEST(PaladinWordOfGlory_TheFileHoldsItsSixRowsInTheGameAndTheGolden)
     CHECK_EQ(registry.CountAt(AfterHitHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(LaunchHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(2));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<EffectValueHook>(kWordOfGlory) != NULL);
     CHECK(registry.Find<PreHitHook>(kWordOfGlory) != NULL);
@@ -168,6 +170,12 @@ TEST(PaladinWordOfGlory_TheFileHoldsItsSixRowsInTheGameAndTheGolden)
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterHitHook::Key), kWordOfGlory)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(LaunchHook::Key), kWordOfGlory)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterCastHook::Key), kWordOfGlory)));
+    for (uint32 rank : { 85803u, 85804u })
+    {
+        CHECK(registry.Find<CheckProcHook>(rank) != NULL);
+        CHECK(game.Find<CheckProcHook>(rank) == registry.Find<CheckProcHook>(rank));
+        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckProcHook::Key), rank)));
+    }
 
     // Neither glyph holds a row: the glyph of Long Word's -50% on the direct heal and Glyph of Word of Glory's +10% are
     // the engine's spell modifiers, and the glyph's dummy effect is read through the pre-hit row on the spell.

@@ -67,7 +67,10 @@
  * summed) after the done total, so the factor is (1 + modifiers + talent) over (1 + modifiers), which leaves the heal
  * at 1 + modifiers + talent, the talent adding to the glyphs and not multiplying them. The after-cast row casts the
  * damage buff (90811) at the paladin for that percent of each charge the cast spent, when the explicit target is a
- * unit other than himself; the buff's aura is built from the cast's base points.
+ * unit other than himself; the buff's aura is built from the cast's base points. The talent's second effect names
+ * Selfless as its trigger spell in the client data, which the engine's dummy proc would cast with base points of 0 at
+ * every positive spell and which the cast's own would then join as a stack, so a check-proc row on both ranks refuses
+ * the talent's every proc: the buff is the after-cast row's alone.
  */
 
 namespace Paladin
@@ -76,7 +79,8 @@ namespace Paladin
     inline constexpr float WORD_OF_GLORY_ATTACK_POWER_SHARE = 0.198f;
 
     /// Registers Word of Glory's effect-value row, pre-hit row, done row, after-hit row, launch row and after-cast row
-    /// (85673) on `registry`; answers 6, the rows registered.
+    /// (85673) and the check-proc row of Selfless Healer's two ranks (85803, 85804) on `registry`; answers 8, the rows
+    /// registered.
     uint32 RegisterWordOfGlory(SpellHandlerRegistry& registry);
 
     /// The charges a cast of Word of Glory heals for: the Holy Power it spent, and at least one (a cast that took no
