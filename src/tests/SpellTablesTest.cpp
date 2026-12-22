@@ -3578,6 +3578,98 @@ TEST(SpellTables_DivinePurposesAuraStandsBesideEveryAuraThatSharesItsIcon)
     CHECK(!Spells::PaladinSpellsStack(0, 0));
 }
 
+// The paladin case of the no-stack rule meets an aura with no class row. The rows are built in the stores: a paladin
+// spell of icon 502 whose one effect is a percent modifier (Divine Purpose's shape; its own id is answered by the
+// table's pair before the family switch, so the shape has an id of its own here), beside three auras with no
+// ClassOptions row, the family of none: icon 502 with the visual 969 of Great Fortitude, icon 502 with no visual, and
+// another icon. The rule used to read the null class row of the second spell (and the process died); it reads the
+// family name, which is generic for no row. The spell rows go out of the spell store again; the class row and the
+// effects stay with the static rows they point at.
+namespace
+{
+    const uint32 kPaladinIcon502 = 95010;
+    const uint32 kNoRowVisual969 = 95011;
+    const uint32 kNoRowIcon502 = 95012;
+    const uint32 kNoRowOtherIcon = 95013;
+    const uint32 kOptionsPaladinIcon502 = 95010;
+
+    SpellClassOptionsEntry s_optionsPaladinIcon502;
+    ServerSpell s_noRowRows[4];
+
+    /// Puts the four spells into the spell store, the class options of the first into theirs and every effect beside
+    /// them; the class options and the effects once.
+    void StoreNoRowAuras()
+    {
+        static bool stored = false;
+        struct Row
+        {
+            uint32 spellId;
+            uint32 icon;
+            uint32 visual;
+            uint32 options;
+            uint32 aura;
+        };
+        Row const rows[4] =
+        {
+            { kPaladinIcon502, 502, 6597, kOptionsPaladinIcon502, SPELL_AURA_ADD_PCT_MODIFIER },
+            { kNoRowVisual969, 502, 969, 0, SPELL_AURA_MOD_INCREASE_HEALTH_2 },
+            { kNoRowIcon502, 502, 0, 0, SPELL_AURA_MOD_INCREASE_HEALTH_2 },
+            { kNoRowOtherIcon, 3000, 0, 0, SPELL_AURA_MOD_INCREASE_HEALTH_2 },
+        };
+        for (std::size_t i = 0; i < 4; ++i)
+        {
+            SpellEntry& row = s_noRowRows[i].Entry();
+            row.ID = rows[i].spellId;
+            row.SpellIconID = rows[i].icon;
+            row.SpellVisualID[0] = rows[i].visual;
+            row.ClassOptionsID = rows[i].options;
+            sSpellStore.SetEntry(rows[i].spellId, &row);
+            if (stored)
+            {
+                continue;
+            }
+            SpellEffectEntry& effect = s_noRowRows[i].effect;
+            effect.SpellID = rows[i].spellId;
+            effect.EffectIndex = EFFECT_INDEX_0;
+            effect.Effect = SPELL_EFFECT_APPLY_AURA;
+            effect.EffectAura = rows[i].aura;
+            AddSpellEffectEntry(&effect);
+        }
+        if (!stored)
+        {
+            s_optionsPaladinIcon502.SpellClassSet = SPELLFAMILY_PALADIN;
+            sSpellClassOptionsStore.SetEntry(kOptionsPaladinIcon502, &s_optionsPaladinIcon502);
+        }
+        stored = true;
+    }
+
+    /// Takes the four spells out of the spell store again.
+    void ForgetNoRowAuras()
+    {
+        for (uint32 spellId : { kPaladinIcon502, kNoRowVisual969, kNoRowIcon502, kNoRowOtherIcon })
+        {
+            sSpellStore.SetEntry(spellId, NULL);
+        }
+    }
+}
+
+TEST(SpellTables_ThePaladinCaseOfTheNoStackRuleReadsNoClassRowOfAnAuraThatHasNone)
+{
+    StoreNoRowAuras();
+
+    // The paladin shape landing beside each aura with no class row, and each of them landing beside it: every pair
+    // stands (the Sanctity Aura rule answers the visual 969; the others reach the rules after it, which read no class
+    // row of a spell that has none). Before the guard the first order read the null class row and died.
+    for (uint32 other : { kNoRowVisual969, kNoRowIcon502, kNoRowOtherIcon })
+    {
+        CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(kPaladinIcon502, other));
+        CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(other, kPaladinIcon502));
+    }
+
+    ForgetNoRowAuras();
+    CHECK(sSpellStore.LookupEntry(kPaladinIcon502) == NULL);
+}
+
 TEST(SpellTables_RepentanceHoldsAPlayerForSixSecondsAtMost)
 {
     // Repentance (20066): 6000 ms, in place of the generic 8 s limit of a duration-limited group

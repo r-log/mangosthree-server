@@ -24,6 +24,7 @@
  */
 
 #include "scenarios/paladin/PaladinScenarioHelpers.h"
+#include "spells/data/SpellTables.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -128,27 +129,33 @@ namespace Harness
          *    of three charges is scenario 2040's);
          *  - 13: 90174 put on him, Holy Power 1, Zealotry (which costs 3 and consumes none): cast, his Holy Power
          *    kept, 90174 standing;
-         *  - 14: 90174 and Great Fortitude (92172: the same icon 502) put on him, in both orders: both stand.
+         *  - 14: 90174 and Great Fortitude (92172: the same icon 502, no class row) put on him, 90174 first: both
+         *    stand; then taken off and put on the other way round (90174 landing on a holder of 92172, as a roll of the
+         *    talent lands it on a unit that holds such an aura): staged only where the paladin's stacking table names
+         *    the pair (Spells::PaladinSpellsStack), see below.
          *
          * `divinePurpose`: `rank=<its chance>,dp=<the aura after each of the seven attacks>,wrath=<asks of the
          * chance by Holy Wrath>,dodge=<what an avoided Judgement gave>,tv=<the hit over the weapon hit>/<the Holy
          * Power after>/<the aura after>,again=<the aura a rolled one leaves>,inq=<the duration in ms>/<the Holy
          * Power after>/<the aura after>,glory=<the Holy Power after>/<the aura after>,zealotry=<the cast held>/<the
-         * Holy Power after>/<the aura after>,icon=<the orders in which both stand>/2`. OK at `rank=15,
-         * dp=1/1/1/1/1/1/1,wrath=1,dodge=none,tv=2.35/1/gone,again=stands,inq=12000/1/gone,glory=1/gone,
+         * Holy Power after>/<the aura after>,icon=<the orders in which both stand>/<the orders staged>`. OK at
+         * `rank=15,dp=1/1/1/1/1/1/1,wrath=1,dodge=none,tv=2.35/1/gone,again=stands,inq=12000/1/gone,glory=1/gone,
          * zealotry=1/1/stands,icon=2/2` (one line): each attack rolls the talent once for its cast at the rank's
          * chance (Holy Wrath once for three Camels, an avoided Judgement not at all, Inquisition with no enemy hit),
          * the three spenders use the aura up at their launch (the cost taken free as 3 Holy Power: 235 percent of the
          * weapon hit at 1 Holy Power, three times the 4 s, the bar kept), one rolled by the cast that spent the other
          * stands, Zealotry leaves it, and an aura of its icon stands beside it. At the W3 master nothing rolls the
          * talent and nothing uses 90174 up: `rank=15,dp=0/0/0/0/0/0/0,wrath=0,dodge=none,tv=2.35/1/stays,
-         * again=stands,inq=12000/1/stays,glory=1/stays,zealotry=1/1/stands,icon=2/2` (BUG). The icon key reads 2/2 on
-         * both trees: the generic same-icon rule (SpellMgr::IsNoStackSpellDueToSpell, "more generic checks") skips a
-         * pair one of whose effects at the same index is a flat or percent modifier, and 90174's first effect is one,
-         * so an aura of its icon with an effect 0 never takes it off; the paladin table's pair is the explicit rule
-         * beside it. INVALID when the stage did not hold the rank, the seal or the two-hander, an attack did nothing
-         * (no damage log, no holder or heal), or the pack, the dodge or the three hits of an area attack were not as
-         * said.
+         * again=stands,inq=12000/1/stays,glory=1/stays,zealotry=1/1/stands,icon=1/1` (BUG). The second order of the
+         * icon step kills the server on a tree whose paladin table lacks the pair: with 90174 as the aura that lands,
+         * SpellMgr::IsNoStackSpellDueToSpell reaches its paladin case and reads `classOptions2->SpellClassSet`
+         * (SpellMgr.cpp:2412, behind the test of 90174's own icon alone) of the aura it stands beside; an aura with no
+         * class row (92172, and any flask, food or trinket aura) gives a null row. The table's pair
+         * (Spells::PaladinSpellsStack, asked before the family switch) answers first, so the head stages both orders
+         * (`icon=2/2`) and a tree without the pair stages the first alone (`icon=1/1`, BUG); the first order stands on
+         * both trees (the legacy rule of the Sanctity Aura's visual 969, which 92172 holds, answers it). INVALID when
+         * the stage did not hold the rank, the seal or the two-hander, an attack did nothing (no damage log, no holder
+         * or heal), or the pack, the dodge or the three hits of an area attack were not as said.
          */
         class PaladinDivinePurpose : public PaladinSealScenario
         {
@@ -278,7 +285,7 @@ namespace Harness
                                              std::to_string(Kept(st, kZealotryStep, "left")) + "/" +
                                              (Kept(st, kZealotryStep, "dp") == 1 ? "stands" : "gone");
                 int64 const both = Kept(st, kIconStep, "first") + Kept(st, kIconStep, "second");
-                std::string const icon = std::to_string(both) + "/2";
+                std::string const icon = std::to_string(both) + "/" + std::to_string(Kept(st, kIconStep, "orders"));
 
                 std::string const value = "rank=" + std::to_string(Kept(st, kSetupStep, "amount")) + ",dp=" + dp +
                                           ",wrath=" + std::to_string(wrath) + ",dodge=" + dodge + ",tv=" + tv +
@@ -297,7 +304,8 @@ namespace Harness
                     "Templar's Verdict's hit was " + std::to_string(seen) + " of the held " + std::to_string(held) +
                     " (235 percent wanted " + std::to_string(Kept(st, kSpentVerdictStep, "want")) + "); Templar's "
                     "Verdict, Inquisition and Word of Glory spent the aura and Zealotry did not; the aura and Great "
-                    "Fortitude stood together in " + std::to_string(both) + " of 2 orders";
+                    "Fortitude stood together in " + std::to_string(both) + " of the " +
+                    std::to_string(Kept(st, kIconStep, "orders")) + " orders staged";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -479,17 +487,28 @@ namespace Harness
                         Cast(p, k, kZealotry, &p, kNoProc, reads);
                         break;
                     case kIconStep:
-                        // the aura and Great Fortitude, which share an icon, put on him in both orders
+                        // the aura and Great Fortitude, which share an icon, put on him: 90174 first, which every tree
+                        // answers (the legacy rule of the Sanctity Aura's visual); then the other way round, 90174
+                        // landing on a holder of 92172, which a tree whose paladin table lacks the pair answers by
+                        // reading the null class row of 92172 (SpellMgr.cpp:2412) and dying: staged only where the
+                        // table names the pair
                         PutAura(&p, kPurpose, &p);
                         PutAura(&p, kGreatFortitude, &p);
                         reads["first"] = Holds(&p, kPurpose) && Holds(&p, kGreatFortitude) ? 1 : 0;
-                        p.RemoveAurasDueToSpell(kPurpose);
-                        p.RemoveAurasDueToSpell(kGreatFortitude);
-                        PutAura(&p, kGreatFortitude, &p);
-                        PutAura(&p, kPurpose, &p);
-                        reads["second"] = Holds(&p, kPurpose) && Holds(&p, kGreatFortitude) ? 1 : 0;
+                        reads["orders"] = 1;
+                        reads["second"] = 0;
+                        if (Spells::PaladinSpellsStack(kPurpose, kGreatFortitude))
+                        {
+                            p.RemoveAurasDueToSpell(kPurpose);
+                            p.RemoveAurasDueToSpell(kGreatFortitude);
+                            PutAura(&p, kGreatFortitude, &p);
+                            PutAura(&p, kPurpose, &p);
+                            reads["second"] = Holds(&p, kPurpose) && Holds(&p, kGreatFortitude) ? 1 : 0;
+                            reads["orders"] = 2;
+                        }
                         m_rec.Note("step " + U(k + 1) + ": 90174 and 92172 stand together in " +
-                                   U(uint32(reads["first"] + reads["second"])) + " of 2 orders");
+                                   U(uint32(reads["first"] + reads["second"])) + " of " + U(uint32(reads["orders"])) +
+                                   " orders staged");
                         break;
                     default:
                         break;
