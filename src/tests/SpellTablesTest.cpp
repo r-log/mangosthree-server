@@ -2026,18 +2026,21 @@ TEST(SpellTables_SanctuarysAuraAndDivineHymnsBuffStandTogetherInEitherOrder)
     CHECK(sSpellStore.LookupEntry(kHymnBuff) == NULL);
 }
 
-TEST(SpellTables_TheShadowfiendsSummonIsTheOneSummonWhosePetAssists)
+TEST(SpellTables_TheShadowfiendsSummonAndTheRetributionGuardiansAreTheSummonsWhosePetAssists)
 {
     CHECK(Spells::SummonedPetAssists(34433));
+    CHECK(Spells::SummonedPetAssists(86698));
 
     // The other pets' summons keep Defensive: the water elemental (31687), the warlock's imp (688), voidwalker (697),
-    // succubus (712), felhunter (691) and felguard (30146), Inferno (1122), and an id no table holds.
-    for (uint32 spellId : { 31687u, 688u, 697u, 712u, 691u, 30146u, 1122u, 12345u, 0u })
+    // succubus (712), felhunter (691) and felguard (30146), Inferno (1122), and the other two forms of Guardian of
+    // Ancient Kings (Protection's 86659, Holy's 86669), Guardian of Ancient Kings itself (86150), Dancing Rune Weapon
+    // (49028) and an id no table holds.
+    for (uint32 spellId : { 31687u, 688u, 697u, 712u, 691u, 30146u, 1122u, 86659u, 86669u, 86150u, 49028u, 12345u, 0u })
     {
         CHECK(!Spells::SummonedPetAssists(spellId));
     }
 
-    // The table holds exactly its one row.
+    // The table holds exactly its two rows.
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -2046,7 +2049,35 @@ TEST(SpellTables_TheShadowfiendsSummonIsTheOneSummonWhosePetAssists)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(1));
+    CHECK_EQ(rows, uint32(2));
+}
+
+TEST(SpellTables_TheThreeFormsOfGuardianOfAncientKingsSummonInFrontOfTheirCaster)
+{
+    // Protection's, Holy's and Retribution's forms, which the dispatch of Guardian of Ancient Kings casts at the
+    // paladin.
+    for (uint32 spellId : { 86659u, 86669u, 86698u })
+    {
+        CHECK(Spells::SummonsBeforeCaster(spellId));
+    }
+
+    // Guardian of Ancient Kings itself (a dummy, not a summon), Dancing Rune Weapon (49028), which keeps its victim
+    // first, the Shadowfiend's summon (34433) and an id no table holds are not.
+    for (uint32 spellId : { 86150u, 49028u, 34433u, 12345u, 0u })
+    {
+        CHECK(!Spells::SummonsBeforeCaster(spellId));
+    }
+
+    // The table holds exactly its three rows.
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::SummonsBeforeCaster(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(3));
 }
 
 TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpellsThatTakeNoDoneBonus)
@@ -3521,4 +3552,28 @@ TEST(SpellTables_AvengingWrathStandsBesideSanctifiedWrathsAura)
     CHECK(!Spells::PaladinSpellsStack(57318, 57318));
     CHECK(!Spells::PaladinSpellsStack(31884, 7294));
     CHECK(!Spells::PaladinSpellsStack(57318, 63531));
+}
+
+TEST(SpellTables_DivinePurposesAuraStandsBesideEveryAuraThatSharesItsIcon)
+{
+    // Divine Purpose's aura (90174) has icon 502, which dozens of item and creature auras share (Great Fortitude 92172
+    // among them): any pair that holds it stands, either order, and it stands beside a second 90174 too (the generic
+    // rule of one icon already skips a pair with a modifier effect: this is the rule written out)
+    CHECK(Spells::PaladinSpellsStack(90174, 92172));
+    CHECK(Spells::PaladinSpellsStack(92172, 90174));
+    CHECK(Spells::PaladinSpellsStack(90174, 90174));
+    CHECK(Spells::PaladinSpellsStack(465, 90174));
+    // Saint's Vigor (105742) holds one aura 108 of misc 14 like 90174's: the family rule of equal effects would take
+    // one off the other
+    CHECK(Spells::PaladinSpellsStack(90174, 105742));
+    CHECK(Spells::PaladinSpellsStack(105742, 90174));
+    // the pairs the table held before are unchanged, and a pair that holds no 90174 is no such pair
+    CHECK(Spells::PaladinSpellsStack(7294, 63531));
+    CHECK(Spells::PaladinSpellsStack(63531, 7294));
+    CHECK(Spells::PaladinSpellsStack(31884, 57318));
+    CHECK(!Spells::PaladinSpellsStack(7294, 7294));
+    CHECK(!Spells::PaladinSpellsStack(92172, 92172));
+    CHECK(!Spells::PaladinSpellsStack(92172, 7294));
+    CHECK(!Spells::PaladinSpellsStack(90175, 92172));
+    CHECK(!Spells::PaladinSpellsStack(0, 0));
 }

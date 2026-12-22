@@ -23,11 +23,12 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/paladin/holy/HolyWrath.cpp: the three rows it registers, in the game's table and the golden
+/// Tests of spells/classes/paladin/holy/HolyWrath.cpp: the four rows it registers, in the game's table and the golden
 /// too; the share each of one to five targets takes (the base and 0.61 of the Holy spell power, divided); the types the
 /// stun takes with and without Glyph of Holy Wrath; and what each body does on a bare caster (the value of a cast
-/// outside any cast, the stun taken off the units that are not of the types, the target row's count of the caster
-/// alone). The damage each target takes and the stun on each in play are scenario 2051's.
+/// outside any cast, the stun taken off the units that are not of the types, the target row's count of the caster alone
+/// and of a list of critters). The units the divisor counts are Paladin::CountsInSplit's (PaladinAncientKingsTest). The
+/// damage each target takes, the stun on each and the critter's place in the divisor in play are scenario 2051's.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -81,26 +82,30 @@ namespace
     }
 }
 
-TEST(PaladinHolyWrath_TheFileHoldsItsThreeRowsInTheGameAndTheGolden)
+TEST(PaladinHolyWrath_TheFileHoldsItsFourRowsInTheGameAndTheGolden)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Paladin::RegisterHolyWrath(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(3));
+    CHECK_EQ(Paladin::RegisterHolyWrath(registry), uint32(4));
+    CHECK_EQ(registry.Count(), std::size_t(4));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(SelectTargetsHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(PreHitHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(1));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<SelectTargetsHook>(HOLY_WRATH) != NULL);
     CHECK(registry.Find<EffectValueHook>(HOLY_WRATH) != NULL);
     CHECK(registry.Find<PreHitHook>(HOLY_WRATH) != NULL);
+    CHECK(registry.Find<AfterCastHook>(HOLY_WRATH) != NULL);
     CHECK(game.Find<SelectTargetsHook>(HOLY_WRATH) == registry.Find<SelectTargetsHook>(HOLY_WRATH));
     CHECK(game.Find<EffectValueHook>(HOLY_WRATH) == registry.Find<EffectValueHook>(HOLY_WRATH));
     CHECK(game.Find<PreHitHook>(HOLY_WRATH) == registry.Find<PreHitHook>(HOLY_WRATH));
+    CHECK(game.Find<AfterCastHook>(HOLY_WRATH) == registry.Find<AfterCastHook>(HOLY_WRATH));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(SelectTargetsHook::Key), HOLY_WRATH)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(EffectValueHook::Key), HOLY_WRATH)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(PreHitHook::Key), HOLY_WRATH)));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterCastHook::Key), HOLY_WRATH)));
 
     // The glyph holds no row.
     CHECK(registry.Find<PreHitHook>(GLYPH_OF_HOLY_WRATH) == NULL);
@@ -269,6 +274,32 @@ TEST(PaladinHolyWrath_TheTargetRowWritesTheCountAndTheValueRowDividesByIt)
                                     NULL, 0.0f, &word);
         CHECK(registry.Dispatch<SelectTargetsHook>(HOLY_WRATH, second).IsContinue());
         CHECK_EQ(word, 7);
+    }
+
+    // A critter in the list is not counted and is left in it (the engine still hits it): a list of critters writes 0
+    // (their line of sight is never asked: the type is read first), and the caster beside them counts 1.
+    {
+        TypedCreature critter;
+        critter.Be(50249, 4);
+        critter.BeOfType(CREATURE_TYPE_CRITTER);
+        TypedCreature second;
+        second.Be(50249, 5);
+        second.BeOfType(CREATURE_TYPE_CRITTER);
+        word = 99;
+        std::list<Unit*> critters = { &critter, &second };
+        SelectTargetsContext ctx(paladin, wrath, EFFECT_INDEX_0, TARGET_ALL_ENEMY_IN_AREA, critters, maxTargets, NULL,
+                                 NULL, 0.0f, &word);
+        CHECK(registry.Dispatch<SelectTargetsHook>(HOLY_WRATH, ctx).IsContinue());
+        CHECK_EQ(word, 0);
+        CHECK_EQ(critters.size(), std::size_t(2));
+
+        word = 99;
+        std::list<Unit*> withCaster = { &critter, &paladin, &second };
+        SelectTargetsContext beside(paladin, wrath, EFFECT_INDEX_0, TARGET_ALL_ENEMY_IN_AREA, withCaster, maxTargets,
+                                    NULL, NULL, 0.0f, &word);
+        CHECK(registry.Dispatch<SelectTargetsHook>(HOLY_WRATH, beside).IsContinue());
+        CHECK_EQ(word, 1);
+        CHECK_EQ(withCaster.size(), std::size_t(3));
     }
 
     // The value of 1000 (a bare caster holds no spell power) divided by the word the cast holds, one to five targets:

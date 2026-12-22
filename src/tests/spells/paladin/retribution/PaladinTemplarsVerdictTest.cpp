@@ -23,12 +23,13 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/paladin/retribution/TemplarsVerdict.cpp: the one row it registers (the effect value of
-/// Templar's Verdict, 85256), in the game's table and the golden too; the weapon damage percent for 0 to 4 Holy Power
-/// spent (30, 90 and 235 for 1, 2 and 3; the effect's own value for the spend a value read outside a cast reports, 0,
-/// and for a count the bar cannot hold); and what the row leaves of an effect's value outside a cast. The percent a
-/// cast deals at 1, 2 and 3 Holy Power and under Divine Purpose, and the Holy Power an avoided cast leaves, are
-/// scenario 2066's.
+/// Tests of spells/classes/paladin/retribution/TemplarsVerdict.cpp: the three rows it registers (the effect value, the
+/// launch and the cast end of Templar's Verdict, 85256), in the game's table and the golden too; the weapon damage
+/// percent for 0 to 4 Holy Power spent (30, 90 and 235 for 1, 2 and 3; the effect's own value for the spend a value
+/// read outside a cast reports, 0, and for a count the bar cannot hold); and what the row leaves of an effect's value
+/// outside a cast. The percent a cast deals at 1, 2 and 3 Holy Power and under Divine Purpose, and the Holy Power an
+/// avoided cast leaves, are scenario 2066's; the launch row that spends Divine Purpose and the cast-end row that rolls
+/// it are scenario 2083's.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -61,17 +62,27 @@ namespace
     }
 }
 
-TEST(PaladinTemplarsVerdict_TheFileHoldsItsOneRowInTheGameAndTheGolden)
+TEST(PaladinTemplarsVerdict_TheFileHoldsItsThreeRowsInTheGameAndTheGolden)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Paladin::RegisterTemplarsVerdict(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Paladin::RegisterTemplarsVerdict(registry), uint32(3));
+    CHECK_EQ(registry.Count(), std::size_t(3));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(LaunchHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(1));
     CHECK(registry.Find<EffectValueHook>(kTemplarsVerdict) != NULL);
+    CHECK(registry.Find<LaunchHook>(kTemplarsVerdict) != NULL);
+    CHECK(registry.Find<AfterCastHook>(kTemplarsVerdict) != NULL);
     CHECK(SpellHandlerRegistry::Game().Find<EffectValueHook>(kTemplarsVerdict) ==
           registry.Find<EffectValueHook>(kTemplarsVerdict));
+    CHECK(SpellHandlerRegistry::Game().Find<LaunchHook>(kTemplarsVerdict) ==
+          registry.Find<LaunchHook>(kTemplarsVerdict));
+    CHECK(SpellHandlerRegistry::Game().Find<AfterCastHook>(kTemplarsVerdict) ==
+          registry.Find<AfterCastHook>(kTemplarsVerdict));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(EffectValueHook::Key), kTemplarsVerdict)));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(LaunchHook::Key), kTemplarsVerdict)));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterCastHook::Key), kTemplarsVerdict)));
 
     // The spell holds no other hook of this file, and the spells that share its Holy Power hold none of its rows.
     CHECK(registry.Find<CheckProcHook>(kTemplarsVerdict) == NULL);

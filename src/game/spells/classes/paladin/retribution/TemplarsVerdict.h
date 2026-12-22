@@ -37,11 +37,17 @@
  * Damage, 2 Holy Power: 90% Weapon Damage, 3 Holy Power: 235% Weapon Damage". The row gives the effect the percent of
  * the Holy Power the cast spent (EffectValueContext::UsedHolyPower: the power the cost took, 3 under Divine Purpose),
  * read where the weapon effect reckons its value (Spell::EffectWeaponDmg).
+ *
+ * Templar's Verdict is one of the seven attacks Divine Purpose names and a spender of it: a launch row takes the
+ * caster's Divine Purpose off as the cast goes off (Paladin::SpendDivinePurpose; the engine reads the aura when the
+ * cost is taken, before the launch, so the cast went free and counted 3), and an after-cast row rolls the talent once
+ * for a cast that landed (Paladin::RollDivinePurpose), after the spend.
  */
 
 namespace Paladin
 {
-    /// Registers Templar's Verdict's effect-value row (85256) on `registry`; answers 1, the rows registered.
+    /// Registers Templar's Verdict's effect-value, launch and after-cast rows (all on 85256) on `registry`; answers 3,
+    /// the rows registered.
     uint32 RegisterTemplarsVerdict(SpellHandlerRegistry& registry);
 
     /// The weapon damage percent Templar's Verdict deals after spending `usedHolyPower`: 30, 90 or 235 for 1, 2 or 3

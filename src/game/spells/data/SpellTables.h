@@ -318,9 +318,22 @@ namespace Spells
 
     /// Whether the pet a summon spell of `spellId` makes for a player takes the Assist stance (REACT_ASSIST) in place of
     /// Defensive, and starts its attack on the cast's unit target at once (Spell::DoSummonPet), for a newly made pet
-    /// and for one loaded from its saved row. The Shadowfiend's summon (34433) alone, which the client's data gives a
-    /// target to attack and patch 4.2.0 gives the Assist stance; the pet of any other summon keeps Defensive.
+    /// and for one loaded from its saved row; and whether the guardian such a spell makes takes the Assist stance in
+    /// place of Aggressive (Spell::DoSummonGuardian) and starts its attack on what its summoner attacks or has
+    /// selected (Spell::EffectSummonType). The Shadowfiend's summon (34433), which the client's data gives a target
+    /// to attack and patch 4.2.0 gives the Assist stance, and the Retribution form of Guardian of Ancient Kings
+    /// (86698), whose guardian patch 4.2.0 sets to Assist as well; the pet or guardian of any other summon keeps its
+    /// stance.
     bool SummonedPetAssists(uint32 spellId);
+
+    /// Whether the summon a spell of `spellId` makes stands in front of its caster when the spell is cast at the caster
+    /// himself, whatever he attacks or has selected: the three forms of Guardian of Ancient Kings (86659, 86669,
+    /// 86698), which the dispatch of Guardian of Ancient Kings (86150) casts at the paladin, and which retail puts
+    /// about two yards in front of the paladin even when he has a victim. Spell::SetTargetMap reads it at the
+    /// spell's "in front of the victim" and the three other points around the victim (targets 64 to 67): the caster
+    /// is the point when the cast's unit target is the caster, and every other spell of those targets keeps its
+    /// victim first.
+    bool SummonsBeforeCaster(uint32 spellId);
 
     /// Whether `formId` and `lookId` are Shadowform (15473) and one of the looks it shows beside it, 107903 and Glyph of
     /// Shadow's 107904, in that order. The pair share an icon, which the generic no-stack rule reads as one aura
@@ -433,7 +446,13 @@ namespace Spells
     /// beside itself as a party area aura; both carry icon 555 in the 4.3.4 client data, so the generic rule of one
     /// icon would take the Retribution Aura off; and Avenging Wrath (31884) with Sanctified Wrath's aura (57318), which
     /// share icon 2168: the aura is cast at Avenging Wrath's apply, and the rule of one icon would take Avenging Wrath
-    /// off while its own holder is being applied. False for every other pair, a spell beside itself included.
+    /// off while its own holder is being applied; and any pair that holds Divine Purpose's aura (90174), whose icon 502
+    /// dozens of item and creature auras share: the generic rule of one icon skips a pair whose first effects hold a
+    /// modifier, which 90174's does, so for those auras the pair is the rule written out where no data of the other
+    /// aura can change it. It also changes one pair: the rule of equal effects within a family (the same effect, aura
+    /// and misc value at each index) would take Saint's Vigor (105742, paladin, one aura 108 of misc 14 like 90174's)
+    /// off 90174 or 90174 off it; the two are different buffs and stand together. False for every other pair, a spell
+    /// beside itself included.
     bool PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether two spells held on one unit exclude each other as warrior stances, in either order: true for two

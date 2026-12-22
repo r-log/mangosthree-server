@@ -46,6 +46,9 @@
  * dummy-effect row casts the heal itself (54172) at each of them with that share divided by the count. Each damaged
  * enemy therefore sends one heal to each of up to 3 members, and the heals of the whole cast total 25 percent of its
  * damage.
+ *
+ * Divine Storm is one of the seven attacks Divine Purpose names: the cast's end rolls the talent once for a cast that
+ * landed on an enemy (Paladin::RollDivinePurpose), after the charge of Holy Power.
  */
 
 namespace Paladin

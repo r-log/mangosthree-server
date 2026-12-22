@@ -39,12 +39,16 @@
  * keeps the count as the cast's word; the effect-value row on the damage effect then makes each unit's damage the
  * whole (the base and 0.61 of the caster's Holy spell power) divided by that count. A pre-hit row takes the stun off
  * every unit that is not of a type the text names.
+ *
+ * The count leaves critters out (patch 4.0.6: "critters no longer count in the split"): the damage of the units that
+ * are not critters is divided by the units that count (Paladin::CountsInSplit, which Ancient Fury shares). An
+ * after-cast row rolls Divine Purpose, once for a cast that struck an enemy (Paladin::RollDivinePurpose).
  */
 
 namespace Paladin
 {
-    /// Registers Holy Wrath's target-selection (effect 0), effect-value (effect 0) and pre-hit rows (all on 2812) on
-    /// `registry`; answers 3, the rows registered.
+    /// Registers Holy Wrath's target-selection (effect 0), effect-value (effect 0), pre-hit and after-cast rows (all on
+    /// 2812) on `registry`; answers 4, the rows registered.
     uint32 RegisterHolyWrath(SpellHandlerRegistry& registry);
 
     /// The damage each of `targets` units takes: `value` plus 0.61 of `spellPower` (below 0 it counts 0), the sum
