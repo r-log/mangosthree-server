@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""layout_gate.py [--root <repo root>] [--allow <list>] --check | --generate | --self-test
+"""layout_gate.py [--root <repo root>] [--allow <list>] --check [--bare] [--test-layout] | --generate | --self-test
 
 CheckLayout: the include direction of design/architecture.md, sections 1 and 4.
 
@@ -55,6 +55,28 @@ A reason is optional here; that a line needs one is decided by the review of the
     that matches no file, and a scan that reads no file or no include.
 It passes with a per-layer-pair summary in numbers. --generate rewrites the list from the tree and
 prints what it added and removed. --self-test runs the fixtures.
+
+Bare includes: an include is bare when it names a header under src/ that is found neither relative to the
+includer's own directory nor as a path from an include root. The rule: a header in the includer's own
+directory may be named bare; every other include is the path from its library's root, so that one root per
+target is enough for the compiler. The roots are src/game, src/shared, src/proto, src/motion, src/scripts,
+src/tests, src/realmd, src/mangosd, src/tools/mep and src/tools/loadtest/src (the include directories of the
+tools' CMake files). `#include "Player.h"` from another folder is bare, `"entities/player/Player.h"` from
+src/game is not. Counted too: the includes of the precompiled headers (src/game/pch*.h) and the angle-bracket
+includes that name a project header (`#include <DBCStores.h>`); an angle include of a system, dep/ or generated
+header is not, and neither is one named like a system header (SYSTEM_HEADERS). An angle include is never read
+relative to the includer. The lines are counted per area (core,
+classes, harness, tests, legacy, scripts, other: the folder of the includer) and in total, in comments and
+#if 0 blocks too, like every other include here. BARE_CEILING is the one constant: --check fails when the
+count is above it, and when it is below it ("lower BARE_CEILING to N"), so the number only goes down and
+the ceiling follows. --bare with --check also prints the per-area table. Zero means every include is
+path-qualified from its target's root.
+
+--test-layout, with --check, and off unless given: every src/tests/**/*Test.cpp must sit in the folder that
+mirrors its subject (a test of src/<dir>/<Name>.h lives at src/tests/<dir>/<Name>Test.cpp): the folder
+src/<its folder under src/tests> must exist and hold a file named <Name> or a header the test includes.
+Tests under src/tests/spells/ (the class tests) and the helper folders are left out. It prints its count
+and the tests that fail it, and fails when there is one. No test runs it yet.
 
 --renamed <map>, with --check or --generate: the map holds one "<old path> -> <new path>" line per
 renamed file, paths from the repository root ("#" lines and blank lines aside), as
@@ -131,6 +153,21 @@ SEAMS = [
 SEAM_SAME_PEER = True
 
 EXTENSIONS = ('.h', '.hpp', '.cpp', '.inl', '.inc')
+
+# The include roots, relative to src/ (docstring, "Bare includes").
+BARE_ROOTS = ('game', 'shared', 'proto', 'motion', 'scripts', 'tests', 'realmd', 'mangosd',
+              'tools/mep', 'tools/loadtest/src')
+# A project header named like one of these is not counted when it is included with angle brackets (the compiler
+# takes the system one first); none exists in the tree today.
+SYSTEM_HEADERS = frozenset(h + '.h' for h in (
+    'assert ctype errno float limits locale math setjmp signal stdarg stddef stdio stdlib string time wchar '
+    'wctype inttypes stdint fcntl unistd dirent pthread semaphore signal sched').split())
+ANGLE_RX = re.compile(r'\s*#\s*include\s*<([^>]+)>')
+BARE_AREAS = ('core', 'classes', 'harness', 'tests', 'legacy', 'scripts', 'other')
+# The count of bare include lines the tree may hold; --check fails above it and below it.
+BARE_CEILING = 7144
+# --test-layout leaves these out: the class tests (tests/spells/) and the helper and data folders.
+TEST_LAYOUT_SKIP = ('spells/', 'support/', 'goldens/', 'oracle/', 'tools/')
 INCLUDE_RX = re.compile(r'\s*#\s*include\s*"([^"]+)"')
 ALLOW_REL = 'src/tests/layout_allow.txt'
 ALLOW_HEADER = '''\
@@ -255,6 +292,33 @@ def classify(a_path, b_path):
     return 'against', (ta, tb)
 
 
+def area(p):
+    """The area of a path relative to src/: core, classes, harness, tests, legacy, scripts or other."""
+    if p.startswith('game/Harness/'):
+        return 'harness'
+    if p.startswith('game/spells/classes/'):
+        return 'classes'
+    if p.startswith('tests/'):
+        return 'tests'
+    if p.startswith('scripts/legacy/'):
+        return 'legacy'
+    if p.startswith(('scripts/', 'game/ChatCommands/', 'game/dbscripts/')):
+        return 'scripts'
+    if p.startswith('game/'):
+        return 'core'
+    return 'other'
+
+
+def is_bare(includer, spelling, src_lower, roots):
+    """True when the spelling resolves to no file next to the includer and to none from an include root."""
+    here = includer.rsplit('/', 1)[0] + '/' if '/' in includer else ''
+    rel = normpath(here + spelling)
+    if rel is not None and rel.lower() in src_lower:
+        return False
+    return not any(normpath(r + '/' + spelling) is not None and normpath(r + '/' + spelling).lower() in src_lower
+                   for r in roots)
+
+
 def scan(root):
     """Every file's layer and every quoted include's edge under root/src."""
     src = os.path.join(root, 'src')
@@ -281,6 +345,8 @@ def scan(root):
     lines = collections.Counter()
     edges = {}
     resolved = collections.Counter()
+    bare = collections.Counter()
+    roots = list(BARE_ROOTS)
     for f in files:
         if layer(f) in (None, 'UNMAPPED'):
             continue
@@ -297,6 +363,8 @@ def scan(root):
                 resolved[how] += 1
                 if how != 'tree':
                     continue
+                if is_bare(f, m.group(1).replace('\\', '/'), src_lower, roots):
+                    bare[area(f)] += 1
                 if layer(t) is None:
                     if layer(f) != 'tests':
                         errors.append('src/%s: #include "%s" reaches src/%s, which RULES excludes (tools/, genrev/, '
@@ -310,9 +378,34 @@ def scan(root):
                     continue
                 lines[verdict] += 1
                 edges[('src/' + f, 'src/' + t)] = verdict
+    # The bare count also reads what the edges do not: the quoted includes of the precompiled headers (a layer
+    # of no row) and every angle-bracket include of a project header, which only an include root resolves.
+    for f in files:
+        if layer(f) == 'UNMAPPED' or (layer(f) is None and not f.startswith('game/pch')):
+            continue
+        with open(os.path.join(src, f), encoding='utf-8', errors='replace') as fh:
+            for ln in fh:
+                m = ANGLE_RX.match(ln)
+                if m:
+                    sp = m.group(1).replace('\\', '/')
+                    if (sp.lower() not in SYSTEM_HEADERS and src_index.candidates(sp)
+                            and not any(normpath(r + '/' + sp) is not None and normpath(r + '/' + sp).lower() in src_lower
+                                        for r in roots)):
+                        bare[area(f)] += 1
+                    continue
+                m = INCLUDE_RX.match(ln)
+                if m and layer(f) is None:
+                    sp = m.group(1).replace('\\', '/')
+                    try:
+                        how, _ = resolve(f, sp, src_index, src_lower, dep_index, templates)
+                    except GateError:
+                        continue
+                    if how == 'tree' and is_bare(f, sp, src_lower, roots):
+                        bare[area(f)] += 1
     if sum(resolved.values()) == 0:
         errors.append('found no #include "..." line under %s -- a gate that scans nothing passes nothing' % src)
-    return {'files': files, 'layers': layers, 'errors': errors, 'lines': lines, 'edges': edges, 'resolved': resolved}
+    return {'files': files, 'layers': layers, 'errors': errors, 'lines': lines, 'edges': edges, 'resolved': resolved,
+            'bare': bare}
 
 
 def read_allow(path):
@@ -536,8 +629,71 @@ def report_carry(renames, fan, unused, out):
         out('  renamed, no list line carried: %s -> %s' % (old, renames[old]))
 
 
-def check(root, allow_path, out=print, renamed=None):
-    """The gate: 0 when the tree's violations are exactly the list's, 1 otherwise."""
+def bare_report(result, ceiling, table, out):
+    """The bare-include count against the ceiling (None: not gated): its output lines and whether it passes."""
+    bare = result['bare']
+    total = sum(bare.values())
+    if table:
+        out('layout: bare includes by area (resolved neither next to the includer nor from an include root):')
+        for a in BARE_AREAS:
+            out('layout:   %-8s %6d' % (a, bare[a]))
+        out('layout:   %-8s %6d' % ('total', total))
+    if ceiling is None:
+        return True
+    if total > ceiling:
+        out('CheckLayout: ERROR: %d bare include(s), above the ceiling of %d: an include that resolves neither '
+            'next to its includer nor as a path from an include root (%s) is not allowed to grow in number; '
+            'name the header by its path from its library root' % (total, ceiling, ', '.join(
+                'src/' + r for r in BARE_ROOTS)))
+        return False
+    if total < ceiling:
+        out('CheckLayout: ERROR: %d bare include(s), below the ceiling of %d: lower BARE_CEILING in '
+            'src/tests/tools/layout_gate.py to %d' % (total, ceiling, total))
+        return False
+    out('layout: bare includes: %d, at the ceiling of %d (core %d, classes %d, harness %d, tests %d, legacy %d, '
+        'scripts %d, other %d)' % ((total, ceiling) + tuple(bare[a] for a in BARE_AREAS)))
+    return True
+
+
+def test_layout(root, out=print):
+    """--test-layout: every src/tests/**/*Test.cpp sits in the folder that mirrors its subject. The number of
+    tests that do not, printed with their paths; 0 when none."""
+    src = os.path.join(root, 'src')
+    files = list_files(src)
+    low = {x.lower(): x for x in files}
+    index = Index(files)
+    dirs = collections.defaultdict(set)
+    for f in files:
+        if '/' in f:
+            dirs[f.rsplit('/', 1)[0].lower()].add(f.rsplit('/', 1)[1].rsplit('.', 1)[0].lower())
+    misplaced, checked = [], 0
+    for f in files:
+        if not (f.startswith('tests/') and f.endswith('Test.cpp')) or f[len('tests/'):].startswith(TEST_LAYOUT_SKIP):
+            continue
+        checked += 1
+        folder = f[len('tests/'):].rsplit('/', 1)[0].lower() if f.count('/') > 1 else ''
+        subject = f.rsplit('/', 1)[1][:-len('Test.cpp')].lower()
+        ok = bool(folder) and folder in dirs and subject in dirs[folder]
+        if folder and folder in dirs and not ok:
+            with open(os.path.join(src, f), encoding='utf-8', errors='replace') as fh:
+                for ln in fh:
+                    m = INCLUDE_RX.match(ln)
+                    if m:
+                        c = index.candidates(m.group(1).replace('\\', '/'))
+                        if len(c) == 1 and c[0].rsplit('/', 1)[0].lower() == folder:
+                            ok = True
+                            break
+        if not ok:
+            misplaced.append('src/' + f)
+    out('layout: test layout: %d of %d test file(s) not in the folder that mirrors their subject' % (len(misplaced), checked))
+    for f in misplaced:
+        out('  %s' % f)
+    return len(misplaced)
+
+
+def check(root, allow_path, out=print, renamed=None, ceiling=BARE_CEILING, table=False, tests=False):
+    """The gate: 0 when the tree's violations are exactly the list's and the bare-include count is the
+    ceiling (None: not gated), 1 otherwise; `tests`: the test-layout check too."""
     try:
         result = scan(root)
     except GateError as e:
@@ -597,7 +753,9 @@ def check(root, allow_path, out=print, renamed=None):
             if e in reasons:
                 note += '   (its reason goes with it: %s)' % reasons[e]
             out('  %s -> %s%s' % (e[0], e[1], note))
-    if errors or new or moved or stale:
+    bare_ok = True if errors else bare_report(result, ceiling, table, out)
+    tests_bad = tests and not errors and test_layout(root, out) > 0
+    if errors or new or moved or stale or not bare_ok or tests_bad:
         out('CheckLayout: FAIL')
         return 1
     per = collections.Counter(kind for kind, _ in keys.values())
@@ -694,6 +852,11 @@ SELF_ALLOW = [('src/game/data/Store.cpp', 'src/game/entities/Unit.h'),
 def self_test():
     global SEAM_SAME_PEER
     failures, rows = [], []
+    gate = globals()['check']
+
+    def check(*args, **kw):
+        kw.setdefault('ceiling', None)   # the fixtures are not the repository: the bare ceiling is off unless a row sets it
+        return gate(*args, **kw)
 
     def expect(cond, what):
         if not cond:
@@ -711,13 +874,13 @@ def self_test():
             fh.write(allow if isinstance(allow, str) else format_allow(allow))
         return ap
 
-    def run(label, tree, allow, want, needles=(), absent=()):
+    def run(label, tree, allow, want, needles=(), absent=(), **opts):
         needles = [needles] if isinstance(needles, str) else list(needles)
         absent = [absent] if isinstance(absent, str) else list(absent)
         with tempfile.TemporaryDirectory() as tmp:
             ap = build(tmp, tree, allow)
             got = []
-            rc = check(tmp, ap, out=got.append)
+            rc = check(tmp, ap, out=got.append, **opts)
             text = '\n'.join(got)
             missing = [n for n in needles if n not in text]
             present = [n for n in absent if n in text]
@@ -902,6 +1065,82 @@ def self_test():
         SELF_ALLOW, 1,
         ['  src/game/spells/pipeline/Spell.cpp -> src/game/entities/player/Player.h   [seam: spells -> entities/player]',
          '  src/game/maps/Map.cpp -> src/game/entities/player/Player.h'], 'moved:')
+    # Bare includes: SELF_TREE holds 9 (core 6: Player.h, Store.cpp, Spell.cpp, Map.cpp twice, pchdef.h; tests 3:
+    # Unit.h, Player.h and ToolDefs.h, which is no tool's root file). Not bare: a header in the includer's own directory,
+    # a path from src/game, a root's own file (Common.h from src/shared, WorldPacket.h from src/proto), a path
+    # from a tool's root.
+    map_qualified = with_file('src/game/maps/Map.cpp', '#include "Map.h"\n#include "entities/Unit.h"\n#include "Player.h"\n')
+    run('bare: the count at the ceiling passes, the table lists the areas', SELF_TREE, SELF_ALLOW, 0,
+        ['layout: bare includes: 9, at the ceiling of 9 (core 6, classes 0, harness 0, tests 3, legacy 0, scripts 0, '
+         'other 0)', 'layout:   core          6', 'layout:   tests         3', 'layout:   total         9'],
+        ceiling=9, table=True)
+    run('bare: the table is off without --bare', SELF_TREE, SELF_ALLOW, 0, 'bare includes: 9, at the ceiling of 9',
+        'bare includes by area', ceiling=9)
+    run('bare: a count above the ceiling fails', SELF_TREE, SELF_ALLOW, 1,
+        ['9 bare include(s), above the ceiling of 8', 'CheckLayout: FAIL'], 'CheckLayout: OK', ceiling=8)
+    run('bare: a scratch bare include fails',
+        dict(SELF_TREE, **{'src/game/entities/Creature.h': '',
+                           'src/game/maps/Map.h': '#include "Common.h"\n#include "Creature.h"\n'}),
+        SELF_ALLOW, 1, ['10 bare include(s), above the ceiling of 9', 'by its path from its library root'], ceiling=9)
+    run('bare: a bare include turned into a qualified one asks for a lower ceiling', map_qualified, SELF_ALLOW, 1,
+        ['8 bare include(s), below the ceiling of 9: lower BARE_CEILING in src/tests/tools/layout_gate.py to 8',
+         'CheckLayout: FAIL'], 'CheckLayout: OK', ceiling=9)
+    run('bare: the lowered ceiling passes', map_qualified, SELF_ALLOW, 0, 'bare includes: 8, at the ceiling of 8',
+        ceiling=8)
+    run('bare: a path relative to the includer is not bare',
+        with_file('src/game/maps/Map.cpp', '#include "Map.h"\n#include "../entities/Unit.h"\n#include "Player.h"\n'),
+        SELF_ALLOW, 0, 'bare includes: 8, at the ceiling of 8', ceiling=8)
+    run('bare: a path from a tool\'s root is not bare',
+        dict(SELF_TREE, **{'src/tools/loadtest/src/Net.h': '', 'src/tests/NetTest.cpp': '#include "Net.h"\n'}),
+        SELF_ALLOW, 0, 'bare includes: 9, at the ceiling of 9', ceiling=9)
+    run('bare: an include in an #if 0 block is counted',
+        with_file('src/game/maps/Map.cpp',
+                  '#include "Map.h"\n#if 0\n#include "Unit.h"\n#endif\n#include "Unit.h"\n#include "Player.h"\n'),
+        SELF_ALLOW, 1, '10 bare include(s), above the ceiling of 9', ceiling=9)
+    run('bare: not gated where the caller gives no ceiling', SELF_TREE, SELF_ALLOW, 0, 'CheckLayout: OK',
+        'bare include')
+
+    run('bare: the spelling with the tool folder in front is bare',
+        dict(SELF_TREE, **{'src/tools/loadtest/src/Net.h': '', 'src/tests/NetTest.cpp': '#include "src/Net.h"\n'}),
+        SELF_ALLOW, 1, '10 bare include(s), above the ceiling of 9', ceiling=9)
+    run('bare: a quoted include in a precompiled header counts',
+        with_file('src/game/pchdomain.h', '#include "Unit.h"\n'), SELF_ALLOW, 1,
+        '10 bare include(s), above the ceiling of 9', ceiling=9)
+    run('bare: an angle include of a project header counts',
+        with_file('src/game/maps/Map.h', '#include "Common.h"\n#include <Unit.h>\n'), SELF_ALLOW, 1,
+        '10 bare include(s), above the ceiling of 9', ceiling=9)
+    run('bare: an angle include from a root, a system, a dep/ or a generated header does not',
+        with_file('src/game/maps/Map.h',
+                  '#include <Common.h>\n#include <entities/Unit.h>\n#include <vector>\n#include <zlib.h>\n'
+                  '#include <BuildInfo.h>\n'), SELF_ALLOW, 0, 'bare includes: 9, at the ceiling of 9', ceiling=9)
+    run('bare: a project header named like a system header is not counted in angle brackets',
+        dict(SELF_TREE, **{'src/game/entities/time.h': '',
+                           'src/game/maps/Map.h': '#include "Common.h"\n#include <time.h>\n'}),
+        SELF_ALLOW, 0, 'bare includes: 9, at the ceiling of 9', ceiling=9)
+
+    # --test-layout: a test sits in the folder of src/tests that mirrors its subject's folder under src/.
+    mirrored = {k: v for k, v in SELF_TREE.items() if k != 'src/tests/UnitTest.cpp'}
+    mirrored['src/tests/game/entities/UnitTest.cpp'] = '#include "Unit.h"\n'
+    run('test-layout: off unless asked, a flat test passes', SELF_TREE, SELF_ALLOW, 0, 'CheckLayout: OK',
+        'test layout')
+    run('test-layout: a flat test fails and is named', SELF_TREE, SELF_ALLOW, 1,
+        ['layout: test layout: 1 of 1 test file(s) not in the folder that mirrors their subject',
+         '  src/tests/UnitTest.cpp', 'CheckLayout: FAIL'], tests=True)
+    run('test-layout: a test in its subject\'s folder passes', mirrored, SELF_ALLOW, 0,
+        ['layout: test layout: 0 of 1 test file(s)', 'CheckLayout: OK'], tests=True)
+    run('test-layout: a test in a folder that holds no such subject fails',
+        dict(mirrored, **{'src/tests/game/maps/UnitTest.cpp': '#include "Common.h"\n'}), SELF_ALLOW, 1,
+        ['1 of 2 test file(s)', '  src/tests/game/maps/UnitTest.cpp'], '  src/tests/game/entities/UnitTest.cpp',
+        tests=True)
+    run('test-layout: the folder of a header the test includes counts',
+        dict(mirrored, **{'src/tests/game/entities/player/PlayerBagTest.cpp': '#include "Player.h"\n'}),
+        SELF_ALLOW, 0, '0 of 2 test file(s)', tests=True)
+    run('test-layout: a folder with no src/ counterpart fails',
+        dict(mirrored, **{'src/tests/nowhere/UnitTest.cpp': '#include "Unit.h"\n'}), SELF_ALLOW, 1,
+        '  src/tests/nowhere/UnitTest.cpp', tests=True)
+    run('test-layout: the class tests and the helper folders are left out',
+        dict(mirrored, **{'src/tests/spells/mage/MageTest.cpp': '', 'src/tests/support/HelperTest.cpp': ''}),
+        SELF_ALLOW, 0, '0 of 1 test file(s)', tests=True)
     run('a zero scan fails', {'src/README': 'x', 'dep/zlib/zlib.h': ''}, [], 1, 'found no C/C++ file')
     with tempfile.TemporaryDirectory() as tmp:
         ap = build(tmp, SELF_TREE, [])
@@ -928,6 +1167,10 @@ def self_test():
         rows.append(label)
         print('self-test: %-66s %s' % (label, 'PASS' if ok else 'FAIL'))
         expect(ok, '%s: %s' % (label, detail))
+
+    row('bare: the plain --check is gated (the default ceiling is BARE_CEILING)',
+        isinstance(BARE_CEILING, int) and BARE_CEILING > 0 and gate.__defaults__[2] == BARE_CEILING,
+        'check defaults %r' % (gate.__defaults__,))
 
     why, first = '# Map.cpp reads the player', '# the first entry, right below the header'
     reasoned = format_allow(SELF_ALLOW, {SELF_ALLOW[0]: first, SELF_ALLOW[1]: why})
@@ -1146,14 +1389,21 @@ def main(argv):
     g.add_argument('--check', action='store_true')
     g.add_argument('--generate', action='store_true')
     g.add_argument('--self-test', action='store_true')
+    ap.add_argument('--bare', action='store_true', help='with --check: also print the bare-include count per area')
+    ap.add_argument('--test-layout', action='store_true',
+                    help='with --check: every *Test.cpp under src/tests sits in the folder that mirrors its subject')
     ap.add_argument('--renamed', metavar='MAP',
                     help='"<old path> -> <new path>" lines: the list is read at the tree\'s paths')
     args = ap.parse_args(argv[1:])
+    if (args.bare or args.test_layout) and not args.check:
+        ap.error('--bare and --test-layout go with --check')
     if args.self_test:
         return self_test()
     root = os.path.abspath(args.root)
     allow = args.allow or os.path.join(root, *ALLOW_REL.split('/'))
-    return check(root, allow, renamed=args.renamed) if args.check else generate(root, allow, renamed=args.renamed)
+    if args.check:
+        return check(root, allow, renamed=args.renamed, table=args.bare, tests=args.test_layout)
+    return generate(root, allow, renamed=args.renamed)
 
 
 if __name__ == '__main__':
