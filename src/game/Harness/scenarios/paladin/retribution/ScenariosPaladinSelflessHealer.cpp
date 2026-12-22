@@ -150,12 +150,14 @@ namespace Harness
          *
          * `selflessHealer`: `heal=<factor of each of the four heals>,buff=<amount>/<damage done>,self=<none or the
          * amount>` (one line). A factor is the expected one in hundredths (`1.10`) when its heal is within the band of
-         * that factor, else the factor the heal reads (its amount over the base). OK at
+         * that factor; else the one the spell modifiers alone give (the same heal with no talent) when it is within
+         * the band of that; else the factor the heal reads (its amount over the base). OK at
          * `heal=1.10/1.60/1.10/1.10,buff=12/1.12,self=none`. At the W3 master (world 22.16.048: a heal on another has
-         * no talent part and no buff) the second step heals as the first does: `heal=1.10/<about 1.10>/1.10/<about
-         * 0.60>,buff=none,self=none` (BUG: the rank's holder and the glyphs' sum are on him, the heal ignores the
-         * talent). INVALID when a cast was refused, a heal is not one log of the cast's own, or the friend was not
-         * staged.
+         * no talent part and no buff) the rank's holder and the glyphs' sum are on him and the heal ignores the talent:
+         * step 1 heals as step 0 does, within the band of 1.10, and step 3 within the band of 0.60, so the line reads
+         * `heal=1.10/1.10/1.10/0.60,buff=none,self=none` (BUG), the same on every run: the roll of the heal moves the
+         * amount inside its band and never the text. INVALID when a cast was refused, a heal is not one log of the
+         * cast's own, or the friend was not staged.
          */
         class PaladinSelflessHealer : public PaladinProofScenario
         {
@@ -299,8 +301,13 @@ namespace Harness
                     int64 const wantedHundredths = Kept(st, k, "mod") + Kept(st, k, "percent");
                     int64 const one = BaseOfOne(st, k);
                     bool const inBand = InBand(st, k, direct[0], wantedHundredths);
+                    // the heal of a tree with no talent part is the modifiers' factor alone: it reads as that, not as
+                    // the digits of its roll
+                    int64 const modifiersHundredths = Kept(st, k, "mod");
+                    bool const asNoTalent = !inBand && InBand(st, k, direct[0], modifiersHundredths);
                     int64 const seen = one > 0 ? (direct[0] * 100 + one / 2) / one : 0;
-                    factors += (k ? "/" : "") + HundredthsText(inBand ? wantedHundredths : seen);
+                    factors += (k ? "/" : "") +
+                               HundredthsText(inBand ? wantedHundredths : (asNoTalent ? modifiersHundredths : seen));
                     detail += "step " + U(k) + ": the heal " + std::to_string(direct[0]) + " of a base of " +
                               std::to_string(one) + " (" + HundredthsText(wantedHundredths) + " wanted); ";
                 }

@@ -436,9 +436,10 @@ namespace Harness
 
         /// The creature the Repentance scenario holds, the humanoid foe: Sand Pygmy (45190), a hostile creature of
         /// the humanoid type (7: Repentance's target restriction names demons, dragonkin, giants, humanoids and
-        /// undead) with no AI, no script and no spell of its own, as the Holy Wrath scenario (2051) already stages it
-        /// as its Humanoid. A scenario names it as an extra target of level 85 (ExtraTarget), and HumanoidFoe says
-        /// whether the unit it spawned is that foe.
+        /// undead) with no script, whose AI the harness silences (its template lists two spells, Shockwave 86699 and
+        /// Whirlwind 86695, which it never casts), as the Holy Wrath scenario (2051) already stages it as its Humanoid.
+        /// A scenario names it as an extra target of level 85 (ExtraTarget), and HumanoidFoe says whether the unit it
+        /// spawned is that foe.
         constexpr uint32 kHumanoidFoeEntry = 45190;
 
         /// Whether `foe` is the humanoid foe of the paladin `p`: a living creature of level 85 and of the humanoid

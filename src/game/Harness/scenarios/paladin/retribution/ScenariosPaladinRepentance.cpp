@@ -25,7 +25,6 @@
 
 #include "scenarios/paladin/PaladinScenarioHelpers.h"
 
-#include <algorithm>
 #include <map>
 #include <string>
 #include <utility>
@@ -63,7 +62,8 @@ namespace Harness
          * talent whose one spell the stage teaches), a two-hander in his hands, a friend (a mage of level 85 in his
          * group), a hostile player (a mage of level 85, his enemy by free-for-all PvP while Repentance is cast at him),
          * the Camel three yards ahead and the humanoid foe (Sand Pygmy 45190, a level 85 creature of the humanoid type
-         * that has no AI, script or spell of its own: kHumanoidFoeEntry) two yards from him. The foe takes the
+         * with no script, whose AI the harness silences, so that the two spells its template lists, Shockwave 86699 and
+         * Whirlwind 86695, are never cast: kHumanoidFoeEntry) two yards from him. The foe takes the
          * paladin as its victim at the first step (a creature held with no victim evades what lands next). Six steps,
          * each acting at its start with his mana full and Repentance ready, the rolls of every cast and swing made a
          * plain hit (ArmSealRolls), and the time to the next step in brackets:
