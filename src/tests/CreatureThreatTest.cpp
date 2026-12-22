@@ -35,7 +35,9 @@
 /// The threat events a hostile reference fires (ThreatRefStatusChangeEvent, combat/UnitEvents.h) each answer the value
 /// they were built with: a float one its float, positive, negative or zero (the one a threat change carries, which
 /// ThreatManager::processThreatEvent reads to mark its list for sorting), a bool one its bool, and one built with no
-/// value none.
+/// value none (its integer member, which spans the whole storage, reads zero; no other member of it is read). The float
+/// case is the one that proves the fix: it fails where a constructor zeroes the float after writing it. The bool case
+/// and the no-value case guard the other constructors, which were right before the fix and pass with the bug present.
 
 #include "TestHarness.h"
 #include "Auth/BigNumber.h"
@@ -361,8 +363,8 @@ TEST(CreatureThreat_AReductionWhoseCasterIsGoneWhenItEndsIsWithdrawn)
 /// The events a hostile reference fires: each constructor writes only the member its value goes in, so the getter
 /// that matches it answers the value. A threat change carries its float, and the threat container is marked for
 /// sorting on it (ThreatManager::processThreatEvent): a constructor that zeroed the other members after the float
-/// made every threat change read 0, and no list was ever sorted. The reference is a real one, the mage's on the
-/// camel's list.
+/// made every threat change read 0, and no threat change ever marked a list for sorting. The reference is a real one,
+/// the mage's on the camel's list.
 TEST(CreatureThreat_AFloatEventAnswersTheFloatItWasBuiltWith)
 {
     ThreatTestCreature mage;
@@ -415,15 +417,11 @@ TEST(CreatureThreat_AnEventBuiltWithNoValueCarriesNone)
     ThreatRefStatusChangeEvent typeOnly(UEV_THREAT_REF_REMOVE_FROM_LIST);
     CHECK(typeOnly.getReference() == nullptr);
     CHECK_EQ(typeOnly.getIValue(), 0);
-    CHECK_EQ(typeOnly.getFValue(), 0.0f);
-    CHECK(!typeOnly.getBValue());
     CHECK(typeOnly.GetThreatManager() == nullptr);
 
     ThreatRefStatusChangeEvent withReference(UEV_THREAT_REF_ASSECCIBLE_STATUS, ref);
     CHECK(withReference.getReference() == ref);
     CHECK_EQ(withReference.getIValue(), 0);
-    CHECK_EQ(withReference.getFValue(), 0.0f);
-    CHECK(!withReference.getBValue());
     CHECK_EQ(withReference.getType(), uint32(UEV_THREAT_REF_ASSECCIBLE_STATUS));
     CHECK(withReference.matchesTypeMask(UEV_THREAT_REF_EVENT_MASK));
 }
