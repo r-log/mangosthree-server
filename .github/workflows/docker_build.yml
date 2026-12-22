@@ -6,10 +6,10 @@ on:
     tags: [ 'v*' ]
   pull_request:
     branches: [ master, united, devel ]
-    paths-ignore:
-      - '**.md'
-      - 'extra/doc/**'
-      - 'LICENSE'
+    paths:
+      - 'extra/docker/**'
+      - '.github/workflows/docker_build.yml'
+      - '.dockerignore'
 
 permissions:
   contents: read
@@ -32,7 +32,8 @@ jobs:
       packages: write
     env:
       GH_TOKEN: ${{ github.token }}
-      CACHE_TO: ${{ github.event_name != 'pull_request' && 'type=gha,scope=server,mode=max' || '' }}
+      CACHE_TO: ${{ github.event_name != 'pull_request' && 'type=gha,scope=server,mode=min' || '' }}
+      DEPS_CACHE_TO: ${{ github.event_name != 'pull_request' && 'type=gha,scope=server-deps,mode=max' || '' }}
 
     steps:
       - name: Checkout repository
@@ -130,6 +131,19 @@ jobs:
             type=semver,pattern={{major}}.{{minor}},enable=${{ steps.guard.outputs.minor_latest == 'true' }}
             type=raw,value=latest,enable=${{ steps.guard.outputs.is_latest == 'true' }}
 
+      - name: Build the dependency stage
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a
+        with:
+          context: .
+          file: extra/docker/Dockerfile
+          target: build-deps
+          platforms: linux/amd64
+          push: false
+          outputs: type=cacheonly
+          provenance: false
+          cache-from: type=gha,scope=server-deps
+          cache-to: ${{ env.DEPS_CACHE_TO }}
+
       - name: Build mangosd image
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a
         with:
@@ -142,7 +156,9 @@ jobs:
           provenance: false
           tags: ${{ steps.meta-mangosd.outputs.tags }}
           labels: ${{ steps.meta-mangosd.outputs.labels }}
-          cache-from: type=gha,scope=server
+          cache-from: |
+            type=gha,scope=server-deps
+            type=gha,scope=server
           cache-to: ${{ env.CACHE_TO }}
 
       - name: Build realmd image
@@ -157,7 +173,9 @@ jobs:
           provenance: false
           tags: ${{ steps.meta-realmd.outputs.tags }}
           labels: ${{ steps.meta-realmd.outputs.labels }}
-          cache-from: type=gha,scope=server
+          cache-from: |
+            type=gha,scope=server-deps
+            type=gha,scope=server
           cache-to: ${{ env.CACHE_TO }}
 
       - name: Smoke-test images

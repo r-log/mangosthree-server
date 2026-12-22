@@ -4,6 +4,7 @@ gate_require_source_root(BuildPolicy)
 file(READ "${SOURCE_ROOT}/src/CMakeLists.txt" SRC_CMAKE)
 file(READ "${SOURCE_ROOT}/.github/workflows/core_linux_build.yml" LINUX_CI)
 file(READ "${SOURCE_ROOT}/.github/workflows/core_windows_build.yml" WINDOWS_CI)
+file(READ "${SOURCE_ROOT}/.github/workflows/docker_build.yml" DOCKER_CI)
 
 string(FIND "${SRC_CMAKE}" "Upstream realmd passes the *file*" POSITION)
 if(NOT POSITION EQUAL -1)
@@ -20,21 +21,17 @@ foreach(CI_TEXT IN ITEMS "${LINUX_CI}" "${WINDOWS_CI}")
 endforeach()
 
 # YAML comment lines are dropped before the checks below read a workflow, so a flag left behind
-# in a comment cannot satisfy them.
+# in a comment cannot satisfy them. (A list of lines would glue a line ending in a backslash to
+# the next one, comment or not.)
 function(drop_yaml_comment_lines TEXT OUT_VAR)
-  set(CODE "")
-  string(REPLACE ";" "\\;" ESCAPED "${TEXT}")
-  string(REPLACE "\n" ";" LINES "${ESCAPED}")
-  foreach(LINE IN LISTS LINES)
-    if(NOT LINE MATCHES "^[ \t]*#")
-      string(APPEND CODE "${LINE}\n")
-    endif()
-  endforeach()
+  string(REGEX REPLACE "\n[ \t]*#[^\n]*" "" CODE "\n${TEXT}")
+  string(SUBSTRING "${CODE}" 1 -1 CODE)
   set(${OUT_VAR} "${CODE}" PARENT_SCOPE)
 endfunction()
 
 drop_yaml_comment_lines("${LINUX_CI}" LINUX_CI_CODE)
 drop_yaml_comment_lines("${WINDOWS_CI}" WINDOWS_CI_CODE)
+drop_yaml_comment_lines("${DOCKER_CI}" DOCKER_CI_CODE)
 
 # Decoupling D2 (server #120): one Linux job builds without the precompiled header, because
 # pchdef.h hands every translation unit the whole world and only a PCH-off build proves that a
@@ -73,3 +70,17 @@ if(POSITION EQUAL -1)
   message(FATAL_ERROR "core_windows_build.yml cache keeps entries the build did not use (it saves a slice of several commits): missing 'ccache --evict-older-than'")
 endif()
 require_cache_size("core_windows_build.yml" "${WINDOWS_CI_CODE}" "CCACHE_MAXSIZE")
+
+# The Docker cache keeps the final image layers only (mode=min on the server scope). The compile
+# layer follows `COPY . .`, so its key changes with every commit and it never hits; exporting it
+# (mode=max) put 1.8 GB of the repository's 10 GB cache budget into every push. The apt layers have
+# a scope of their own (server-deps), where mode=max is fine. The smoke test is what proves the
+# images start, so the step keeps its name.
+string(FIND "${DOCKER_CI_CODE}" "scope=server,mode=max" POSITION)
+if(NOT POSITION EQUAL -1)
+  message(FATAL_ERROR "docker_build.yml exports the compile layer to the cache, where it never hits and costs 1.8 GB of the cache budget: found 'scope=server,mode=max' (the server scope stays mode=min)")
+endif()
+string(FIND "${DOCKER_CI_CODE}" "name: Smoke-test images" POSITION)
+if(POSITION EQUAL -1)
+  message(FATAL_ERROR "docker_build.yml no longer smoke-tests the images: missing the 'Smoke-test images' step")
+endif()
