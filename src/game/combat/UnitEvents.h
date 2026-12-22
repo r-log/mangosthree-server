@@ -111,6 +111,11 @@ class ThreatRefStatusChangeEvent : public UnitBaseEvent
 {
     private:
         HostileReference* iHostileReference; /**< The hostile reference associated with the event. */
+        /**
+         * One value shares the storage: an event carries the member its constructor wrote, and only that member's
+         * getter reads it back. A constructor that wrote another member after it would overwrite it (the float of a
+         * threat change once read back as zero for that reason), so each writes exactly one.
+         */
         union
         {
             float iFValue; /**< Float value associated with the event. */
@@ -123,19 +128,21 @@ class ThreatRefStatusChangeEvent : public UnitBaseEvent
         /**
          * @brief Constructor for ThreatRefStatusChangeEvent.
          *
+         * The event carries no value: the integer member, which spans the whole storage, is zero.
+         *
          * @param pType The type of the event.
          */
         ThreatRefStatusChangeEvent(uint32 pType) : UnitBaseEvent(pType)
         {
             iHostileReference = nullptr;
-            iFValue = 0.0f;
             iIValue = 0;
-            iBValue = false;
             iThreatManager = nullptr;
         }
 
         /**
          * @brief Constructor for ThreatRefStatusChangeEvent with a hostile reference.
+         *
+         * The event carries no value: the integer member, which spans the whole storage, is zero.
          *
          * @param pType The type of the event.
          * @param pHostileReference The hostile reference associated with the event.
@@ -143,14 +150,14 @@ class ThreatRefStatusChangeEvent : public UnitBaseEvent
         ThreatRefStatusChangeEvent(uint32 pType, HostileReference* pHostileReference) : UnitBaseEvent(pType)
         {
             iHostileReference = pHostileReference;
-            iFValue = 0.0f;
             iIValue = 0;
-            iBValue = false;
             iThreatManager = nullptr;
         }
 
         /**
          * @brief Constructor for ThreatRefStatusChangeEvent with a float value.
+         *
+         * Only the float member is written; getFValue() answers it.
          *
          * @param pType The type of the event.
          * @param pHostileReference The hostile reference associated with the event.
@@ -160,13 +167,13 @@ class ThreatRefStatusChangeEvent : public UnitBaseEvent
         {
             iHostileReference = pHostileReference;
             iFValue = pValue;
-            iIValue = 0;
-            iBValue = false;
             iThreatManager = nullptr;
         }
 
         /**
          * @brief Constructor for ThreatRefStatusChangeEvent with a boolean value.
+         *
+         * Only the boolean member is written; getBValue() answers it.
          *
          * @param pType The type of the event.
          * @param pHostileReference The hostile reference associated with the event.
@@ -175,8 +182,6 @@ class ThreatRefStatusChangeEvent : public UnitBaseEvent
         ThreatRefStatusChangeEvent(uint32 pType, HostileReference* pHostileReference, bool pValue) : UnitBaseEvent(pType)
         {
             iHostileReference = pHostileReference;
-            iFValue = 0.0f;
-            iIValue = 0;
             iBValue = pValue;
             iThreatManager = nullptr;
         }
