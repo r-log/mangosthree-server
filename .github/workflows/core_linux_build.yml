@@ -65,13 +65,16 @@ jobs:
         uses: hendrikmuhs/ccache-action@f09c25b45002a07be2955cbe52e8cee55643f89d
         with:
           key: linux-${{ matrix.name }}-pch${{ matrix.pch == 0 && '-off' || '' }}
-          max-size: 2G
+          max-size: 5G
+          evict-old-files: job
           save: ${{ github.event_name != 'pull_request' }}
 
       - name: Configure the compiler cache
         run: |
           ccache --set-config=sloppiness=pch_defines,time_macros,include_file_mtime,include_file_ctime
           ccache --set-config=depend_mode=true
+          ccache --zero-stats > /dev/null
+          echo "RESTORED_CACHE_FILES=$(ccache --print-stats | awk -F'\t' '$1 == "files_in_cache" { print $2 }')" >> "$GITHUB_ENV"
 
       - name: Configure
         run: >
@@ -91,9 +94,46 @@ jobs:
           -DSCRIPT_LIB_SD3=1
           -DPCH=${{ matrix.pch }}
           -DMANGOS_STRICT_TICK=ON
+          -DRELEASE_DEBUG_INFO=OFF
 
       - name: Build
         run: cmake --build "$BUILD_DIR" --parallel
+
+      - name: Compiler cache statistics
+        if: always()
+        shell: bash
+        run: |
+          ccache --show-stats --verbose
+          read -r hits misses cleanups size max < <(ccache --print-stats | awk -F'\t' '
+            $1 == "direct_cache_hit" || $1 == "preprocessed_cache_hit" { hits += $2 }
+            $1 == "cache_miss" { misses += $2 }
+            $1 == "cleanups_performed" { cleanups = $2 }
+            $1 == "cache_size_kibibyte" { size = $2 }
+            $1 == "max_cache_size_kibibyte" { max = $2 }
+            END { print hits + 0, misses + 0, cleanups + 0, size + 0, max + 0 }')
+          cacheable=$(( hits + misses ))
+          rate=0
+          if [ "$cacheable" -gt 0 ]; then rate=$(( hits * 100 / cacheable )); fi
+          gb() { awk -v kib="$1" 'BEGIN { printf "%.1f GB", kib * 1024 / 1e9 }'; }
+          restored=${RESTORED_CACHE_FILES:-0}
+          line="ccache: $hits hits, $misses misses (hit rate $rate%), $cleanups cleanups, cache $(gb "$size") of $(gb "$max"); restored $restored files"
+          echo "$line"
+          {
+            echo '### ccache (this build)'
+            echo "$line"
+            echo '```'
+            ccache --show-stats
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$cleanups" -gt 0 ]; then
+            echo "::warning::ccache cleaned up $cleanups times during the build -- the cache is smaller than one build"
+          fi
+          if [ "$max" -gt 0 ] && [ $(( size * 100 )) -gt $(( max * 90 )) ]; then
+            echo "::warning::ccache is at $(( size * 100 / max ))% of its maximum size ($(gb "$size") of $(gb "$max")) -- the cache is close to being smaller than one build"
+          fi
+          if [ "$cacheable" -gt 0 ] && [ "$rate" -lt 10 ] && [ "$restored" -gt 0 ]; then
+            echo "::warning::ccache hit rate $rate% ($hits of $cacheable) after restoring $restored files -- the cache may be broken"
+          fi
 
       - name: Check the big-integer oracle was built
         if: matrix.name != 'aarch64'
