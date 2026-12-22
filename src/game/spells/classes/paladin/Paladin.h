@@ -98,6 +98,12 @@ namespace Paladin
     /// Long Arm of the Law (87168, 87172): at the talent's chance, for a target 15 yards or more from the caster, the
     /// caster casts 87173, the speed it gives.
     void LongArmOfTheLawAfter(AfterCastContext& ctx);
+
+    /// Whether `unit` is one of the units an area spell of `caster` divides its damage among: it is alive, it is not a
+    /// critter, and the caster sees it (he is always his own), unless the spell ignores line of sight (its attribute,
+    /// or a disables row for it). The rule of Holy Wrath's count, with the critters left out; Ancient Fury
+    /// (retribution/AncientKings.cpp) keeps exactly these units and divides by their number.
+    bool CountsInSplit(Unit const& caster, Unit const& unit, SpellEntry const& spell);
 }
 
 #endif

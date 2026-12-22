@@ -28,6 +28,9 @@
 #include "entities/Pet.h"
 #include "entities/Unit.h"
 
+#include <algorithm>
+#include <list>
+
 namespace
 {
     typedef SpellHandlerOutcome<SpellAuraProcResult> ProcOutcome;
@@ -45,6 +48,11 @@ namespace
     /// Consecration's tick: a hit of the paladin's own cast whose procs the engine starts, which no stack counts (the
     /// stacks come from the attacks of the paladin and of his guardian).
     uint32 const CONSECRATION_TICK = 81297;
+
+    /// Ancient Fury (86704): the spell the form casts, at its end, for the stacks of Ancient Power the paladin holds:
+    /// Holy damage, 10 yards around him, divided evenly among the enemies there. Its hits start the paladin's procs
+    /// (a cast with no triggering aura does), which no stack counts: the stacks are read while the spell is cast.
+    uint32 const ANCIENT_FURY = 86704;
 
     /// 86698, once the holder is on the paladin (not at the call before the stacking checks): he casts Ancient
     /// Crusader at himself, triggered, for the caster of the holder, as the holder's boosts cast; and his guardian,
@@ -75,8 +83,8 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// 86701: an event of Consecration's tick is dropped; every other event goes on to the engine's proc handling,
-    /// which accepts the aura's own proc flags.
+    /// 86701: an event of Consecration's tick or of Ancient Fury's hit is dropped; every other event goes on to the
+    /// engine's proc handling, which accepts the aura's own proc flags.
     SpellHandlerOutcome<bool> AncientCrusaderCheckProc(CheckProcContext& ctx)
     {
         if (ctx.procSpell && !Paladin::AncientPowerCountsSpell(ctx.procSpell->ID))
@@ -113,6 +121,92 @@ namespace
         ctx.CastTriggeredFrom(*owner, *owner, ANCIENT_POWER);
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
+
+    /// The paladin's own holder of Ancient Power: he is the caster of every stack. NULL when he holds none.
+    SpellAuraHolder* PowerOf(Unit& paladin)
+    {
+        return paladin.GetSpellAuraHolder(ANCIENT_POWER, paladin.GetObjectGuid());
+    }
+
+    /// 86698, as the holder leaves the paladin (an expiry, the guardian's death, a map change, his death): when the
+    /// removal is an expiry or the cancel the guardian's death makes, and he is alive and in the world with stacks of
+    /// Ancient Power, he casts Ancient Fury at once (immediate: it has no speed and no trigger spell, so it is dealt
+    /// before this row goes on), while his Ancient Power still stands for its done row to read. His Ancient Power and
+    /// his Ancient Crusader end with the form whatever removed it; the guardian's own Ancient Crusader goes with the
+    /// guardian.
+    SpellHandlerOutcome<void> FormEnded(AuraRemoveContext& ctx)
+    {
+        Unit& paladin = ctx.target;
+        SpellAuraHolder* power = PowerOf(paladin);
+        uint32 const stacks = power ? AuraHandle(*power).Stacks() : 0;
+        if (Paladin::AncientFuryUnleashed(ctx.mode, paladin.IsAlive(), paladin.IsInWorld(), stacks))
+        {
+            ctx.CastTriggeredFrom(paladin, paladin, ANCIENT_FURY);
+        }
+        ctx.RemoveAuraOfCaster(paladin, ANCIENT_POWER);
+        ctx.RemoveAuraOfCaster(paladin, ANCIENT_CRUSADER_PALADIN);
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 86698, as its guardian dies (the engine runs the summon spell's row for a guardian as for any pet): the form
+    /// ends with it. The owner's own holder is taken off as a cancel, which the end row above answers as it answers an
+    /// expiry. A guardian whose owner is not found, or who holds no form, changes nothing.
+    SpellHandlerOutcome<void> GuardianDied(PetDeathContext& ctx)
+    {
+        if (ctx.owner)
+        {
+            if (SpellAuraHolder* form =
+                    ctx.owner->GetSpellAuraHolder(Paladin::GUARDIAN_RETRIBUTION, ctx.owner->GetObjectGuid()))
+            {
+                AuraHandle(*form).Remove(AURA_REMOVE_BY_CANCEL);
+            }
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 86704 effect 0, at the area fill (the enemies within 10 yards of the paladin): the units that count in the split
+    /// (Paladin::CountsInSplit: alive, in sight, no critter) are kept, every other one is taken off the list, and their
+    /// number is written to the paladin's own Ancient Power, the word of its first effect, for the done row of each
+    /// hit. A paladin with no Ancient Power writes nothing. The word is read while the holder stands.
+    SpellHandlerOutcome<void> FuryTargets(SelectTargetsContext& ctx)
+    {
+        if (ctx.effIndex != EFFECT_INDEX_0 || ctx.targetMode != TARGET_ALL_ENEMY_IN_AREA)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        int32 kept = 0;
+        for (std::list<Unit*>::iterator i = ctx.targets.begin(); i != ctx.targets.end();)
+        {
+            if (*i && Paladin::CountsInSplit(ctx.caster, **i, ctx.spell))
+            {
+                ++kept;
+                ++i;
+            }
+            else
+            {
+                i = ctx.targets.erase(i);
+            }
+        }
+        if (SpellAuraHolder* power = PowerOf(ctx.caster))
+        {
+            AuraHandle(*power).ScriptWord(EFFECT_INDEX_0) = kept;
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 86704, each hit: the done multiplier takes the stacks of the paladin's Ancient Power over the number of units
+    /// the split kept (Paladin::AncientFuryShare), so that the base and the spell power share of the hit, which the
+    /// done step multiplies together, are dealt once for each stack and divided among the units. A paladin with no
+    /// Ancient Power (the spell cast any other way) is left as he is.
+    SpellHandlerOutcome<void> FuryDone(DamageDoneContext& ctx)
+    {
+        if (SpellAuraHolder* power = PowerOf(ctx.caster))
+        {
+            AuraHandle handle(*power);
+            ctx.doneTotalMod *= Paladin::AncientFuryShare(handle.Stacks(), handle.ScriptWord(EFFECT_INDEX_0));
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Paladin::RegisterAncientKings(SpellHandlerRegistry& registry)
@@ -122,6 +216,10 @@ uint32 Paladin::RegisterAncientKings(SpellHandlerRegistry& registry)
     rows += RegisterScript<CheckProcHook>(registry, ANCIENT_CRUSADER_PALADIN, &AncientCrusaderCheckProc) ? 1 : 0;
     rows += RegisterScript<OnProcHook>(registry, ANCIENT_CRUSADER_PALADIN, &PaladinAttacked) ? 1 : 0;
     rows += RegisterScript<OnProcHook>(registry, ANCIENT_CRUSADER_GUARDIAN, &GuardianAttacked) ? 1 : 0;
+    rows += RegisterScript<AuraRemoveHook>(registry, GUARDIAN_RETRIBUTION, &FormEnded) ? 1 : 0;
+    rows += RegisterScript<PetDeathHook>(registry, GUARDIAN_RETRIBUTION, &GuardianDied) ? 1 : 0;
+    rows += RegisterScript<SelectTargetsHook>(registry, ANCIENT_FURY, &FuryTargets) ? 1 : 0;
+    rows += RegisterScript<DamageDoneHook>(registry, ANCIENT_FURY, &FuryDone) ? 1 : 0;
     return rows;
 }
 
@@ -132,5 +230,15 @@ bool Paladin::AncientPowerFollows(uint32 damage, uint32 absorbed)
 
 bool Paladin::AncientPowerCountsSpell(uint32 procSpellId)
 {
-    return procSpellId != CONSECRATION_TICK;
+    return procSpellId != CONSECRATION_TICK && procSpellId != ANCIENT_FURY;
+}
+
+bool Paladin::AncientFuryUnleashed(AuraRemoveMode mode, bool alive, bool inWorld, uint32 stacks)
+{
+    return (mode == AURA_REMOVE_BY_EXPIRE || mode == AURA_REMOVE_BY_CANCEL) && alive && inWorld && stacks > 0;
+}
+
+float Paladin::AncientFuryShare(uint32 stacks, int32 targets)
+{
+    return float(stacks) / float(std::max(targets, 1));
 }
