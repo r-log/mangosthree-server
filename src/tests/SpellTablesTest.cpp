@@ -3522,3 +3522,33 @@ TEST(SpellTables_AvengingWrathStandsBesideSanctifiedWrathsAura)
     CHECK(!Spells::PaladinSpellsStack(31884, 7294));
     CHECK(!Spells::PaladinSpellsStack(57318, 63531));
 }
+
+TEST(SpellTables_RepentanceHoldsAPlayerForSixSecondsAtMost)
+{
+    // Repentance (20066): 6000 ms, in place of the generic 8 s limit of a duration-limited group
+    CHECK_EQ(Spells::PvpDurationLimitMs(20066), int32(6000));
+
+    // The spells next to it, a paladin stun (Hammer of Justice 853), the other spells whose limit the engine keeps
+    // elsewhere (Wyvern Sting 19386, Faerie Fire 770) and the spell 0 hold none in this table
+    for (uint32 spellId : { 20065u, 20067u, 853u, 19386u, 770u, 12345u, 0u })
+    {
+        CHECK_EQ(Spells::PvpDurationLimitMs(spellId), int32(0));
+    }
+}
+
+TEST(SpellTables_TheDiminishingLimitOfRepentanceIsTheTablesAndEveryOtherSpellKeepsTheGenericEightSeconds)
+{
+    // The engine's answer reads the table first: Repentance (a spell with no class options row in this store: the
+    // retired paladin arm read the family and a class mask, which no row of the store holds) holds a player 6 s in
+    // the disorient group it is in, and another paladin stun, Hammer of Justice, the generic 8 s of a duration-limited
+    // group.
+    ServerSpell repentance;
+    repentance.Entry().ID = 20066;
+    ServerSpell hammer;
+    hammer.Entry().ID = 853;
+    CHECK_EQ(GetDiminishingReturnsLimitDuration(DIMINISHING_DISORIENT, &repentance.Entry()), int32(6000));
+    CHECK_EQ(GetDiminishingReturnsLimitDuration(DIMINISHING_CONTROL_STUN, &hammer.Entry()), int32(8000));
+
+    // A group with no duration limit has none, whatever the spell: the table is read after that test.
+    CHECK_EQ(GetDiminishingReturnsLimitDuration(DIMINISHING_NONE, &repentance.Entry()), int32(0));
+}
