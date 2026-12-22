@@ -87,12 +87,15 @@ namespace Harness
          * has been hit and every stun still runs (the shortest, the Undead's third under diminishing returns, lasts
          * 0.75 s from its hit):
          *  - cast 0: the Undead alone;
-         *  - cast 1: the Undead, the Elemental, the Humanoid, the Critter and the player, no glyph;
-         *  - cast 2: the six creatures and the player, Glyph of Holy Wrath (56420) put on him by call.
+         *  - cast 1: the Undead, the Elemental, the Humanoid, the Critter and the player, no glyph; the Critter dies of
+         *    its hit (any damage kills a critter, Unit::DealDamage, UnitDamage.cpp:1206-1222, whatever its health), its
+         *    damage log having been sent first;
+         *  - cast 2: the five creatures that are not the Critter and the player (the corpse of the Critter is left
+         *    unattackable: the area fill skips the dead), Glyph of Holy Wrath (56420) put on him by call.
          *
          * `holyWrath`: `hits=<units struck>,dmg=<each step's damage>,stun=<units stunned>`; a unit's letter is U
          * (Undead), D (Demon), K (Dragonkin), E (Elemental), H (Humanoid), C (the Critter) and P (the player), in that
-         * order. OK at `hits=1/5/7,dmg=exact/exact/exact,stun=U/U/UDKE` (one line): each unit the cast hits takes one
+         * order. OK at `hits=1/5/6,dmg=exact/exact/exact,stun=U/U/UDKE` (one line): each unit the cast hits takes one
          * log of the base the client's scaling gives (the table's value times 2.333, no variance) plus 0.61 of his
          * Holy spell power (2812's text: "${0.61 x $SPH + m1} Holy damage divided among all targets") divided by the
          * number of units the divisor counts, whole: the units struck but for a Critter (patch 4.0.6: critters no
@@ -100,8 +103,10 @@ namespace Harness
          * and the Critter's judged and the player's counted (his taken modifiers are not the creatures'), and only the
          * Undead is stunned without the glyph, and with it the Demon, the Dragonkin and the Elemental too, never the
          * Humanoid, the Critter or the player (the stun is 3 s, less under diminishing returns, read 0.6 s after the
-         * cast). At the W3 master (whose divisor counts the Critter) the two casts with the Critter divide by one
-         * more than they should: `hits=1/5/7,dmg=exact/<amount>of<wanted>/<amount>of<wanted>,stun=U/U/UDKE` (BUG).
+         * cast). At the W3 master (whose divisor counts the Critter) the cast with the Critter divides by one more
+         * than it should: `hits=1/5/6,dmg=exact/<amount>of<wanted>/exact,stun=U/U/UDKE` (BUG; the last cast has no
+         * Critter, so both trees divide it by the six it strikes). The Critter's death and the kill it credits move
+         * this scenario's digest (death packets, a kill-creature criteria update when a criteria names 6827).
          * At the W1 master (world 22.16.046, which has taken the spell_bonus_data row of 2812 off) each unit took the
          * base whole (`dmg=<amount>of<wanted>/...`) and every unit it struck was stunned (`stun=U/UEHP/UDKEHP`).
          * INVALID when the spellbook refuses a cast, a creature or the player did not spawn or was not struck.
@@ -492,8 +497,9 @@ namespace Harness
             static constexpr uint32 kStepMs[kSteps] = { 600, 1900, 600, 1900, 600, 1900 };
             static constexpr uint32 kGlyphCast = 2;
             /// The units each step is about, by letter bits (U 1, D 2, K 4, E 8, H 16, C 32, P 64): the Undead; the
-            /// Undead, the Elemental, the Humanoid, the Critter and the player; every one.
-            static constexpr uint32 kIncluded[kCasts] = { 1u, 1u | 8u | 16u | 32u | 64u, 127u };
+            /// Undead, the Elemental, the Humanoid, the Critter and the player; every one but the Critter, which the
+            /// first hit it takes has killed (any damage kills a critter: its corpse is no unit the area fill takes).
+            static constexpr uint32 kIncluded[kCasts] = { 1u, 1u | 8u | 16u | 32u | 64u, 127u & ~32u };
             /// The letters of the units each step stuns.
             static constexpr char const* kStunned[kCasts] = { "U", "U", "UDKE" };
 
