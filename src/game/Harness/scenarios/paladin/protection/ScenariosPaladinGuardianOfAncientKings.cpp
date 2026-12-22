@@ -35,7 +35,7 @@
  * @file ScenariosPaladinGuardianOfAncientKings.cpp
  * @brief The scenario of Guardian of Ancient Kings (2061): the spell casts the form of the paladin's primary tree
  * (Retribution's 86698, Holy's 86669, Protection's 86659) and starts its 5 minute cooldown, and is refused for a
- * paladin with no tree.
+ * paladin with no tree; the Retribution form's guardian stands in front of the paladin and assists him.
  */
 
 namespace Harness
@@ -47,14 +47,15 @@ namespace Harness
         /// The fingerprints of what scenario 2061 casts, teaches or puts on him beyond the base prints (the seals, the
         /// auras and what they trigger): Guardian of Ancient Kings (86150) and its three forms (86698, 86669, 86659)
         /// with the spell the Retribution form triggers (86760: the client data has no spell of that id, so its entry
-        /// is `absent`), and what each tree teaches with its first talent: the Holy tree's Holy Shock (20473), Walk in
-        /// the Light (85102), Meditation (95859), the mastery Illuminated Healing (76669) and the first talent's rank
-        /// 1 (Arbiter of the Light, 20359); the Protection tree's Avenger's Shield (31935), Vengeance (84839), Touched
-        /// by the Light (53592), Judgements of the Wise (31878), the mastery Divine Bulwark (76671) and Divinity
-        /// rank 1 (63646); the Retribution tree's Templar's Verdict (85256), Sheath of Light (53503), Two-Handed
-        /// Weapon Specialization (20113), Judgements of the Bold (89901), the mastery Hand of Light (76672) and
-        /// Improved Judgement rank 1 (87174), as prints.py writes them from the client data. Every proc-capable one is
-        /// printed though the scenario learns it by call.
+        /// is `absent`) and the auras the form puts on him and on its guardian (Ancient Crusader 86701 and 86703,
+        /// and Ancient Power 86700, which their procs cast), and what each tree teaches with its first talent: the
+        /// Holy tree's Holy Shock (20473), Walk in the Light (85102), Meditation (95859), the mastery Illuminated
+        /// Healing (76669) and the first talent's rank 1 (Arbiter of the Light, 20359); the Protection tree's
+        /// Avenger's Shield (31935), Vengeance (84839), Touched by the Light (53592), Judgements of the Wise (31878),
+        /// the mastery Divine Bulwark (76671) and Divinity rank 1 (63646); the Retribution tree's Templar's Verdict
+        /// (85256), Sheath of Light (53503), Two-Handed Weapon Specialization (20113), Judgements of the Bold
+        /// (89901), the mastery Hand of Light (76672) and Improved Judgement rank 1 (87174), as prints.py writes them
+        /// from the client data. Every proc-capable one is printed though the scenario learns it by call.
         std::vector<SpellPrint> const& GuardianPrints()
         {
             static std::vector<SpellPrint> const prints = PaladinPrints(
@@ -70,6 +71,12 @@ namespace Harness
 // 86760: the client data holds no spell of this id: the Retribution form (86698) names it as the spell its second
 // effect triggers.
 { 86760, { { "absent", 1 } } },
+// 86701: 26 fields, fnv 9b50fda6
+{ 86701, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 86703: 26 fields, fnv 9b50fda6
+{ 86703, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 86700: 26 fields, fnv 6870d2d0
+{ 86700, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 137 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_1", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 20473: 26 fields, fnv 94077600
 { 20473, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 85102: 72 fields, fnv cbfff129
@@ -147,16 +154,23 @@ namespace Harness
          *    aura taken off and the talents reset (Player::resetTalents, which takes the tree's spells away);
          *  - 4: the tree reset: the cast again.
          * Each tree's first primary spell is the one the spell's text is keyed on (20473 Holy Shock, 31935 Avenger's
-         * Shield, 85256 Templar's Verdict). Each form's summon (the guardian creature of the form's first effect) is
-         * noted, not judged: no record has read a guardian of the spell's summon group.
+         * Shield, 85256 Templar's Verdict). He has no victim and nothing selected at any cast. The Retribution form's
+         * guardian (46506) is read in the act that casts it (where it stands and its stance), then ended with the
+         * auras the form put on him (Ancient Crusader, Ancient Power); the Holy and Protection forms' guardians
+         * (46499, 46490) are read the same way and ended, but noted, not judged: where each stands and its stance.
          *
          * `guardianOfAncientKings`: `none=<cast>,retribution=<form>/<cooldown>,holy=<form>/<cooldown>,
-         * protection=<form>/<cooldown>,reset=<cast>` (one line): `cast` is `taken` or the refusal, `form` the id of
-         * the form aura he holds after the cast or `none`, `cooldown` the stored cooldown in seconds. OK at
-         * `none=not-known,retribution=86698/300,holy=86669/300,protection=86659/300,reset=not-known`: the spell is
-         * refused for a paladin with no tree, casts the form of the tree he chose and starts its 300 s cooldown.
-         * At the W1 master the spell does nothing but its cooldown (BUG): `none=taken,retribution=none/300,
-         * holy=none/300,protection=none/300,reset=taken`.
+         * protection=<form>/<cooldown>,reset=<cast>,guardian=<place>/<stance>` (one line): `cast` is `taken` or the
+         * refusal, `form` the id of the form aura he holds after the cast or `none`, `cooldown` the stored cooldown
+         * in seconds; `place` the Retribution guardian's (`front` when it stands between 1 and 4.5 yards from him in
+         * the half of the plane he faces, `other` anywhere else, `none` when it was not summoned) and `stance` its
+         * stance (`assist`, `aggressive`, ...). OK at `none=not-known,retribution=86698/300,holy=86669/300,
+         * protection=86659/300,reset=not-known,guardian=front/assist`: the spell is refused for a paladin with no
+         * tree, casts the form of the tree he chose and starts its 300 s cooldown, and the Retribution form's
+         * guardian is summoned with no victim and no selection, in front of him, and assists him. At the W3 master
+         * the summon needs a victim or a selection and none is staged, so no guardian comes (BUG):
+         * `none=not-known,retribution=86698/300,holy=86669/300,protection=86659/300,reset=not-known,
+         * guardian=none/none`.
          */
         class PaladinGuardianOfAncientKings : public PaladinProofScenario
         {
@@ -221,12 +235,27 @@ namespace Harness
                 {
                     Tree const& tree = Trees()[k - kFirstTreeStep];
                     reads["form"] = Holds(p, tree.form);
-                    reads["summon"] = p->FindGuardianWithEntry(tree.guardian) ? 1 : 0;
+                    GuardianRead const guardian = GuardianOf(*p, tree.guardian);
+                    reads["summon"] = guardian.guardian ? 1 : 0;
+                    reads["place"] = std::string(GuardianPlace(guardian)) == "front" ? 1 : 0;
+                    reads["stance"] = int64(guardian.reactState);
                     m_rec.Note(std::string(tree.name) + ": the first talent " +
                         (reads["learned"] ? "learned" : "REFUSED") +
                                ", his first primary spell " + (reads["known"] ? "known" : "unknown") + ", the form " +
                                U(tree.form) + " " + Word(reads["form"] == 1) + ", its guardian creature " +
-                               (reads["summon"] ? "summoned" : "not found"));
+                               (reads["summon"] ? "summoned" : "not found") + " (place " + GuardianPlace(guardian) +
+                               ", stance " + GuardianStance(guardian) + ")");
+                    // the form's guardian ends here (an Aggressive one of the other forms would strike the Camel in
+                    // the steps after), and with the Retribution form's the auras it put on him (Ancient Crusader,
+                    // Ancient Power), so that no proc holder of theirs stands on him later
+                    EndGuardiansOf(*p, tree.guardian);
+                    if (k == kFirstTreeStep)
+                    {
+                        for (uint32 aura : { 86701u, 86700u })
+                        {
+                            p->RemoveAurasDueToSpell(aura);
+                        }
+                    }
                     p->RemoveAurasDueToSpell(tree.form);
                     reads["reset"] = p->resetTalents(true) ? 1 : 0;
                     reads["after"] = p->HasSpell(tree.primary[0]) ? 1 : 0;
@@ -258,14 +287,21 @@ namespace Harness
                            "or "
                            "the reset left it)";
                 }
+                std::string const place = Kept(st, kFirstTreeStep, "summon") != 1
+                    ? std::string("none") : Kept(st, kFirstTreeStep, "place") == 1 ? "front" : "other";
+                GuardianRead stance;
+                stance.reactState = int(Kept(st, kFirstTreeStep, "stance"));
                 std::string const value =
                     "none=" + Cast(st, kNoTreeStep) + ",retribution=" + TreeRead(st, 0) + ",holy=" + TreeRead(st, 1) +
-                    ",protection=" + TreeRead(st, 2) + ",reset=" + Cast(st, kLastStep);
+                    ",protection=" + TreeRead(st, 2) + ",reset=" + Cast(st, kLastStep) + ",guardian=" + place + "/" +
+                    GuardianStance(stance);
                 bool const ok = value == kWanted;
                 std::string const detail =
                     "Guardian of Ancient Kings is refused for a paladin with no primary tree, casts the form of the "
                     "tree he chose (Retribution's 86698, Holy's 86669, Protection's 86659) and stores its 300 s "
-                    "cooldown with each cast that is taken; the summoned creature of each form is noted, not judged";
+                    "cooldown with each cast that is taken; the Retribution form's guardian is summoned in front of "
+                    "him, with no victim and no selection, and assists him; the guardians of the other two forms are "
+                    "noted, not judged";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -321,7 +357,8 @@ namespace Harness
 
             /// The value the line reads at the head.
             static constexpr char const* kWanted =
-                "none=not-known,retribution=86698/300,holy=86669/300,protection=86659/300,reset=not-known";
+                "none=not-known,retribution=86698/300,holy=86669/300,protection=86659/300,reset=not-known,"
+                "guardian=front/assist";
         };
     }
 

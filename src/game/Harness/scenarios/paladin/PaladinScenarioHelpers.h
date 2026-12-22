@@ -433,6 +433,97 @@ namespace Harness
             }
             return within;
         }
+
+        /// The unit `p` has selected made `camel`, by call (Player::SetSelectionGuid: his selection and his target
+        /// field); true when the selection reads back as the Camel. Nothing is attacked: a spell that reads the
+        /// paladin's victim first and his selection second (the guardian forms' summon,
+        /// spells/pipeline/SpellTargeting.cpp) finds the Camel by the selection alone.
+        inline bool SelectCamel(Player& p, Creature const& camel)
+        {
+            p.SetSelectionGuid(camel.GetObjectGuid());
+            return p.GetSelectionGuid() == camel.GetObjectGuid();
+        }
+
+        /// What a scenario reads of the guardian of one entry a paladin has: the guardian (NULL for none), its distance
+        /// from him in yards, centre to centre, the bearing it stands at in radians off the way he faces (0 straight
+        /// ahead, positive to his left, pi behind him) and its stance (a ReactStates value). 0, 0 and -1 for none.
+        struct GuardianRead
+        {
+            Pet* guardian = NULL;
+            float distance = 0.0f;
+            float bearing = 0.0f;
+            int reactState = -1;
+        };
+
+        /// The guardian of `entry` the paladin `p` has (Unit::FindGuardianWithEntry), with its distance, bearing and
+        /// stance.
+        inline GuardianRead GuardianOf(Player& p, uint32 entry)
+        {
+            GuardianRead read;
+            read.guardian = p.FindGuardianWithEntry(entry);
+            if (!read.guardian)
+            {
+                return read;
+            }
+            read.distance = (read.guardian->Where().Pos() - p.Where().Pos()).length();
+            read.bearing = p.Where().RelativeBearingTo(read.guardian->Where());
+            if (CharmInfo* charm = read.guardian->GetCharmInfo())
+            {
+                read.reactState = int(charm->GetReactState());
+            }
+            return read;
+        }
+
+        /// Every guardian of `entry` the paladin `p` has, ended by call (Pet::Unsummon in its delete mode, as the
+        /// summon spell ends the guardian a second cast replaces); how many.
+        inline uint32 EndGuardiansOf(Player& p, uint32 entry)
+        {
+            uint32 ended = 0;
+            while (ended < 400)
+            {
+                Pet* guardian = p.FindGuardianWithEntry(entry);
+                if (!guardian)
+                {
+                    break;
+                }
+                guardian->Unsummon(PET_SAVE_AS_DELETED, &p);
+                ++ended;
+            }
+            return ended;
+        }
+
+        /// The nearest and farthest a guardian stands from the paladin that is said to stand in front of him: the
+        /// summon's own two yards (the radius of its first effect) and the two units' placement extents on top of them
+        /// (ClosePointNear adds both), four yards at the farthest in the retail 4.3.4 sniff (build 15595, 2012-05-28).
+        constexpr float kGuardianFrontNear = 1.0f;
+        constexpr float kGuardianFrontFar = 4.5f;
+
+        /// Where a guardian read stands, as a trace prints it: `none` for no guardian, `front` for one that stands
+        /// between kGuardianFrontNear and kGuardianFrontFar yards from the paladin in the half of the plane he faces
+        /// (a bearing under a quarter turn either way), else `other`.
+        inline char const* GuardianPlace(GuardianRead const& read)
+        {
+            if (!read.guardian)
+            {
+                return "none";
+            }
+            bool const ahead = std::fabs(read.bearing) < 1.5707963f;
+            bool const inReach = read.distance >= kGuardianFrontNear && read.distance <= kGuardianFrontFar;
+            return ahead && inReach ? "front" : "other";
+        }
+
+        /// A guardian read's stance, as a trace prints it: `none` for no guardian or no stance.
+        inline char const* GuardianStance(GuardianRead const& read)
+        {
+            switch (read.reactState)
+            {
+                case REACT_PASSIVE:     return "passive";
+                case REACT_DEFENSIVE:   return "defensive";
+                case REACT_AGGRESSIVE:  return "aggressive";
+                case REACT_ASSIST:      return "assist";
+                default:                return "none";
+            }
+        }
     }
 }
 
