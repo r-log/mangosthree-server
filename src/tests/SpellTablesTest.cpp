@@ -3532,6 +3532,10 @@ TEST(SpellTables_DivinePurposesAuraStandsBesideEveryAuraThatSharesItsIcon)
     CHECK(Spells::PaladinSpellsStack(92172, 90174));
     CHECK(Spells::PaladinSpellsStack(90174, 90174));
     CHECK(Spells::PaladinSpellsStack(465, 90174));
+    // Saint's Vigor (105742) holds one aura 108 of misc 14 like 90174's: the family rule of equal effects would take
+    // one off the other
+    CHECK(Spells::PaladinSpellsStack(90174, 105742));
+    CHECK(Spells::PaladinSpellsStack(105742, 90174));
     // the pairs the table held before are unchanged, and a pair that holds no 90174 is no such pair
     CHECK(Spells::PaladinSpellsStack(7294, 63531));
     CHECK(Spells::PaladinSpellsStack(63531, 7294));
