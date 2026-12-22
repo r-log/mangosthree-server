@@ -24,7 +24,10 @@
  */
 
 #include "scenarios/paladin/PaladinScenarioHelpers.h"
+#include "data/GameConfig.h"
 
+#include <algorithm>
+#include <cstdio>
 #include <map>
 #include <string>
 #include <utility>
@@ -78,12 +81,17 @@ namespace Harness
          *    after it;
          *  - 4 (1.5 s): Repentance at the hostile player: the holder's whole duration, which a player's 6 s limit
          *    cuts from 60 s;
-         *  - 5 (1.5 s): the Camel attacks him (Unit::Attack, which sets where its combat began: a creature's pick
-         *    keeps only the units within the threat radius of that point, Creature::IsOutOfThreatArea, and a Camel
-         *    that never attacked holds the origin, 3100 yards from the stage, so every unit of its list is out of its
-         *    area and the pick finds none), holds the threat of him (100) and of the friend (200), and picks its
-         *    victim as it does when it swings (ThreatManager::getHostileTarget): the friend; Repentance put on the
-         *    friend by call with him as its caster; the pick again.
+         *  - 5 (1.5 s): the Camel attacks the friend (Unit::Attack: he is its victim, and it sets where its combat
+         *    began: a creature's pick keeps only the units within the threat radius of that point,
+         *    Creature::IsOutOfThreatArea, and a Camel that never attacked holds the origin, 3100 yards from the
+         *    stage, so every unit of its list is out of its area and the pick finds none), holds his threat (200) and
+         *    picks its victim as it does when it swings (ThreatManager::getHostileTarget): the friend, alone on its
+         *    list; then the threat of the paladin (100) joins his and it picks again: the friend, its victim, whom a
+         *    pick keeps over a unit of less threat; Repentance put on the friend by call with the paladin as its
+         *    caster; the pick again. The friend joins the list first and holds the most threat, so the pick reads
+         *    the same list sorted or not (the threat-change event of this tree carries its float in a union its
+         *    constructor then zeroes, so a threat added never marks the list for sorting and the list stays in the
+         *    order its units joined it).
          *
          * `repentance`: `pve=<ms>,censure=<kept or woke>,disease=<kept or woke>,hit=<woke or kept>,pvp=<ms>,
          * turn=<paladin, friend or none>` (one line). OK at `pve=60000,censure=kept,disease=kept,hit=woke,pvp=6000,
@@ -93,7 +101,8 @@ namespace Harness
          * creature's pick keeps the friend (its aura carries no damage interrupt flag the pick reads):
          * `pve=60000,censure=woke,disease=woke,hit=woke,pvp=6000,turn=friend` (BUG). INVALID when the foe is not the
          * humanoid foe of the paladin, a cast was refused, a tick or the swing dealt nothing, the hostile player or the
-         * friend was not staged, the Camel's combat anchor was not set, or the Camel's first pick was not the friend.
+         * friend was not staged, the Camel's combat anchor was not set, or its pick was not the friend before
+         * Repentance (the notes give the friend's verdicts and tests at each pick).
          */
         class PaladinRepentance : public PaladinSealScenario
         {
@@ -250,21 +259,27 @@ namespace Harness
                     case kTurnStep:
                         if (mate)
                         {
-                            // the pick reads each unit's distance from where the Camel's combat began, which only an
-                            // attack sets (Unit::Attack, AnchorCombat): until then it is the origin
-                            reads["attack"] = camel->Attack(p, false) ? 1 : 0;
+                            // the Camel attacks the friend: he is its victim, and the pick reads each unit's distance
+                            // from where its combat began, which only an attack sets (Unit::Attack, AnchorCombat):
+                            // until then it is the origin
+                            reads["attack"] = camel->Attack(mate, false) ? 1 : 0;
                             reads["anchored"] = camel->Where().WithinDist(camel->CombatAnchor(), kAnchorYards) ? 1 : 0;
-                            HoldInCombat(*p, *camel);
                             HoldInCombat(*mate, *camel);
                             camel->AddThreat(mate, kExtraThreat);
                             reads["first"] = Pick(*camel, *p, *mate);
+                            m_rec.Note(std::string("the Camel's pick, the friend alone on its list: ") +
+                                       PickName(reads["first"]) + "; " + AtThePick(*camel, *p, *mate));
+                            HoldInCombat(*p, *camel);
+                            reads["before"] = Pick(*camel, *p, *mate);
+                            m_rec.Note(std::string("the paladin's threat beside his: ") + PickName(reads["before"]) +
+                                       "; " + AtThePick(*camel, *p, *mate));
                             PutAura(mate, kRepentance, p);
                             reads["heldFriend"] = Holds(mate, kRepentance);
                             reads["then"] = Pick(*camel, *p, *mate);
+                            m_rec.Note(std::string("Repentance on the friend (") +
+                                       (reads["heldFriend"] ? "held" : "NOT held") + "): " + PickName(reads["then"]) +
+                                       "; " + AtThePick(*camel, *p, *mate));
                             mate->RemoveAurasDueToSpell(kRepentance);
-                            m_rec.Note(std::string("the Camel's pick: ") + PickName(reads["first"]) +
-                                       ", then (Repentance on the friend: " +
-                                       (reads["heldFriend"] ? "held" : "NOT held") + ") " + PickName(reads["then"]));
                         }
                         break;
                     default:
@@ -316,14 +331,19 @@ namespace Harness
                 }
                 if (Kept(st, kTurnStep, "attack") != 1 || Kept(st, kTurnStep, "anchored") != 1)
                 {
-                    return "INVALID(the Camel's attack at him was refused or did not set its combat anchor, which its "
-                           "pick needs to find any unit)";
+                    return "INVALID(the Camel's attack at the friend was refused or did not set its combat anchor, "
+                           "which its pick needs to find any unit)";
                 }
-                if (Kept(st, kTurnStep, "first") != kPickedFriend || Kept(st, kTurnStep, "heldFriend") != 1 ||
-                    Kept(st, kTurnStep, "then") == kPickedNone)
+                if (Kept(st, kTurnStep, "first") != kPickedFriend || Kept(st, kTurnStep, "before") != kPickedFriend)
                 {
-                    return "INVALID(the Camel's first pick was not the friend, Repentance was not put on him, or the "
-                           "Camel picked no one afterwards)";
+                    return "INVALID(the Camel's pick was not the friend before Repentance, with him alone on its list "
+                           "or with the paladin's threat beside his: the notes give the verdicts and tests of the pick "
+                           "on him)";
+                }
+                if (Kept(st, kTurnStep, "heldFriend") != 1 || Kept(st, kTurnStep, "then") == kPickedNone)
+                {
+                    return "INVALID(Repentance was not put on the friend, or the Camel picked no one with him held: "
+                           "the notes give the verdicts and tests of the pick on him)";
                 }
                 bool const censure = Kept(st, kDiseaseStep, "after") == 1;
                 bool const disease = Kept(st, kHitStep, "after") == 1;
@@ -409,6 +429,44 @@ namespace Harness
             static char const* PickName(int64 picked)
             {
                 return picked == kPickedFriend ? "friend" : (picked == kPickedPaladin ? "paladin" : "none");
+            }
+
+            /// What the Camel's pick reads of the friend, for the notes. The two verdicts it asks of him
+            /// (Creature::IsSecondChoiceTarget, whose threat-area clause the pick leaves to the next verdict, and
+            /// Creature::IsOutOfThreatArea), the tests the second runs in its order (his frame, that he is
+            /// attackable, that the Camel can reach his place, that he is visible to it, then his distance from where
+            /// its combat began against the larger of the threat radius and its aggro distance for him), then the
+            /// Camel's attack victim, its victim on the threat list and the list in its order with each threat.
+            static std::string AtThePick(Creature& camel, Player& p, Player& mate)
+            {
+                auto yes = [](bool on) -> char const* { return on ? "yes" : "no"; };
+                auto who = [&p, &mate](Unit const* unit) -> char const*
+                {
+                    return unit == &p ? "paladin" : (unit == &mate ? "friend" : (unit ? "someone else" : "no one"));
+                };
+                float const radius =
+                    std::max(sGameConfig.getConfig(CONFIG_FLOAT_THREAT_RADIUS), camel.GetAttackDistance(&mate));
+                char gap[96];
+                std::snprintf(gap, sizeof(gap), "%.2f yards from its anchor, held to %.2f",
+                              mate.Where().DistanceTo(camel.CombatAnchor()), radius);
+                std::string text = std::string("the friend: second choice ") +
+                                   yes(camel.IsSecondChoiceTarget(&mate, false)) + ", out of its area " +
+                                   yes(camel.IsOutOfThreatArea(&mate)) + " (same frame " +
+                                   yes(mate.Where().ShareFrame(camel.Where())) + ", attackable " +
+                                   yes(mate.IsTargetableForAttack()) + ", reachable " +
+                                   yes(mate.isInAccessablePlaceFor(&camel)) + ", visible " +
+                                   yes(mate.IsVisibleForOrDetect(&camel, &camel, false)) + ", " + gap +
+                                   "); the Camel's attack victim " + who(camel.getVictim()) + ", its threat victim ";
+                HostileReference* victim = camel.GetThreatManager().getCurrentVictim();
+                text += std::string(who(victim ? victim->getTarget() : NULL)) + ", its list [";
+                bool first = true;
+                for (HostileReference* ref : camel.GetThreatManager().getThreatList())
+                {
+                    text += std::string(first ? "" : ", ") + who(ref->getTarget()) + " " +
+                            std::to_string(int64(ref->getThreat()));
+                    first = false;
+                }
+                return text + "]";
             }
 
             /// The first tick of `spell` in the windows of step `k`: 0 when none came or the tick read 0.
