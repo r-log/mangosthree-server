@@ -153,11 +153,15 @@ namespace Harness
          * that factor; else the one the spell modifiers alone give (the same heal with no talent) when it is within
          * the band of that; else the factor the heal reads (its amount over the base). OK at
          * `heal=1.10/1.60/1.10/1.10,buff=12/1.12,self=none`. At the W3 master (world 22.16.048: a heal on another has
-         * no talent part and no buff) the rank's holder and the glyphs' sum are on him and the heal ignores the talent:
-         * step 1 heals as step 0 does, within the band of 1.10, and step 3 within the band of 0.60, so the line reads
-         * `heal=1.10/1.10/1.10/0.60,buff=none,self=none` (BUG), the same on every run: the roll of the heal moves the
-         * amount inside its band and never the text. INVALID when a cast was refused, a heal is not one log of the
-         * cast's own, or the friend was not staged.
+         * no talent part and no buff of its percent) the rank's holder and the glyphs' sum are on him and the heal
+         * ignores the talent: step 1 heals as step 0 does, within the band of 1.10, and step 3 within the band of 0.60,
+         * and the talent's own dummy proc, whose second effect names Selfless (90811) as its trigger in the client
+         * data, casts the buff with the base points of its data, 0, at each positive spell he casts, a friend or
+         * himself: a holder of amount 0 stands after step 1 and after step 2. The line reads
+         * `heal=1.10/1.10/1.10/0.60,buff=0/1.00,self=0` (BUG), the same on every run: the roll of the heal moves the
+         * amount inside its band and never the text. At the head that proc is refused (a check-proc row on both
+         * ranks), so the only cast of the buff is the cast's own at 12 and himself holds none. INVALID when a cast was
+         * refused, a heal is not one log of the cast's own, or the friend was not staged.
          */
         class PaladinSelflessHealer : public PaladinProofScenario
         {

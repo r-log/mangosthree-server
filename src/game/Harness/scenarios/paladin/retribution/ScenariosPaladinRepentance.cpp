@@ -78,9 +78,12 @@ namespace Harness
          *    after it;
          *  - 4 (1.5 s): Repentance at the hostile player: the holder's whole duration, which a player's 6 s limit
          *    cuts from 60 s;
-         *  - 5 (1.5 s): the Camel holds the threat of him (100) and of the friend (200), and picks its victim as it
-         *    does when it swings (ThreatManager::getHostileTarget): the friend; Repentance put on the friend by call
-         *    with him as its caster; the pick again.
+         *  - 5 (1.5 s): the Camel attacks him (Unit::Attack, which sets where its combat began: a creature's pick
+         *    keeps only the units within the threat radius of that point, Creature::IsOutOfThreatArea, and a Camel
+         *    that never attacked holds the origin, 3100 yards from the stage, so every unit of its list is out of its
+         *    area and the pick finds none), holds the threat of him (100) and of the friend (200), and picks its
+         *    victim as it does when it swings (ThreatManager::getHostileTarget): the friend; Repentance put on the
+         *    friend by call with him as its caster; the pick again.
          *
          * `repentance`: `pve=<ms>,censure=<kept or woke>,disease=<kept or woke>,hit=<woke or kept>,pvp=<ms>,
          * turn=<paladin, friend or none>` (one line). OK at `pve=60000,censure=kept,disease=kept,hit=woke,pvp=6000,
@@ -90,7 +93,7 @@ namespace Harness
          * creature's pick keeps the friend (its aura carries no damage interrupt flag the pick reads):
          * `pve=60000,censure=woke,disease=woke,hit=woke,pvp=6000,turn=friend` (BUG). INVALID when the foe is not the
          * humanoid foe of the paladin, a cast was refused, a tick or the swing dealt nothing, the hostile player or the
-         * friend was not staged, or the Camel's first pick was not the friend.
+         * friend was not staged, the Camel's combat anchor was not set, or the Camel's first pick was not the friend.
          */
         class PaladinRepentance : public PaladinSealScenario
         {
@@ -247,6 +250,10 @@ namespace Harness
                     case kTurnStep:
                         if (mate)
                         {
+                            // the pick reads each unit's distance from where the Camel's combat began, which only an
+                            // attack sets (Unit::Attack, AnchorCombat): until then it is the origin
+                            reads["attack"] = camel->Attack(p, false) ? 1 : 0;
+                            reads["anchored"] = camel->Where().WithinDist(camel->CombatAnchor(), kAnchorYards) ? 1 : 0;
                             HoldInCombat(*p, *camel);
                             HoldInCombat(*mate, *camel);
                             camel->AddThreat(mate, kExtraThreat);
@@ -307,6 +314,11 @@ namespace Harness
                 {
                     return "INVALID(Repentance was refused at the hostile player, or he was not hostile to him)";
                 }
+                if (Kept(st, kTurnStep, "attack") != 1 || Kept(st, kTurnStep, "anchored") != 1)
+                {
+                    return "INVALID(the Camel's attack at him was refused or did not set its combat anchor, which its "
+                           "pick needs to find any unit)";
+                }
                 if (Kept(st, kTurnStep, "first") != kPickedFriend || Kept(st, kTurnStep, "heldFriend") != 1 ||
                     Kept(st, kTurnStep, "then") == kPickedNone)
                 {
@@ -339,6 +351,8 @@ namespace Harness
             static constexpr float kHelperSide = 4.0f;
             /// The threat the Camel holds of the paladin and the friend beside (100 each), and the friend's extra.
             static constexpr float kExtraThreat = 100.0f;
+            /// The yards the Camel's combat anchor may stand from the Camel after its attack began (it is its place).
+            static constexpr float kAnchorYards = 1.0f;
             static constexpr size_t kSteps = 6;
             /// The time from each step to the next: the cast; Censure's first tick (3 s) and a margin; the disease's
             /// (5 s) and a margin; then the swing, the player and the pick.
