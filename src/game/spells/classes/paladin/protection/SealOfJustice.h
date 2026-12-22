@@ -35,7 +35,8 @@
  * SealOfJustice.cpp registers an on-proc row on 20164 and an effect-value row on 20170. Each attack the seal strikes
  * with (Paladin::IsSealTriggerAttack) casts the strike at the victim, which slows his run and deals Holy damage. The
  * client's text of 20164 reads "deal $MWS*(0.005*$AP+0.01*$SPH) additional Holy damage"; the strike's own effect holds
- * 1 and no spell power share, so the value row gives the damage its worth.
+ * 1 and no spell power share, so the value row gives the damage its worth. With Seals of Command on the paladin each
+ * such attack also casts the talent's strike (Paladin::StrikeSealsOfCommand) after the seal's own.
  */
 
 namespace Paladin

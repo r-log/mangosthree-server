@@ -38,7 +38,9 @@
  * (31803) at the victim and, when the victim held Censure before the hit, the extra hit (42463) at the part of its
  * weapon damage the stacks before the hit give: "Once stacked 5 times, each attack also deals 15% weapon damage",
  * which the client's data and the retail 4.3.4 sniff (build 15595, 2012-05-28) show growing a fifth with each stack
- * (the stacks before the hit over 5). Its other two effects (the expertise and the judgement's dummy) never proc.
+ * (the stacks before the hit over 5). Its other two effects (the expertise and the judgement's dummy) never proc. With
+ * Seals of Command on the paladin each such attack ends with the talent's strike (Paladin::StrikeSealsOfCommand),
+ * the judgement's included.
  */
 
 namespace Paladin

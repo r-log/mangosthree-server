@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/paladin/Paladin.h"
+#include "entities/Unit.h"
 #include "spells/data/SpellMgr.h"
 #include "DBCStructure.h"
 
@@ -79,4 +80,13 @@ void Paladin::PlaceForbearance(PreHitContext& ctx)
     {
         ctx.CastTriggered(ctx.target, spellId);
     }
+}
+
+bool Paladin::StrikeSealsOfCommand(OnProcContext& ctx)
+{
+    if (!ctx.victim || !ctx.victim->IsAlive() || !ctx.caster.HasAura(SEALS_OF_COMMAND))
+    {
+        return false;
+    }
+    return ctx.CastTriggered(*ctx.victim, SEALS_OF_COMMAND_STRIKE);
 }
