@@ -25,11 +25,11 @@
 
 /// Tests of spells/classes/paladin/retribution/AncientKings.cpp: the five rows it registers (the form's apply and
 /// pre-hit rows, the check-proc row of Ancient Crusader and the on-proc rows of its two auras), in the game's table and
-/// the golden too; the proc gates (an event that dealt damage or had it absorbed gives a stack, an event of no damage
-/// and Consecration's tick give none); the check-proc row's answer for each; the on-proc rows' answers; the apply row's
-/// answer at both calls and the pre-hit row's change of the hit's effect mask (it takes the form's second effect, the
-/// spell the client's data lacks, off the hit and nothing else). The unit tests' spell store holds none of the spells,
-/// so a cast lands nothing here; scenarios 2080 and 2081 read the guardian and the stacks.
+/// the golden too; the proc gates (an event that dealt damage gives a stack; an event of no damage, a hit an absorb
+/// took whole and Consecration's tick give none); the check-proc row's answer for each; the on-proc rows' answers; the
+/// apply row's answer at both calls and the pre-hit row's change of the hit's effect mask (it takes the form's second
+/// effect, the spell the client's data lacks, off the hit and nothing else). The unit tests' spell store holds none of
+/// the spells, so a cast lands nothing here; scenarios 2080 and 2081 read the guardian and the stacks.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -150,16 +150,16 @@ TEST(PaladinAncientKings_TheFileHoldsItsFiveRowsInTheGameAndTheGolden)
     CHECK_EQ(Paladin::GUARDIAN_RETRIBUTION, kForm);
 }
 
-TEST(PaladinAncientKings_AnEventThatDealtDamageOrHadItAbsorbedGivesAStackAndAnEventOfNoneGivesNone)
+TEST(PaladinAncientKings_AnEventThatDealtDamageGivesAStackAndAnEventOfNoneGivesNone)
 {
-    // A hit that dealt damage, one that an absorb took whole and one with some of each give a stack.
-    CHECK(Paladin::AncientPowerFollows(1, 0));
-    CHECK(Paladin::AncientPowerFollows(0, 1));
-    CHECK(Paladin::AncientPowerFollows(5500, 1200));
-    CHECK(Paladin::AncientPowerFollows(0xFFFFFFFFu, 0));
+    // A hit that dealt damage gives a stack, whatever an absorb took of it.
+    CHECK(Paladin::AncientPowerFollows(1));
+    CHECK(Paladin::AncientPowerFollows(5500));
+    CHECK(Paladin::AncientPowerFollows(0xFFFFFFFFu));
 
-    // A cast end, Judgement's own cast, a miss that reached the hook with no damage: none.
-    CHECK(!Paladin::AncientPowerFollows(0, 0));
+    // A cast end, Judgement's own cast, a hit an absorb took whole (its damage is 0 after the absorb, the retail 4.3.4
+    // sniff: no stack) and a miss that reached the hook with no damage: none.
+    CHECK(!Paladin::AncientPowerFollows(0));
 
     // Every spell and a white swing may give a stack but Consecration's tick.
     CHECK(!Paladin::AncientPowerCountsSpell(kTick));
@@ -197,14 +197,16 @@ TEST(PaladinAncientKings_TheOnProcRowOfThePaladinCastsAStackForAnEventThatDealtD
     BareCreature camel;
     camel.Be(50249, 5);
 
-    // A hit of damage and a hit an absorb took whole cast the stack (the store lacks 86700: nothing lands).
+    // A hit of damage casts the stack (the store lacks 86700: nothing lands), a part of it taken by an absorb or not.
     CHECK_EQ(ProcAnswer(registry, kPaladinAura, paladin, camel, EFFECT_INDEX_0, 3000, 0), 1);
-    CHECK_EQ(ProcAnswer(registry, kPaladinAura, paladin, camel, EFFECT_INDEX_0, 0, 3000), 1);
+    CHECK_EQ(ProcAnswer(registry, kPaladinAura, paladin, camel, EFFECT_INDEX_0, 1, 3000), 1);
     CHECK_EQ(ProcAnswer(registry, kPaladinAura, paladin, camel, EFFECT_INDEX_0, 1, 0), 1);
     CHECK(paladin.GetSpellAuraHolderMap().empty());
 
-    // An event of no damage gives none, and neither does any effect but the aura's first.
+    // An event of no damage gives none, a hit an absorb took whole among them (the retail 4.3.4 sniff), and neither
+    // does any effect but the aura's first.
     CHECK_EQ(ProcAnswer(registry, kPaladinAura, paladin, camel, EFFECT_INDEX_0, 0, 0), 0);
+    CHECK_EQ(ProcAnswer(registry, kPaladinAura, paladin, camel, EFFECT_INDEX_0, 0, 3000), 0);
     CHECK_EQ(ProcAnswer(registry, kPaladinAura, paladin, camel, EFFECT_INDEX_1, 3000, 0), 0);
     CHECK_EQ(ProcAnswer(registry, kPaladinAura, paladin, camel, EFFECT_INDEX_2, 3000, 0), 0);
 }

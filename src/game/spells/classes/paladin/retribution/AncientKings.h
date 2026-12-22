@@ -60,9 +60,11 @@ namespace Paladin
     uint32 RegisterAncientKings(SpellHandlerRegistry& registry);
 
     /// Whether an event of an attack by the paladin or his guardian gives a stack of Ancient Power: it dealt damage
-    /// (`damage`) or had it all taken by an absorb (`absorbed`). An event of no damage, whatever it was (a cast end, a
-    /// spell that deals none), gives none.
-    bool AncientPowerFollows(uint32 damage, uint32 absorbed);
+    /// (`damage`, after the victim's absorbs). An event of no damage, whatever it was (a cast end, a spell that deals
+    /// none, a hit an absorb took whole), gives none: in the retail 4.3.4 sniff (build 15595, 2012-05-28) a Crusader
+    /// Strike, a Judgement of Truth and a guardian swing that an absorb took whole gave no stack in the window where
+    /// the other nine attacks each gave one.
+    bool AncientPowerFollows(uint32 damage);
 
     /// Whether an event of `procSpellId` may give a stack: every spell may but Consecration's tick (81297), whose hits
     /// start procs and which no stack counts; 0 (a white swing, which has no spell) may.

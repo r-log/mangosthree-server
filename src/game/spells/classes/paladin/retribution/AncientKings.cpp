@@ -87,10 +87,11 @@ namespace
     }
 
     /// 86701, effect 0: an attack of the paladin that dealt damage gives him a stack of Ancient Power, cast at himself,
-    /// triggered by the aura. Any other event, and any other effect, fails the proc.
+    /// triggered by the aura. Any other event (a hit an absorb took whole among them), and any other effect, fails the
+    /// proc.
     ProcOutcome PaladinAttacked(OnProcContext& ctx)
     {
-        if (ctx.effIndex != EFFECT_INDEX_0 || !Paladin::AncientPowerFollows(ctx.damage, ctx.absorbed))
+        if (ctx.effIndex != EFFECT_INDEX_0 || !Paladin::AncientPowerFollows(ctx.damage))
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_CANT_TRIGGER);
         }
@@ -106,7 +107,7 @@ namespace
     {
         Unit* const owner = ctx.caster.GetOwner();
         if (ctx.effIndex != EFFECT_INDEX_0 || !owner || !owner->IsAlive() ||
-            !Paladin::AncientPowerFollows(ctx.damage, ctx.absorbed))
+            !Paladin::AncientPowerFollows(ctx.damage))
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_CANT_TRIGGER);
         }
@@ -125,9 +126,9 @@ uint32 Paladin::RegisterAncientKings(SpellHandlerRegistry& registry)
     return rows;
 }
 
-bool Paladin::AncientPowerFollows(uint32 damage, uint32 absorbed)
+bool Paladin::AncientPowerFollows(uint32 damage)
 {
-    return damage > 0 || absorbed > 0;
+    return damage > 0;
 }
 
 bool Paladin::AncientPowerCountsSpell(uint32 procSpellId)
