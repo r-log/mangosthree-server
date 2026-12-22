@@ -30,7 +30,7 @@ jobs:
     env:
       BUILD_DIR: ${{ github.workspace }}\..\build-msvc
       CCACHE_DIR: ${{ github.workspace }}\.ccache
-      CCACHE_MAXSIZE: 2G
+      CCACHE_MAXSIZE: 5G
       CCACHE_COMPRESS: 1
       CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime
       CCACHE_DEPEND: 1
@@ -89,6 +89,10 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP 'ccache-4.14-windows-x86_64'
           Add-Content -Path $env:GITHUB_PATH -Value $dir
           & (Join-Path $dir 'ccache.exe') --version | Select-Object -First 1
+
+      - name: Record the job start
+        shell: bash
+        run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Restore compiler cache
         id: ccache-restore
@@ -164,21 +168,25 @@ jobs:
         run: |
           ccache --show-config | grep -iE 'cache_dir|max_size|sloppiness|compiler_check|direct_mode|depend_mode' || true
           ccache --show-stats --verbose
-          read -r hits misses other reasons < <(ccache --print-stats | awk -F'\t' '
+          read -r hits misses other cleanups size max reasons < <(ccache --print-stats | awk -F'\t' '
             $1 == "direct_cache_hit" || $1 == "preprocessed_cache_hit" { hits += $2; next }
             $1 == "cache_miss" { misses += $2; next }
-            $1 ~ /^(direct|preprocessed)_cache_miss$|^(local|remote)_storage_|^(stats|max)_|^(cache_size_kibibyte|files_in_cache|cleanups_performed)$/ { next }
+            $1 == "cleanups_performed" { cleanups = $2; next }
+            $1 == "cache_size_kibibyte" { size = $2; next }
+            $1 == "max_cache_size_kibibyte" { max = $2; next }
+            $1 ~ /^(direct|preprocessed)_cache_miss$|^(local|remote)_storage_|^(stats|max)_|^files_in_cache$/ { next }
             $2 > 0 { other += $2; reasons = reasons (reasons ? "," : "") $1 "=" $2 }
-            END { print hits + 0, misses + 0, other + 0, (reasons ? reasons : "none") }')
+            END { print hits + 0, misses + 0, other + 0, cleanups + 0, size + 0, max + 0, (reasons ? reasons : "none") }')
           calls=$(( hits + misses + other ))
           cacheable=$(( hits + misses ))
           rate=0
           if [ "$cacheable" -gt 0 ]; then rate=$(( hits * 100 / cacheable )); fi
+          gb() { awk -v kib="$1" 'BEGIN { printf "%.1f GB", kib * 1024 / 1e9 }'; }
           if [ -z "$RESTORED_KEY" ]; then restore=none; floor=0
           elif [ "${RESTORED_CACHE_FILES:-0}" -eq 0 ]; then restore=empty; floor=0
           elif [ "$EXACT_RESTORE" = "true" ]; then restore=exact; floor=50
           else restore=partial; floor=10; fi
-          line="ccache: $cacheable of $calls compiler calls cacheable, $hits hits, $misses misses (hit rate $rate%), $other not cacheable ($reasons); cache restore: $restore${RESTORED_KEY:+ of $RESTORED_KEY with ${RESTORED_CACHE_FILES:-0} files}"
+          line="ccache: $cacheable of $calls compiler calls cacheable, $hits hits, $misses misses (hit rate $rate%), $other not cacheable ($reasons), $cleanups cleanups, cache $(gb "$size") of $(gb "$max"); cache restore: $restore${RESTORED_KEY:+ of $RESTORED_KEY with ${RESTORED_CACHE_FILES:-0} files}"
           echo "$line"
           {
             echo '### ccache (this build)'
@@ -195,9 +203,22 @@ jobs:
           if [ "$cacheable" -gt 0 ] && [ "$rate" -lt "$floor" ]; then
             echo "::warning::ccache hit rate $rate% ($hits of $cacheable) is below $floor% after the $restore restore of $RESTORED_KEY -- the cache may be broken"
           fi
+          if [ "$cleanups" -gt 0 ]; then
+            echo "::warning::ccache cleaned up $cleanups times during the build -- the cache is smaller than one build"
+          fi
+          if [ "$max" -gt 0 ] && [ $(( size * 100 )) -gt $(( max * 90 )) ]; then
+            echo "::warning::ccache is at $(( size * 100 / max ))% of its maximum size ($(gb "$size") of $(gb "$max")) -- the cache is close to being smaller than one build"
+          fi
+
+      - name: Evict compiler cache entries this build did not use
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          ccache --evict-older-than "$(( $(date +%s) - JOB_START + 60 ))s"
+          ccache --show-stats
 
       - name: Save compiler cache
-        if: always() && github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ${{ github.workspace }}\.ccache
