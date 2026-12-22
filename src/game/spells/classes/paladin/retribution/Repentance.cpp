@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/paladin/retribution/Repentance.h"
+#include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
 
 namespace
@@ -34,11 +35,17 @@ namespace
     /// Censure, Seal of Truth's damage over time: the one spell by id that the text of Repentance names.
     uint32 const CENSURE = 31803;
 
-    /// 20066: an event of Censure or of a disease is refused, so it spends no charge and the stun stays; the event of
-    /// any other spell, and a melee one, goes on to the engine's proc handling, which spends the charge and ends it.
-    /// The row only narrows what the engine accepts, so it never answers true.
+    /// 20066: an event that is no damage (a heal: the stun's proc flags hold the positive spell hits, and the event of
+    /// a heal carries no PROC_FLAG_TAKEN_ANY_DAMAGE), an event of Censure and an event of a disease are refused, so
+    /// they spend no charge and the stun stays; the damage of any other spell, and a melee one, goes on to the
+    /// engine's proc handling, which spends the charge and ends it. The row only narrows what the engine accepts, so
+    /// it never answers true.
     SpellHandlerOutcome<bool> RepentanceCheckProc(CheckProcContext& ctx)
     {
+        if (!(ctx.procFlag & PROC_FLAG_TAKEN_ANY_DAMAGE))
+        {
+            return SpellHandlerOutcome<bool>::Return(false);
+        }
         if (ctx.procSpell && Paladin::RepentanceKeptBy(ctx.procSpell->ID, ctx.procSpell->GetDispel()))
         {
             return SpellHandlerOutcome<bool>::Return(false);

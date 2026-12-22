@@ -31,13 +31,15 @@ namespace
     /// Sacred Shield: the talent whose proc casts the absorb 96263.
     uint32 const SACRED_SHIELD = 85285;
 
-    /// 85285: the proc is refused unless the hit leaves the paladin below 30 percent of his maximum health. The hit's
-    /// procs come before its damage is taken off his health, so the test is his health less the damage of the event
-    /// (Unit::HealthBelowPctDamaged). A hit that passes goes on to the engine's own proc handling, which casts the
-    /// absorb and starts the proc cooldown.
+    /// 85285: the proc is refused unless the hit takes health off the paladin and leaves him below 30 percent of his
+    /// maximum health. A hit that takes none (an absorb took it whole: the text reads "reduced") gives no shield. The
+    /// hit's procs come before its damage is taken off his health, so the test is his health less the damage of the
+    /// event (Unit::HealthBelowPctDamaged). A hit that passes goes on to the engine's own proc handling, which casts
+    /// the absorb and starts the proc cooldown.
     SpellHandlerOutcome<bool> SacredShieldCheckProc(CheckProcContext& ctx)
     {
-        if (!ctx.owner.HealthBelowPctDamaged(Paladin::SACRED_SHIELD_HEALTH_PERCENT, ctx.damage))
+        if (ctx.damage == 0 ||
+            !ctx.owner.HealthBelowPctDamaged(Paladin::SACRED_SHIELD_HEALTH_PERCENT, ctx.damage))
         {
             return SpellHandlerOutcome<bool>::Return(false);
         }

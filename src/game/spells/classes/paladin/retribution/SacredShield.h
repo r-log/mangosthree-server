@@ -37,7 +37,8 @@
  * the aura's proc is the client's own (every hit the paladin takes, 100 percent, casting the absorb 96263) and the
  * once a minute is the proc cooldown of the world database's row for 85285 (the talent's own 30,000 ms field is not
  * the live value). The row answers the first half: a hit whose procs come before its damage (the paladin's health is
- * not yet reduced) is let through only when it leaves him below 30 percent of his maximum health.
+ * not yet reduced) is let through only when it takes health off him (an absorb that took it whole is no reduction) and
+ * leaves him below 30 percent of his maximum health.
  */
 
 namespace Paladin

@@ -34,11 +34,14 @@
  *
  * Repentance.cpp registers a check-proc row on the spell. Its text in the 4.3.4 client data reads "incapacitating them
  * for up to 60 sec. Any damage from sources other than Censure will awaken the target": the stun holds one proc charge
- * and every kind of damage taken in its proc flags, so the first damaging hit spends the charge and ends it, a tick of
- * Censure (31803) included. The row refuses the events of Censure, which the text exempts (the retail 4.3.4 sniff,
- * build 15595, 2012-05-28: Censure ticks at 156 and 3,120 ms, packet 91957, and at 1,934 and 4,508 ms, packet 149484,
- * left it on), and those of a disease, which the live rule leaves out as it does Censure's: any other damage
- * wakes the target. A refused event spends no charge; every other event goes on to the engine's own proc handling.
+ * and, in its proc flags, every kind of hit taken, the positive spell hits (a direct heal, an area heal) among them, so
+ * the engine spends the charge at the first event of any kind: a damaging hit, a tick of Censure (31803) or a heal.
+ * The row refuses the events that are no damage (an event without PROC_FLAG_TAKEN_ANY_DAMAGE, which every damaging
+ * melee hit, spell hit and tick carries and a heal never does), the events of Censure, which the text exempts (the
+ * retail 4.3.4 sniff, build 15595, 2012-05-28: Censure ticks at 156 and 3,120 ms, packet 91957, and at 1,934 and
+ * 4,508 ms, packet 149484, left it on), and those of a disease, which the live rule leaves out as it does Censure's:
+ * any other damage wakes the target. A refused event spends no charge; every other event goes on to the engine's own
+ * proc handling.
  */
 
 namespace Paladin
