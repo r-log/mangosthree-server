@@ -41,16 +41,21 @@ namespace
     float const ATTACK_POWER_SHARE = 0.005f;
     float const SPELL_POWER_SHARE = 0.01f;
 
-    /// 20164: an attack the seal strikes with casts the strike at the victim; any other event fails the proc. The
-    /// strike is cast here, so the aura's own trigger spell (the dummy path's default cast) is never reached.
+    /// 20164: an attack the seal strikes with casts the strike at the victim, then the strike of Seals of Command when
+    /// the caster holds the talent; any other event fails the proc. The strike is cast here, so the aura's own trigger
+    /// spell (the dummy path's default cast) is never reached.
     ProcOutcome SealOfJusticeProc(OnProcContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.victim || !Paladin::IsSealTriggerAttack(ctx.procSpell, ctx.procFlag))
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
-        return ProcOutcome::Return(ctx.CastTriggered(*ctx.victim, SEAL_OF_JUSTICE_STRIKE) ? SPELL_AURA_PROC_OK
-                                                                                          : SPELL_AURA_PROC_FAILED);
+        if (!ctx.CastTriggered(*ctx.victim, SEAL_OF_JUSTICE_STRIKE))
+        {
+            return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
+        }
+        Paladin::StrikeSealsOfCommand(ctx);
+        return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
 
     /// 20170 effect 1, the damage: the weapon's speed times the shares of his attack power and Holy spell power.

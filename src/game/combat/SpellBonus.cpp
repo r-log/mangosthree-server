@@ -302,4 +302,15 @@ namespace Combat
         }
         return int32(amount * percent / 100) / int32(ticks);
     }
+
+    int32 HasteScaledCooldown(int32 cooldownMs, float multiplier, int32 percent)
+    {
+        if (cooldownMs <= 0 || percent <= 0 || !(multiplier > 0.0f) || multiplier >= 1.0f)
+        {
+            return cooldownMs;
+        }
+        double const scale = 1.0 + (double(multiplier) - 1.0) * double(percent) / 100.0;
+        double const scaled = double(cooldownMs) * scale;
+        return scaled <= 0.0 ? 0 : int32(scaled);
+    }
 }

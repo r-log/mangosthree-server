@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/paladin/holy/Exorcism.cpp: the four rows it registers, in the game's table and the golden
+/// Tests of spells/classes/paladin/holy/Exorcism.cpp: the five rows it registers, in the game's table and the golden
 /// too; the power share Exorcism's first effect adds (0.344 of the greater of attack power and spell power, cut to a
 /// whole number); the tick of Glyph of Exorcism's damage over time (20 percent of the hit with its absorbed and
 /// resisted parts, over the three ticks); the types the crit is certain against; and what each body does on a bare
@@ -67,30 +67,34 @@ namespace
     }
 }
 
-TEST(PaladinExorcism_TheFileHoldsItsFourRowsInTheGameAndTheGolden)
+TEST(PaladinExorcism_TheFileHoldsItsFiveRowsInTheGameAndTheGolden)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Paladin::RegisterExorcism(registry), uint32(4));
-    CHECK_EQ(registry.Count(), std::size_t(4));
+    CHECK_EQ(Paladin::RegisterExorcism(registry), uint32(5));
+    CHECK_EQ(registry.Count(), std::size_t(5));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(PreHitHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AfterHitHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(CritChanceHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(1));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<EffectValueHook>(EXORCISM) != NULL);
     CHECK(registry.Find<PreHitHook>(EXORCISM) != NULL);
     CHECK(registry.Find<AfterHitHook>(EXORCISM) != NULL);
     CHECK(registry.Find<CritChanceHook>(EXORCISM) != NULL);
+    CHECK(registry.Find<AfterCastHook>(EXORCISM) != NULL);
     CHECK(game.Find<EffectValueHook>(EXORCISM) == registry.Find<EffectValueHook>(EXORCISM));
     CHECK(game.Find<PreHitHook>(EXORCISM) == registry.Find<PreHitHook>(EXORCISM));
     CHECK(game.Find<AfterHitHook>(EXORCISM) == registry.Find<AfterHitHook>(EXORCISM));
     CHECK(game.Find<CritChanceHook>(EXORCISM) == registry.Find<CritChanceHook>(EXORCISM));
+    CHECK(game.Find<AfterCastHook>(EXORCISM) == registry.Find<AfterCastHook>(EXORCISM));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(EffectValueHook::Key), EXORCISM)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(PreHitHook::Key), EXORCISM)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterHitHook::Key), EXORCISM)));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CritChanceHook::Key), EXORCISM)));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterCastHook::Key), EXORCISM)));
 
     // The glyph's own spell holds no row.
     CHECK(registry.Find<EffectValueHook>(GLYPH_OF_EXORCISM) == NULL);

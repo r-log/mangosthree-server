@@ -98,6 +98,51 @@ namespace Paladin
     /// Long Arm of the Law (87168, 87172): at the talent's chance, for a target 15 yards or more from the caster, the
     /// caster casts 87173, the speed it gives.
     void LongArmOfTheLawAfter(AfterCastContext& ctx);
+
+    /// Whether `unit` is one of the units an area spell of `caster` divides its damage among: it is alive, it is not a
+    /// critter, and the caster sees it (he is always his own), unless the spell ignores line of sight (its attribute,
+    /// or a disables row for it). The rule of Holy Wrath's count, with the critters left out; Ancient Fury
+    /// (retribution/AncientKings.cpp) keeps exactly these units and divides by their number.
+    bool CountsInSplit(Unit const& caster, Unit const& unit, SpellEntry const& spell);
+
+    /// Divine Purpose, the Retribution talent: rank 2 (86172, 15 percent) and rank 1 (85117, 7 percent), the higher
+    /// first. Each holds its chance as the amount of its one dummy effect and no proc data of its own.
+    inline constexpr uint32 DIVINE_PURPOSE_RANKS[] = { 86172, 85117 };
+
+    /// The aura a landed roll gives the caster: his next Holy Power spender costs no Holy Power and casts as if 3 were
+    /// spent (8 s, a cost modifier of -100 percent on the spenders, and the engine's own read of it when the cost is
+    /// taken: Spell::TakePower).
+    inline constexpr uint32 DIVINE_PURPOSE_AURA = 90174;
+
+    /// The rank of Divine Purpose the caster holds: 86172 when he holds rank 2, else 85117, else 0.
+    uint32 DivinePurposeRank(Unit const& caster);
+
+    /// Whether Divine Purpose's roll is made for a cast that hit `enemiesHit` enemies: always when `needsEnemy` is
+    /// false (Inquisition, which has no target), and else only when the cast hit at least one.
+    bool DivinePurposeRolls(uint32 enemiesHit, bool needsEnemy);
+
+    /// The roll the seven attacks the talent's text names make at their cast's end (Judgement, Exorcism, Templar's
+    /// Verdict, Divine Storm, Inquisition, Holy Wrath and Hammer of Wrath): once for the cast, at the chance of the
+    /// rank the caster holds, he casts the aura DIVINE_PURPOSE_AURA at himself. No roll for a caster with neither rank,
+    /// and none (no draw taken) when DivinePurposeRolls answers false.
+    void RollDivinePurpose(AfterCastContext& ctx, bool needsEnemy);
+
+    /// The spend a Holy Power spender's cast makes as it goes off (the launch row of Templar's Verdict, Inquisition and
+    /// Word of Glory): the caster loses the aura DIVINE_PURPOSE_AURA. The cost is taken before the launch, so the cast
+    /// went free and counts 3 Holy Power; a Divine Purpose the same cast rolls at its end comes after the spend and
+    /// stands.
+    void SpendDivinePurpose(LaunchContext& ctx);
+
+    /// Seals of Command (the talent, 85126) and the strike it adds to a seal's: the weapon-percent hit of 7% (20424).
+    inline constexpr uint32 SEALS_OF_COMMAND = 85126;
+    inline constexpr uint32 SEALS_OF_COMMAND_STRIKE = 20424;
+
+    /// The extra strike of Seals of Command, called once by the on-proc row of each seal that strikes (Truth, Justice
+    /// and Righteousness) as it strikes, whatever the attack it strikes for, a judgement included: with the talent on
+    /// the seal's holder and a live victim, the holder casts the strike (20424) at the victim, triggered by the seal's
+    /// aura, so that its hit starts no procs. Answers whether the strike was cast; false, and nothing cast, with no
+    /// talent, no victim, a dead one, or a cast the proc refuses.
+    bool StrikeSealsOfCommand(OnProcContext& ctx);
 }
 
 #endif

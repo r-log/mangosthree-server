@@ -1268,10 +1268,11 @@ float Spells::ChargeSpeed(uint32 spellId)
 
 namespace
 {
-    /// The summon spells whose pet takes the Assist stance and attacks the cast's target at once.
+    /// The summon spells whose pet or guardian takes the Assist stance and attacks the target of its summoner.
     constexpr uint32 SUMMONS_OF_ASSISTING_PETS[] =
     {
         34433,  // Shadowfiend
+        86698,  // Guardian of Ancient Kings, the Retribution form
     };
 
     static_assert(SortedBySpellId(SUMMONS_OF_ASSISTING_PETS), "assisting pet summon ids are sorted, each once");
@@ -1280,6 +1281,24 @@ namespace
 bool Spells::SummonedPetAssists(uint32 spellId)
 {
     return Holds(SUMMONS_OF_ASSISTING_PETS, spellId);
+}
+
+namespace
+{
+    /// The summon spells whose summon stands in front of their caster when they are cast at him.
+    constexpr uint32 SUMMONS_BEFORE_THEIR_CASTER[] =
+    {
+        86659,  // Guardian of Ancient Kings, the Protection form
+        86669,  // Guardian of Ancient Kings, the Holy form
+        86698,  // Guardian of Ancient Kings, the Retribution form
+    };
+
+    static_assert(SortedBySpellId(SUMMONS_BEFORE_THEIR_CASTER), "summon-before-caster ids are sorted, each once");
+}
+
+bool Spells::SummonsBeforeCaster(uint32 spellId)
+{
+    return Holds(SUMMONS_BEFORE_THEIR_CASTER, spellId);
 }
 
 namespace
@@ -2567,10 +2586,12 @@ bool Spells::PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2)
     uint32 const retributionOverflow = 63531;  // Retribution Aura Overflow, cast beside another paladin aura
     uint32 const avengingWrath = 31884;        // Avenging Wrath
     uint32 const sanctifiedWrath = 57318;      // Sanctified Wrath's aura, cast at Avenging Wrath's apply
+    uint32 const divinePurpose = 90174;        // Divine Purpose's aura, of the icon 502 that dozens of auras share
     return (spellId_1 == retributionAura && spellId_2 == retributionOverflow) ||
            (spellId_1 == retributionOverflow && spellId_2 == retributionAura) ||
            (spellId_1 == avengingWrath && spellId_2 == sanctifiedWrath) ||
-           (spellId_1 == sanctifiedWrath && spellId_2 == avengingWrath);
+           (spellId_1 == sanctifiedWrath && spellId_2 == avengingWrath) ||
+           spellId_1 == divinePurpose || spellId_2 == divinePurpose;
 }
 
 bool Spells::WarriorStancesExclude(uint32 spellId_1, uint32 spellId_2)

@@ -56,6 +56,9 @@
  *
  * The attack power part of the heal over time, which the text does not name, is not built.
  *
+ * Word of Glory is a spender of Divine Purpose (90174): the engine reads the aura when the cost is taken (the cast goes
+ * free and counts 3), and a launch row takes it off the caster as the cast goes off (Paladin::SpendDivinePurpose).
+ *
  * Selfless Healer (the Retribution talent, ranks 85803 and 85804) reads, in the 4.3.4 client data, "when you heal
  * others with your Word of Glory, it increases the effectiveness of the heal by 25% [50%] and increases your damage
  * done by 2% [4%] per charge of Holy Power for 10 s". Its first effect holds the percent of the heal and its second
@@ -72,8 +75,8 @@ namespace Paladin
     /// The share of the caster's attack power each charge of Word of Glory heals for: the text of 85673, "0.198*AP".
     inline constexpr float WORD_OF_GLORY_ATTACK_POWER_SHARE = 0.198f;
 
-    /// Registers Word of Glory's effect-value row, pre-hit row, done row, after-hit row and after-cast row (85673) on
-    /// `registry`; answers 5, the rows registered.
+    /// Registers Word of Glory's effect-value row, pre-hit row, done row, after-hit row, launch row and after-cast row
+    /// (85673) on `registry`; answers 6, the rows registered.
     uint32 RegisterWordOfGlory(SpellHandlerRegistry& registry);
 
     /// The charges a cast of Word of Glory heals for: the Holy Power it spent, and at least one (a cast that took no

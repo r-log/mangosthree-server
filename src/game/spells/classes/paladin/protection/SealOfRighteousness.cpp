@@ -33,16 +33,19 @@ namespace
     typedef SpellHandlerOutcome<SpellAuraProcResult> ProcOutcome;
 
     uint32 const SEAL_OF_RIGHTEOUSNESS = 20154;
-    /// The strike the seal casts: one Holy damage effect.
+    /// The strike the seal casts: one Holy damage effect. With Seals of Command it casts the copy that hits every
+    /// enemy within 8 yards of the paladin (the same base points and school), in its place.
     uint32 const SEAL_OF_RIGHTEOUSNESS_STRIKE = 25742;
+    uint32 const SEAL_OF_RIGHTEOUSNESS_AREA_STRIKE = 101423;
 
     /// The shares of attack power and spell power in the strike's damage, from 20154's text:
     /// $MWS*(0.011*$AP+0.022*$SPH).
     float const ATTACK_POWER_SHARE = 0.011f;
     float const SPELL_POWER_SHARE = 0.022f;
 
-    /// 20154 effect 0: casts the strike at the victim with the damage of the text. The other two effects (the
-    /// expertise, the judgement's dummy) fail the proc.
+    /// 20154 effect 0: casts the strike at the victim with the damage of the text (the strike that hits every enemy
+    /// in melee range when the caster holds Seals of Command), then the strike of Seals of Command itself. The other
+    /// two effects (the expertise, the judgement's dummy) fail the proc.
     ProcOutcome SealOfRighteousnessProc(OnProcContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.victim)
@@ -56,14 +59,24 @@ namespace
                                                ctx.caster.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY)),
             0, 0
         };
-        return ProcOutcome::Return(ctx.CastTriggered(*ctx.victim, SEAL_OF_RIGHTEOUSNESS_STRIKE, basePoints)
-                                   ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED);
+        uint32 const strike = Paladin::SealOfRighteousnessStrike(ctx.caster.HasAura(Paladin::SEALS_OF_COMMAND));
+        if (!ctx.CastTriggered(*ctx.victim, strike, basePoints))
+        {
+            return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
+        }
+        Paladin::StrikeSealsOfCommand(ctx);
+        return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
 }
 
 uint32 Paladin::RegisterSealOfRighteousness(SpellHandlerRegistry& registry)
 {
     return RegisterScript<OnProcHook>(registry, SEAL_OF_RIGHTEOUSNESS, &SealOfRighteousnessProc) ? 1 : 0;
+}
+
+uint32 Paladin::SealOfRighteousnessStrike(bool sealsOfCommand)
+{
+    return sealsOfCommand ? SEAL_OF_RIGHTEOUSNESS_AREA_STRIKE : SEAL_OF_RIGHTEOUSNESS_STRIKE;
 }
 
 int32 Paladin::SealOfRighteousnessDamage(uint32 weaponSpeedMs, float attackPower, int32 spellPower)

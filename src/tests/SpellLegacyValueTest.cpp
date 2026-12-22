@@ -154,3 +154,34 @@ TEST(SpellLegacyValue_AScaledAuraIsHeldToTheRangeOfAnInt)
     CHECK_EQ(Combat::ScaledAuraPoints(-1.0e10f), std::numeric_limits<int32>::min());
     CHECK_EQ(Combat::ScaledAuraPoints(std::numeric_limits<float>::quiet_NaN()), 0);
 }
+
+TEST(SpellLegacyValue_ACooldownTakesTheHasteOfAnAuraToItsPercent)
+{
+    // Sanctity of Battle (25956): aura 347, 100 percent. Crusader Strike's 4500 ms with no haste, with 25 percent
+    // haste (the hasted attack time over the unhasted one: 1 / 1.25) and with 50 percent.
+    CHECK_EQ(Combat::HasteScaledCooldown(4500, 1.0f, 100), 4500);
+    CHECK_EQ(Combat::HasteScaledCooldown(4500, 1.0f / 1.25f, 100), 3600);
+    CHECK_EQ(Combat::HasteScaledCooldown(4500, 1.0f / 1.5f, 100), 3000);
+    // Half the aura's percent takes half the haste: 4500 x (1 - 0.2 / 2) = 4050.
+    CHECK_EQ(Combat::HasteScaledCooldown(4500, 1.0f / 1.25f, 50), 4050);
+    CHECK_EQ(Combat::HasteScaledCooldown(4500, 1.0f / 1.25f, 0), 4500);
+}
+
+TEST(SpellLegacyValue_ACooldownKeepsItsValueForNothingToScale)
+{
+    // No cooldown, a negative one, a percent of 0 or less and a multiplier of 0 or less change nothing.
+    CHECK_EQ(Combat::HasteScaledCooldown(0, 0.8f, 100), 0);
+    CHECK_EQ(Combat::HasteScaledCooldown(-100, 0.8f, 100), -100);
+    CHECK_EQ(Combat::HasteScaledCooldown(4500, 0.8f, -100), 4500);
+    CHECK_EQ(Combat::HasteScaledCooldown(4500, 0.0f, 100), 4500);
+    CHECK_EQ(Combat::HasteScaledCooldown(4500, -1.0f, 100), 4500);
+    CHECK_EQ(Combat::HasteScaledCooldown(4500, std::numeric_limits<float>::quiet_NaN(), 100), 4500);
+    // Only haste shortens it (the chosen safe side while the client's own rule for a slow is unread): a slower attack
+    // (1.25, the attack time over its base) and an unchanged one leave it as it is, and a percent past 100 never takes
+    // the cooldown below 0.
+    CHECK_EQ(Combat::HasteScaledCooldown(4500, 1.25f, 100), 4500);
+    CHECK_EQ(Combat::HasteScaledCooldown(4500, 1.0f, 100), 4500);
+    CHECK_EQ(Combat::HasteScaledCooldown(4500, 0.5f, 300), 0);
+    CHECK_EQ(Combat::HasteScaledCooldown(std::numeric_limits<int32>::max(), 0.5f, 100),
+             std::numeric_limits<int32>::max() / 2);
+}

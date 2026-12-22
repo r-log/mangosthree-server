@@ -32,6 +32,7 @@
 #include "spells/pipeline/SpellEffectNotices.h"
 #include "Log.h"
 #include "ObjectMgr.h"
+#include "ObjectLookup.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/SpellTables.h"
 #include "spells/pipeline/SummonRules.h"
@@ -70,6 +71,40 @@ namespace
     bool PetsGroupMakesGuardians(uint32 propertiesId)
     {
         return propertiesId == FORCE_OF_NATURE_SUMMON_PROPERTIES || propertiesId == FERAL_SPIRIT_SUMMON_PROPERTIES;
+    }
+
+    /**
+     * @brief Has a pet or guardian its caster's summon made attack a unit.
+     *
+     * Nothing when there is no unit, when it is the caster or the pet itself, when it cannot be attacked, or when the
+     * caster is friendly to it; a neutral unit the spell was cast at is attacked. Nothing for a creature that has no AI
+     * yet (a guardian is given its AI after the summon is made).
+     *
+     * @param caster The unit that cast the summon.
+     * @param victim The unit to attack; NULL when there is none.
+     * @param pet The pet or guardian the summon made.
+     */
+    void StartSummonedPetAttack(Unit& caster, Unit* victim, Creature& pet)
+    {
+        if (!pet.AI() || !victim || victim == &caster || victim == &pet || !victim->IsTargetableForAttack() ||
+            caster.IsFriendlyTo(victim))
+        {
+            return;
+        }
+        pet.AI()->AttackStart(victim);
+    }
+
+    /// The unit `owner` attacks; failing that, the unit a player has selected when it is hostile to him (a neutral
+    /// unit he has only selected is not his target); NULL when there is none.
+    Unit* OwnersTarget(Unit& owner)
+    {
+        if (Unit* victim = owner.getVictim())
+        {
+            return victim;
+        }
+        Unit* const selected =
+            owner.GetTypeId() == TYPEID_PLAYER ? ObjectLookup::GetUnit(owner, owner.GetSelectionGuid()) : NULL;
+        return selected && owner.IsHostileTo(selected) ? selected : NULL;
     }
 }
 
@@ -638,6 +673,16 @@ void Spell::EffectSummonType(SpellEffectEntry const* effect)
 
             m_caster->GetMap()->Add(itr->creature);
 
+            // a guardian made in the Assist stance attacks what its summoner attacks or has selected, now that it has
+            // its AI and stands in the world
+            if (CharmInfo* charmInfo = itr->creature->GetCharmInfo())
+            {
+                if (charmInfo->HasReactState(REACT_ASSIST))
+                {
+                    StartSummonedPetAttack(*m_caster, OwnersTarget(*m_caster), *itr->creature);
+                }
+            }
+
             // Notify Summoner
             if (m_caster->GetTypeId() == TYPEID_UNIT && m_caster->AI())
             {
@@ -857,6 +902,10 @@ bool Spell::DoSummonGuardian(CreatureSummonPositions& list, SummonPropertiesEntr
             {
                 charmInfo->SetReactState(REACT_DEFENSIVE);
             }
+            else if (Spells::SummonedPetAssists(m_spellInfo->ID))
+            {
+                charmInfo->SetReactState(REACT_ASSIST);
+            }
             else
             {
                 charmInfo->SetReactState(REACT_AGGRESSIVE);
@@ -999,29 +1048,6 @@ bool Spell::DoSummonPossessed(CreatureSummonPositions& list, SummonPropertiesEnt
     }
 
     return true;
-}
-
-namespace
-{
-    /**
-     * @brief Has a pet its caster's summon made attack the cast's unit target.
-     *
-     * Nothing when the cast has no unit target, when it is the caster or the pet itself, when it cannot be attacked,
-     * or when the caster is friendly to it; a neutral unit the spell was cast at is attacked.
-     *
-     * @param caster The unit that cast the summon.
-     * @param victim The cast's unit target; NULL when it has none.
-     * @param pet The pet the summon made.
-     */
-    void StartSummonedPetAttack(Unit& caster, Unit* victim, Pet& pet)
-    {
-        if (!pet.AI() || !victim || victim == &caster || victim == &pet || !victim->IsTargetableForAttack() ||
-            caster.IsFriendlyTo(victim))
-        {
-            return;
-        }
-        pet.AI()->AttackStart(victim);
-    }
 }
 
 bool Spell::DoSummonPet(SpellEffectEntry const* effect)
