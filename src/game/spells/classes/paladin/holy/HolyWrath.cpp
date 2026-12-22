@@ -25,7 +25,6 @@
 
 #include "spells/classes/paladin/holy/HolyWrath.h"
 #include "entities/Unit.h"
-#include "DisableMgr.h"
 
 #include <algorithm>
 #include <list>
@@ -45,30 +44,23 @@ namespace
     /// word, for the damage each of them takes. The hook runs before Spell::FillTargetMap drops the units
     /// Spell::CheckTarget refuses, so the count applies the line-of-sight test CheckTarget applies to this spell
     /// (unless the spell ignores line of sight, by its attribute or by a disables row for it, a target other than the
-    /// caster must be seen from the caster); the dead, a null entry and a critter (Paladin::HolyWrathCountsType: the
-    /// count the damage is divided by leaves them out, the engine still hits them) are not counted. Any other refusal
-    /// of CheckTarget the area fill has not made already is not mirrored. The list is the engine's.
+    /// caster must be seen from the caster); the dead, a null entry and a critter (Paladin::CountsInSplit: the count
+    /// the damage is divided by leaves them out, the engine still hits them) are not counted. Any other refusal of
+    /// CheckTarget the area fill has not made already is not mirrored. The list is the engine's.
     SpellHandlerOutcome<void> HolyWrathTargets(SelectTargetsContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0 || ctx.targetMode != TARGET_ALL_ENEMY_IN_AREA)
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        bool const ignoresSight = ctx.spell.HasAttribute(SPELL_ATTR_EX2_IGNORE_LOS) ||
-                                  DisableMgr::IsLineOfSightIgnoredFor(ctx.spell.ID);
         int32 struck = 0;
         for (std::list<Unit*>::const_iterator i = ctx.targets.begin(); i != ctx.targets.end(); ++i)
         {
             Unit* unit = *i;
-            if (!unit || !unit->IsAlive() || !Paladin::HolyWrathCountsType(unit->GetCreatureType()))
+            if (unit && Paladin::CountsInSplit(ctx.caster, *unit, ctx.spell))
             {
-                continue;
+                ++struck;
             }
-            if (unit != &ctx.caster && !ignoresSight && !HasLineOfSight(*unit, ctx.caster))
-            {
-                continue;
-            }
-            ++struck;
         }
         ctx.SetCastWord(struck);
         return SpellHandlerOutcome<void>::Continue();
@@ -122,11 +114,6 @@ int32 Paladin::HolyWrathShare(int32 value, int32 spellPower, uint32 targets)
 {
     int32 const share = int32(SPELL_POWER_SHARE * float(std::max(spellPower, 0)));
     return (value + share) / int32(std::max(targets, 1u));
-}
-
-bool Paladin::HolyWrathCountsType(uint32 creatureType)
-{
-    return creatureType != CREATURE_TYPE_CRITTER;
 }
 
 bool Paladin::HolyWrathStuns(uint32 creatureType, bool glyph)

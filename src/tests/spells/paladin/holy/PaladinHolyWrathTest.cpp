@@ -25,10 +25,10 @@
 
 /// Tests of spells/classes/paladin/holy/HolyWrath.cpp: the four rows it registers, in the game's table and the golden
 /// too; the share each of one to five targets takes (the base and 0.61 of the Holy spell power, divided); the types the
-/// stun takes with and without Glyph of Holy Wrath; the types the divisor counts (every one but a critter); and what
-/// each body does on a bare caster (the value of a cast outside any cast, the stun taken off the units that are not of
-/// the types, the target row's count of the caster alone and of a list of critters). The damage each target takes, the
-/// stun on each and the critter's place in the divisor in play are scenario 2051's.
+/// stun takes with and without Glyph of Holy Wrath; and what each body does on a bare caster (the value of a cast
+/// outside any cast, the stun taken off the units that are not of the types, the target row's count of the caster alone
+/// and of a list of critters). The units the divisor counts are Paladin::CountsInSplit's (PaladinAncientKingsTest). The
+/// damage each target takes, the stun on each and the critter's place in the divisor in play are scenario 2051's.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -149,19 +149,6 @@ TEST(PaladinHolyWrath_TheStunTakesDemonsAndUndeadAndWithTheGlyphDragonkinAndElem
     {
         CHECK(!Paladin::HolyWrathStuns(type, false));
         CHECK(!Paladin::HolyWrathStuns(type, true));
-    }
-}
-
-TEST(PaladinHolyWrath_TheDivisorCountsEveryCreatureTypeButACritter)
-{
-    // patch 4.0.6: critters no longer count in the split
-    CHECK(!Paladin::HolyWrathCountsType(CREATURE_TYPE_CRITTER));
-    for (uint32 type : { uint32(CREATURE_TYPE_BEAST), uint32(CREATURE_TYPE_DRAGONKIN), uint32(CREATURE_TYPE_DEMON),
-                         uint32(CREATURE_TYPE_ELEMENTAL), uint32(CREATURE_TYPE_GIANT), uint32(CREATURE_TYPE_UNDEAD),
-                         uint32(CREATURE_TYPE_HUMANOID), uint32(CREATURE_TYPE_MECHANICAL),
-                         uint32(CREATURE_TYPE_NOT_SPECIFIED), uint32(CREATURE_TYPE_TOTEM), 0u })
-    {
-        CHECK(Paladin::HolyWrathCountsType(type));
     }
 }
 
