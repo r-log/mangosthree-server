@@ -492,22 +492,26 @@ namespace Harness
             return ended;
         }
 
-        /// The nearest and farthest a guardian stands from the paladin that is said to stand in front of him: the
-        /// summon's own two yards (the radius of its first effect) and the two units' placement extents on top of them
-        /// (ClosePointNear adds both), four yards at the farthest in the retail 4.3.4 sniff (build 15595, 2012-05-28).
-        constexpr float kGuardianFrontNear = 1.0f;
+        /// The nearest and farthest a guardian stands from the paladin that is said to stand in front of him, and the
+        /// bearing it may stand at off the way he faces: the summon's own two yards (the radius of its first effect,
+        /// which ClosePointNear never goes under) with the two units' placement extents on top of them, four yards at
+        /// the farthest in the retail 4.3.4 sniff (build 15595, 2012-05-28), and under 45 degrees either way (a Camel
+        /// three yards ahead turns the point aside by about 22 degrees; the point in front of the Camel, which faces
+        /// him, stands about 1.2 yards from him at about 50 degrees).
+        constexpr float kGuardianFrontNear = 2.0f;
         constexpr float kGuardianFrontFar = 4.5f;
+        constexpr float kGuardianFrontBearing = 0.7853982f;
 
         /// Where a guardian read stands, as a trace prints it: `none` for no guardian, `front` for one that stands
-        /// between kGuardianFrontNear and kGuardianFrontFar yards from the paladin in the half of the plane he faces
-        /// (a bearing under a quarter turn either way), else `other`.
+        /// between kGuardianFrontNear and kGuardianFrontFar yards from the paladin and under kGuardianFrontBearing
+        /// either way off the way he faces, else `other`.
         inline char const* GuardianPlace(GuardianRead const& read)
         {
             if (!read.guardian)
             {
                 return "none";
             }
-            bool const ahead = std::fabs(read.bearing) < 1.5707963f;
+            bool const ahead = std::fabs(read.bearing) < kGuardianFrontBearing;
             bool const inReach = read.distance >= kGuardianFrontNear && read.distance <= kGuardianFrontFar;
             return ahead && inReach ? "front" : "other";
         }

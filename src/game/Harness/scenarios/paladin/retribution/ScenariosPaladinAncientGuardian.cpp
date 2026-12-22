@@ -97,22 +97,27 @@ namespace Harness
          *  - step 1: the Camel selected (SelectCamel: his selection set by call), no victim;
          *  - step 2: attacking the Camel (Unit::Attack by call), his selection the Camel's;
          *  - step 3: a wait, to end the last guardian and read nothing more.
-         * Each read is the guardian's place and its stance: `front` when it stands between 1 and 4.5 yards from him in
-         * the half of the plane he faces (the summon's point is the radius of its first effect, two yards, and both
-         * units' placement extents in front of him, and a Camel's body in front of him may turn it aside by a few
-         * degrees: the retail 4.3.4 sniff, build 15595, 2012-05-28, shows 2.0 and 4.0 yards), `other` anywhere else,
-         * `none` when no guardian of the form's creature (46506) was summoned; its stance is `assist` (REACT_ASSIST),
-         * `aggressive` or what the stance is. The guardian's distance (in tenths of a yard) and bearing (in degrees off
-         * the way he faces) are noted, not judged.
+         * Each read is the guardian's place and its stance: `front` when it stands between 2 and 4.5 yards from him,
+         * under 45 degrees off the way he faces (the summon's point is the radius of its first effect, two yards, and
+         * both units' placement extents in front of him: about 2.8 yards, and the Camel three yards ahead turns it
+         * aside by about 22 degrees; the retail 4.3.4 sniff, build 15595, 2012-05-28, shows 2.0 and 4.0 yards),
+         * `other` anywhere else (the master's point in front of the Camel, which faces him, is about 1.2 yards from him
+         * at about 50 degrees), `none` when no guardian of the form's creature (46506) was summoned; its stance is
+         * `assist` (REACT_ASSIST), `aggressive` or what the stance is. The guardian's distance (in tenths of a yard)
+         * and bearing (in degrees off the way he faces) are noted, not judged: about 28 tenths and 22 degrees either
+         * way at the head.
          *
          * `ancientGuardian`: `none=<place>/<stance>,selected=<place>/<stance>,attacking=<place>/<stance>` (one line).
          * OK at `none=front/assist,selected=front/assist,attacking=front/assist`: the form's summon never needed a
-         * victim or a selection, stands in front of the paladin whichever he has, and the guardian assists him
-         * (Spells::SummonsBeforeCaster, Spells::SummonedPetAssists, the fallback of the summon point in
-         * spells/pipeline/SpellTargeting.cpp). At the W3 master the summon needs a victim or a selection and stands in
-         * front of it, and the guardian is Aggressive: `none=none/none,selected=other/aggressive,attacking=other/
-         * aggressive` (BUG; a guardian that happens to stand in front of him reads `front` there too). INVALID when the
-         * spellbook refuses a cast, a step did not run or the form's aura did not land (a cast that was taken).
+         * victim or a selection, stands in front of the paladin whichever he has, and the guardian assists him. The
+         * form is always cast at the paladin, so Spells::SummonsBeforeCaster takes all three casts (the table is what
+         * the three steps prove, with Spells::SummonedPetAssists; the fallback of the summon point for a player with
+         * no victim and no selection in spells/pipeline/SpellTargeting.cpp serves the other spells of those targets
+         * and is not reached here). At the W3 master the summon needs a victim or a selection and stands in front of
+         * it, and the guardian is Aggressive: `none=none/none,selected=other/aggressive,attacking=other/aggressive`
+         * (BUG: the Camel faces him, so its point is about 1.2 yards from him at about 50 degrees, outside the band; a
+         * head that lost the table's branch would read the same in steps 1 and 2). INVALID when the spellbook refuses
+         * a cast, a step did not run or the form's aura did not land (a cast that was taken).
          * The server's log holds no `triggering unknown spell id 86760` line at the head (the form's second effect is
          * taken off its hit) and one for each cast at the master: the controller greps the box's run log for it, the
          * harness reads no log.

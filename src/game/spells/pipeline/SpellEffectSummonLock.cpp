@@ -94,14 +94,17 @@ namespace
         pet.AI()->AttackStart(victim);
     }
 
-    /// The unit `owner` attacks; failing that, the unit a player has selected; NULL when there is none.
+    /// The unit `owner` attacks; failing that, the unit a player has selected when it is hostile to him (a neutral
+    /// unit he has only selected is not his target); NULL when there is none.
     Unit* OwnersTarget(Unit& owner)
     {
         if (Unit* victim = owner.getVictim())
         {
             return victim;
         }
-        return owner.GetTypeId() == TYPEID_PLAYER ? ObjectLookup::GetUnit(owner, owner.GetSelectionGuid()) : NULL;
+        Unit* const selected =
+            owner.GetTypeId() == TYPEID_PLAYER ? ObjectLookup::GetUnit(owner, owner.GetSelectionGuid()) : NULL;
+        return selected && owner.IsHostileTo(selected) ? selected : NULL;
     }
 }
 

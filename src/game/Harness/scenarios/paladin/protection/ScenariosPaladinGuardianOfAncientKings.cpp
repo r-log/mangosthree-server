@@ -162,13 +162,14 @@ namespace Harness
          * `guardianOfAncientKings`: `none=<cast>,retribution=<form>/<cooldown>,holy=<form>/<cooldown>,
          * protection=<form>/<cooldown>,reset=<cast>,guardian=<place>/<stance>` (one line): `cast` is `taken` or the
          * refusal, `form` the id of the form aura he holds after the cast or `none`, `cooldown` the stored cooldown
-         * in seconds; `place` the Retribution guardian's (`front` when it stands between 1 and 4.5 yards from him in
-         * the half of the plane he faces, `other` anywhere else, `none` when it was not summoned) and `stance` its
-         * stance (`assist`, `aggressive`, ...). OK at `none=not-known,retribution=86698/300,holy=86669/300,
-         * protection=86659/300,reset=not-known,guardian=front/assist`: the spell is refused for a paladin with no
-         * tree, casts the form of the tree he chose and starts its 300 s cooldown, and the Retribution form's
-         * guardian is summoned with no victim and no selection, in front of him, and assists him. At the W3 master
-         * the summon needs a victim or a selection and none is staged, so no guardian comes (BUG):
+         * in seconds; `place` the Retribution guardian's (`front` when it stands between 2 and 4.5 yards from him,
+         * under 45 degrees off the way he faces; `other` anywhere else, `none` when it was not summoned) and
+         * `stance` its stance (`assist`, `aggressive`, ...). OK at `none=not-known,retribution=86698/300,
+         * holy=86669/300,protection=86659/300,reset=not-known,guardian=front/assist`: the spell is refused for a
+         * paladin with no tree, casts the form of the tree he chose and starts its 300 s cooldown, and the Retribution
+         * form's guardian is summoned with no victim and no selection, in front of him (the form is cast at the
+         * paladin, so Spells::SummonsBeforeCaster takes the cast), and assists him. At the W3 master the summon needs a
+         * victim or a selection and none is staged, so no guardian comes (BUG):
          * `none=not-known,retribution=86698/300,holy=86669/300,protection=86659/300,reset=not-known,
          * guardian=none/none`.
          */
