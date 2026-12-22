@@ -91,6 +91,14 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// 85673 as it goes off, after the cost is taken and before its heal: the cast uses up the caster's Divine
+    /// Purpose, which made it free and counted as 3 Holy Power.
+    SpellHandlerOutcome<void> WordOfGloryLaunch(LaunchContext& ctx)
+    {
+        Paladin::SpendDivinePurpose(ctx);
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Paladin::RegisterWordOfGlory(SpellHandlerRegistry& registry)
@@ -99,6 +107,7 @@ uint32 Paladin::RegisterWordOfGlory(SpellHandlerRegistry& registry)
     rows += RegisterScript<PreHitHook>(registry, WORD_OF_GLORY, &WordOfGloryHit) ? 1 : 0;
     rows += RegisterScript<DamageDoneHook>(registry, WORD_OF_GLORY, &WordOfGloryDoneRow) ? 1 : 0;
     rows += RegisterScript<AfterHitHook>(registry, WORD_OF_GLORY, &WordOfGloryAfterHit) ? 1 : 0;
+    rows += RegisterScript<LaunchHook>(registry, WORD_OF_GLORY, &WordOfGloryLaunch) ? 1 : 0;
     return rows;
 }
 

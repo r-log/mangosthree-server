@@ -24,6 +24,8 @@
  */
 
 #include "spells/classes/paladin/Paladin.h"
+#include "combat/ForcedProcRoll.h"
+#include "entities/Unit.h"
 #include "spells/data/SpellMgr.h"
 #include "DBCStructure.h"
 
@@ -79,4 +81,45 @@ void Paladin::PlaceForbearance(PreHitContext& ctx)
     {
         ctx.CastTriggered(ctx.target, spellId);
     }
+}
+
+uint32 Paladin::DivinePurposeRank(Unit const& caster)
+{
+    for (uint32 rank : DIVINE_PURPOSE_RANKS)
+    {
+        if (caster.HasAura(rank))
+        {
+            return rank;
+        }
+    }
+    return 0;
+}
+
+bool Paladin::DivinePurposeRolls(uint32 enemiesHit, bool needsEnemy)
+{
+    return !needsEnemy || enemiesHit > 0;
+}
+
+void Paladin::RollDivinePurpose(AfterCastContext& ctx, bool needsEnemy)
+{
+    if (!DivinePurposeRolls(ctx.enemiesHit, needsEnemy))
+    {
+        return;
+    }
+    uint32 const rank = DivinePurposeRank(ctx.caster);
+    SpellAuraHolder* const holder = rank ? ctx.caster.GetSpellAuraHolder(rank) : NULL;
+    if (!holder)
+    {
+        return;
+    }
+    // the rank's chance is the amount of its one dummy effect: 7 or 15 (the rank holds no proc data of its own)
+    if (Combat::ProcChanceLands(ctx.caster.GetObjectGuid(), rank, float(AuraHandle(*holder).Amount(EFFECT_INDEX_0))))
+    {
+        ctx.CastTriggered(ctx.caster, DIVINE_PURPOSE_AURA);
+    }
+}
+
+void Paladin::SpendDivinePurpose(LaunchContext& ctx)
+{
+    ctx.caster.RemoveAurasDueToSpell(DIVINE_PURPOSE_AURA);
 }
