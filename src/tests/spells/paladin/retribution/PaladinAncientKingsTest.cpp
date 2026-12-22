@@ -26,8 +26,8 @@
 /// Tests of spells/classes/paladin/retribution/AncientKings.cpp: the nine rows it registers (the form's apply, pre-hit,
 /// aura-remove and pet-death rows, the check-proc row of Ancient Crusader, the on-proc rows of its two auras, and the
 /// target and done rows of Ancient Fury), in the game's table and the golden too; the proc gates (an event that dealt
-/// damage or had it absorbed gives a stack, an event of no damage, Consecration's tick and Fury's hit give none); the
-/// check-proc row's answer for each; the on-proc rows' answers; the apply row's answer at both calls and the pre-hit
+/// damage gives a stack; an event of no damage, Consecration's tick and Fury's hit give none); the check-proc row's
+/// answer for each; the on-proc rows' answers; the apply row's answer at both calls and the pre-hit
 /// row's change of the hit's effect mask (it takes the form's second effect, the spell the client's data lacks, off the
 /// hit and nothing else); the gates of the form's end (the removal's mode, a paladin dead or out of the world, no
 /// stacks); the pet-death row; the units Fury's target row keeps and the count it writes; the share its done row
