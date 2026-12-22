@@ -1022,6 +1022,7 @@ namespace
     {
         85384,  // Raging Blow's off-hand hit: the blow 85288 rolled miss, dodge and parry for both of its hits
         96103,  // Raging Blow's main-hand hit
+        96172,  // Hand of Light's hit: its parent's hit landed, and it is never dodged or parried
     };
 
     static_assert(SortedBySpellId(ROLLS_NO_AVOIDANCE), "no-avoidance ids are sorted, each once");

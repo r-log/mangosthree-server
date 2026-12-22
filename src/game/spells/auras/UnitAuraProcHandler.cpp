@@ -1025,13 +1025,6 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
                 basepoints[0] = triggerAmount * damage / 100 / GetSpellAuraMaxTicks(triggered_spell_id);
                 break;
             }
-            // Sheath of Light
-            if (dummySpell->SpellIconID == 3030)
-            {
-                triggered_spell_id = 54203;
-                basepoints[0] = triggerAmount * damage / 100 / GetSpellAuraMaxTicks(triggered_spell_id);
-                break;
-            }
             DummyAuraProcContext ctx(this, m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
                                      cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
                                      triggered_spell_id, target, basepoints);
@@ -1464,37 +1457,6 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
                 trigger_spell_id = castSpell + 1;
                 target = pVictim;
                 break;
-            }
-            // Hand of Light (Retribution Paladin mastery — spell 76672).
-            // Procs on Templar's Verdict (85256), Crusader Strike (35395),
-            // and Divine Storm (53385). Triggered spell 96172 deals Holy
-            // damage as a % of the triggering hit; the % is the mastery-
-            // scaled aura amount written by Player::UpdateMasteryAuras on
-            // EFFECT_0, matching TC-Preservation's spell_pal_hand_of_light
-            // at scripts/Spells/spell_paladin.cpp:944 which hooks EFFECT_0
-            // only. EFFECT_INDEX_0 gate prevents double-firing if the DBC
-            // carries additional SPELL_AURA_PROC_TRIGGER_SPELL effects
-            // (defensive parity with the Main Gauche / Wild Quiver
-            // pattern; mangosthree's dispatcher iterates every aura
-            // effect and any placeholder on a later effect would silently
-            // double the proc).
-            else if (auraSpellInfo->ID == 76672)
-            {
-                if (triggeredByAura->GetEffIndex() != EFFECT_INDEX_0)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                if (!procSpell)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                if (procSpell->ID != 85256 && procSpell->ID != 35395 && procSpell->ID != 53385)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                trigger_spell_id = 96172;
-                basepoints[0] = int32(triggerAmount * damage / 100);
-                target = pVictim;
             }
             break;
         }
@@ -1968,7 +1930,7 @@ void Unit::ProcDamageAndSpell(Unit* pVictim, uint32 procAttacker, uint32 procVic
     // Not much to do if no flags are set.
     if (procAttacker)
     {
-        ProcDamageAndSpellFor(false, pVictim, procAttacker, procExtra, attType, procSpell, amount, 0);
+        ProcDamageAndSpellFor(false, pVictim, procAttacker, procExtra, attType, procSpell, amount, absorb);
     }
     // Now go on with a victim's events'n'auras
     // Not much to do if no flags are set or there is no victim
@@ -2342,7 +2304,7 @@ void Unit::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procFlag, 
                                         AuraHandle(*triggeredByHolder), procSpell, procFlag, procExtra, damage,
                                         triggeredByAura->GetModifier()->m_amount, triggeredByAura->GetCastItemGuid(),
                                         cooldown, triggeredByAura, m_spellCooldownMgr,
-                                        m_cooldownCallbacks ? &m_cooldownCallbacks->modified : NULL);
+                                        m_cooldownCallbacks ? &m_cooldownCallbacks->modified : NULL, absorb);
                 SpellHandlerOutcome<SpellAuraProcResult> onProc = SpellHandlerRegistry::Game().Dispatch<OnProcHook>(triggeredByHolder->GetId(), onProcCtx);
                 SpellAuraProcResult procResult = onProc.IsReturn() ? onProc.GetValue()
                     : (*this.*AuraProcHandler[spellEffect->EffectAura])(pTarget, effectDamage, triggeredByAura,
