@@ -2992,3 +2992,19 @@ bool CarriesSpeedBuffMarker(SpellEntry const& spell)
     SpellAuraRestrictionsEntry const* restrictions = spell.GetSpellAuraRestrictions();
     return restrictions && restrictions->ExcludeCasterAuraSpell == SPEED_BUFF_MARKER;
 }
+
+namespace
+{
+    /// The spells that hold a player for a limit of their own, and that limit in milliseconds.
+    constexpr SpellAnswer PVP_DURATION_LIMITS[] =
+    {
+        { 20066, 6000 },    // Repentance
+    };
+
+    static_assert(SortedBySpellId(PVP_DURATION_LIMITS), "PvP duration limit rows are sorted by spell id, each once");
+}
+
+int32 Spells::PvpDurationLimitMs(uint32 spellId)
+{
+    return int32(AnswerOf(PVP_DURATION_LIMITS, spellId));
+}

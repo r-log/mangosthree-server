@@ -55,6 +55,16 @@
  * once. A cast made without the glyph leaves no holder (the pre-hit row), and the row finds none to change.
  *
  * The attack power part of the heal over time, which the text does not name, is not built.
+ *
+ * Selfless Healer (the Retribution talent, ranks 85803 and 85804) reads, in the 4.3.4 client data, "when you heal
+ * others with your Word of Glory, it increases the effectiveness of the heal by 25% [50%] and increases your damage
+ * done by 2% [4%] per charge of Holy Power for 10 s". Its first effect holds the percent of the heal and its second
+ * the percent of the damage for each charge. The heal's done row multiplies the done total by SelflessHealerFactor
+ * when the friend healed is not the paladin: the engine applies the spell modifiers of 85673 (the glyphs' percents,
+ * summed) after the done total, so the factor is (1 + modifiers + talent) over (1 + modifiers), which leaves the heal
+ * at 1 + modifiers + talent, the talent adding to the glyphs and not multiplying them. The after-cast row casts the
+ * damage buff (90811) at the paladin for that percent of each charge the cast spent, when the explicit target is a
+ * unit other than himself; the buff's aura is built from the cast's base points.
  */
 
 namespace Paladin
@@ -62,8 +72,8 @@ namespace Paladin
     /// The share of the caster's attack power each charge of Word of Glory heals for: the text of 85673, "0.198*AP".
     inline constexpr float WORD_OF_GLORY_ATTACK_POWER_SHARE = 0.198f;
 
-    /// Registers Word of Glory's effect-value row, pre-hit row, done row and after-hit row (85673) on `registry`;
-    /// answers 4, the rows registered.
+    /// Registers Word of Glory's effect-value row, pre-hit row, done row, after-hit row and after-cast row (85673) on
+    /// `registry`; answers 5, the rows registered.
     uint32 RegisterWordOfGlory(SpellHandlerRegistry& registry);
 
     /// The charges a cast of Word of Glory heals for: the Holy Power it spent, and at least one (a cast that took no
@@ -86,6 +96,14 @@ namespace Paladin
     /// The amount of the heal over time of a cast whose word holds `castWord` charges: `amount`, the one tick the apply
     /// step made with its spell power share and the done percents, times the charges.
     int32 WordOfGloryOverTime(int32 amount, int32 castWord);
+
+    /// What Selfless Healer's done row multiplies the heal's done total by: the talent's `percent` (25 or 50, the
+    /// first effect of its rank) added to the spell modifiers' sum `summedModifier` (the glyphs' percents as a
+    /// fraction: 0.1 for Glyph of Word of Glory, -0.4 with Glyph of the Long Word besides), over that sum alone:
+    /// (1 + summed + talent) / (1 + summed). The engine takes the sum after the done total, so the heal ends at
+    /// 1 + summed + talent of its base. 1 when the sum leaves nothing of the heal (1 + summed of 0 or less: the
+    /// engine's product is 0 then).
+    float SelflessHealerFactor(int32 percent, float summedModifier);
 }
 
 #endif

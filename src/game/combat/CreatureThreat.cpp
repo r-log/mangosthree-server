@@ -35,6 +35,7 @@
 #include "Player.h"
 #include "CreatureAI.h"
 #include "spells/auras/SpellAuras.h"
+#include "spells/SpellScriptQueries.h"
 #include "InstanceData.h"
 #include "CreatureLinkingMgr.h"
 #include "MotionMaster.h"
@@ -306,8 +307,11 @@ bool Creature::IsSecondChoiceTarget(Unit* pTarget, bool checkThreatArea) const
 {
     MANGOS_ASSERT(pTarget);
 
+    // a target held by a control that any damage breaks (a stun with one proc charge such as Repentance's and Gouge's,
+    // a polymorph, a confuse) is a second choice, as one whose aura carries the damage interrupt flag already is
     return
         pTarget->IsImmunedToDamage(GetMeleeDamageSchoolMask()) ||
         pTarget->hasNegativeAuraWithInterruptFlag(AURA_INTERRUPT_FLAG_DAMAGE) ||
+        Spells::HeldByControlDamageBreaks(*pTarget) ||
         (checkThreatArea && IsOutOfThreatArea(pTarget));
 }
