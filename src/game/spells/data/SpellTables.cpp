@@ -2567,10 +2567,12 @@ bool Spells::PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2)
     uint32 const retributionOverflow = 63531;  // Retribution Aura Overflow, cast beside another paladin aura
     uint32 const avengingWrath = 31884;        // Avenging Wrath
     uint32 const sanctifiedWrath = 57318;      // Sanctified Wrath's aura, cast at Avenging Wrath's apply
+    uint32 const divinePurpose = 90174;        // Divine Purpose's aura, of the icon 502 that dozens of auras share
     return (spellId_1 == retributionAura && spellId_2 == retributionOverflow) ||
            (spellId_1 == retributionOverflow && spellId_2 == retributionAura) ||
            (spellId_1 == avengingWrath && spellId_2 == sanctifiedWrath) ||
-           (spellId_1 == sanctifiedWrath && spellId_2 == avengingWrath);
+           (spellId_1 == sanctifiedWrath && spellId_2 == avengingWrath) ||
+           spellId_1 == divinePurpose || spellId_2 == divinePurpose;
 }
 
 bool Spells::WarriorStancesExclude(uint32 spellId_1, uint32 spellId_2)

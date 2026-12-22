@@ -3522,3 +3522,23 @@ TEST(SpellTables_AvengingWrathStandsBesideSanctifiedWrathsAura)
     CHECK(!Spells::PaladinSpellsStack(31884, 7294));
     CHECK(!Spells::PaladinSpellsStack(57318, 63531));
 }
+
+TEST(SpellTables_DivinePurposesAuraStandsBesideEveryAuraThatSharesItsIcon)
+{
+    // Divine Purpose's aura (90174) has icon 502, which dozens of item and creature auras share (Great Fortitude 92172
+    // among them): any pair that holds it stands, either order, and it stands beside a second 90174 too (the generic
+    // rule of one icon already skips a pair with a modifier effect: this is the rule written out)
+    CHECK(Spells::PaladinSpellsStack(90174, 92172));
+    CHECK(Spells::PaladinSpellsStack(92172, 90174));
+    CHECK(Spells::PaladinSpellsStack(90174, 90174));
+    CHECK(Spells::PaladinSpellsStack(465, 90174));
+    // the pairs the table held before are unchanged, and a pair that holds no 90174 is no such pair
+    CHECK(Spells::PaladinSpellsStack(7294, 63531));
+    CHECK(Spells::PaladinSpellsStack(63531, 7294));
+    CHECK(Spells::PaladinSpellsStack(31884, 57318));
+    CHECK(!Spells::PaladinSpellsStack(7294, 7294));
+    CHECK(!Spells::PaladinSpellsStack(92172, 92172));
+    CHECK(!Spells::PaladinSpellsStack(92172, 7294));
+    CHECK(!Spells::PaladinSpellsStack(90175, 92172));
+    CHECK(!Spells::PaladinSpellsStack(0, 0));
+}
