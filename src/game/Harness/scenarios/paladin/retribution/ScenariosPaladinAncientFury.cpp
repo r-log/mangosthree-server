@@ -102,10 +102,12 @@ namespace Harness
          *    included (no row of the form touches it): the four units are each struck, so the critter stands in the
          *    area the later steps read;
          *  - steps 1, 5 and 9, a form: his own Ancient Power, Ancient Crusader and form and the guardians of the step
-         *    before gone, the first Camel selected (SelectCamel: the form's summon wants a selection at the W3 master;
-         *    the head wants none), Guardian of Ancient Kings cast as the cast handler makes it (his cooldown, its
+         *    before gone, the first Camel selected and attacked (SelectCamel, Unit::Attack: the form's summon wants a
+         *    victim or a selection at the W3 master, and the head's guardian attacks a victim, a selection only when
+         *    it is hostile), Guardian of Ancient Kings cast as the cast handler makes it (his cooldown, its
          *    category's and the global cooldown off first, his mana full); the guardian read (found, Ancient Crusader
-         *    on him and on it), then ended as a fighter (Passive, its attack stopped: nothing but the steps swings);
+         *    on him and on it), then ended as a fighter (Passive, its attack stopped, and his own: nothing but the
+         *    steps swings);
          *  - steps 2 and 6: nine white swings forced to plain hits (nine stacks), and a swing of the guardian forced to
          *    a plain hit at the first Camel at no armor (the tenth), its damage read; step 10: nine swings;
          *  - step 3, the form ends by its time: the Camels made his foes again, the stacks, his Holy spell power and
@@ -395,7 +397,8 @@ namespace Harness
                 p.AttackStop();
                 p.SetSelectionGuid(ObjectGuid());
                 reads["selected"] = SelectCamel(p, camel) ? 1 : 0;
-                reads["victim"] = p.getVictim() ? 1 : 0;
+                reads["attacking"] = p.Attack(&camel, true) ? 1 : 0;
+                reads["victim"] = p.getVictim() == &camel ? 1 : 0;
                 ReadyAgain(p, kGuardian);
                 SetMana(p, p.GetMaxPower(POWER_MANA));
                 CastAsHandler(&p, kGuardian, &p, uint8(k + 1));
@@ -625,9 +628,9 @@ namespace Harness
                 }
                 for (uint32 k : { kFormAStep, kFormBStep, kFormCStep })
                 {
-                    if (Kept(st, k, "selected") != 1 || Kept(st, k, "victim") != 0)
+                    if (Kept(st, k, "selected") != 1 || Kept(st, k, "attacking") != 1 || Kept(st, k, "victim") != 1)
                     {
-                        return "his selection was not the Camel or he had a victim at the cast of step " + U(k + 1);
+                        return "the Camel was not his selection and his victim at the cast of step " + U(k + 1);
                     }
                     if (!FormRead(st, k))
                     {
