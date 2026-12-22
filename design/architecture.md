@@ -343,6 +343,73 @@ each is applied to the code a PR touches, never as a sweep of its own.
 - **The rest of the architecture list (#952) waits for the code it concerns:** each item is fixed by the content PR
   that changes that code.
 
+## 10. Build cost
+
+**Reach** of a header is the number of translation units (TUs, one compiled `.cpp` of one target) that rebuild when the
+header changes: every TU whose include closure holds it, and, with the precompiled header on (the gcc, aarch64 and MSVC
+jobs), every TU of a target whose precompiled header closure holds it. The clang job builds without precompiled
+headers and sees fewer. The model holds 2,754 TUs, the union of the platforms (a Linux build compiles 2,750 of them;
+the rest are the Windows and `io_uring` sources), and 1,197 headers exist. A header edit rebuilds its whole reach, and
+the compiler cache cannot help: every one of those TUs sees changed input.
+
+| Header | Reach | Header | Reach |
+|---|---|---|---|
+| `shared/Platform/Define.h` | 2,682 | `spells/SpellCooldownMgr.h` | 2,017 |
+| `shared/Utilities/Errors.h` | 2,487 | `entities/Unit.h` | 2,013 |
+| `shared/Utilities/ByteBuffer.h` | 2,308 | `maps/Map.h` | 1,892 |
+| `data/dbc/SharedDefines.h` | 2,283 | `entities/player/Player.h` | 1,625 |
+| `data/GameConfig.h` | 2,170 | `entities/Creature.h` | 1,563 |
+| `entities/Object.h` | 2,154 | `data/world/ObjectMgr.h` | 1,416 |
+
+219 headers reach more than 600 TUs; `src/tests/build_cost.txt` lists them all, with the closure size of each of the
+five precompiled headers (129, 132, 132, 163 and 172 files: domain, scripts, world, session, legacy scripts), the
+include count of the three umbrella headers (`SpellScenario.h` 48, `StagedCasterScenario.h` 4, `precompiled.h` 24) and
+the TU count the file was written at.
+
+**What a miss costs.** A cold compile of one TU takes 1.1 s (legacy scripts, persistence) to 3.0 s (scripts) of CPU, 1.4 s
+in `domain` and 1.8 s in `mangos_tests`, so a header of reach 2,000 costs about 2,800 CPU seconds, most of the 3,900 a
+cold full build spends compiling (about 7 minutes of wall time). A warm build of a change inside one `.cpp` takes 0.1 to
+0.2 minutes. Over 90 days of merges, a merge rebuilt a median of 1,092 TUs and a mean of 884, and 53% of merges rebuilt
+more than 600.
+
+**The rule.** A hot header's reach only goes down, and a comment edit to a hot header is a content change: it rebuilds
+the whole reach like any other edit, so design text goes to this directory and not to the header. The gate
+(`build_cost`, `reach_gate.py --check`) enforces it with limits that allow for the tree growing:
+
+- a reach passes between `row - slack` and `row + slack + growth`, where `slack = max(12, 2% of the row)` and `growth`
+  is the number of TUs in the tree now minus the `tus` row. A new `.cpp` can raise a header's reach by at most one, so
+  new files alone, however many, never fail the gate; an include added to a header that existing files reach does.
+  Without the slack one new `.cpp` that includes `Unit.h` would move about 200 rows by one and every PR would rewrite
+  the file;
+- what the limits let through is a leak no larger than the slack plus the growth since the file was last written, and
+  rewriting the file takes that allowance back. A failure prints the three parts and how to find the include
+  (`--direct` on the header, `--measure` on its includers);
+- a header over 600 with no row fails above `600 + slack + growth`, and a row whose header is gone, or at or under
+  `600 - slack`, must be removed. The closure sizes of the precompiled headers and the include counts of the umbrellas
+  are exact, and `tus` is never a failure.
+
+`reach_gate.py --generate` lowers rows and writes the new `tus`; it never raises a row on its own: a new row is the
+measured value, but no more than the old row plus the growth (a header with no row counts as 600), and every row that
+stays below the measure is printed. `--generate --raise` writes the measured values and prints each raise, which is
+how a header joins the table or a deliberate rise is recorded. The diff of the file in a PR is the proof of a cut.
+
+**Measuring.** The numbers come from the source tree and a table of the targets in the script (their include
+directories in CMake's order, their precompiled headers, the tests taken from the tree), never from a build directory,
+so they are the same on every platform:
+
+- `python src/tests/tools/reach_gate.py --measure Unit.h Player.h`: the exact reach of the named headers (a bare name
+  works when it is unique); without names, every row of the file.
+- `python src/tests/tools/reach_gate.py --direct SpellScenario.h`: the files that include a header directly.
+- `python src/tests/tools/reach_gate.py --check --build <build dir>`: also compares the table with that build's
+  `compile_commands.json`: the compiled files, the include directories in order and which targets use a precompiled
+  header. A target in the build that the table does not know, or a source under `src/` that no target of the table
+  compiles, is a failure; a build without precompiled headers skips only that comparison.
+
+An `#include` that resolves to nothing and is not a standard, system, third-party or generated header is an error, a
+`.cpp` in a folder no target of the table covers is an error, and so is a source in the script's tables that is not in
+the tree, so a typo or a new folder cannot hide a reach. A new test needs no edit: every `.cpp` under `src/tests` is
+a test source.
+
 ## Appendix: how each number was measured
 
 From the repository root, with Python 3 and a POSIX shell. `layers.py` is the script below; its `RULES` table is
