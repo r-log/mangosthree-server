@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/paladin/holy/WordOfGlory.h"
+#include "spells/SpellModMgr.h"
 #include "entities/Unit.h"
 
 namespace
@@ -32,6 +33,21 @@ namespace
     uint32 const WORD_OF_GLORY = 85673;
     /// Glyph of the Long Word: the heal over time exists only while the paladin holds it.
     uint32 const GLYPH_OF_THE_LONG_WORD = 93466;
+
+    /// Selfless Healer, rank 1 (85803) and rank 2 (85804): effect 0 holds the percent more a heal on another is
+    /// worth (25, 50) and effect 1 the percent of damage done a charge of Holy Power spent gives (2, 4). The buff it
+    /// gives, Selfless (90811), is a damage-done percent aura of all schools lasting 10 s.
+    uint32 const SELFLESS_HEALER_RANK_ONE = 85803;
+    uint32 const SELFLESS_HEALER_RANK_TWO = 85804;
+    uint32 const SELFLESS = 90811;
+    uint32 const SELFLESS_HEALER_RANKS[] = { SELFLESS_HEALER_RANK_ONE, SELFLESS_HEALER_RANK_TWO };
+
+    /// The rank of Selfless Healer `paladin` holds, the second before the first; NULL when he holds neither.
+    SpellAuraHolder* SelflessHealerRank(Unit const& paladin)
+    {
+        SpellAuraHolder* rank = paladin.GetSpellAuraHolder(SELFLESS_HEALER_RANK_TWO);
+        return rank ? rank : paladin.GetSpellAuraHolder(SELFLESS_HEALER_RANK_ONE);
+    }
 
     /// 85673 effect 0's value: the direct heal is the value and the attack power share of one charge, and the charges
     /// the cast spent go into the cast's word for the done row and the after-hit row. The glyph's -50% on the direct
@@ -54,6 +70,59 @@ namespace
     SpellHandlerOutcome<void> WordOfGloryDoneRow(DamageDoneContext& ctx)
     {
         ctx.doneTotalMod = Paladin::WordOfGloryDone(ctx.doneTotalMod, ctx.CastWord());
+
+        // Selfless Healer: a heal on another (the direct heal and the heal over time alike) is worth the talent's
+        // percent more, added to the summed spell modifiers of the heal's own kind (the glyphs: SPELLMOD_DAMAGE for
+        // the direct heal, SPELLMOD_DOT for the heal over time), which the engine takes after this step; reading the
+        // sum through the manager changes none of them (ApplySpellMod reads its lists and spends no charge)
+        if (ctx.victim.GetObjectGuid() != ctx.caster.GetObjectGuid())
+        {
+            if (SpellAuraHolder* rank = SelflessHealerRank(ctx.caster))
+            {
+                float modified = 1.0f;
+                if (SpellModMgr* mods = ctx.caster.GetSpellMods())
+                {
+                    SpellModOp const op = ctx.damageType == DOT ? SPELLMOD_DOT : SPELLMOD_DAMAGE;
+                    mods->ApplySpellMod(WORD_OF_GLORY, op, modified);
+                }
+                ctx.doneTotalMod *= Paladin::SelflessHealerFactor(AuraHandle(*rank).Amount(EFFECT_INDEX_0),
+                                                                  modified - 1.0f);
+            }
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 85803, 85804: no event reaches the talent's proc. The second effect of each rank is a dummy aura that names
+    /// Selfless (90811) as its trigger spell in the client data, and the engine's dummy proc casts the spell such an
+    /// aura names at each positive spell the paladin casts, with the buff's own base points of 0: an inert holder, whose
+    /// stack the explicit cast of the after-cast row below then takes in place of a new holder (a holder of a spell by
+    /// the same caster, with a stack limit of 1, never reads the amount of the one that joins it), so the buff would
+    /// never carry its percent. The buff is the after-cast row's alone.
+    SpellHandlerOutcome<bool> SelflessHealerCheckProc(CheckProcContext& /*ctx*/)
+    {
+        return SpellHandlerOutcome<bool>::Return(false);
+    }
+
+    /// 85673, once the cast is over: with Selfless Healer, a cast at a unit other than himself (an explicit target;
+    /// none is himself) that spent Holy Power gives him the damage buff at the talent's percent for each charge spent
+    /// (the Holy Power the cast's cost took, 3 under Divine Purpose). The buff's aura is made from the base points the
+    /// cast gives it.
+    SpellHandlerOutcome<void> WordOfGloryAfterCast(AfterCastContext& ctx)
+    {
+        uint32 const spent = ctx.UsedHolyPower();
+        if (!ctx.target || ctx.target == &ctx.caster || spent == 0)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        if (SpellAuraHolder* rank = SelflessHealerRank(ctx.caster))
+        {
+            int32 const perCharge = AuraHandle(*rank).Amount(EFFECT_INDEX_1);
+            if (perCharge > 0)
+            {
+                int32 const basePoints[MAX_EFFECT_INDEX] = { perCharge * int32(spent), 0, 0 };
+                ctx.CastTriggered(ctx.caster, SELFLESS, basePoints);
+            }
+        }
         return SpellHandlerOutcome<void>::Continue();
     }
 
@@ -108,6 +177,8 @@ uint32 Paladin::RegisterWordOfGlory(SpellHandlerRegistry& registry)
     rows += RegisterScript<DamageDoneHook>(registry, WORD_OF_GLORY, &WordOfGloryDoneRow) ? 1 : 0;
     rows += RegisterScript<AfterHitHook>(registry, WORD_OF_GLORY, &WordOfGloryAfterHit) ? 1 : 0;
     rows += RegisterScript<LaunchHook>(registry, WORD_OF_GLORY, &WordOfGloryLaunch) ? 1 : 0;
+    rows += RegisterScript<AfterCastHook>(registry, WORD_OF_GLORY, &WordOfGloryAfterCast) ? 1 : 0;
+    rows += RegisterRanks<CheckProcHook>(registry, SELFLESS_HEALER_RANKS, &SelflessHealerCheckProc);
     return rows;
 }
 
@@ -134,4 +205,14 @@ float Paladin::WordOfGloryDone(float done, int32 castWord)
 int32 Paladin::WordOfGloryOverTime(int32 amount, int32 castWord)
 {
     return amount * int32(WordOfGloryChargesOf(castWord));
+}
+
+float Paladin::SelflessHealerFactor(int32 percent, float summedModifier)
+{
+    float const engineSum = 1.0f + summedModifier;
+    if (engineSum <= 0.0f)
+    {
+        return 1.0f;
+    }
+    return (engineSum + float(percent) / 100.0f) / engineSum;
 }

@@ -163,7 +163,9 @@ namespace Spells
      * @brief Whether `unit` is held by a crowd control that any damage breaks at once: a harmful holder's confuse or
      * stun aura that BreaksOnAnyDamage accepts by its spell's aura interrupt flags (Polymorph, Dragon's Breath, Sap,
      * Blind, Wyvern Sting), or that BreaksOnFirstDamageByCharge accepts by the holder's charges and the proc flags the
-     * proc loop reads for its spell (Gouge, Repentance). Any other stun, a fear, a root or a pacify does not count.
+     * proc loop reads for its spell (Gouge, Repentance), and whose spell BreaksOnDamage: the engine takes the aura
+     * off for damage at all. Any other stun, a fear, a root or a pacify does not count, nor does a confuse no damage
+     * breaks (a creature's Vile Gas, with neither the damage interrupt flag nor damage proc flags).
      */
     bool HeldByControlDamageBreaks(Unit const& unit);
 

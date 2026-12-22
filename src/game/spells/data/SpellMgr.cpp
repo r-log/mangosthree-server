@@ -3420,6 +3420,12 @@ int32 GetDiminishingReturnsLimitDuration(DiminishingGroup group, SpellEntry cons
         return 0;
     }
 
+    // The limit of a spell the table names
+    if (int32 const limit = Spells::PvpDurationLimitMs(spellproto->ID))
+    {
+        return limit;
+    }
+
     SpellClassOptionsEntry const* classOptions = spellproto->GetSpellClassOptions();
 
     // Explicit diminishing duration
@@ -3429,15 +3435,6 @@ int32 GetDiminishingReturnsLimitDuration(DiminishingGroup group, SpellEntry cons
         {
             // Wyvern Sting
             if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000100000000000))
-            {
-                return 6000;
-            }
-            break;
-        }
-        case SPELLFAMILY_PALADIN:
-        {
-            // Repentance - limit to 6 seconds in PvP
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x00000000004))
             {
                 return 6000;
             }

@@ -392,7 +392,9 @@ bool Spells::HeldByControlDamageBreaks(Unit const& unit)
         {
             SpellAuraHolder const* holder = (*i)->GetHolder();
             SpellEntry const* spell = (*i)->GetSpellProto();
-            if (holder && !holder->IsPositive() &&
+            // the spell's own rule too: a confuse whose spell no damage reaches (no damage interrupt flag, no damage
+            // proc flags: the creatures' Vile Gas, Conflagration, Radiance) is held, but damage does not break it
+            if (holder && !holder->IsPositive() && BreaksOnDamage(*spell) &&
                 (BreaksOnAnyDamage(spell->GetAuraInterruptFlags(), uint32(type)) ||
                  BreaksOnFirstDamageByCharge(holder->GetAuraCharges(), ProcFlagsOf(*spell), uint32(type))))
             {

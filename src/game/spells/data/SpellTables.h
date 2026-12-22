@@ -549,6 +549,12 @@ namespace Spells
     /// Wild 79061, Arcane Brilliance 79058, Dalaran Brilliance 79038, Blessing of Might 79102 and Blessing of Kings
     /// 79063. Its target fill (UNIT_CASTER_AREA_RAID) takes the raid's players and no pets.
     bool IsRaidStatBuffAura(uint32 spellId);
+
+    /// The longest `spellId` holds a player, in milliseconds, in place of the 8 s limit a duration-limited diminishing
+    /// returns group gives by default (GetDiminishingReturnsLimitDuration reads it first): Repentance (20066) 6000, as
+    /// the retail 4.3.4 sniff (build 15595, 2012-05-28) shows it on players, 9 of 9 casts at 6,000 ms. 0 for every
+    /// other spell, which has no limit of its own in this table.
+    int32 PvpDurationLimitMs(uint32 spellId);
 }
 
 /// The lockout a haste spell puts on each unit it hastes: Temporal Displacement 80354 for Time Warp 80353, Sated 57724
