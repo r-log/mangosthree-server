@@ -258,6 +258,13 @@ namespace Combat
     /// integer, then divided by the ticks. 0 when the share is below the tick count.
     int32 DotShareTick(float amount, uint32 percent, uint32 ticks);
 
+    /// A cooldown after the haste an aura of type MOD_CD_FROM_HASTE (Sanctity of Battle) reads: `cooldownMs` times
+    /// the haste multiplier, which is the unit's hasted attack time over its unhasted one (0.8 at 25% haste), taken
+    /// to `percent` of the aura (100 takes the whole haste, 50 half of it: 4500 ms at 0.8 gives 3600 and 4050). Only
+    /// haste shortens it: a slower attack (a multiplier of 1 or more) leaves it as it is, and so does a cooldown of
+    /// 0 or less and a `percent` or `multiplier` of 0 or less. The whole number below, never below 0.
+    int32 HasteScaledCooldown(int32 cooldownMs, float multiplier, int32 percent);
+
     /**
      * @brief The healing multiplier a caster's Deep Healing style auras give a heal on a victim.
      *
