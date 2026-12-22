@@ -2408,8 +2408,10 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
                 return false;
             }
 
-            // *Sanctity Aura -> Unstable Currents and other (multi-family check)
-            if (spellInfo_1->SpellIconID==502 && classOptions2->SpellClassSet == SPELLFAMILY_GENERIC && spellInfo_2->SpellIconID==502 && spellInfo_2->SpellVisualID[0]==969 )
+            // *Sanctity Aura -> Unstable Currents and other (multi-family check); a spell with no class row is of the
+            // generic family
+            if (spellInfo_1->SpellIconID==502 && spellInfo_2->SpellIconID==502 &&
+                spellInfo_2->GetSpellFamilyName() == SPELLFAMILY_GENERIC && spellInfo_2->SpellVisualID[0]==969 )
             {
                 return false;
             }
