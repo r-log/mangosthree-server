@@ -78,7 +78,6 @@ target_include_directories(mangos_tests
     PRIVATE
         # src/tests itself: the tests under spells/ include TestHarness.h and the other shared test headers by name.
         ${CMAKE_CURRENT_SOURCE_DIR}
-        ${CMAKE_SOURCE_DIR}/src/motion/movement
         ${CMAKE_SOURCE_DIR}/src/realmd
         ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src)
 
@@ -479,6 +478,13 @@ if(Python3_Interpreter_FOUND)
 
     add_test(NAME std_includes
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/std_includes.py
+            --root ${CMAKE_SOURCE_DIR} --check)
+
+    add_test(NAME include_paths_selftest
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/include_paths.py --self-test)
+
+    add_test(NAME include_paths
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/include_paths.py
             --root ${CMAKE_SOURCE_DIR} --check)
 else()
     message(STATUS "Python3 interpreter not found: the downcast counter tests are skipped")

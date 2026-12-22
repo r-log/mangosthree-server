@@ -394,8 +394,6 @@ add_library(data STATIC
 target_include_directories(data
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
-        data/dbc
-        data/world
 )
 
 if(MSVC)
@@ -440,28 +438,6 @@ add_library(domain STATIC
 target_include_directories(domain
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
-        ai
-        ${CMAKE_CURRENT_SOURCE_DIR}/combat
-        economy
-        entities
-        entities/motion
-        ${CMAKE_CURRENT_SOURCE_DIR}/entities/player
-        ${CMAKE_CURRENT_SOURCE_DIR}/entities/player/achievements
-        ${CMAKE_CURRENT_SOURCE_DIR}/entities/player/combat
-        ${CMAKE_CURRENT_SOURCE_DIR}/entities/player/interaction
-        ${CMAKE_CURRENT_SOURCE_DIR}/entities/player/inventory
-        ${CMAKE_CURRENT_SOURCE_DIR}/entities/player/persistence
-        ${CMAKE_CURRENT_SOURCE_DIR}/entities/player/pets
-        ${CMAKE_CURRENT_SOURCE_DIR}/entities/player/pvp
-        ${CMAKE_CURRENT_SOURCE_DIR}/entities/player/quests
-        ${CMAKE_CURRENT_SOURCE_DIR}/entities/player/social
-        ${CMAKE_CURRENT_SOURCE_DIR}/entities/player/spells
-        ${CMAKE_CURRENT_SOURCE_DIR}/entities/player/talents
-        ${CMAKE_CURRENT_SOURCE_DIR}/entities/player/world
-        maps
-        pvp/battleground
-        pvp/outdoor
-        social
 )
 
 # The <Class>ScriptFiles.inc lists, written above.
@@ -515,7 +491,6 @@ add_library(session STATIC
 target_include_directories(session
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
-        session
 )
 
 if(MSVC)
@@ -573,9 +548,6 @@ add_library(world STATIC
 target_include_directories(world
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
-        AuctionHouseBot
-        Harness
-        app
 )
 
 # HarnessScenarioFiles.inc, written above.

@@ -199,27 +199,6 @@ set(SRC_GRP_UTILITIES
 )
 source_group("Utilities" FILES ${SRC_GRP_UTILITIES})
 
-set(TGT_INCL
-  Auth
-  Common
-  Config
-  Console
-  DataStores
-  Database
-  Linux
-  LockedQueue
-  Log
-  Threading
-  Time
-  Utilities
-  Utilities/LinkedReference
-  Win
-  Dynamic
-  GameSystem
-  Platform
-  Policies
-)
-
 TEST_BIG_ENDIAN(ENDIAN_VALUE)
 
 add_library(shared STATIC
@@ -246,7 +225,6 @@ target_include_directories(shared
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_BINARY_DIR}
-        ${TGT_INCL}
 )
 
 target_compile_definitions(shared

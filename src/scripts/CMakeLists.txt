@@ -11,8 +11,6 @@ add_library(scripts STATIC ${SRC_GRP_DISPATCH} ${SRC_GRP_SURFACE} ${GAME_SCRIPTS
 target_include_directories(scripts
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
-        ${CMAKE_SOURCE_DIR}/src/game/ChatCommands
-        ${CMAKE_SOURCE_DIR}/src/game/dbscripts
 )
 
 if(MSVC)

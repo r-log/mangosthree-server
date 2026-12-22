@@ -3,13 +3,14 @@
 Transitive include weight and reach for the decoupling campaign's counters (design section 8).
 For each header: the number of headers in its transitive closure, and the number of game .cpp
 files whose own closure contains it, i.e. the translation units a change to it rebuilds.
-Includes are resolved the way the flat include directories of the game target resolve them:
-relative to the including file first, then path-qualified against each top-level directory
-(game, motion, shared, proto, mangosd, realmd), then as a full path, then by basename -- against
-any file type, not just headers. The header-reach gate (CheckHeaderReach.cmake) globs only the
-first four of these roots (game, motion, shared, proto); it does not need mangosd or realmd
-because no rule or game-target header reaches a header defined there, so the two tools agree on
-every measured number.
+Includes are resolved the way the compiler resolves them, with one include root per library:
+relative to the including file first, then as a path from each library root (game, motion,
+shared, proto, mangosd, realmd), against any file type, not just headers. Every include names its
+header by that path (include_paths.py), so there is no search by basename. The header-reach gate
+(CheckHeaderReach.cmake) reads only the first four of these roots (game, motion, shared, proto); it
+does not need mangosd or realmd because no rule or game-target header reaches a header defined
+there, so the two tools agree on every measured number. A header named on the command line may be
+given by its basename.
 """
 import collections
 import os
@@ -22,6 +23,7 @@ DIRS = ["game", "motion", "shared", "proto", "mangosd", "realmd"]
 INCLUDE_RE = re.compile(r'^\s*#\s*include\s*[<"]([^">]+)[">]', re.M)
 
 by_name = {}
+by_path = set()
 all_files = []
 for d in DIRS:
     for dirpath, dirnames, names in os.walk(os.path.join(ROOT, d)):
@@ -32,22 +34,19 @@ for d in DIRS:
             # extension filter), so a header that includes a .inc resolves the same way here.
             by_name.setdefault(name, rel)
             by_name.setdefault(rel, rel)
+            by_path.add(rel)
             if name.endswith((".h", ".hpp", ".cpp")):
                 all_files.append(rel)
 
 
 def resolve_target(inc, local):
-    if local in by_name:
-        return by_name[local]
-    if "/" in inc:
-        # A path-qualified include (e.g. "Auth/Sha1.h") is tried against each top-level
-        # directory before falling back to a basename match: the tree has Auth/ vs Crypto/
-        # Sha1.h/Md5.h collisions, and basename-first-wins would be ambiguous between them.
-        for d in DIRS:
-            candidate = by_name.get(f"{d}/{inc}")
-            if candidate:
-                return candidate
-    return by_name.get(inc) or by_name.get(os.path.basename(inc))
+    if local in by_path:
+        return local
+    for d in DIRS:
+        candidate = f"{d}/{inc}"
+        if candidate in by_path:
+            return candidate
+    return None
 
 
 edges = collections.defaultdict(set)

@@ -216,49 +216,33 @@ def _dedup(seq):
 
 def real_table(files):
     """The target table for the files under src/ (relative paths, '/' separators)."""
-    shared = [S] + ['%s/%s' % (S, d) for d in (
-        'Auth', 'Common', 'Config', 'Console', 'DataStores', 'Database', 'Linux', 'LockedQueue', 'Log',
-        'Threading', 'Time', 'Utilities', 'Utilities/LinkedReference', 'Win', 'Dynamic', 'GameSystem',
-        'Platform', 'Policies')]
-    player_sub = ('achievements', 'combat', 'interaction', 'inventory', 'persistence', 'pets', 'pvp', 'quests',
-                  'social', 'spells', 'talents', 'world')
-    domain_dirs = [G, G + '/ai', G + '/combat', G + '/economy', G + '/entities', G + '/entities/motion',
-                   G + '/entities/player'] + ['%s/entities/player/%s' % (G, d) for d in player_sub] + [
-                   G + '/maps', G + '/pvp/battleground', G + '/pvp/outdoor', G + '/social']
-    mep_dirs = ['src/tools/mep', 'src/tools/mep/client', S, G]
-
     inc = {}
     inc['mangos_crypto'] = _dedup([S])
     inc['terrain'] = _dedup([S])
-    inc['shared'] = _dedup(shared)
+    inc['shared'] = _dedup([S])
     inc['shared_db'] = inc['shared']
     inc['proto'] = _dedup(['src/proto'] + inc['shared'] + inc['mangos_crypto'])
     inc['motion'] = _dedup(['src/motion'] + inc['proto'])
     inc['persistence'] = _dedup([G] + inc['shared_db'])
-    inc['data'] = _dedup([G, G + '/data/dbc', G + '/data/world'] + inc['persistence'])
-    inc['domain'] = _dedup(domain_dirs + inc['data'] + inc['persistence'] + inc['terrain'] + inc['shared_db']
-                           + inc['motion'])
-    inc['session'] = _dedup([G, G + '/session'] + inc['domain'] + inc['proto'])
-    inc['scripts'] = _dedup(['src/scripts', G + '/ChatCommands', G + '/dbscripts'] + inc['session'])
-    inc['scripts_legacy'] = _dedup(['src/scripts/legacy', 'src/scripts/legacy/base', 'src/scripts/legacy/include']
-                                   + inc['scripts'])
-    inc['world'] = _dedup([G, G + '/AuctionHouseBot', G + '/Harness', G + '/app'] + inc['scripts'] + inc['session']
-                          + inc['domain'] + inc['data'] + inc['persistence'] + inc['terrain'] + inc['shared_db']
-                          + inc['proto'] + inc['motion'])
+    inc['data'] = _dedup([G] + inc['persistence'])
+    inc['domain'] = _dedup([G] + inc['data'] + inc['persistence'] + inc['terrain'] + inc['shared_db'] + inc['motion'])
+    inc['session'] = _dedup([G] + inc['domain'] + inc['proto'])
+    inc['scripts'] = _dedup(['src/scripts'] + inc['session'])
+    inc['scripts_legacy'] = inc['scripts']
+    inc['world'] = _dedup([G] + inc['scripts'] + inc['session'] + inc['domain'] + inc['data'] + inc['persistence']
+                          + inc['terrain'] + inc['shared_db'] + inc['proto'] + inc['motion'])
     inc['mangosd'] = _dedup(['src/mangosd'] + inc['world'] + inc['proto'] + inc['scripts'] + inc['scripts_legacy'])
     inc['realmd'] = _dedup(['src/realmd'] + inc['shared_db'] + inc['mangos_crypto'])
-    inc['mangos_tests'] = _dedup(['src/tests', 'src/motion/movement', 'src/realmd', 'src/tools/loadtest/src']
+    inc['mangos_tests'] = _dedup(['src/tests', 'src/realmd', 'src/tools/loadtest/src']
                                  + inc['world'] + inc['scripts'] + inc['motion'] + inc['proto'] + inc['shared_db']
-                                 + inc['mangos_crypto'] + mep_dirs + inc['terrain'] + ORACLE_DIRS)
+                                 + inc['mangos_crypto'] + ['src/tools/mep'] + inc['terrain'] + ORACLE_DIRS)
     # The executables of src/tools and the realmd tests, each with its own directories.
-    inc['mep'] = _dedup([S + '/Console', S, G, 'src/tools/mep', 'src/tools/mep/client',
-                         'src/proto'] + [d for d in inc['shared'] if d != S + '/Console']
-                        + ['src/tools/mep/patch'])
+    inc['mep'] = _dedup([S, G, 'src/tools/mep', 'src/proto'])
     inc['keymint'] = _dedup(['src/tools/mep', 'src/proto'] + inc['shared'])
-    inc['extractor_client'] = _dedup(['src/tools/mep', 'src/tools/mep/client', S])
-    inc['extractor_data'] = _dedup([S, G, 'src/tools/mep', 'src/tools/mep/client'])
+    inc['extractor_client'] = _dedup(['src/tools/mep', S])
+    inc['extractor_data'] = _dedup([S, G, 'src/tools/mep'])
     inc['extractor_mpq'] = inc['extractor_data']
-    inc['client_patcher'] = _dedup(['src/tools/mep/patch', S])
+    inc['client_patcher'] = _dedup(['src/tools/mep', S])
     inc['check'] = _dedup([S])
     inc['loadtest'] = _dedup(['src/tools/loadtest/src', 'src/proto'] + inc['shared'])
     inc['realmd_client_locale_tests'] = ['src/realmd']

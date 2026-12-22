@@ -14,7 +14,7 @@ list(LENGTH PROTO_SOURCES PROTO_SOURCE_COUNT)
 gate_require_scanned(ProtoBoundary "${PROTO_SOURCE_COUNT}" "sources in src/proto")
 
 set(FORBIDDEN_PATTERNS
-    "#[ \t]*include[ \t]*[\"<](Database/|World\\.h|WorldSession\\.h|AddonHandler\\.h|Warden)"
+    "#[ \t]*include[ \t]*[\"<](Database/|([^\">]*/)?(World\\.h|WorldSession\\.h|AddonHandler\\.h|Warden))"
     "(^|[^A-Za-z0-9_])(WorldSession|sWorld|LoginDatabase|CharacterDatabase|WorldDatabase|sAddOnHandler|Warden)([^A-Za-z0-9_]|$)")
 
 set(VIOLATIONS "")

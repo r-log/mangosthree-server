@@ -345,13 +345,6 @@ file(GLOB sources_world_scarlet_enclave scripts/eastern_kingdoms/scarlet_enclave
 
 add_library(scripts_legacy STATIC ${scripts_legacy_LIB_SRCS})
 
-target_include_directories(scripts_legacy
-    PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}
-        ${CMAKE_CURRENT_SOURCE_DIR}/base
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-
 target_link_libraries(scripts_legacy
     PUBLIC
         scripts

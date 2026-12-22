@@ -17,7 +17,6 @@ add_library(extractor_client STATIC ${SRC_GRP_CLIENT})
 target_include_directories(extractor_client
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
-        ${CMAKE_CURRENT_SOURCE_DIR}/client
 )
 
 target_link_libraries(extractor_client
@@ -97,7 +96,7 @@ add_library(client_patcher STATIC
     patch/Targets.cpp
 )
 
-target_include_directories(client_patcher PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/patch)
+target_include_directories(client_patcher PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(client_patcher PUBLIC mangos_crypto)
 
 if(MSVC)
@@ -119,9 +118,6 @@ add_executable(mep
     ${CMAKE_SOURCE_DIR}/src/shared/Console/Terminal.cpp
     $<$<BOOL:${WIN32}>:${CMAKE_SOURCE_DIR}/cmake/win/VersionInfo.rc>
 )
-
-target_include_directories(mep
-    PRIVATE ${CMAKE_SOURCE_DIR}/src/shared/Console)
 
 target_compile_definitions(mep
     PRIVATE MANGOS_CLIENT_NAME="${MANGOS_CLIENT_NAME}")
