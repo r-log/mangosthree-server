@@ -74,16 +74,16 @@ namespace Harness
         /**
          * S2086 `paladin-seals-of-command`: a level 85 human paladin with no talents who holds Seals of Command (85126,
          * put on him by call, he its caster: a tier 3 talent, which the stage cannot learn), taught Crusader Strike
-         * and Judgement, a two-hander (3.6 s) in his hands held to one damage, and three Camels within 8 yards of
-         * him (the first three yards ahead, the others at its side). Fourteen steps 2.5 s apart, each acting at its
-         * start; step 0 puts the talent on him, steps 1 to 12 go under Seal of Truth, of Righteousness, of Justice and
-         * of Insight in turn (the seal entered by its spell at the first step of its three, the old one taken off), a
-         * pack of one Camel (the others made unattackable) and every roll of the attack and of what it starts made a
-         * plain hit (ArmSealRolls and more sets: the area strike rolls for each Camel), the Camels' Censure taken off
-         * before each act:
+         * and Judgement, a two-hander (3.6 s) in his hands held to one damage, and four Camels within 8 yards of
+         * him (the first three yards ahead, two at its sides and one six yards behind him, nine from the first).
+         * Fourteen steps 2.5 s apart, each acting at its start; step 0 puts the talent on him, steps 1 to 12 go under
+         * Seal of Truth, of Righteousness, of Justice and of Insight in turn (the seal entered by its spell at the
+         * first step of its three, the old one taken off), a pack of one Camel (the others made unattackable) and
+         * every roll of the attack and of what it starts made a plain hit (ArmSealRolls and more sets: the area
+         * strike rolls for each Camel), the Camels' Censure taken off before each act:
          *  - the first step of a seal: one white swing; the second: Crusader Strike; the third: Judgement (20271, cast
          *    as the cast handler makes it: its judgement hit, the seal's, is what the seals see);
-         *  - step 13: Seal of Righteousness entered again, a pack of three Camels, one white swing.
+         *  - step 13: Seal of Righteousness entered again, a pack of four Camels, one white swing.
          * Each strike of Seals of Command is read from its damage log (20424: an amount of 7 percent of his held weapon
          * hit, `int32(CalculateDamage x 0.07)` at the act, one point either side, no crit) and counted for the step.
          * The seals' own strikes are the premise of a step and are counted too: the stacks of Censure the Camel holds
@@ -97,10 +97,14 @@ namespace Harness
          * `sealsOfCommand`: `strikes=<swing>/<Crusader Strike>/<Judgement>` of each seal, joined by `+` in the order
          * Truth, Righteousness, Justice, Insight, `dmg=<exact, none, or the first amount off and the one wanted>`,
          * `area=<101423 logs>/<20424 logs>/<25742 logs>` of step 13. OK at
-         * `strikes=1/1/1+1/1/0+1/1/1+0/0/0,dmg=exact,area=3/1/0` (one line): one strike of the talent for each
+         * `strikes=1/1/1+1/1/0+1/1/1+0/0/0,dmg=exact,area=4/1/0` (one line): one strike of the talent for each
          * strike of the seal, a judgement's included, none under Insight, and Seal of Righteousness casts its area
-         * strike on each of three Camels and not its single one. At the W3 master (no row on 85126, which holds no
-         * proc data of its own) the talent adds nothing and Seal of Righteousness strikes the one Camel:
+         * strike on each of four Camels and not its single one. The fourth Camel is within 8 yards of him and beyond 8
+         * of the victim: an area strike centred on the victim would read 3 hits, not 4. At the W3 master (no row on
+         * 85126) the talent adds nothing: its first effect, a proc-trigger-spell aura of 20424, has the class mask
+         * [8,0,0], which none of the stage's attacks holds (word 0 bit 3 of family 10 is Retribution Aura's alone,
+         * beside two placeholders), and a swing (0x4) is outside its proc flags 69968; Seal of Righteousness strikes
+         * the one Camel:
          * `strikes=0/0/0+0/0/0+0/0/0+0/0/0,dmg=none,area=0/0/1` (BUG). INVALID when a seal did not strike as the stage
          * needs it, the pack was not as big as the step asks, or the spellbook refused a cast.
          */
@@ -116,10 +120,12 @@ namespace Harness
             /// Seal of Insight's proc heals him.
             bool Heals() const override { return true; }
 
-            /// The two Camels after the first: at its two sides, each within 8 yards of him.
+            /// The three Camels after the first: two at its sides, and one on his line behind him (kCamelBehind from
+            /// the first Camel: six yards behind him and nine from the first, so within 8 yards of him and beyond 8 of
+            /// it).
             std::vector<std::pair<float, float> > ExtraTargets() const override
             {
-                return { { 0.0f, kCamelSide }, { 0.0f, -kCamelSide } };
+                return { { 0.0f, kCamelSide }, { 0.0f, -kCamelSide }, { -kCamelBehind, 0.0f } };
             }
 
             void AfterStage(Player& p) override
@@ -190,6 +196,9 @@ namespace Harness
                     }
                 }
                 reads["pack"] = int64(CamelPack(*p, camels, area ? kAreaPack : 1, kReachYards));
+                // the Camel behind him stands beyond 8 yards of the victim: a centre on the victim would miss it
+                reads["away"] = camels.size() > kBehindIndex && camels[kBehindIndex] &&
+                                camels[kBehindIndex]->Where().DistanceTo(camel->Where()) > kReachYards ? 1 : 0;
                 reads["held"] = int64(HoldWeaponDamage(*p));
                 // the strike's damage the effect reckons (Spell::EffectWeaponDmg): the held hit at 7 percent, cut
                 reads["want"] = int64(int32(float(p->CalculateDamage(BASE_ATTACK, false)) *
@@ -270,7 +279,7 @@ namespace Harness
                     "every strike of Seal of Truth, Seal of Righteousness and Seal of Justice, a judgement's "
                     "included, brings one strike of Seals of Command, 7 percent of his weapon hit as Holy damage, and "
                     "none comes under Seal of Insight; Seal of Righteousness casts its area strike on each of the "
-                    "three Camels in melee range and not the single one";
+                    "four Camels in melee range, the one behind him included, and not the single one";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -287,7 +296,7 @@ namespace Harness
             }
 
             /// Every roll of the cast and of what it starts made a plain hit: ArmSealRolls' sets and two more times as
-            /// many melee ones (the area strike rolls its hit and its crit for each of three Camels, the talent's
+            /// many melee ones (the area strike rolls its hit and its crit for each of four Camels, the talent's
             /// strike for the one).
             static void ArmPlenty(Player& p)
             {
@@ -353,14 +362,18 @@ namespace Harness
                 }
             }
 
-            /// The premise of step 13: the pack of three stood and Seal of Righteousness struck on each of its Camels.
+            /// The premise of step 13: Seal of Righteousness entered, the cast taken, the pack of four stood within 8
+            /// yards of him and its fourth Camel beyond 8 yards of the victim. The line then tells the area strike's
+            /// centre: his place reads 4 hits, the victim's 3. That each Camel was struck is the line's own count.
             std::string AreaPremise(St const& st) const
             {
                 if (Kept(st, kAreaStep, "seal") != 1 || Kept(st, kAreaStep, "cast") == 0 ||
-                    Kept(st, kAreaStep, "pack") != int64(kAreaPack))
+                    Kept(st, kAreaStep, "pack") != int64(kAreaPack) || Kept(st, kAreaStep, "away") != 1)
                 {
                     return "Seal of Righteousness or the pack of " + U(kAreaPack) + " Camels did not hold at step " +
-                           U(kAreaStep) + ": " + std::to_string(Kept(st, kAreaStep, "pack")) + " within reach";
+                           U(kAreaStep) + ": " + std::to_string(Kept(st, kAreaStep, "pack")) + " within reach, the " +
+                           "fourth " + (Kept(st, kAreaStep, "away") == 1 ? "beyond" : "within") +
+                           " 8 yards of the victim";
                 }
                 return std::string();
             }
@@ -409,11 +422,13 @@ namespace Harness
             {
                 { 1, 1, 1 }, { 1, 1, 0 }, { 1, 1, 1 }, { 0, 0, 0 }
             };
-            /// The Camels: the places of the two after the first, the reach of the area strike in yards, the pack of
-            /// step 13 and the health each is given.
+            /// The Camels: the places of the three after the first (the sides, and nine yards behind the first), the
+            /// reach of the area strike in yards, the pack of step 13 and the health each is given.
             static constexpr float kCamelSide = 2.5f;
+            static constexpr float kCamelBehind = 9.0f;
+            static constexpr size_t kBehindIndex = 3;
             static constexpr float kReachYards = 8.0f;
-            static constexpr uint32 kAreaPack = 3;
+            static constexpr uint32 kAreaPack = 4;
             static constexpr uint32 kCamelHealth = 3000000;
             /// The points a strike may be off the engine's own reckoning of it.
             static constexpr int64 kSlack = 1;

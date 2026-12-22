@@ -82,14 +82,15 @@ namespace Harness
          * two-hander (3.6 s) in his hands held to one damage, and a Camel three yards ahead. Five steps 2.5 s apart,
          * each acting at its start with his cooldowns of the spell it casts, its category's and the global cooldown
          * taken off first, his mana full and every roll made a plain hit; each cast is made as the cast handler makes
-         * it and the whole seconds his cooldown store holds for the spells it names are read at once, against the
-         * clock second the cast was made in (the cast is made again, up to three times, when the second turns between
-         * the cast and the read: the store keeps whole seconds from the wall clock, which the stepped harness does not
-         * run):
+         * it, once, and the whole seconds his cooldown store holds for the spells it names are read at once, against
+         * the clock second read before the cast (the store keeps whole seconds from the wall clock, which the stepped
+         * harness does not run). The clock second is read again after the reads: when the two match, the cast stored
+         * its cooldown in that second and the end less it is exact; when they differ the step reads INVALID, with no
+         * second cast (a scenario never casts again until a value lands):
          *  - 1: no haste: Crusader Strike; its entry and Divine Storm's (the category 1264 both hold, 4500 ms: 4 s);
          *  - 2: the melee haste aura Savagery (5515: 20 percent) cast on him by call, the main hand's hasted attack
          *    time over its unhasted one read in hundredths (83); Crusader Strike again; the same two entries (4500 ms
-         *    at 0.83 is 3750 ms: 3 s);
+         *    at 0.83 is 3749 ms, the float ratio the engine truncates: 3 s);
          *  - 3: the haste on him still: Divine Storm cast at himself, its entry and Crusader Strike's (3 s);
          *  - 4: Seal of Truth entered and Judgement (8000 ms, outside the talent's mask) cast with the haste on him:
          *    its entry (8 s); the haste taken off him after the read.
@@ -101,7 +102,8 @@ namespace Harness
          * `plain=4/4,haste(83)=3/3,ds=3/3,judgement=8` (one line): his haste shortens the cooldown of both spells and
          * the category they share, and not a spell outside the mask. At the W3 master (aura 347 has no handler) the
          * haste changes nothing: `plain=4/4,haste(83)=4/4,ds=4/4,judgement=8` (BUG). INVALID when a cast was refused,
-         * the clock kept turning, the haste did not hold or the plain cooldowns are not the 4 s the data gives.
+         * the clock second turned during a cast (a rare step: the run is read again), the haste did not hold or the
+         * plain cooldowns are not the 4 s the data gives.
          */
         class PaladinSanctityOfBattle : public PaladinSealScenario
         {
@@ -225,8 +227,7 @@ namespace Harness
                     }
                     if (Kept(st, attempt.step, "first") == -2 || Kept(st, attempt.step, "second") == -2)
                     {
-                        return "INVALID(the clock turned in each of " + U(kTries) + " casts of step " +
-                               U(attempt.step) + ")";
+                        return "INVALID(the clock second turned during the cast of step " + U(attempt.step) + ")";
                     }
                     if (Kept(st, attempt.step, "first") == -1 || Kept(st, attempt.step, "second") == -1)
                     {
@@ -257,7 +258,7 @@ namespace Harness
                                 Kept(st, kControlStep, "first") == kJudgementSeconds;
                 std::string const detail =
                     "his melee haste (his attack time at " + std::to_string(ratio) + " hundredths) shortens the "
-                    "cooldown of Crusader Strike and Divine Storm and the category they share from 4500 ms to 3750 "
+                    "cooldown of Crusader Strike and Divine Storm and the category they share from 4500 ms to 3749 "
                     "(stored as " + U(uint32(kHastedSeconds)) + " s, from " + U(uint32(kPlainSeconds)) + "), and "
                     "leaves Judgement's 8 s as it is";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
@@ -278,32 +279,29 @@ namespace Harness
                 return held == stored.end() ? -1 : int64(held->second.end) - int64(at);
             }
 
-            /// `spell` cast at `at` as the cast handler takes it, then the store's entries for `firstSpell` and
-            /// `secondSpell` read against the clock second of the cast, kept as `first` and `second`; the cast is made
-            /// again (every cooldown taken off first) while the second turned between the cast and the read, up to
-            /// kTries times, and both are -2 when it kept turning. `tries` is how many casts it took.
+            /// `spell` cast once at `at` as the cast handler takes it (its cooldown, its category's and the global
+            /// cooldown off first), then the store's entries for `firstSpell` and `secondSpell` read against the clock
+            /// second read before the cast, kept as `first` and `second`. The cast stores its cooldown with the
+            /// `time(NULL)` it reads inside the cast (Unit::AddSpellAndCategoryCooldowns): when the clock second read
+            /// after the reads is the one read before the cast, that is the cast's own second and the end less it is
+            /// the whole seconds stored, exactly; when it turned, both stay -2 (INVALID) and nothing is cast again.
             void CastAndStore(Player& p, Unit& at, uint32 k, uint32 spell, uint32 firstSpell, uint32 secondSpell,
                               std::map<std::string, int64>& reads)
             {
                 reads["first"] = -2;
                 reads["second"] = -2;
-                for (uint32 attempt = 1; attempt <= kTries; ++attempt)
+                ReadyCast(p, spell);
+                ArmSealRolls(p);
+                time_t const before = time(NULL);
+                reads["cast"] = CastAsHandler(&p, spell, &at, uint8(k + 1)) ? 1 : 0;
+                int64 const first = StoredLeft(p, firstSpell, before);
+                int64 const second = StoredLeft(p, secondSpell, before);
+                time_t const after = time(NULL);
+                p.AttackStop();
+                if (before == after)
                 {
-                    ReadyCast(p, spell);
-                    ArmSealRolls(p);
-                    time_t const before = time(NULL);
-                    reads["cast"] = CastAsHandler(&p, spell, &at, uint8(k + 1)) ? 1 : 0;
-                    int64 const first = StoredLeft(p, firstSpell, before);
-                    int64 const second = StoredLeft(p, secondSpell, before);
-                    time_t const after = time(NULL);
-                    p.AttackStop();
-                    reads["tries"] = int64(attempt);
-                    if (before == after)
-                    {
-                        reads["first"] = first;
-                        reads["second"] = second;
-                        return;
-                    }
+                    reads["first"] = first;
+                    reads["second"] = second;
                 }
             }
 
@@ -313,13 +311,11 @@ namespace Harness
             static constexpr uint32 kHasteAura = 5515;
             static constexpr uint32 kCrusaderStrike = 35395;
             static constexpr uint32 kDivineStorm = 53385;
-            /// The whole seconds of Crusader Strike's and Divine Storm's 4500 ms plain and at 0.83 (3750 ms), and
+            /// The whole seconds of Crusader Strike's and Divine Storm's 4500 ms plain and at 0.83 (3749 ms), and
             /// Judgement's 8000 ms.
             static constexpr int64 kPlainSeconds = 4;
             static constexpr int64 kHastedSeconds = 3;
             static constexpr int64 kJudgementSeconds = 8;
-            /// The casts of a step the turning of the clock may repeat.
-            static constexpr uint32 kTries = 3;
             static constexpr float kReachYards = 8.0f;
             static constexpr uint32 kCamelHealth = 3000000;
             static constexpr uint32 kStepMs = 2500;

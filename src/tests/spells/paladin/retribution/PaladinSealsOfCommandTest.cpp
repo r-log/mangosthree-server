@@ -27,7 +27,7 @@
 /// the one row the file registers (in the game's table and the golden too), which fails the proc of every effect for
 /// every event; the gates of Paladin::StrikeSealsOfCommand (no talent, no victim, a dead victim: each casts nothing and
 /// answers false); and the strike Seal of Righteousness casts (101423 with the talent, 25742 without). The strikes in
-/// play (a swing, Crusader Strike and a judgement under each seal, the area strike on three Camels, none under Seal of
+/// play (a swing, Crusader Strike and a judgement under each seal, the area strike on four Camels, none under Seal of
 /// Insight) are scenario 2086's: a cast needs a map.
 
 #include "TestHarness.h"
