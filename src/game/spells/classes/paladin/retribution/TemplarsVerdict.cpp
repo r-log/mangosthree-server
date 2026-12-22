@@ -46,11 +46,30 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// 85256 as it goes off, after the cost is taken and before its hit: the cast uses up the caster's Divine Purpose,
+    /// which made it free and counted as 3 Holy Power.
+    SpellHandlerOutcome<void> TemplarsVerdictLaunch(LaunchContext& ctx)
+    {
+        Paladin::SpendDivinePurpose(ctx);
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 85256 at the cast's end: the roll of Divine Purpose, once for a cast that landed on an enemy. A Divine Purpose
+    /// it rolls comes after the launch's spend and stands for the next spender.
+    SpellHandlerOutcome<void> TemplarsVerdictAfterCast(AfterCastContext& ctx)
+    {
+        Paladin::RollDivinePurpose(ctx, true);
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Paladin::RegisterTemplarsVerdict(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<EffectValueHook>(registry, TEMPLARS_VERDICT, &TemplarsVerdictValue) ? 1 : 0;
+    uint32 rows = RegisterScript<EffectValueHook>(registry, TEMPLARS_VERDICT, &TemplarsVerdictValue) ? 1 : 0;
+    rows += RegisterScript<LaunchHook>(registry, TEMPLARS_VERDICT, &TemplarsVerdictLaunch) ? 1 : 0;
+    rows += RegisterScript<AfterCastHook>(registry, TEMPLARS_VERDICT, &TemplarsVerdictAfterCast) ? 1 : 0;
+    return rows;
 }
 
 int32 Paladin::TemplarsVerdictPercent(uint32 usedHolyPower, int32 effectValue)

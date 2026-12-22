@@ -64,18 +64,19 @@ namespace
 
     /// 53385 at the cast's end: when the cast landed on enough enemies (AfterCastContext::enemiesHit counts the hits
     /// with no miss, dodge, parry or immunity), the caster is energized by the first effect's value, 1 Holy Power,
-    /// with the energize log of the spell as the effect gave it.
+    /// with the energize log of the spell as the effect gave it. Then the roll of Divine Purpose, once for a cast that
+    /// landed on an enemy, whatever the number of them.
     SpellHandlerOutcome<void> DivineStormAfterCast(AfterCastContext& ctx)
     {
-        if (!Paladin::DivineStormGivesHolyPower(ctx.enemiesHit))
+        if (Paladin::DivineStormGivesHolyPower(ctx.enemiesHit))
         {
-            return SpellHandlerOutcome<void>::Continue();
+            int32 const points = ctx.caster.CalculateSpellDamage(&ctx.caster, &ctx.spell, EFFECT_INDEX_0, NULL);
+            if (points > 0)
+            {
+                ctx.caster.EnergizeBySpell(&ctx.caster, ctx.spell.ID, uint32(points), POWER_HOLY_POWER);
+            }
         }
-        int32 const points = ctx.caster.CalculateSpellDamage(&ctx.caster, &ctx.spell, EFFECT_INDEX_0, NULL);
-        if (points > 0)
-        {
-            ctx.caster.EnergizeBySpell(&ctx.caster, ctx.spell.ID, uint32(points), POWER_HOLY_POWER);
-        }
+        Paladin::RollDivinePurpose(ctx, true);
         return SpellHandlerOutcome<void>::Continue();
     }
 

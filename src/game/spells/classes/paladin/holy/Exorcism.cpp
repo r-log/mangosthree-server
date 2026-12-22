@@ -99,6 +99,13 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// 879 at the cast's end: the roll of Divine Purpose, once for a cast that landed on an enemy.
+    SpellHandlerOutcome<void> ExorcismAfterCast(AfterCastContext& ctx)
+    {
+        Paladin::RollDivinePurpose(ctx, true);
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Paladin::RegisterExorcism(SpellHandlerRegistry& registry)
@@ -107,6 +114,7 @@ uint32 Paladin::RegisterExorcism(SpellHandlerRegistry& registry)
     rows += RegisterScript<PreHitHook>(registry, EXORCISM, &ExorcismPreHit) ? 1 : 0;
     rows += RegisterScript<AfterHitHook>(registry, EXORCISM, &ExorcismAfterHit) ? 1 : 0;
     rows += RegisterScript<CritChanceHook>(registry, EXORCISM, &ExorcismCrit) ? 1 : 0;
+    rows += RegisterScript<AfterCastHook>(registry, EXORCISM, &ExorcismAfterCast) ? 1 : 0;
     return rows;
 }
 

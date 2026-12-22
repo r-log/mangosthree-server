@@ -1018,13 +1018,6 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
         }
         case SPELLFAMILY_PALADIN:
         {
-            // Righteous Vengeance
-            if (dummySpell->SpellIconID == 3025)
-            {
-                triggered_spell_id = 61840;
-                basepoints[0] = triggerAmount * damage / 100 / GetSpellAuraMaxTicks(triggered_spell_id);
-                break;
-            }
             DummyAuraProcContext ctx(this, m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
                                      cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
                                      triggered_spell_id, target, basepoints);

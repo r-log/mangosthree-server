@@ -44,12 +44,15 @@
  *
  * Against an Undead or a Demon the hit is a crit whatever the roll: a crit-chance row answers 100 for the hit (the
  * client's text names the hit; a tick of the glyph's damage over time keeps the chance it rolls).
+ *
+ * Exorcism is one of the seven attacks Divine Purpose names: an after-cast row rolls the talent once for a cast that
+ * landed on an enemy (Paladin::RollDivinePurpose).
  */
 
 namespace Paladin
 {
-    /// Registers Exorcism's effect-value, pre-hit, after-hit and crit-chance rows (all on 879) on `registry`;
-    /// answers 4, the rows registered.
+    /// Registers Exorcism's effect-value, pre-hit, after-hit, crit-chance and after-cast rows (all on 879) on
+    /// `registry`; answers 5, the rows registered.
     uint32 RegisterExorcism(SpellHandlerRegistry& registry);
 
     /// The power share Exorcism's first effect adds to its value: 0.344 of the greater of `attackPower` and

@@ -44,7 +44,8 @@
  *
  * Judgement's cast-end row is the one row a spell id may hold at that hook (a key is one file's), so it calls the
  * bodies of every talent that hangs on a Judgement that landed: Judgements of the Bold, Communion and Long Arm of the
- * Law (each in its own file), in that order. A later talent adds its body to the list and to nothing else.
+ * Law (each in its own file), in that order. A later talent adds its body to the list and to nothing else. After the
+ * bodies the row rolls Divine Purpose (Paladin::RollDivinePurpose in Paladin.cpp), once for the cast.
  */
 
 namespace Paladin

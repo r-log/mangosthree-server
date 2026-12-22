@@ -446,7 +446,13 @@ namespace Spells
     /// beside itself as a party area aura; both carry icon 555 in the 4.3.4 client data, so the generic rule of one
     /// icon would take the Retribution Aura off; and Avenging Wrath (31884) with Sanctified Wrath's aura (57318), which
     /// share icon 2168: the aura is cast at Avenging Wrath's apply, and the rule of one icon would take Avenging Wrath
-    /// off while its own holder is being applied. False for every other pair, a spell beside itself included.
+    /// off while its own holder is being applied; and any pair that holds Divine Purpose's aura (90174), whose icon 502
+    /// dozens of item and creature auras share: the generic rule of one icon skips a pair whose first effects hold a
+    /// modifier, which 90174's does, so for those auras the pair is the rule written out where no data of the other
+    /// aura can change it. It also changes one pair: the rule of equal effects within a family (the same effect, aura
+    /// and misc value at each index) would take Saint's Vigor (105742, paladin, one aura 108 of misc 14 like 90174's)
+    /// off 90174 or 90174 off it; the two are different buffs and stand together. False for every other pair, a spell
+    /// beside itself included.
     bool PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether two spells held on one unit exclude each other as warrior stances, in either order: true for two

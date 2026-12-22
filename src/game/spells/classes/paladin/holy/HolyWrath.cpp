@@ -25,7 +25,6 @@
 
 #include "spells/classes/paladin/holy/HolyWrath.h"
 #include "entities/Unit.h"
-#include "DisableMgr.h"
 
 #include <algorithm>
 #include <list>
@@ -45,7 +44,8 @@ namespace
     /// word, for the damage each of them takes. The hook runs before Spell::FillTargetMap drops the units
     /// Spell::CheckTarget refuses, so the count applies the line-of-sight test CheckTarget applies to this spell
     /// (unless the spell ignores line of sight, by its attribute or by a disables row for it, a target other than the
-    /// caster must be seen from the caster); the dead and a null entry are not counted. Any other refusal of
+    /// caster must be seen from the caster); the dead, a null entry and a critter (Paladin::CountsInSplit: the count
+    /// the damage is divided by leaves them out, the engine still hits them) are not counted. Any other refusal of
     /// CheckTarget the area fill has not made already is not mirrored. The list is the engine's.
     SpellHandlerOutcome<void> HolyWrathTargets(SelectTargetsContext& ctx)
     {
@@ -53,28 +53,22 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        bool const ignoresSight = ctx.spell.HasAttribute(SPELL_ATTR_EX2_IGNORE_LOS) ||
-                                  DisableMgr::IsLineOfSightIgnoredFor(ctx.spell.ID);
         int32 struck = 0;
         for (std::list<Unit*>::const_iterator i = ctx.targets.begin(); i != ctx.targets.end(); ++i)
         {
             Unit* unit = *i;
-            if (!unit || !unit->IsAlive())
+            if (unit && Paladin::CountsInSplit(ctx.caster, *unit, ctx.spell))
             {
-                continue;
+                ++struck;
             }
-            if (unit != &ctx.caster && !ignoresSight && !HasLineOfSight(*unit, ctx.caster))
-            {
-                continue;
-            }
-            ++struck;
         }
         ctx.SetCastWord(struck);
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// 2812 effect 0: the value is the base and the spell power share, divided among the units the cast struck (the
-    /// word the target row wrote; 0 outside a cast counts 1). The done percents follow on each unit's part.
+    /// 2812 effect 0: the value is the base and the spell power share, divided among the units the cast counted (the
+    /// word the target row wrote, critters left out; 0 outside a cast counts 1). The done percents follow on each
+    /// unit's part.
     SpellHandlerOutcome<void> HolyWrathValue(EffectValueContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
@@ -97,6 +91,14 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// 2812 at the cast's end: the roll of Divine Purpose, once for the cast whatever the number of units it struck
+    /// (at least one).
+    SpellHandlerOutcome<void> HolyWrathAfterCast(AfterCastContext& ctx)
+    {
+        Paladin::RollDivinePurpose(ctx, true);
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Paladin::RegisterHolyWrath(SpellHandlerRegistry& registry)
@@ -104,6 +106,7 @@ uint32 Paladin::RegisterHolyWrath(SpellHandlerRegistry& registry)
     uint32 rows = RegisterScript<SelectTargetsHook>(registry, HOLY_WRATH, &HolyWrathTargets) ? 1 : 0;
     rows += RegisterScript<EffectValueHook>(registry, HOLY_WRATH, &HolyWrathValue) ? 1 : 0;
     rows += RegisterScript<PreHitHook>(registry, HOLY_WRATH, &HolyWrathPreHit) ? 1 : 0;
+    rows += RegisterScript<AfterCastHook>(registry, HOLY_WRATH, &HolyWrathAfterCast) ? 1 : 0;
     return rows;
 }
 
