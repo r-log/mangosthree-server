@@ -57,9 +57,9 @@
  *    the row takes the owner's own holder of the form off as a cancel;
  *  - an aura-remove row on the form, which answers an expiry or that cancel: when the paladin is alive and in the world
  *    and holds stacks of Ancient Power, he casts Ancient Fury (86704) at once, and then, whatever removed the form (a
- *    map change and his death included, which cast nothing), his Ancient Power and his Ancient Crusader end. The cast
- *    is immediate, so it is dealt while his Ancient Power still stands, and its own hits, which start his procs, give
- *    no stack (the check-proc row drops them);
+ *    map change and his death included, which cast nothing), his Ancient Power and his Ancient Crusader end, and the
+ *    guardian's own Ancient Crusader with them. The cast is immediate, so it is dealt while his Ancient Power still
+ *    stands, and its own hits, which start his procs, give no stack (the check-proc row drops them);
  *  - a target row on Ancient Fury's area: the enemies within 10 yards that count in the split (alive, seen, no
  *    critter: Paladin::CountsInSplit) are kept, the others are taken off, and the count is written to his Ancient
  *    Power, the word of its first effect;

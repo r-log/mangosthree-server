@@ -132,8 +132,8 @@ namespace
     /// removal is an expiry or the cancel the guardian's death makes, and he is alive and in the world with stacks of
     /// Ancient Power, he casts Ancient Fury at once (immediate: it has no speed and no trigger spell, so it is dealt
     /// before this row goes on), while his Ancient Power still stands for its done row to read. His Ancient Power and
-    /// his Ancient Crusader end with the form whatever removed it; the guardian's own Ancient Crusader goes with the
-    /// guardian.
+    /// his Ancient Crusader end with the form whatever removed it, and so does the guardian's own, which a guardian
+    /// that outlives the form by an update would otherwise still turn into a stack.
     SpellHandlerOutcome<void> FormEnded(AuraRemoveContext& ctx)
     {
         Unit& paladin = ctx.target;
@@ -145,6 +145,10 @@ namespace
         }
         ctx.RemoveAuraOfCaster(paladin, ANCIENT_POWER);
         ctx.RemoveAuraOfCaster(paladin, ANCIENT_CRUSADER_PALADIN);
+        if (Pet* guardian = paladin.FindGuardianWithEntry(RETRIBUTION_GUARDIAN))
+        {
+            ctx.RemoveAuraOfCaster(*guardian, ANCIENT_CRUSADER_GUARDIAN);
+        }
         return SpellHandlerOutcome<void>::Continue();
     }
 
