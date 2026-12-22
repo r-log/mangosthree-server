@@ -44,6 +44,17 @@ foreach(REQUIRED_TEXT "pch: 0" "-DPCH=\${{ matrix.pch }}")
   endif()
 endforeach()
 
+# Tests are found by glob, so a new test edits no list. src/tests/CMakeLists.txt names no *Test.cpp file; an exclusion that
+# must name one goes through its TESTS_NAMED_SOURCES variable, the one place this check lets a name stand.
+file(READ "${SOURCE_ROOT}/src/tests/CMakeLists.txt" TESTS_CMAKE)
+# Comments are dropped first, so a name in one is no use of it; a name built from a variable (${X}Test.cpp) counts.
+string(REGEX REPLACE "#[^\n]*" "" TESTS_CMAKE_CODE "${TESTS_CMAKE}")
+string(REGEX REPLACE "set\\(TESTS_NAMED_SOURCES[^)]*\\)" "" TESTS_CMAKE_UNNAMED "${TESTS_CMAKE_CODE}")
+if("${TESTS_CMAKE_UNNAMED}" MATCHES "[A-Za-z0-9_}]+Test[^A-Za-z0-9_ \t\r\n]*cpp")
+  string(REGEX MATCH "[A-Za-z0-9_}]+Test[^A-Za-z0-9_ \t\r\n]*cpp" TESTS_NAMED_FILE "${TESTS_CMAKE_UNNAMED}")
+  message(FATAL_ERROR "src/tests/CMakeLists.txt names a test file (${TESTS_NAMED_FILE}): tests are found by glob and a new test needs no entry; an exclusion that must name one goes through the TESTS_NAMED_SOURCES variable")
+endif()
+
 # The compiler caches hold a full build. A ccache smaller than one build thrashes: every cleanup
 # during the build evicts what the next compile looks up, and the hit rate falls from 90% to 0%
 # (the 2 GB caches did, as the tree grew past them). Each job keeps a limit of at least 4 GB and

@@ -1,346 +1,61 @@
+# Tests are found by their names, so a PR that adds one edits no list: every file under src/tests whose name ends in
+# Test.cpp (that case) is a test source, and any other .cpp there must be one of the helper sources named below, or
+# configure stops.
+# Each class's tests live under spells/<class>/, mirroring the class's scripts (design/architecture.md section 9):
+# <Class><Mechanic>Test.cpp in the spec folder of the mechanic file it tests, the class-wide ones in the class folder,
+# a class's shared test helpers in <Class>TestHelpers.h there. The files the harness itself needs are listed by name
+# below; they are not tests.
+file(GLOB_RECURSE SRC_GRP_TESTS_ALL_CPP CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp)
+set(SRC_GRP_TESTS_SOURCES ${SRC_GRP_TESTS_ALL_CPP})
+list(FILTER SRC_GRP_TESTS_SOURCES INCLUDE REGEX "Test\\.cpp$")
+file(GLOB SRC_GRP_TESTS_HEADERS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.h)
+file(GLOB_RECURSE SRC_GRP_TESTS_CLASS_HEADERS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/spells/*.h)
+
+# The one place this file may name a *Test.cpp (CheckBuildPolicy reads this variable and nothing else): the socket
+# tests open real sockets and run for minutes, so they compile only with WITH_NET_TESTS (never in CI).
+set(TESTS_NAMED_SOURCES GracefulCloseTest.cpp NetworkStressTest.cpp)
+if(NOT WITH_NET_TESTS)
+    foreach(NAMED_TEST IN LISTS TESTS_NAMED_SOURCES)
+        list(REMOVE_ITEM SRC_GRP_TESTS_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/${NAMED_TEST})
+    endforeach()
+endif()
+
+# The crypto tests (Crypto*, Srp6*) are slow and need realmd's Srp6.cpp, so they compile only with WITH_CRYPTO_TESTS.
+if(NOT WITH_CRYPTO_TESTS)
+    list(FILTER SRC_GRP_TESTS_SOURCES EXCLUDE REGEX "/(Crypto|Srp6)[^/]*$")
+endif()
+
+# What a .cpp here may be besides a test: the harness main, the item fixture, the crypto benchmark. Anything else (a
+# misspelled FooTests.cpp or Foo_test.cpp would be skipped, and on Windows a differently cased name would differ from
+# Linux) stops configure. Files of an option that is off are not asked about.
+set(SRC_GRP_TESTS_HELPER_SOURCES main.cpp ItemFixture.cpp CryptoBench.cpp)
+set(SRC_GRP_TESTS_MISNAMED ${SRC_GRP_TESTS_ALL_CPP})
+list(FILTER SRC_GRP_TESTS_MISNAMED EXCLUDE REGEX "Test\\.cpp$")
+foreach(HELPER_SOURCE IN LISTS SRC_GRP_TESTS_HELPER_SOURCES)
+    list(REMOVE_ITEM SRC_GRP_TESTS_MISNAMED ${CMAKE_CURRENT_SOURCE_DIR}/${HELPER_SOURCE})
+endforeach()
+if(NOT WITH_CRYPTO_TESTS)
+    list(FILTER SRC_GRP_TESTS_MISNAMED EXCLUDE REGEX "/(Crypto|Srp6)[^/]*$")
+endif()
+if(SRC_GRP_TESTS_MISNAMED)
+    message(FATAL_ERROR "A test source must be named <Something>Test.cpp (that spelling and case); main.cpp, ItemFixture.cpp "
+                        "and CryptoBench.cpp are the only other .cpp files in src/tests. Rename or move: ${SRC_GRP_TESTS_MISNAMED}")
+endif()
+
 set(SRC_GRP_TESTS
     main.cpp
-    TestHarness.h
-    BigNumberTest.cpp
-    Utf8Test.cpp
-    ByteBufferTest.cpp
-    CalendarTimeTest.cpp
-    BareMapTest.cpp
-    LFGPacketsTest.cpp
-    LFGEmpowermentTest.cpp
-    LFGLockReasonTest.cpp
-    LFGRoleAssignmentTest.cpp
-    LFGProposalLogicTest.cpp
-    LFGBootLogicTest.cpp
-    LFGDungeonResolutionTest.cpp
-    LFGRewardLogicTest.cpp
-    LFGCallToArmsLogicTest.cpp
-    SessionMailboxTest.cpp
-    SessionProtocolPolicyTest.cpp
-    OpcodeSlotsTest.cpp
-    OpcodeValuesTest.cpp
-    ResponseCodeValuesTest.cpp
-    MovementCodecTest.cpp
-    MovementParityTest.cpp
-    ServerRoutingTest.cpp
-    SessionLinksTest.cpp
-    RedirectRegistryTest.cpp
-    RedirectStreamTest.cpp
-    SessionKeyWidthTest.cpp
-    ClientFramingTest.cpp
+    ItemFixture.cpp
     ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src/Framing.cpp
-    PeerTest.cpp
-    ReplayTest.cpp
-    GoldenCaptureTest.cpp
-    FamilyCodecTest.cpp
-    MotionMatrixTest.cpp
-    PendingChangesTest.cpp
-    TimeBaseTest.cpp
-    MotionWritersTest.cpp
-    MotionStateTest.cpp
-    HarnessTest.cpp
-    WorldClockTest.cpp
-    RNGSeedTest.cpp
-    MotionAuthorityTest.cpp
-    MotionArbiterTest.cpp
-    MotionMobilityTest.cpp
-    MotionBehaviourTest.cpp
-    MotionTaxiTest.cpp
-    TargetKinematicsTest.cpp
-    JumpArcTest.cpp
-    KnockBackDirectionTest.cpp
     ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src/TimeSync.cpp
     ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src/Walker.cpp
     ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src/Control.cpp
     ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src/AckEngine.cpp
     ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src/Replay.cpp
-    GlobalWmoEvictionTest.cpp
-    ConnectToTest.cpp
-    FakeDatabase.h
-    DatabaseConcurrencyTest.cpp
-    NullDatabaseTest.cpp
-    TickGuardTest.cpp
-    InstanceDataCacheTest.cpp
-    ZonePlayerSetTest.cpp
-    PlaguelandsTowerCountTest.cpp
-    TeamBuffQueueTest.cpp
-    OffMapAuraUpdatesTest.cpp
-    CapturePointSliderStoreTest.cpp
-    PvpBroadcastTest.cpp
-    ArenaTeamRepositoryTest.cpp
-    PetRepositoryTest.cpp
-    GroupRepositoryTest.cpp
-    ItemRepositoryTest.cpp
-    MailRepositoryTest.cpp
-    CalendarRepositoryTest.cpp
-    TicketRepositoryTest.cpp
-    AuctionRepositoryTest.cpp
-    GuildRepositoryTest.cpp
-    GuildBankRepositoryTest.cpp
-    PetitionRepositoryTest.cpp
-    CharacterRepositoryTest.cpp
-    AccountDataRepositoryTest.cpp
-    AccountDataSessionTest.cpp
-    QuestTrackerRepositoryTest.cpp
-    CharacterDeleteRepositoryTest.cpp
-    CharacterSaveRepositoryTest.cpp
-    AchievementRepositoryTest.cpp
-    AchievementDatesTest.cpp
-    AchievementRealmFirstTest.cpp
-    SpawnRepositoryTest.cpp
-    InstanceRepositoryTest.cpp
-    BattleGroundStatsRepositoryTest.cpp
-    WorldDataRepositoryTest.cpp
-    StartupRepositoryTest.cpp
-    CommandRepositoryTest.cpp
-    RealmRepositoryTest.cpp
-    RowReaderTest.cpp
-    SpellDataRepositoryTest.cpp
-    BattleGroundDataRepositoryTest.cpp
-    CreatureDataRepositoryTest.cpp
-    SkillDataRepositoryTest.cpp
-    ItemDataRepositoryTest.cpp
-    DungeonDataRepositoryTest.cpp
-    MapDataRepositoryTest.cpp
-    NpcDataRepositoryTest.cpp
-    PageTextRepositoryTest.cpp
-    PlayerDataRepositoryTest.cpp
-    QuestDataRepositoryTest.cpp
-    QueryPacketsTest.cpp
-    TrainerPacketsTest.cpp
-    ReputationDataRepositoryTest.cpp
-    LocaleDataRepositoryTest.cpp
-    GameEventStatusRepositoryTest.cpp
-    InstanceDataRepositoryTest.cpp
-    DbVersionRepositoryTest.cpp
-    DisableDataRepositoryTest.cpp
-    ScriptDataRepositoryTest.cpp
-    AchievementDataRepositoryTest.cpp
-    CreatureEventAIRepositoryTest.cpp
-    LootDataRepositoryTest.cpp
-    GameEventDataRepositoryTest.cpp
-    PoolDataRepositoryTest.cpp
-    WaypointRepositoryTest.cpp
-    CorpseRepositoryTest.cpp
-    LoginHolderTest.cpp
-    GameConfigTest.cpp
-    DbcLocaleMaskTest.cpp
-    AfterMapPhaseQueueTest.cpp
-    MapPhaseTest.cpp
-    TestSeamTest.cpp
-    PetitionAsyncTest.cpp
-    CharacterCacheTest.cpp
-    CharacterOpsAsyncTest.cpp
-    RequesterSessionTest.cpp
-    CharacterRenameResultTest.cpp
-    SessionRegistryTest.cpp
-    GroupRegistryTest.cpp
-    ArenaTeamRegistryTest.cpp
-    LootFlagViewerTest.cpp
-    TappedViewerFlagsTest.cpp
-    PetCacheTest.cpp
-    GuildAsyncTest.cpp
-    CalendarMailAsyncTest.cpp
-    GameLinkTest.cpp
-    MonthlyQuestResetTest.cpp
-    AuthCryptTest.cpp
-    ClientParserTest.cpp
-    TerrainModelTest.cpp
-    TileSerializerTest.cpp
-    ModelMapTest.cpp
-    NavBinningTest.cpp
-    DynamicCollisionTest.cpp
-    PlacementTest.cpp
-    ByteBufferStressTest.cpp
-    CodecStressTest.cpp
-    PacketCodecTest.cpp
-    CombatLeafTest.cpp
-    CombatGoldenVectors.h
-    DeathPreventionTest.cpp
-    CreatureThreatTest.cpp
-    PetOwnerShareTest.cpp
-    UnitSubtypeTest.cpp
-    SpellHitResultTest.cpp
-    MagicResistanceTest.cpp
-    SpellCoefficientTest.cpp
-    SpellLegacyValueTest.cpp
-    PeriodicTimingTest.cpp
-    SpellRulesTest.cpp
-    ActionBarOverrideTest.cpp
-    MasteryAmountTest.cpp
-    TargetLimitTest.cpp
-    AuraContainerTest.cpp
-    SpellHandlerRegistryTest.cpp
-    SpellHandlerGolden.h
-    SpellScriptHooksTest.cpp
-    DamageTakenHookTest.cpp
-    PetAssistTest.cpp
-    CreatureHoverTest.cpp
-    SpellProcEventRowsTest.cpp
-    RaidBuffTest.cpp
-    SpellTargetDistanceOrderTest.cpp
-    SpellTargetListTypeTest.cpp
-    SpellTablesTest.cpp
-    QuestStatusMgrTest.cpp
-    QuestPredicateTest.cpp
-    QuestCompletePacketTest.cpp
-    QuestCompletionNpcsTest.cpp
-    MessageChatPacketTest.cpp
-    ChatLinksTest.cpp
-    CommandHooksTest.cpp
-    DbScriptHooksTest.cpp
-    QuestRewardTest.cpp
-    TalentMgrTest.cpp
-    ItemFixture.h
-    ItemFixture.cpp
-    ItemFixtureTest.cpp
-    InventoryMgrTest.cpp
-    InventoryStorageTest.cpp
-    InventoryBankTest.cpp
-    RuneMgrTest.cpp
-    SpellCooldownMgrTest.cpp
-    CooldownPacketsTest.cpp
-    PlayerClientPacketsTest.cpp
-    BattleGroundPacketsTest.cpp
-    MapPacketsTest.cpp
-    SocialPacketsTest.cpp
-    HelpFrameReportsTest.cpp
-    GroupUpdateFactsTest.cpp
-    SpellModMgrTest.cpp
-    SpellModPacketsTest.cpp
-    SpellEffectPacketsTest.cpp
-    SpellVisualPacketsTest.cpp
-    AuraPacketsTest.cpp
-    CastTargetsCodecTest.cpp
-    UpdateObjectPacketTest.cpp
-    UnitSpellCooldownTest.cpp
-    UnitCombatStatsTest.cpp
-    UnitItemByGuidTest.cpp
-    UnitMountPetTest.cpp
-    UnitVisibilitySessionTest.cpp
-    UnitReputationRankTest.cpp
-    UnitCooldownActionsTest.cpp
-    UnitComboActionsTest.cpp
-    UnitRageActionsTest.cpp
-    UnitKillCreditActionsTest.cpp
-    CreatureCreditAnswersTest.cpp
-    KillCreditHooksTest.cpp
-    UnitItemQuestionsTest.cpp
-    UnitAiQuestionTest.cpp
-    UnitEvadeQuestionTest.cpp
-    CreatureCombatHooksTest.cpp
-    UnitKindQuestionsTest.cpp
-    ObjectTypeHelpersTest.cpp
-    UnitFactionAndBattleGroundActionsTest.cpp
-    UnitProcOneOffActionsTest.cpp
-    UnitRuneCooldownTest.cpp
-    UnitAuraStatePassiveCastsTest.cpp
-    UnitOwnSessionPacketsTest.cpp
-    UnitAccountSecurityTest.cpp
-    UnitPositionAndMovingTest.cpp
-    CreatureSwimTest.cpp
-    UnitMovementStatusTest.cpp
-    VehicleMoveFlagsTest.cpp
-    UnitClientControlTest.cpp
-    UnitNearTeleportTest.cpp
-    UnitDamageCreditTest.cpp
-    UnitSpellDamagePlayerReadsTest.cpp
-    UnitPossessPlayerCallsTest.cpp
-    GlyphMgrTest.cpp
-    PetMgrTest.cpp
-    SocialMgrTest.cpp
-    CurrencyMgrTest.cpp
-    ReputationMgrTest.cpp
-    HonorMgrTest.cpp
-    MailLevelRewardStoreTest.cpp
-    ExplorationBaseXpStoreTest.cpp
-    FishingBaseSkillStoreTest.cpp
-    PageTextStoreTest.cpp
-    TableReadTest.cpp
-    PageTextReloadTest.cpp
-    InstanceTemplateStoreTest.cpp
-    InstanceTemplateRepositoryTest.cpp
-    CreatureEquipmentStoreTest.cpp
-    CreatureEquipmentRepositoryTest.cpp
-    VehicleAccessoryStoreTest.cpp
-    VehicleAccessoryRepositoryTest.cpp
-    SpellScriptTargetStoreTest.cpp
-    SpellScriptTargetRepositoryTest.cpp
-    KeyedRecordStoreTest.cpp
-    ConditionRepositoryTest.cpp
-    CreatureAddonStoreTest.cpp
-    CreatureAddonRepositoryTest.cpp
-    CreatureModelInfoRepositoryTest.cpp
-    CreatureTemplateSpellsRepositoryTest.cpp
-    CreatureTemplateRepositoryTest.cpp
-    ItemTemplateRepositoryTest.cpp
-    TextPoolTest.cpp
-    GameObjectAddonRepositoryTest.cpp
-    GameObjectTemplateRepositoryTest.cpp
-    GameObjectTemplateStoreTest.cpp
-    SpellTemplateRepositoryTest.cpp
-    ServerSpellStoreTest.cpp
-    PointOfInterestStoreTest.cpp
-    QuestStoreTest.cpp
-    QuestRelationStoreTest.cpp
-    AreaTriggerStoreTest.cpp
-    GameTeleStoreTest.cpp
-    GraveyardStoreTest.cpp
-    GossipMenuStoreTest.cpp
-    NpcTextStoreTest.cpp
-    CreatureSpawnStoreTest.cpp
-    CreatureModelRaceStoreTest.cpp
-    SpellClickStoreTest.cpp
-    GameObjectSpawnStoreTest.cpp
-    CellObjectGuidStoreTest.cpp
-    ItemConvertStoreTest.cpp
-    ItemRequiredTargetStoreTest.cpp
-    PlayerCreateInfoStoreTest.cpp
-    PetLevelInfoStoreTest.cpp
-    ReservedNameStoreTest.cpp
-    PetNameStoreTest.cpp
-    ReputationStoreTest.cpp
-    DungeonEncounterStoreTest.cpp
-    InstanceEncounterLoadTest.cpp
-    ItemEnchantGroupCheckTest.cpp
-    GameObjectTemplateLoadTest.cpp
-    WorldGatewayAttachTest.cpp
-    CreatureAddonTriggerCheckTest.cpp
-    HotfixPacketsTest.cpp
-    HotfixStoreTest.cpp
-    DB2FileLoaderTest.cpp
-    ItemPrototypeClientRecordsTest.cpp
-    ItemPrototypeLookupTest.cpp
-    VendorItemStoreTest.cpp
-    TrainerSpellStoreTest.cpp
-    TrainerTalentResetTest.cpp
-    CorpseDecayTest.cpp
-    SkillLevelSpellTest.cpp
-    UnlearnSpecializationTest.cpp
-    MangosStringStoreTest.cpp
-    CreatureClassLevelStatsStoreTest.cpp
-    CreatureBaseManaTest.cpp
-    QuestPOIStoreTest.cpp
-    DungeonFinderStoreTest.cpp
-    LfgDungeonEntranceStoreTest.cpp
-    DbScriptStoreTest.cpp
-    ScriptNameStoreTest.cpp
-    DispatcherTest.cpp
-    ScriptIdsTest.cpp
-    ScriptHooksTest.cpp
-    VendorItemProblemTest.cpp
-    TransportBoardingTest.cpp
-    OpcodeDispatchTest.cpp
-)
+    ${SRC_GRP_TESTS_SOURCES}
+    ${SRC_GRP_TESTS_HEADERS}
+    ${SRC_GRP_TESTS_CLASS_HEADERS})
 
-# Each class's tests live under spells/<class>/, mirroring the class's scripts (design/architecture.md section 9):
-# <Class><Mechanic>Test.cpp in the spec folder of the mechanic file it tests, the class-wide ones in the class folder,
-# a class's shared test helpers in <Class>TestHelpers.h there. They are found by their names, so a PR that adds one
-# edits no list.
-file(GLOB_RECURSE SRC_GRP_TESTS_CLASSES spells/*Test.cpp spells/*.h)
-list(APPEND SRC_GRP_TESTS ${SRC_GRP_TESTS_CLASSES})
-
-# A class test at the old flat place would match no list and silently not build: configure stops on it.
+# A class test at the old flat place would not be wanted there: configure stops on it.
 file(GLOB STRAY_CLASS_TESTS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
      Mage*Test.cpp Warrior*Test.cpp Warlock*Test.cpp Priest*Test.cpp Druid*Test.cpp Rogue*Test.cpp Hunter*Test.cpp
      Paladin*Test.cpp Shaman*Test.cpp DeathKnight*Test.cpp)
@@ -349,27 +64,8 @@ if(STRAY_CLASS_TESTS)
                         "not in src/tests: ${STRAY_CLASS_TESTS}")
 endif()
 
-if(WITH_NET_TESTS)
-    list(APPEND SRC_GRP_TESTS GracefulCloseTest.cpp)
-    list(APPEND SRC_GRP_TESTS NetworkStressTest.cpp)
-endif()
-
 if(WITH_CRYPTO_TESTS)
     list(APPEND SRC_GRP_TESTS
-        Srp6Test.cpp
-        CryptoGoldenTest.cpp
-        CryptoGoldenVectors.h
-        CryptoHashTest.cpp
-        CryptoRandomTest.cpp
-        CryptoBigIntTest.cpp
-        BigIntVectors.h
-        CryptoMontgomeryTest.cpp
-        CryptoRsaTest.cpp
-        RsaTestKey.h
-        CryptoPrimeTest.cpp
-        PrimeVectors.h
-        CryptoOracleTest.cpp
-        CryptoStressTest.cpp
         CryptoBench.cpp
         ${CMAKE_SOURCE_DIR}/src/realmd/Auth/Srp6.cpp)
 endif()
@@ -756,6 +452,34 @@ if(Python3_Interpreter_FOUND)
             --gate arms_mage=0 --gate arms_warrior=0 --gate arms_warlock=0 --gate arms_priest=0
             --gate arms_druid=22 --gate arms_rogue=18 --gate arms_hunter=20 --gate arms_paladin=11
             --gate arms_shaman=0 --gate arms_deathknight=14)
+
+    add_test(NAME build_cost_selftest
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/reach_gate.py --self-test)
+
+    add_test(NAME build_cost
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/reach_gate.py
+            --root ${CMAKE_SOURCE_DIR} --check)
+
+    add_test(NAME size_gate_selftest
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/size_gate.py --self-test)
+
+    add_test(NAME size_gate
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/size_gate.py
+            --root ${CMAKE_SOURCE_DIR} --check)
+
+    add_test(NAME msvc_names_selftest
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/msvc_names.py --self-test)
+
+    add_test(NAME msvc_names
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/msvc_names.py
+            --root ${CMAKE_SOURCE_DIR} --check)
+
+    add_test(NAME std_includes_selftest
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/std_includes.py --self-test)
+
+    add_test(NAME std_includes
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/std_includes.py
+            --root ${CMAKE_SOURCE_DIR} --check)
 else()
     message(STATUS "Python3 interpreter not found: the downcast counter tests are skipped")
 endif()
