@@ -97,10 +97,11 @@ namespace Harness
          * Retribution form), taught Guardian of Ancient Kings and Holy Wrath, a two-hander in his hands held to one
          * damage, three Camels (the first three yards ahead, the others at its side) and a critter (Cockroach 45439, a
          * creature of type Critter at level 85, hostile as the Camels are), all within 10 yards of him. Thirteen steps,
-         * each acting at its start; a stack is a hit of his, or a swing of his guardian, that dealt damage:
-         *  - step 0, the control: Holy Wrath cast once, whose area strikes every enemy within 10 yards, the critter
-         *    included (no row of the form touches it): the four units are each struck, so the critter stands in the
-         *    area the later steps read;
+         * each acting at its start; a stack is a hit of his, or a swing of his guardian, that dealt damage. Any damage
+         * kills a critter (Unit::DealDamage, JustKilledCreature), so nothing but the Fury may touch it before the Fury
+         * is read, and the control that it stands in an area of enemies comes last:
+         *  - step 0: the Camels made his foes and the critter made as hostile and attackable as they are, their
+         *    distances read, his selection and victim cleared;
          *  - steps 1, 5 and 9, a form: his own Ancient Power, Ancient Crusader and form and the guardians of the step
          *    before gone, the first Camel selected and attacked (SelectCamel, Unit::Attack: the form's summon wants a
          *    victim or a selection at the W3 master, and the head's guardian attacks a victim, a selection only when
@@ -111,30 +112,41 @@ namespace Harness
          *  - steps 2 and 6: nine white swings forced to plain hits (nine stacks), and a swing of the guardian forced to
          *    a plain hit at the first Camel at no armor (the tenth), its damage read; step 10: nine swings;
          *  - step 3, the form ends by its time: the Camels made his foes again, the stacks, his Holy spell power and
-         *    the band the damage must land in read, every roll of the cast a plain hit, and the form's holder set to
-         *    no time left (Expire): the unit removes it at its next update and Ancient Fury follows at the removal;
-         *  - step 7, the form ends with its guardian, five seconds after its cast: the same reads, and the Camel deals
-         *    the guardian its health as plain damage (the cast, with the dead guardian, is in that call);
+         *    the band the damage must land in read, the critter read alive, and the form's holder set to no time left
+         *    (Expire): the unit removes it at its next update and Ancient Fury follows at the removal. The act arms no
+         *    roll (the step's drop would take it before the update): the Fury asks no hit and no crit roll (damage
+         *    class none), and a partial resist the engine draws is part of the total the log gives;
+         *  - step 7, the form ends with its guardian, five seconds after its cast: the same reads, every roll of the
+         *    cast a plain hit, and the Camel deals the guardian its health as plain damage (the cast, with the dead
+         *    guardian, is in that call);
          *  - step 11, he dies: the Camel deals him his health as plain damage, nothing is armed;
-         *  - steps 4, 8 and 12 read what the end left on him: the form, Ancient Crusader and Ancient Power.
+         *  - steps 4, 8 and 12 read what the end left on him: the form, Ancient Crusader and Ancient Power, and the
+         *    guardian's Ancient Crusader; step 8 then casts Holy Wrath once, the control after both Fury reads: its
+         *    area strikes every enemy within 10 yards, the critter included (no row of the form touches it), so the
+         *    four units are each struck and the critter stands in the area the Fury was read in. Neither build holds
+         *    a stack then (the head's form is gone, the base never had Ancient Crusader).
          * The Fury is read from its damage logs (86704) in the windows of the step that ended the form and the one
          * after. Its Holy damage is the client's: the base of its effect (the scaling coefficient 0.2366 times the
          * gtSpellScaling value, its integer, half the variance of that either side) and 0.061 of his Holy spell power,
          * times his stacks over the units the split kept, whole; the Camels' taken step is none (the Holy Wrath
-         * scenario's rule: its slack is the two the truncations make, three here).
+         * scenario's rule: its slack is the two the truncations make, three here). It never crits: its damage class is
+         * none, which Unit::IsSpellCrit answers false before any roll.
          *
          * `ancientFury`: `stacks=<ten>/<ten>,swing=<in or out>,expire=<Camels struck>/<band>/<critter hits>/<gone>,
          * kill=<the same>,death=<Fury logs>/<gone>` (one line). OK at `stacks=10/10,swing=in,expire=3/exact/0/gone,
          * kill=3/exact/0/gone,death=0/gone`: his stacks at each end of the form are ten; the guardian's swing at the
-         * Camel with no armor is the template's 5,500 to 7,000 less the 3 or so its attack power takes (5,497 to
-         * 6,997); each Camel of the three takes one Ancient Fury within the band, and the critter none; his Ancient
-         * Power, Ancient Crusader and form are gone after; when he dies the form ends with no Fury (the logs of 86704
-         * are none) and his stacks end with it. At the W3 master (the wave's BUG base: no Ancient Crusader, so no
-         * stack, a guardian that swings for 1 or 2, no end row and no death row for a guardian: the form of the
-         * guardian killed stands to its own end) the line is `stacks=0/0,swing=out,expire=0/none/0/gone,kill=0/none/
-         * 0/kept,death=0/gone` (BUG). INVALID when the spellbook refuses a cast, a form did not land or has no
-         * guardian, a white swing of his dealt no damage, the three Camels or the critter were not all within 10 yards
-         * or the control did not strike all four, or a unit that was to die did not.
+         * Camel with no armor is the template's 5,500 to 7,000 as it stands (DB-PL4: the guardian's attack power is
+         * negative, and Unit::GetTotalAttackPowerValue answers 0 for a negative one, so it takes nothing off); each
+         * Camel of the three takes one Ancient Fury within the band, and the critter none; his Ancient Power, Ancient
+         * Crusader and form are gone after, and the guardian's Ancient Crusader; when he dies the form ends with no
+         * Fury (the logs of 86704 are none) and his stacks end with it. At the W3 master on world 22.16.048 (the
+         * wave's BUG base: no Ancient Crusader, so no stack; the guardian swings the same 5,500 to 7,000, the shared
+         * template fallback, so the swing does not tell the base from the head; no end row and no death row for a
+         * guardian, so the form of the guardian killed stands to its own end) the line is `stacks=0/0,swing=in,
+         * expire=0/none/0/gone,kill=0/none/0/kept,death=0/gone` (BUG). INVALID when the spellbook refuses a cast, a
+         * form did not land or has no guardian, a white swing of his dealt no damage, the three Camels or the critter
+         * were not all within 10 yards, the critter was dead when a Fury was to be cast, the control did not strike
+         * all four, or a unit that was to die did not.
          */
         class PaladinAncientFury : public PaladinSealScenario
         {
@@ -209,8 +221,8 @@ namespace Harness
 
                 switch (k)
                 {
-                    case kControlStep:
-                        Control(reads, *p, camels, *critter, k);
+                    case kSetupStep:
+                        Setup(reads, *p, camels, *critter);
                         break;
                     case kFormAStep:
                     case kFormBStep:
@@ -226,7 +238,7 @@ namespace Harness
                         break;
                     case kExpireStep:
                     {
-                        PrepareFury(reads, *p, camels, *critter);
+                        PrepareFury(reads, *p, camels, *critter, false);
                         SpellAuraHolder* form = p->GetSpellAuraHolder(kForm, p->GetObjectGuid());
                         reads["held"] = form ? 1 : 0;
                         if (form)
@@ -237,7 +249,7 @@ namespace Harness
                     }
                     case kKillStep:
                     {
-                        PrepareFury(reads, *p, camels, *critter);
+                        PrepareFury(reads, *p, camels, *critter, true);
                         Pet* guardian = GuardianOf(*p, kCreature).guardian;
                         reads["held"] = guardian ? 1 : 0;
                         if (guardian)
@@ -260,10 +272,15 @@ namespace Harness
                                    (reads["killed"] == 1 ? "dead" : "alive"));
                         break;
                     case kAfterExpireStep:
-                    case kAfterKillStep:
                     case kAfterDeathStep:
                         ReadEnd(reads, *p);
                         break;
+                    case kAfterKillStep:
+                        // what the end left on him, then the control; its rolls stay armed for the missiles in flight
+                        // (the next step's act drops them)
+                        ReadEnd(reads, *p);
+                        CastWrath(reads, *p, camels, *critter, k);
+                        return;
                     default:
                         break;
                 }
@@ -368,10 +385,24 @@ namespace Harness
                 reads["critter"] = critter.Where().DistanceTo(p.Where()) <= kFuryYards ? 1 : 0;
             }
 
-            /// Step 0: the foes made, his selection and victim cleared, and Holy Wrath cast once (every roll a plain
-            /// hit): the control that every one of the four units stands in an area of enemies.
-            void Control(std::map<std::string, int64>& reads, Player& p, std::vector<Creature*> const& camels,
-                         Creature& critter, uint32 k)
+            /// Step 0: the foes made (the Camels and the critter within 10 yards of him, read), his selection and
+            /// victim cleared. Nothing is cast: any damage kills a critter, so it stands alive until the Fury is read.
+            void Setup(std::map<std::string, int64>& reads, Player& p, std::vector<Creature*> const& camels,
+                       Creature& critter)
+            {
+                MakeFoes(reads, p, camels, critter);
+                p.AttackStop();
+                p.SetSelectionGuid(ObjectGuid());
+                m_rec.Note("the critter is entry " + U(kCritterEntry) + ", creature type " +
+                           U(critter.GetCreatureType()) + ", " + U(uint32(reads["pack"])) + " Camels and " +
+                           (reads["critter"] ? "the critter" : "no critter") + " within 10 yards of him");
+            }
+
+            /// Step 8, after both Fury reads: the foes made again and Holy Wrath cast once (every roll a plain hit),
+            /// the control that every one of the four units, the critter among them, stands in an area of enemies.
+            /// The critter dies of it, which no later step reads.
+            void CastWrath(std::map<std::string, int64>& reads, Player& p, std::vector<Creature*> const& camels,
+                           Creature& critter, uint32 k)
             {
                 MakeFoes(reads, p, camels, critter);
                 p.AttackStop();
@@ -379,9 +410,8 @@ namespace Harness
                 ReadyCast(p, kHolyWrath);
                 ArmHolyRolls(p);
                 CastAsHandler(&p, kHolyWrath, &p, uint8(k + 1));
-                m_rec.Note("the critter is entry " + U(kCritterEntry) + ", creature type " +
-                           U(critter.GetCreatureType()) + ", " + U(uint32(reads["pack"])) + " Camels and " +
-                           (reads["critter"] ? "the critter" : "no critter") + " within 10 yards of him");
+                m_rec.Note(std::string("the control: Holy Wrath cast with the critter ") +
+                           (reads["critter"] ? "within 10 yards of him" : "out of reach"));
             }
 
             /// Steps 1, 5 and 9: a form. Everything of the step before gone (the guardians, the form's aura, Ancient
@@ -461,11 +491,16 @@ namespace Harness
                            (reads["dealt"] > 0 ? "dealt damage" : "dealt none"));
             }
 
-            /// Steps 3 and 7, before the form ends: the foes made again, the stacks he holds, his Holy spell power and
-            /// the band each Camel's Fury must land in read, every roll of the cast a plain hit.
+            /// Steps 3 and 7, before the form ends: whether the critter is alive (read first: a dead one proves
+            /// nothing), the foes made again, the stacks he holds, his Holy spell power and the band each Camel's Fury
+            /// must land in read. With `armRolls` every roll of the cast is a plain hit: the kill round's cast is in
+            /// the call that follows. The expire round's comes at the next update, after the act's drop, and takes
+            /// the engine's draws: the Fury asks no hit and no crit roll, and a partial resist is part of the logged
+            /// total.
             void PrepareFury(std::map<std::string, int64>& reads, Player& p, std::vector<Creature*> const& camels,
-                             Creature& critter)
+                             Creature& critter, bool armRolls)
             {
+                reads["critterAlive"] = critter.IsAlive() ? 1 : 0;
                 MakeFoes(reads, p, camels, critter);
                 reads["before"] = int64(Stacks(p));
                 reads["sp"] = int64(std::max(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
@@ -477,23 +512,28 @@ namespace Harness
                 float const multiplier = float(reads["before"]) / float(kCamels);
                 reads["low"] = int64(float(int64(low) + share) * multiplier);
                 reads["high"] = int64(float(int64(high) + share) * multiplier);
-                ArmHolyRolls(p);
+                if (armRolls)
+                {
+                    ArmHolyRolls(p);
+                }
                 m_rec.Note("his stacks: " + U(uint32(reads["before"])) + ", his Holy spell power: " +
                            U(uint32(reads["sp"])) + ", each Camel's wanted band: " + U(uint32(reads["low"])) + " to " +
                            U(uint32(reads["high"])) + " (" + U(kCamels) + " units)");
             }
 
             /// Steps 4, 8 and 12: what the end left on him; `gone` is 1 when he holds none of the form, Ancient
-            /// Crusader and Ancient Power.
+            /// Crusader and Ancient Power and his guardian, if it stands, none of its Ancient Crusader.
             void ReadEnd(std::map<std::string, int64>& reads, Player& p)
             {
                 reads["form"] = Holds(&p, kForm);
                 reads["aura"] = Holds(&p, kPaladinAura);
                 reads["power"] = Holds(&p, kAncientPower);
-                reads["gone"] = reads["form"] + reads["aura"] + reads["power"] == 0 ? 1 : 0;
+                reads["gaura"] = Holds(GuardianOf(p, kCreature).guardian, kGuardianAura);
+                reads["gone"] = reads["form"] + reads["aura"] + reads["power"] + reads["gaura"] == 0 ? 1 : 0;
                 m_rec.Note(std::string("after the end: the form ") + (reads["form"] ? "stands" : "is gone") +
                            ", Ancient Crusader " + (reads["aura"] ? "stands" : "is gone") + ", Ancient Power " +
-                           (reads["power"] ? "stands" : "is gone"));
+                           (reads["power"] ? "stands" : "is gone") + ", the guardian's Ancient Crusader " +
+                           (reads["gaura"] ? "stands" : "is gone"));
             }
 
             /// The damage logs of Ancient Fury in step k's windows, in their order.
@@ -611,11 +651,11 @@ namespace Harness
                         return "the spellbook refused " + U(cast.second) + " at step " + U(cast.first + 1);
                     }
                 }
-                if (Kept(st, kControlStep, "pack") != int64(kCamels) || Kept(st, kControlStep, "critter") != 1)
+                if (Kept(st, kSetupStep, "pack") != int64(kCamels) || Kept(st, kSetupStep, "critter") != 1)
                 {
                     return "the three Camels and the critter did not all stand within 10 yards of him: " +
-                           std::to_string(Kept(st, kControlStep, "pack")) + " Camels, critter " +
-                           std::to_string(Kept(st, kControlStep, "critter"));
+                           std::to_string(Kept(st, kSetupStep, "pack")) + " Camels, critter " +
+                           std::to_string(Kept(st, kSetupStep, "critter"));
                 }
                 std::vector<uint64> const control = VictimsOf(kControlStep, kHolyWrath);
                 for (uint32 unit = 0; unit <= kCamels; ++unit)
@@ -658,6 +698,11 @@ namespace Harness
                     {
                         return "the end of step " + U(k + 1) + " lacked the Camels in reach, the scaling row or its " +
                                (k == kExpireStep ? "form" : "guardian");
+                    }
+                    if (Kept(st, k, "critterAlive") != 1)
+                    {
+                        return "the critter was dead before the Fury of step " + U(k + 1) +
+                               ": the line could not tell a critter left out from a corpse";
                     }
                 }
                 if (Kept(st, kKillStep, "killed") != 1 || Kept(st, kDeathStep, "killed") != 1)
@@ -720,15 +765,16 @@ namespace Harness
             /// The most the truncations in the damage path (the effect's value, the spell power share, the multiplier
             /// and the whole amount) move a total.
             static constexpr int64 kSlack = 3;
-            /// The guardian's swing at a Camel with no armor: the template's 5,500 to 7,000 (DB-PL4) less the three or
-            /// so that its attack power of about -20 takes (2.0 s over 14).
-            static constexpr int64 kSwingLow = 5497;
-            static constexpr int64 kSwingHigh = 6997;
+            /// The guardian's swing at a Camel with no armor: the template's 5,500 to 7,000 (DB-PL4) as it stands. Its
+            /// attack power is negative (2 x Strength - 20, no Strength), which Unit::GetTotalAttackPowerValue
+            /// answers 0 for, so nothing is taken off the roll.
+            static constexpr int64 kSwingLow = 5500;
+            static constexpr int64 kSwingHigh = 7000;
             static constexpr uint32 kWhiteSwings = 9;
 
-            /// The steps: the control; a form, its swings and its end for the time, then the same for the guardian's
-            /// death; a form, its swings and his death; and the reads after each end.
-            static constexpr uint32 kControlStep = 0;
+            /// The steps: the setup; a form, its swings and its end for the time, then the same for the guardian's
+            /// death; a form, its swings and his death; and the reads after each end (the control with the second).
+            static constexpr uint32 kSetupStep = 0;
             static constexpr uint32 kFormAStep = 1;
             static constexpr uint32 kSwingsAStep = 2;
             static constexpr uint32 kExpireStep = 3;
@@ -737,6 +783,8 @@ namespace Harness
             static constexpr uint32 kSwingsBStep = 6;
             static constexpr uint32 kKillStep = 7;
             static constexpr uint32 kAfterKillStep = 8;
+            /// The control is cast in the step that reads the kill round's end, after both Fury reads.
+            static constexpr uint32 kControlStep = kAfterKillStep;
             static constexpr uint32 kFormCStep = 9;
             static constexpr uint32 kSwingsCStep = 10;
             static constexpr uint32 kDeathStep = 11;
