@@ -6747,7 +6747,7 @@ TEST(UnitSpellBonusHandlers_TheLifebloomIdolsAddASeventhOfTheAmount)
 
 namespace
 {
-    uint32 const DUMMY_PROC_GENERIC_IDS[] = { 9799, 25988, 18765, 35429, 21063, 24658, 24661, 28764, 27539, 28305,
+    uint32 const DUMMY_PROC_GENERIC_IDS[] = { 18765, 35429, 21063, 24658, 24661, 28764, 27539, 28305,
                                               31871, 31872, 33493, 38196, 39446, 45481, 45482, 45483, 45484, 46569,
                                               48504, 52723, 60501, 57989, 58914, 63305, 65932, 66063, 66725,
                                               68161, 66808, 68160, 69739, 69755, 71903, 72178 };
@@ -6755,7 +6755,7 @@ namespace
                                             70723 };
     uint32 const DUMMY_PROC_ROGUE_IDS[] = { 23582, 32748, 57934, 76806 };
     uint32 const DUMMY_PROC_PALADIN_IDS[] = { 20185, 20186, 20335, 20336, 20337, 20911, 25899, 28789, 31785, 33776,
-                                              31876, 31877, 31878, 40470, 53651, 53736, 54937, 58597, 53601,
+                                              31878, 40470, 53651, 53736, 54937, 58597, 53601,
                                               64890, 71406, 71545, 71880, 76669, 71892 };
 
     // Spell rows with only their id and school mask set, for the bodies that read the proc spell or the aura's spell.
@@ -6858,8 +6858,8 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 36, 11, 4 and 25 labels at the four dummy proc sites, 2, 16 and 16 at the haste and two proc-trigger
-    // sites, and no default: 110 rows and 110 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a
+    // 34, 11, 4 and 23 labels at the four dummy proc sites, 2, 16 and 16 at the haste and two proc-trigger
+    // sites, and no default: 106 rows and 106 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a
     // hook row of the warrior's files, and the triggered-spell site's Bloodthirst heal (23880) is no row now: 23885's
     // proc row casts it. The shaman's dummy proc site is gone: its labels
     // (Windfury Weapon's 33757, Totemic Power, the Tier 6 trinket and the three set bonuses) are hook rows of the
@@ -6867,16 +6867,18 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     // Kings and Focus Magic are hook rows), and so is the priest's (its six labels are hook rows). The warlock's site is gone: its nine labels were Nightfall's three, Soul Leech's three
     // (dead: aura 231 never reaches a dummy handler; 30296 is absent from the client's data) and the three item set
     // bonuses, which the warlock files hold. The paladin site's Seal of Truth (31801) is a hook row of the paladin's
-    // files.
-    std::size_t const perSite[] = { 36, 11, 4, 25, 2, 16, 16 };
+    // files, and so are Eye for an Eye's two ranks (9799, 25988) at the generic site; the paladin site's Communion
+    // (31876) and the absent 31877 are gone (the Communion script holds the talent), leaving Judgements of the Wise
+    // (31878).
+    std::size_t const perSite[] = { 34, 11, 4, 23, 2, 16, 16 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key,
                                 DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
                                 DummyAuraProcPaladinSite::Key,
                                 HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(110));
-    CHECK_EQ(registry.Count(), std::size_t(110));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(106));
+    CHECK_EQ(registry.Count(), std::size_t(106));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < 7; ++k)
     {
@@ -6884,8 +6886,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(110));
-    CHECK_EQ(registry.Count(), std::size_t(110));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(106));
+    CHECK_EQ(registry.Count(), std::size_t(106));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -6902,12 +6904,11 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeDummySitesHoldTheirLabelsAndNoDefault)
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The generic site's 36 labels in 30 bodies; no default.
-    CheckSiteLabels<DummyAuraProcGenericSite>(registry, DUMMY_PROC_GENERIC_IDS, 30);
+    // The generic site's 34 labels in 29 bodies; no default.
+    CheckSiteLabels<DummyAuraProcGenericSite>(registry, DUMMY_PROC_GENERIC_IDS, 29);
     CHECK(registry.FindDefault<DummyAuraProcGenericSite>() == NULL);
 
     // Each run's labels have one body.
-    CHECK(registry.Find<DummyAuraProcGenericSite>(25988) == registry.Find<DummyAuraProcGenericSite>(9799));
     CHECK(registry.Find<DummyAuraProcGenericSite>(35429) == registry.Find<DummyAuraProcGenericSite>(18765));
     CHECK(registry.Find<DummyAuraProcGenericSite>(31872) == registry.Find<DummyAuraProcGenericSite>(31871));
     CHECK(registry.Find<DummyAuraProcGenericSite>(60501) == registry.Find<DummyAuraProcGenericSite>(52723));
@@ -7097,7 +7098,7 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeFamilySitesHoldTheirLabelsAndNoDefault)
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The druid site's 11 labels in 10 bodies, the rogue site's 4 in 4 and the paladin site's 25 in 20; no default.
+    // The druid site's 11 labels in 10 bodies, the rogue site's 4 in 4 and the paladin site's 23 in 20; no default.
     CheckSiteLabels<DummyAuraProcDruidSite>(registry, DUMMY_PROC_DRUID_IDS, 10);
     CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 4);
     CheckSiteLabels<DummyAuraProcPaladinSite>(registry, DUMMY_PROC_PALADIN_IDS, 20);
@@ -7109,8 +7110,6 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeFamilySitesHoldTheirLabelsAndNoDefault)
     CHECK(registry.Find<DummyAuraProcDruidSite>(37295) == registry.Find<DummyAuraProcDruidSite>(37288));
     CHECK(registry.Find<DummyAuraProcPaladinSite>(25899) == registry.Find<DummyAuraProcPaladinSite>(20911));
     CHECK(registry.Find<DummyAuraProcPaladinSite>(33776) == registry.Find<DummyAuraProcPaladinSite>(31785));
-    CHECK(registry.Find<DummyAuraProcPaladinSite>(31877) == registry.Find<DummyAuraProcPaladinSite>(31876));
-    CHECK(registry.Find<DummyAuraProcPaladinSite>(31878) == registry.Find<DummyAuraProcPaladinSite>(31876));
     CHECK(registry.Find<DummyAuraProcPaladinSite>(71545) == registry.Find<DummyAuraProcPaladinSite>(71406));
 
     // Seen from another site, a label of each of the three is held elsewhere.
@@ -7269,8 +7268,7 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyGuardsEndTheProcBeforeTheUnitIsRead)
         { DummyAuraProcPaladinSite::Key, 31785, 0, false, EFFECT_INDEX_0, 1000, 15 },  // the unit is the victim
         { DummyAuraProcPaladinSite::Key, 33776, 0, false, EFFECT_INDEX_0, 1000, 15 },
         { DummyAuraProcPaladinSite::Key, 53736, 0, true, EFFECT_INDEX_2, 1000, 15 },   // not the first effect
-        { DummyAuraProcPaladinSite::Key, 31876, 0, true, EFFECT_INDEX_0, 1000, 15 },   // no proc spell
-        { DummyAuraProcPaladinSite::Key, 31878, 0, true, EFFECT_INDEX_0, 1000, 15 },
+        { DummyAuraProcPaladinSite::Key, 31878, 0, true, EFFECT_INDEX_0, 1000, 15 },   // no proc spell
         { DummyAuraProcPaladinSite::Key, 40470, 0, true, EFFECT_INDEX_0, 1000, 15 },   // no proc spell
         { DummyAuraProcPaladinSite::Key, 71406, 0, false, EFFECT_INDEX_0, 1000, 15 },  // no victim
         { DummyAuraProcPaladinSite::Key, 76669, 0, true, EFFECT_INDEX_1, 1000, 15 },   // not the first effect

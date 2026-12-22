@@ -43,23 +43,6 @@
 typedef Unit::AuraList AuraList;
 typedef Unit::SpellAuraHolderMap SpellAuraHolderMap;
 
-/// 9799, 25988: Eye for an Eye: triggers 25997 for the aura's percent of the damage, at most half the unit's maximum
-/// health
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric9799(DummyAuraProcContext& ctx)
-{
-    // Eye for an Eye
-    // return damage % to attacker but < 50% own total health
-    ctx.basepoints[0] = ctx.triggerAmount * int32(ctx.damage) / 100;
-    if (ctx.basepoints[0] > (int32)ctx.unit->GetMaxHealth() / 2)
-    {
-        ctx.basepoints[0] = (int32)ctx.unit->GetMaxHealth() / 2;
-    }
-
-    ctx.triggered_spell_id = 25997;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Sweeping Strikes (NPC spells may be)
-}
-
 /// 18765, 35429: Sweeping Strikes: triggers 26654 on a random enemy in melee range other than the victim; fails when
 /// the proc spell is 26654 or no such enemy is found
 static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric18765(DummyAuraProcContext& ctx)
@@ -1030,9 +1013,9 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin31785(DummyA
 // Judgements of the Wise
 }
 
-/// one body for 3 labels: 31876: Communion; 31877: absent from the client's spell data; 31878: Judgements of the Wise:
-/// after a Judgement (category 1210), triggers 31930 on the unit and casts 57669 on itself; fails otherwise
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin31876(DummyAuraProcContext& ctx)
+/// 31878: Judgements of the Wise: after a Judgement (category 1210), triggers 31930 on the unit and casts 57669 on
+/// itself; fails otherwise
+static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin31878(DummyAuraProcContext& ctx)
 {
     // triggered only at casted Judgement spells, not at additional Judgement effects
     if (!ctx.procSpell || ctx.procSpell->GetCategory() != 1210)
@@ -1817,8 +1800,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
 {
     static ProcRow<DummyAuraProcGenericSite> const dummyAuraProcGeneric[] =
     {
-        { 9799, &DummyAuraProcGeneric9799 },
-        { 25988, &DummyAuraProcGeneric9799 },
         { 18765, &DummyAuraProcGeneric18765 },
         { 35429, &DummyAuraProcGeneric18765 },
         { 21063, &DummyAuraProcGeneric21063 },
@@ -1890,9 +1871,7 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 28789, &DummyAuraProcPaladin28789 },
         { 31785, &DummyAuraProcPaladin31785 },
         { 33776, &DummyAuraProcPaladin31785 },
-        { 31876, &DummyAuraProcPaladin31876 },
-        { 31877, &DummyAuraProcPaladin31876 },
-        { 31878, &DummyAuraProcPaladin31876 },
+        { 31878, &DummyAuraProcPaladin31878 },
         { 40470, &DummyAuraProcPaladin40470 },
         { 53651, &DummyAuraProcPaladin53651 },
         { 53736, &DummyAuraProcPaladin53736 },
