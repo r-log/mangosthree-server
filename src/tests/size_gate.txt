@@ -1,0 +1,43 @@
+# size_gate.txt: src/tests/tools/size_gate.py. A measure only goes down, and its row goes down with it.
+# kind path value: lines (newline count), inline (lines inside function bodies), comment (comment-only lines),
+# source (lines of a non-legacy .cpp over 3,000 lines; every such file is listed).
+# lines and source rows have a band of max(20, 1% of the row, rounded down) lines either way: a file inside the band
+# passes, above it grew (cut it), below it shrank (lower the row). The band lets a one-line fix and parallel branches
+# through; inline and comment rows are exact. --generate writes exact values.
+# After a cut or a move: python src/tests/tools/size_gate.py --generate
+lines src/game/Harness/SpellScenario.h 862
+lines src/game/Harness/StagedCasterScenario.h 1687
+lines src/game/data/dbc/DBCStructure.h 2693
+lines src/game/data/dbc/SharedDefines.h 4258
+lines src/game/data/world/ObjectMgr.h 1181
+lines src/game/entities/Unit.h 4447
+lines src/game/entities/player/Player.h 4082
+lines src/game/spells/data/SpellMgr.h 1666
+lines src/game/spells/pipeline/Spell.h 1090
+inline src/game/Harness/SpellScenario.h 526
+inline src/game/Harness/StagedCasterScenario.h 1149
+inline src/game/data/dbc/DBCStructure.h 211
+inline src/game/data/dbc/SharedDefines.h 35
+inline src/game/data/world/ObjectMgr.h 243
+inline src/game/entities/Unit.h 191
+inline src/game/entities/player/Player.h 345
+inline src/game/spells/data/SpellMgr.h 696
+inline src/game/spells/pipeline/Spell.h 249
+comment src/game/spells/SpellScriptHooks.h 617
+source src/game/Harness/ScenariosControl.cpp 5143
+source src/game/Harness/ScenariosSpell.cpp 3496
+source src/game/entities/Creature.cpp 3348
+source src/game/entities/Unit.cpp 4472
+source src/game/entities/player/Player.cpp 6302
+source src/game/maps/Map.cpp 3630
+source src/game/spells/auras/SpellAuras.cpp 4078
+source src/game/spells/data/SpellMgr.cpp 3558
+source src/game/spells/data/SpellTables.cpp 3031
+source src/game/spells/handlers/SpellEffectDummyHandlers.cpp 4070
+source src/game/spells/handlers/SpellEffectScriptHandlers.cpp 3957
+source src/game/spells/pipeline/SpellChecks.cpp 3002
+source src/tests/MotionBehaviourTest.cpp 3212
+source src/tests/OpcodeDispatchTest.cpp 3315
+source src/tests/SpellHandlerRegistryTest.cpp 7859
+source src/tests/SpellScriptHooksTest.cpp 3322
+source src/tests/SpellTablesTest.cpp 3701
