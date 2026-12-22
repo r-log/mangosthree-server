@@ -35,13 +35,20 @@
  * SealOfRighteousness.cpp registers an on-proc row on 20154. Each event the seal's proc row lets through casts the
  * strike (25742: one Holy damage effect with no spell power share of its own) at the victim with the damage the
  * client's text of 20154 gives, "$MWS*(0.011*$AP+0.022*$SPH)", reckoned as one product: no whole number is taken of
- * the attack power and spell power part before the weapon's speed multiplies it.
+ * the attack power and spell power part before the weapon's speed multiplies it. A paladin who holds Seals of Command
+ * (85126) casts 101423 in its place, the same Holy damage on every enemy within 8 yards of him (the talent's text:
+ * "your Seal of Righteousness now hits all enemy targets within melee range"), and then the talent's own strike
+ * (Paladin::StrikeSealsOfCommand).
  */
 
 namespace Paladin
 {
     /// Registers Seal of Righteousness' on-proc row on `registry`; answers 1, the rows registered.
     uint32 RegisterSealOfRighteousness(SpellHandlerRegistry& registry);
+
+    /// The spell the seal casts at the victim: 101423, the strike that hits every enemy within 8 yards of the paladin,
+    /// for a paladin who holds Seals of Command (`sealsOfCommand`), 25742, the strike of the one victim, for any other.
+    uint32 SealOfRighteousnessStrike(bool sealsOfCommand);
 
     /// The damage of the strike: the weapon's speed in seconds (`weaponSpeedMs`, its unhasted base) times 0.011 of the
     /// attack power plus 0.022 of the spell power (the shares of the client's text of 20154), the whole number below;

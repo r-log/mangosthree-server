@@ -1143,29 +1143,6 @@ void Spell::GetSpellRangeAndRadius(SpellEffectEntry const* spellEffect, float& r
             }
             break;
         }
-        case SPELLFAMILY_PALADIN:
-            if (m_spellInfo->ID == 20424)                   // Seal of Command (2 more target for single targeted spell)
-            {
-                // overwrite EffectChainTarget for non single target spell
-                if (Spell* currSpell = m_caster->GetCurrentSpell(CURRENT_GENERIC_SPELL))
-               {
-                    for(int i = 0; i < MAX_EFFECT_INDEX; ++i)
-                    {
-                        if (SpellEffectEntry const* currEffect = currSpell->m_spellInfo->GetSpellEffect(SpellEffectIndex(i)))
-                        {
-                            if (currEffect->EffectChainTargets > 0)
-                            {
-                                EffectChainTarget = 0;      // no chain targets
-                            }
-                        }
-                    }
-                    if (currSpell->m_spellInfo->GetMaxAffectedTargets() > 0)
-                    {
-                        EffectChainTarget = 0;              // no chain targets
-                    }
-                }
-            }
-            break;
         default:
             break;
     }

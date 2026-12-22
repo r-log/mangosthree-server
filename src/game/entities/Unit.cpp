@@ -1295,8 +1295,39 @@ Spell* Unit::FindCurrentSpellBySpellId(uint32 spell_id) const
 
 namespace
 {
+    /// The cooldown of `spellId` after the haste its owner's auras of type MOD_CD_FROM_HASTE give (Sanctity of Battle):
+    /// each such aura whose misc value is the cooldown spell modifier and whose class mask holds the spell scales the
+    /// cooldown by the owner's main-hand haste, the hasted attack time (UNIT_FIELD_BASEATTACKTIME) over the unhasted
+    /// one (GetAttackTime), to the aura's percent; a slower attack leaves the cooldown as it is
+    /// (Combat::HasteScaledCooldown).
+    void ApplyHasteToCooldown(Unit* unit, uint32 spellId, int32& cooldown)
+    {
+        Unit::AuraList const& auras = unit->GetAurasByType(SPELL_AURA_MOD_CD_FROM_HASTE);
+        if (auras.empty())
+        {
+            return;
+        }
+
+        SpellEntry const* spell = sSpellStore.LookupEntry(spellId);
+        uint32 const unhasted = unit->GetAttackTime(BASE_ATTACK);
+        if (!spell || !unhasted)
+        {
+            return;
+        }
+
+        float const multiplier = unit->GetFloatValue(UNIT_FIELD_BASEATTACKTIME + BASE_ATTACK) / float(unhasted);
+        for (Unit::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+        {
+            Aura const* aura = *itr;
+            if (aura->GetModifier()->m_miscvalue == SPELLMOD_COOLDOWN && aura->isAffectedOnSpell(spell))
+            {
+                cooldown = Combat::HasteScaledCooldown(cooldown, multiplier, aura->GetModifier()->m_amount);
+            }
+        }
+    }
+
     /// What SpellCooldownMgr::AddSpellAndCategoryCooldowns needs from the player, read just
-    /// before the call. The spell mods apply to the value the manager hands them.
+    /// before the call. The spell mods apply to the value the manager hands them, then the haste auras.
     SpellCooldownMgr::CastInputs ReadCastInputs(Unit* unit, SpellEntry const* spellInfo)
     {
         SpellCooldownMgr::CastInputs inputs;
@@ -1306,6 +1337,7 @@ namespace
         inputs.applyCooldownMod = [unit](uint32 spellId, int32& cooldown)
         {
             unit->GetSpellMods()->ApplySpellMod(spellId, SPELLMOD_COOLDOWN, cooldown);
+            ApplyHasteToCooldown(unit, spellId, cooldown);
         };
         return inputs;
     }

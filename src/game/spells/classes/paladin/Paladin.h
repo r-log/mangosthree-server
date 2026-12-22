@@ -132,6 +132,17 @@ namespace Paladin
     /// went free and counts 3 Holy Power; a Divine Purpose the same cast rolls at its end comes after the spend and
     /// stands.
     void SpendDivinePurpose(LaunchContext& ctx);
+
+    /// Seals of Command (the talent, 85126) and the strike it adds to a seal's: the weapon-percent hit of 7% (20424).
+    inline constexpr uint32 SEALS_OF_COMMAND = 85126;
+    inline constexpr uint32 SEALS_OF_COMMAND_STRIKE = 20424;
+
+    /// The extra strike of Seals of Command, called once by the on-proc row of each seal that strikes (Truth, Justice
+    /// and Righteousness) as it strikes, whatever the attack it strikes for, a judgement included: with the talent on
+    /// the seal's holder and a live victim, the holder casts the strike (20424) at the victim, triggered by the seal's
+    /// aura, so that its hit starts no procs. Answers whether the strike was cast; false, and nothing cast, with no
+    /// talent, no victim, a dead one, or a cast the proc refuses.
+    bool StrikeSealsOfCommand(OnProcContext& ctx);
 }
 
 #endif

@@ -135,3 +135,12 @@ void Paladin::SpendDivinePurpose(LaunchContext& ctx)
 {
     ctx.caster.RemoveAurasDueToSpell(DIVINE_PURPOSE_AURA);
 }
+
+bool Paladin::StrikeSealsOfCommand(OnProcContext& ctx)
+{
+    if (!ctx.victim || !ctx.victim->IsAlive() || !ctx.caster.HasAura(SEALS_OF_COMMAND))
+    {
+        return false;
+    }
+    return ctx.CastTriggered(*ctx.victim, SEALS_OF_COMMAND_STRIKE);
+}

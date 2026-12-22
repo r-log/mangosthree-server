@@ -528,6 +528,26 @@ namespace Harness
                 default:                return "none";
             }
         }
+
+        /// A melee-haste aura `aura` (aura 138, a percent of haste: Savagery 5515 gives 20) cast at him by call as a
+        /// triggered self-cast, the aura of the same spell taken off first; nothing is cast for an `aura` of 0. The
+        /// answer is the main hand's hasted attack time over its unhasted one (UNIT_FIELD_BASEATTACKTIME over
+        /// Unit::GetAttackTime, the ratio Sanctity of Battle scales a cooldown by) in hundredths, 100 at no haste and
+        /// 83 at 20 percent. The aura goes by RemoveAurasDueToSpell.
+        inline int64 MeleeHaste(Player& p, uint32 aura)
+        {
+            if (aura)
+            {
+                p.RemoveAurasDueToSpell(aura);
+                p.CastSpell(&p, aura, true);
+            }
+            float const unhasted = float(p.GetAttackTime(BASE_ATTACK));
+            if (!(unhasted > 0.0f))
+            {
+                return 0;
+            }
+            return int64(std::lround(p.GetFloatValue(UNIT_FIELD_BASEATTACKTIME + BASE_ATTACK) * 100.0f / unhasted));
+        }
     }
 }
 

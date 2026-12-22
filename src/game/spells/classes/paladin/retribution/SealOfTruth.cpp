@@ -40,8 +40,9 @@ namespace
 
     /// 31801 effect 0: an attack the seal strikes with casts Censure at the victim; with Censure on him before the
     /// attack it also casts the extra hit, at the part of the weapon damage his stacks give. The stacks are read before
-    /// the cast of Censure, which adds one. Effects 1 and 2 (the expertise, the judgement's dummy) and every other
-    /// event fail the proc.
+    /// the cast of Censure, which adds one. With Seals of Command the strike of the talent comes last, once for each
+    /// attack the seal strikes with, a judgement included. Effects 1 and 2 (the expertise, the judgement's dummy) and
+    /// every other event fail the proc.
     ProcOutcome SealOfTruthProc(OnProcContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.victim || !Paladin::IsSealTriggerAttack(ctx.procSpell, ctx.procFlag))
@@ -71,6 +72,7 @@ namespace
             };
             ctx.CastTriggered(*ctx.victim, SEAL_OF_TRUTH_HIT, basePoints);
         }
+        Paladin::StrikeSealsOfCommand(ctx);
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
 }
