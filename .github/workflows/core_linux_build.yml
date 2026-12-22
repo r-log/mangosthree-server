@@ -135,6 +135,10 @@ jobs:
             echo "::warning::ccache hit rate $rate% ($hits of $cacheable) after restoring $restored files -- the cache may be broken"
           fi
 
+      - name: Keep an unfinished build out of the saved cache
+        if: (failure() || cancelled()) && github.event_name != 'pull_request'
+        run: ccache --clear
+
       - name: Check the big-integer oracle was built
         if: matrix.name != 'aarch64'
         run: cmake --build "$BUILD_DIR" --target s2n_bignum_oracle

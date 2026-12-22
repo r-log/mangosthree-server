@@ -59,7 +59,7 @@ function(require_cache_size WORKFLOW CODE KEY)
     set(GB "${CMAKE_MATCH_1}")
   endif()
   if(GB LESS MIN_GB)
-    message(FATAL_ERROR "${WORKFLOW} cache is smaller than one build (it thrashes): needs a '${KEY}: <N>G' line with N of at least ${MIN_GB}")
+    message(FATAL_ERROR "${WORKFLOW} cache is smaller than one build (it thrashes): needs a '${KEY}: <N>G' line with N of at least ${MIN_GB} (the gate reads whole gigabytes, e.g. 5G)")
   endif()
 endfunction()
 

@@ -211,14 +211,14 @@ jobs:
           fi
 
       - name: Evict compiler cache entries this build did not use
-        if: always() && github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           ccache --evict-older-than "$(( $(date +%s) - JOB_START + 60 ))s"
           ccache --show-stats
 
       - name: Save compiler cache
-        if: always() && github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ${{ github.workspace }}\.ccache
