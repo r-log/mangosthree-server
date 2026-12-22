@@ -89,9 +89,7 @@ namespace Harness
          *    list; then the threat of the paladin (100) joins his and it picks again: the friend, its victim, whom a
          *    pick keeps over a unit of less threat; Repentance put on the friend by call with the paladin as its
          *    caster; the pick again. The friend joins the list first and holds the most threat, so the pick reads
-         *    the same list sorted or not (the threat-change event of this tree carries its float in a union its
-         *    constructor then zeroes, so a threat added never marks the list for sorting and the list stays in the
-         *    order its units joined it).
+         *    the same list sorted or not.
          *
          * `repentance`: `pve=<ms>,censure=<kept or woke>,disease=<kept or woke>,hit=<woke or kept>,pvp=<ms>,
          * turn=<paladin, friend or none>` (one line). OK at `pve=60000,censure=kept,disease=kept,hit=woke,pvp=6000,

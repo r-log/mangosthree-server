@@ -31,6 +31,13 @@
 /// withdrawing it shows all of it again; asks add up and are withdrawn one at a time; a percent change and the taunt
 /// temporary under an ask move the threat earned; the unit's every list is asked and a list made later is not; and a
 /// total-threat aura with a negative amount withdraws its ask when it ends although its caster is gone by then.
+///
+/// The threat events a hostile reference fires (ThreatRefStatusChangeEvent, combat/UnitEvents.h) each answer the value
+/// they were built with: a float one its float, positive, negative or zero (the one a threat change carries, which
+/// ThreatManager::processThreatEvent reads to mark its list for sorting), a bool one its bool, and one built with no
+/// value none (its integer member, which spans the whole storage, reads zero; no other member of it is read). The float
+/// case is the one that proves the fix: it fails where a constructor zeroes the float after writing it. The bool case
+/// and the no-value case guard the other constructors, which were right before the fix and pass with the bug present.
 
 #include "TestHarness.h"
 #include "Auth/BigNumber.h"
@@ -351,4 +358,70 @@ TEST(CreatureThreat_AReductionWhoseCasterIsGoneWhenItEndsIsWithdrawn)
     CHECK_EQ(Shown(camel, held), 5000.0f);
 
     delete holder;
+}
+
+/// The events a hostile reference fires: each constructor writes only the member its value goes in, so the getter
+/// that matches it answers the value. A threat change carries its float, and the threat container is marked for
+/// sorting on it (ThreatManager::processThreatEvent): a constructor that zeroed the other members after the float
+/// made every threat change read 0, and no threat change ever marked a list for sorting. The reference is a real one,
+/// the mage's on the camel's list.
+TEST(CreatureThreat_AFloatEventAnswersTheFloatItWasBuiltWith)
+{
+    ThreatTestCreature mage;
+    ThreatTestCreature camel;
+    camel.GetThreatManager().addThreat(&mage, 100.0f);
+    HostileReference* ref = mage.GetHostileRefManager().getFirst();
+    REQUIRE(ref);
+
+    float const values[] = { 250.5f, -75.25f, 0.0f, 1.0f, -1.0f };
+    for (float const value : values)
+    {
+        ThreatRefStatusChangeEvent event(UEV_THREAT_REF_THREAT_CHANGE, ref, value);
+        CHECK_EQ(event.getFValue(), value);
+        CHECK(event.getReference() == ref);
+        CHECK_EQ(event.getType(), uint32(UEV_THREAT_REF_THREAT_CHANGE));
+        CHECK(event.GetThreatManager() == nullptr);
+    }
+}
+
+TEST(CreatureThreat_ABoolEventAnswersTheBoolItWasBuiltWith)
+{
+    ThreatTestCreature mage;
+    ThreatTestCreature camel;
+    camel.GetThreatManager().addThreat(&mage, 100.0f);
+    HostileReference* ref = mage.GetHostileRefManager().getFirst();
+    REQUIRE(ref);
+
+    ThreatRefStatusChangeEvent on(UEV_THREAT_REF_ONLINE_STATUS, ref, true);
+    CHECK(on.getBValue());
+    CHECK(on.getReference() == ref);
+
+    ThreatRefStatusChangeEvent off(UEV_THREAT_REF_ONLINE_STATUS, ref, false);
+    CHECK(!off.getBValue());
+    CHECK(off.getReference() == ref);
+
+    off.setBValue(true);
+    CHECK(off.getBValue());
+    off.setBValue(false);
+    CHECK(!off.getBValue());
+}
+
+TEST(CreatureThreat_AnEventBuiltWithNoValueCarriesNone)
+{
+    ThreatTestCreature mage;
+    ThreatTestCreature camel;
+    camel.GetThreatManager().addThreat(&mage, 100.0f);
+    HostileReference* ref = mage.GetHostileRefManager().getFirst();
+    REQUIRE(ref);
+
+    ThreatRefStatusChangeEvent typeOnly(UEV_THREAT_REF_REMOVE_FROM_LIST);
+    CHECK(typeOnly.getReference() == nullptr);
+    CHECK_EQ(typeOnly.getIValue(), 0);
+    CHECK(typeOnly.GetThreatManager() == nullptr);
+
+    ThreatRefStatusChangeEvent withReference(UEV_THREAT_REF_ASSECCIBLE_STATUS, ref);
+    CHECK(withReference.getReference() == ref);
+    CHECK_EQ(withReference.getIValue(), 0);
+    CHECK_EQ(withReference.getType(), uint32(UEV_THREAT_REF_ASSECCIBLE_STATUS));
+    CHECK(withReference.matchesTypeMask(UEV_THREAT_REF_EVENT_MASK));
 }
