@@ -21,6 +21,7 @@ set(REACH_RULES
     "maps/Map.h|proto/WorldPacket.h,proto/Opcodes.h"
     "social/Group.h|proto/WorldPacket.h,proto/Opcodes.h"
     "spells/pipeline/Spell.h|proto/WorldPacket.h,proto/Opcodes.h,entities/player/Player.h"
+    "session/WorldSession.h|economy/AuctionHouseMgr.h,social/LFGMgr.h,entities/Item.h,entities/Object.h,social/Group.h,maps/Map.h"
     "combat/ArmorReduction.h|entities/Unit.h,entities/Object.h,entities/player/Player.h,entities/Creature.h,spells/auras/SpellAuras.h,session/WorldSession.h,data/dbc/DBCStores.h,data/dbc/DBCStructure.h"
     "combat/MeleeChances.h|entities/Unit.h,entities/Object.h,entities/player/Player.h,entities/Creature.h,spells/auras/SpellAuras.h,session/WorldSession.h,data/dbc/DBCStores.h,data/dbc/DBCStructure.h"
     "combat/HitInheritance.h|entities/Unit.h,entities/Object.h,entities/player/Player.h,entities/Creature.h,spells/auras/SpellAuras.h,session/WorldSession.h,data/dbc/DBCStores.h,data/dbc/DBCStructure.h"

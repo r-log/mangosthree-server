@@ -40,8 +40,8 @@ peers is counted by layer pair and reported, not gated: the peers are one tier (
 reduced where the code is changed.
 
 **Today:** 223 seam lines listed (spells -> `entities/player` 46, pvp 34, entities 33, social 32, combat 10, maps 9,
-economy 8, ai 3; into `spells/aura`: spells 21, entities 20, combat 5, ai 1, social 1) and 1,211 sideways lines, the
-largest spells -> entities 495, entities -> maps 173, spells -> maps 102, spells -> combat 52, entities -> social 46,
+economy 8, ai 3; into `spells/aura`: spells 21, entities 20, combat 5, ai 1, social 1) and 1,236 sideways lines, the
+largest spells -> entities 517, entities -> maps 173, spells -> maps 102, spells -> combat 52, entities -> social 46,
 maps -> entities 31, pvp -> entities 29, entities -> pvp 28. The class scripts under `spells/classes/` are most of
 spells -> entities.
 
@@ -354,21 +354,21 @@ each is applied to the code a PR touches, never as a sweep of its own.
 **Reach** of a header is the number of translation units (TUs, one compiled `.cpp` of one target) that rebuild when the
 header changes: every TU whose include closure holds it, and, with the precompiled header on (the gcc, aarch64 and MSVC
 jobs), every TU of a target whose precompiled header closure holds it. The clang job builds without precompiled
-headers and sees fewer. The model holds 2,777 TUs, the union of the platforms (a Linux build compiles 2,773 of them;
+headers and sees fewer. The model holds 2,780 TUs, the union of the platforms (a Linux build compiles 2,776 of them;
 the rest are the Windows and `io_uring` sources), and about 1,200 headers exist. A header edit rebuilds its whole reach, and
 the compiler cache cannot help: every one of those TUs sees changed input.
 
 | Header | Reach | Header | Reach |
 |---|---|---|---|
-| `shared/Platform/Define.h` | 2,705 | `entities/Unit.h` | 2,025 |
-| `shared/Utilities/Errors.h` | 2,508 | `entities/Creature.h` | 1,563 |
+| `shared/Platform/Define.h` | 2,708 | `entities/Unit.h` | 2,021 |
+| `shared/Utilities/Errors.h` | 2,491 | `entities/Creature.h` | 1,545 |
 | `shared/Utilities/ByteBuffer.h` | 2,321 | `data/dbc/DBCStores.h` | 1,540 |
-| `data/dbc/SharedDefines.h` | 2,305 | `entities/player/Player.h` | 1,465 |
-| `entities/Object.h` | 2,105 | `maps/Map.h` | 1,328 |
-| `spells/SpellCooldownMgr.h` | 2,029 | `spells/auras/SpellAuras.h` | 840 |
+| `data/dbc/SharedDefines.h` | 2,308 | `entities/player/Player.h` | 1,424 |
+| `entities/Object.h` | 2,057 | `maps/Map.h` | 1,122 |
+| `spells/SpellCooldownMgr.h` | 2,025 | `spells/auras/SpellAuras.h` | 840 |
 
-146 headers reach more than 600 TUs; `src/tests/build_cost.txt` lists them all, with the closure size of each of the
-five precompiled headers (11, 12, 11, 96 and 143 files: domain, scripts, world, session, legacy scripts), the
+143 headers reach more than 600 TUs; `src/tests/build_cost.txt` lists them all, with the closure size of each of the
+five precompiled headers (11, 12, 11, 34 and 144 files: domain, scripts, world, session, legacy scripts), the
 include count of the three umbrella headers (`SpellScenario.h` 20, `StagedCasterScenario.h` 4, `precompiled.h` 23) and
 the TU count the file was written at.
 
@@ -426,8 +426,8 @@ section 1's directory table as code. Today's values are in parentheses.
   `grep -hE '#\s*include\s*"(wire/[A-Za-z]+\.h|WorldPacket\.h|Opcodes\.h)"' src/motion/*.h src/motion/*.cpp | wc -l`
   (8) and the same over `src/motion/movement/*` (15).
 - The seams and the sideways lines: `python src/tests/tools/layout_gate.py --check --root .` (223 seam edges listed,
-  1,211 sideways, 0 against), which prints both per layer pair. `python layers.py src sideways` (1,380) counts every
-  include between two different peers: the 1,211 plus the 169 seam lines that cross peers; it leaves out the 54 seam
+  1,236 sideways, 0 against), which prints both per layer pair. `python layers.py src sideways` (1,405) counts every
+  include between two different peers: the 1,236 plus the 169 seam lines that cross peers; it leaves out the 54 seam
   lines from a peer into its own seam (entities -> `entities/player` 33, spells -> `spells/aura` 21).
 - Packets and the database (section 2): `python layers.py src packets` (285: session 276, scripts 6, app 3) and
   `python layers.py src db` (840, all persistence). For game `.cpp` only:
