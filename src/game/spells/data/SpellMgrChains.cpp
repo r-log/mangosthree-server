@@ -32,9 +32,9 @@
 #include "Utilities/Errors.h"
 #include "spells/data/SpellMgr.h"
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
-#include "ProgressBar.h"
-#include "DBCStores.h"
+#include "Log/Log.h"
+#include "Utilities/ProgressBar.h"
+#include "data/dbc/DBCStores.h"
 #include "persistence/world/spells/SpellDataRepository.h"
 
 typedef std::unordered_map<uint32, uint32> AbilitySpellPrevMap;

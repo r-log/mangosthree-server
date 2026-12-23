@@ -25,8 +25,8 @@
 
 #include "spells/classes/priest/shadow/ImprovedMindBlast.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
-#include "Util.h"
+#include "data/dbc/DBCStores.h"
+#include "Utilities/Util.h"
 
 namespace
 {

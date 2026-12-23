@@ -25,7 +25,7 @@
 
 #include "ItemPrototypeClientRecords.h"
 #include "ItemPrototype.h"
-#include "DB2Structure.h"
+#include "data/dbc/DB2Structure.h"
 
 static_assert(int(MAX_ITEM_PROTO_STATS) == int(MAX_ITEM_SPARSE_STATS), "a prototype holds every stat of the client's record");
 static_assert(int(MAX_ITEM_PROTO_SPELLS) == int(MAX_ITEM_SPARSE_SPELLS), "a prototype holds every spell of the client's record");

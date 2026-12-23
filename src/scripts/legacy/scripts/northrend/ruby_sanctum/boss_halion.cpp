@@ -31,7 +31,7 @@ SDComment: Phase 3 and related transition NYI; Twilight portals NYI; Shadow Orbs
 SDCategory: Ruby Sanctum
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "ruby_sanctum.h"
 
 enum

@@ -36,7 +36,7 @@ boss_mekgineer_steamrigger
 mob_steamrigger_mechanic
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "steam_vault.h"
 
 enum

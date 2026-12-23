@@ -31,11 +31,11 @@
 
 #include "TestHarness.h"
 #include "Auth/BigNumber.h"
-#include "Creature.h"
-#include "Player.h"
-#include "UpdateData.h"
-#include "UpdateMask.h"
-#include "WorldSession.h"
+#include "entities/Creature.h"
+#include "entities/player/Player.h"
+#include "entities/UpdateData.h"
+#include "entities/UpdateMask.h"
+#include "session/WorldSession.h"
 
 namespace
 {

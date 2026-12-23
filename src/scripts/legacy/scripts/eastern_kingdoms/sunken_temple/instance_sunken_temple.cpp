@@ -33,7 +33,7 @@
  * EndScriptData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "sunken_temple.h"
 
 struct is_sunken_temple : public InstanceScript

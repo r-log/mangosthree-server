@@ -30,8 +30,8 @@
 #include "DetourNavMesh.h"
 #include "DetourNavMeshQuery.h"
 
-#include "MoveMap.h"
-#include "MoveMapSharedDefines.h"
+#include "maps/MoveMap.h"
+#include "maps/MoveMapSharedDefines.h"
 #include "movement/MoveSplineInitArgs.h"
 
 using Movement::Vector3;

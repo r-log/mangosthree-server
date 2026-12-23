@@ -26,7 +26,7 @@
 #ifndef MANGOS_HARNESS_SCENARIOS_PRIEST_PRIESTSCENARIOHELPERS_H
 #define MANGOS_HARNESS_SCENARIOS_PRIEST_PRIESTSCENARIOHELPERS_H
 
-#include "StagedCasterScenario.h"
+#include "Harness/StagedCasterScenario.h"
 
 #include <algorithm>
 #include <map>

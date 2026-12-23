@@ -34,7 +34,7 @@
 #include "DatabaseEnv.h"
 #include "Config/Config.h"
 #include "Database/SqlOperations.h"
-#include "Version.h"
+#include "Common/Version.h"
 #include "Utilities/Util.h"
 #include <ctime>
 #include <iostream>

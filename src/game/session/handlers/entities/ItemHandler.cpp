@@ -33,14 +33,14 @@
 #include "Common/TimeConstants.h"
 #include <ctime>
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "Opcodes.h"
-#include "Log.h"
-#include "ObjectMgr.h"
-#include "DBCStores.h"
-#include "Player.h"
-#include "Item.h"
-#include "UpdateData.h"
+#include "Log/Log.h"
+#include "data/world/ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/Player.h"
+#include "entities/Item.h"
+#include "entities/UpdateData.h"
 #include "session/packets/entities/HotfixPackets.h"
 
 

@@ -36,10 +36,10 @@
 
 #include <string>
 #include "Chat.h"
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "data/Language.h"
-#include "GuildMgr.h"
-#include "Guild.h"
+#include "social/GuildMgr.h"
+#include "social/Guild.h"
 
 /** \brief GM command level 3 - Create a guild.
   *

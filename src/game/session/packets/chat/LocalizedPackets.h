@@ -26,9 +26,9 @@
 #ifndef MANGOS_H_LOCALIZEDPACKETS
 #define MANGOS_H_LOCALIZEDPACKETS
 
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 
 #include <vector>
 

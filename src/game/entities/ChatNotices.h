@@ -27,7 +27,7 @@
 #define MANGOS_H_CHATNOTICES
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <string>
 #include <vector>

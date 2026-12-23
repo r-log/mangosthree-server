@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Culling of Stratholme
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "culling_of_stratholme.h"
 
 enum eScourgeType

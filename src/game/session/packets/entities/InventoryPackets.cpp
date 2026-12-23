@@ -24,9 +24,9 @@
  */
 
 #include "InventoryPackets.h"
-#include "Group.h"
-#include "Item.h"
-#include "ObjectMgr.h"
+#include "social/Group.h"
+#include "entities/Item.h"
+#include "data/world/ObjectMgr.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
 #include "session/packets/economy/LootPackets.h"

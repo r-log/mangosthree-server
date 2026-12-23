@@ -33,9 +33,9 @@
  * EndScriptData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "wailing_caverns.h"
-#include "escort_ai.h"
+#include "legacy/base/escort_ai.h"
 
 enum
 {

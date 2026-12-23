@@ -26,10 +26,10 @@
 #include <vector>
 #include "TestHarness.h"
 
-#include "AdtParser.hpp"
-#include "M2Parser.hpp"
-#include "WdtParser.hpp"
-#include "WmoParser.hpp"
+#include "client/AdtParser.hpp"
+#include "client/M2Parser.hpp"
+#include "client/WdtParser.hpp"
+#include "client/WmoParser.hpp"
 
 #include <cmath>
 #include <cstring>

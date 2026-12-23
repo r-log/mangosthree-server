@@ -35,7 +35,7 @@ EndScriptData */
 boss_warchief_kargath_bladefist
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "shattered_halls.h"
 
 enum

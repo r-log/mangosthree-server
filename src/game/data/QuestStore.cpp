@@ -24,7 +24,7 @@
  */
 
 #include "data/QuestStore.h"
-#include "QuestDef.h"
+#include "data/world/QuestDef.h"
 
 QuestStore::~QuestStore()
 {

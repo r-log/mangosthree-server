@@ -45,13 +45,13 @@
 
 #include <set>
 #include "GridNotifiers.h"
-#include "UpdateData.h"
+#include "entities/UpdateData.h"
 #include "Map.h"
 #include "Transports.h"
 #include "TransportMap.h"
-#include "PlayerRegistry.h"
+#include "entities/player/PlayerRegistry.h"
 #include "pvp/battleground/BattleGroundMgr.h"
-#include "CreatureAI.h"
+#include "ai/CreatureAI.h"
 
 using namespace MaNGOS;
 

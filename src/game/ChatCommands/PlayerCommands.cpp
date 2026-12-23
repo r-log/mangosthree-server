@@ -39,15 +39,15 @@
 #include <string>
 #include <list>
 #include "Chat.h"
-#include "AchievementMgr.h"
+#include "entities/player/achievements/AchievementMgr.h"
 #include "data/CharacterCache.h"
-#include "ObjectMgr.h"
-#include "Player.h"
-#include "DBCStores.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/Player.h"
+#include "data/dbc/DBCStores.h"
 #include "data/Language.h"
 #include "data/GameConfig.h"
-#include "AccountMgr.h"
-#include "WorldSession.h"
+#include "session/AccountMgr.h"
+#include "session/WorldSession.h"
 #include "persistence/characters/CharacterRepository.h"
 
 

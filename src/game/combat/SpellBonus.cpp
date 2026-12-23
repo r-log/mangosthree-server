@@ -25,7 +25,7 @@
 
 #include "combat/SpellBonus.h"
 
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <algorithm>
 #include <cmath>

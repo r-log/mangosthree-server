@@ -37,8 +37,8 @@ npc_restless_frostborn
 npc_injured_miner
 EndContentData */
 
-#include "precompiled.h"
-#include "escort_ai.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/escort_ai.h"
 
 /*######
 ## npc_floating_spirit

@@ -47,7 +47,7 @@
 #include "ClientBuildPolicy.h"
 #include "RealmList.h"
 #include "Auth/AuthCodes.h"
-#include "Util.h"                                           // for Tokens typedef
+#include "Utilities/Util.h"                                           // for Tokens typedef
 #include "Policies/Singleton.h"
 #include "Database/DatabaseEnv.h"
 

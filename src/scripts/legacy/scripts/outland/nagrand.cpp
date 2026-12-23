@@ -38,8 +38,8 @@ npc_creditmarker_visit_with_ancestors
 npc_rethhedron
 EndContentData */
 
-#include "precompiled.h"
-#include "escort_ai.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/escort_ai.h"
 
 /*######
 ## mob_lump

@@ -30,10 +30,10 @@
 #include <atomic>
 #include "Guild.h"
 #include "Mail.h"
-#include "ObjectMgr.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
-#include "ProgressBar.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
+#include "Utilities/ProgressBar.h"
 #include "persistence/characters/social/CalendarRepository.h"
 
 

@@ -46,8 +46,8 @@
  * EndContentData
  */
 
-#include "precompiled.h"
-#include "escort_ai.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/escort_ai.h"
 
 /*######
 ## npc_beaten_corpse

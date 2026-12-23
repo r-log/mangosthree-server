@@ -31,7 +31,7 @@ SDComment: A few spells are not working proper yet; Shadow image script needs im
 SDCategory: Sunwell Plateau
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
 
 enum

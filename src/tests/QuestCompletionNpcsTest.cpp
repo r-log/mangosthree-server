@@ -37,10 +37,10 @@
 #include "TestHarness.h"
 
 #include "Auth/BigNumber.h"
-#include "OpcodeTable.h"
+#include "session/OpcodeTable.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "data/QuestRelationStore.h"
 #include "session/handlers/entities/QuestHandlers.h"
 #include "session/packets/quests/QuestCompletionNpcsPacket.h"

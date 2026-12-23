@@ -26,7 +26,7 @@
 #ifndef MANGOS_VERSION_H
 #define MANGOS_VERSION_H
 
-#include "Define.h"
+#include "Platform/Define.h"
 
 #include <string>
 #include <vector>

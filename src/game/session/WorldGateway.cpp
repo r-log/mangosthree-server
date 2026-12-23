@@ -32,12 +32,12 @@
 #include <algorithm>
 #include "WorldGateway.h"
 
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
 #include "OpcodeTable.h"
 #include "SessionLinks.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "session/SessionRegistry.h"
 #include "data/GameConfig.h"
 #include "WorldSession.h"

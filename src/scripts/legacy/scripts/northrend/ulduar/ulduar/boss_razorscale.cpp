@@ -31,7 +31,7 @@ SDComment: Fine script details require additional core support. Not all achievem
 SDCategory: Ulduar
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "ulduar.h"
 
 enum

@@ -29,8 +29,8 @@
 #include "Platform/Define.h"
 #include <list>
 #include <string>
-#include "ObjectGuid.h"
-#include "Player.h"
+#include "Utilities/ObjectGuid.h"
+#include "entities/player/Player.h"
 
 #include <map>
 

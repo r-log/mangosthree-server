@@ -31,7 +31,7 @@ SDComment: Some details are not very clear: the usage of Shoot and Multishot spe
 SDCategory: Coilfang Resevoir, Serpent Shrine Cavern
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "serpent_shrine.h"
 
 enum

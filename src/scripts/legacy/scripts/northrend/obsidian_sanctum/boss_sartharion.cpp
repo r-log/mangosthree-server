@@ -31,7 +31,7 @@ SDComment: Portal event may be incomplete - additional reseach required.
 SDCategory: Obsidian Sanctum
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "obsidian_sanctum.h"
 
 enum

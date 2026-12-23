@@ -25,7 +25,7 @@
 
 #include "HarnessAI.h"
 #include "Scenario.h"
-#include "Creature.h"
+#include "entities/Creature.h"
 
 namespace Harness
 {

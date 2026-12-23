@@ -24,10 +24,10 @@
  */
 
 #include "TestHarness.h"
-#include "Map.h"
-#include "MapPhase.h"
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "maps/Map.h"
+#include "maps/MapPhase.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <chrono>
 #include <future>

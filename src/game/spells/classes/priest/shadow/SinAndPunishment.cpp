@@ -26,7 +26,7 @@
 #include "spells/classes/priest/shadow/SinAndPunishment.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "Utilities/Util.h"
 
 #include <cstdint>

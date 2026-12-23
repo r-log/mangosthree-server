@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_ARENATEAMREGISTRY
 #define MANGOS_H_ARENATEAMREGISTRY
 
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "Platform/Define.h"
 
 #include <string>

@@ -31,8 +31,8 @@ SDComment: Encounter mechanic is not verified, spell CLEAR_GIFT_OF_THARONJA need
 SDCategory: Drak'Tharon Keep
 EndScriptData */
 
-#include "precompiled.h"
-#include "ObjectMgr.h"
+#include "legacy/include/precompiled.h"
+#include "data/world/ObjectMgr.h"
 #include "draktharon_keep.h"
 
 enum

@@ -29,7 +29,7 @@
 #include <optional>
 #include <string>
 #include "Platform/Define.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "SessionId.h"
 
 class Player;

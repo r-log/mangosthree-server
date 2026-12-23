@@ -25,13 +25,13 @@
 
 #include "spells/pipeline/SpellRules.h"
 
-#include "DBCStores.h"
-#include "Unit.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/Unit.h"
 #include "spells/PeriodicTiming.h"
 #include "spells/SpellModMgr.h"
 #include "spells/handlers/SpellMgrHandlers.h"
 #include "spells/pipeline/Spell.h"
-#include "PlayerConditions.h"
+#include "entities/player/PlayerConditions.h"
 
 /**
  * @brief The duration the caster's cast haste gives a spell that has a periodic effect and carries

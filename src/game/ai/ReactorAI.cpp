@@ -24,11 +24,11 @@
  */
 
 #include "ReactorAI.h"
-#include "Errors.h"
-#include "Creature.h"
-#include "Map.h"
-#include "Log.h"
-#include "MotionMaster.h"
+#include "Utilities/Errors.h"
+#include "entities/Creature.h"
+#include "maps/Map.h"
+#include "Log/Log.h"
+#include "entities/motion/MotionMaster.h"
 
 #define REACTOR_VISIBLE_RANGE (26.46f)
 

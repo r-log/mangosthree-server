@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_RUNEPACKETS
 #define MANGOS_H_RUNEPACKETS
 
-#include "RuneMgr.h"
+#include "entities/player/spells/RuneMgr.h"
 
 class WorldPacket;
 

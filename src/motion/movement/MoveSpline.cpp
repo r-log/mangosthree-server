@@ -29,7 +29,7 @@
 #include <string>
 #include "MoveSpline.h"
 #include <sstream>
-#include "Log.h"
+#include "Log/Log.h"
 
 namespace Movement
 {

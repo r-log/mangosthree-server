@@ -39,7 +39,7 @@
  * EndContentData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "molten_core.h"
 
 /*######

@@ -24,10 +24,10 @@
  */
 
 #include "AuctionPackets.h"
-#include "AuctionHouseMgr.h"
-#include "Item.h"
-#include "Log.h"
-#include "Mail.h"
+#include "economy/AuctionHouseMgr.h"
+#include "entities/Item.h"
+#include "Log/Log.h"
+#include "social/Mail.h"
 #include "WorldPacket.h"
 
 #include <ctime>

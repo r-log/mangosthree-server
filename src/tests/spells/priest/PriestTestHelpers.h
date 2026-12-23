@@ -33,9 +33,9 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/ServerSpellStore.h"
-#include "Creature.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
 
 /// What more than one of the priest's shadow tests shares: the bare Creature the scripts run on, the spell-row and
 /// holder storage the contexts name, the type of the stored spell rows and the spell ids the tests use in common.

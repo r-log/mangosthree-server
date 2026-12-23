@@ -24,9 +24,9 @@
  */
 
 #include "TestHarness.h"
-#include "World.h"
-#include "MapPhase.h"
-#include "SharedDefines.h"
+#include "app/World.h"
+#include "maps/MapPhase.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <chrono>
 #include <future>

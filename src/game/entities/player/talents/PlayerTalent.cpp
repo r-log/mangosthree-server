@@ -24,24 +24,24 @@
  */
 
 #include <vector>
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "entities/player/talents/PrimaryTalentTree.h"
 #include "data/Language.h"
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/player/spells/PlayerSpellNotices.h"
-#include "UpdateMask.h"
-#include "QuestDef.h"
-#include "GridNotifiersImpl.h"
-#include "Pet.h"
-#include "Util.h"
-#include "SocialMgr.h"
-#include "AchievementMgr.h"
-#include "DBCStores.h"
-#include "DB2Stores.h"
-#include "Vehicle.h"
-#include "DisableMgr.h"
+#include "entities/UpdateMask.h"
+#include "data/world/QuestDef.h"
+#include "maps/GridNotifiersImpl.h"
+#include "entities/Pet.h"
+#include "Utilities/Util.h"
+#include "entities/player/social/SocialMgr.h"
+#include "entities/player/achievements/AchievementMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DB2Stores.h"
+#include "entities/Vehicle.h"
+#include "data/world/DisableMgr.h"
 
 #include <cmath>
 

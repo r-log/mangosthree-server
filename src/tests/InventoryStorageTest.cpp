@@ -69,12 +69,12 @@
 
 #include "TestHarness.h"
 #include "ItemFixture.h"
-#include "InventoryMgr.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
-#include "DBCStores.h"
-#include "ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "data/world/ObjectMgr.h"
 
 #include <functional>
 #include <memory>

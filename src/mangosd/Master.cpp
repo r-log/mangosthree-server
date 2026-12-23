@@ -32,25 +32,25 @@
 
 #include "Config/Config.h"
 #include "Console/ConsoleUI.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
-#include "MapManager.h"
-#include "MapPhase.h"
+#include "Log/Log.h"
+#include "maps/MapManager.h"
+#include "maps/MapPhase.h"
 #include "session/WorldNetwork.h"
 #include "Common/ServerDefines.h"
-#include "Timer.h"
-#include "World.h"
+#include "Utilities/Timer.h"
+#include "app/World.h"
 #include "session/SessionRegistry.h"
-#include "WorldClock.h"
-#include "WorldSession.h"
+#include "Utilities/WorldClock.h"
+#include "session/WorldSession.h"
 #include "movement/WireParity.h"
 
 #ifdef _WIN32
-#include "ServiceWin32.h"
+#include "Win/ServiceWin32.h"
 extern int m_ServiceStatus;
 #else
-#include "PosixDaemon.h"
+#include "Linux/PosixDaemon.h"
 #endif
 
 #include <chrono>

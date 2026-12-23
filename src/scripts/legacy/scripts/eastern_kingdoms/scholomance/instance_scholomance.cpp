@@ -33,7 +33,7 @@
  * EndScriptData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "scholomance.h"
 
 struct is_scholomance : public InstanceScript

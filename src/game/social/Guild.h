@@ -37,9 +37,9 @@
 #include <string>
 #include <vector>
 #include <list>
-#include "Item.h"
-#include "PlayerRegistry.h"
-#include "SharedDefines.h"
+#include "entities/Item.h"
+#include "entities/player/PlayerRegistry.h"
+#include "data/dbc/SharedDefines.h"
 
 class Item;
 struct GuildDataRow;

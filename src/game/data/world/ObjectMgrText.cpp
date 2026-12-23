@@ -33,9 +33,9 @@
 #include <type_traits>
 #include "ObjectMgr.h"
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
-#include "ProgressBar.h"
-#include "DBCStores.h"
+#include "Log/Log.h"
+#include "Utilities/ProgressBar.h"
+#include "data/dbc/DBCStores.h"
 #include "data/Language.h"
 #include "persistence/world/npcs/NpcDataRepository.h"
 #include "persistence/world/items/PageTextRepository.h"

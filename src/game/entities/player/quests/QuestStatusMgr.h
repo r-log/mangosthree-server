@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_QUESTSTATUSMGR
 #define MANGOS_H_QUESTSTATUSMGR
 
-#include "QuestDef.h"
+#include "data/world/QuestDef.h"
 
 #include <ctime>
 #include <functional>

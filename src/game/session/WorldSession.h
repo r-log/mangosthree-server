@@ -39,17 +39,17 @@
 #include <list>
 #include "Auth/BigNumber.h"
 #include "LinkSlot.h"
-#include "SharedDefines.h"
-#include "ObjectGuid.h"
-#include "AuctionHouseMgr.h"
-#include "Item.h"
-#include "LFGMgr.h"
+#include "data/dbc/SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
+#include "economy/AuctionHouseMgr.h"
+#include "entities/Item.h"
+#include "social/LFGMgr.h"
 #include "SessionMailbox.h"
 #include "SessionProtocolPolicy.h"
 #include "IWorldGateway.h"
 #include "TimeBase.h"
 #include "Authority.h"
-#include "PlayerSession.h"
+#include "entities/player/PlayerSession.h"
 
 #include <atomic>
 #include <chrono>

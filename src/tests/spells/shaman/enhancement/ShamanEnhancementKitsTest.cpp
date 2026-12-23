@@ -31,7 +31,7 @@
 /// the steps of the engine's float truncation written out.
 
 #include "TestHarness.h"
-#include "scenarios/shaman/ShamanScenarioHelpers.h"
+#include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
 #include "spells/classes/shaman/enhancement/WindfuryWeapon.h"
 #include "spells/classes/shaman/restoration/EarthShield.h"
 

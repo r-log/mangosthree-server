@@ -27,8 +27,8 @@
 #define MANGOS_INSTANCE_DATA_H
 
 #include "Platform/Define.h"
-#include "ObjectGuid.h"
-#include "LootMgr.h"                                        ///< LootType
+#include "Utilities/ObjectGuid.h"
+#include "economy/LootMgr.h"                                        ///< LootType
 
 class Map;
 class Unit;

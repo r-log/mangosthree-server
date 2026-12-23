@@ -24,7 +24,7 @@
  */
 
 #include "PlayerWorldPackets.h"
-#include "MapPersistentStateMgr.h"
+#include "maps/MapPersistentStateMgr.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
 #include "session/packets/spells/SpellEffectPackets.h"

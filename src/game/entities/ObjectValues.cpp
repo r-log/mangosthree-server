@@ -27,9 +27,9 @@
 #include "Object.h"
 #include "UpdateData.h"
 #include "UpdateMask.h"
-#include "Player.h"
-#include "Util.h"
-#include "Log.h"
+#include "entities/player/Player.h"
+#include "Utilities/Util.h"
+#include "Log/Log.h"
 
 /**
  * @file ObjectValues.cpp

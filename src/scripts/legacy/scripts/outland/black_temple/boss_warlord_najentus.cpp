@@ -31,7 +31,7 @@ SDComment: Core spell support for Needle Spine (spells 39992, 39835) missing, no
 SDCategory: Black Temple
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "black_temple.h"
 
 enum

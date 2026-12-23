@@ -30,10 +30,10 @@
 #include <string>
 #include <vector>
 #include "spells/data/SpellMgr.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "spells/data/SpellAuraDefines.h"
-#include "ProgressBar.h"
-#include "DBCStores.h"
+#include "Utilities/ProgressBar.h"
+#include "data/dbc/DBCStores.h"
 #include "persistence/world/spells/SpellDataRepository.h"
 #include "spells/data/SpellTables.h"
 

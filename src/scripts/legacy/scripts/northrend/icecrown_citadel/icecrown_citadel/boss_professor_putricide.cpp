@@ -32,7 +32,7 @@
  *  SDCategory: Icecrown Citadel
  *  EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "icecrown_citadel.h"
 
 enum

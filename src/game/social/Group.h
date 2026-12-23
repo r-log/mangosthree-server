@@ -59,14 +59,14 @@
 #include <string>
 #include <set>
 #include <list>
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "GroupReference.h"
 #include "GroupRefManager.h"
 #include "social/GroupRegistry.h"
-#include "BattleGround.h"
-#include "LootMgr.h"
-#include "DBCEnums.h"
-#include "SharedDefines.h"
+#include "pvp/battleground/BattleGround.h"
+#include "economy/LootMgr.h"
+#include "data/dbc/DBCEnums.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <map>
 #include <vector>

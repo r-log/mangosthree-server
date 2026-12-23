@@ -31,9 +31,9 @@ SDComment: Intended to be used with Guardian/Protector/Minipets. Little/no contr
 SDCategory: Npc
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "pet_ai.h"
-#include "Pet.h"
+#include "entities/Pet.h"
 
 /**
  * @brief Constructor for ScriptedPetAI.

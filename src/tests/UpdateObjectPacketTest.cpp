@@ -27,8 +27,8 @@
 /// count, the out-of-range guids, then each block's type, guid, mask and values.
 
 #include "TestHarness.h"
-#include "ObjectGuid.h"
-#include "UpdateData.h"
+#include "Utilities/ObjectGuid.h"
+#include "entities/UpdateData.h"
 #include "WorldPacket.h"
 #include "session/packets/entities/UpdateObjectPacket.h"
 

@@ -43,8 +43,8 @@
 /// data error the loader rules out) is fatal and is not driven here.
 
 #include "TestHarness.h"
-#include "QuestDef.h"
-#include "QuestStatusMgr.h"
+#include "data/world/QuestDef.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 #include "persistence/world/quests/QuestDataRepository.h"
 
 #include <map>

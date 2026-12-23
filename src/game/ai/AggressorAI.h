@@ -27,8 +27,8 @@
 #define MANGOS_AGGRESSORAI_H
 
 #include "CreatureAI.h"
-#include "Timer.h"
-#include "ObjectGuid.h"
+#include "Utilities/Timer.h"
+#include "Utilities/ObjectGuid.h"
 
 class Creature;
 

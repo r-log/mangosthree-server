@@ -27,7 +27,7 @@
 #define MANGOS_H_CREATURECLASSLEVELSTATSSTORE
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "data/CreatureRecords.h"
 
 /**

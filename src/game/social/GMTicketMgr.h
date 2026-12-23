@@ -30,9 +30,9 @@
 #include <string>
 #include "Policies/Singleton.h"
 #include "Database/DatabaseEnv.h"
-#include "Util.h"
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "Utilities/Util.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 #include <map>
 
 class Player;

@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_TALENTMGR
 #define MANGOS_H_TALENTMGR
 
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <ctime>
 #include <functional>

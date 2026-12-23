@@ -27,7 +27,7 @@
 #include "spells/classes/warrior/protection/SunderArmor.h"
 #include "spells/classes/warrior/arms/ColossusSmash.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 #include <algorithm>
 

@@ -24,8 +24,8 @@
  */
 
 #include "TestHarness.h"
-#include "ObjectGuid.h"
-#include "OutdoorPvP.h"
+#include "Utilities/ObjectGuid.h"
+#include "pvp/outdoor/OutdoorPvP.h"
 
 #include <chrono>
 #include <future>

@@ -31,7 +31,7 @@ SDComment: TODO: correct timers, spell 42912 requires proper position fix in cor
 SDCategory: Utgarde Keep
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "utgarde_keep.h"
 
 enum

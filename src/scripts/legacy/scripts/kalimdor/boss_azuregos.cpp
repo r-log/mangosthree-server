@@ -33,7 +33,7 @@
  * EndScriptData
  */
 //TODO join this with the corresponding zone
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 enum
 {

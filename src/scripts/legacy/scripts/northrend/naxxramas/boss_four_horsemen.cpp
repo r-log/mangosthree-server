@@ -31,7 +31,7 @@ SDComment: Lady Blaumeux, Thane Korthazz, Sir Zeliek, Baron Rivendare; Berserk N
 SDCategory: Naxxramas
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "naxxramas.h"
 
 enum

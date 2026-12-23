@@ -29,9 +29,9 @@
 #include "entities/Totem.h"
 #include "entities/Unit.h"
 #include "maps/Map.h"
-#include "GridNotifiers.h"
-#include "GridNotifiersImpl.h"
-#include "CellImpl.h"
+#include "maps/GridNotifiers.h"
+#include "maps/GridNotifiersImpl.h"
+#include "maps/CellImpl.h"
 
 #include <list>
 

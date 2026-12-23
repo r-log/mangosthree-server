@@ -38,20 +38,20 @@
 #include <list>
 #include "Chat.h"
 #include "data/Language.h"
-#include "WaypointManager.h"
-#include "TemporarySummon.h"
-#include "MoveMap.h"
-#include "GridNotifiers.h"
-#include "GridNotifiersImpl.h"
-#include "CellImpl.h"
-#include "ObjectMgr.h"
-#include "MotionMaster.h"
+#include "data/world/WaypointManager.h"
+#include "entities/TemporarySummon.h"
+#include "maps/MoveMap.h"
+#include "maps/GridNotifiers.h"
+#include "maps/GridNotifiersImpl.h"
+#include "maps/CellImpl.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/motion/MotionMaster.h"
 
 #include <fstream>
 #include <map>
 #include <typeinfo>
 #include "persistence/world/spawns/SpawnRepository.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 
 /// Helper function
 inline Creature* Helper_CreateWaypointFor(Creature* wpOwner, WaypointPathOrigin wpOrigin, int32 pathId, uint32 wpId, WaypointNode const* wpNode, CreatureInfo const* waypointInfo)

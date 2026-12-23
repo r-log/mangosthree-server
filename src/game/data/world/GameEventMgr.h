@@ -33,7 +33,7 @@
 #include <map>
 #include <set>
 #include <list>
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "Platform/Define.h"
 #include "Policies/Singleton.h"
 

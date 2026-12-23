@@ -60,10 +60,10 @@
 #include "PlayerDump.h"
 #include "data/CharacterCache.h"
 #include "Database/DatabaseEnv.h"
-#include "UpdateFields.h"
-#include "ObjectMgr.h"
+#include "entities/UpdateFields.h"
+#include "data/world/ObjectMgr.h"
 #include "AccountMgr.h"
-#include "GMTicketMgr.h"
+#include "social/GMTicketMgr.h"
 #include "persistence/characters/CharacterDumpRepository.h"
 #include "persistence/characters/CharacterTransaction.h"
 

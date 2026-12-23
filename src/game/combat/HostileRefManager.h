@@ -27,7 +27,7 @@
 #define _HOSTILEREFMANAGER
 
 #include "Platform/Define.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "Utilities/LinkedReference/RefManager.h"
 
 class Unit;

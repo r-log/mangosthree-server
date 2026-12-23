@@ -31,6 +31,6 @@
 // Both used to carry their own copy of the list under the SAME guard
 // (SC_PRECOMPILED_H), so whichever the compiler saw first silently suppressed
 // the other and the two lists drifted apart. One list now, here.
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 #endif

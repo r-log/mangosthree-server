@@ -38,12 +38,12 @@
 
 #include "TestHarness.h"
 #include "Auth/BigNumber.h"
-#include "Creature.h"
-#include "DBCStores.h"
-#include "Player.h"
-#include "Unit.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/Player.h"
+#include "entities/Unit.h"
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "session/packets/PlayerPacketSinks.h"
 #include "spells/SpellCooldownMgr.h"
 

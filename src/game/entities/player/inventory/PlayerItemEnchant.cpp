@@ -29,12 +29,12 @@
  */
 
 #include "Utilities/Errors.h"
-#include "Player.h"
-#include "Bag.h"
-#include "Log.h"
+#include "entities/player/Player.h"
+#include "entities/Bag.h"
+#include "Log/Log.h"
 #include "entities/player/inventory/InventoryNotices.h"
-#include "DBCStores.h"
-#include "Group.h"
+#include "data/dbc/DBCStores.h"
+#include "social/Group.h"
 
 /**
  * @brief Updates durations for items tracked by the player.

@@ -33,7 +33,7 @@
  * EndScriptData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "world_map_scripts.h"
 
 // for non-instantiable maps, ZoneScript provides excessive mechanic, but nevertheless

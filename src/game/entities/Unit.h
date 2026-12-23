@@ -71,14 +71,14 @@
 #include "spells/AuraContainer.h"
 #include "spells/SpellCooldownMgr.h"
 #include "UpdateFields.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "combat/ThreatManager.h"
 #include "combat/HostileRefManager.h"
 #include "Utilities/EventProcessor.h"
 #include "Mobility.h"
 #include "movement/MovementInfo.h"
-#include "DBCStructure.h"
-#include "Timer.h"
+#include "data/dbc/DBCStructure.h"
+#include "Utilities/Timer.h"
 
 #include <list>
 

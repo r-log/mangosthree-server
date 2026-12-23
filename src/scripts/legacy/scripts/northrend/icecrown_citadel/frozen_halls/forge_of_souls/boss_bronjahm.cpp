@@ -31,7 +31,7 @@ SDComment: Small unknown behaviour for his Shadow Bolt use in phase 1; Soulstorm
 SDCategory: The Forge of Souls
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "forge_of_souls.h"
 
 enum

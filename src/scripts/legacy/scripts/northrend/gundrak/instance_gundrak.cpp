@@ -31,7 +31,7 @@ SDComment: Reload case for bridge support is missing, achievement support is mis
 SDCategory: Gundrak
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "gundrak.h"
 
 typedef std::map<uint8, uint32>  TypeTimerMap;

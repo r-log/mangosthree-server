@@ -34,7 +34,7 @@
 #include <set>
 #include "Platform/Define.h"
 #include "Policies/Singleton.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStructure.h"
 
 class Creature;
 class GameObject;

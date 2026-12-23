@@ -41,7 +41,7 @@
 #include "spells/handlers/AurasHandlers.h"
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "spells/auras/SpellAuras.h"
-#include "Creature.h"
+#include "entities/Creature.h"
 
 #include <cstddef>
 #include <utility>

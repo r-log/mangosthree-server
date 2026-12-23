@@ -37,7 +37,7 @@
  * on the character (ClientCallbacks::runeConverted, runesResynced and runePowerAdded).
  */
 
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 

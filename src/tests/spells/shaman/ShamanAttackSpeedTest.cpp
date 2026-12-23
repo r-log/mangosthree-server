@@ -36,8 +36,8 @@
 #include "spells/shaman/ShamanTestHelpers.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/ServerSpellStore.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
 
 #include <cmath>
 

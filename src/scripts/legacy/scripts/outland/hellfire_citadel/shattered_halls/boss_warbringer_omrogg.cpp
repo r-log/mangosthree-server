@@ -36,7 +36,7 @@ mob_omrogg_heads
 boss_warbringer_omrogg
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "shattered_halls.h"
 
 enum

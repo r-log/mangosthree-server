@@ -26,10 +26,10 @@
 #ifndef MANGOS_H_PLAYERSPELLNOTICES
 #define MANGOS_H_PLAYERSPELLNOTICES
 
-#include "ItemPrototype.h"
-#include "ObjectGuid.h"
+#include "data/world/ItemPrototype.h"
+#include "Utilities/ObjectGuid.h"
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <vector>
 

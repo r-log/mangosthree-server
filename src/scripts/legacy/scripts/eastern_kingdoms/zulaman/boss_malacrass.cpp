@@ -31,7 +31,7 @@ SDComment: Contain adds and adds selection; Stolen abilities timers need improve
 SDCategory: Zul'Aman
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "zulaman.h"
 
 enum

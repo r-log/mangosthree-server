@@ -31,7 +31,7 @@ SDComment: Timers need more love, NPC_UNLEASHED_SOUL are not handled properly
 SDCategory: The Forge of Souls
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "forge_of_souls.h"
 
 enum

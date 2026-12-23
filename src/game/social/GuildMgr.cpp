@@ -44,11 +44,11 @@
 #include <mutex>
 #include "GuildMgr.h"
 #include "Guild.h"
-#include "Log.h"
-#include "ObjectGuid.h"
+#include "Log/Log.h"
+#include "Utilities/ObjectGuid.h"
 #include "Database/DatabaseEnv.h"
 #include "Policies/Singleton.h"
-#include "ProgressBar.h"
+#include "Utilities/ProgressBar.h"
 #include "data/GameConfig.h"
 #include "persistence/characters/social/GuildRepository.h"
 

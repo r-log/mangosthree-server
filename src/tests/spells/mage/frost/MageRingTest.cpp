@@ -42,11 +42,11 @@
 #include "spells/data/SpellTables.h"
 #include "ai/CreatureAI.h"
 #include "Auth/BigNumber.h"
-#include "Creature.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
-#include "Player.h"
-#include "WorldSession.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
+#include "entities/player/Player.h"
+#include "session/WorldSession.h"
 #include "data/ServerSpellStore.h"
 
 #include <cstddef>

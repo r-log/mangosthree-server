@@ -49,8 +49,8 @@
 #include "CharacterDatabaseCleaner.h"
 #include "data/GameConfig.h"
 #include "Database/DatabaseEnv.h"
-#include "DBCStores.h"
-#include "ProgressBar.h"
+#include "data/dbc/DBCStores.h"
+#include "Utilities/ProgressBar.h"
 #include "persistence/characters/CharacterCleanupRepository.h"
 #include "persistence/characters/SavedVariablesRepository.h"
 

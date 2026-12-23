@@ -32,11 +32,11 @@
 #include "Common/Locales.h"
 #include <string>
 #include "AchievementMgr.h"
-#include "Log.h"
-#include "DBCStores.h"
-#include "ObjectMgr.h"
+#include "Log/Log.h"
+#include "data/dbc/DBCStores.h"
+#include "data/world/ObjectMgr.h"
 #include "Database/DatabaseEnv.h"
-#include "ProgressBar.h"
+#include "Utilities/ProgressBar.h"
 #include "persistence/characters/achievements/AchievementRepository.h"
 #include "persistence/world/achievements/AchievementDataRepository.h"
 

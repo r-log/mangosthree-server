@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_SPELLEFFECTPACKETS
 #define MANGOS_H_SPELLEFFECTPACKETS
 
-#include "PlayerClientFacts.h"
+#include "entities/player/PlayerClientFacts.h"
 #include "spells/pipeline/SpellEffectNotices.h"
 
 class WorldPacket;

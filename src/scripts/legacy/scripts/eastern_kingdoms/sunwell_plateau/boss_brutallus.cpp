@@ -31,7 +31,7 @@ SDComment: Intro may need some adjustments
 SDCategory: Sunwell Plateau
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
 
 enum

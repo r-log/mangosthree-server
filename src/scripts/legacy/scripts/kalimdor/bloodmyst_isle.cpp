@@ -35,7 +35,7 @@ EndScriptData */
 mob_webbed_creature
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 /*######
 ## mob_webbed_creature

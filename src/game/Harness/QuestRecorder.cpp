@@ -24,10 +24,10 @@
  */
 
 #include "QuestRecorder.h"
-#include "Player.h"
-#include "AchievementMgr.h"
-#include "DBCStores.h"
-#include "Bag.h"
+#include "entities/player/Player.h"
+#include "entities/player/achievements/AchievementMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/Bag.h"
 
 #include <cstdio>
 

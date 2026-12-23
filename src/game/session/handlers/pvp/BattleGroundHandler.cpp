@@ -29,10 +29,10 @@
  * list to the player.
  */
 
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "WorldPacket.h"
-#include "WorldSession.h"
-#include "BattleGroundMgr.h"
+#include "session/WorldSession.h"
+#include "pvp/battleground/BattleGroundMgr.h"
 #include "session/packets/pvp/BattleGroundPackets.h"
 
 /**

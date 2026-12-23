@@ -28,20 +28,20 @@
 #include <string>
 #include "Pet.h"
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "combat/PetOwnerShare.h"
-#include "ObjectMgr.h"
-#include "Player.h"
-#include "InventoryMgr.h"
-#include "DBCStores.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/Player.h"
+#include "entities/player/inventory/InventoryMgr.h"
+#include "data/dbc/DBCStores.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/SpellTables.h"
 #include "Unit.h"
-#include "Util.h"
+#include "Utilities/Util.h"
 #include "data/GameConfig.h"
-#include "Map.h"
-#include "Group.h"
+#include "maps/Map.h"
+#include "social/Group.h"
 
 /**
  * @brief Creates a pet instance of the specified type.

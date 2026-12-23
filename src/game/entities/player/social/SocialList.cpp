@@ -25,8 +25,8 @@
 
 #include <string>
 #include "SocialList.h"
-#include "Util.h"
-#include "Log.h"
+#include "Utilities/Util.h"
+#include "Log/Log.h"
 #include "persistence/characters/social/SocialRepository.h"
 
 

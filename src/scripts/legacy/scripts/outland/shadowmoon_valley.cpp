@@ -46,9 +46,9 @@ npc_domesticated_felboar
 npc_veneratus_spawn_node
 EndContentData */
 
-#include "precompiled.h"
-#include "escort_ai.h"
-#include "pet_ai.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/escort_ai.h"
+#include "legacy/base/pet_ai.h"
 
 /*#####
 # mob_mature_netherwing_drake

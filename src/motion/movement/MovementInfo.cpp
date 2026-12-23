@@ -27,7 +27,7 @@
 #include "MovementBridge.h"
 #include "WireParity.h"
 #include "Geometry/Placement.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "WorldPacket.h"
 #include "wire/MovementCodec.h"
 #include "wire/MovementSequences.h"

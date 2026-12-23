@@ -26,8 +26,8 @@
 #ifndef MANGOS_H_HELPFRAMEREPORTS
 #define MANGOS_H_HELPFRAMEREPORTS
 
-#include "ByteBuffer.h"
-#include "ObjectGuid.h"
+#include "Utilities/ByteBuffer.h"
+#include "Utilities/ObjectGuid.h"
 #include "Platform/Define.h"
 
 #include <string>

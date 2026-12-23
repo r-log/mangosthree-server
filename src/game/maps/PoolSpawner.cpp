@@ -34,13 +34,13 @@
 
 #include "Utilities/Errors.h"
 #include "PoolSpawner.h"
-#include "Creature.h"
-#include "GameObject.h"
-#include "Log.h"
+#include "entities/Creature.h"
+#include "entities/GameObject.h"
+#include "Log/Log.h"
 #include "Map.h"
 #include "MapPersistentStateMgr.h"
-#include "ObjectGuid.h"
-#include "ObjectMgr.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/world/ObjectMgr.h"
 #include "data/GameConfig.h"
 
 ////////////////////////////////////////////////////////////

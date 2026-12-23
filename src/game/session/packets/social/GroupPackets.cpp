@@ -25,10 +25,10 @@
 
 #include "GroupPackets.h"
 #include "Opcodes.h"
-#include "Pet.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
-#include "Vehicle.h"
+#include "entities/Pet.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
+#include "entities/Vehicle.h"
 #include "WorldPacket.h"
 #include "spells/auras/SpellAuras.h"
 

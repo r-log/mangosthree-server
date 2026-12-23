@@ -27,8 +27,8 @@
 #ifndef SC_CREATURE_H
 #define SC_CREATURE_H
 
-#include "Chat.h"
-#include "DBCStores.h"  // Mostly only used for Lookup access, but a few cases really do use the DBC-Stores
+#include "ChatCommands/Chat.h"
+#include "data/dbc/DBCStores.h"  // Mostly only used for Lookup access, but a few cases really do use the DBC-Stores
 
 // -------------------------------------------------------------------------
 // SpellEntry field accessors

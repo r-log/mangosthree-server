@@ -27,7 +27,7 @@
 #define MANGOS_HARNESS_RECORDER_H
 
 #include "Trace.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 #include <string>
 #include <vector>

@@ -27,10 +27,10 @@
 #ifndef SC_INSTANCE_H
 #define SC_INSTANCE_H
 
-#include "InstanceData.h"
-#include "Log.h"
-#include "Map.h"
-#include "system/ScriptDevMgr.h"
+#include "maps/InstanceData.h"
+#include "Log/Log.h"
+#include "maps/Map.h"
+#include "legacy/system/ScriptDevMgr.h"
 
 /**
  * @enum EncounterState

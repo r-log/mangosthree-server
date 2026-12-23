@@ -44,8 +44,8 @@
 #include "FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
-#include "QuestDef.h"
-#include "QuestStatusMgr.h"
+#include "data/world/QuestDef.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 #include "persistence/characters/quests/QuestStatusRepository.h"
 #include "persistence/world/quests/QuestDataRepository.h"
 

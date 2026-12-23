@@ -25,7 +25,7 @@
 
 #include "combat/Rage.h"
 
-#include "Unit.h"
+#include "entities/Unit.h"
 #include "data/GameConfig.h"
 
 #include <algorithm>

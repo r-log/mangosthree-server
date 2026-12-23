@@ -31,11 +31,11 @@
 
 #include "TestHarness.h"
 #include "data/ScriptHooks.h"
-#include "Creature.h"
-#include "CreatureAISelector.h"
-#include "NullCreatureAI.h"
-#include "QuestDef.h"
-#include "ScriptMgr.h"
+#include "entities/Creature.h"
+#include "ai/CreatureAISelector.h"
+#include "ai/NullCreatureAI.h"
+#include "data/world/QuestDef.h"
+#include "dbscripts/ScriptMgr.h"
 
 #include <string>
 

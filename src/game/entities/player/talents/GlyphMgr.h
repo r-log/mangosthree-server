@@ -27,7 +27,7 @@
 #define MANGOS_H_GLYPHMGR
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"                                  // MAX_GLYPH_SLOT_INDEX, MAX_TALENT_SPEC_COUNT
+#include "data/dbc/SharedDefines.h"                                  // MAX_GLYPH_SLOT_INDEX, MAX_TALENT_SPEC_COUNT
 
 #include <functional>
 

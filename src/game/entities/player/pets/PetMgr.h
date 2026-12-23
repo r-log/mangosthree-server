@@ -28,7 +28,7 @@
 
 #include "Platform/Define.h"
 #include "PlayerPetCache.h"
-#include "SharedDefines.h"                                  // MAX_PET_STABLES, PetSaveMode
+#include "data/dbc/SharedDefines.h"                                  // MAX_PET_STABLES, PetSaveMode
 
 #include <functional>
 

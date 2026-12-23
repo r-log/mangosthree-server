@@ -33,7 +33,7 @@
  * EndScriptData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "gnomeregan.h"
 
 static bool sortFromEastToWest(GameObject* pFirst, GameObject* pSecond)

@@ -40,8 +40,8 @@
 #include "FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
-#include "AccountMgr.h"
-#include "Chat.h"
+#include "session/AccountMgr.h"
+#include "ChatCommands/Chat.h"
 
 #include <cctype>
 #include <cstdio>

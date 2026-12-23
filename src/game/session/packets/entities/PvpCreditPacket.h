@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_PVPCREDITPACKET
 #define MANGOS_H_PVPCREDITPACKET
 
-#include "PlayerClientFacts.h"
+#include "entities/player/PlayerClientFacts.h"
 
 class WorldPacket;
 

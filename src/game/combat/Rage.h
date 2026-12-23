@@ -27,7 +27,7 @@
 #define MANGOSSERVER_COMBAT_RAGE_H
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 class Unit;
 struct CalcDamageInfo;

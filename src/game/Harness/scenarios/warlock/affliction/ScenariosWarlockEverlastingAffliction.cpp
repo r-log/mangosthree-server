@@ -23,9 +23,9 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "StagedWarlockScenario.h"
-#include "scenarios/warlock/WarlockScenarioHelpers.h"
-#include "scenarios/warlock/WarlockSpecProofHelpers.h"
+#include "Harness/StagedWarlockScenario.h"
+#include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
+#include "Harness/scenarios/warlock/WarlockSpecProofHelpers.h"
 
 #include <map>
 #include <string>

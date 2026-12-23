@@ -35,13 +35,13 @@
 
 #include <string>
 #include "Chat.h"
-#include "ObjectMgr.h"
-#include "GameObject.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/GameObject.h"
 #include "data/Language.h"
-#include "Player.h"
-#include "PoolManager.h"
-#include "MapPersistentStateMgr.h"
-#include "WorldSession.h"
+#include "entities/player/Player.h"
+#include "data/world/PoolManager.h"
+#include "maps/MapPersistentStateMgr.h"
+#include "session/WorldSession.h"
 
 /**
  * @brief Displays summary information for a pool template.

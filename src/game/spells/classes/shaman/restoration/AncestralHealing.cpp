@@ -26,7 +26,7 @@
 #include "spells/classes/shaman/restoration/AncestralHealing.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 #include <algorithm>
 #include <cstdint>

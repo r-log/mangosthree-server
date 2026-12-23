@@ -27,7 +27,7 @@
 #define MANGOS_H_COMBATNOTICES
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 class HostileReference;
 class Unit;

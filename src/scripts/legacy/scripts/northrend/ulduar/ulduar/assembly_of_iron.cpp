@@ -31,7 +31,7 @@ SDComment: Lightning Tendrils target following could use some love from the core
 SDCategory: Ulduar
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "ulduar.h"
 
 enum

@@ -26,7 +26,7 @@
 #include "InstanceDataCache.h"
 
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "persistence/characters/maps/InstanceDataRepository.h"
 
 void InstanceDataCache::LoadFromDB()

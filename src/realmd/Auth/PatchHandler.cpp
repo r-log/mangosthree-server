@@ -29,7 +29,7 @@
 #include "PatchHandler.h"
 #include "PatchArtifact.h"
 #include "AuthCodes.h"
-#include "Log.h"
+#include "Log/Log.h"
 
 #include <chrono>
 #include <cstdint>

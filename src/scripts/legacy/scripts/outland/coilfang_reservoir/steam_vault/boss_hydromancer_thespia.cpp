@@ -36,7 +36,7 @@ boss_hydromancer_thespia
 mob_coilfang_waterelemental
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "steam_vault.h"
 
 enum

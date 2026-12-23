@@ -28,8 +28,8 @@
 
 #include "Dynamic/ObjectRegistry.h"
 #include "Policies/Singleton.h"
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 #include "Arbiter.h"
 
 #include <list>

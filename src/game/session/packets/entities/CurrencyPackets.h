@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_CURRENCYPACKETS
 #define MANGOS_H_CURRENCYPACKETS
 
-#include "CurrencyMgr.h"
+#include "entities/player/inventory/CurrencyMgr.h"
 
 class WorldPacket;
 

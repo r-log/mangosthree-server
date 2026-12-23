@@ -31,9 +31,9 @@ SDComment: Intro movement is a little choppy because of the lack of waypoint mov
 SDCategory: Karazhan
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "karazhan.h"
-#include "escort_ai.h"
+#include "legacy/base/escort_ai.h"
 
 enum
 {

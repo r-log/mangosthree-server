@@ -27,12 +27,12 @@
 
 #include "Utilities/Errors.h"
 #include <string>
-#include "QuestDef.h"
-#include "ObjectMgr.h"
-#include "Player.h"
+#include "data/world/QuestDef.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/Player.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
-#include "Formulas.h"
+#include "combat/Formulas.h"
 #include "data/GameConfig.h"
 
 void SessionGossipNotices::SendGossipMenu(PlayerSession& session, GossipMenu const& gossipMenu, QuestMenu const& questMenu, uint32 TitleTextId, ObjectGuid objectGuid)

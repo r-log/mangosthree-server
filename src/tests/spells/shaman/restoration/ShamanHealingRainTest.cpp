@@ -36,7 +36,7 @@
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 #include <cstddef>
 #include <list>

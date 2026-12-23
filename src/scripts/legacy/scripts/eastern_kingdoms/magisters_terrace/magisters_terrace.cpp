@@ -35,7 +35,7 @@ EndScriptData */
 npc_kalecgos
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "magisters_terrace.h"
 
 /*######

@@ -33,7 +33,7 @@
  * EndScriptData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "shadowfang_keep.h"
 
 struct is_shadowfang_keep : public InstanceScript

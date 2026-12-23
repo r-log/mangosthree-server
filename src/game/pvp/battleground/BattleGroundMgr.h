@@ -62,8 +62,8 @@
 #include <set>
 #include <list>
 #include "Utilities/EventProcessor.h"
-#include "SharedDefines.h"
-#include "DBCEnums.h"
+#include "data/dbc/SharedDefines.h"
+#include "data/dbc/DBCEnums.h"
 #include "BattleGround.h"
 
 #include <mutex>

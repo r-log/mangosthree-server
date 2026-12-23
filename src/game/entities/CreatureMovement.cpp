@@ -30,11 +30,11 @@
  */
 
 #include "Creature.h"
-#include "Map.h"
-#include "GridMap.h"
-#include "GameTime.h"
+#include "maps/Map.h"
+#include "maps/GridMap.h"
+#include "Time/GameTime.h"
 #include "Common/TimeConstants.h"
-#include "MotionMaster.h"
+#include "entities/motion/MotionMaster.h"
 #include "State.h"
 
 namespace

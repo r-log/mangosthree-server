@@ -33,12 +33,12 @@
  * - Trigger testing
  */
 
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "Chat.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "data/Language.h"
-#include "Player.h"
-#include "WorldSession.h"
+#include "entities/player/Player.h"
+#include "session/WorldSession.h"
 
 /**
  * @brief Helper function to display trigger target information.

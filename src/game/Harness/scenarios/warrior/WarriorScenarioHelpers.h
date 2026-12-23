@@ -26,9 +26,9 @@
 #ifndef MANGOS_HARNESS_SCENARIOS_WARRIOR_WARRIORSCENARIOHELPERS_H
 #define MANGOS_HARNESS_SCENARIOS_WARRIOR_WARRIORSCENARIOHELPERS_H
 
-#include "StagedWarriorScenario.h"
+#include "Harness/StagedWarriorScenario.h"
 #include "wire/MonsterMoveCodec.h"
-#include "Group.h"
+#include "social/Group.h"
 #include "spells/SpellScriptQueries.h"
 
 #include <algorithm>

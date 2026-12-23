@@ -24,9 +24,9 @@
  */
 
 #include <string>
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "WorldPacket.h"
-#include "Log.h"
+#include "Log/Log.h"
 
 void WorldSession::SendArenaTeamCommandResult(uint32 team_action, const std::string& team, const std::string& player, uint32 error_id)
 {

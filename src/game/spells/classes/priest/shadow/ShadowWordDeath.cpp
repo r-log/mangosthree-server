@@ -26,7 +26,7 @@
 #include "spells/classes/priest/shadow/ShadowWordDeath.h"
 #include "combat/GrayLevel.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 #include <cstddef>
 

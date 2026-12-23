@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_PLAYERPETCACHE
 #define MANGOS_H_PLAYERPETCACHE
 
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <map>
 #include <string>

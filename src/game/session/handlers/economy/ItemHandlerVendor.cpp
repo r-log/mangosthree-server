@@ -27,15 +27,15 @@
 #include "Platform/Define.h"
 #include <vector>
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "Opcodes.h"
-#include "Log.h"
-#include "ObjectMgr.h"
-#include "Creature.h"
-#include "DBCStores.h"
-#include "Player.h"
+#include "Log/Log.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/Player.h"
 #include "data/CommandHooks.h"
-#include "PlayerConditions.h"
+#include "entities/player/PlayerConditions.h"
 
 /**
  * @file ItemHandlerVendor.cpp

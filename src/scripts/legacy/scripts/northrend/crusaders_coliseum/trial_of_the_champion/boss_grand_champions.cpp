@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Crusader Coliseum, Trial of the Champion
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "trial_of_the_champion.h"
 
 void AddSC_boss_grand_champions()

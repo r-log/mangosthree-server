@@ -36,10 +36,10 @@
 #include "Utilities/Errors.h"
 #include "Chat.h"
 #include "data/Language.h"
-#include "Player.h"
-#include "DBCStores.h"
-#include "ObjectMgr.h"
-#include "WorldSession.h"
+#include "entities/player/Player.h"
+#include "data/dbc/DBCStores.h"
+#include "data/world/ObjectMgr.h"
+#include "session/WorldSession.h"
 
 /**
  * @brief Opens the auction house interface for the player.

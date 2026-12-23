@@ -32,9 +32,9 @@
 
 #include <unordered_map>
 #include "Platform/Define.h"
-#include "SharedDefines.h"
-#include "Timer.h"
-#include "Util.h"
+#include "data/dbc/SharedDefines.h"
+#include "Utilities/Timer.h"
+#include "Utilities/Util.h"
 #include "Policies/Singleton.h"
 
 class Player;

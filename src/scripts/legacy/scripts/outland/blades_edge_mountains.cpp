@@ -38,8 +38,8 @@ npc_bloodmaul_stout_trigger
 npc_simon_game_bunny
 EndContentData */
 
-#include "precompiled.h"
-#include "TemporarySummon.h"
+#include "legacy/include/precompiled.h"
+#include "entities/TemporarySummon.h"
 
 /*######
 ## mobs_nether_drake

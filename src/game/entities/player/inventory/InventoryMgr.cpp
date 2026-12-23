@@ -24,10 +24,10 @@
  */
 
 #include "InventoryMgr.h"
-#include "Bag.h"
-#include "DBCStructure.h"   // ItemLimitCategoryEntry: the row the limit-category lookup answers
-#include "Item.h"
-#include "Log.h"
+#include "entities/Bag.h"
+#include "data/dbc/DBCStructure.h"   // ItemLimitCategoryEntry: the row the limit-category lookup answers
+#include "entities/Item.h"
+#include "Log/Log.h"
 
 #include <cstring>
 

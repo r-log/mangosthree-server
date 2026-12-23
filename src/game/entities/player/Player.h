@@ -55,8 +55,8 @@
 #include <unordered_map>
 #include <deque>
 #include <functional>
-#include "Unit.h"
-#include "PlayerTaxi.h" // Player needs full PlayerTaxi
+#include "entities/Unit.h"
+#include "entities/player/world/PlayerTaxi.h" // Player needs full PlayerTaxi
 #include <utility>
 #include <queue>
 #include "Common/ServerDefines.h"
@@ -70,30 +70,30 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#include "ItemPrototype.h"
-#include "Item.h"
-#include "GlyphMgr.h"   // GlyphMgr is held by value on Player; brings in Glyph struct + GlyphUpdateState enum
-#include "CUFProfile.h" // raid-frame profiles are held by value on Player
+#include "data/world/ItemPrototype.h"
+#include "entities/Item.h"
+#include "entities/player/talents/GlyphMgr.h"   // GlyphMgr is held by value on Player; brings in Glyph struct + GlyphUpdateState enum
+#include "entities/CUFProfile.h" // raid-frame profiles are held by value on Player
 #include <memory>
-#include "HonorMgr.h"   // HonorMgr is held by value on Player; owns daily-kill rollover + RewardHonor calculation
-#include "CurrencyMgr.h" // CurrencyMgr is held by value on Player; brings in PlayerCurrency struct + PlayerCurrencyState/Flag enums + PlayerCurrenciesMap typedef
-#include "RuneMgr.h"    // RuneMgr is held by value on Player; brings in RuneType/RuneInfo/Runes + owns death-knight rune state
+#include "entities/player/pvp/HonorMgr.h"   // HonorMgr is held by value on Player; owns daily-kill rollover + RewardHonor calculation
+#include "entities/player/inventory/CurrencyMgr.h" // CurrencyMgr is held by value on Player; brings in PlayerCurrency struct + PlayerCurrencyState/Flag enums + PlayerCurrenciesMap typedef
+#include "entities/player/spells/RuneMgr.h"    // RuneMgr is held by value on Player; brings in RuneType/RuneInfo/Runes + owns death-knight rune state
 #include "ClientCallbacks.h" // the facts and callbacks of the player's own client
-#include "ItemCallbacks.h"   // what Unit asks of and tells the player's inventory
+#include "entities/player/inventory/ItemCallbacks.h"   // what Unit asks of and tells the player's inventory
 #include "entities/GroupUpdateFacts.h" // the facts and callbacks of the player's group updates
 #include "spells/SpellModMgr.h" // SpellModMgr is held by value on Player; brings in the spell modifier fact and its sink
 
-#include "QuestDef.h"
-#include "QuestStatusMgr.h" // QuestStatusMgr is held by value on Player; brings in the QuestStatusMap typedef
-#include "TalentMgr.h"      // TalentMgr is held by value on Player; brings in PlayerSpellState, PlayerTalent and PlayerTalentMap
-#include "InventoryMgr.h"   // InventoryMgr is held by value on Player; brings in the item slot enums and INVENTORY_SLOT_BAG_0
-#include "GroupReference.h"
-#include "PetMgr.h"
-#include "MapReference.h"
-#include "Util.h"                                           // for Tokens typedef
-#include "ReputationMgr.h"
-#include "SocialList.h"     // the contact list and friend status facts of the player's own client
-#include "SharedDefines.h"
+#include "data/world/QuestDef.h"
+#include "entities/player/quests/QuestStatusMgr.h" // QuestStatusMgr is held by value on Player; brings in the QuestStatusMap typedef
+#include "entities/player/talents/TalentMgr.h"      // TalentMgr is held by value on Player; brings in PlayerSpellState, PlayerTalent and PlayerTalentMap
+#include "entities/player/inventory/InventoryMgr.h"   // InventoryMgr is held by value on Player; brings in the item slot enums and INVENTORY_SLOT_BAG_0
+#include "social/GroupReference.h"
+#include "entities/player/pets/PetMgr.h"
+#include "maps/MapReference.h"
+#include "Utilities/Util.h"                                           // for Tokens typedef
+#include "entities/player/social/ReputationMgr.h"
+#include "entities/player/social/SocialList.h"     // the contact list and friend status facts of the player's own client
+#include "data/dbc/SharedDefines.h"
 #include "data/PlayerCreateInfo.h"
 #include "PlayerSession.h"
 
@@ -141,7 +141,7 @@ struct AreaTrigger;
 
 #include <memory>
 #include <optional>
-#include "Cell.h"
+#include "maps/Cell.h"
 
 // Decoupling D3: named by pointer or reference only. The .cpp files that use them include them.
 class SqlQueryHolder;

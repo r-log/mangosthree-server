@@ -30,11 +30,11 @@
 #include <cfloat>
 #include <cmath>
 
-#include "MoveMap.h"
-#include "GridMap.h"
-#include "Creature.h"
+#include "maps/MoveMap.h"
+#include "maps/GridMap.h"
+#include "entities/Creature.h"
 #include "PathFinder.h"
-#include "Log.h"
+#include "Log/Log.h"
 
 ////////////////// PathFinder //////////////////
 

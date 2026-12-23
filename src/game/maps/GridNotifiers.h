@@ -30,16 +30,16 @@
 #include <set>
 #include <list>
 #include "ObjectGridLoader.h"
-#include "UpdateData.h"
+#include "entities/UpdateData.h"
 #include <iostream>
 
-#include "Corpse.h"
-#include "Creature.h"
-#include "Object.h"
-#include "DynamicObject.h"
-#include "GameObject.h"
-#include "Player.h"
-#include "Unit.h"
+#include "entities/Corpse.h"
+#include "entities/Creature.h"
+#include "entities/Object.h"
+#include "entities/DynamicObject.h"
+#include "entities/GameObject.h"
+#include "entities/player/Player.h"
+#include "entities/Unit.h"
 
 namespace MaNGOS
 {

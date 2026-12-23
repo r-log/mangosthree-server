@@ -24,12 +24,12 @@
  */
 
 #include "SpellCooldownMgr.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "Utilities/Errors.h"
-#include "ObjectGuid.h"
-#include "ItemPrototype.h"
-#include "SharedDefines.h"
-#include "DBCStores.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/world/ItemPrototype.h"
+#include "data/dbc/SharedDefines.h"
+#include "data/dbc/DBCStores.h"
 #include "persistence/characters/spells/SpellCooldownRepository.h"
 #include "Utilities/Timer.h"
 

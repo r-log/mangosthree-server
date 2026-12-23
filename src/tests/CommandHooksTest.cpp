@@ -26,10 +26,10 @@
 #include "TestHarness.h"
 
 #include "Auth/BigNumber.h"
-#include "Chat.h"
+#include "ChatCommands/Chat.h"
 #include "data/CommandHooks.h"
-#include "Player.h"
-#include "WorldSession.h"
+#include "entities/player/Player.h"
+#include "session/WorldSession.h"
 
 /**
  * @file

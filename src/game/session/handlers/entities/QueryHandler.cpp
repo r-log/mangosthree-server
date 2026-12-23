@@ -34,12 +34,12 @@
 #include <ctime>
 #include "data/Language.h"
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "Opcodes.h"
 #include "data/ResetSchedule.h"
 #include "data/GameConfig.h"
-#include "ObjectGuid.h"
-#include "Player.h"
+#include "Utilities/ObjectGuid.h"
+#include "entities/player/Player.h"
 #include "persistence/characters/CharacterRepository.h"
 
 /**

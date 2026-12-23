@@ -32,10 +32,10 @@
 #include "ObjectMgr.h"
 #include "Database/DatabaseEnv.h"
 #include "Policies/Singleton.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "data/MapGeometry.h"
-#include "ProgressBar.h"
-#include "Util.h"
+#include "Utilities/ProgressBar.h"
+#include "Utilities/Util.h"
 #include "persistence/world/maps/MapDataRepository.h"
 
 /**

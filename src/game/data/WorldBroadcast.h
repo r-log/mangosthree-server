@@ -26,9 +26,9 @@
 #ifndef MANGOS_H_WORLDBROADCAST
 #define MANGOS_H_WORLDBROADCAST
 
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <cstdarg>
 

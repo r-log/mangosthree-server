@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Icecrown Citadel
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 void AddSC_gunship_battle()
 {

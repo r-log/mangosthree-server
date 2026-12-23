@@ -29,7 +29,7 @@
  */
 
 #include "Creature.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "spells/data/SpellMgr.h"
 
 /**

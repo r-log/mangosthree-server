@@ -31,7 +31,7 @@ SDComment: Missing intro.
 SDCategory: Halls of Lightning
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "halls_of_lightning.h"
 
 enum

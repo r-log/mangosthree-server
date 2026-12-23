@@ -35,7 +35,7 @@
 
 #include "TestHarness.h"
 #include "combat/SpellBonus.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStructure.h"
 #include "spells/data/SpellMgr.h"
 
 namespace

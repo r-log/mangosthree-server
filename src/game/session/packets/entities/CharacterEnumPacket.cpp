@@ -24,13 +24,13 @@
  */
 
 #include "CharacterEnumPacket.h"
-#include "ByteBuffer.h"
-#include "DBCStores.h"
-#include "ItemPrototype.h"
-#include "Log.h"
-#include "ObjectMgr.h"
-#include "Player.h"
-#include "Util.h"
+#include "Utilities/ByteBuffer.h"
+#include "data/dbc/DBCStores.h"
+#include "data/world/ItemPrototype.h"
+#include "Log/Log.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/Player.h"
+#include "Utilities/Util.h"
 #include "data/GameConfig.h"
 #include "persistence/characters/CharacterRepository.h"
 

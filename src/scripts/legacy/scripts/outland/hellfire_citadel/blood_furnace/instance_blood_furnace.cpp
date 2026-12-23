@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Blood Furnace
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "blood_furnace.h"
 
 enum

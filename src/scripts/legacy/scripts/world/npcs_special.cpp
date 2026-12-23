@@ -33,11 +33,11 @@
  * EndScriptData
  */
 
-#include "precompiled.h"
-#include "escort_ai.h"
-#include "pet_ai.h"
-#include "ObjectMgr.h"
-#include "GameEventMgr.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/escort_ai.h"
+#include "legacy/base/pet_ai.h"
+#include "data/world/ObjectMgr.h"
+#include "data/world/GameEventMgr.h"
 
 /**
  * ContentData

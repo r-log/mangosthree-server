@@ -352,18 +352,18 @@
 #include "spells/handlers/UnitSpellBonusHandlers.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/classes/mage/Mage.h"
-#include "DBCStructure.h"
-#include "Unit.h"                                               // SpellAuraProcResult
+#include "data/dbc/DBCStructure.h"
+#include "entities/Unit.h"                                               // SpellAuraProcResult
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"                                       // PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL
 #include "spells/pipeline/Spell.h"                                              // SpellCastTargets
-#include "Creature.h"
-#include "Player.h"
-#include "WorldSession.h"
+#include "entities/Creature.h"
+#include "entities/player/Player.h"
+#include "session/WorldSession.h"
 #include "WorldPacket.h"
 #include "Auth/BigNumber.h"
-#include "Log.h"
-#include "MapPhase.h"
+#include "Log/Log.h"
+#include "maps/MapPhase.h"
 
 #include <algorithm>
 #include <chrono>

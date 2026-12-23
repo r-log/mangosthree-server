@@ -31,7 +31,7 @@ SDComment: Basic instance script
 SDCategory: Ruby Sanctum
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "ruby_sanctum.h"
 
 struct is_ruby_sanctum : public InstanceScript

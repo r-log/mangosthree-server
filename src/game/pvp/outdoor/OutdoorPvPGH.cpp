@@ -19,10 +19,10 @@
  */
 
 #include "OutdoorPvPGH.h"
-#include "Map.h"
-#include "Object.h"
-#include "Creature.h"
-#include "GameObject.h"
+#include "maps/Map.h"
+#include "entities/Object.h"
+#include "entities/Creature.h"
+#include "entities/GameObject.h"
 
 OutdoorPvPGH::OutdoorPvPGH() : OutdoorPvP(),
     m_zoneOwner(TEAM_NONE)

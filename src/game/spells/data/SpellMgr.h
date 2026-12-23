@@ -35,9 +35,9 @@
 #include "Platform/Define.h"
 #include <cstring>
 #include <functional>
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "spells/data/SpellAuraDefines.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStructure.h"
 #include "data/SkillLevelSpellStore.h"
 #include "data/SpellScriptTargetStore.h"
 

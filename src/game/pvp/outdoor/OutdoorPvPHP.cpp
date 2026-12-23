@@ -25,10 +25,10 @@
 
 #include <list>
 #include "OutdoorPvPHP.h"
-#include "BattleGround.h"
-#include "Object.h"
-#include "GameObject.h"
-#include "Player.h"
+#include "pvp/battleground/BattleGround.h"
+#include "entities/Object.h"
+#include "entities/GameObject.h"
+#include "entities/player/Player.h"
 
 OutdoorPvPHP::OutdoorPvPHP() : OutdoorPvP(),
     m_towersAlliance(0),

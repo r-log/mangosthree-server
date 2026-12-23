@@ -31,7 +31,7 @@ SDComment: Prison defense system requires more research
 SDCategory: Violet Hold
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "violet_hold.h"
 #include <random>
 

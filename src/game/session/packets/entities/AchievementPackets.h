@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_ACHIEVEMENTPACKETS
 #define MANGOS_H_ACHIEVEMENTPACKETS
 
-#include "AchievementMgr.h"
+#include "entities/player/achievements/AchievementMgr.h"
 
 class WorldPacket;
 

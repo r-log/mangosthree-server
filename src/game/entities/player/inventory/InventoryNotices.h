@@ -26,9 +26,9 @@
 #ifndef MANGOS_H_INVENTORYNOTICES
 #define MANGOS_H_INVENTORYNOTICES
 
-#include "Item.h"
-#include "Player.h"
-#include "SharedDefines.h"
+#include "entities/Item.h"
+#include "entities/player/Player.h"
+#include "data/dbc/SharedDefines.h"
 
 class Group;
 

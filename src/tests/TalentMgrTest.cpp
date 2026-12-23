@@ -47,8 +47,8 @@
 #include "FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
-#include "DBCStores.h"
-#include "TalentMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/talents/TalentMgr.h"
 #include "persistence/characters/talents/TalentRepository.h"
 
 #include <algorithm>

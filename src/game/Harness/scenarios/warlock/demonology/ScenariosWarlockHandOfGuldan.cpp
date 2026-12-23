@@ -23,9 +23,9 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "StagedWarlockScenario.h"
-#include "Creature.h"
-#include "Player.h"
+#include "Harness/StagedWarlockScenario.h"
+#include "entities/Creature.h"
+#include "entities/player/Player.h"
 #include "spells/auras/SpellAuras.h"
 #include "maps/CellImpl.h"
 #include "maps/GridNotifiers.h"

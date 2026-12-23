@@ -27,7 +27,7 @@
 #define MANGOS_H_ARENASLOTS
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 /// The arena team slots of a character, one per arena type: 2v2, 3v3 and 5v5.
 

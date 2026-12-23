@@ -31,7 +31,7 @@ SDComment: Timers may need adjustments
 SDCategory: Violet Hold
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "violet_hold.h"
 
 enum

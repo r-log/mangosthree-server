@@ -48,7 +48,7 @@
 #include <map>
 #include <vector>
 #include <string>
-#include "DBCStructure.h"
+#include "data/dbc/DBCStructure.h"
 
 /** \addtogroup auctionhouse
  * @{

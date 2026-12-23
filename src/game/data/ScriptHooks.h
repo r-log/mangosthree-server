@@ -27,8 +27,8 @@
 #define MANGOS_H_SCRIPTHOOKS
 
 #include "Platform/Define.h"
-#include "ObjectGuid.h"
-#include "DBCEnums.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/DBCEnums.h"
 
 struct AreaTriggerEntry;
 class Aura;

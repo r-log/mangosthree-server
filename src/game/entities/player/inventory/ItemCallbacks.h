@@ -27,8 +27,8 @@
 #define MANGOS_H_ITEMCALLBACKS
 
 #include "InventoryMgr.h"                                   // EquipmentSlots
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <functional>
 

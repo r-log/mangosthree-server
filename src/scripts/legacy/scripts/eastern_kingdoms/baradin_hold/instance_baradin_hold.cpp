@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Baradin Hold
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "baradin_hold.h"
 
 struct is_baradin_hold : public InstanceScript

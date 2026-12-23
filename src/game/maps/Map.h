@@ -57,12 +57,12 @@
 #include <utility>
 #include "Platform/Define.h"
 
-#include "DBCStructure.h"
+#include "data/dbc/DBCStructure.h"
 #include "GridDefines.h"
 #include "Cell.h"
-#include "Object.h"
-#include "Timer.h"
-#include "SharedDefines.h"
+#include "entities/Object.h"
+#include "Utilities/Timer.h"
+#include "data/dbc/SharedDefines.h"
 #include "GridMap.h"
 #include "GameSystem/GridRefManager.h"
 #include "MapRefManager.h"

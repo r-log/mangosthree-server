@@ -38,7 +38,7 @@
  * EndContentData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 /**
  * Registers Elwynn Forest script content.

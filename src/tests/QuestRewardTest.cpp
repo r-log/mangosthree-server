@@ -52,9 +52,9 @@
 
 #include "TestHarness.h"
 #include "FakeDatabase.h"
-#include "QuestDef.h"
-#include "QuestStatusMgr.h"
-#include "QuestRewardRules.h"
+#include "data/world/QuestDef.h"
+#include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/player/quests/QuestRewardRules.h"
 #include "persistence/characters/quests/QuestStatusRepository.h"
 #include "persistence/world/quests/QuestDataRepository.h"
 

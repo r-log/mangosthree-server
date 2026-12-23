@@ -29,8 +29,8 @@
 
 #include "TestHarness.h"
 #include "spells/pipeline/SummonRules.h"
-#include "DBCEnums.h"
-#include "SharedDefines.h"
+#include "data/dbc/DBCEnums.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <cstdint>
 

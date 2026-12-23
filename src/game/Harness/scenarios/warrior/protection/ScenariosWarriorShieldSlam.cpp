@@ -23,9 +23,9 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "scenarios/warrior/WarriorScenarioHelpers.h"
+#include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "spells/SpellModMgr.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 #include <cmath>
 #include <map>

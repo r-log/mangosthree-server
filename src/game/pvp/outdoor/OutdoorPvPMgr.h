@@ -27,13 +27,13 @@
 #define WORLD_PVP_MGR_H
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "Common/TimeConstants.h"
 #include <map>
 #include <mutex>
 #include <functional>
 #include "Policies/Singleton.h"
-#include "Timer.h"
+#include "Utilities/Timer.h"
 
 /**
  * @brief Timer constants for outdoor PvP manager

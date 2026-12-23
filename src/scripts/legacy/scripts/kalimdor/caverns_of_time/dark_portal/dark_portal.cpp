@@ -36,7 +36,7 @@ npc_medivh_bm
 npc_time_rift
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "dark_portal.h"
 
 /*######

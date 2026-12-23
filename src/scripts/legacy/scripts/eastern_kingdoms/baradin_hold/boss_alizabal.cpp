@@ -31,7 +31,7 @@ SDComment: [TODO] Blade Dance root needs to be cast after charging to player.
 SDCategory: Baradin Hold
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 // #include "baradin_hold.h"
 
 enum Creatures

@@ -31,8 +31,8 @@
 #include "ObjectMgr.h"
 #include "Database/DatabaseEnv.h"
 #include "Policies/Singleton.h"
-#include "DBCStores.h"
-#include "Log.h"
+#include "data/dbc/DBCStores.h"
+#include "Log/Log.h"
 
 /**
  * @brief Finds the nearest reachable taxi node for a location and faction.

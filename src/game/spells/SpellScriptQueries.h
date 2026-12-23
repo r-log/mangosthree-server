@@ -26,7 +26,7 @@
 #ifndef MANGOSSERVER_SPELLS_SPELLSCRIPTQUERIES_H
 #define MANGOSSERVER_SPELLS_SPELLSCRIPTQUERIES_H
 
-#include "Unit.h"                                       // SpellEffectIndex, ObjectGuid, SpellEntry
+#include "entities/Unit.h"                                       // SpellEffectIndex, ObjectGuid, SpellEntry
 
 #include <cstddef>
 #include <vector>

@@ -33,9 +33,9 @@
 #include "InstalledSessionRegistry.h"
 #include "Auth/BigNumber.h"
 #include "Opcodes.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 
 #include <vector>
 

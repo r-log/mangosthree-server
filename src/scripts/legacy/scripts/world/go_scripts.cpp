@@ -47,8 +47,8 @@
  * EndContentData
  */
 
-#include "precompiled.h"
-#include "GameObjectAI.h"
+#include "legacy/include/precompiled.h"
+#include "ai/GameObjectAI.h"
 
 /*######
 ## go_barov_journal

@@ -36,13 +36,13 @@
 #include "Auth/BigNumber.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/ServerSpellStore.h"
-#include "Creature.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
-#include "Totem.h"
-#include "WorldSession.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
+#include "entities/Totem.h"
+#include "session/WorldSession.h"
 
 #include <vector>
 

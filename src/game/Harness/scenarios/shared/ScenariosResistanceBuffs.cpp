@@ -23,8 +23,8 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "scenarios/paladin/PaladinScenarioHelpers.h"
-#include "Pet.h"
+#include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "entities/Pet.h"
 
 #include <algorithm>
 #include <string>

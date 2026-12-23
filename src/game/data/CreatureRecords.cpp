@@ -24,8 +24,8 @@
  */
 
 #include "data/CreatureRecords.h"
-#include "DBCStores.h"
-#include "ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "data/world/ObjectMgr.h"
 
 uint32 CreatureInfo::BaseManaAt(uint32 level) const
 {

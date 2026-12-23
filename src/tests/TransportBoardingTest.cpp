@@ -27,7 +27,7 @@
 /// he must be within her reach. A modified client can name any vessel in the world.
 
 #include "TestHarness.h"
-#include "Transports.h"
+#include "maps/Transports.h"
 
 namespace
 {

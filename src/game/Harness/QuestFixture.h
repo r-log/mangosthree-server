@@ -27,7 +27,7 @@
 #define MANGOS_HARNESS_QUEST_FIXTURE_H
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <map>
 #include <set>

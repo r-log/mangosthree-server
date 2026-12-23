@@ -48,7 +48,7 @@
 #include "GridStates.h"
 #include "GridNotifiers.h"
 #include "GameSystem/Grid.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "data/GameConfig.h"
 
 /**

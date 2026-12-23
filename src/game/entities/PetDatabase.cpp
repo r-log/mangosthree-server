@@ -26,18 +26,18 @@
 #include <sstream>
 #include <string>
 #include "Pet.h"
-#include "Player.h"
-#include "PlayerPetCache.h"
+#include "entities/player/Player.h"
+#include "entities/player/pets/PlayerPetCache.h"
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/pets/PetRepository.h"
-#include "Log.h"
-#include "Group.h"
-#include "ObjectMgr.h"
-#include "DBCStores.h"
+#include "Log/Log.h"
+#include "social/Group.h"
+#include "data/world/ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
 #include "spells/data/SpellMgr.h"
 #include "data/GameConfig.h"
 #include "Unit.h"
-#include "Util.h"
+#include "Utilities/Util.h"
 
 /**
  * @file PetDatabase.cpp

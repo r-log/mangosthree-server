@@ -43,10 +43,10 @@
  * EndContentData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include <unordered_map>
 
-#include "escort_ai.h"
+#include "legacy/base/escort_ai.h"
 
 /*#####
 ## npc_rizzle_sprysprocket

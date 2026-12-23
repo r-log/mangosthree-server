@@ -31,7 +31,7 @@ SDComment: Timers may need adjustments.
 SDCategory: Pit of Saron
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "pit_of_saron.h"
 
 enum

@@ -31,7 +31,7 @@ SDComment: Brann Event missing, no proper source for timers
 SDCategory: Halls of Stone
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "halls_of_stone.h"
 
 enum

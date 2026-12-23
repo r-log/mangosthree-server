@@ -28,11 +28,11 @@
 #include "SocialMgr.h"
 #include "Utilities/Errors.h"
 #include "Database/DatabaseEnv.h"
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "data/GameConfig.h"
-#include "PlayerRegistry.h"
+#include "entities/player/PlayerRegistry.h"
 #include "persistence/characters/social/SocialRepository.h"
-#include "GridMap.h"
+#include "maps/GridMap.h"
 
 
 namespace

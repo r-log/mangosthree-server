@@ -27,7 +27,7 @@
 #define MANGOSSERVER_DYNAMICOBJECT_H
 
 #include "Object.h"
-#include "DBCEnums.h"
+#include "data/dbc/DBCEnums.h"
 #include "Unit.h"
 
 enum DynamicObjectType

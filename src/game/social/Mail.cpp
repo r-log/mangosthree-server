@@ -47,20 +47,20 @@
 #include "Utilities/Errors.h"
 #include <string>
 #include "Mail.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "Database/SqlOperations.h"
-#include "Util.h"
+#include "Utilities/Util.h"
 #include "Utilities/ProgressBar.h"
-#include "ObjectGuid.h"
-#include "ObjectMgr.h"
-#include "Item.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Item.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/mail/MailRepository.h"
 #include "data/GameConfig.h"
 #include "Calendar.h"
-#include "AuctionHouseMgr.h"
+#include "economy/AuctionHouseMgr.h"
 
 /**
  * Creates a new MailSender object.

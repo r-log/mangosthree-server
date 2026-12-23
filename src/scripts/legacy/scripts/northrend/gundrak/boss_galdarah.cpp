@@ -31,7 +31,7 @@ SDComment: achievements need to be implemented, channeling before engage is miss
 SDCategory: Gundrak
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "gundrak.h"
 
 enum

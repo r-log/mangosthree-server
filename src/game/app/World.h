@@ -42,16 +42,16 @@
 #include <string>
 #include <vector>
 #include "Utilities/Util.h"
-#include "Timer.h"
+#include "Utilities/Timer.h"
 #include "Policies/Singleton.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "data/GameConfig.h"
-#include "GameTime.h"
+#include "Time/GameTime.h"
 #include "session/SessionRegistry.h"
 #include "data/WorldBroadcast.h"
 #include "data/ServerControl.h"
 #include "data/ResetSchedule.h"
-#include "SocialMgr.h"
+#include "entities/player/social/SocialMgr.h"
 #include "social/ArenaTeamRegistry.h"
 #include "social/GroupRegistry.h"
 

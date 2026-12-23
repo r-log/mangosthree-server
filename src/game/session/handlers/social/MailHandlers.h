@@ -30,7 +30,7 @@
 #include <string>
 #include <vector>
 #include "Platform/Define.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "SessionId.h"
 
 class WorldPacket;

@@ -26,8 +26,8 @@
 #include "TestHarness.h"
 
 #include "Opcodes.h"
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 #include "session/packets/chat/MessageChatPacket.h"
 #include "session/packets/chat/MonsterWhisperPacket.h"
 #include "WorldPacket.h"

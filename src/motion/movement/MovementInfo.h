@@ -27,7 +27,7 @@
 #define MANGOS_MOVEMENT_INFO_H
 
 #include "Platform/Define.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "Geometry/Position.h"
 
 class ByteBuffer;

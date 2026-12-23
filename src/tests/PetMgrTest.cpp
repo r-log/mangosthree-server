@@ -38,8 +38,8 @@
 /// distinct from each other, from the stable-slot values and from the save modes (0 and 100).
 
 #include "TestHarness.h"
-#include "PetMgr.h"
-#include "SharedDefines.h"
+#include "entities/player/pets/PetMgr.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <string>
 #include <vector>

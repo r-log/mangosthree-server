@@ -34,9 +34,9 @@
 #include "Utilities/PackedValues.h"
 #include "ObjectMgr.h"
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
-#include "ProgressBar.h"
-#include "DBCStores.h"
+#include "Log/Log.h"
+#include "Utilities/ProgressBar.h"
+#include "data/dbc/DBCStores.h"
 #include "persistence/world/locales/LocaleDataRepository.h"
 
 static_assert(int(LOCALE_ROW_LOCALES) == int(MAX_LOCALE) - 1, "a locale row holds a text for every locale but the default one");

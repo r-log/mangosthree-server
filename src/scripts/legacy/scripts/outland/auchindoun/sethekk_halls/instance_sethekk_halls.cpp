@@ -31,7 +31,7 @@ SDComment: Summoning event for Anzu NYI
 SDCategory: Auchindoun, Sethekk Halls
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "sethekk_halls.h"
 
 struct is_sethekk_halls : public InstanceScript

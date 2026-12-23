@@ -33,7 +33,7 @@
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/Charge.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "Creature.h"
+#include "entities/Creature.h"
 
 #include <cstddef>
 #include <utility>

@@ -31,7 +31,7 @@
 
 #include "GameObjectModel.h"
 
-#include "GameObject.h"
+#include "entities/GameObject.h"
 #include "Geometry/Quat.h"
 #include "terrain/GoModelStore.hpp"
 

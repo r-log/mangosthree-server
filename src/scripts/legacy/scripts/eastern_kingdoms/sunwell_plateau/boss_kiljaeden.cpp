@@ -31,9 +31,9 @@ SDComment: Sinister Reflection needs AI support.
 SDCategory: Sunwell Plateau
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
-#include "TemporarySummon.h"
+#include "entities/TemporarySummon.h"
 
 enum
 {

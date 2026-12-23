@@ -58,11 +58,11 @@
 #include <ctime>
 #include <string>
 #include <vector>
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "data/GameObjectTemplateStore.h"
 #include "data/GameObjectRecords.h"
 #include "Object.h"
-#include "LootMgr.h"
+#include "economy/LootMgr.h"
 #include "Database/DatabaseEnv.h"
 #include "Utilities/EventProcessor.h"
 #include <memory>

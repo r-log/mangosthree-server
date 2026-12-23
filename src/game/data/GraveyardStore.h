@@ -27,7 +27,7 @@
 #define MANGOS_H_GRAVEYARDSTORE
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <map>
 #include <utility>

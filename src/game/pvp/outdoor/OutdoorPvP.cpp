@@ -25,13 +25,13 @@
 
 #include "OutdoorPvP.h"
 #include "data/Language.h"
-#include "ObjectMgr.h"
-#include "Object.h"
-#include "GameObject.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
-#include "Map.h"
-#include "Group.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Object.h"
+#include "entities/GameObject.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
+#include "maps/Map.h"
+#include "social/Group.h"
 
 void ZonePlayerSet::Insert(ObjectGuid guid, bool isMainZone)
 {

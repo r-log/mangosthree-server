@@ -30,10 +30,10 @@
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
-#include "Creature.h"
-#include "DBCStructure.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStructure.h"
 #include "spells/SpellCooldownMgr.h"
-#include "CreatureAI.h"
+#include "ai/CreatureAI.h"
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "spells/warlock/WarlockTestHelpers.h"
 

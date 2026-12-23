@@ -30,7 +30,7 @@
 
 #include <string>
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "Opcodes.h"
 
 /**

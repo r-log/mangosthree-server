@@ -46,18 +46,18 @@
 
 #include "spells/pipeline/Spell.h"
 #include "Database/DatabaseEnv.h"
-#include "GridNotifiersImpl.h"
-#include "Log.h"
-#include "ObjectMgr.h"
+#include "maps/GridNotifiersImpl.h"
+#include "Log/Log.h"
+#include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/SpellRules.h"
-#include "Player.h"
-#include "Unit.h"
+#include "entities/player/Player.h"
+#include "entities/Unit.h"
 #include "Policies/Singleton.h"
-#include "SharedDefines.h"
-#include "Util.h"
-#include "DB2Stores.h"
-#include "DisableMgr.h"
+#include "data/dbc/SharedDefines.h"
+#include "Utilities/Util.h"
+#include "data/dbc/DB2Stores.h"
+#include "data/world/DisableMgr.h"
 
 /**
  * @brief Checks whether the spell is currently blocked by the global cooldown.

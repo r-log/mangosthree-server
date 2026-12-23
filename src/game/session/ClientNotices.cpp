@@ -25,11 +25,11 @@
 
 #include "session/ClientNotices.h"
 
-#include "AuctionHouseMgr.h"
+#include "economy/AuctionHouseMgr.h"
 #include "session/handlers/social/CalendarHandler.h"
-#include "GMTicketMgr.h"
-#include "LFGMgr.h"
-#include "Player.h"
+#include "social/GMTicketMgr.h"
+#include "social/LFGMgr.h"
+#include "entities/player/Player.h"
 #include "WorldSession.h"
 #include "session/packets/chat/ChatPackets.h"
 #include "session/packets/combat/CombatPackets.h"

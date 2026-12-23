@@ -32,14 +32,14 @@
 #include <string>
 #include "Chat.h"
 #include "data/Language.h"
-#include "ObjectMgr.h"
-#include "GameObject.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
-#include "WorldSession.h"
-#include "AccountMgr.h"
-#include "DBCStores.h"
-#include "Util.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/GameObject.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
+#include "session/WorldSession.h"
+#include "session/AccountMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "Utilities/Util.h"
 #include "SpawnFinders.h"
 
 /**

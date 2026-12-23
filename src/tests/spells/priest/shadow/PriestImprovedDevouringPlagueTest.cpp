@@ -37,7 +37,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellCooldownMgr.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStructure.h"
 #include "spells/priest/PriestTestHelpers.h"
 
 #include <cstddef>

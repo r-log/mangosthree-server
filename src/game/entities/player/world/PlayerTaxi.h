@@ -32,9 +32,9 @@
 #include <sstream>
 #include <cstring>
 #include <vector>
-#include "DBCEnums.h"
-#include "DBCStructure.h"
-#include "SharedDefines.h"
+#include "data/dbc/DBCEnums.h"
+#include "data/dbc/DBCStructure.h"
+#include "data/dbc/SharedDefines.h"
 
 struct FactionTemplateEntry;
 

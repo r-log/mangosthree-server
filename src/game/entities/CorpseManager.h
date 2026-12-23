@@ -26,8 +26,8 @@
 #ifndef MANGOS_H_CORPSEMANAGER_H
 #define MANGOS_H_CORPSEMANAGER_H
 
-#include "GridDefines.h"
-#include "ObjectGuid.h"
+#include "maps/GridDefines.h"
+#include "Utilities/ObjectGuid.h"
 #include "Policies/Singleton.h"
 #include "Utilities/ConcurrentRegistry.h"
 

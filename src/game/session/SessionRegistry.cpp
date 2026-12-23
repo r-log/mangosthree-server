@@ -29,8 +29,8 @@
 #include "WorldSession.h"
 #include "WorldPacket.h"
 #include "Opcodes.h"
-#include "Player.h"
-#include "Log.h"
+#include "entities/player/Player.h"
+#include "Log/Log.h"
 #include "data/GameConfig.h"
 #include "persistence/login/RealmRepository.h"
 

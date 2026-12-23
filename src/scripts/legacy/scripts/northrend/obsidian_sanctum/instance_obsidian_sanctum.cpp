@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Obsidian Sanctum
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "obsidian_sanctum.h"
 
 /* Obsidian Sanctum encounters:

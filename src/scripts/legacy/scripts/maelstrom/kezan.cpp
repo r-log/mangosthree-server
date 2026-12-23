@@ -28,8 +28,8 @@ npc_sassy_hardwrench_kezan
 npc_defiant_troll_q14069
 EndContentData */
 
-#include "precompiled.h"
-#include "WorldSession.h"
+#include "legacy/include/precompiled.h"
+#include "session/WorldSession.h"
 
 /*######
 #

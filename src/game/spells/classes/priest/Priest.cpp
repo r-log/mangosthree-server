@@ -26,8 +26,8 @@
 #include "spells/classes/priest/Priest.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
-#include "Log.h"
+#include "data/dbc/DBCStores.h"
+#include "Log/Log.h"
 
 namespace Priest
 {

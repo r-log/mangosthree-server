@@ -31,9 +31,9 @@ SDComment: Movement during flight phase NYI. Some other fine details may need ad
 SDCategory: Black Temple
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "black_temple.h"
-#include "escort_ai.h"
+#include "legacy/base/escort_ai.h"
 
 enum
 {

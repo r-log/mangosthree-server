@@ -53,9 +53,9 @@
 #include "FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
-#include "DBCStores.h"
-#include "ItemPrototype.h"
-#include "ObjectGuid.h"
+#include "data/dbc/DBCStores.h"
+#include "data/world/ItemPrototype.h"
+#include "Utilities/ObjectGuid.h"
 #include "spells/SpellCooldownMgr.h"
 #include "persistence/characters/spells/SpellCooldownRepository.h"
 

@@ -24,10 +24,10 @@
  */
 
 #include "LootPackets.h"
-#include "ByteBuffer.h"
-#include "LootMgr.h"
-#include "ObjectMgr.h"
-#include "Player.h"
+#include "Utilities/ByteBuffer.h"
+#include "economy/LootMgr.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/Player.h"
 
 /**
  * @brief Serializes a loot item entry into a byte buffer.

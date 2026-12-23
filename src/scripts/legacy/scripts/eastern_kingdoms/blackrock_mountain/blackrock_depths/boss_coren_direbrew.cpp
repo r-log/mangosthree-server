@@ -31,7 +31,7 @@ SDComment: Some parts are not complete - requires additional research. Brewmaide
 SDCategory: Blackrock Depths
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 enum
 {

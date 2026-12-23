@@ -24,7 +24,7 @@
 #define MANGOSSERVER_CINEMATIC_FLYOVER_H
 
 #include "CinematicFlyoverRoute.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 class Player;
 class Creature;

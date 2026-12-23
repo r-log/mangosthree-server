@@ -25,14 +25,14 @@
  */
 
 #include "precompiled.h"
-#include "Item.h"
+#include "entities/Item.h"
 #include "spells/pipeline/Spell.h"
 #include "WorldPacket.h"
-#include "ObjectMgr.h"
-#include "Cell.h"
-#include "CellImpl.h"
-#include "GridNotifiers.h"
-#include "GridNotifiersImpl.h"
+#include "data/world/ObjectMgr.h"
+#include "maps/Cell.h"
+#include "maps/CellImpl.h"
+#include "maps/GridNotifiers.h"
+#include "maps/GridNotifiersImpl.h"
 
 // Spell summary for ScriptedAI::SelectSpell
 struct TSpellSummary

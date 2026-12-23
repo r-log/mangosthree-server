@@ -28,14 +28,14 @@
 */
 
 #include "Weather.h"
-#include "Player.h"
-#include "ProgressBar.h"
+#include "entities/player/Player.h"
+#include "Utilities/ProgressBar.h"
 #include "Map.h"
-#include "GameTime.h"
+#include "Time/GameTime.h"
 #include "data/GameConfig.h"
 #include "maps/MapNotices.h"
-#include "Log.h"
-#include "Util.h"
+#include "Log/Log.h"
+#include "Utilities/Util.h"
 #include "Database/DatabaseEnv.h"
 #include "persistence/world/maps/MapDataRepository.h"
 

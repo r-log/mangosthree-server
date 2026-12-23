@@ -25,7 +25,7 @@
 
 #include "TestHarness.h"
 
-#include "LFGProposalLogic.h"
+#include "social/LFGProposalLogic.h"
 
 /**
  * @file LFGProposalLogicTest.cpp

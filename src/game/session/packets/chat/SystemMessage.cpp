@@ -30,8 +30,8 @@
 #include <cstring>
 #include "Utilities/Util.h"
 #include "WorldPacket.h"
-#include "WorldSession.h"
-#include "Player.h"
+#include "session/WorldSession.h"
+#include "entities/player/Player.h"
 #include "session/packets/chat/MessageChatPacket.h"
 
 void SendSystemMessage(WorldSession& session, char const* text)

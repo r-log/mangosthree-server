@@ -24,8 +24,8 @@
  */
 
 #include "CooldownPacketSinks.h"
-#include "Player.h"
-#include "WorldSession.h"
+#include "entities/player/Player.h"
+#include "session/WorldSession.h"
 
 void InstallCooldownPacketSinks(Player& player)
 {

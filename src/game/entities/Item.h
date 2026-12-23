@@ -57,8 +57,8 @@
 #include "Platform/Define.h"
 #include <string>
 #include "Object.h"
-#include "LootMgr.h"
-#include "ItemPrototype.h"
+#include "economy/LootMgr.h"
+#include "data/world/ItemPrototype.h"
 
 struct SpellEntry;
 class Bag;

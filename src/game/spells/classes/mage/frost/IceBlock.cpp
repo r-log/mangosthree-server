@@ -30,7 +30,7 @@
 #include "entities/Unit.h"
 #include "entities/Creature.h"
 #include "entities/Pet.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "Utilities/Util.h"
 
 #include <algorithm>

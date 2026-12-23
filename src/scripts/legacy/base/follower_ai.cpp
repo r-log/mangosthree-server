@@ -31,9 +31,9 @@ SDComment: This AI is under development
 SDCategory: Npc
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "follower_ai.h"
-#include "Pet.h"
+#include "entities/Pet.h"
 
 const float MAX_PLAYER_DISTANCE = 100.0f;
 

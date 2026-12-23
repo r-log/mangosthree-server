@@ -24,7 +24,7 @@
  */
 
 #include "CastTargetsReader.h"
-#include "ByteBuffer.h"
+#include "Utilities/ByteBuffer.h"
 #include "data/MapGeometry.h"
 #include "spells/pipeline/Spell.h"
 #include "WorldPacket.h"

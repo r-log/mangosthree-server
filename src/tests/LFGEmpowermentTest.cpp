@@ -25,7 +25,7 @@
 
 #include "TestHarness.h"
 
-#include "LFGEmpowerment.h"
+#include "social/LFGEmpowerment.h"
 
 /**
  * @file LFGEmpowermentTest.cpp

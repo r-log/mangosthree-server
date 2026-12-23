@@ -27,7 +27,7 @@
 #define MANGOS_H_DBSCRIPTHOOKS
 
 #include "Platform/Define.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "data/DbScriptStore.h"
 
 class Map;

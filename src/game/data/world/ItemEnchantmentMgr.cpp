@@ -30,11 +30,11 @@
 #include "ItemEnchantmentMgr.h"
 #include "ItemEnchantGroupCheck.h"
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "ObjectMgr.h"
-#include "DBCStores.h"
-#include "ProgressBar.h"
-#include "Util.h"
+#include "data/dbc/DBCStores.h"
+#include "Utilities/ProgressBar.h"
+#include "Utilities/Util.h"
 
 #include <list>
 #include <vector>

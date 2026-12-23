@@ -29,7 +29,7 @@
 /// the path GlyphMgrTest and TalentMgrTest seed their stores by; no other test in this binary reads this store.
 
 #include "TestHarness.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "data/CreatureRecords.h"
 
 namespace

@@ -31,7 +31,7 @@ SDComment: Timers; Some details are not very clear about this encounter: spells 
 SDCategory: Icecrown Citadel
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "icecrown_citadel.h"
 
 enum

@@ -35,8 +35,8 @@ EndScriptData */
 npc_converted_sentry
 EndContentData */
 
-#include "precompiled.h"
-#include "Pet.h"
+#include "legacy/include/precompiled.h"
+#include "entities/Pet.h"
 
 /*######
 ## npc_converted_sentry

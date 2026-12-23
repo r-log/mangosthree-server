@@ -29,10 +29,10 @@
 #include <unordered_map>
 #include <cmath>
 #include <set>
-#include "ItemEnchantmentMgr.h"
-#include "ObjectGuid.h"
+#include "data/world/ItemEnchantmentMgr.h"
+#include "Utilities/ObjectGuid.h"
 #include "Utilities/LinkedReference/RefManager.h"
-#include "LootStore.h"
+#include "data/world/LootStore.h"
 
 #include <map>
 #include <vector>

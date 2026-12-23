@@ -39,9 +39,9 @@
  * EndContentData
  */
 
-#include "precompiled.h"
-#include "escort_ai.h"
-#include "follower_ai.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/escort_ai.h"
+#include "legacy/base/follower_ai.h"
 
 /*######
 ## npc_oox22fe

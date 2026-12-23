@@ -31,7 +31,7 @@ SDComment: Defense turret AI and related event NYI.
 SDCategory: Ulduar
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "ulduar.h"
 
 enum

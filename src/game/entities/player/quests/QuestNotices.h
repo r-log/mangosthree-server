@@ -26,8 +26,8 @@
 #ifndef MANGOS_H_QUESTNOTICES
 #define MANGOS_H_QUESTNOTICES
 
-#include "ItemPrototype.h"
-#include "ObjectGuid.h"
+#include "data/world/ItemPrototype.h"
+#include "Utilities/ObjectGuid.h"
 #include "Platform/Define.h"
 
 #include <vector>

@@ -29,7 +29,7 @@
 /// item. With nowhere to collect them, the check refuses the same item and logs instead.
 
 #include "TestHarness.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "data/Language.h"
 
 #include <vector>

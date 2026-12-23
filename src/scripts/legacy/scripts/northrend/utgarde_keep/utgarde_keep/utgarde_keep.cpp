@@ -35,7 +35,7 @@ EndScriptData */
 mob_dragonflayer_forge_master
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "utgarde_keep.h"
 
 /*######

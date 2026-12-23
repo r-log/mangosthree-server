@@ -24,10 +24,10 @@
  */
 
 #include "CastTargetsPacket.h"
-#include "ByteBuffer.h"
-#include "GameObject.h"
-#include "Item.h"
-#include "Unit.h"
+#include "Utilities/ByteBuffer.h"
+#include "entities/GameObject.h"
+#include "entities/Item.h"
+#include "entities/Unit.h"
 #include "spells/pipeline/Spell.h"
 
 void WriteCastTargets(ByteBuffer& data, SpellCastTargets const& targets)

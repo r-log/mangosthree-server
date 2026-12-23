@@ -27,7 +27,7 @@
 
 #include "data/ScriptHooks.h"
 #ifdef ENABLE_SD3
-#include "system/ScriptDevMgr.h"
+#include "legacy/system/ScriptDevMgr.h"
 #endif
 
 ScriptHooks* LegacyScriptHooks()

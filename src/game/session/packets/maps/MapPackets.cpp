@@ -24,12 +24,12 @@
  */
 
 #include "MapPackets.h"
-#include "Creature.h"
-#include "InstanceData.h"
-#include "Map.h"
-#include "ObjectMgr.h"
+#include "entities/Creature.h"
+#include "maps/InstanceData.h"
+#include "maps/Map.h"
+#include "data/world/ObjectMgr.h"
 #include "Opcodes.h"
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "SoundPacket.h"
 #include "WorldPacket.h"
 #include "session/packets/chat/LocalizedPackets.h"

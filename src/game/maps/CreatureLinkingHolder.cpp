@@ -32,13 +32,13 @@
 #include <cmath>
 #include "Utilities/MathDefines.h"
 #include "CreatureLinkingHolder.h"
-#include "Creature.h"
-#include "CreatureAI.h"
+#include "entities/Creature.h"
+#include "ai/CreatureAI.h"
 #include "Map.h"
 #include "MapPersistentStateMgr.h"
-#include "MotionMaster.h"
-#include "ObjectMgr.h"
-#include "SharedDefines.h"
+#include "entities/motion/MotionMaster.h"
+#include "data/world/ObjectMgr.h"
+#include "data/dbc/SharedDefines.h"
 
 // Function to add slave-NPCs to the holder
 void CreatureLinkingHolder::AddSlaveToHolder(Creature* pCreature)

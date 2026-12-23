@@ -24,15 +24,15 @@
  */
 
 #include "TotemAI.h"
-#include "Totem.h"
-#include "Creature.h"
-#include "DBCStores.h"
+#include "entities/Totem.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStores.h"
 #include "spells/SpellModMgr.h"
 #include "spells/data/SpellMgr.h"
 
-#include "GridNotifiers.h"
-#include "GridNotifiersImpl.h"
-#include "CellImpl.h"
+#include "maps/GridNotifiers.h"
+#include "maps/GridNotifiersImpl.h"
+#include "maps/CellImpl.h"
 
 #include <map>
 

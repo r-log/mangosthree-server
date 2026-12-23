@@ -31,7 +31,7 @@ SDComment: Phase 3 transition requires additional research. The Manticron cubes 
 SDCategory: Hellfire Citadel, Magtheridon's lair
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "magtheridons_lair.h"
 
 enum

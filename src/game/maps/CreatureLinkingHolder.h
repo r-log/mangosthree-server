@@ -36,8 +36,8 @@
 
 #include <map>
 #include "Platform/Define.h"
-#include "ObjectGuid.h"
-#include "CreatureLinkingMgr.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/world/CreatureLinkingMgr.h"
 
 class Unit;
 class Creature;

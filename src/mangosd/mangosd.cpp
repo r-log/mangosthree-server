@@ -51,18 +51,18 @@
 #include <string>
 #include "Database/DatabaseEnv.h"
 #include "Config/Config.h"
-#include "Version.h"
-#include "ProgressBar.h"
+#include "Common/Version.h"
+#include "Utilities/ProgressBar.h"
 #include "Console/ConsoleUI.h"
-#include "Log.h"
-#include "AuctionHouseBot.h"
+#include "Log/Log.h"
+#include "AuctionHouseBot/AuctionHouseBot.h"
 #include "Master.h"
-#include "World.h"
-#include "Util.h"
-#include "DBCStores.h"
-#include "MassMailMgr.h"
-#include "ScriptMgr.h"
-#include "Chat.h"
+#include "app/World.h"
+#include "Utilities/Util.h"
+#include "data/dbc/DBCStores.h"
+#include "social/MassMailMgr.h"
+#include "dbscripts/ScriptMgr.h"
+#include "ChatCommands/Chat.h"
 #include "data/CommandHooks.h"
 #include "data/DbScriptHooks.h"
 #include "data/BattleGroundHooks.h"
@@ -71,16 +71,16 @@
 #include "data/TerrainFacts.h"
 #include "pvp/battleground/BattleGroundMgr.h"
 #include "pvp/outdoor/OutdoorPvPMgr.h"
-#include "Group.h"
-#include "GridMap.h"
+#include "social/Group.h"
+#include "maps/GridMap.h"
 #include "dispatch/Dispatcher.h"
 #include "LegacyScripts.h"
 #include "persistence/login/RealmRepository.h"
 
 
 #ifdef _WIN32
-#include "ServiceWin32.h"
-#include "WheatyExceptionReport.h"
+#include "Win/ServiceWin32.h"
+#include "Win/WheatyExceptionReport.h"
 
 char serviceName[]        = "MaNGOS";               // service short name
 char serviceLongName[]    = "MaNGOS World Service"; // service long name
@@ -89,7 +89,7 @@ char serviceDescription[] = "MaNGOS World Service - no description available";
 int m_ServiceStatus = -1;
 
 #else
-#include "PosixDaemon.h"
+#include "Linux/PosixDaemon.h"
 #endif
 
 

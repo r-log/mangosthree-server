@@ -32,7 +32,7 @@
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStructure.h"
 #include "spells/priest/PriestTestHelpers.h"
 
 #include <cstddef>

@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_KILLPACKETS
 #define MANGOS_H_KILLPACKETS
 
-#include "PlayerClientFacts.h"
+#include "entities/player/PlayerClientFacts.h"
 
 class WorldPacket;
 

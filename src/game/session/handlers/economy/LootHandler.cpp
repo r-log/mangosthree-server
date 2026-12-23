@@ -30,16 +30,16 @@
  */
 
 #include "Platform/Define.h"
-#include "Corpse.h"
-#include "Creature.h"
-#include "GameObject.h"
-#include "Player.h"
-#include "ObjectGuid.h"
-#include "WorldSession.h"
-#include "Item.h"
-#include "LootMgr.h"
-#include "Object.h"
-#include "Unit.h"
+#include "entities/Corpse.h"
+#include "entities/Creature.h"
+#include "entities/GameObject.h"
+#include "entities/player/Player.h"
+#include "Utilities/ObjectGuid.h"
+#include "session/WorldSession.h"
+#include "entities/Item.h"
+#include "economy/LootMgr.h"
+#include "entities/Object.h"
+#include "entities/Unit.h"
 
 /**
  * @brief Finalizes loot state updates when a player releases a loot target.

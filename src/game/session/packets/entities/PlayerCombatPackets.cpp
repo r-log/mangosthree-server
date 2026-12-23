@@ -25,8 +25,8 @@
 
 #include "PlayerCombatPackets.h"
 #include "Opcodes.h"
-#include "Player.h"
-#include "Unit.h"
+#include "entities/player/Player.h"
+#include "entities/Unit.h"
 #include "WorldPacket.h"
 
 void BuildDeathReleaseLocPacket(WorldPacket& packet, uint32 mapId, float x, float y, float z)

@@ -27,15 +27,15 @@
 #include <vector>
 #include "Database/DatabaseEnv.h"
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "Opcodes.h"
-#include "Log.h"
-#include "ObjectMgr.h"
-#include "Creature.h"
-#include "Player.h"
-#include "UpdateMask.h"
-#include "Path.h"
-#include "MotionMaster.h"
+#include "Log/Log.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Creature.h"
+#include "entities/player/Player.h"
+#include "entities/UpdateMask.h"
+#include "data/dbc/Path.h"
+#include "entities/motion/MotionMaster.h"
 #include "session/packets/entities/TaxiPackets.h"
 
 /**

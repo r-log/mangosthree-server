@@ -32,8 +32,8 @@
 #include "TestHarness.h"
 #include "spells/data/SpellMgr.h"
 #include "data/ServerSpellStore.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
 
 namespace
 {

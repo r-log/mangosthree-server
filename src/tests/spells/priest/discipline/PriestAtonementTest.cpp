@@ -38,9 +38,9 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellCooldownMgr.h"
-#include "Creature.h"
-#include "DBCStructure.h"
-#include "ObjectGuid.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStructure.h"
+#include "Utilities/ObjectGuid.h"
 
 #include <cstddef>
 #include <list>

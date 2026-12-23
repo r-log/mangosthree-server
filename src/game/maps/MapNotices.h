@@ -27,8 +27,8 @@
 #define MANGOS_H_MAPNOTICES
 
 #include "Platform/Define.h"
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 #include "Weather.h"
 
 class Map;

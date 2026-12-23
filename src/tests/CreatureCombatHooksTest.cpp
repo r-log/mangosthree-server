@@ -39,10 +39,10 @@
 
 #include "TestHarness.h"
 #include "Auth/BigNumber.h"
-#include "Creature.h"
-#include "Player.h"
-#include "Unit.h"
-#include "WorldSession.h"
+#include "entities/Creature.h"
+#include "entities/player/Player.h"
+#include "entities/Unit.h"
+#include "session/WorldSession.h"
 #include "data/GameConfig.h"
 
 #include <type_traits>

@@ -50,9 +50,9 @@
  * EndContentData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "world_map_scripts.h"
-#include "Pet.h"
+#include "entities/Pet.h"
 
 static uint32 TriggerOrphanSpell[6][3] =
 {

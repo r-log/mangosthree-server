@@ -31,7 +31,7 @@ SDComment: Timers; May need small adjustments
 SDCategory: Gundrak
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "gundrak.h"
 
 enum

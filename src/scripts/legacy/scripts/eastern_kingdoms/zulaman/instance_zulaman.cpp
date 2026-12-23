@@ -31,7 +31,7 @@ SDComment: Support for Quests and Mini-Events still TODO
 SDCategory: Zul'Aman
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "zulaman.h"
 
 enum BossToChestIndex

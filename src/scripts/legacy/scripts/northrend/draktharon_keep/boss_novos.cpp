@@ -31,7 +31,7 @@ SDComment: Summon Timers are vague
 SDCategory: Drak'Tharon Keep
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "draktharon_keep.h"
 
 enum

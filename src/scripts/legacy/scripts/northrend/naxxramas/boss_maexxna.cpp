@@ -31,7 +31,7 @@ SDComment: Web wrap effect still needs more love and research.
 SDCategory: Naxxramas
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "naxxramas.h"
 
 enum

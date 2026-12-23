@@ -29,7 +29,7 @@
 /// row can be in, and each setter doing to the cache what its statement does to the table.
 
 #include "TestHarness.h"
-#include "InstanceDataCache.h"
+#include "maps/InstanceDataCache.h"
 
 #include <string>
 #include <thread>

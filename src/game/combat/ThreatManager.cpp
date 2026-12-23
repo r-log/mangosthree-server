@@ -45,11 +45,11 @@
 #include "Utilities/Errors.h"
 #include <list>
 #include "ThreatManager.h"
-#include "Unit.h"
-#include "Creature.h"
-#include "CreatureAI.h"
-#include "Player.h"
-#include "ObjectLookup.h"
+#include "entities/Unit.h"
+#include "entities/Creature.h"
+#include "ai/CreatureAI.h"
+#include "entities/player/Player.h"
+#include "entities/ObjectLookup.h"
 #include "UnitEvents.h"
 
 //==============================================================

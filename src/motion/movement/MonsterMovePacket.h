@@ -26,7 +26,7 @@
 #ifndef MANGOS_MOVEMENT_MONSTERMOVEPACKET_H
 #define MANGOS_MOVEMENT_MONSTERMOVEPACKET_H
 
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 class WorldPacket;
 

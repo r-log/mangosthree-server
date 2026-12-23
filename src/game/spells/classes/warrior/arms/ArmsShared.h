@@ -27,7 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_WARRIOR_ARMSSHARED_H
 
 #include "spells/classes/warrior/Warrior.h"
-#include "GameTime.h"
+#include "Time/GameTime.h"
 
 /**
  * @file ArmsShared.h

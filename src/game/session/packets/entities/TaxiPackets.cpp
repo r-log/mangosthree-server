@@ -24,9 +24,9 @@
  */
 
 #include "TaxiPackets.h"
-#include "ByteBuffer.h"
-#include "DBCStores.h"
-#include "PlayerTaxi.h"
+#include "Utilities/ByteBuffer.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/world/PlayerTaxi.h"
 
 void WriteTaximask(ByteBuffer& data, PlayerTaxi const& taxi, bool all)
 {

@@ -25,12 +25,12 @@
 
 #include <list>
 #include "OutdoorPvPTF.h"
-#include "BattleGround.h"
-#include "ObjectMgr.h"
-#include "Object.h"
-#include "GameObject.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
+#include "pvp/battleground/BattleGround.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Object.h"
+#include "entities/GameObject.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
 
 OutdoorPvPTF::OutdoorPvPTF() : OutdoorPvP(),
     m_zoneWorldState(WORLD_STATE_TF_TOWERS_CONTROLLED),

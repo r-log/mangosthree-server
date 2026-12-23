@@ -27,7 +27,7 @@
 #define MANGOS_H_SESSIONREGISTRY
 
 #include "Common/ServerDefines.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "Platform/Define.h"
 
 #include <deque>

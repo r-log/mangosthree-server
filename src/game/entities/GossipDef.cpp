@@ -47,8 +47,8 @@
 #include "Utilities/Errors.h"
 #include <string>
 #include "GossipDef.h"
-#include "QuestDef.h"
-#include "ObjectMgr.h"
+#include "data/world/QuestDef.h"
+#include "data/world/ObjectMgr.h"
 
 #include <atomic>
 

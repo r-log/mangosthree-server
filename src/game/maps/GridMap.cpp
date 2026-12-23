@@ -49,18 +49,18 @@
  * @see Map for the map container
  */
 
-#include "Log.h"
+#include "Log/Log.h"
 #include "GridStates.h"
 #include "CellImpl.h"
 #include "Map.h"
-#include "DBCEnums.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCEnums.h"
+#include "data/dbc/DBCStores.h"
 #include "GridMap.h"
 #include "terrain/TileSerializer.hpp"
 #include "MoveMap.h"
 #include "data/GameConfig.h"
 #include "Policies/Singleton.h"
-#include "Util.h"
+#include "Utilities/Util.h"
 #include "data/TerrainFacts.h"
 
 char const* MAP_MAGIC         = "MAPS";

@@ -32,8 +32,8 @@
 #include "Platform/Define.h"
 #include <string>
 #include "WorldPacket.h"
-#include "GMTicketMgr.h"
-#include "WorldSession.h"
+#include "social/GMTicketMgr.h"
+#include "session/WorldSession.h"
 
 /**
  * @brief Send ticket status to client

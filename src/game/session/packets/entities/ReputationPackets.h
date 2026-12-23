@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_REPUTATIONPACKETS
 #define MANGOS_H_REPUTATIONPACKETS
 
-#include "ReputationMgr.h"
+#include "entities/player/social/ReputationMgr.h"
 
 class WorldPacket;
 

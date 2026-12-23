@@ -33,11 +33,11 @@
 #include <cstring>
 #include <string>
 #include "WorldPacket.h"
-#include "WorldSession.h"
-#include "ObjectMgr.h"
-#include "Player.h"
+#include "session/WorldSession.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/Player.h"
 #include "Opcodes.h"
-#include "Pet.h"
+#include "entities/Pet.h"
 
 /**
  * @brief Sends pet name data for a specific pet number and guid.

@@ -41,7 +41,7 @@
 #include "TestHarness.h"
 #include "combat/SpellBonus.h"
 #include "DataStores/DBCFileLoader.h"
-#include "DBCfmt.h"
+#include "data/dbc/DBCfmt.h"
 #include "spells/data/SpellMgr.h"
 
 namespace

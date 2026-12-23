@@ -31,7 +31,7 @@ SDComment: Timers may need adjustments
 SDCategory: Auchindoun, Shadow Labyrinth
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "shadow_labyrinth.h"
 
 enum

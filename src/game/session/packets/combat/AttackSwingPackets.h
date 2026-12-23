@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_ATTACKSWINGPACKETS
 #define MANGOS_H_ATTACKSWINGPACKETS
 
-#include "PlayerClientFacts.h"
+#include "entities/player/PlayerClientFacts.h"
 
 class WorldPacket;
 

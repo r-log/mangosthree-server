@@ -30,7 +30,7 @@
 #include <set>
 #include "Platform/Define.h"
 #include "Policies/Singleton.h"
-#include "PoolManager.h"
+#include "data/world/PoolManager.h"
 
 class MapPersistentState;
 

@@ -24,7 +24,7 @@
  */
 
 #include "TestHarness.h"
-#include "SessionMailbox.h"
+#include "session/SessionMailbox.h"
 
 #include <atomic>
 #include <memory>

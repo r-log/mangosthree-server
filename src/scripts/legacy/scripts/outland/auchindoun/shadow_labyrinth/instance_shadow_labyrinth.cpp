@@ -31,7 +31,7 @@ SDComment: Some cleanup left along with save
 SDCategory: Auchindoun, Shadow Labyrinth
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "shadow_labyrinth.h"
 
 /* Shadow Labyrinth encounters:

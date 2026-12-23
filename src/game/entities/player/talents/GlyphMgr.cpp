@@ -24,8 +24,8 @@
  */
 
 #include "GlyphMgr.h"
-#include "DBCStores.h"
-#include "Log.h"
+#include "data/dbc/DBCStores.h"
+#include "Log/Log.h"
 #include "entities/UpdateFields.h"
 #include "persistence/characters/talents/GlyphRepository.h"
 

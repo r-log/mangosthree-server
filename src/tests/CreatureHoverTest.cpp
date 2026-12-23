@@ -31,13 +31,13 @@
 /// fields allocated; no map, template or AI).
 
 #include "TestHarness.h"
-#include "Creature.h"
-#include "MotionMaster.h"
-#include "Player.h"
-#include "WorldSession.h"
+#include "entities/Creature.h"
+#include "entities/motion/MotionMaster.h"
+#include "entities/player/Player.h"
+#include "session/WorldSession.h"
 #include "Auth/BigNumber.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
 
 #include <cmath>
 #include <optional>

@@ -31,9 +31,9 @@ SDComment: Make use of the passenger boarding wrappers when supported by the cor
 SDCategory: Oculus
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "oculus.h"
-#include "TemporarySummon.h"
+#include "entities/TemporarySummon.h"
 
 enum
 {

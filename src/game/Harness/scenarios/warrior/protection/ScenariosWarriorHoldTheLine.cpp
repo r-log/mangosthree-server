@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "scenarios/warrior/WarriorScenarioHelpers.h"
+#include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 
 #include <cmath>
 #include <cstdio>

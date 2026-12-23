@@ -31,15 +31,15 @@
 
 #include <string>
 #include <vector>
-#include "WorldSession.h"
-#include "Group.h"
-#include "LFGMgr.h"
+#include "session/WorldSession.h"
+#include "social/Group.h"
+#include "social/LFGMgr.h"
 #include "session/packets/social/LFGPackets.h"
-#include "Log.h"
-#include "Player.h"
+#include "Log/Log.h"
+#include "entities/player/Player.h"
 #include "WorldPacket.h"
-#include "ObjectMgr.h"
-#include "PlayerRegistry.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/PlayerRegistry.h"
 
 void WorldSession::SendLfgJoinResult(LfgJoinResult result, uint8 resultDetail,
                                      RideTicket const& ticket,

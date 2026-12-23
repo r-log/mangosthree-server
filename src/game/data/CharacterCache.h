@@ -26,8 +26,8 @@
 #ifndef MANGOS_H_CHARACTERCACHE_H
 #define MANGOS_H_CHARACTERCACHE_H
 
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 #include "Policies/Singleton.h"
 
 #include <memory>

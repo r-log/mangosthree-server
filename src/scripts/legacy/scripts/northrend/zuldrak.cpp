@@ -37,8 +37,8 @@ npc_ghoul_feeding_bunny
 npc_decaying_ghoul
 EndContentData */
 
-#include "precompiled.h"
-#include "TemporarySummon.h"
+#include "legacy/include/precompiled.h"
+#include "entities/TemporarySummon.h"
 
 /*######
 ## npc_gurgthock

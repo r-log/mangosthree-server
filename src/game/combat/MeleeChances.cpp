@@ -28,7 +28,7 @@
 // The switch in APMultiplier names InventoryType and ItemSubclassWeapon values.
 // ItemPrototype.h is a plain data header -- it reaches nothing but Platform/Define.h
 // and the standard library -- so naming the constants here beats copying their values.
-#include "ItemPrototype.h"
+#include "data/world/ItemPrototype.h"
 
 namespace Combat
 {

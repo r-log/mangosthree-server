@@ -25,12 +25,12 @@
 
 #include "LootStore.h"
 
-#include "DBCStores.h"
-#include "Log.h"
+#include "data/dbc/DBCStores.h"
+#include "Log/Log.h"
 #include "ObjectMgr.h"
-#include "ProgressBar.h"
-#include "SharedDefines.h"
-#include "Util.h"
+#include "Utilities/ProgressBar.h"
+#include "data/dbc/SharedDefines.h"
+#include "Utilities/Util.h"
 #include "data/GameConfig.h"
 #include "persistence/world/economy/LootDataRepository.h"
 #include "spells/data/SpellMgr.h"

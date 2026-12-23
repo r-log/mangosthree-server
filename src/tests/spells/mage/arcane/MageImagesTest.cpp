@@ -38,11 +38,11 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/SpellScriptQueries.h"
 #include "ai/CreatureAI.h"
-#include "Creature.h"
-#include "Player.h"
-#include "WorldSession.h"
+#include "entities/Creature.h"
+#include "entities/player/Player.h"
+#include "session/WorldSession.h"
 #include "Auth/BigNumber.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStructure.h"
 
 #include <cstddef>
 #include <list>

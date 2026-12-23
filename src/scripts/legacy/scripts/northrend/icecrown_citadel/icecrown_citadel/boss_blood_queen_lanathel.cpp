@@ -31,7 +31,7 @@ SDComment: Timers; Most spells are dummy targeting spells and need core support;
 SDCategory: Icecrown Citadel
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "icecrown_citadel.h"
 
 enum

@@ -27,11 +27,11 @@
 #define MANGOS_FORMULAS_H
 
 #include <cmath>
-#include "DBCStores.h"
-#include "Log.h"
+#include "data/dbc/DBCStores.h"
+#include "Log/Log.h"
 #include "data/GameConfig.h"
-#include "Creature.h"
-#include "GridMap.h"
+#include "entities/Creature.h"
+#include "maps/GridMap.h"
 #include "combat/GrayLevel.h"
 
 namespace MaNGOS

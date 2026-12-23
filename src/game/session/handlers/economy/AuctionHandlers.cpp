@@ -36,7 +36,7 @@
 #include "Log/Log.h"
 #include "data/GameConfig.h"
 #include "data/world/ObjectMgr.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
@@ -46,8 +46,8 @@
 #include "Utilities/Util.h"
 #include "data/CommandHooks.h"
 #include "persistence/characters/CharacterTransaction.h"
-#include "Bag.h"
-#include "Creature.h"
+#include "entities/Bag.h"
+#include "entities/Creature.h"
 
 // void called when player click on auctioneer npc
 void AuctionHandlers::HandleAuctionHello(WorldSession& session, WorldPacket& recv_data)

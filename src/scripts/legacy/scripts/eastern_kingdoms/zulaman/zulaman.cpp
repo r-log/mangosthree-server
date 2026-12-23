@@ -35,9 +35,9 @@ EndScriptData */
 npc_forest_frog
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "zulaman.h"
-#include "escort_ai.h"
+#include "legacy/base/escort_ai.h"
 
 /*######
 ## npc_forest_frog

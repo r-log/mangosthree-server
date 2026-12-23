@@ -37,7 +37,7 @@
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
-#include "Creature.h"
+#include "entities/Creature.h"
 
 #include <cstddef>
 #include <list>

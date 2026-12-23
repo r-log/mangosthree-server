@@ -25,10 +25,10 @@
 
 #include "RecordedScenario.h"
 #include "QuestFixture.h"
-#include "Player.h"
-#include "ObjectMgr.h"
-#include "AchievementMgr.h"
-#include "DBCStores.h"
+#include "entities/player/Player.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/achievements/AchievementMgr.h"
+#include "data/dbc/DBCStores.h"
 
 #include <cstdio>
 

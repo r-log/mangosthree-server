@@ -31,7 +31,7 @@ SDComment: When drinking mana, it should remove all negative damage auras and sh
 SDCategory: Karazhan
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "karazhan.h"
 
 enum

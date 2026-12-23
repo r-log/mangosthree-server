@@ -28,7 +28,7 @@
 
 #include "Platform/Define.h"
 #include "Common/TimeConstants.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <functional>
 

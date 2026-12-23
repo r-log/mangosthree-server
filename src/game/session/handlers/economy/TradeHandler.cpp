@@ -25,10 +25,10 @@
 
 #include "Platform/Define.h"
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "Opcodes.h"
-#include "Player.h"
-#include "Item.h"
+#include "entities/player/Player.h"
+#include "entities/Item.h"
 
 /**
  * @brief Sends a trade status packet to the client.

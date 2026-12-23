@@ -30,8 +30,8 @@
 #include "spells/SpellScriptQueries.h"
 #include "ai/CreatureAI.h"
 #include "entities/Creature.h"
-#include "Map.h"
-#include "DBCStores.h"
+#include "maps/Map.h"
+#include "data/dbc/DBCStores.h"
 
 #include <set>
 

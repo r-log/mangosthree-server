@@ -29,8 +29,8 @@
 #include "TestHarness.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 
 /// What the warrior test files share, kept once here in namespace WarriorTests: the spell ids of the stances, a unit
 /// guid and the Fury and Protection tabs' ids. A file adds what its own bodies need below the last one, in the stack

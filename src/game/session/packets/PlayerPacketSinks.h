@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_PLAYERPACKETSINKS
 #define MANGOS_H_PLAYERPACKETSINKS
 
-#include "PlayerClientFacts.h"
+#include "entities/player/PlayerClientFacts.h"
 #include "WorldPacket.h"
 #include "session/packets/combat/AttackSwingPackets.h"
 #include "session/packets/combat/KillPackets.h"

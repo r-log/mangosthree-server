@@ -31,15 +31,15 @@
 #include "Common/TimeConstants.h"
 #include <ctime>
 #include "AchievementMgr.h"
-#include "Log.h"
-#include "DBCStores.h"
-#include "ObjectMgr.h"
-#include "Player.h"
-#include "GameEventMgr.h"
-#include "GameTime.h"
+#include "Log/Log.h"
+#include "data/dbc/DBCStores.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/Player.h"
+#include "data/world/GameEventMgr.h"
+#include "Time/GameTime.h"
 #include "data/GameConfig.h"
-#include "Map.h"
-#include "InstanceData.h"
+#include "maps/Map.h"
+#include "maps/InstanceData.h"
 #include "pvp/battleground/BattleGround.h"
 
 bool AchievementCriteriaRequirement::IsValid(AchievementCriteriaEntry const* criteria)

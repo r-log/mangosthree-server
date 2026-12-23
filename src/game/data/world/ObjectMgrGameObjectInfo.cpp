@@ -32,10 +32,10 @@
 #include "ObjectMgr.h"
 #include "Database/DatabaseEnv.h"
 #include "Policies/Singleton.h"
-#include "Log.h"
-#include "ProgressBar.h"
-#include "DBCStores.h"
-#include "Path.h"
+#include "Log/Log.h"
+#include "Utilities/ProgressBar.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/Path.h"
 #include "persistence/world/gameobjects/GameObjectTemplateRepository.h"
 
 /**

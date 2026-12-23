@@ -1,7 +1,7 @@
 // P0-D: the random generator behind urand can be seeded; the harness seeds it per scenario.
 #include "TestHarness.h"
-#include "RNGen.h"
-#include "Util.h"
+#include "Utilities/RNGen.h"
+#include "Utilities/Util.h"
 
 #include <vector>
 

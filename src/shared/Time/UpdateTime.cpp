@@ -48,9 +48,9 @@
 #include <string>
 #include "UpdateTime.h"
 
-#include "Timer.h"
-#include "Config.h"
-#include "Log.h"
+#include "Utilities/Timer.h"
+#include "Config/Config.h"
+#include "Log/Log.h"
 
 /**
  * @var sWorldUpdateTime

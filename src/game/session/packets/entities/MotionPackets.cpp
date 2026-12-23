@@ -24,11 +24,11 @@
  */
 
 #include "MotionPackets.h"
-#include "GameTime.h"
+#include "Time/GameTime.h"
 #include "Opcodes.h"
-#include "Player.h"
-#include "PlayerSession.h"
-#include "Unit.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerSession.h"
+#include "entities/Unit.h"
 #include "WorldPacket.h"
 #include "Writers.h"
 #include "movement/MonsterMovePacket.h"

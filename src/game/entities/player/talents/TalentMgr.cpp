@@ -25,8 +25,8 @@
 
 #include "TalentMgr.h"
 #include "Common/TimeConstants.h"
-#include "DBCStores.h"
-#include "Log.h"
+#include "data/dbc/DBCStores.h"
+#include "Log/Log.h"
 #include "persistence/characters/talents/TalentRepository.h"
 
 #include <algorithm>

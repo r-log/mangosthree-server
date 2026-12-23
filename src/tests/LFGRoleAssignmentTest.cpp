@@ -25,7 +25,7 @@
 
 #include "TestHarness.h"
 
-#include "LFGRoleAssignment.h"
+#include "social/LFGRoleAssignment.h"
 
 /**
  * @file LFGRoleAssignmentTest.cpp

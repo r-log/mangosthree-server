@@ -28,10 +28,10 @@
  * @brief Player's equipment sets: list, save and delete.
  */
 
-#include "Player.h"
-#include "Log.h"
+#include "entities/player/Player.h"
+#include "Log/Log.h"
 #include "entities/player/inventory/InventoryNotices.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 
 void Player::SendEquipmentSetList()
 {

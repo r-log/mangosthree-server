@@ -32,9 +32,9 @@
 #include "ObjectMgr.h"
 #include "Database/DatabaseEnv.h"
 #include "Policies/Singleton.h"
-#include "Log.h"
-#include "ProgressBar.h"
-#include "DBCStores.h"
+#include "Log/Log.h"
+#include "Utilities/ProgressBar.h"
+#include "data/dbc/DBCStores.h"
 #include "spells/data/SpellMgr.h"
 #include "persistence/world/npcs/NpcDataRepository.h"
 

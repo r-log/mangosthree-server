@@ -35,15 +35,15 @@
 
 #include <string>
 #include "Chat.h"
-#include "ObjectMgr.h"
-#include "ScriptMgr.h"
+#include "data/world/ObjectMgr.h"
+#include "dbscripts/ScriptMgr.h"
 #include "data/Language.h"
 #include "data/WorldBroadcast.h"
-#include "BattleGroundMgr.h"
+#include "pvp/battleground/BattleGroundMgr.h"
 #include "session/PlayerDump.h"
-#include "Player.h"
-#include "Util.h"
-#include "WorldSession.h"
+#include "entities/player/Player.h"
+#include "Utilities/Util.h"
+#include "session/WorldSession.h"
 
 /**
  * @brief Handler for HandleHelpCommand command.

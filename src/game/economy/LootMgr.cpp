@@ -24,17 +24,17 @@
  */
 
 #include "LootMgr.h"
-#include "Log.h"
-#include "Group.h"
-#include "ObjectMgr.h"
-#include "Item.h"
-#include "Player.h"
+#include "Log/Log.h"
+#include "social/Group.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Item.h"
+#include "entities/player/Player.h"
 #include "data/GameConfig.h"
-#include "Util.h"
-#include "SharedDefines.h"
-#include "DBCStores.h"
-#include "PlayerRegistry.h"
-#include "PlayerConditions.h"
+#include "Utilities/Util.h"
+#include "data/dbc/SharedDefines.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/PlayerRegistry.h"
+#include "entities/player/PlayerConditions.h"
 
 static void ProcessLootTemplate(LootTemplate const& lootTemplate, Loot& loot, LootStore const& store, bool rate, uint8 groupId);
 static bool HasQuestDropForPlayer(LootTemplate const& lootTemplate, LootTemplateMap const& store, Player const* player, uint8 groupId = 0);

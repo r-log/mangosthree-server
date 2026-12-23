@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Ebon Hold
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "world_map_ebon_hold.h"
 
 struct map_ebon_hold : public ZoneScript

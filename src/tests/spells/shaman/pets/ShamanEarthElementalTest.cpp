@@ -31,7 +31,7 @@
 /// Earth at its first attack and the Camel's victim the elemental.
 
 #include "TestHarness.h"
-#include "CreatureAI.h"
+#include "ai/CreatureAI.h"
 #include "spells/classes/shaman/enhancement/SummonEarthElemental.h"
 #include "spells/classes/shaman/pets/EarthElemental.h"
 #include "spells/SpellScriptHooks.h"

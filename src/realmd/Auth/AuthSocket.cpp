@@ -50,7 +50,7 @@
 #include <atomic>
 #include "Database/DatabaseEnv.h"
 #include "Config/Config.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "Realm/ClientBuildPolicy.h"
 #include "Realm/RealmList.h"
 #include "AuthSocket.h"

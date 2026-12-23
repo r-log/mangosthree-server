@@ -28,7 +28,7 @@
 
 #include "Platform/Define.h"
 #include "Utilities/Errors.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "data/WorldStates.h"
 
 #include <functional>

@@ -31,7 +31,7 @@ SDComment: Elevator needs core support
 SDCategory: Mechanar
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "mechanar.h"
 
 struct SpawnLocation

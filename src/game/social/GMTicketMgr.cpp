@@ -30,12 +30,12 @@
 #include <string>
 #include "Database/DatabaseEnv.h"
 #include "GMTicketMgr.h"
-#include "ObjectMgr.h"
-#include "ObjectGuid.h"
-#include "ProgressBar.h"
+#include "data/world/ObjectMgr.h"
+#include "Utilities/ObjectGuid.h"
+#include "Utilities/ProgressBar.h"
 #include "Policies/Singleton.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
 #include "persistence/characters/social/TicketRepository.h"
 
 static_assert(int(GM_SURVEY_ROW_ANSWERS) == 10, "the saved survey row's answers");

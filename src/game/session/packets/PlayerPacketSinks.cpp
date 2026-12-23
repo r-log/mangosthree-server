@@ -24,11 +24,11 @@
  */
 
 #include "PlayerPacketSinks.h"
-#include "Player.h"
-#include "WorldSession.h"
-#include "Log.h"
-#include "Group.h"
-#include "Pet.h"
+#include "entities/player/Player.h"
+#include "session/WorldSession.h"
+#include "Log/Log.h"
+#include "social/Group.h"
+#include "entities/Pet.h"
 #include "session/packets/spells/CooldownPacketSinks.h"
 #include "session/packets/spells/SpellModPackets.h"
 #include "session/packets/chat/MonsterWhisperPacket.h"

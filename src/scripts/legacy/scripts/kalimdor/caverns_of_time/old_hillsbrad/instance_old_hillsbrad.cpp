@@ -31,7 +31,7 @@ SDComment: Thrall reset on server restart is not supported, because of core limi
 SDCategory: Caverns of Time, Old Hillsbrad Foothills
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "old_hillsbrad.h"
 
 static const float afInstanceLoc[][4] =

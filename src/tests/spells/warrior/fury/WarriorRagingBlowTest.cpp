@@ -35,9 +35,9 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/data/SpellTables.h"
 #include "data/ServerSpellStore.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
-#include "SharedDefines.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
+#include "data/dbc/SharedDefines.h"
 
 namespace
 {

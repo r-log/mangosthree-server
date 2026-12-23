@@ -27,7 +27,7 @@
 #define MANGOS_H_CURRENCYMGR
 
 #include "Platform/Define.h"
-#include "DBCEnums.h"                                       // AchievementCriteriaTypes
+#include "data/dbc/DBCEnums.h"                                       // AchievementCriteriaTypes
 
 #include <functional>
 #include <unordered_map>

@@ -33,7 +33,7 @@
  * EndScriptData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "deadmines.h"
 
 struct go_defias_cannon : public GameObjectScript

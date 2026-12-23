@@ -31,8 +31,8 @@ SDComment: Submerged phase visual spells NYI; they require additional research.
 SDCategory: Slave Pens
 EndScriptData */
 
-#include "precompiled.h"
-#include "TemporarySummon.h"
+#include "legacy/include/precompiled.h"
+#include "entities/TemporarySummon.h"
 
 enum
 {

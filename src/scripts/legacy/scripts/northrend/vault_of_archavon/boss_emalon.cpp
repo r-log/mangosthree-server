@@ -31,7 +31,7 @@ SDComment: Placeholder
 SDCategory: Vault of Archavon
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 void AddSC_boss_emalon()
 {

@@ -49,19 +49,19 @@
 #include "ScriptMgr.h"
 #include "data/DbScriptHooks.h"
 #include "Policies/Singleton.h"
-#include "Log.h"
-#include "ProgressBar.h"
-#include "ObjectMgr.h"
-#include "WaypointManager.h"
-#include <DBCStores.h>
-#include "Path.h"
-#include "GridNotifiers.h"
-#include "GridNotifiersImpl.h"
-#include "Cell.h"
-#include "CellImpl.h"
+#include "Log/Log.h"
+#include "Utilities/ProgressBar.h"
+#include "data/world/ObjectMgr.h"
+#include "data/world/WaypointManager.h"
+#include <data/dbc/DBCStores.h>
+#include "data/dbc/Path.h"
+#include "maps/GridNotifiers.h"
+#include "maps/GridNotifiersImpl.h"
+#include "maps/Cell.h"
+#include "maps/CellImpl.h"
 #include "pvp/battleground/BattleGround.h"
 #include "pvp/outdoor/OutdoorPvP.h"
-#include "Mail.h"
+#include "social/Mail.h"
 
 #include <cstring> /* std::strcmp */
 

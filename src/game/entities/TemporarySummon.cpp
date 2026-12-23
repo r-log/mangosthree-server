@@ -23,11 +23,11 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "Map.h"
-#include "Player.h"
+#include "maps/Map.h"
+#include "entities/player/Player.h"
 #include "TemporarySummon.h"
-#include "Log.h"
-#include "CreatureAI.h"
+#include "Log/Log.h"
+#include "ai/CreatureAI.h"
 #include "Authority.h"
 
 /**

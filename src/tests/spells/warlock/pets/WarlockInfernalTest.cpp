@@ -28,12 +28,12 @@
 #include "TestHarness.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "PlayerRegistry.h"
+#include "entities/player/PlayerRegistry.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/classes/warlock/pets/Doomguard.h"
 #include "spells/classes/warlock/pets/Infernal.h"
-#include "CreatureAI.h"
-#include "SharedDefines.h"
+#include "ai/CreatureAI.h"
+#include "data/dbc/SharedDefines.h"
 #include "spells/warlock/WarlockTestHelpers.h"
 
 #include <cstddef>

@@ -38,12 +38,12 @@
 #include "Path.h"
 #include "DB2Stores.h"
 #include "Policies/Singleton.h"
-#include "Log.h"
-#include "ProgressBar.h"
+#include "Log/Log.h"
+#include "Utilities/ProgressBar.h"
 #include "SharedDefines.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "spells/data/SpellTables.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 #include "DBCfmt.h"
 

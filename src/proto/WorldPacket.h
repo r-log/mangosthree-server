@@ -27,7 +27,7 @@
 #define MANGOSSERVER_WORLDPACKET_H
 
 #include "Platform/Define.h"
-#include "ByteBuffer.h"
+#include "Utilities/ByteBuffer.h"
 #include "LinkSlot.h"
 #include "Opcodes.h"
 

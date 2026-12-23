@@ -25,15 +25,15 @@
 
 #include "Scenario.h"
 #include "Harness.h"
-#include "Creature.h"
-#include "CreatureAI.h"
-#include "MotionMaster.h"
+#include "entities/Creature.h"
+#include "ai/CreatureAI.h"
+#include "entities/motion/MotionMaster.h"
 #include "BehaviourModel.h"   // Motion::RelayCounts by value: MotionMaster.h only forward-declares it
 #include "TrackingMoves.h"    // Motion::CHASE_LEAD_MS: noOrbit takes its bearings from the chase's own aim centre
 #include "movement/MoveSpline.h"
-#include "World.h"        // the TargetPosRecalculateRange the follow's drift edge is built on
+#include "app/World.h"        // the TargetPosRecalculateRange the follow's drift edge is built on
 #include "Utilities/MathDefines.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "data/GameConfig.h"
 
 #include <algorithm>

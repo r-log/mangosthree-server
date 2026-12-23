@@ -39,9 +39,9 @@
  * EndContentData
  */
 
-#include "precompiled.h"
-#include "escort_ai.h"
-#include "pet_ai.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/escort_ai.h"
+#include "legacy/base/pet_ai.h"
 
 /*######
 ## npc_willix_the_importer

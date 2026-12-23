@@ -29,7 +29,7 @@
 
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "persistence/world/items/ItemTemplateRepository.h"
 #include "Utilities/ProgressBar.h"
 

@@ -31,7 +31,7 @@ SDComment: script depend on database spell support and eventAi for clones. trans
 SDCategory: Nexus
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "nexus.h"
 
 enum

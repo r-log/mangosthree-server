@@ -26,7 +26,7 @@
 #ifndef MANGOSSERVER_COMBAT_FORCEDPROCROLL_H
 #define MANGOSSERVER_COMBAT_FORCEDPROCROLL_H
 
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 #include <cstdint>
 

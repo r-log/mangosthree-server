@@ -31,8 +31,8 @@
 #include "ObjectMgr.h"
 #include "LootStore.h"
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
-#include "ProgressBar.h"
+#include "Log/Log.h"
+#include "Utilities/ProgressBar.h"
 #include "persistence/world/quests/QuestDataRepository.h"
 
 /**

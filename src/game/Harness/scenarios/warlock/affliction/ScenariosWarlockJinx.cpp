@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "StagedWarlockScenario.h"
+#include "Harness/StagedWarlockScenario.h"
 
 #include <map>
 #include <string>

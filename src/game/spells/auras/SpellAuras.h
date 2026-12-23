@@ -28,12 +28,12 @@
 
 #include "spells/pipeline/Spell.h"
 #include "spells/data/SpellAuraDefines.h"
-#include "DBCEnums.h"
-#include "ObjectGuid.h"
-#include "Object.h"
-#include "Item.h"
-#include "DBCStores.h"
-#include "Unit.h"
+#include "data/dbc/DBCEnums.h"
+#include "Utilities/ObjectGuid.h"
+#include "entities/Object.h"
+#include "entities/Item.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/Unit.h"
 
 /**
  * Used to modify what an Aura does to a player/npc.

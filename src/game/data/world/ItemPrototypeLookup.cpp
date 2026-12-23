@@ -25,7 +25,7 @@
 
 #include "ItemPrototypeLookup.h"
 #include "data/world/ItemPrototype.h"
-#include "Util.h"
+#include "Utilities/Util.h"
 
 uint32 FindItemEntryByName(KeyedRecordStore<ItemPrototype> const& items, std::string const& name)
 {

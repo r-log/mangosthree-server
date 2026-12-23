@@ -31,9 +31,9 @@ SDComment: Intro movement NYI; Event cleanup (despawn & resummon) NYI; Breath ph
 SDCategory: Sunwell Plateau
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
-#include "TemporarySummon.h"
+#include "entities/TemporarySummon.h"
 
 enum
 {

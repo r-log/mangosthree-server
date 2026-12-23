@@ -43,8 +43,8 @@ npc_apothecary_hanes
 npc_scalawag_frog
 EndContentData */
 
-#include "precompiled.h"
-#include "escort_ai.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/escort_ai.h"
 
 enum
 {

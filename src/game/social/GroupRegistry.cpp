@@ -26,9 +26,9 @@
 #include "social/GroupRegistry.h"
 
 #include "Group.h"
-#include "Log.h"
-#include "ObjectGuid.h"
-#include "ProgressBar.h"
+#include "Log/Log.h"
+#include "Utilities/ObjectGuid.h"
+#include "Utilities/ProgressBar.h"
 #include "Utilities/Errors.h"
 #include "persistence/characters/social/GroupRepository.h"
 

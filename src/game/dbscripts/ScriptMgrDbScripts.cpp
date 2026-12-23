@@ -31,16 +31,16 @@
 #include <set>
 #include <mutex>
 #include "ScriptMgr.h"
-#include "Map.h"
-#include "Log.h"
-#include "ProgressBar.h"
-#include "ObjectMgr.h"
-#include "GridDefines.h"
-#include "Object.h"
+#include "maps/Map.h"
+#include "Log/Log.h"
+#include "Utilities/ProgressBar.h"
+#include "data/world/ObjectMgr.h"
+#include "maps/GridDefines.h"
+#include "entities/Object.h"
 #include "data/GameConfig.h"
-#include <DBCStores.h>
-#include "WaypointManager.h"
-#include "CreatureAI.h"
+#include <data/dbc/DBCStores.h>
+#include "data/world/WaypointManager.h"
+#include "ai/CreatureAI.h"
 #include "persistence/world/ScriptDataRepository.h"
 
 

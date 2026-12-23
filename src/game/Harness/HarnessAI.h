@@ -26,7 +26,7 @@
 #ifndef MANGOS_HARNESS_AI_H
 #define MANGOS_HARNESS_AI_H
 
-#include "CreatureAI.h"
+#include "ai/CreatureAI.h"
 
 namespace Harness
 {

@@ -33,8 +33,8 @@
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
 #include "data/ServerSpellStore.h"
 #include "spells/classes/paladin/holy/WordOfGlory.h"
 #include "spells/data/SpellMgr.h"

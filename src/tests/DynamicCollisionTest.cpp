@@ -25,8 +25,8 @@
 
 #include "TestHarness.h"
 
-#include "DynamicCollision.h"
-#include "GameObjectModel.h"
+#include "maps/DynamicCollision.h"
+#include "maps/GameObjectModel.h"
 #include "terrain/CollisionModel.hpp"
 #include "terrain/Terrain.hpp"
 

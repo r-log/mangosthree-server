@@ -43,11 +43,11 @@
 // The client patcher and the key mint, linked rather than shelled out to: these
 // used to be two separate executables an operator had to find, run in the right
 // order, and hand the right file to. They are one tick box now.
-#include "ClientFile.h"
-#include "Hash.h"
+#include "patch/ClientFile.h"
+#include "patch/Hash.h"
 #include "KeyMint.h"
-#include "Patch.h"
-#include "SecretFile.h"
+#include "patch/Patch.h"
+#include "patch/SecretFile.h"
 
 #include <algorithm>
 #include <chrono>

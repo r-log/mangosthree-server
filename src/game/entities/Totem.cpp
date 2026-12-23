@@ -26,14 +26,14 @@
 #include "combat/HitInheritance.h"
 #include <cmath>
 #include "Totem.h"
-#include "Log.h"
-#include "Group.h"
-#include "Player.h"
-#include "ObjectMgr.h"
-#include "DBCStores.h"
+#include "Log/Log.h"
+#include "social/Group.h"
+#include "entities/player/Player.h"
+#include "data/world/ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
 #include "spells/data/SpellMgr.h"
-#include "CreatureAI.h"
-#include "InstanceData.h"
+#include "ai/CreatureAI.h"
+#include "maps/InstanceData.h"
 #include "ObjectLookup.h"
 
 /**

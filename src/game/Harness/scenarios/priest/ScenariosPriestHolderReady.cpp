@@ -23,9 +23,9 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "StagedCasterScenario.h"
+#include "Harness/StagedCasterScenario.h"
 #include "spells/SpellScriptQueries.h"
-#include "Group.h"
+#include "social/Group.h"
 
 #include <map>
 #include <memory>

@@ -26,10 +26,10 @@
 #include "spells/classes/priest/discipline/Atonement.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
-#include "GridNotifiers.h"
-#include "GridNotifiersImpl.h"
-#include "CellImpl.h"
+#include "data/dbc/DBCStores.h"
+#include "maps/GridNotifiers.h"
+#include "maps/GridNotifiersImpl.h"
+#include "maps/CellImpl.h"
 
 namespace
 {

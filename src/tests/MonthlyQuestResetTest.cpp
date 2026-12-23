@@ -24,7 +24,7 @@
  */
 
 #include "TestHarness.h"
-#include "World.h"
+#include "app/World.h"
 #include "Utilities/Util.h"
 
 #include <cstdio>

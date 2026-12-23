@@ -24,13 +24,13 @@
  */
 
 #include "Platform/Define.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
-#include "ObjectMgr.h"
-#include "ObjectGuid.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
+#include "data/world/ObjectMgr.h"
+#include "Utilities/ObjectGuid.h"
 #include "Group.h"
-#include "MapPersistentStateMgr.h"
-#include "Util.h"
+#include "maps/MapPersistentStateMgr.h"
+#include "Utilities/Util.h"
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/social/GroupRepository.h"
 

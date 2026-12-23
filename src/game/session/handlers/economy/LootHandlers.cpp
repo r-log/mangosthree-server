@@ -37,7 +37,7 @@
 #include "entities/player/achievements/AchievementMgr.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "session/WorldSession.h"
 #include "entities/Item.h"
 #include "economy/LootMgr.h"

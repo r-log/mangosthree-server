@@ -30,8 +30,8 @@
 /// the same idiom.
 
 #include "TestHarness.h"
-#include "ObjectMgr.h"
-#include "OutdoorPvPEP.h"
+#include "data/world/ObjectMgr.h"
+#include "pvp/outdoor/OutdoorPvPEP.h"
 
 #include <atomic>
 #include <type_traits>

@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_QUESTCOMPLETEPACKET
 #define MANGOS_H_QUESTCOMPLETEPACKET
 
-#include "PlayerClientFacts.h"
+#include "entities/player/PlayerClientFacts.h"
 
 #include <cstddef>
 

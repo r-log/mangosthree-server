@@ -24,10 +24,10 @@
  */
 
 #include <set>
-#include "DBCEnums.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
-#include "GameEventMgr.h"
+#include "data/dbc/DBCEnums.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
+#include "data/world/GameEventMgr.h"
 #include "Group.h"
 #include "LFGCallToArmsLogic.h"
 #include "LFGLockReason.h"
@@ -35,12 +35,12 @@
 
 #include <atomic>
 #include "LFGRoleAssignment.h"
-#include "Log.h"
-#include "AchievementMgr.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
-#include "ObjectMgr.h"
-#include "SharedDefines.h"
+#include "Log/Log.h"
+#include "entities/player/achievements/AchievementMgr.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
+#include "data/world/ObjectMgr.h"
+#include "data/dbc/SharedDefines.h"
 #include "data/GameConfig.h"
 
 

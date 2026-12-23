@@ -35,7 +35,7 @@
 
 //TODO merge into zone script file
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 enum
 {

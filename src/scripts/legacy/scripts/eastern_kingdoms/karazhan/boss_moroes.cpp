@@ -31,7 +31,7 @@ SDComment: Timers.
 SDCategory: Karazhan
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "karazhan.h"
 #include <random>
 

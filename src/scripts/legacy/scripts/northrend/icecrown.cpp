@@ -38,8 +38,8 @@ npc_father_kamaros
 npc_saronite_mine_slave
 EndContentData */
 
-#include "precompiled.h"
-#include "escort_ai.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/escort_ai.h"
 
 /*######
 ## npc_squad_leader

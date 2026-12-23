@@ -31,9 +31,9 @@
 #include "TestHarness.h"
 #include "dispatch/Dispatcher.h"
 #include "data/ScriptNameStore.h"
-#include "DBCEnums.h"
-#include "ObjectGuid.h"
-#include "QuestDef.h"
+#include "data/dbc/DBCEnums.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/world/QuestDef.h"
 #include "spells/pipeline/Spell.h"
 
 #include <cstdint>

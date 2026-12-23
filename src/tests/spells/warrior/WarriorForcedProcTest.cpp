@@ -31,8 +31,8 @@
 #include "TestHarness.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "combat/ForcedProcRoll.h"
-#include "RNGen.h"
-#include "Util.h"
+#include "Utilities/RNGen.h"
+#include "Utilities/Util.h"
 
 #include <cstddef>
 #include <vector>

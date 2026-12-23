@@ -24,11 +24,11 @@
  */
 
 #include "OutdoorPvPSI.h"
-#include "BattleGround.h"
-#include "ObjectMgr.h"
-#include "DBCStores.h"
-#include "GameObject.h"
-#include "Player.h"
+#include "pvp/battleground/BattleGround.h"
+#include "data/world/ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/GameObject.h"
+#include "entities/player/Player.h"
 
 OutdoorPvPSI::OutdoorPvPSI() : OutdoorPvP(),
     m_resourcesAlliance(0),

@@ -31,7 +31,7 @@ SDComment: Not known how void blast is done (amount of rapid cast seems to be re
 SDCategory: Auchindoun, Mana Tombs
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 enum
 {

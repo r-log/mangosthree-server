@@ -31,7 +31,7 @@ SDComment: The shared health is done by workaround - proper spells are NYI.
 SDCategory: Black Temple
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "black_temple.h"
 
 enum

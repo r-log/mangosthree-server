@@ -31,7 +31,7 @@
 /// map's address.
 
 #include "TestHarness.h"
-#include "MapPhase.h"
+#include "maps/MapPhase.h"
 
 #include <thread>
 #include <vector>

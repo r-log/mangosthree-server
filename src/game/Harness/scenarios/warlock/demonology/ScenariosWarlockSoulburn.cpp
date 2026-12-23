@@ -23,10 +23,10 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "StagedWarlockScenario.h"
-#include "scenarios/warlock/WarlockScenarioHelpers.h"
-#include "GameObject.h"
-#include "GameTime.h"
+#include "Harness/StagedWarlockScenario.h"
+#include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
+#include "entities/GameObject.h"
+#include "Time/GameTime.h"
 #include "State.h"
 #include "session/handlers/entities/MovementHandlers.h"
 #include "wire/TeleportCodec.h"

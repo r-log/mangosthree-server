@@ -56,15 +56,15 @@
 #include <vector>
 #include <map>
 #include <list>
-#include "GridDefines.h"
-#include "Log.h"
-#include "SharedDefines.h"
-#include "DBCEnums.h"
-#include "ObjectGuid.h"
-#include "LootMgr.h"
-#include "Unit.h"
-#include "Creature.h"
-#include "Player.h"
+#include "maps/GridDefines.h"
+#include "Log/Log.h"
+#include "data/dbc/SharedDefines.h"
+#include "data/dbc/DBCEnums.h"
+#include "Utilities/ObjectGuid.h"
+#include "economy/LootMgr.h"
+#include "entities/Unit.h"
+#include "entities/Creature.h"
+#include "entities/player/Player.h"
 
 class PlayerSession;
 class DynamicObj;

@@ -33,8 +33,8 @@
 #include "combat/SpellBonus.h"
 #include "combat/ThreatManager.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
-#include "Log.h"
+#include "data/dbc/DBCStores.h"
+#include "Log/Log.h"
 #include "Utilities/Util.h"
 
 #include <algorithm>

@@ -29,7 +29,7 @@
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/SpellMgr.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "spells/classes/warlock/destruction/NetherProtection.h"
 #include "spells/classes/warlock/destruction/NetherWard.h"
 #include "spells/warlock/WarlockTestHelpers.h"

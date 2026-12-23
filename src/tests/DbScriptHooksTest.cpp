@@ -25,7 +25,7 @@
 
 #include "TestHarness.h"
 
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "data/DbScriptHooks.h"
 
 /**

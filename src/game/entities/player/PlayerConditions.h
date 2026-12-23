@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_PLAYERCONDITIONS
 #define MANGOS_H_PLAYERCONDITIONS
 
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 
 class Creature;
 class Map;

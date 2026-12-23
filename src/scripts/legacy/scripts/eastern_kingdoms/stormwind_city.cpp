@@ -43,9 +43,9 @@
  * EndContentData
  */
 
-#include "precompiled.h"
-#include "../scripts/world/world_map_scripts.h"
-#include "escort_ai.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/scripts/world/world_map_scripts.h"
+#include "legacy/base/escort_ai.h"
 
 /*######
 ## npc_tyrion

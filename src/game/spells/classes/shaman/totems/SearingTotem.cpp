@@ -27,9 +27,9 @@
 #include "ai/TotemAI.h"
 #include "entities/Creature.h"
 #include "entities/Unit.h"
-#include "GridNotifiers.h"
-#include "GridNotifiersImpl.h"
-#include "CellImpl.h"
+#include "maps/GridNotifiers.h"
+#include "maps/GridNotifiersImpl.h"
+#include "maps/CellImpl.h"
 
 #include <algorithm>
 #include <list>

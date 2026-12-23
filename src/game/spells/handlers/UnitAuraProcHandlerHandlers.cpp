@@ -30,7 +30,7 @@
 #include "spells/data/SpellMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/Util.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "entities/Creature.h"
 #include "entities/ObjectLookup.h"
 #include "entities/Pet.h"

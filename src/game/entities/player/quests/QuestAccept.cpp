@@ -25,11 +25,11 @@
 
 #include "QuestAccept.h"
 
-#include "AchievementMgr.h"
-#include "GossipDef.h"
-#include "Group.h"
-#include "Player.h"
-#include "QuestDef.h"
+#include "entities/player/achievements/AchievementMgr.h"
+#include "entities/GossipDef.h"
+#include "social/Group.h"
+#include "entities/player/Player.h"
+#include "data/world/QuestDef.h"
 
 void StartAcceptedQuest(Player& player, Quest const* quest, Object* questGiver)
 {

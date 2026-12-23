@@ -31,7 +31,7 @@ SDComment: Missing traps dance
 SDCategory: Naxxramas
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "naxxramas.h"
 
 enum

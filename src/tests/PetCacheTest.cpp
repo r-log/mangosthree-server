@@ -39,9 +39,9 @@
 #include "FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
-#include "Pet.h"
-#include "PlayerPetCache.h"
-#include "SharedDefines.h"
+#include "entities/Pet.h"
+#include "entities/player/pets/PlayerPetCache.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <string>
 #include <vector>

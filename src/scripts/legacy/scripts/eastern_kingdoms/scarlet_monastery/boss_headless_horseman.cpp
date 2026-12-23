@@ -31,8 +31,8 @@ SDComment: Intro and epilog are handled by DB. Script might require some fine-tu
 SDCategory: Scarlet Monastery
 EndScriptData */
 
-#include "precompiled.h"
-#include "TemporarySummon.h"
+#include "legacy/include/precompiled.h"
+#include "entities/TemporarySummon.h"
 
 enum
 {

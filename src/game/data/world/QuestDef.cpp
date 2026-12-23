@@ -46,7 +46,7 @@
 #include "QuestDef.h"
 #include "Database/DatabaseEnv.h"
 #include "data/GameConfig.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "persistence/world/quests/QuestDataRepository.h"
 
 static_assert(int(QUEST_TEMPLATE_ROW_OBJECTIVES) == int(QUEST_OBJECTIVES_COUNT), "a quest template row holds every objective");

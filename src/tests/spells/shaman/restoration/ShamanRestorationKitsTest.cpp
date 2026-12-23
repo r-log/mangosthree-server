@@ -30,7 +30,7 @@
 /// kit itself takes its wanted values from the engine's own reckoning (the bands, the cost, the casting time) and the data's numbers.
 
 #include "TestHarness.h"
-#include "scenarios/shaman/ShamanScenarioHelpers.h"
+#include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
 
 #include <cmath>
 #include <cstdlib>

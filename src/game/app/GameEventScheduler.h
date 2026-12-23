@@ -28,7 +28,7 @@
 
 #include "Platform/Define.h"
 #include "Policies/Singleton.h"
-#include "GameEventMgr.h"
+#include "data/world/GameEventMgr.h"
 
 /// The game event system's runtime, run by the world: it starts and stops the events GameEventMgr
 /// loaded on their windows, and applies or removes what each one changes in the world.

@@ -39,9 +39,9 @@ npc_image_arcanagos
 event_spell_medivh_journal
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "karazhan.h"
-#include "escort_ai.h"
+#include "legacy/base/escort_ai.h"
 
 /*######
 # npc_barnesAI

@@ -24,10 +24,10 @@
  */
 
 #include "ArenaTeamPackets.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "Opcodes.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
 #include "WorldPacket.h"
 
 void BuildArenaTeamRosterPacket(WorldPacket& packet, ArenaTeam const& team)

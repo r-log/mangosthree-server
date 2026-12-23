@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Eye of Eternity
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "eye_of_eternity.h"
 
 static const DialogueEntry aEpilogueDialogue[] =

@@ -41,10 +41,10 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellScriptQueries.h"
 #include "ai/CreatureAI.h"
-#include "Creature.h"
-#include "Pet.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
+#include "entities/Creature.h"
+#include "entities/Pet.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
 #include "data/ServerSpellStore.h"
 
 #include <cmath>

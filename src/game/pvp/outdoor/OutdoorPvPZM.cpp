@@ -24,12 +24,12 @@
  */
 
 #include "OutdoorPvPZM.h"
-#include "BattleGround.h"
-#include "ObjectMgr.h"
-#include "Object.h"
-#include "Creature.h"
-#include "GameObject.h"
-#include "Player.h"
+#include "pvp/battleground/BattleGround.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Object.h"
+#include "entities/Creature.h"
+#include "entities/GameObject.h"
+#include "entities/player/Player.h"
 
 OutdoorPvPZM::OutdoorPvPZM() : OutdoorPvP(),
     m_graveyardOwner(TEAM_NONE),

@@ -33,7 +33,7 @@
 #include "spells/classes/warlock/pets/Felguard.h"
 #include "spells/handlers/SpellEffectSkillEnchantPetHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStructure.h"
 
 #include <cstddef>
 #include <initializer_list>

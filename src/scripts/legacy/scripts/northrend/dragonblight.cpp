@@ -36,7 +36,7 @@ npc_destructive_ward
 npc_crystalline_ice_giant
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 /*######
 # npc_destructive_ward

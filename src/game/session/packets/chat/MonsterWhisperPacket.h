@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_MONSTERWHISPERPACKET
 #define MANGOS_H_MONSTERWHISPERPACKET
 
-#include "PlayerClientFacts.h"
+#include "entities/player/PlayerClientFacts.h"
 
 class WorldPacket;
 

@@ -28,7 +28,7 @@
 
 #include "Platform/Define.h"
 #include "Policies/Singleton.h"
-#include "DBCEnums.h"
+#include "data/dbc/DBCEnums.h"
 
 #include <map>
 #include <mutex>

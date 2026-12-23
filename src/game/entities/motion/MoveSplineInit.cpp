@@ -27,12 +27,12 @@
 #include "MoveSplineSpeed.h"
 #include "movement/MoveSpline.h"
 #include "movement/MonsterMovePacket.h"
-#include "Unit.h"
+#include "entities/Unit.h"
 #include "State.h"
-#include "Vehicle.h"
-#include "TransportMap.h"
-#include "Map.h"
-#include "Log.h"
+#include "entities/Vehicle.h"
+#include "maps/TransportMap.h"
+#include "maps/Map.h"
+#include "Log/Log.h"
 #include <atomic>
 
 namespace

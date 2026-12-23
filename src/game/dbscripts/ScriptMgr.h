@@ -33,8 +33,8 @@
 #include <map>
 #include <set>
 #include "Policies/Singleton.h"
-#include "ObjectGuid.h"
-#include "DBCEnums.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/DBCEnums.h"
 #include <mutex>
 #include <shared_mutex>
 #include "data/DbScriptStore.h"

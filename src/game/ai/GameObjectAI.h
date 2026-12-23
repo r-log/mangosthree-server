@@ -28,8 +28,8 @@
 
 #include "Platform/Define.h"
 #include "CreatureAI.h"
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 
 class GameObject;
 

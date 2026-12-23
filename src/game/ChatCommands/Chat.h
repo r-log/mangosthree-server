@@ -33,9 +33,9 @@
 #include <ctime>
 #include <string>
 #include <list>
-#include "SharedDefines.h"
-#include "ObjectGuid.h"
-#include "AccountMgr.h"
+#include "data/dbc/SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
+#include "session/AccountMgr.h"
 
 struct AchievementEntry;
 struct AchievementCriteriaEntry;

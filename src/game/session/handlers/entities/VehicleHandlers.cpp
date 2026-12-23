@@ -25,14 +25,14 @@
 
 #include "Platform/Define.h"
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "Opcodes.h"
-#include "ObjectGuid.h"
-#include "Log.h"
-#include "Player.h"
-#include "Vehicle.h"
-#include "ObjectMgr.h"
-#include "PlayerConditions.h"
+#include "Utilities/ObjectGuid.h"
+#include "Log/Log.h"
+#include "entities/player/Player.h"
+#include "entities/Vehicle.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/PlayerConditions.h"
 
 void VehicleHandlers::HandleDismissControlledVehicle(WorldSession& session, WorldPacket& recvPacket)
 {

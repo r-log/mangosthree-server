@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Gruul's Lair
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "gruuls_lair.h"
 
 /* Gruuls Lair encounters:

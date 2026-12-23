@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_SPAWNFINDERS
 #define MANGOS_H_SPAWNFINDERS
 
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 
 class Player;
 

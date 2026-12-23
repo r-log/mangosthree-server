@@ -26,11 +26,11 @@
 #include "Utilities/PackedValues.h"
 #include "BattleGround.h"
 #include "BattleGroundMgr.h"
-#include "Creature.h"
+#include "entities/Creature.h"
 #include "data/Language.h"
-#include "ObjectGuid.h"
-#include "ObjectMgr.h"
-#include "GridNotifiersImpl.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/world/ObjectMgr.h"
+#include "maps/GridNotifiersImpl.h"
 
 /**
  * @file BattleGroundObjects.cpp

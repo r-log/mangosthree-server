@@ -28,7 +28,7 @@
 /// period, rounded to the nearest whole mana.
 
 #include "TestHarness.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStructure.h"
 
 /// The mana one tick of Replenishment gives, defined by the engine's periodic energize body
 /// (spells/handlers/AuraPeriodicHandlers.cpp).

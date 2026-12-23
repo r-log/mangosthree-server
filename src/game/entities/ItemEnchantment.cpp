@@ -23,10 +23,10 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 #include "Item.h"
-#include "ObjectMgr.h"
-#include "Player.h"
-#include "DBCStores.h"
-#include "ObjectGuid.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/Player.h"
+#include "data/dbc/DBCStores.h"
+#include "Utilities/ObjectGuid.h"
 #include "entities/WorldObjectNotices.h"
 #include "Database/DatabaseEnv.h"
 

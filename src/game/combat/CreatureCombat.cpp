@@ -32,11 +32,11 @@
  *        while it has searched for assistance.
  */
 
-#include "Creature.h"
-#include "CreatureAI.h"
-#include "InstanceData.h"
-#include "CreatureLinkingMgr.h"
-#include "Map.h"
+#include "entities/Creature.h"
+#include "ai/CreatureAI.h"
+#include "maps/InstanceData.h"
+#include "data/world/CreatureLinkingMgr.h"
+#include "maps/Map.h"
 
 //======================================================================
 

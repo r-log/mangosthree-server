@@ -31,7 +31,7 @@
 #include <string>
 #include "Chat.h"
 #include "data/Language.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "CommandMgr.h"
 
 /**

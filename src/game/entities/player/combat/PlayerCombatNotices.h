@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_PLAYERCOMBATNOTICES
 #define MANGOS_H_PLAYERCOMBATNOTICES
 
-#include "Player.h"
+#include "entities/player/Player.h"
 
 /**
  * What a player's fights, deaths and duels tell its own client, one call per notice, and a duel's

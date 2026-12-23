@@ -39,9 +39,9 @@ npc_apprentice_mirveda
 npc_infused_crystal
 EndContentData */
 
-#include "precompiled.h"
-#include "escort_ai.h"
-#include "TemporarySummon.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/escort_ai.h"
+#include "entities/TemporarySummon.h"
 
 /*######
 ## npc_kelerun_bloodmourn

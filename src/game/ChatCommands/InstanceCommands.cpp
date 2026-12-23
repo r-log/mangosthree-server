@@ -37,12 +37,12 @@
 #include <string>
 #include "Chat.h"
 #include "data/Language.h"
-#include "MapManager.h"
-#include "InstanceData.h"
-#include "Player.h"
-#include "DBCStores.h"
-#include "MapPersistentStateMgr.h"
-#include "WorldSession.h"
+#include "maps/MapManager.h"
+#include "maps/InstanceData.h"
+#include "entities/player/Player.h"
+#include "data/dbc/DBCStores.h"
+#include "maps/MapPersistentStateMgr.h"
+#include "session/WorldSession.h"
 
 /**
  * @brief Handler for HandleInstanceListBindsCommand command.

@@ -27,7 +27,7 @@
 #define MANGOS_H_PLAYERCREATEINFOSTORE
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "data/PlayerCreateInfo.h"
 
 #include <vector>

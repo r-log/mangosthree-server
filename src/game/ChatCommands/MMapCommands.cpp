@@ -37,15 +37,15 @@
 #include "Chat.h"
 #include "data/Language.h"
 #include "data/GameConfig.h"
-#include "Creature.h"
-#include "MoveMap.h"
-#include "PathFinder.h" // for mmap manager
-#include "GridNotifiers.h"
-#include "GridNotifiersImpl.h"          // for mmap manager
-#include "CellImpl.h"
+#include "entities/Creature.h"
+#include "maps/MoveMap.h"
+#include "entities/motion/PathFinder.h" // for mmap manager
+#include "maps/GridNotifiers.h"
+#include "maps/GridNotifiersImpl.h"          // for mmap manager
+#include "maps/CellImpl.h"
 #include "entities/motion/MoveSplineInit.h"
-#include "MotionMaster.h"
-#include "WorldSession.h"
+#include "entities/motion/MotionMaster.h"
+#include "session/WorldSession.h"
 #include <fstream>
 #include <map>
 #include <typeinfo>

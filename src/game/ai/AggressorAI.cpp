@@ -24,14 +24,14 @@
  */
 
 #include "AggressorAI.h"
-#include "Errors.h"
-#include "Creature.h"
+#include "Utilities/Errors.h"
+#include "entities/Creature.h"
 #include "data/GameConfig.h"
-#include "DBCStores.h"
-#include "Map.h"
+#include "data/dbc/DBCStores.h"
+#include "maps/Map.h"
 
-#include "Log.h"
-#include "MotionMaster.h"
+#include "Log/Log.h"
+#include "entities/motion/MotionMaster.h"
 
 /**
  * @brief Determines whether AggressorAI can control the given creature.

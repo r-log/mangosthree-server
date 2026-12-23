@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_AUTOREPEATPACKETS
 #define MANGOS_H_AUTOREPEATPACKETS
 
-#include "PlayerClientFacts.h"
+#include "entities/player/PlayerClientFacts.h"
 
 class WorldPacket;
 

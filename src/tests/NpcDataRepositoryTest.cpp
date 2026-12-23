@@ -30,8 +30,8 @@
 #include "TestHarness.h"
 #include "FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
-#include "DBCStores.h"
-#include "ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "data/world/ObjectMgr.h"
 #include "persistence/world/npcs/NpcDataRepository.h"
 
 #include <vector>

@@ -25,7 +25,7 @@
 #define MANGOS_LIVING_WORLD_ANCHOR_POLICY_H
 
 #include "data/CreatureRecords.h" // CreatureInfo
-#include "SharedDefines.h"        // CREATURE_ELITE_WORLDBOSS, CREATURE_ELITE_NORMAL, UNIT_NPC_FLAG_FLIGHTMASTER, UNIT_NPC_FLAG_GOSSIP
+#include "data/dbc/SharedDefines.h"        // CREATURE_ELITE_WORLDBOSS, CREATURE_ELITE_NORMAL, UNIT_NPC_FLAG_FLIGHTMASTER, UNIT_NPC_FLAG_GOSSIP
 #include "data/dbc/DBCStructure.h"  // MapEntry
 #include "data/dbc/DBCStores.h"     // sFactionTemplateStore, FactionTemplateEntry
 #include "data/dbc/DBCEnums.h"      // FactionMasks

@@ -31,7 +31,7 @@
 #include "TestHarness.h"
 #include "surface/Ids.h"
 #include "surface/detail/Guids.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 #include <type_traits>
 #include <unordered_set>

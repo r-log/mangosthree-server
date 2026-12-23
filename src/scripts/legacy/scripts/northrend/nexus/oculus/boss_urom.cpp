@@ -31,7 +31,7 @@ SDComment: Small adjustments may be required.
 SDCategory: Oculus
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "oculus.h"
 #include <random>
 

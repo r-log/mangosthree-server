@@ -31,18 +31,18 @@
 #include <list>
 #include "CreatureEventAI.h"
 #include "CreatureEventAIMgr.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "data/GameConfig.h"
-#include "Cell.h"
-#include "CellImpl.h"
-#include "GameEventMgr.h"
-#include "GridNotifiers.h"
-#include "GridNotifiersImpl.h"
+#include "maps/Cell.h"
+#include "maps/CellImpl.h"
+#include "data/world/GameEventMgr.h"
+#include "maps/GridNotifiers.h"
+#include "maps/GridNotifiersImpl.h"
 #include "spells/auras/SpellAuras.h"
-#include "InstanceData.h"
+#include "maps/InstanceData.h"
 #include "data/Language.h"
-#include "MotionMaster.h"
-#include "PlayerConditions.h"
+#include "entities/motion/MotionMaster.h"
+#include "entities/player/PlayerConditions.h"
 
 /**
  * @brief Updates the repeat timer for an EventAI event.

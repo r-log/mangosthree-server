@@ -33,7 +33,7 @@
  * EndScriptData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "wailing_caverns.h"
 
 struct is_wailing_caverns : public InstanceScript

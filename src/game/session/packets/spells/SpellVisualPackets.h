@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_SPELLVISUALPACKETS
 #define MANGOS_H_SPELLVISUALPACKETS
 
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "Platform/Define.h"
 
 class WorldPacket;

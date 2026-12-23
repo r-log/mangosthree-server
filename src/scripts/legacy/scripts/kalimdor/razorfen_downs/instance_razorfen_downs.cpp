@@ -33,7 +33,7 @@
  * EndScriptData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "razorfen_downs.h"
 
 struct is_razorfen_downs : public InstanceScript

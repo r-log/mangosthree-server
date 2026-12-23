@@ -37,8 +37,8 @@
 #include <string>
 #include "Chat.h"
 #include "data/Language.h"
-#include "GameEventMgr.h"
-#include "Util.h"
+#include "data/world/GameEventMgr.h"
+#include "Utilities/Util.h"
 #include "data/ServerControl.h"
 
 /**

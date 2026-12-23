@@ -25,10 +25,10 @@
 
 #include "Utilities/Errors.h"
 #include "CurrencyMgr.h"
-#include "ObjectGuid.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
-#include "Log.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
+#include "Log/Log.h"
 #include <cmath>
 #include "persistence/characters/inventory/CurrencyRepository.h"
 

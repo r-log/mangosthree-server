@@ -25,11 +25,11 @@
 
 #include "Scenario.h"
 #include "Harness.h"
-#include "Creature.h"
-#include "MotionMaster.h"
-#include "WaypointManager.h"
+#include "entities/Creature.h"
+#include "entities/motion/MotionMaster.h"
+#include "data/world/WaypointManager.h"
 #include "movement/MoveSpline.h"
-#include "Log.h"
+#include "Log/Log.h"
 
 #include <cstdio>
 #include <memory>

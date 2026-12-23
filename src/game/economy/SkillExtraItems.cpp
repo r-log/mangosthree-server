@@ -23,10 +23,10 @@
 
 #include "SkillExtraItems.h"
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
-#include "ProgressBar.h"
-#include "Player.h"
-#include "DBCStores.h"
+#include "Log/Log.h"
+#include "Utilities/ProgressBar.h"
+#include "entities/player/Player.h"
+#include "data/dbc/DBCStores.h"
 
 #include <map>
 #include "persistence/world/economy/SkillDataRepository.h"

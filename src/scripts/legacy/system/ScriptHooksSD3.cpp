@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "ScriptDevMgr.h"
 
 namespace

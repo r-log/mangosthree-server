@@ -31,7 +31,7 @@ SDComment: Platform lightning NYI. Script might need minor improvements.
 SDCategory: Ulduar
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "ulduar.h"
 
 enum

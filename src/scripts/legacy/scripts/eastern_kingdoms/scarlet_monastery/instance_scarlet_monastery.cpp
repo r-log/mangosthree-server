@@ -33,7 +33,7 @@
  * EndScriptData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "scarlet_monastery.h"
 
 struct is_scarlet_monastery : public InstanceScript

@@ -29,7 +29,7 @@
 /// that agrees with itself but not with the client fails.
 
 #include "TestHarness.h"
-#include "ByteBuffer.h"
+#include "Utilities/ByteBuffer.h"
 #include "session/handlers/social/HelpFrameReports.h"
 
 #include <cstring>

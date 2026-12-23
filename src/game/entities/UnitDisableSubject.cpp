@@ -25,7 +25,7 @@
 
 #include "UnitDisableSubject.h"
 
-#include "GridMap.h"
+#include "maps/GridMap.h"
 #include "Unit.h"
 
 DisableSubject::Kind UnitDisableSubject::GetKind() const

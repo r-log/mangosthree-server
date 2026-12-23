@@ -31,7 +31,7 @@ SDComment:
 SDCategory:
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "trial_of_the_crusader.h"
 
 /*######

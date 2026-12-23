@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Auchindoun, Auchenai Crypts
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 enum
 {

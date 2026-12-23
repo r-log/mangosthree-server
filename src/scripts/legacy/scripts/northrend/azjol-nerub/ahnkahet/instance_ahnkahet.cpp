@@ -31,9 +31,9 @@ SDComment:
 SDCategory: Ahn'kahet
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "ahnkahet.h"
-#include "TemporarySummon.h"
+#include "entities/TemporarySummon.h"
 
 enum
 {

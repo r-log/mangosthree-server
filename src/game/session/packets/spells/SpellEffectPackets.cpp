@@ -24,10 +24,10 @@
  */
 
 #include "SpellEffectPackets.h"
-#include "Object.h"
+#include "entities/Object.h"
 #include "Opcodes.h"
-#include "Player.h"
-#include "Unit.h"
+#include "entities/player/Player.h"
+#include "entities/Unit.h"
 #include "WorldPacket.h"
 #include "spells/pipeline/Spell.h"
 

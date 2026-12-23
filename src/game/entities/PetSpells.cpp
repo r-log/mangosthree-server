@@ -25,18 +25,18 @@
 
 #include <vector>
 #include "Pet.h"
-#include "Player.h"
-#include "PlayerPetCache.h"
+#include "entities/player/Player.h"
+#include "entities/player/pets/PlayerPetCache.h"
 #include "persistence/characters/pets/PetRepository.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "entities/WorldObjectNotices.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/SpellScriptQueries.h"
 #include "spells/auras/SpellAuras.h"
 #include "Unit.h"
-#include "Util.h"
-#include "GameTime.h"
+#include "Utilities/Util.h"
+#include "Time/GameTime.h"
 
 /**
  * @file PetSpells.cpp

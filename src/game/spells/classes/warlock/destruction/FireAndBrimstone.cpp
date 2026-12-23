@@ -25,7 +25,7 @@
 
 #include "spells/classes/warlock/destruction/FireAndBrimstone.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 namespace
 {

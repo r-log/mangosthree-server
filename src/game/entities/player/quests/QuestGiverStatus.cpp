@@ -25,10 +25,10 @@
 
 #include "QuestGiverStatus.h"
 
-#include "Log.h"
-#include "ObjectMgr.h"
-#include "Player.h"
-#include "QuestDef.h"
+#include "Log/Log.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/Player.h"
+#include "data/world/QuestDef.h"
 #include "Utilities/Errors.h"
 #include "data/GameConfig.h"
 

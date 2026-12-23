@@ -28,7 +28,7 @@
 
 #include "Platform/Define.h"
 #include "Common/TimeConstants.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include <ctime>
 #include <functional>
 #include <map>

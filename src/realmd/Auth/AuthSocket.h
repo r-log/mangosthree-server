@@ -37,7 +37,7 @@
 #include "Auth/Sha1.h"
 #include "AuthProtocolGuard.h"
 #include "PatchPolicy.h"
-#include "ByteBuffer.h"
+#include "Utilities/ByteBuffer.h"
 #include "Utilities/Util.h"
 
 #include "net/ISession.hpp"

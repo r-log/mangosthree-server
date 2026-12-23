@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_PETGUIDSPACKET
 #define MANGOS_H_PETGUIDSPACKET
 
-#include "PlayerClientFacts.h"
+#include "entities/player/PlayerClientFacts.h"
 
 class WorldPacket;
 

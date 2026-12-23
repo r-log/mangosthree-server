@@ -28,9 +28,9 @@
 
 #include "Timeline.h"
 #include "Ownership.h"
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
-#include "MotionMaster.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
+#include "entities/motion/MotionMaster.h"
 #include "Arbiter.h"
 #include "TargetKinematics.h"
 

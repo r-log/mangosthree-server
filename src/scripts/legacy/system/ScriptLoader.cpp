@@ -24,7 +24,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 // eastern kingdoms
 void AddSC_blackrock_depths();                       // blackrock_depths

@@ -47,8 +47,8 @@
 /// fused multiply-add, none of these expressions has that shape.
 
 #include "TestHarness.h"
-#include "RuneMgr.h"
-#include "SharedDefines.h"
+#include "entities/player/spells/RuneMgr.h"
+#include "data/dbc/SharedDefines.h"
 #include "WorldPacket.h"
 #include "session/packets/entities/RunePackets.h"
 

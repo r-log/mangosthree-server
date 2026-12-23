@@ -23,14 +23,14 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "Object.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
+#include "entities/Object.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
 #include "BattleGround.h"
 #include "BattleGroundEY.h"
-#include "ObjectMgr.h"
-#include "DBCStores.h"
-#include "GameObject.h"
+#include "data/world/ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/GameObject.h"
 #include "BattleGroundMgr.h"
 #include "data/Language.h"
 

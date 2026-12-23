@@ -31,7 +31,7 @@ SDComment: Timers need improval, Spring Spells are not clear.
 SDCategory: Gundrak
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "gundrak.h"
 
 enum

@@ -29,8 +29,8 @@
 /// DBCStorage::AppendEntry adds an entry past the last row.
 
 #include "TestHarness.h"
-#include "ObjectMgr.h"
-#include "DBCStores.h"
+#include "data/world/ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
 #include "data/ServerSpellStore.h"
 #include "persistence/world/spells/SpellTemplateRepository.h"
 #include "DataStores/DBCStore.h"

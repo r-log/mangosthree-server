@@ -27,7 +27,7 @@
 #include "spells/data/SpellMgr.h"
 #include "combat/SpellBonus.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 namespace
 {

@@ -27,8 +27,8 @@
 #define MANGOS_H_INVENTORYMGR
 
 #include "Platform/Define.h"
-#include "ObjectGuid.h"
-#include "ItemPrototype.h"  // InventoryResult, the storage checks' verdict, and ItemPrototype
+#include "Utilities/ObjectGuid.h"
+#include "data/world/ItemPrototype.h"  // InventoryResult, the storage checks' verdict, and ItemPrototype
 
 #include <functional>
 #include <vector>

@@ -38,15 +38,15 @@
 
 #include "TestHarness.h"
 #include "Auth/BigNumber.h"
-#include "Corpse.h"
-#include "Creature.h"
-#include "DynamicObject.h"
-#include "GameObject.h"
-#include "Pet.h"
-#include "Player.h"
-#include "Totem.h"
-#include "Unit.h"
-#include "WorldSession.h"
+#include "entities/Corpse.h"
+#include "entities/Creature.h"
+#include "entities/DynamicObject.h"
+#include "entities/GameObject.h"
+#include "entities/Pet.h"
+#include "entities/player/Player.h"
+#include "entities/Totem.h"
+#include "entities/Unit.h"
+#include "session/WorldSession.h"
 
 namespace
 {

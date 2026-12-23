@@ -26,14 +26,14 @@
 #include "Utilities/Errors.h"
 #include <list>
 #include "CreatureAI.h"
-#include "Creature.h"
-#include "DBCStores.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStores.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/data/SpellMgr.h"
-#include "GridNotifiers.h"
-#include "GridNotifiersImpl.h"
-#include "CellImpl.h"
-#include "MotionMaster.h"
+#include "maps/GridNotifiers.h"
+#include "maps/GridNotifiersImpl.h"
+#include "maps/CellImpl.h"
+#include "entities/motion/MotionMaster.h"
 
 static_assert(MAXIMAL_AI_EVENT_EVENTAI <= 32, "Maximal 32 AI_EVENTs supported with EventAI");
 

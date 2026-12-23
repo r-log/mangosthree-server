@@ -27,8 +27,8 @@
 #include <string>
 #include "Chat.h"
 #include "data/Language.h"
-#include "Player.h"
-#include "DBCStores.h"
+#include "entities/player/Player.h"
+#include "data/dbc/DBCStores.h"
 
 bool ChatHandler::HandleLookupTitleCommand(char* args)
 {

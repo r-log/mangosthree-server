@@ -28,10 +28,10 @@
 
 #include <string>
 #include "Config/Config.h"
-#include "AuctionHouseMgr.h"
-#include "SharedDefines.h"
-#include "Item.h"
-#include "AuctionBotControl.h"
+#include "economy/AuctionHouseMgr.h"
+#include "data/dbc/SharedDefines.h"
+#include "entities/Item.h"
+#include "ChatCommands/AuctionBotControl.h"
 
 /**
  * @file AuctionHouseBot.h

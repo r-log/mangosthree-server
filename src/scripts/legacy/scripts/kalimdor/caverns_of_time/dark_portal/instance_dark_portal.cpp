@@ -31,7 +31,7 @@ SDComment: Quest support: 9836, 10297. Some visuals for the event are missing; E
 SDCategory: Caverns of Time, The Dark Portal
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "dark_portal.h"
 
 struct PortalData

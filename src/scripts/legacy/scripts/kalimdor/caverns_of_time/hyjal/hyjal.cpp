@@ -37,7 +37,7 @@ npc_thrall
 npc_tyrande_whisperwind
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "hyjalAI.h"
 
 enum

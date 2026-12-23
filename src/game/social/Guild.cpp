@@ -26,20 +26,20 @@
 #include <string>
 #include <set>
 #include "Database/DatabaseEnv.h"
-#include "Player.h"
-#include "ObjectMgr.h"
+#include "entities/player/Player.h"
+#include "data/world/ObjectMgr.h"
 #include "Guild.h"
 #include "GuildMgr.h"
 #include "social/GuildNotices.h"
-#include "SocialList.h"
-#include "Util.h"
+#include "entities/player/social/SocialList.h"
+#include "Utilities/Util.h"
 #include "data/Language.h"
 #include "data/GameConfig.h"
 #include "data/CharacterCache.h"
-#include "PlayerRegistry.h"
+#include "entities/player/PlayerRegistry.h"
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/social/GuildRepository.h"
-#include "GridMap.h"
+#include "maps/GridMap.h"
 
 static_assert(int(GUILD_MEMBER_DATA_ROW_TABS) == int(GUILD_BANK_MAX_TABS), "a guild member row holds every bank tab");
 

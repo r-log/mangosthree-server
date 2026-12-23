@@ -26,7 +26,7 @@
 #include "spells/classes/warlock/affliction/Pandemic.h"
 #include "spells/classes/warlock/affliction/UnstableAffliction.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 namespace
 {

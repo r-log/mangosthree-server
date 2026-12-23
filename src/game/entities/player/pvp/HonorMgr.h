@@ -27,10 +27,10 @@
 #define MANGOS_H_HONORMGR
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"                                  // Team
-#include "DBCEnums.h"                                       // AchievementCriteriaTypes
-#include "ObjectGuid.h"
-#include "PlayerClientFacts.h"                              // PvpCreditFact
+#include "data/dbc/SharedDefines.h"                                  // Team
+#include "data/dbc/DBCEnums.h"                                       // AchievementCriteriaTypes
+#include "Utilities/ObjectGuid.h"
+#include "entities/player/PlayerClientFacts.h"                              // PvpCreditFact
 
 #include <ctime>
 #include <functional>

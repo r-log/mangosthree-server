@@ -25,9 +25,9 @@
 
 #include "TestHarness.h"
 
-#include "BareMap.h"
-#include "GridDefines.h"
-#include "MapManager.h"
+#include "maps/BareMap.h"
+#include "maps/GridDefines.h"
+#include "maps/MapManager.h"
 
 // The Map constructor used to decide the harness's bare map by comparing
 // Movement.HarnessBareMap against its own id and nothing else:

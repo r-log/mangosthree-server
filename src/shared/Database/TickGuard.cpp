@@ -24,7 +24,7 @@
  */
 
 #include "TickGuard.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "Utilities/Errors.h"
 
 #include <atomic>

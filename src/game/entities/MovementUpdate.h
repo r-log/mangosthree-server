@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_MOVEMENTUPDATE
 #define MANGOS_H_MOVEMENTUPDATE
 
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "Unit.h"
 #include "movement/MoveSpline.h"
 #include "movement/MovementInfo.h"

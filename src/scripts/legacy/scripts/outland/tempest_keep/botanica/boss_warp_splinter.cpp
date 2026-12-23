@@ -31,7 +31,7 @@ SDComment: Timers may need adjustments
 SDCategory: Tempest Keep, The Botanica
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include <random>
 
 /*#####

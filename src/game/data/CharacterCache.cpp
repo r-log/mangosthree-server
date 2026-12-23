@@ -25,11 +25,11 @@
 
 #include "CharacterCache.h"
 
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
-#include "ProgressBar.h"
-#include "Util.h"
+#include "Log/Log.h"
+#include "Utilities/ProgressBar.h"
+#include "Utilities/Util.h"
 #include "data/ArenaSlots.h"
 #include "persistence/characters/CharacterRepository.h"
 #include "persistence/characters/social/ArenaTeamRepository.h"

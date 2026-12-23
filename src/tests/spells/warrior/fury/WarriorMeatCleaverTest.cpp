@@ -38,7 +38,7 @@
 #include "spells/SpellCooldownMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
-#include "Creature.h"
+#include "entities/Creature.h"
 
 #include <cstddef>
 #include <utility>

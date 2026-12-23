@@ -34,12 +34,12 @@
  */
 
 #include "Chat.h"
-#include "ObjectMgr.h"
-#include "Player.h"
-#include "DBCStores.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/Player.h"
+#include "data/dbc/DBCStores.h"
 #include "data/Language.h"
 #include "data/GameConfig.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "persistence/characters/quests/QuestTrackerRepository.h"
 
 /**

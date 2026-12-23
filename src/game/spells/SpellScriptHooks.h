@@ -27,7 +27,7 @@
 #define MANGOSSERVER_SPELLS_SPELLSCRIPTHOOKS_H
 
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "Unit.h"                                       // AuraRemoveMode, SpellAuraProcResult
+#include "entities/Unit.h"                                       // AuraRemoveMode, SpellAuraProcResult
 
 #include <cstddef>
 #include <list>

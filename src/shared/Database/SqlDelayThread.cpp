@@ -37,8 +37,8 @@
 #include "Database/SqlDelayThread.h"
 #include "Database/SqlOperations.h"
 #include "DatabaseEnv.h"
-#include "Timer.h"
-#include "WorldClock.h"
+#include "Utilities/Timer.h"
+#include "Utilities/WorldClock.h"
 
 /**
  * @brief Constructor for SqlDelayThread

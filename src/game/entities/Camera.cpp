@@ -27,12 +27,12 @@
 #include <vector>
 #include <set>
 #include "Camera.h"
-#include "GridNotifiersImpl.h"
-#include "CellImpl.h"
-#include "Log.h"
-#include "Errors.h"
-#include "Player.h"
-#include "TransportMap.h"
+#include "maps/GridNotifiersImpl.h"
+#include "maps/CellImpl.h"
+#include "Log/Log.h"
+#include "Utilities/Errors.h"
+#include "entities/player/Player.h"
+#include "maps/TransportMap.h"
 
 /**
  * @brief Creates a camera bound to a player.

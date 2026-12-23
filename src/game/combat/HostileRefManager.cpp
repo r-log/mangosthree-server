@@ -47,10 +47,10 @@
 
 #include "HostileRefManager.h"
 #include "ThreatManager.h"
-#include "Unit.h"
-#include "DBCStructure.h"
+#include "entities/Unit.h"
+#include "data/dbc/DBCStructure.h"
 #include "spells/data/SpellMgr.h"
-#include "Map.h"
+#include "maps/Map.h"
 
 /**
  * @brief Construct HostileRefManager

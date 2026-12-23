@@ -31,7 +31,7 @@ SDComment: Spawn animation NYI; Timers may need adjustments.
 SDCategory: Coilfang Resevoir, Serpent Shrine Cavern
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "serpent_shrine.h"
 
 enum

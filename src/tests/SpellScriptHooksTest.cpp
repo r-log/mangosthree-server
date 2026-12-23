@@ -62,10 +62,10 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/Spell.h"
 #include "Auth/BigNumber.h"
-#include "Creature.h"
-#include "DBCStores.h"
-#include "Player.h"
-#include "WorldSession.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/Player.h"
+#include "session/WorldSession.h"
 #include "data/ServerSpellStore.h"
 
 #include <algorithm>

@@ -35,20 +35,20 @@
  */
 
 #include "Utilities/Errors.h"
-#include "Unit.h"
-#include "Log.h"
+#include "entities/Unit.h"
+#include "Log/Log.h"
 #include "combat/CombatNotices.h"
-#include "ObjectMgr.h"
-#include "GridMap.h"
-#include "Player.h"
-#include "ObjectGuid.h"
-#include "QuestDef.h"
-#include "Creature.h"
+#include "data/world/ObjectMgr.h"
+#include "maps/GridMap.h"
+#include "entities/player/Player.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/world/QuestDef.h"
+#include "entities/Creature.h"
 #include "Formulas.h"
-#include "Util.h"
-#include "GridNotifiersImpl.h"
+#include "Utilities/Util.h"
+#include "maps/GridNotifiersImpl.h"
 #include "movement/MoveSpline.h"
-#include "GameTime.h"
+#include "Time/GameTime.h"
 
 #include <math.h>
 #include <stdarg.h>

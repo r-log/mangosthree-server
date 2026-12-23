@@ -45,8 +45,8 @@
  */
 
 #include "GameTime.h"
-#include "Timer.h"
-#include "WorldClock.h"
+#include "Utilities/Timer.h"
+#include "Utilities/WorldClock.h"
 
 namespace GameTime
 {

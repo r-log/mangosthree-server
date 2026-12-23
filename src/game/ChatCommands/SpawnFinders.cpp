@@ -25,10 +25,10 @@
 
 #include "SpawnFinders.h"
 
-#include "Map.h"
-#include "MapPersistentStateMgr.h"
-#include "Player.h"
-#include "PoolManager.h"
+#include "maps/Map.h"
+#include "maps/MapPersistentStateMgr.h"
+#include "entities/player/Player.h"
+#include "data/world/PoolManager.h"
 
 /**
  * @brief Evaluates whether a creature spawn matches the current search criteria.

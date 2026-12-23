@@ -49,7 +49,7 @@
 #include "Database/TickGuard.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
-#include "SocialList.h"
+#include "entities/player/social/SocialList.h"
 #include "session/packets/entities/SocialPackets.h"
 #include "persistence/characters/social/SocialRepository.h"
 

@@ -28,14 +28,14 @@
 #include "data/GameConfig.h"
 #include "ObjectLookup.h"
 #include "Database/DatabaseEnv.h"
-#include "GridNotifiers.h"
-#include "CellImpl.h"
-#include "Transports.h"
-#include "TransportMap.h"
-#include "GridNotifiersImpl.h"
+#include "maps/GridNotifiers.h"
+#include "maps/CellImpl.h"
+#include "maps/Transports.h"
+#include "maps/TransportMap.h"
+#include "maps/GridNotifiersImpl.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 /**
  * @brief Creates an empty dynamic object instance.

@@ -27,7 +27,7 @@
 /// an id with one, a loader's edit access, a cleared store, and the groups in the order added.
 
 #include "TestHarness.h"
-#include "QuestDef.h"
+#include "data/world/QuestDef.h"
 #include "data/QuestStore.h"
 #include "persistence/world/quests/QuestDataRepository.h"
 

@@ -23,19 +23,19 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "Unit.h"
-#include "Log.h"
-#include "ObjectMgr.h"
-#include "GridMap.h"
-#include "ObjectGuid.h"
-#include "QuestDef.h"
-#include "Player.h"
+#include "entities/Unit.h"
+#include "Log/Log.h"
+#include "data/world/ObjectMgr.h"
+#include "maps/GridMap.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/world/QuestDef.h"
+#include "entities/player/Player.h"
 #include "Formulas.h"
-#include "Util.h"
-#include "GridNotifiersImpl.h"
+#include "Utilities/Util.h"
+#include "maps/GridNotifiersImpl.h"
 #include "movement/MoveSpline.h"
-#include "CreatureLinkingMgr.h"
-#include "GameTime.h"
+#include "data/world/CreatureLinkingMgr.h"
+#include "Time/GameTime.h"
 
 #include <math.h>
 #include <stdarg.h>

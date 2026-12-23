@@ -28,7 +28,7 @@
 /// report and send it to the session the character holds at that moment.
 
 #include "TestHarness.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "WorldPacket.h"
 #include "session/packets/spells/CooldownPackets.h"
 #include "session/packets/spells/CooldownPacketSinks.h"

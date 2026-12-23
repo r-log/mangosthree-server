@@ -38,10 +38,10 @@
 #include "data/Language.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
-#include "Creature.h"
-#include "Player.h"
-#include "DBCStores.h"
-#include "WorldSession.h"
+#include "entities/Creature.h"
+#include "entities/player/Player.h"
+#include "data/dbc/DBCStores.h"
+#include "session/WorldSession.h"
 
 /**********************************************************************
     CommandTable : castCommandTable

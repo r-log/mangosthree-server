@@ -47,10 +47,10 @@
  * EndContentData
  */
 
-#include "precompiled.h"
-#include "escort_ai.h"
-#include "TemporarySummon.h"
-#include "follower_ai.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/escort_ai.h"
+#include "entities/TemporarySummon.h"
+#include "legacy/base/follower_ai.h"
 
 /*######
 ## npc_nesingwary_trapper

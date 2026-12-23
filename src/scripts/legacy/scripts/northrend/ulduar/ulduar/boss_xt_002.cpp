@@ -31,7 +31,7 @@ SDComment: Timers may need adjustments; Achievements and hard mode abilities NYI
 SDCategory: Ulduar
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "ulduar.h"
 
 enum

@@ -31,7 +31,7 @@ SDComment: Evade handling must be fixed, this is currently totally wrong. Some i
 SDCategory: Crusader Coliseum
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "trial_of_the_crusader.h"
 
 /*######

@@ -24,15 +24,15 @@
  */
 
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
-#include "ObjectMgr.h"
+#include "Log/Log.h"
+#include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
-#include "Group.h"
-#include "SharedDefines.h"
+#include "social/Group.h"
+#include "data/dbc/SharedDefines.h"
 #include "data/Language.h"
-#include "Util.h"
-#include "GridNotifiersImpl.h"
+#include "Utilities/Util.h"
+#include "maps/GridNotifiersImpl.h"
 #include "Geometry/Vector3.h"
 #include <random>
 

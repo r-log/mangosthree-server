@@ -34,14 +34,14 @@
 #include <vector>
 #include "UpdateFields.h"
 #include "UpdateData.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "Camera.h"
-#include "GameTime.h"
+#include "Time/GameTime.h"
 #include "Geometry/Placement.h"
 #include "Geometry/Position.h"
-#include "Util.h"
+#include "Utilities/Util.h"
 #include "data/GameConfig.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <set>
 #include <string>

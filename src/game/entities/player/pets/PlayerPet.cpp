@@ -23,24 +23,24 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "data/Language.h"
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "entities/player/spells/PlayerSpellNotices.h"
-#include "UpdateMask.h"
-#include "QuestDef.h"
-#include "GridNotifiersImpl.h"
-#include "ObjectMgr.h"
-#include "Pet.h"
+#include "entities/UpdateMask.h"
+#include "data/world/QuestDef.h"
+#include "maps/GridNotifiersImpl.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Pet.h"
 #include "maps/Map.h"
-#include "Util.h"
-#include "SocialMgr.h"
-#include "AchievementMgr.h"
-#include "DBCStores.h"
-#include "DB2Stores.h"
-#include "Vehicle.h"
-#include "DisableMgr.h"
+#include "Utilities/Util.h"
+#include "entities/player/social/SocialMgr.h"
+#include "entities/player/achievements/AchievementMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DB2Stores.h"
+#include "entities/Vehicle.h"
+#include "data/world/DisableMgr.h"
 
 #include <cmath>
 

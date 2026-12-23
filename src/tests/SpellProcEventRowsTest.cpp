@@ -40,8 +40,8 @@
 /// put in the spell store. The class options ids below are used by no other test in this binary.
 
 #include "TestHarness.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
 #include "spells/data/SpellMgr.h"
 
 #include <cstddef>

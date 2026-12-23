@@ -36,9 +36,9 @@
 #include "TestHarness.h"
 #include "ai/PetAssist.h"
 #include "spells/SpellScriptQueries.h"
-#include "Creature.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
 #include "spells/data/SpellAuraDefines.h"
 
 #include <cstddef>

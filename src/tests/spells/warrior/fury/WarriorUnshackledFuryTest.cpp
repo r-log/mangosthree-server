@@ -31,7 +31,7 @@
 #include <cmath>
 
 #include "TestHarness.h"
-#include "Unit.h"
+#include "entities/Unit.h"
 #include "combat/Rage.h"
 #include "combat/SpellBonus.h"
 

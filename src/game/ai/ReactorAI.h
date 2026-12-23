@@ -27,7 +27,7 @@
 #define MANGOS_REACTORAI_H
 
 #include "CreatureAI.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 class Unit;
 

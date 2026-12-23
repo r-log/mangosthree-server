@@ -26,7 +26,7 @@
 #include "spells/classes/priest/discipline/Penance.h"
 #include "spells/data/SpellTables.h"
 #include "entities/Unit.h"
-#include "Log.h"
+#include "Log/Log.h"
 
 namespace
 {

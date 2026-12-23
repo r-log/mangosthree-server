@@ -26,7 +26,7 @@
 #include "spells/classes/shaman/restoration/ManaTide.h"
 #include "entities/Unit.h"
 #include "spells/SpellScriptQueries.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 #include <cstdint>
 

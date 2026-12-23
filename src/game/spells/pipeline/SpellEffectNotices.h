@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_SPELLEFFECTNOTICES
 #define MANGOS_H_SPELLEFFECTNOTICES
 
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "Platform/Define.h"
 
 #include <vector>

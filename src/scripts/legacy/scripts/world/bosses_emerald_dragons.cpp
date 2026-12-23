@@ -44,7 +44,7 @@
  * EndContentData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 /*######
 ## boss_emerald_dragon -- Superclass for the four dragons

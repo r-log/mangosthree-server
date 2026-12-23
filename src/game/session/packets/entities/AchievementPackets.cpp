@@ -24,12 +24,12 @@
  */
 
 #include "AchievementPackets.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "Opcodes.h"
-#include "Player.h"
-#include "Util.h"
+#include "entities/player/Player.h"
+#include "Utilities/Util.h"
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "data/Language.h"
 #include "session/packets/chat/LocalizedPackets.h"
 #include "session/packets/chat/MessageChatPacket.h"

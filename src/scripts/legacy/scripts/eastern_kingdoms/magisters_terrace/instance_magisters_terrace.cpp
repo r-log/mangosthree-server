@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Magister's Terrace
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "magisters_terrace.h"
 
 /*

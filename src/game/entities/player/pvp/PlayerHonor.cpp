@@ -38,12 +38,12 @@
  * Both wrappers keep the signatures the callers use.
  */
 
-#include "Player.h"
-#include "Creature.h"
+#include "entities/player/Player.h"
+#include "entities/Creature.h"
 #include "data/GameConfig.h"
-#include "GridMap.h"                                        // TerrainInfo: Formulas.h's XP gain reads the terrain
-#include "Formulas.h"                                       // MaNGOS::XP::GetGrayLevel
-#include "BattleGround.h"                                   // SPELL_AURA_PLAYER_INACTIVE (a spell id)
+#include "maps/GridMap.h"                                        // TerrainInfo: Formulas.h's XP gain reads the terrain
+#include "combat/Formulas.h"                                       // MaNGOS::XP::GetGrayLevel
+#include "pvp/battleground/BattleGround.h"                                   // SPELL_AURA_PLAYER_INACTIVE (a spell id)
 
 namespace
 {

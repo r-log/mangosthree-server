@@ -31,9 +31,9 @@
 #include "ai/CreatureAI.h"
 #include "entities/Creature.h"
 #include "entities/Pet.h"
-#include "Map.h"
+#include "maps/Map.h"
 #include "entities/motion/MotionMaster.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 namespace
 {

@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Hellfire Ramparts
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "hellfire_ramparts.h"
 
 struct is_ramparts : public InstanceScript

@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Sunwell_Plateau
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
 
 /* Sunwell Plateau:

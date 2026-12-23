@@ -31,7 +31,7 @@ SDComment: Water Globule event NYI
 SDCategory: Violet Hold
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "violet_hold.h"
 
 enum

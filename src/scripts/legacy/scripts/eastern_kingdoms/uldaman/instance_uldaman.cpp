@@ -33,7 +33,7 @@
  * EndScriptData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "uldaman.h"
 
 struct is_uldaman : public InstanceScript

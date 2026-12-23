@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Azjol-Nerub
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "azjol-nerub.h"
 
 static const uint32 aWatchers[] = { NPC_GASHRA, NPC_NARJIL, NPC_SILTHIK };

@@ -39,9 +39,9 @@
 #include "Database/DatabaseEnv.h"
 #include "Auth/BigNumber.h"
 #include "Opcodes.h"
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "session/handlers/connection/ClientHandlers.h"
 
 #include <cstring>

@@ -26,7 +26,7 @@
 #include "spells/handlers/AuraShapeshiftHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/Creature.h"
-#include "Log.h"
+#include "Log/Log.h"
 
 /// 16739: Orb of Deception: a display by the target's native model
 static SpellHandlerOutcome<void> AuraTransformOrbOfDeception(AuraTransformContext& ctx)

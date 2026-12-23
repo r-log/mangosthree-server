@@ -55,13 +55,13 @@
 #include <vector>
 #include <map>
 #include "Common/TimeConstants.h"
-#include "GameTime.h"
+#include "Time/GameTime.h"
 #include "Unit.h"
 #include "combat/HitInheritance.h"
-#include "SharedDefines.h"
-#include "LootMgr.h"
-#include "DBCEnums.h"
-#include "Cell.h"
+#include "data/dbc/SharedDefines.h"
+#include "economy/LootMgr.h"
+#include "data/dbc/DBCEnums.h"
+#include "maps/Cell.h"
 #include "data/CreatureRecords.h"
 
 #include <list>

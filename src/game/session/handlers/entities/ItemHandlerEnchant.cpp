@@ -25,7 +25,7 @@
 
 #include "Platform/Define.h"
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "Opcodes.h"
 
 /**

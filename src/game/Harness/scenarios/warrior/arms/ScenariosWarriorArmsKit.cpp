@@ -23,8 +23,8 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "scenarios/warrior/WarriorScenarioHelpers.h"
-#include "DBCStores.h"
+#include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "data/dbc/DBCStores.h"
 
 #include <map>
 #include <string>

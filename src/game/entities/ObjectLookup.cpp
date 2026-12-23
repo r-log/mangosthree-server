@@ -27,10 +27,10 @@
 
 #include "Creature.h"
 #include "GameObject.h"
-#include "Map.h"
+#include "maps/Map.h"
 #include "Object.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
 
 namespace ObjectLookup
 {

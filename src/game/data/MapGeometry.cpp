@@ -25,8 +25,8 @@
 
 #include "data/MapGeometry.h"
 
-#include "DBCStores.h"
-#include "ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "data/world/ObjectMgr.h"
 
 namespace MaNGOS
 {

@@ -45,7 +45,7 @@
 #include "InstanceData.h"
 #include "InstanceDataCache.h"
 #include "Map.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "maps/MapNotices.h"
 #include "persistence/characters/maps/InstanceDataRepository.h"
 

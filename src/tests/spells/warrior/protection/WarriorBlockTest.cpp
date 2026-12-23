@@ -29,7 +29,7 @@
 /// has no critical block aura and no Shield Block. Scenarios 1947 to 1949 record the blocks of a staged warrior.
 
 #include "TestHarness.h"
-#include "Creature.h"
+#include "entities/Creature.h"
 #include "combat/Block.h"
 
 namespace

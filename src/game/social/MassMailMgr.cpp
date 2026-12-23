@@ -52,11 +52,11 @@
 #include "MassMailMgr.h"
 #include "Policies/Singleton.h"
 #include "Database/DatabaseEnv.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "data/GameConfig.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "persistence/characters/mail/MailRepository.h"
-#include "PlayerRegistry.h"
+#include "entities/player/PlayerRegistry.h"
 
 
 /**

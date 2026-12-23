@@ -24,7 +24,7 @@
  */
 
 #include "HonorMgr.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "entities/UpdateFields.h"
 #include "Common/TimeConstants.h"                           // DAY
 

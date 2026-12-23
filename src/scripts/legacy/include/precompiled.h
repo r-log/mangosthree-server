@@ -33,18 +33,18 @@
 // which meant a PCH build and a non-PCH build compiled the scripts against
 // different sets of headers -- the three below came only from pch.h, and
 // ScriptMgr.h and GameObjectAI.h only from here. This is the union.
-#include "system/ScriptDevMgr.h"
-#include "ScriptMgr.h"
-#include "Object.h"
-#include "Unit.h"
+#include "legacy/system/ScriptDevMgr.h"
+#include "dbscripts/ScriptMgr.h"
+#include "entities/Object.h"
+#include "entities/Unit.h"
 // Decoupling D3d fallout: Unit.h now only forward-declares MotionMaster; every script that
 // calls GetMotionMaster() (hundreds do) needs the complete type, so it is named here once
 // rather than in each script file, the same reasoning as Common.h's pieces below.
-#include "MotionMaster.h"
-#include "Creature.h"
-#include "CreatureAI.h"
-#include "GameObject.h"
-#include "GameObjectAI.h"
+#include "entities/motion/MotionMaster.h"
+#include "entities/Creature.h"
+#include "ai/CreatureAI.h"
+#include "entities/GameObject.h"
+#include "ai/GameObjectAI.h"
 #include "sc_creature.h"
 #include "sc_gossip.h"
 #include "sc_grid_searchers.h"

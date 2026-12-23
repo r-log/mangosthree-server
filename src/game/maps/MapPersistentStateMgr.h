@@ -35,9 +35,9 @@
 #include <list>
 #include <map>
 #include "Database/DatabaseEnv.h"
-#include "DBCEnums.h"
-#include "DBCStores.h"
-#include "ObjectGuid.h"
+#include "data/dbc/DBCEnums.h"
+#include "data/dbc/DBCStores.h"
+#include "Utilities/ObjectGuid.h"
 #include "PoolSpawner.h"
 #include "data/CellObjectGuids.h"
 

@@ -31,9 +31,9 @@ SDComment: Zombies spawns partially implemented
 SDCategory: Culling of Stratholme
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "culling_of_stratholme.h"
-#include "escort_ai.h"
+#include "legacy/base/escort_ai.h"
 
 /** *************
  *  ** npc_chromie (gossip, quest-accept)

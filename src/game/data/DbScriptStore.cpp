@@ -24,7 +24,7 @@
  */
 
 #include "data/DbScriptStore.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 DbScriptStore::DbScriptStore()
 {

@@ -33,7 +33,7 @@
 #include "Database/DatabaseEnv.h"
 #include "IClientLink.h"
 #include "Opcodes.h"
-#include "WorldGateway.h"
+#include "session/WorldGateway.h"
 #include "WorldPacket.h"
 #include "session/SessionRegistry.h"
 

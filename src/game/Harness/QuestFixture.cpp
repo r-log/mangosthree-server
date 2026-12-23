@@ -24,14 +24,14 @@
  */
 
 #include "QuestFixture.h"
-#include "QuestDef.h"
-#include "ObjectMgr.h"
-#include "Player.h"
+#include "data/world/QuestDef.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/Player.h"
 #include "data/GameConfig.h"
-#include "ScriptMgr.h"
+#include "dbscripts/ScriptMgr.h"
 #include "spells/data/SpellMgr.h"
-#include "DBCStores.h"
-#include "AchievementMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/achievements/AchievementMgr.h"
 
 #include <cstdio>
 

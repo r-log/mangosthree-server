@@ -31,7 +31,7 @@ SDComment: The movement points for the volunteers are not 100% blizzlike. On ret
 SDCategory: Ahn'kahet
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "ahnkahet.h"
 
 enum

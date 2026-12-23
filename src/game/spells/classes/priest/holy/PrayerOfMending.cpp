@@ -27,7 +27,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/SpellModMgr.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 #include <cstdint>
 

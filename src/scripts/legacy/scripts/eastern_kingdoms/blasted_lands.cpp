@@ -39,7 +39,7 @@
  * EndContentData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 /*######
 ## npc_fallen_hero_of_horde

@@ -31,7 +31,7 @@
 /// the engine's float truncation written out.
 
 #include "TestHarness.h"
-#include "scenarios/shaman/ShamanScenarioHelpers.h"
+#include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
 
 using Harness::ShamanScenarios::ScaledEnds;
 using Harness::ShamanScenarios::ScaledEndsOf;

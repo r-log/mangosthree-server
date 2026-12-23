@@ -44,12 +44,12 @@
 
 #include <string>
 #include "Channel.h"
-#include "ObjectMgr.h"
-#include "DBCStores.h"
+#include "data/world/ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
 #include "data/GameConfig.h"
-#include "SocialList.h"
+#include "entities/player/social/SocialList.h"
 #include "social/ChannelNotices.h"
-#include "PlayerRegistry.h"
+#include "entities/player/PlayerRegistry.h"
 
 Channel::Channel(const std::string& name, uint32 channel_id)
     : m_announce(true), m_moderate(false), m_name(name), m_flags(0), m_channelId(channel_id)

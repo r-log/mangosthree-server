@@ -26,18 +26,18 @@
 #include <string>
 #include <set>
 #include <vector>
-#include "DBCEnums.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
-#include "GameEventMgr.h"
+#include "data/dbc/DBCEnums.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
+#include "data/world/GameEventMgr.h"
 #include "Group.h"
 #include "LFGMgr.h"
 #include "LFGDungeonResolution.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
-#include "ObjectMgr.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
+#include "data/world/ObjectMgr.h"
 #include "social/GroupRegistry.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "data/GameConfig.h"
 
 /**

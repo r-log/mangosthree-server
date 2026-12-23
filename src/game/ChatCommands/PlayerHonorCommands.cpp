@@ -35,8 +35,8 @@
 
 #include "Chat.h"
 #include "data/Language.h"
-#include "Player.h"
-#include "WorldSession.h"
+#include "entities/player/Player.h"
+#include "session/WorldSession.h"
 
 /**
  * @brief Handler for HandleHonorAddCommand command.

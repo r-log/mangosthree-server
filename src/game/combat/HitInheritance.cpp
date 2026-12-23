@@ -28,10 +28,10 @@
 #include <algorithm>
 
 #include "combat/MeleeChances.h"
-#include "Creature.h"
-#include "DBCStores.h"
-#include "SharedDefines.h"
-#include "Unit.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/SharedDefines.h"
+#include "entities/Unit.h"
 
 namespace Combat
 {

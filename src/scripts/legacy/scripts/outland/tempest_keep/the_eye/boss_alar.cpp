@@ -31,7 +31,7 @@ SDComment: Boss movement should be improved.
 SDCategory: Tempest Keep, The Eye
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "the_eye.h"
 
 enum

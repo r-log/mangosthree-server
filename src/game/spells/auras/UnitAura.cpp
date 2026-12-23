@@ -24,32 +24,32 @@
  */
 
 #include "Utilities/Errors.h"
-#include "Unit.h"
-#include "Log.h"
-#include "ObjectMgr.h"
-#include "ObjectGuid.h"
+#include "entities/Unit.h"
+#include "Log/Log.h"
+#include "data/world/ObjectMgr.h"
+#include "Utilities/ObjectGuid.h"
 #include "spells/data/SpellMgr.h"
-#include "QuestDef.h"
+#include "data/world/QuestDef.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/auras/AuraNotices.h"
 #include "spells/PeriodicTiming.h"
 #include "spells/TargetLimit.h"
-#include "Util.h"
-#include "Pet.h"
-#include "Totem.h"
-#include "GridNotifiersImpl.h"
+#include "Utilities/Util.h"
+#include "entities/Pet.h"
+#include "entities/Totem.h"
+#include "maps/GridNotifiersImpl.h"
 #include "movement/MoveSpline.h"
-#include "CreatureLinkingMgr.h"
-#include "GameTime.h"
+#include "data/world/CreatureLinkingMgr.h"
+#include "Time/GameTime.h"
 
 #include <math.h>
 #include <stdarg.h>
 #include <vector>
 #include "spells/data/SpellTables.h"
 #include "spells/SpellScriptHooks.h"
-#include "Map.h"
-#include "Group.h"
+#include "maps/Map.h"
+#include "social/Group.h"
 
 namespace
 {

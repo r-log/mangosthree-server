@@ -28,7 +28,7 @@
 
 #include "StagedCasterScenario.h"
 #include "ForcedSeams.h"
-#include "Group.h"
+#include "social/Group.h"
 #include "combat/ForcedMeleeOutcome.h"
 
 #include <algorithm>

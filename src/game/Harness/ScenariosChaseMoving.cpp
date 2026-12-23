@@ -25,13 +25,13 @@
 
 #include "Scenario.h"
 #include "Harness.h"
-#include "Creature.h"
-#include "CreatureAI.h"
-#include "MotionMaster.h"
+#include "entities/Creature.h"
+#include "ai/CreatureAI.h"
+#include "entities/motion/MotionMaster.h"
 #include "BehaviourModel.h"   // Motion::RelayCounts by value: MotionMaster.h only forward-declares it
 #include "movement/MoveSpline.h"
 #include "Utilities/MathDefines.h"
-#include "Log.h"
+#include "Log/Log.h"
 
 #include <algorithm>
 #include <cmath>

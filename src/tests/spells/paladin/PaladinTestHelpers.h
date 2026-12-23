@@ -30,10 +30,10 @@
 #include "spells/SpellScriptHooks.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "Creature.h"
-#include "DBCStructure.h"
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStructure.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 
 /// What the paladin test files share, kept once here in namespace PaladinTests: the spell ids of the Holy Power
 /// mechanics and a unit guid. A file adds what its own bodies need below the last one, in the stack order of the PRs

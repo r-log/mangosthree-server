@@ -30,8 +30,8 @@
 #include <string>
 #include <map>
 #include <list>
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 
 enum CalendarEventType
 {

@@ -35,7 +35,7 @@ EndScriptData */
 npc_dalaran_guardian_mage
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 enum
 {

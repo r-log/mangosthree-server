@@ -44,7 +44,7 @@
  * EndContentData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "sunken_temple.h"
 
 enum

@@ -25,10 +25,10 @@
 
 #include "Utilities/MathDefines.h"
 #include "MotionFrame.h"
-#include "Map.h"
+#include "maps/Map.h"
 #include "PathFinder.h"
-#include "TransportMap.h"
-#include "Unit.h"
+#include "maps/TransportMap.h"
+#include "entities/Unit.h"
 #include "Utilities/Util.h"
 
 #include <algorithm>

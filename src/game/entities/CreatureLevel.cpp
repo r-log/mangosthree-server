@@ -31,7 +31,7 @@
 #include <algorithm>
 #include "Creature.h"
 #include "data/GameConfig.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 
 void Creature::SelectLevel(uint32 forcedLevel /*= USE_DEFAULT_DATABASE_LEVEL*/)
 {

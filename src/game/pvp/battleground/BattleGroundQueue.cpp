@@ -26,9 +26,9 @@
 #include "Platform/Define.h"
 #include <algorithm>
 #include <cstdio>
-#include "SharedDefines.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
+#include "data/dbc/SharedDefines.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
 #include "BattleGroundMgr.h"
 #include "BattleGroundAV.h"
 #include "BattleGroundAB.h"
@@ -43,17 +43,17 @@
 #include "BattleGroundRV.h"
 #include "BattleGroundIC.h"
 #include "BattleGroundRB.h"
-#include "ObjectMgr.h"
-#include "DBCStores.h"
-#include "ProgressBar.h"
-#include "ArenaTeam.h"
+#include "data/world/ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "Utilities/ProgressBar.h"
+#include "social/ArenaTeam.h"
 #include "data/GameConfig.h"
-#include "GameEventMgr.h"
-#include "DisableMgr.h"
-#include "GameTime.h"
+#include "data/world/GameEventMgr.h"
+#include "data/world/DisableMgr.h"
+#include "Time/GameTime.h"
 
 #include "Policies/Singleton.h"
-#include "Group.h"
+#include "social/Group.h"
 
 /**
  * @file BattleGroundQueue.cpp

@@ -27,7 +27,7 @@
 #define MANGOS_H_SPELLSCRIPTTARGETSTORE
 
 #include "Platform/Define.h"
-#include "DBCEnums.h"
+#include "data/dbc/DBCEnums.h"
 #include "data/MultiRecordStore.h"
 
 // pre-defined targeting for spells

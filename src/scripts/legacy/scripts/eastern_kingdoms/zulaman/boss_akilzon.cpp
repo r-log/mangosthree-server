@@ -31,7 +31,7 @@ SDComment: Timers; Some details may need adjustments.
 SDCategory: Zul'Aman
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "zulaman.h"
 
 enum

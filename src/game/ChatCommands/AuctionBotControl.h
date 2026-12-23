@@ -27,8 +27,8 @@
 #define MANGOS_H_AUCTIONBOTCONTROL
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
-#include "AuctionHouseMgr.h"
+#include "data/dbc/SharedDefines.h"
+#include "economy/AuctionHouseMgr.h"
 
 /**
     * @brief Auction item quality enumeration

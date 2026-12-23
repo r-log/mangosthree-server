@@ -29,8 +29,8 @@
 #include "Common/Locales.h"
 #include "Common/ServerDefines.h"
 #include "Platform/Define.h"
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <ctime>
 #include <string>

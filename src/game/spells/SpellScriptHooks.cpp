@@ -28,10 +28,10 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
 #include "entities/WorldObjectNotices.h"
-#include "DBCStores.h"
-#include "GridNotifiers.h"
-#include "GridNotifiersImpl.h"
-#include "CellImpl.h"
+#include "data/dbc/DBCStores.h"
+#include "maps/GridNotifiers.h"
+#include "maps/GridNotifiersImpl.h"
+#include "maps/CellImpl.h"
 
 #include <ctime>
 #include <vector>

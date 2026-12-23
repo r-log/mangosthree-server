@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "scenarios/paladin/PaladinScenarioHelpers.h"
+#include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
 
 #include <map>
 #include <string>

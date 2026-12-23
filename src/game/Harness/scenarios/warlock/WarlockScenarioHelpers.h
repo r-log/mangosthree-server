@@ -26,7 +26,7 @@
 #ifndef MANGOS_HARNESS_SCENARIOS_WARLOCK_WARLOCKSCENARIOHELPERS_H
 #define MANGOS_HARNESS_SCENARIOS_WARLOCK_WARLOCKSCENARIOHELPERS_H
 
-#include "StagedWarlockScenario.h"
+#include "Harness/StagedWarlockScenario.h"
 
 #include <algorithm>
 #include <cmath>

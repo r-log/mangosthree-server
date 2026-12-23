@@ -54,8 +54,8 @@
 #include "FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
-#include "DBCStores.h"
-#include "GlyphMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/talents/GlyphMgr.h"
 #include "entities/UpdateFields.h"
 #include "persistence/characters/talents/GlyphRepository.h"
 

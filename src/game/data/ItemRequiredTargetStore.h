@@ -27,7 +27,7 @@
 #define MANGOS_H_ITEMREQUIREDTARGETSTORE
 
 #include "Platform/Define.h"
-#include "ItemPrototype.h"
+#include "data/world/ItemPrototype.h"
 
 #include <map>
 #include <utility>

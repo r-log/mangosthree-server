@@ -32,9 +32,9 @@
 #include <ctime>
 #include "WorldPacket.h"
 #include "Opcodes.h"
-#include "Log.h"
-#include "Player.h"
-#include "WorldSession.h"
+#include "Log/Log.h"
+#include "entities/player/Player.h"
+#include "session/WorldSession.h"
 
 /**
  * @brief Consumes an account-data update packet.

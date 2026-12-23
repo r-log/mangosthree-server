@@ -29,10 +29,10 @@
 #include "entities/Creature.h"
 #include "entities/Pet.h"
 #include "entities/Unit.h"
-#include "Map.h"
+#include "maps/Map.h"
 #include "entities/motion/MotionMaster.h"
 #include "movement/MoveSpline.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "Utilities/Util.h"
 
 #include <cstdint>

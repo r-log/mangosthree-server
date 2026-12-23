@@ -24,7 +24,7 @@
  */
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "BattleGroundMgr.h"
 #include "BattleGroundAV.h"
 #include "BattleGroundAB.h"
@@ -39,13 +39,13 @@
 #include "BattleGroundRV.h"
 #include "BattleGroundIC.h"
 #include "BattleGroundRB.h"
-#include "ObjectMgr.h"
-#include "DBCStores.h"
-#include "ProgressBar.h"
+#include "data/world/ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "Utilities/ProgressBar.h"
 #include "data/GameConfig.h"
-#include "GameEventMgr.h"
-#include "DisableMgr.h"
-#include "GameTime.h"
+#include "data/world/GameEventMgr.h"
+#include "data/world/DisableMgr.h"
+#include "Time/GameTime.h"
 #include "persistence/world/pvp/BattleGroundDataRepository.h"
 
 #include "Policies/Singleton.h"

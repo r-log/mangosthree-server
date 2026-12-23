@@ -27,12 +27,12 @@
 #define MANGOS_GRIDNOTIFIERSIMPL_H
 
 #include "GridNotifiers.h"
-#include "Corpse.h"
-#include "Player.h"
-#include "UpdateData.h"
-#include "CreatureAI.h"
-#include "DBCEnums.h"
-#include "DBCStores.h"
+#include "entities/Corpse.h"
+#include "entities/player/Player.h"
+#include "entities/UpdateData.h"
+#include "ai/CreatureAI.h"
+#include "data/dbc/DBCEnums.h"
+#include "data/dbc/DBCStores.h"
 
 template<class T>
 inline void MaNGOS::VisibleNotifier::Visit(GridRefManager<T>& m)

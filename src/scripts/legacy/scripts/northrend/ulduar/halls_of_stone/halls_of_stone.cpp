@@ -31,9 +31,9 @@ SDComment: Just base mechanics in script, timers and stuff is very uncertain, ev
 SDCategory: Halls of Stone
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "halls_of_stone.h"
-#include "escort_ai.h"
+#include "legacy/base/escort_ai.h"
 
 /** Notes
  * The timers and handling of texts is not confirmed, but should also not be too far off

@@ -27,7 +27,7 @@
 #define MANGOS_BAG_H
 
 #include "Platform/Define.h"
-#include "ItemPrototype.h"
+#include "data/world/ItemPrototype.h"
 #include "Item.h"
 
 class Bag : public Item

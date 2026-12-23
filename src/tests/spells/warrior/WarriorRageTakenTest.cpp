@@ -30,7 +30,7 @@
 /// on a warrior and on a bear.
 
 #include "TestHarness.h"
-#include "Creature.h"
+#include "entities/Creature.h"
 #include "combat/Rage.h"
 
 namespace

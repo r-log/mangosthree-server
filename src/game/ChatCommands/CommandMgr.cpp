@@ -37,13 +37,13 @@
 #include "Platform/Define.h"
 #include "Common/Locales.h"
 #include <string>
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "Policies/Singleton.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "data/Language.h"
 #include "CommandMgr.h"
-#include "ObjectMgr.h"
-#include "ProgressBar.h"
+#include "data/world/ObjectMgr.h"
+#include "Utilities/ProgressBar.h"
 #include "persistence/world/CommandDataRepository.h"
 
 class ChatCommand; // Forward declaration

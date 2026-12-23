@@ -34,7 +34,7 @@
 /// and AddSpellEffectEntry, as UnlearnSpecializationTest.cpp and DbScriptStoreTest.cpp do.
 
 #include "TestHarness.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "data/ServerSpellStore.h"
 #include "data/TrainerSpellStore.h"
 

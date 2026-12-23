@@ -33,12 +33,12 @@
  * state), use and ammo read the character itself.
  */
 
-#include "Player.h"
-#include "Log.h"
-#include "ObjectMgr.h"
-#include "Bag.h"
-#include "DBCStores.h"
-#include "BattleGround.h"
+#include "entities/player/Player.h"
+#include "Log/Log.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Bag.h"
+#include "data/dbc/DBCStores.h"
+#include "pvp/battleground/BattleGround.h"
 #include "spells/data/SpellTables.h"
 
 namespace

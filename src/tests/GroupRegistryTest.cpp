@@ -31,9 +31,9 @@
 #include "TestHarness.h"
 #include "InstalledGroupRegistry.h"
 #include "data/CharacterCache.h"
-#include "Group.h"
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "social/Group.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 #include "persistence/characters/social/GroupRepository.h"
 
 namespace

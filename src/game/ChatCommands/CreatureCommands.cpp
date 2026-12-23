@@ -36,22 +36,22 @@
 
 #include <string>
 #include "Chat.h"
-#include "CreatureEventAI.h"
+#include "ai/CreatureEventAI.h"
 #include "data/Language.h"
 #include "data/ServerControl.h"
 #include "data/GameConfig.h"
-#include "GridNotifiersImpl.h"
-#include "CellImpl.h"
-#include "TemporarySummon.h"
-#include "WaypointManager.h"
-#include "Totem.h"
-#include "ObjectMgr.h"
-#include "Pet.h"
-#include "ObjectLookup.h"
-#include "MotionMaster.h"
+#include "maps/GridNotifiersImpl.h"
+#include "maps/CellImpl.h"
+#include "entities/TemporarySummon.h"
+#include "data/world/WaypointManager.h"
+#include "entities/Totem.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Pet.h"
+#include "entities/ObjectLookup.h"
+#include "entities/motion/MotionMaster.h"
 #include "persistence/world/creatures/CreatureDataRepository.h"
 #include "persistence/world/spawns/SpawnRepository.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 
 #ifdef _DEBUG_VMAPS
 #endif

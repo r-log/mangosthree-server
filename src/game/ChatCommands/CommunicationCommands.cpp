@@ -35,14 +35,14 @@
 
 #include <string>
 #include "Chat.h"
-#include "DatabaseEnv.h"
+#include "Database/DatabaseEnv.h"
 #include "data/Language.h"
-#include "ObjectMgr.h"
-#include "Creature.h"
-#include "Player.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Creature.h"
+#include "entities/player/Player.h"
 #include "data/WorldBroadcast.h"
 #include "session/SessionRegistry.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "persistence/login/AccountRepository.h"
 
 /**

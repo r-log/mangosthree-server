@@ -56,9 +56,9 @@
  * EndContentData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "blackrock_depths.h"
-#include "escort_ai.h"
+#include "legacy/base/escort_ai.h"
 
 /*######
 ## go_bar_beer_keg

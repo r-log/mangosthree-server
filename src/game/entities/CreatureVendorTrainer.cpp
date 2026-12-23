@@ -29,7 +29,7 @@
  */
 
 #include "Creature.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 
 /**
  * @brief Gets vendor items directly assigned to this creature entry.

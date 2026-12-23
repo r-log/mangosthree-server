@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_PETACTIONBARPACKET
 #define MANGOS_H_PETACTIONBARPACKET
 
-#include "PlayerClientFacts.h"
+#include "entities/player/PlayerClientFacts.h"
 
 class WorldPacket;
 struct CharmInfo;

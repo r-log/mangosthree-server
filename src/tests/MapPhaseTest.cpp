@@ -24,7 +24,7 @@
  */
 
 #include "TestHarness.h"
-#include "MapPhase.h"
+#include "maps/MapPhase.h"
 
 #include <thread>
 

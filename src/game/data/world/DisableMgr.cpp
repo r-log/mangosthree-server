@@ -41,7 +41,7 @@
 #include <set>
 #include "DisableMgr.h"
 #include "ObjectMgr.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "data/GameConfig.h"
 #include "persistence/world/DisableDataRepository.h"
 

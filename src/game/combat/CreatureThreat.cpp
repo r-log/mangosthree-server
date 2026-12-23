@@ -30,16 +30,16 @@
  */
 
 #include "Utilities/Errors.h"
-#include "Creature.h"
-#include "Unit.h"
-#include "Player.h"
-#include "CreatureAI.h"
+#include "entities/Creature.h"
+#include "entities/Unit.h"
+#include "entities/player/Player.h"
+#include "ai/CreatureAI.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellScriptQueries.h"
-#include "InstanceData.h"
-#include "CreatureLinkingMgr.h"
-#include "MotionMaster.h"
-#include "Map.h"
+#include "maps/InstanceData.h"
+#include "data/world/CreatureLinkingMgr.h"
+#include "entities/motion/MotionMaster.h"
+#include "maps/Map.h"
 
 //======================================================================
 

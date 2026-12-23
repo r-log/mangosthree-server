@@ -31,9 +31,9 @@ SDComment: Timers need adjustments; Vortex event NYI; Npc movement in Phase 2 NY
 SDCategory: Eye of Eternity
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "eye_of_eternity.h"
-#include "TemporarySummon.h"
+#include "entities/TemporarySummon.h"
 
 enum
 {

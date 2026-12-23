@@ -42,7 +42,7 @@
  * EndContentData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 /**
  * In order to work properly you must use a false spell to trigger the OnUse Method => you can assign spell 18282 to the object bound to this script.

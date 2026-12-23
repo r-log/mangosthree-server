@@ -24,10 +24,10 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "system.h"
-#include "ProgressBar.h"
-#include "ObjectMgr.h"
+#include "Utilities/ProgressBar.h"
+#include "data/world/ObjectMgr.h"
 #include "Database/DatabaseEnv.h"
 #include "persistence/world/ScriptDataRepository.h"
 

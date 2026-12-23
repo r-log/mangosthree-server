@@ -30,7 +30,7 @@
 #include "TestHarness.h"
 #include "FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "persistence/TableRead.h"
 
 #include <string>

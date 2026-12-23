@@ -27,7 +27,7 @@
 
 #include <string>
 #include "data/GameConfig.h"
-#include "World.h"
+#include "app/World.h"
 #include "session/handlers/social/ChatLinks.h"
 
 /**

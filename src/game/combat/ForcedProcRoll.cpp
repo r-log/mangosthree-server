@@ -25,7 +25,7 @@
 
 #include "combat/ForcedProcRoll.h"
 
-#include "Util.h"
+#include "Utilities/Util.h"
 
 #include <atomic>
 

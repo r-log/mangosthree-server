@@ -29,7 +29,7 @@
 #include "spells/SpellScriptQueries.h"
 #include "entities/Unit.h"
 #include "entities/Item.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 #include <algorithm>
 #include <cstddef>

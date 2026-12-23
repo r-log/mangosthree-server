@@ -31,7 +31,7 @@
 #include "net/uring/UringServer.hpp"
 
 #include "net/BindAddress.hpp"
-#include "Log.h"
+#include "Log/Log.h"
 
 #ifdef MANGOS_USE_IO_URING
 

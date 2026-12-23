@@ -24,7 +24,7 @@
  */
 
 #include "PetMgr.h"
-#include "Log.h"
+#include "Log/Log.h"
 
 void PetMgr::LoadStableSlotsFromField(uint32 raw)
 {

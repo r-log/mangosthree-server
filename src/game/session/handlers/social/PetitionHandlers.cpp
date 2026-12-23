@@ -42,10 +42,10 @@
 #include "social/Guild.h"
 #include "social/GuildMgr.h"
 #include "entities/player/PlayerRegistry.h"
-#include "Player.h"
-#include "Unit.h"
+#include "entities/player/Player.h"
+#include "entities/Unit.h"
 #include "spells/data/SpellAuraDefines.h"
-#include "Creature.h"
+#include "entities/Creature.h"
 
 // Charters ID in item_template
 constexpr uint32 GUILD_CHARTER = 5863;

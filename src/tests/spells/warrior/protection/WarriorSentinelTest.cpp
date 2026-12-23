@@ -42,8 +42,8 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "data/GameConfig.h"
-#include "World.h"
-#include "Creature.h"
+#include "app/World.h"
+#include "entities/Creature.h"
 
 #include <cstddef>
 #include <utility>

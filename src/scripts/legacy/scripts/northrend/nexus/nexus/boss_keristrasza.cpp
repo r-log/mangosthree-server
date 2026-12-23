@@ -31,7 +31,7 @@ SDComment: timers tuning
 SDCategory: Nexus
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "nexus.h"
 
 enum

@@ -27,9 +27,9 @@
 #include <string>
 #include <set>
 #include "GridMap.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "data/GameConfig.h"
-#include "Creature.h"
+#include "entities/Creature.h"
 
 #include "MoveMap.h"
 #include "MoveMapSharedDefines.h"

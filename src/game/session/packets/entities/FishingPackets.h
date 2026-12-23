@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_FISHINGPACKETS
 #define MANGOS_H_FISHINGPACKETS
 
-#include "PlayerClientFacts.h"
+#include "entities/player/PlayerClientFacts.h"
 
 class WorldPacket;
 

@@ -30,7 +30,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "spells/warlock/WarlockTestHelpers.h"
 
 using namespace WarlockTests;

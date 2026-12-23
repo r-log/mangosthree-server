@@ -32,9 +32,9 @@
 #include "Unit.h"
 #include "Creature.h"
 #include "Pet.h"
-#include "Group.h"
+#include "social/Group.h"
 #include "entities/GroupUpdateFacts.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "entities/WorldObjectNotices.h"
 
 /**

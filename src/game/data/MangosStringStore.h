@@ -27,7 +27,7 @@
 #define MANGOS_H_MANGOSSTRINGSTORE
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 #include <map>
 #include <string>

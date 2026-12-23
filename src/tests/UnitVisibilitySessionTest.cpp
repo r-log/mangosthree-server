@@ -38,9 +38,9 @@
 /// visibility question Player does not declare: Unit asks the player's group callbacks.
 
 #include "TestHarness.h"
-#include "Creature.h"
-#include "Player.h"
-#include "Unit.h"
+#include "entities/Creature.h"
+#include "entities/player/Player.h"
+#include "entities/Unit.h"
 
 #include <type_traits>
 #include <utility>

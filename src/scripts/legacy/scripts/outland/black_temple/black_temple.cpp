@@ -35,7 +35,7 @@ EndScriptData */
 npc_spirit_of_olum
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "black_temple.h"
 
 /*###

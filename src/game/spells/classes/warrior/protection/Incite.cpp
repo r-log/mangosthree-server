@@ -27,7 +27,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/SpellScriptQueries.h"
 #include "entities/Unit.h"
-#include "GameTime.h"
+#include "Time/GameTime.h"
 
 namespace
 {

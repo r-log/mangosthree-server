@@ -36,9 +36,9 @@
  * go to the session's callbacks in CooldownSinks.
  */
 
-#include "Player.h"
-#include "DBCStores.h"
-#include "ObjectMgr.h"
+#include "entities/player/Player.h"
+#include "data/dbc/DBCStores.h"
+#include "data/world/ObjectMgr.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/data/SpellMgr.h"
 #include "persistence/characters/spells/SpellCooldownRepository.h"

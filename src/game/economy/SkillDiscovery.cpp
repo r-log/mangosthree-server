@@ -26,15 +26,15 @@
 #include <set>
 #include <list>
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
-#include "ProgressBar.h"
+#include "Log/Log.h"
+#include "Utilities/ProgressBar.h"
 #include "Policies/Singleton.h"
 #include "data/GameConfig.h"
-#include "Util.h"
+#include "Utilities/Util.h"
 #include "SkillDiscovery.h"
 #include "spells/data/SpellMgr.h"
-#include "Player.h"
-#include "DBCStores.h"
+#include "entities/player/Player.h"
+#include "data/dbc/DBCStores.h"
 #include <map>
 #include "persistence/world/economy/SkillDataRepository.h"
 

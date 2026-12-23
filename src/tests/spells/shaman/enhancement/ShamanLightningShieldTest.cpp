@@ -30,7 +30,7 @@
 /// test names.
 
 #include "TestHarness.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "data/ServerSpellStore.h"
 #include "spells/classes/shaman/enhancement/LightningShield.h"
 #include "spells/SpellCooldownMgr.h"

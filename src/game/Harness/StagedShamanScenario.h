@@ -27,8 +27,8 @@
 #define MANGOS_HARNESS_STAGEDSHAMANSCENARIO_H
 
 #include "StagedCasterScenario.h"
-#include "Totem.h"
-#include "Pet.h"
+#include "entities/Totem.h"
+#include "entities/Pet.h"
 
 #include <algorithm>
 #include <cstdio>

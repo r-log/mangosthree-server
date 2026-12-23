@@ -38,7 +38,7 @@
  * Player.h.
  */
 
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "Database/DatabaseEnv.h"                           // QueryResult: the login loop fetches, advances and deletes it
 #include "persistence/characters/talents/GlyphRepository.h"
 

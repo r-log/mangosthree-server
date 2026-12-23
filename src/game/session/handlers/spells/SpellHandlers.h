@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_SPELLHANDLERS
 #define MANGOS_H_SPELLHANDLERS
 
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "SessionId.h"
 
 #include <optional>

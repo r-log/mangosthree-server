@@ -28,8 +28,8 @@
 /// announcement with its text and every argument as given.
 
 #include "TestHarness.h"
-#include "OutdoorPvPMgr.h"
-#include "BattleGroundMgr.h"
+#include "pvp/outdoor/OutdoorPvPMgr.h"
+#include "pvp/battleground/BattleGroundMgr.h"
 
 #include <cstdarg>
 #include <cstdio>

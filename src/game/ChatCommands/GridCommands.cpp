@@ -42,12 +42,12 @@
  */
 
 #include "Chat.h"
-#include "Player.h"
-#include "Map.h"
-#include "ObjectMgr.h"
-#include "Creature.h"
-#include "GridDefines.h"
-#include "WorldSession.h"
+#include "entities/player/Player.h"
+#include "maps/Map.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Creature.h"
+#include "maps/GridDefines.h"
+#include "session/WorldSession.h"
 
 #include <algorithm>
 #include <map>

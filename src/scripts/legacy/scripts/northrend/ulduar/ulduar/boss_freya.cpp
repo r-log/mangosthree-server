@@ -31,7 +31,7 @@ SDComment: Elders and some of the Nature Allies handled in ACID. Script might re
 SDCategory: Ulduar
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "ulduar.h"
 #include <random>
 

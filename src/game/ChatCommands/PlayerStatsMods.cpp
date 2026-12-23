@@ -27,13 +27,13 @@
 #include <sstream>
 #include <string>
 #include "Chat.h"
-#include "ObjectMgr.h"
-#include "Pet.h"
-#include "Player.h"
-#include "DBCStores.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Pet.h"
+#include "entities/player/Player.h"
+#include "data/dbc/DBCStores.h"
 #include "data/Language.h"
 #include "data/GameConfig.h"
-#include "AccountMgr.h"
+#include "session/AccountMgr.h"
 #include "WorldPacket.h"
 
 /**

@@ -31,7 +31,7 @@ SDComment: Spawn instance bosses and handle Varos pre event; Dialogue handled by
 SDCategory: Oculus
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "oculus.h"
 
 struct is_oculus : public InstanceScript

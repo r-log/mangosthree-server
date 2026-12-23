@@ -20,7 +20,7 @@
 #ifndef TRINITY_DISABLEMGR_H
 #define TRINITY_DISABLEMGR_H
 
-#include "ProgressBar.h"
+#include "Utilities/ProgressBar.h"
 
 /// The one a spell disable is checked for: its kind, its map and, read only for a spell disabled by
 /// area, the area it stands in.

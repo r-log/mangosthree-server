@@ -25,9 +25,9 @@
 
 #include "data/PlayerCreateInfo.h"
 
-#include "DBCStores.h"
-#include "Log.h"
-#include "ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "Log/Log.h"
+#include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
 
 /**

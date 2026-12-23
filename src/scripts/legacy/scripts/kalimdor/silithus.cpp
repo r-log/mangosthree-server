@@ -39,8 +39,8 @@
  * EndContentData
  */
 
-#include "precompiled.h"
-#include "ObjectMgr.h"
+#include "legacy/include/precompiled.h"
+#include "data/world/ObjectMgr.h"
 
 /*###
 ## npc_anachronos_the_ancient

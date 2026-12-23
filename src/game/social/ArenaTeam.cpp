@@ -26,17 +26,17 @@
 #include <cmath>
 #include <string>
 #include <map>
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "social/ArenaTeamNotices.h"
 #include "social/ArenaTeamRegistry.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "ArenaTeam.h"
 #include "data/CharacterCache.h"
 #include "data/GameConfig.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
 #include "persistence/characters/social/ArenaTeamRepository.h"
-#include "Map.h"
+#include "maps/Map.h"
 
 void ArenaTeamMember::ModifyPersonalRating(Player* plr, int32 mod, uint32 slot)
 {

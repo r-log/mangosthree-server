@@ -31,10 +31,10 @@
 #include <unordered_map>
 #include "Platform/Define.h"
 #include "Policies/Singleton.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStructure.h"
 #include "GridDefines.h"
-#include "Object.h"
-#include "SharedDefines.h"
+#include "entities/Object.h"
+#include "data/dbc/SharedDefines.h"
 #include "terrain/FusedTerrain.hpp"
 
 #include <bitset>

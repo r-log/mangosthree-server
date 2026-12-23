@@ -27,9 +27,9 @@
 
 #include "Common/ServerDefines.h"
 #include "Console/ConsoleUI.h"
-#include "Log.h"
-#include "Util.h"
-#include "World.h"
+#include "Log/Log.h"
+#include "Utilities/Util.h"
+#include "app/World.h"
 
 #include <chrono>
 #include <cstdio>

@@ -27,7 +27,7 @@
 /// points-depleted notice of a shield the hit used up.
 
 #include "TestHarness.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
 #include "session/packets/spells/AuraPackets.h"

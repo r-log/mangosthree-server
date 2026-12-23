@@ -23,8 +23,8 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "scenarios/shaman/ShamanScenarioHelpers.h"
-#include "ForcedSeams.h"
+#include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
+#include "Harness/ForcedSeams.h"
 
 #include <algorithm>
 #include <map>

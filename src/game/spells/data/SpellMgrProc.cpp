@@ -32,9 +32,9 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "Database/DatabaseEnv.h"
-#include "Log.h"
-#include "ProgressBar.h"
-#include "DBCStores.h"
+#include "Log/Log.h"
+#include "Utilities/ProgressBar.h"
+#include "data/dbc/DBCStores.h"
 #include "persistence/world/spells/SpellDataRepository.h"
 
 template <typename EntryType, typename WorkerType, typename StorageType>

@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_WORLDSTATEPACKETS
 #define MANGOS_H_WORLDSTATEPACKETS
 
-#include "PlayerClientFacts.h"
+#include "entities/player/PlayerClientFacts.h"
 
 class WorldPacket;
 

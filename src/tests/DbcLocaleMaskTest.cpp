@@ -26,7 +26,7 @@
 /// The DBC locale mask: which locales' DBC strings loaded.
 
 #include "TestHarness.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 // With no locale subdirectory loaded, only the default locale is in the mask.
 TEST(DbcLocaleMask_NoSubdirectoriesLeaveTheDefault)

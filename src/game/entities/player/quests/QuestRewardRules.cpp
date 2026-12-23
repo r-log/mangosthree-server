@@ -24,7 +24,7 @@
  */
 
 #include "QuestRewardRules.h"
-#include "QuestDef.h"
+#include "data/world/QuestDef.h"
 
 // Every body below moved here in decoupling D4f from the owner's quest reward check and quest
 // reward. The expressions are the old ones; what changed is where the inputs come from: the

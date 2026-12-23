@@ -83,10 +83,10 @@
 #include "FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
-#include "ReputationMgr.h"
+#include "entities/player/social/ReputationMgr.h"
 #include "session/packets/entities/ReputationPackets.h"
 #include "persistence/characters/social/ReputationRepository.h"
 

@@ -28,7 +28,7 @@
 
 #include "TestHarness.h"
 #include "ItemFixture.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "data/world/ItemPrototypeLookup.h"
 
 TEST(ItemPrototypeLookup_AnItemIsFoundByItsNameInAnyLetterCase)

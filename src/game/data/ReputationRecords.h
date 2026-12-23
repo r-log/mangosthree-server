@@ -27,7 +27,7 @@
 #define MANGOS_H_REPUTATIONRECORDS
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 /// The highest and the lowest standing a faction can have.
 const int32 REPUTATION_CAP    =  42999;

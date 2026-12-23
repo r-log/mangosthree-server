@@ -31,7 +31,7 @@ SDComment: Timers; Not sure if we need to respawn dead npcs on evade; May need a
 SDCategory: Stratholme
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "stratholme.h"
 #include <unordered_map>
 

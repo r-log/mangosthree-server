@@ -28,14 +28,14 @@
 #include <vector>
 #include <map>
 #include "AuctionHouseBot.h"
-#include "ProgressBar.h"
-#include "Log.h"
-#include "ObjectMgr.h"
-#include "DBCStores.h"
-#include "AuctionHouseMgr.h"
+#include "Utilities/ProgressBar.h"
+#include "Log/Log.h"
+#include "data/world/ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "economy/AuctionHouseMgr.h"
 #include "Common/ServerDefines.h"
 #include "data/GameConfig.h"
-#include "GameTime.h"
+#include "Time/GameTime.h"
 
 /** \addtogroup auctionbot
  * @{

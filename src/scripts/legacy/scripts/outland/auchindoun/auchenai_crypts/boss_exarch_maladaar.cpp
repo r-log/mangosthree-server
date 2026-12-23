@@ -37,7 +37,7 @@ boss_exarch_maladaar
 mob_avatar_of_martyred
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 enum
 {

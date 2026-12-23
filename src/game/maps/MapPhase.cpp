@@ -24,7 +24,7 @@
  */
 
 #include "MapPhase.h"
-#include "Log.h"
+#include "Log/Log.h"
 
 #include <atomic>
 

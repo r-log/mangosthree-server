@@ -27,7 +27,7 @@
 #define MANGOS_H_PLAYERREGISTRY_H
 
 #include <utility>
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "Policies/Singleton.h"
 #include "Utilities/ConcurrentRegistry.h"
 

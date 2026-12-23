@@ -33,9 +33,9 @@
 #include "ObjectMgr.h"
 #include "Database/DatabaseEnv.h"
 #include "Policies/Singleton.h"
-#include "Log.h"
-#include "ProgressBar.h"
-#include "Util.h"
+#include "Log/Log.h"
+#include "Utilities/ProgressBar.h"
+#include "Utilities/Util.h"
 #include "data/GameConfig.h"
 #include "persistence/world/players/PlayerDataRepository.h"
 

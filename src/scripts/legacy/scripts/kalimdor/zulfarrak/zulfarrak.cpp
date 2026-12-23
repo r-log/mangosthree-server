@@ -41,7 +41,7 @@
  * EndContentData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "zulfarrak.h"
 
 //TODO transfer event scripts into instance script which also accepts events

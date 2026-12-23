@@ -26,8 +26,8 @@
 #ifndef MANGOS_H_AURAPACKETS
 #define MANGOS_H_AURAPACKETS
 
-#include "DBCEnums.h"
-#include "ObjectGuid.h"
+#include "data/dbc/DBCEnums.h"
+#include "Utilities/ObjectGuid.h"
 #include "spells/auras/AuraNotices.h"
 
 class WorldPacket;

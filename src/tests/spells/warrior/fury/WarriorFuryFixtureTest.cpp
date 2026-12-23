@@ -33,8 +33,8 @@
 
 #include "TestHarness.h"
 #include "spells/warrior/WarriorTestHelpers.h"
-#include "StagedWarriorScenario.h"
-#include "Creature.h"
+#include "Harness/StagedWarriorScenario.h"
+#include "entities/Creature.h"
 
 #include <cstddef>
 #include <utility>

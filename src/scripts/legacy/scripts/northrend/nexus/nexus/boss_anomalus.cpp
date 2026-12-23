@@ -31,7 +31,7 @@ SDComment: Small adjustments required
 SDCategory: Nexus
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "nexus.h"
 
 enum

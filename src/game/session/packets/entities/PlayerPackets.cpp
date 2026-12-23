@@ -25,8 +25,8 @@
 
 #include "PlayerPackets.h"
 #include "Opcodes.h"
-#include "Transports.h"
-#include "Util.h"
+#include "maps/Transports.h"
+#include "Utilities/Util.h"
 #include "WorldPacket.h"
 #include "session/packets/spells/SpellEffectPackets.h"
 

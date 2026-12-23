@@ -28,11 +28,11 @@
 #include "TestHarness.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "spells/classes/warlock/pets/PetScaling.h"
-#include "Pet.h"
+#include "entities/Pet.h"
 #include "spells/data/SpellMgr.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "spells/warlock/WarlockTestHelpers.h"
 
 #include <cstddef>

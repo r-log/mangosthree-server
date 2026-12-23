@@ -31,7 +31,7 @@ SDComment: The gauntlet movement needs to be random choosed for left and right. 
 SDCategory: Utgarde Pinnacle
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "utgarde_pinnacle.h"
 
 enum

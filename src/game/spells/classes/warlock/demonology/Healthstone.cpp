@@ -26,7 +26,7 @@
 #include "spells/classes/warlock/demonology/Healthstone.h"
 #include "spells/classes/warlock/demonology/Soulburn.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 namespace
 {

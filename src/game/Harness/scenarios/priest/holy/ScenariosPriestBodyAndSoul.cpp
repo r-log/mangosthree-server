@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "StagedCasterScenario.h"
+#include "Harness/StagedCasterScenario.h"
 
 #include <cmath>
 #include <cstdio>

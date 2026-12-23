@@ -25,7 +25,7 @@
 
 #include <string>
 #include "Guild.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/social/GuildRepository.h"
 

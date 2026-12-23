@@ -33,9 +33,9 @@
  * EndScriptData
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "dire_maul.h"
-#include "GameObjectAI.h"
+#include "ai/GameObjectAI.h"
 
 struct is_dire_maul : public InstanceScript
 {

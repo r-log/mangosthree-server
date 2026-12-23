@@ -24,7 +24,7 @@
  */
 
 #include "TestHarness.h"
-#include "SessionProtocolPolicy.h"
+#include "session/SessionProtocolPolicy.h"
 
 using namespace std::chrono;
 

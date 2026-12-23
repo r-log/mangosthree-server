@@ -24,8 +24,8 @@
  */
 
 #include "ReputationMgr.h"
-#include "DBCStores.h"
-#include "Log.h"
+#include "data/dbc/DBCStores.h"
+#include "Log/Log.h"
 #include "persistence/characters/social/ReputationRepository.h"
 
 #include <algorithm>

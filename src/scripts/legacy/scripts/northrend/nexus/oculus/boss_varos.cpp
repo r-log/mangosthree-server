@@ -31,9 +31,9 @@ SDComment: Energize Cores spells requires additional research.
 SDCategory: Oculus
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "oculus.h"
-#include "TemporarySummon.h"
+#include "entities/TemporarySummon.h"
 
 enum
 {

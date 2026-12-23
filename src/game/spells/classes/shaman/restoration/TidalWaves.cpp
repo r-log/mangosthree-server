@@ -26,7 +26,7 @@
 #include "spells/classes/shaman/restoration/TidalWaves.h"
 #include "spells/pipeline/Spell.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 #include <cstdint>
 

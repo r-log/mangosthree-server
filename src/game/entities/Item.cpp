@@ -27,17 +27,17 @@
 #include "Utilities/Errors.h"
 #include <cassert>
 #include "Item.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "Bag.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
-#include "DBCStores.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
+#include "data/dbc/DBCStores.h"
 #include "data/ScriptNameStore.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "entities/WorldObjectNotices.h"
 #include "Database/DatabaseEnv.h"
-#include "ItemEnchantmentMgr.h"
-#include "Map.h"
+#include "data/world/ItemEnchantmentMgr.h"
+#include "maps/Map.h"
 
 /**
  * @brief Applies item set bonuses when an item is equipped.

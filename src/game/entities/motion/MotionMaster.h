@@ -29,7 +29,7 @@
 #include "Platform/Define.h"
 #include "Arbiter.h"
 #include "MoveIntent.h"   // Motion::Facing::Mode, returned by value from SelectedLegFacingMode
-#include "WaypointManager.h"
+#include "data/world/WaypointManager.h"
 #include <memory>
 #include <optional>
 #include <sstream>

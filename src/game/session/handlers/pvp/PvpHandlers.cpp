@@ -51,8 +51,8 @@
 #include "entities/motion/MotionMaster.h"
 #include "entities/player/social/SocialMgr.h"
 #include "entities/player/PlayerRegistry.h"
-#include "DBCStores.h"
-#include "Creature.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/Creature.h"
 #include "social/ArenaTeamRegistry.h"
 
 void PvpHandlers::HandleInspectArenaTeams(WorldSession& session, WorldPacket& recv_data)

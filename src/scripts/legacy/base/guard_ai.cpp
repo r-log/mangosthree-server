@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Guards
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "guard_ai.h"
 
 // This script is for use within every single guard to save coding time

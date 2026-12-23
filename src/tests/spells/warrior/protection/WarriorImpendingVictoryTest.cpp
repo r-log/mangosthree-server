@@ -42,8 +42,8 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "data/ServerSpellStore.h"
-#include "Creature.h"
-#include "DBCStores.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStores.h"
 
 #include <cstddef>
 #include <utility>

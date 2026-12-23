@@ -32,8 +32,8 @@
 #include <functional>
 #include "Platform/Define.h"
 #include "Common/ServerDefines.h"                           // AccountTypes
-#include "SharedDefines.h"                                  // Team
-#include "ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"                                  // Team
+#include "Utilities/ObjectGuid.h"
 
 class SocialMgr;
 struct SocialRow;

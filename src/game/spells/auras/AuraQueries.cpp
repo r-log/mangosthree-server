@@ -25,7 +25,7 @@
 
 #include "spells/AuraQueries.h"
 
-#include "Unit.h"
+#include "entities/Unit.h"
 #include "spells/auras/SpellAuras.h"
 
 bool HasArgentDawnCommissionAura(Unit const& unit)

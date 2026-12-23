@@ -25,9 +25,9 @@
 
 #include "Scenario.h"
 #include "Harness.h"
-#include "Creature.h"
-#include "MotionMaster.h"
-#include "Log.h"
+#include "entities/Creature.h"
+#include "entities/motion/MotionMaster.h"
+#include "Log/Log.h"
 
 #include <cstdio>
 #include <memory>

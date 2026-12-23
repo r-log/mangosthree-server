@@ -37,13 +37,13 @@
 #include <string>
 #include "Chat.h"
 #include "data/Language.h"
-#include "ObjectMgr.h"
-#include "Player.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/Player.h"
 #include "data/GameConfig.h"
-#include "GMTicketMgr.h"
-#include "Mail.h"
-#include "PlayerRegistry.h"
-#include "WorldSession.h"
+#include "social/GMTicketMgr.h"
+#include "social/Mail.h"
+#include "entities/player/PlayerRegistry.h"
+#include "session/WorldSession.h"
 
 // show ticket (helper)
 void ChatHandler::ShowTicket(GMTicket const* ticket)

@@ -36,12 +36,12 @@
 #include <string>
 #include <list>
 #include "Chat.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "data/Language.h"
-#include "Mail.h"
-#include "MassMailMgr.h"
-#include "Player.h"
-#include "WorldSession.h"
+#include "social/Mail.h"
+#include "social/MassMailMgr.h"
+#include "entities/player/Player.h"
+#include "session/WorldSession.h"
 
  /**********************************************************************
       CommandTable : mailCommandTable

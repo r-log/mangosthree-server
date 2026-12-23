@@ -27,10 +27,10 @@
 #include <thread>
 #include "AntiFreezeService.h"
 
-#include "Log.h"
-#include "Timer.h"
-#include "WorldClock.h"
-#include "World.h"
+#include "Log/Log.h"
+#include "Utilities/Timer.h"
+#include "Utilities/WorldClock.h"
+#include "app/World.h"
 
 #include <chrono>
 #include <cstdlib>

@@ -33,8 +33,8 @@
 #include "TestHarness.h"
 #include "ai/CreatureAI.h"
 #include "data/ServerSpellStore.h"
-#include "Creature.h"
-#include "DBCStructure.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStructure.h"
 
 #include <cstdint>
 

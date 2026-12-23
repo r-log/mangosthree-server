@@ -30,26 +30,26 @@
 
 #include "Utilities/Errors.h"
 #include "Unit.h"
-#include "Log.h"
-#include "ObjectMgr.h"
-#include "ObjectGuid.h"
-#include "QuestDef.h"
+#include "Log/Log.h"
+#include "data/world/ObjectMgr.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/world/QuestDef.h"
 #include "Creature.h"
 #include "TemporarySummon.h"
 #include "Pet.h"
-#include "Util.h"
+#include "Utilities/Util.h"
 #include "Totem.h"
 #include "Vehicle.h"
-#include "GridNotifiersImpl.h"
+#include "maps/GridNotifiersImpl.h"
 #include "movement/MoveSpline.h"
-#include "CreatureLinkingMgr.h"
-#include "GameTime.h"
+#include "data/world/CreatureLinkingMgr.h"
+#include "Time/GameTime.h"
 
 #include <math.h>
 #include <stdarg.h>
 #include "DynamicObject.h"
 #include "GameObject.h"
-#include "Map.h"
+#include "maps/Map.h"
 
 /**
  * @brief Registers a dynamic object owned by the unit.

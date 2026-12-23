@@ -35,12 +35,12 @@
 /// TalentMgrTest.cpp does; the ids below are used by no other test in this binary.
 
 #include "TestHarness.h"
-#include "Creature.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
-#include "Pet.h"
-#include "Totem.h"
-#include "Unit.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
+#include "entities/Pet.h"
+#include "entities/Totem.h"
+#include "entities/Unit.h"
 #include "spells/PeriodicTiming.h"
 #include "spells/SpellModMgr.h"
 

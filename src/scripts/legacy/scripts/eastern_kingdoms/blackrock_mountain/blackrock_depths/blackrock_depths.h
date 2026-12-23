@@ -27,7 +27,7 @@
 #ifndef DEF_BRD_H
 #define DEF_BRD_H
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 enum
 {

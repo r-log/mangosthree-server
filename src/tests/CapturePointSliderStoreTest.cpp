@@ -24,7 +24,7 @@
  */
 
 #include "TestHarness.h"
-#include "OutdoorPvPMgr.h"
+#include "pvp/outdoor/OutdoorPvPMgr.h"
 
 #include <chrono>
 #include <future>

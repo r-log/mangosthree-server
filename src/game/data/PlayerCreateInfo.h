@@ -30,7 +30,7 @@
 #include <list>
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 /**
  * @brief Action button type enumeration

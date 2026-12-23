@@ -31,7 +31,7 @@ SDComment:
 SDCategory: The Nexus
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "nexus.h"
 
 struct is_nexus : public InstanceScript

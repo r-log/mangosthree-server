@@ -36,9 +36,9 @@
 /// not checked), and that a call through a Unit or through a Player does not compile.
 
 #include "TestHarness.h"
-#include "Creature.h"
-#include "Player.h"
-#include "Unit.h"
+#include "entities/Creature.h"
+#include "entities/player/Player.h"
+#include "entities/Unit.h"
 
 #include <type_traits>
 #include <utility>

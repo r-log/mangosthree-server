@@ -21,13 +21,13 @@
  */
 
 #include "CinematicFlyover.h"
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "Creature.h"
-#include "ObjectMgr.h"
-#include "Map.h"
-#include "CellImpl.h"
+#include "data/world/ObjectMgr.h"
+#include "maps/Map.h"
+#include "maps/CellImpl.h"
 #include "Camera.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include "data/GameConfig.h"
 
 CinematicFlyover::CinematicFlyover(Player* player, uint32 cinematicSequenceId)

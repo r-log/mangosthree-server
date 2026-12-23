@@ -31,7 +31,7 @@
 /// summon, the numbers read back from the guardian, a Fire Blast and the guardian's end with its totem.
 
 #include "TestHarness.h"
-#include "CreatureAI.h"
+#include "ai/CreatureAI.h"
 #include "spells/classes/shaman/elemental/SummonFireElemental.h"
 #include "spells/classes/shaman/pets/FireElemental.h"
 #include "spells/SpellScriptHooks.h"

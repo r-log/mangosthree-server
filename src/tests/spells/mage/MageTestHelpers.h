@@ -34,9 +34,9 @@
 #include "TestHarness.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/auras/SpellAuras.h"
-#include "Creature.h"
-#include "Player.h"
-#include "WorldSession.h"
+#include "entities/Creature.h"
+#include "entities/player/Player.h"
+#include "session/WorldSession.h"
 #include "data/ServerSpellStore.h"
 
 #include <cmath>

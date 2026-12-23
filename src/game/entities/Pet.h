@@ -59,12 +59,12 @@
 #include "Utilities/MathDefines.h"
 #include <ctime>
 #include <vector>
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 struct ItemPrototype;
 class PlayerPetCache;                                       // decoupling D7e: by reference only
 #include "Creature.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "Unit.h"
 
 /// @brief Pet type enumeration.

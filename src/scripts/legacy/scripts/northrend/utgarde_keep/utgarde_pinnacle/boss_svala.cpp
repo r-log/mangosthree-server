@@ -31,7 +31,7 @@ SDComment: The way spells for intro work could use more research.
 SDCategory: Utgarde Pinnacle
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "utgarde_pinnacle.h"
 
 enum

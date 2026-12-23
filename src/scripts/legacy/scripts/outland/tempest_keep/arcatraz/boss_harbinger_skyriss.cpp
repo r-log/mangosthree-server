@@ -31,7 +31,7 @@ SDComment: Timers will need adjustments.
 SDCategory: Tempest Keep, The Arcatraz
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "arcatraz.h"
 
 enum

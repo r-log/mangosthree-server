@@ -32,7 +32,7 @@
 #include "spells/data/SpellMgr.h"
 #include "combat/ForcedProcRoll.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 namespace
 {

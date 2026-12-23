@@ -30,20 +30,20 @@
 
 #include "Utilities/PackedValues.h"
 #include "ObjectMgr.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "Database/DatabaseEnv.h"
 #include "Policies/Singleton.h"
 
-#include "Log.h"
-#include "ObjectGuid.h"
-#include "ProgressBar.h"
+#include "Log/Log.h"
+#include "Utilities/ObjectGuid.h"
+#include "Utilities/ProgressBar.h"
 #include "data/Language.h"
 #include "PoolManager.h"
 #include "GameEventMgr.h"
-#include "Util.h"
+#include "Utilities/Util.h"
 #include "WaypointManager.h"
-#include "DB2Structure.h"
-#include "DB2Stores.h"
+#include "data/dbc/DB2Structure.h"
+#include "data/dbc/DB2Stores.h"
 #include "DisableMgr.h"
 
 #include <limits>

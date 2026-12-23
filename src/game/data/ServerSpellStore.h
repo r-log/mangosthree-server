@@ -27,7 +27,7 @@
 #define MANGOS_H_SERVERSPELLSTORE
 
 #include "Common/Locales.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStructure.h"
 #include "Platform/Define.h"
 
 #include <map>

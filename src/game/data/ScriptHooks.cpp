@@ -24,7 +24,7 @@
  */
 
 #include "data/ScriptHooks.h"
-#include "QuestDef.h"
+#include "data/world/QuestDef.h"
 
 #include <atomic>
 

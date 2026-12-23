@@ -37,15 +37,15 @@
 #include <cmath>
 #include <string>
 #include "Chat.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "data/Language.h"
 #include "data/GameConfig.h"
-#include "MapManager.h"
-#include "CellImpl.h"
-#include "Player.h"
-#include "MapPersistentStateMgr.h"
-#include "WorldSession.h"
-#include "MotionMaster.h"
+#include "maps/MapManager.h"
+#include "maps/CellImpl.h"
+#include "entities/player/Player.h"
+#include "maps/MapPersistentStateMgr.h"
+#include "session/WorldSession.h"
+#include "entities/motion/MotionMaster.h"
 #include "persistence/world/spawns/SpawnRepository.h"
 #include "SpawnFinders.h"
 

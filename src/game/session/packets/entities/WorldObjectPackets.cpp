@@ -24,12 +24,12 @@
  */
 
 #include "WorldObjectPackets.h"
-#include "Creature.h"
-#include "GameObject.h"
-#include "Item.h"
+#include "entities/Creature.h"
+#include "entities/GameObject.h"
+#include "entities/Item.h"
 #include "Opcodes.h"
-#include "Player.h"
-#include "Unit.h"
+#include "entities/player/Player.h"
+#include "entities/Unit.h"
 #include "WorldPacket.h"
 #include "session/packets/maps/SoundPacket.h"
 #include "session/packets/spells/CooldownPackets.h"

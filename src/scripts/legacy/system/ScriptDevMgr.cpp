@@ -24,14 +24,14 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "Config/Config.h"
 #include "Database/DatabaseEnv.h"
-#include "DBCStores.h"
-#include "ObjectMgr.h"
-#include "ProgressBar.h"
-#include "system/ScriptLoader.h"
-#include "system/system.h"
+#include "data/dbc/DBCStores.h"
+#include "data/world/ObjectMgr.h"
+#include "Utilities/ProgressBar.h"
+#include "legacy/system/ScriptLoader.h"
+#include "legacy/system/system.h"
 #include "ScriptDevMgr.h"
 
 typedef std::vector<Script*> SDScriptVec;

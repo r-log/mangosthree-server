@@ -27,8 +27,8 @@
 #include "combat/ForcedProcRoll.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
-#include "DBCStructure.h"
-#include "DisableMgr.h"
+#include "data/dbc/DBCStructure.h"
+#include "data/world/DisableMgr.h"
 
 namespace Paladin
 {

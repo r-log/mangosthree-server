@@ -49,9 +49,9 @@
 #include "packet_builder.h"
 #include "MoveSpline.h"
 #include "MonsterMovePath.h"
-#include "Util.h"
+#include "Utilities/Util.h"
 #include "WorldPacket.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "Geometry/Placement.h"
 
 namespace Movement

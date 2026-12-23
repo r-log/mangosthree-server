@@ -26,7 +26,7 @@
 #include "spells/classes/paladin/retribution/JudgementsOfTheBold.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStructure.h"
 
 namespace
 {

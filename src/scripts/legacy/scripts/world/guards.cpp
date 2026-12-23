@@ -58,8 +58,8 @@
  * EndContentData
  */
 
-#include "precompiled.h"
-#include "guard_ai.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/guard_ai.h"
 
 struct guard_generic : public CreatureScript
 {

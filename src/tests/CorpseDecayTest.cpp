@@ -27,8 +27,8 @@
 /// emptied one keeps at most 120 s, one that can still be skinned gets its delay again from the
 /// looting, a skinned one goes at once, and the respawn time never moves.
 #include "TestHarness.h"
-#include "CorpseDecay.h"
-#include "Creature.h"
+#include "entities/CorpseDecay.h"
+#include "entities/Creature.h"
 
 namespace
 {

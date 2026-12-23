@@ -30,9 +30,9 @@
 #include "Platform/Define.h"
 #include "Common/ServerDefines.h"
 #include "Common/TimeConstants.h"
-#include "DBCStructure.h"
-#include "ScriptMgr.h"
-#include "QuestDef.h"
+#include "data/dbc/DBCStructure.h"
+#include "dbscripts/ScriptMgr.h"
+#include "data/world/QuestDef.h"
 
 class Player;
 class Creature;

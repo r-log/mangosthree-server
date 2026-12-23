@@ -22,7 +22,7 @@
 
 
 #include "CinematicFlyoverRoute.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 // GENERATED FILE - do not hand-edit. Regenerate with:
 //     python .ai_tools/bake_cinematic_routes_three.py --out <this file>

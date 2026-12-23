@@ -26,8 +26,8 @@
 #include "SpellModMgr.h"
 #include "Utilities/Errors.h"
 #include "Common/TimeConstants.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
 
 void SpellModMgr::Change(SpellModEntry const& entry, bool apply, SpellModChangedSink const& report)
 {

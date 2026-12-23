@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_SOCIALPACKETS
 #define MANGOS_H_SOCIALPACKETS
 
-#include "SocialList.h"
+#include "entities/player/social/SocialList.h"
 
 class WorldPacket;
 

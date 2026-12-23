@@ -38,21 +38,21 @@
  */
 
 #include <string>
-#include "AchievementMgr.h"
-#include "Player.h"
+#include "entities/player/achievements/AchievementMgr.h"
+#include "entities/player/Player.h"
 #include "BattleGround.h"
 #include "BattleGroundMgr.h"
-#include "Creature.h"
-#include "GameObject.h"
+#include "entities/Creature.h"
+#include "entities/GameObject.h"
 #include "data/Language.h"
-#include "ArenaTeam.h"
+#include "social/ArenaTeam.h"
 #include "data/GameConfig.h"
-#include "GameTime.h"
-#include "Group.h"
-#include "ObjectGuid.h"
-#include "ObjectMgr.h"
+#include "Time/GameTime.h"
+#include "social/Group.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/world/ObjectMgr.h"
 #include <cstdarg>
-#include "PlayerRegistry.h"
+#include "entities/player/PlayerRegistry.h"
 
 /**
  * @brief The online player of the battleground's list.

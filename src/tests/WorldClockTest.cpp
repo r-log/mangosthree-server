@@ -2,8 +2,8 @@
 // stepped run moves the counter by hand; leaving keeps an offset so time never runs
 // backwards. Nothing here touches a map or the world.
 #include "TestHarness.h"
-#include "WorldClock.h"
-#include "Timer.h"
+#include "Utilities/WorldClock.h"
+#include "Utilities/Timer.h"
 
 #include <atomic>
 #include <chrono>

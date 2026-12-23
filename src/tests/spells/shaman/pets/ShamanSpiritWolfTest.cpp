@@ -33,8 +33,8 @@
 /// wolf and its master, 1711 the bar and the commands, 1712 Spirit Hunt and the share.
 
 #include "TestHarness.h"
-#include "CreatureAI.h"
-#include "DBCEnums.h"
+#include "ai/CreatureAI.h"
+#include "data/dbc/DBCEnums.h"
 #include "SpellHandlerGolden.h"
 #include "spells/classes/shaman/pets/SpiritWolf.h"
 #include "spells/SpellScriptHooks.h"

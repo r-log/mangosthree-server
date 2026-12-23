@@ -30,7 +30,7 @@
 #include <map>
 #include <vector>
 #include "Database/DatabaseEnv.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "SocialList.h"                                     // PlayerSocial, FriendInfo, the enums and the facts
 
 class Player;

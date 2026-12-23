@@ -24,10 +24,10 @@
  */
 
 #include "TalentPackets.h"
-#include "DBCStores.h"
-#include "Item.h"
-#include "Pet.h"
-#include "Player.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/Item.h"
+#include "entities/Pet.h"
+#include "entities/player/Player.h"
 #include "WorldPacket.h"
 
 void WriteTalentsInfo(WorldPacket& packet, Player const& player)

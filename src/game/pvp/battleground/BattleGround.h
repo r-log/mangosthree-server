@@ -54,10 +54,10 @@
 #include <ctime>
 #include <map>
 #include <list>
-#include "SharedDefines.h"
-#include "Map.h"
+#include "data/dbc/SharedDefines.h"
+#include "maps/Map.h"
 #include "data/WorldStates.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 // magic event-numbers
 #define BG_EVENT_NONE 255

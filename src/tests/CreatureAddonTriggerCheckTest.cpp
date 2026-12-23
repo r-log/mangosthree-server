@@ -30,9 +30,9 @@
 #include "TestHarness.h"
 #include "FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
-#include "DBCStores.h"
-#include "Log.h"
-#include "ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "Log/Log.h"
+#include "data/world/ObjectMgr.h"
 #include "data/ServerSpellStore.h"
 #include "spells/data/SpellAuraDefines.h"
 

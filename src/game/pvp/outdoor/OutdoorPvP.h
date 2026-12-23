@@ -30,8 +30,8 @@
 #include <map>
 #include <mutex>
 #include <list>
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 #include "OutdoorPvPMgr.h"
 #include "data/WorldStates.h"
 

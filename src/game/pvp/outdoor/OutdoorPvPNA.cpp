@@ -25,13 +25,13 @@
 
 #include <list>
 #include "OutdoorPvPNA.h"
-#include "BattleGround.h"
-#include "ObjectMgr.h"
-#include "Object.h"
-#include "Creature.h"
-#include "GameObject.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
+#include "pvp/battleground/BattleGround.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Object.h"
+#include "entities/Creature.h"
+#include "entities/GameObject.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
 
 OutdoorPvPNA::OutdoorPvPNA() : OutdoorPvP(),
     m_zoneOwner(TEAM_NONE),

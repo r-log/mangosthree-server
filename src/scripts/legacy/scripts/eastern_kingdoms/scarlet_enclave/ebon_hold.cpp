@@ -44,11 +44,11 @@ npc_fellow_death_knight
 npc_acherus_deathcharger
 EndContentData */
 
-#include "precompiled.h"
-#include "escort_ai.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/escort_ai.h"
 #include "world_map_ebon_hold.h"
-#include "pet_ai.h"
-#include "Pet.h"
+#include "legacy/base/pet_ai.h"
+#include "entities/Pet.h"
 
 // four guards spawned for the outro
 static sSpawnLocation aGuardsSpawnLoc[MAX_LIGHT_GUARDS] =

@@ -42,15 +42,15 @@
  */
 
 #include "Utilities/Errors.h"
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "BattleGround.h"
 #include "BattleGroundAV.h"
 #include "BattleGroundMgr.h"
-#include "Creature.h"
-#include "GameObject.h"
+#include "entities/Creature.h"
+#include "entities/GameObject.h"
 #include "data/Language.h"
 // TODO REMOVE this when graveyard handling for pvp is updated
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 /**
  * @brief Constructor for BattleGroundAV.

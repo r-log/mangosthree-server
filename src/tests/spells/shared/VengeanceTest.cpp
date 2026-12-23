@@ -39,8 +39,8 @@
 #include "spells/classes/shared/Vengeance.h"
 #include "spells/data/SpellMgr.h"
 #include "data/ServerSpellStore.h"
-#include "DBCStores.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
 
 #include <algorithm>
 #include <cstddef>

@@ -27,7 +27,7 @@
 #include "entities/Unit.h"
 #include "entities/Item.h"
 #include "spells/pipeline/Spell.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 namespace
 {

@@ -24,19 +24,19 @@
  */
 
 #include <string>
-#include "AchievementMgr.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
+#include "entities/player/achievements/AchievementMgr.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
 #include "BattleGround.h"
 #include "BattleGroundMgr.h"
 #include "data/Language.h"
-#include "ArenaTeam.h"
+#include "social/ArenaTeam.h"
 #include "data/GameConfig.h"
-#include "ObjectGuid.h"
-#include "ObjectMgr.h"
-#include "Mail.h"
-#include "Formulas.h"
-#include "GridNotifiersImpl.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/world/ObjectMgr.h"
+#include "social/Mail.h"
+#include "combat/Formulas.h"
+#include "maps/GridNotifiersImpl.h"
 #include "persistence/characters/pvp/BattleGroundStatsRepository.h"
 
 /**

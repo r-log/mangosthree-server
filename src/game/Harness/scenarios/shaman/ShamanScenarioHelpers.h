@@ -26,8 +26,8 @@
 #ifndef MANGOS_HARNESS_SCENARIOS_SHAMAN_SHAMANSCENARIOHELPERS_H
 #define MANGOS_HARNESS_SCENARIOS_SHAMAN_SHAMANSCENARIOHELPERS_H
 
-#include "StagedShamanScenario.h"
-#include "Group.h"
+#include "Harness/StagedShamanScenario.h"
+#include "social/Group.h"
 
 #include <algorithm>
 #include <climits>

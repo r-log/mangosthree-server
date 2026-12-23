@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_PLAYERWORLDNOTICES
 #define MANGOS_H_PLAYERWORLDNOTICES
 
-#include "Player.h"
+#include "entities/player/Player.h"
 
 #include <vector>
 

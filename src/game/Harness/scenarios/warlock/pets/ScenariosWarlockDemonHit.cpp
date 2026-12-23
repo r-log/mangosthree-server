@@ -23,9 +23,9 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "StagedWarlockScenario.h"
+#include "Harness/StagedWarlockScenario.h"
 #include "combat/HitInheritance.h"
-#include "scenarios/warlock/WarlockScenarioHelpers.h"
+#include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
 
 #include <cmath>
 #include <cstdlib>

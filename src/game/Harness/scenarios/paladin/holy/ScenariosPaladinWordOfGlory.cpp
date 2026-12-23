@@ -23,8 +23,8 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "scenarios/paladin/PaladinScenarioHelpers.h"
-#include "DBCStores.h"
+#include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "data/dbc/DBCStores.h"
 
 #include <algorithm>
 #include <cmath>

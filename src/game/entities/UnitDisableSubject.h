@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_UNITDISABLESUBJECT
 #define MANGOS_H_UNITDISABLESUBJECT
 
-#include "DisableMgr.h"
+#include "data/world/DisableMgr.h"
 
 class Unit;
 

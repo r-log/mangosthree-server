@@ -24,10 +24,10 @@
  */
 
 #include "GuildBankPackets.h"
-#include "Item.h"
-#include "Log.h"
+#include "entities/Item.h"
+#include "Log/Log.h"
 #include "Opcodes.h"
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "WorldPacket.h"
 
 #include <cstdlib>

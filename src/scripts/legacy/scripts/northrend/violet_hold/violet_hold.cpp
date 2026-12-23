@@ -39,9 +39,9 @@ npc_prison_event_controller
 npc_teleportation_portal
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "violet_hold.h"
-#include "escort_ai.h"
+#include "legacy/base/escort_ai.h"
 
 /*######
 ## go_activation_crystal

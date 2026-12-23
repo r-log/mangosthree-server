@@ -43,9 +43,9 @@
 #include "Database/DatabaseEnv.h"
 #include "Database/SqlOperations.h"
 #include "Database/TickGuard.h"
-#include "Guild.h"
-#include "ObjectGuid.h"
-#include "WorldSession.h"
+#include "social/Guild.h"
+#include "Utilities/ObjectGuid.h"
+#include "session/WorldSession.h"
 #include "session/handlers/social/PetitionHandlers.h"
 
 #include <string>

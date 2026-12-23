@@ -25,7 +25,7 @@
 
 #include "spells/classes/shaman/restoration/AncestralAwakening.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 #include <cstdint>
 

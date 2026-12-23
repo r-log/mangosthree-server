@@ -33,7 +33,7 @@
 #include "Map.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
-#include "Log.h"
+#include "Log/Log.h"
 #include <exception>
 #include <mutex>
 #include <thread>

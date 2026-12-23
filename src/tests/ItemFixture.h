@@ -65,10 +65,10 @@
  */
 
 #include "FakeDatabase.h"
-#include "Bag.h"
-#include "InventoryMgr.h"
-#include "Item.h"
-#include "ObjectGuid.h"
+#include "entities/Bag.h"
+#include "entities/player/inventory/InventoryMgr.h"
+#include "entities/Item.h"
+#include "Utilities/ObjectGuid.h"
 
 #include <memory>
 #include <string>

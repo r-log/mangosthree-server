@@ -48,10 +48,10 @@
 /// (uint32 honor, the victim's guid as 8 raw bytes, uint32 rank; little-endian).
 
 #include "TestHarness.h"
-#include "HonorMgr.h"
+#include "entities/player/pvp/HonorMgr.h"
 #include "entities/UpdateFields.h"
 #include "Common/TimeConstants.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
 #include "session/packets/entities/PvpCreditPacket.h"

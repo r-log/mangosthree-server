@@ -28,9 +28,9 @@
 
 #include <utility>
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include "data/ReputationRecords.h"
-#include "DBCStructure.h"
+#include "data/dbc/DBCStructure.h"
 #include <functional>
 #include <list>
 #include <map>

@@ -24,12 +24,12 @@
  */
 
 #include "Recorder.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
-#include "WorldSession.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
+#include "session/WorldSession.h"
 #include "WorldPacket.h"
-#include "OpcodeTable.h"
-#include "Log.h"
+#include "session/OpcodeTable.h"
+#include "Log/Log.h"
 #include "Opcodes.h"
 
 #include <cstdio>

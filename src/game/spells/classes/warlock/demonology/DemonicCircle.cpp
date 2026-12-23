@@ -28,7 +28,7 @@
 #include "spells/data/SpellMgr.h"
 #include "entities/GameObject.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 #include <cmath>
 

@@ -23,8 +23,8 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "StagedCasterScenario.h"
-#include "scenarios/priest/PriestScenarioHelpers.h"
+#include "Harness/StagedCasterScenario.h"
+#include "Harness/scenarios/priest/PriestScenarioHelpers.h"
 
 #include <ctime>
 #include <string>

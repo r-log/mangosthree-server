@@ -31,7 +31,7 @@ SDComment: Spell Negative Energy for Entropius needs core support; Summon humano
 SDCategory: Sunwell Plateau
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
 
 enum

@@ -41,7 +41,7 @@ npc_charged_sphere
 npc_ulduar_keeper
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "ulduar.h"
 
 /*#####

@@ -39,8 +39,8 @@
  * EndContentData
  */
 
-#include "precompiled.h"
-#include "follower_ai.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/follower_ai.h"
 
 /*####
 # npc_mist

@@ -24,11 +24,11 @@
  */
 
 #include "PlayerSpellPackets.h"
-#include "DBCStores.h"
-#include "Pet.h"
-#include "Unit.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/Pet.h"
+#include "entities/Unit.h"
 #include "Opcodes.h"
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "WorldPacket.h"
 #include "session/packets/entities/PetActionBarPacket.h"
 #include "session/packets/entities/TalentPackets.h"

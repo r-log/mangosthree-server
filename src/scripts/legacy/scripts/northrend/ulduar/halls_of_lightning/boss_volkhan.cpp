@@ -31,7 +31,7 @@ SDComment: The dummy spells need more research and should be handled in core
 SDCategory: Halls of Lightning
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "halls_of_lightning.h"
 
 enum

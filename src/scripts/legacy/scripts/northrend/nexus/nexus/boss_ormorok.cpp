@@ -31,7 +31,7 @@ SDComment: Crystal spikes may need small adjustments.
 SDCategory: Nexus
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "nexus.h"
 
 enum

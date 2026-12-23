@@ -26,7 +26,7 @@
 /// The server configuration's 64-bit values come back whole through both getters.
 
 #include "TestHarness.h"
-#include "World.h"
+#include "app/World.h"
 #include "data/GameConfig.h"
 
 // A start money above 32 bits keeps its high bits through World's getter and GameConfig's.

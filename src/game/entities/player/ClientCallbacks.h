@@ -28,10 +28,10 @@
 
 #include "Utilities/Errors.h"
 #include "PlayerClientFacts.h"
-#include "CurrencyMgr.h"
-#include "ReputationMgr.h"
-#include "RuneMgr.h"
-#include "SocialList.h"
+#include "entities/player/inventory/CurrencyMgr.h"
+#include "entities/player/social/ReputationMgr.h"
+#include "entities/player/spells/RuneMgr.h"
+#include "entities/player/social/SocialList.h"
 
 #include <functional>
 

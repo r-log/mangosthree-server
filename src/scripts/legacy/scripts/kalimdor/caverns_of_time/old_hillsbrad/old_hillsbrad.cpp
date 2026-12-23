@@ -37,9 +37,9 @@ npc_thrall_old_hillsbrad
 npc_taretha
 EndContentData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "old_hillsbrad.h"
-#include "escort_ai.h"
+#include "legacy/base/escort_ai.h"
 
 /*######
 ## npc_erozion

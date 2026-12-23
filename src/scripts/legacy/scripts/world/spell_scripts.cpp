@@ -60,8 +60,8 @@
  * EndContentData
  */
 
-#include "precompiled.h"
-#include "ObjectMgr.h"
+#include "legacy/include/precompiled.h"
+#include "data/world/ObjectMgr.h"
 
 /**
  * When you make a spell effect:

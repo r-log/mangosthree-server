@@ -34,7 +34,7 @@
 #include "entities/Item.h"
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/inventory/ItemRepository.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 /**
  * @brief Wraps an item using wrapping paper.

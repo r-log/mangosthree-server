@@ -26,7 +26,7 @@
 #include "spells/classes/warlock/affliction/DrainLife.h"
 #include "spells/classes/warlock/affliction/DeathsEmbrace.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 namespace
 {

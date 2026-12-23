@@ -31,7 +31,7 @@ SDComment: Script handles Delrissa and her companions AI. They need special PvP-
 SDCategory: Magister's Terrace
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "magisters_terrace.h"
 #include <random>
 

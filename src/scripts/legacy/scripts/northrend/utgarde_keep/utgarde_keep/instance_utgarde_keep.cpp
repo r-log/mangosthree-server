@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Utgarde Keep
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "utgarde_keep.h"
 
 struct is_utgarde_keep : public InstanceScript

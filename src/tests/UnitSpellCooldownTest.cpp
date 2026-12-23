@@ -31,8 +31,8 @@
 /// check finds no category and answers from its spell map alone.
 
 #include "TestHarness.h"
-#include "Creature.h"
-#include "Unit.h"
+#include "entities/Creature.h"
+#include "entities/Unit.h"
 #include "spells/SpellCooldownMgr.h"
 
 #include <ctime>

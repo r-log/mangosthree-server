@@ -26,7 +26,7 @@
 #ifndef MANGOS_MOVEMENTINTENT_H
 #define MANGOS_MOVEMENTINTENT_H
 
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 #include "MoveIntent.h"   // the kernel's intent values (src/motion)
 
 // The shell's aliases: the kernel's Vector3 is Geometry's, the same type Movement uses.

@@ -29,8 +29,8 @@
 #include "spells/data/SpellTables.h"
 #include "spells/SpellScriptQueries.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
-#include "Log.h"
+#include "data/dbc/DBCStores.h"
+#include "Log/Log.h"
 
 #include <algorithm>
 #include <iterator>

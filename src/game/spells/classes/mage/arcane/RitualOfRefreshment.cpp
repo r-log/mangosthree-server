@@ -32,8 +32,8 @@
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
 #include "entities/Pet.h"
-#include "DBCStores.h"
-#include "Log.h"
+#include "data/dbc/DBCStores.h"
+#include "Log/Log.h"
 #include "Utilities/Util.h"
 
 namespace

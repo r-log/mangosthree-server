@@ -25,7 +25,7 @@
 
 #include "spells/classes/paladin/retribution/Judgement.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 namespace
 {

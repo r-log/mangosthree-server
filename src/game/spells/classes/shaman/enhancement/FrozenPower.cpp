@@ -26,7 +26,7 @@
 #include "spells/classes/shaman/enhancement/FrozenPower.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 #include "Utilities/Util.h"
 
 namespace

@@ -24,12 +24,12 @@
  */
 
 #include "QuestPackets.h"
-#include "ObjectMgr.h"
+#include "data/world/ObjectMgr.h"
 #include "Opcodes.h"
-#include "Player.h"
-#include "QuestDef.h"
+#include "entities/player/Player.h"
+#include "data/world/QuestDef.h"
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 
 #include <string>
 

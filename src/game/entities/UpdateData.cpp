@@ -50,7 +50,7 @@
 #include "Utilities/Errors.h"
 #include "Platform/Define.h"
 #include "UpdateData.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 /**
  * @brief Construct empty UpdateData

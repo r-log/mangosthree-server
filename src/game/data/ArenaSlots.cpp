@@ -25,7 +25,7 @@
 
 #include "data/ArenaSlots.h"
 
-#include "Log.h"
+#include "Log/Log.h"
 
 uint8 GetArenaSlotByType(ArenaType type)
 {

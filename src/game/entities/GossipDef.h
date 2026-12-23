@@ -29,10 +29,10 @@
 #include "Platform/Define.h"
 #include <string>
 #include <vector>
-#include "Log.h"
-#include "QuestDef.h"
+#include "Log/Log.h"
+#include "data/world/QuestDef.h"
 #include "data/GossipRecords.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 class PlayerSession;
 

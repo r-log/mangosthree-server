@@ -31,7 +31,7 @@ SDComment: Some adjustment may be required
 SDCategory: Ahn'kahet
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "ahnkahet.h"
 
 enum

@@ -31,7 +31,7 @@
 #include "TestHarness.h"
 #include "data/DbScriptStore.h"
 #include "data/ServerSpellStore.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 #include <mutex>
 

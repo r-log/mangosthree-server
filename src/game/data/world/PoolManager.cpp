@@ -51,10 +51,10 @@
 #include <set>
 #include "PoolManager.h"
 #include "ObjectMgr.h"
-#include "ObjectGuid.h"
-#include "ProgressBar.h"
-#include "Log.h"
-#include "DBCStores.h"
+#include "Utilities/ObjectGuid.h"
+#include "Utilities/ProgressBar.h"
+#include "Log/Log.h"
+#include "data/dbc/DBCStores.h"
 #include "Policies/Singleton.h"
 #include "persistence/world/pools/PoolDataRepository.h"
 

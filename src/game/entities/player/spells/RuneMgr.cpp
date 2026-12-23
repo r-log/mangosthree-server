@@ -24,7 +24,7 @@
  */
 
 #include "RuneMgr.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 // Every body below is the one this file held before decoupling D4k, statement for statement and
 // in the same order. What changed is where the owner comes in: the class through `classId`, the

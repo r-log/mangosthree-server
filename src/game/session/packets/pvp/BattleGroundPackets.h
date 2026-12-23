@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_BATTLEGROUNDPACKETS
 #define MANGOS_H_BATTLEGROUNDPACKETS
 
-#include "BattleGroundMgr.h"
+#include "pvp/battleground/BattleGroundMgr.h"
 
 class WorldPacket;
 

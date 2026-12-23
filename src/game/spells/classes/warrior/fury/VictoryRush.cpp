@@ -26,7 +26,7 @@
 #include "spells/classes/warrior/fury/VictoryRush.h"
 #include "spells/classes/warrior/protection/ImpendingVictory.h"
 #include "entities/Unit.h"
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 namespace
 {

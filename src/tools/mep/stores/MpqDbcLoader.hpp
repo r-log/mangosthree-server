@@ -11,7 +11,7 @@
 // here contains a byte field, so every offset DBCFileLoader computes is unchanged and
 // getString reads the column regardless of its format char.
 
-#include "IMpqArchive.hpp"
+#include "client/IMpqArchive.hpp"
 
 #include "DataStores/DBCFileLoader.h"
 

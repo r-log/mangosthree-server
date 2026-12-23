@@ -31,8 +31,8 @@
 #include <map>
 #include <list>
 #include <vector>
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
 #include "data/ArenaSlots.h"
 #include "social/ArenaTeamRegistry.h"
 

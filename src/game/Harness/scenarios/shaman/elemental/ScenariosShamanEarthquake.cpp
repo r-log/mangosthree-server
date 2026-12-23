@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "scenarios/shaman/ShamanScenarioHelpers.h"
+#include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
 
 #include <cstdio>
 #include <cstring>

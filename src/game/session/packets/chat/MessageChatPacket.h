@@ -26,8 +26,8 @@
 #ifndef MANGOS_H_MESSAGECHATPACKET
 #define MANGOS_H_MESSAGECHATPACKET
 
-#include "SharedDefines.h"
-#include "ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
 
 class WorldPacket;
 

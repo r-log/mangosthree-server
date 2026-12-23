@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_OBJECTLOOKUP_H
 #define MANGOS_H_OBJECTLOOKUP_H
 
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 class Creature;
 class GameObject;

@@ -24,10 +24,10 @@
  */
 
 #include "CharmedPetAI.h"
-#include "Creature.h"
-#include "Pet.h"
+#include "entities/Creature.h"
+#include "entities/Pet.h"
 #include "PetAssist.h"
-#include "MotionMaster.h"
+#include "entities/motion/MotionMaster.h"
 
 CharmedPetAI::CharmedPetAI(Creature* creature) : CreatureAI(creature), m_inCombat(false)
 {

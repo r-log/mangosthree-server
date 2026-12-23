@@ -27,7 +27,7 @@
 #define MANGOS_H_SCRIPT_DETAIL_GUIDS
 
 #include "surface/Ids.h"
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 namespace Script
 {

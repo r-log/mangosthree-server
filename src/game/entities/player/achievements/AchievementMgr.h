@@ -32,9 +32,9 @@
 #include <list>
 #include "Policies/Singleton.h"
 #include "Database/DatabaseEnv.h"
-#include "DBCEnums.h"
-#include "SharedDefines.h"
-#include "ObjectGuid.h"
+#include "data/dbc/DBCEnums.h"
+#include "data/dbc/SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
 
 #include <map>
 #include <mutex>

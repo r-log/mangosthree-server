@@ -31,9 +31,9 @@
 #include <vector>
 
 #include "Platform/Define.h"
-#include "ObjectGuid.h"
-#include "SharedDefines.h"
-#include "DBCEnums.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/SharedDefines.h"
+#include "data/dbc/DBCEnums.h"
 
 /**
  * @brief Creature extra flags enumeration

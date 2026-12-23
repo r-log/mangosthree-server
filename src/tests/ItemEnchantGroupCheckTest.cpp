@@ -30,9 +30,9 @@
 #include "TestHarness.h"
 #include "FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
-#include "DBCStores.h"
-#include "ItemEnchantGroupCheck.h"
-#include "ItemEnchantmentMgr.h"
+#include "data/dbc/DBCStores.h"
+#include "data/world/ItemEnchantGroupCheck.h"
+#include "data/world/ItemEnchantmentMgr.h"
 
 #include <vector>
 

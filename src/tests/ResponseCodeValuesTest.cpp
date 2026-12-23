@@ -30,7 +30,7 @@
 //
 // Literals on purpose: the enum is what is under test.
 
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 
 static_assert(RESPONSE_SUCCESS                                       == 0);
 static_assert(RESPONSE_FAILURE                                       == 1);

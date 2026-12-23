@@ -44,11 +44,11 @@
 
 #include "CreatureLinkingMgr.h"
 #include "Policies/Singleton.h"
-#include "ProgressBar.h"
+#include "Utilities/ProgressBar.h"
 #include "Database/DatabaseEnv.h"
 #include "ObjectMgr.h"
-#include "DBCStores.h"
-#include "SharedDefines.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/SharedDefines.h"
 #include "persistence/world/creatures/CreatureDataRepository.h"
 #include "persistence/world/spawns/SpawnRepository.h"
 

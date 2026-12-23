@@ -35,13 +35,13 @@
 
 #include "Chat.h"
 #include "data/Language.h"
-#include "ObjectLookup.h"
+#include "entities/ObjectLookup.h"
 #include "Geometry/Vector3.h"
-#include "WorldSession.h"
-#include "Unit.h"
-#include "Player.h"
-#include "DBCStores.h"
-#include "MotionMaster.h"
+#include "session/WorldSession.h"
+#include "entities/Unit.h"
+#include "entities/player/Player.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/motion/MotionMaster.h"
 #include <cstdio>
 #include <string>
 

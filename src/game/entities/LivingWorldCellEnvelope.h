@@ -26,7 +26,7 @@
 #ifndef MANGOS_LIVING_WORLD_CELL_ENVELOPE_H
 #define MANGOS_LIVING_WORLD_CELL_ENVELOPE_H
 
-#include "GridDefines.h" // MAX_NUMBER_OF_CELLS, TOTAL_NUMBER_OF_CELLS_PER_MAP
+#include "maps/GridDefines.h" // MAX_NUMBER_OF_CELLS, TOTAL_NUMBER_OF_CELLS_PER_MAP
 
 // Highest valid global cell index on one axis (0..1023 for 64 grids * 16 cells).
 constexpr uint32 LW_GLOBAL_CELL_MAX = TOTAL_NUMBER_OF_CELLS_PER_MAP - 1;

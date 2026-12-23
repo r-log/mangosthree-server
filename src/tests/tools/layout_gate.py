@@ -69,8 +69,8 @@ relative to the includer. The lines are counted per area (core,
 classes, harness, tests, legacy, scripts, other: the folder of the includer) and in total, in comments and
 #if 0 blocks too, like every other include here. BARE_CEILING is the one constant: --check fails when the
 count is above it, and when it is below it ("lower BARE_CEILING to N"), so the number only goes down and
-the ceiling follows. --bare with --check also prints the per-area table. Zero means every include is
-path-qualified from its target's root.
+the ceiling follows. It is 0: every include is path-qualified from its target's root (include_paths.py wrote
+them), and one that is not fails here and does not compile. --bare with --check also prints the per-area table.
 
 --test-layout, with --check, and off unless given: every src/tests/**/*Test.cpp must sit in the folder that
 mirrors its subject (a test of src/<dir>/<Name>.h lives at src/tests/<dir>/<Name>Test.cpp): the folder
@@ -164,8 +164,8 @@ SYSTEM_HEADERS = frozenset(h + '.h' for h in (
     'wctype inttypes stdint fcntl unistd dirent pthread semaphore signal sched').split())
 ANGLE_RX = re.compile(r'\s*#\s*include\s*<([^>]+)>')
 BARE_AREAS = ('core', 'classes', 'harness', 'tests', 'legacy', 'scripts', 'other')
-# The count of bare include lines the tree may hold; --check fails above it and below it.
-BARE_CEILING = 7144
+# The count of bare include lines the tree may hold; --check fails above it and below it. None is held.
+BARE_CEILING = 0
 # --test-layout leaves these out: the class tests (tests/spells/) and the helper and data folders.
 TEST_LAYOUT_SKIP = ('spells/', 'support/', 'goldens/', 'oracle/', 'tools/')
 INCLUDE_RX = re.compile(r'\s*#\s*include\s*"([^"]+)"')
@@ -1169,7 +1169,7 @@ def self_test():
         expect(ok, '%s: %s' % (label, detail))
 
     row('bare: the plain --check is gated (the default ceiling is BARE_CEILING)',
-        isinstance(BARE_CEILING, int) and BARE_CEILING > 0 and gate.__defaults__[2] == BARE_CEILING,
+        isinstance(BARE_CEILING, int) and BARE_CEILING >= 0 and gate.__defaults__[2] == BARE_CEILING,
         'check defaults %r' % (gate.__defaults__,))
 
     why, first = '# Map.cpp reads the player', '# the first entry, right below the header'

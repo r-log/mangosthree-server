@@ -19,7 +19,7 @@
 
 extern "C"
 {
-#include "s2n-bignum.h"
+#include "oracle/s2n-bignum/include/s2n-bignum.h"
 }
 
 #include <cstring>

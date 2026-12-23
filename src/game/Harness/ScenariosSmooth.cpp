@@ -25,11 +25,11 @@
 
 #include "Scenario.h"
 #include "Harness.h"
-#include "Creature.h"
-#include "Map.h"
-#include "MotionMaster.h"
-#include "MotionFrame.h"
-#include "Log.h"
+#include "entities/Creature.h"
+#include "maps/Map.h"
+#include "entities/motion/MotionMaster.h"
+#include "entities/motion/MotionFrame.h"
+#include "Log/Log.h"
 #include "movement/MoveSpline.h"
 #include "Utilities/MathDefines.h"
 

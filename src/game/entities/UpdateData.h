@@ -26,7 +26,7 @@
 #ifndef __UPDATEDATA_H
 #define __UPDATEDATA_H
 
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 #include <memory>
 #include <vector>

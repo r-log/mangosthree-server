@@ -29,12 +29,12 @@
 /// session at each call, and the assertion on a callback no session installed.
 
 #include "TestHarness.h"
-#include "ObjectGuid.h"
-#include "Player.h"
+#include "Utilities/ObjectGuid.h"
+#include "entities/player/Player.h"
 #include "WorldPacket.h"
 #include "session/packets/PlayerPacketSinks.h"
 #include "session/packets/chat/MessageChatPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "Auth/BigNumber.h"
 
 #include <cstdlib>

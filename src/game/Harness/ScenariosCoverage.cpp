@@ -25,12 +25,12 @@
 
 #include "Scenario.h"
 #include "Harness.h"
-#include "Creature.h"
-#include "CreatureAI.h"
-#include "MotionMaster.h"
-#include "Vehicle.h"
+#include "entities/Creature.h"
+#include "ai/CreatureAI.h"
+#include "entities/motion/MotionMaster.h"
+#include "entities/Vehicle.h"
 #include "movement/MoveSpline.h"
-#include "Log.h"
+#include "Log/Log.h"
 
 #include <cmath>
 #include <cstdio>

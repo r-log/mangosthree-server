@@ -23,11 +23,11 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "Player.h"
+#include "entities/player/Player.h"
 #include "BattleGround.h"
 #include "BattleGroundRL.h"
 #include "data/Language.h"
-#include "Log.h"
+#include "Log/Log.h"
 
 BattleGroundRL::BattleGroundRL()
 {

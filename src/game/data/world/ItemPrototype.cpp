@@ -27,7 +27,7 @@
 
 #include <cmath>
 
-#include "DBCStores.h"
+#include "data/dbc/DBCStores.h"
 
 uint32 ItemPrototype::GetArmor() const
 {

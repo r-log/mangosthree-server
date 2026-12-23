@@ -26,7 +26,7 @@
 #ifndef MANGOSSERVER_COMBAT_FORCEDMELEEOUTCOME_H
 #define MANGOSSERVER_COMBAT_FORCEDMELEEOUTCOME_H
 
-#include "ObjectGuid.h"
+#include "Utilities/ObjectGuid.h"
 
 #include <cstdint>
 

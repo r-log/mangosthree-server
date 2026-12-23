@@ -39,12 +39,12 @@
 #include "Chat.h"
 #include "data/Language.h"
 #include "spells/data/SpellMgr.h"
-#include "Player.h"
-#include "DBCStores.h"
+#include "entities/player/Player.h"
+#include "data/dbc/DBCStores.h"
 #include "data/Language.h"
-#include "ObjectMgr.h"
-#include "Pet.h"
-#include "WorldSession.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/Pet.h"
+#include "session/WorldSession.h"
 
 /**
  * @brief Handler for HandleUnLearnCommand command.

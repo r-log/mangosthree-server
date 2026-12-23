@@ -31,9 +31,9 @@ SDComment: Illusion contain a lot of guesswork.
 SDCategory: Ulduar
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "ulduar.h"
-#include "TemporarySummon.h"
+#include "entities/TemporarySummon.h"
 #include <random>
 
 enum

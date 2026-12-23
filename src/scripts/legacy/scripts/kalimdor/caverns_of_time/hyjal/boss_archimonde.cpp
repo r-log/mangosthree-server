@@ -31,7 +31,7 @@ SDComment: Timers; Some details may need adjustments.
 SDCategory: Caverns of Time, Mount Hyjal
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "hyjal.h"
 
 enum

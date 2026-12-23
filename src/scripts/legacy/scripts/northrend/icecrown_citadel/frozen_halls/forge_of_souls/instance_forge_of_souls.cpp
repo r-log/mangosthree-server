@@ -31,7 +31,7 @@ SDComment: TODO: Movement of the extro-event is missing, implementation unclear!
 SDCategory: The Forge of Souls
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "forge_of_souls.h"
 
 struct sIntoEventNpcSpawnLocations

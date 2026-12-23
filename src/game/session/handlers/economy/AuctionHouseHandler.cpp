@@ -31,14 +31,14 @@
 
 #include <sstream>
 #include "WorldPacket.h"
-#include "WorldSession.h"
+#include "session/WorldSession.h"
 #include "Opcodes.h"
-#include "ObjectMgr.h"
-#include "ObjectGuid.h"
-#include "Player.h"
-#include "PlayerRegistry.h"
-#include "AuctionHouseMgr.h"
-#include "Mail.h"
+#include "data/world/ObjectMgr.h"
+#include "Utilities/ObjectGuid.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
+#include "economy/AuctionHouseMgr.h"
+#include "social/Mail.h"
 
 /** \addtogroup auctionhouse
  * @{

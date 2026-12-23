@@ -31,7 +31,7 @@ SDComment: Timers
 SDCategory: Hellfire Peninsula
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 
 enum
 {

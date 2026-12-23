@@ -31,7 +31,7 @@ SDComment:
 SDCategory: Utgarde Pinnacle
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "utgarde_pinnacle.h"
 
 static const float aOrbPositions[2][3] =

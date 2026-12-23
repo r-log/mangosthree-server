@@ -43,10 +43,10 @@
  * EndContentData
  */
 
-#include "precompiled.h"
-#include "follower_ai.h"
-#include "escort_ai.h"
-#include "ObjectMgr.h"
+#include "legacy/include/precompiled.h"
+#include "legacy/base/follower_ai.h"
+#include "legacy/base/escort_ai.h"
+#include "data/world/ObjectMgr.h"
 
 /*####
 # npc_kitten

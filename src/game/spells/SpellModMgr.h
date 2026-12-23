@@ -27,7 +27,7 @@
 #define MANGOS_H_SPELLMODMGR
 
 #include "Platform/Define.h"
-#include "SharedDefines.h"
+#include "data/dbc/SharedDefines.h"
 #include <functional>
 #include <list>
 #include <vector>

@@ -24,13 +24,13 @@
  */
 
 #include "GuardAI.h"
-#include "Errors.h"
-#include "Creature.h"
-#include "Log.h"
-#include "Map.h"
-#include "Player.h"
+#include "Utilities/Errors.h"
+#include "entities/Creature.h"
+#include "Log/Log.h"
+#include "maps/Map.h"
+#include "entities/player/Player.h"
 #include "data/GameConfig.h"
-#include "MotionMaster.h"
+#include "entities/motion/MotionMaster.h"
 
 /**
  * @brief Determines whether GuardAI can control the given creature.

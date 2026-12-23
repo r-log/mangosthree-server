@@ -28,9 +28,9 @@
 /// off every map.
 
 #include "TestHarness.h"
-#include "ByteBuffer.h"
-#include "Creature.h"
-#include "ObjectGuid.h"
+#include "Utilities/ByteBuffer.h"
+#include "entities/Creature.h"
+#include "Utilities/ObjectGuid.h"
 #include "session/handlers/spells/CastTargetsReader.h"
 #include "session/packets/spells/CastTargetsPacket.h"
 #include "spells/pipeline/Spell.h"

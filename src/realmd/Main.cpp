@@ -50,14 +50,14 @@
 #include "Realm/RealmList.h"
 
 #include "Config/Config.h"
-#include "Version.h"
-#include "Log.h"
+#include "Common/Version.h"
+#include "Log/Log.h"
 #include "Auth/PatchPolicy.h"
 #include "Auth/AuthSocket.h"
 #include "Auth/AuthServer.h"
 #include "Common/ServerDefines.h"
-#include "ScheduledExit.h"
-#include "Util.h"
+#include "Utilities/ScheduledExit.h"
+#include "Utilities/Util.h"
 
 #include <chrono>
 #include <cstring>
@@ -65,8 +65,8 @@
 #include <utility>
 
 #ifdef WIN32
-#include "ServiceWin32.h"
-#include "WheatyExceptionReport.h"
+#include "Win/ServiceWin32.h"
+#include "Win/WheatyExceptionReport.h"
 char serviceName[] = "realmd";
 char serviceLongName[] = "MaNGOS realmd service";
 char serviceDescription[] = "Massive Network Game Object Server";
@@ -78,7 +78,7 @@ char serviceDescription[] = "Massive Network Game Object Server";
  */
 int m_ServiceStatus = -1;
 #else
-#include "PosixDaemon.h"
+#include "Linux/PosixDaemon.h"
 #endif
 
 bool StartDB();

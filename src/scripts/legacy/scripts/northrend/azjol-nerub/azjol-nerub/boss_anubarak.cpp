@@ -31,7 +31,7 @@ SDComment: Summoned creatures movement may need some adjustments - may be solved
 SDCategory: Azjol'Nerub
 EndScriptData */
 
-#include "precompiled.h"
+#include "legacy/include/precompiled.h"
 #include "azjol-nerub.h"
 
 enum

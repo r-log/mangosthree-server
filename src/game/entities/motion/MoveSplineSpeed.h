@@ -31,7 +31,7 @@
 // opaque-declared: an opaque declaration must carry an enum-base, and a definition without
 // one then contradicts it. So this header includes Unit.h rather than forward-declaring the
 // type. It is the only way the declaration below compiles.
-#include "Unit.h"
+#include "entities/Unit.h"
 
 namespace Movement
 {
