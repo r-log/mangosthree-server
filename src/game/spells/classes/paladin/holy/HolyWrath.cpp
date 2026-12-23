@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/paladin/holy/HolyWrath.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 #include "spells/hooks/AfterCastHook.h"

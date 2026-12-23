@@ -25,7 +25,7 @@
 
 #include "spells/classes/warlock/demonology/SummonDemon.h"
 #include "spells/classes/warlock/demonology/Soulburn.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/CastStartHook.h"
 #include "spells/hooks/Register.h"
 

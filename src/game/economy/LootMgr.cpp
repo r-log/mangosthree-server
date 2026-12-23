@@ -27,7 +27,7 @@
 #include "Log/Log.h"
 #include "social/Group.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/Item.h"
+#include "entities/item/Item.h"
 #include "entities/player/Player.h"
 #include "data/hooks/GameConfig.h"
 #include "Utilities/Util.h"

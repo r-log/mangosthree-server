@@ -29,7 +29,7 @@
 
 #include "TestHarness.h"
 #include "Utilities/ByteBuffer.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "Utilities/ObjectGuid.h"
 #include "session/handlers/spells/CastTargetsReader.h"
 #include "session/packets/spells/CastTargetsPacket.h"

@@ -50,7 +50,7 @@
 #include "spells/data/tables/StackingTables.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellCooldownMgr.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/ObjectGuid.h"
 #include "entities/unit/UnitAuras.h"

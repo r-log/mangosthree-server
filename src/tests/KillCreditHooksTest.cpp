@@ -27,7 +27,7 @@
 
 #include "Auth/BigNumber.h"
 #include "pvp/battleground/BattleGroundMgr.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "social/Group.h"
 #include "pvp/outdoor/OutdoorPvPMgr.h"
 #include "entities/player/Player.h"

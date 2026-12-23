@@ -26,7 +26,7 @@
 #include "spells/classes/warrior/protection/Devastate.h"
 #include "spells/classes/warrior/protection/SunderArmor.h"
 #include "spells/classes/warrior/arms/ColossusSmash.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"

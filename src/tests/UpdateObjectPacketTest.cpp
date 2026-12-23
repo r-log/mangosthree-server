@@ -28,7 +28,7 @@
 
 #include "TestHarness.h"
 #include "Utilities/ObjectGuid.h"
-#include "entities/UpdateData.h"
+#include "entities/object/UpdateData.h"
 #include "WorldPacket.h"
 #include "session/packets/entities/UpdateObjectPacket.h"
 

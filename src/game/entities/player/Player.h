@@ -55,7 +55,7 @@
 #include <unordered_map>
 #include <deque>
 #include <functional>
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/GlobalCooldownMgr.h"
 #include <utility>
 #include <queue>
@@ -68,9 +68,9 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#include "entities/Item.h"
+#include "entities/item/Item.h"
 #include <memory>
-#include "entities/GroupUpdateFacts.h" // the facts and callbacks of the player's group updates
+#include "entities/unit/GroupUpdateFacts.h" // the facts and callbacks of the player's group updates
 
 #include "data/world/QuestDef.h"
 #include "social/GroupReference.h"

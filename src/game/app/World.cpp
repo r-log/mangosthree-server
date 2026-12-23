@@ -95,7 +95,7 @@
 #include "Policies/Singleton.h"
 #include "pvp/battleground/BattleGroundMgr.h"
 #include "pvp/outdoor/OutdoorPvP.h"
-#include "entities/TemporarySummon.h"
+#include "entities/creature/TemporarySummon.h"
 #include "terrain/FusedTerrain.hpp"
 #include "terrain/GoModelStore.hpp"
 #include "maps/MoveMap.h"
@@ -126,7 +126,7 @@
 
 #include <mutex>
 #include "entities/player/PlayerRegistry.h"
-#include "entities/CorpseManager.h"
+#include "entities/corpse/CorpseManager.h"
 #include "wire/MovementCapture.h"
 #include "persistence/DatabaseLifecycle.h"
 #include "persistence/characters/CharacterRepository.h"

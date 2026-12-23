@@ -27,7 +27,7 @@
 #include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
 #include "Harness/scenarios/warlock/WarlockSpecProofHelpers.h"
 #include "combat/HostileRefManager.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 
 #include <cmath>
 #include <map>

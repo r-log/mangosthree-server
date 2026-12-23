@@ -28,7 +28,7 @@
 
 // UnitMoveType is an unscoped enum with no fixed underlying type, and such an enum cannot be
 // opaque-declared, so this header includes its definition.
-#include "entities/UnitDefines.h"
+#include "entities/unit/UnitDefines.h"
 
 namespace Movement
 {

@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warrior/fury/IntimidatingShout.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
 #include "spells/hooks/PreHitHook.h"

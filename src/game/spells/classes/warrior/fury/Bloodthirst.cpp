@@ -25,7 +25,7 @@
 
 #include "spells/classes/warrior/fury/Bloodthirst.h"
 #include "spells/SpellModMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/EffectValueHook.h"

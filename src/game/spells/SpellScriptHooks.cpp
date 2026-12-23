@@ -27,7 +27,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
-#include "entities/WorldObjectNotices.h"
+#include "entities/object/WorldObjectNotices.h"
 #include "data/dbc/DBCStores.h"
 #include "maps/GridNotifiers.h"
 #include "maps/GridNotifiersImpl.h"

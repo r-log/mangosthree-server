@@ -25,7 +25,7 @@
 
 #include "spells/classes/paladin/retribution/JudgementsOfTheBold.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStructure.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraAmountHook.h"

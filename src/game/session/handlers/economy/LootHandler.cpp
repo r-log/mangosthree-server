@@ -30,16 +30,16 @@
  */
 
 #include "Platform/Define.h"
-#include "entities/Corpse.h"
-#include "entities/Creature.h"
-#include "entities/GameObject.h"
+#include "entities/corpse/Corpse.h"
+#include "entities/creature/Creature.h"
+#include "entities/gameobject/GameObject.h"
 #include "entities/player/Player.h"
 #include "Utilities/ObjectGuid.h"
 #include "session/WorldSession.h"
-#include "entities/Item.h"
+#include "entities/item/Item.h"
 #include "economy/LootMgr.h"
-#include "entities/Object.h"
-#include "entities/Unit.h"
+#include "entities/object/Object.h"
+#include "entities/unit/Unit.h"
 #include "maps/Map.h"
 #include "entities/player/inventory/InventoryMgr.h"
 

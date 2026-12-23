@@ -25,8 +25,8 @@
 
 #include "PetAssist.h"
 #include "CreatureAI.h"
-#include "entities/Pet.h"
-#include "entities/Unit.h"
+#include "entities/creature/Pet.h"
+#include "entities/unit/Unit.h"
 
 void Pets::NotifyOwnerAttacked(Unit& owner, Unit& victim)
 {

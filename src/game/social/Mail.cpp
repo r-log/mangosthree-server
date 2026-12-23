@@ -53,7 +53,7 @@
 #include "Utilities/ProgressBar.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/Item.h"
+#include "entities/item/Item.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "persistence/characters/CharacterTransaction.h"

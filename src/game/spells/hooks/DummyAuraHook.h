@@ -30,7 +30,7 @@
 #include "AuraHandle.h"
 #include "HookKeys.h"
 #include "data/dbc/DBCEnums.h"
-#include "entities/UnitDefines.h"
+#include "entities/unit/UnitDefines.h"
 
 struct SpellEntry;
 class Unit;

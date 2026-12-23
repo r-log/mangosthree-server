@@ -25,7 +25,7 @@
 
 #include "spells/classes/warlock/affliction/DrainLife.h"
 #include "spells/classes/warlock/affliction/DeathsEmbrace.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"

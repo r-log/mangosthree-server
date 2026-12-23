@@ -25,7 +25,7 @@
 
 #include "SpellRecorder.h"
 #include "entities/player/Player.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "maps/Map.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"

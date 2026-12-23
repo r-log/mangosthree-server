@@ -45,7 +45,7 @@
 #include "entities/player/Player.h"
 #include "maps/Map.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "maps/GridDefines.h"
 #include "session/WorldSession.h"
 #include "data/records/CellObjectGuids.h"

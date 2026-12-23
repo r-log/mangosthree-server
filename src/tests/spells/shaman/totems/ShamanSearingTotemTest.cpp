@@ -46,7 +46,7 @@
 #include "data/dbc/DBCStructure.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
-#include "entities/Totem.h"
+#include "entities/creature/Totem.h"
 #include "session/WorldSession.h"
 #include "entities/unit/UnitAuras.h"
 

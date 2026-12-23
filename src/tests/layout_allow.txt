@@ -40,101 +40,88 @@ src/game/economy/LootMgr.cpp -> src/game/entities/player/PlayerRegistry.h
 src/game/economy/LootMgr.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
 src/game/economy/SkillDiscovery.cpp -> src/game/entities/player/Player.h
 src/game/economy/SkillExtraItems.cpp -> src/game/entities/player/Player.h
-# reached through ObjectMgr.h before #512
-src/game/entities/Bag.cpp -> src/game/entities/player/Player.h
-src/game/entities/Camera.cpp -> src/game/entities/player/Player.h
-src/game/entities/CinematicFlyover.cpp -> src/game/entities/player/Player.h
-src/game/entities/Corpse.cpp -> src/game/entities/player/Player.h
+src/game/entities/corpse/Corpse.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
-src/game/entities/Corpse.cpp -> src/game/entities/player/PlayerRegistry.h
-src/game/entities/Creature.cpp -> src/game/entities/player/Player.h
-src/game/entities/Creature.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/entities/corpse/Corpse.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/entities/creature/Creature.cpp -> src/game/entities/player/Player.h
+src/game/entities/creature/Creature.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through GridNotifiersImpl.h before #572
-src/game/entities/Creature.cpp -> src/game/spells/auras/SpellAuras.h
+src/game/entities/creature/Creature.cpp -> src/game/spells/auras/SpellAuras.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/creature/Pet.cpp -> src/game/entities/player/ClientCallbacks.h
+# reached through ObjectMgr.h before #512
+src/game/entities/creature/Pet.cpp -> src/game/entities/player/Player.h
+# reached through ObjectMgr.h before #512
+src/game/entities/creature/Pet.cpp -> src/game/entities/player/inventory/InventoryMgr.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/creature/Pet.cpp -> src/game/entities/player/pets/PetMgr.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/creature/Pet.cpp -> src/game/entities/player/talents/TalentMgr.h
+src/game/entities/creature/PetDatabase.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/creature/PetDatabase.cpp -> src/game/entities/player/pets/PetMgr.h
+src/game/entities/creature/PetDatabase.cpp -> src/game/entities/player/pets/PlayerPetCache.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/creature/PetSpells.cpp -> src/game/entities/player/ClientCallbacks.h
+src/game/entities/creature/PetSpells.cpp -> src/game/entities/player/Player.h
+src/game/entities/creature/PetSpells.cpp -> src/game/entities/player/pets/PlayerPetCache.h
+src/game/entities/creature/PetSpells.cpp -> src/game/spells/auras/SpellAuras.h
+src/game/entities/creature/TemporarySummon.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/creature/TemporarySummon.cpp -> src/game/entities/player/PlayerSession.h
+src/game/entities/creature/Totem.cpp -> src/game/entities/player/Player.h
+# reached through ObjectMgr.h before #512
+src/game/entities/creature/Vehicle.cpp -> src/game/entities/player/Player.h
+src/game/entities/gameobject/GameObject.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/gameobject/GameObject.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/gameobject/GameObject.cpp -> src/game/entities/player/social/ReputationMgr.h
 # reached through GridNotifiersImpl.h before #572
-src/game/entities/DynamicObject.cpp -> src/game/spells/auras/SpellAuras.h
-src/game/entities/GameObject.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/entities/gameobject/GameObject.cpp -> src/game/spells/auras/SpellAuras.h
 # reached through Player.h before it held its managers by pointer
-src/game/entities/GameObject.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
+src/game/entities/gameobject/GameObjectUpdate.cpp -> src/game/entities/player/ClientCallbacks.h
 # reached through Player.h before it held its managers by pointer
-src/game/entities/GameObject.cpp -> src/game/entities/player/social/ReputationMgr.h
-# reached through GridNotifiersImpl.h before #572
-src/game/entities/GameObject.cpp -> src/game/spells/auras/SpellAuras.h
+src/game/entities/gameobject/GameObjectUse.cpp -> src/game/entities/player/ClientCallbacks.h
+src/game/entities/gameobject/GameObjectUse.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
-src/game/entities/GameObjectUpdate.cpp -> src/game/entities/player/ClientCallbacks.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/GameObjectUse.cpp -> src/game/entities/player/ClientCallbacks.h
-src/game/entities/GameObjectUse.cpp -> src/game/entities/player/PlayerRegistry.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/GameObjectUse.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
+src/game/entities/gameobject/GameObjectUse.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
 # reached through Player.h before the transfer types left it
-src/game/entities/GameObjectUse.cpp -> src/game/entities/player/world/PlayerTransfer.h
+src/game/entities/gameobject/GameObjectUse.cpp -> src/game/entities/player/world/PlayerTransfer.h
 # reached through ObjectMgr.h before #512
-src/game/entities/Item.cpp -> src/game/entities/player/Player.h
+src/game/entities/item/Bag.cpp -> src/game/entities/player/Player.h
+# reached through ObjectMgr.h before #512
+src/game/entities/item/Item.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
-src/game/entities/Item.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/entities/item/Item.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
-src/game/entities/Item.cpp -> src/game/entities/player/PlayerSession.h
+src/game/entities/item/Item.cpp -> src/game/entities/player/PlayerSession.h
 # reached through Player.h before it held its managers by pointer
-src/game/entities/Item.cpp -> src/game/entities/player/inventory/InventoryMgr.h
+src/game/entities/item/Item.cpp -> src/game/entities/player/inventory/InventoryMgr.h
 # reached through ObjectMgr.h before #512
-src/game/entities/ItemEnchantment.cpp -> src/game/entities/player/Player.h
+src/game/entities/item/ItemEnchantment.cpp -> src/game/entities/player/Player.h
 # reached through Player.h before it held its managers by pointer
-src/game/entities/ItemEnchantment.cpp -> src/game/entities/player/PlayerSession.h
+src/game/entities/item/ItemEnchantment.cpp -> src/game/entities/player/PlayerSession.h
 # reached through ObjectMgr.h before #512
-src/game/entities/ItemPersistence.cpp -> src/game/entities/player/Player.h
-src/game/entities/ObjectLookup.cpp -> src/game/entities/player/Player.h
-src/game/entities/ObjectLookup.cpp -> src/game/entities/player/PlayerRegistry.h
-src/game/entities/ObjectUpdate.cpp -> src/game/entities/player/Player.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/ObjectUpdate.cpp -> src/game/entities/player/PlayerSession.h
-src/game/entities/ObjectValues.cpp -> src/game/entities/player/Player.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/Pet.cpp -> src/game/entities/player/ClientCallbacks.h
-# reached through ObjectMgr.h before #512
-src/game/entities/Pet.cpp -> src/game/entities/player/Player.h
-# reached through ObjectMgr.h before #512
-src/game/entities/Pet.cpp -> src/game/entities/player/inventory/InventoryMgr.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/Pet.cpp -> src/game/entities/player/pets/PetMgr.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/Pet.cpp -> src/game/entities/player/talents/TalentMgr.h
-src/game/entities/PetDatabase.cpp -> src/game/entities/player/Player.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/PetDatabase.cpp -> src/game/entities/player/pets/PetMgr.h
-src/game/entities/PetDatabase.cpp -> src/game/entities/player/pets/PlayerPetCache.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/PetSpells.cpp -> src/game/entities/player/ClientCallbacks.h
-src/game/entities/PetSpells.cpp -> src/game/entities/player/Player.h
-src/game/entities/PetSpells.cpp -> src/game/entities/player/pets/PlayerPetCache.h
-src/game/entities/PetSpells.cpp -> src/game/spells/auras/SpellAuras.h
-src/game/entities/TemporarySummon.cpp -> src/game/entities/player/Player.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/TemporarySummon.cpp -> src/game/entities/player/PlayerSession.h
-src/game/entities/Totem.cpp -> src/game/entities/player/Player.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/Unit.cpp -> src/game/entities/player/ClientCallbacks.h
-src/game/entities/Unit.cpp -> src/game/entities/player/Player.h
-src/game/entities/Unit.cpp -> src/game/entities/player/PlayerRegistry.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/Unit.cpp -> src/game/entities/player/PlayerSession.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/Unit.cpp -> src/game/entities/player/inventory/ItemCallbacks.h
-src/game/entities/Unit.cpp -> src/game/spells/auras/SpellAuras.h
-src/game/entities/UnitVisibility.cpp -> src/game/entities/player/Player.h
-src/game/entities/UnitVisibility.cpp -> src/game/spells/auras/SpellAuras.h
-# reached through ObjectMgr.h before #512
-src/game/entities/Vehicle.cpp -> src/game/entities/player/Player.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/WorldObjectChat.cpp -> src/game/entities/player/ClientCallbacks.h
-src/game/entities/WorldObjectChat.cpp -> src/game/entities/player/Player.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/WorldObjectChat.cpp -> src/game/entities/player/PlayerSession.h
-src/game/entities/WorldObjectSummon.cpp -> src/game/entities/player/Player.h
+src/game/entities/item/ItemPersistence.cpp -> src/game/entities/player/Player.h
 src/game/entities/motion/MotionMaster.cpp -> src/game/entities/player/Player.h
 # reached through Player.h before it held its managers by pointer
 src/game/entities/motion/MotionMaster.cpp -> src/game/entities/player/world/PlayerTaxi.h
 src/game/entities/motion/NativeBehaviour.cpp -> src/game/entities/player/Player.h
+src/game/entities/object/Camera.cpp -> src/game/entities/player/Player.h
+src/game/entities/object/ObjectLookup.cpp -> src/game/entities/player/Player.h
+src/game/entities/object/ObjectLookup.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/entities/object/ObjectUpdate.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/object/ObjectUpdate.cpp -> src/game/entities/player/PlayerSession.h
+src/game/entities/object/ObjectValues.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/object/WorldObjectChat.cpp -> src/game/entities/player/ClientCallbacks.h
+src/game/entities/object/WorldObjectChat.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/object/WorldObjectChat.cpp -> src/game/entities/player/PlayerSession.h
+src/game/entities/object/WorldObjectSummon.cpp -> src/game/entities/player/Player.h
+src/game/entities/player/CinematicFlyover.cpp -> src/game/entities/player/Player.h
 src/game/entities/player/Player.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/player/combat/PlayerDeath.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/player/combat/PlayerDuel.cpp -> src/game/spells/auras/SpellAuras.h
@@ -148,6 +135,17 @@ src/game/entities/player/spells/PlayerRune.cpp -> src/game/spells/auras/SpellAur
 src/game/entities/player/spells/PlayerSpellMod.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/player/world/PlayerMirror.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/player/world/PlayerZone.cpp -> src/game/spells/auras/SpellAuras.h
+# reached through GridNotifiersImpl.h before #572
+src/game/entities/unit/DynamicObject.cpp -> src/game/spells/auras/SpellAuras.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/unit/Unit.cpp -> src/game/entities/player/ClientCallbacks.h
+src/game/entities/unit/Unit.cpp -> src/game/entities/player/Player.h
+src/game/entities/unit/Unit.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/unit/Unit.cpp -> src/game/entities/player/PlayerSession.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/unit/Unit.cpp -> src/game/entities/player/inventory/ItemCallbacks.h
+src/game/entities/unit/Unit.cpp -> src/game/spells/auras/SpellAuras.h
 # the aura part owns the proc bodies; they moved from spells/auras/
 src/game/entities/unit/UnitAuraProcs.cpp -> src/game/entities/player/ClientCallbacks.h
 # the aura part owns the proc bodies; they moved from spells/auras/
@@ -192,6 +190,8 @@ src/game/entities/unit/UnitCombatMelee.cpp -> src/game/entities/player/inventory
 src/game/entities/unit/UnitCombatMelee.cpp -> src/game/spells/auras/SpellAuras.h
 # the combat part owns these bodies; they moved from combat/ and spells/pipeline/
 src/game/entities/unit/UnitCombatThreat.cpp -> src/game/entities/player/Player.h
+src/game/entities/unit/UnitVisibility.cpp -> src/game/entities/player/Player.h
+src/game/entities/unit/UnitVisibility.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/maps/GridNotifiers.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
 src/game/maps/GridNotifiers.cpp -> src/game/entities/player/PlayerSession.h

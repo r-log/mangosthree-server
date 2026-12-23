@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/priest/discipline/DispelMagic.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/DummyEffectHook.h"

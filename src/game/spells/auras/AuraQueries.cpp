@@ -25,7 +25,7 @@
 
 #include "spells/AuraQueries.h"
 
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/auras/SpellAuras.h"
 

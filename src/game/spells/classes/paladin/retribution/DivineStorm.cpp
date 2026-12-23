@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/paladin/retribution/DivineStorm.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitCombat.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AfterHitHook.h"

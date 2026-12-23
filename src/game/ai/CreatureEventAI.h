@@ -30,9 +30,9 @@
 #include "Platform/Define.h"
 #include <vector>
 #include <list>
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "CreatureAI.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 
 class Player;
 class WorldObject;

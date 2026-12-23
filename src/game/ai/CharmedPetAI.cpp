@@ -24,12 +24,12 @@
  */
 
 #include "CharmedPetAI.h"
-#include "entities/Creature.h"
-#include "entities/Pet.h"
+#include "entities/creature/Creature.h"
+#include "entities/creature/Pet.h"
 #include "PetAssist.h"
 #include "entities/motion/MotionMaster.h"
 #include "data/records/CreatureRecords.h"
-#include "entities/CharmInfo.h"
+#include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"
 

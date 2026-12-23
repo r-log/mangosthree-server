@@ -26,7 +26,7 @@
 #include "spells/classes/shaman/Shaman.h"
 #include "spells/data/SpellMgr.h"
 #include "combat/SpellBonus.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 
 namespace Shaman

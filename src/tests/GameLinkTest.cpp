@@ -29,7 +29,7 @@
 /// a loaded world. Whatever it does reach is named in the PR: that reach is the next seam.
 
 #include "TestHarness.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "Database/DatabaseEnv.h"   // WorldDatabase, CharacterDatabase, LoginDatabase (F13)
 #include "data/hooks/GameConfig.h"         // realmID
 

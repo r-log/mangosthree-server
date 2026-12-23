@@ -39,7 +39,7 @@
 #include "Chat.h"
 #include "data/records/Language.h"
 #include "data/world/WaypointManager.h"
-#include "entities/TemporarySummon.h"
+#include "entities/creature/TemporarySummon.h"
 #include "maps/MoveMap.h"
 #include "maps/GridNotifiers.h"
 #include "maps/GridNotifiersImpl.h"

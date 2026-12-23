@@ -29,7 +29,7 @@
 #include "maps/GridNotifiersImpl.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "WorldPacket.h"
 #include "session/packets/chat/LocalizedPackets.h"
 #include "session/packets/chat/MessageChatPacket.h"

@@ -24,7 +24,7 @@
  */
 
 #include "Harness/StagedWarlockScenario.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "spells/auras/SpellAuras.h"
 #include "maps/CellImpl.h"

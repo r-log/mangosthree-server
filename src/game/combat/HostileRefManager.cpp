@@ -47,7 +47,7 @@
 
 #include "HostileRefManager.h"
 #include "ThreatManager.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStructure.h"
 #include "spells/data/SpellMgr.h"
 #include "maps/Map.h"

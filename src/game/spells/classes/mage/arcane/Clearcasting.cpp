@@ -31,7 +31,7 @@
 #include "spells/PeriodicTiming.h"
 #include "combat/SpellBonus.h"
 #include "combat/ThreatManager.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "Time/GameTime.h"
 #include "Log/Log.h"

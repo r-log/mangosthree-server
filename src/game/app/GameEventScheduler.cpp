@@ -35,9 +35,9 @@
 #include <sstream>
 #include "GameEventScheduler.h"
 #include "pvp/battleground/BattleGroundMgr.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
-#include "entities/GameObject.h"
+#include "entities/gameobject/GameObject.h"
 #include "data/records/Language.h"
 #include "Log/Log.h"
 #include "maps/MapManager.h"

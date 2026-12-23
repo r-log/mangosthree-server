@@ -29,7 +29,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/ProcTables.h"
 #include "spells/SpellScriptQueries.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"
 #include "spells/hooks/AuraHandle.h"

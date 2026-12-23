@@ -26,7 +26,7 @@
 #include "spells/classes/paladin/retribution/HandOfLight.h"
 #include "spells/data/SpellMgr.h"
 #include "combat/SpellBonus.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"

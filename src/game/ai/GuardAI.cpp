@@ -25,7 +25,7 @@
 
 #include "GuardAI.h"
 #include "Utilities/Errors.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "Log/Log.h"
 #include "maps/Map.h"
 #include "entities/player/Player.h"

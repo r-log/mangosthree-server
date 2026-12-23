@@ -26,7 +26,7 @@
 #include "spells/classes/warrior/protection/Incite.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/SpellScriptQueries.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "Time/GameTime.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"

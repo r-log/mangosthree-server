@@ -25,7 +25,7 @@
 
 #include "spells/classes/warlock/affliction/Pandemic.h"
 #include "spells/classes/warlock/affliction/UnstableAffliction.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DummyEffectHook.h"

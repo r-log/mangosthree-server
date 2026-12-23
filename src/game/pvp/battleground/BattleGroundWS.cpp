@@ -40,11 +40,11 @@
  * the opposing team's flag to achieve victory points.
  */
 
-#include "entities/Object.h"
+#include "entities/object/Object.h"
 #include "entities/player/Player.h"
 #include "BattleGround.h"
 #include "BattleGroundWS.h"
-#include "entities/GameObject.h"
+#include "entities/gameobject/GameObject.h"
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "BattleGroundMgr.h"

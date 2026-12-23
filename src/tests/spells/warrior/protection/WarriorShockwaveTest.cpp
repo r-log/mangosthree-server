@@ -40,7 +40,7 @@
 #include "spells/classes/warrior/protection/Shockwave.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "Geometry/Placement.h"
 #include "spells/hooks/EffectValueHook.h"
 

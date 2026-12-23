@@ -39,7 +39,7 @@
 #include "FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "entities/player/pets/PlayerPetCache.h"
 #include "data/dbc/SharedDefines.h"
 

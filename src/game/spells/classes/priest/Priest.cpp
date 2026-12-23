@@ -25,7 +25,7 @@
 
 #include "spells/classes/priest/Priest.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 #include "data/dbc/DBCStores.h"

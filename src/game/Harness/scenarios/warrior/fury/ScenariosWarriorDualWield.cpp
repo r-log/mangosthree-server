@@ -85,7 +85,7 @@ namespace Harness
          * The client's data (the 4.3.4 client data): 23588 effect 1 aura 122 +25 (the off hand's damage), effect 2 aura
          * 79 physical 0 (the main hand's bonus, which the 4.3.0 patch took to 0), effect 0 DUAL_WIELD; 29592 effect 0
          * aura 54 +3 (hit), effect 1 aura 318 -6, effect 2 aura 344 +40 (auto-attack damage); the off hand's 0.5 is the
-         * game's rule, not data (`entities/Unit.cpp`: the off hand's total percent group starts at 0.5). A white
+         * game's rule, not data (`entities/unit/Unit.cpp`: the off hand's total percent group starts at 0.5). A white
          * swing's miss against a level 88 Camel (5 and 3 for the three levels, 19 more with an off-hand weapon, 3 less
          * for Precision), a special attack's (8 less 3), and a white swing's rage (65 a second of the weapon's base
          * 2600 ms, half for the off hand, none on a miss) are `combat/MeleeChances.cpp` and `combat/Rage.cpp`.

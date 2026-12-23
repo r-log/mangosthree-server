@@ -29,7 +29,7 @@
 #include "Platform/Define.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/dbc/DBCEnums.h"
-#include "entities/UnitDefines.h"
+#include "entities/unit/UnitDefines.h"
 
 #include <list>
 #include <map>

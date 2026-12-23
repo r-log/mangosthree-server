@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warlock/pets/Succubus.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "spells/hooks/AuraApplyHook.h"

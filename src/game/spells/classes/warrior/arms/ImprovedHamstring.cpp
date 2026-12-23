@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warrior/arms/ImprovedHamstring.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"

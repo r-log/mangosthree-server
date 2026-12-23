@@ -27,7 +27,7 @@
 #include "spells/data/SpellMgr.h"
 #include "combat/Rage.h"
 #include "data/hooks/GameConfig.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"

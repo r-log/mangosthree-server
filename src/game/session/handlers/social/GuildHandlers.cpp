@@ -38,7 +38,7 @@
 #include "session/OpcodeTable.h"
 #include "social/Guild.h"
 #include "social/GuildMgr.h"
-#include "entities/GossipDef.h"
+#include "entities/object/GossipDef.h"
 #include "entities/player/social/SocialMgr.h"
 #include "social/Calendar.h"
 #include "entities/player/PlayerRegistry.h"

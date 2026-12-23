@@ -36,7 +36,7 @@
 #include "entities/player/Player.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/Bag.h"
+#include "entities/item/Bag.h"
 #include "data/dbc/DBCStores.h"
 #include "pvp/battleground/BattleGround.h"
 #include "spells/data/tables/ClassSpellTables.h"

@@ -24,8 +24,8 @@
  */
 
 #include "spells/classes/shaman/elemental/Earthquake.h"
-#include "entities/DynamicObject.h"
-#include "entities/Unit.h"
+#include "entities/unit/DynamicObject.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitCasting.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/PeriodicTickHook.h"

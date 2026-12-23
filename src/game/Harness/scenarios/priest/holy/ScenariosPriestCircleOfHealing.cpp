@@ -25,7 +25,7 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "Opcodes.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "entities/player/PlayerRegistry.h"
 #include "social/Group.h"
 

@@ -49,7 +49,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
-#include "entities/TemporarySummon.h"
+#include "entities/creature/TemporarySummon.h"
 #include "legacy/base/follower_ai.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/player/quests/QuestStatusMgr.h"

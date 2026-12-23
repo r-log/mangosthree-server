@@ -26,7 +26,7 @@
 #include "QuestAccept.h"
 
 #include "entities/player/achievements/AchievementMgr.h"
-#include "entities/GossipDef.h"
+#include "entities/object/GossipDef.h"
 #include "social/Group.h"
 #include "entities/player/Player.h"
 #include "data/world/QuestDef.h"

@@ -25,7 +25,7 @@
 
 #include "AggressorAI.h"
 #include "Utilities/Errors.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/hooks/GameConfig.h"
 #include "data/dbc/DBCStores.h"
 #include "maps/Map.h"

@@ -24,9 +24,9 @@
  */
 
 #include "InventoryMgr.h"
-#include "entities/Bag.h"
+#include "entities/item/Bag.h"
 #include "data/dbc/DBCStructure.h"   // ItemLimitCategoryEntry: the row the limit-category lookup answers
-#include "entities/Item.h"
+#include "entities/item/Item.h"
 #include "Log/Log.h"
 
 #include <cstring>

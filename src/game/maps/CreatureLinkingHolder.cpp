@@ -32,7 +32,7 @@
 #include <cmath>
 #include "Utilities/MathDefines.h"
 #include "CreatureLinkingHolder.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "ai/CreatureAI.h"
 #include "Map.h"
 #include "MapPersistentStateMgr.h"

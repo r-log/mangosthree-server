@@ -25,7 +25,7 @@
 
 #include "spells/classes/shaman/totems/GroundingTotem.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"

@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/shaman/restoration/AncestralResolve.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitCasting.h"
 #include "spells/hooks/AbsorbHook.h"
 #include "spells/hooks/Register.h"

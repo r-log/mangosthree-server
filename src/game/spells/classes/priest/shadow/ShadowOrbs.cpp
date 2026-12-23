@@ -26,7 +26,7 @@
 #include "spells/classes/priest/shadow/ShadowOrbs.h"
 #include "spells/data/SpellMgr.h"
 #include "combat/SpellBonus.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"

@@ -45,7 +45,7 @@
 
 #include <set>
 #include "GridNotifiers.h"
-#include "entities/UpdateData.h"
+#include "entities/object/UpdateData.h"
 #include "Map.h"
 #include "Transports.h"
 #include "TransportMap.h"

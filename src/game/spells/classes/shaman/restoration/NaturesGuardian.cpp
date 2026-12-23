@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/shaman/restoration/NaturesGuardian.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"

@@ -33,8 +33,8 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "pet_ai.h"
-#include "entities/Pet.h"
-#include "entities/CharmInfo.h"
+#include "entities/creature/Pet.h"
+#include "entities/unit/CharmInfo.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"

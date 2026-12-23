@@ -27,7 +27,7 @@
 #include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
 #include "Harness/scenarios/warlock/WarlockSpecProofHelpers.h"
 #include "Opcodes.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "spells/pipeline/Spell.h"
 
 #include <algorithm>

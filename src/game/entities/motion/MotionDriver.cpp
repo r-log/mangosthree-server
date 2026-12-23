@@ -24,8 +24,8 @@
  */
 
 #include "MotionDriver.h"
-#include "entities/ObjectLookup.h"
-#include "entities/Unit.h"
+#include "entities/object/ObjectLookup.h"
+#include "entities/unit/Unit.h"
 #include "data/hooks/GameConfig.h"
 #include "movement/MoveSpline.h"
 #include "entities/motion/MoveSplineInit.h"

@@ -25,7 +25,7 @@
 
 #include "spells/classes/shaman/restoration/TidalWaves.h"
 #include "spells/pipeline/Spell.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"

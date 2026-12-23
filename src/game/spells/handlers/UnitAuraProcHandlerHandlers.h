@@ -28,7 +28,7 @@
 
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/handlers/SpellHandlerSite.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 
 /**
  * @file UnitAuraProcHandlerHandlers.h

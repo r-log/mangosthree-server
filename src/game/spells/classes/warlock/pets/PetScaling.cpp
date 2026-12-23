@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warlock/pets/PetScaling.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 #include "spells/hooks/AuraAmountHook.h"

@@ -25,7 +25,7 @@
 
 #include "spells/classes/warlock/demonology/HandOfGuldan.h"
 #include "ai/CreatureAI.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 

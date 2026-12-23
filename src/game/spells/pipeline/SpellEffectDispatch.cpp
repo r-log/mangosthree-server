@@ -50,7 +50,7 @@
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "Policies/Singleton.h"
 #include "data/dbc/SharedDefines.h"
 #include "Utilities/Util.h"

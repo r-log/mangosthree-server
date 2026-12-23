@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/priest/holy/HolyNova.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/Register.h"
 

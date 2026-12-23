@@ -34,8 +34,8 @@
 #include <vector>
 
 #include "Transports.h"
-#include "entities/Creature.h"
-#include "entities/Pet.h"
+#include "entities/creature/Creature.h"
+#include "entities/creature/Pet.h"
 #include "entities/player/Player.h"
 #include "MapManager.h"
 #include "MapPhase.h"
@@ -50,7 +50,7 @@
 #include "entities/player/PlayerSession.h"
 #include "entities/player/world/PlayerTransfer.h"
 #include "data/records/CreatureRecords.h"
-#include "entities/CharmInfo.h"
+#include "entities/unit/CharmInfo.h"
 
 ObjectGuid TransportMap::VesselGuid() const
 {

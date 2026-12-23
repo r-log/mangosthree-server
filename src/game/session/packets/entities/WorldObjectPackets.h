@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_WORLDOBJECTPACKETS
 #define MANGOS_H_WORLDOBJECTPACKETS
 
-#include "entities/WorldObjectNotices.h"
+#include "entities/object/WorldObjectNotices.h"
 
 /// A world object's notices, each built here: to the one player a notice names, to the units around
 /// the object otherwise.

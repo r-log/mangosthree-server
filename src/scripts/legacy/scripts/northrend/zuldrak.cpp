@@ -38,7 +38,7 @@ npc_decaying_ghoul
 EndContentData */
 
 #include "legacy/include/precompiled.h"
-#include "entities/TemporarySummon.h"
+#include "entities/creature/TemporarySummon.h"
 
 /*######
 ## npc_gurgthock

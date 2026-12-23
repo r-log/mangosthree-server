@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/priest/shadow/PainAndSuffering.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DummyEffectHook.h"

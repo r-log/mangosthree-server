@@ -29,7 +29,7 @@
 
 #include "TestHarness.h"
 #include "spells/pipeline/SpellTargetDistanceOrder.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 
 #include <list>
 #include <vector>

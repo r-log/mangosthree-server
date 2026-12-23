@@ -394,7 +394,7 @@ if(Python3_Interpreter_FOUND)
 
     add_test(NAME unit_methods
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/method_count.py --all --gate 418
-            --class Unit --header ${CMAKE_SOURCE_DIR}/src/game/entities/Unit.h)
+            --class Unit --header ${CMAKE_SOURCE_DIR}/src/game/entities/unit/Unit.h)
 
     add_test(NAME unit_auras_methods
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/method_count.py --all --gate 135

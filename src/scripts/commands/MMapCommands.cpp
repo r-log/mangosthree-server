@@ -37,7 +37,7 @@
 #include "Chat.h"
 #include "data/records/Language.h"
 #include "data/hooks/GameConfig.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "maps/MoveMap.h"
 #include "entities/motion/PathFinder.h" // for mmap manager
 #include "maps/GridNotifiers.h"

@@ -24,7 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 
 #include <cmath>
 #include <map>

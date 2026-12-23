@@ -26,8 +26,8 @@
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"
-#include "entities/CharmInfo.h"
-#include "entities/Pet.h"
+#include "entities/unit/CharmInfo.h"
+#include "entities/creature/Pet.h"
 #include "spells/hooks/AuraHandle.h"
 
 #include <algorithm>

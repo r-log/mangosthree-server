@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warlock/affliction/EverlastingAffliction.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DummyEffectHook.h"

@@ -30,7 +30,7 @@
 #include "Config/Config.h"
 #include "economy/AuctionHouseMgr.h"
 #include "data/dbc/SharedDefines.h"
-#include "entities/Item.h"
+#include "entities/item/Item.h"
 #include "commands/AuctionBotControl.h"
 
 /**

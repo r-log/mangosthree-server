@@ -36,7 +36,7 @@ npc_converted_sentry
 EndContentData */
 
 #include "legacy/include/precompiled.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 
 /*######
 ## npc_converted_sentry

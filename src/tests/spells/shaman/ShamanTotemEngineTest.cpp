@@ -30,7 +30,7 @@
 
 #include "TestHarness.h"
 #include "spells/pipeline/SummonRules.h"
-#include "entities/Totem.h"
+#include "entities/creature/Totem.h"
 #include "data/dbc/DBCEnums.h"
 
 #include <cstdint>

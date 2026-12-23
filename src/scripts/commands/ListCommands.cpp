@@ -39,11 +39,11 @@
 #include <string>
 #include "Chat.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/GameObject.h"
+#include "entities/gameobject/GameObject.h"
 #include "data/records/Language.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "session/WorldSession.h"

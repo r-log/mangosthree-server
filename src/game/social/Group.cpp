@@ -61,7 +61,7 @@
 #include "maps/MapPersistentStateMgr.h"
 #include "Utilities/Util.h"
 #include "economy/LootMgr.h"
-#include "entities/DynamicObject.h"                                  // raid markers are dynamic objects
+#include "entities/unit/DynamicObject.h"                                  // raid markers are dynamic objects
 #include "spells/data/SpellMgr.h"                                       // GetSpellDuration / GetSpellRadius
 #include "data/dbc/DBCStores.h"
 #include "LFGMgr.h"

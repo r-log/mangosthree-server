@@ -30,7 +30,7 @@
 #include "pvp/battleground/BattleGroundAV.h"
 #include "pvp/battleground/BattleGroundEY.h"
 #include "pvp/battleground/BattleGroundWS.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"

@@ -29,7 +29,7 @@
 #include "SeamOwner.h"
 #include "AuraHandle.h"
 #include "HookKeys.h"
-#include "entities/UnitDefines.h"
+#include "entities/unit/UnitDefines.h"
 
 #include <list>
 

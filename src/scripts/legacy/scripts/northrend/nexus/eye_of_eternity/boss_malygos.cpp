@@ -33,7 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "eye_of_eternity.h"
-#include "entities/TemporarySummon.h"
+#include "entities/creature/TemporarySummon.h"
 
 enum
 {

@@ -30,7 +30,7 @@
 
 #include "Utilities/Errors.h"
 #include "entities/player/Player.h"
-#include "entities/Bag.h"
+#include "entities/item/Bag.h"
 #include "Log/Log.h"
 #include "entities/player/inventory/InventoryNotices.h"
 #include "data/dbc/DBCStores.h"

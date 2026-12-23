@@ -44,7 +44,7 @@
 #include "spells/data/SpellMgr.h"
 #include "data/hooks/GameConfig.h"
 #include "app/World.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/unit/UnitAuras.h"
 
 #include <cstddef>

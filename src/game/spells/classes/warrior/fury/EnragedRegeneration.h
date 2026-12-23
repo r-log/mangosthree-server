@@ -27,7 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_WARRIOR_ENRAGEDREGENERATION_H
 
 #include "spells/classes/warrior/Warrior.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 
 /**

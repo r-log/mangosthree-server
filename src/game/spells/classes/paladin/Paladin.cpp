@@ -26,7 +26,7 @@
 #include "spells/classes/paladin/Paladin.h"
 #include "combat/ForcedProcRoll.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "data/dbc/DBCStructure.h"
 #include "data/world/DisableMgr.h"

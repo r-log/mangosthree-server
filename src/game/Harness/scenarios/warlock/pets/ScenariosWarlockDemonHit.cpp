@@ -26,7 +26,7 @@
 #include "Harness/StagedWarlockScenario.h"
 #include "combat/HitInheritance.h"
 #include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 
 #include <cmath>
 #include <cstdlib>

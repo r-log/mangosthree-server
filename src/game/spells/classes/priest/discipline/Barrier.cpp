@@ -26,7 +26,7 @@
 #include "spells/classes/priest/discipline/Barrier.h"
 #include "spells/data/SpellMgr.h"
 #include "ai/CreatureAI.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "maps/Map.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/EffectValueHook.h"

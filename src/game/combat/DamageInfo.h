@@ -28,7 +28,7 @@
 
 #include "Platform/Define.h"
 #include "data/dbc/SharedDefines.h"
-#include "entities/UnitDefines.h"
+#include "entities/unit/UnitDefines.h"
 
 class Aura;
 class Unit;

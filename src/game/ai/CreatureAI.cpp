@@ -26,7 +26,7 @@
 #include "Utilities/Errors.h"
 #include <list>
 #include "CreatureAI.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/data/SpellMgr.h"

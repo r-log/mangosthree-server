@@ -24,7 +24,7 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "entities/player/PlayerRegistry.h"
 
 #include <algorithm>

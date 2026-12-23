@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warrior/arms/ShatteringThrow.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/DummyEffectHook.h"

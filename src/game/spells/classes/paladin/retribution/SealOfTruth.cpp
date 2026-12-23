@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/paladin/retribution/SealOfTruth.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"

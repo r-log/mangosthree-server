@@ -35,7 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "blackwing_lair.h"
-#include "entities/TemporarySummon.h"
+#include "entities/creature/TemporarySummon.h"
 
 enum
 {

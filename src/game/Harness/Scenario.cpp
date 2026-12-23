@@ -27,9 +27,9 @@
 #include "QuestFixture.h"
 #include "Harness.h"
 #include "HarnessAI.h"
-#include "entities/Creature.h"
-#include "entities/Pet.h"
-#include "entities/TemporarySummon.h"
+#include "entities/creature/Creature.h"
+#include "entities/creature/Pet.h"
+#include "entities/creature/TemporarySummon.h"
 #include "data/world/ObjectMgr.h"
 #include "maps/Map.h"
 #include "maps/GridMap.h"
@@ -46,7 +46,7 @@
 #include "movement/MoveSpline.h"
 #include "session/packets/PlayerPacketSinks.h"
 #include "entities/player/talents/TalentMgr.h"
-#include "entities/CharmInfo.h"
+#include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitAuras.h"
 
 #include <cstdarg>

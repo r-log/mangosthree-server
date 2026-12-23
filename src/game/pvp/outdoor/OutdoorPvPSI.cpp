@@ -27,7 +27,7 @@
 #include "pvp/battleground/BattleGround.h"
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
-#include "entities/GameObject.h"
+#include "entities/gameobject/GameObject.h"
 #include "entities/player/Player.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"

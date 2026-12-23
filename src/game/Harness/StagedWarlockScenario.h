@@ -27,7 +27,7 @@
 #define MANGOS_HARNESS_STAGEDWARLOCKSCENARIO_H
 
 #include "StagedCasterScenario.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 

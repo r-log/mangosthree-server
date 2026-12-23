@@ -26,7 +26,7 @@
 #include "CombatPackets.h"
 #include "Log/Log.h"
 #include "Opcodes.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "WorldPacket.h"
 #include "combat/Rage.h"
 #include "combat/ThreatManager.h"

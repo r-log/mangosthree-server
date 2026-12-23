@@ -43,7 +43,7 @@
 #include "spells/data/SpellMgr.h"
 #include "ai/CreatureAI.h"
 #include "data/stores/ServerSpellStore.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/ObjectGuid.h"

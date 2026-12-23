@@ -25,7 +25,7 @@
 
 #include "spells/classes/priest/discipline/Atonement.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "maps/GridNotifiers.h"
 #include "maps/GridNotifiersImpl.h"

@@ -35,7 +35,7 @@
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
-#include "entities/Totem.h"
+#include "entities/creature/Totem.h"
 #include "entities/unit/UnitAuras.h"
 
 #include <cstddef>

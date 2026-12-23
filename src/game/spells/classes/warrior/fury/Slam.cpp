@@ -24,8 +24,8 @@
  */
 
 #include "spells/classes/warrior/fury/Slam.h"
-#include "entities/Unit.h"
-#include "entities/Item.h"
+#include "entities/unit/Unit.h"
+#include "entities/item/Item.h"
 #include "spells/pipeline/Spell.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/DummyEffectHook.h"

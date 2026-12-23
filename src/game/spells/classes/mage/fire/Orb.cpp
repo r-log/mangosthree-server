@@ -30,7 +30,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/SpellScriptQueries.h"
 #include "ai/CreatureAI.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "maps/Map.h"
 #include "maps/GridMap.h"
 #include "entities/motion/MotionMaster.h"

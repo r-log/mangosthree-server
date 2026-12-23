@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/shaman/restoration/ManaTide.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/SpellScriptQueries.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AuraAmountHook.h"

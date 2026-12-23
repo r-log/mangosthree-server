@@ -35,10 +35,10 @@
 
 #include "Chat.h"
 #include "data/records/Language.h"
-#include "entities/ObjectLookup.h"
+#include "entities/object/ObjectLookup.h"
 #include "Geometry/Vector3.h"
 #include "session/WorldSession.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/player/Player.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/motion/MotionMaster.h"

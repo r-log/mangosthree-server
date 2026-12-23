@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_MOTIONPACKETS
 #define MANGOS_H_MOTIONPACKETS
 
-#include "entities/MotionNotices.h"
+#include "entities/object/MotionNotices.h"
 
 /// A unit's movement notices, each built here by the motion writers: the mover's change to the
 /// client that moves it, the spline, the heartbeat and the monster moves to the units around it, and

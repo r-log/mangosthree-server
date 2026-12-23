@@ -24,7 +24,7 @@
  */
 
 #include "SeamOwner.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 
 void AssertSpellSeamOwner(Unit const& unit)
 {

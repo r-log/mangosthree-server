@@ -43,12 +43,12 @@
 /// fires walks an empty holder map.
 
 #include "TestHarness.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/RNGen.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 

@@ -70,7 +70,7 @@
 #include "data/world/GameEventMgr.h"
 #include "AuctionBotControl.h"
 #include "CommandMgr.h"
-#include "entities/ObjectLookup.h"
+#include "entities/object/ObjectLookup.h"
 #include "persistence/world/CommandDataRepository.h"
 
 // Supported shift-links (client generated and server side)

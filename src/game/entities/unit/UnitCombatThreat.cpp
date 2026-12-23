@@ -35,7 +35,7 @@
  */
 
 #include "Utilities/Errors.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitAuras.h"
 #include "Log/Log.h"
@@ -45,7 +45,7 @@
 #include "entities/player/Player.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/world/QuestDef.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "combat/Formulas.h"
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"

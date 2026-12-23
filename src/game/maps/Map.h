@@ -59,7 +59,7 @@
 
 #include "GridDefines.h"
 #include "Cell.h"
-#include "entities/Object.h"
+#include "entities/object/Object.h"
 #include "GameSystem/GridRefManager.h"
 #include "MapRefManager.h"
 #include "Utilities/TypeList.h"

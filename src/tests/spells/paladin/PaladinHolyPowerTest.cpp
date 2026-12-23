@@ -31,7 +31,7 @@
 #include "TestHarness.h"
 #include "spells/data/tables/AuraRuleTables.h"
 #include "spells/paladin/PaladinTestHelpers.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 
 TEST(PaladinHolyPower_TheBarIsPowerNineHoldingThreeAndStepsEveryTenSeconds)
 {

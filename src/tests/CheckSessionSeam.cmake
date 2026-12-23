@@ -9,7 +9,7 @@ set(SEAM_FILES
     "${GAME_DIR}/spells/auras/SpellAuraPeriodic.cpp"
     "${GAME_DIR}/spells/pipeline/SpellReports.cpp"
     "${GAME_DIR}/entities/unit/UnitAuras.cpp"
-    "${GAME_DIR}/entities/UnitVisibility.cpp")
+    "${GAME_DIR}/entities/unit/UnitVisibility.cpp")
 
 set(SESSION_CALL_RE "GetSession[ \t]*\\(")
 set(SEND_PACKET_RE "SendPacket[ \t]*\\(")

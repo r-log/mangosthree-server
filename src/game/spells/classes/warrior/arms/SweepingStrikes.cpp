@@ -28,7 +28,7 @@
 #include "spells/classes/warrior/arms/Bladestorm.h"
 #include "spells/classes/warrior/arms/StrikesOfOpportunity.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitCombat.h"

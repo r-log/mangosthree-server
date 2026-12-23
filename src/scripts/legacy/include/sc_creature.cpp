@@ -25,7 +25,7 @@
  */
 
 #include "precompiled.h"
-#include "entities/Item.h"
+#include "entities/item/Item.h"
 #include "spells/pipeline/Spell.h"
 #include "WorldPacket.h"
 #include "data/world/ObjectMgr.h"

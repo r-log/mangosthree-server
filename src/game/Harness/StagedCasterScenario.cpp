@@ -31,7 +31,7 @@
 #include "data/hooks/GameConfig.h"
 #include "data/dbc/DBCStores.h"
 #include "Opcodes.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "maps/CellImpl.h"
 #include "maps/GridNotifiersImpl.h"
 #include "entities/player/talents/TalentMgr.h"

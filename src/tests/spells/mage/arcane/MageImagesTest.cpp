@@ -38,7 +38,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/SpellScriptQueries.h"
 #include "ai/CreatureAI.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
 #include "Auth/BigNumber.h"

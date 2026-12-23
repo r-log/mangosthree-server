@@ -26,7 +26,7 @@
 #include "spells/classes/warlock/affliction/SeedOfCorruption.h"
 #include "spells/classes/warlock/demonology/Soulburn.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/CastStartHook.h"

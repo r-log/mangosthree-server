@@ -37,7 +37,7 @@
 #include <string>
 #include <vector>
 #include <list>
-#include "entities/Item.h"
+#include "entities/item/Item.h"
 #include "entities/player/PlayerRegistry.h"
 #include "data/dbc/SharedDefines.h"
 

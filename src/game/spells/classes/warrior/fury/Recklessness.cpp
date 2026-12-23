@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warrior/fury/Recklessness.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/Register.h"
 

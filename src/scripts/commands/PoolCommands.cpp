@@ -36,7 +36,7 @@
 #include <string>
 #include "Chat.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/GameObject.h"
+#include "entities/gameobject/GameObject.h"
 #include "data/records/Language.h"
 #include "entities/player/Player.h"
 #include "data/world/PoolManager.h"

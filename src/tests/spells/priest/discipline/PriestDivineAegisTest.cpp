@@ -43,7 +43,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellCooldownMgr.h"
 #include "data/stores/ServerSpellStore.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/UnitAuras.h"

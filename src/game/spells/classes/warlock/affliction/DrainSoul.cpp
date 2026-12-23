@@ -26,7 +26,7 @@
 #include "spells/classes/warlock/affliction/DrainSoul.h"
 #include "spells/classes/warlock/affliction/EverlastingAffliction.h"
 #include "spells/classes/warlock/affliction/Pandemic.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "Utilities/Util.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/PeriodicTickHook.h"

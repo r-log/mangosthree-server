@@ -61,7 +61,7 @@
 #include "Policies/Singleton.h"
 #include "pvp/battleground/BattleGroundMgr.h"
 #include "pvp/outdoor/OutdoorPvP.h"
-#include "entities/TemporarySummon.h"
+#include "entities/creature/TemporarySummon.h"
 #include "maps/LineOfSightExemptions.h"
 #include "Utilities/IdList.h"
 #include "maps/MoveMap.h"

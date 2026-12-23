@@ -25,7 +25,7 @@
 
 #include "combat/Rage.h"
 
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/hooks/GameConfig.h"
 #include "DamageInfo.h"
 #include "spells/data/SpellAuraDefines.h"

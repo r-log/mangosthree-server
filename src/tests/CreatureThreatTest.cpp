@@ -41,11 +41,11 @@
 
 #include "TestHarness.h"
 #include "Auth/BigNumber.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "session/WorldSession.h"
 #include "combat/HostileRefManager.h"
 #include "combat/ThreatManager.h"

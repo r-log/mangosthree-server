@@ -39,8 +39,8 @@
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/Player.h"
-#include "entities/Item.h"
-#include "entities/UpdateData.h"
+#include "entities/item/Item.h"
+#include "entities/object/UpdateData.h"
 #include "session/packets/entities/HotfixPackets.h"
 
 

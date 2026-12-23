@@ -25,8 +25,8 @@
 
 #include "spells/classes/paladin/retribution/AncientKings.h"
 #include "spells/classes/paladin/protection/GuardianOfAncientKings.h"
-#include "entities/Pet.h"
-#include "entities/Unit.h"
+#include "entities/creature/Pet.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"

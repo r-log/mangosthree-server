@@ -42,14 +42,14 @@
 
 #include "TestHarness.h"
 #include "Auth/BigNumber.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/player/ClientCallbacks.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "session/packets/entities/PetActionBarPacket.h"
-#include "entities/CharmInfo.h"
+#include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitAuras.h"
 
 #include <string>

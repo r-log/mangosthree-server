@@ -28,12 +28,12 @@
 #include <vector>
 #include "CreatureAISelector.h"
 #include "CharmedPetAI.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "NullCreatureAI.h"
 #include "Policies/Singleton.h"
 #include "data/hooks/ScriptHooks.h"
 #include "spells/data/tables/SummonPetTables.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "Log/Log.h"
 #include "entities/unit/UnitAuras.h"
 

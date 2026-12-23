@@ -28,7 +28,7 @@
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
 #include "spells/data/tables/ClassSpellTables.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 
 namespace

@@ -39,7 +39,7 @@
  */
 
 #include "entities/player/Player.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/hooks/GameConfig.h"
 #include "maps/GridMap.h"                                        // TerrainInfo: Formulas.h's XP gain reads the terrain
 #include "combat/Formulas.h"                                       // MaNGOS::XP::GetGrayLevel

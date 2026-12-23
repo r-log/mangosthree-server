@@ -30,10 +30,10 @@
 
 #include "TestHarness.h"
 #include "Auth/BigNumber.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
-#include "entities/UpdateData.h"
-#include "entities/UpdateMask.h"
+#include "entities/object/UpdateData.h"
+#include "entities/object/UpdateMask.h"
 #include "session/WorldSession.h"
 
 namespace

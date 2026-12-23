@@ -35,7 +35,7 @@
 #include "TestHarness.h"
 #include "spells/SpellScriptQueries.h"
 #include "spells/auras/SpellAuras.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/stores/ServerSpellStore.h"
 #include "entities/unit/UnitAuras.h"

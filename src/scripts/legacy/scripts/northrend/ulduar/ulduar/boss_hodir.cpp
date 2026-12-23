@@ -33,7 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
-#include "entities/TemporarySummon.h"
+#include "entities/creature/TemporarySummon.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"

@@ -33,7 +33,7 @@
 #include "Policies/Singleton.h"
 #include "data/dbc/DBCStructure.h"
 #include "GridDefines.h"
-#include "entities/Object.h"
+#include "entities/object/Object.h"
 #include "data/dbc/SharedDefines.h"
 #include "terrain/FusedTerrain.hpp"
 

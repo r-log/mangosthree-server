@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/paladin/retribution/Judgement.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"

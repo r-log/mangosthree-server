@@ -25,7 +25,7 @@
 
 #include "spells/classes/warrior/arms/Juggernaut.h"
 #include "spells/classes/warrior/fury/Slam.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
 

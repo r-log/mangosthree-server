@@ -40,7 +40,7 @@
 #include "session/WorldSession.h"
 #include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "entities/player/Player.h"
 #include "spells/auras/SpellAuras.h"
@@ -50,8 +50,8 @@
 #include "Utilities/Util.h"
 #include "data/dbc/DB2Structure.h"
 #include "data/dbc/DB2Stores.h"
-#include "entities/Vehicle.h"
-#include "entities/Vehicle.h"
+#include "entities/creature/Vehicle.h"
+#include "entities/creature/Vehicle.h"
 #include "entities/player/PlayerRegistry.h"
 
 /* differeces from off:

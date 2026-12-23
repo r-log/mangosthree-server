@@ -26,7 +26,7 @@
 #include "spells/classes/priest/holy/PrayerOfMending.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/SpellModMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"

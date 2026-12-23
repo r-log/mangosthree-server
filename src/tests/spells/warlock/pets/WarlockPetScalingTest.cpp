@@ -34,7 +34,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/player/Player.h"
 #include "spells/classes/warlock/pets/PetScaling.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "spells/data/SpellMgr.h"
 #include "data/dbc/SharedDefines.h"
 #include "spells/warlock/WarlockTestHelpers.h"

@@ -40,7 +40,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/unit/UnitAuras.h"
 
 #include <cstddef>

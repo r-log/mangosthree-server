@@ -37,7 +37,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "entities/unit/UnitAuras.h"

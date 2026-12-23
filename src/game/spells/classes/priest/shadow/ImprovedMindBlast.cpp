@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/priest/shadow/ImprovedMindBlast.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/Util.h"
 #include "spells/hooks/EffectValueHook.h"

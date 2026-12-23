@@ -31,7 +31,7 @@
 /// fields allocated; no map, template or AI).
 
 #include "TestHarness.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/motion/MotionMaster.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"

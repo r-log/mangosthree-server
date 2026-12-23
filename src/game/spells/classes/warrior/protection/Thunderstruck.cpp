@@ -26,7 +26,7 @@
 
 #include "spells/classes/warrior/protection/Thunderstruck.h"
 #include "spells/classes/warrior/arms/ArmsShared.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 

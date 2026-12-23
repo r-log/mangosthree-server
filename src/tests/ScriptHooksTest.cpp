@@ -31,7 +31,7 @@
 
 #include "TestHarness.h"
 #include "data/hooks/ScriptHooks.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "ai/CreatureAISelector.h"
 #include "ai/NullCreatureAI.h"
 #include "data/world/QuestDef.h"

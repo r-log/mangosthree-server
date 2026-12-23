@@ -32,7 +32,7 @@
 #include "data/hooks/GameConfig.h"
 #include "session/AccountMgr.h"
 #include "entities/player/PlayerRegistry.h"
-#include "entities/CorpseManager.h"
+#include "entities/corpse/CorpseManager.h"
 #include "session/WorldSession.h"
 #include "data/world/ItemPrototypeLookup.h"
 #include "session/SessionRegistry.h"

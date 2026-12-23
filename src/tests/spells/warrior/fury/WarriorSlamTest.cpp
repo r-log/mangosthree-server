@@ -39,7 +39,7 @@
 #include "spells/classes/warrior/fury/Bloodsurge.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "entities/unit/UnitAuras.h"
 

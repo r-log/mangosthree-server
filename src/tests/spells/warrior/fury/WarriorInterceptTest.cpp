@@ -35,7 +35,7 @@
 #include "spells/classes/warrior/arms/Juggernaut.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "entities/unit/UnitAuras.h"
 

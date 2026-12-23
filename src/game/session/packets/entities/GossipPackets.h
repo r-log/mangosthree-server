@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_GOSSIPPACKETS
 #define MANGOS_H_GOSSIPPACKETS
 
-#include "entities/GossipDef.h"
+#include "entities/object/GossipDef.h"
 
 /// The menus' notices, each sent to the menu's own client: the gossip ones are built in GossipPackets.cpp,
 /// the quest-giver ones in session/packets/quests/QuestGiverPackets.cpp.

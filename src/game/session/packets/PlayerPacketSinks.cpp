@@ -28,7 +28,7 @@
 #include "session/WorldSession.h"
 #include "Log/Log.h"
 #include "social/Group.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "session/packets/spells/CooldownPacketSinks.h"
 #include "session/packets/spells/SpellModPackets.h"
 #include "session/packets/chat/MonsterWhisperPacket.h"

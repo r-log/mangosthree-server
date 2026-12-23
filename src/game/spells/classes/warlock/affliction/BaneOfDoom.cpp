@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warlock/affliction/BaneOfDoom.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "Utilities/Util.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"

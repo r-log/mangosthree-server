@@ -27,10 +27,10 @@
 #define MANGOS_GRIDNOTIFIERSIMPL_H
 
 #include "GridNotifiers.h"
-#include "entities/Corpse.h"
+#include "entities/corpse/Corpse.h"
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
-#include "entities/UpdateData.h"
+#include "entities/object/UpdateData.h"
 #include "ai/CreatureAI.h"
 #include "data/dbc/DBCEnums.h"
 #include "data/dbc/DBCStores.h"

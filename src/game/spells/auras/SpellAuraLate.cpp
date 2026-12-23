@@ -49,7 +49,7 @@
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/player/Player.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"
 #include "Policies/Singleton.h"

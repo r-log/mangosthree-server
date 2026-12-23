@@ -28,13 +28,13 @@
 #include <algorithm>
 #include <vector>
 #include "data/dbc/DBCStores.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "combat/PetOwnerShare.h"
 #include "combat/SpellBonus.h"
 #include "combat/WeaponDamage.h"
 #include "entities/player/Player.h"
-#include "entities/Pet.h"
-#include "entities/Creature.h"
+#include "entities/creature/Pet.h"
+#include "entities/creature/Creature.h"
 #include "data/dbc/SharedDefines.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/auras/SpellAuras.h"

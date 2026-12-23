@@ -24,7 +24,7 @@
  */
 
 #include "Harness/StagedWarlockScenario.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 
 #include <string>
 #include <utility>

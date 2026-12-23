@@ -25,7 +25,7 @@
 
 #include "spells/classes/shaman/elemental/ElementalOverload.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "Utilities/Util.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"

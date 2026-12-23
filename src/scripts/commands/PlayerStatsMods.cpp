@@ -28,7 +28,7 @@
 #include <string>
 #include "Chat.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "entities/player/Player.h"
 #include "data/dbc/DBCStores.h"
 #include "data/records/Language.h"

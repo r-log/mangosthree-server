@@ -26,8 +26,8 @@
 #include "Harness/StagedCasterScenario.h"
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
 #include "Opcodes.h"
-#include "entities/CharmInfo.h"
-#include "entities/Pet.h"
+#include "entities/unit/CharmInfo.h"
+#include "entities/creature/Pet.h"
 
 #include <map>
 #include <string>

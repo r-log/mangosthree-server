@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/shaman/elemental/ElementalMastery.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
 

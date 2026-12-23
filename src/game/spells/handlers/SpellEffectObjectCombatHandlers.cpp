@@ -25,8 +25,8 @@
 
 #include "spells/handlers/SpellEffectObjectCombatHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "entities/Creature.h"
-#include "entities/GameObject.h"
+#include "entities/creature/Creature.h"
+#include "entities/gameobject/GameObject.h"
 #include "Common/TimeConstants.h"
 #include "Utilities/MathDefines.h"
 #include "Utilities/Util.h"

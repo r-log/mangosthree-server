@@ -39,7 +39,7 @@ npc_simon_game_bunny
 EndContentData */
 
 #include "legacy/include/precompiled.h"
-#include "entities/TemporarySummon.h"
+#include "entities/creature/TemporarySummon.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "social/Group.h"

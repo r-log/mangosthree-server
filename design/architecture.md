@@ -112,7 +112,7 @@ and `SpellModMgr` are in `spells/`, held through `Unit` (`Unit::GetSpellMods`), 
 |---|---|
 | the player managers above, `AchievementMgr` in `entities/player/achievements/` | stay |
 | `QuestCompletePacket` in `session/packets/quests/` (the builder of the player's quest-complete fact) | stays |
-| `SpellCooldownMgr` in `spells/`; `Creature` has its own cooldown model (6 methods, `entities/CreatureSpellCooldown.cpp`) | the creature fold is #600, on 4.3.4 evidence |
+| `SpellCooldownMgr` in `spells/`; `Creature` has its own cooldown model (6 methods, `entities/creature/CreatureSpellCooldown.cpp`) | the creature fold is #600, on 4.3.4 evidence |
 | `SocialMgr` (realm-wide, built by the world, holds no player's state) in `entities/player/social/` | `social/` (#952) |
 
 **Today (`Unit`):** 418 member functions, grouped roughly by defining file and name: combat 97, movement 81, lifecycle
@@ -365,11 +365,11 @@ the compiler cache cannot help: every one of those TUs sees changed input.
 
 | Header | Reach | Header | Reach |
 |---|---|---|---|
-| `shared/Platform/Define.h` | 2,713 | `entities/Unit.h` | 1,994 |
-| `shared/Utilities/Errors.h` | 2,497 | `entities/Creature.h` | 1,548 |
+| `shared/Platform/Define.h` | 2,713 | `entities/unit/Unit.h` | 1,994 |
+| `shared/Utilities/Errors.h` | 2,497 | `entities/creature/Creature.h` | 1,548 |
 | `shared/Utilities/ByteBuffer.h` | 2,327 | `data/dbc/DBCStores.h` | 1,542 |
 | `data/dbc/SharedDefines.h` | 2,314 | `entities/player/Player.h` | 1,426 |
-| `entities/Object.h` | 2,030 | `maps/Map.h` | 1,125 |
+| `entities/object/Object.h` | 2,030 | `maps/Map.h` | 1,125 |
 | `entities/unit/UnitAuras.h` | 1,308 | `spells/auras/SpellAuras.h` | 844 |
 | `entities/unit/UnitCombat.h` | 754 | `spells/data/SpellMgr.h` | 664 |
 | `entities/unit/UnitCasting.h` | 636 | | |
@@ -442,14 +442,14 @@ section 1's directory table as code. Today's values are in parentheses.
   files (64). The facts: `grep -cE '^\s*struct\s+\w+Fact\b' <header>` per header named in section 2; the notices:
   `git ls-files 'src/game/**/*Notices.h' | wc -l` (19). The stores: `grep -hoE '^\s*(class|struct)\s+\w+Store\b' src/game/data/*.h | sort -u | wc -l` (43).
 - Method counts (section 4): `python src/tests/tools/method_count.py --class <C> --header <C.h> --all` for Player
-  (`entities/player/Player.h`, 893), Unit (`entities/Unit.h`, 418), UnitAuras (`entities/unit/UnitAuras.h`, 135),
+  (`entities/player/Player.h`, 893), Unit (`entities/unit/Unit.h`, 418), UnitAuras (`entities/unit/UnitAuras.h`, 135),
   UnitCombat (`entities/unit/UnitCombat.h`, 110), UnitCasting (`entities/unit/UnitCasting.h`, 42),
   WorldSession (`session/WorldSession.h`, 150) and ObjectMgr (`data/world/ObjectMgr.h`, 233). Downcasts: `python
   src/tests/tools/downcast_count.py src/game` (every counter of the table). Class logic: `python
   src/tests/tools/class_logic.py --root . --measure` (the sixteen counters). The gate values are the `--gate`
   arguments of `src/tests/CMakeLists.txt`, and equal the measured ones.
 - Unit's families (section 3):
-  `python src/tests/tools/method_count.py --class Unit --header src/game/entities/Unit.h --all --list | python layers.py src unit`.
+  `python src/tests/tools/method_count.py --class Unit --header src/game/entities/unit/Unit.h --all --list | python layers.py src unit`.
   The player-only code, with
   `F="src/game/entities/Unit*.cpp src/game/combat/Unit*.cpp src/game/spells/auras/Unit*.cpp src/game/spells/pipeline/Unit*.cpp"`
   (17 files): `grep -ohE '\(\s*Player\s*\*\s*\)\s*this|static_cast<\s*Player\s*\*\s*>\s*\(\s*this' $F | wc -l` (0)
@@ -457,7 +457,7 @@ section 1's directory table as code. Today's values are in parentheses.
   `virtual` lines of the `--all --list` output whose name `Player.h` declares again and none of `Creature.h`,
   `Pet.h`, `Totem.h`, `TemporarySummon.h` or `Vehicle.h` does, where only a unit's declaration counts:
   `Vehicle.h`'s `GetTransport` is `TransportInfo`'s (41 of 91). Creature cooldowns:
-  `grep -cE '^\w.*Creature::\w+\(' src/game/entities/CreatureSpellCooldown.cpp` (6).
+  `grep -cE '^\w.*Creature::\w+\(' src/game/entities/creature/CreatureSpellCooldown.cpp` (6).
 - The threads (section 5): the tick's order is `World::Update` (`app/World.cpp`) read top to bottom; the map split is
   `MapManager::Update` (`maps/MapManager.cpp`); the thread starts are
   `grep -rnE "std::thread|StartConsoleThread|HaltDelayThread" src/mangosd src/game src/shared` (the map pool in

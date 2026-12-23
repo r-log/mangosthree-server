@@ -28,7 +28,7 @@
 #define SC_GOSSIP_H
 
 #include "entities/player/Player.h"
-#include "entities/GossipDef.h"
+#include "entities/object/GossipDef.h"
 #include "data/world/QuestDef.h"
 #include "entities/player/PlayerSession.h"
 

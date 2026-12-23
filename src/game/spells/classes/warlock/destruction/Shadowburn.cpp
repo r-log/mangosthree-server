@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warlock/destruction/Shadowburn.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
 #include "spells/hooks/AfterHitHook.h"

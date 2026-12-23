@@ -25,7 +25,7 @@
 
 #include "spells/handlers/AuraDummyHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/motion/MotionMaster.h"
 #include "maps/Map.h"

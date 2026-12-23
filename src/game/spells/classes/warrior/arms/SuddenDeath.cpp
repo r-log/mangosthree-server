@@ -31,7 +31,7 @@
 #include "spells/classes/warrior/fury/Slam.h"
 #include "spells/data/SpellMgr.h"
 #include "combat/ForcedProcRoll.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"

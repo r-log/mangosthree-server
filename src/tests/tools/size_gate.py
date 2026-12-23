@@ -102,7 +102,7 @@ ROWS_HEADER = '''\
 # After a cut or a move: python src/tests/tools/size_gate.py --generate
 '''
 
-HOT_HEADERS = ('src/game/entities/Unit.h', 'src/game/entities/player/Player.h', 'src/game/spells/data/SpellMgr.h',
+HOT_HEADERS = ('src/game/entities/unit/Unit.h', 'src/game/entities/player/Player.h', 'src/game/spells/data/SpellMgr.h',
                'src/game/spells/pipeline/Spell.h', 'src/game/Harness/StagedCasterScenario.h',
                'src/game/Harness/SpellScenario.h', 'src/game/data/world/ObjectMgr.h',
                'src/game/data/dbc/SharedDefines.h', 'src/game/data/dbc/DBCStructure.h')
@@ -458,12 +458,12 @@ def self_test():
                  dict(files, **{'src/game/Big.cpp': 'x\n' * 100}), near_rows, 1, 'delete the row')
     expect_check('a listed source just under its band lowers the row',
                  dict(files, **{'src/game/Big.cpp': 'x\n' * (3002 - slack(3002) - 1)}), near_rows, 1, 'lower the row to')
-    hot = dict(files, **{'src/game/entities/Unit.h': header})
-    hot_rows = rows + 'lines src/game/entities/Unit.h 7\ninline src/game/entities/Unit.h 2\n'
+    hot = dict(files, **{'src/game/entities/unit/Unit.h': header})
+    hot_rows = rows + 'lines src/game/entities/unit/Unit.h 7\ninline src/game/entities/unit/Unit.h 2\n'
     expect_check('every hot row present passes', hot, hot_rows, 0)
-    expect_check('a deleted hot lines row fails', hot, rows + 'inline src/game/entities/Unit.h 2\n', 1,
+    expect_check('a deleted hot lines row fails', hot, rows + 'inline src/game/entities/unit/Unit.h 2\n', 1,
                  'a hot row cannot be deleted')
-    expect_check('a deleted hot inline row fails', hot, rows + 'lines src/game/entities/Unit.h 7\n', 1,
+    expect_check('a deleted hot inline row fails', hot, rows + 'lines src/game/entities/unit/Unit.h 7\n', 1,
                  'a hot row cannot be deleted')
     expect_check('a hot header that is gone needs no row', files, rows, 0)
     expect_check('a deleted hot comment row fails',

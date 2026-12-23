@@ -41,7 +41,7 @@
 #include "spells/handlers/AurasHandlers.h"
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "spells/auras/SpellAuras.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DamageTakenHook.h"
 #include "spells/hooks/DummyEffectHook.h"

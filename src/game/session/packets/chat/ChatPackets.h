@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_CHATPACKETS
 #define MANGOS_H_CHATPACKETS
 
-#include "entities/ChatNotices.h"
+#include "entities/object/ChatNotices.h"
 
 /// The speakers' chat notices, each built here as a chat message (`BuildMessageChatPacket`): a
 /// creature's to the players in range or to its listeners, each localized text built once per

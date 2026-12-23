@@ -26,7 +26,7 @@
 #include "GlyphMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"
-#include "entities/UpdateFields.h"
+#include "entities/object/UpdateFields.h"
 #include "persistence/characters/talents/GlyphRepository.h"
 
 void GlyphMgr::InitGlyphsForLevel(uint32 level, GlyphSlotSink const& setGlyphSlot, FieldSink const& setField)

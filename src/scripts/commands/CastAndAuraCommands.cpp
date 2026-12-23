@@ -38,7 +38,7 @@
 #include "data/records/Language.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "data/dbc/DBCStores.h"
 #include "session/WorldSession.h"

@@ -29,12 +29,12 @@
  */
 
 #include "Utilities/Errors.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
-#include "entities/DynamicObject.h"
-#include "entities/GameObject.h"
+#include "entities/unit/DynamicObject.h"
+#include "entities/gameobject/GameObject.h"
 #include "data/hooks/GameConfig.h"
 #include "data/dbc/DBCStores.h"
 #include "data/world/ObjectMgr.h"

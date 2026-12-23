@@ -24,7 +24,7 @@
  */
 
 #include <algorithm>
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitCombat.h"
 #include "combat/ForcedMeleeOutcome.h"
 #include "combat/SpellBonus.h"
@@ -38,12 +38,12 @@
 #include "spells/data/tables/HealTables.h"
 #include "data/world/QuestDef.h"
 #include "entities/player/Player.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "Utilities/Util.h"
-#include "entities/Totem.h"
+#include "entities/creature/Totem.h"
 #include "maps/GridNotifiersImpl.h"
 #include "movement/MoveSpline.h"
 #include "data/world/CreatureLinkingMgr.h"

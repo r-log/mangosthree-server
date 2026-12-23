@@ -27,7 +27,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "data/dbc/DBCStores.h"
-#include "entities/Bag.h"
+#include "entities/item/Bag.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/player/talents/TalentMgr.h"
 #include "entities/player/inventory/CurrencyMgr.h"

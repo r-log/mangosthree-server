@@ -289,8 +289,8 @@ SELF_TREE = {
         '    // SPELLFAMILY_WARRIOR in a comment\n'
         '    if (spell->IsFitToFamilyMask(UI64LIT(0x0000000000000100)))\n'
         '        switch(classOptions->SpellClassSet)\n'),
-    'src/game/entities/Unit.h': 'bool HasMageArmor() const; // SPELLFAMILY_MAGE\n',
-    'src/game/entities/Unit.cpp': 'uint64 const flags = UI64LIT(0x1);\n',
+    'src/game/entities/unit/Unit.h': 'bool HasMageArmor() const; // SPELLFAMILY_MAGE\n',
+    'src/game/entities/unit/Unit.cpp': 'uint64 const flags = UI64LIT(0x1);\n',
 }
 
 SELF_COUNTS = dict({'legacy_sites': 1, 'legacy_rows': 3, 'family_mentions': 3, 'icon_compares': 1,
@@ -307,7 +307,7 @@ SELF_PLANTS = (
      '    static AurasRow<AuraBoostMageSite> const boostMore[] =\n    {\n        {44401,&PushingTheLimit},\n    };\n'),
     (('family_mentions', 'arms_rogue'), 'a family arm', 'src/game/combat/UnitDamage.cpp',
      '        case SPELLFAMILY_ROGUE:\n'),
-    ('family_mentions', 'a mention in a comment', 'src/game/entities/Unit.cpp', '// only SPELLFAMILY_DRUID\n'),
+    ('family_mentions', 'a mention in a comment', 'src/game/entities/unit/Unit.cpp', '// only SPELLFAMILY_DRUID\n'),
     ('family_mentions', 'a mention in a header', 'src/game/spells/data/SpellMgr.h',
      'inline bool IsMage(uint32 f) { return f == SPELLFAMILY_MAGE; }\n'),
     ('icon_compares', 'an icon compare', 'src/game/spells/auras/SpellAuraDummy.cpp',
@@ -320,17 +320,17 @@ SELF_PLANTS = (
      'uint64 const mask = UI64LIT(0x400);\n'),
     ('mask_literals', 'a mask literal in spells/classes/', 'src/game/spells/classes/mage/fire/Combustion.cpp',
      'uint64 const fireball = UI64LIT(0x1);\n'),
-    ('family_switches', 'a family switch outside spells/', 'src/game/entities/Unit.cpp',
+    ('family_switches', 'a family switch outside spells/', 'src/game/entities/unit/Unit.cpp',
      'switch (spellProto->GetSpellFamilyName())\n'),
-    ('family_mentions', 'an arm of a longer family name', 'src/game/entities/Unit.cpp',
+    ('family_mentions', 'an arm of a longer family name', 'src/game/entities/unit/Unit.cpp',
      '        case SPELLFAMILY_MAGE_X:\n'),
     (('family_mentions', 'arms_mage'), 'an arm in a header', 'src/game/spells/data/SpellMgr.h',
      '        case SPELLFAMILY_MAGE:\n'),
     ('arms_rogue', 'an arm in spells/handlers/', 'src/game/spells/handlers/AurasHandlers.cpp',
      '        case SPELLFAMILY_ROGUE:\n'),
-    (('family_mentions', 'arms_hunter'), 'an arm in a comment', 'src/game/entities/Unit.cpp',
+    (('family_mentions', 'arms_hunter'), 'an arm in a comment', 'src/game/entities/unit/Unit.cpp',
      '//        case SPELLFAMILY_HUNTER:\n'),
-) + tuple((('family_mentions', 'arms_' + f), 'a %s arm' % f, 'src/game/entities/Unit.cpp',
+) + tuple((('family_mentions', 'arms_' + f), 'a %s arm' % f, 'src/game/entities/unit/Unit.cpp',
            '        case SPELLFAMILY_%s:\n' % f.upper()) for f in FAMILIES)
 
 SELF_EXCLUDED = (
@@ -367,12 +367,12 @@ SELF_EXCLUDED = (
     ('an icon compare in a header', 'src/game/spells/data/SpellMgr.h',
      'inline bool I(S* s) { return s->SpellIconID == 3; }\n'),
     ('an icon assignment', 'src/game/spells/auras/SpellAuraDummy.cpp', 'uint32 icon = s->SpellIconID;\n'),
-    ('a mask literal outside the counted directories', 'src/game/entities/Unit.cpp',
+    ('a mask literal outside the counted directories', 'src/game/entities/unit/Unit.cpp',
      'uint64 const more = UI64LIT(0x2);\n'),
     ('a mask literal in a header', 'src/game/spells/data/SpellMgr.h', 'uint64 const M = UI64LIT(0x4);\n'),
     ('a family switch in a header', 'src/game/spells/data/SpellMgr.h',
      'inline void S(S* s) { switch (s->GetSpellFamilyName()) {} }\n'),
-    ('a switch on something else', 'src/game/entities/Unit.cpp', 'switch (GetTypeId())\n'),
+    ('a switch on something else', 'src/game/entities/unit/Unit.cpp', 'switch (GetTypeId())\n'),
 )
 
 
@@ -447,7 +447,7 @@ def self_test():
             failures.append('a ceiling of %s one above its count: --check gave %d, %r' % (name, code, failed))
 
     for label, files in (('an empty tree', {}),
-                         ('a tree of headers only', {'src/game/entities/Unit.h': 'case SPELLFAMILY_MAGE:\n'}),
+                         ('a tree of headers only', {'src/game/entities/unit/Unit.h': 'case SPELLFAMILY_MAGE:\n'}),
                          ('a tree without src/game', {'src/shared/Util.cpp': 'case SPELLFAMILY_MAGE:\n'})):
         if checked(files, SELF_COUNTS)[0] != 1:
             failures.append('%s passes --check' % label)

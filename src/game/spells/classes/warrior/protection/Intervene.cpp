@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warrior/protection/Intervene.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "combat/ThreatManager.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/Register.h"

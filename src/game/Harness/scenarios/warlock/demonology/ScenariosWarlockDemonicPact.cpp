@@ -26,7 +26,7 @@
 #include "Harness/StagedWarlockScenario.h"
 #include "social/Group.h"
 #include "Harness/scenarios/warlock/WarlockSpecProofHelpers.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "entities/player/PlayerRegistry.h"
 
 #include <map>

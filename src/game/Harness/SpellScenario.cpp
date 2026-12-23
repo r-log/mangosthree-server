@@ -39,7 +39,7 @@
 #include "session/packets/spells/CastTargetsPacket.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "spells/SpellCooldownMgr.h"
-#include "entities/CharmInfo.h"
+#include "entities/unit/CharmInfo.h"
 
 #include <map>
 #include <set>

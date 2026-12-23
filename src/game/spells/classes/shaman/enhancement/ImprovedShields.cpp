@@ -25,7 +25,7 @@
 
 #include "spells/classes/shaman/enhancement/ImprovedShields.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitCombat.h"

@@ -29,7 +29,7 @@
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "session/handlers/entities/PetHandlers.h"
-#include "entities/CharmInfo.h"
+#include "entities/unit/CharmInfo.h"
 
 #include <cmath>
 #include <cstdio>

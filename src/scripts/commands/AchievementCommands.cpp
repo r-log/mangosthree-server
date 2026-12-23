@@ -36,7 +36,7 @@
 #include "entities/player/achievements/AchievementMgr.h"
 #include "entities/player/Player.h"
 #include "Opcodes.h"
-#include "entities/GameObject.h"
+#include "entities/gameobject/GameObject.h"
 #include "Chat.h"
 #include "Log/Log.h"
 #include "social/Guild.h"

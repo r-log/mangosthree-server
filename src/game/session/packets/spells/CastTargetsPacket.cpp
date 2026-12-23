@@ -25,9 +25,9 @@
 
 #include "CastTargetsPacket.h"
 #include "Utilities/ByteBuffer.h"
-#include "entities/GameObject.h"
-#include "entities/Item.h"
-#include "entities/Unit.h"
+#include "entities/gameobject/GameObject.h"
+#include "entities/item/Item.h"
+#include "entities/unit/Unit.h"
 #include "spells/pipeline/Spell.h"
 
 void WriteCastTargets(ByteBuffer& data, SpellCastTargets const& targets)

@@ -29,14 +29,14 @@
 #include "Harness/SpellRecorder.h"
 #include "Harness/SpellScenario.h"
 #include "Harness/StagedCasterScenario.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "data/dbc/DBCStores.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "Harness/scenarios/mage/MageScenarioHelpers.h"
 
 #include <cstdlib>

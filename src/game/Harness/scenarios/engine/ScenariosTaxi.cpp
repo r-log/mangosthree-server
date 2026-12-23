@@ -26,8 +26,8 @@
 #include "Harness/Scenario.h"
 #include "Harness/Harness.h"
 #include "Harness/HarnessAI.h"
-#include "entities/Creature.h"
-#include "entities/Pet.h"
+#include "entities/creature/Creature.h"
+#include "entities/creature/Pet.h"
 #include "maps/Map.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/motion/MotionMaster.h"
@@ -43,7 +43,7 @@
 #include "session/handlers/entities/MovementHandlers.h"
 #include "entities/player/pets/PetMgr.h"
 #include "entities/player/world/PlayerTaxi.h"
-#include "entities/CharmInfo.h"
+#include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitAuras.h"
 
 #include <cmath>

@@ -26,7 +26,7 @@
 #include <algorithm>
 #include <utility>
 #include <vector>
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
@@ -44,7 +44,7 @@
 #include "spells/data/tables/DamageTables.h"
 #include "data/world/QuestDef.h"
 #include "entities/player/Player.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "ai/CreatureAI.h"
 #include "maps/InstanceData.h"
 #include "maps/Map.h"

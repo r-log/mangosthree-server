@@ -27,7 +27,7 @@
 #define MANGOSSERVER_SPELLS_HOOKS_AURAHANDLE_H
 
 #include "data/dbc/DBCEnums.h"
-#include "entities/UnitDefines.h"
+#include "entities/unit/UnitDefines.h"
 #include "Utilities/ObjectGuid.h"
 
 class Aura;

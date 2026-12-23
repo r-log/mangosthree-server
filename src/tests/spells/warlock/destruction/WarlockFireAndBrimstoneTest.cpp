@@ -32,7 +32,7 @@
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "SpellHandlerGolden.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"

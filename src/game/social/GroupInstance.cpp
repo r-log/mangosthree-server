@@ -28,7 +28,7 @@
 #include "entities/player/Player.h"
 #include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "Utilities/ObjectGuid.h"
 #include "Group.h"
 #include "combat/Formulas.h"

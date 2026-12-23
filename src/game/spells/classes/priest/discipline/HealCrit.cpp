@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/priest/discipline/HealCrit.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/CritChanceHook.h"
 #include "spells/hooks/Register.h"

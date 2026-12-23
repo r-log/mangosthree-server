@@ -26,8 +26,8 @@
 #include <list>
 #include "OutdoorPvPHP.h"
 #include "pvp/battleground/BattleGround.h"
-#include "entities/Object.h"
-#include "entities/GameObject.h"
+#include "entities/object/Object.h"
+#include "entities/gameobject/GameObject.h"
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
 

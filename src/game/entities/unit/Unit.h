@@ -1,0 +1,2349 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+/**
+ * @file Unit.h
+ * @brief Unit (player, creature) base class definition and related structures.
+ *
+ * This file defines the Unit class which is the base class for all combatant entities
+ * in the game world including players, creatures, pets, and other combat-capable objects.
+ *
+ * Key functionality includes:
+ * - Health, mana, and resource management
+ * - Combat and threat management
+ * - Spell casting and interruption
+ * - Aura and spell effect application
+ * - Damage calculation and resistance
+ * - Crowd control effects (stuns, slows, roots)
+ * - Movement and pathfinding control
+ * - Combat AI state machines
+ * - Summon and pet mechanics
+ * - In-combat event broadcasting
+ * - Stat calculation and modification
+ * - Power regeneration systems
+ *
+ * Derived classes include:
+ * - Creature: Non-player characters with AI
+ * - Player: Playable character with inventory and skills
+ * - Pet: Player-controlled pets and minions
+ *
+ * @see Unit for the main unit class
+ * @see Player for player-specific implementation
+ * @see Creature for NPC-specific implementation
+ * @see Pet for summoned pet implementation
+ */
+
+#ifndef MANGOS_H_UNIT
+#define MANGOS_H_UNIT
+
+#include <unordered_map>
+#include <utility>
+#include "Platform/Define.h"
+#include <string>
+#include <map>
+#include <set>
+#include <ctime>
+#include <memory>
+#include "entities/object/Object.h"
+#include "UnitDefines.h"
+#include "entities/object/UpdateFields.h"
+#include "data/dbc/SharedDefines.h"
+#include "Utilities/EventProcessor.h"
+#include "Mobility.h"
+#include "movement/MovementInfo.h"
+#include "data/dbc/DBCStructure.h"
+#include "Utilities/Timer.h"
+
+#include <list>
+
+// Decoupling D3: the movement kernel is held by pointer and named through Mobility.h, the one
+// motion header the shell may include; State, Kinematics and Emission are
+// complete only in the .cpp files that use them (debate F5). WorldPacket is complete where the
+// packets are built.
+class MotionMaster;
+class WorldPacket;
+namespace Motion
+{
+    class State;
+    struct Kinematics;
+    struct Emission;
+}
+
+struct CalcDamageInfo;
+struct CharmInfo;
+struct FactionTemplateEntry;
+struct Modifier;
+struct SpellEntry;
+struct SpellEntryExt;
+struct CreatureInfo;
+struct GroupCallbacks;
+struct ClientCallbacks;
+struct CooldownSinks;
+struct ItemCallbacks;
+
+class Aura;
+class SpellAuraHolder;
+class SpellCooldownMgr;
+class HostileReference;
+class Creature;
+class CreatureAI;
+class Spell;
+class SpellModMgr;
+class UnitAuras;
+class UnitCombat;
+class UnitCasting;
+class DynamicObject;
+class GameObject;
+class Item;
+class Pet;
+class PetAura;
+class Totem;
+class Transport;
+class VehicleInfo;
+class PlayerSession;
+
+namespace Movement
+{
+    class MoveSpline;
+    struct Aboard;
+    struct Location;
+}
+
+// Combat reach is a GAME RULE about two units, not a property of either, so it is a
+// free function over both rather than a method one of them owns. The spatial
+// component measures centre to centre; these supply the gap that counts as touching.
+float CombatReachBetween(Unit const& attacker, Unit const& victim, bool forMeleeRange = true,
+                         float flat_mod = 0.0f);
+float CombatDistanceBetween(Unit const& attacker, Unit const& target, bool forMeleeRange);
+bool InMeleeReach(Unit const& attacker, Unit const& victim, float flat_mod = 0.0f);
+
+// Whether `viewer` sees `unit` as a friend, as the client does when it picks a spell's friendly or hostile visual:
+// Unit::IsFriendlyTo, and, with a player behind `unit`, the two faction templates as well, which never read the PvP
+// flag; so a player of the other faction is no friend, PvP-flagged or not.
+bool SeesAsFriend(Player const& viewer, Unit const& unit);
+
+class Unit : public WorldObject
+{
+        friend class UnitAuras;
+        friend class UnitCombat;
+        friend class UnitCasting;
+
+    public:
+        /// Ordered by guid: the walk is the same in every process (P0-D).
+        typedef std::set<Unit*, ObjectGuidPointerLess> AttackerSet;
+        static_assert(std::is_same<Unit::AttackerSet::key_compare, ObjectGuidPointerLess>::value, "the unit's attacker set walks by guid (P0-D)");
+
+        virtual ~Unit();
+
+        UnitAuras&       Auras()       { return *m_auras; }
+        UnitAuras const& Auras() const { return *m_auras; }
+        UnitCombat&       Combat()       { return *m_combat; }
+        UnitCombat const& Combat() const { return *m_combat; }
+        UnitCasting&       Casting()       { return *m_casting; }
+        UnitCasting const& Casting() const { return *m_casting; }
+
+        //These are probably interesting for learning how/when objects/units get added to the
+        //world, take a look at them and write something tutorialishy about it to introduce
+        //more of how the core works?
+        void AddToWorld() override;
+        void RemoveFromWorld() override;
+
+        /**
+         * Used in ~Creature/~Player (or before mass creature delete to remove
+         * cross-references to already deleted units). (Taken from comment in source)
+         * \todo Add more information here
+         */
+        void CleanupsBeforeDelete() override;
+
+        float ComputeBoundingRadius() const override      // overwrite WorldObject version
+        {
+            return m_floatValues[UNIT_FIELD_BOUNDINGRADIUS];
+        }
+
+        void Update(uint32 update_diff, uint32 time) override;
+
+        /**
+         * Internal function, must only be called from UnitCombat::Attack(Unit*)
+         * @param pAttacker The attacker to add to current attackers.
+         */
+        void _addAttacker(Unit* pAttacker)                  // must be called only from UnitCombat::Attack(Unit*)
+        {
+            AttackerSet::const_iterator itr = m_attackers.find(pAttacker);
+            if (itr == m_attackers.end())
+            {
+                m_attackers.insert(pAttacker);
+            }
+        }
+        /**
+         * Internal function, must only be called from UnitCombat::AttackStop()
+         * @param pAttacker
+         */
+        void _removeAttacker(Unit* pAttacker)               // must be called only from UnitCombat::AttackStop()
+        {
+            m_attackers.erase(pAttacker);
+        }
+        /**
+         * If another mob/unit want to help this mob this function will return a
+         * possible Unit to attack.
+         * @return A Unit to attack if this one is being attacked by anyone, NULL otherwise
+         */
+        Unit* getAttackerForHelper()                        // If someone wants to help, who to give them
+        {
+            if (getVictim() != NULL)
+            {
+                return getVictim();
+            }
+
+            if (!m_attackers.empty())
+            {
+                return *(m_attackers.begin());
+            }
+
+            return NULL;
+        }
+        /**
+         * @return The Unit::m_attackers, ie. the units that are attacking you
+         */
+        AttackerSet const& getAttackers() const { return m_attackers; }
+        /**
+         * @return The victim that you are currently attacking
+         */
+        Unit* getVictim() const { return m_attacking; }
+
+    protected:
+        /**
+         * Attack calls it when a new battle starts, before the motion master hears of the combat.
+         * Does nothing here; Creature keeps its position as its combat anchor.
+         */
+        virtual void AnchorCombat() { }
+        /**
+         * Attack calls it once the victim is set. Does nothing here; Creature shows its hostile
+         * reaction and calls for assistance.
+         */
+        virtual void AttackStarted() { }
+        /**
+         * AttackStop calls it on a real stop, not on a target switch. Does nothing here; Creature
+         * may call and search for assistance again, and runs at its own speed again.
+         */
+        virtual void AttackStopped() { }
+        /**
+         * CombatStop calls it once the attackers are gone, before the combat flag clears. Does
+         * nothing here; Creature restores a temporary faction that ends with combat.
+         */
+        virtual void CombatStopped() { }
+        /**
+         * Whether this unit's melee hits may crush: here when a creature charms it; Creature answers
+         * whether no player owns it and its template allows it.
+         */
+        virtual bool MayCrush() const;
+
+    public:
+        /**
+         * Tells the client its auto-repeat spell is cancelled; UnitCasting::InterruptSpell calls it on a
+         * player when it interrupts the auto-repeat spell.
+         * @param target the unit whose guid the packet carries
+         * A player reports the cancel and the target's guid to the callback its session installed, and
+         * the session sends SMSG_CANCEL_AUTO_REPEAT; a unit that is not a player is told nothing.
+         */
+        void SendAutoRepeatCancel(Unit* target);
+        /**
+         * Tells the client the action bar of the unit this unit possesses; TakePossessOf and a vehicle
+         * call it on a player once the possession has taken hold.
+         * A player reports its charm to the callback its session installed, and the session sends the
+         * charm's action bar; a unit that is not a player has no client to tell.
+         */
+        void PossessSpellInitialize();
+        /**
+         * Removes the unit's pet and saves it in a mode; a player removes its own at death, on a
+         * vehicle and in a battleground, and ResetControlState when the possession of the pet ends
+         * with the pet out of reach.
+         * @param mode how the pet is saved
+         */
+        void RemovePet(PetSaveMode mode);
+        /**
+         * Removes the pet action bar from the client; a pet's removal, a vehicle and ResetControlState
+         * call it on a player.
+         * A player reports it to the callback its session installed, and the session clears the bar;
+         * a unit that is not a player has no client to tell.
+         */
+        void RemovePetActionBar();
+
+        /**
+         * Adds a state to this unit
+         * @param f the state to add, see UnitState for possible values
+         * \see UnitState
+         */
+        void addUnitState(uint32 f) { m_state |= f; }
+        /**
+         * Checks if a certain unit state is set
+         * @param f the state to check for
+         * @return true if the state is set, false otherwise
+         * \see UnitState
+         */
+        bool hasUnitState(uint32 f) const { return (m_state & f); }
+        /**
+         * Unsets a certain unit state
+         * @param f the state to remove
+         * \see UnitState
+         */
+        void clearUnitState(uint32 f) { m_state &= ~f; }
+        /**
+         * Checks if the client/mob is in control or no
+         * @return true if the client can move by client control, false otherwise
+         * \see UnitState
+         */
+        bool CanFreeMove() const;
+
+        /**
+         * The shell's view of the kernel's block (P5-C2): whether any of these Motion::Reason bits
+         * was held at the end of the last movement commit (MotionMaster::Published). A
+         * reader inside a nested facade call sees the previous commit's answer, as the unit-state
+         * bits it replaces did; the kernel's live state is MotionMaster::Inhibited/HoldsControl.
+         * @param reasons Motion::Reason bits (Motion::ReasonStunned, ...) or a named mask
+         * @return true if any of them was held
+         */
+        bool Blocked(uint32 reasons) const;
+        /// A UnitState passed here would be read as reason bits (UNIT_STAT_ISOLATED is ReasonConfused's bit): refused at compile time.
+        bool Blocked(UnitState) const = delete;
+        /// Feigning death, as of the last movement commit: the old UNIT_STAT_DIED (a feign alone; a real death is IsAlive()'s).
+        bool IsFeigningDeath() const;
+        /**
+         * Feared by an AURA, as of the last movement commit: a Fear claim whose identity names
+         * a spell. Blocked(Motion::ReasonFeared) answers a wider question -- the AI's own
+         * low-health flee (Creature::DoFleeToGetAssistance) raises that reason too, with no
+         * spell behind it -- so anything that must apply to a fear EFFECT and not to a mob
+         * running away on its own asks this instead. Today that is the fear's x1.25 run speed.
+         * @return true if a fear aura's claim was held at the last movement commit
+         * \see Blocked
+         */
+        bool IsFearedByAura() const;
+        /// Rooted, stunned or feigning death: the old UNIT_STAT_CAN_NOT_MOVE.
+        bool CannotMove() const { return Blocked(Motion::kCannotMoveReasons) || IsFeigningDeath(); }
+        /// Stunned, feared, confused or feigning death: the old UNIT_STAT_CAN_NOT_REACT.
+        bool CannotReact() const { return Blocked(Motion::kCannotReactReasons) || IsFeigningDeath(); }
+        /// Feared or possessed: the old UNIT_STAT_LOST_CONTROL.
+        bool LostControl() const { return Blocked(Motion::kLostControlReasons); }
+
+        /**
+         * Gets the level for this unit
+         * @return The current level for this unit
+         * \see GetUInt32Value
+         * \see EUnitFields
+         */
+        uint32 getLevel() const { return GetUInt32Value(UNIT_FIELD_LEVEL); }
+        /**
+         * TODO: What does it actually do? Is overwritten by others that derive from Unit?
+         * @return The level it would seem
+         */
+        virtual uint32 GetLevelForTarget(Unit const* /*target*/) const { return getLevel(); }
+        /**
+         * Updates the level for the current Unit. Also updates the group to know about this.
+         * @param lvl The level to change to
+         * \see EUnitFields
+         * \see SetUInt32Value
+         */
+        void SetLevel(uint32 lvl);
+        /**
+         * Gets the race of this Unit, not to be confused with the Creature type or such
+         * @return returns the race of this Unit
+         * \see CreatureTypeFlags
+         * \see Races
+         */
+        virtual uint8 getRace() const { return GetByteValue(UNIT_FIELD_BYTES_0, 0); }
+        /**
+         * Returns a bitmask representation of the current race given by Races, not to be
+         * confused with the Creature type or such
+         * @return the racemask for the current race
+         * \see CreatureTypeFlags
+         * \see Races
+         */
+        uint32 getRaceMask() const { return getRace() ? 1 << (getRace() - 1) : 0; }
+        /**
+         * Returns the class of this Unit
+         * @return the class of the Unit
+         * \see Classes
+         */
+        uint8 getClass() const { return GetByteValue(UNIT_FIELD_BYTES_0, 1); }
+        /**
+         * Returns a bitmask representation of the current class given by Classes
+         * @return the classmask for the class
+         * \see Classes
+         */
+        uint32 getClassMask() const { return 1 << (getClass() - 1); }
+        /**
+         * Gives you the current gender of this Unit
+         * @return The current gender
+         * \see Gender
+         */
+        uint8 getGender() const { return GetByteValue(UNIT_FIELD_BYTES_0, 2); }
+
+        /**
+         * Gets a stat for the current Unit
+         * @param stat The stat you want to get, ie: Stats::STAT_STRENGTH
+         * @return the value the given stat has
+         * \see Stats
+         */
+        float GetStat(Stats stat) const { return float(GetUInt32Value(UNIT_FIELD_STAT0 + stat)); }
+        /**
+         * Sets a stat for this Unit
+         * @param stat the stat to change
+         * @param val the value to change it to
+         * \see Stats
+         */
+        void SetStat(Stats stat, int32 val) { SetStatInt32Value(UNIT_FIELD_STAT0 + stat, val); }
+        /**
+         * Gets the armor for this Unit
+         * @return the current armor
+         * \see SpellSchools
+         */
+        uint32 GetArmor() const { return GetResistance(SPELL_SCHOOL_NORMAL) ; }
+        /**
+         * Sets the armor for this Unit
+         * @param val the value to set the armor to
+         * \see SpellSchools
+         */
+        void SetArmor(int32 val) { SetResistance(SPELL_SCHOOL_NORMAL, val); }
+
+        /**
+         * Gets the resistance against a certain spell school, ie: fire, frost, nature etc
+         * @param school the type of resistance you want to get
+         * @return the current resistance against the given school
+         */
+        uint32 GetResistance(SpellSchools school) const { return GetUInt32Value(UNIT_FIELD_RESISTANCES + school); }
+        /**
+         * Sets a resistance for this Unit
+         * @param school the type of resistance you want to set
+         * @param val the value to set it to
+         */
+        void SetResistance(SpellSchools school, int32 val) { SetStatInt32Value(UNIT_FIELD_RESISTANCES + school, val); }
+
+        /**
+         * Gets the health of this Unit
+         * @return the current health for this unit
+         * \see EUnitFields
+         * \see GetUInt32Value
+         */
+        uint32 GetHealth()    const { return GetUInt32Value(UNIT_FIELD_HEALTH); }
+        /**
+         * Gets the maximum health of this Unit
+         * @return the max health this Unit can have
+         * \see EUnitFields
+         * \see GetUInt32Value
+         */
+        uint32 GetMaxHealth() const { return GetUInt32Value(UNIT_FIELD_MAXHEALTH); }
+        /**
+         * Gets the percent of the health. The formula: (GetHealth() * 100) / GetMaxHealth()
+         * @return the current percent of the health
+         * \see GetHealth
+         * \see GetMaxHealth
+         */
+        float GetHealthPercent() const { return GetMaxHealth() ? (GetHealth() * 100.0f) / GetMaxHealth() : 0.0f; }
+        uint32 CountPctFromMaxHealth(int32 pct) const { return (GetMaxHealth() * static_cast<float>(pct) / 100.0f); }
+        uint32 CountPctFromCurHealth(int32 pct) const { return (GetHealth() * static_cast<float>(pct) / 100.0f); }
+        /**
+         * Sets the health to the given value, it cant be higher than Unit::GetMaxHealth though
+         * @param val the value to set the health to
+         */
+        void SetHealth(uint32 val);
+        /**
+         * Sets the max health for this Unit, also makes sure to update the party with the new
+         * value
+         * @param val the new max value for the health
+         * \see SetHealth
+         * \see GetMaxHealth
+         */
+        void SetMaxHealth(uint32 val);
+        /**
+         * Sets the health to a certain percentage
+         * @param percent the new percent to change it to, ie: 50.0f, not 0.5f for 50%
+         */
+        void SetHealthPercent(float percent);
+        /**
+         * Modifies the health by the difference given. If the character had 100 health and we sent in
+         * -150 as the amount to decrease it would return -100 as that is how much it decreased since
+         * we cant be under 0 health.
+         * @param val the difference to apply to the health, ie: -100 would decrease the life by 100
+         * @return how much the Unit gained/lost in health.
+         */
+        int32 ModifyHealth(int32 val);
+
+        bool HealthBelowPctDamaged(int32 pct, uint32 damage) const { return int64(GetHealth()) - int64(damage) < int64(CountPctFromMaxHealth(pct)); }
+
+        /**
+         * Gets the power type for this Unit
+         * @return The type of power this Unit uses
+         */
+        Powers GetPowerType() const { return Powers(GetByteValue(UNIT_FIELD_BYTES_0, 3)); }
+        void SetPowerType(Powers power);
+        uint32 GetPower(Powers power) const;
+        uint32 GetPowerByIndex(uint32 index) const;
+        uint32 GetMaxPower(Powers power) const;
+        uint32 GetMaxPowerByIndex(uint32 index) const;
+        void SetPowerByIndex(uint32 power, int32 val);
+        void SetMaxPowerByIndex(uint32 power, int32 val);
+        void SetPower(Powers power, int32 val);
+        void SetMaxPower(Powers power, int32 val);
+        int32 ModifyPower(Powers power, int32 val);
+        /**
+         * Mods a power by increasing or decreasing it's value
+         * @param power which power to mod
+         * @param val how much to increase/decrease the given power
+         * @param apply whether to apply or remove the mod
+         * \see ApplyModUInt32Value
+         */
+        void ApplyPowerMod(Powers power, uint32 val, bool apply);
+        void ResetHolyPowerRegenTimer() { m_holyPowerRegenTimer = REGEN_TIME_HOLY_POWER; }
+
+        static uint32 GetPowerIndexByClass(Powers power, uint32 classId);
+        static Powers GetPowerTypeByIndex(uint32 index, uint32 classId);
+        uint32 GetPowerIndex(Powers power) const { return GetPowerIndexByClass(power, getClass()); }
+        Powers getPowerType(uint32 index) const { return GetPowerTypeByIndex(index, getClass()); }
+
+        /**
+         * Gets the attack time until next attack for the given weapon type
+         * @param att what attack type we want to get attacktime for
+         * @return the current attack time, which takes mods of attack speed into account
+         * \see Unit::m_modAttackSpeedPct
+         * \see EUnitFields
+         * \todo Is the time returned in seconds
+         */
+        uint32 GetAttackTime(WeaponAttackType att) const { return (uint32)(GetFloatValue(UNIT_FIELD_BASEATTACKTIME + att) / m_modAttackSpeedPct[att]); }
+        /**
+         * Changes the attack time for a certain weapon type.
+         * @param att what attack type we want to change the time for
+         * @param val what to set it to
+         * \see Unit::m_modAttackSpeedPct
+         * \see EUnitFields
+         */
+        void SetAttackTime(WeaponAttackType att, uint32 val) { SetFloatValue(UNIT_FIELD_BASEATTACKTIME + att, val * m_modAttackSpeedPct[att]); }
+        /**
+         * Applies a percentage change to a given attack type
+         * @param att attack type to mod
+         * @param val how many percent to add/remove, ie: 90.0f = 90%
+         * @param apply whether to add or remove the effect/mod
+         * \see ApplyPercentModFloatVar
+         * \see ApplyPercentModFloatValue
+         */
+        void ApplyAttackTimePercentMod(WeaponAttackType att, float val, bool apply);
+        /**
+         * Same as ApplyAttackTimePercentMod but for the casting time of spells
+         * instead.
+         * @param val how many percent to add/remove, ie: 90.0f = 90%
+         * @param apply whether to add or remove the effect/mod
+         * \see Unit::ApplyAttackTimePercentMod
+         */
+        void ApplyCastTimePercentMod(float val, bool apply);
+
+        /**
+         * Gets the current sheath state, it is whether your main-weapon, ranged-weapon or no
+         * weapon is being shown in your hands
+         * @return The current sheath state
+         */
+        SheathState GetSheath() const { return SheathState(GetByteValue(UNIT_FIELD_BYTES_2, 0)); }
+        /**
+         * Changes the current sheath state.
+         * @param sheathed The new weapon or none of them to show
+         * \see Unit::GetSheath
+         */
+        virtual void SetSheath(SheathState sheathed) { SetByteValue(UNIT_FIELD_BYTES_2, 0, sheathed); }
+
+        /**
+         * Gets the faction that this unit currently belongs to, also
+         * called faction template id it seems. More data probably to
+         * be found in the DBC files.
+         * @return The faction this unit belongs to
+         * \see EUnitFields
+         * TODO: Does this link correctly?
+         * \see EUnitFields::UNIT_FIELD_FACTIONTEMPLATE
+         * \see FactionTemplateEntry
+         * \see FactionEntry
+         */
+        uint32 getFaction() const { return GetUInt32Value(UNIT_FIELD_FACTIONTEMPLATE); }
+        /**
+         * Changes the faction a unit belongs to.
+         * @param faction Faction to change to
+         * \see EUnitFields
+         * TODO: Does this link correctly?
+         * \see EUnitFields::UNIT_FIELD_FACTIONTEMPLATE
+         * \see FactionTemplateEntry
+         * \see FactionEntry
+         */
+        void setFaction(uint32 faction) { SetUInt32Value(UNIT_FIELD_FACTIONTEMPLATE, faction); }
+        FactionTemplateEntry const* getFactionTemplateEntry() const;
+        /**
+         * Gives the unit back its own faction when a faction override ends: here the faction of its
+         * race, through setFactionForRace; Creature takes its owner's for a pet or a totem, else its
+         * template's.
+         */
+        virtual void RestoreOriginalFaction();
+        /**
+         * Are we hostile towards the given Unit?
+         * @param unit the unit we want to check against
+         * @return true if the Unit is considered hostile, false otherwise
+         */
+        bool IsHostileTo(Unit const* unit) const override;
+        /**
+         * Is this Unit hostile towards players?
+         * @return true if the Unit is hostile towards players, false otherwise
+         */
+        bool IsHostileToPlayers() const;
+        /**
+         * Is this Unit friendly towards the given Unit?
+         * @param unit the Unit to check against
+         * @return true if the Unit is considered friendly to us, false otherwise
+         */
+        bool IsFriendlyTo(Unit const* unit) const override;
+        /**
+         * Is this Unit neutral to everyone?
+         * @return True if considered neutral to everyone, false otherwise.
+         */
+        bool IsNeutralToAll() const;
+        /**
+         * Check if this Unit is a guardian of a contested territory, this is
+         * useful when we want to know if we should attack all players or only
+         * players not belonging to our "side" ally/horde.
+         * @return true if this Unit is a guard in a contested area, false otherwise
+         */
+        bool IsContestedGuard() const;
+        /**
+         * Is PVP enabled?
+         * @return true if this Unit is eligible for PVP fighting
+         */
+        bool IsPvP() const { return HasByteFlag(UNIT_FIELD_BYTES_2, 1, UNIT_BYTE2_FLAG_PVP); }
+        /**
+         * Put the Unit into our out of PVP
+         * @param state true if we want to set PVP on, false otherwise
+         */
+        void SetPvP(bool state);
+        bool IsFFAPvP() const { return HasByteFlag(UNIT_FIELD_BYTES_2, 1, UNIT_BYTE2_FLAG_FFA_PVP); }
+        void SetFFAPvP(bool state);
+        /**
+         * Returns the CreatureType for this Unit: here its shapeshift form's creature type, or
+         * CREATURE_TYPE_HUMANOID when the form names none; Creature returns its template's type.
+         * @return the CreatureType for this Unit
+         * \see CreatureType
+         */
+        virtual uint32 GetCreatureType() const;
+        /**
+         * Returns a bitmask representation of CreatureType for this Unit.
+         * @return A bitmask representation of GetCreatureType()
+         */
+        uint32 GetCreatureTypeMask() const
+        {
+            uint32 creatureType = GetCreatureType();
+            return (creatureType >= 1) ? (1 << (creatureType - 1)) : 0;
+        }
+
+        /**
+         * Gets the current stand state for this Unit as described by UnitStandStateType.
+         * @return The current stand state
+         * \see UnitStandStateType
+         * \see MAX_UNIT_STAND_STATE
+         */
+        uint8 getStandState() const { return GetByteValue(UNIT_FIELD_BYTES_1, 0); }
+        /**
+         * Is this Unit sitting down in some way?
+         * @return true if the Unit is sitting down, false otherwise
+         */
+        bool IsSitState() const;
+        /**
+         * Is this Unit just standing normally? This method will return false
+         * even if you would consider the state as standing, ie: when the Unit
+         * has the state UNIT_STAND_STATE_SLEEP it is considered not standing.
+         * @return true if the Unit is standing normally, false otherwise
+         */
+        bool IsStandState() const;
+        /**
+         * Change the stand state for this Unit. For possible values check
+         * UnitStandStateType.
+         * @param state
+         * \see UnitStandStateType
+         */
+        void SetStandState(uint8 state);
+
+        void  SetStandFlags(uint8 flags) { SetByteFlag(UNIT_FIELD_BYTES_1, 2, flags); }
+        void  RemoveStandFlags(uint8 flags) { RemoveByteFlag(UNIT_FIELD_BYTES_1, 2, flags); }
+
+        /**
+         * Is this Unit mounted?
+         * @return true if it's mounted, false otherwise
+         * \see EUnitFields
+         */
+        bool IsMounted() const { return HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_MOUNT); }
+        /**
+         * Gets the currently used mount id.
+         * @return id of the currently used mount
+         */
+        uint32 GetMountID() const { return GetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID); }
+        /**
+         * Mounts this Unit by setting the UNIT_FIELD_MOUNTDISPLAYID to the given mount
+         * id and setting the bitflag UNIT_FLAG_MOUNT in UNIT_FIELD_FLAGS. If this Unit
+         * is a player pets and such are despawned or not depending on the config option
+         * CONFIG_BOOL_PET_UNSUMMON_AT_MOUNT.
+         * @param mount the id of the mount to mount
+         * @param spellId id of the spell used to summon the mount, if 0 is passed in this is treated
+         * as a GM command or the Taxi service mounting the Player.
+         */
+        /// `canFly` is the mount aura's resolved MountCapabilityEntry answer (design
+        /// 2026-09-22 §4): true only when the capability the zone and the riding skill actually
+        /// resolved to can fly. It decides the pet, and nothing else. Defaulted false so the
+        /// taxi, the GM command and every creature mount are untouched.
+        void Mount(uint32 mount, uint32 spellId = 0, bool canFly = false);
+        /**
+         * Unmounts this Unit by sending the SMSG_DISMOUNT to the client if it was a dismount
+         * not issued by a GM / the Taxi service. Also changes the UNIT_FIELD_MOUNTDISPLAYID
+         * back to 0 and removes the flag UNIT_FLAG_MOUNT from UNIT_FIELD_FLAGS.
+         * @param from_aura if this was true the Unit was probably interrupted by a spell
+         * or something hitting it forcing a dismount.
+         */
+        void Unmount(bool from_aura = false);
+
+    protected:
+        /**
+         * Puts this unit's pet away until ResummonPetTemporaryUnSummonedIfAny brings it back; Mount
+         * calls it for a mount by a GM command, and for a temporary pet or one in an arena.
+         * Does nothing here; Player unsummons its pet and keeps a permanent pet's number to resummon.
+         */
+        virtual void UnsummonPetTemporaryIfAny() { }
+        /**
+         * Brings back the pet UnsummonPetTemporaryIfAny put away; Unmount calls it when no pet is out.
+         * Does nothing here; Player loads that pet again unless it still may not have one out.
+         */
+        virtual void ResummonPetTemporaryUnSummonedIfAny() { }
+        /**
+         * @return whether this unit is in an arena, where Mount puts a controlled pet away under
+         * PetUnsummonAtMount: false here; Player answers from its battleground
+         */
+        virtual bool InArena() const { return false; }
+        /**
+         * The collision height Mount and Unmount send to the client; they send none when it is 0.
+         * @param mounted true for the height on the mount, false for the unit's own
+         * @return 0 here; Player returns its mount's or its native model's height
+         */
+        virtual float GetCollisionHeight(bool /*mounted*/) const { return 0.0f; }
+
+    public:
+        MountCapabilityEntry const* GetMountCapability(uint32 mountType) const;
+
+        void PlayOneShotAnimKit(uint32 id);
+
+        VehicleInfo* GetVehicleInfo() { return m_vehicleInfo; }
+        bool IsVehicle() const { return m_vehicleInfo != NULL; }
+        void SetVehicleId(uint32 entry, uint32 overwriteNpcEntry);
+
+        /// Creature answers by subtype; anything else is neither.
+        virtual bool IsPet() const { return false; }
+        virtual bool IsTotem() const { return false; }
+        /// Whether this unit's heals are logged and scored as its owner's: a totem's are, a statue's are not.
+        virtual bool CreditsHealToOwner() const { return false; }
+        /// Whether this unit's kind lets it parry; Creature answers false when its template forbids it.
+        virtual bool MayParry() const { return true; }
+        /// Whether this unit's kind lets it block; Creature answers false when its template forbids it.
+        virtual bool MayBlock() const { return true; }
+        /// Whether a parry hastens this unit's next swing; Creature answers false when its template forbids it.
+        virtual bool ParryHastensAttack() const { return true; }
+        /// Whether killing this unit gives experience; Creature answers false for a totem, a pet, or
+        /// a creature whose template forbids it.
+        virtual bool GrantsXPAtKill() const { return true; }
+
+        /**
+         * Returns the maximum skill value the given Unit can have. Ie: the sword skill can
+         * be maxed to 300 at level 60. And when you start a level 1 character you maximum
+         * skill with swords (given that you know them) is 5. The formula used is:
+         * Current Level * 5
+         * @param target target to get maximum skill value for, if this is NULL the
+         * returned value is for ourselves.
+         * @return the maximum skill level you can have at the your current level.
+         * TODO: Check out the GetLevelForTarget as it seems it's not doing anything constructive
+         * with it's arguments.
+         */
+        uint16 GetMaxSkillValueForLevel(Unit const* target = NULL) const { return (target ? GetLevelForTarget(target) : getLevel()) * 5; }
+
+        /**
+         * Handles an emote, for example /charge would write something
+         * along the lines: "NAME begins to charge" in orange text. This
+         * method checks if it's a command or state, a command usually doesn't
+         * show anything while a state would show something, ie stand
+         * the character up.
+         * @param emote_id id of the emote to handle
+         * \see EmotesEntry
+         * TODO: Is this accurate?
+         */
+        void HandleEmote(uint32 emote_id);                  // auto-select command/state
+        /**
+         * Sends a packet to the client SMSG_CLIENT with the emote_id given
+         * which in turn probably makes the client show some sort of animation
+         * for the given emote_id
+         * @param emote_id id of the emote to show
+         */
+        void HandleEmoteCommand(uint32 emote_id);
+        /**
+         * Just updates the UNIT_NPC_EMOTESTATE field to the given emote_id.
+         * @param emote_id the emote to show
+         */
+        void HandleEmoteState(uint32 emote_id);
+
+        /**
+         * Gets how much the shield would block via \ref Unit::m_auraBaseMod and \ref Unit::GetStat
+         * for \ref STAT_STRENGTH. Seems to be implemented only in Player.cpp
+         * @return Currently equipped shield block value
+         */
+        virtual uint32 GetShieldBlockDamageValue() const = 0;
+
+        /**
+         * The dodge and parry chance an attacker's expertise takes off in RollMeleeOutcomeAgainst.
+         * @return the SPELL_AURA_MOD_EXPERTISE total times 25 plus what an owned creature takes from its
+         * owner's hit here; Player returns its expertise reduction times 100
+         */
+        virtual int32 GetMeleeRollExpertiseReduction(WeaponAttackType attType) const;
+        /**
+         * The dodge and parry chance an attacker's expertise takes off in MeleeSpellHitResult.
+         * @return the SPELL_AURA_MOD_EXPERTISE total times 25 plus what an owned creature takes from its
+         * owner's hit here; Player returns its expertise reduction times 100.0f
+         */
+        virtual int32 GetMeleeSpellExpertiseReduction(WeaponAttackType attType) const;
+        /**
+         * Fills the weapon damage range CalculateDamage uses for a normalized attack: does nothing
+         * here; Player computes the range from its own weapon and stats.
+         */
+        virtual void CalculateMinMaxDamage(WeaponAttackType /*attType*/, bool /*normalized*/,
+                                           float& /*min_damage*/, float& /*max_damage*/) { }
+        /**
+         * @return the armor penetration percent CalcArmorReducedDamage passes on: 0 here; Player
+         * returns its own
+         */
+        virtual float GetArmorPenetrationPct() const { return 0.0f; }
+        /**
+         * @return the base spell power the advertised damage and healing bonuses add: 0 here;
+         * Player returns its own
+         */
+        virtual uint32 GetBaseSpellPowerBonus() const { return 0; }
+
+        /**
+         * @return true if this unit is a vendor, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsVendor()       const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_VENDOR); }
+        /**
+         * @return true if this unit is a trainer, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsTrainer()      const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_TRAINER); }
+        /**
+         * @return true if this unit is a QuestGiver, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsQuestGiver()   const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_QUESTGIVER); }
+        /**
+         * @return true if this unit is a gossip, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsGossip()       const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP); }
+        /**
+         * @return true if this unit is a taxi, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsTaxi()         const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_FLIGHTMASTER); }
+        /**
+         * @return true if this unit is a GuildMaster, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsGuildMaster()  const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_PETITIONER); }
+        /**
+         * @return true if this unit is a BattleMaster, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsBattleMaster() const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_BATTLEMASTER); }
+        /**
+         * @return true if this unit is a banker, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsBanker()       const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_BANKER); }
+        /**
+         * @return true if this unit is a innkeeper, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsInnkeeper()    const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_INNKEEPER); }
+        /**
+         * @return true if this unit is a SpiritHealer, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsSpiritHealer() const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_SPIRITHEALER); }
+        /**
+         * @return true if this unit is a SpiritGuide, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsSpiritGuide()  const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_SPIRITGUIDE); }
+        /**
+         * @return true if this unit is a TabardDesigner, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsTabardDesigner()const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_TABARDDESIGNER); }
+        /**
+         * @return true if this unit is a Auctioneer, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool isAuctioner()    const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_AUCTIONEER); }
+        /**
+         * @return true if this unit is a armorer, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsArmorer()      const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_REPAIR); }
+        /**
+         * Returns if this is a service provider or not, a service provider has one of the
+         * following flags:
+         * - \ref UNIT_NPC_FLAG_VENDOR
+         * - \ref UNIT_NPC_FLAG_TRAINER
+         * - \ref UNIT_NPC_FLAG_FLIGHTMASTER
+         * - \ref UNIT_NPC_FLAG_PETITIONER
+         * - \ref UNIT_NPC_FLAG_BATTLEMASTER
+         * - \ref UNIT_NPC_FLAG_BANKER
+         * - \ref UNIT_NPC_FLAG_INNKEEPER
+         * - \ref UNIT_NPC_FLAG_SPIRITHEALER
+         * - \ref UNIT_NPC_FLAG_SPIRITGUIDE
+         * - \ref UNIT_NPC_FLAG_TABARDDESIGNER
+         * - \ref UNIT_NPC_FLAG_AUCTIONEER
+         *
+         * @return true if this unit is a ServiceProvider, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsServiceProvider() const
+        {
+            return HasFlag(UNIT_NPC_FLAGS,
+                           UNIT_NPC_FLAG_VENDOR | UNIT_NPC_FLAG_TRAINER | UNIT_NPC_FLAG_FLIGHTMASTER |
+                           UNIT_NPC_FLAG_PETITIONER | UNIT_NPC_FLAG_BATTLEMASTER | UNIT_NPC_FLAG_BANKER |
+                           UNIT_NPC_FLAG_INNKEEPER | UNIT_NPC_FLAG_SPIRITHEALER |
+                           UNIT_NPC_FLAG_SPIRITGUIDE | UNIT_NPC_FLAG_TABARDDESIGNER | UNIT_NPC_FLAG_AUCTIONEER);
+        }
+        /**
+         * Returns if this is a spirit service or not, a spirit service has one of the
+         * following flags:
+         * - \ref UNIT_NPC_FLAG_SPIRITHEALER
+         * - \ref UNIT_NPC_FLAG_SPIRITGUIDE
+         * @return true if this unit is a spirit service, false otherwise
+         * \see Object::HasFlag
+         * \see EUnitFields
+         * \see NPCFlags
+         */
+        bool IsSpiritService() const { return HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_SPIRITHEALER | UNIT_NPC_FLAG_SPIRITGUIDE); }
+
+        /**
+         * Is this unit flying in taxi?
+         * @return true if a taxi flight was held at the last movement commit (and its
+         *         abort has not published its end early, Player::TaxiAbort), false otherwise
+         * \see Blocked
+         */
+        bool IsTaxiFlying()  const { return Blocked(Motion::ReasonOnTaxi); }
+
+        /**
+         * Checks to see if a creature, whilst moving along a path, has reached a specific waypoint, or near to
+         * @param currentPositionX is the creature's current X ordinate in the game world
+         * @param currentPositionY is the creature's current Y ordinate in the game world
+         * @param currentPositionZ is the creature's current Z ordinate in the game world
+         * @param destinationPositionX is the in game ordinate that we wish to check against the creature's current X ordinate (are they the same, or very close?)
+         * @param destinationPositionY is the in game ordinate that we wish to check against the creature's current Y ordinate (are they the same, or very close?)
+         * @param destinationPositionZ is the in game ordinate that we wish to check against the creature's current Z ordinate (are they the same, or very close?)
+         * @param distanceX is the distance from the creature's current X ordinate to the destination X ordinate
+         * @param distanceY is the distance from the creature's current Y ordinate to the destination Y ordinate
+         * @param distanceZ is the distance from the creature's current Z ordinate to the destination Z ordinate
+         *
+         */
+
+
+        /**
+         * Is this unit in combat?
+         * @return true if the Unit has the flag \ref UNIT_FLAG_IN_COMBAT (is in combat), false otherwise
+         * \see EUnitFields
+         * \see UnitFlags
+         */
+        bool IsInCombat()  const { return HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IN_COMBAT); }
+
+    protected:
+        /**
+         * SetInCombatState calls it when the unit enters combat from out of combat. Does nothing
+         * here; Creature tells its AI, puts a dungeon boss's zone in combat with it, and tells its
+         * instance and the creatures linked to it.
+         * @param enemy the unit that put it in combat, or NULL
+         */
+        virtual void EnteredCombat(Unit* /*enemy*/) { }
+        /**
+         * ClearInCombat calls it once the combat flag is clear. Does nothing here; Creature is
+         * unattackable out of combat again when its template says so, and no longer counts as
+         * attacking a player.
+         */
+        virtual void LeftCombat() { }
+
+    public:
+
+        /**
+         * This is overridden in \ref Player::HasSpell, \ref Creature::HasSpell and \ref Pet::HasSpell
+         * @return false in this implementation
+         */
+        virtual bool HasSpell(uint32 /*spellID*/) const { return false; }
+
+        /**
+         * Checks if this \ref Unit could be targeted with an attack, things that make that
+         * impossible are:
+         * - The \ref Unit / \ref Player is a GM
+         * - The \ref Unit has the flags (\ref Object::HasFlag)
+         * \ref UnitFlags::UNIT_FLAG_NON_ATTACKABLE
+         * and \ref UnitFlags::UNIT_FLAG_NOT_SELECTABLE
+         * - The \ref Unit has the flag (\ref Object::HasFlag)
+         * \ref UnitFlags::UNIT_FLAG_OOC_NOT_ATTACKABLE, this seems to vary some though, since this
+         * flag will be removed when the creature for some reason enters combat
+         * - \ref Unit::IsAlive is equal to inverseAlive
+         * - \ref Unit::IsInWorld is false
+         * - the \ref Unit is feigning death (\ref Unit::IsFeigningDeath)
+         * - the \ref Unit is flying in a taxi (\ref Unit::IsTaxiFlying)
+         * @param inverseAlive This is needed for some spells which need
+         * to be casted at dead targets (aoe) (Taken from source comment)
+         * @return true if the target can be attacked, false otherwise
+         * \see UnitState
+         */
+        bool IsTargetableForAttack(bool inverseAlive = false) const;
+        /**
+         * Simply checks if this \ref Unit has the flag (\ref Unit::HasFlag)
+         * \ref UnitFlags::UNIT_FLAG_PASSIVE in \ref EUnitFields::UNIT_FIELD_FLAGS
+         * @return true if the target is passive to hostile actions, false otherwise
+         */
+        bool isPassiveToHostile() const { return HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PASSIVE); }
+
+        /**
+         * Is this \ref Unit in water?
+         * @return true if the \ref Unit is in water, false otherwise
+         * \see Object::GetTerrain
+         * \see TerrainInfo::IsInWater
+         */
+        virtual bool IsInWater() const;
+        /**
+         * Is this \ref Unit under water?
+         * @return true if the \ref Unit is under water, false otherwise
+         * \see Object::GetTerrain
+         * \see TerrainInfo::IsUnderWater
+         */
+        virtual bool IsUnderWater() const;
+        /**
+         * Can the given \ref Creature access this \ref Unit in some way? If this \ref Unit is in
+         * water we check if the \ref Creature can swim, if so it's accessible, otherwise it's not.
+         * If we're not in water the \ref Creature should be able to walk or fly and then we're
+         * accessible.
+         * @param c The \ref Creature to check accessibility for
+         * @return true if this \ref Unit is accessible to the \ref Creature given, false otherwise
+         * \todo Rename to IsInAccessablePlaceFor to follow standards?
+         */
+        bool isInAccessablePlaceFor(Creature const* c) const;
+
+        /**
+         * This function only checks if the spell id is accurate, if it is then the other
+         * \ref Unit::CastSpell is called which does the actual cast.
+         * @param Victim victim that should be hit by the spell
+         * @param spellId id of the spell to cast
+         * @param triggered whether this was triggered by some outside circumstance or used as a button
+         * press on you action bar, true means triggered by outside circumstance
+         * @param castItem the item that cast the spell if any, usually NULL
+         * @param triggeredByAura the \ref Aura that triggered the spell if any
+         * @param originalCaster usually just \ref ObjectGuid constructor
+         * @param triggeredBy the \ref SpellEntry that triggered this spell if any
+         * \see Spell
+         * \see SpellCastTargets
+         * \todo What's the original caster?
+         */
+        void CastSpell(Unit* Victim, uint32 spellId, bool triggered, Item* castItem = NULL, Aura* triggeredByAura = NULL, ObjectGuid originalCaster = ObjectGuid(), SpellEntry const* triggeredBy = NULL);
+        /**
+         * Casts a spell simple and square, outputs some debugging info for some reasons, ie: if the
+         * spellInfo is NULL it is logged and the function won't do anything. If the spell is triggered
+         * by an \ref Aura and there's no originalCaster it is updated to be the cast of the \ref Aura
+         * and the triggeredBy is set to be the \ref Aura s \ref SpellEntry. Some work is done to
+         * work out if we should set a destination and/or source for the spell and it is then cast.
+         *
+         * Also, linked spells seem to be taken care of in here, but only the ones that should be
+         * removed on cast, ie: \ref SpellLinkedType::SPELL_LINKED_TYPE_REMOVEONCAST. See
+         * \ref SpellLinkedEntry for more info and \ref SpellLinkedType
+         *
+         * Finally calls \ref Spell::prepare on the \ref Spell and that's where it continues the
+         * execution.
+         *
+         * @param Victim victim that should be hit by the spell
+         * @param spellInfo info about the spell to cast
+         * @param triggered whether this was triggered by some outside circumstance or used as a button
+         * press on your action bar, true means triggered by outside circumstance
+         * @param castItem the \ref Item that cast the spell if any, usually NULL
+         * @param triggeredByAura the \ref Aura that triggered the spell if any
+         * @param originalCaster usually just \ref ObjectGuid constructor
+         * @param triggeredBy the \ref SpellEntry that triggered this spell if any
+         * \see Spell
+         * \see SpellCastTargets
+         * \todo What's the original caster?
+         * \todo Document the spell linked
+         */
+        void CastSpell(Unit* Victim, SpellEntry const* spellInfo, bool triggered, Item* castItem = NULL, Aura* triggeredByAura = NULL, ObjectGuid originalCaster = ObjectGuid(), SpellEntry const* triggeredBy = NULL);
+        /**
+         * Does pretty much the same thing as \ref Unit::CastSpell but uses the three bp0-bp2 variables
+         * to change the \ref Spell s \ref Spell::m_currentBasePoints for the different
+         * \ref SpellEffectIndexes. This also works as the first version of \ref Unit::CastSpell which
+         * just does some checks and then calls the other one.
+         *
+         * @param Victim victim that should be hit by the spell
+         * @param spellId id of the spell to be cast
+         * @param bp0 this will change the \ref Spell s member \ref Spell::m_currentBasePoints for
+         * \ref SpellEffectIndex::EFFECT_INDEX_0 to this value if it's not NULL.
+         * @param bp1 this will change the \ref Spell s member \ref Spell::m_currentBasePoints for
+         * \ref SpellEffectIndex::EFFECT_INDEX_1 to this value if it's not NULL.
+         * @param bp2 this will change the \ref Spell s member \ref Spell::m_currentBasePoints for
+         * \ref SpellEffectIndex::EFFECT_INDEX_2 to this value if it's not NULL.
+         * @param triggered whether this was triggered by some outside circumstance or used as a button
+         * press on your action bar, true means triggered by outside circumstance
+         * @param castItem the \ref Item that cast this if any
+         * @param triggeredByAura the \ref Aura that triggered this
+         * @param originalCaster the original caster if any
+         * @param triggeredBy the \ref SpellEntry that triggered this cast, if any
+         * \todo What's the original caster?
+         */
+        void CastCustomSpell(Unit* Victim, uint32 spellId, int32 const* bp0, int32 const* bp1, int32 const* bp2, bool triggered, Item* castItem = NULL, Aura* triggeredByAura = NULL, ObjectGuid originalCaster = ObjectGuid(), SpellEntry const* triggeredBy = NULL);
+        /**
+         * Same idea for this one as for \ref Unit::CastCustomSpell with a change to the spellid being
+         * exchanged for a \ref SpellEntry instead
+         *
+         * @param Victim victim that should be hit by the spell
+         * @param spellInfo info about the spell to cast
+         * @param bp0 this will change the \ref Spell s member \ref Spell::m_currentBasePoints for
+         * \ref SpellEffectIndex::EFFECT_INDEX_0 to this value if it's not NULL.
+         * @param bp1 this will change the \ref Spell s member \ref Spell::m_currentBasePoints for
+         * \ref SpellEffectIndex::EFFECT_INDEX_1 to this value if it's not NULL.
+         * @param bp2 this will change the \ref Spell s member \ref Spell::m_currentBasePoints for
+         * \ref SpellEffectIndex::EFFECT_INDEX_2 to this value if it's not NULL.
+         * @param triggered whether this was triggered by some outside circumstance or used as a button
+         * press on your action bar, true means triggered by outside circumstance
+         * @param castItem the \ref Item that cast this if any
+         * @param triggeredByAura the \ref Aura that triggered this
+         * @param originalCaster the original caster if any
+         * @param triggeredBy the \ref SpellEntry that triggered this cast, if any
+         * \todo What's the original caster?
+         */
+        void CastCustomSpell(Unit* Victim, SpellEntry const* spellInfo, int32 const* bp0, int32 const* bp1, int32 const* bp2, bool triggered, Item* castItem = NULL, Aura* triggeredByAura = NULL, ObjectGuid originalCaster = ObjectGuid(), SpellEntry const* triggeredBy = NULL);
+        /**
+         * Same idea as for \ref Unit::CastSpell, but with the parameters x, y, z telling the
+         * destination and source of the \ref SpellCastTargets depending on if the
+         * \ref SpellEntry::Targets bitflags have the
+         * \ref SpellCastTargetFlags::TARGET_FLAG_DEST_LOCATION  set for destination and
+         * \ref SpellCastTargetFlags::TARGET_FLAG_SOURCE_LOCATION set for location
+         *
+         * @param x coord for source/dest
+         * @param y coord for source/dest
+         * @param z coord for source/dest
+         * @param spellId id of the spell that was cast
+         * @param triggered whether this was triggered by some outside circumstance or used as a button
+         * press on your action bar, true means triggered by outside circumstance
+         * @param castItem the \ref Item that cast this if any
+         * @param triggeredByAura the \ref Aura that triggered this
+         * @param originalCaster the original caster if any
+         * @param triggeredBy the \ref SpellEntry that triggered this cast, if any
+         */
+        void CastSpell(float x, float y, float z, uint32 spellId, bool triggered, Item* castItem = NULL, Aura* triggeredByAura = NULL, ObjectGuid originalCaster = ObjectGuid(), SpellEntry const* triggeredBy = NULL);
+        /**
+         * Same idea as for \ref Unit::CastSpell, but with the parameters x, y, z telling the
+         * destination and source of the \ref SpellCastTargets depending on if the
+         * \ref SpellEntry::Targets bitflags have the
+         * \ref SpellCastTargetFlags::TARGET_FLAG_DEST_LOCATION  set for destination and
+         * \ref SpellCastTargetFlags::TARGET_FLAG_SOURCE_LOCATION set for location
+         *
+         * @param x coord for source/dest
+         * @param y coord for source/dest
+         * @param z coord for source/dest
+         * @param spellInfo info about the spell to cast
+         * @param triggered whether this was triggered by some outside circumstance or used as a button
+         * press on your action bar, true means triggered by outside circumstance
+         * @param castItem the \ref Item that cast this if any
+         * @param triggeredByAura the \ref Aura that triggered this
+         * @param originalCaster the original caster if any
+         * @param triggeredBy the \ref SpellEntry that triggered this cast, if any
+         */
+        void CastSpell(float x, float y, float z, SpellEntry const* spellInfo, bool triggered, Item* castItem = NULL, Aura* triggeredByAura = NULL, ObjectGuid originalCaster = ObjectGuid(), SpellEntry const* triggeredBy = NULL);
+
+        /**
+         * Changes the display id for this \ref Unit to the native one that it usually has.
+         * This is done by calling \ref Unit::SetDisplayId and \ref Unit::GetNativeDisplayId
+         * like so:
+         * \code{.cpp}
+         * SetDisplayId(GetNativeDisplayId());
+         * \endcode
+         */
+        void DeMorph();
+
+        /**
+         * Teleports a \ref Creature or \ref Player to some coordinates within the same \ref Map,
+         * hence the name. If it's a \ref Creature that's being teleported its selected behaviour
+         * is suspended before the teleport and resumed with a reset afterwards
+         * (\ref MotionMaster::RelocateSelected). Also, after moving
+         * a \ref Creature a hearbeat needs to be sent to inform the clients about the new location,
+         * this is done using \ref Unit::SendHeartBeat and the actual move of the \ref Creature is
+         * done with \ref Map::CreatureRelocation
+         * @param x the new x coord
+         * @param y the new y coord
+         * @param z the new z coord
+         * @param orientation the orientation after teleport, 0 is north and it's measured in radians
+         * @param casting used to decide whether a spell cast should be interrupted if a \ref Player
+         * is going to be teleported, see \ref TeleportToOptions::TELE_TO_SPELL, the idea is that
+         * you don't interrupt spellcasting at teleport if the spell is meant to teleport you as
+         * that would defeat the purpose of trying to teleport one self :)
+         */
+        void NearTeleportTo(float x, float y, float z, float orientation, bool casting = false);
+        /**
+         * Moves this \ref Unit to the given position in x,y,z coordinates. we can choose whether or
+         * not we want to generate a path to the target or just move straight there and if we would
+         * like to force the destination when creating the \ref PathFinder, only interesting
+         * if we have set generatePath to true.
+         *
+         * Taken from comments: recommend use \ref Unit::MonsterMove / \ref Unit::MonsterMoveWithSpeed
+         * for most case that correctly work with the movement kernel, mmaps
+         * @param x the x coord to move to
+         * @param y the y coord to move to
+         * @param z the z coord to move to
+         * @param speed at which speed the \ref Unit should move
+         * @param generatePath whether a real path should be generated using a \ref PathFinder which
+         * will try to create a smooth path. if false we just go from current pos to given pos
+         * @param forceDestination if this is true it seems that we will try to get to our target
+         * even if there's something in the way. Otherwise we stop before we get there if there
+         * are obstacles
+         * \todo In what is the speed expressed? What is normal walking/running speed?
+         * \todo Is the dox about forceDestination correct?
+         */
+        void MonsterMoveWithSpeed(float x, float y, float z, float speed, bool generatePath = false, bool forceDestination = false);
+        // recommend use MonsterMove/MonsterMoveWithSpeed for most case that correctly work with the movement kernel
+        // if used additional args in ... part then floats must explicitly casted to double
+        /**
+         * Tells nearby \ref Unit s and such that this \ref Unit has moved to a new position using
+         * \ref OpcodesList::MSG_MOVE_HEARTBEAT which will send the new position to all clients etc
+         * in the same \ref Cell
+         */
+        void SendHeartBeat();
+
+        /// The movement record this unit shows the clients at `time`, decided from its map: on a
+        /// world map its position; aboard a vessel, whose deck map no client knows, no world
+        /// position, only the vessel's guid and the same coordinates as the transport offset.
+        MovementInfo WireMovementInfo(uint32 time) const;
+
+        /// The movement status this unit shows: what create blocks, observer packets and
+        /// heartbeats carry, and what gameplay asks of its movement flags.
+        MovementInfo WireStatus() const;
+        /// The movement flags of WireStatus().
+        uint32 WireFlags() const;
+        /// The last movement status the unit's client reported: the client's own word, its
+        /// direction and fall bits and a rider's transport block.
+        MovementInfo const& ClientStatus() const;
+        /// Takes the movement status the unit's client reported: the codec's one store.
+        void AcceptClientStatus(MovementInfo const& status);
+        /// Sets the client's movement word: voided where the server knows its client is about
+        /// to stop (a stun, a root, feign death, a teleport), seeded at login.
+        void ResetClientWord(MovementFlags flags);
+        /// Clears the client's fall report.
+        void ClearClientFall();
+        /// The transport block the unit's status carries: its vehicle or vessel, the offset in
+        /// it, its time and seat.
+        void SetTransportStatus(ObjectGuid transport, float x, float y, float z, float o, uint32 time, int8 seat);
+        void ClearTransportStatus();
+
+        /**
+         * Checks if this \ref Unit has the movement flag \ref MovementFlags::MOVEFLAG_LEVITATING
+         * @return true if the \ref Unit is levitating, ie: it has the flag MOVEFLAG_LEVITATING, false
+         * otherwise
+         * \see MovementInfo::HasMovementFlag
+         */
+        bool IsLevitating() const { return (WireFlags() & MOVEFLAG_LEVITATING) != 0; }
+        /**
+         * Checks if this \ref Unit has the movement flag \ref MovementFlags::MOVEFLAG_WALK_MODE
+         * @return true if the \ref Unit is walking, ie: it has the flag MOVEFLAG_WALK_MODE, false
+         * otherwise
+         * \see MovementInfo::HasMovementFlag
+         */
+        bool IsWalking() const { return (WireFlags() & MOVEFLAG_WALK_MODE) != 0; }
+        /**
+         * Whether the kernel's Rooted inhibition is held (P5-A): the one answer to "is this unit
+         * rooted", independent of MOVEFLAG_ROOT, which MotionMaster::ProjectClientRoot projects from it.
+         * @return true if the \ref Unit is rooted to the ground (can't move), false otherwise
+         * \see MotionMaster::Inhibited
+         */
+        bool IsRooted() const;
+
+        virtual void SetLevitate(bool /*enabled*/) {}
+        virtual void SetSwim(bool /*enabled*/) {}
+        virtual void SetCanFly(bool /*enabled*/) {}
+        virtual void SetFeatherFall(bool /*enabled*/) {}
+        virtual void SetHover(bool /*enabled*/) {}
+        /**
+         * Roots or unroots this \ref Unit depending on the enabled parameter.
+         * @param enabled whether we should root (true) or unroot (false) this \ref Unit
+         * \see Player::SetRoot
+         */
+        virtual void SetRoot(bool /*enabled*/) {}
+        /**
+         * Changes this \ref Unit s ability to walk on water.
+         * @param enabled whether this \ref Unit should be able to walk on water (true) or not
+         * be able to (false)
+         * \see Player::SetWaterWalk
+         */
+        virtual void SetWaterWalk(bool /*enabled*/) {}
+
+        /**
+         * Turns this \ref Unit towards the given one.
+         * @param target the \ref Unit we want to be turned towards
+         * \see WorldObject::SetOrientation
+         * \see WorldObejct::GetAngle
+         */
+        void SetInFront(Unit const* target);
+        /**
+         * Sets this \ref Unit to face a certain angle.
+         * @param ori where we should start facing, measured in radians, 0 = north pi/2 = east etc.
+         * \todo is pi/2 = east or west? Logic says east?
+         */
+        void SetFacingTo(float ori);
+        /**
+         * Does pretty much the same thing as \ref Unit::SetInFront but calls \ref Unit::SetFacingTo
+         * instead, which uses a \ref MoveSplineInit instead of just changing the angle.
+         * @param pObject the \ref WorldObject we should be facing
+         * \todo What difference does it make to use \ref MoveSplineInit instead of just directly
+         * changing the angle? Is it smoother?
+         */
+        void SetFacingToObject(WorldObject* pObject);
+
+        /**
+         * Checks whether or not this \ref Unit is alive by checking the \ref Unit::m_deathState member
+         * for the value \ref DeathState::ALIVE
+         * @return true if this \ref Unit is alive, false otherwise
+         */
+        bool IsAlive() const { return (m_deathState == ALIVE); };
+        bool IsDying() const { return (m_deathState == JUST_DIED); }
+        /**
+         * Checks whether or not this \ref Unit is dead by checking the \ref Unit::m_deathState member
+         * for the value \ref DeathState::DEAD or \ref DeathState::CORPSE
+         * @return true if this \ref Unit is dead or a corpse (also dead), false otherwise
+         */
+        bool IsDead() const { return (m_deathState == DEAD || m_deathState == CORPSE); };
+        /**
+         * Returns the current \ref DeathState for this \ref Unit.
+         * @return the value of the member \ref Unit::m_deathState
+         */
+        DeathState GetDeathState() const { return m_deathState; };
+        /**
+         * Changes the \ref DeathState for this \ref Unit and making sure that some things that should
+         * happen when that changes happen, ie: you just died, then you're auras should be removed,
+         * any combopoints that you had should be removed etc.
+         *
+         * This is overwritten to do different things in at least \ref Player, \ref Creature, \ref Pet
+         * @param s the new \ref DeathState this \ref Unit should get
+         */
+        virtual void SetDeathState(DeathState s);           // overwritten in Creature/Player/Pet
+
+        ObjectGuid const& GetOwnerGuid() const { return  GetGuidValue(UNIT_FIELD_SUMMONEDBY); }
+        void SetOwnerGuid(ObjectGuid owner) { SetGuidValue(UNIT_FIELD_SUMMONEDBY, owner); }
+        ObjectGuid const& GetCreatorGuid() const { return GetGuidValue(UNIT_FIELD_CREATEDBY); }
+        void SetCreatorGuid(ObjectGuid creator) { SetGuidValue(UNIT_FIELD_CREATEDBY, creator); }
+        ObjectGuid const& GetPetGuid() const { return GetGuidValue(UNIT_FIELD_SUMMON); }
+        void SetPetGuid(ObjectGuid pet) { SetGuidValue(UNIT_FIELD_SUMMON, pet); }
+        ObjectGuid const& GetCharmerGuid() const { return GetGuidValue(UNIT_FIELD_CHARMEDBY); }
+        void SetCharmerGuid(ObjectGuid owner) { SetGuidValue(UNIT_FIELD_CHARMEDBY, owner); }
+        ObjectGuid const& GetCharmGuid() const { return GetGuidValue(UNIT_FIELD_CHARM); }
+        void SetCharmGuid(ObjectGuid charm) { SetGuidValue(UNIT_FIELD_CHARM, charm); }
+        ObjectGuid const& GetTargetGuid() const { return GetGuidValue(UNIT_FIELD_TARGET); }
+        void SetTargetGuid(ObjectGuid targetGuid) { SetGuidValue(UNIT_FIELD_TARGET, targetGuid); }
+        ObjectGuid const& GetChannelObjectGuid() const { return GetGuidValue(UNIT_FIELD_CHANNEL_OBJECT); }
+        void SetChannelObjectGuid(ObjectGuid targetGuid) { SetGuidValue(UNIT_FIELD_CHANNEL_OBJECT, targetGuid); }
+
+        void SetCritterGuid(ObjectGuid critterGuid) { SetGuidValue(UNIT_FIELD_CRITTER, critterGuid); }
+        ObjectGuid const& GetCritterGuid() const { return GetGuidValue(UNIT_FIELD_CRITTER); }
+
+        void RemoveMiniPet();
+        Pet* GetMiniPet() const;
+        void SetMiniPet(Unit* pet) { SetCritterGuid(pet ? pet->GetObjectGuid() : ObjectGuid()); }
+
+        /**
+         * Gets either the current charmer (ie mind control) or the owner of this \ref Unit
+         * @return the \ref ObjectGuid of either the charmer of this \ref Unit or the owner of it
+         */
+        ObjectGuid const& GetCharmerOrOwnerGuid() const { return GetCharmerGuid() ? GetCharmerGuid() : GetOwnerGuid(); }
+        /**
+         * Same thing as \ref Unit::GetCharmerOrOwnerGuid but with the exception that it returns
+         * it's own \ref ObjectGuid if it has no owner or charmer.
+         * @return either the charmers, owners or it's own \ref ObjectGuid
+         */
+        ObjectGuid const& GetCharmerOrOwnerOrOwnGuid() const
+        {
+            if (ObjectGuid const& guid = GetCharmerOrOwnerGuid())
+            {
+                return guid;
+            }
+            return GetObjectGuid();
+        }
+        /**
+         * Checks if the charmer or owner is a \ref Player
+         * @return true if the charmer or owner is a \ref Player, false otherwise
+         * \see ObjectGuid::IsPlayer
+         */
+        bool isCharmedOwnedByPlayerOrPlayer() const { return GetCharmerOrOwnerOrOwnGuid().IsPlayer(); }
+
+        /**
+         * Returns the spell modifiers that apply to this \ref Unit's spells: a \ref Player's
+         * own; for a \ref Pet or \ref Totem, those of its owner when the owner is a
+         * \ref Player, looked up at each call
+         * @return the spell modifiers, NULL for any other unit or when there is no such owner
+         */
+        SpellModMgr* GetSpellMods() const;
+
+        /**
+         * Returns the \ref Unit that owns this \ref Unit if any
+         * @return the \ref Unit that owns this one, NULL if there is no owner
+         * \see Unit::GetOwnerGuid
+         */
+        Unit* GetOwner() const;
+        /// The callbacks of this unit's own client; NULL for a unit that is not a player.
+        ClientCallbacks const* GetClientCallbacks() const { return m_clientCallbacks; }
+        /**
+         * Returns the \ref Pet for this \ref Unit if any
+         * @return the \ref Pet that is associated with this \ref Unit if any, NULL if there is none
+         * \see Unit::GetPetGuid
+         */
+        Pet* GetPet() const;
+        /**
+         * Returns the \ref Unit that's currently charming this one if any.
+         * @return the \ref Unit that's charming this one, NULL if there is none
+         */
+        Unit* GetCharmer() const;
+        /**
+         * Returns the \ref Unit that this one is currently charming
+         * @return the \ref Unit that this one is charming, NULL if there is none
+         */
+        Unit* GetCharm() const;
+        /**
+         * Removes all \ref Aura s causing this \ref Unit to be charmed/possessed, the \ref Aura s
+         * that cause this are:
+         * - \ref AuraType::SPELL_AURA_MOD_CHARM
+         * - \ref AuraType::SPELL_AURA_MOD_POSSESS
+         * - \ref AuraType::SPELL_AURA_MOD_POSSESS_PET
+         */
+        virtual void Uncharm();
+        /**
+         * Does the same as \ref Unit::GetCharmerOrOwnerGuid but returns the \ref Unit for that instead
+         * @return the \ref Unit that's charming this one or owning it, NULL if there is none
+         */
+        Unit* GetCharmerOrOwner() const { return GetCharmerGuid() ? GetCharmer() : GetOwner(); }
+        /**
+         * Does the same a \ref Unit::GetCharmerOrOwner but if there is none of those it returns itself
+         * @return a \ref Unit that's either owning or charming this one or just itself.
+         */
+        Unit* GetCharmerOrOwnerOrSelf()
+        {
+            if (Unit* u = GetCharmerOrOwner())
+            {
+                return u;
+            }
+
+            return this;
+        }
+        bool IsCharmerOrOwnerPlayerOrPlayerItself() const;
+        Player* GetCharmerOrOwnerPlayerOrPlayerItself();
+        Player const* GetCharmerOrOwnerPlayerOrPlayerItself() const;
+
+        /**
+         * Set's the current \ref Pet for this \ref Unit
+         * @param pet The \ref Pet to add to this \ref Unit
+         */
+        void SetPet(Pet* pet);
+        /**
+         * Set's who we're currently charming
+         * @param pet The \ref Unit to set as charmed by us
+         */
+        void SetCharm(Unit* pet);
+
+        /**
+         * Adds a guardian to this \ref Unit which will generally defend this \ref Unit when on a
+         * threat list.
+         * @param pet the guardian to add
+         * \see Unit::m_guardianPets
+         */
+        void AddGuardian(Pet* pet);
+        /**
+         * Removes a guardian from this \ref Unit
+         * @param pet the guardian to remove
+         * \see Unit::m_guardianPets
+         */
+        void RemoveGuardian(Pet* pet);
+        /**
+         * Removes all current guardians from this \ref Unit
+         */
+        void RemoveGuardians();
+        /**
+         * Finds a guardian by it's entry, this is the entry in character.character_pet
+         * @param entry the entry to find
+         * @return the guardian/\ref Pet found or NULL if there's no such entry in the db
+         * \todo Is it the correct entry
+         */
+        Pet* FindGuardianWithEntry(uint32 entry);
+        Pet* GetProtectorPet();                             // expected single case in guardian list
+
+        /**
+         * Is this \ref Unit charmed?
+         * @return true if the \ref Unit has a charmer, false otherwise
+         * \see Unit::GetCharmerGuid
+         */
+        bool IsCharmed() const { return !GetCharmerGuid().IsEmpty(); }
+
+        /**
+         * There's only \ref CharmInfo available if this \ref Unit is in fact charmed by someone
+         * @return The \ref CharmInfo for this \ref Unit if any, NULL otherwise
+         */
+        CharmInfo* GetCharmInfo() { return m_charmInfo; }
+        /**
+         * Init the \ref CharmInfo struct with data about the \ref Unit that will be charmed
+         * @param charm the \ref Unit that is to be charmed
+         * @return the created \ref CharmInfo
+         * \todo Is the charm param really the unit to be charmed?
+         */
+        CharmInfo* InitCharmInfo(Unit* charm);
+
+        /**
+         * Get's the \ref ObjectGuid for a certain totem type that this \ref Unit has spawned
+         * @param slot the slot to get the \ref ObjectGuid for
+         * @return the \ref ObjectGuid for the given totem slot
+         */
+        ObjectGuid const& GetTotemGuid(TotemSlot slot) const { return m_TotemSlot[slot]; }
+        /**
+         * Gets a certain \ref Totem that this \ref Unit has spawned
+         * @param slot the slot to get the \ref Totem for
+         * @return The requested totem if there is any spawned, NULL otherwise
+         */
+        Totem* GetTotem(TotemSlot slot) const;
+        /**
+         * @return True if all totems slots are used (spawned), false otherwise
+         */
+        bool IsAllTotemSlotsUsed() const;
+
+        /**
+         * This is internal code that should only be called from the \ref Totem summon code
+         * @param slot
+         * @param totem
+         * \internal
+         */
+        void _AddTotem(TotemSlot slot, Totem* totem);       // only for call from Totem summon code
+        /**
+         * This is internal code that should only be called from the \ref Totem class.
+         * @param totem
+         * \internal
+         */
+        void _RemoveTotem(Totem* totem);                    // only for call from Totem class
+
+        /**
+         * This will call the given function for all controlled \ref Unit s, for an example of
+         * how one such function could look please have a look at \ref CallForAllControlledUnitsExample
+         *
+         * The functors operator() should have the following signature:
+         * \code{.cpp}
+         * void operator()(Unit* unit) { ... };
+         * \endcode
+         * @param func the functor object used to call for each \ref Unit that we will find matching
+         * the mask
+         * @param controlledMask a mask telling which of the controlled \ref Unit s we want to call
+         * the functor for
+         */
+        template<typename Func>
+        void CallForAllControlledUnits(Func const& func, uint32 controlledMask);
+        /**
+         * Works pretty much the same way as \ref Unit::CallForAllControlledUnits but instead
+         * the functors operator() should have the following signature:
+         * \code{.cpp}
+         * bool operator()(Unit* unit) { ... };
+         * \endcode
+         * @param func a functor object used to call for each \ref Unit that we will find matching
+         * the mask
+         * @param controlledMask a mask telling which of the controlled \ref Unit s we want to call
+         * the functor for
+         * @return true if the functor returned true for one of the \ref Unit s included by the
+         * controlledMask, false if none of them returned true
+         * \see UnitCombat::isAttackingPlayer
+         */
+        template<typename Func>
+        bool CheckAllControlledUnits(Func const& func, uint32 controlledMask) const;
+
+
+        float GetResistanceBuffMods(SpellSchools school, bool positive) const { return GetFloatValue(positive ? UNIT_FIELD_RESISTANCEBUFFMODSPOSITIVE + school : UNIT_FIELD_RESISTANCEBUFFMODSNEGATIVE + school); }
+        void SetResistanceBuffMods(SpellSchools school, bool positive, float val) { SetFloatValue(positive ? UNIT_FIELD_RESISTANCEBUFFMODSPOSITIVE + school : UNIT_FIELD_RESISTANCEBUFFMODSNEGATIVE + school, val); }
+        void ApplyResistanceBuffModsMod(SpellSchools school, bool positive, float val, bool apply) { ApplyModSignedFloatValue(positive ? UNIT_FIELD_RESISTANCEBUFFMODSPOSITIVE + school : UNIT_FIELD_RESISTANCEBUFFMODSNEGATIVE + school, val, apply); }
+        void ApplyResistanceBuffModsPercentMod(SpellSchools school, bool positive, float val, bool apply) { ApplyPercentModFloatValue(positive ? UNIT_FIELD_RESISTANCEBUFFMODSPOSITIVE + school : UNIT_FIELD_RESISTANCEBUFFMODSNEGATIVE + school, val, apply); }
+        void InitStatBuffMods()
+        {
+            for (int i = STAT_STRENGTH; i < MAX_STATS; ++i) SetFloatValue(UNIT_FIELD_POSSTAT0 + i, 0);
+            for (int i = STAT_STRENGTH; i < MAX_STATS; ++i) SetFloatValue(UNIT_FIELD_NEGSTAT0 + i, 0);
+        }
+        void ApplyStatBuffMod(Stats stat, float val, bool apply) { ApplyModSignedFloatValue((val > 0 ? UNIT_FIELD_POSSTAT0 + stat : UNIT_FIELD_NEGSTAT0 + stat), val, apply); }
+        void ApplyStatPercentBuffMod(Stats stat, float val, bool apply)
+        {
+            ApplyPercentModFloatValue(UNIT_FIELD_POSSTAT0 + stat, val, apply);
+            ApplyPercentModFloatValue(UNIT_FIELD_NEGSTAT0 + stat, val, apply);
+        }
+        void SetCreateStat(Stats stat, float val) { m_createStats[stat] = val; }
+        void SetCreateHealth(uint32 val) { SetUInt32Value(UNIT_FIELD_BASE_HEALTH, val); }
+        uint32 GetCreateHealth() const { return GetUInt32Value(UNIT_FIELD_BASE_HEALTH); }
+        void SetCreateMana(uint32 val) { SetUInt32Value(UNIT_FIELD_BASE_MANA, val); }
+        uint32 GetCreateMana() const { return GetUInt32Value(UNIT_FIELD_BASE_MANA); }
+        uint32 GetCreatePowers(Powers power) const;
+        uint32 GetCreateMaxPowers(Powers power) const;
+        float GetPosStat(Stats stat) const { return GetFloatValue(UNIT_FIELD_POSSTAT0 + stat); }
+        float GetNegStat(Stats stat) const { return GetFloatValue(UNIT_FIELD_NEGSTAT0 + stat); }
+        float GetCreateStat(Stats stat) const { return m_createStats[stat]; }
+
+        virtual void ProhibitSpellSchool(SpellSchoolMask /*idSchoolMask*/, uint32 /*unTimeMs*/) { }
+
+    protected:
+        /**
+         * Adds combo points on a target; ProcDamageAndSpellFor adds one to a warrior whose target
+         * dodged, with the Overpower window it opens.
+         * Does nothing here; Player adds them on its combo target, or moves them to a new one, and
+         * sends them to its client.
+         */
+        virtual void AddComboPoints(Unit* /*target*/, int8 /*count*/) { }
+        /**
+         * Clears the combo points; ClearAllReactives and the end of the Overpower window clear a
+         * warrior's.
+         * Does nothing here; Player clears its combo points and its combo target and sends them to
+         * its client.
+         */
+        virtual void ClearComboPoints() { }
+        /**
+         * Awards rage from a hit dealt or taken; DealDamage awards it to a rage user for its
+         * main-hand and off-hand weapon hits.
+         * Does nothing here; Player converts the damage, and for a hit it dealt the weapon speed
+         * factor, into rage and adds it to its power.
+         */
+        virtual void RewardRage(uint32 /*damage*/, uint32 /*weaponSpeedHitFactor*/, bool /*attacker*/) { }
+        /**
+         * Credits a kill of a creature to the quests and achievements that count it; JustKilledCreature
+         * credits a player that killed a critter.
+         * Does nothing here; Player credits the creature's entry and each of its kill credit entries.
+         */
+        virtual void KilledMonster(CreatureInfo const* /*cInfo*/, ObjectGuid /*guid*/) { }
+        /**
+         * @return whether a kill of this victim grants honor or experience, which the kill procs and
+         * Improved Blood Presence require: false here; Player answers by its level against the
+         * victim's and the victim's kind
+         */
+        virtual bool isHonorOrXPTarget(Unit* /*pVictim*/) const { return false; }
+        /**
+         * Sets the team and faction of a race; RestoreOriginalFaction returns a player to its own
+         * when a faction override ends.
+         * Does nothing here; Player sets its team and the faction template of the race.
+         */
+        virtual void setFactionForRace(uint8 /*race*/) { }
+        /**
+         * @return whether the unit is in a battleground, which picks the ghost run speed UpdateSpeed
+         * applies to a dead player: false here; Player answers by its battleground instance
+         */
+        virtual bool InBattleGround() const { return false; }
+
+    public:
+        /**
+         * Says a text in a language to the units in say range; the Aura of Madness proc has a player
+         * say "This is Madness!".
+         * Does nothing here; Player sends the say message to the players in its listen range.
+         */
+        virtual void Say(const std::string& /*text*/, const uint32 /*language*/) { }
+        /**
+         * @return the guid of the unit this unit has selected, which the Shattered Sun pendant's
+         * proc strikes when there is no victim: an empty guid here; Player returns its selection
+         */
+        virtual ObjectGuid GetSelectionGuid() const { return ObjectGuid(); }
+
+    protected:
+        /**
+         * The raid member Prayer of Mending jumps to next.
+         * @param radius the distance the member stands within
+         * @return a player's answer, through the group callbacks its session installed: a random other
+         * member of its group within the radius that is not invisible and not hostile to it, or NULL;
+         * NULL for a unit that is not a player
+         */
+        Player* GetNextRandomRaidMember(float radius);
+        /**
+         * Whether every base rune of a type is on cooldown; Blade Barrier procs only for a death
+         * knight whose base blood runes are all on cooldown.
+         * @param runeType the rune type asked about
+         * @return false here, a unit that is not a player has no runes; the proc's player and class
+         * tests return before asking a unit that is not a player; Player returns what its rune
+         * manager answers
+         */
+        virtual bool IsBaseRuneSlotsOnCooldown(RuneType /*runeType*/) const { return false; }
+        /**
+         * Casts the passive spells this unit knows whose caster aura state is the flag; ModifyAuraState
+         * calls it on a player when it sets that aura state.
+         * @param flag the aura state set
+         * Does nothing here, a unit that is not a player knows no spells; Player casts on itself,
+         * triggered, every passive spell in its spell map that is not removed and whose caster aura
+         * state is the flag
+         */
+        virtual void CastPassiveSpellsForAuraState(AuraState /*flag*/) { }
+        /**
+         * Tells the client the guid of its pet; SetPet calls it when it sets a pet.
+         * A player with a pet reports the pet's guid to the callback its session installed, and the
+         * session sends SMSG_PET_GUIDS; a unit that is not a player has no client and is told nothing.
+         */
+        void SendPetGUIDs();
+        /**
+         * Tells the client its stand state; SetStandState calls it when it sets the state.
+         * @param state the stand state set
+         * A player reports the state to the callback its session installed, and the session sends
+         * SMSG_STANDSTATE_UPDATE; a unit that is not a player is told nothing.
+         */
+        void SendStandStateUpdate(uint8 state);
+
+    public:
+        /**
+         * The security level of the account playing this unit: a game master in GM mode sees a
+         * player whose level is not above its own, and a pet keeps its talents for an administrator.
+         * @return 0 here, a unit that is not a player; Player returns what the query its session
+         * installed reads
+         */
+        virtual uint32 GetAccountSecurityLevel() const { return 0; }
+        /**
+         * @return whether this unit's session is still loading it: AddSpellAuraHolder then adds an
+         * aura to it while it is dead, IsVisibleForOrDetect does not see it by its transport, and
+         * the periodic auras, the cast result and some spell effects skip what they send; false
+         * here; Player asks its session
+         */
+        virtual bool IsLoading() const { return false; }
+        /**
+         * @return whether this unit is a game master: IsTargetableForAttack never offers it as a
+         * target, threat, hostility and spell targets pass it over, and it sees every unit in any
+         * phase; false here; Player answers from its game master flag
+         */
+        virtual bool isGameMaster() const { return false; }
+        /**
+         * @return the transport this unit rides: IsVisibleForOrDetect sees a player that rides the
+         * same one even out of the world, and a mount aura is not cast on it; NULL here; Player
+         * returns its own
+         */
+        virtual Transport* GetTransport() const { return NULL; }
+        /**
+         * Moves the unit to a position, telling its map; Update's pending commit, the end of a
+         * spline, a creature's short teleport and a possessed creature's own movement call it.
+         * @param teleport true when the move is a teleport
+         * @return Player relocates itself and its map's view of it, and returns false only for a
+         * position outside the map; Creature is relocated by its map's creature relocation and
+         * returns true
+         */
+        virtual bool SetPosition(float x, float y, float z, float orientation, bool teleport = false) = 0;
+
+    protected:
+        /**
+         * Whether the unit's movement flags hold a moving flag; the auto-repeat spell update asks it of
+         * a player.
+         * @return false here; Player answers whether its movement flags hold one of movementFlagsMask
+         */
+        virtual bool isMoving() const { return false; }
+        /**
+         * Gives or takes the client's control of a unit's movement; the fear and confuse states call it
+         * on a player when the first of them takes hold and when the last one ends.
+         * @param target the unit whose movement is given or taken
+         * @param allowMove 1 gives the control, 0 takes it
+         * Does nothing here; Player hands the mover authority to or from its session and tells its
+         * client.
+         */
+        virtual void SetClientControl(Unit* /*target*/, uint8 /*allowMove*/) { }
+        /**
+         * Teleports the unit a short way on its own map, keeping its transport, its combat and its pet,
+         * and marks the teleport as a spell's when a cast moves the unit itself; NearTeleportTo calls it
+         * on a player.
+         * @param x the destination x coordinate
+         * @param y the destination y coordinate
+         * @param z the destination z coordinate
+         * @param orientation the facing at the destination
+         * @param casting true when the unit's own spell cast moves it
+         * Does nothing here, a unit that is not a player is relocated in place by NearTeleportTo's other
+         * arm; Player teleports itself with its own teleport.
+         */
+        virtual void TeleportNear(float /*x*/, float /*y*/, float /*z*/, float /*orientation*/, bool /*casting*/) { }
+        /**
+         * Credits the damage this unit dealt to a victim: its battleground score when both are players,
+         * and its achievement criteria; DealDamage calls it on a player that hit another unit.
+         * @param pVictim the unit that took the damage
+         * @param damage the damage dealt
+         * Does nothing here, a unit that is not a player has no score and no criteria; Player credits its
+         * battleground and its achievements.
+         */
+        virtual void CreditDamageDealt(Unit* /*pVictim*/, uint32 /*damage*/) { }
+        /**
+         * Whether an armor specialization spell fits the unit's primary talent tree, its class and the
+         * armor it wears; CalculateSpellDamage gives such a spell no points on a player it does not fit.
+         * @param spellProto the spell asked about
+         * @return true here, a unit that is not a player has no armor specialization to fail; the
+         * spell damage asks only a player, so the default is not observed there; Player answers by its
+         * active talent tree, its class's specialization spell and its equipped items
+         */
+        virtual bool FitArmorSpecializationRules(SpellEntry const* /*spellProto*/) const { return true; }
+        /**
+         * @return the combo points the unit holds on its combo target, which CalculateSpellDamage
+         * multiplies by a spell's combo damage: 0 here, a unit that is not a player holds none; Player
+         * returns its own
+         */
+        virtual uint8 GetComboPoints() const { return 0; }
+        /**
+         * @return the guid of the unit this unit's combo points are on, which CalculateSpellDamage
+         * compares with the spell's target: an empty guid here; Player returns its combo target's
+         */
+        virtual ObjectGuid GetComboTargetGuid() const { return ObjectGuid(); }
+        /**
+         * Sets the unit's camera to another unit's view; TakePossessOf calls it on a player as the
+         * possession takes hold.
+         * @param target the unit whose view the camera takes
+         * A player reports the view to the callback its session installed, which sets its camera; a
+         * unit that is not a player has no camera.
+         */
+        void SetCameraView(Unit* target);
+        /**
+         * Sets the unit's camera back to its own view; ResetControlState calls it on a player as the
+         * possession ends.
+         * A player reports it to the callback its session installed, which resets its camera; a unit
+         * that is not a player has no camera.
+         */
+        void ResetCameraView();
+
+    public:
+
+        uint32 m_detectInvisibilityMask;
+        uint32 m_invisibilityMask;
+
+        ShapeshiftForm GetShapeshiftForm() const { return ShapeshiftForm(GetByteValue(UNIT_FIELD_BYTES_2, 3)); }
+        void  SetShapeshiftForm(ShapeshiftForm form) { SetByteValue(UNIT_FIELD_BYTES_2, 3, form); }
+
+        bool IsInFeralForm() const
+        {
+            ShapeshiftForm form = GetShapeshiftForm();
+            return form == FORM_CAT || form == FORM_BEAR;
+        }
+
+        bool IsInDisallowedMountForm() const
+        {
+            ShapeshiftForm form = GetShapeshiftForm();
+            return form != FORM_NONE && form != FORM_BATTLESTANCE && form != FORM_BERSERKERSTANCE && form != FORM_DEFENSIVESTANCE &&
+                   form != FORM_SHADOW;
+        }
+
+        float m_modAttackSpeedPct[3];
+
+        // Event handler
+        EventProcessor m_Events;
+
+        // stat system
+        bool HandleStatModifier(UnitMods unitMod, UnitModifierType modifierType, float amount, bool apply);
+        void SetModifierValue(UnitMods unitMod, UnitModifierType modifierType, float value) { m_auraModifiersGroup[unitMod][modifierType] = value; }
+        float GetModifierValue(UnitMods unitMod, UnitModifierType modifierType) const;
+        float GetTotalStatValue(Stats stat) const;
+        float GetTotalAuraModValue(UnitMods unitMod) const;
+        SpellSchools GetSpellSchoolByAuraGroup(UnitMods unitMod) const;
+        Stats GetStatByAuraGroup(UnitMods unitMod) const;
+        Powers GetPowerTypeByAuraGroup(UnitMods unitMod) const;
+        bool CanModifyStats() const { return m_canModifyStats; }
+        void SetCanModifyStats(bool modifyStats) { m_canModifyStats = modifyStats; }
+        virtual bool UpdateStats(Stats stat) = 0;
+        virtual bool UpdateAllStats() = 0;
+        virtual void UpdateResistances(uint32 school) = 0;
+        virtual void UpdateArmor() = 0;
+        virtual void UpdateMaxHealth() = 0;
+        virtual void UpdateMaxPower(Powers power) = 0;
+        virtual void UpdateAttackPowerAndDamage(bool ranged = false) = 0;
+        virtual void UpdateDamagePhysical(WeaponAttackType attType) = 0;
+        float GetTotalAttackPowerValue(WeaponAttackType attType) const;
+        float GetWeaponDamageRange(WeaponAttackType attType , WeaponDamageRange type) const;
+        void SetBaseWeaponDamage(WeaponAttackType attType , WeaponDamageRange damageRange, float value) { m_weaponDamage[attType][damageRange] = value; }
+
+        // Visibility system
+        UnitVisibility GetVisibility() const { return m_Visibility; }
+        void SetVisibility(UnitVisibility x);
+        void UpdateVisibilityAndView() override;            // overwrite WorldObject::UpdateVisibilityAndView()
+
+        // common function for visibility checks for player/creatures with detection code
+        bool IsVisibleForOrDetect(Unit const* u, WorldObject const* viewPoint, bool detect, bool inVisibleList = false, bool is3dDistance = true) const;
+        bool canDetectInvisibilityOf(Unit const* u) const;
+
+    protected:
+        /**
+         * @return whether this unit's session is logging it out: IsVisibleForOrDetect then does not
+         * see it by its transport; false here; Player asks its session
+         */
+        virtual bool IsLoggingOut() const { return false; }
+        /**
+         * @param p the player that looks at this unit
+         * @return whether P sees this unit through its stealth under the group visibility
+         * setting: a player's answer by its group, its raid or its team, through the group callbacks
+         * its session installed; false for a unit that is not a player
+         */
+        bool IsGroupVisibleFor(Player const* p) const;
+        /**
+         * @return the drunk value canDetectInvisibilityOf takes as this unit's detection level
+         * against the drunk invisibility: 0 here; Player returns its own
+         */
+        virtual uint16 GetDrunkValue() const { return 0; }
+
+    public:
+        void SetPhaseMask(uint32 newPhaseMask, bool update) override;// overwrite WorldObject::SetPhaseMask
+
+        // virtual functions for all world objects types
+        bool IsVisibleForInState(Player const* u, WorldObject const* viewPoint, bool inVisibleList) const override;
+        // function for low level grid visibility checks in player/creature cases
+        virtual bool IsVisibleInGridForPlayer(Player const* pl) const = 0;
+        bool IsInvisibleForAlive() const;
+
+        // IsSecondChoiceTarget, SelectHostileTarget, TauntApply and TauntFadeOut are declared on Creature
+        // (decoupling D5e, server #134): each opened with MANGOS_ASSERT(GetTypeId() ==
+        // TYPEID_UNIT), so only a Creature could ever execute them.
+        void FixateTarget(Unit* pVictim);
+        ObjectGuid GetFixateTargetGuid() const { return m_fixateTargetGuid; }
+
+        uint32 GetDisplayId() const { return GetUInt32Value(UNIT_FIELD_DISPLAYID); }
+        void SetDisplayId(uint32 modelId);
+        uint32 GetNativeDisplayId() const { return GetUInt32Value(UNIT_FIELD_NATIVEDISPLAYID); }
+        void SetNativeDisplayId(uint32 modelId) { SetUInt32Value(UNIT_FIELD_NATIVEDISPLAYID, modelId); }
+        void SetTransform(uint32 spellid) { m_transform = spellid;}
+        uint32 getTransForm() const { return m_transform;}
+
+        // at any changes to scale and/or displayId
+        void UpdateModelData();
+        void SendCollisionHeightUpdate(float height);
+
+        void UnsummonAllTotems();
+
+        /**
+         * The item this unit holds under a guid; the proc handlers ask it for the item an aura was
+         * cast from.
+         * @return The item the player's item callbacks find under that guid; NULL for a unit that is
+         *         not a player
+         */
+        Item* GetItemByGuid(ObjectGuid guid) const;
+        /**
+         * The AI that drives this unit; the combat, the spell code and the scripts tell it what happened.
+         * @return NULL here, a player is driven by its client; Creature returns its own
+         */
+        virtual CreatureAI* AI() { return NULL; }
+        /**
+         * Whether this unit is evading, on its way home after leaving combat: melee and spells miss
+         * it as evaded, it takes no damage, and an area aura passes it over.
+         * @return false here, a player never evades; Creature answers from its motion
+         */
+        virtual bool IsInEvadeMode() const { return false; }
+        /**
+         * The weapon this unit attacks with; the melee and spell damage, the attack power and the
+         * proc handlers ask it.
+         * @param attackType the hand or the ranged slot
+         * @param nonbroken true to answer only a weapon that is not broken
+         * @param useable true to answer only a weapon the unit can use now
+         * @return NULL here; Player returns the weapon it has equipped for the attack, or NULL
+         */
+        virtual Item* GetWeaponForAttack(WeaponAttackType /*attackType*/, bool /*nonbroken*/, bool /*useable*/) const { return NULL; }
+        /**
+         * The item this unit has equipped in a slot; the proc checks ask it for the weapon or the
+         * shield a spell needs.
+         * @param slot the equipment slot
+         * @return NULL here; Player returns the item it has equipped there, or NULL
+         */
+        virtual Item* GetEquippedItem(uint8 /*slot*/) const { return NULL; }
+        /**
+         * The bonus this unit's rating of a kind gives; the combat rating reduction asks it of a
+         * player and of a pet's owner.
+         * @param cr the combat rating
+         * @return 0 here; Player returns the bonus of its rating
+         */
+        virtual float GetRatingBonusValue(CombatRating /*cr*/) const { return 0.0f; }
+
+        /**
+         * The rank this unit holds with a faction; the Shattered Sun pendants' proc picks its spell
+         * by the Aldor's or the Scryers' rank.
+         * @param faction_id the faction asked about
+         * @return REP_NEUTRAL here; Player returns its rank by its reputation with that faction
+         */
+        virtual ReputationRank GetReputationRank(uint32 /*faction_id*/) const { return REP_NEUTRAL; }
+
+        uint32 GetRegenTimer() const { return m_regenTimer; }
+
+        void SetContestedPvP(Player* attackedPlayer = NULL);
+
+        virtual bool IsImmuneToSpell(SpellEntry const* spellInfo, bool castOnSelf);
+        virtual bool IsImmuneToSpellEffect(SpellEntry const* spellInfo, SpellEffectIndex index, bool castOnSelf) const;
+
+        void UpdateSpeed(UnitMoveType mtype, bool forced, float ratio = 1.0f, bool ignoreChange = false);
+        float GetSpeed(UnitMoveType mtype) const;
+        float GetSpeedRate(UnitMoveType mtype) const { return m_speed_rate[mtype]; }
+        void SetSpeedRate(UnitMoveType mtype, float rate, bool forced = false, bool ignoreChange = false);
+
+    protected:
+        /**
+         * The factor UpdateSpeed applies for the unit's own state, before the slowing auras.
+         * @return 1 here; Creature returns 0.66 while it has searched for assistance, Player its
+         * ghost run rate while it is a ghost
+         */
+        virtual float StateSpeedFactor() const { return 1.0f; }
+        /**
+         * The factor UpdateSpeed applies for the unit's kind, after the slowing auras.
+         * @return 1 here; Creature returns its template's run or walk rate for MOVE_RUN or MOVE_WALK
+         */
+        virtual float NativeSpeedFactor(UnitMoveType /*mtype*/) const { return 1.0f; }
+        /**
+         * The factor the spell damage bonus applies for the unit's kind.
+         * @return 1 here; Creature returns the configured rate of its template's elite rank, and 1
+         * for a pet
+         */
+        virtual float SpellDamageRankFactor() const { return 1.0f; }
+
+    public:
+
+        void KnockBackFrom(Unit* target, float horizontalSpeed, float verticalSpeed);
+        void KnockBackWithAngle(float angle, float horizontalSpeed, float verticalSpeed);
+
+        MotionMaster* GetMotionMaster();
+        MotionMaster const* GetMotionMaster() const;
+
+        /// No leg in flight (the old UNIT_STAT_MOVING, negated): no roaming, chase, follow or fear
+        /// leg is latched (MotionMaster::LatchBank::Moving); the confuse's lurch was never counted.
+        bool IsStopped() const;
+        /// A follow native is active (the old UNIT_STAT_FOLLOW): latched at its activation, cleared
+        /// at its suspension or its finish, or by a whole-state wipe (MotionMaster::LatchBank::follow).
+        bool FollowLatched() const;
+        void StopMoving(bool forceSendStop = false);
+        void InterruptMoving(bool forceSendStop = false);
+        bool CommitSplinePosition(); ///< Take the running spline's position: the seat pose at once, the placement on the next Update. False when no spline runs.
+        Position const* PendingSplineCommit() const { return m_hasPendingCommit ? &m_pendingCommit : NULL; } ///< A stop's position the placement has not caught up with yet.
+
+        void SetFeared(bool apply, ObjectGuid casterGuid = ObjectGuid(), uint32 spellID = 0, uint32 time = 0, uint8 effIndex = 0);
+        void SetConfused(bool apply, ObjectGuid casterGuid = ObjectGuid(), uint32 spellID = 0, uint8 effIndex = 0);
+        void SetFeignDeath(bool apply, ObjectGuid casterGuid = ObjectGuid(), uint32 spellID = 0);
+
+        ///----------Pet responses methods-----------------
+        void SendPetActionFeedback(uint8 msg);
+        void SendPetTalk(uint32 pettalk);
+        void SendPetAIReaction();
+        ///----------End of Pet responses methods----------
+
+        void PropagateSpeedChange();
+
+        /// The movement kernel's state of this unit (design v2 §6): desired and
+        /// confirmed kinematics and the pending changes. Client-driven while a session
+        /// moves it (MoverSession()), server-driven otherwise; the mode and the session
+        /// flip together through WorldSession::GrantMover / RevokeMover.
+        Motion::State&       MotionState();
+        Motion::State const& MotionState() const;
+        /// Design v2 §10.4: a unit's kernel is touched only outside the map phase or
+        /// by the thread that owns the unit (IsOwnedByThisThread). Counts a violation
+        /// (asserts under MANGOS_DEBUG).
+        void AssertMotionOwner() const;
+        /// Whether this thread owns this unit, which is in the world: MapPhase::OwnsUnitOn
+        /// for its map and, when that map is a deck, the map the deck's vessel sails.
+        bool IsOwnedByThisThread() const;
+        /// A unit's spell handlers run only outside the map phase or on the thread that owns the unit
+        /// (IsOwnedByThisThread); every registry context that holds the unit checks it when built.
+        /// Counts a violation (asserts under MANGOS_DEBUG).
+        void AssertSpellSeamOwner() const;
+        /// The session whose client moves this unit: a player's own from its login
+        /// grant, a possessor's for a possessed creature, NULL for a server-driven unit.
+        PlayerSession* MoverSession() const { return m_moverSession; }
+        void SetMoverSession(PlayerSession* session) { m_moverSession = session; }
+        /// Does a CLIENT drive this unit's movement? A player always does -- his client owns his
+        /// word and resends it, whether or not a grant is live (a taxi flight and a battleground
+        /// countdown both revoke his mover). Any other unit does only while a session actually
+        /// moves it: WorldSession::GrantMover / RevokeMover, which is what MotionState() calls the
+        /// authority.
+        ///
+        /// This is deliberately NOT "is my charmer a player". SPELL_AURA_MOD_CHARM (Mind Control,
+        /// Enslave Demon) gives a creature a player charmer and a PET BAR -- Aura::HandleModCharm
+        /// never calls SetClientControl -- so such a creature has no client at all. Treating it as
+        /// one wiped its authoritative movement word with nothing to restore it.
+        bool IsClientMover() const;
+        /// Sends what the kernel emitted: the mover form to the mover session, the
+        /// spline form to everyone in range, the observer form to everyone but the
+        /// mover session's player, built from this unit's stored status. Nothing is
+        /// sent while the unit is out of the world; the desired state has already advanced.
+        void SendEmissions(std::vector<Motion::Emission> const& emissions);
+        /// Sends SMSG_MONSTER_MOVE for the spline just launched to everyone in range, in its
+        /// transport form while the unit is aboard something.
+        void SendMonsterMove(Movement::Aboard const& aboard) const;
+        /// Sends the point-carrying stop at `at` to everyone in range, under the spline's id.
+        void SendMonsterMoveStop(Movement::Aboard const& aboard, Movement::Location const& at) const;
+        /// Emissions no packet could be built for, or a mover form on a unit without a
+        /// mover session.
+        uint32 GetMotionDropped() const { return m_motionDropped; }
+
+        Movement::MoveSpline* movespline;
+
+        void ScheduleAINotify(uint32 delay);
+        bool IsAINotifyScheduled() const { return m_AINotifyScheduled;}
+        void _SetAINotifyScheduled(bool on) { m_AINotifyScheduled = on;}       // only for call from RelocationNotifyEvent code
+        void OnRelocated();
+
+        bool IsLinkingEventTrigger() const { return m_isCreatureLinkingTrigger; }
+
+        virtual bool CanSwim() const = 0;
+        virtual bool CanFly() const = 0;
+
+        bool IsSplineEnabled() const;
+
+        bool IsInWorgenForm(bool inPermanent = false) const;
+        bool HasWorgenForm() const;
+
+        // Packet builders
+
+        // Take possession of an unit (pet, creature, ...)
+        bool TakePossessOf(Unit* possessed);
+
+        // Take possession of a new spawned unit
+        Creature* TakePossessOf(SpellEntry const* spellEntry, SummonPropertiesEntry const* summonProp, SpellEffectEntry const* spellEffect, float x, float y, float z, float ang);
+
+        // Reset control to player
+        void ResetControlState(bool attackCharmer = true);
+
+    protected:
+        explicit Unit();
+
+        float m_createStats[MAX_STATS];
+
+        AttackerSet m_attackers;
+        Unit* m_attacking;
+
+        DeathState m_deathState; ///< The current state of life/death for this \ref Unit
+
+        std::unique_ptr<UnitAuras> m_auras;
+        std::unique_ptr<UnitCombat> m_combat;
+        std::unique_ptr<UnitCasting> m_casting;
+
+        uint32 m_transform;
+
+        float m_auraModifiersGroup[UNIT_MOD_END][MODIFIER_TYPE_END];
+        float m_weaponDamage[MAX_ATTACK][2];
+        bool m_canModifyStats;
+        float m_speed_rate[MAX_MOVE_TYPE];
+
+        CharmInfo* m_charmInfo;
+
+        virtual SpellSchoolMask GetMeleeDamageSchoolMask() const;
+
+        std::unique_ptr<MotionMaster> i_motionMaster;
+
+        uint32 m_regenTimer;
+        uint32 m_holyPowerRegenTimer;
+
+        VehicleInfo* m_vehicleInfo;
+        // The player's group callbacks, NULL for a unit that is not a player
+        GroupCallbacks const* m_groupCallbacks;
+        // The player's own-client callbacks, NULL for a unit that is not a player
+        ClientCallbacks const* m_clientCallbacks;
+        // The player's cooldown callbacks, NULL for a unit that is not a player
+        CooldownSinks const* m_cooldownCallbacks;
+        // The player's item callbacks, NULL for a unit that is not a player
+        ItemCallbacks const* m_itemCallbacks;
+        // The player's spell modifiers, NULL for a unit that is not a player
+        SpellModMgr* m_spellMods;
+        void DisableSpline();
+        bool m_isCreatureLinkingTrigger;
+        bool m_isSpawningLinked;
+
+    private:
+        void UpdateSplineMovement(uint32 t_diff);
+
+        // The controlled units as units, for CallForAllControlledUnits and CheckAllControlledUnits,
+        // which do not include Pet.h or Totem.h
+        Unit* _GetTotem(TotemSlot slot) const;
+        Unit* _GetPet() const;
+        Unit* _GetMiniPet() const;
+        Unit* _GetPet(ObjectGuid guid) const;
+
+        uint32 m_state;                                     // Even derived shouldn't modify
+
+        UnitVisibility m_Visibility;
+        Position m_last_notified_position;
+        bool m_AINotifyScheduled;
+        TimeTracker m_movesplineTimer;
+
+        Position m_pendingCommit;     ///< A stop's spline position, written on the next Update.
+        Position m_pendingCommitFrom; ///< The placement when it was taken; a change since means someone else moved the unit.
+        bool m_hasPendingCommit = false;
+
+    protected:
+        // The movement kernel's state (design v2 §6): declared after the
+        // members above it so the constructor's initialiser list -- which
+        // follows them there too -- matches the members' declaration order.
+        // Protected, not private: Player::Player() sets its own mode directly.
+        std::unique_ptr<Motion::State> m_motion;
+        uint32        m_motionDropped;
+        PlayerSession* m_moverSession;
+        Motion::Kinematics InitialKinematics() const;
+
+    private:
+        /// The movement status the unit's client last reported, and the transport block it
+        /// carries; read through ClientStatus() and WireStatus(), written only by the operations
+        /// above (UnitMovementStatus.cpp).
+        MovementInfo m_movementInfo;
+
+        GuidSet m_guardianPets;
+
+        ObjectGuid m_TotemSlot[MAX_TOTEM_SLOT];
+
+    protected:
+        // Protected, not private, since decoupling D5e (server #134): Creature's
+        // SelectHostileTarget and TauntFadeOut read and clear it, while Unit::FixateTarget --
+        // whose callers hold a Unit* -- still writes it. Declared in its original position so
+        // the member order the constructor relies on is unchanged.
+        ObjectGuid m_fixateTargetGuid;                      //< Stores the Guid of a fixated target
+
+    private:                                                // Error traps for some wrong args using
+        // this will catch and prevent build for any cases when all optional args skipped and instead triggered used non boolean type
+        // no bodies expected for this declarations
+        template <typename TR>
+        void CastSpell(Unit* Victim, uint32 spell, TR triggered);
+        template <typename TR>
+        void CastSpell(Unit* Victim, SpellEntry const* spell, TR triggered);
+        template <typename TR>
+        void CastCustomSpell(Unit* Victim, uint32 spell, int32 const* bp0, int32 const* bp1, int32 const* bp2, TR triggered);
+        template <typename SP, typename TR>
+        void CastCustomSpell(Unit* Victim, SpellEntry const* spell, int32 const* bp0, int32 const* bp1, int32 const* bp2, TR triggered);
+        template <typename TR>
+        void CastSpell(float x, float y, float z, uint32 spell, TR triggered);
+        template <typename TR>
+        void CastSpell(float x, float y, float z, SpellEntry const* spell, TR triggered);
+};
+
+template<typename Func>
+void Unit::CallForAllControlledUnits(Func const& func, uint32 controlledMask)
+{
+    if (controlledMask & CONTROLLED_PET)
+        if (Unit* pet = _GetPet())
+        {
+            func(pet);
+        }
+
+    if (controlledMask & CONTROLLED_MINIPET)
+        if (Unit* mini = _GetMiniPet())
+        {
+            func(mini);
+        }
+
+    if (controlledMask & CONTROLLED_GUARDIANS)
+    {
+        for (GuidSet::const_iterator itr = m_guardianPets.begin(); itr != m_guardianPets.end();)
+            if (Unit* guardian = _GetPet(*(itr++)))
+            {
+                func(guardian);
+            }
+    }
+
+    if (controlledMask & CONTROLLED_TOTEMS)
+    {
+        for (int i = 0; i < MAX_TOTEM_SLOT; ++i)
+            if (Unit* totem = _GetTotem(TotemSlot(i)))
+            {
+                func(totem);
+            }
+    }
+
+    if (controlledMask & CONTROLLED_CHARM)
+        if (Unit* charm = GetCharm())
+        {
+            func(charm);
+        }
+}
+
+
+template<typename Func>
+bool Unit::CheckAllControlledUnits(Func const& func, uint32 controlledMask) const
+{
+    if (controlledMask & CONTROLLED_PET)
+        if (Unit const* pet = _GetPet())
+            if (func(pet))
+            {
+                return true;
+            }
+
+    if (controlledMask & CONTROLLED_MINIPET)
+        if (Unit const* mini = _GetMiniPet())
+            if (func(mini))
+            {
+                return true;
+            }
+
+    if (controlledMask & CONTROLLED_GUARDIANS)
+    {
+        for (GuidSet::const_iterator itr = m_guardianPets.begin(); itr != m_guardianPets.end();)
+            if (Unit const* guardian = _GetPet(*(itr++)))
+                if (func(guardian))
+                {
+                    return true;
+                }
+    }
+
+    if (controlledMask & CONTROLLED_TOTEMS)
+    {
+        for (int i = 0; i < MAX_TOTEM_SLOT; ++i)
+            if (Unit const* totem = _GetTotem(TotemSlot(i)))
+                if (func(totem))
+                {
+                    return true;
+                }
+    }
+
+    if (controlledMask & CONTROLLED_CHARM)
+        if (Unit const* charm = GetCharm())
+            if (func(charm))
+            {
+                return true;
+            }
+
+    return false;
+}
+
+/** @} */
+
+#endif

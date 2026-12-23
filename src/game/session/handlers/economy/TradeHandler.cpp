@@ -28,7 +28,7 @@
 #include "session/WorldSession.h"
 #include "Opcodes.h"
 #include "entities/player/Player.h"
-#include "entities/Item.h"
+#include "entities/item/Item.h"
 #include "entities/player/interaction/TradeData.h"
 
 /**

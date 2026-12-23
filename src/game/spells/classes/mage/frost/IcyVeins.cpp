@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/mage/Mage.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/LaunchHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"

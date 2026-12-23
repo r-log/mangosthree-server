@@ -37,9 +37,9 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
 #include "Opcodes.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "maps/Map.h"
-#include "entities/CharmInfo.h"
+#include "entities/unit/CharmInfo.h"
 
 /**
  * @brief Sends pet name data for a specific pet number and guid.

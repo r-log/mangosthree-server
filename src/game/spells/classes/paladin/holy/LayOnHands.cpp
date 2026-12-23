@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/paladin/holy/LayOnHands.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"

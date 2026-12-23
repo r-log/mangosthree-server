@@ -43,7 +43,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "social/Group.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"

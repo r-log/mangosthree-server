@@ -24,8 +24,8 @@
  */
 
 #include "spells/classes/paladin/holy/Consecration.h"
-#include "entities/Creature.h"
-#include "entities/Unit.h"
+#include "entities/creature/Creature.h"
+#include "entities/unit/Unit.h"
 #include "maps/GridNotifiers.h"
 #include "maps/GridNotifiersImpl.h"
 #include "maps/CellImpl.h"

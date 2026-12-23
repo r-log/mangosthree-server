@@ -24,8 +24,8 @@
  */
 
 #include "TotemAI.h"
-#include "entities/Totem.h"
-#include "entities/Creature.h"
+#include "entities/creature/Totem.h"
+#include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/SpellModMgr.h"
 #include "spells/data/SpellMgr.h"

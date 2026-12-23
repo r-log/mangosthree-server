@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warlock/pets/Infernal.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "maps/GridNotifiers.h"
 #include "maps/GridNotifiersImpl.h"
 #include "maps/CellImpl.h"

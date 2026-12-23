@@ -26,9 +26,9 @@
 #include "OutdoorPvPZM.h"
 #include "pvp/battleground/BattleGround.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/Object.h"
-#include "entities/Creature.h"
-#include "entities/GameObject.h"
+#include "entities/object/Object.h"
+#include "entities/creature/Creature.h"
+#include "entities/gameobject/GameObject.h"
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
 

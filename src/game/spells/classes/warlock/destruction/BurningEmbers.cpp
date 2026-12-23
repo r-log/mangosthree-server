@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warlock/destruction/BurningEmbers.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 #include "spells/hooks/AuraHandle.h"

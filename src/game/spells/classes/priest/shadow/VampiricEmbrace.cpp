@@ -25,7 +25,7 @@
 
 #include "spells/classes/priest/shadow/VampiricEmbrace.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"

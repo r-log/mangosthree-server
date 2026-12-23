@@ -27,8 +27,8 @@
 #define MANGOS_HARNESS_STAGEDSHAMANSCENARIO_H
 
 #include "StagedCasterScenario.h"
-#include "entities/Totem.h"
-#include "entities/Pet.h"
+#include "entities/creature/Totem.h"
+#include "entities/creature/Pet.h"
 #include "maps/CellImpl.h"
 #include "maps/GridNotifiersImpl.h"
 #include "data/world/ObjectMgr.h"

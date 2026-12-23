@@ -35,15 +35,15 @@
 // more (SpellAuras.h, for example) includes it itself.
 #include "legacy/system/ScriptDevMgr.h"
 #include "dbscripts/ScriptMgr.h"
-#include "entities/Object.h"
-#include "entities/Unit.h"
+#include "entities/object/Object.h"
+#include "entities/unit/Unit.h"
 // Decoupling D3d fallout: Unit.h now only forward-declares MotionMaster; every script that
 // calls GetMotionMaster() (hundreds do) needs the complete type, so it is named here once
 // rather than in each script file, the same reasoning as Common.h's pieces below.
 #include "entities/motion/MotionMaster.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "ai/CreatureAI.h"
-#include "entities/GameObject.h"
+#include "entities/gameobject/GameObject.h"
 #include "ai/GameObjectAI.h"
 #include "sc_creature.h"
 #include "sc_gossip.h"

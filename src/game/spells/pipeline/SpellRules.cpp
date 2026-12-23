@@ -26,7 +26,7 @@
 #include "spells/pipeline/SpellRules.h"
 
 #include "data/dbc/DBCStores.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/PeriodicTiming.h"
 #include "spells/SpellModMgr.h"
 #include "spells/handlers/SpellMgrHandlers.h"

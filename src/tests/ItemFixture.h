@@ -65,9 +65,9 @@
  */
 
 #include "FakeDatabase.h"
-#include "entities/Bag.h"
+#include "entities/item/Bag.h"
 #include "entities/player/inventory/InventoryMgr.h"
-#include "entities/Item.h"
+#include "entities/item/Item.h"
 #include "Utilities/ObjectGuid.h"
 
 #include <memory>

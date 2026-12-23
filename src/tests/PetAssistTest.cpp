@@ -36,11 +36,11 @@
 #include "TestHarness.h"
 #include "ai/PetAssist.h"
 #include "spells/SpellScriptQueries.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "spells/data/SpellAuraDefines.h"
-#include "entities/CharmInfo.h"
+#include "entities/unit/CharmInfo.h"
 
 #include <cstddef>
 #include <string>

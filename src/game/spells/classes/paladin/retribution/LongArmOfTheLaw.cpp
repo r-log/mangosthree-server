@@ -25,7 +25,7 @@
 
 #include "spells/classes/paladin/retribution/LongArmOfTheLaw.h"
 #include "combat/ForcedProcRoll.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"

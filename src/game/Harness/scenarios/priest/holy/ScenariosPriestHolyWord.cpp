@@ -24,7 +24,7 @@
  */
 
 #include "Harness/StagedCasterScenario.h"
-#include "entities/DynamicObject.h"
+#include "entities/unit/DynamicObject.h"
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"

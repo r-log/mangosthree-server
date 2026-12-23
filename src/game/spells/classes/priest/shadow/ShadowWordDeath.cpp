@@ -25,7 +25,7 @@
 
 #include "spells/classes/priest/shadow/ShadowWordDeath.h"
 #include "combat/GrayLevel.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/DamageDoneHook.h"

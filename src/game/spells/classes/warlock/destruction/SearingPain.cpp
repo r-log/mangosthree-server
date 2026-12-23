@@ -26,7 +26,7 @@
 #include "spells/classes/warlock/destruction/SearingPain.h"
 #include "spells/classes/warlock/affliction/DeathsEmbrace.h"
 #include "spells/classes/warlock/demonology/Soulburn.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"

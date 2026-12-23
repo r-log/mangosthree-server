@@ -38,7 +38,7 @@
 #include "Database/DatabaseEnv.h"
 #include "data/records/Language.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "data/hooks/WorldBroadcast.h"
 #include "session/SessionRegistry.h"

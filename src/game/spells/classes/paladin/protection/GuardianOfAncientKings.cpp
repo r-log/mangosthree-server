@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/paladin/protection/GuardianOfAncientKings.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/SharedDefines.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/DummyEffectHook.h"

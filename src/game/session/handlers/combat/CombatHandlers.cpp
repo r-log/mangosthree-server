@@ -33,7 +33,7 @@
 #include "Opcodes.h"
 #include "session/WorldSession.h"
 #include "Utilities/ObjectGuid.h"
-#include "entities/UpdateData.h"
+#include "entities/object/UpdateData.h"
 #include "entities/player/Player.h"
 #include "maps/Map.h"
 #include "entities/unit/UnitCombat.h"

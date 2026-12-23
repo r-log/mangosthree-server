@@ -25,7 +25,7 @@
 
 #include "spells/classes/warlock/pets/Doomguard.h"
 #include "spells/classes/warlock/pets/Infernal.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/unit/UnitCasting.h"
 
 namespace

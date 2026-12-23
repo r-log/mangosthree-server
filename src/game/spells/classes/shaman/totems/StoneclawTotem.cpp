@@ -24,8 +24,8 @@
  */
 
 #include "spells/classes/shaman/totems/StoneclawTotem.h"
-#include "entities/Totem.h"
-#include "entities/Unit.h"
+#include "entities/creature/Totem.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DummyEffectHook.h"

@@ -38,9 +38,9 @@
 /// Player's test is `final` is pinned by the cast proof's text of Player.h.
 
 #include "TestHarness.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/records/CreatureRecords.h"
 
 #include <type_traits>

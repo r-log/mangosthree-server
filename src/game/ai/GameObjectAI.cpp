@@ -16,7 +16,7 @@
 */
 
 #include "GameObjectAI.h"
-#include "entities/GameObject.h"
+#include "entities/gameobject/GameObject.h"
 
 
 /**

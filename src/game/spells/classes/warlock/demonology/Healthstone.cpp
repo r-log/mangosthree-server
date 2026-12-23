@@ -25,7 +25,7 @@
 
 #include "spells/classes/warlock/demonology/Healthstone.h"
 #include "spells/classes/warlock/demonology/Soulburn.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/CastStartHook.h"

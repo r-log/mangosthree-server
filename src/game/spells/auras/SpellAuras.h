@@ -29,9 +29,9 @@
 #include "spells/data/SpellAuraDefines.h"
 #include "data/dbc/DBCEnums.h"
 #include "Utilities/ObjectGuid.h"
-#include "entities/Object.h"
-#include "entities/Item.h"
-#include "entities/Unit.h"
+#include "entities/object/Object.h"
+#include "entities/item/Item.h"
+#include "entities/unit/Unit.h"
 
 /**
  * Used to modify what an Aura does to a player/npc.

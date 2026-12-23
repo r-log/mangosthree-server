@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/priest/holy/PrayerOfHealing.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"

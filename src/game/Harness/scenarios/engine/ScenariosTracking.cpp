@@ -25,7 +25,7 @@
 
 #include "Harness/Scenario.h"
 #include "Harness/Harness.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "ai/CreatureAI.h"
 #include "entities/motion/MotionMaster.h"
 #include "BehaviourModel.h"   // Motion::RelayCounts by value: MotionMaster.h only forward-declares it

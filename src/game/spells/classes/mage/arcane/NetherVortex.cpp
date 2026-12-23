@@ -28,7 +28,7 @@
 #include "spells/classes/mage/arcane/ArcaneShared.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/SpellScriptQueries.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"
 #include "spells/hooks/OnProcHook.h"

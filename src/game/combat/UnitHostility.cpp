@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "maps/GridMap.h"

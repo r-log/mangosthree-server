@@ -38,7 +38,7 @@
 /// rule, and the deferred-deletion lists' order and emptiness.
 
 #include "TestHarness.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/unit/UnitAuras.h"
 
 #include <vector>

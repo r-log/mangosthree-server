@@ -34,8 +34,8 @@
 
 #include "Utilities/Errors.h"
 #include "PoolSpawner.h"
-#include "entities/Creature.h"
-#include "entities/GameObject.h"
+#include "entities/creature/Creature.h"
+#include "entities/gameobject/GameObject.h"
 #include "Log/Log.h"
 #include "Map.h"
 #include "MapPersistentStateMgr.h"

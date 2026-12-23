@@ -60,7 +60,7 @@
 #include "PlayerDump.h"
 #include "data/stores/CharacterCache.h"
 #include "Database/DatabaseEnv.h"
-#include "entities/UpdateFields.h"
+#include "entities/object/UpdateFields.h"
 #include "data/world/ObjectMgr.h"
 #include "AccountMgr.h"
 #include "social/GMTicketMgr.h"

@@ -25,7 +25,7 @@
 
 #include "spells/handlers/SpellEffectTailHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 
 /// 29886: Create Soulwell: the soulwell entry chosen by the caster's auras 18692 and 18693

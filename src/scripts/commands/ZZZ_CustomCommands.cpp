@@ -40,7 +40,7 @@
 #include "session/PlayerDump.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/player/Player.h"
-#include "entities/GameObject.h"
+#include "entities/gameobject/GameObject.h"
 #include "Chat.h"
 #include "Log/Log.h"
 #include "social/Guild.h"

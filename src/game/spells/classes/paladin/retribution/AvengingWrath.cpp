@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/paladin/retribution/AvengingWrath.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitCasting.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"

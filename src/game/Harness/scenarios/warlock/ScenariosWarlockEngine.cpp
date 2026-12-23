@@ -26,7 +26,7 @@
 #include "Harness/StagedWarlockScenario.h"
 #include "ai/CreatureAI.h"
 #include "data/dbc/DBCStores.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "entities/player/PlayerRegistry.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"

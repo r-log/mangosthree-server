@@ -25,7 +25,7 @@
 
 #include "spells/classes/priest/Priest.h"
 #include "spells/handlers/SpellEffectDummyHandlers.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
 

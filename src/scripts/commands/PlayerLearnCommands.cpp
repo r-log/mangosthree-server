@@ -43,7 +43,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/records/Language.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "session/WorldSession.h"
 
 /**

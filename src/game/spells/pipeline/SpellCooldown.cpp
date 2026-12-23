@@ -52,13 +52,13 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/SpellRules.h"
 #include "entities/player/Player.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "Policies/Singleton.h"
 #include "data/dbc/SharedDefines.h"
 #include "Utilities/Util.h"
 #include "data/dbc/DB2Stores.h"
 #include "data/world/DisableMgr.h"
-#include "entities/CharmInfo.h"
+#include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitCasting.h"
 
 /**

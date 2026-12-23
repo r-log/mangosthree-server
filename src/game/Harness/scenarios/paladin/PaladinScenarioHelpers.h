@@ -28,8 +28,8 @@
 
 #include "Harness/StagedPaladinScenario.h"
 #include "Opcodes.h"
-#include "entities/CharmInfo.h"
-#include "entities/Pet.h"
+#include "entities/unit/CharmInfo.h"
+#include "entities/creature/Pet.h"
 #include "entities/unit/UnitAuras.h"
 
 #include <algorithm>

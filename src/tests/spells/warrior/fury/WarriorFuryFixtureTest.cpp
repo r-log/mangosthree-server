@@ -34,7 +34,7 @@
 #include "TestHarness.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "Harness/StagedWarriorScenario.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/unit/UnitAuras.h"
 
 #include <cstddef>

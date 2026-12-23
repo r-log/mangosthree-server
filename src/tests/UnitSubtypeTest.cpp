@@ -35,8 +35,8 @@
 /// conjunct used to produce.
 
 #include "TestHarness.h"
-#include "entities/Creature.h"
-#include "entities/Unit.h"
+#include "entities/creature/Creature.h"
+#include "entities/unit/Unit.h"
 
 TEST(UnitSubtype_PetAnswersThroughUnit)
 {

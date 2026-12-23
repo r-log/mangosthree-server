@@ -28,7 +28,7 @@
 #include "maps/Map.h"
 #include "PathFinder.h"
 #include "maps/TransportMap.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "Utilities/Util.h"
 
 #include <algorithm>

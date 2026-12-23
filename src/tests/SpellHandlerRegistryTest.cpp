@@ -353,11 +353,11 @@
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/classes/mage/Mage.h"
 #include "data/dbc/DBCStructure.h"
-#include "entities/Unit.h"                                               // SpellAuraProcResult
+#include "entities/unit/Unit.h"                                               // SpellAuraProcResult
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"                                       // PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL
 #include "spells/pipeline/Spell.h"                                              // SpellCastTargets
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
 #include "WorldPacket.h"

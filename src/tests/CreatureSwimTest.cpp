@@ -27,7 +27,7 @@
 /// together, so a creature that spawns in water and later leaves it sends the stop-swim the
 /// client expects, and one that changes its entry in water sends the start-swim.
 #include "TestHarness.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "State.h"
 
 namespace

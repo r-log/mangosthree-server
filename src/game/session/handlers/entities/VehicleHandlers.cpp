@@ -30,7 +30,7 @@
 #include "Utilities/ObjectGuid.h"
 #include "Log/Log.h"
 #include "entities/player/Player.h"
-#include "entities/Vehicle.h"
+#include "entities/creature/Vehicle.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/PlayerConditions.h"
 #include "maps/Map.h"

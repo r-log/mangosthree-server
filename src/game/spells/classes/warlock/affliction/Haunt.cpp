@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warlock/affliction/Haunt.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"

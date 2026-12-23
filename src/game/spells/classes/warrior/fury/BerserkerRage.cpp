@@ -25,7 +25,7 @@
 
 #include "spells/classes/warrior/fury/BerserkerRage.h"
 #include "spells/classes/warrior/fury/EnragedRegeneration.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/Register.h"

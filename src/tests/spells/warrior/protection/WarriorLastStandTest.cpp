@@ -36,7 +36,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "entities/unit/UnitAuras.h"
 

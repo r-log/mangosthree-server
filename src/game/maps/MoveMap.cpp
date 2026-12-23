@@ -29,7 +29,7 @@
 #include "GridMap.h"
 #include "Log/Log.h"
 #include "data/hooks/GameConfig.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 
 #include "MoveMap.h"
 #include "MoveMapSharedDefines.h"

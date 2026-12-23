@@ -30,7 +30,7 @@
 #include "Harness/QuestFixture.h"
 #include "Harness/SpellScenario.h"
 #include "Harness/StagedCasterScenario.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
@@ -45,8 +45,8 @@
 #include "data/hooks/GameConfig.h"
 #include "data/dbc/DBCStores.h"
 #include "Opcodes.h"
-#include "entities/Pet.h"
-#include "entities/UpdateData.h"
+#include "entities/creature/Pet.h"
+#include "entities/object/UpdateData.h"
 #include "Harness/HarnessAI.h"
 #include "session/WorldSession.h"
 #include "WorldPacket.h"
@@ -62,7 +62,7 @@
 #include "session/handlers/spells/SpellHandlers.h"
 #include "session/packets/spells/CastTargetsPacket.h"
 #include "Harness/scenarios/mage/MageScenarioHelpers.h"
-#include "entities/CharmInfo.h"
+#include "entities/unit/CharmInfo.h"
 
 #include <algorithm>
 #include <cmath>

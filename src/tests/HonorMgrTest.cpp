@@ -49,7 +49,7 @@
 
 #include "TestHarness.h"
 #include "entities/player/pvp/HonorMgr.h"
-#include "entities/UpdateFields.h"
+#include "entities/object/UpdateFields.h"
 #include "Common/TimeConstants.h"
 #include "Utilities/ObjectGuid.h"
 #include "Opcodes.h"

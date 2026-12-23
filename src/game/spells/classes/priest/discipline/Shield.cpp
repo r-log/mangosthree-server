@@ -26,7 +26,7 @@
 #include "spells/classes/priest/discipline/Shield.h"
 #include "spells/classes/priest/holy/BodyAndSoul.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"

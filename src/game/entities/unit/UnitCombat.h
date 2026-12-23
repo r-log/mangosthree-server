@@ -29,7 +29,7 @@
 #include "Platform/Define.h"
 #include "data/dbc/DBCEnums.h"
 #include "data/dbc/SharedDefines.h"
-#include "entities/UnitDefines.h"
+#include "entities/unit/UnitDefines.h"
 
 #include <memory>
 #include <set>

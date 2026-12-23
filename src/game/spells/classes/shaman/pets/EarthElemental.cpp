@@ -24,9 +24,9 @@
  */
 
 #include "spells/classes/shaman/pets/EarthElemental.h"
-#include "entities/Creature.h"
-#include "entities/Pet.h"
-#include "entities/Unit.h"
+#include "entities/creature/Creature.h"
+#include "entities/creature/Pet.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 

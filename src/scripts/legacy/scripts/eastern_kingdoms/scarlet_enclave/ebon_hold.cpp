@@ -48,7 +48,7 @@ EndContentData */
 #include "legacy/base/escort_ai.h"
 #include "world_map_ebon_hold.h"
 #include "legacy/base/pet_ai.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"

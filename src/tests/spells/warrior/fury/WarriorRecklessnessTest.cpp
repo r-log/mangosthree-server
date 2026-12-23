@@ -33,7 +33,7 @@
 #include "spells/classes/warrior/fury/Recklessness.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/unit/UnitAuras.h"
 
 #include <cstddef>

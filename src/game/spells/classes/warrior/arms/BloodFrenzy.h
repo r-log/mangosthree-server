@@ -26,7 +26,7 @@
 #ifndef MANGOSSERVER_SPELLS_CLASSES_WARRIOR_BLOODFRENZY_H
 #define MANGOSSERVER_SPELLS_CLASSES_WARRIOR_BLOODFRENZY_H
 
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/classes/warrior/arms/DeepWounds.h"
 #include "spells/classes/warrior/arms/Rend.h"

@@ -26,7 +26,7 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_DISPELWATCH_H
 #define MANGOSSERVER_SPELLS_HOOKS_DISPELWATCH_H
 
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 
 #include <map>
 #include <utility>

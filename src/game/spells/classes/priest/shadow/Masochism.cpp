@@ -26,7 +26,7 @@
 #include "spells/classes/priest/shadow/Masochism.h"
 #include "spells/classes/priest/shadow/ShadowWordDeath.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"

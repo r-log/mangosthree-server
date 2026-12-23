@@ -25,8 +25,8 @@
 
 #include "PlayerSpellPackets.h"
 #include "data/dbc/DBCStores.h"
-#include "entities/Pet.h"
-#include "entities/Unit.h"
+#include "entities/creature/Pet.h"
+#include "entities/unit/Unit.h"
 #include "Opcodes.h"
 #include "entities/player/Player.h"
 #include "WorldPacket.h"
@@ -35,7 +35,7 @@
 #include "session/packets/spells/CooldownPackets.h"
 #include "spells/SpellCooldownMgr.h"
 #include "data/records/CreatureRecords.h"
-#include "entities/CharmInfo.h"
+#include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitCasting.h"
 
 #include <ctime>

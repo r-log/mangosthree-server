@@ -25,7 +25,7 @@
 
 
 #include "spells/classes/warrior/protection/Shockwave.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitCombat.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/Register.h"

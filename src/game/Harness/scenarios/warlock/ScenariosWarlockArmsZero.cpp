@@ -25,7 +25,7 @@
 
 #include "Harness/StagedWarlockScenario.h"
 #include "Opcodes.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "entities/player/inventory/InventoryMgr.h"
 
 #include <algorithm>

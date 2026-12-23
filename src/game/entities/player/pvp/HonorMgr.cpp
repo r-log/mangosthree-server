@@ -25,7 +25,7 @@
 
 #include "HonorMgr.h"
 #include "Utilities/ObjectGuid.h"
-#include "entities/UpdateFields.h"
+#include "entities/object/UpdateFields.h"
 #include "Common/TimeConstants.h"                           // DAY
 
 void HonorMgr::UpdateKills(Clock const& clock, KillFields const& fields)

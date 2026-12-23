@@ -31,7 +31,7 @@
 #include "spells/SpellScriptQueries.h"
 #include "combat/SpellBonus.h"
 #include "combat/ThreatManager.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"
 #include "Utilities/Util.h"

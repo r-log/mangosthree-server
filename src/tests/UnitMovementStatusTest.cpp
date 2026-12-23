@@ -27,8 +27,8 @@
 /// per kinematic bit and the forward bit while a spline runs, and it carries no client's pitch or
 /// fall; a client-driven unit shows the record its client reported.
 #include "TestHarness.h"
-#include "entities/Creature.h"
-#include "entities/KinematicFlags.h"
+#include "entities/creature/Creature.h"
+#include "entities/unit/KinematicFlags.h"
 #include "State.h"
 
 namespace

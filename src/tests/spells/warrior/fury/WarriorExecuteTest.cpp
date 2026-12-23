@@ -37,7 +37,7 @@
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/Execute.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/EffectValueHook.h"
 

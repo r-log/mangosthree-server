@@ -27,7 +27,7 @@
 /// another class, or one that is not a class trainer, never does.
 #include "TestHarness.h"
 #include "data/records/CreatureRecords.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 
 namespace
 {

@@ -25,8 +25,8 @@
 
 #include "spells/classes/shaman/restoration/HealingRain.h"
 #include "spells/classes/shaman/restoration/FocusedInsight.h"
-#include "entities/DynamicObject.h"
-#include "entities/Unit.h"
+#include "entities/unit/DynamicObject.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DamageDoneHook.h"

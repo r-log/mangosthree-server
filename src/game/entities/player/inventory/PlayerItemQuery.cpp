@@ -31,7 +31,7 @@
 
 #include "Utilities/Errors.h"
 #include "entities/player/Player.h"
-#include "entities/Bag.h"
+#include "entities/item/Bag.h"
 #include "InventoryMgr.h"
 #include "entities/unit/UnitCombat.h"
 

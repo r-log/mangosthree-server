@@ -24,7 +24,7 @@
  */
 
 #include "Utilities/Errors.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
@@ -37,8 +37,8 @@
 #include "spells/PeriodicTiming.h"
 #include "spells/TargetLimit.h"
 #include "Utilities/Util.h"
-#include "entities/Pet.h"
-#include "entities/Totem.h"
+#include "entities/creature/Pet.h"
+#include "entities/creature/Totem.h"
 #include "maps/GridNotifiersImpl.h"
 #include "movement/MoveSpline.h"
 #include "data/world/CreatureLinkingMgr.h"

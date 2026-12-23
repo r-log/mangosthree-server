@@ -60,7 +60,7 @@
 #include "Utilities/ObjectGuid.h"
 #include "economy/LootType.h"
 #include "spells/SpellModMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 
 class Creature;
 class Player;

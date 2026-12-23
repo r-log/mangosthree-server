@@ -26,7 +26,7 @@
 #include "Utilities/PackedValues.h"
 #include "BattleGround.h"
 #include "BattleGroundMgr.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/records/Language.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/world/ObjectMgr.h"

@@ -26,7 +26,7 @@
 #include <algorithm>
 #include <set>
 #include "Utilities/MathDefines.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitAuras.h"
 #include "Log/Log.h"
@@ -39,7 +39,7 @@
 #include "spells/data/SpellMgr.h"
 #include "data/world/QuestDef.h"
 #include "entities/player/Player.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "spells/auras/SpellAuras.h"
 #include "combat/Formulas.h"
 #include "Utilities/Util.h"

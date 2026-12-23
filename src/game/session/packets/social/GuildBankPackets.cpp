@@ -24,7 +24,7 @@
  */
 
 #include "GuildBankPackets.h"
-#include "entities/Item.h"
+#include "entities/item/Item.h"
 #include "Log/Log.h"
 #include "Opcodes.h"
 #include "entities/player/Player.h"

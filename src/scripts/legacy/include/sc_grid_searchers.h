@@ -27,7 +27,7 @@
 #ifndef SC_GRIDSEARCH_H
 #define SC_GRIDSEARCH_H
 
-#include "entities/Object.h"
+#include "entities/object/Object.h"
 class GameObject;
 class Creature;
 

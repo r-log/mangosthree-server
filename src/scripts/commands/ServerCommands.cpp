@@ -45,7 +45,7 @@
 #include "pvp/battleground/BattleGroundMgr.h"
 #include "Time/UpdateTime.h"
 #include "maps/MapPersistentStateMgr.h"
-#include "entities/CorpseManager.h"
+#include "entities/corpse/CorpseManager.h"
 #include "movement/WireParity.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"

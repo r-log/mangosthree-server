@@ -25,7 +25,7 @@
 
 #include "Harness/Scenario.h"
 #include "Harness/Harness.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "entities/motion/MotionMaster.h"
 #include "data/world/WaypointManager.h"
 #include "Utilities/MathDefines.h"

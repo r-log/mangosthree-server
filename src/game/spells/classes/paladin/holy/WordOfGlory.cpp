@@ -25,7 +25,7 @@
 
 #include "spells/classes/paladin/holy/WordOfGlory.h"
 #include "spells/SpellModMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"

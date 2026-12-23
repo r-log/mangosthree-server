@@ -26,7 +26,7 @@
 #include "spells/classes/warrior/protection/Vigilance.h"
 #include "spells/classes/shared/Vengeance.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "maps/Map.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/DamageTakenHook.h"

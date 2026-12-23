@@ -44,7 +44,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "entities/player/Player.h"
-#include "entities/CinematicFlyover.h"
+#include "entities/player/CinematicFlyover.h"
 #include "social/Guild.h"
 #include "social/GuildMgr.h"
 #include "social/Group.h"

@@ -29,10 +29,10 @@
 /// are built without update fields or a map, so they only answer and are destroyed.
 
 #include "TestHarness.h"
-#include "entities/Creature.h"
-#include "entities/TemporarySummon.h"
-#include "entities/Totem.h"
-#include "entities/Unit.h"
+#include "entities/creature/Creature.h"
+#include "entities/creature/TemporarySummon.h"
+#include "entities/creature/Totem.h"
+#include "entities/unit/Unit.h"
 
 #include <type_traits>
 

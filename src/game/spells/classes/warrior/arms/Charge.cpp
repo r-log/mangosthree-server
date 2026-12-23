@@ -25,7 +25,7 @@
 
 #include "spells/classes/warrior/arms/Charge.h"
 #include "spells/classes/warrior/arms/Juggernaut.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"

@@ -25,9 +25,9 @@
 
 #include "Harness/Scenario.h"
 #include "Harness/Harness.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "ai/CreatureAI.h"
-#include "entities/TemporarySummon.h"
+#include "entities/creature/TemporarySummon.h"
 #include "entities/motion/MotionMaster.h"
 #include "movement/MoveSpline.h"
 #include "Log/Log.h"

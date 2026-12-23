@@ -38,10 +38,10 @@
 
 #include "TestHarness.h"
 #include "Auth/BigNumber.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/Player.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitCasting.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"

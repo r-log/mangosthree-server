@@ -35,11 +35,11 @@
 #include "data/dbc/DBCStores.h"
 #include "Utilities/ProgressBar.h"
 
-#include "entities/Item.h"
+#include "entities/item/Item.h"
 #include "data/records/Language.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/Bag.h"
+#include "entities/item/Bag.h"
 #include "Utilities/ObjectGuid.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "entities/player/Player.h"

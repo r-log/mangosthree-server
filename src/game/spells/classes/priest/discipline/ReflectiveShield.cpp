@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/priest/discipline/ReflectiveShield.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/AbsorbHook.h"
 #include "spells/hooks/Register.h"
 

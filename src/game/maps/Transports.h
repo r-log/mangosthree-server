@@ -26,7 +26,7 @@
 #ifndef TRANSPORTS_H
 #define TRANSPORTS_H
 
-#include "entities/GameObject.h"
+#include "entities/gameobject/GameObject.h"
 
 #include <map>
 #include <set>

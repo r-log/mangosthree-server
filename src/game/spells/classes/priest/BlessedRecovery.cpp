@@ -25,7 +25,7 @@
 
 #include "spells/classes/priest/BlessedRecovery.h"
 #include "spells/data/tables/ProcTables.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/data/SpellAuraDefines.h"

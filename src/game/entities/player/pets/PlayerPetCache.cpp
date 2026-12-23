@@ -24,7 +24,7 @@
  */
 
 #include "PlayerPetCache.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 
 #include <algorithm>
 #include <tuple>

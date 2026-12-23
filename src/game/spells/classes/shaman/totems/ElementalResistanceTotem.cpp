@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/shaman/totems/ElementalResistanceTotem.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/Register.h"

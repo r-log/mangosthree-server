@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/warrior/arms/Bladestorm.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "spells/hooks/PeriodicTickHook.h"

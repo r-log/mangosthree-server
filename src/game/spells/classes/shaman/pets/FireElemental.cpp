@@ -24,15 +24,15 @@
  */
 
 #include "spells/classes/shaman/pets/FireElemental.h"
-#include "entities/Creature.h"
-#include "entities/Pet.h"
-#include "entities/Totem.h"
-#include "entities/Unit.h"
+#include "entities/creature/Creature.h"
+#include "entities/creature/Pet.h"
+#include "entities/creature/Totem.h"
+#include "entities/unit/Unit.h"
 #include "maps/Map.h"
 #include "maps/GridNotifiers.h"
 #include "maps/GridNotifiersImpl.h"
 #include "maps/CellImpl.h"
-#include "entities/CharmInfo.h"
+#include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"
 

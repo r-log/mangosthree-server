@@ -24,7 +24,7 @@
  */
 
 #include "MapPackets.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "maps/InstanceData.h"
 #include "maps/Map.h"
 #include "data/world/ObjectMgr.h"

@@ -25,7 +25,7 @@
 
 #include "spells/classes/shaman/enhancement/SeasonedWinds.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/PreHitHook.h"

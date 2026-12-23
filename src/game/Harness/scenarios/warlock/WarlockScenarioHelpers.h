@@ -28,7 +28,7 @@
 
 #include "Harness/StagedWarlockScenario.h"
 #include "Opcodes.h"
-#include "entities/Pet.h"
+#include "entities/creature/Pet.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 #include "maps/CellImpl.h"

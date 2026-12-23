@@ -25,7 +25,7 @@
 
 #include "ReactorAI.h"
 #include "Utilities/Errors.h"
-#include "entities/Creature.h"
+#include "entities/creature/Creature.h"
 #include "maps/Map.h"
 #include "Log/Log.h"
 #include "entities/motion/MotionMaster.h"

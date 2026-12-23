@@ -41,7 +41,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
-#include "entities/TemporarySummon.h"
+#include "entities/creature/TemporarySummon.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 
 /*######

@@ -26,7 +26,7 @@
 #include "AuraPackets.h"
 #include "Opcodes.h"
 #include "entities/player/Player.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "WorldPacket.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/unit/UnitAuras.h"

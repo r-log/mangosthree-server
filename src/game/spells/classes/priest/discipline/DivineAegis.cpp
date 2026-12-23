@@ -26,7 +26,7 @@
 #include "spells/classes/priest/discipline/DivineAegis.h"
 #include "spells/classes/priest/discipline/Shield.h"
 #include "spells/data/SpellMgr.h"
-#include "entities/Unit.h"
+#include "entities/unit/Unit.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
