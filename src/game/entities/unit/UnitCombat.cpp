@@ -55,6 +55,7 @@
 #include "combat/Formulas.h"
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"
+#include "maps/CellImpl.h"
 #include "movement/MoveSpline.h"
 #include "Time/GameTime.h"
 #include "maps/Map.h"
