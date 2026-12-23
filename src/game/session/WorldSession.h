@@ -41,9 +41,8 @@
 #include "LinkSlot.h"
 #include "data/dbc/SharedDefines.h"
 #include "Utilities/ObjectGuid.h"
-#include "economy/AuctionHouseMgr.h"
-#include "entities/Item.h"
-#include "social/LFGMgr.h"
+#include "economy/AuctionEnums.h"
+#include "data/world/ItemPrototype.h"
 #include "SessionMailbox.h"
 #include "SessionProtocolPolicy.h"
 #include "IWorldGateway.h"
@@ -67,6 +66,7 @@ struct CharacterEnumRow;
 struct CharacterNameRow;
 struct RenameTargetRow;
 struct PetitionDetailsRow;
+struct LFGBoot;
 
 class ObjectGuid;
 class Creature;
@@ -83,6 +83,16 @@ class MovementInfo;
 class WorldSession;
 
 namespace proto { class SessionLinks; }
+
+namespace LFGPackets
+{
+    struct JoinResultBlacklist;
+    struct UpdateStatus;
+    struct QueueStatus;
+    struct RoleCheckUpdate;
+    struct ProposalUpdate;
+    struct PlayerReward;
+}
 
 struct OpcodeHandler;
 
