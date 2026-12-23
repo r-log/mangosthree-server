@@ -279,7 +279,13 @@ UpdateMask Player::updateVisualBits;
 // `this` and nothing else, so the previous order was harmless -- but a member
 // added here that reads another would have been constructed against whichever
 // one the declaration order happened to put first.
-Player::Player(PlayerSession* session): Unit(), m_currencyMgr(), m_honorMgr(time(NULL)), m_inventoryMgr(), m_questStatusMgr(), m_talentMgr(), m_glyphMgr(), m_runeMgr(), m_camera(this), m_petMgr(), m_achievementMgr(std::make_unique<AchievementMgr>(this)), m_reputationMgr()
+Player::Player(PlayerSession* session): Unit(), m_taxi(std::make_unique<PlayerTaxi>()),
+    m_currencyMgr(std::make_unique<CurrencyMgr>()), m_honorMgr(std::make_unique<HonorMgr>(time(NULL))),
+    m_inventoryMgr(std::make_unique<InventoryMgr>()), m_questStatusMgr(std::make_unique<QuestStatusMgr>()),
+    m_talentMgr(std::make_unique<TalentMgr>()), m_glyphMgr(std::make_unique<GlyphMgr>()),
+    m_spellModMgr(std::make_unique<SpellModMgr>()), m_runeMgr(std::make_unique<RuneMgr>()), m_camera(this),
+    m_petMgr(std::make_unique<PetMgr>()), m_achievementMgr(std::make_unique<AchievementMgr>(this)),
+    m_reputationMgr(std::make_unique<ReputationMgr>())
 {
     // Design v2 §3.1: a player's own movement is client-driven; changes are negotiated
     // with counters and acks. (Unit's constructor cannot know the type.)
@@ -512,7 +518,7 @@ Player::Player(PlayerSession* session): Unit(), m_currencyMgr(), m_honorMgr(time
     // Unit asks and tells the player's inventory through the callbacks this player holds
     m_itemCallbacks = &m_itemSinks;
     // Unit reaches the player's spell modifiers, and those of its pets and totems, through this pointer
-    m_spellMods = &m_spellModMgr;
+    m_spellMods = m_spellModMgr.get();
 }
 
 /**
@@ -529,7 +535,7 @@ Player::~Player()
     // Delete all items in the player's inventory
     for (int i = 0; i < PLAYER_SLOTS_COUNT; ++i)
     {
-        delete m_inventoryMgr.Slot(i);
+        delete m_inventoryMgr->Slot(i);
     }
 
     // Clean up communication channels
@@ -606,7 +612,7 @@ void Player::CleanupsBeforeDelete()
     Unit::CleanupsBeforeDelete();
 
     // The unit's cleanup deleted the auras the modifiers point into.
-    m_spellModMgr.Clear();
+    m_spellModMgr->Clear();
 }
 
 /**
@@ -661,7 +667,7 @@ bool Player::Create(uint32 guidlow, const std::string& name, uint8 race, uint8 c
     // Initialize player items to NULL
     for (int i = 0; i < PLAYER_SLOTS_COUNT; ++i)
     {
-        m_inventoryMgr.SlotRef(i) = NULL;
+        m_inventoryMgr->SlotRef(i) = NULL;
     }
 
     // Set player's initial location
@@ -684,7 +690,7 @@ bool Player::Create(uint32 guidlow, const std::string& name, uint8 race, uint8 c
     SetByteValue(UNIT_FIELD_BYTES_0, 3, powertype);
 
     // Decoupling D4k: the reputation manager's owner facts, fixed from here on
-    m_reputationMgr.SetOwnerFacts(getRaceMask(), getClassMask(), GetName());
+    m_reputationMgr->SetOwnerFacts(getRaceMask(), getClassMask(), GetName());
 
     // Initialize player's display IDs (model, scale, and model data)
     InitDisplayIds();
@@ -854,7 +860,7 @@ bool Player::Create(uint32 guidlow, const std::string& name, uint8 race, uint8 c
     // or ammo not equipped in special bag
     for (int i = INVENTORY_SLOT_ITEM_START; i < INVENTORY_SLOT_ITEM_END; ++i)
     {
-        if (Item* pItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+        if (Item* pItem = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, i))
         {
             uint16 eDest;
             // Equip offhand weapon/shield if it attempted to equip before main-hand weapon
@@ -1060,12 +1066,12 @@ void Player::Update(uint32 update_diff, uint32 p_time)
     }
 
     // Update timed quests
-    if (!m_questStatusMgr.TimedQuests().empty())
+    if (!m_questStatusMgr->TimedQuests().empty())
     {
-        QuestStatusMgr::QuestSet::const_iterator iter = m_questStatusMgr.TimedQuests().begin();
-        while (iter != m_questStatusMgr.TimedQuests().end())
+        QuestStatusMgr::QuestSet::const_iterator iter = m_questStatusMgr->TimedQuests().begin();
+        while (iter != m_questStatusMgr->TimedQuests().end())
         {
-            QuestStatusData& q_status = m_questStatusMgr.Entry(*iter);
+            QuestStatusData& q_status = m_questStatusMgr->Entry(*iter);
             if (q_status.m_timer <= update_diff)
             {
                 uint32 quest_id  = *iter;
@@ -1846,13 +1852,13 @@ void Player::ProcessDelayedOperations()
     {
         if (m_bgData.HasTaxiPath())
         {
-            m_taxi.AddTaxiDestination(m_bgData.taxiPath[0]);
-            m_taxi.AddTaxiDestination(m_bgData.taxiPath[1]);
+            m_taxi->AddTaxiDestination(m_bgData.taxiPath[0]);
+            m_taxi->AddTaxiDestination(m_bgData.taxiPath[1]);
             // Before ClearTaxiPath, which drops it with the nodes: ContinueTaxiFlight asks the
             // stamp whether the contract is still running (design 2026-09-22 §2). Zero -- a
             // logout taken inside the instance, whose stored path has no room for it -- reads
             // as landed and puts him down at the destination he paid for.
-            m_taxi.SetLandingTime(m_bgData.taxiLanding);
+            m_taxi->SetLandingTime(m_bgData.taxiLanding);
             m_bgData.ClearTaxiPath();
 
             ContinueTaxiFlight();
@@ -1875,9 +1881,9 @@ void Player::AddToWorld()
 
     for (int i = PLAYER_SLOT_START; i < PLAYER_SLOT_END; ++i)
     {
-        if (m_inventoryMgr.Slot(i))
+        if (m_inventoryMgr->Slot(i))
         {
-            m_inventoryMgr.Slot(i)->AddToWorld();
+            m_inventoryMgr->Slot(i)->AddToWorld();
         }
     }
 }
@@ -1889,9 +1895,9 @@ void Player::RemoveFromWorld()
 {
     for (int i = PLAYER_SLOT_START; i < PLAYER_SLOT_END; ++i)
     {
-        if (m_inventoryMgr.Slot(i))
+        if (m_inventoryMgr->Slot(i))
         {
-            m_inventoryMgr.Slot(i)->RemoveFromWorld();
+            m_inventoryMgr->Slot(i)->RemoveFromWorld();
         }
     }
 
@@ -2393,27 +2399,27 @@ void Player::UpdateFreeTalentPoints(bool resetIfNeed)
     if (level < 10)
     {
         // Remove all talent points
-        if (m_talentMgr.UsedPoints() > 0)                   // Free any used talents
+        if (m_talentMgr->UsedPoints() > 0)                   // Free any used talents
         {
             if (resetIfNeed)
             {
                 resetTalents(true);
             }
-            m_talentMgr.SetFreePoints(0);
+            m_talentMgr->SetFreePoints(0);
         }
     }
     else
     {
-        if (m_talentMgr.SpecsCount() == 0)
+        if (m_talentMgr->SpecsCount() == 0)
         {
-            m_talentMgr.SetSpecsCount(1);
-            m_talentMgr.SetActiveSpec(0);
+            m_talentMgr->SetSpecsCount(1);
+            m_talentMgr->SetActiveSpec(0);
         }
 
         uint32 talentPointsForLevel = TalentMgr::CalculateTalentsPoints(getLevel(), getClass(), sGameConfig.getConfig(CONFIG_FLOAT_RATE_TALENT), m_questRewardTalentCount);
 
         // if used more that have then reset
-        if (m_talentMgr.UsedPoints() > talentPointsForLevel)
+        if (m_talentMgr->UsedPoints() > talentPointsForLevel)
         {
             if (resetIfNeed && GetSession()->GetSecurity() < SEC_ADMINISTRATOR)
             {
@@ -2421,13 +2427,13 @@ void Player::UpdateFreeTalentPoints(bool resetIfNeed)
             }
             else
             {
-                m_talentMgr.SetFreePoints(0);
+                m_talentMgr->SetFreePoints(0);
             }
         }
         // else update amount of free points
         else
         {
-            m_talentMgr.SetFreePoints(talentPointsForLevel - m_talentMgr.UsedPoints());
+            m_talentMgr->SetFreePoints(talentPointsForLevel - m_talentMgr->UsedPoints());
         }
     }
 }
@@ -2797,21 +2803,21 @@ void Player::BuildCreateUpdateBlockForPlayer(UpdateData* data, Player* target) c
     {
         for (int i = 0; i < EQUIPMENT_SLOT_END; ++i)
         {
-            if (m_inventoryMgr.Slot(i) == NULL)
+            if (m_inventoryMgr->Slot(i) == NULL)
             {
                 continue;
             }
 
-            m_inventoryMgr.Slot(i)->BuildCreateUpdateBlockForPlayer(data, target);
+            m_inventoryMgr->Slot(i)->BuildCreateUpdateBlockForPlayer(data, target);
         }
         for (int i = INVENTORY_SLOT_BAG_START; i < BANK_SLOT_BAG_END; ++i)
         {
-            if (m_inventoryMgr.Slot(i) == NULL)
+            if (m_inventoryMgr->Slot(i) == NULL)
             {
                 continue;
             }
 
-            m_inventoryMgr.Slot(i)->BuildCreateUpdateBlockForPlayer(data, target);
+            m_inventoryMgr->Slot(i)->BuildCreateUpdateBlockForPlayer(data, target);
         }
     }
 
@@ -2829,24 +2835,24 @@ void Player::DestroyForPlayer(Player* target, bool anim) const
 
     for (int i = 0; i < INVENTORY_SLOT_BAG_END; ++i)
     {
-        if (m_inventoryMgr.Slot(i) == NULL)
+        if (m_inventoryMgr->Slot(i) == NULL)
         {
             continue;
         }
 
-        m_inventoryMgr.Slot(i)->DestroyForPlayer(target);
+        m_inventoryMgr->Slot(i)->DestroyForPlayer(target);
     }
 
     if (target == this)
     {
         for (int i = INVENTORY_SLOT_BAG_START; i < BANK_SLOT_BAG_END; ++i)
         {
-            if (m_inventoryMgr.Slot(i) == NULL)
+            if (m_inventoryMgr->Slot(i) == NULL)
             {
                 continue;
             }
 
-            m_inventoryMgr.Slot(i)->DestroyForPlayer(target);
+            m_inventoryMgr->Slot(i)->DestroyForPlayer(target);
         }
     }
 }
@@ -3763,7 +3769,7 @@ void Player::SetBindPoint(ObjectGuid guid)
  */
 void Player::SendTalentWipeConfirm(ObjectGuid guid)
 {
-    sPlayerSpellNotices.TalentWipeConfirm(*this, guid, m_talentMgr.ResetTalentsCost(GameTime::GetGameTime()));
+    sPlayerSpellNotices.TalentWipeConfirm(*this, guid, m_talentMgr->ResetTalentsCost(GameTime::GetGameTime()));
 }
 
 /**
@@ -4601,7 +4607,7 @@ void Player::SummonIfPossible(bool agree)
     if (IsTaxiFlying())
     {
         GetMotionMaster()->MovementExpired();
-        m_taxi.ClearTaxiDestinations();
+        m_taxi->ClearTaxiDestinations();
     }
 
     // drop flag at summon
@@ -4654,7 +4660,7 @@ void Player::AddItemDurations(Item* item)
  */
 void Player::AutoUnequipOffhandIfNeed()
 {
-    Item* offItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+    Item* offItem = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
     if (!offItem)
     {
         return;
@@ -4663,7 +4669,7 @@ void Player::AutoUnequipOffhandIfNeed()
     // The main hand takes both hands: any two-hander without Titan's Grip, and with it a two-hander its weapon mask
     // does not hold (a polearm, a staff). IsTwoHandUsed answers false whenever Titan's Grip is on, so it cannot tell
     // the second case.
-    Item const* mainItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+    Item const* mainItem = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
     bool const mainTakesBothHands =
         IsTwoHandUsed() || (CanTitanGrip() && mainItem && mainItem->GetProto()->InventoryType == INVTYPE_2HWEAPON &&
                             !Spells::TitanGripHolds(mainItem->GetProto()->SubClass));
@@ -4718,7 +4724,7 @@ bool Player::HasItemFitToSpellReqirements(SpellEntry const* spellInfo, Item cons
         case ITEM_CLASS_WEAPON:
         {
             for (int i = EQUIPMENT_SLOT_MAINHAND; i < EQUIPMENT_SLOT_TABARD; ++i)
-                if (Item* item = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+                if (Item* item = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, i))
                     if (item != ignoreItem && item->IsFitToSpellRequirements(spellInfo))
                     {
                         return true;
@@ -4729,21 +4735,21 @@ bool Player::HasItemFitToSpellReqirements(SpellEntry const* spellInfo, Item cons
         {
             // tabard not have dependent spells
             for (int i = EQUIPMENT_SLOT_START; i < EQUIPMENT_SLOT_MAINHAND; ++i)
-                if (Item* item = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+                if (Item* item = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, i))
                     if (item != ignoreItem && item->IsFitToSpellRequirements(spellInfo))
                     {
                         return true;
                     }
 
             // shields can be equipped to offhand slot
-            if (Item* item = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND))
+            if (Item* item = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND))
                 if (item != ignoreItem && item->IsFitToSpellRequirements(spellInfo))
                 {
                     return true;
                 }
 
             // ranged slot can have some armor subclasses
-            if (Item* item = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED))
+            if (Item* item = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_RANGED))
                 if (item != ignoreItem && item->IsFitToSpellRequirements(spellInfo))
                 {
                     return true;
@@ -4861,7 +4867,7 @@ uint32 Player::GetResurrectionSpellId()
 
     // Reincarnation (passive spell)                        // prio: 1
     // Glyph of Renewed Life remove reagent requiremnnt
-    if (prio < 1 && HasSpell(20608) && !HasSpellCooldown(21169) && (m_inventoryMgr.HasItemCount(17030, 1) || HasAura(58059, EFFECT_INDEX_0)))
+    if (prio < 1 && HasSpell(20608) && !HasSpellCooldown(21169) && (m_inventoryMgr->HasItemCount(17030, 1) || HasAura(58059, EFFECT_INDEX_0)))
     {
         spell_id = 21169;
     }
@@ -5956,7 +5962,7 @@ Object* Player::GetObjectByTypeMask(ObjectGuid guid, TypeMask typemask)
         case HIGHGUID_ITEM:
             if (typemask & TYPEMASK_ITEM)
             {
-                return m_inventoryMgr.GetItemByGuid(guid);
+                return m_inventoryMgr->GetItemByGuid(guid);
             }
             break;
         case HIGHGUID_PLAYER:
@@ -6127,8 +6133,8 @@ bool Player::FitArmorSpecializationRules(SpellEntry const * spellProto) const
     {
         if (spellProto->ID == armorSpecToTab[i].spellId)
         {
-            if ((!armorSpecToTab[i].tab && m_talentMgr.PrimaryTree(m_talentMgr.ActiveSpec()) == 0) ||
-                (armorSpecToTab[i].tab && armorSpecToTab[i].tab != m_talentMgr.PrimaryTree(m_talentMgr.ActiveSpec())))
+            if ((!armorSpecToTab[i].tab && m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec()) == 0) ||
+                (armorSpecToTab[i].tab && armorSpecToTab[i].tab != m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec())))
                 return false;
 
             break;
@@ -6172,7 +6178,7 @@ bool Player::FitArmorSpecializationRules(SpellEntry const * spellProto) const
         {
             if (slotMask & (1 << i))
             {
-                Item* item = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, i);
+                Item* item = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, i);
                 // item must be present for specialization to work
                 if (!item)
                 {

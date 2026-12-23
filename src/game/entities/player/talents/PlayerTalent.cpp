@@ -53,7 +53,7 @@
  */
 bool Player::LearnTalent(uint32 talentId, uint32 talentRank)
 {
-    uint32 CurTalentPoints = m_talentMgr.FreePoints();
+    uint32 CurTalentPoints = m_talentMgr->FreePoints();
 
     if (CurTalentPoints == 0)
     {
@@ -87,7 +87,7 @@ bool Player::LearnTalent(uint32 talentId, uint32 talentRank)
 
     // find current max talent rank
     uint32 curtalent_maxrank = 0;
-    if (PlayerTalent const* talent = m_talentMgr.GetKnownTalentById(talentId))
+    if (PlayerTalent const* talent = m_talentMgr->GetKnownTalentById(talentId))
     {
         curtalent_maxrank = talent->currentRank + 1;
     }
@@ -110,8 +110,8 @@ bool Player::LearnTalent(uint32 talentId, uint32 talentRank)
         if (TalentEntry const* depTalentInfo = sTalentStore.LookupEntry(talentInfo->PrereqTalent_0))
         {
             bool hasEnoughRank = false;
-            PlayerTalentMap::iterator dependsOnTalent = m_talentMgr.Talents(m_talentMgr.ActiveSpec()).find(depTalentInfo->ID);
-            if (dependsOnTalent != m_talentMgr.Talents(m_talentMgr.ActiveSpec()).end() && dependsOnTalent->second.state != PLAYERSPELL_REMOVED)
+            PlayerTalentMap::iterator dependsOnTalent = m_talentMgr->Talents(m_talentMgr->ActiveSpec()).find(depTalentInfo->ID);
+            if (dependsOnTalent != m_talentMgr->Talents(m_talentMgr->ActiveSpec()).end() && dependsOnTalent->second.state != PLAYERSPELL_REMOVED)
             {
                 PlayerTalent depTalent = (*dependsOnTalent).second;
                 if (depTalent.currentRank >= talentInfo->PrereqRank_0)
@@ -132,7 +132,7 @@ bool Player::LearnTalent(uint32 talentId, uint32 talentRank)
 
     uint32 primaryTreeTalents = 0;
     uint32 tTab = talentInfo->TabID;
-    bool isMainTree = m_talentMgr.PrimaryTree(m_talentMgr.ActiveSpec()) == tTab || !m_talentMgr.PrimaryTree(m_talentMgr.ActiveSpec());
+    bool isMainTree = m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec()) == tTab || !m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec());
 
     if (talentInfo->TierID > 0 || !isMainTree)
     {
@@ -150,7 +150,7 @@ bool Player::LearnTalent(uint32 talentId, uint32 talentRank)
                             {
                                 spentPoints += (rank + 1);
                             }
-                            if (tmpTalent->TabID == m_talentMgr.PrimaryTree(m_talentMgr.ActiveSpec()))
+                            if (tmpTalent->TabID == m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec()))
                             {
                                 primaryTreeTalents += (rank + 1);
                             }
@@ -192,7 +192,7 @@ bool Player::LearnTalent(uint32 talentId, uint32 talentRank)
     DETAIL_LOG("TalentID: %u Rank: %u Spell: %u\n", talentId, talentRank, spellid);
 
     // set talent tree for player
-    if (!m_talentMgr.PrimaryTree(m_talentMgr.ActiveSpec()))
+    if (!m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec()))
     {
         ApplyPrimaryTalentTree(*this, talentInfo->TabID);
     }
@@ -386,20 +386,20 @@ void Player::SendTalentsInfoData(bool pet)
 {
     sPlayerSpellNotices.TalentsShown(*this, pet);
 
-    if (!pet && m_talentMgr.SpecsCount() > MAX_TALENT_SPEC_COUNT)
+    if (!pet && m_talentMgr->SpecsCount() > MAX_TALENT_SPEC_COUNT)
     {
-        m_talentMgr.SetSpecsCount(MAX_TALENT_SPEC_COUNT);
+        m_talentMgr->SetSpecsCount(MAX_TALENT_SPEC_COUNT);
     }
 }
 
 void Player::ActivateSpec(uint8 specNum)
 {
-    if (m_talentMgr.ActiveSpec() == specNum)
+    if (m_talentMgr->ActiveSpec() == specNum)
     {
         return;
     }
 
-    if (specNum >= m_talentMgr.SpecsCount())
+    if (specNum >= m_talentMgr->SpecsCount())
     {
         return;
     }
@@ -428,15 +428,15 @@ void Player::ActivateSpec(uint8 specNum)
     ApplyGlyphs(false);
 
     // copy of new talent spec (we will use it as model for converting current tlanet state to new)
-    PlayerTalentMap tempSpec = m_talentMgr.Talents(specNum);
+    PlayerTalentMap tempSpec = m_talentMgr->Talents(specNum);
 
     // copy old spec talents to new one, must be before spec switch to have previous spec num(as the active spec)
-    m_talentMgr.Talents(specNum) = m_talentMgr.Talents(m_talentMgr.ActiveSpec());
+    m_talentMgr->Talents(specNum) = m_talentMgr->Talents(m_talentMgr->ActiveSpec());
 
-    m_talentMgr.SetActiveSpec(specNum);
+    m_talentMgr->SetActiveSpec(specNum);
 
     // remove all talent spells that don't exist in next spec but exist in old
-    for (PlayerTalentMap::iterator specIter = m_talentMgr.Talents(m_talentMgr.ActiveSpec()).begin(); specIter != m_talentMgr.Talents(m_talentMgr.ActiveSpec()).end();)
+    for (PlayerTalentMap::iterator specIter = m_talentMgr->Talents(m_talentMgr->ActiveSpec()).begin(); specIter != m_talentMgr->Talents(m_talentMgr->ActiveSpec()).end();)
     {
         PlayerTalent& talent = specIter->second;
 
@@ -459,7 +459,7 @@ void Player::ActivateSpec(uint8 specNum)
                     removeSpell(talentInfo->SpellRank[r], !IsPassiveSpell(talentInfo->SpellRank[r]), false);
                 }
 
-            specIter = m_talentMgr.Talents(m_talentMgr.ActiveSpec()).begin();
+            specIter = m_talentMgr->Talents(m_talentMgr->ActiveSpec()).begin();
         }
         else
         {
@@ -476,7 +476,7 @@ void Player::ActivateSpec(uint8 specNum)
         // but we need restore it if it deleted for finish removed-marked data in DB
         if (talent.state == PLAYERSPELL_REMOVED)
         {
-            m_talentMgr.Talents(m_talentMgr.ActiveSpec())[tempIter->first] = talent;
+            m_talentMgr->Talents(m_talentMgr->ActiveSpec())[tempIter->first] = talent;
             continue;
         }
 
@@ -484,7 +484,7 @@ void Player::ActivateSpec(uint8 specNum)
 
         // learn talent spells if they not in new spec (old spec copy)
         // and if they have different rank
-        if (PlayerTalent const* cur_talent = m_talentMgr.GetKnownTalentById(tempIter->first))
+        if (PlayerTalent const* cur_talent = m_talentMgr->GetKnownTalentById(tempIter->first))
         {
             if (cur_talent->currentRank != talent.currentRank)
             {
@@ -497,8 +497,8 @@ void Player::ActivateSpec(uint8 specNum)
         }
 
         // sync states - original state is changed in addSpell that learnSpell calls
-        PlayerTalentMap::iterator specIter = m_talentMgr.Talents(m_talentMgr.ActiveSpec()).find(tempIter->first);
-        if (specIter != m_talentMgr.Talents(m_talentMgr.ActiveSpec()).end())
+        PlayerTalentMap::iterator specIter = m_talentMgr->Talents(m_talentMgr->ActiveSpec()).find(tempIter->first);
+        if (specIter != m_talentMgr->Talents(m_talentMgr->ActiveSpec()).end())
         {
             specIter->second.state = talent.state;
         }
@@ -509,7 +509,7 @@ void Player::ActivateSpec(uint8 specNum)
             // attempt resync DB state (deleted lost spell from DB)
             if (talent.state != PLAYERSPELL_NEW)
             {
-                PlayerTalent& talentNew = m_talentMgr.Talents(m_talentMgr.ActiveSpec())[tempIter->first];
+                PlayerTalent& talentNew = m_talentMgr->Talents(m_talentMgr->ActiveSpec())[tempIter->first];
                 talentNew = talent;
                 talentNew.state = PLAYERSPELL_REMOVED;
             }
@@ -519,7 +519,7 @@ void Player::ActivateSpec(uint8 specNum)
     InitTalentForLevel();
 
     // recheck action buttons (not checked at loading/spec copy)
-    ActionButtonList const& currentActionButtonList = m_actionButtons[m_talentMgr.ActiveSpec()];
+    ActionButtonList const& currentActionButtonList = m_actionButtons[m_talentMgr->ActiveSpec()];
     ActionButtonOwner const owner = { GetName(), [this](uint32 spellId) { return HasSpell(spellId); } };
     for (ActionButtonList::const_iterator itr = currentActionButtonList.begin(); itr != currentActionButtonList.end();)
     {
@@ -528,7 +528,7 @@ void Player::ActivateSpec(uint8 specNum)
             // remove broken without any output (it can be not correct because talents not copied at spec creating)
             if (!IsActionButtonDataValid(itr->first, itr->second.GetAction(), itr->second.GetType(), &owner, false))
             {
-                removeActionButton(m_talentMgr.ActiveSpec(), itr->first);
+                removeActionButton(m_talentMgr->ActiveSpec(), itr->first);
                 itr = currentActionButtonList.begin();
                 continue;
             }
@@ -538,7 +538,7 @@ void Player::ActivateSpec(uint8 specNum)
 
     ResummonPetTemporaryUnSummonedIfAny();
 
-    if (std::vector<uint32> const* specSpells = GetTalentTreeMasterySpells(m_talentMgr.PrimaryTree(m_talentMgr.ActiveSpec())))
+    if (std::vector<uint32> const* specSpells = GetTalentTreeMasterySpells(m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec())))
     {
         for (size_t i = 0; i < specSpells->size(); ++i)
         {
@@ -546,7 +546,7 @@ void Player::ActivateSpec(uint8 specNum)
         }
     }
 
-    if (std::vector<uint32> const* specSpells = GetTalentTreePrimarySpells(m_talentMgr.PrimaryTree(m_talentMgr.ActiveSpec())))
+    if (std::vector<uint32> const* specSpells = GetTalentTreePrimarySpells(m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec())))
     {
         for (size_t i = 0; i < specSpells->size(); ++i)
         {
@@ -565,7 +565,7 @@ void Player::ActivateSpec(uint8 specNum)
 
     SetPower(powerType, 0);
 
-    if (m_talentMgr.PrimaryTree(m_talentMgr.ActiveSpec()) && !sTalentTabStore.LookupEntry(m_talentMgr.PrimaryTree(m_talentMgr.ActiveSpec())))
+    if (m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec()) && !sTalentTabStore.LookupEntry(m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec())))
     {
         resetTalents(true);
     }
@@ -578,14 +578,14 @@ void Player::ActivateSpec(uint8 specNum)
 
 void Player::UpdateSpecCount(uint8 count)
 {
-    uint8 curCount = m_talentMgr.SpecsCount();
+    uint8 curCount = m_talentMgr->SpecsCount();
     if (curCount == count)
     {
         return;
     }
 
     // maybe current spec data must be copied to 0 spec?
-    if (m_talentMgr.ActiveSpec() >= count)
+    if (m_talentMgr->ActiveSpec() >= count)
     {
         ActivateSpec(0);
     }
@@ -594,7 +594,7 @@ void Player::UpdateSpecCount(uint8 count)
     if (count > curCount)
     {
         // copy action buttons from active spec (more easy in this case iterate first by button)
-        ActionButtonList const& currentActionButtonList = m_actionButtons[m_talentMgr.ActiveSpec()];
+        ActionButtonList const& currentActionButtonList = m_actionButtons[m_talentMgr->ActiveSpec()];
 
         for (ActionButtonList::const_iterator itr = currentActionButtonList.begin(); itr != currentActionButtonList.end(); ++itr)
         {
@@ -621,7 +621,7 @@ void Player::UpdateSpecCount(uint8 count)
         }
     }
 
-    m_talentMgr.SetSpecsCount(count);
+    m_talentMgr->SetSpecsCount(count);
 
     SendTalentsInfoData(false);
 }

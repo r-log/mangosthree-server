@@ -149,7 +149,7 @@ bool ChatHandler::HandleGoHelper(Player* player, uint32 mapid, float x, float y,
     if (player->IsTaxiFlying())
     {
         player->GetMotionMaster()->MovementExpired();
-        player->m_taxi.ClearTaxiDestinations();
+        player->m_taxi->ClearTaxiDestinations();
     }
     // save only in non-flight case
     else
@@ -262,7 +262,7 @@ bool ChatHandler::HandleSummonCommand(char* args)
         if (target->IsTaxiFlying())
         {
             target->GetMotionMaster()->MovementExpired();
-            target->m_taxi.ClearTaxiDestinations();
+            target->m_taxi->ClearTaxiDestinations();
         }
         // save only in non-flight case
         else
@@ -431,7 +431,7 @@ bool ChatHandler::HandleAppearCommand(char* args)
         if (_player->IsTaxiFlying())
         {
             _player->GetMotionMaster()->MovementExpired();
-            _player->m_taxi.ClearTaxiDestinations();
+            _player->m_taxi->ClearTaxiDestinations();
         }
         // save only in non-flight case
         else
@@ -565,7 +565,7 @@ bool ChatHandler::HandleGroupgoCommand(char* args)
         if (pl->IsTaxiFlying())
         {
             pl->GetMotionMaster()->MovementExpired();
-            pl->m_taxi.ClearTaxiDestinations();
+            pl->m_taxi->ClearTaxiDestinations();
         }
         // save only in non-flight case
         else
@@ -1783,7 +1783,7 @@ bool ChatHandler::HandleTeleGroupCommand(char* args)
         if (pl->IsTaxiFlying())
         {
             pl->GetMotionMaster()->MovementExpired();
-            pl->m_taxi.ClearTaxiDestinations();
+            pl->m_taxi->ClearTaxiDestinations();
         }
         // save only in non-flight case
         else

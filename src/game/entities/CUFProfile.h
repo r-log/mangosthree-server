@@ -39,12 +39,11 @@
 #define MANGOS_H_CUFPROFILE
 
 #include "Platform/Define.h"
+#include "entities/CUFProfileLimit.h"
 
 #include <bitset>
 #include <string>
 
-/// Maximum number of CompactUnitFrame profiles the client accepts
-#define MAX_CUF_PROFILES 5
 
 /// Bit index of each boolean option inside CUFProfile::BoolOptions
 enum CUFBoolOptions

@@ -13,7 +13,7 @@ raised with it, and a removed site fails until SITES is lowered.
 In src/game/entities/player/Player.cpp the last five statements of the body of `Player::Player(` (its
 definition header at column 0, the body read by brace matching from the `{` that follows) are `m_groupCallbacks
 = &m_groupSinks;`, `m_clientCallbacks = &m_clientSinks;`, `m_cooldownCallbacks = &m_cooldownSinks;`,
-`m_itemCallbacks = &m_itemSinks;` and `m_spellMods = &m_spellModMgr;`, in any order, and the last five statements
+`m_itemCallbacks = &m_itemSinks;` and `m_spellMods = m_spellModMgr.get();`, in any order, and the last five statements
 of `Player::~Player(`'s body are `m_groupCallbacks = NULL;`, `m_clientCallbacks = NULL;`, `m_cooldownCallbacks =
 NULL;`, `m_itemCallbacks = NULL;` and `m_spellMods = NULL;`, in any order: after them only whitespace and the
 body's closing brace at column 0 follow. No other assignment to one of the five stands under src/; an initialiser `m_groupCallbacks(NULL)` is not an assignment. Comments and
@@ -75,7 +75,7 @@ PINS = (
         (re.compile(r'\bm_clientCallbacks\s*=\s*&\s*m_clientSinks\s*;'), 'm_clientCallbacks = &m_clientSinks;'),
         (re.compile(r'\bm_cooldownCallbacks\s*=\s*&\s*m_cooldownSinks\s*;'), 'm_cooldownCallbacks = &m_cooldownSinks;'),
         (re.compile(r'\bm_itemCallbacks\s*=\s*&\s*m_itemSinks\s*;'), 'm_itemCallbacks = &m_itemSinks;'),
-        (re.compile(r'\bm_spellMods\s*=\s*&\s*m_spellModMgr\s*;'), 'm_spellMods = &m_spellModMgr;'))),
+        (re.compile(r'\bm_spellMods\s*=\s*m_spellModMgr\s*\.\s*get\s*\(\s*\)\s*;'), 'm_spellMods = m_spellModMgr.get();'))),
     ('Player::~Player(', (
         (re.compile(r'\bm_groupCallbacks\s*=\s*NULL\s*;'), 'm_groupCallbacks = NULL;'),
         (re.compile(r'\bm_clientCallbacks\s*=\s*NULL\s*;'), 'm_clientCallbacks = NULL;'),
@@ -294,7 +294,7 @@ def self_test():
     dtor = 'Player::~Player()\n{\n    CleanupsBeforeDelete();\n    %s\n}\n'
     sets = ('m_groupCallbacks = &m_groupSinks;\n    m_clientCallbacks = &m_clientSinks;\n'
             '    m_cooldownCallbacks = &m_cooldownSinks;\n    m_itemCallbacks = &m_itemSinks;\n'
-            '    m_spellMods = &m_spellModMgr;')
+            '    m_spellMods = m_spellModMgr.get();')
     clears = ('// the cleanups report\n    m_groupCallbacks = NULL;\n    m_clientCallbacks = NULL;\n'
               '    m_cooldownCallbacks = NULL;\n    m_itemCallbacks = NULL;\n    m_spellMods = NULL;')
     player = ctor % sets + dtor % clears
@@ -329,7 +329,7 @@ def self_test():
                 ctor % sets + 'Player::~Player()\n{\n    m_groupCallbacks = NULL;\n    m_clientCallbacks = NULL;\n'
                 '    m_cooldownCallbacks = NULL;\n    m_itemCallbacks = NULL;\n    m_spellMods = NULL;\n    }\n', [19])
     expect_pins('the five in another order',
-                ctor % ('m_spellMods = &m_spellModMgr;\n    m_itemCallbacks = &m_itemSinks;\n'
+                ctor % ('m_spellMods = m_spellModMgr.get();\n    m_itemCallbacks = &m_itemSinks;\n'
                         '    m_cooldownCallbacks = &m_cooldownSinks;\n'
                         '    m_clientCallbacks = &m_clientSinks;\n    m_groupCallbacks = &m_groupSinks;')
                 + dtor % ('m_spellMods = NULL;\n    m_groupCallbacks = NULL;\n    m_itemCallbacks = NULL;\n'

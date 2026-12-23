@@ -56,7 +56,6 @@
 #include <deque>
 #include <functional>
 #include "entities/Unit.h"
-#include "entities/player/world/PlayerTaxi.h" // Player needs full PlayerTaxi
 #include <utility>
 #include <queue>
 #include "Common/ServerDefines.h"
@@ -72,30 +71,21 @@
 #include <vector>
 #include "data/world/ItemPrototype.h"
 #include "entities/Item.h"
-#include "entities/player/talents/GlyphMgr.h"   // GlyphMgr is held by value on Player; brings in Glyph struct + GlyphUpdateState enum
-#include "entities/CUFProfile.h" // raid-frame profiles are held by value on Player
 #include <memory>
-#include "entities/player/pvp/HonorMgr.h"   // HonorMgr is held by value on Player; owns daily-kill rollover + RewardHonor calculation
-#include "entities/player/inventory/CurrencyMgr.h" // CurrencyMgr is held by value on Player; brings in PlayerCurrency struct + PlayerCurrencyState/Flag enums + PlayerCurrenciesMap typedef
-#include "entities/player/spells/RuneMgr.h"    // RuneMgr is held by value on Player; brings in RuneType/RuneInfo/Runes + owns death-knight rune state
 #include "ClientCallbacks.h" // the facts and callbacks of the player's own client
 #include "entities/player/inventory/ItemCallbacks.h"   // what Unit asks of and tells the player's inventory
 #include "entities/GroupUpdateFacts.h" // the facts and callbacks of the player's group updates
-#include "spells/SpellModMgr.h" // SpellModMgr is held by value on Player; brings in the spell modifier fact and its sink
 
 #include "data/world/QuestDef.h"
-#include "entities/player/quests/QuestStatusMgr.h" // QuestStatusMgr is held by value on Player; brings in the QuestStatusMap typedef
-#include "entities/player/talents/TalentMgr.h"      // TalentMgr is held by value on Player; brings in PlayerSpellState, PlayerTalent and PlayerTalentMap
-#include "entities/player/inventory/InventoryMgr.h"   // InventoryMgr is held by value on Player; brings in the item slot enums and INVENTORY_SLOT_BAG_0
 #include "social/GroupReference.h"
-#include "entities/player/pets/PetMgr.h"
 #include "maps/MapReference.h"
 #include "Utilities/Util.h"                                           // for Tokens typedef
-#include "entities/player/social/ReputationMgr.h"
 #include "entities/player/social/SocialList.h"     // the contact list and friend status facts of the player's own client
 #include "data/dbc/SharedDefines.h"
 #include "data/PlayerCreateInfo.h"
 #include "PlayerSession.h"
+#include "entities/CUFProfileLimit.h"
+#include "entities/player/talents/PlayerSpellState.h"
 
 #include<string>
 #include<vector>
@@ -151,6 +141,21 @@ class Group;
 class BattleGround;
 class Pet;
 class AchievementMgr;
+class PlayerTaxi;
+class CurrencyMgr;
+class HonorMgr;
+class InventoryMgr;
+class QuestStatusMgr;
+class TalentMgr;
+class GlyphMgr;
+class SpellModMgr;
+class RuneMgr;
+class PetMgr;
+class ReputationMgr;
+struct CUFProfile;
+class PlayerPetCache;
+struct SpellModChangedFact;
+typedef std::function<void(SpellModChangedFact const& fact)> SpellModChangedSink;
 class CinematicFlyover;
 struct CreatureInfo;
 
@@ -935,12 +940,7 @@ class Player : public Unit
             MANGOS_ASSERT(id < MAX_CUF_PROFILES);
             return m_cufProfiles[id].get();
         }
-        void SaveCUFProfile(uint8 id, std::unique_ptr<CUFProfile> profile)
-        {
-            MANGOS_ASSERT(id < MAX_CUF_PROFILES);
-            m_cufProfiles[id] = std::move(profile);
-            m_cufProfilesChanged = true;
-        }
+        void SaveCUFProfile(uint8 id, std::unique_ptr<CUFProfile> profile);
 
         Creature* GetNPCIfCanInteractWith(ObjectGuid guid, uint32 NpcFlagsmask);
         GameObject* GetGameObjectIfCanInteractWith(ObjectGuid guid, uint32 gameobject_type = MAX_GAMEOBJECT_TYPE);
@@ -982,13 +982,10 @@ class Player : public Unit
             return m_created_date;
         }
 
-        PlayerTaxi m_taxi; // Player's taxi information
+        std::unique_ptr<PlayerTaxi> m_taxi; // Player's taxi information
 
         // Initialize taxi nodes for the player's level
-        void InitTaxiNodesForLevel()
-        {
-            m_taxi.InitTaxiNodes(getRace(), getClass(), getLevel());
-        }
+        void InitTaxiNodesForLevel();
 
         // Activate taxi path to specified nodes
         bool ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc = NULL, uint32 spellid = 0);
@@ -1223,8 +1220,8 @@ class Player : public Unit
         // GetItemByLimitedCategory, GetItemFromBuyBackSlot), the counts (GetItemCount, HasItemCount),
         // GetItemDisplayIdInSlot, IsValidPos and the static position checks are called on it directly.
         // The private GetItemByGuid override answers only Unit's lookup.
-        InventoryMgr& GetInventoryMgr() { return m_inventoryMgr; }
-        InventoryMgr const& GetInventoryMgr() const { return m_inventoryMgr; }
+        InventoryMgr& GetInventoryMgr() { return *m_inventoryMgr; }
+        InventoryMgr const& GetInventoryMgr() const { return *m_inventoryMgr; }
 
         // Get the weapon for the specified attack type
         Item* GetWeaponForAttack(WeaponAttackType attackType) const
@@ -1461,17 +1458,8 @@ class Player : public Unit
         }
 
         // Check if a two-handed weapon is used
-        bool IsTwoHandUsed() const
-        {
-            Item* mainItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
-            return mainItem && mainItem->GetProto()->InventoryType == INVTYPE_2HWEAPON && !CanTitanGrip();
-        }
-        bool HasTwoHandWeaponInOneHand() const
-        {
-            Item* offItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
-            Item* mainItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
-            return offItem && ((mainItem && mainItem->GetProto()->InventoryType == INVTYPE_2HWEAPON) || offItem->GetProto()->InventoryType == INVTYPE_2HWEAPON);
-        }
+        bool IsTwoHandUsed() const;
+        bool HasTwoHandWeaponInOneHand() const;
         void SendNewItem(Item* item, uint32 count, bool received, bool created, bool broadcast = false);
         bool BuyItemFromVendorSlot(ObjectGuid vendorGuid, uint32 vendorslot, uint32 item, uint32 count, uint8 bag, uint8 slot);
         bool BuyCurrencyFromVendorSlot(ObjectGuid vendorGuid, uint32 vendorslot, uint32 currencyId, uint32 count);
@@ -1568,8 +1556,8 @@ class Player : public Unit
         // The quest status manager. Decoupling D4i: the status queries (IsActiveQuest, IsCurrentQuest,
         // GetQuestStatus), the status map (Map()), RemoveTimedQuest and the weekly/monthly resets are
         // called on it directly.
-        QuestStatusMgr& GetQuestStatusMgr() { return m_questStatusMgr; }
-        QuestStatusMgr const& GetQuestStatusMgr() const { return m_questStatusMgr; }
+        QuestStatusMgr& GetQuestStatusMgr() { return *m_questStatusMgr; }
+        QuestStatusMgr const& GetQuestStatusMgr() const { return *m_questStatusMgr; }
 
         // Prepare the quest menu
         void PrepareQuestMenu(ObjectGuid guid);
@@ -2094,9 +2082,9 @@ class Player : public Unit
 
         // The talent manager. Decoupling D4i: the free points, the primary tree, the active spec
         // and the spec count are read and set on it directly.
-        TalentMgr& GetTalentMgr() { return m_talentMgr; }
-        TalentMgr const& GetTalentMgr() const { return m_talentMgr; }
-        GlyphMgr const& GetGlyphMgr() const { return m_glyphMgr; }
+        TalentMgr& GetTalentMgr() { return *m_talentMgr; }
+        TalentMgr const& GetTalentMgr() const { return *m_talentMgr; }
+        GlyphMgr const& GetGlyphMgr() const { return *m_glyphMgr; }
 
         // Update the player's free talent points
         void UpdateFreeTalentPoints(bool resetIfNeed = true);
@@ -2119,8 +2107,8 @@ class Player : public Unit
         void SetGlyphSlot(uint8 slot, uint32 slottype) { SetUInt32Value(PLAYER_FIELD_GLYPH_SLOTS_1 + slot, slottype); }
         uint32 GetGlyphSlot(uint8 slot) const { return GetUInt32Value(PLAYER_FIELD_GLYPH_SLOTS_1 + slot); }
         void InitGlyphsForLevel();
-        void SetGlyph(uint8 slot, uint32 glyph) { m_glyphMgr.SetGlyph(m_talentMgr.ActiveSpec(), slot, glyph); }
-        uint32 GetGlyph(uint8 slot) { return m_glyphMgr.GetGlyph(m_talentMgr.ActiveSpec(), slot); }
+        void SetGlyph(uint8 slot, uint32 glyph);
+        uint32 GetGlyph(uint8 slot);
         void ApplyGlyph(uint8 slot, bool apply);
         void ApplyGlyphs(bool apply);
 
@@ -2828,10 +2816,10 @@ class Player : public Unit
         bool isHonorOrXPTarget(Unit* pVictim) const override final;
 
         // Get the player's reputation manager
-        ReputationMgr& GetReputationMgr() { return m_reputationMgr; }
+        ReputationMgr& GetReputationMgr() { return *m_reputationMgr; }
 
         // Get the player's reputation manager (const version)
-        ReputationMgr const& GetReputationMgr() const { return m_reputationMgr; }
+        ReputationMgr const& GetReputationMgr() const { return *m_reputationMgr; }
 
         // Get the player's reputation rank for a specific faction
         ReputationRank GetReputationRank(uint32 faction_id) const override final;
@@ -2852,8 +2840,8 @@ class Player : public Unit
         void SetFactionAtWar(RepListID repListID, bool on);
 
         // Send the forced reactions, and the whole reputation list (login)
-        void SendForceReactions() { m_reputationMgr.SendForceReactions(m_clientSinks.forcedReactions); }
-        void SendInitialReputations() { m_reputationMgr.SendInitialReputations(m_clientSinks.initialReputations); }
+        void SendForceReactions();
+        void SendInitialReputations();
 
         // Build the reputation list, then load the saved rows (NULL: no rows, the list alone).
         // Public, unlike the other _Load* members: the harness's LoginReputations
@@ -2887,17 +2875,17 @@ class Player : public Unit
         // aura or its in-world state, or that pass the achievement update and the quest checks,
         // live in inventory/PlayerCurrency.cpp; the currency facts go to the installed client callbacks.
         // Decoupling D4i: the counts, the total cap and the flags are read and set on the manager directly.
-        CurrencyMgr& GetCurrencyMgr() { return m_currencyMgr; }
-        CurrencyMgr const& GetCurrencyMgr() const { return m_currencyMgr; }
+        CurrencyMgr& GetCurrencyMgr() { return *m_currencyMgr; }
+        CurrencyMgr const& GetCurrencyMgr() const { return *m_currencyMgr; }
         uint32 GetCurrencyWeekCap(CurrencyTypesEntry const * currency) const;
         void SendCurrencies() const;
         void ModifyCurrencyCount(uint32 id, int32 count, bool modifyWeek = true, bool modifySeason = true, bool ignoreMultipliers = false);
-        bool HasCurrencyCount(uint32 id, uint32 count) const { return m_currencyMgr.GetCount(id) >= count; }
-        bool HasCurrencySeasonCount(uint32 id, uint32 count) const { return m_currencyMgr.GetSeasonCount(id) >= count; }
+        bool HasCurrencyCount(uint32 id, uint32 count) const;
+        bool HasCurrencySeasonCount(uint32 id, uint32 count) const;
         void SetCurrencyCount(uint32 id, uint32 count);
         void SendCurrencyWeekCap(uint32 id) const;
         void SendCurrencyWeekCap(CurrencyTypesEntry const * currency) const;
-        void ResetCurrencyWeekCounts() { m_currencyMgr.ResetWeekCounts(m_clientSinks.currencyWeekReset); }
+        void ResetCurrencyWeekCounts();
 
         /*********************************************************/
         /***                  PVP SYSTEM                       ***/
@@ -3461,8 +3449,8 @@ class Player : public Unit
         // (UnsummonPetTemporaryIfAny, UnsummonPetIfAny, ResummonPetTemporaryUnSummonedIfAny)
         // live in pets/PlayerPet.cpp; RemovePet and RemovePetActionBar are Unit's. The
         // temporary-unsummon pet number is read and set on the manager directly.
-        PetMgr& GetPetMgr() { return m_petMgr; }
-        PetMgr const& GetPetMgr() const { return m_petMgr; }
+        PetMgr& GetPetMgr() { return *m_petMgr; }
+        PetMgr const& GetPetMgr() const { return *m_petMgr; }
         void UnsummonPetTemporaryIfAny() override;
         void UnsummonPetIfAny();
         void ResummonPetTemporaryUnSummonedIfAny() override;
@@ -3472,8 +3460,8 @@ class Player : public Unit
         // pet_spell_cooldown and character_pet_declinedname, loaded with the character by
         // the login holder. Pet::LoadPetFromDB, the stable handlers and the tame check read
         // it; every write to those tables for an online character updates it.
-        PlayerPetCache& GetPetCache() { return m_petMgr.GetPetCache(); }
-        PlayerPetCache const& GetPetCache() const { return m_petMgr.GetPetCache(); }
+        PlayerPetCache& GetPetCache();
+        PlayerPetCache const& GetPetCache() const;
 
         // Send cinematic start to the client
         void SendCinematicStart(uint32 CinematicSequenceId);
@@ -3602,16 +3590,16 @@ class Player : public Unit
         // or class, or cast a spell, and live in spells/PlayerRune.cpp; the rune facts go to the
         // installed client callbacks.
         // Decoupling D4i: the rune getters and setters are called on the manager directly.
-        RuneMgr& GetRuneMgr() { return m_runeMgr; }
-        RuneMgr const& GetRuneMgr() const { return m_runeMgr; }
+        RuneMgr& GetRuneMgr() { return *m_runeMgr; }
+        RuneMgr const& GetRuneMgr() const { return *m_runeMgr; }
         void UpdateRuneRegen(RuneType rune);
         void UpdateRuneRegen();
         void AddRuneByAuraEffect(uint8 index, RuneType newType, Aura const* aura);
-        void RemoveRunesByAuraEffect(Aura const* aura) { m_runeMgr.RemoveRunesByAuraEffect(aura, m_clientSinks.runeConverted); }
+        void RemoveRunesByAuraEffect(Aura const* aura);
         void RestoreBaseRune(uint8 index);
-        void ConvertRune(uint8 index, RuneType newType) { m_runeMgr.ConvertRune(index, newType, m_clientSinks.runeConverted); }
-        void ResyncRunes() { m_runeMgr.ResyncRunes(m_clientSinks.runesResynced); }
-        void AddRunePower(uint8 index) { m_runeMgr.AddRunePower(index, m_clientSinks.runePowerAdded); }
+        void ConvertRune(uint8 index, RuneType newType);
+        void ResyncRunes();
+        void AddRunePower(uint8 index);
         void InitRunes();
 
         AchievementMgr const& GetAchievementMgr() const { return *m_achievementMgr; }
@@ -3736,7 +3724,7 @@ class Player : public Unit
         void _SaveSpells();
         void _SaveEquipmentSets();
         void _SaveBGData();
-        void _SaveGlyphs() { m_glyphMgr.Save(GetGUIDLow(), m_talentMgr.SpecsCount()); }
+        void _SaveGlyphs();
         void _SaveCUFProfiles();
         void _SaveStats();
 
@@ -3768,9 +3756,9 @@ class Player : public Unit
         /*********************************************************/
         /***                CURRENCY SYSTEM                    ***/
         /*********************************************************/
-        CurrencyMgr m_currencyMgr;   // the currency map and its rules (extracted 2026-05-12; no owner pointer since decoupling D4k)
+        std::unique_ptr<CurrencyMgr> m_currencyMgr;   // the currency map and its rules (extracted 2026-05-12; no owner pointer since decoupling D4k)
         void _LoadCurrencies(std::vector<CurrencyRow> const& rows);
-        void _SaveCurrencies() { m_currencyMgr.Save(GetGUIDLow()); }
+        void _SaveCurrencies();
 
 
         // Output debug stats values
@@ -3785,12 +3773,12 @@ class Player : public Unit
         uint32 m_speakCount; // Speak count
         Difficulty m_dungeonDifficulty; // Dungeon difficulty
         Difficulty m_raidDifficulty;
-        HonorMgr m_honorMgr;   // daily / yesterday / lifetime kill rollover + Reward calculation (extracted 2026-05-12)
+        std::unique_ptr<HonorMgr> m_honorMgr;   // daily / yesterday / lifetime kill rollover + Reward calculation (extracted 2026-05-12)
 
         uint32 m_atLoginFlags; // At-login flags
 
         // The item slots (equipment, bags, backpack, bank, bank bags, buyback) and the lookups over them
-        InventoryMgr m_inventoryMgr;
+        std::unique_ptr<InventoryMgr> m_inventoryMgr;
         uint32 m_currentBuybackSlot; // Current buyback slot
 
         std::vector<Item*> m_itemUpdateQueue; // Item update queue
@@ -3803,7 +3791,7 @@ class Player : public Unit
         int8 m_comboPoints; // Combo points
 
         // Quest status: the status map, the timed/weekly/monthly sets and their save flags
-        QuestStatusMgr m_questStatusMgr;
+        std::unique_ptr<QuestStatusMgr> m_questStatusMgr;
 
         SkillStatusMap mSkillStatus;
 
@@ -3813,7 +3801,7 @@ class Player : public Unit
         PlayerSpellMap m_spells;
         // Talents and specs: the per-spec talent maps, primary trees, active spec and spec count,
         // free and used points, and the last paid reset's cost and time
-        TalentMgr m_talentMgr;
+        std::unique_ptr<TalentMgr> m_talentMgr;
         CooldownSinks m_cooldownSinks;
         ClientCallbacks m_clientSinks;
         ItemCallbacks m_itemSinks;
@@ -3824,7 +3812,7 @@ class Player : public Unit
 
         ActionButtonList m_actionButtons[MAX_TALENT_SPEC_COUNT];
 
-        GlyphMgr m_glyphMgr;   // per-spec glyph state + Load/Save/Apply lifecycle (extracted 2026-05-12)
+        std::unique_ptr<GlyphMgr> m_glyphMgr;   // per-spec glyph state + Load/Save/Apply lifecycle (extracted 2026-05-12)
 
         std::unique_ptr<CUFProfile> m_cufProfiles[MAX_CUF_PROFILES]; // raid-frame layouts, echoed back on login
         bool m_cufProfilesChanged = false;                           // only rewrite the table when the client edited them
@@ -3837,7 +3825,7 @@ class Player : public Unit
         float m_armorPenetrationPct;
         int32 m_spellPenetrationItemMod;
 
-        SpellModMgr m_spellModMgr;
+        std::unique_ptr<SpellModMgr> m_spellModMgr;
         GlobalCooldownMgr m_GlobalCooldownMgr; // Global cooldown manager
 
         EnchantDurationList m_enchantDuration; // Enchant duration list
@@ -3914,7 +3902,7 @@ class Player : public Unit
         float m_summon_z; // Summon Z coordinate
 
         DeclinedName* m_declinedname;
-        RuneMgr m_runeMgr;
+        std::unique_ptr<RuneMgr> m_runeMgr;
         EquipmentSets m_EquipmentSets;
         uint8 m_slot;
 
@@ -3923,11 +3911,6 @@ class Player : public Unit
 
     private:
         Cell m_currentCell;   ///< the grid cell this player is filed under (see GetCurrentCell)
-
-        // The object manager's quest template and exclusive group lookups, in the shape the quest
-        // status manager takes them: one object each for the process, so a call builds nothing
-        static QuestStatusMgr::TemplateLookup const& QuestTemplateLookup();
-        static QuestStatusMgr::ExclusiveGroupLookup const& QuestExclusiveGroupLookup();
 
         // Whether every base rune of a type is on cooldown, which Unit's Blade Barrier proc asks: what
         // the rune manager answers; private, so only a call through Unit reaches it
@@ -4056,10 +4039,10 @@ class Player : public Unit
         // Detect invisibility timer
         uint32 m_DetectInvTimer;
 
-        PetMgr m_petMgr;  // owns m_stableSlots + m_temporaryUnsummonedPetNumber + the pet cache (decoupling D4k: no back-pointer)
+        std::unique_ptr<PetMgr> m_petMgr;  // owns m_stableSlots + m_temporaryUnsummonedPetNumber + the pet cache (decoupling D4k: no back-pointer)
 
         std::unique_ptr<AchievementMgr> m_achievementMgr;
-        ReputationMgr  m_reputationMgr;
+        std::unique_ptr<ReputationMgr> m_reputationMgr;
 
         uint32 m_timeSyncCounter;
         uint32 m_timeSyncTimer;

@@ -174,7 +174,7 @@ void Player::RemoveAllEnchantments(EnchantmentSlot slot)
     // NOTE: no need to remove these from stats, since these aren't equipped
     // in inventory
     for (int i = INVENTORY_SLOT_ITEM_START; i < INVENTORY_SLOT_ITEM_END; ++i)
-        if (Item* pItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+        if (Item* pItem = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, i))
             if (pItem->GetEnchantmentId(slot))
             {
                 pItem->ClearEnchantment(slot);
@@ -182,7 +182,7 @@ void Player::RemoveAllEnchantments(EnchantmentSlot slot)
 
     // in inventory bags
     for (int i = INVENTORY_SLOT_BAG_START; i < INVENTORY_SLOT_BAG_END; ++i)
-        if (Bag* pBag = (Bag*)m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+        if (Bag* pBag = (Bag*)m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, i))
             for (uint32 j = 0; j < pBag->GetBagSize(); ++j)
                 if (Item* pItem = pBag->GetItemByPos(j))
                     if (pItem->GetEnchantmentId(slot))
@@ -864,6 +864,6 @@ void Player::SendNewItem(Item* item, uint32 count, bool received, bool created, 
         return;
     }
 
-    sInventoryNotices.ItemPushed(*this, *item, count, received, created, m_inventoryMgr.GetItemCount(item->GetEntry()), broadcast && GetGroup() ? GetGroup() : NULL);
+    sInventoryNotices.ItemPushed(*this, *item, count, received, created, m_inventoryMgr->GetItemCount(item->GetEntry()), broadcast && GetGroup() ? GetGroup() : NULL);
 }
 

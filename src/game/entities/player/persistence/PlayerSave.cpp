@@ -173,7 +173,7 @@ void Player::SaveToDB()
     }
 
     std::ostringstream ss;
-    ss << m_taxi;                                   // string with TaxiMaskSize numbers
+    ss << *m_taxi;                                  // string with TaxiMaskSize numbers
     row.taxiMask = ss.str();
     ss.str("");
 
@@ -187,11 +187,11 @@ void Player::SaveToDB()
     row.restBonus = finiteAlways(m_rest_bonus);
     row.logoutTime = uint64(time(NULL));
     row.isLogoutResting = HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_RESTING) ? 1 : 0;
-    row.resetTalentsCost = m_talentMgr.ResetCost();
-    row.resetTalentsTime = uint64(m_talentMgr.ResetTime());
+    row.resetTalentsCost = m_talentMgr->ResetCost();
+    row.resetTalentsTime = uint64(m_talentMgr->ResetTime());
     for (int i = 0; i < MAX_TALENT_SPEC_COUNT; ++i)
     {
-        ss << m_talentMgr.PrimaryTree(i) << " ";
+        ss << m_talentMgr->PrimaryTree(i) << " ";
     }
     row.primaryTrees = ss.str();
     ss.str("");
@@ -204,7 +204,7 @@ void Player::SaveToDB()
 
     row.extraFlags = m_ExtraFlags;
 
-    row.stableSlots = uint32(m_petMgr.GetStableSlots());   // to prevent save uint8 as char
+    row.stableSlots = uint32(m_petMgr->GetStableSlots());   // to prevent save uint8 as char
 
     row.atLogin = uint32(m_atLoginFlags);
 
@@ -212,7 +212,7 @@ void Player::SaveToDB()
 
     row.deathExpireTime = uint64(m_deathExpireTime);
 
-    ss << m_taxi.SaveTaxiDestinationsToString();       // string
+    ss << m_taxi->SaveTaxiDestinationsToString();       // string
     row.taxiPath = ss.str();
     ss.str("");
 
@@ -236,8 +236,8 @@ void Player::SaveToDB()
         row.power[i] = GetPowerByIndex(i);
     }
 
-    row.specCount = uint32(m_talentMgr.SpecsCount());
-    row.activeSpec = uint32(m_talentMgr.ActiveSpec());
+    row.specCount = uint32(m_talentMgr->SpecsCount());
+    row.activeSpec = uint32(m_talentMgr->ActiveSpec());
 
     for (uint32 i = 0; i < PLAYER_EXPLORED_ZONES_SIZE; ++i) // string
     {
@@ -275,23 +275,23 @@ void Player::SaveToDB()
 
     _SaveBGData();
     _SaveInventory();
-    m_questStatusMgr.SaveStatus(GetGUIDLow(), GameTime::GetGameTime());
+    m_questStatusMgr->SaveStatus(GetGUIDLow(), GameTime::GetGameTime());
     _SaveDailyQuestStatus();
-    m_questStatusMgr.SaveWeekly(GetGUIDLow());
-    m_questStatusMgr.SaveMonthly(GetGUIDLow());
+    m_questStatusMgr->SaveWeekly(GetGUIDLow());
+    m_questStatusMgr->SaveMonthly(GetGUIDLow());
     _SaveSpells();
     _SaveSpellCooldowns();
     _SaveActions();
     _SaveAuras();
     _SaveSkills();
     m_achievementMgr->SaveToDB();
-    m_reputationMgr.SaveToDB(GetGUIDLow());
+    m_reputationMgr->SaveToDB(GetGUIDLow());
     _SaveCurrencies();
     _SaveEquipmentSets();
     GetSession()->SaveTutorialsData();                      // changed only while character in game
     _SaveGlyphs();
     _SaveCUFProfiles();
-    m_talentMgr.SaveTalents(GetGUIDLow());
+    m_talentMgr->SaveTalents(GetGUIDLow());
 
     CharacterTransaction::Commit();
 
@@ -466,7 +466,7 @@ void Player::_SaveInventory()
     // and remove those that aren't already
     for (uint8 i = BUYBACK_SLOT_START; i < BUYBACK_SLOT_END; ++i)
     {
-        Item* item = m_inventoryMgr.Slot(i);
+        Item* item = m_inventoryMgr->Slot(i);
         if (!item || item->GetState() == ITEM_NEW)
         {
             continue;
@@ -475,7 +475,7 @@ void Player::_SaveInventory()
         ItemRepository::DeleteInventoryRow(item->GetGUIDLow());
         ItemRepository::DeleteInstance(item->GetGUIDLow());
 
-        m_inventoryMgr.Slot(i)->FSetState(ITEM_NEW);
+        m_inventoryMgr->Slot(i)->FSetState(ITEM_NEW);
     }
 
     // update enchantment durations
@@ -499,7 +499,7 @@ void Player::_SaveInventory()
         {
             continue;
         }
-        Item* test = m_inventoryMgr.GetItemByPos(item->GetBagSlot(), item->GetSlot());
+        Item* test = m_inventoryMgr->GetItemByPos(item->GetBagSlot(), item->GetSlot());
 
         if (test == NULL)
         {
@@ -836,4 +836,11 @@ void Player::_SaveBGData()
     }
 
     m_bgData.m_needSave = false;
+}
+
+void Player::SaveCUFProfile(uint8 id, std::unique_ptr<CUFProfile> profile)
+{
+    MANGOS_ASSERT(id < MAX_CUF_PROFILES);
+    m_cufProfiles[id] = std::move(profile);
+    m_cufProfilesChanged = true;
 }

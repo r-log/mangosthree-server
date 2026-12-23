@@ -44,6 +44,7 @@
 #include "data/world/QuestDef.h"
 #include "QuestGiverStatus.h"
 #include "QuestAccept.h"
+#include "QuestLookups.h"
 #include "entities/GossipDef.h"
 #include "entities/UpdateData.h"
 #include "maps/MapManager.h"
@@ -74,7 +75,7 @@
  *
  * One object for the process, so a caller passes a reference and builds nothing per call.
  */
-QuestStatusMgr::TemplateLookup const& Player::QuestTemplateLookup()
+QuestStatusMgr::TemplateLookup const& QuestTemplateLookup()
 {
     static QuestStatusMgr::TemplateLookup const lookup = [](uint32 questId)
     {
@@ -92,7 +93,7 @@ static_assert(std::is_same<ExclusiveQuestGroupsMapBounds, QuestStatusMgr::Exclus
  *
  * One object for the process, like QuestTemplateLookup().
  */
-QuestStatusMgr::ExclusiveGroupLookup const& Player::QuestExclusiveGroupLookup()
+QuestStatusMgr::ExclusiveGroupLookup const& QuestExclusiveGroupLookup()
 {
     static QuestStatusMgr::ExclusiveGroupLookup const lookup = [](int32 groupId)
     {
@@ -153,7 +154,7 @@ void Player::PrepareQuestMenu(ObjectGuid guid)
             continue;
         }
 
-        QuestStatus status = m_questStatusMgr.GetQuestStatus(quest_id);
+        QuestStatus status = m_questStatusMgr->GetQuestStatus(quest_id);
 
         if (status == QUEST_STATUS_COMPLETE && !GetQuestRewardStatus(quest_id))
         {
@@ -180,7 +181,7 @@ void Player::PrepareQuestMenu(ObjectGuid guid)
             continue;
         }
 
-        QuestStatus status = m_questStatusMgr.GetQuestStatus(quest_id);
+        QuestStatus status = m_questStatusMgr->GetQuestStatus(quest_id);
 
         if (pQuest->IsAutoComplete() && CanTakeQuest(pQuest, false))
         {
@@ -366,7 +367,7 @@ bool Player::CanTakeQuest(Quest const* pQuest, bool msg) const
            SatisfyQuestSkill(pQuest, msg) && SatisfyQuestReputation(pQuest, msg) &&
            SatisfyQuestPreviousQuest(pQuest, msg) && SatisfyQuestTimed(pQuest, msg) &&
            SatisfyQuestNextChain(pQuest, msg) && SatisfyQuestPrevChain(pQuest, msg) &&
-           SatisfyQuestDay(pQuest, msg) && m_questStatusMgr.SatisfyQuestWeek(pQuest) && m_questStatusMgr.SatisfyQuestMonth(pQuest) &&
+           SatisfyQuestDay(pQuest, msg) && m_questStatusMgr->SatisfyQuestWeek(pQuest) && m_questStatusMgr->SatisfyQuestMonth(pQuest) &&
            pQuest->IsActive();
 }
 
@@ -405,10 +406,10 @@ bool Player::CanCompleteQuest(uint32 quest_id) const
         return false;
     }
 
-    QuestStatusMap::const_iterator q_itr = m_questStatusMgr.Map().find(quest_id);
+    QuestStatusMap::const_iterator q_itr = m_questStatusMgr->Map().find(quest_id);
 
     // some quests can be auto taken and auto completed in one step
-    QuestStatus status = q_itr != m_questStatusMgr.Map().end() ? q_itr->second.m_status : QUEST_STATUS_NONE;
+    QuestStatus status = q_itr != m_questStatusMgr->Map().end() ? q_itr->second.m_status : QUEST_STATUS_NONE;
 
     if (status == QUEST_STATUS_COMPLETE)
     {
@@ -539,7 +540,7 @@ bool Player::CanCompleteRepeatableQuest(Quest const* pQuest) const
     {
         for (int i = 0; i < QUEST_ITEM_OBJECTIVES_COUNT; ++i)
         {
-            if (pQuest->ReqItemId[i] && pQuest->ReqItemCount[i] && !m_inventoryMgr.HasItemCount(pQuest->ReqItemId[i], pQuest->ReqItemCount[i]))
+            if (pQuest->ReqItemId[i] && pQuest->ReqItemCount[i] && !m_inventoryMgr->HasItemCount(pQuest->ReqItemId[i], pQuest->ReqItemCount[i]))
             {
                 return false;
             }
@@ -572,13 +573,13 @@ bool Player::CanCompleteRepeatableQuest(Quest const* pQuest) const
 bool Player::CanRewardQuest(Quest const* pQuest, bool msg) const
 {
     // not auto complete quest and not completed quest (only cheating case, then ignore without message)
-    if (!m_questStatusMgr.SatisfyRewardStatus(pQuest).satisfied)
+    if (!m_questStatusMgr->SatisfyRewardStatus(pQuest).satisfied)
     {
         return false;
     }
 
     // daily quest can't be rewarded (25 daily quest already completed)
-    if (!SatisfyQuestDay(pQuest, true) || !m_questStatusMgr.SatisfyQuestWeek(pQuest) || !m_questStatusMgr.SatisfyQuestMonth(pQuest))
+    if (!SatisfyQuestDay(pQuest, true) || !m_questStatusMgr->SatisfyQuestWeek(pQuest) || !m_questStatusMgr->SatisfyQuestMonth(pQuest))
     {
         return false;
     }
@@ -595,7 +596,7 @@ bool Player::CanRewardQuest(Quest const* pQuest, bool msg) const
         for (int i = 0; i < QUEST_ITEM_OBJECTIVES_COUNT; ++i)
         {
             if (pQuest->ReqItemCount[i] != 0 &&
-                m_inventoryMgr.GetItemCount(pQuest->ReqItemId[i]) < pQuest->ReqItemCount[i])
+                m_inventoryMgr->GetItemCount(pQuest->ReqItemId[i]) < pQuest->ReqItemCount[i])
             {
                 if (msg)
                 {
@@ -700,7 +701,7 @@ void Player::AddQuest(Quest const* pQuest, Object* questGiver)
     uint32 quest_id = pQuest->GetQuestId();
 
     // if not exist then created with set uState==NEW and rewarded=false
-    QuestStatusData& questStatusData = m_questStatusMgr.Entry(quest_id);
+    QuestStatusData& questStatusData = m_questStatusMgr->Entry(quest_id);
 
     // check for repeatable quests status reset
     questStatusData.m_status = QUEST_STATUS_INCOMPLETE;
@@ -739,7 +740,7 @@ void Player::AddQuest(Quest const* pQuest, Object* questGiver)
             limittime = giverPlayer->GetQuestStatusMgr().Map()[quest_id].m_timer / IN_MILLISECONDS;
         }
 
-        m_questStatusMgr.AddTimedQuest(quest_id);
+        m_questStatusMgr->AddTimedQuest(quest_id);
         questStatusData.m_timer = limittime * IN_MILLISECONDS;
         qtime = static_cast<uint32>(time(NULL)) + limittime;
     }
@@ -918,7 +919,7 @@ void Player::RewardQuest(Quest const* pQuest, uint32 reward, Object* questGiver,
         }
     }
 
-    m_questStatusMgr.RemoveTimedQuest(quest_id);
+    m_questStatusMgr->RemoveTimedQuest(quest_id);
 
     if (BattleGround* bg = GetBattleGround())
         if (bg->GetTypeID(true) == BATTLEGROUND_AV)
@@ -963,7 +964,7 @@ void Player::RewardQuest(Quest const* pQuest, uint32 reward, Object* questGiver,
 
     // Find or create the quest's row here, as before: an auto-complete quest rewarded with no row
     // gets its default row (NONE, QUEST_NEW) at this point; the row is marked rewarded below.
-    m_questStatusMgr.Entry(quest_id);
+    m_questStatusMgr->Entry(quest_id);
 
     // Used for client inform but rewarded only in case not max level
     uint32 xp = QuestRewardRules::Xp(pQuest->XPValue(getLevel()), sGameConfig.getConfig(CONFIG_FLOAT_RATE_XP_QUEST));
@@ -1045,12 +1046,12 @@ void Player::RewardQuest(Quest const* pQuest, uint32 reward, Object* questGiver,
     }
 
     // the weekly and monthly cooldown sets (the daily mark above is update fields and stays here)
-    m_questStatusMgr.MarkRewardCooldowns(pQuest);
+    m_questStatusMgr->MarkRewardCooldowns(pQuest);
 
     // COMPLETE, or NONE for a repeatable quest; the world objects are refreshed after the write
     SetQuestStatus(quest_id, QuestStatusMgr::RewardedStatus(pQuest));
 
-    m_questStatusMgr.MarkRewarded(quest_id);
+    m_questStatusMgr->MarkRewarded(quest_id);
 
     // Before OnQuestRewarded, the DB scripts, the reward cast and the caller's follow-up: when the
     // client does not keep the quest frame open, it ends the interaction with the giver on this
@@ -1159,9 +1160,9 @@ void Player::FailQuest(uint32 questId)
 
         if (pQuest->HasSpecialFlag(QUEST_SPECIAL_FLAG_TIMED))
         {
-            QuestStatusData& q_status = m_questStatusMgr.Entry(questId);
+            QuestStatusData& q_status = m_questStatusMgr->Entry(questId);
 
-            m_questStatusMgr.RemoveTimedQuest(questId);
+            m_questStatusMgr->RemoveTimedQuest(questId);
             q_status.m_timer = 0;
 
             SendQuestTimerFailed(questId);
@@ -1284,7 +1285,7 @@ bool Player::SatisfyQuestLog(bool msg) const
  */
 bool Player::SatisfyQuestPreviousQuest(Quest const* qInfo, bool msg) const
 {
-    QuestVerdict const verdict = m_questStatusMgr.SatisfyQuestPreviousQuest(qInfo, QuestTemplateLookup(),
+    QuestVerdict const verdict = m_questStatusMgr->SatisfyQuestPreviousQuest(qInfo, QuestTemplateLookup(),
         QuestExclusiveGroupLookup());
     if (!verdict.satisfied && msg)
     {
@@ -1398,7 +1399,7 @@ bool Player::SatisfyQuestReputation(Quest const* qInfo, bool msg) const
  */
 bool Player::SatisfyQuestStatus(Quest const* qInfo, bool msg) const
 {
-    QuestVerdict const verdict = m_questStatusMgr.SatisfyQuestStatus(qInfo);
+    QuestVerdict const verdict = m_questStatusMgr->SatisfyQuestStatus(qInfo);
     if (!verdict.satisfied && msg)
     {
         SendCanTakeQuestResponse(verdict.reason);
@@ -1419,7 +1420,7 @@ bool Player::SatisfyQuestStatus(Quest const* qInfo, bool msg) const
  */
 bool Player::SatisfyQuestTimed(Quest const* qInfo, bool msg) const
 {
-    QuestVerdict const verdict = m_questStatusMgr.SatisfyQuestTimed(qInfo);
+    QuestVerdict const verdict = m_questStatusMgr->SatisfyQuestTimed(qInfo);
     if (!verdict.satisfied && msg)
     {
         SendCanTakeQuestResponse(verdict.reason);
@@ -1444,7 +1445,7 @@ bool Player::SatisfyQuestExclusiveGroup(Quest const* qInfo, bool msg) const
     {
         return SatisfyQuestDay(quest, false);
     };
-    QuestVerdict const verdict = m_questStatusMgr.SatisfyQuestExclusiveGroup(qInfo, QuestTemplateLookup(),
+    QuestVerdict const verdict = m_questStatusMgr->SatisfyQuestExclusiveGroup(qInfo, QuestTemplateLookup(),
         QuestExclusiveGroupLookup(), dailyCheck);
     if (!verdict.satisfied && msg)
     {
@@ -1466,7 +1467,7 @@ bool Player::SatisfyQuestExclusiveGroup(Quest const* qInfo, bool msg) const
  */
 bool Player::SatisfyQuestNextChain(Quest const* qInfo, bool msg) const
 {
-    QuestVerdict const verdict = m_questStatusMgr.SatisfyQuestNextChain(qInfo);
+    QuestVerdict const verdict = m_questStatusMgr->SatisfyQuestNextChain(qInfo);
     if (!verdict.satisfied && msg)
     {
         SendCanTakeQuestResponse(verdict.reason);
@@ -1487,7 +1488,7 @@ bool Player::SatisfyQuestNextChain(Quest const* qInfo, bool msg) const
  */
 bool Player::SatisfyQuestPrevChain(Quest const* qInfo, bool msg) const
 {
-    QuestVerdict const verdict = m_questStatusMgr.SatisfyQuestPrevChain(qInfo);
+    QuestVerdict const verdict = m_questStatusMgr->SatisfyQuestPrevChain(qInfo);
     if (!verdict.satisfied && msg)
     {
         SendCanTakeQuestResponse(verdict.reason);
@@ -1545,7 +1546,7 @@ bool Player::CanGiveQuestSourceItemIfNeed(Quest const* pQuest, ItemPosCountVec* 
         uint32 count = pQuest->GetSrcItemCount();
 
         // player already have max amount required item (including bank), just report success
-        uint32 has_count = m_inventoryMgr.GetItemCount(srcitem, true);
+        uint32 has_count = m_inventoryMgr->GetItemCount(srcitem, true);
         if (has_count >= count)
         {
             return true;
@@ -1646,7 +1647,7 @@ bool Player::TakeQuestSourceItem(uint32 quest_id, bool msg)
  */
 bool Player::GetQuestRewardStatus(uint32 quest_id) const
 {
-    return m_questStatusMgr.GetQuestRewardStatus(quest_id, QuestTemplateLookup());
+    return m_questStatusMgr->GetQuestRewardStatus(quest_id, QuestTemplateLookup());
 }
 
 /**
@@ -1657,7 +1658,7 @@ bool Player::GetQuestRewardStatus(uint32 quest_id) const
  */
 bool Player::CanShareQuest(uint32 quest_id) const
 {
-    return m_questStatusMgr.CanShareQuest(quest_id, QuestTemplateLookup());
+    return m_questStatusMgr->CanShareQuest(quest_id, QuestTemplateLookup());
 }
 
 /**
@@ -1668,7 +1669,7 @@ bool Player::CanShareQuest(uint32 quest_id) const
  */
 void Player::SetQuestStatus(uint32 quest_id, QuestStatus status)
 {
-    m_questStatusMgr.SetQuestStatus(quest_id, status, QuestTemplateLookup());
+    m_questStatusMgr->SetQuestStatus(quest_id, status, QuestTemplateLookup());
 
     UpdateForQuestWorldObjects();
 }
@@ -1676,7 +1677,7 @@ void Player::SetQuestStatus(uint32 quest_id, QuestStatus status)
 // not used in MaNGOS, but used in scripting code
 uint32 Player::GetReqKillOrCastCurrentCount(uint32 quest_id, int32 entry)
 {
-    return m_questStatusMgr.GetReqKillOrCastCurrentCount(quest_id, entry, QuestTemplateLookup());
+    return m_questStatusMgr->GetReqKillOrCastCurrentCount(quest_id, entry, QuestTemplateLookup());
 }
 
 /**
@@ -1694,7 +1695,7 @@ void Player::AdjustQuestReqItemCount(Quest const* pQuest, QuestStatusData& quest
             uint32 reqitemcount = pQuest->ReqItemCount[i];
             if (reqitemcount != 0)
             {
-                uint32 curitemcount = m_inventoryMgr.GetItemCount(pQuest->ReqItemId[i], true);
+                uint32 curitemcount = m_inventoryMgr->GetItemCount(pQuest->ReqItemId[i], true);
 
                 questStatusData.m_itemcount[i] = std::min(curitemcount, reqitemcount);
                 if (questStatusData.uState != QUEST_NEW)
@@ -1735,7 +1736,7 @@ void Player::AreaExploredOrEventHappens(uint32 questId)
         uint16 log_slot = FindQuestSlot(questId);
         if (log_slot < MAX_QUEST_LOG_SIZE)
         {
-            QuestStatusData& q_status = m_questStatusMgr.Entry(questId);
+            QuestStatusData& q_status = m_questStatusMgr->Entry(questId);
 
             if (!q_status.m_explored)
             {
@@ -1788,7 +1789,7 @@ void Player::CurrencyAddedQuestCheck(uint32 entry)
             continue;
         }
 
-        QuestStatusData& q_status = m_questStatusMgr.Entry(questid);
+        QuestStatusData& q_status = m_questStatusMgr->Entry(questid);
 
         if (q_status.m_status != QUEST_STATUS_INCOMPLETE)
         {
@@ -1864,7 +1865,7 @@ void Player::ItemAddedQuestCheck(uint32 entry, uint32 count)
             continue;
         }
 
-        QuestStatusData& q_status = m_questStatusMgr.Entry(questid);
+        QuestStatusData& q_status = m_questStatusMgr->Entry(questid);
 
         if (q_status.m_status != QUEST_STATUS_INCOMPLETE)
         {
@@ -1934,7 +1935,7 @@ void Player::ItemRemovedQuestCheck(uint32 entry, uint32 count)
             uint32 reqitem = qInfo->ReqItemId[j];
             if (reqitem == entry)
             {
-                QuestStatusData& q_status = m_questStatusMgr.Entry(questid);
+                QuestStatusData& q_status = m_questStatusMgr->Entry(questid);
 
                 uint32 reqitemcount = qInfo->ReqItemCount[j];
                 uint32 curitemcount;
@@ -1944,7 +1945,7 @@ void Player::ItemRemovedQuestCheck(uint32 entry, uint32 count)
                 }
                 else
                 {
-                    curitemcount = m_inventoryMgr.GetItemCount(entry, true);
+                    curitemcount = m_inventoryMgr->GetItemCount(entry, true);
                 }
                 if (curitemcount < reqitemcount + count)
                 {
@@ -1974,7 +1975,7 @@ void Player::SpellAddedQuestCheck(uint32 entry)
             continue;
         }
 
-        QuestStatusData& q_status = m_questStatusMgr.Entry(questid);
+        QuestStatusData& q_status = m_questStatusMgr->Entry(questid);
 
         if (q_status.m_status != QUEST_STATUS_INCOMPLETE)
         {
@@ -2083,7 +2084,7 @@ void Player::KilledMonsterCredit(uint32 entry, ObjectGuid guid)
             continue;
         }
         // just if !ingroup || !noraidgroup || raidgroup
-        QuestStatusData& q_status = m_questStatusMgr.Entry(questid);
+        QuestStatusData& q_status = m_questStatusMgr->Entry(questid);
         if (q_status.m_status == QUEST_STATUS_INCOMPLETE && (!GetGroup() || !GetGroup()->isRaidGroup() || qInfo->IsAllowedInRaid()))
         {
             if (qInfo->HasSpecialFlag(QUEST_SPECIAL_FLAG_KILL_OR_CAST))
@@ -2170,7 +2171,7 @@ void Player::CastedCreatureOrGO(uint32 entry, ObjectGuid guid, uint32 spell_id, 
             continue;
         }
 
-        QuestStatusData& q_status = m_questStatusMgr.Entry(questid);
+        QuestStatusData& q_status = m_questStatusMgr->Entry(questid);
 
         if (q_status.m_status != QUEST_STATUS_INCOMPLETE)
         {
@@ -2259,7 +2260,7 @@ void Player::TalkedToCreature(uint32 entry, ObjectGuid guid)
             continue;
         }
 
-        QuestStatusData& q_status = m_questStatusMgr.Entry(questid);
+        QuestStatusData& q_status = m_questStatusMgr->Entry(questid);
 
         if (q_status.m_status == QUEST_STATUS_INCOMPLETE)
         {
@@ -2331,7 +2332,7 @@ void Player::MoneyChanged(uint32 count)
         Quest const* qInfo = sObjectMgr.GetQuestTemplate(questid);
         if (qInfo && qInfo->GetRewOrReqMoney() < 0)
         {
-            QuestStatusData& q_status = m_questStatusMgr.Entry(questid);
+            QuestStatusData& q_status = m_questStatusMgr->Entry(questid);
 
             if (q_status.m_status == QUEST_STATUS_INCOMPLETE)
             {
@@ -2369,7 +2370,7 @@ void Player::ReputationChanged(FactionEntry const* factionEntry)
             {
                 if (qInfo->GetRepObjectiveFaction() == factionEntry->ID)
                 {
-                    QuestStatusData& q_status = m_questStatusMgr.Entry(questid);
+                    QuestStatusData& q_status = m_questStatusMgr->Entry(questid);
                     if (q_status.m_status == QUEST_STATUS_INCOMPLETE)
                     {
                         if (GetReputationMgr().GetReputation(factionEntry) >= qInfo->GetRepObjectiveValue())
@@ -2407,8 +2408,8 @@ bool Player::HasQuestForItem(uint32 itemid) const
             continue;
         }
 
-        QuestStatusMap::const_iterator qs_itr = m_questStatusMgr.Map().find(questid);
-        if (qs_itr == m_questStatusMgr.Map().end())
+        QuestStatusMap::const_iterator qs_itr = m_questStatusMgr->Map().find(questid);
+        if (qs_itr == m_questStatusMgr->Map().end())
         {
             continue;
         }
@@ -2447,7 +2448,7 @@ bool Player::HasQuestForItem(uint32 itemid) const
                     ItemPrototype const* pProto = ObjectMgr::GetItemPrototype(itemid);
 
                     // 'unique' item
-                    if (pProto->MaxCount && (int32)m_inventoryMgr.GetItemCount(itemid, true) < pProto->MaxCount)
+                    if (pProto->MaxCount && (int32)m_inventoryMgr->GetItemCount(itemid, true) < pProto->MaxCount)
                     {
                         return true;
                     }
@@ -2455,12 +2456,12 @@ bool Player::HasQuestForItem(uint32 itemid) const
                     // allows custom amount drop when not 0
                     if (qinfo->ReqSourceCount[j])
                     {
-                        if (m_inventoryMgr.GetItemCount(itemid, true) < qinfo->ReqSourceCount[j])
+                        if (m_inventoryMgr->GetItemCount(itemid, true) < qinfo->ReqSourceCount[j])
                         {
                             return true;
                         }
                     }
-                    else if ((int32)m_inventoryMgr.GetItemCount(itemid, true) < pProto->Stackable)
+                    else if ((int32)m_inventoryMgr->GetItemCount(itemid, true) < pProto->Stackable)
                     {
                         return true;
                     }
@@ -2696,8 +2697,8 @@ bool Player::HasQuestForGO(int32 GOId) const
             continue;
         }
 
-        QuestStatusMap::const_iterator qs_itr = m_questStatusMgr.Map().find(questid);
-        if (qs_itr == m_questStatusMgr.Map().end())
+        QuestStatusMap::const_iterator qs_itr = m_questStatusMgr->Map().find(questid);
+        if (qs_itr == m_questStatusMgr->Map().end())
         {
             continue;
         }

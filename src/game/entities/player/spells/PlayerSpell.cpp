@@ -323,10 +323,10 @@ bool Player::addSpell(uint32 spell_id, bool active, bool learning, bool dependen
     if (talentPos)
     {
         // update talent map
-        m_talentMgr.LearnRank(talentPos->talent_id, talentPos->rank, IsInWorld());
+        m_talentMgr->LearnRank(talentPos->talent_id, talentPos->rank, IsInWorld());
 
         // update used talent points count
-        m_talentMgr.SpendPoints(GetTalentSpellCost(talentPos));
+        m_talentMgr->SpendPoints(GetTalentSpellCost(talentPos));
         UpdateFreeTalentPoints(false);
     }
 
@@ -625,13 +625,13 @@ void Player::removeSpell(uint32 spell_id, bool disabled, bool learn_low_rank, bo
     if (talentPos)
     {
         // update talent map
-        if (!m_talentMgr.UnlearnRank(talentPos->talent_id))
+        if (!m_talentMgr->UnlearnRank(talentPos->talent_id))
         {
             sLog.outError("removeSpell: Player (GUID: %u) has talent spell (id: %u) but doesn't have talent", GetGUIDLow(), spell_id);
         }
 
         // free talent points
-        m_talentMgr.RefundPoints(GetTalentSpellCost(talentPos));
+        m_talentMgr->RefundPoints(GetTalentSpellCost(talentPos));
 
         UpdateFreeTalentPoints(false);
     }
@@ -826,7 +826,7 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
     }
 
     // a tree chosen with no point spent (CMSG_SET_PRIMARY_TALENT_TREE, or the preview's tree alone) is reset too
-    if (m_talentMgr.UsedPoints() == 0 && !m_talentMgr.PrimaryTree(m_talentMgr.ActiveSpec()) && !all_specs)
+    if (m_talentMgr->UsedPoints() == 0 && !m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec()) && !all_specs)
     {
         UpdateFreeTalentPoints(false);                      // for fix if need counter
         return false;
@@ -836,7 +836,7 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
 
     if (!no_cost)
     {
-        cost = m_talentMgr.ResetTalentsCost(GameTime::GetGameTime());
+        cost = m_talentMgr->ResetTalentsCost(GameTime::GetGameTime());
 
         if (GetMoney() < cost)
         {
@@ -845,7 +845,7 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
         }
     }
 
-    for (PlayerTalentMap::iterator iter = m_talentMgr.Talents(m_talentMgr.ActiveSpec()).begin(); iter != m_talentMgr.Talents(m_talentMgr.ActiveSpec()).end();)
+    for (PlayerTalentMap::iterator iter = m_talentMgr->Talents(m_talentMgr->ActiveSpec()).begin(); iter != m_talentMgr->Talents(m_talentMgr->ActiveSpec()).end();)
     {
         if (iter->second.state == PLAYERSPELL_REMOVED)
         {
@@ -857,7 +857,7 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
 
         if (!talentInfo)
         {
-            m_talentMgr.Talents(m_talentMgr.ActiveSpec()).erase(iter++);
+            m_talentMgr->Talents(m_talentMgr->ActiveSpec()).erase(iter++);
             continue;
         }
 
@@ -865,7 +865,7 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
 
         if (!talentTabInfo)
         {
-            m_talentMgr.Talents(m_talentMgr.ActiveSpec()).erase(iter++);
+            m_talentMgr->Talents(m_talentMgr->ActiveSpec()).erase(iter++);
             continue;
         }
 
@@ -884,7 +884,7 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
                 removeSpell(talentInfo->SpellRank[j], !IsPassiveSpell(talentInfo->SpellRank[j]), false);
             }
 
-        iter = m_talentMgr.Talents(m_talentMgr.ActiveSpec()).begin();
+        iter = m_talentMgr->Talents(m_talentMgr->ActiveSpec()).begin();
     }
 
     // Remove spec specific spells
@@ -905,12 +905,12 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
 
     for (uint8 spec = 0; spec < MAX_TALENT_SPEC_COUNT; ++spec)
     {
-        if (!all_specs && spec != m_talentMgr.ActiveSpec())
+        if (!all_specs && spec != m_talentMgr->ActiveSpec())
         {
             continue;
         }
 
-        m_talentMgr.SetPrimaryTree(spec, 0);
+        m_talentMgr->SetPrimaryTree(spec, 0);
     }
 
     // for not current spec just mark removed all saved to DB case and drop not saved
@@ -918,12 +918,12 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
     {
         for (uint8 spec = 0; spec < MAX_TALENT_SPEC_COUNT; ++spec)
         {
-            if (spec == m_talentMgr.ActiveSpec())
+            if (spec == m_talentMgr->ActiveSpec())
             {
                 continue;
             }
 
-            for (PlayerTalentMap::iterator iter = m_talentMgr.Talents(spec).begin(); iter != m_talentMgr.Talents(spec).end();)
+            for (PlayerTalentMap::iterator iter = m_talentMgr->Talents(spec).begin(); iter != m_talentMgr->Talents(spec).end();)
             {
                 switch (iter->second.state)
                 {
@@ -931,7 +931,7 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
                         ++iter;
                         break;
                     case PLAYERSPELL_NEW:
-                        m_talentMgr.Talents(spec).erase(iter++);
+                        m_talentMgr->Talents(spec).erase(iter++);
                         break;
                     default:
                         iter->second.state = PLAYERSPELL_REMOVED;
@@ -950,8 +950,8 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
         GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_GOLD_SPENT_FOR_TALENTS, cost);
         GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_NUMBER_OF_TALENT_RESETS, 1);
 
-        m_talentMgr.SetResetCost(cost);
-        m_talentMgr.SetResetTime(time(NULL));
+        m_talentMgr->SetResetCost(cost);
+        m_talentMgr->SetResetTime(time(NULL));
     }
 
     // Update talent tree role-dependent mana regen

@@ -62,7 +62,7 @@ void Player::InitGlyphsForLevel()
         SetGlyphSlot(slot, slotType);
     };
 
-    m_glyphMgr.InitGlyphsForLevel(level, setGlyphSlot, UInt32Fields(this));
+    m_glyphMgr->InitGlyphsForLevel(level, setGlyphSlot, UInt32Fields(this));
 }
 
 void Player::ApplyGlyph(uint8 slot, bool apply)
@@ -78,7 +78,7 @@ void Player::ApplyGlyph(uint8 slot, bool apply)
     };
     sinks.setField = UInt32Fields(this);
 
-    m_glyphMgr.ApplyGlyph(m_talentMgr.ActiveSpec(), slot, apply, sinks);
+    m_glyphMgr->ApplyGlyph(m_talentMgr->ActiveSpec(), slot, apply, sinks);
 }
 
 void Player::ApplyGlyphs(bool apply)
@@ -105,7 +105,22 @@ void Player::_LoadGlyphs(std::vector<GlyphRow> const& rows)
         {
             return GetGlyphSlot(slot);
         };
-        m_glyphMgr.LoadRow(row, inputs);
+        m_glyphMgr->LoadRow(row, inputs);
     }
 
+}
+
+void Player::SetGlyph(uint8 slot, uint32 glyph)
+{
+    m_glyphMgr->SetGlyph(m_talentMgr->ActiveSpec(), slot, glyph);
+}
+
+uint32 Player::GetGlyph(uint8 slot)
+{
+    return m_glyphMgr->GetGlyph(m_talentMgr->ActiveSpec(), slot);
+}
+
+void Player::_SaveGlyphs()
+{
+    m_glyphMgr->Save(GetGUIDLow(), m_talentMgr->SpecsCount());
 }

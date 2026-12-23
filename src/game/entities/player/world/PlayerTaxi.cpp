@@ -396,10 +396,10 @@ bool Player::ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc 
     TradeCancel(true);
 
     // clean not finished taxi path if any
-    m_taxi.ClearTaxiDestinations();
+    m_taxi->ClearTaxiDestinations();
 
     // 0 element current node
-    m_taxi.AddTaxiDestination(sourcenode);
+    m_taxi->AddTaxiDestination(sourcenode);
 
     // fill destinations path tail
     uint32 sourcepath = 0;
@@ -420,7 +420,7 @@ bool Player::ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc 
         // refused here, before the fare is charged (the weld would refuse it after).
         if (!path || path >= sTaxiPathNodesByPath.size() || sTaxiPathNodesByPath[path].size() < (i == 1 ? 1u : 2u))
         {
-            m_taxi.ClearTaxiDestinations();
+            m_taxi->ClearTaxiDestinations();
             return false;
         }
 
@@ -436,7 +436,7 @@ bool Player::ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc 
             sourcepath = path;
         }
 
-        m_taxi.AddTaxiDestination(lastnode);
+        m_taxi->AddTaxiDestination(lastnode);
 
         prevnode = lastnode;
     }
@@ -449,7 +449,7 @@ bool Player::ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc 
     {
         GetSession()->SendActivateTaxiReply(ERR_TAXIUNSPECIFIEDSERVERERROR);
 
-        m_taxi.ClearTaxiDestinations();
+        m_taxi->ClearTaxiDestinations();
         return false;
     }
 
@@ -462,18 +462,18 @@ bool Player::ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc 
         totalcost = uint32(ceil(totalcost * discount));
         firstcost = uint32(ceil(firstcost * discount));
 
-        m_taxi.SetFlightMasterFactionTemplateId(npc->getFaction());
+        m_taxi->SetFlightMasterFactionTemplateId(npc->getFaction());
     }
     else
     {
-        m_taxi.SetFlightMasterFactionTemplateId(0);
+        m_taxi->SetFlightMasterFactionTemplateId(0);
     }
 
     if (money < totalcost)
     {
         GetSession()->SendActivateTaxiReply(ERR_TAXINOTENOUGHMONEY);
 
-        m_taxi.ClearTaxiDestinations();
+        m_taxi->ClearTaxiDestinations();
         return false;
     }
 
@@ -486,7 +486,7 @@ bool Player::ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc 
     RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
 
     GetSession()->SendActivateTaxiReply(ERR_TAXIOK);
-    GetSession()->SendDoFlight(mount_display_id, m_taxi.GetTaxiDestinations(), 0);
+    GetSession()->SendDoFlight(mount_display_id, m_taxi->GetTaxiDestinations(), 0);
 
     return true;
 }
@@ -586,7 +586,7 @@ bool TaxiRoute::Weld(std::vector<uint32> const& route, std::vector<TaxiRouteNode
  */
 void Player::ContinueTaxiFlight()
 {
-    const uint32 sourceNode = m_taxi.GetTaxiSource();
+    const uint32 sourceNode = m_taxi->GetTaxiSource();
     if (!sourceNode)
     {
         return;
@@ -595,23 +595,23 @@ void Player::ContinueTaxiFlight()
     DEBUG_LOG("WORLD: Restart character %u taxi flight", GetGUIDLow());
 
     std::vector<TaxiRouteNode> nodes;
-    if (!TaxiRoute::Weld(m_taxi.GetTaxiDestinations(), nodes))
+    if (!TaxiRoute::Weld(m_taxi->GetTaxiDestinations(), nodes))
     {
         sLog.outError("Character %u resumes a taxi flight over a missing path from node %u; the route is dropped", GetGUIDLow(), sourceNode);
-        m_taxi.ClearTaxiDestinations();
+        m_taxi->ClearTaxiDestinations();
         return;
     }
 
     const float speed = sGameConfig.getConfig(CONFIG_FLOAT_MOVEMENT_TAXI_SPEED);
     const TaxiResume::Resume resume = TaxiResume::Decide(nodes, speed,
                                                          int64(GameTime::GetGameTime()),
-                                                         int64(m_taxi.GetLandingTime()),
+                                                         int64(m_taxi->GetLandingTime()),
                                                          GetMapId());
 
     if (resume.verdict == TaxiResume::Verdict::NoRoute)
     {
         sLog.outError("Character %u resumes a taxi flight over path nodes none of which is on map %u; the route is dropped", GetGUIDLow(), GetMapId());
-        m_taxi.ClearTaxiDestinations();
+        m_taxi->ClearTaxiDestinations();
         return;
     }
 
@@ -624,7 +624,7 @@ void Player::ContinueTaxiFlight()
         float y = resume.y;
         float z = resume.z;
         uint32 mapId = resume.mapId;
-        if (TaxiNodesEntry const* destination = sTaxiNodesStore.LookupEntry(m_taxi.GetTaxiDestinations().back()))
+        if (TaxiNodesEntry const* destination = sTaxiNodesStore.LookupEntry(m_taxi->GetTaxiDestinations().back()))
         {
             if (destination->Pos_0 != 0.0f || destination->Pos_1 != 0.0f || destination->Pos_2 != 0.0f)
             {
@@ -635,10 +635,10 @@ void Player::ContinueTaxiFlight()
             }
         }
         DEBUG_LOG("WORLD: Character %u's flight ended while he was away (%.0f of %.0f yd flown); he is put down at node %u",
-                  GetGUIDLow(), resume.flown, resume.total, m_taxi.GetTaxiDestinations().back());
+                  GetGUIDLow(), resume.flown, resume.total, m_taxi->GetTaxiDestinations().back());
         // Cleared BEFORE the teleport: a far teleport on a player who still reads as flying
         // would take the flight's own branches, and there is no flight left to take them.
-        m_taxi.ClearTaxiDestinations();
+        m_taxi->ClearTaxiDestinations();
         TeleportTo(mapId, x, y, z, Where().Facing());
         return;
     }
@@ -662,7 +662,7 @@ void Player::ContinueTaxiFlight()
               GetGUIDLow(), uint32(resume.node), uint32(nodes.size()), resume.flown, resume.total,
               resume.clamped ? ", held at his map's last node" : "", resume.x, resume.y, resume.z);
 
-    GetSession()->SendDoFlight(mountDisplayId, m_taxi.GetTaxiDestinations(), uint32(resume.node));
+    GetSession()->SendDoFlight(mountDisplayId, m_taxi->GetTaxiDestinations(), uint32(resume.node));
 }
 
 // ---- the taxi's six operations (P5-B family 5) ----------------------------------------------
@@ -700,15 +700,15 @@ void Player::TaxiTakeoff(uint32 mountDisplayId)
  */
 void Player::TaxiSeamPassed()
 {
-    if (m_taxi.empty())
+    if (m_taxi->empty())
     {
         return;   // a route cleared under a flight (a replaced flight's abort): nothing to advance
     }
-    m_taxi.NextTaxiDestination();
+    m_taxi->NextTaxiDestination();
     // The hub joins a taxi cheater's mask, as the hop chaining did: a cheater who lands with
     // the cheat off must still have a flight back.
-    const uint32 hub = m_taxi.GetTaxiSource();
-    if (hub && IsTaxiCheater() && m_taxi.SetTaximaskNode(hub))
+    const uint32 hub = m_taxi->GetTaxiSource();
+    if (hub && IsTaxiCheater() && m_taxi->SetTaximaskNode(hub))
     {
         sPlayerWorldNotices.NewTaxiPath(*this);
     }
@@ -783,7 +783,7 @@ void Player::PerformTaxiLanding()
     {
         CastSpell(this, 2479, true);
     }
-    m_taxi.ClearTaxiDestinations();
+    m_taxi->ClearTaxiDestinations();
 }
 
 /**
@@ -801,9 +801,14 @@ void Player::TaxiAbort()
     SetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID, 0);
     ResummonPetTemporaryUnSummonedIfAny();
     GetHostileRefManager().setOnlineOfflineState(true);
-    m_taxi.ClearTaxiDestinations();
+    m_taxi->ClearTaxiDestinations();
     // Every abort returns the client its mover, death included: no death or repop path grants
     // it, and a ghost whose mover the takeoff revoked could not move (design §6.6). The grant
     // is refused on its own while fleeing or confused, states the boarding refuses.
     SetClientControl(this, 1);
+}
+
+void Player::InitTaxiNodesForLevel()
+{
+    m_taxi->InitTaxiNodes(getRace(), getClass(), getLevel());
 }

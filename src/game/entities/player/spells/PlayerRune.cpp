@@ -87,7 +87,7 @@ void Player::UpdateRuneRegen(RuneType rune)
 
     float hasteRating = GetRatingBonusValue(CR_HASTE_MELEE);
 
-    m_runeMgr.UpdateRuneRegen(rune, auraMod, hasteRating, RegenFields(this));
+    m_runeMgr->UpdateRuneRegen(rune, auraMod, hasteRating, RegenFields(this));
 }
 
 void Player::UpdateRuneRegen()
@@ -106,12 +106,12 @@ void Player::AddRuneByAuraEffect(uint8 index, RuneType newType, Aura const* aura
         CastSpell(this, 90507, true);   // Death Eater
     }
 
-    m_runeMgr.SetRuneConvertAura(index, aura); m_runeMgr.ConvertRune(index, newType, m_clientSinks.runeConverted);
+    m_runeMgr->SetRuneConvertAura(index, aura); m_runeMgr->ConvertRune(index, newType, m_clientSinks.runeConverted);
 }
 
 void Player::RestoreBaseRune(uint8 index)
 {
-    Aura const* aura = m_runeMgr.GetRuneConvertAura(index);
+    Aura const* aura = m_runeMgr->GetRuneConvertAura(index);
 
     RuneMgr::ConvertAuraFacts facts;
     // If rune was converted by a non-pasive aura that still active we should keep it converted
@@ -121,10 +121,30 @@ void Player::RestoreBaseRune(uint8 index)
     // Don't drop passive talents providing rune convertion
     facts.convertsRunes = aura && aura->GetModifier()->m_auraname == SPELL_AURA_CONVERT_RUNE;
 
-    m_runeMgr.RestoreBaseRune(index, facts, m_clientSinks.runeConverted, DropConvertAura);
+    m_runeMgr->RestoreBaseRune(index, facts, m_clientSinks.runeConverted, DropConvertAura);
 }
 
 void Player::InitRunes()
 {
-    m_runeMgr.Init(getClass(), RegenFields(this));
+    m_runeMgr->Init(getClass(), RegenFields(this));
+}
+
+void Player::RemoveRunesByAuraEffect(Aura const* aura)
+{
+    m_runeMgr->RemoveRunesByAuraEffect(aura, m_clientSinks.runeConverted);
+}
+
+void Player::ConvertRune(uint8 index, RuneType newType)
+{
+    m_runeMgr->ConvertRune(index, newType, m_clientSinks.runeConverted);
+}
+
+void Player::ResyncRunes()
+{
+    m_runeMgr->ResyncRunes(m_clientSinks.runesResynced);
+}
+
+void Player::AddRunePower(uint8 index)
+{
+    m_runeMgr->AddRunePower(index, m_clientSinks.runePowerAdded);
 }

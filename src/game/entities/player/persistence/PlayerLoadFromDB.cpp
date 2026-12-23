@@ -35,6 +35,7 @@
 #include "data/GameConfig.h"
 #include "entities/UpdateMask.h"
 #include "data/world/QuestDef.h"
+#include "entities/player/quests/QuestLookups.h"
 #include "maps/MapManager.h"
 #include "maps/MapPersistentStateMgr.h"
 #include "maps/GridNotifiers.h"
@@ -126,7 +127,7 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
     SetByteValue(UNIT_FIELD_BYTES_0, 1, character->classId); // class
 
     // Decoupling D4k: the reputation manager's owner facts, fixed from here on
-    m_reputationMgr.SetOwnerFacts(getRaceMask(), getClassMask(), GetName());
+    m_reputationMgr->SetOwnerFacts(getRaceMask(), getClassMask(), GetName());
 
     uint8 gender = character->gender & 0x01;
     SetByteValue(UNIT_FIELD_BYTES_0, 2, gender);            // gender
@@ -172,8 +173,8 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
         SetGuidValue(PLAYER_FIELD_INV_SLOT_HEAD + (slot * 2), ObjectGuid());
         SetVisibleItemSlot(slot, NULL);
 
-        delete m_inventoryMgr.Slot(slot);
-        m_inventoryMgr.SlotRef(slot) = NULL;
+        delete m_inventoryMgr->Slot(slot);
+        m_inventoryMgr->SlotRef(slot) = NULL;
     }
 
     DEBUG_FILTER_LOG(LOG_FILTER_PLAYER_STATS, "Load Basic value of player %s is: ", m_name.c_str());
@@ -424,8 +425,8 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
     m_Played_time[PLAYED_TIME_TOTAL] = character->totaltime;
     m_Played_time[PLAYED_TIME_LEVEL] = character->leveltime;
 
-    m_talentMgr.SetResetCost(character->resettalentsCost);
-    m_talentMgr.SetResetTime(time_t(character->resettalentsTime));
+    m_talentMgr->SetResetCost(character->resettalentsCost);
+    m_talentMgr->SetResetTime(time_t(character->resettalentsTime));
 
     // reserve some flags
     uint32 old_safe_flags = GetUInt32Value(PLAYER_FLAGS) & (PLAYER_FLAGS_HIDE_CLOAK | PLAYER_FLAGS_HIDE_HELM);
@@ -435,17 +436,17 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
         SetUInt32Value(PLAYER_FLAGS, 0 | old_safe_flags);
     }
 
-    m_taxi.LoadTaxiMask(character->taximask ? character->taximask->c_str() : NULL); // must be before InitTaxiNodesForLevel
+    m_taxi->LoadTaxiMask(character->taximask ? character->taximask->c_str() : NULL); // must be before InitTaxiNodesForLevel
 
     uint32 extraflags = character->extraFlags;
 
-    m_petMgr.LoadStableSlotsFromField(character->stableSlots);
+    m_petMgr->LoadStableSlotsFromField(character->stableSlots);
 
     m_atLoginFlags = character->atLogin;
 
     // Honor system
     // Update Honor kills data
-    m_honorMgr.SetLastKillUpdate(logoutTime);
+    m_honorMgr->SetLastKillUpdate(logoutTime);
     UpdateHonorKills();
 
     m_deathExpireTime = (time_t)character->deathExpireTime;
@@ -484,8 +485,8 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
     SetGuidValue(PLAYER_DUEL_ARBITER, ObjectGuid());
     SetUInt32Value(PLAYER_DUEL_TEAM, 0);
 
-    m_talentMgr.SetSpecsCount(character->specCount);
-    m_talentMgr.SetActiveSpec(character->activeSpec);
+    m_talentMgr->SetSpecsCount(character->specCount);
+    m_talentMgr->SetActiveSpec(character->activeSpec);
 
     Tokens talentTrees = StrSplit(character->primaryTrees, " ");
     for (uint8 i = 0; i < MAX_TALENT_SPEC_COUNT; ++i)
@@ -498,9 +499,9 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
         uint32 talentTree = std::strtoul(talentTrees[i].c_str(), NULL, 10);
         if (!talentTree || sTalentTabStore.LookupEntry(talentTree))
         {
-            m_talentMgr.SetPrimaryTree(i, talentTree);
+            m_talentMgr->SetPrimaryTree(i, talentTree);
         }
-        else if (i == m_talentMgr.ActiveSpec())
+        else if (i == m_talentMgr->ActiveSpec())
         {
             SetAtLoginFlag(AT_LOGIN_RESET_TALENTS); // invalid tree, reset talents
         }
@@ -548,8 +549,8 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
     // after spell load, learn rewarded spell if need also
     _LoadQuestStatus(QuestStatusRepository::ReadHolder(holder, PLAYER_LOGIN_QUERY_LOADQUESTSTATUS));
     _LoadDailyQuestStatus(CharacterRepository::LoginDailyQuestStatus(holder));
-    m_questStatusMgr.LoadWeekly(QuestStatusRepository::ReadHolderQuestIds(holder, PLAYER_LOGIN_QUERY_LOADWEEKLYQUESTSTATUS), GetGUIDLow(), QuestTemplateLookup());
-    m_questStatusMgr.LoadMonthly(QuestStatusRepository::ReadHolderQuestIds(holder, PLAYER_LOGIN_QUERY_LOADMONTHLYQUESTSTATUS), GetGUIDLow(), QuestTemplateLookup());
+    m_questStatusMgr->LoadWeekly(QuestStatusRepository::ReadHolderQuestIds(holder, PLAYER_LOGIN_QUERY_LOADWEEKLYQUESTSTATUS), GetGUIDLow(), QuestTemplateLookup());
+    m_questStatusMgr->LoadMonthly(QuestStatusRepository::ReadHolderQuestIds(holder, PLAYER_LOGIN_QUERY_LOADMONTHLYQUESTSTATUS), GetGUIDLow(), QuestTemplateLookup());
 
     _LoadTalents(TalentRepository::ReadHolder(holder, PLAYER_LOGIN_QUERY_LOADTALENTS));
 
@@ -583,17 +584,17 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
     // Not finish taxi flight path
     if (m_bgData.HasTaxiPath())
     {
-        m_taxi.ClearTaxiDestinations();
+        m_taxi->ClearTaxiDestinations();
         for (int i = 0; i < 2; ++i)
         {
-            m_taxi.AddTaxiDestination(m_bgData.taxiPath[i]);
+            m_taxi->AddTaxiDestination(m_bgData.taxiPath[i]);
         }
     }
-    else if (!m_taxi.LoadTaxiDestinationsFromString(taxi_nodes, GetTeam()))
+    else if (!m_taxi->LoadTaxiDestinationsFromString(taxi_nodes, GetTeam()))
     {
         // problems with taxi path loading
         TaxiNodesEntry const* nodeEntry = NULL;
-        if (uint32 node_id = m_taxi.GetTaxiSource())
+        if (uint32 node_id = m_taxi->GetTaxiSource())
         {
             nodeEntry = sTaxiNodesStore.LookupEntry(node_id);
         }
@@ -615,14 +616,14 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
         SetMap(sMapMgr.CreateMap(GetMapId(), this));
         SaveRecallPosition();                           // save as recall also to prevent recall and fall from sky
 
-        m_taxi.ClearTaxiDestinations();
+        m_taxi->ClearTaxiDestinations();
     }
 
-    if (uint32 node_id = m_taxi.GetTaxiSource())
+    if (uint32 node_id = m_taxi->GetTaxiSource())
     {
         // save source node as recall coord to prevent recall and fall from sky
         TaxiNodesEntry const* nodeEntry = sTaxiNodesStore.LookupEntry(node_id);
-        MANGOS_ASSERT(nodeEntry);                           // checked in m_taxi.LoadTaxiDestinationsFromString
+        MANGOS_ASSERT(nodeEntry);                           // checked in m_taxi->LoadTaxiDestinationsFromString
         m_recallMap = nodeEntry->ContinentID;
         m_recallX = nodeEntry->Pos_0;
         m_recallY = nodeEntry->Pos_1;

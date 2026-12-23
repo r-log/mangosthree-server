@@ -260,7 +260,7 @@ void Player::SendLoot(ObjectGuid guid, LootType loot_type)
         }
         case HIGHGUID_ITEM:
         {
-            Item* item = m_inventoryMgr.GetItemByGuid(guid);
+            Item* item = m_inventoryMgr->GetItemByGuid(guid);
 
             if (!item)
             {

@@ -167,7 +167,7 @@ void Player::UnsummonPetTemporaryIfAny()
         pet->Unsummon(mode, this);
     };
 
-    m_petMgr.UnsummonTemporaryIfAny(LivePetFacts(pet), unsummon);
+    m_petMgr->UnsummonTemporaryIfAny(LivePetFacts(pet), unsummon);
 }
 
 void Player::UnsummonPetIfAny()
@@ -195,7 +195,7 @@ void Player::ResummonPetTemporaryUnSummonedIfAny()
         }
     };
 
-    m_petMgr.ResummonTemporaryUnsummonedIfAny(inputs);
+    m_petMgr->ResummonTemporaryUnsummonedIfAny(inputs);
 }
 
 /**
@@ -206,4 +206,14 @@ void Player::ResummonPetTemporaryUnSummonedIfAny()
 void Player::SendPetTameFailure(PetTameFailureReason reason)
 {
     sPlayerSpellNotices.PetTameFailed(*this, reason);
+}
+
+PlayerPetCache& Player::GetPetCache()
+{
+    return m_petMgr->GetPetCache();
+}
+
+PlayerPetCache const& Player::GetPetCache() const
+{
+    return m_petMgr->GetPetCache();
 }

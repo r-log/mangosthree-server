@@ -995,7 +995,7 @@ void Spell::EffectTeachTaxiNode(SpellEffectEntry const* effect)
         return;
     }
 
-    if (player->m_taxi.SetTaximaskNode(taxiNodeId))
+    if (player->m_taxi->SetTaximaskNode(taxiNodeId))
     {
         sSpellEffectNotices.TaxiNodeLearned(*player, m_caster->GetObjectGuid());
     }

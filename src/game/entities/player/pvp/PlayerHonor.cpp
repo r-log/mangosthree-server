@@ -162,7 +162,7 @@ namespace
 
 void Player::UpdateHonorKills()
 {
-    m_honorMgr.UpdateKills(HonorClock(), HonorRolloverFields(this));
+    m_honorMgr->UpdateKills(HonorClock(), HonorRolloverFields(this));
 }
 
 bool Player::RewardHonor(Unit* pVictim, uint32 groupsize, float honor)
@@ -170,5 +170,5 @@ bool Player::RewardHonor(Unit* pVictim, uint32 groupsize, float honor)
     HonorMgr::HonorInputs const inputs = ReadHonorInputs(this, pVictim);
     HonorMgr::RewardSinks const sinks = HonorRewardSinks(this, m_clientSinks.pvpCredit);
 
-    return m_honorMgr.Reward(groupsize, honor, inputs, sinks);
+    return m_honorMgr->Reward(groupsize, honor, inputs, sinks);
 }

@@ -39,5 +39,5 @@ void Player::AddSpellMod(Aura* aura, bool apply)
                             uint32(aura->GetSpellProto()->GetSpellFamilyName()), &aura->GetAuraSpellClassMask(),
                             aura->GetSpellProto()->HasAttribute(SPELL_ATTR_EX8_MASTERY), aura->GetId(),
                             uint8(aura->GetEffIndex()) };
-    m_spellModMgr.Change(entry, apply, m_spellModSink);
+    m_spellModMgr->Change(entry, apply, m_spellModSink);
 }

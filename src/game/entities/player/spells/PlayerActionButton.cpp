@@ -50,11 +50,11 @@
  */
 void Player::SendInitialActionButtons() const
 {
-    DETAIL_LOG("Initializing Action Buttons for '%u' spec '%u'", GetGUIDLow(), m_talentMgr.ActiveSpec());
+    DETAIL_LOG("Initializing Action Buttons for '%u' spec '%u'", GetGUIDLow(), m_talentMgr->ActiveSpec());
 
     std::vector<uint32> packed;
     packed.reserve(MAX_ACTION_BUTTONS);
-    ActionButtonList const& currentActionButtonList = m_actionButtons[m_talentMgr.ActiveSpec()];
+    ActionButtonList const& currentActionButtonList = m_actionButtons[m_talentMgr->ActiveSpec()];
     for (uint8 button = 0; button < MAX_ACTION_BUTTONS; ++button)
     {
         /* Try and get each action button the player could have */
@@ -73,12 +73,12 @@ void Player::SendInitialActionButtons() const
         }
     }
     sPlayerSpellNotices.ActionButtonsShown(*this, packed);
-    DETAIL_LOG("Action Buttons for '%u' spec '%u' Initialized", GetGUIDLow(), m_talentMgr.ActiveSpec());
+    DETAIL_LOG("Action Buttons for '%u' spec '%u' Initialized", GetGUIDLow(), m_talentMgr->ActiveSpec());
 }
 
 void Player::SendLockActionButtons() const
 {
-    DETAIL_LOG("Locking Action Buttons for '%u' spec '%u'", GetGUIDLow(), m_talentMgr.ActiveSpec());
+    DETAIL_LOG("Locking Action Buttons for '%u' spec '%u'", GetGUIDLow(), m_talentMgr->ActiveSpec());
     sPlayerSpellNotices.ActionButtonsLocked(*this);
 }
 
@@ -94,7 +94,7 @@ ActionButton* Player::addActionButton(uint8 spec, uint8 button, uint32 action, u
 {
     // check action only for active spec (so not check at copy/load passive spec)
     ActionButtonOwner const owner = { GetName(), [this](uint32 spellId) { return HasSpell(spellId); } };
-    if (spec == m_talentMgr.ActiveSpec() && !IsActionButtonDataValid(button, action, type, &owner))
+    if (spec == m_talentMgr->ActiveSpec() && !IsActionButtonDataValid(button, action, type, &owner))
     {
         return NULL;
     }
@@ -137,7 +137,7 @@ void Player::removeActionButton(uint8 spec, uint8 button)
 
 ActionButton const* Player::GetActionButton(uint8 button)
 {
-    ActionButtonList& currentActionButtonList = m_actionButtons[m_talentMgr.ActiveSpec()];
+    ActionButtonList& currentActionButtonList = m_actionButtons[m_talentMgr->ActiveSpec()];
     ActionButtonList::iterator buttonItr = currentActionButtonList.find(button);
     if (buttonItr == currentActionButtonList.end() || buttonItr->second.uState == ACTIONBUTTON_DELETED)
     {

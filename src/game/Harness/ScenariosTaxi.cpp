@@ -97,10 +97,10 @@ namespace Harness
         /// The kernel activates on its next update, so the takeoff lands a tick later.
         void Board(Player* p, uint32 startNode = 0)
         {
-            p->m_taxi.ClearTaxiDestinations();
-            p->m_taxi.AddTaxiDestination(SOURCE_NODE);
-            p->m_taxi.AddTaxiDestination(DEST_NODE);
-            p->GetSession()->SendDoFlight(TaxiMount(p), p->m_taxi.GetTaxiDestinations(), startNode);
+            p->m_taxi->ClearTaxiDestinations();
+            p->m_taxi->AddTaxiDestination(SOURCE_NODE);
+            p->m_taxi->AddTaxiDestination(DEST_NODE);
+            p->GetSession()->SendDoFlight(TaxiMount(p), p->m_taxi->GetTaxiDestinations(), startNode);
         }
 
         /// The flight put down the way the flight master's reboarding and the battleground's
@@ -111,7 +111,7 @@ namespace Harness
             {
                 p->GetMotionMaster()->MovementExpired(false);
             }
-            p->m_taxi.ClearTaxiDestinations();
+            p->m_taxi->ClearTaxiDestinations();
         }
 
         // ---- the mounts -----------------------------------------------------------------
@@ -283,7 +283,7 @@ namespace Harness
                 p->SetDeathState(JUST_DIED);
                 st->flyingAfter = p->IsTaxiFlying();
                 st->onTaxiAfter = p->GetMotionMaster()->IsOnTaxi();
-                st->routeAfter = !p->m_taxi.empty();
+                st->routeAfter = !p->m_taxi->empty();
                 st->flagsAfter = p->GetUInt32Value(UNIT_FIELD_FLAGS);
                 st->mountAfter = p->GetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID);
                 st->aliveAfter = p->IsAlive();
@@ -301,7 +301,7 @@ namespace Harness
                 {
                     Player* p = sPlayerRegistry.Find(g); if (!p) { return; }
                     ++st->afterSamples;
-                    if (p->IsTaxiFlying() || p->GetMotionMaster()->IsOnTaxi() || !p->m_taxi.empty() ||
+                    if (p->IsTaxiFlying() || p->GetMotionMaster()->IsOnTaxi() || !p->m_taxi->empty() ||
                         p->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_DISABLE_MOVE | UNIT_FLAG_TAXI_FLIGHT) ||
                         p->GetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID))
                     {
@@ -313,7 +313,7 @@ namespace Harness
                     {
                         Log("%4ums dead: flying=%d onTaxi=%d route=%d flags 0x%08x mount %u own mover=%d alive=%d",
                             t, p->IsTaxiFlying() ? 1 : 0, p->GetMotionMaster()->IsOnTaxi() ? 1 : 0,
-                            p->m_taxi.empty() ? 0 : 1, p->GetUInt32Value(UNIT_FIELD_FLAGS),
+                            p->m_taxi->empty() ? 0 : 1, p->GetUInt32Value(UNIT_FIELD_FLAGS),
                             p->GetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID), OwnMover(p) ? 1 : 0,
                             p->IsAlive() ? 1 : 0);
                     }
@@ -492,7 +492,7 @@ namespace Harness
                 Player* p = sPlayerRegistry.Find(g); if (!p) { return; }
                 st->nowAtTakeoff = uint32(GameTime::GetGameTime());
                 Board(p);
-                st->stampAtTakeoff = p->m_taxi.GetLandingTime();
+                st->stampAtTakeoff = p->m_taxi->GetLandingTime();
                 Log(" 400ms the takeoff stamped the landing: now=%u landing=%u (%u s of contract over %u yd)",
                     st->nowAtTakeoff, st->stampAtTakeoff,
                     st->stampAtTakeoff > st->nowAtTakeoff ? st->stampAtTakeoff - st->nowAtTakeoff : 0, st->total);
@@ -505,13 +505,13 @@ namespace Harness
                 Player* p = sPlayerRegistry.Find(g); if (!p) { return; }
                 st->startX = p->Where().X();
                 st->startY = p->Where().Y();
-                p->m_taxi.ClearTaxiDestinations();
-                p->m_taxi.AddTaxiDestination(SOURCE_NODE);
-                p->m_taxi.AddTaxiDestination(DEST_NODE);
+                p->m_taxi->ClearTaxiDestinations();
+                p->m_taxi->AddTaxiDestination(SOURCE_NODE);
+                p->m_taxi->AddTaxiDestination(DEST_NODE);
                 // Half the route flown: the contract has as many seconds left as half its length
                 // buys at the taxi speed. This is exactly what a short dungeon pop leaves behind.
                 const float speed = sGameConfig.getConfig(CONFIG_FLOAT_MOVEMENT_TAXI_SPEED);
-                p->m_taxi.SetLandingTime(uint32(GameTime::GetGameTime()) + uint32(float(st->total) * 0.5f / speed));
+                p->m_taxi->SetLandingTime(uint32(GameTime::GetGameTime()) + uint32(float(st->total) * 0.5f / speed));
                 p->ContinueTaxiFlight();
                 st->airRan = true;
                 st->airFlying = p->IsTaxiFlying();
@@ -544,15 +544,15 @@ namespace Harness
             {
                 Player* p = sPlayerRegistry.Find(g); if (!p) { return; }
                 Unboard(p);
-                p->m_taxi.AddTaxiDestination(SOURCE_NODE);
-                p->m_taxi.AddTaxiDestination(DEST_NODE);
+                p->m_taxi->AddTaxiDestination(SOURCE_NODE);
+                p->m_taxi->AddTaxiDestination(DEST_NODE);
                 // A stamp in the past: the fifteen-minute battleground on a fifty-second flight.
-                p->m_taxi.SetLandingTime(uint32(GameTime::GetGameTime()) - 60);
+                p->m_taxi->SetLandingTime(uint32(GameTime::GetGameTime()) - 60);
                 p->ContinueTaxiFlight();
                 st->landRan = true;
                 st->landFlying = p->IsTaxiFlying();
                 st->landOnTaxi = p->GetMotionMaster()->IsOnTaxi();
-                st->landRoute = !p->m_taxi.empty();
+                st->landRoute = !p->m_taxi->empty();
                 st->landMount = p->GetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID);
                 st->landX = p->Where().X();
                 st->landY = p->Where().Y();
@@ -579,7 +579,7 @@ namespace Harness
                 {
                     Player* p = sPlayerRegistry.Find(g); if (!p) { return; }
                     ++st->landSamples;
-                    if (p->IsTaxiFlying() || p->GetMotionMaster()->IsOnTaxi() || !p->m_taxi.empty() ||
+                    if (p->IsTaxiFlying() || p->GetMotionMaster()->IsOnTaxi() || !p->m_taxi->empty() ||
                         p->GetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID))
                     {
                         ++st->landTaxiBack;
@@ -588,7 +588,7 @@ namespace Harness
                     {
                         Log("%4ums after the landed resume: onTaxi=%d flying=%d route=%d at (%.0f, %.0f, %.0f)", t,
                             p->GetMotionMaster()->IsOnTaxi() ? 1 : 0, p->IsTaxiFlying() ? 1 : 0,
-                            p->m_taxi.empty() ? 0 : 1, p->Where().X(), p->Where().Y(), p->Where().Z());
+                            p->m_taxi->empty() ? 0 : 1, p->Where().X(), p->Where().Y(), p->Where().Z());
                     }
                 });
             }

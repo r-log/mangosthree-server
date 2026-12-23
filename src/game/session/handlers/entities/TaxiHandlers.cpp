@@ -113,7 +113,7 @@ void TaxiHandlers::HandleActivateTaxiExpress(WorldSession& session, WorldPacket&
         uint32 node;
         recv_data >> node;
 
-        if (!session.GetPlayer()->m_taxi.IsTaximaskNodeKnown(node) && !session.GetPlayer()->IsTaxiCheater())
+        if (!session.GetPlayer()->m_taxi->IsTaximaskNodeKnown(node) && !session.GetPlayer()->IsTaxiCheater())
         {
             session.SendActivateTaxiReply(ERR_TAXINOTVISITED);
             recv_data.rpos(recv_data.wpos()); // prevent additional spam at rejected packet
@@ -174,7 +174,7 @@ void TaxiHandlers::HandleActivateTaxi(WorldSession& session, WorldPacket& recv_d
 
     if (!session.GetPlayer()->IsTaxiCheater())
     {
-        if (!session.GetPlayer()->m_taxi.IsTaximaskNodeKnown(nodes[0]) || !session.GetPlayer()->m_taxi.IsTaximaskNodeKnown(nodes[1]))
+        if (!session.GetPlayer()->m_taxi->IsTaximaskNodeKnown(nodes[0]) || !session.GetPlayer()->m_taxi->IsTaximaskNodeKnown(nodes[1]))
         {
             session.SendActivateTaxiReply(ERR_TAXINOTVISITED);
             return;

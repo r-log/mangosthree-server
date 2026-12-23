@@ -965,7 +965,7 @@ void PvpHandlers::HandleBattleFieldPort(WorldSession& session, WorldPacket& recv
             if (session.GetPlayer()->IsTaxiFlying())
             {
                 session.GetPlayer()->GetMotionMaster()->MovementExpired();
-                session.GetPlayer()->m_taxi.ClearTaxiDestinations();
+                session.GetPlayer()->m_taxi->ClearTaxiDestinations();
             }
 
             BuildBattleGroundStatusPacket(data, bg, session.GetPlayer(), queueSlot, STATUS_IN_PROGRESS, bg->GetEndTime(), bg->GetStartTime(), bg->GetArenaType());

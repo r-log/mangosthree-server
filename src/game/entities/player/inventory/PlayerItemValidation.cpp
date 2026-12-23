@@ -69,7 +69,7 @@ namespace
  */
 InventoryResult Player::_CanTakeMoreSimilarItems(uint32 entry, uint32 count, Item* pItem, uint32* no_space_count) const
 {
-    return m_inventoryMgr._CanTakeMoreSimilarItems(entry, count, pItem, no_space_count, ObjectMgr::GetItemPrototype, LookupItemLimitCategory);
+    return m_inventoryMgr->_CanTakeMoreSimilarItems(entry, count, pItem, no_space_count, ObjectMgr::GetItemPrototype, LookupItemLimitCategory);
 }
 
 /**
@@ -87,7 +87,7 @@ InventoryResult Player::_CanTakeMoreSimilarItems(uint32 entry, uint32 count, Ite
  */
 InventoryResult Player::_CanStoreItem(uint8 bag, uint8 slot, ItemPosCountVec& dest, uint32 entry, uint32 count, Item* pItem, bool swap, uint32* no_space_count) const
 {
-    return m_inventoryMgr._CanStoreItem(bag, slot, dest, entry, count, pItem, swap, no_space_count,
+    return m_inventoryMgr->_CanStoreItem(bag, slot, dest, entry, count, pItem, swap, no_space_count,
                                         [this](Item const* item) { return item->IsBindedNotWith(this); },
                                         ObjectMgr::GetItemPrototype, LookupItemLimitCategory);
 }
@@ -101,7 +101,7 @@ InventoryResult Player::_CanStoreItem(uint8 bag, uint8 slot, ItemPosCountVec& de
  */
 InventoryResult Player::CanStoreItems(Item** pItems, int count) const
 {
-    return m_inventoryMgr.CanStoreItems(pItems, count,
+    return m_inventoryMgr->CanStoreItems(pItems, count,
                                         [this](Item const* item) { return item->IsBindedNotWith(this); },
                                         ObjectMgr::GetItemPrototype, LookupItemLimitCategory);
 }
@@ -221,7 +221,7 @@ InventoryResult Player::CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool
             {
                 return msg;
             }
-            if (!swap && m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, eslot))
+            if (!swap && m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, eslot))
             {
                 return EQUIP_ERR_NO_EQUIPMENT_SLOT_AVAILABLE;
             }
@@ -237,7 +237,7 @@ InventoryResult Player::CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool
             {
                 for (int i = INVENTORY_SLOT_BAG_START; i < INVENTORY_SLOT_BAG_END; ++i)
                 {
-                    if (Item* pBag = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+                    if (Item* pBag = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, i))
                     {
                         if (pBag != pItem)
                         {
@@ -279,7 +279,7 @@ InventoryResult Player::CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool
 
                 // IsTwoHandUsed answers false whenever Titan's Grip is on, so a polearm or a staff in the main hand,
                 // which it does not hold, is asked for here
-                Item const* mainItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+                Item const* mainItem = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
                 bool const mainTakesBothHands = CanTitanGrip() && mainItem &&
                                                 mainItem->GetProto()->InventoryType == INVTYPE_2HWEAPON &&
                                                 !Spells::TitanGripHolds(mainItem->GetProto()->SubClass);
@@ -307,7 +307,7 @@ InventoryResult Player::CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool
                 if (!titanGripsIt)
                 {
                     // offhand item must can be stored in inventory for offhand item and it also must be unequipped
-                    Item* offItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+                    Item* offItem = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
                     ItemPosCountVec off_dest;
                     // a polearm or a staff under Titan's Grip takes both hands as without it: the off hand goes to the
                     // bags (AutoUnequipOffhandIfNeed), and the refusal comes only when they have no room
@@ -340,7 +340,7 @@ InventoryResult Player::CanUnequipItem(uint16 pos, bool swap) const
         return EQUIP_ERR_OK;
     }
 
-    Item* pItem = m_inventoryMgr.GetItemByPos(pos);
+    Item* pItem = m_inventoryMgr->GetItemByPos(pos);
 
     // Applied only to existing equipped item
     if (!pItem)
@@ -411,7 +411,7 @@ InventoryResult Player::CanUnequipItem(uint16 pos, bool swap) const
  */
 InventoryResult Player::CanBankItem(uint8 bag, uint8 slot, ItemPosCountVec& dest, Item* pItem, bool swap, bool not_loading) const
 {
-    return m_inventoryMgr.CanBankItem(bag, slot, dest, pItem, swap, not_loading,
+    return m_inventoryMgr->CanBankItem(bag, slot, dest, pItem, swap, not_loading,
                                       [this](Item const* item) { return item->IsBindedNotWith(this); },
                                       ObjectMgr::GetItemPrototype, LookupItemLimitCategory,
                                       GetBankBagSlotCount(),

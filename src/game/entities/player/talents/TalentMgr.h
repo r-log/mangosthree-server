@@ -27,6 +27,7 @@
 #define MANGOS_H_TALENTMGR
 
 #include "data/dbc/SharedDefines.h"
+#include "entities/player/talents/PlayerSpellState.h"
 
 #include <ctime>
 #include <functional>
@@ -69,20 +70,6 @@
 struct TalentEntry;
 struct SpellEntry;
 struct TalentRow;
-
-/**
- * @brief Save state of one row of the spell book or the talent maps.
- *
- * Shared with the spell book, which stays with the owning object; it is defined here because
- * the talent maps are its first user that may not include the owner's header.
- */
-enum PlayerSpellState
-{
-    PLAYERSPELL_UNCHANGED = 0, ///< Spell unchanged
-    PLAYERSPELL_CHANGED = 1,   ///< Spell changed
-    PLAYERSPELL_NEW = 2,       ///< New spell
-    PLAYERSPELL_REMOVED = 3    ///< Spell removed
-};
 
 /// One learned talent of one spec: the talent, the rank index learned, and its save state.
 struct PlayerTalent

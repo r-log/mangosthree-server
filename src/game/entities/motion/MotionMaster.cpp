@@ -1165,7 +1165,7 @@ void MotionMaster::MoveTaxiFlight(std::vector<uint32> const& route, uint32 start
     if (!TaxiRoute::Weld(route, welded))
     {
         sLog.outError("%s attempt taxi over a missing or degenerate path along a route of %u nodes", m_owner->GetGuidStr().c_str(), uint32(route.size()));
-        passenger->m_taxi.ClearTaxiDestinations();
+        passenger->m_taxi->ClearTaxiDestinations();
         return;
     }
     p.nodes.reserve(welded.size());
@@ -1182,7 +1182,7 @@ void MotionMaster::MoveTaxiFlight(std::vector<uint32> const& route, uint32 start
     if (p.nodes.empty() || startNode >= p.nodes.size())
     {
         sLog.outError("%s attempt taxi from node %u of a route of %u path nodes", m_owner->GetGuidStr().c_str(), startNode, uint32(p.nodes.size()));
-        passenger->m_taxi.ClearTaxiDestinations();
+        passenger->m_taxi->ClearTaxiDestinations();
         return;
     }
     // The landing snaps onto the destination's TaxiNodes position when it has one (a spell
@@ -1201,14 +1201,14 @@ void MotionMaster::MoveTaxiFlight(std::vector<uint32> const& route, uint32 start
     // at the click and a passenger who spent ten minutes in a battleground does not get those
     // ten minutes added to their flight. PlayerTaxi::ClearTaxiDestinations drops the stamp with
     // the route, so the next takeoff always finds zero.
-    if (!passenger->m_taxi.GetLandingTime())
+    if (!passenger->m_taxi->GetLandingTime())
     {
         const float remaining = TaxiResume::Length(welded, startNode);
-        passenger->m_taxi.SetLandingTime(uint32(GameTime::GetGameTime()) + uint32(remaining / p.speed + 0.5f));
+        passenger->m_taxi->SetLandingTime(uint32(GameTime::GetGameTime()) + uint32(remaining / p.speed + 0.5f));
     }
     DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "%s taxi from node %u to node %u (%u path nodes, from %u, landing at %u)",
                      m_owner->GetGuidStr().c_str(), route.front(), route.back(), uint32(p.nodes.size()), startNode,
-                     passenger->m_taxi.GetLandingTime());
+                     passenger->m_taxi->GetLandingTime());
     Request(R(Motion::Kind::Taxi), std::unique_ptr<Motion::Behaviour>(new Motion::TaxiBehaviour(p)));
 }
 

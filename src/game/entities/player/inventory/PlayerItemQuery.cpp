@@ -241,7 +241,7 @@ InventoryResult Player::CanUnequipItems(uint32 item, uint32 count) const
 
     for (int i = EQUIPMENT_SLOT_START; i < INVENTORY_SLOT_BAG_END; ++i)
     {
-        pItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, i);
+        pItem = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, i);
         if (pItem && pItem->GetEntry() == item)
         {
             InventoryResult ires = CanUnequipItem(INVENTORY_SLOT_BAG_0 << 8 | i, false);
@@ -261,7 +261,7 @@ InventoryResult Player::CanUnequipItems(uint32 item, uint32 count) const
     }
     for (int i = INVENTORY_SLOT_ITEM_START; i < INVENTORY_SLOT_ITEM_END; ++i)
     {
-        pItem = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, i);
+        pItem = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, i);
         if (pItem && pItem->GetEntry() == item)
         {
             tempcount += pItem->GetCount();
@@ -274,12 +274,12 @@ InventoryResult Player::CanUnequipItems(uint32 item, uint32 count) const
 
     for (int i = INVENTORY_SLOT_BAG_START; i < INVENTORY_SLOT_BAG_END; ++i)
     {
-        Bag* pBag = (Bag*)m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, i);
+        Bag* pBag = (Bag*)m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, i);
         if (pBag)
         {
             for (uint32 j = 0; j < pBag->GetBagSize(); ++j)
             {
-                pItem = m_inventoryMgr.GetItemByPos(i, j);
+                pItem = m_inventoryMgr->GetItemByPos(i, j);
                 if (pItem && pItem->GetEntry() == item)
                 {
                     tempcount += pItem->GetCount();
@@ -315,7 +315,7 @@ Item* Player::GetWeaponForAttack(WeaponAttackType attackType, bool nonbroken, bo
         default: return NULL;
     }
 
-    Item* item = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+    Item* item = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
     if (!item || item->GetProto()->Class != ITEM_CLASS_WEAPON)
     {
         return NULL;
@@ -342,7 +342,7 @@ Item* Player::GetWeaponForAttack(WeaponAttackType attackType, bool nonbroken, bo
  */
 Item* Player::GetShield(bool useable) const
 {
-    Item* item = m_inventoryMgr.GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+    Item* item = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
     if (!item || item->GetProto()->Class != ITEM_CLASS_ARMOR)
     {
         return NULL;
@@ -376,4 +376,17 @@ uint32 Player::GetAttackBySlot(uint8 slot)
         case EQUIPMENT_SLOT_RANGED:   return RANGED_ATTACK;
         default:                      return MAX_ATTACK;
     }
+}
+
+bool Player::IsTwoHandUsed() const
+{
+    Item* mainItem = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+    return mainItem && mainItem->GetProto()->InventoryType == INVTYPE_2HWEAPON && !CanTitanGrip();
+}
+
+bool Player::HasTwoHandWeaponInOneHand() const
+{
+    Item* offItem = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+    Item* mainItem = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+    return offItem && ((mainItem && mainItem->GetProto()->InventoryType == INVTYPE_2HWEAPON) || offItem->GetProto()->InventoryType == INVTYPE_2HWEAPON);
 }

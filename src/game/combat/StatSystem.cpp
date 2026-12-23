@@ -891,7 +891,7 @@ void Player::UpdateMasteryAuras()
                          GetTotalAuraModifier(SPELL_AURA_MASTERY) + GetRatingBonusValue(CR_MASTERY) : 0.0f;
     SetFloatValue(PLAYER_MASTERY, masteryValue);
 
-    std::vector<uint32> const* masterySpells = GetTalentTreeMasterySpells(m_talentMgr.PrimaryTree(m_talentMgr.ActiveSpec()));
+    std::vector<uint32> const* masterySpells = GetTalentTreeMasterySpells(m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec()));
     if (!masterySpells)
     {
         return;

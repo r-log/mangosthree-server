@@ -42,6 +42,7 @@
 #include "entities/player/world/PlayerWorldNotices.h"
 #include "entities/UpdateMask.h"
 #include "data/world/QuestDef.h"
+#include "entities/player/quests/QuestLookups.h"
 #include "maps/MapManager.h"
 #include "maps/MapPersistentStateMgr.h"
 #include "maps/GridNotifiersImpl.h"
@@ -698,7 +699,7 @@ void Player::_LoadItemLoot(std::vector<LoginItemLootRow> const& rows)
         {
             uint32 item_guid   = row.itemGuid;
 
-            Item* item = m_inventoryMgr.GetItemByGuid(ObjectGuid(HIGHGUID_ITEM, item_guid));
+            Item* item = m_inventoryMgr->GetItemByGuid(ObjectGuid(HIGHGUID_ITEM, item_guid));
 
             if (!item)
             {
@@ -912,7 +913,7 @@ void Player::LoadPet()
  */
 void Player::_LoadQuestStatus(std::vector<QuestStatusRow> const& rows)
 {
-    m_questStatusMgr.ClearStatus();
+    m_questStatusMgr->ClearStatus();
 
     uint32 slot = 0;
 
@@ -926,12 +927,12 @@ void Player::_LoadQuestStatus(std::vector<QuestStatusRow> const& rows)
             // next row is read. Applying a rewarded row casts spells, and a quest-complete
             // effect reaches AreaExploredOrEventHappens, which reads and writes a later row --
             // so the load must stay one pass, row by row, as it always was.
-            QuestRowResult row = m_questStatusMgr.FillRow(statusRow, GameTime::GetGameTime(), GetName(), QuestTemplateLookup());
+            QuestRowResult row = m_questStatusMgr->FillRow(statusRow, GameTime::GetGameTime(), GetName(), QuestTemplateLookup());
             if (row.accepted)
             {
                 uint32 quest_id = row.questId;
                 Quest const* pQuest = row.quest;
-                QuestStatusData& questStatusData = m_questStatusMgr.Entry(quest_id);
+                QuestStatusData& questStatusData = m_questStatusMgr->Entry(quest_id);
 
                 // add to quest log
                 if (slot < MAX_QUEST_LOG_SIZE &&
@@ -1078,7 +1079,7 @@ void Player::_LoadTalents(std::vector<TalentRow> const& rows)
 
         for (TalentRow const& row : rows)
         {
-            m_talentMgr.LoadRow(row, GetGUIDLow(), getClassMask(), m_talentMgr.SpecsCount(), m_talentMgr.ActiveSpec(), onActiveSpell);
+            m_talentMgr->LoadRow(row, GetGUIDLow(), getClassMask(), m_talentMgr->SpecsCount(), m_talentMgr->ActiveSpec(), onActiveSpell);
         }
     }
     UpdateGroupLeaderFlag();

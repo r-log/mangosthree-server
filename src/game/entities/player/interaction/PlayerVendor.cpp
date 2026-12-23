@@ -193,7 +193,7 @@ bool Player::BuyItemFromVendorSlot(ObjectGuid vendorGuid, uint32 vendorslot, uin
         // item base price
         for (uint8 i = 0; i < MAX_EXTENDED_COST_ITEMS; ++i)
         {
-            if (iece->ItemID[i] && !m_inventoryMgr.HasItemCount(iece->ItemID[i], iece->ItemCount[i]))
+            if (iece->ItemID[i] && !m_inventoryMgr->HasItemCount(iece->ItemID[i], iece->ItemCount[i]))
             {
                 SendEquipError(EQUIP_ERR_VENDOR_MISSING_TURNINS, NULL, NULL);
                 return false;
@@ -408,7 +408,7 @@ bool Player::BuyCurrencyFromVendorSlot(ObjectGuid vendorGuid, uint32 vendorslot,
         // item base price
         for (uint8 i = 0; i < MAX_EXTENDED_COST_ITEMS; ++i)
         {
-            if (iece->ItemID[i] && !m_inventoryMgr.HasItemCount(iece->ItemID[i], iece->ItemCount[i]))
+            if (iece->ItemID[i] && !m_inventoryMgr->HasItemCount(iece->ItemID[i], iece->ItemCount[i]))
             {
                 SendEquipError(EQUIP_ERR_VENDOR_MISSING_TURNINS, NULL, NULL);
                 return false;
@@ -453,9 +453,9 @@ bool Player::BuyCurrencyFromVendorSlot(ObjectGuid vendorGuid, uint32 vendorslot,
         return false;
     }
 
-    if (uint32 totalCap = m_currencyMgr.GetTotalCap(pCurrency))
+    if (uint32 totalCap = m_currencyMgr->GetTotalCap(pCurrency))
     {
-        if (m_currencyMgr.GetCount(currencyId) >= totalCap)
+        if (m_currencyMgr->GetCount(currencyId) >= totalCap)
         {
 
             SendBuyError(BUY_ERR_CANT_CARRY_MORE, 0, 0, 0);
@@ -465,7 +465,7 @@ bool Player::BuyCurrencyFromVendorSlot(ObjectGuid vendorGuid, uint32 vendorslot,
 
     if (uint32 weekCap = GetCurrencyWeekCap(pCurrency))
     {
-        if (m_currencyMgr.GetWeekCount(currencyId) >= weekCap)
+        if (m_currencyMgr->GetWeekCount(currencyId) >= weekCap)
         {
             SendBuyError(BUY_ERR_CANT_CARRY_MORE, 0, 0, 0);
             return false;

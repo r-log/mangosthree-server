@@ -66,7 +66,7 @@ void WorldSession::SendTaxiStatus(ObjectGuid guid)
 
     WorldPacket data(SMSG_TAXINODE_STATUS, 9);
     data << ObjectGuid(guid);
-    data << uint8(GetPlayer()->m_taxi.IsTaximaskNodeKnown(curloc) ? 1 : 0);
+    data << uint8(GetPlayer()->m_taxi->IsTaximaskNodeKnown(curloc) ? 1 : 0);
     SendPacket(&data);
 
     DEBUG_LOG("WORLD: Sent SMSG_TAXINODE_STATUS");
@@ -93,7 +93,7 @@ void WorldSession::SendTaxiMenu(Creature* unit)
     data << uint32(1);
     data << unit->GetObjectGuid();
     data << uint32(curloc);
-    WriteTaximask(data, GetPlayer()->m_taxi, GetPlayer()->IsTaxiCheater());
+    WriteTaximask(data, *GetPlayer()->m_taxi, GetPlayer()->IsTaxiCheater());
     SendPacket(&data);
 
     DEBUG_LOG("WORLD: Sent SMSG_SHOWTAXINODES");
@@ -138,7 +138,7 @@ bool WorldSession::SendLearnNewTaxiNode(Creature* unit)
         return true;                                        // `true` send to avoid WorldSession::SendTaxiMenu call with one more curlock seartch with same false result.
     }
 
-    if (GetPlayer()->m_taxi.SetTaximaskNode(curloc))
+    if (GetPlayer()->m_taxi->SetTaximaskNode(curloc))
     {
         WorldPacket msg(SMSG_NEW_TAXI_PATH, 0);
         SendPacket(&msg);
