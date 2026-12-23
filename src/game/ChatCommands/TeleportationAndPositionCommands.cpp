@@ -35,6 +35,7 @@
  */
 
 #include <cmath>
+#include <functional>
 #include <string>
 #include "Chat.h"
 #include "data/world/ObjectMgr.h"
@@ -1209,7 +1210,7 @@ bool ChatHandler::HandleGoCreatureCommand(char* args)
 
             FindCreatureData worker(tEntry, m_session ? m_session->GetPlayer() : NULL);
 
-            sObjectMgr.DoCreatureData(worker);
+            sObjectMgr.DoCreatureData(std::ref(worker));
 
             CreatureDataPair const* dataPair = worker.GetResult();
             if (!dataPair)

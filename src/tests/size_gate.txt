@@ -20,7 +20,7 @@ inline src/game/Harness/SpellScenario.h 0
 inline src/game/Harness/StagedCasterScenario.h 10
 inline src/game/data/dbc/DBCStructure.h 211
 inline src/game/data/dbc/SharedDefines.h 35
-inline src/game/data/world/ObjectMgr.h 101
+inline src/game/data/world/ObjectMgr.h 92
 inline src/game/entities/Unit.h 136
 inline src/game/entities/player/Player.h 4
 inline src/game/entities/unit/UnitAuras.h 52

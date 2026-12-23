@@ -27,12 +27,15 @@
 #define MANGOS_H_CREATURESPAWNSTORE
 
 #include "Platform/Define.h"
+#include "data/CreatureDataPair.h"
 #include "data/CreatureRecords.h"
 
+#include <type_traits>
 #include <unordered_map>
 
 typedef std::unordered_map<uint32, CreatureData> CreatureDataMap;
-typedef CreatureDataMap::value_type CreatureDataPair;
+static_assert(std::is_same<CreatureDataMap::value_type, CreatureDataPair>::value,
+              "CreatureDataPair names the element of CreatureDataMap");
 
 /**
  * The creature spawns (`creature`), one per spawn guid. The loader, and a creature saving its own

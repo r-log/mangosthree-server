@@ -29,6 +29,7 @@
  * guid, location, player and race-mask link parsers).
  */
 
+#include <functional>
 #include <string>
 #include "Chat.h"
 #include "data/Language.h"
@@ -1309,7 +1310,7 @@ bool ChatHandler::ExtractLocationFromLink(char** text, uint32& mapid, float& x, 
             {
                 FindCreatureData worker(id, m_session ? m_session->GetPlayer() : NULL);
 
-                sObjectMgr.DoCreatureData(worker);
+                sObjectMgr.DoCreatureData(std::ref(worker));
 
                 if (CreatureDataPair const* dataPair = worker.GetResult())
                 {

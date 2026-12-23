@@ -46,7 +46,8 @@
 #include "Database/DatabaseEnv.h"
 #include "Utilities/ObjectGuid.h"
 #include "Policies/Singleton.h"
-#include "data/CreatureSpawnStore.h"
+#include "data/CreatureDataPair.h"
+#include "data/CreatureRecords.h"
 #include "data/DungeonEncounterStore.h"
 #include "data/DungeonFinderStore.h"
 #include "data/GameObjectSpawnStore.h"
@@ -69,6 +70,7 @@ class AreaTriggerStore;
 class CellObjectGuidStore;
 class CreatureAddonStore;
 class CreatureClassLevelStatsStore;
+class CreatureSpawnStore;
 class CreatureEquipmentStore;
 class CreatureModelRaceStore;
 class ExplorationBaseXpStore;
@@ -659,24 +661,13 @@ class ObjectMgr
 
         CreatureDataPair const* GetCreatureDataPair(uint32 guid) const;
 
-        CreatureData const* GetCreatureData(uint32 guid) const
-        {
-            CreatureDataPair const* dataPair = GetCreatureDataPair(guid);
-            return dataPair ? &dataPair->second : NULL;
-        }
+        CreatureData const* GetCreatureData(uint32 guid) const;
 
         CreatureData& NewOrExistCreatureData(uint32 guid);
         void DeleteCreatureData(uint32 guid);
 
-        template<typename Worker>
-        void DoCreatureData(Worker& worker) const
-        {
-            for (CreatureDataMap::const_iterator itr = m_creatureSpawns->All().begin(); itr != m_creatureSpawns->All().end(); ++itr)
-                if (worker(*itr))
-                {
-                    break;
-                }
-        }
+        /// Calls the worker on each spawn until it answers true.
+        void DoCreatureData(std::function<bool(CreatureDataPair const&)> const& worker) const;
 
         ActiveCreatureGuidsOnMap const* GetActiveCreatureGuids() const;
 

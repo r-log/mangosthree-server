@@ -26,6 +26,7 @@
 #include "Common/Locales.h"
 #include "Utilities/Errors.h"
 #include <cstring>
+#include <functional>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -83,6 +84,7 @@
 #include "data/CreatureClassLevelStatsStore.h"
 #include "data/CreatureEquipmentStore.h"
 #include "data/CreatureModelRaceStore.h"
+#include "data/CreatureSpawnStore.h"
 #include "data/ExplorationBaseXpStore.h"
 #include "data/FishingBaseSkillStore.h"
 #include "data/GameObjectTemplateStore.h"
@@ -462,6 +464,21 @@ MailLevelReward const* ObjectMgr::GetMailLevelReward(uint32 level, uint32 raceMa
 CreatureDataPair const* ObjectMgr::GetCreatureDataPair(uint32 guid) const
 {
     return m_creatureSpawns->Find(guid);
+}
+
+CreatureData const* ObjectMgr::GetCreatureData(uint32 guid) const
+{
+    CreatureDataPair const* dataPair = GetCreatureDataPair(guid);
+    return dataPair ? &dataPair->second : NULL;
+}
+
+void ObjectMgr::DoCreatureData(std::function<bool(CreatureDataPair const&)> const& worker) const
+{
+    for (CreatureDataMap::const_iterator itr = m_creatureSpawns->All().begin(); itr != m_creatureSpawns->All().end(); ++itr)
+        if (worker(*itr))
+        {
+            break;
+        }
 }
 
 CreatureData& ObjectMgr::NewOrExistCreatureData(uint32 guid)
