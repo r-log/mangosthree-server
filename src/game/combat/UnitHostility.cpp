@@ -37,6 +37,7 @@
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
 #include "entities/player/social/ReputationMgr.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <math.h>
 #include <stdarg.h>
@@ -146,7 +147,7 @@ bool Unit::IsHostileTo(Unit const* unit) const
         return false;
     }
 
-    if (target->isAttackingPlayer() && tester->IsContestedGuard())
+    if (target->Combat().isAttackingPlayer() && tester->IsContestedGuard())
     {
         return true;
     }
@@ -299,7 +300,7 @@ bool Unit::IsFriendlyTo(Unit const* unit) const
         return false;
     }
 
-    if (target->isAttackingPlayer() && tester->IsContestedGuard())
+    if (target->Combat().isAttackingPlayer() && tester->IsContestedGuard())
     {
         return false;
     }
@@ -521,48 +522,4 @@ void Unit::SetContestedPvP(Player* attackedPlayer)
         // call MoveInLineOfSight for nearby contested guards
         UpdateVisibilityAndView();
     }
-}
-
-bool Unit::IsAllowedDamageInArea(Unit* pVictim) const
-{
-    // can damage self anywhere
-    if (pVictim == this)
-    {
-        return true;
-    }
-
-    // can damage own pet anywhere
-    if (pVictim->GetOwnerGuid() == GetObjectGuid())
-    {
-        return true;
-    }
-
-    // non player controlled unit can damage anywhere
-    Player const* pOwner = GetCharmerOrOwnerPlayerOrPlayerItself();
-    if (!pOwner)
-    {
-        return true;
-    }
-
-    // can damage non player controlled victim anywhere
-    Player const* vOwner = pVictim->GetCharmerOrOwnerPlayerOrPlayerItself();
-    if (!vOwner)
-    {
-        return true;
-    }
-
-    // can damage opponent in duel
-    if (pOwner->IsInDuelWith(vOwner))
-    {
-        return true;
-    }
-
-    // can't damage player controlled unit by player controlled unit in sanctuary
-    AreaTableEntry const* area = GetAreaEntryByAreaID(pVictim->GetTerrain()->GetAreaId(pVictim->Where().X(), pVictim->Where().Y(), pVictim->Where().Z()));
-    if (area && area->Flags & AREA_FLAG_SANCTUARY)
-    {
-        return false;
-    }
-
-    return true;
 }

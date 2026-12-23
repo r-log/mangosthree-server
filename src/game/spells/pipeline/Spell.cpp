@@ -55,6 +55,7 @@
 #include "spells/data/SpellMgr.h"
 #include "entities/player/Player.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCombat.h"
 #include "entities/DynamicObject.h"
 #include "entities/ObjectLookup.h"
 #include "Policies/Singleton.h"
@@ -354,6 +355,11 @@ void SpellCastTargets::SetDestinationAsSent(ObjectGuid transport, float x, float
     m_destTransOffsetX = x;
     m_destTransOffsetY = y;
     m_destTransOffsetZ = z;
+}
+
+int32 Spell::CalculateDamage(SpellEffectIndex i, Unit* target)
+{
+    return m_caster->Combat().CalculateSpellDamage(target, m_spellInfo, i, &m_currentBasePoints[i]);
 }
 
 Spell::Spell(Unit* caster, SpellEntry const* info, bool triggered, ObjectGuid originalCasterGUID, SpellEntry const* triggeredBy)

@@ -293,7 +293,7 @@ TEST(WarlockDrainTalents_TheEnginesLowHealthQueryNamesMoltenFurysScriptsAndNoLon
         CHECK(body.find(script) == std::string::npos);
     }
 
-    std::string const bonus = GameFile("spells/pipeline", "UnitSpellBonus.cpp");
+    std::string const bonus = GameFile("entities/unit", "UnitCombatBonus.cpp");
     CHECK(!bonus.empty());
     for (char const* label : { "case 4992", "case 4993", "case 6916", "case 6925", "case 6927", "Soul Siphon" })
     {

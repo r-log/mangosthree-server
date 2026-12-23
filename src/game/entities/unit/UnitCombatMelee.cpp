@@ -27,6 +27,8 @@
 #include <set>
 #include "Utilities/MathDefines.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitAuras.h"
 #include "Log/Log.h"
 #include "combat/Block.h"
 #include "combat/CombatNotices.h"
@@ -39,26 +41,26 @@
 #include "entities/player/Player.h"
 #include "entities/Creature.h"
 #include "spells/auras/SpellAuras.h"
-#include "Formulas.h"
+#include "combat/Formulas.h"
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
 #include "entities/player/inventory/ItemCallbacks.h"
-#include "DamageInfo.h"
+#include "combat/DamageInfo.h"
 
 /**
- * @file UnitMeleeDamage.cpp
- * @brief Unit's melee damage: CalculateMeleeDamage (the hit outcome and the damage roll) and DealMeleeDamage (the
+ * @file UnitCombatMelee.cpp
+ * @brief UnitCombat's melee damage: CalculateMeleeDamage (the hit outcome and the damage roll) and DealMeleeDamage (the
  * damage, durability and on-hit effects).
  */
 
 // TODO for melee need create structure as in
-void Unit::CalculateMeleeDamage(Unit* pVictim, CalcDamageInfo* damageInfo, WeaponAttackType attackType /*= BASE_ATTACK*/)
+void UnitCombat::CalculateMeleeDamage(Unit* pVictim, CalcDamageInfo* damageInfo, WeaponAttackType attackType /*= BASE_ATTACK*/)
 {
-    damageInfo->attacker         = this;
+    damageInfo->attacker         = &m_owner;
     damageInfo->target           = pVictim;
-    damageInfo->damageSchoolMask = GetMeleeDamageSchoolMask();
+    damageInfo->damageSchoolMask = m_owner.GetMeleeDamageSchoolMask();
     damageInfo->attackType       = attackType;
     damageInfo->damage           = 0;
     damageInfo->cleanDamage      = 0;
@@ -77,7 +79,7 @@ void Unit::CalculateMeleeDamage(Unit* pVictim, CalcDamageInfo* damageInfo, Weapo
     {
         return;
     }
-    if (!this->IsAlive() || !pVictim->IsAlive())
+    if (!m_owner.IsAlive() || !pVictim->IsAlive())
     {
         return;
     }
@@ -118,7 +120,7 @@ void Unit::CalculateMeleeDamage(Unit* pVictim, CalcDamageInfo* damageInfo, Weapo
     uint32 damage = CalculateDamage(damageInfo->attackType, false);
     // Add melee damage bonus
     damage = MeleeDamageBonusDone(damageInfo->target, damage, damageInfo->attackType);
-    damage = damageInfo->target->MeleeDamageBonusTaken(this, damage, damageInfo->attackType);
+    damage = damageInfo->target->Combat().MeleeDamageBonusTaken(&m_owner, damage, damageInfo->attackType);
 
     // Calculate armor reduction
     uint32 armor_affected_damage = CalcNotIgnoreDamageReduction(damage, damageInfo->damageSchoolMask);
@@ -176,7 +178,7 @@ void Unit::CalculateMeleeDamage(Unit* pVictim, CalcDamageInfo* damageInfo, Weapo
             damageInfo->damage += damageInfo->damage;
 
             // Apply SPELL_AURA_MOD_CRIT_DAMAGE_BONUS modifier first
-            const int32 bonus = Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, SPELL_SCHOOL_MASK_NORMAL);
+            const int32 bonus = m_owner.Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, SPELL_SCHOOL_MASK_NORMAL);
             damageInfo->damage += int32((damageInfo->damage) * float(bonus / 100.0f));
 
             int32 mod = 0;
@@ -225,10 +227,10 @@ void Unit::CalculateMeleeDamage(Unit* pVictim, CalcDamageInfo* damageInfo, Weapo
             // and the excess of its avoidance above 100% while Shield Block is up). A fixture's forced critical block
             // (null outside a harness run) asks first: a forced Crit doubles it and any other forced kind does not; the
             // ask tells the chance, in hundredths of a percent. Unforced, the roll draws as before.
-            int32 const criticalBlockChance = Combat::CriticalBlockChance(*pVictim, *this);
+            int32 const criticalBlockChance = Combat::CriticalBlockChance(*pVictim, m_owner);
             Combat::ForcedOutcome forcedBlock = Combat::ForcedOutcome::Hit;
             bool const criticalBlock =
-                Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::CriticalBlock,
+                Combat::TakeForcedOutcome(m_owner.GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::CriticalBlock,
                                           forcedBlock, criticalBlockChance * 100)
                     ? forcedBlock == Combat::ForcedOutcome::Crit
                     : roll_chance_i(criticalBlockChance);
@@ -260,7 +262,7 @@ void Unit::CalculateMeleeDamage(Unit* pVictim, CalcDamageInfo* damageInfo, Weapo
 
             // Cata 4.0.1: flat 10%-per-level-diff reduction, capped at 3 levels (boss = -30%).
             // Class- and weapon-skill-agnostic; the random damage window was removed in 4.0.1.
-            int32 leveldif = int32(damageInfo->target->getLevel()) - int32(getLevel());
+            int32 leveldif = int32(damageInfo->target->getLevel()) - int32(m_owner.getLevel());
             if (leveldif > 3)
             {
                 leveldif = 3;
@@ -286,10 +288,10 @@ void Unit::CalculateMeleeDamage(Unit* pVictim, CalcDamageInfo* damageInfo, Weapo
     }
 
     // only from players
-    if (GetTypeId() == TYPEID_PLAYER)
+    if (m_owner.GetTypeId() == TYPEID_PLAYER)
     {
         uint32 reduction_affected_damage = CalcNotIgnoreDamageReduction(damageInfo->damage, damageInfo->damageSchoolMask);
-        uint32 resilienceReduction = pVictim->GetDamageReduction(reduction_affected_damage);
+        uint32 resilienceReduction = pVictim->Combat().GetDamageReduction(reduction_affected_damage);
         damageInfo->damage      -= resilienceReduction;
         damageInfo->cleanDamage += resilienceReduction;
     }
@@ -301,7 +303,7 @@ void Unit::CalculateMeleeDamage(Unit* pVictim, CalcDamageInfo* damageInfo, Weapo
 
         // Calculate absorb & resists
         uint32 absorb_affected_damage = CalcNotIgnoreAbsorbDamage(damageInfo->damage, damageInfo->damageSchoolMask);
-        damageInfo->target->CalculateDamageAbsorbAndResist(this, damageInfo->damageSchoolMask, DIRECT_DAMAGE, absorb_affected_damage, &damageInfo->absorb, &damageInfo->resist, true);
+        damageInfo->target->Combat().CalculateDamageAbsorbAndResist(&m_owner, damageInfo->damageSchoolMask, DIRECT_DAMAGE, absorb_affected_damage, &damageInfo->absorb, &damageInfo->resist, true);
         damageInfo->damage -= damageInfo->absorb + damageInfo->resist;
         if (damageInfo->absorb)
         {
@@ -325,7 +327,7 @@ void Unit::CalculateMeleeDamage(Unit* pVictim, CalcDamageInfo* damageInfo, Weapo
  * @param damageInfo The prepared melee damage information.
  * @param durabilityLoss True to apply durability loss rules.
  */
-void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
+void UnitCombat::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
 {
     if (damageInfo == 0)
     {
@@ -366,21 +368,21 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
         if (pVictim->ParryHastensAttack())
         {
             // Get attack timers
-            float offtime = float(pVictim->getAttackTimer(OFF_ATTACK));
-            float basetime = float(pVictim->getAttackTimer(BASE_ATTACK));
+            float offtime = float(pVictim->Combat().getAttackTimer(OFF_ATTACK));
+            float basetime = float(pVictim->Combat().getAttackTimer(BASE_ATTACK));
             // Reduce attack time
-            if (pVictim->haveOffhandWeapon() && offtime < basetime)
+            if (pVictim->Combat().haveOffhandWeapon() && offtime < basetime)
             {
                 float percent20 = pVictim->GetAttackTime(OFF_ATTACK) * 0.20f;
                 float percent60 = 3.0f * percent20;
                 if (offtime > percent20 && offtime <= percent60)
                 {
-                    pVictim->setAttackTimer(OFF_ATTACK, uint32(percent20));
+                    pVictim->Combat().setAttackTimer(OFF_ATTACK, uint32(percent20));
                 }
                 else if (offtime > percent60)
                 {
                     offtime -= 2.0f * percent20;
-                    pVictim->setAttackTimer(OFF_ATTACK, uint32(offtime));
+                    pVictim->Combat().setAttackTimer(OFF_ATTACK, uint32(offtime));
                 }
             }
             else
@@ -389,12 +391,12 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
                 float percent60 = 3.0f * percent20;
                 if (basetime > percent20 && basetime <= percent60)
                 {
-                    pVictim->setAttackTimer(BASE_ATTACK, uint32(percent20));
+                    pVictim->Combat().setAttackTimer(BASE_ATTACK, uint32(percent20));
                 }
                 else if (basetime > percent60)
                 {
                     basetime -= 2.0f * percent20;
-                    pVictim->setAttackTimer(BASE_ATTACK, uint32(basetime));
+                    pVictim->Combat().setAttackTimer(BASE_ATTACK, uint32(basetime));
                 }
             }
         }
@@ -406,7 +408,7 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
 
     // If this is a creature and it attacks from behind it has a probability to daze it's victim
     if ((damageInfo->hitOutCome == MELEE_HIT_CRIT || damageInfo->hitOutCome == MELEE_HIT_CRUSHING || damageInfo->hitOutCome == MELEE_HIT_NORMAL || damageInfo->hitOutCome == MELEE_HIT_GLANCING) &&
-        GetTypeId() != TYPEID_PLAYER && !this->GetCharmerOrOwnerGuid() && !pVictim->Where().HasInArc(this->Where(), M_PI_F))
+        m_owner.GetTypeId() != TYPEID_PLAYER && !m_owner.GetCharmerOrOwnerGuid() && !pVictim->Where().HasInArc(m_owner.Where(), M_PI_F))
     {
         // -probability is between 0% and 40%
         // 20% base chance
@@ -418,8 +420,8 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
             Probability = 0.65f * pVictim->getLevel() + 0.5f;
         }
 
-        uint32 VictimDefense = pVictim->GetMaxSkillValueForLevel(this);
-        uint32 AttackerMeleeSkill = GetMaxSkillValueForLevel();
+        uint32 VictimDefense = pVictim->GetMaxSkillValueForLevel(&m_owner);
+        uint32 AttackerMeleeSkill = m_owner.GetMaxSkillValueForLevel();
 
         Probability *= AttackerMeleeSkill / (float)VictimDefense;
 
@@ -430,7 +432,7 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
 
         if (roll_chance_f(Probability))
         {
-            CastSpell(pVictim, 1604, true);
+            m_owner.CastSpell(pVictim, 1604, true);
         }
     }
 
@@ -438,9 +440,9 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
     if (!(damageInfo->HitInfo & HITINFO_MISS))
     {
         // on weapon hit casts
-        if (m_itemCallbacks && pVictim->IsAlive())
+        if (m_owner.m_itemCallbacks && pVictim->IsAlive())
         {
-            m_itemCallbacks->castItemCombatSpells(*pVictim, damageInfo->attackType);
+            m_owner.m_itemCallbacks->castItemCombatSpells(*pVictim, damageInfo->attackType);
         }
 
         // victim's damage shield
@@ -461,7 +463,7 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
                 Unit* shieldCaster = (*i)->GetCaster();
                 if (shieldCaster && shieldCaster->IsInWorld() && shieldCaster->GetMap() == pVictim->GetMap())
                 {
-                    damage = shieldCaster->SpellDamageBonusDone(this, i_spellProto, damage, SPELL_DIRECT_DAMAGE);
+                    damage = shieldCaster->Combat().SpellDamageBonusDone(&m_owner, i_spellProto, damage, SPELL_DIRECT_DAMAGE);
                 }
 
                 // Calculate absorb and resist for damage shield
@@ -470,14 +472,14 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
                 CalculateDamageAbsorbAndResist(pVictim, GetSpellSchoolMask(i_spellProto), SPELL_DIRECT_DAMAGE, damage, &absorb, &resist);
                 damage -= std::min(damage, absorb + resist);
 
-                pVictim->DealDamageMods(this, damage, NULL);
+                pVictim->Combat().DealDamageMods(&m_owner, damage, NULL);
 
-                uint32 targetHealth = GetHealth();
+                uint32 targetHealth = m_owner.GetHealth();
                 uint32 overkill = damage > targetHealth ? damage - targetHealth : 0;
 
-                sCombatNotices.DamageShield(*pVictim, *this, i_spellProto->ID, damage, overkill, i_spellProto->SchoolMask, resist);
+                sCombatNotices.DamageShield(*pVictim, m_owner, i_spellProto->ID, damage, overkill, i_spellProto->SchoolMask, resist);
 
-                pVictim->DealDamage(this, damage, 0, SPELL_DIRECT_DAMAGE, GetSpellSchoolMask(i_spellProto), i_spellProto, true);
+                pVictim->Combat().DealDamage(&m_owner, damage, 0, SPELL_DIRECT_DAMAGE, GetSpellSchoolMask(i_spellProto), i_spellProto, true);
 
                 i = vDamageShields.begin();
             }
@@ -487,14 +489,4 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
             }
         }
     }
-}
-
-/**
- * @brief Gets the default melee damage school mask for the unit.
- *
- * @return The melee damage school mask.
- */
-SpellSchoolMask Unit::GetMeleeDamageSchoolMask() const
-{
-    return SPELL_SCHOOL_MASK_NORMAL;
 }

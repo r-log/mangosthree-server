@@ -30,6 +30,7 @@
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/data/SpellMgr.h"
 
 #include <algorithm>
@@ -172,7 +173,7 @@ namespace Harness
                 bool crit = false;
                 for (uint32 roll = 0; roll < kCritRolls && !crit; ++roll)
                 {
-                    crit = p->IsSpellCrit(target, spell, mask, BASE_ATTACK, type);
+                    crit = p->Combat().IsSpellCrit(target, spell, mask, BASE_ATTACK, type);
                 }
                 if (!crit)
                 {

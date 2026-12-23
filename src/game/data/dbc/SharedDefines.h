@@ -1551,6 +1551,8 @@ enum WeaponAttackType                                       // The different wea
 
 #define MAX_ATTACK  3
 
+#define ATTACK_DISTANCE             5.0f
+
 enum Targets
 {
     TARGET_NONE                        = 0,

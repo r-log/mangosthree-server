@@ -28,7 +28,7 @@
 ///
 /// Unit declares both protected, with no default arguments. A Unit that is not a Player does
 /// nothing: a Creature probe with its update fields allocated (no map, no AI, no auras) makes the
-/// two and the reactive timers public with using-declarations and is asked through its own
+/// two public with using-declarations, reads the reactive timers of its combat part, and is asked through its own
 /// reference; the calls leave every update field of the probe and of its target, and every
 /// reactive timer, as they were. A Player cannot be built in this binary (it needs a WorldSession
 /// and a map); the static_asserts pin Unit's declarations through the probe, that Player declares
@@ -38,6 +38,7 @@
 #include "entities/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <type_traits>
 #include <utility>
@@ -46,13 +47,12 @@
 namespace
 {
     /// A Creature with its update fields allocated, a target named and the Overpower window open;
-    /// the two combo-point actions and the reactive timers are public here.
+    /// the two combo-point actions are public here.
     class ComboUnit : public Creature
     {
         public:
             using Unit::AddComboPoints;
             using Unit::ClearComboPoints;
-            using Unit::m_reactiveTimer;
 
             static_assert(std::is_same<decltype(&ComboUnit::AddComboPoints), void (Unit::*)(Unit*, int8)>::value,
                           "Unit declares the combo points added on a target");
@@ -63,7 +63,7 @@ namespace
             {
                 _InitValues();
                 SetTargetGuid(ObjectGuid(HIGHGUID_UNIT, uint32(3), targetCounter));
-                StartReactiveTimer(REACTIVE_OVERPOWER);
+                Combat().StartReactiveTimer(REACTIVE_OVERPOWER);
             }
 
             /// Unit::CleanupsBeforeDelete runs the in-world teardown only for an object whose
@@ -86,7 +86,7 @@ namespace
 
             std::vector<uint32> Reactives() const
             {
-                return std::vector<uint32>(m_reactiveTimer, m_reactiveTimer + MAX_REACTIVE);
+                return std::vector<uint32>(Combat().m_reactiveTimer, Combat().m_reactiveTimer + MAX_REACTIVE);
             }
     };
 

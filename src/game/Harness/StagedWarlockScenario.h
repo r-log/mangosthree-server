@@ -29,6 +29,7 @@
 #include "StagedCasterScenario.h"
 #include "entities/Pet.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -190,8 +191,8 @@ namespace Harness
             OwnerRead read;
             read.maxHealth = p.GetMaxHealth();
             read.maxMana = p.GetMaxPower(POWER_MANA);
-            int32 const fire = p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
-            int32 const shadow = p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
+            int32 const fire = p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
+            int32 const shadow = p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
             read.spellPower = fire > shadow ? fire : shadow;
             read.castHaste = p.GetFloatValue(UNIT_MOD_CAST_HASTE);
             float const fireCrit = p.GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_FIRE);
@@ -238,7 +239,7 @@ namespace Harness
             read.maxMana = demon->GetMaxPower(POWER_MANA);
             read.strength = int32(demon->GetStat(STAT_STRENGTH));
             read.attackPower = demon->GetInt32Value(UNIT_FIELD_ATTACK_POWER) + demon->GetInt32Value(UNIT_FIELD_ATTACK_POWER_MOD_POS);
-            read.spellDamage = demon->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
+            read.spellDamage = demon->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
             read.castHaste = demon->GetFloatValue(UNIT_MOD_CAST_HASTE);
             read.swing = demon->GetAttackTime(BASE_ATTACK);
             read.crit = demon->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);

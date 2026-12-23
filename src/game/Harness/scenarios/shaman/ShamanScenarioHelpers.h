@@ -32,6 +32,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "social/Group.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
@@ -148,7 +149,7 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("his spell crit taken to none by " + U(kCritAura) + " at -100: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
-                m_rec.Note("his healing power " + std::to_string(p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE)) + ", spell power staged " +
+                m_rec.Note("his healing power " + std::to_string(p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE)) + ", spell power staged " +
                            std::to_string(kSpellPower));
             }
 
@@ -300,8 +301,8 @@ namespace Harness
                 {
                     return -1;
                 }
-                int32 const share = int32(p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE) * effect->EffectBonusCoefficient);
-                return int64(p.SpellHealingBonusDone(friendUnit, stream, base + share, HEAL));
+                int32 const share = int32(p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE) * effect->EffectBonusCoefficient);
+                return int64(p.Combat().SpellHealingBonusDone(friendUnit, stream, base + share, HEAL));
             }
 
             /// The weapon he swings with in his main hand (the one a start outfit puts there, or the one GiveItem puts there
@@ -471,8 +472,8 @@ namespace Harness
                 }
                 band.points = ends.points;
                 band.spread = ends.spread;
-                band.low = int64(p.SpellDamageBonusDone(&target, info, uint32(std::max(low, 0)), type));
-                band.high = int64(p.SpellDamageBonusDone(&target, info, uint32(std::max(high, 0)), type));
+                band.low = int64(p.Combat().SpellDamageBonusDone(&target, info, uint32(std::max(low, 0)), type));
+                band.high = int64(p.Combat().SpellDamageBonusDone(&target, info, uint32(std::max(high, 0)), type));
                 band.known = true;
                 return band;
             }
@@ -1055,8 +1056,8 @@ namespace Harness
                 for (uint32 i = 0; i < kBandSamples; ++i)
                 {
                     int32 points = effect->EffectBasePoints;
-                    int32 const base = p.CalculateSpellDamage(&target, info, EFFECT_INDEX_0, &points);
-                    int64 const healed = int64(p.SpellHealingBonusDone(&target, info, base, HEAL));
+                    int32 const base = p.Combat().CalculateSpellDamage(&target, info, EFFECT_INDEX_0, &points);
+                    int64 const healed = int64(p.Combat().SpellHealingBonusDone(&target, info, base, HEAL));
                     band.low = std::min(band.low, healed);
                     band.high = std::max(band.high, healed);
                 }

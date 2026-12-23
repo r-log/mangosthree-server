@@ -25,6 +25,11 @@
 
 #include "Utilities/MathDefines.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitAuras.h"
+#include "entities/Vehicle.h"
+#include "entities/WorldObjectNotices.h"
+#include "data/dbc/DBCStores.h"
 #include "combat/ForcedMeleeOutcome.h"
 #include "combat/HitInheritance.h"
 #include "combat/MagicResistance.h"
@@ -47,7 +52,7 @@
 #include "spells/pipeline/Spell.h"
 #include "spells/pipeline/SpellRules.h"
 #include "spells/auras/SpellAuras.h"
-#include "Formulas.h"
+#include "combat/Formulas.h"
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"
 #include "movement/MoveSpline.h"
@@ -55,10 +60,13 @@
 #include "maps/Map.h"
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/inventory/InventoryMgr.h"
-#include "HostileRefManager.h"
-#include "DamageInfo.h"
+#include "combat/HostileRefManager.h"
+#include "combat/ThreatManager.h"
+#include "combat/DamageInfo.h"
 
+#include <list>
 #include <math.h>
+#include <memory>
 #include <stdarg.h>
 
 namespace
@@ -83,6 +91,100 @@ namespace
     }
 }
 
+UnitCombat::UnitCombat(Unit& owner) :
+    m_lastSwingError(0),
+    m_owner(owner),
+    m_threatManager(std::make_unique<ThreatManager>(&m_owner)),
+    m_hostileRefManager(std::make_unique<HostileRefManager>(&m_owner))
+{
+    m_attackTimer[BASE_ATTACK]   = 0;
+    m_attackTimer[OFF_ATTACK]    = 0;
+    m_attackTimer[RANGED_ATTACK] = 0;
+
+    m_extraAttacks = 0;
+
+    m_modMeleeHitChance = 0.0f;
+    m_modRangedHitChance = 0.0f;
+    m_modSpellHitChance = 0.0f;
+    m_baseSpellCritChance = 5;
+
+    m_CombatTimer = 0;
+
+    // m_victimThreat = 0.0f;
+    for (int i = 0; i < MAX_SPELL_SCHOOL; ++i)
+    {
+        m_threatModifier[i] = 1.0f;
+    }
+    m_isSorted = true;
+
+    // remove aurastates allowing special moves
+    for (int i = 0; i < MAX_REACTIVE; ++i)
+    {
+        m_reactiveTimer[i] = 0;
+    }
+}
+
+UnitCombat::~UnitCombat()
+{
+}
+
+void UnitCombat::Update(uint32 update_diff)
+{
+    if (CanHaveThreatList())
+    {
+        GetThreatManager().UpdateForClient(update_diff);
+    }
+
+    // update combat timer only for players and pets
+    if (m_owner.IsInCombat() && m_owner.GetCharmerOrOwnerPlayerOrPlayerItself())
+    {
+        // Check melee attacking or chasing (not following, in this case) so pets can reach far away
+        // targets without stopping half way there and running off.
+        // These flags are reset after target dies or another command is given.
+        if (m_hostileRefManager->isEmpty())
+        {
+            // m_CombatTimer set at aura start and it will be freeze until aura removing
+            if (m_CombatTimer <= update_diff)
+            {
+                CombatStop();
+            }
+            else
+            {
+                m_CombatTimer -= update_diff;
+            }
+        }
+    }
+
+    if (uint32 base_att = getAttackTimer(BASE_ATTACK))
+    {
+        setAttackTimer(BASE_ATTACK, (update_diff >= base_att ? 0 : base_att - update_diff));
+    }
+
+    if (uint32 base_att = getAttackTimer(OFF_ATTACK))
+    {
+        setAttackTimer(OFF_ATTACK, (update_diff >= base_att ? 0 : base_att - update_diff));
+    }
+}
+
+bool UnitCombat::CanUseEquippedWeapon(WeaponAttackType attackType) const
+{
+    if (m_owner.IsInFeralForm())
+    {
+        return false;
+    }
+
+    switch (attackType)
+    {
+        default:
+        case BASE_ATTACK:
+            return !m_owner.HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_DISARMED);
+        case OFF_ATTACK:
+            return !m_owner.HasFlag(UNIT_FIELD_FLAGS_2, UNIT_FLAG2_DISARM_OFFHAND);
+        case RANGED_ATTACK:
+            return !m_owner.HasFlag(UNIT_FIELD_FLAGS_2, UNIT_FLAG2_DISARM_RANGED);
+    }
+}
+
 /**
  * @brief Performs one melee attack update against a victim.
  *
@@ -90,9 +192,9 @@ namespace
  * @param attType The attack type to use.
  * @param extra True when this is an extra attack proc.
  */
-void Unit::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bool extra)
+void UnitCombat::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bool extra)
 {
-    if (CannotReact() || HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED))
+    if (m_owner.CannotReact() || m_owner.HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED))
     {
         return;
     }
@@ -102,7 +204,7 @@ void Unit::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bool ext
         return;
     }
 
-    if (IsNonMeleeSpellCasted(false))
+    if (m_owner.IsNonMeleeSpellCasted(false))
     {
         return;
     }
@@ -115,9 +217,9 @@ void Unit::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bool ext
     uint32 extraAttacks = m_extraAttacks;
 
     // melee attack spell casted at main hand attack only
-    if (attType == BASE_ATTACK && m_currentSpells[CURRENT_MELEE_SPELL])
+    if (attType == BASE_ATTACK && m_owner.m_currentSpells[CURRENT_MELEE_SPELL])
     {
-        m_currentSpells[CURRENT_MELEE_SPELL]->cast();
+        m_owner.m_currentSpells[CURRENT_MELEE_SPELL]->cast();
 
         // not recent extra attack only at any non extra attack (melee spell case)
         if (!extra && extraAttacks)
@@ -134,63 +236,63 @@ void Unit::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bool ext
         return;
     }
 
-    Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_MELEE_ATTACK);
+    m_owner.Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_MELEE_ATTACK);
 
     // attack can be redirected to another target
-    pVictim = SelectMagnetTarget(pVictim);
+    pVictim = m_owner.SelectMagnetTarget(pVictim);
 
     CalcDamageInfo damageInfo;
     CalculateMeleeDamage(pVictim, &damageInfo, attType);
     DealDamageMods(pVictim, damageInfo.damage, &damageInfo.absorb);
     // A white swing of a rage user pays its rage by the weapon's base speed (combat/Rage.h). The swing's packet shows
     // the rage on every swing of a rage user, 0 on a miss (retail 4.3.4 sniff, a missed swing carries the flag and 0)
-    if (GetTypeId() == TYPEID_PLAYER && GetPowerType() == POWER_RAGE && (attType == BASE_ATTACK || attType == OFF_ATTACK))
+    if (m_owner.GetTypeId() == TYPEID_PLAYER && m_owner.GetPowerType() == POWER_RAGE && (attType == BASE_ATTACK || attType == OFF_ATTACK))
     {
         damageInfo.HitInfo |= HITINFO_UNK22;
         if (uint32 const swingRage = Combat::SwingRage(damageInfo))
         {
-            ModifyPower(POWER_RAGE, int32(swingRage));
+            m_owner.ModifyPower(POWER_RAGE, int32(swingRage));
         }
     }
     // Send log damage message to client
     SendAttackStateUpdate(&damageInfo);
-    Auras().ProcDamageAndSpell(damageInfo.target, damageInfo.procAttacker, damageInfo.procVictim, damageInfo.procEx,
+    m_owner.Auras().ProcDamageAndSpell(damageInfo.target, damageInfo.procAttacker, damageInfo.procVictim, damageInfo.procEx,
                        damageInfo.damage, damageInfo.attackType, NULL, damageInfo.absorb);
     if (damageInfo.hitOutCome != MELEE_HIT_EVADE && damageInfo.hitOutCome != MELEE_HIT_MISS &&
         damageInfo.hitOutCome != MELEE_HIT_DODGE && damageInfo.hitOutCome != MELEE_HIT_PARRY)
     {
-        Pets::NotifyOwnerAttacked(*this, *damageInfo.target);
+        Pets::NotifyOwnerAttacked(m_owner, *damageInfo.target);
     }
     DealMeleeDamage(&damageInfo, true);
 
-    if (GetTypeId() == TYPEID_PLAYER)
+    if (m_owner.GetTypeId() == TYPEID_PLAYER)
         DEBUG_FILTER_LOG(LOG_FILTER_COMBAT, "AttackerStateUpdate: (Player) %u attacked %u (TypeId: %u) for %u dmg, absorbed %u, blocked %u, resisted %u.",
-                         GetGUIDLow(), pVictim->GetGUIDLow(), pVictim->GetTypeId(), damageInfo.damage, damageInfo.absorb, damageInfo.blocked_amount, damageInfo.resist);
+                         m_owner.GetGUIDLow(), pVictim->GetGUIDLow(), pVictim->GetTypeId(), damageInfo.damage, damageInfo.absorb, damageInfo.blocked_amount, damageInfo.resist);
     else
         DEBUG_FILTER_LOG(LOG_FILTER_COMBAT, "AttackerStateUpdate: (NPC)    %u attacked %u (TypeId: %u) for %u dmg, absorbed %u, blocked %u, resisted %u.",
-                         GetGUIDLow(), pVictim->GetGUIDLow(), pVictim->GetTypeId(), damageInfo.damage, damageInfo.absorb, damageInfo.blocked_amount, damageInfo.resist);
+                         m_owner.GetGUIDLow(), pVictim->GetGUIDLow(), pVictim->GetTypeId(), damageInfo.damage, damageInfo.absorb, damageInfo.blocked_amount, damageInfo.resist);
 
-    if (Unit* owner = GetOwner())
+    if (Unit* owner = m_owner.GetOwner())
     {
         if (owner->GetTypeId() == TYPEID_UNIT)
         {
-            owner->SetInCombatWith(pVictim);
-            owner->AddThreat(pVictim);
-            pVictim->SetInCombatWith(owner);
+            owner->Combat().SetInCombatWith(pVictim);
+            owner->Combat().AddThreat(pVictim);
+            pVictim->Combat().SetInCombatWith(owner);
         }
     }
-    for (GuidSet::const_iterator itr = m_guardianPets.begin(); itr != m_guardianPets.end(); ++itr)
+    for (GuidSet::const_iterator itr = m_owner.m_guardianPets.begin(); itr != m_owner.m_guardianPets.end(); ++itr)
     {
-        if (Unit* pet = (Unit*)GetMap()->GetPet(*itr))
+        if (Unit* pet = (Unit*)m_owner.GetMap()->GetPet(*itr))
         {
-            pet->SetInCombatWith(pVictim);
-            pet->AddThreat(pVictim);
-            pVictim->SetInCombatWith(pet);
+            pet->Combat().SetInCombatWith(pVictim);
+            pet->Combat().AddThreat(pVictim);
+            pVictim->Combat().SetInCombatWith(pet);
         }
     }
 
     // if damage pVictim call AI reaction
-    pVictim->AttackedBy(this);
+    pVictim->Combat().AttackedBy(&m_owner);
 
     // extra attack only at any non extra attack (normal case)
     if (!extra && extraAttacks)
@@ -213,7 +315,7 @@ void Unit::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bool ext
  * @param attType The attack type to evaluate.
  * @return The resulting melee hit outcome.
  */
-MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackType attType) const
+MeleeHitOutcome UnitCombat::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackType attType) const
 {
     // This is only wrapper
 
@@ -224,9 +326,9 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
     float crit_chance = GetUnitCriticalChance(attType, pVictim);
 
     // stunned target can not dodge and this is check in GetUnitDodgeChance() (returned 0 in this case)
-    float dodge_chance = pVictim->GetUnitDodgeChance();
-    float block_chance = pVictim->GetUnitBlockChance();
-    float parry_chance = pVictim->GetUnitParryChance();
+    float dodge_chance = pVictim->Combat().GetUnitDodgeChance();
+    float block_chance = pVictim->Combat().GetUnitBlockChance();
+    float parry_chance = pVictim->Combat().GetUnitParryChance();
 
     // Useful if want to specify crit & miss chances for melee, else it could be removed
     DEBUG_FILTER_LOG(LOG_FILTER_COMBAT, "MELEE OUTCOME: miss %f crit %f dodge %f parry %f block %f", miss_chance, crit_chance, dodge_chance, parry_chance, block_chance);
@@ -246,7 +348,7 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
  * @param block_chance The block chance in hundredths of a percent.
  * @return The resulting melee hit outcome.
  */
-MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackType attType, int32 crit_chance, int32 miss_chance, int32 dodge_chance, int32 parry_chance, int32 block_chance) const
+MeleeHitOutcome UnitCombat::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackType attType, int32 crit_chance, int32 miss_chance, int32 dodge_chance, int32 parry_chance, int32 block_chance) const
 {
     if (pVictim->IsInEvadeMode())
     {
@@ -255,7 +357,7 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
 
     // a fixture's forced outcome (null outside a harness run); the roll tells no chance (-1)
     Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
-    if (Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::WhiteSwing, forced,
+    if (Combat::TakeForcedOutcome(m_owner.GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::WhiteSwing, forced,
                                   -1))
     {
         switch (forced)
@@ -277,8 +379,8 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
         return MELEE_HIT_NORMAL;
     }
 
-    int32 attackerMaxSkillValueForLevel = GetMaxSkillValueForLevel(pVictim);
-    int32 victimMaxSkillValueForLevel = pVictim->GetMaxSkillValueForLevel(this);
+    int32 attackerMaxSkillValueForLevel = m_owner.GetMaxSkillValueForLevel(pVictim);
+    int32 victimMaxSkillValueForLevel = pVictim->GetMaxSkillValueForLevel(&m_owner);
 
     // bonus from skills is 0.04%
     int32 skillBonus  = 4 * (attackerMaxSkillValueForLevel - victimMaxSkillValueForLevel);
@@ -288,7 +390,7 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
     // a player against a creature: the dodge and parry terms come from the creature's level above his, not from skill
     int32 dodgeSkillBonus = skillBonus;
     int32 parrySkillBonus = skillBonus;
-    AvoidanceAgainstPlayer(this, pVictim, dodgeSkillBonus, parrySkillBonus);
+    AvoidanceAgainstPlayer(&m_owner, pVictim, dodgeSkillBonus, parrySkillBonus);
 
     DEBUG_FILTER_LOG(LOG_FILTER_COMBAT, "RollMeleeOutcomeAgainst: skill bonus of %d for attacker", skillBonus);
     DEBUG_FILTER_LOG(LOG_FILTER_COMBAT, "RollMeleeOutcomeAgainst: rolled %d, miss %d, dodge %d, parry %d, block %d, crit %d",
@@ -309,7 +411,7 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
         return MELEE_HIT_CRIT;
     }
 
-    bool from_behind = !pVictim->Where().HasInArc(this->Where(), M_PI_F);
+    bool from_behind = !pVictim->Where().HasInArc(m_owner.Where(), M_PI_F);
 
     if (from_behind)
     {
@@ -324,10 +426,10 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
         // The victim's own chance decides whether it can dodge at all; the level or skill term and the attacker's
         // expertise rating then come off together, so expertise cannot wipe out the term
         bool const canDodge = dodge_chance > 0;
-        dodge_chance = Combat::AvoidanceRollChance(dodge_chance, dodgeSkillBonus, GetMeleeRollExpertiseReduction(attType));
+        dodge_chance = Combat::AvoidanceRollChance(dodge_chance, dodgeSkillBonus, m_owner.GetMeleeRollExpertiseReduction(attType));
 
         // Modify dodge chance by attacker SPELL_AURA_MOD_COMBAT_RESULT_CHANCE
-        dodge_chance += Auras().GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, VICTIMSTATE_DODGE) * 100;
+        dodge_chance += m_owner.Auras().GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, VICTIMSTATE_DODGE) * 100;
 
         tmp = dodge_chance;
         if (canDodge                                        // check if unit _can_ dodge
@@ -346,7 +448,7 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
         if (parry_chance > 0 && pVictim->MayParry())
         {
             // the victim's own chance decided it can parry; the term and the attacker's expertise rating come off together
-            parry_chance = Combat::AvoidanceRollChance(parry_chance, parrySkillBonus, GetMeleeRollExpertiseReduction(attType));
+            parry_chance = Combat::AvoidanceRollChance(parry_chance, parrySkillBonus, m_owner.GetMeleeRollExpertiseReduction(attType));
 
             // if (from_behind) -- only 100% currently and not 100% sure way value apply
             //    parry_chance = int32(parry_chance * (pVictim->GetTotalAuraMultiplier(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT) - 1);
@@ -364,9 +466,9 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
     // capped at 40%. Yields 6%/12%/18%/24% at +0/+1/+2/+3 levels and 40% at the +6 NPC ceiling.
     // Only white melee from a player/pet attacker against a higher-level mob can glance.
     if (attType != RANGED_ATTACK &&
-        (GetTypeId() == TYPEID_PLAYER || IsPet()) &&
+        (m_owner.GetTypeId() == TYPEID_PLAYER || m_owner.IsPet()) &&
         pVictim->GetTypeId() != TYPEID_PLAYER && !pVictim->IsPet() &&
-        getLevel() < pVictim->GetLevelForTarget(this))
+        m_owner.getLevel() < pVictim->GetLevelForTarget(&m_owner))
     {
         // cap possible value (with bonuses > max skill)
         int32 skill = attackerMaxSkillValueForLevel;
@@ -416,7 +518,7 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
     //
     // Verified against warcraft.wiki.gg/wiki/Crushing_blow (2025-11-27)
     // and the Cataclysm-Preservation TrinityCore 4.3.4 reference impl.
-    if ((getLevel() - 4) >= pVictim->getLevel() && !IsNonMeleeSpellCasted(false))
+    if ((m_owner.getLevel() - 4) >= pVictim->getLevel() && !m_owner.IsNonMeleeSpellCasted(false))
     {
         // skill_diff = attacker_skill - victim_skill, both = level*5.
         // 3.0.2 floor: minimum 20 skill points (= 4-level diff).
@@ -427,7 +529,7 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
 
         if (crush_chance > 0 && roll < (sum += crush_chance))
         {
-            if (MayCrush())
+            if (m_owner.MayCrush())
             {
                 DEBUG_FILTER_LOG(LOG_FILTER_COMBAT, "RollMeleeOutcomeAgainst: CRUSHING <%d, %d)", sum - crush_chance, sum);
                 return MELEE_HIT_CRUSHING;
@@ -440,38 +542,29 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
 }
 
 /**
- * @brief Whether a creature charms the unit, so that its melee hits may crush.
- */
-bool Unit::MayCrush() const
-{
-    Unit* charmer = GetCharmer();
-    return GetCharmerGuid() && charmer && charmer->GetTypeId() == TYPEID_UNIT;
-}
-
-/**
  * @brief Rolls a weapon damage amount for an attack type.
  *
  * @param attType The attack type to use.
  * @param normalized True to use normalized player weapon damage.
  * @return The randomized damage amount.
  */
-uint32 Unit::CalculateDamage(WeaponAttackType attType, bool normalized)
+uint32 UnitCombat::CalculateDamage(WeaponAttackType attType, bool normalized)
 {
     // CalculateMinMaxDamage runs only for a normalized player attack; the six
     // UNIT_FIELD reads are plain array indices, so they are gathered unconditionally.
-    bool const isNormalizedPlayer = (normalized && GetTypeId() == TYPEID_PLAYER);
+    bool const isNormalizedPlayer = (normalized && m_owner.GetTypeId() == TYPEID_PLAYER);
     float playerMinDamage = 0.0f;
     float playerMaxDamage = 0.0f;
     if (isNormalizedPlayer)
     {
-        CalculateMinMaxDamage(attType, normalized, playerMinDamage, playerMaxDamage);
+        m_owner.CalculateMinMaxDamage(attType, normalized, playerMinDamage, playerMaxDamage);
     }
 
     Combat::WeaponDamageRange const range = Combat::SelectWeaponDamageRange(attType, isNormalizedPlayer,
             playerMinDamage, playerMaxDamage,
-            GetFloatValue(UNIT_FIELD_MINRANGEDDAMAGE), GetFloatValue(UNIT_FIELD_MAXRANGEDDAMAGE),
-            GetFloatValue(UNIT_FIELD_MINDAMAGE), GetFloatValue(UNIT_FIELD_MAXDAMAGE),
-            GetFloatValue(UNIT_FIELD_MINOFFHANDDAMAGE), GetFloatValue(UNIT_FIELD_MAXOFFHANDDAMAGE));
+            m_owner.GetFloatValue(UNIT_FIELD_MINRANGEDDAMAGE), m_owner.GetFloatValue(UNIT_FIELD_MAXRANGEDDAMAGE),
+            m_owner.GetFloatValue(UNIT_FIELD_MINDAMAGE), m_owner.GetFloatValue(UNIT_FIELD_MAXDAMAGE),
+            m_owner.GetFloatValue(UNIT_FIELD_MINOFFHANDDAMAGE), m_owner.GetFloatValue(UNIT_FIELD_MAXOFFHANDDAMAGE));
     float min_damage = range.min_damage;
     float max_damage = range.max_damage;
 
@@ -483,9 +576,9 @@ uint32 Unit::CalculateDamage(WeaponAttackType attType, bool normalized)
  *
  * @param pVictim The victim being attacked.
  */
-void Unit::SendMeleeAttackStart(Unit* pVictim)
+void UnitCombat::SendMeleeAttackStart(Unit* pVictim)
 {
-    sCombatNotices.MeleeAttackStart(*this, *pVictim);
+    sCombatNotices.MeleeAttackStart(m_owner, *pVictim);
 }
 
 /**
@@ -493,15 +586,15 @@ void Unit::SendMeleeAttackStart(Unit* pVictim)
  *
  * @param victim The victim no longer being attacked.
  */
-void Unit::SendMeleeAttackStop(Unit* victim)
+void UnitCombat::SendMeleeAttackStop(Unit* victim)
 {
     if (!victim)
     {
         return;
     }
 
-    sCombatNotices.MeleeAttackStop(*this, *victim);
-    DETAIL_FILTER_LOG(LOG_FILTER_COMBAT, "%s %u stopped attacking %s %u", (GetTypeId() == TYPEID_PLAYER ? "player" : "creature"), GetGUIDLow(), (victim->GetTypeId() == TYPEID_PLAYER ? "player" : "creature"), victim->GetGUIDLow());
+    sCombatNotices.MeleeAttackStop(m_owner, *victim);
+    DETAIL_FILTER_LOG(LOG_FILTER_COMBAT, "%s %u stopped attacking %s %u", (m_owner.GetTypeId() == TYPEID_PLAYER ? "player" : "creature"), m_owner.GetGUIDLow(), (victim->GetTypeId() == TYPEID_PLAYER ? "player" : "creature"), victim->GetGUIDLow());
 
     /*if (victim->GetTypeId() == TYPEID_UNIT)
     ((Creature*)victim)->AI().EnterEvadeMode(this);*/
@@ -510,9 +603,9 @@ void Unit::SendMeleeAttackStop(Unit* victim)
 /**
  * @brief Tells a player's own client that its melee and ranged attack is cancelled.
  */
-void Unit::SendAttackSwingCancelAttack()
+void UnitCombat::SendAttackSwingCancelAttack()
 {
-    if (ClientCallbacks const* client = m_clientCallbacks)
+    if (ClientCallbacks const* client = m_owner.m_clientCallbacks)
     {
         ReportClientFact(client->combatCancelled, CombatCancelledFact());
     }
@@ -539,9 +632,9 @@ void Unit::SendAutoRepeatCancel(Unit* target)
  *
  * @param swingError 0 for none, 1 out of reach, 2 facing the wrong way.
  */
-void Unit::ReportSwingError(uint8 swingError)
+void UnitCombat::ReportSwingError(uint8 swingError)
 {
-    ClientCallbacks const* client = m_clientCallbacks;
+    ClientCallbacks const* client = m_owner.m_clientCallbacks;
     if (!client || swingError == m_lastSwingError)
     {
         return;
@@ -566,9 +659,9 @@ void Unit::ReportSwingError(uint8 swingError)
  * @param attackType The related attack type.
  * @return True if the spell is blocked; otherwise, false.
  */
-bool Unit::IsSpellBlocked(Unit* pCaster, SpellEntry const* spellEntry, WeaponAttackType /*attackType*/)
+bool UnitCombat::IsSpellBlocked(Unit* pCaster, SpellEntry const* spellEntry, WeaponAttackType /*attackType*/)
 {
-    if (!Where().HasInArc(pCaster->Where(), M_PI_F))
+    if (!m_owner.Where().HasInArc(pCaster->Where(), M_PI_F))
     {
         return false;
     }
@@ -598,7 +691,7 @@ bool Unit::IsSpellBlocked(Unit* pCaster, SpellEntry const* spellEntry, WeaponAtt
     }
     */
 
-    if (!MayBlock())
+    if (!m_owner.MayBlock())
     {
         return false;
     }
@@ -606,7 +699,7 @@ bool Unit::IsSpellBlocked(Unit* pCaster, SpellEntry const* spellEntry, WeaponAtt
     float blockChance = GetUnitBlockChance();
     // For each point of difference between the attacker's level and the defender's level,
     // the block chance is modified by 0.5% if the target is a mob and 0.2% if the target is a player.
-    blockChance += (getLevel() - pCaster->GetLevelForTarget(this)) * (pCaster->GetTypeId() == TYPEID_PLAYER ? 0.2f : 0.5f);
+    blockChance += (m_owner.getLevel() - pCaster->GetLevelForTarget(&m_owner)) * (pCaster->GetTypeId() == TYPEID_PLAYER ? 0.2f : 0.5f);
     if (blockChance < 0.0f)
     {
         blockChance = 0.0f;
@@ -615,7 +708,7 @@ bool Unit::IsSpellBlocked(Unit* pCaster, SpellEntry const* spellEntry, WeaponAtt
     // a fixture's forced block (null outside a harness run); this unit is the one that blocks. The ask tells the chance
     // the roll draws against, in hundredths of a percent.
     Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
-    if (Combat::TakeForcedOutcome(pCaster->GetObjectGuid(), GetObjectGuid(), Combat::ForcedRoll::SpecialBlock, forced,
+    if (Combat::TakeForcedOutcome(pCaster->GetObjectGuid(), m_owner.GetObjectGuid(), Combat::ForcedRoll::SpecialBlock, forced,
                                   int32(blockChance * 100.0f)))
     {
         return forced == Combat::ForcedOutcome::Block;
@@ -624,31 +717,9 @@ bool Unit::IsSpellBlocked(Unit* pCaster, SpellEntry const* spellEntry, WeaponAtt
     return roll_chance_f(blockChance);
 }
 
-/**
- * @brief The dodge and parry chance this unit's expertise takes off in a melee roll.
- *
- * @param attType The attack type being rolled.
- * @return The expertise aura total times 25, plus the expertise an owned creature takes from its owner's hit.
- */
-int32 Unit::GetMeleeRollExpertiseReduction(WeaponAttackType /*attType*/) const
-{
-    return Auras().GetTotalAuraModifier(SPELL_AURA_MOD_EXPERTISE) * 25 + Combat::OwnerShareOf(*this).expertise;
-}
-
-/**
- * @brief The dodge and parry chance this unit's expertise takes off in a melee spell roll.
- *
- * @param attType The attack type being rolled.
- * @return The expertise aura total times 25, plus the expertise an owned creature takes from its owner's hit.
- */
-int32 Unit::GetMeleeSpellExpertiseReduction(WeaponAttackType /*attType*/) const
-{
-    return Auras().GetTotalAuraModifier(SPELL_AURA_MOD_EXPERTISE) * 25 + Combat::OwnerShareOf(*this).expertise;
-}
-
 // Melee based spells can be miss, parry or dodge on this step
 // Crit or block - determined on damage calculation phase! (and can be both in some time)
-float Unit::MeleeSpellMissChance(Unit* pVictim, WeaponAttackType attType, int32 skillDiff, SpellEntry const* spell)
+float UnitCombat::MeleeSpellMissChance(Unit* pVictim, WeaponAttackType attType, int32 skillDiff, SpellEntry const* spell)
 {
     // Calculate hit chance (more correct for chance mod)
     float hitChance = 0.0f;
@@ -680,7 +751,7 @@ float Unit::MeleeSpellMissChance(Unit* pVictim, WeaponAttackType attType, int32 
     }
 
     // Spellmod from SPELLMOD_RESIST_MISS_CHANCE
-    if (SpellModMgr* modOwner = GetSpellMods())
+    if (SpellModMgr* modOwner = m_owner.GetSpellMods())
     {
         modOwner->ApplySpellMod(spell->ID, SPELLMOD_RESIST_MISS_CHANCE, hitChance);
     }
@@ -689,7 +760,7 @@ float Unit::MeleeSpellMissChance(Unit* pVictim, WeaponAttackType attType, int32 
     float missChance = 100.0f - hitChance;
 
     // Bonuses from attacker aura and ratings, and from the owner's hit for an owned creature
-    Combat::OwnerHitShare const ownerShare = Combat::OwnerShareOf(*this);
+    Combat::OwnerHitShare const ownerShare = Combat::OwnerShareOf(m_owner);
     if (attType == RANGED_ATTACK)
     {
         missChance -= m_modRangedHitChance + ownerShare.ranged;
@@ -712,7 +783,7 @@ float Unit::MeleeSpellMissChance(Unit* pVictim, WeaponAttackType attType, int32 
 }
 
 // Melee based spells hit result calculations
-SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
+SpellMissInfo UnitCombat::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
 {
     // a hit whose blow rolled miss, dodge and parry once for all its hits (Raging Blow's two) rolls none of them and
     // takes no armed outcome; its block and crit roll as any hit's do
@@ -729,19 +800,19 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     }
 
     // bonus from skills is 0.04% per skill Diff
-    int32 attackerWeaponSkill = GetMaxSkillValueForLevel();
-    int32 skillDiff = attackerWeaponSkill - int32(pVictim->GetMaxSkillValueForLevel(this));
+    int32 attackerWeaponSkill = m_owner.GetMaxSkillValueForLevel();
+    int32 skillDiff = attackerWeaponSkill - int32(pVictim->GetMaxSkillValueForLevel(&m_owner));
 
     // a player against a creature: the dodge and parry terms come from the creature's level above his, not from skill
     int32 dodgeSkillBonus = skillDiff * 4;
     int32 parrySkillBonus = skillDiff * 4;
-    AvoidanceAgainstPlayer(this, pVictim, dodgeSkillBonus, parrySkillBonus);
+    AvoidanceAgainstPlayer(&m_owner, pVictim, dodgeSkillBonus, parrySkillBonus);
 
     // a fixture's forced miss, dodge, parry or hit (null outside a harness run): the one ask is made here, and a forced
     // outcome replaces a chance, never a spell's rule: no miss for a spell that cannot miss, no dodge or parry for a spell
     // that cannot be dodged or parried or for a ranged one (it can only be deflected); the roll tells no chance (-1)
     Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
-    if (Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::SpecialHit, forced,
+    if (Combat::TakeForcedOutcome(m_owner.GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::SpecialHit, forced,
                                   -1))
     {
         bool const noDodgeParry = spell->HasAttribute(SPELL_ATTR_IMPOSSIBLE_DODGE_PARRY_BLOCK) || attType == RANGED_ATTACK;
@@ -800,7 +871,7 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
         return SPELL_MISS_NONE;
     }
 
-    bool from_behind = !pVictim->Where().HasInArc(this->Where(), M_PI_F);
+    bool from_behind = !pVictim->Where().HasInArc(m_owner.Where(), M_PI_F);
 
     // Ranged attack cannot be parry/dodge only deflect
     if (attType == RANGED_ATTACK)
@@ -826,7 +897,7 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     if (from_behind)
     {
         // Can`t dodge from behind in PvP (but its possible in PvE)
-        if (GetTypeId() == TYPEID_PLAYER && pVictim->GetTypeId() == TYPEID_PLAYER)
+        if (m_owner.GetTypeId() == TYPEID_PLAYER && pVictim->GetTypeId() == TYPEID_PLAYER)
         {
             canDodge = false;
         }
@@ -841,7 +912,7 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
         canParry = false;
     }
     // Ignore combat result aura
-    UnitAuras::AuraList const& ignore = Auras().GetAurasByType(SPELL_AURA_IGNORE_COMBAT_RESULT);
+    UnitAuras::AuraList const& ignore = m_owner.Auras().GetAurasByType(SPELL_AURA_IGNORE_COMBAT_RESULT);
     for (UnitAuras::AuraList::const_iterator i = ignore.begin(); i != ignore.end(); ++i)
     {
         if (!(*i)->isAffectedOnSpell(spell))
@@ -862,10 +933,10 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     if (canDodge)
     {
         // Roll dodge
-        int32 dodgeChance = Combat::AvoidanceRollChance(int32(pVictim->GetUnitDodgeChance() * 100.0f), dodgeSkillBonus,
-                                                        GetMeleeSpellExpertiseReduction(attType));
+        int32 dodgeChance = Combat::AvoidanceRollChance(int32(pVictim->Combat().GetUnitDodgeChance() * 100.0f), dodgeSkillBonus,
+                                                        m_owner.GetMeleeSpellExpertiseReduction(attType));
         // Reduce enemy dodge chance by SPELL_AURA_MOD_COMBAT_RESULT_CHANCE
-        dodgeChance += Auras().GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, VICTIMSTATE_DODGE) * 100;
+        dodgeChance += m_owner.Auras().GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, VICTIMSTATE_DODGE) * 100;
         if (dodgeChance < 0)
         {
             dodgeChance = 0;
@@ -881,8 +952,8 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     if (canParry)
     {
         // Roll parry
-        int32 parryChance = Combat::AvoidanceRollChance(int32(pVictim->GetUnitParryChance() * 100.0f), parrySkillBonus,
-                                                        GetMeleeSpellExpertiseReduction(attType));
+        int32 parryChance = Combat::AvoidanceRollChance(int32(pVictim->Combat().GetUnitParryChance() * 100.0f), parrySkillBonus,
+                                                        m_owner.GetMeleeSpellExpertiseReduction(attType));
         if (parryChance < 0)
         {
             parryChance = 0;
@@ -924,9 +995,9 @@ namespace
  * spell that hit, to resist (a failure is a Resist). The resist roll's chance is the victim's mechanic resistance, its
  * dispel resistance for a dispel spell, and, for a magic school and a spell with a non-damage effect, the binary
  * resist chance of the victim's resistance in the school (Combat::BinaryResistChance). Plain damage spells are
- * never wholly resisted by resistance: their partial resist is Unit::CalculateDamageAbsorbAndResist's.
+ * never wholly resisted by resistance: their partial resist is UnitCombat::CalculateDamageAbsorbAndResist's.
  */
-SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
+SpellMissInfo UnitCombat::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
 {
     // Can`t miss on dead target (on skinning for example)
     if (!pVictim->IsAlive())
@@ -937,13 +1008,13 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     SpellSchoolMask schoolMask = GetSpellSchoolMask(spell);
     // both levels are read through the virtual GetLevelForTarget, the victim's first
     bool const victimIsPlayer = (pVictim->GetTypeId() == TYPEID_PLAYER);
-    uint32 const victimLevel = pVictim->GetLevelForTarget(this);
-    uint32 const attackerLevel = GetLevelForTarget(pVictim);
+    uint32 const victimLevel = pVictim->GetLevelForTarget(&m_owner);
+    uint32 const attackerLevel = m_owner.GetLevelForTarget(pVictim);
 
     int32 modHitChance = Combat::MagicSpellBaseHitChance(victimIsPlayer, victimLevel, attackerLevel);
 
     // Spellmod from SPELLMOD_RESIST_MISS_CHANCE
-    if (SpellModMgr* modOwner = GetSpellMods())
+    if (SpellModMgr* modOwner = m_owner.GetSpellMods())
     {
         modOwner->ApplySpellMod(spell->ID, SPELLMOD_RESIST_MISS_CHANCE, modHitChance);
     }
@@ -972,7 +1043,7 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
 
     int32 HitChance = modHitChance * 100;
     // Increase hit chance from attacker SPELL_AURA_MOD_SPELL_HIT_CHANCE and attacker ratings
-    HitChance += int32((m_modSpellHitChance + Combat::OwnerShareOf(*this).spell) * 100.0f);
+    HitChance += int32((m_modSpellHitChance + Combat::OwnerShareOf(m_owner).spell) * 100.0f);
 
 
     if (HitChance <  100)
@@ -992,7 +1063,7 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     bool forcedHit = false;
     int32 rand = 0;
     Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
-    if (Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::MagicHit, forced, tmp))
+    if (Combat::TakeForcedOutcome(m_owner.GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::MagicHit, forced, tmp))
     {
         if (forced == Combat::ForcedOutcome::Miss && !cantMiss)
         {
@@ -1010,7 +1081,7 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
         }
     }
 
-    bool from_behind = !pVictim->Where().HasInArc(this->Where(), M_PI_F);
+    bool from_behind = !pVictim->Where().HasInArc(m_owner.Where(), M_PI_F);
 
     // cast by caster in front of victim or behind with special ability
     if (!forcedHit && (!from_behind || pVictim->Auras().HasAuraType(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT)))
@@ -1041,8 +1112,8 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     if ((schoolMask & SPELL_SCHOOL_MASK_MAGIC) != 0 && (schoolMask & SPELL_SCHOOL_MASK_NORMAL) == 0 &&
         pVictim->GetResistance(GetFirstSchoolInMask(schoolMask)) > 0 && IsBinarySpell(spell))
     {
-        int32 const resistance = Combat::ResistanceAgainst(*pVictim, *this, schoolMask);
-        resistChance += Combat::BinaryResistChance(resistance, getLevel());
+        int32 const resistance = Combat::ResistanceAgainst(*pVictim, m_owner, schoolMask);
+        resistChance += Combat::BinaryResistChance(resistance, m_owner.getLevel());
     }
     if (resistChance > 10000)
     {
@@ -1050,7 +1121,7 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     }
     if (resistChance > 0)
     {
-        if (Combat::TakeForcedOutcome(GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::MagicResist, forced,
+        if (Combat::TakeForcedOutcome(m_owner.GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::MagicResist, forced,
                                       resistChance))
         {
             if (forced == Combat::ForcedOutcome::Resist)
@@ -1075,7 +1146,7 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
 //   Parry
 // For spells
 //   Resist
-SpellMissInfo Unit::SpellHitResult(Unit* pVictim, SpellEntry const* spell, bool CanReflect, SpellHitFor hitFor)
+SpellMissInfo UnitCombat::SpellHitResult(Unit* pVictim, SpellEntry const* spell, bool CanReflect, SpellHitFor hitFor)
 {
     // Return evade for units in evade mode
     if (pVictim->IsInEvadeMode())
@@ -1084,7 +1155,7 @@ SpellMissInfo Unit::SpellHitResult(Unit* pVictim, SpellEntry const* spell, bool 
     }
 
     // Check for immune
-    if (pVictim->IsImmuneToSpell(spell, this == pVictim) && !spell->HasAttribute(SPELL_ATTR_UNAFFECTED_BY_INVULNERABILITY))
+    if (pVictim->IsImmuneToSpell(spell, &m_owner == pVictim) && !spell->HasAttribute(SPELL_ATTR_UNAFFECTED_BY_INVULNERABILITY))
     {
         return SPELL_MISS_IMMUNE;
     }
@@ -1115,13 +1186,13 @@ SpellMissInfo Unit::SpellHitResult(Unit* pVictim, SpellEntry const* spell, bool 
         if (reflectchance > 0 && roll_chance_i(reflectchance))
         {
             // Start triggers for remove charges if need (trigger only for victim, and mark as active spell)
-            Auras().ProcDamageAndSpell(pVictim, PROC_FLAG_NONE, PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT, PROC_EX_REFLECT, 1, BASE_ATTACK, spell);
+            m_owner.Auras().ProcDamageAndSpell(pVictim, PROC_FLAG_NONE, PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT, PROC_EX_REFLECT, 1, BASE_ATTACK, spell);
             return SPELL_MISS_REFLECT;
         }
     }
 
     // A cast's own spell on its caster is not rolled against him; a reflected one still is
-    if (pVictim == this && hitFor == SpellHitFor::Cast)
+    if (pVictim == &m_owner && hitFor == SpellHitFor::Cast)
     {
         return SPELL_MISS_NONE;
     }
@@ -1146,7 +1217,7 @@ SpellMissInfo Unit::SpellHitResult(Unit* pVictim, SpellEntry const* spell, bool 
  * @param attType The attack type to evaluate.
  * @return The miss chance percentage.
  */
-float Unit::MeleeMissChanceCalc(const Unit* pVictim, WeaponAttackType attType) const
+float UnitCombat::MeleeMissChanceCalc(const Unit* pVictim, WeaponAttackType attType) const
 {
     bool const hasVictim = pVictim != NULL;
 
@@ -1165,17 +1236,17 @@ float Unit::MeleeMissChanceCalc(const Unit* pVictim, WeaponAttackType attType) c
         {
             for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_MAX_SPELL; ++i)
             {
-                if (m_currentSpells[i] && (GetSpellSchoolMask(m_currentSpells[i]->m_spellInfo) & SPELL_SCHOOL_MASK_NORMAL))
+                if (m_owner.m_currentSpells[i] && (GetSpellSchoolMask(m_owner.m_currentSpells[i]->m_spellInfo) & SPELL_SCHOOL_MASK_NORMAL))
                 {
                     isNormalSpellActive = true;
                     break;
                 }
             }
-            hasMeleeSpell = m_currentSpells[CURRENT_MELEE_SPELL] != NULL;
+            hasMeleeSpell = m_owner.m_currentSpells[CURRENT_MELEE_SPELL] != NULL;
         }
 
-        attackerSkill = GetMaxSkillValueForLevel(pVictim);
-        victimDefenseSkill = pVictim->GetMaxSkillValueForLevel(this);
+        attackerSkill = m_owner.GetMaxSkillValueForLevel(pVictim);
+        victimDefenseSkill = pVictim->GetMaxSkillValueForLevel(&m_owner);
         victimIsPlayer = pVictim->GetTypeId() == TYPEID_PLAYER;
 
         // Each arm below walks one aura list, as the original does: gathering both
@@ -1190,7 +1261,7 @@ float Unit::MeleeMissChanceCalc(const Unit* pVictim, WeaponAttackType attType) c
         }
     }
 
-    Combat::OwnerHitShare const ownerShare = Combat::OwnerShareOf(*this);
+    Combat::OwnerHitShare const ownerShare = Combat::OwnerShareOf(m_owner);
     return Combat::MeleeMissChance(hasVictim, attType, hasOffhandWeapon, isNormalSpellActive,
                                    hasMeleeSpell, attackerSkill, victimDefenseSkill,
                                    victimIsPlayer, m_modRangedHitChance + ownerShare.ranged,
@@ -1203,10 +1274,10 @@ float Unit::MeleeMissChanceCalc(const Unit* pVictim, WeaponAttackType attType) c
  *
  * @return The dodge chance percentage.
  */
-float Unit::GetUnitDodgeChance() const
+float UnitCombat::GetUnitDodgeChance() const
 {
-    bool const isStunned = Blocked(Motion::ReasonStunned);
-    bool const isPlayer = GetTypeId() == TYPEID_PLAYER;
+    bool const isStunned = m_owner.Blocked(Motion::ReasonStunned);
+    bool const isPlayer = m_owner.GetTypeId() == TYPEID_PLAYER;
 
     float playerDodgePercentage = 0.0f;
     bool isTotem = false;
@@ -1215,14 +1286,14 @@ float Unit::GetUnitDodgeChance() const
     {
         if (isPlayer)
         {
-            playerDodgePercentage = GetFloatValue(PLAYER_DODGE_PERCENTAGE);
+            playerDodgePercentage = m_owner.GetFloatValue(PLAYER_DODGE_PERCENTAGE);
         }
         else
         {
-            isTotem = IsTotem();
+            isTotem = m_owner.IsTotem();
             if (!isTotem)
             {
-                dodgeAuraMod = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_DODGE_PERCENT);
+                dodgeAuraMod = m_owner.Auras().GetTotalAuraModifier(SPELL_AURA_MOD_DODGE_PERCENT);
             }
         }
     }
@@ -1236,12 +1307,12 @@ float Unit::GetUnitDodgeChance() const
  *
  * @return The parry chance percentage.
  */
-float Unit::GetUnitParryChance() const
+float UnitCombat::GetUnitParryChance() const
 {
-    bool const isCastingNonMeleeSpell = IsNonMeleeSpellCasted(false);
-    bool const isStunned = Blocked(Motion::ReasonStunned);
-    bool const isPlayer = GetTypeId() == TYPEID_PLAYER;
-    bool const isCreature = GetTypeId() == TYPEID_UNIT;
+    bool const isCastingNonMeleeSpell = m_owner.IsNonMeleeSpellCasted(false);
+    bool const isStunned = m_owner.Blocked(Motion::ReasonStunned);
+    bool const isPlayer = m_owner.GetTypeId() == TYPEID_PLAYER;
+    bool const isCreature = m_owner.GetTypeId() == TYPEID_UNIT;
 
     bool canParry = false;
     bool hasParryWeapon = false;
@@ -1250,7 +1321,7 @@ float Unit::GetUnitParryChance() const
     int32 parryAuraMod = 0;
     if (!isCastingNonMeleeSpell && !isStunned)                                          // the early return's guard
     {
-        if (Player const* player = ToPlayer())
+        if (Player const* player = m_owner.ToPlayer())
         {
             canParry = player->CanParry();
             if (canParry)
@@ -1264,16 +1335,16 @@ float Unit::GetUnitParryChance() const
                 if (tmpitem)
                 {
                     hasParryWeapon = true;
-                    playerParryPercentage = GetFloatValue(PLAYER_PARRY_PERCENTAGE);
+                    playerParryPercentage = m_owner.GetFloatValue(PLAYER_PARRY_PERCENTAGE);
                 }
             }
         }
         else if (isCreature)
         {
-            creatureType = GetCreatureType();
+            creatureType = m_owner.GetCreatureType();
             if (creatureType == CREATURE_TYPE_HUMANOID)
             {
-                parryAuraMod = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_PARRY_PERCENT);
+                parryAuraMod = m_owner.Auras().GetTotalAuraModifier(SPELL_AURA_MOD_PARRY_PERCENT);
             }
         }
     }
@@ -1288,11 +1359,11 @@ float Unit::GetUnitParryChance() const
  *
  * @return The block chance percentage.
  */
-float Unit::GetUnitBlockChance() const
+float UnitCombat::GetUnitBlockChance() const
 {
-    bool const isCastingNonMeleeSpell = IsNonMeleeSpellCasted(false);
-    bool const isStunned = Blocked(Motion::ReasonStunned);
-    bool const isPlayer = GetTypeId() == TYPEID_PLAYER;
+    bool const isCastingNonMeleeSpell = m_owner.IsNonMeleeSpellCasted(false);
+    bool const isStunned = m_owner.Blocked(Motion::ReasonStunned);
+    bool const isPlayer = m_owner.GetTypeId() == TYPEID_PLAYER;
 
     bool canBlock = false;
     bool canUseOffhandWeapon = false;
@@ -1302,12 +1373,12 @@ float Unit::GetUnitBlockChance() const
     int32 blockAuraMod = 0;
     if (!isCastingNonMeleeSpell && !isStunned)                                              // the early return's guard
     {
-        if (Player const* player = ToPlayer())
+        if (Player const* player = m_owner.ToPlayer())
         {
             canBlock = player->CanBlock();
             if (canBlock)                                                                   // the body's && short-circuits here
             {
-                canUseOffhandWeapon = player->CanUseEquippedWeapon(OFF_ATTACK);
+                canUseOffhandWeapon = player->Combat().CanUseEquippedWeapon(OFF_ATTACK);
             }
             if (canBlock && canUseOffhandWeapon)
             {
@@ -1315,16 +1386,16 @@ float Unit::GetUnitBlockChance() const
                 if (tmpitem && !tmpitem->IsBroken())
                 {
                     hasUnbrokenOffhandItem = true;
-                    playerBlockPercentage = GetFloatValue(PLAYER_BLOCK_PERCENTAGE);
+                    playerBlockPercentage = m_owner.GetFloatValue(PLAYER_BLOCK_PERCENTAGE);
                 }
             }
         }
         else
         {
-            isTotem = IsTotem();
+            isTotem = m_owner.IsTotem();
             if (!isTotem)
             {
-                blockAuraMod = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CHANCE_PERCENT);
+                blockAuraMod = m_owner.Auras().GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CHANCE_PERCENT);
             }
         }
     }
@@ -1341,9 +1412,9 @@ float Unit::GetUnitBlockChance() const
  * @param pVictim The victim used for defensive adjustments.
  * @return The critical hit chance percentage.
  */
-float Unit::GetUnitCriticalChance(WeaponAttackType attackType, const Unit* pVictim) const
+float UnitCombat::GetUnitCriticalChance(WeaponAttackType attackType, const Unit* pVictim) const
 {
-    bool const isPlayer = GetTypeId() == TYPEID_PLAYER;
+    bool const isPlayer = m_owner.GetTypeId() == TYPEID_PLAYER;
 
     float playerOffhandCrit = 0.0f;
     float playerMainhandCrit = 0.0f;
@@ -1351,14 +1422,14 @@ float Unit::GetUnitCriticalChance(WeaponAttackType attackType, const Unit* pVict
     int32 critAuraMod = 0;
     if (isPlayer)
     {
-        playerOffhandCrit = GetFloatValue(PLAYER_OFFHAND_CRIT_PERCENTAGE);
-        playerMainhandCrit = GetFloatValue(PLAYER_CRIT_PERCENTAGE);
-        playerRangedCrit = GetFloatValue(PLAYER_RANGED_CRIT_PERCENTAGE);
+        playerOffhandCrit = m_owner.GetFloatValue(PLAYER_OFFHAND_CRIT_PERCENTAGE);
+        playerMainhandCrit = m_owner.GetFloatValue(PLAYER_CRIT_PERCENTAGE);
+        playerRangedCrit = m_owner.GetFloatValue(PLAYER_RANGED_CRIT_PERCENTAGE);
     }
     else
     {
         // a player's all-crit aura is in the crit fields above; a creature's sits in its auras
-        critAuraMod = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_PERCENT) + Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
+        critAuraMod = m_owner.Auras().GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_PERCENT) + m_owner.Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
     }
 
     // Each arm below walks one aura list, as the original does.
@@ -1386,10 +1457,10 @@ float Unit::GetUnitCriticalChance(WeaponAttackType attackType, const Unit* pVict
  *
  * @return True if melee attacks were valid and in range; otherwise, false.
  */
-bool Unit::UpdateMeleeAttackingState()
+bool UnitCombat::UpdateMeleeAttackingState()
 {
-    Unit* victim = getVictim();
-    if (!victim || IsNonMeleeSpellCasted(false))
+    Unit* victim = m_owner.getVictim();
+    if (!victim || m_owner.IsNonMeleeSpellCasted(false))
     {
         return false;
     }
@@ -1400,14 +1471,14 @@ bool Unit::UpdateMeleeAttackingState()
     }
 
     uint8 swingError = 0;
-    if (!InMeleeReach(*this, *victim))
+    if (!InMeleeReach(m_owner, *victim))
     {
         setAttackTimer(BASE_ATTACK, 100);
         setAttackTimer(OFF_ATTACK, 100);
         swingError = 1;
     }
     // 120 degrees of radiant range
-    else if (!Where().HasInArc(victim->Where(), 2 * M_PI_F / 3))
+    else if (!m_owner.Where().HasInArc(victim->Where(), 2 * M_PI_F / 3))
     {
         setAttackTimer(BASE_ATTACK, 100);
         setAttackTimer(OFF_ATTACK, 100);
@@ -1452,14 +1523,14 @@ bool Unit::UpdateMeleeAttackingState()
  *
  * @return True if an offhand weapon can be used; otherwise, false.
  */
-bool Unit::haveOffhandWeapon() const
+bool UnitCombat::haveOffhandWeapon() const
 {
     if (!CanUseEquippedWeapon(OFF_ATTACK))
     {
         return false;
     }
 
-    return GetWeaponForAttack(OFF_ATTACK, true, true);
+    return m_owner.GetWeaponForAttack(OFF_ATTACK, true, true);
 }
 
 /**
@@ -1467,9 +1538,9 @@ bool Unit::haveOffhandWeapon() const
  *
  * @param type The attack type whose timer should be reset.
  */
-void Unit::resetAttackTimer(WeaponAttackType type)
+void UnitCombat::resetAttackTimer(WeaponAttackType type)
 {
-    m_attackTimer[type] = uint32(GetAttackTime(type) * m_modAttackSpeedPct[type]);
+    m_attackTimer[type] = uint32(m_owner.GetAttackTime(type) * m_owner.m_modAttackSpeedPct[type]);
 }
 
 /**
@@ -1525,9 +1596,9 @@ bool InMeleeReach(Unit const& attacker, Unit const& victim, float flat_mod)
  *
  * @param log The prepared spell damage log data.
  */
-void Unit::SendSpellNonMeleeDamageLog(SpellNonMeleeDamage* log)
+void UnitCombat::SendSpellNonMeleeDamageLog(SpellNonMeleeDamage* log)
 {
-    sCombatNotices.SpellNonMeleeDamageLog(*this, *log);
+    sCombatNotices.SpellNonMeleeDamageLog(m_owner, *log);
 }
 
 /**
@@ -1543,9 +1614,9 @@ void Unit::SendSpellNonMeleeDamageLog(SpellNonMeleeDamage* log)
  * @param Blocked The blocked amount.
  * @param CriticalHit True when the hit was critical.
  */
-void Unit::SendSpellNonMeleeDamageLog(Unit* target, uint32 SpellID, uint32 Damage, SpellSchoolMask damageSchoolMask, uint32 AbsorbedDamage, uint32 Resist, bool PhysicalDamage, uint32 Blocked, bool CriticalHit)
+void UnitCombat::SendSpellNonMeleeDamageLog(Unit* target, uint32 SpellID, uint32 Damage, SpellSchoolMask damageSchoolMask, uint32 AbsorbedDamage, uint32 Resist, bool PhysicalDamage, uint32 Blocked, bool CriticalHit)
 {
-    SpellNonMeleeDamage log(this, target, SpellID, damageSchoolMask);
+    SpellNonMeleeDamage log(&m_owner, target, SpellID, damageSchoolMask);
     log.damage = Damage - AbsorbedDamage - Resist - Blocked;
     log.absorb = AbsorbedDamage;
     log.resist = Resist;
@@ -1564,7 +1635,7 @@ void Unit::SendSpellNonMeleeDamageLog(Unit* target, uint32 SpellID, uint32 Damag
  *
  * @param pInfo The periodic aura log information.
  */
-void Unit::SendPeriodicAuraLog(SpellPeriodicAuraLogInfo* pInfo)
+void UnitCombat::SendPeriodicAuraLog(SpellPeriodicAuraLogInfo* pInfo)
 {
     sCombatNotices.PeriodicAuraLog(*pInfo);
 }
@@ -1576,15 +1647,15 @@ void Unit::SendPeriodicAuraLog(SpellPeriodicAuraLogInfo* pInfo)
  * @param spellID The spell identifier.
  * @param missInfo The miss reason.
  */
-void Unit::SendSpellMiss(Unit* target, uint32 spellID, SpellMissInfo missInfo)
+void UnitCombat::SendSpellMiss(Unit* target, uint32 spellID, SpellMissInfo missInfo)
 {
-    sCombatNotices.SpellMiss(*this, *target, spellID, missInfo);
+    sCombatNotices.SpellMiss(m_owner, *target, spellID, missInfo);
 }
 
 /**
  * @brief Reports a spell whose damage resistance stopped in full.
  *
- * Distinct from \ref Unit::SendSpellMiss, which reports that a spell never
+ * Distinct from \ref UnitCombat::SendSpellMiss, which reports that a spell never
  * landed. This one lands and is then resisted down to nothing, which the client
  * shows as its own combat text type: its reader for opcode 0x0426 builds a
  * combat text entry and, when the local player is the target, raises
@@ -1593,9 +1664,9 @@ void Unit::SendSpellMiss(Unit* target, uint32 spellID, SpellMissInfo missInfo)
  * @param target The unit the spell was resisted by.
  * @param spellID The spell that was resisted.
  */
-void Unit::SendSpellDamageResist(Unit* target, uint32 spellID)
+void UnitCombat::SendSpellDamageResist(Unit* target, uint32 spellID)
 {
-    sCombatNotices.SpellDamageResist(*this, *target, spellID);
+    sCombatNotices.SpellDamageResist(m_owner, *target, spellID);
 }
 
 /**
@@ -1603,16 +1674,16 @@ void Unit::SendSpellDamageResist(Unit* target, uint32 spellID)
  *
  * @param damageInfo The prepared melee damage information.
  */
-void Unit::SendAttackStateUpdate(CalcDamageInfo* damageInfo)
+void UnitCombat::SendAttackStateUpdate(CalcDamageInfo* damageInfo)
 {
-    sCombatNotices.AttackStateUpdate(*this, *damageInfo);
+    sCombatNotices.AttackStateUpdate(m_owner, *damageInfo);
 }
 
-void Unit::SendAttackStateUpdate(uint32 HitInfo, Unit* target, uint8 /*SwingType*/, SpellSchoolMask damageSchoolMask, uint32 Damage, uint32 AbsorbDamage, uint32 Resist, VictimState TargetState, uint32 BlockedAmount)
+void UnitCombat::SendAttackStateUpdate(uint32 HitInfo, Unit* target, uint8 /*SwingType*/, SpellSchoolMask damageSchoolMask, uint32 Damage, uint32 AbsorbDamage, uint32 Resist, VictimState TargetState, uint32 BlockedAmount)
 {
     CalcDamageInfo dmgInfo;
     dmgInfo.HitInfo = HitInfo;
-    dmgInfo.attacker = this;
+    dmgInfo.attacker = &m_owner;
     dmgInfo.target = target;
     dmgInfo.damage = Damage - AbsorbDamage - Resist - BlockedAmount;
     dmgInfo.damageSchoolMask = damageSchoolMask;
@@ -1635,11 +1706,11 @@ void Unit::SendAttackStateUpdate(uint32 HitInfo, Unit* target, uint8 /*SwingType
  * @param TargetState The victim state.
  * @param BlockedAmount The blocked amount.
  */
-void Unit::SendAttackStateUpdate(uint32 HitInfo, Unit* target, SpellSchoolMask damageSchoolMask, uint32 Damage, uint32 AbsorbDamage, uint32 Resist, VictimState TargetState, uint32 BlockedAmount)
+void UnitCombat::SendAttackStateUpdate(uint32 HitInfo, Unit* target, SpellSchoolMask damageSchoolMask, uint32 Damage, uint32 AbsorbDamage, uint32 Resist, VictimState TargetState, uint32 BlockedAmount)
 {
     CalcDamageInfo dmgInfo;
     dmgInfo.HitInfo = HitInfo;
-    dmgInfo.attacker = this;
+    dmgInfo.attacker = &m_owner;
     dmgInfo.target = target;
     dmgInfo.damage = Damage - AbsorbDamage - Resist - BlockedAmount;
     dmgInfo.damageSchoolMask = damageSchoolMask;
@@ -1657,21 +1728,21 @@ void Unit::SendAttackStateUpdate(uint32 HitInfo, Unit* target, SpellSchoolMask d
  * @param meleeAttack True to begin melee attacking immediately.
  * @return True if the attack started; otherwise, false.
  */
-bool Unit::Attack(Unit* victim, bool meleeAttack)
+bool UnitCombat::Attack(Unit* victim, bool meleeAttack)
 {
-    if (!victim || victim == this)
+    if (!victim || victim == &m_owner)
     {
         return false;
     }
 
     // dead units can neither attack nor be attacked
-    if (!IsAlive() || !victim->IsInWorld() || !victim->IsAlive())
+    if (!m_owner.IsAlive() || !victim->IsInWorld() || !victim->IsAlive())
     {
         return false;
     }
 
     // player can not attack in mount state or on a taxi (no UNIT_FLAG_MOUNT on a passenger since P5-B family 5)
-    if (GetTypeId() == TYPEID_PLAYER && (IsMounted() || IsTaxiFlying()))
+    if (m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.IsMounted() || m_owner.IsTaxiFlying()))
     {
         return false;
     }
@@ -1683,22 +1754,22 @@ bool Unit::Attack(Unit* victim, bool meleeAttack)
     }
 
     // remove SPELL_AURA_MOD_UNATTACKABLE at attack (in case non-interruptible spells stun aura applied also that not let attack)
-    if (Auras().HasAuraType(SPELL_AURA_MOD_UNATTACKABLE))
+    if (m_owner.Auras().HasAuraType(SPELL_AURA_MOD_UNATTACKABLE))
     {
-        Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_UNATTACKABLE);
+        m_owner.Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_UNATTACKABLE);
     }
 
     // in fighting already
-    if (m_attacking)
+    if (m_owner.m_attacking)
     {
-        if (m_attacking == victim)
+        if (m_owner.m_attacking == victim)
         {
             // switch to melee attack from ranged/magic
             if (meleeAttack)
             {
-                if (!hasUnitState(UNIT_STAT_MELEE_ATTACKING))
+                if (!m_owner.hasUnitState(UNIT_STAT_MELEE_ATTACKING))
                 {
-                    addUnitState(UNIT_STAT_MELEE_ATTACKING);
+                    m_owner.addUnitState(UNIT_STAT_MELEE_ATTACKING);
                     SendMeleeAttackStart(victim);
                 }
                 return true;
@@ -1713,13 +1784,13 @@ bool Unit::Attack(Unit* victim, bool meleeAttack)
     else
     {
         // set position before any AI calls/assistance
-        AnchorCombat();
+        m_owner.AnchorCombat();
     }
 
     // The event row: a new combat drops a running distract (a no-op otherwise). Before the
     // victim is assigned, so a cancelled assistance distract's finalizer sees no victim and
     // does not stop and restart this very attack from inside it.
-    GetMotionMaster()->CombatStarted();
+    m_owner.GetMotionMaster()->CombatStarted();
 
     // Set our target — but NOT for PACIFIED creatures (training dummies, etc.).
     // The Cata 4.3.4 client auto-rotates a unit's model toward its UNIT_FIELD_TARGET
@@ -1736,20 +1807,20 @@ bool Unit::Attack(Unit* victim, bool meleeAttack)
     // because in retail Cata the player's selected target persists across the CC
     // and queued attacks resume on break. Restricting the skip to creatures
     // avoids any PvP regression.
-    if (!(GetTypeId() == TYPEID_UNIT && HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED)))
+    if (!(m_owner.GetTypeId() == TYPEID_UNIT && m_owner.HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED)))
     {
-        SetTargetGuid(victim->GetObjectGuid());
+        m_owner.SetTargetGuid(victim->GetObjectGuid());
     }
 
     if (meleeAttack)
     {
-        addUnitState(UNIT_STAT_MELEE_ATTACKING);
+        m_owner.addUnitState(UNIT_STAT_MELEE_ATTACKING);
     }
 
-    m_attacking = victim;
-    m_attacking->_addAttacker(this);
+    m_owner.m_attacking = victim;
+    m_owner.m_attacking->_addAttacker(&m_owner);
 
-    AttackStarted();
+    m_owner.AttackStarted();
 
     // delay offhand weapon attack to next attack time
     if (haveOffhandWeapon())
@@ -1771,29 +1842,29 @@ bool Unit::Attack(Unit* victim, bool meleeAttack)
  * @param targetSwitch True when stopping due to switching targets.
  * @return True if an attack was stopped; otherwise, false.
  */
-bool Unit::AttackStop(bool targetSwitch /*=false*/)
+bool UnitCombat::AttackStop(bool targetSwitch /*=false*/)
 {
-    if (!m_attacking)
+    if (!m_owner.m_attacking)
     {
         return false;
     }
 
-    Unit* victim = m_attacking;
+    Unit* victim = m_owner.m_attacking;
 
-    m_attacking->_removeAttacker(this);
-    m_attacking = NULL;
+    m_owner.m_attacking->_removeAttacker(&m_owner);
+    m_owner.m_attacking = NULL;
 
     // Clear our target
-    SetTargetGuid(ObjectGuid());
+    m_owner.SetTargetGuid(ObjectGuid());
 
-    clearUnitState(UNIT_STAT_MELEE_ATTACKING);
+    m_owner.clearUnitState(UNIT_STAT_MELEE_ATTACKING);
 
-    InterruptSpell(CURRENT_MELEE_SPELL);
+    m_owner.InterruptSpell(CURRENT_MELEE_SPELL);
 
     // reset only at real combat stop
     if (!targetSwitch)
     {
-        AttackStopped();
+        m_owner.AttackStopped();
     }
 
     SendMeleeAttackStop(victim);
@@ -1806,18 +1877,18 @@ bool Unit::AttackStop(bool targetSwitch /*=false*/)
  *
  * @param includingCast True to interrupt non-melee spells too.
  */
-void Unit::CombatStop(bool includingCast)
+void UnitCombat::CombatStop(bool includingCast)
 {
-    if (includingCast && IsNonMeleeSpellCasted(false))
+    if (includingCast && m_owner.IsNonMeleeSpellCasted(false))
     {
-        InterruptNonMeleeSpells(false);
+        m_owner.InterruptNonMeleeSpells(false);
     }
 
     AttackStop();
     RemoveAllAttackers();
 
     SendAttackSwingCancelAttack();      // melee and ranged forced attack cancel
-    CombatStopped();
+    m_owner.CombatStopped();
 
     ClearInCombat();
 }
@@ -1825,15 +1896,15 @@ void Unit::CombatStop(bool includingCast)
 /**
  * @brief Forces all attackers to stop attacking this unit.
  */
-void Unit::RemoveAllAttackers()
+void UnitCombat::RemoveAllAttackers()
 {
-    while (!m_attackers.empty())
+    while (!m_owner.m_attackers.empty())
     {
-        AttackerSet::iterator iter = m_attackers.begin();
-        if (!(*iter)->AttackStop())
+        Unit::AttackerSet::iterator iter = m_owner.m_attackers.begin();
+        if (!(*iter)->Combat().AttackStop())
         {
             sLog.outError("WORLD: Unit has an attacker that isn't attacking it!");
-            m_attackers.erase(iter);
+            m_owner.m_attackers.erase(iter);
         }
     }
 }
@@ -1846,9 +1917,9 @@ void Unit::RemoveAllAttackers()
  * @param Damage The healing amount.
  * @param critical True if the heal crit.
  */
-void Unit::SendHealSpellLog(Unit* pVictim, uint32 SpellID, uint32 Damage, uint32 OverHeal, bool critical, uint32 absorb)
+void UnitCombat::SendHealSpellLog(Unit* pVictim, uint32 SpellID, uint32 Damage, uint32 OverHeal, bool critical, uint32 absorb)
 {
-    sCombatNotices.HealSpellLog(*this, *pVictim, SpellID, Damage, OverHeal, critical, absorb);
+    sCombatNotices.HealSpellLog(m_owner, *pVictim, SpellID, Damage, OverHeal, critical, absorb);
 }
 
 /**
@@ -1856,7 +1927,7 @@ void Unit::SendHealSpellLog(Unit* pVictim, uint32 SpellID, uint32 Damage, uint32
  *
  * @param enemy The enemy unit.
  */
-void Unit::SetInCombatWith(Unit* enemy)
+void UnitCombat::SetInCombatWith(Unit* enemy)
 {
     Unit* eOwner = enemy->GetCharmerOrOwnerOrSelf();
     if (eOwner->IsPvP())
@@ -1869,7 +1940,7 @@ void Unit::SetInCombatWith(Unit* enemy)
     Player const* enemyPlayer = eOwner->ToPlayer();
     if (enemyPlayer && enemyPlayer->duel)
     {
-        if (Player const* myOwner = GetCharmerOrOwnerPlayerOrPlayerItself())
+        if (Player const* myOwner = m_owner.GetCharmerOrOwnerPlayerOrPlayerItself())
         {
             if (myOwner->IsInDuelWith(enemyPlayer))
             {
@@ -1888,10 +1959,10 @@ void Unit::SetInCombatWith(Unit* enemy)
  * @param PvP True for PvP combat rules.
  * @param enemy The enemy that caused combat.
  */
-void Unit::SetInCombatState(bool PvP, Unit* enemy)
+void UnitCombat::SetInCombatState(bool PvP, Unit* enemy)
 {
     // only alive units can be in combat
-    if (!IsAlive())
+    if (!m_owner.IsAlive())
     {
         return;
     }
@@ -1901,66 +1972,66 @@ void Unit::SetInCombatState(bool PvP, Unit* enemy)
         m_CombatTimer = 5000;
     }
 
-    bool wasOutOfCombat = !HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IN_COMBAT);
+    bool wasOutOfCombat = !m_owner.HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IN_COMBAT);
 
-    SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IN_COMBAT);
+    m_owner.SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IN_COMBAT);
 
-    if (IsCharmed() || IsPet())
+    if (m_owner.IsCharmed() || m_owner.IsPet())
     {
-        SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PET_IN_COMBAT);
+        m_owner.SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PET_IN_COMBAT);
     }
 
     // interrupt all delayed non-combat casts
     for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_MAX_SPELL; ++i)
     {
-        if (Spell* spell = GetCurrentSpell(CurrentSpellTypes(i)))
+        if (Spell* spell = m_owner.GetCurrentSpell(CurrentSpellTypes(i)))
         {
             if (Spells::CombatEntryInterrupts(IsNonCombatSpell(spell->m_spellInfo), spell->IsExecutedCurrently()))
             {
-                InterruptSpell(CurrentSpellTypes(i), false);
+                m_owner.InterruptSpell(CurrentSpellTypes(i), false);
             }
         }
     }
 
-    if (getRace() == RACE_WORGEN && !IsInWorgenForm(true) && HasWorgenForm())
+    if (m_owner.getRace() == RACE_WORGEN && !m_owner.IsInWorgenForm(true) && m_owner.HasWorgenForm())
     {
-        CastSpell(this, 97709, true);   // cast Altered Form
+        m_owner.CastSpell(&m_owner, 97709, true);   // cast Altered Form
     }
 
     if (wasOutOfCombat)
     {
-        EnteredCombat(enemy);
+        m_owner.EnteredCombat(enemy);
     }
 }
 
 /**
  * @brief Clears combat flags and combat-related state on the unit.
  */
-void Unit::ClearInCombat()
+void UnitCombat::ClearInCombat()
 {
     m_CombatTimer = 0;
-    RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IN_COMBAT);
+    m_owner.RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IN_COMBAT);
 
-    if (IsCharmed() || IsPet())
+    if (m_owner.IsCharmed() || m_owner.IsPet())
     {
-        RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PET_IN_COMBAT);
+        m_owner.RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PET_IN_COMBAT);
     }
 
-    LeftCombat();
-    UpdatePotionCooldown();
+    m_owner.LeftCombat();
+    m_owner.UpdatePotionCooldown();
 }
 
 /**
  * @brief Clears combo point ownership references targeting this unit.
  */
-void Unit::ClearComboPointHolders()
+void UnitCombat::ClearComboPointHolders()
 {
     while (!m_ComboPointHolders.empty())
     {
         uint32 lowguid = *m_ComboPointHolders.begin();
 
         Player* plr = sPlayerRegistry.Find(ObjectGuid(HIGHGUID_PLAYER, lowguid));
-        if (plr && plr->GetComboTargetGuid() == GetObjectGuid())// recheck for safe
+        if (plr && plr->GetComboTargetGuid() == m_owner.GetObjectGuid())// recheck for safe
         {
             plr->ClearComboPoints();                         // remove also guid from m_ComboPointHolders;
         }
@@ -1974,25 +2045,25 @@ void Unit::ClearComboPointHolders()
 /**
  * @brief Clears all reactive timers and related aura states.
  */
-void Unit::ClearAllReactives()
+void UnitCombat::ClearAllReactives()
 {
     for (int i = 0; i < MAX_REACTIVE; ++i)
     {
         m_reactiveTimer[i] = 0;
     }
 
-    if (Auras().HasAuraState(AURA_STATE_DEFENSE))
+    if (m_owner.Auras().HasAuraState(AURA_STATE_DEFENSE))
     {
-        Auras().ModifyAuraState(AURA_STATE_DEFENSE, false);
+        m_owner.Auras().ModifyAuraState(AURA_STATE_DEFENSE, false);
     }
-    if (getClass() == CLASS_HUNTER && Auras().HasAuraState(AURA_STATE_HUNTER_PARRY))
+    if (m_owner.getClass() == CLASS_HUNTER && m_owner.Auras().HasAuraState(AURA_STATE_HUNTER_PARRY))
     {
-        Auras().ModifyAuraState(AURA_STATE_HUNTER_PARRY, false);
+        m_owner.Auras().ModifyAuraState(AURA_STATE_HUNTER_PARRY, false);
     }
 
-    if (getClass() == CLASS_WARRIOR && GetTypeId() == TYPEID_PLAYER)
+    if (m_owner.getClass() == CLASS_WARRIOR && m_owner.GetTypeId() == TYPEID_PLAYER)
     {
-        ClearComboPoints();
+        m_owner.ClearComboPoints();
     }
 }
 
@@ -2001,7 +2072,7 @@ void Unit::ClearAllReactives()
  *
  * @param p_time The elapsed update time in milliseconds.
  */
-void Unit::UpdateReactives(uint32 p_time)
+void UnitCombat::UpdateReactives(uint32 p_time)
 {
     for (int i = 0; i < MAX_REACTIVE; ++i)
     {
@@ -2019,21 +2090,21 @@ void Unit::UpdateReactives(uint32 p_time)
             switch (reactive)
             {
                 case REACTIVE_DEFENSE:
-                    if (Auras().HasAuraState(AURA_STATE_DEFENSE))
+                    if (m_owner.Auras().HasAuraState(AURA_STATE_DEFENSE))
                     {
-                        Auras().ModifyAuraState(AURA_STATE_DEFENSE, false);
+                        m_owner.Auras().ModifyAuraState(AURA_STATE_DEFENSE, false);
                     }
                     break;
                 case REACTIVE_HUNTER_PARRY:
-                    if (getClass() == CLASS_HUNTER && Auras().HasAuraState(AURA_STATE_HUNTER_PARRY))
+                    if (m_owner.getClass() == CLASS_HUNTER && m_owner.Auras().HasAuraState(AURA_STATE_HUNTER_PARRY))
                     {
-                        Auras().ModifyAuraState(AURA_STATE_HUNTER_PARRY, false);
+                        m_owner.Auras().ModifyAuraState(AURA_STATE_HUNTER_PARRY, false);
                     }
                     break;
                 case REACTIVE_OVERPOWER:
-                    if (getClass() == CLASS_WARRIOR && GetTypeId() == TYPEID_PLAYER)
+                    if (m_owner.getClass() == CLASS_WARRIOR && m_owner.GetTypeId() == TYPEID_PLAYER)
                     {
-                        ClearComboPoints();
+                        m_owner.ClearComboPoints();
                     }
                     break;
                 default:
@@ -2054,17 +2125,17 @@ void Unit::UpdateReactives(uint32 p_time)
  * @param normalized True to use normalized weapon speed rules.
  * @return The attack power multiplier.
  */
-float Unit::GetAPMultiplier(WeaponAttackType attType, bool normalized)
+float UnitCombat::GetAPMultiplier(WeaponAttackType attType, bool normalized)
 {
-    uint32 const attackTime = GetAttackTime(attType);
-    bool const isPlayer = GetTypeId() == TYPEID_PLAYER;
+    uint32 const attackTime = m_owner.GetAttackTime(attType);
+    bool const isPlayer = m_owner.GetTypeId() == TYPEID_PLAYER;
 
     bool hasWeapon = false;
     uint32 weaponInventoryType = 0;
     uint32 weaponSubClass = 0;
     if (normalized && isPlayer)
     {
-        if (Item* Weapon = GetWeaponForAttack(attType, true, false))
+        if (Item* Weapon = m_owner.GetWeaponForAttack(attType, true, false))
         {
             hasWeapon = true;
             weaponInventoryType = Weapon->GetProto()->InventoryType;
@@ -2081,31 +2152,31 @@ float Unit::GetAPMultiplier(WeaponAttackType attType, bool normalized)
  *
  * @param attacker The attacking unit.
  */
-void Unit::AttackedBy(Unit* attacker)
+void UnitCombat::AttackedBy(Unit* attacker)
 {
     // trigger AI reaction
-    if (GetTypeId() == TYPEID_UNIT && AI())
+    if (m_owner.GetTypeId() == TYPEID_UNIT && m_owner.AI())
     {
-        AI()->AttackedBy(attacker);
+        m_owner.AI()->AttackedBy(attacker);
     }
 
     // do not pet reaction for self inflicted damage (like environmental)
-    if (attacker == this)
+    if (attacker == &m_owner)
     {
         return;
     }
 
     // trigger pet AI reaction
-    if (Unit* pet = _GetPet())
+    if (Unit* pet = m_owner._GetPet())
     {
-        pet->AttackedBy(attacker);
+        pet->Combat().AttackedBy(attacker);
     }
 }
 
 struct CombatStopWithPetsHelper
 {
     explicit CombatStopWithPetsHelper(bool _includingCast) : includingCast(_includingCast) {}
-    void operator()(Unit* unit) const { unit->CombatStop(includingCast); }
+    void operator()(Unit* unit) const { unit->Combat().CombatStop(includingCast); }
     bool includingCast;
 };
 
@@ -2114,16 +2185,16 @@ struct CombatStopWithPetsHelper
  *
  * @param includingCast True to interrupt non-melee spells too.
  */
-void Unit::CombatStopWithPets(bool includingCast)
+void UnitCombat::CombatStopWithPets(bool includingCast)
 {
     CombatStop(includingCast);
-    CallForAllControlledUnits(CombatStopWithPetsHelper(includingCast), CONTROLLED_PET | CONTROLLED_GUARDIANS | CONTROLLED_CHARM);
+    m_owner.CallForAllControlledUnits(CombatStopWithPetsHelper(includingCast), CONTROLLED_PET | CONTROLLED_GUARDIANS | CONTROLLED_CHARM);
 }
 
 struct IsAttackingPlayerHelper
 {
     explicit IsAttackingPlayerHelper() {}
-    bool operator()(Unit const* unit) const { return unit->isAttackingPlayer(); }
+    bool operator()(Unit const* unit) const { return unit->Combat().isAttackingPlayer(); }
 };
 
 /**
@@ -2131,20 +2202,20 @@ struct IsAttackingPlayerHelper
  *
  * @return True if a player is being attacked; otherwise, false.
  */
-bool Unit::isAttackingPlayer() const
+bool UnitCombat::isAttackingPlayer() const
 {
-    if (hasUnitState(UNIT_STAT_ATTACK_PLAYER))
+    if (m_owner.hasUnitState(UNIT_STAT_ATTACK_PLAYER))
     {
         return true;
     }
 
-    return CheckAllControlledUnits(IsAttackingPlayerHelper(), CONTROLLED_PET | CONTROLLED_TOTEMS | CONTROLLED_GUARDIANS | CONTROLLED_CHARM);
+    return m_owner.CheckAllControlledUnits(IsAttackingPlayerHelper(), CONTROLLED_PET | CONTROLLED_TOTEMS | CONTROLLED_GUARDIANS | CONTROLLED_CHARM);
 }
 
 struct StopAttackFactionHelper
 {
     explicit StopAttackFactionHelper(uint32 _faction_id) : faction_id(_faction_id) {}
-    void operator()(Unit* unit) const { unit->StopAttackFaction(faction_id); }
+    void operator()(Unit* unit) const { unit->Combat().StopAttackFaction(faction_id); }
     uint32 faction_id;
 };
 
@@ -2153,32 +2224,32 @@ struct StopAttackFactionHelper
  *
  * @param faction_id The faction identifier to stop attacking.
  */
-void Unit::StopAttackFaction(uint32 faction_id)
+void UnitCombat::StopAttackFaction(uint32 faction_id)
 {
-    if (Unit* victim = getVictim())
+    if (Unit* victim = m_owner.getVictim())
     {
         if (victim->getFactionTemplateEntry()->Faction == faction_id)
         {
             AttackStop();
-            if (IsNonMeleeSpellCasted(false))
+            if (m_owner.IsNonMeleeSpellCasted(false))
             {
-                InterruptNonMeleeSpells(false);
+                m_owner.InterruptNonMeleeSpells(false);
             }
 
             // melee and ranged forced attack cancel
-            if (GetTypeId() == TYPEID_PLAYER)
+            if (m_owner.GetTypeId() == TYPEID_PLAYER)
             {
                 SendAttackSwingCancelAttack();
             }
         }
     }
 
-    AttackerSet const& attackers = getAttackers();
-    for (AttackerSet::const_iterator itr = attackers.begin(); itr != attackers.end();)
+    Unit::AttackerSet const& attackers = m_owner.getAttackers();
+    for (Unit::AttackerSet::const_iterator itr = attackers.begin(); itr != attackers.end();)
     {
         if ((*itr)->getFactionTemplateEntry()->Faction == faction_id)
         {
-            (*itr)->AttackStop();
+            (*itr)->Combat().AttackStop();
             itr = attackers.begin();
         }
         else
@@ -2189,5 +2260,208 @@ void Unit::StopAttackFaction(uint32 faction_id)
 
     GetHostileRefManager().deleteReferencesForFaction(faction_id);
 
-    CallForAllControlledUnits(StopAttackFactionHelper(faction_id), CONTROLLED_PET | CONTROLLED_GUARDIANS | CONTROLLED_CHARM);
+    m_owner.CallForAllControlledUnits(StopAttackFactionHelper(faction_id), CONTROLLED_PET | CONTROLLED_GUARDIANS | CONTROLLED_CHARM);
+}
+
+bool UnitCombat::CanAttackByItself() const
+{
+    if (!m_owner.IsVehicle())
+    {
+        return true;
+    }
+
+    for (uint8 i = 0; i < MAX_VEHICLE_SEAT; ++i)
+    {
+        if (uint32 seatId = m_owner.m_vehicleInfo->GetVehicleEntry()->SeatID[i])
+        {
+            if (VehicleSeatEntry const* seatEntry = sVehicleSeatStore.LookupEntry(seatId))
+            {
+                if (seatEntry->Flags & SEAT_FLAG_CAN_CONTROL)
+                {
+                    return false;
+                }
+            }
+        }
+    }
+
+    return true;
+}
+
+/**
+ * @brief Sends an energize log packet to nearby clients.
+ *
+ * @param pVictim The energized unit.
+ * @param SpellID The spell identifier.
+ * @param Damage The gained power amount.
+ * @param powertype The power type being restored.
+ */
+void UnitCombat::SendEnergizeSpellLog(Unit* pVictim, uint32 SpellID, uint32 Damage, Powers powertype)
+{
+    sWorldObjectNotices.Energized(m_owner, *pVictim, SpellID, Damage, powertype);
+}
+
+/**
+ * @brief Applies power gain from a spell and sends the energize log.
+ *
+ * @param pVictim The energized unit.
+ * @param SpellID The spell identifier.
+ * @param Damage The gained power amount.
+ * @param powertype The power type being restored.
+ */
+void UnitCombat::EnergizeBySpell(Unit* pVictim, uint32 SpellID, uint32 Damage, Powers powertype)
+{
+    SendEnergizeSpellLog(pVictim, SpellID, Damage, powertype);
+    // needs to be called after sending spell log
+    pVictim->ModifyPower(powertype, Damage);
+}
+
+/**
+ * @brief Selects a random unfriendly target within line of sight.
+ *
+ * @param except An optional unit to exclude.
+ * @param radius The search radius.
+ * @return A random matching target, or null if none are found.
+ */
+Unit* UnitCombat::SelectRandomUnfriendlyTarget(Unit* except /*= NULL*/, float radius /*= ATTACK_DISTANCE*/) const
+{
+    std::list<Unit*> targets;
+
+    MaNGOS::AnyUnfriendlyUnitInObjectRangeCheck u_check(&m_owner, radius);
+    MaNGOS::UnitListSearcher<MaNGOS::AnyUnfriendlyUnitInObjectRangeCheck> searcher(targets, u_check);
+    Cell::VisitAllObjects(&m_owner, searcher, radius);
+
+    // remove current target
+    if (except)
+    {
+        targets.remove(except);
+    }
+
+    // remove not LoS targets
+    for (std::list<Unit*>::iterator tIter = targets.begin(); tIter != targets.end();)
+    {
+        if (!HasLineOfSight(m_owner, *(*tIter)))
+        {
+            std::list<Unit*>::iterator tIter2 = tIter;
+            ++tIter;
+            targets.erase(tIter2);
+        }
+        else
+        {
+            ++tIter;
+        }
+    }
+
+    // no appropriate targets
+    if (targets.empty())
+    {
+        return NULL;
+    }
+
+    // select random
+    uint32 rIdx = urand(0, targets.size() - 1);
+    std::list<Unit*>::const_iterator tcIter = targets.begin();
+    for (uint32 i = 0; i < rIdx; ++i)
+    {
+        ++tcIter;
+    }
+
+    return *tcIter;
+}
+
+/**
+ * @brief Selects a random friendly target within line of sight.
+ *
+ * @param except An optional unit to exclude.
+ * @param radius The search radius.
+ * @return A random matching target, or null if none are found.
+ */
+Unit* UnitCombat::SelectRandomFriendlyTarget(Unit* except /*= NULL*/, float radius /*= ATTACK_DISTANCE*/) const
+{
+    std::list<Unit*> targets;
+
+    MaNGOS::AnyFriendlyUnitInObjectRangeCheck u_check(&m_owner, radius);
+    MaNGOS::UnitListSearcher<MaNGOS::AnyFriendlyUnitInObjectRangeCheck> searcher(targets, u_check);
+
+    Cell::VisitAllObjects(&m_owner, searcher, radius);
+
+    // remove current target
+    if (except)
+    {
+        targets.remove(except);
+    }
+
+    // remove not LoS targets
+    for (std::list<Unit*>::iterator tIter = targets.begin(); tIter != targets.end();)
+    {
+        if (!HasLineOfSight(m_owner, *(*tIter)))
+        {
+            std::list<Unit*>::iterator tIter2 = tIter;
+            ++tIter;
+            targets.erase(tIter2);
+        }
+        else
+        {
+            ++tIter;
+        }
+    }
+
+    // no appropriate targets
+    if (targets.empty())
+    {
+        return NULL;
+    }
+
+    // select random
+    uint32 rIdx = urand(0, targets.size() - 1);
+    std::list<Unit*>::const_iterator tcIter = targets.begin();
+    for (uint32 i = 0; i < rIdx; ++i)
+    {
+        ++tcIter;
+    }
+
+    return *tcIter;
+}
+
+bool UnitCombat::IsAllowedDamageInArea(Unit* pVictim) const
+{
+    // can damage self anywhere
+    if (pVictim == &m_owner)
+    {
+        return true;
+    }
+
+    // can damage own pet anywhere
+    if (pVictim->GetOwnerGuid() == m_owner.GetObjectGuid())
+    {
+        return true;
+    }
+
+    // non player controlled unit can damage anywhere
+    Player const* pOwner = m_owner.GetCharmerOrOwnerPlayerOrPlayerItself();
+    if (!pOwner)
+    {
+        return true;
+    }
+
+    // can damage non player controlled victim anywhere
+    Player const* vOwner = pVictim->GetCharmerOrOwnerPlayerOrPlayerItself();
+    if (!vOwner)
+    {
+        return true;
+    }
+
+    // can damage opponent in duel
+    if (pOwner->IsInDuelWith(vOwner))
+    {
+        return true;
+    }
+
+    // can't damage player controlled unit by player controlled unit in sanctuary
+    AreaTableEntry const* area = GetAreaEntryByAreaID(pVictim->GetTerrain()->GetAreaId(pVictim->Where().X(), pVictim->Where().Y(), pVictim->Where().Z()));
+    if (area && area->Flags & AREA_FLAG_SANCTUARY)
+    {
+        return false;
+    }
+
+    return true;
 }

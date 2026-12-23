@@ -27,9 +27,12 @@
 #include <utility>
 #include <vector>
 #include "entities/Unit.h"
+#include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitAuras.h"
 #include "combat/ArmorReduction.h"
 #include "combat/Block.h"
 #include "combat/DeathPrevention.h"
+#include "combat/SpellBonus.h"
 #include "combat/ForcedMeleeOutcome.h"
 #include "combat/MagicResistance.h"
 #include "Log/Log.h"
@@ -53,7 +56,7 @@
 #include "data/BattleGroundHooks.h"
 #include "data/OutdoorPvPHooks.h"
 #include "data/GroupHooks.h"
-#include "Formulas.h"
+#include "combat/Formulas.h"
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"
 #include "movement/MoveSpline.h"
@@ -62,9 +65,9 @@
 #include "maps/CreatureLinkingHolder.h"
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/inventory/ItemCallbacks.h"
-#include "HostileRefManager.h"
+#include "combat/HostileRefManager.h"
 #include "spells/SpellCooldownMgr.h"
-#include "DamageInfo.h"
+#include "combat/DamageInfo.h"
 
 #include <math.h>
 #include <stdarg.h>
@@ -117,7 +120,7 @@ namespace
  * @param damage The incoming physical damage.
  * @return The reduced damage amount.
  */
-uint32 Unit::CalcArmorReducedDamage(Unit* pVictim, const uint32 damage)
+uint32 UnitCombat::CalcArmorReducedDamage(Unit* pVictim, const uint32 damage)
 {
     // The armor the attacker's own armor-ignoring auras on the victim leave (Colossus Smash, aura 345)
     bool const victimIsPlayer = pVictim->GetTypeId() == TYPEID_PLAYER;
@@ -125,22 +128,22 @@ uint32 Unit::CalcArmorReducedDamage(Unit* pVictim, const uint32 damage)
     UnitAuras::AuraList const& bypassAuras = pVictim->Auras().GetAurasByType(SPELL_AURA_MOD_IGNORE_ARMOR_PCT);
     for (UnitAuras::AuraList::const_iterator itr = bypassAuras.begin(); itr != bypassAuras.end(); ++itr)
     {
-        if ((*itr)->GetCasterGuid() == GetObjectGuid())
+        if ((*itr)->GetCasterGuid() == m_owner.GetObjectGuid())
         {
             summedBypass += Combat::ArmorBypassHolderAmount((*itr)->GetId(), (*itr)->GetModifier()->m_amount, victimIsPlayer);
         }
     }
     uint32 const victimArmor = Combat::ArmorAfterBypass(
         pVictim->GetArmor(), Combat::ArmorBypassPercent(summedBypass));
-    int32 const targetResistanceMod = Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SPELL_SCHOOL_MASK_NORMAL);
-    bool const isPlayer = GetTypeId() == TYPEID_PLAYER;
+    int32 const targetResistanceMod = m_owner.Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SPELL_SCHOOL_MASK_NORMAL);
+    bool const isPlayer = m_owner.GetTypeId() == TYPEID_PLAYER;
     uint32 const victimLevel = pVictim->getLevel(); // read twice by the body
-    uint32 const attackerLevel = getLevel(); // read twice by the body
+    uint32 const attackerLevel = m_owner.getLevel(); // read twice by the body
 
     float armorPenetrationPct = 0.0f;
     if (isPlayer)
     {
-        armorPenetrationPct = GetArmorPenetrationPct();
+        armorPenetrationPct = m_owner.GetArmorPenetrationPct();
     }
 
     return Combat::ArmorReducedDamage(damage, victimArmor, targetResistanceMod, isPlayer,
@@ -174,9 +177,9 @@ int32 Combat::ResistanceAgainst(Unit const& victim, Unit const& caster, uint32 s
  * @param resist Output resisted amount.
  * @param canReflect Whether the absorb loop may reflect the damage back at the caster.
  */
-void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolMask, DamageEffectType damagetype, const uint32 damage, uint32* absorb, uint32* resist, bool canReflect)
+void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolMask, DamageEffectType damagetype, const uint32 damage, uint32* absorb, uint32* resist, bool canReflect)
 {
-    if (!pCaster || !IsAlive() || !damage)
+    if (!pCaster || !m_owner.IsAlive() || !damage)
     {
         return;
     }
@@ -187,13 +190,13 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
         // The victim's resistance in the school, less the caster's target-resistance auras and its player's spell
         // penetration, as an average share of the damage taken (the 4.3.4 client's R / (R + K) from the caster's level,
         // at most 75%), lost in 10% steps around that average
-        int32 const resistance = Combat::ResistanceAgainst(*this, *pCaster, schoolMask);
+        int32 const resistance = Combat::ResistanceAgainst(m_owner, *pCaster, schoolMask);
         float const average = Combat::AverageResistance(resistance, pCaster->getLevel());
 
         // one draw per magic damage hit, whatever the resistance (the fixture's forced Hit is "no step")
         uint32 tenths = 0;
         Combat::ForcedOutcome forced = Combat::ForcedOutcome::Hit;
-        if (!Combat::TakeForcedOutcome(pCaster->GetObjectGuid(), GetObjectGuid(), Combat::ForcedRoll::PartialResist, forced,
+        if (!Combat::TakeForcedOutcome(pCaster->GetObjectGuid(), m_owner.GetObjectGuid(), Combat::ForcedRoll::PartialResist, forced,
                                        int32(average * 10000.0f)))
         {
             tenths = Combat::PartialResistTenths(average, urand(0, 9999));
@@ -212,7 +215,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
     int32 RemainingDamage = damage - *resist;
 
     // Get unit state (need for some absorb check)
-    uint32 unitflag = GetUInt32Value(UNIT_FIELD_FLAGS);
+    uint32 unitflag = m_owner.GetUInt32Value(UNIT_FIELD_FLAGS);
     // Reflect damage spells (not cast any damage spell in aura lookup)
     uint32 reflectSpell = 0;
     int32  reflectDamage = 0;
@@ -232,7 +235,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
 
     // absorb without mana cost, the shields in the order a hit spends them: those Spells::AbsorbSpendOrder places
     // first, then every other in the order it was applied
-    UnitAuras::AuraList const& vSchoolAbsorb = Auras().GetAurasByType(SPELL_AURA_SCHOOL_ABSORB);
+    UnitAuras::AuraList const& vSchoolAbsorb = m_owner.Auras().GetAurasByType(SPELL_AURA_SCHOOL_ABSORB);
     std::vector<Aura*> spendOrder(vSchoolAbsorb.begin(), vSchoolAbsorb.end());
     if (spendOrder.size() > 1)
     {
@@ -281,7 +284,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
         // TODO: try find better way
         if (SpellHandlerRegistry::Game().Find<AbsorbHook>(spellProto->ID))
         {
-            AbsorbContext absorbCtx(*this, *pCaster, *spellProto, (*i)->GetEffIndex(), AuraHandle(*(*i)->GetHolder()),
+            AbsorbContext absorbCtx(m_owner, *pCaster, *spellProto, (*i)->GetEffIndex(), AuraHandle(*(*i)->GetHolder()),
                                     RemainingDamage, currentAbsorb, canReflect, reflectSpell, reflectDamage,
                                     reflectTriggeredBy, *i);
             if (SpellHandlerRegistry::Game().Dispatch<AbsorbHook>(spellProto->ID, absorbCtx).IsReturn())
@@ -359,7 +362,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
                 if (spellProto->SpellIconID == 2253)
                 {
                     // reduces all damage taken while Stunned and in Cat Form
-                    if (GetShapeshiftForm() == FORM_CAT && (unitflag & UNIT_FLAG_STUNNED))
+                    if (m_owner.GetShapeshiftForm() == FORM_CAT && (unitflag & UNIT_FLAG_STUNNED))
                     {
                         RemainingDamage -= RemainingDamage * currentAbsorb / 100;
                     }
@@ -392,7 +395,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
                     // This, if I'm not mistaken, shows that we get back ~2% of the absorbed damage as runic power.
                     int32 absorbed = RemainingDamage * currentAbsorb / 100;
                     int32 regen = absorbed * 2 / 10;
-                    CastCustomSpell(this, 49088, &regen, NULL, NULL, true, NULL, *i);
+                    m_owner.CastCustomSpell(&m_owner, 49088, &regen, NULL, NULL, true, NULL, *i);
                     RemainingDamage -= absorbed;
                     continue;
                 }
@@ -420,8 +423,8 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
                     RemainingDamage -= absorbed;
 
                     uint32 ab_damage = absorbed;
-                    pCaster->DealDamageMods(caster, ab_damage, NULL);
-                    pCaster->DealDamage(caster, ab_damage, NULL, damagetype, schoolMask, 0, false);
+                    pCaster->Combat().DealDamageMods(caster, ab_damage, NULL);
+                    pCaster->Combat().DealDamage(caster, ab_damage, NULL, damagetype, schoolMask, 0, false);
                     continue;
                 }
                 break;
@@ -493,13 +496,13 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
     // Cast back reflect damage spell
     if (canReflect && reflectSpell)
     {
-        CastCustomSpell(pCaster, reflectSpell, &reflectDamage, NULL, NULL, true, NULL, reflectTriggeredBy);
+        m_owner.CastCustomSpell(pCaster, reflectSpell, &reflectDamage, NULL, NULL, true, NULL, reflectTriggeredBy);
         reflectTriggeredBy->GetHolder()->SetInUse(false);
         reflectTriggeredBy->SetInUse(false);                // free lock from deletion
     }
 
     // absorb by mana cost
-    UnitAuras::AuraList const& vManaShield = Auras().GetAurasByType(SPELL_AURA_MANA_SHIELD);
+    UnitAuras::AuraList const& vManaShield = m_owner.Auras().GetAurasByType(SPELL_AURA_MANA_SHIELD);
     for (UnitAuras::AuraList::const_iterator i = vManaShield.begin(), next; i != vManaShield.end() && RemainingDamage > 0; i = next)
     {
         next = i; ++next;
@@ -524,19 +527,19 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
 
         if (float manaMultiplier = (spellEffect ? spellEffect->EffectAmplitude : 0))
         {
-            if (SpellModMgr* modOwner = GetSpellMods())
+            if (SpellModMgr* modOwner = m_owner.GetSpellMods())
             {
                 modOwner->ApplySpellMod((*i)->GetId(), SPELLMOD_MULTIPLE_VALUE, manaMultiplier);
             }
 
-            int32 maxAbsorb = int32(GetPower(POWER_MANA) / manaMultiplier);
+            int32 maxAbsorb = int32(m_owner.GetPower(POWER_MANA) / manaMultiplier);
             if (currentAbsorb > maxAbsorb)
             {
                 currentAbsorb = maxAbsorb;
             }
 
             int32 manaReduction = int32(currentAbsorb * manaMultiplier);
-            ApplyPowerMod(POWER_MANA, manaReduction, false);
+            m_owner.ApplyPowerMod(POWER_MANA, manaReduction, false);
         }
 
         // what Mana Shield absorbs counts toward Incanter's Absorption
@@ -560,7 +563,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
     // Incanter's Absorption, if have affective absorbing
     if (incanterAbsorption)
     {
-        UnitAuras::AuraList const& auras = Auras().GetAurasByType(SPELL_AURA_DUMMY);
+        UnitAuras::AuraList const& auras = m_owner.Auras().GetAurasByType(SPELL_AURA_DUMMY);
         for (UnitAuras::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
         {
             SpellEntry const* itr_spellProto = (*itr)->GetSpellProto();
@@ -572,25 +575,25 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
                 int32 amount = int32(incanterAbsorption * (*itr)->GetModifier()->m_amount / 100);
 
                 // apply normalized part of already accumulated amount in aura
-                if (Aura* spdAura = Auras().GetAura(44413, EFFECT_INDEX_0))
+                if (Aura* spdAura = m_owner.Auras().GetAura(44413, EFFECT_INDEX_0))
                 {
                     amount += spdAura->GetModifier()->m_amount * spdAura->GetAuraDuration() / spdAura->GetAuraMaxDuration();
                 }
 
                 // Incanter's Absorption (triggered absorb based spell power, will replace existing if any)
-                CastCustomSpell(this, 44413, &amount, NULL, NULL, true);
+                m_owner.CastCustomSpell(&m_owner, 44413, &amount, NULL, NULL, true);
                 break;
             }
         }
     }
 
     // only split damage if not damaging yourself
-    if (pCaster != this)
+    if (pCaster != &m_owner)
     {
         // the holders that moved their cap's worth of damage to their caster in this blow, by spell and caster
         std::vector<std::pair<uint32, ObjectGuid> > capReached;
 
-        UnitAuras::AuraList const& vSplitDamagePct = Auras().GetAurasByType(SPELL_AURA_SPLIT_DAMAGE_PCT);
+        UnitAuras::AuraList const& vSplitDamagePct = m_owner.Auras().GetAurasByType(SPELL_AURA_SPLIT_DAMAGE_PCT);
         for (UnitAuras::AuraList::const_iterator i = vSplitDamagePct.begin(), next; i != vSplitDamagePct.end() && RemainingDamage >= 0; i = next)
         {
             next = i; ++next;
@@ -603,7 +606,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
 
             // Damage can be splitted only if aura has an alive caster
             Unit* caster = (*i)->GetCaster();
-            if (!caster || caster == this || !caster->IsInWorld() || !caster->IsAlive())
+            if (!caster || caster == &m_owner || !caster->IsInWorld() || !caster->IsAlive())
             {
                 continue;
             }
@@ -613,7 +616,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
             RemainingDamage -=  int32(splitted);
 
             uint32 split_absorb = 0;
-            pCaster->DealDamageMods(caster, splitted, &split_absorb);
+            pCaster->Combat().DealDamageMods(caster, splitted, &split_absorb);
 
             // a spell with a cap (Hand of Sacrifice) counts in its holder's word what its caster took of the damage,
             // and ends once that reaches the cap's share of the caster's maximum health; the holder is taken off after
@@ -631,19 +634,19 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
                 }
             }
 
-            pCaster->SendSpellNonMeleeDamageLog(caster, splitSpell->ID, splitted, schoolMask, split_absorb, 0, false, 0,
+            pCaster->Combat().SendSpellNonMeleeDamageLog(caster, splitSpell->ID, splitted, schoolMask, split_absorb, 0, false, 0,
                                                 false);
 
             CleanDamage cleanDamage = CleanDamage(splitted, BASE_ATTACK, MELEE_HIT_NORMAL);
-            pCaster->DealDamage(caster, splitted, &cleanDamage, DIRECT_DAMAGE, schoolMask, splitSpell, false);
+            pCaster->Combat().DealDamage(caster, splitted, &cleanDamage, DIRECT_DAMAGE, schoolMask, splitSpell, false);
         }
 
         for (std::vector<std::pair<uint32, ObjectGuid> >::const_iterator reached = capReached.begin();
              reached != capReached.end(); ++reached)
         {
-            if (SpellAuraHolder* holder = Auras().GetSpellAuraHolder(reached->first, reached->second))
+            if (SpellAuraHolder* holder = m_owner.Auras().GetSpellAuraHolder(reached->first, reached->second))
             {
-                Auras().RemoveSpellAuraHolder(holder);
+                m_owner.Auras().RemoveSpellAuraHolder(holder);
             }
         }
     }
@@ -651,7 +654,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
     // A blow that would kill meets one death-prevention aura (Combat::DeathPreventionChoice). It saves when its
     // follow-up spell is not on cooldown and its chance rolls; the save sets the damage the unit keeps, removes the
     // aura when the save uses it up, casts the follow-up with the heal in the row's effect and starts the lockout
-    if (!deathPreventions.empty() && Combat::WouldKill(RemainingDamage, GetHealth()))
+    if (!deathPreventions.empty() && Combat::WouldKill(RemainingDamage, m_owner.GetHealth()))
     {
         std::vector<bool> usedUp;
         for (size_t k = 0; k < deathPreventions.size(); ++k)
@@ -664,12 +667,12 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
         SpellAuraHolder* holder = preventing->GetHolder();
 
         const time_t now = time(NULL);
-        const bool locked = row->lockoutSeconds && m_spellCooldownMgr->HasSpellCooldown(row->followUpSpell, now);
+        const bool locked = row->lockoutSeconds && m_owner.m_spellCooldownMgr->HasSpellCooldown(row->followUpSpell, now);
         if (!locked && (row->chanceEffect < 0 || roll_chance_i(DeathPreventionAmount(holder, row->chanceEffect, 100))))
         {
             const int32 percent = DeathPreventionAmount(holder, row->percentEffect, int32(row->percent));
             const Combat::DeathPreventionOutcome outcome =
-                Combat::SaveFromKillingBlow(row->shape, GetHealth(), GetMaxHealth(), percent > 0 ? uint32(percent) : 0);
+                Combat::SaveFromKillingBlow(row->shape, m_owner.GetHealth(), m_owner.GetMaxHealth(), percent > 0 ? uint32(percent) : 0);
             RemainingDamage = outcome.damageKept;
 
             // An aura the save uses up goes before the follow-up, so the follow-up's heal takes none of its effects;
@@ -678,7 +681,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
             {
                 preventing->SetInUse(true);
                 holder->SetInUse(true);
-                Auras().RemoveAurasDueToSpell(row->spellId);
+                m_owner.Auras().RemoveAurasDueToSpell(row->spellId);
             }
             if (row->followUpSpell)
             {
@@ -689,7 +692,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
                     basePoints[row->healEffect] = outcome.heal;
                     slots[row->healEffect] = &basePoints[row->healEffect];
                 }
-                CastCustomSpell(this, row->followUpSpell, slots[0], slots[1], slots[2], true, NULL, preventing);
+                m_owner.CastCustomSpell(&m_owner, row->followUpSpell, slots[0], slots[1], slots[2], true, NULL, preventing);
             }
             if (row->consumed)
             {
@@ -698,7 +701,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
             }
             if (row->lockoutSeconds)
             {
-                m_spellCooldownMgr->AddSpellCooldown(row->followUpSpell, 0, now + row->lockoutSeconds);
+                m_owner.m_spellCooldownMgr->AddSpellCooldown(row->followUpSpell, 0, now + row->lockoutSeconds);
             }
         }
     }
@@ -714,7 +717,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
  * @param spellProto The spell entry causing damage.
  * @param attType The associated attack type.
  */
-void Unit::CalculateAbsorbResistBlock(Unit* pCaster, SpellNonMeleeDamage* damageInfo, SpellEntry const* spellProto, WeaponAttackType attType, bool periodic)
+void UnitCombat::CalculateAbsorbResistBlock(Unit* pCaster, SpellNonMeleeDamage* damageInfo, SpellEntry const* spellProto, WeaponAttackType attType, bool periodic)
 {
     bool blocked = false;
     // Get blocked status
@@ -731,15 +734,15 @@ void Unit::CalculateAbsorbResistBlock(Unit* pCaster, SpellNonMeleeDamage* damage
 
     if (blocked)
     {
-        damageInfo->blocked = Combat::BlockedAmount(damageInfo->damage, float(GetShieldBlockDamageValue()));
+        damageInfo->blocked = Combat::BlockedAmount(damageInfo->damage, float(m_owner.GetShieldBlockDamageValue()));
 
         // A special attack or a spell-class hit rolls the critical block as a white swing does: it doubles the blocked
         // part. A fixture's forced roll (null outside a harness run) asks first, and is told the chance in hundredths
         // of a percent. With no chance the roll takes no draw (the white swing's own roll always draws).
-        int32 const criticalBlockChance = Combat::CriticalBlockChance(*this, *pCaster);
+        int32 const criticalBlockChance = Combat::CriticalBlockChance(m_owner, *pCaster);
         Combat::ForcedOutcome forcedBlock = Combat::ForcedOutcome::Hit;
         bool const criticalBlock =
-            Combat::TakeForcedOutcome(pCaster->GetObjectGuid(), GetObjectGuid(), Combat::ForcedRoll::CriticalBlock,
+            Combat::TakeForcedOutcome(pCaster->GetObjectGuid(), m_owner.GetObjectGuid(), Combat::ForcedRoll::CriticalBlock,
                                       forcedBlock, criticalBlockChance * 100)
                 ? forcedBlock == Combat::ForcedOutcome::Crit
                 : (criticalBlockChance > 0 && roll_chance_i(criticalBlockChance));
@@ -754,7 +757,7 @@ void Unit::CalculateAbsorbResistBlock(Unit* pCaster, SpellNonMeleeDamage* damage
         damageInfo->damage -= damageInfo->blocked;
     }
 
-    uint32 absorb_affected_damage = pCaster->CalcNotIgnoreAbsorbDamage(damageInfo->damage, GetSpellSchoolMask(spellProto), spellProto);
+    uint32 absorb_affected_damage = pCaster->Combat().CalcNotIgnoreAbsorbDamage(damageInfo->damage, GetSpellSchoolMask(spellProto), spellProto);
     CalculateDamageAbsorbAndResist(pCaster, GetSpellSchoolMask(spellProto), SPELL_DIRECT_DAMAGE, absorb_affected_damage, &damageInfo->absorb, &damageInfo->resist, !spellProto->HasAttribute(SPELL_ATTR_EX_CANT_REFLECTED));
     damageInfo->damage -= damageInfo->absorb + damageInfo->resist;
 
@@ -779,13 +782,13 @@ void Unit::CalculateAbsorbResistBlock(Unit* pCaster, SpellNonMeleeDamage* damage
     if (!periodic && damageInfo->damage == 0 && damageInfo->resist > 0 &&
         damageInfo->absorb == 0 && damageInfo->blocked == 0)
     {
-        pCaster->SendSpellDamageResist(this, spellProto->ID);
+        pCaster->Combat().SendSpellDamageResist(&m_owner, spellProto->ID);
     }
 }
 
-void Unit::CalculateHealAbsorb(const uint32 heal, uint32* absorb)
+void UnitCombat::CalculateHealAbsorb(const uint32 heal, uint32* absorb)
 {
-    if (!IsAlive() || !heal)
+    if (!m_owner.IsAlive() || !heal)
     {
         return;
     }
@@ -796,7 +799,7 @@ void Unit::CalculateHealAbsorb(const uint32 heal, uint32* absorb)
     bool existExpired = false;
 
     // absorb
-    UnitAuras::AuraList const& vHealAbsorb = Auras().GetAurasByType(SPELL_AURA_HEAL_ABSORB);
+    UnitAuras::AuraList const& vHealAbsorb = m_owner.Auras().GetAurasByType(SPELL_AURA_HEAL_ABSORB);
     for (UnitAuras::AuraList::const_iterator i = vHealAbsorb.begin(); i != vHealAbsorb.end() && RemainingHeal > 0; ++i)
     {
         Modifier* mod = (*i)->GetModifier();
@@ -840,7 +843,7 @@ void Unit::CalculateHealAbsorb(const uint32 heal, uint32* absorb)
         {
             if ((*i)->GetModifier()->m_amount <= 0)
             {
-                Auras().RemoveAurasDueToSpell((*i)->GetId(), NULL, AURA_REMOVE_BY_SHIELD_BREAK);
+                m_owner.Auras().RemoveAurasDueToSpell((*i)->GetId(), NULL, AURA_REMOVE_BY_SHIELD_BREAK);
                 i = vHealAbsorb.begin();
             }
             else
@@ -868,7 +871,7 @@ void Unit::CalculateHealAbsorb(const uint32 heal, uint32* absorb)
  * @param damage The mutable damage amount.
  * @param absorb Optional absorbed damage accumulator.
  */
-void Unit::DealDamageMods(Unit* pVictim, uint32& damage, uint32* absorb)
+void UnitCombat::DealDamageMods(Unit* pVictim, uint32& damage, uint32* absorb)
 {
     if (!pVictim->IsAlive() || pVictim->IsTaxiFlying() || pVictim->IsInEvadeMode())
     {
@@ -897,14 +900,14 @@ void Unit::DealDamageMods(Unit* pVictim, uint32& damage, uint32* absorb)
     uint32 originalDamage = damage;
 
     // Script Event damage Deal
-    if (GetTypeId() == TYPEID_UNIT && AI())
+    if (m_owner.GetTypeId() == TYPEID_UNIT && m_owner.AI())
     {
-        AI()->DamageDeal(pVictim, damage);
+        m_owner.AI()->DamageDeal(pVictim, damage);
     }
     // Script Event damage taken
     if (pVictim->GetTypeId() == TYPEID_UNIT && pVictim->AI())
     {
-        pVictim->AI()->DamageTaken(this, damage);
+        pVictim->AI()->DamageTaken(&m_owner, damage);
     }
 
     if (absorb && originalDamage > damage)
@@ -918,21 +921,21 @@ void Unit::DealDamageMods(Unit* pVictim, uint32& damage, uint32* absorb)
     }
 
     // Rage from the hit taken: its size is what it left and what his absorbs took
-    if (this != pVictim && pVictim->GetTypeId() == TYPEID_PLAYER && pVictim->GetPowerType() == POWER_RAGE)
+    if (&m_owner != pVictim && pVictim->GetTypeId() == TYPEID_PLAYER && pVictim->GetPowerType() == POWER_RAGE)
     {
         pVictim->RewardRage(damage + absorbed, 0, false);
     }
 
-    Spells::DispatchDamageTaken(*pVictim, *this, damage, absorbed);
+    Spells::DispatchDamageTaken(*pVictim, m_owner, damage, absorbed);
 }
 
 // Obsolete func need remove, here only for comotability vs another patches
-uint32 Unit::SpellNonMeleeDamageLog(Unit* pVictim, uint32 spellID, uint32 damage)
+uint32 UnitCombat::SpellNonMeleeDamageLog(Unit* pVictim, uint32 spellID, uint32 damage)
 {
     SpellEntry const* spellInfo = sSpellStore.LookupEntry(spellID);
-    SpellNonMeleeDamage damageInfo(this, pVictim, spellInfo->ID, SpellSchoolMask(spellInfo->SchoolMask));
+    SpellNonMeleeDamage damageInfo(&m_owner, pVictim, spellInfo->ID, SpellSchoolMask(spellInfo->SchoolMask));
     CalculateSpellDamage(&damageInfo, damage, spellInfo);
-    damageInfo.target->CalculateAbsorbResistBlock(this, &damageInfo, spellInfo);
+    damageInfo.target->Combat().CalculateAbsorbResistBlock(&m_owner, &damageInfo, spellInfo);
     DealDamageMods(damageInfo.target, damageInfo.damage, &damageInfo.absorb);
     SendSpellNonMeleeDamageLog(&damageInfo);
     DealSpellDamage(&damageInfo, true);
@@ -947,7 +950,7 @@ uint32 Unit::SpellNonMeleeDamageLog(Unit* pVictim, uint32 spellID, uint32 damage
  * @param spellInfo The spell entry causing damage.
  * @param attackType The associated attack type.
  */
-void Unit::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 damage, SpellEntry const* spellInfo, WeaponAttackType attackType)
+void UnitCombat::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 damage, SpellEntry const* spellInfo, WeaponAttackType attackType)
 {
     SpellSchoolMask damageSchoolMask = damageInfo->schoolMask;
     Unit* pVictim = damageInfo->target;
@@ -963,7 +966,7 @@ void Unit::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 damage, S
     }
 
     // units which are not alive cannot deal damage except for dying creatures
-    if ((!this->IsAlive() || !pVictim->IsAlive()) && (this->GetTypeId() != TYPEID_UNIT || this->GetDeathState() != DEAD))
+    if ((!m_owner.IsAlive() || !pVictim->IsAlive()) && (m_owner.GetTypeId() != TYPEID_UNIT || m_owner.GetDeathState() != DEAD))
     {
         return;
     }
@@ -980,7 +983,7 @@ void Unit::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 damage, S
         {
             // Calculate damage bonus
             damage = MeleeDamageBonusDone(pVictim, damage, attackType, spellInfo, SPELL_DIRECT_DAMAGE);
-            damage = pVictim->MeleeDamageBonusTaken(this, damage, attackType, spellInfo, SPELL_DIRECT_DAMAGE);
+            damage = pVictim->Combat().MeleeDamageBonusTaken(&m_owner, damage, attackType, spellInfo, SPELL_DIRECT_DAMAGE);
 
             // if crit add critical bonus
             if (crit)
@@ -998,7 +1001,7 @@ void Unit::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 damage, S
         {
             // Calculate damage bonus
             damage = SpellDamageBonusDone(pVictim, spellInfo, damage, SPELL_DIRECT_DAMAGE);
-            damage = pVictim->SpellDamageBonusTaken(this, spellInfo, damage, SPELL_DIRECT_DAMAGE);
+            damage = pVictim->Combat().SpellDamageBonusTaken(&m_owner, spellInfo, damage, SPELL_DIRECT_DAMAGE);
 
             // If crit add critical bonus
             if (crit)
@@ -1013,10 +1016,10 @@ void Unit::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 damage, S
     }
 
     // only from players
-    if (GetTypeId() == TYPEID_PLAYER)
+    if (m_owner.GetTypeId() == TYPEID_PLAYER)
     {
         uint32 reduction_affected_damage = CalcNotIgnoreDamageReduction(damage, damageSchoolMask);
-        damage -= pVictim->GetDamageReduction(reduction_affected_damage);
+        damage -= pVictim->Combat().GetDamageReduction(reduction_affected_damage);
     }
 
     // damage mitigation
@@ -1042,7 +1045,7 @@ void Unit::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 damage, S
  * @param damageInfo The prepared non-melee damage information.
  * @param durabilityLoss True to apply durability loss rules.
  */
-void Unit::DealSpellDamage(SpellNonMeleeDamage* damageInfo, bool durabilityLoss)
+void UnitCombat::DealSpellDamage(SpellNonMeleeDamage* damageInfo, bool durabilityLoss)
 {
     if (!damageInfo)
     {
@@ -1080,10 +1083,10 @@ void Unit::DealSpellDamage(SpellNonMeleeDamage* damageInfo, bool durabilityLoss)
     DealDamage(pVictim, damageInfo->damage, &cleanDamage, SPELL_DIRECT_DAMAGE, damageInfo->schoolMask, spellProto, durabilityLoss);
 }
 
-uint32 Unit::CalcNotIgnoreAbsorbDamage(uint32 damage, SpellSchoolMask damageSchoolMask, SpellEntry const* spellInfo /*= NULL*/)
+uint32 UnitCombat::CalcNotIgnoreAbsorbDamage(uint32 damage, SpellSchoolMask damageSchoolMask, SpellEntry const* spellInfo /*= NULL*/)
 {
     float absorb_affected_rate = 1.0f;
-    UnitAuras::AuraList const& ignoreAbsorbSchool = Auras().GetAurasByType(SPELL_AURA_MOD_IGNORE_ABSORB_SCHOOL);
+    UnitAuras::AuraList const& ignoreAbsorbSchool = m_owner.Auras().GetAurasByType(SPELL_AURA_MOD_IGNORE_ABSORB_SCHOOL);
     for (UnitAuras::AuraList::const_iterator i = ignoreAbsorbSchool.begin(); i != ignoreAbsorbSchool.end(); ++i)
         if ((*i)->GetMiscValue() & damageSchoolMask)
         {
@@ -1092,7 +1095,7 @@ uint32 Unit::CalcNotIgnoreAbsorbDamage(uint32 damage, SpellSchoolMask damageScho
 
     if (spellInfo)
     {
-        UnitAuras::AuraList const& ignoreAbsorbForSpell = Auras().GetAurasByType(SPELL_AURA_MOD_IGNORE_ABSORB_FOR_SPELL);
+        UnitAuras::AuraList const& ignoreAbsorbForSpell = m_owner.Auras().GetAurasByType(SPELL_AURA_MOD_IGNORE_ABSORB_FOR_SPELL);
         for (UnitAuras::AuraList::const_iterator citr = ignoreAbsorbForSpell.begin(); citr != ignoreAbsorbForSpell.end(); ++citr)
             if ((*citr)->isAffectedOnSpell(spellInfo))
             {
@@ -1103,10 +1106,10 @@ uint32 Unit::CalcNotIgnoreAbsorbDamage(uint32 damage, SpellSchoolMask damageScho
     return absorb_affected_rate <= 0.0f ? 0 : (absorb_affected_rate < 1.0f  ? uint32(damage * absorb_affected_rate) : damage);
 }
 
-uint32 Unit::CalcNotIgnoreDamageReduction(uint32 damage, SpellSchoolMask damageSchoolMask)
+uint32 UnitCombat::CalcNotIgnoreDamageReduction(uint32 damage, SpellSchoolMask damageSchoolMask)
 {
     float absorb_affected_rate = 1.0f;
-    UnitAuras::AuraList const& ignoreAbsorb = Auras().GetAurasByType(SPELL_AURA_MOD_IGNORE_DAMAGE_REDUCTION_SCHOOL);
+    UnitAuras::AuraList const& ignoreAbsorb = m_owner.Auras().GetAurasByType(SPELL_AURA_MOD_IGNORE_DAMAGE_REDUCTION_SCHOOL);
     for (UnitAuras::AuraList::const_iterator i = ignoreAbsorb.begin(); i != ignoreAbsorb.end(); ++i)
         if ((*i)->GetMiscValue() & damageSchoolMask)
         {
@@ -1116,16 +1119,16 @@ uint32 Unit::CalcNotIgnoreDamageReduction(uint32 damage, SpellSchoolMask damageS
     return absorb_affected_rate <= 0.0f ? 0 : (absorb_affected_rate < 1.0f  ? uint32(damage * absorb_affected_rate) : damage);
 }
 
-float Unit::GetCombatRatingReduction(CombatRating cr) const
+float UnitCombat::GetCombatRatingReduction(CombatRating cr) const
 {
-    if (GetTypeId() == TYPEID_PLAYER)
+    if (m_owner.GetTypeId() == TYPEID_PLAYER)
     {
-        return GetRatingBonusValue(cr);
+        return m_owner.GetRatingBonusValue(cr);
     }
-    else if (IsPet())
+    else if (m_owner.IsPet())
     {
         // Player's pet get 100% resilience from owner
-        if (Unit* owner = GetOwner())
+        if (Unit* owner = m_owner.GetOwner())
             if (owner->GetTypeId() == TYPEID_PLAYER)
             {
                 return owner->GetRatingBonusValue(cr);
@@ -1135,7 +1138,7 @@ float Unit::GetCombatRatingReduction(CombatRating cr) const
     return 0.0f;
 }
 
-uint32 Unit::GetCombatRatingDamageReduction(CombatRating cr, float rate, float cap, uint32 damage) const
+uint32 UnitCombat::GetCombatRatingDamageReduction(CombatRating cr, float rate, float cap, uint32 damage) const
 {
     float percent = GetCombatRatingReduction(cr) * rate;
     if (percent > cap)
@@ -1157,7 +1160,7 @@ uint32 Unit::GetCombatRatingDamageReduction(CombatRating cr, float rate, float c
  * @param durabilityLoss True to apply durability loss rules.
  * @return The damage amount effectively processed.
  */
-uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDamage, DamageEffectType damagetype, SpellSchoolMask damageSchoolMask, SpellEntry const* spellProto, bool durabilityLoss)
+uint32 UnitCombat::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDamage, DamageEffectType damagetype, SpellSchoolMask damageSchoolMask, SpellEntry const* spellProto, bool durabilityLoss)
 {
     Player* const victimPlayer = pVictim->ToPlayer();
     Creature* const victimCreature = pVictim->ToCreature();
@@ -1167,9 +1170,9 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
     {
         if (damagetype != SELF_DAMAGE_ROGUE_FALL)
         {
-            Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+            m_owner.Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
         }
-        Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        m_owner.Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
 
         if (victimPlayer && !pVictim->IsStandState() && !pVictim->Blocked(Motion::ReasonStunned))
         {
@@ -1204,7 +1207,7 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
     // Self-damage is NOT clamped — a creature suiciding on its own effect
     // (Hellfire-style) should still resolve normally if the flag is ever
     // set on such a unit.
-    if (damage >= health && pVictim != this &&
+    if (damage >= health && pVictim != &m_owner &&
         victimCreature &&
         victimCreature->IsUnkillable())
     {
@@ -1221,7 +1224,7 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
 
         DEBUG_FILTER_LOG(LOG_FILTER_DAMAGE, "DealDamage critter, critter dies");
 
-        victimCreature->SetLootRecipient(this);
+        victimCreature->SetLootRecipient(&m_owner);
 
         JustKilledCreature(victimCreature, NULL);
         pVictim->SetHealth(0);
@@ -1262,7 +1265,7 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
     if (victimPlayer && victimPlayer->duel && damage >= (health - 1))
     {
         // prevent kill only if killed in duel and killed by opponent or opponent controlled creature
-        if (victimPlayer->duel->opponent == this || victimPlayer->duel->opponent->GetObjectGuid() == GetOwnerGuid())
+        if (victimPlayer->duel->opponent == &m_owner || victimPlayer->duel->opponent->GetObjectGuid() == m_owner.GetOwnerGuid())
         {
             damage = health - 1;
         }
@@ -1271,20 +1274,20 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
     }
 
     // Get in CombatState
-    if (pVictim != this && damagetype != DOT)
+    if (pVictim != &m_owner && damagetype != DOT)
     {
         SetInCombatWith(pVictim);
-        pVictim->SetInCombatWith(this);
+        pVictim->Combat().SetInCombatWith(&m_owner);
 
         if (Player* attackedPlayer = pVictim->GetCharmerOrOwnerPlayerOrPlayerItself())
         {
-            SetContestedPvP(attackedPlayer);
+            m_owner.SetContestedPvP(attackedPlayer);
         }
     }
 
-    if (GetTypeId() == TYPEID_PLAYER && this != pVictim)
+    if (m_owner.GetTypeId() == TYPEID_PLAYER && &m_owner != pVictim)
     {
-        CreditDamageDealt(pVictim, damage);
+        m_owner.CreditDamageDealt(pVictim, damage);
     }
 
     if (victimPlayer)
@@ -1294,18 +1297,18 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
 
     if (victimCreature && !pVictim->IsPet() && !victimCreature->HasLootRecipient())
     {
-        victimCreature->SetLootRecipient(this);
+        victimCreature->SetLootRecipient(&m_owner);
     }
 
     if (health <= damage)
     {
-        DEBUG_FILTER_LOG(LOG_FILTER_DAMAGE, "DealDamage %s Killed %s", GetGuidStr().c_str(), pVictim->GetGuidStr().c_str());
+        DEBUG_FILTER_LOG(LOG_FILTER_DAMAGE, "DealDamage %s Killed %s", m_owner.GetGuidStr().c_str(), pVictim->GetGuidStr().c_str());
 
         /*
          *                      Preparation: Who gets credit for killing whom, invoke SpiritOfRedemtion?
          */
         // for loot will be used only if group_tap == NULL
-        Player* player_tap = GetCharmerOrOwnerPlayerOrPlayerItself();
+        Player* player_tap = m_owner.GetCharmerOrOwnerPlayerOrPlayerItself();
         Group* group_tap = NULL;
 
         // in creature kill case group/player tap stored for creature
@@ -1351,9 +1354,9 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
             partyKill.group = group_tap;
             ReportClientFact(InstalledClientCallbacks(player_tap->m_clientCallbacks).partyKillLog, partyKill);
         }
-        else if (GetTypeId() == TYPEID_UNIT && this != pVictim)
+        else if (m_owner.GetTypeId() == TYPEID_UNIT && &m_owner != pVictim)
         {
-            Auras().ProcDamageAndSpell(pVictim, PROC_FLAG_KILL, PROC_FLAG_KILLED, PROC_EX_NONE, 0);
+            m_owner.Auras().ProcDamageAndSpell(pVictim, PROC_FLAG_KILL, PROC_FLAG_KILLED, PROC_EX_NONE, 0);
         }
 
         // Reward player, his pets, and group/raid members
@@ -1371,8 +1374,8 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
 
         // stop combat
         DEBUG_FILTER_LOG(LOG_FILTER_DAMAGE, "DealDamageAttackStop");
-        pVictim->CombatStop();
-        pVictim->GetHostileRefManager().deleteReferences();
+        pVictim->Combat().CombatStop();
+        pVictim->Combat().GetHostileRefManager().deleteReferences();
 
         /*
          *                      Actions for the killer
@@ -1403,9 +1406,9 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
         }
 
         // Call KilledUnit for creatures
-        if (GetTypeId() == TYPEID_UNIT && AI())
+        if (m_owner.GetTypeId() == TYPEID_UNIT && m_owner.AI())
         {
-            AI()->KilledUnit(pVictim);
+            m_owner.AI()->KilledUnit(pVictim);
         }
 
         // Call AI OwnerKilledUnit (for any current summoned minipet/guardian/protector)
@@ -1430,11 +1433,11 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
             {
                 player_tap->UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_SPECIAL_PVP_KILL, 1, 0, pVictim);
             }
-            if (GetTypeId() == TYPEID_UNIT)
+            if (m_owner.GetTypeId() == TYPEID_UNIT)
             {
-                victimPlayer->UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_KILLED_BY_CREATURE, GetEntry());
+                victimPlayer->UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_KILLED_BY_CREATURE, m_owner.GetEntry());
             }
-            else if (GetTypeId() == TYPEID_PLAYER && pVictim != this)
+            else if (m_owner.GetTypeId() == TYPEID_PLAYER && pVictim != &m_owner)
             {
                 victimPlayer->UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_KILLED_BY_PLAYER, 1, victimPlayer->GetTeam());
             }
@@ -1458,15 +1461,15 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
             // last damage from non duel opponent or non opponent controlled creature
             if (duel_hasEnded)
             {
-                victimPlayer->duel->opponent->CombatStopWithPets(true);
-                victimPlayer->CombatStopWithPets(true);
+                victimPlayer->duel->opponent->Combat().CombatStopWithPets(true);
+                victimPlayer->Combat().CombatStopWithPets(true);
 
                 victimPlayer->DuelComplete(DUEL_INTERRUPTED);
             }
 
             if (player_tap)                                 // PvP kill
             {
-                if (!sBattleGroundHooks.PlayerKilled(*victimPlayer, *player_tap) && pVictim != this)
+                if (!sBattleGroundHooks.PlayerKilled(*victimPlayer, *player_tap) && pVictim != &m_owner)
                 {
                     // selfkills are not handled in outdoor pvp scripts
                     sOutdoorPvPHooks.PlayerKilled(victimPlayer->GetCachedZoneId(), *player_tap, *victimPlayer);
@@ -1491,7 +1494,7 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
 
         if (damagetype != DOT)
         {
-            if (!getVictim())
+            if (!m_owner.getVictim())
             {
                 // if not have main target then attack state with target (including AI call)
                 // start melee attacks only after melee hit
@@ -1499,13 +1502,13 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
             }
 
             // if damage pVictim call AI reaction
-            pVictim->AttackedBy(this);
+            pVictim->Combat().AttackedBy(&m_owner);
         }
 
         if (!victimPlayer)
         {
             float threat = damage * sSpellMgr.GetSpellThreatMultiplier(spellProto);
-            pVictim->AddThreat(this, threat, (cleanDamage && cleanDamage->hitOutCome == MELEE_HIT_CRIT), damageSchoolMask, spellProto);
+            pVictim->Combat().AddThreat(&m_owner, threat, (cleanDamage && cleanDamage->hitOutCome == MELEE_HIT_CRIT), damageSchoolMask, spellProto);
         }
         else                                                // victim is a player
         {
@@ -1517,13 +1520,13 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
             }
         }
 
-        if (m_itemCallbacks)
+        if (m_owner.m_itemCallbacks)
         {
             // random durability for items (HIT DONE)
             if (roll_chance_f(sGameConfig.getConfig(CONFIG_FLOAT_RATE_DURABILITY_LOSS_DAMAGE)))
             {
                 EquipmentSlots slot = EquipmentSlots(urand(0, EQUIPMENT_SLOT_END - 1));
-                m_itemCallbacks->durabilityPointLoss(slot);
+                m_owner.m_itemCallbacks->durabilityPointLoss(slot);
             }
         }
 
@@ -1563,7 +1566,7 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
                     uint32 channelInterruptFlags = spell->m_spellInfo->GetChannelInterruptFlags();
                     if (channelInterruptFlags & CHANNEL_FLAG_DELAY)
                     {
-                        if (pVictim != this)                // don't shorten the duration of channeling if you damage yourself
+                        if (pVictim != &m_owner)                // don't shorten the duration of channeling if you damage yourself
                         {
                             spell->DelayedChannel();
                         }
@@ -1591,8 +1594,8 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
 
             victimPlayer->SetHealth(1);
 
-            victimPlayer->duel->opponent->CombatStopWithPets(true);
-            victimPlayer->CombatStopWithPets(true);
+            victimPlayer->duel->opponent->Combat().CombatStopWithPets(true);
+            victimPlayer->Combat().CombatStopWithPets(true);
 
             victimPlayer->CastSpell(victimPlayer, 7267, true);                  // beg
             victimPlayer->DuelComplete(DUEL_WON);
@@ -1627,17 +1630,17 @@ struct PetOwnerKilledUnitHelper
  * @param victim The creature that was killed.
  * @param responsiblePlayer The credited player, if any.
  */
-void Unit::JustKilledCreature(Creature* victim, Player* responsiblePlayer)
+void UnitCombat::JustKilledCreature(Creature* victim, Player* responsiblePlayer)
 {
     victim->m_deathState = DEAD;                            // so that IsAlive, IsDead return expected results in the called hooks of JustKilledCreature
                                                             // must be used only shortly before SetDeathState(JUST_DIED) and only for Creatures or Pets
 
     // some critters required for quests (need normal entry instead possible heroic in any cases)
-    if (victim->GetCreatureType() == CREATURE_TYPE_CRITTER && GetTypeId() == TYPEID_PLAYER)
+    if (victim->GetCreatureType() == CREATURE_TYPE_CRITTER && m_owner.GetTypeId() == TYPEID_PLAYER)
     {
         if (CreatureInfo const* normalInfo = ObjectMgr::GetCreatureTemplate(victim->GetEntry()))
         {
-            KilledMonster(normalInfo, victim->GetObjectGuid());
+            m_owner.KilledMonster(normalInfo, victim->GetObjectGuid());
         }
     }
 
@@ -1645,7 +1648,7 @@ void Unit::JustKilledCreature(Creature* victim, Player* responsiblePlayer)
     SpellEntry const* spellInfo = sSpellStore.LookupEntry(victim->GetUInt32Value(UNIT_CREATED_BY_SPELL));
     if (spellInfo && spellInfo->HasAttribute(SPELL_ATTR_EX_FARSIGHT) && spellInfo->HasAttribute(SPELL_ATTR_EX_CHANNELED_1))
     {
-        Unit* creator = GetMap()->GetUnit(victim->GetCreatorGuid());
+        Unit* creator = m_owner.GetMap()->GetUnit(victim->GetCreatorGuid());
         if (creator && creator->GetCharmGuid() == victim->GetObjectGuid())
         {
             Spell* channeledSpell = creator->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
@@ -1660,7 +1663,7 @@ void Unit::JustKilledCreature(Creature* victim, Player* responsiblePlayer)
     // Inform victim's AI
     if (victim->AI())
     {
-        victim->AI()->JustDied(this);
+        victim->AI()->JustDied(&m_owner);
     }
 
     // Inform Owner
@@ -1694,10 +1697,10 @@ void Unit::JustKilledCreature(Creature* victim, Player* responsiblePlayer)
     }
 
     // Notify the outdoor pvp script
-    sOutdoorPvPHooks.CreatureDied(responsiblePlayer ? responsiblePlayer->GetCachedZoneId() : GetTerrain()->GetZoneId(Where().X(), Where().Y(), Where().Z()), *victim);
+    sOutdoorPvPHooks.CreatureDied(responsiblePlayer ? responsiblePlayer->GetCachedZoneId() : m_owner.GetTerrain()->GetZoneId(m_owner.Where().X(), m_owner.Where().Y(), m_owner.Where().Z()), *victim);
 
     // Start creature death script
-    GetMap()->ScriptsStart(DBS_ON_CREATURE_DEATH, victim->GetEntry(), victim, responsiblePlayer ? responsiblePlayer : this);
+    m_owner.GetMap()->ScriptsStart(DBS_ON_CREATURE_DEATH, victim->GetEntry(), victim, responsiblePlayer ? responsiblePlayer : &m_owner);
 
     if (victim->IsLinkingEventTrigger())
     {
@@ -1708,7 +1711,7 @@ void Unit::JustKilledCreature(Creature* victim, Player* responsiblePlayer)
     if (victim->GetInstanceId())
     {
         Map* m = victim->GetMap();
-        Player* creditedPlayer = GetCharmerOrOwnerPlayerOrPlayerItself();
+        Player* creditedPlayer = m_owner.GetCharmerOrOwnerPlayerOrPlayerItself();
         // TODO: do instance binding anyway if the charmer/owner is offline
 
         if (m->IsDungeon() && creditedPlayer)
@@ -1729,7 +1732,7 @@ void Unit::JustKilledCreature(Creature* victim, Player* responsiblePlayer)
     }
 
     /* ******************************** Prepare loot if can ************************************ */
-    victim->DeleteThreatList();
+    victim->Combat().DeleteThreatList();
     // only lootable if it has loot or can drop gold
     victim->PrepareBodyLootState();
     // may have no loot, so update death timer if allowed, must be after SetDeathState(JUST_DIED)
@@ -1741,10 +1744,10 @@ void Unit::JustKilledCreature(Creature* victim, Player* responsiblePlayer)
  *
  * @param pVictim The killed unit.
  */
-void Unit::PetOwnerKilledUnit(Unit* pVictim)
+void UnitCombat::PetOwnerKilledUnit(Unit* pVictim)
 {
     // for minipet and guardians (including protector)
-    CallForAllControlledUnits(PetOwnerKilledUnitHelper(pVictim), CONTROLLED_MINIPET | CONTROLLED_GUARDIANS);
+    m_owner.CallForAllControlledUnits(PetOwnerKilledUnitHelper(pVictim), CONTROLLED_MINIPET | CONTROLLED_GUARDIANS);
 }
 
 /**
@@ -1756,19 +1759,19 @@ void Unit::PetOwnerKilledUnit(Unit* pVictim)
  * @param critical True if the heal crit.
  * @return The effective health gain.
  */
-int32 Unit::DealHeal(Unit* pVictim, uint32 addhealth, SpellEntry const* spellProto, bool critical, uint32 absorb)
+int32 UnitCombat::DealHeal(Unit* pVictim, uint32 addhealth, SpellEntry const* spellProto, bool critical, uint32 absorb)
 {
     int32 gain = pVictim->ModifyHealth(int32(addhealth));
 
-    Unit* unit = this;
+    Unit* unit = &m_owner;
 
-    if (CreditsHealToOwner())
+    if (m_owner.CreditsHealToOwner())
     {
-        unit = GetOwner();
+        unit = m_owner.GetOwner();
     }
 
     // overheal = addhealth - gain
-    unit->SendHealSpellLog(pVictim, spellProto->ID, addhealth, addhealth - gain, critical, absorb);
+    unit->Combat().SendHealSpellLog(pVictim, spellProto->ID, addhealth, addhealth - gain, critical, absorb);
 
     if (Player* unitPlayer = unit->ToPlayer())
     {
@@ -1792,8 +1795,196 @@ int32 Unit::DealHeal(Unit* pVictim, uint32 addhealth, SpellEntry const* spellPro
     // Script Event HealedBy
     if (pVictim->GetTypeId() == TYPEID_UNIT && pVictim->AI())
     {
-        pVictim->AI()->HealedBy(this, addhealth);
+        pVictim->AI()->HealedBy(&m_owner, addhealth);
     }
 
     return gain;
+}
+
+namespace
+{
+    /// Whether the effect `effect_index` of `spellProto` holds the amount of an aura the retail server rounds when the
+    /// level scales it: an effect that applies an aura (the area auras among them) or a persistent area aura. A
+    /// percent of maximum mana tick (SPELL_AURA_OBS_MOD_MANA) keeps the fraction its spell modifiers give it and is
+    /// left out.
+    bool RoundsScaledAmount(SpellEntry const* spellProto, SpellEffectIndex effect_index)
+    {
+        SpellEffectEntry const* effect = spellProto->GetSpellEffect(effect_index);
+        if (!effect || effect->EffectAura == SPELL_AURA_OBS_MOD_MANA)
+        {
+            return false;
+        }
+        return IsAuraApplyEffect(spellProto, effect_index) || effect->Effect == SPELL_EFFECT_PERSISTENT_AREA_AURA;
+    }
+}
+
+int32 UnitCombat::CalculateSpellDamage(Unit const* target, SpellEntry const* spellProto, SpellEffectIndex effect_index, int32 const* effBasePoints,
+                                 float* exactValue)
+{
+    float unusedExact = 0.0f;
+    float& exact = exactValue ? *exactValue : unusedExact;
+    exact = 0.0f;
+
+    SpellEffectEntry const* spellEffect = spellProto->GetSpellEffect(effect_index);
+    if (!spellEffect)
+    {
+        return 0;
+    }
+
+    switch (spellEffect->EffectAura)
+    {
+        case SPELL_AURA_MOUNTED:
+            if (MountCapabilityEntry const* mountCapability = m_owner.GetMountCapability(uint32(spellEffect->EffectMiscValue_1)))
+            {
+                exact = float(mountCapability->ID);
+                return int32(mountCapability->ID);
+            }
+            break;
+        default:
+            break;
+    }
+
+    bool unitPlayer = m_owner.GetTypeId() == TYPEID_PLAYER;
+    uint32 level = m_owner.getLevel();
+
+    // a player's mastery effect holds its bonus coefficient times his mastery points
+    if (unitPlayer)
+    {
+        if (float const masteryCoefficient = MasteryCoefficient(spellProto, spellEffect))
+        {
+            exact = Combat::MasteryAmount(masteryCoefficient, m_owner.GetFloatValue(PLAYER_MASTERY));
+            return int32(exact);
+        }
+    }
+
+    // calculate basepoints for armor specialization spells
+    if (unitPlayer && spellProto->HasAttribute(SPELL_ATTR_EX8_ARMOR_SPECIALIZATION))
+    {
+        // check spells not valid for current talent tree or insufficient equipped items
+        if (!m_owner.FitArmorSpecializationRules(spellProto))
+        {
+            return 0;
+        }
+    }
+
+    uint8 comboPoints = unitPlayer ? m_owner.GetComboPoints() : 0;
+
+    int32 basePoints = 0;
+    uint32 spellLevel = 0;
+    float comboDamage = 0.0f;
+    float scaledFraction = 0.0f;                // what the integer base of a scaled effect drops (758.4 keeps .4); an
+                                                // aura's rounded-up base leaves a negative rest (4075.6 gives -.4)
+
+    SpellScalingEntry const* scalingEntry = spellProto->GetSpellScaling();
+    GtSpellScalingEntry const* gtScalingEntry = NULL;
+    if (scalingEntry && scalingEntry->IsScalableEffect(effect_index))
+    {
+        if (target && IsAuraApplyEffect(spellProto, effect_index) && IsPositiveEffect(spellProto, effect_index))
+        {
+            level = target->getLevel();
+        }
+
+        uint32 gtSpellScalingId = level - 1;
+        if (int32(scalingEntry->Class) == -1)
+        {
+            gtSpellScalingId += (MAX_CLASSES - 1) * GT_MAX_LEVEL;
+        }
+        else
+        {
+            gtSpellScalingId += (scalingEntry->Class - 1) * GT_MAX_LEVEL;
+        }
+
+        gtScalingEntry = sGtSpellScalingStore.LookupEntry(gtSpellScalingId);
+    }
+
+    if (gtScalingEntry)
+    {
+        float Scale = gtScalingEntry->value;
+        if (uint32(scalingEntry->CastTimeMax) > 0 && uint32(scalingEntry->CastTimeMaxLevel) > level)
+        {
+            Scale *= float(scalingEntry->CastTimeMin + float(level - 1) * (scalingEntry->CastTimeMax - scalingEntry->CastTimeMin) / (scalingEntry->CastTimeMaxLevel - 1)) / float(scalingEntry->CastTimeMax);
+        }
+        if (uint32(scalingEntry->NerfMaxLevel) > level)
+        {
+            Scale *= (1.0f - scalingEntry->NerfFactor) * (level - 1) / (scalingEntry->NerfMaxLevel - 1) + scalingEntry->NerfFactor;
+        }
+
+        float const scaledBase = scalingEntry->Coefficient[effect_index] * Scale;
+        // an aura's amount is the nearest whole number of the scaled base, a damage or heal effect's its integer part
+        // (the fraction goes on in `exact`: a rounded-up aura holds a negative rest)
+        basePoints = RoundsScaledAmount(spellProto, effect_index) ? Combat::ScaledAuraPoints(scaledBase)
+                                                                  : int32(scaledBase);
+        scaledFraction = scaledBase - float(basePoints);
+        int32 randomPoints = int32(scalingEntry->Coefficient[effect_index] * Scale * scalingEntry->Variance[effect_index]);
+        basePoints += irand(-randomPoints, randomPoints) / 2;
+        comboDamage = uint32(scalingEntry->ComboPointsCoefficient[effect_index] * Scale);
+    }
+    else
+    {
+        spellLevel = spellProto->GetSpellLevel(); // reaches the DBC store
+        uint32 maxLevel = spellProto->GetMaxLevel();
+        uint32 baseLevel = spellProto->GetBaseLevel();
+
+        Combat::SpellLegacyValue const legacy = Combat::SpellLegacyValueRange(
+                level, maxLevel, baseLevel, spellEffect->EffectRealPointsPerLevel,
+                effBasePoints ? *effBasePoints : spellEffect->EffectBasePoints, spellEffect->EffectDieSides,
+                spellEffect->EffectPointsPerResource);
+        // the value reads the client's level bonus (legacy.level); the level-damage formula below keeps the level it has
+        // always read, the caster's clamped to the spell's max level, base level and spell level, which the client has no
+        // counterpart of for values
+        uint32 formulaLevel = maxLevel ? std::min(level, maxLevel) : level;
+        formulaLevel = std::max(formulaLevel, baseLevel);
+        level = std::max(formulaLevel, spellLevel) - spellLevel;
+        basePoints = legacy.minPoints == legacy.maxPoints ? legacy.minPoints
+                                                          : irand(legacy.minPoints, legacy.maxPoints);
+        comboDamage = legacy.comboDamage;
+    }
+
+    int32 value = basePoints;
+
+    // random damage
+    if (comboDamage != 0 && unitPlayer && target && (target->GetObjectGuid() == m_owner.GetComboTargetGuid() || spellProto->HasAttribute(SPELL_ATTR_EX8_IGNORE_TARGET_FOR_COMBO_POINTS)))
+    {
+        value += (int32)(comboDamage * comboPoints);
+    }
+
+    exact = float(value) + scaledFraction;
+
+    if (SpellModMgr* modOwner = m_owner.GetSpellMods())
+    {
+        modOwner->ApplySpellMod(spellProto->ID, SPELLMOD_ALL_EFFECTS, value);
+
+        SpellModOp effectOp = SPELLMOD_EFFECT1;
+        switch (effect_index)
+        {
+            case EFFECT_INDEX_0:
+                effectOp = SPELLMOD_EFFECT1;
+                break;
+            case EFFECT_INDEX_1:
+                effectOp = SPELLMOD_EFFECT2;
+                break;
+            case EFFECT_INDEX_2:
+                effectOp = SPELLMOD_EFFECT3;
+                break;
+        }
+        modOwner->ApplySpellMod(spellProto->ID, effectOp, value);
+
+        // the same modifiers applied to a float keep the fraction the integer value drops
+        if (exactValue)
+        {
+            modOwner->ApplySpellMod(spellProto->ID, SPELLMOD_ALL_EFFECTS, exact);
+            modOwner->ApplySpellMod(spellProto->ID, effectOp, exact);
+        }
+    }
+
+    if (!gtScalingEntry && spellProto->Attributes & SPELL_ATTR_LEVEL_DAMAGE_CALCULATION && spellLevel &&
+            spellEffect->Effect != SPELL_EFFECT_WEAPON_PERCENT_DAMAGE &&
+            spellEffect->Effect != SPELL_EFFECT_KNOCK_BACK &&
+            (spellEffect->Effect != SPELL_EFFECT_APPLY_AURA || spellEffect->EffectAura != SPELL_AURA_MOD_DECREASE_SPEED))
+    {
+        value = int32(value * 0.25f * exp(level * (70 - spellLevel) / 1000.0f));
+        exact = float(exact * 0.25f * exp(level * (70 - spellLevel) / 1000.0f));
+    }
+
+    return value;
 }

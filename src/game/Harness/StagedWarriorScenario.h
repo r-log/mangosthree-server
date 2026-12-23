@@ -35,6 +35,7 @@
 #include "entities/player/inventory/InventoryMgr.h"
 #include "combat/DamageInfo.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <algorithm>
 #include <cmath>
@@ -546,8 +547,8 @@ namespace Harness
             read.healthBefore = int64(victim.GetHealth());
             read.rageBefore = int64(victim.GetPower(POWER_RAGE));
             Force(camel, Combat::ForcedRoll::WhiteSwing, forced);
-            camel.AttackerStateUpdate(&victim);
-            camel.AttackStop();
+            camel.Combat().AttackerStateUpdate(&victim);
+            camel.Combat().AttackStop();
             read.healthAfter = int64(victim.GetHealth());
             read.rageAfter = int64(victim.GetPower(POWER_RAGE));
             uint64 const mine = camel.GetObjectGuid().GetRawValue();
@@ -597,16 +598,16 @@ namespace Harness
             read.before = int64(victim.GetHealth());
             uint32 absorb = 0;
             uint32 resist = 0;
-            victim.CalculateDamageAbsorbAndResist(&attacker, school, SPELL_DIRECT_DAMAGE, amount, &absorb, &resist);
+            victim.Combat().CalculateDamageAbsorbAndResist(&attacker, school, SPELL_DIRECT_DAMAGE, amount, &absorb, &resist);
             if (amount > absorb + resist)
             {
                 uint32 left = amount - absorb - resist;
-                attacker.DealDamageMods(&victim, left, &absorb);
-                attacker.DealDamage(&victim, left, NULL, DIRECT_DAMAGE, school, NULL, false);
-                attacker.SendAttackStateUpdate(HITINFO_NORMALSWING2, &victim, school, left, absorb, resist,
+                attacker.Combat().DealDamageMods(&victim, left, &absorb);
+                attacker.Combat().DealDamage(&victim, left, NULL, DIRECT_DAMAGE, school, NULL, false);
+                attacker.Combat().SendAttackStateUpdate(HITINFO_NORMALSWING2, &victim, school, left, absorb, resist,
                                                VICTIMSTATE_NORMAL, 0);
             }
-            attacker.AttackStop();
+            attacker.Combat().AttackStop();
             read.after = int64(victim.GetHealth());
             read.lost = read.before - read.after;
             read.absorbed = int64(absorb);

@@ -44,6 +44,7 @@
 #include "HostileRefManager.h"
 #include "ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 //======================================================================
 
@@ -56,7 +57,7 @@ void Creature::TauntApply(Unit* taunter)
         return;
     }
 
-    if (!CanHaveThreatList())
+    if (!Combat().CanHaveThreatList())
     {
         return;
     }
@@ -82,7 +83,7 @@ void Creature::TauntApply(Unit* taunter)
         }
     }
 
-    GetThreatManager().tauntApply(taunter);
+    Combat().GetThreatManager().tauntApply(taunter);
 }
 
 //======================================================================
@@ -96,7 +97,7 @@ void Creature::TauntFadeOut(Unit* taunter)
         return;
     }
 
-    if (!CanHaveThreatList())
+    if (!Combat().CanHaveThreatList())
     {
         return;
     }
@@ -108,7 +109,7 @@ void Creature::TauntFadeOut(Unit* taunter)
         return;
     }
 
-    if (GetThreatManager().isThreatListEmpty())
+    if (Combat().GetThreatManager().isThreatListEmpty())
     {
         m_fixateTargetGuid.Clear();
 
@@ -130,8 +131,8 @@ void Creature::TauntFadeOut(Unit* taunter)
         return;
     }
 
-    GetThreatManager().tauntFadeOut(taunter);
-    target = GetThreatManager().getHostileTarget();
+    Combat().GetThreatManager().tauntFadeOut(taunter);
+    target = Combat().GetThreatManager().getHostileTarget();
 
     if (target && target != taunter)
     {
@@ -208,9 +209,9 @@ bool Creature::SelectHostileTarget()
     }
 
     // No valid fixate target, taunt aura or taunt aura caster is dead, standard target selection
-    if (!target && !GetThreatManager().isThreatListEmpty())
+    if (!target && !Combat().GetThreatManager().isThreatListEmpty())
     {
-        target = GetThreatManager().getHostileTarget();
+        target = Combat().GetThreatManager().getHostileTarget();
     }
 
     if (target)
@@ -238,7 +239,7 @@ bool Creature::SelectHostileTarget()
                 // remove all taunts
                 Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_TAUNT);
 
-                if (GetThreatManager().getThreatList().size() < 2)
+                if (Combat().GetThreatManager().getThreatList().size() < 2)
                 {
                     // only one target in list: keep trying and evade once the
                     // no-path grace timer expires (see Creature::Update)
@@ -248,11 +249,11 @@ bool Creature::SelectHostileTarget()
                 {
                     // remove unreachable target from our threat list
                     // next iteration we will select next possible target
-                    GetHostileRefManager().deleteReference(target);
-                    GetThreatManager().modifyThreatPercent(target, -101);
+                    Combat().GetHostileRefManager().deleteReference(target);
+                    Combat().GetThreatManager().modifyThreatPercent(target, -101);
 
                     // remove target from current attacker, do not exit combat settings
-                    AttackStop(true);
+                    Combat().AttackStop(true);
 
                     return false;
                 }

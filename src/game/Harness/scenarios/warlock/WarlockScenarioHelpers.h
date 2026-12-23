@@ -30,6 +30,7 @@
 #include "Opcodes.h"
 #include "entities/Pet.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "maps/CellImpl.h"
 #include "maps/GridNotifiersImpl.h"
 #include "spells/pipeline/Spell.h"
@@ -587,7 +588,7 @@ namespace Harness
                     }
                     m_rec.Note("his " + U(talent) + (taught ? " came with the spells he is taught" : " put on him by call") + ": " + HolderOf(&p, talent));
                 }
-                m_rec.Note("his fire spell power " + std::to_string(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
+                m_rec.Note("his fire spell power " + std::to_string(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
             }
 
             /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
@@ -1137,7 +1138,7 @@ namespace Harness
                     }
                     m_rec.Note("his " + U(talent) + (taught ? " came with the spells he is taught" : " put on him by call") + ": " + HolderOf(&p, talent));
                 }
-                m_rec.Note("his fire spell power " + std::to_string(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
+                m_rec.Note("his fire spell power " + std::to_string(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
             }
 
             /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
@@ -1630,7 +1631,7 @@ namespace Harness
                     }
                     m_rec.Note("his " + U(talent) + (taught ? " came with the spells he is taught" : " put on him by call") + ": " + HolderOf(&p, talent));
                 }
-                m_rec.Note("his fire spell power " + std::to_string(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
+                m_rec.Note("his fire spell power " + std::to_string(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
             }
 
             /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
@@ -1879,7 +1880,7 @@ namespace Harness
                     }
                     m_rec.Note("his " + U(talent) + (taught ? " came with the spells he is taught" : " put on him by call") + ": " + HolderOf(&p, talent));
                 }
-                m_rec.Note("his fire spell power " + std::to_string(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
+                m_rec.Note("his fire spell power " + std::to_string(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
             }
 
             /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
@@ -2815,7 +2816,7 @@ namespace Harness
             /// step makes after its absorb and resist), and the victim's death follows from it.
             static void CamelStrikes(Creature* camel, Unit* victim)
             {
-                camel->DealDamage(victim, victim->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                camel->Combat().DealDamage(victim, victim->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
             }
 
             /// The fingerprints of the ids `ids`, in the table's own order.

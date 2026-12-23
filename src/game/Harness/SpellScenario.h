@@ -36,6 +36,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "maps/GridNotifiers.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <algorithm>
 #include <cmath>

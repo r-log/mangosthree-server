@@ -24,8 +24,8 @@
  */
 
 /**
- * @file UnitThreat.cpp
- * @brief Unit's side of the threat/aggro system: whether a unit can hold a threat
+ * @file UnitCombatThreat.cpp
+ * @brief UnitCombat's side of the threat/aggro system: whether a unit can hold a threat
  *        list, adding to and deleting it, the threat modifier, the second-choice
  *        test, target fixation, and the threat list's notices.
  *
@@ -36,6 +36,8 @@
 
 #include "Utilities/Errors.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitAuras.h"
 #include "Log/Log.h"
 #include "combat/CombatNotices.h"
 #include "data/world/ObjectMgr.h"
@@ -44,13 +46,13 @@
 #include "Utilities/ObjectGuid.h"
 #include "data/world/QuestDef.h"
 #include "entities/Creature.h"
-#include "Formulas.h"
+#include "combat/Formulas.h"
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"
 #include "movement/MoveSpline.h"
 #include "Time/GameTime.h"
-#include "ThreatManager.h"
-#include "HostileRefManager.h"
+#include "combat/ThreatManager.h"
+#include "combat/HostileRefManager.h"
 
 #include <math.h>
 #include <stdarg.h>
@@ -61,34 +63,34 @@
 ########                          ########
 ########################################*/
 
-bool Unit::CanHaveThreatList(bool ignoreAliveState/*=false*/) const
+bool UnitCombat::CanHaveThreatList(bool ignoreAliveState/*=false*/) const
 {
     // only creatures can have threat list
-    if (GetTypeId() != TYPEID_UNIT)
+    if (m_owner.GetTypeId() != TYPEID_UNIT)
     {
         return false;
     }
 
     // only alive units can have threat list
-    if (!IsAlive() && !ignoreAliveState)
+    if (!m_owner.IsAlive() && !ignoreAliveState)
     {
         return false;
     }
 
     // totems can not have threat list
-    if (IsTotem())
+    if (m_owner.IsTotem())
     {
         return false;
     }
 
     // pets can not have a threat list, unless they are controlled by a creature
-    if (IsPet() && GetOwnerGuid().IsPlayer())
+    if (m_owner.IsPet() && m_owner.GetOwnerGuid().IsPlayer())
     {
         return false;
     }
 
     // charmed units can not have a threat list if charmed by player
-    if (GetCharmerGuid().IsPlayer())
+    if (m_owner.GetCharmerGuid().IsPlayer())
     {
         return false;
     }
@@ -98,9 +100,9 @@ bool Unit::CanHaveThreatList(bool ignoreAliveState/*=false*/) const
 
 //======================================================================
 
-float Unit::ApplyTotalThreatModifier(float threat, SpellSchoolMask schoolMask)
+float UnitCombat::ApplyTotalThreatModifier(float threat, SpellSchoolMask schoolMask)
 {
-    if (!Auras().HasAuraType(SPELL_AURA_MOD_THREAT))
+    if (!m_owner.Auras().HasAuraType(SPELL_AURA_MOD_THREAT))
     {
         return threat;
     }
@@ -117,32 +119,32 @@ float Unit::ApplyTotalThreatModifier(float threat, SpellSchoolMask schoolMask)
 
 //======================================================================
 
-void Unit::AddThreat(Unit* pVictim, float threat /*= 0.0f*/, bool crit /*= false*/, SpellSchoolMask schoolMask /*= SPELL_SCHOOL_MASK_NONE*/, SpellEntry const* threatSpell /*= NULL*/)
+void UnitCombat::AddThreat(Unit* pVictim, float threat /*= 0.0f*/, bool crit /*= false*/, SpellSchoolMask schoolMask /*= SPELL_SCHOOL_MASK_NONE*/, SpellEntry const* threatSpell /*= NULL*/)
 {
     // Only mobs can manage threat lists
     if (CanHaveThreatList())
     {
-        m_ThreatManager->addThreat(pVictim, threat, crit, schoolMask, threatSpell);
+        m_threatManager->addThreat(pVictim, threat, crit, schoolMask, threatSpell);
     }
 }
 
 //======================================================================
 
-void Unit::DeleteThreatList()
+void UnitCombat::DeleteThreatList()
 {
-    if (CanHaveThreatList(true) && !m_ThreatManager->isThreatListEmpty())
+    if (CanHaveThreatList(true) && !m_threatManager->isThreatListEmpty())
     {
         SendThreatClear();
     }
 
-    m_ThreatManager->clearReferences();
+    m_threatManager->clearReferences();
 }
 
 //======================================================================
 
-void Unit::addHatedBy(HostileReference* pHostileReference)
+void UnitCombat::addHatedBy(HostileReference* pHostileReference)
 {
-    m_HostileRefManager->insertFirst(pHostileReference);
+    m_hostileRefManager->insertFirst(pHostileReference);
 }
 
 //======================================================================
@@ -164,28 +166,28 @@ void Unit::FixateTarget(Unit* pVictim)
     creature->SelectHostileTarget();
 }
 
-void Unit::SendThreatUpdate()
+void UnitCombat::SendThreatUpdate()
 {
     if (!GetThreatManager().getThreatList().empty())
     {
-        sCombatNotices.ThreatUpdate(*this);
+        sCombatNotices.ThreatUpdate(m_owner);
     }
 }
 
-void Unit::SendHighestThreatUpdate(HostileReference* pHostilReference)
+void UnitCombat::SendHighestThreatUpdate(HostileReference* pHostilReference)
 {
     if (!GetThreatManager().getThreatList().empty())
     {
-        sCombatNotices.HighestThreatUpdate(*this, *pHostilReference);
+        sCombatNotices.HighestThreatUpdate(m_owner, *pHostilReference);
     }
 }
 
-void Unit::SendThreatClear()
+void UnitCombat::SendThreatClear()
 {
-    sCombatNotices.ThreatClear(*this);
+    sCombatNotices.ThreatClear(m_owner);
 }
 
-void Unit::SendThreatRemove(HostileReference* pHostileReference)
+void UnitCombat::SendThreatRemove(HostileReference* pHostileReference)
 {
-    sCombatNotices.ThreatRemove(*this, *pHostileReference);
+    sCombatNotices.ThreatRemove(m_owner, *pHostileReference);
 }

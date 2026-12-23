@@ -32,6 +32,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/SpellCooldownMgr.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <algorithm>
 #include <map>
@@ -419,8 +420,8 @@ namespace Harness
         /// never answers.
         static void StrikeAt(Player& p, Unit* victim, WeaponAttackType hand = BASE_ATTACK)
         {
-            p.AttackerStateUpdate(victim, hand);
-            p.AttackStop();
+            p.Combat().AttackerStateUpdate(victim, hand);
+            p.Combat().AttackStop();
         }
 
         /// What one white swing by call did, read by StrikeRead.
@@ -519,9 +520,9 @@ namespace Harness
         /// Call it in the act that sets the power and casts.
         static void HoldInCombat(Player& p, Unit& foe)
         {
-            foe.AddThreat(&p, 100.0f);
-            p.SetInCombatWith(&foe);
-            foe.SetInCombatWith(&p);
+            foe.Combat().AddThreat(&p, 100.0f);
+            p.Combat().SetInCombatWith(&foe);
+            foe.Combat().SetInCombatWith(&p);
         }
 
         /// The cooldown of `spellId` taken off `p` as it was started: its own entry, the entries of every spell of its
@@ -558,16 +559,16 @@ namespace Harness
         /// has no enemy group: the caster is made hostile (faction 14, Monster) for the cast alone and put back.
         static void EnemyCastsAt(Unit& caster, Unit& victim, uint32 spellId)
         {
-            float const owned = caster.m_modSpellHitChance;
+            float const owned = caster.Combat().m_modSpellHitChance;
             uint32 const native = caster.getFaction();
-            caster.m_modSpellHitChance = owned + 100.0f;
+            caster.Combat().m_modSpellHitChance = owned + 100.0f;
             caster.setFaction(kHostileCasterFaction);
             ForcedOutcomes::DropArmedOf(caster.GetObjectGuid());
             Force(caster, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
             caster.CastSpell(&victim, spellId, true, NULL, NULL, caster.GetObjectGuid());
             ForcedOutcomes::DropArmedOf(caster.GetObjectGuid());
             caster.setFaction(native);
-            caster.m_modSpellHitChance = owned;
+            caster.Combat().m_modSpellHitChance = owned;
         }
 
         /// `caster` begins its own cast of `spellId` at `victim` and leaves it running: made hostile (faction 14)

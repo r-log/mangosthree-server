@@ -75,8 +75,8 @@
 #include "entities/player/PlayerSession.h"
 #include "entities/player/inventory/ItemCallbacks.h"
 #include "combat/HostileRefManager.h"
-#include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/SpellCooldownMgr.h"
 #include "CharmInfo.h"
 
@@ -144,6 +144,7 @@ void GlobalCooldownMgr::CancelGlobalCooldown(SpellEntry const* spellInfo)
 Unit::Unit() :
     movespline(new Movement::MoveSpline()),
     m_auras(std::make_unique<UnitAuras>(*this)),
+    m_combat(std::make_unique<UnitCombat>(*this)),
     m_spellCooldownMgr(std::make_unique<SpellCooldownMgr>()),
     m_charmInfo(NULL),
     i_motionMaster(std::make_unique<MotionMaster>(this)),
@@ -154,10 +155,7 @@ Unit::Unit() :
     m_cooldownCallbacks(NULL),
     m_itemCallbacks(NULL),
     m_lastPotionId(0),
-    m_lastSwingError(0),
     m_spellMods(NULL),
-    m_ThreatManager(std::make_unique<ThreatManager>(this)),
-    m_HostileRefManager(std::make_unique<HostileRefManager>(this)),
     m_motion(std::make_unique<Motion::State>(Motion::Mode::ServerDriven, Motion::Kinematics())), m_motionDropped(0), m_moverSession(NULL)
 {
     m_objectType |= TYPEMASK_UNIT;
@@ -165,14 +163,9 @@ Unit::Unit() :
 
     m_updateFlag = UPDATEFLAG_LIVING;
 
-    m_attackTimer[BASE_ATTACK]   = 0;
-    m_attackTimer[OFF_ATTACK]    = 0;
-    m_attackTimer[RANGED_ATTACK] = 0;
     m_modAttackSpeedPct[BASE_ATTACK] = 1.0f;
     m_modAttackSpeedPct[OFF_ATTACK] = 1.0f;
     m_modAttackSpeedPct[RANGED_ATTACK] = 1.0f;
-
-    m_extraAttacks = 0;
 
     m_state = 0;
     m_deathState = ALIVE;
@@ -214,19 +207,6 @@ Unit::Unit() :
     }
 
     m_attacking = NULL;
-    m_modMeleeHitChance = 0.0f;
-    m_modRangedHitChance = 0.0f;
-    m_modSpellHitChance = 0.0f;
-    m_baseSpellCritChance = 5;
-
-    m_CombatTimer = 0;
-
-    // m_victimThreat = 0.0f;
-    for (int i = 0; i < MAX_SPELL_SCHOOL; ++i)
-    {
-        m_threatModifier[i] = 1.0f;
-    }
-    m_isSorted = true;
     for (int i = 0; i < MAX_MOVE_TYPE; ++i)
     {
         m_speed_rate[i] = 1.0f;
@@ -235,12 +215,6 @@ Unit::Unit() :
     // The kernel starts from the unit's speeds; the flags are false and the height 0
     // until a setter says otherwise. Server-driven until a Player says it is not.
     *m_motion = Motion::State(Motion::Mode::ServerDriven, InitialKinematics());
-
-    // remove aurastates allowing special moves
-    for (int i = 0; i < MAX_REACTIVE; ++i)
-    {
-        m_reactiveTimer[i] = 0;
-    }
 
     m_isCreatureLinkingTrigger = false;
     m_isSpawningLinked = false;
@@ -453,40 +427,7 @@ void Unit::Update(uint32 update_diff, uint32 p_time)
         m_motion->Tick(GameTime::GetGameTimeMS());
     }
 
-    if (CanHaveThreatList())
-    {
-        GetThreatManager().UpdateForClient(update_diff);
-    }
-
-    // update combat timer only for players and pets
-    if (IsInCombat() && GetCharmerOrOwnerPlayerOrPlayerItself())
-    {
-        // Check melee attacking or chasing (not following, in this case) so pets can reach far away
-        // targets without stopping half way there and running off.
-        // These flags are reset after target dies or another command is given.
-        if (m_HostileRefManager->isEmpty())
-        {
-            // m_CombatTimer set at aura start and it will be freeze until aura removing
-            if (m_CombatTimer <= update_diff)
-            {
-                CombatStop();
-            }
-            else
-            {
-                m_CombatTimer -= update_diff;
-            }
-        }
-    }
-
-    if (uint32 base_att = getAttackTimer(BASE_ATTACK))
-    {
-        setAttackTimer(BASE_ATTACK, (update_diff >= base_att ? 0 : base_att - update_diff));
-    }
-
-    if (uint32 base_att = getAttackTimer(OFF_ATTACK))
-    {
-        setAttackTimer(OFF_ATTACK, (update_diff >= base_att ? 0 : base_att - update_diff));
-    }
+    m_combat->Update(update_diff);
 
     if (IsVehicle())
     {
@@ -504,7 +445,7 @@ void Unit::Update(uint32 update_diff, uint32 p_time)
     }
 
     // update abilities available only for fraction of time
-    UpdateReactives(update_diff);
+    m_combat->UpdateReactives(update_diff);
 
     if (IsAlive())
     {
@@ -994,7 +935,7 @@ void Unit::_UpdateAutoRepeatSpell()
     }
 
     // castroutine
-    if (isAttackReady(RANGED_ATTACK))
+    if (Combat().isAttackReady(RANGED_ATTACK))
     {
         // Check if able to cast
         if (m_currentSpells[CURRENT_AUTOREPEAT_SPELL]->CheckCast(true) != SPELL_CAST_OK)
@@ -1008,7 +949,7 @@ void Unit::_UpdateAutoRepeatSpell()
         spell->SpellStart(&(m_currentSpells[CURRENT_AUTOREPEAT_SPELL]->m_targets));
 
         // all went good, reset attack
-        resetAttackTimer(RANGED_ATTACK);
+        Combat().resetAttackTimer(RANGED_ATTACK);
     }
 }
 
@@ -1073,9 +1014,9 @@ void Unit::SetCurrentCastedSpell(Spell* pSpell)
                 InterruptSpell(CURRENT_GENERIC_SPELL, false);
                 InterruptSpell(CURRENT_CHANNELED_SPELL, false);
                 // special action: first cast delay
-                if (getAttackTimer(RANGED_ATTACK) < 500)
+                if (Combat().getAttackTimer(RANGED_ATTACK) < 500)
                 {
-                    setAttackTimer(RANGED_ATTACK, 500);
+                    Combat().setAttackTimer(RANGED_ATTACK, 500);
                 }
             }
         } break;
@@ -1551,30 +1492,6 @@ void Unit::SetPowerType(Powers new_powertype)
         // send power type update to client
         sWorldObjectNotices.PowerUpdated(*this, new_powertype, curValue);
     }
-}
-
-bool Unit::CanAttackByItself() const
-{
-    if (!IsVehicle())
-    {
-        return true;
-    }
-
-    for (uint8 i = 0; i < MAX_VEHICLE_SEAT; ++i)
-    {
-        if (uint32 seatId = m_vehicleInfo->GetVehicleEntry()->SeatID[i])
-        {
-            if (VehicleSeatEntry const* seatEntry = sVehicleSeatStore.LookupEntry(seatId))
-            {
-                if (seatEntry->Flags & SEAT_FLAG_CAN_CONTROL)
-                {
-                    return false;
-                }
-            }
-        }
-    }
-
-    return true;
 }
 
 /**
@@ -2164,34 +2081,6 @@ Unit* Unit::SelectMagnetTarget(Unit* victim, Spell* spell, SpellEffectIndex eff)
 }
 
 /**
- * @brief Sends an energize log packet to nearby clients.
- *
- * @param pVictim The energized unit.
- * @param SpellID The spell identifier.
- * @param Damage The gained power amount.
- * @param powertype The power type being restored.
- */
-void Unit::SendEnergizeSpellLog(Unit* pVictim, uint32 SpellID, uint32 Damage, Powers powertype)
-{
-    sWorldObjectNotices.Energized(*this, *pVictim, SpellID, Damage, powertype);
-}
-
-/**
- * @brief Applies power gain from a spell and sends the energize log.
- *
- * @param pVictim The energized unit.
- * @param SpellID The spell identifier.
- * @param Damage The gained power amount.
- * @param powertype The power type being restored.
- */
-void Unit::EnergizeBySpell(Unit* pVictim, uint32 SpellID, uint32 Damage, Powers powertype)
-{
-    SendEnergizeSpellLog(pVictim, SpellID, Damage, powertype);
-    // needs to be called after sending spell log
-    pVictim->ModifyPower(powertype, Damage);
-}
-
-/**
  * @brief Mounts the unit using a display id.
  *
  * @param mount The mount display identifier.
@@ -2522,9 +2411,9 @@ void Unit::SetDeathState(DeathState s)
 {
     if (s != ALIVE && s != JUST_ALIVED)
     {
-        CombatStop();
-        DeleteThreatList();
-        ClearComboPointHolders();                           // any combo points pointed to unit lost at it death
+        Combat().CombatStop();
+        Combat().DeleteThreatList();
+        Combat().ClearComboPointHolders();                  // any combo points pointed to unit lost at it death
 
         if (IsNonMeleeSpellCasted(false))
         {
@@ -2557,7 +2446,7 @@ void Unit::SetDeathState(DeathState s)
         Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
         Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
         // remove aurastates allowing special moves
-        ClearAllReactives();
+        Combat().ClearAllReactives();
         Auras().ClearDiminishings();
     }
     else if (s == JUST_ALIVED)
@@ -2581,194 +2470,6 @@ void Unit::SetDeathState(DeathState s)
 //======================================================================
 //======================================================================
 //======================================================================
-
-namespace
-{
-    /// Whether the effect `effect_index` of `spellProto` holds the amount of an aura the retail server rounds when the
-    /// level scales it: an effect that applies an aura (the area auras among them) or a persistent area aura. A
-    /// percent of maximum mana tick (SPELL_AURA_OBS_MOD_MANA) keeps the fraction its spell modifiers give it and is
-    /// left out.
-    bool RoundsScaledAmount(SpellEntry const* spellProto, SpellEffectIndex effect_index)
-    {
-        SpellEffectEntry const* effect = spellProto->GetSpellEffect(effect_index);
-        if (!effect || effect->EffectAura == SPELL_AURA_OBS_MOD_MANA)
-        {
-            return false;
-        }
-        return IsAuraApplyEffect(spellProto, effect_index) || effect->Effect == SPELL_EFFECT_PERSISTENT_AREA_AURA;
-    }
-}
-
-int32 Unit::CalculateSpellDamage(Unit const* target, SpellEntry const* spellProto, SpellEffectIndex effect_index, int32 const* effBasePoints,
-                                 float* exactValue)
-{
-    float unusedExact = 0.0f;
-    float& exact = exactValue ? *exactValue : unusedExact;
-    exact = 0.0f;
-
-    SpellEffectEntry const* spellEffect = spellProto->GetSpellEffect(effect_index);
-    if (!spellEffect)
-    {
-        return 0;
-    }
-
-    switch (spellEffect->EffectAura)
-    {
-        case SPELL_AURA_MOUNTED:
-            if (MountCapabilityEntry const* mountCapability = GetMountCapability(uint32(spellEffect->EffectMiscValue_1)))
-            {
-                exact = float(mountCapability->ID);
-                return int32(mountCapability->ID);
-            }
-            break;
-        default:
-            break;
-    }
-
-    bool unitPlayer = GetTypeId() == TYPEID_PLAYER;
-    uint32 level = getLevel();
-
-    // a player's mastery effect holds its bonus coefficient times his mastery points
-    if (unitPlayer)
-    {
-        if (float const masteryCoefficient = MasteryCoefficient(spellProto, spellEffect))
-        {
-            exact = Combat::MasteryAmount(masteryCoefficient, GetFloatValue(PLAYER_MASTERY));
-            return int32(exact);
-        }
-    }
-
-    // calculate basepoints for armor specialization spells
-    if (unitPlayer && spellProto->HasAttribute(SPELL_ATTR_EX8_ARMOR_SPECIALIZATION))
-    {
-        // check spells not valid for current talent tree or insufficient equipped items
-        if (!FitArmorSpecializationRules(spellProto))
-        {
-            return 0;
-        }
-    }
-
-    uint8 comboPoints = unitPlayer ? GetComboPoints() : 0;
-
-    int32 basePoints = 0;
-    uint32 spellLevel = 0;
-    float comboDamage = 0.0f;
-    float scaledFraction = 0.0f;                // what the integer base of a scaled effect drops (758.4 keeps .4); an
-                                                // aura's rounded-up base leaves a negative rest (4075.6 gives -.4)
-
-    SpellScalingEntry const* scalingEntry = spellProto->GetSpellScaling();
-    GtSpellScalingEntry const* gtScalingEntry = NULL;
-    if (scalingEntry && scalingEntry->IsScalableEffect(effect_index))
-    {
-        if (target && IsAuraApplyEffect(spellProto, effect_index) && IsPositiveEffect(spellProto, effect_index))
-        {
-            level = target->getLevel();
-        }
-
-        uint32 gtSpellScalingId = level - 1;
-        if (int32(scalingEntry->Class) == -1)
-        {
-            gtSpellScalingId += (MAX_CLASSES - 1) * GT_MAX_LEVEL;
-        }
-        else
-        {
-            gtSpellScalingId += (scalingEntry->Class - 1) * GT_MAX_LEVEL;
-        }
-
-        gtScalingEntry = sGtSpellScalingStore.LookupEntry(gtSpellScalingId);
-    }
-
-    if (gtScalingEntry)
-    {
-        float Scale = gtScalingEntry->value;
-        if (uint32(scalingEntry->CastTimeMax) > 0 && uint32(scalingEntry->CastTimeMaxLevel) > level)
-        {
-            Scale *= float(scalingEntry->CastTimeMin + float(level - 1) * (scalingEntry->CastTimeMax - scalingEntry->CastTimeMin) / (scalingEntry->CastTimeMaxLevel - 1)) / float(scalingEntry->CastTimeMax);
-        }
-        if (uint32(scalingEntry->NerfMaxLevel) > level)
-        {
-            Scale *= (1.0f - scalingEntry->NerfFactor) * (level - 1) / (scalingEntry->NerfMaxLevel - 1) + scalingEntry->NerfFactor;
-        }
-
-        float const scaledBase = scalingEntry->Coefficient[effect_index] * Scale;
-        // an aura's amount is the nearest whole number of the scaled base, a damage or heal effect's its integer part
-        // (the fraction goes on in `exact`: a rounded-up aura holds a negative rest)
-        basePoints = RoundsScaledAmount(spellProto, effect_index) ? Combat::ScaledAuraPoints(scaledBase)
-                                                                  : int32(scaledBase);
-        scaledFraction = scaledBase - float(basePoints);
-        int32 randomPoints = int32(scalingEntry->Coefficient[effect_index] * Scale * scalingEntry->Variance[effect_index]);
-        basePoints += irand(-randomPoints, randomPoints) / 2;
-        comboDamage = uint32(scalingEntry->ComboPointsCoefficient[effect_index] * Scale);
-    }
-    else
-    {
-        spellLevel = spellProto->GetSpellLevel(); // reaches the DBC store
-        uint32 maxLevel = spellProto->GetMaxLevel();
-        uint32 baseLevel = spellProto->GetBaseLevel();
-
-        Combat::SpellLegacyValue const legacy = Combat::SpellLegacyValueRange(
-                level, maxLevel, baseLevel, spellEffect->EffectRealPointsPerLevel,
-                effBasePoints ? *effBasePoints : spellEffect->EffectBasePoints, spellEffect->EffectDieSides,
-                spellEffect->EffectPointsPerResource);
-        // the value reads the client's level bonus (legacy.level); the level-damage formula below keeps the level it has
-        // always read, the caster's clamped to the spell's max level, base level and spell level, which the client has no
-        // counterpart of for values
-        uint32 formulaLevel = maxLevel ? std::min(level, maxLevel) : level;
-        formulaLevel = std::max(formulaLevel, baseLevel);
-        level = std::max(formulaLevel, spellLevel) - spellLevel;
-        basePoints = legacy.minPoints == legacy.maxPoints ? legacy.minPoints
-                                                          : irand(legacy.minPoints, legacy.maxPoints);
-        comboDamage = legacy.comboDamage;
-    }
-
-    int32 value = basePoints;
-
-    // random damage
-    if (comboDamage != 0 && unitPlayer && target && (target->GetObjectGuid() == GetComboTargetGuid() || spellProto->HasAttribute(SPELL_ATTR_EX8_IGNORE_TARGET_FOR_COMBO_POINTS)))
-    {
-        value += (int32)(comboDamage * comboPoints);
-    }
-
-    exact = float(value) + scaledFraction;
-
-    if (SpellModMgr* modOwner = GetSpellMods())
-    {
-        modOwner->ApplySpellMod(spellProto->ID, SPELLMOD_ALL_EFFECTS, value);
-
-        SpellModOp effectOp = SPELLMOD_EFFECT1;
-        switch (effect_index)
-        {
-            case EFFECT_INDEX_0:
-                effectOp = SPELLMOD_EFFECT1;
-                break;
-            case EFFECT_INDEX_1:
-                effectOp = SPELLMOD_EFFECT2;
-                break;
-            case EFFECT_INDEX_2:
-                effectOp = SPELLMOD_EFFECT3;
-                break;
-        }
-        modOwner->ApplySpellMod(spellProto->ID, effectOp, value);
-
-        // the same modifiers applied to a float keep the fraction the integer value drops
-        if (exactValue)
-        {
-            modOwner->ApplySpellMod(spellProto->ID, SPELLMOD_ALL_EFFECTS, exact);
-            modOwner->ApplySpellMod(spellProto->ID, effectOp, exact);
-        }
-    }
-
-    if (!gtScalingEntry && spellProto->Attributes & SPELL_ATTR_LEVEL_DAMAGE_CALCULATION && spellLevel &&
-            spellEffect->Effect != SPELL_EFFECT_WEAPON_PERCENT_DAMAGE &&
-            spellEffect->Effect != SPELL_EFFECT_KNOCK_BACK &&
-            (spellEffect->Effect != SPELL_EFFECT_APPLY_AURA || spellEffect->EffectAura != SPELL_AURA_MOD_DECREASE_SPEED))
-    {
-        value = int32(value * 0.25f * exp(level * (70 - spellLevel) / 1000.0f));
-        exact = float(exact * 0.25f * exp(level * (70 - spellLevel) / 1000.0f));
-    }
-
-    return value;
-}
 
 /**
  * @brief Checks whether the unit is visible to a player without stealth detection.
@@ -2958,16 +2659,16 @@ void Unit::CleanupsBeforeDelete()
     {
         InterruptNonMeleeSpells(true);
         m_Events.KillAllEvents(false);                      // non-delatable (currently casted spells) will not deleted now but it will deleted at call in Map::RemoveAllObjectsInRemoveList
-        CombatStop();
-        ClearComboPointHolders();
-        DeleteThreatList();
+        Combat().CombatStop();
+        Combat().ClearComboPointHolders();
+        Combat().DeleteThreatList();
         if (GetTypeId() == TYPEID_PLAYER)
         {
-            GetHostileRefManager().setOnlineOfflineState(false);
+            Combat().GetHostileRefManager().setOnlineOfflineState(false);
         }
         else
         {
-            GetHostileRefManager().deleteReferences();
+            Combat().GetHostileRefManager().deleteReferences();
         }
         Auras().RemoveAllAuras(AURA_REMOVE_BY_DELETE);
     }
@@ -3597,113 +3298,6 @@ void Unit::UpdateModelData()
 }
 
 /**
- * @brief Selects a random unfriendly target within line of sight.
- *
- * @param except An optional unit to exclude.
- * @param radius The search radius.
- * @return A random matching target, or null if none are found.
- */
-Unit* Unit::SelectRandomUnfriendlyTarget(Unit* except /*= NULL*/, float radius /*= ATTACK_DISTANCE*/) const
-{
-    std::list<Unit*> targets;
-
-    MaNGOS::AnyUnfriendlyUnitInObjectRangeCheck u_check(this, radius);
-    MaNGOS::UnitListSearcher<MaNGOS::AnyUnfriendlyUnitInObjectRangeCheck> searcher(targets, u_check);
-    Cell::VisitAllObjects(this, searcher, radius);
-
-    // remove current target
-    if (except)
-    {
-        targets.remove(except);
-    }
-
-    // remove not LoS targets
-    for (std::list<Unit*>::iterator tIter = targets.begin(); tIter != targets.end();)
-    {
-        if (!HasLineOfSight(*this, *(*tIter)))
-        {
-            std::list<Unit*>::iterator tIter2 = tIter;
-            ++tIter;
-            targets.erase(tIter2);
-        }
-        else
-        {
-            ++tIter;
-        }
-    }
-
-    // no appropriate targets
-    if (targets.empty())
-    {
-        return NULL;
-    }
-
-    // select random
-    uint32 rIdx = urand(0, targets.size() - 1);
-    std::list<Unit*>::const_iterator tcIter = targets.begin();
-    for (uint32 i = 0; i < rIdx; ++i)
-    {
-        ++tcIter;
-    }
-
-    return *tcIter;
-}
-
-/**
- * @brief Selects a random friendly target within line of sight.
- *
- * @param except An optional unit to exclude.
- * @param radius The search radius.
- * @return A random matching target, or null if none are found.
- */
-Unit* Unit::SelectRandomFriendlyTarget(Unit* except /*= NULL*/, float radius /*= ATTACK_DISTANCE*/) const
-{
-    std::list<Unit*> targets;
-
-    MaNGOS::AnyFriendlyUnitInObjectRangeCheck u_check(this, radius);
-    MaNGOS::UnitListSearcher<MaNGOS::AnyFriendlyUnitInObjectRangeCheck> searcher(targets, u_check);
-
-    Cell::VisitAllObjects(this, searcher, radius);
-
-    // remove current target
-    if (except)
-    {
-        targets.remove(except);
-    }
-
-    // remove not LoS targets
-    for (std::list<Unit*>::iterator tIter = targets.begin(); tIter != targets.end();)
-    {
-        if (!HasLineOfSight(*this, *(*tIter)))
-        {
-            std::list<Unit*>::iterator tIter2 = tIter;
-            ++tIter;
-            targets.erase(tIter2);
-        }
-        else
-        {
-            ++tIter;
-        }
-    }
-
-    // no appropriate targets
-    if (targets.empty())
-    {
-        return NULL;
-    }
-
-    // select random
-    uint32 rIdx = urand(0, targets.size() - 1);
-    std::list<Unit*>::const_iterator tcIter = targets.begin();
-    for (uint32 i = 0; i < rIdx; ++i)
-    {
-        ++tcIter;
-    }
-
-    return *tcIter;
-}
-
-/**
  * @brief Applies or removes a percentage modifier to attack speed.
  *
  * @param att The attack type to modify.
@@ -4288,9 +3882,9 @@ bool Unit::TakePossessOf(Unit* possessed)
         PossessSpellInitialize();
     }
 
-    possessed->CombatStop(true);
-    possessed->DeleteThreatList();
-    possessed->GetHostileRefManager().deleteReferences();
+    possessed->Combat().CombatStop(true);
+    possessed->Combat().DeleteThreatList();
+    possessed->Combat().GetHostileRefManager().deleteReferences();
 
     if (possessedCreature)
     {
@@ -4378,9 +3972,9 @@ void Unit::ResetControlState(bool attackCharmer /*= true*/)
         }
     }
 
-    possessed->CombatStop(true);
-    possessed->DeleteThreatList();
-    possessed->GetHostileRefManager().deleteReferences();
+    possessed->Combat().CombatStop(true);
+    possessed->Combat().DeleteThreatList();
+    possessed->Combat().GetHostileRefManager().deleteReferences();
 
     if (Player* possessedPlayer = possessed->ToPlayer())
     {
@@ -4397,9 +3991,48 @@ void Unit::ResetControlState(bool attackCharmer /*= true*/)
             CreatureInfo const* cinfo = possessedCreature->GetCreatureInfo();
             possessedCreature->setFaction(cinfo->FactionAlliance);
             possessedCreature->AIM_Initialize();
-            possessedCreature->AttackedBy(this);
+            possessedCreature->Combat().AttackedBy(this);
         }
     }
 }
 
+/**
+ * @brief Whether a creature charms the unit, so that its melee hits may crush.
+ */
+bool Unit::MayCrush() const
+{
+    Unit* charmer = GetCharmer();
+    return GetCharmerGuid() && charmer && charmer->GetTypeId() == TYPEID_UNIT;
+}
 
+/**
+ * @brief The dodge and parry chance this unit's expertise takes off in a melee roll.
+ *
+ * @param attType The attack type being rolled.
+ * @return The expertise aura total times 25, plus the expertise an owned creature takes from its owner's hit.
+ */
+int32 Unit::GetMeleeRollExpertiseReduction(WeaponAttackType /*attType*/) const
+{
+    return Auras().GetTotalAuraModifier(SPELL_AURA_MOD_EXPERTISE) * 25 + Combat::OwnerShareOf(*this).expertise;
+}
+
+/**
+ * @brief The dodge and parry chance this unit's expertise takes off in a melee spell roll.
+ *
+ * @param attType The attack type being rolled.
+ * @return The expertise aura total times 25, plus the expertise an owned creature takes from its owner's hit.
+ */
+int32 Unit::GetMeleeSpellExpertiseReduction(WeaponAttackType /*attType*/) const
+{
+    return Auras().GetTotalAuraModifier(SPELL_AURA_MOD_EXPERTISE) * 25 + Combat::OwnerShareOf(*this).expertise;
+}
+
+/**
+ * @brief Gets the default melee damage school mask for the unit.
+ *
+ * @return The melee damage school mask.
+ */
+SpellSchoolMask Unit::GetMeleeDamageSchoolMask() const
+{
+    return SPELL_SCHOOL_MASK_NORMAL;
+}

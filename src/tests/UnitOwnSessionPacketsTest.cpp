@@ -26,17 +26,18 @@
 /// The packets Unit tells a player's own client: the attack cancel, the auto-repeat cancel, the
 /// pet guids, the stand state and a changed melee swing error.
 ///
-/// Unit defines the five once, with no default argument: the attack cancel and the auto-repeat
-/// cancel are public, the other three protected, and Player declares none of them. A unit reports
+/// Unit defines three of the five once, with no default argument: the auto-repeat cancel is public,
+/// the pet guids and the stand state protected; the attack cancel and the swing error report are the
+/// combat part's, public, and Player declares none of them. A unit reports
 /// each through the client callbacks a player points it at; a unit that is not a player has none
 /// and is told nothing. A Creature probe with its update fields allocated (no map, no AI, no auras,
-/// no session) makes the five public with using-declarations; each leaves the probe with no aura
+/// no session) makes the three of Unit public with using-declarations; each leaves the probe with no aura
 /// holder and every update field as it was, for every byte the two byte-taking ones accept and for
 /// a NULL and a self target of the auto-repeat cancel. A player seated on a socketless session,
 /// with the session's callbacks installed, sends each packet once, the swing error only when it
-/// differs from the last one sent. The static_asserts pin Unit's declarations through the probe,
+/// differs from the last one sent. The static_asserts pin Unit's and the combat part's declarations,
 /// that Player declares none of the five (the protected ones named in an explicit instantiation,
-/// where access is not checked), and which calls compile through a Unit and through a Player.
+/// where access is not checked), and which calls compile through a Unit, a Player and the part.
 
 #include "TestHarness.h"
 #include "Auth/BigNumber.h"
@@ -48,6 +49,7 @@
 #include "session/WorldSession.h"
 #include "session/packets/PlayerPacketSinks.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <type_traits>
 #include <utility>
@@ -55,20 +57,18 @@
 
 namespace
 {
-    /// A Creature with its update fields allocated; the five packets Unit tells a player's client
-    /// are public here.
+    /// A Creature with its update fields allocated; the three packets of the five that Unit tells a player's client
+    /// and does not make public are public here.
     class OwnSessionPacketsUnit : public Creature
     {
         public:
-            using Unit::SendAttackSwingCancelAttack;
             using Unit::SendAutoRepeatCancel;
             using Unit::SendPetGUIDs;
             using Unit::SendStandStateUpdate;
-            using Unit::ReportSwingError;
 
-            static_assert(std::is_same<decltype(&OwnSessionPacketsUnit::SendAttackSwingCancelAttack),
-                                       void (Unit::*)()>::value,
-                          "Unit declares the attack cancel");
+            static_assert(std::is_same<decltype(&UnitCombat::SendAttackSwingCancelAttack),
+                                       void (UnitCombat::*)()>::value,
+                          "UnitCombat declares the attack cancel");
             static_assert(std::is_same<decltype(&OwnSessionPacketsUnit::SendAutoRepeatCancel),
                                        void (Unit::*)(Unit*)>::value,
                           "Unit declares the auto-repeat cancel");
@@ -77,9 +77,8 @@ namespace
             static_assert(std::is_same<decltype(&OwnSessionPacketsUnit::SendStandStateUpdate),
                                        void (Unit::*)(uint8)>::value,
                           "Unit declares the stand state");
-            static_assert(std::is_same<decltype(&OwnSessionPacketsUnit::ReportSwingError),
-                                       void (Unit::*)(uint8)>::value,
-                          "Unit declares the swing error report");
+            static_assert(std::is_same<decltype(&UnitCombat::ReportSwingError), void (UnitCombat::*)(uint8)>::value,
+                          "UnitCombat declares the swing error report");
 
             OwnSessionPacketsUnit() : Creature(CREATURE_SUBTYPE_GENERIC)
             {
@@ -105,14 +104,13 @@ namespace
             }
     };
 
-    /// A player with its update fields allocated, seated on its session, in no world; the three
-    /// protected packets are public here.
+    /// A player with its update fields allocated, seated on its session, in no world; the two
+    /// protected packets of Unit are public here.
     class OwnClientPlayer : public Player
     {
         public:
             using Unit::SendPetGUIDs;
             using Unit::SendStandStateUpdate;
-            using Unit::ReportSwingError;
 
             explicit OwnClientPlayer(WorldSession& session) : Player(&session)
             {
@@ -133,13 +131,11 @@ namespace
         static_cast<std::vector<uint16>*>(context)->push_back(packet.GetOpcode());
     }
 
-    static_assert(std::is_same<decltype(&Player::SendAttackSwingCancelAttack), void (Unit::*)()>::value,
-                  "Player does not declare the attack cancel: its member pointer is Unit's");
     static_assert(std::is_same<decltype(&Player::SendAutoRepeatCancel), void (Unit::*)(Unit*)>::value,
                   "Player does not declare the auto-repeat cancel: its member pointer is Unit's");
 
-    /// Checks the type of the member it is instantiated with. Unit's pet guids, stand state and
-    /// swing error report are protected, so they are named only in the explicit instantiations
+    /// Checks the type of the member it is instantiated with. Unit's pet guids and stand state
+    /// are protected, so they are named only in the explicit instantiations
     /// below: a member Player declared itself would have Player's member pointer type.
     template<class Member, Member member, class Expected>
     struct UnitMemberThroughPlayer
@@ -150,8 +146,6 @@ namespace
 
     template struct UnitMemberThroughPlayer<decltype(&Player::SendPetGUIDs), &Player::SendPetGUIDs, void (Unit::*)()>;
     template struct UnitMemberThroughPlayer<decltype(&Player::SendStandStateUpdate), &Player::SendStandStateUpdate,
-                                            void (Unit::*)(uint8)>;
-    template struct UnitMemberThroughPlayer<decltype(&Player::ReportSwingError), &Player::ReportSwingError,
                                             void (Unit::*)(uint8)>;
 
     template<class T>
@@ -181,18 +175,22 @@ namespace
     std::false_type CallsSwingError(...);
 }
 
-static_assert(decltype(CallsAttackCancel<OwnSessionPacketsUnit>(0))::value &&
-              decltype(CallsAutoRepeatCancel<OwnSessionPacketsUnit>(0))::value &&
+static_assert(decltype(CallsAutoRepeatCancel<OwnSessionPacketsUnit>(0))::value &&
               decltype(CallsPetGuids<OwnSessionPacketsUnit>(0))::value &&
-              decltype(CallsStandState<OwnSessionPacketsUnit>(0))::value &&
-              decltype(CallsSwingError<OwnSessionPacketsUnit>(0))::value,
-              "a call through the probe reaches each of Unit's five");
-static_assert(decltype(CallsAttackCancel<Unit>(0))::value, "Unit's attack cancel is public");
+              decltype(CallsStandState<OwnSessionPacketsUnit>(0))::value,
+              "a call through the probe reaches each of Unit's three");
+static_assert(decltype(CallsAttackCancel<UnitCombat>(0))::value, "the combat part's attack cancel is public");
+static_assert(decltype(CallsSwingError<UnitCombat>(0))::value, "the combat part's swing error report is public");
+static_assert(!decltype(CallsAttackCancel<Unit>(0))::value && !decltype(CallsSwingError<Unit>(0))::value,
+              "neither the attack cancel nor the swing error report is a member of Unit: no forwarder stays on it");
+static_assert(!decltype(CallsAttackCancel<OwnSessionPacketsUnit>(0))::value &&
+              !decltype(CallsSwingError<OwnSessionPacketsUnit>(0))::value,
+              "a call through the probe does not reach the part's two: they are not Unit's");
 static_assert(decltype(CallsAutoRepeatCancel<Unit>(0))::value, "Unit's auto-repeat cancel is public");
 static_assert(!decltype(CallsPetGuids<Unit>(0))::value, "Unit's pet guids are protected");
 static_assert(!decltype(CallsStandState<Unit>(0))::value, "Unit's stand state is protected");
-static_assert(!decltype(CallsSwingError<Unit>(0))::value, "Unit's swing error report is protected");
-static_assert(decltype(CallsAttackCancel<Player>(0))::value, "a call through a Player reaches the attack cancel");
+static_assert(!decltype(CallsAttackCancel<Player>(0))::value,
+              "a call through a Player does not reach the attack cancel");
 static_assert(decltype(CallsAutoRepeatCancel<Player>(0))::value,
               "a call through a Player reaches the auto-repeat cancel");
 static_assert(!decltype(CallsPetGuids<Player>(0))::value,
@@ -200,7 +198,7 @@ static_assert(!decltype(CallsPetGuids<Player>(0))::value,
 static_assert(!decltype(CallsStandState<Player>(0))::value,
               "the stand state stays protected: a call through a Player does not compile");
 static_assert(!decltype(CallsSwingError<Player>(0))::value,
-              "the swing error report stays protected: a call through a Player does not compile");
+              "a call through a Player does not reach the swing error report");
 
 TEST(UnitOwnSessionPackets_ACreatureSendsNothing)
 {
@@ -209,7 +207,7 @@ TEST(UnitOwnSessionPackets_ACreatureSendsNothing)
     std::vector<uint32> const fields = creature.Fields();
     CHECK(!fields.empty());
 
-    unit.SendAttackSwingCancelAttack();
+    unit.Combat().SendAttackSwingCancelAttack();
     CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
     CHECK(creature.Fields() == fields);
 
@@ -231,7 +229,7 @@ TEST(UnitOwnSessionPackets_ACreatureSendsNothing)
         CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
         CHECK(creature.Fields() == fields);
 
-        unit.ReportSwingError(uint8(value));
+        unit.Combat().ReportSwingError(uint8(value));
         CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
         CHECK(creature.Fields() == fields);
     }
@@ -245,7 +243,7 @@ TEST(UnitOwnSessionPackets_APlayerSendsEachPacketToItsOwnSession)
     OwnClientPlayer player(session);
     InstallPlayerPacketSinks(player);
 
-    player.SendAttackSwingCancelAttack();
+    player.Combat().SendAttackSwingCancelAttack();
     player.SendAutoRepeatCancel(&player);
     player.SendPetGUIDs();
     player.SetPetGuid(ObjectGuid(HIGHGUID_PET, uint32(1234), uint32(5)));
@@ -264,12 +262,12 @@ TEST(UnitOwnSessionPackets_APlayersSwingErrorIsSentOnlyWhenItChanges)
     OwnClientPlayer player(session);
     InstallPlayerPacketSinks(player);
 
-    player.ReportSwingError(1);
-    player.ReportSwingError(1);
-    player.ReportSwingError(2);
-    player.ReportSwingError(0);
-    player.ReportSwingError(0);
-    player.ReportSwingError(1);
+    player.Combat().ReportSwingError(1);
+    player.Combat().ReportSwingError(1);
+    player.Combat().ReportSwingError(2);
+    player.Combat().ReportSwingError(0);
+    player.Combat().ReportSwingError(0);
+    player.Combat().ReportSwingError(1);
 
     CHECK(sent == std::vector<uint16>({uint16(SMSG_ATTACKSWING_NOTINRANGE), uint16(SMSG_ATTACKSWING_BADFACING),
                                        uint16(SMSG_ATTACKSWING_NOTINRANGE)}));

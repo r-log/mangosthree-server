@@ -170,7 +170,7 @@ TEST(WarlockFireTalents_TheOverrideClassScriptLoopOfTheCritChanceIsGone)
 {
     // No aura of the client's 4.3.4 data is an override-class-script aura with the misc value 7917 (the glyph's is a dummy
     // aura of it), so the loop that read it never matched: it is not in the crit chance any more.
-    std::string const text = GameFile("spells/pipeline", "UnitSpellBonus.cpp");
+    std::string const text = GameFile("entities/unit", "UnitCombatBonus.cpp");
     CHECK(!text.empty());
     CHECK(text.find("case 7917") == std::string::npos);
     CHECK(text.find("Glyph of Shadowburn") == std::string::npos);

@@ -37,6 +37,7 @@
 #include "maps/GridMap.h"
 #include "spells/SpellCooldownMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <algorithm>
 #include <cmath>
@@ -879,7 +880,7 @@ namespace Harness
                     return -1;
                 }
                 int32 const points = info->CalculateSimpleValue(effect);
-                return int64(caster.CalculateSpellDamage(target, info, effect, &points));
+                return int64(caster.Combat().CalculateSpellDamage(target, info, effect, &points));
             }
 
             /// What the done step makes of kDoneDamage for his main hand against `victim`: a white swing's when `spell`
@@ -892,7 +893,7 @@ namespace Harness
                 {
                     return -1;
                 }
-                return int64(p.MeleeDamageBonusDone(victim, kDoneDamage, BASE_ATTACK, info, info ? SPELL_DIRECT_DAMAGE : DIRECT_DAMAGE));
+                return int64(p.Combat().MeleeDamageBonusDone(victim, kDoneDamage, BASE_ATTACK, info, info ? SPELL_DIRECT_DAMAGE : DIRECT_DAMAGE));
             }
         };
 
@@ -1136,7 +1137,7 @@ namespace Harness
                     double const percent = double(reads["pct" + name]) / 100.0;
                     double const total = double(p.GetModifierValue(hand == OFF_ATTACK ? UNIT_MOD_DAMAGE_OFFHAND : UNIT_MOD_DAMAGE_MAINHAND,
                                                                    TOTAL_PCT));
-                    double const done = double(p.MeleeDamageBonusDone(&camel, kDoneDamage, hand, info, SPELL_DIRECT_DAMAGE)) /
+                    double const done = double(p.Combat().MeleeDamageBonusDone(&camel, kDoneDamage, hand, info, SPELL_DIRECT_DAMAGE)) /
                                         double(kDoneDamage);
                     double const flat = std::floor(std::floor(fixed * percent) * total);
                     reads["low" + name] = int64(std::floor((flat + std::floor(double(low)) * percent) * done * (1.0 - kBandPercent))) -
