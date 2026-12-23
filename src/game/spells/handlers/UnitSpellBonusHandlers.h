@@ -42,7 +42,7 @@ struct SpellEntry;
  * tests see.
  */
 
-/// What the bodies of `Unit::SpellDamageBonusTaken`'s dummy-aura switch read: the unit, the spell, the
+/// What the bodies of `UnitCombat::SpellDamageBonusTaken`'s dummy-aura switch read: the unit, the spell, the
 /// multiplier they scale and the aura the loop stands at. Built, it checks that this thread owns the
 /// unit (`Unit::AssertSpellSeamOwner`); a context with no unit checks nothing.
 struct SpellDamageTakenContext
@@ -63,7 +63,7 @@ struct SpellDamageTakenContext
     std::list<Aura*>::const_iterator const& i;      ///< the loop's iterator over the unit's dummy auras
 };
 
-/// `Unit::SpellDamageBonusTaken`, the loop over the dummy auras: its `switch ((*i)->GetId())`. A label scales the
+/// `UnitCombat::SpellDamageBonusTaken`, the loop over the dummy auras: its `switch ((*i)->GetId())`. A label scales the
 /// multiplier or takes the loop's next aura; a miss goes on to the loop's next aura.
 struct SpellDamageTakenSite
 {
@@ -72,7 +72,7 @@ struct SpellDamageTakenSite
     typedef SpellDamageTakenContext Context;
 };
 
-/// What the bodies of `Unit::SpellHealingBonusDone`'s Lifebloom dummy-aura switch read: the unit, the flat bonus
+/// What the bodies of `UnitCombat::SpellHealingBonusDone`'s Lifebloom dummy-aura switch read: the unit, the flat bonus
 /// they add to and the aura the loop stands at. Built, it checks that this thread owns the unit
 /// (`Unit::AssertSpellSeamOwner`); a context with no unit checks nothing.
 struct SpellHealingDoneContext
@@ -91,7 +91,7 @@ struct SpellHealingDoneContext
     std::list<Aura*>::const_iterator const& i;      ///< the loop's iterator over the owner's dummy auras
 };
 
-/// `Unit::SpellHealingBonusDone`, Lifebloom, the loop over the owner's dummy auras: its `switch ((*i)->GetId())`.
+/// `UnitCombat::SpellHealingBonusDone`, Lifebloom, the loop over the owner's dummy auras: its `switch ((*i)->GetId())`.
 /// A label adds to the flat bonus; a miss goes on to the loop's next aura.
 struct SpellHealingDoneSite
 {
@@ -100,7 +100,7 @@ struct SpellHealingDoneSite
     typedef SpellHealingDoneContext Context;
 };
 
-/// What the bodies of `Unit::MeleeDamageBonusTaken`'s dummy-aura switch read: the unit, the percentage they
+/// What the bodies of `UnitCombat::MeleeDamageBonusTaken`'s dummy-aura switch read: the unit, the percentage they
 /// scale and the aura the loop stands at. Built, it checks that this thread owns the unit
 /// (`Unit::AssertSpellSeamOwner`); a context with no unit checks nothing.
 struct MeleeDamageTakenContext
@@ -120,7 +120,7 @@ struct MeleeDamageTakenContext
     std::list<Aura*>::const_iterator const& i;      ///< the loop's iterator over the unit's dummy auras
 };
 
-/// `Unit::MeleeDamageBonusTaken`, the loop over the dummy auras: its `switch ((*i)->GetId())`. A label scales the
+/// `UnitCombat::MeleeDamageBonusTaken`, the loop over the dummy auras: its `switch ((*i)->GetId())`. A label scales the
 /// percentage or takes the loop's next aura; a miss goes on to the loop's next aura.
 struct MeleeDamageTakenSite
 {

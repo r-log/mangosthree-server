@@ -77,7 +77,7 @@ namespace Harness
          * `chargeInCombat`: `first=<refusal>,second=<accepted or the refusal>,stance=<name>,cooldown=<seconds>`. OK at
          * `first=affecting-combat,second=accepted,stance=berserker,cooldown=13` on the head. The master has the lift too (aura
          * 262 is read at SpellChecks.cpp:116) but its Charge is interrupted by the combat its own charge starts
-         * (Unit::SetInCombatState cancelled a non-combat spell still in its own cast, which sent SMSG_CAST_FAILED 42, the
+         * (UnitCombat::SetInCombatState cancelled a non-combat spell still in its own cast, which sent SMSG_CAST_FAILED 42, the
          * interrupt, after the GO), so it reads `second=result42` (BUG): a BUG/OK pair, not OK on both trees; the Arms wave's Juggernaut
          * script (the crit charge of 65156, the shared cooldown of 96216) builds on the lift. `accepted` is the cast's own SMSG_SPELL_GO with no SMSG_CAST_FAILED of Charge
          * in the step's windows, whatever Charge casts in turn. The cooldown's store and its read both take the raw time(NULL)

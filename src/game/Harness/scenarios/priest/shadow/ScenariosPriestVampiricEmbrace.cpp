@@ -75,7 +75,7 @@ namespace Harness
          * The cooldown store runs on time(NULL), which the stepped clock does not advance: the second Mind Blast's
          * cooldown is taken off him by call. The hit and the tick are damage he deals; the heal each gives is read from
          * the SMSG_SPELLHEALLOG logs of 15290 that name him and the friend in the step's windows; the amount wanted of a
-         * log is what the engine makes of the heal's base points (Unit::SpellHealingBonusDone, then
+         * log is what the engine makes of the heal's base points (UnitCombat::SpellHealingBonusDone, then
          * SpellHealingBonusTaken, for each effect of 15290 on its target), with the base points the text says: V, the
          * aura's effect 0 value (6), of the damage D: the party's V x D / 200 on effect 0, which heals the friend and
          * him, and V x D / 100 less that on effect 1, which heals him alone, so that he is healed 6% of D and the friend

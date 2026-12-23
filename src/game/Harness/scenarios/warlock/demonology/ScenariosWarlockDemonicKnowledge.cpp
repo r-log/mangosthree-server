@@ -48,7 +48,7 @@ namespace Harness
          * (172) at the Camel six yards ahead twice. His mana is set to its maximum and the Camel's health to its maximum before
          * each cast. Steps, each a wait whose act is named:
          *  1. at 0.3 s: the plain read (the done step of Shadow Bolt 686, of Incinerate 29722 and of Frostbolt 116, the control,
-         *     each for 1000: `Unit::SpellDamageBonusDone`, the call the damage path makes), then Corruption; 4 s, which holds its
+         *     each for 1000: `UnitCombat::SpellDamageBonusDone`, the call the damage path makes), then Corruption; 4 s, which holds its
          *     first tick (3 s);
          *  2. at 4.3 s: the Corruption taken off the Camel, Demonic Knowledge learned, the read again, Corruption again; 4 s;
          *  3. at 8.3 s: the step marks the end.
@@ -59,7 +59,7 @@ namespace Harness
          * 1146 to 1154 (issue #932, To prove 2, "Demonic Knowledge (+15 percent Fire and Shadow)"): the passive multiplies the Shadow
          * and the Fire spells and the periodic Shadow tick and leaves Frost alone; the ratio's band is the rounding of two whole
          * ticks. The done reads are judged as ratios, never as absolutes, because the player's done includes his 3000 spell power
-         * times the spell's coefficient before the percent mods (`UnitSpellBonus.cpp:512-520`): about 3751/2617/3829 with it,
+         * times the spell's coefficient before the percent mods (`UnitCombatBonus.cpp`): about 3751/2617/3829 with it,
          * 3262/2617/3829 plain. Units: the done step for 1000 points (printed raw), the done ratios and the tick ratio in
          * thousandths, the tick in points of damage. A step that holds no
          * single tick or a cast the handler refused is a BUG. The master reads the same passive: the line is the same on both trees.
@@ -87,7 +87,7 @@ namespace Harness
                 });
             }
 
-            /// The done step of `spell` for 1000 points at the Camel: Unit::SpellDamageBonusDone.
+            /// The done step of `spell` for 1000 points at the Camel: UnitCombat::SpellDamageBonusDone.
             static int64 DoneOf(Player* p, Creature* camel, uint32 spell)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(spell);

@@ -24,10 +24,10 @@
  */
 
 /// Tests of Deep Healing's fraction (the Restoration mastery, 77226): the engine's aura-354 loop in
-/// Unit::SpellHealingBonusDone reads the mastery amount with its fraction (Combat::MasteryAmount of the coefficient and
-/// the player's mastery points), not the aura's integer amount, so 13.33 points at 3.0 a point heal for 39.99 percent
-/// of the health missing, not 39. The loop itself needs a player in a world: scenario 1737 reads its Riptide tick and its
-/// Healing Stream Totem's tick.
+/// UnitCombat::SpellHealingBonusDone reads the mastery amount with its fraction (Combat::MasteryAmount of the
+/// coefficient and the player's mastery points), not the aura's integer amount, so 13.33 points at 3.0 a point heal for
+/// 39.99 percent of the health missing, not 39. The loop itself needs a player in a world: scenario 1737 reads its
+/// Riptide tick and its Healing Stream Totem's tick.
 
 #include "TestHarness.h"
 #include "combat/SpellBonus.h"

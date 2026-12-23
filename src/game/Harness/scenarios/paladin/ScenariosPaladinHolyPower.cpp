@@ -189,8 +189,8 @@ namespace Harness
                 std::string const value = "cs=" + Slashed(gains) + ",zealotry=" + std::to_string(zealotry) + ",inq=" +
                                           Slashed(durations) + ",left=" + Slashed(left) + ",dp=" +
                                           std::to_string(dpDuration) + "/" + (kept ? "kept" : "spent");
-                // each Crusader Strike acted: its energize log reads 1 even at a full bar (Unit::EnergizeBySpell sends
-                // the log before the cap), so a cast refused after the spellbook cannot pass as the cap's 0
+                // each Crusader Strike acted: its energize log reads 1 even at a full bar (UnitCombat::EnergizeBySpell
+                // sends the log before the cap), so a cast refused after the spellbook cannot pass as the cap's 0
                 bool const logged = m_logs[0] == "1" && m_logs[1] == "1" && m_logs[2] == "1" && m_logs[3] == "1" &&
                                     m_logs[kZealotryStep] == "3";
                 bool const ok = cast && logged && gains == std::vector<int64>({ 1, 1, 1, 0 }) && zealotry == 3 &&

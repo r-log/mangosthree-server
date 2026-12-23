@@ -111,13 +111,13 @@ namespace Harness
 
         /**
          * S1232 `priest-spirit-of-redemption`: Spirit of Redemption (20711), the Holy talent. A killing blow at a priest
-         * who holds it casts the form (27827, 15 seconds) at him instead of killing him (Unit::DealDamage): the form's
-         * shapeshift casts 27792 (root, unattackable, the Holy spells at no mana) and 27795 (pacify, and aura 176, whose
-         * removal kills him); the retail 4.3.4 sniff (build 15595, 2012-05-28) adds 62371, the immunity to the damage of
-         * every school (packet 51740), and ends the form with 99755, a stun, right before the death (packet 52943), 15.0
-         * seconds after the cast (packets 75118 to 80351 and 97314 to 100750). The talent's one effect is a school
-         * absorb in the client's data, so a hit must leave it as it finds it, and 62371, a passive, must leave with the
-         * form: a death takes no passive off.
+         * who holds it casts the form (27827, 15 seconds) at him instead of killing him (UnitCombat::DealDamage): the
+         * form's shapeshift casts 27792 (root, unattackable, the Holy spells at no mana) and 27795 (pacify, and aura
+         * 176, whose removal kills him); the retail 4.3.4 sniff (build 15595, 2012-05-28) adds 62371, the immunity to
+         * the damage of every school (packet 51740), and ends the form with 99755, a stun, right before the death
+         * (packet 52943), 15.0 seconds after the cast (packets 75118 to 80351 and 97314 to 100750). The talent's one
+         * effect is a school absorb in the client's data, so a hit must leave it as it finds it, and 62371, a passive,
+         * must leave with the form: a death takes no passive off.
          * Staged: a level 85 human priest (StagedCasterScenario with CLASS_PRIEST) with no talent taken through
          * LearnTalent, so no primary tree: Spirit of Redemption (20711, the rank spell of Holy's talent 11670) and Flash
          * Heal (2061) are learned as spells (Scenario::StagePlayer), which casts the talent's passive aura on him; the

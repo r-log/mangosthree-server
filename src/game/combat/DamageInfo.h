@@ -85,7 +85,7 @@ struct CleanDamage
 };
 
 /**
- * Struct for use in Unit::CalculateMeleeDamage
+ * Struct for use in UnitCombat::CalculateMeleeDamage
  * Need create structure like in SMSG_ATTACKERSTATEUPDATE opcode
  */
 struct CalcDamageInfo
@@ -164,7 +164,7 @@ struct SpellNonMeleeDamage
 };
 
 /**
- * Used as a convenience struct for the \ref Unit::SendPeriodicAuraLog
+ * Used as a convenience struct for the \ref UnitCombat::SendPeriodicAuraLog
  * \todo Is it used in more places? Check SpellAuras.cpp for some examples and document it
  */
 struct SpellPeriodicAuraLogInfo

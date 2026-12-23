@@ -70,13 +70,13 @@ namespace Harness
          *     percent group), the off-hand damage fields over what the weapon deals with no modifier (the weapon's own
          *     damage and its share of his attack power, the sum Player::CalculateMinMaxDamage multiplies), and the
          *     multiplier of his main hand's damage; the melee hit modifier (Precision's effect 0); the Camel's miss
-         *     chances (Unit::MeleeMissChanceCalc for a white swing with the off-hand weapon and with none,
-         *     Unit::MeleeSpellMissChance for a special attack, Heroic Strike's);
+         *     chances (UnitCombat::MeleeMissChanceCalc for a white swing with the off-hand weapon and with none,
+         *     UnitCombat::MeleeSpellMissChance for a special attack, Heroic Strike's);
          *  2. the rage of three white swings of his hands at the Camel (StrikeRead, ForceHands with the white swing's
          *     roll, him held in combat, his rage 0 before each, noted): a forced hit of the main hand, a forced hit of
          *     the off hand and a forced miss;
          *  3. Precision: the done step of a fixed 10000 for a white swing and for Heroic Strike
-         *     (Unit::MeleeDamageBonusDone, no rage held) with 29592 on him and with 29592 taken off by call;
+         *     (UnitCombat::MeleeDamageBonusDone, no rage held) with 29592 on him and with 29592 taken off by call;
          *  4. Dual Wield Specialization taken off by call (dual wield kept by call): the off hand's multiplier and
          *     fields again, and the main hand's multiplier;
          *  5. the reset of his talents (Player::resetTalents, no cost): 23588 known and dual wield on before it, both

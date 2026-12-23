@@ -32,7 +32,7 @@
 
 namespace
 {
-    /// Spirit of Redemption's form: 15 seconds, cast by Unit::DealDamage at the priest's killing blow.
+    /// Spirit of Redemption's form: 15 seconds, cast by UnitCombat::DealDamage at the priest's killing blow.
     uint32 const SPIRIT_OF_REDEMPTION = 27827;
     uint32 const SPIRIT_OF_REDEMPTION_FORM[] = { SPIRIT_OF_REDEMPTION };
 
@@ -63,9 +63,9 @@ namespace
     /// Aura::HandleSpiritOfRedemption), he casts 99755 at himself, triggered, when he is alive and in the world and the
     /// form is no longer on him (Priest::SpiritOfRedemptionStuns): the stun comes before his death. 62371 is taken off
     /// him first: the form's own removal runs FormRemoved only after its boosts, and while 62371 stands a stun, a
-    /// harmful spell, misses him as immune (Unit::SpellHitResult). Nothing when the root alone is taken off while the
-    /// form stands, for a priest with no health left, whom another death killed while the form stood, or for one who
-    /// stands off the map. The holder's boosts run after it.
+    /// harmful spell, misses him as immune (UnitCombat::SpellHitResult). Nothing when the root alone is taken off while
+    /// the form stands, for a priest with no health left, whom another death killed while the form stood, or for one
+    /// who stands off the map. The holder's boosts run after it.
     SpellHandlerOutcome<void> RootRemoved(AuraRemoveContext& ctx)
     {
         if (Priest::SpiritOfRedemptionStuns(ctx.target.IsAlive(), ctx.target.GetHealth(), ctx.target.IsInWorld(),

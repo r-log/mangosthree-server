@@ -62,7 +62,7 @@ namespace Harness
     namespace ShamanScenarios
     {
         /**
-         * The arithmetic of a scaled effect, as Unit::CalculateSpellDamage reckons it (Unit.cpp, the scaling branch), kept apart
+         * The arithmetic of a scaled effect, as UnitCombat::CalculateSpellDamage reckons it (Unit.cpp, the scaling branch), kept apart
          * from any unit so that a unit test can work it by hand against the client's numbers: the table's value at the
          * caster's level, cut by the spell's cast-time rule and its nerf rule below their levels (neither reaches level 85);
          * the effect's base the integer of the coefficient times it, and the spread the integer of that times the variance; the
@@ -292,7 +292,8 @@ namespace Harness
             /// What he heals for with Healing Stream Totem's base `base` (the client text's $5672m1+($SP*0.0827)): the
             /// base plus 0.0827 of his nature healing power (5672 effect 0's coefficient; the client's spell scaling
             /// is 1 at his level 85), with his healing-done percents on the friend on the sum
-            /// (Unit::SpellHealingBonusDone for 5672, which reads no coefficient of its own for a periodic trigger).
+            /// (UnitCombat::SpellHealingBonusDone for 5672, which reads no coefficient of its own for a periodic
+            /// trigger).
             static int64 TickWith(Player& p, Unit* friendUnit, int32 base)
             {
                 SpellEntry const* stream = sSpellStore.LookupEntry(kHealingStream);
@@ -427,7 +428,7 @@ namespace Harness
 
             /// The lowest and the highest amount a damage effect of `spell` gives before a crit, as the engine reckons it:
             /// the ends of the scaled effect `eff` (ScaledEndsOf at his level), his spell modifiers of all effects and of that
-            /// effect on both, then Unit::SpellDamageBonusDone on `target` (the engine's own spell power term, percents and
+            /// effect on both, then UnitCombat::SpellDamageBonusDone on `target` (the engine's own spell power term, percents and
             /// truncation) for a direct hit or a tick (`type`); a tick's base is the nearest whole number
             /// (ScaledAuraEndsOf). `known` is false when the effect is not a scaled one. No roll is drawn: the ends are
             /// worked, not sampled, so the seeded stream is left alone.
@@ -1034,7 +1035,7 @@ namespace Harness
 
             /// The lowest and the highest heal an unshielded `target` takes from `spell`'s effect 0 as the engine reckons it
             /// before a crit, through his done modifiers as they stand: `kBandSamples` samples of the effect's value as a cast
-            /// takes it (its own base points passed), each through Unit::SpellHealingBonusDone. `known` is false when the
+            /// takes it (its own base points passed), each through UnitCombat::SpellHealingBonusDone. `known` is false when the
             /// spell has no effect 0.
             struct HealBand
             {

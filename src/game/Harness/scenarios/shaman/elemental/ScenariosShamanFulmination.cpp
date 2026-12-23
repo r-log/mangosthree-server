@@ -231,7 +231,7 @@ namespace Harness
             }
 
             /// What the client's rule wants: an orb's scaled base (the spell scaling row's coefficient times the level 85 value of
-            /// the class's table, which Unit::CalculateSpellDamage reckons for a scaled spell: no cast-time or nerf term at his level),
+            /// the class's table, which UnitCombat::CalculateSpellDamage reckons for a scaled spell: no cast-time or nerf term at his level),
             /// and the want of 6 and of 2 orbs through the done reckoning of 88767 (spell power, percents) for the Camel. Keeps
             /// `wantKnown` 1 when the scaling is read, `base`, `want6`, `want2`, and `flat`: what 88767's done reckoning makes of 0.
             static void KeepWants(std::map<std::string, int64>& reads, Player& p, Creature* camel)

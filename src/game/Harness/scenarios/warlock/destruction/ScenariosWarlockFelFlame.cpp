@@ -67,12 +67,12 @@ namespace Harness
          * change of B's Unstable Affliction over the same time, taken off. Both holders are still on at step 6's act on
          * either build (A's first Immolate runs to about 17.3 s, B's Unstable Affliction to about 19.8 s).
          * Each Incinerate hit is the damage log of 29722 in its step's windows. Its first effect rolls its own base at each
-         * cast (the scaling row's variance: Unit::CalculateSpellDamage, which `BaseBand` reckons the band of), and the hit
+         * cast (the scaling row's variance: UnitCombat::CalculateSpellDamage, which `BaseBand` reckons the band of), and the hit
          * is that roll plus the spell-power part of the damage formula, which is read at the act of the cast
-         * (Unit::SpellDamageBonusDone of 0 damage: the coefficient's share times the done multiplier, 1 here, no fire
-         * modifier being staged) and taken off the hit. So each hit is judged in its own band and the two hits are not
-         * compared with each other: one pair cannot tell a sixth from a quarter on every roll, which the unit test of
-         * the row does.
+         * (UnitCombat::SpellDamageBonusDone of 0 damage: the coefficient's share times the done multiplier, 1 here, no
+         * fire modifier being staged) and taken off the hit. So each hit is judged in its own band and the two hits are
+         * not compared with each other: one pair cannot tell a sixth from a quarter on every roll, which the unit test
+         * of the row does.
          *
          * `felflame`: `felflame=immolate=+<the extension of A's Immolate, ms>,affliction=+<the extension of B's Unstable
          * Affliction, ms>,room=<1 when each holder's time left before its Fel Flame, plus the extension, was within its whole
@@ -277,7 +277,7 @@ namespace Harness
                 return step;
             }
 
-            /// The band Incinerate's base rolls in at `level`, as Unit::CalculateSpellDamage reckons it: the scaling row's
+            /// The band Incinerate's base rolls in at `level`, as UnitCombat::CalculateSpellDamage reckons it: the scaling row's
             /// coefficient times the gtSpellScaling value of its class and level, its integer, then half of the same
             /// product times the row's variance (its integer) either side. Above the row's cast-time and nerf levels only,
             /// where the scaling multiplier is 1; `refusal` says why otherwise.

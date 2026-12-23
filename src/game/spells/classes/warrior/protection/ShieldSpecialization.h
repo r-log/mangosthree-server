@@ -37,7 +37,8 @@
  * ranks). The block half is the aura's own: effect 1 casts the rank's energize (23602, 84994, 84993: 5, 10 and 15 rage)
  * and the world database's proc row for the first rank takes a block alone. The reflect half has no spell of its own in
  * the data: the energize the text names is the block's, four times over. Spell Reflection (23920) holds one charge, and
- * the engine's reflect check tells it the event (PROC_EX_REFLECT, taken negative spell hit: Unit::SpellHitResult); the
+ * the engine's reflect check tells it the event (PROC_EX_REFLECT, taken negative spell hit:
+ * UnitCombat::SpellHitResult); the
  * row on 23920 casts the energize of the rank he holds, the highest first, at himself with four times its first
  * effect's rage (the text's 20, 40 and 60 over the block's 5, 10 and 15) and leaves the charge to the engine.
  */

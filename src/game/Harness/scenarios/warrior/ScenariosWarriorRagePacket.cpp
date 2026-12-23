@@ -63,9 +63,9 @@ namespace Harness
         /**
          * S1805 `warrior-rage-packet`: a level 85 human warrior with a two-hander (70224, 3.6 s) and Anger Management (12296
          * put on him by call, him the caster), and a Camel three yards ahead of him. One step makes three white swings by
-         * call at the engine's own function (Unit::AttackerStateUpdate), each a forced outcome: a hit at rage 0, a hit at
+         * call at the engine's own function (UnitCombat::AttackerStateUpdate), each a forced outcome: a hit at rage 0, a hit at
          * rage 900 (the most is 1000) and a miss. The swings' SMSG_ATTACKERSTATEUPDATE packets are read from the trace as
-         * Unit::SendAttackStateUpdate's packet writes them (the hit info, the two packed guids, the damage, the overkill,
+         * UnitCombat::SendAttackStateUpdate's packet writes them (the hit info, the two packed guids, the damage, the overkill,
          * the sub damage, the absorb and resist fields the hit info names, the victim state and its two words, the blocked
          * amount under 0x2000, then under 0x00800000 the swing's rage as a uint32): the flag 0x00800000 and the value on each
          * hit, and his rage after each swing.

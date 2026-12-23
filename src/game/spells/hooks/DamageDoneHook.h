@@ -69,10 +69,10 @@ struct DamageDoneContext
         int32* m_castWord;                          ///< the cast's shared word; NULL when the call has no cast
 };
 
-/// `Unit::SpellDamageBonusDone`, before its family switch, for the spell and for each dummy aura of the caster; the
-/// melee dispatch of `Unit::MeleeDamageBonusDone`; and the heal dispatch of `Unit::SpellHealingBonusDone` (HEAL for a
-/// direct heal; DOT for a HoT's apply, which a DoT's amount shares; two callers pass SPELL_DIRECT_DAMAGE). The outcome
-/// is not read.
+/// `UnitCombat::SpellDamageBonusDone`, before its family switch, for the spell and for each dummy aura of the caster;
+/// the melee dispatch of `UnitCombat::MeleeDamageBonusDone`; and the heal dispatch of
+/// `UnitCombat::SpellHealingBonusDone` (HEAL for a direct heal; DOT for a HoT's apply, which a DoT's amount shares; two
+/// callers pass SPELL_DIRECT_DAMAGE). The outcome is not read.
 struct DamageDoneHook
 {
     static constexpr uint32 Key = SPELL_SCRIPT_HOOK_DAMAGE_DONE;

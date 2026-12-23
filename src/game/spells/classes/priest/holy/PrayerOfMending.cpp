@@ -80,8 +80,8 @@ namespace
     }
 
     /// The part of Prayer of Mending's heal that the priest's spell power adds after its amount, as
-    /// Unit::SpellHealingBonusDone reckons it (his healing bonus through the heal's coefficient), so that the glyph
-    /// raises the whole heal; 0 when the heal's spell is missing.
+    /// UnitCombat::SpellHealingBonusDone reckons it (his healing bonus through the heal's coefficient), so that the
+    /// glyph raises the whole heal; 0 when the heal's spell is missing.
     int32 MendingSpellPowerPart(Unit& priest)
     {
         SpellEntry const* heal = sSpellStore.LookupEntry(MENDING_HEAL);

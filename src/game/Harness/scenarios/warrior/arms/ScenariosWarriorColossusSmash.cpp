@@ -69,7 +69,7 @@ namespace Harness
          * two has armor put on by call when it holds little (the Camel up to 8000, the player up to 12000), so that the
          * armor factor is large enough to read. Every cast has a plain hit forced for it and rage set to its maximum.
          * Steps:
-         *  0. a wait: the armor factor of each victim read, as the engine reckons it for his blows (Unit::CalcArmorReducedDamage
+         *  0. a wait: the armor factor of each victim read, as the engine reckons it for his blows (UnitCombat::CalcArmorReducedDamage
          *     of 100000 damage, so the answer is the damage left of 100000);
          *  1. Heroic Strike (78) at the Camel, before any Smash;
          *  2. Glyph of Colossus Smash (89003) put on him by call, he its caster, then Colossus Smash (86346) at the Camel:
@@ -255,7 +255,7 @@ namespace Harness
 
             ObjectGuid m_hostile;                               ///< the hostile player
 
-            /// What of kProbe damage `victim` leaves his blows, as the engine reckons it (Unit::CalcArmorReducedDamage).
+            /// What of kProbe damage `victim` leaves his blows, as the engine reckons it (UnitCombat::CalcArmorReducedDamage).
             static int64 LeftOf(Player& p, Unit* victim)
             {
                 return int64(p.Combat().CalcArmorReducedDamage(victim, kProbe));
@@ -340,7 +340,7 @@ namespace Harness
          * he and the Camel held in combat. Every white swing and every Smash has a plain hit forced for it (no miss, no
          * block, no crit). Steps:
          *  0. a wait: the armor factor of the Camel read, as the engine reckons it for his blows
-         *     (Unit::CalcArmorReducedDamage of 100000 damage, so the answer is the damage left of 100000);
+         *     (UnitCombat::CalcArmorReducedDamage of 100000 damage, so the answer is the damage left of 100000);
          *  1. a white swing at the Camel, before any Smash;
          *  2. Colossus Smash (86346) at the Camel, its cooldown off and rage full: its own blow, and the factor read
          *     again;

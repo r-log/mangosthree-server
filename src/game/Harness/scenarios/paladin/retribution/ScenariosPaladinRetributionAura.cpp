@@ -56,10 +56,10 @@ namespace Harness
          *  - 3: 2000 more spell power put on him by call (Player::ApplySpellPowerBonus, as the stage puts its own),
          *    the swing at him again;
          *  - 4: the swing at the friend again.
-         * Each swing's act also reads his Holy spell power (Unit::SpellBaseDamageBonusDone, the benefit the engine
-         * takes the aura's share of) and the aura's amount on the unit struck (the holder's first aura effect: 121 at
-         * level 85, read as the holder holds it). The client's text of the aura (effect 0: base points 10, scaled by
-         * 0.118 of the level, and the effect's coefficient 0.033) gives each hit
+         * Each swing's act also reads his Holy spell power (UnitCombat::SpellBaseDamageBonusDone, the benefit the
+         * engine takes the aura's share of) and the aura's amount on the unit struck (the holder's first aura effect:
+         * 121 at level 85, read as the holder holds it). The client's text of the aura (effect 0: base points 10,
+         * scaled by 0.118 of the level, and the effect's coefficient 0.033) gives each hit
          * `(amount + int32(SP x 0.033)) x his Holy damage done percents` (the product of 1 + each percent of his
          * MOD_DAMAGE_PERCENT_DONE auras that name Holy; the attacker's taken step is not added, plan question 19); one
          * point either side is allowed for the float product the engine takes the share by.

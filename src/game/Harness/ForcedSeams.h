@@ -413,11 +413,11 @@ namespace Harness
             ForcedProcs::DropArmed();
         }
 
-        /// A white swing of `p`'s `hand` at `victim` by call (Unit::AttackerStateUpdate), and `p`'s own attack stopped
-        /// after it. A swing that deals damage starts the auto-attack when `p` has no victim (Unit::DealDamage,
-        /// Attack), which swings again on the next tick (its own SMSG_ATTACKERSTATEUPDATE, its power, the Camel's
-        /// health), so that a step reads a swing it did not make; the Camel's own AI is off (Scenario::Silence) and it
-        /// never answers.
+        /// A white swing of `p`'s `hand` at `victim` by call (UnitCombat::AttackerStateUpdate), and `p`'s own attack
+        /// stopped after it. A swing that deals damage starts the auto-attack when `p` has no victim
+        /// (UnitCombat::DealDamage, Attack), which swings again on the next tick (its own SMSG_ATTACKERSTATEUPDATE, its
+        /// power, the Camel's health), so that a step reads a swing it did not make; the Camel's own AI is off
+        /// (Scenario::Silence) and it never answers.
         static void StrikeAt(Player& p, Unit* victim, WeaponAttackType hand = BASE_ATTACK)
         {
             p.Combat().AttackerStateUpdate(victim, hand);
@@ -483,10 +483,10 @@ namespace Harness
         }
 
         /// The Camel's white damage pinned to `amount`: its minimum and maximum (UNIT_FIELD_MINDAMAGE and MAXDAMAGE,
-        /// which Unit::CalculateDamage rolls between) both set to it, so that each white swing of it carries `amount`
-        /// before armor, block and the taken modifiers. Its own stat update (UpdateDamagePhysical) writes the fields
-        /// again: call this in the act that swings, after anything that updates the Camel's stats. True when both
-        /// fields hold it.
+        /// which UnitCombat::CalculateDamage rolls between) both set to it, so that each white swing of it carries
+        /// `amount` before armor, block and the taken modifiers. Its own stat update (UpdateDamagePhysical) writes the
+        /// fields again: call this in the act that swings, after anything that updates the Camel's stats. True when
+        /// both fields hold it.
         static bool CamelDamage(Unit& camel, uint32 amount)
         {
             camel.SetFloatValue(UNIT_FIELD_MINDAMAGE, float(amount));
@@ -496,8 +496,9 @@ namespace Harness
         }
 
         /// The armor of `unit` set to 0 by call (UNIT_FIELD_RESISTANCES of the physical school), so that a swing at it
-        /// is not reduced by armor (Unit::CalcArmorReducedDamage). Any stat update of the unit (a gear change, an aura
-        /// that changes stats) writes its armor again: call this in the act that swings. True when its armor reads 0.
+        /// is not reduced by armor (UnitCombat::CalcArmorReducedDamage). Any stat update of the unit (a gear change, an
+        /// aura that changes stats) writes its armor again: call this in the act that swings. True when its armor reads
+        /// 0.
         static bool NoArmor(Unit& unit)
         {
             unit.SetArmor(0);

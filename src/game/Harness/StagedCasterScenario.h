@@ -72,16 +72,16 @@ namespace Harness
      *  - a self aura: the step's spell cast by him at himself, triggered, with nothing put on him first;
      *  - a swing: his health set by call to the step's thousandths of his maximum when it names them (at least 1), else
      *    to SwingHealth() (his maximum unless the scenario names one), then the Camel's melee swing at him
-     *    (Unit::AttackerStateUpdate). One every kSwingEveryMs, read kSwingReadMs after;
+     *    (UnitCombat::AttackerStateUpdate). One every kSwingEveryMs, read kSwingReadMs after;
      *  - a blow: his health set as for a swing, then the Camel strikes him for the step's amount of the step's school
      *    through the calls the `.damage <amount> <school>` command makes (his CalculateDamageAbsorbAndResist, then,
      *    when anything is left, the Camel's DealDamageMods, DealDamage and SendAttackStateUpdate); his health is noted
      *    right after it. Read kSwingReadMs after; a blow that killed him has him resurrected at full health there, so
      *    the steps after it run;
      *  - his health set to its maximum by call, read kSwingReadMs after;
-     *  - a kill: he deals the Camel its health as plain damage (Unit::DealDamage, no spell), read kSwingReadMs after;
-     *    a killing cast (KillingCast) is a cast whose hit kills the Camel, its health set below the hit by an earlier
-     *    step, and the achievement plan counts that kill as it counts a kill step's;
+     *  - a kill: he deals the Camel its health as plain damage (UnitCombat::DealDamage, no spell), read kSwingReadMs
+     *    after; a killing cast (KillingCast) is a cast whose hit kills the Camel, its health set below the hit by an
+     *    earlier step, and the achievement plan counts that kill as it counts a kill step's;
      *  - a removal: the holder of the step's spell taken off the Camel, by dispel
      *    (UnitAuras::RemoveAuraHolderDueToSpellByDispel, one stack) or by the plain call (UnitAuras::RemoveAurasDueToSpell),
      *    read kSwingReadMs after;
@@ -466,7 +466,7 @@ namespace Harness
         void RunStep(St& st, uint32 k);
 
         /// The Camel's swing at him during the cast of step k (CastStruckAt): his health set as for a swing, then
-        /// Unit::AttackerStateUpdate, inside the cast's windows.
+        /// UnitCombat::AttackerStateUpdate, inside the cast's windows.
         void StrikeCast(St& st, uint32 k);
 
         void ReadStep(St& st, uint32 k);

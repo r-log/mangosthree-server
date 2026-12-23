@@ -714,10 +714,10 @@ void NativeBehaviour::PerformEffects(Unit& owner, std::vector<Motion::Effect> co
                     // victim, as this guard used to, left the legacy ReachTarget's ranged-to-melee
                     // upgrade with no live path at all: ChaseBehaviour holds the whole tick while
                     // the target is NOT the victim (TrackingBehaviour::Tick step 3, LostTarget), so
-                    // the only target this effect can ever see is the victim, and Unit::Attack's
+                    // the only target this effect can ever see is the victim, and UnitCombat::Attack's
                     // `m_attacking == victim && !UNIT_STAT_MELEE_ATTACKING` branch (Unit.cpp) --
                     // which adds the melee bit and sends the attack start -- was unreachable. A
-                    // ranged attacker now closes to reach and upgrades here, once: Unit::Attack
+                    // ranged attacker now closes to reach and upgrades here, once: UnitCombat::Attack
                     // returns early with no packet on every later idle tick, since the bit is set.
                     break;
                 }

@@ -12,9 +12,9 @@ Sixteen counters over src/game, read as text line by line, as grep reads it; com
   family_mentions  lines that name `SPELLFAMILY_` in the .cpp and .h files, outside spells/handlers/,
                    spells/classes/, Harness/ and data/dbc/DBCEnums.h.
   icon_compares    lines that hold `SpellIconID ==` in the .cpp files, outside spells/handlers/ and spells/classes/.
-  mask_literals    every `UI64LIT(0x...)` literal in the .cpp files under spells/ and combat/; the class files under
-                   spells/classes/ count too, so a class script that tests a family mask literal raises it. Headers
-                   are not read: a literal moved into a header constant lowers it.
+  mask_literals    every `UI64LIT(0x...)` literal in the .cpp files under spells/, combat/ and entities/unit/; the
+                   class files under spells/classes/ count too, so a class script that tests a family mask literal
+                   raises it. Headers are not read: a literal moved into a header constant lowers it.
   family_switches  every `switch (...GetSpellFamilyName()` and `switch (...SpellClassSet` in the .cpp files.
 
 and ten more, one per class family (the classes of `enum SpellFamily`; GENERIC, UNK1, UNK2, POTION and PET are not
@@ -100,7 +100,7 @@ FAMILY_SKIP_DIRS = ('spells/handlers/', 'spells/classes/', 'Harness/')
 ARMS_SKIP_DIRS = ('spells/classes/', 'Harness/')
 FAMILY_SKIP_FILES = ('data/dbc/DBCEnums.h',)
 ICON_SKIP_DIRS = ('spells/handlers/', 'spells/classes/')
-MASK_DIRS = ('spells/', 'combat/')
+MASK_DIRS = ('spells/', 'combat/', 'entities/unit/')
 
 FAILURE_HINT = ('new class logic goes to spells/classes/<class>/ on the script hooks of spells/hooks/ '
                 '(design/architecture.md section 9)')
@@ -316,6 +316,8 @@ SELF_PLANTS = (
      'if (spell->SpellIconID == 2120) {}\n'),
     ('mask_literals', 'a mask literal in combat/', 'src/game/combat/UnitDamage.cpp',
      'uint64 const mask = UI64LIT(0x200);\n'),
+    ('mask_literals', 'a mask literal in entities/unit/', 'src/game/entities/unit/UnitCombatBonus.cpp',
+     'uint64 const mask = UI64LIT(0x400);\n'),
     ('mask_literals', 'a mask literal in spells/classes/', 'src/game/spells/classes/mage/fire/Combustion.cpp',
      'uint64 const fireball = UI64LIT(0x1);\n'),
     ('family_switches', 'a family switch outside spells/', 'src/game/entities/Unit.cpp',
@@ -365,7 +367,8 @@ SELF_EXCLUDED = (
     ('an icon compare in a header', 'src/game/spells/data/SpellMgr.h',
      'inline bool I(S* s) { return s->SpellIconID == 3; }\n'),
     ('an icon assignment', 'src/game/spells/auras/SpellAuraDummy.cpp', 'uint32 icon = s->SpellIconID;\n'),
-    ('a mask literal outside spells/ and combat/', 'src/game/entities/Unit.cpp', 'uint64 const more = UI64LIT(0x2);\n'),
+    ('a mask literal outside the counted directories', 'src/game/entities/Unit.cpp',
+     'uint64 const more = UI64LIT(0x2);\n'),
     ('a mask literal in a header', 'src/game/spells/data/SpellMgr.h', 'uint64 const M = UI64LIT(0x4);\n'),
     ('a family switch in a header', 'src/game/spells/data/SpellMgr.h',
      'inline void S(S* s) { switch (s->GetSpellFamilyName()) {} }\n'),

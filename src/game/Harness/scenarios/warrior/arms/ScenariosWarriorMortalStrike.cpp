@@ -85,8 +85,8 @@ namespace Harness
          *    negative healing modifier -25; with the creature Wound Poison 39665 (-20, the weaker) put on it by call
          *    too, still -25; with Mortal Strike's aura taken off, -20 alone (the engine takes the strongest
          *    healing-taken modifier, not their sum); and a heal of 10000 on the Camel through
-         *    Unit::SpellHealingBonusTaken: 7500 with Mortal Strike's debuff, 7500 with the weaker as well, 8000 with
-         *    the weaker alone, 10000 with none;
+         *    UnitCombat::SpellHealingBonusTaken: 7500 with Mortal Strike's debuff, 7500 with the weaker as well, 8000
+         *    with the weaker alone, 10000 with none;
          *  - the category: Mortal Strike and Strike (88161) both hold category 971 in the data, and Mortal Strike's
          *    category recovery is 4500 ms.
          *

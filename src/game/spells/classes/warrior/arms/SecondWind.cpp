@@ -89,7 +89,7 @@ namespace
     /// buff's ticks, where the effect holds the flat 5 it held in the client's earlier data, then the caster's DoT
     /// operation once (Field Dressing's +20%). The two buffs have no SpellCategories row in the 15595 data (5409 and
     /// 5410 are missing), so their damage class is none and SpellHealingBonusDone returns before its own DoT step
-    /// (UnitSpellBonus.cpp, the class-none return); nothing else applies the operation, so it is applied here, once.
+    /// (UnitCombatBonus.cpp, the class-none return); nothing else applies the operation, so it is applied here, once.
     /// The healing he receives (Field Dressing's own effect 0, 6%) still comes at the tick.
     SpellHandlerOutcome<void> SecondWindAmount(AuraAmountContext& ctx)
     {

@@ -103,10 +103,10 @@ namespace Harness
      * 47244, which casts Fireball (88082) at 16% of its base mana. Run E, the summon of run B again; at step 2, while
      * each image casts its first Frostbolt (a 2 s cast) at the Camel after its Fire Blast, he casts Polymorph at the
      * Camel, triggered. Right after the summon the scenario keeps the run's images (his guardians of the run's
-     * creature) and his spell power of each school they cast (Unit::SpellBaseDamageBonusDone). At the summon's read,
-     * for each image: its owner, its level, its look (the cloned flag, his display and his name), the spell power its
-     * spells take from him (Pet::GetBonusDamage), wanted at 75% of his of the school it casts, its base mana and its
-     * mana. From the summon step's windows (kWindowMs): the SMSG_SPELL_GO of the images' spells, each image's first
+     * creature) and his spell power of each school they cast (UnitCombat::SpellBaseDamageBonusDone). At the summon's
+     * read, for each image: its owner, its level, its look (the cloned flag, his display and his name), the spell power
+     * its spells take from him (Pet::GetBonusDamage), wanted at 75% of his of the school it casts, its base mana and
+     * its mana. From the summon step's windows (kWindowMs): the SMSG_SPELL_GO of the images' spells, each image's first
      * damage log of its run's spell, and for run B each image's Fire Blasts; from the run's four steps' windows the
      * images' melee swings (SMSG_ATTACKERSTATEUPDATE), for run C the GOs of their spells, and for run D each image's
      * Fireball GOs and the SMSG_POWER_UPDATE of its mana; right after step 2 whether the Camel holds 59638 (runs A and
@@ -496,8 +496,8 @@ namespace Harness
             return spellPower > 0 ? int64(spellPower) * kSharePercent / 100 : 0;
         }
 
-        /// The share of `bonus` a hit of coefficient `coefficient` takes, as Unit::SpellBonusWithCoeffs takes it: the
-        /// coefficient through the percent of the spell bonus modifier (none here), times the bonus in float,
+        /// The share of `bonus` a hit of coefficient `coefficient` takes, as UnitCombat::SpellBonusWithCoeffs takes it:
+        /// the coefficient through the percent of the spell bonus modifier (none here), times the bonus in float,
         /// truncated.
         static int64 BonusPart(int64 bonus, float coefficient)
         {

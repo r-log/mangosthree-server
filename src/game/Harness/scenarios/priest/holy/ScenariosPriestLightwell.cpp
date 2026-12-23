@@ -70,17 +70,17 @@ namespace Harness
          * refuses a player in combat outside a dungeon, which no step relies on): the Camel's hits on him are the proc
          * call a melee hit makes on its victim (UnitAuras::ProcDamageAndSpell with the hit's flags, its kind and its
          * damage), which puts nobody in combat, and should he be in combat anyway it is taken off him by call
-         * (Unit::CombatStop) before the click, which the line counts. His health is set to half its maximum before
-         * each click, so that every tick heals. His Holy spell crit is set to -100 percent by call before the second click, so that the
-         * ticks of the Renew it gives never crit. Steps, each a wait whose action comes right after it starts, kStepMs
-         * apart:
+         * (UnitCombat::CombatStop) before the click, which the line counts. His health is set to half its maximum
+         * before each click, so that every tick heals. His Holy spell crit is set to -100 percent by call before the
+         * second click, so that the ticks of the Renew it gives never crit. Steps, each a wait whose action comes right
+         * after it starts, kStepMs apart:
          *  1. the data's values read; his Lightwell at his feet, as the cast handler starts a ground cast (his mana set
          *     to its maximum first);
          *  2. the Lightwells: every live 31897 within kSearchYards of him counted, the first kept and any other taken
          *     away by call (Creature::ForcedDespawn); the first one's owner, creator and 59907; then he is flagged in
-         *     combat with the Camel (Unit::SetInCombatState, five seconds of it: a flag only, no hit and no threat, so
-         *     it runs none of the paths that could spread combat) and the combat state of him and the Lightwell is
-         *     read;
+         *     combat with the Camel (UnitCombat::SetInCombatState, five seconds of it: a flag only, no hit and no
+         *     threat, so it runs none of the paths that could spread combat) and the combat state of him and the
+         *     Lightwell is read;
          *  3. the combat states read; the friend's health set to half; his click (CMSG_SPELLCLICK to the spell-click
          *     handler); the charges and the friend's 7001 read;
          *  4. the combat states read; the Camel's hit of 31 percent of the friend's maximum health; his 7001
@@ -584,7 +584,7 @@ namespace Harness
                 {
                     ally->Combat().CombatStop();
                     reads["cleared"] = 1;
-                    m_rec.Note("the friend was in combat: cleared by call (Unit::CombatStop), so that the click is not the "
+                    m_rec.Note("the friend was in combat: cleared by call (UnitCombat::CombatStop), so that the click is not the "
                                "handler's refusal of a player in combat");
                 }
                 reads["allyCombat"] = ally->IsInCombat() ? 1 : 0;
@@ -677,9 +677,9 @@ namespace Harness
          * friend's click is the client's CMSG_SPELLCLICK to the spell-click handler; before each click his health is
          * set to half and his Lightwell Renew (7001) is taken off him by call, so that each click is read alone. Steps:
          *  1. his Lightwell at his feet; 2. the Lightwells counted, the first kept and any other taken away by call;
-         *  3. the friend put in combat with the Camel (Unit::SetInCombatState) and his click: the Renew and the
+         *  3. the friend put in combat with the Camel (UnitCombat::SetInCombatState) and his click: the Renew and the
          *     Lightwell's charges after it;
-         *  4. his combat taken off by call (Unit::CombatStop) and his click: the same;
+         *  4. his combat taken off by call (UnitCombat::CombatStop) and his click: the same;
          *  5. a blow that kills the priest; at once, with him dead, his Renew taken off by call, the friend's click, and
          *     whether the Lightwell stands;
          *  6. the priest brought back by the step's read; his Lightwell cooldown taken off by call; a second Lightwell

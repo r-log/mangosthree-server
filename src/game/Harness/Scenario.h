@@ -282,7 +282,7 @@ namespace Harness
         /// counts nothing. Only the chase and the follow keep them.
         Motion::RelayCounts const* Relays(Creature* c) const;
         /// A scenario's self-cast: `caster->CastSpell(caster, spellId, true)`, NOTHING refused.
-        /// Unit::SpellHitResult answers SPELL_MISS_NONE for a cast's own caster before its damage
+        /// UnitCombat::SpellHitResult answers SPELL_MISS_NONE for a cast's own caster before its damage
         /// class is read, so whatever that class, the aura draws no miss, dodge, parry or resist
         /// against him; evade and immunity still decide first.
         void SelfCast(Unit* caster, uint32 spellId);

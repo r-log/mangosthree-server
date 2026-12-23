@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// The legacy value rule of Unit::CalculateSpellDamage as the 4.3.4 client reads it (Spell_C_GetMinMaxPoints,
+/// The legacy value rule of UnitCombat::CalculateSpellDamage as the 4.3.4 client reads it (Spell_C_GetMinMaxPoints,
 /// Spell_C.cpp:4266-4283, 4425-4447): one leaf for both paths, so a cast (the effect's base points, passed) and a read
 /// without base points (the same base points, resolved by the host) are the same call. The numbers are 15595's, for
 /// the spells named. The rounding of an aura's scaled amount (Combat::ScaledAuraPoints) is pinned at the end.

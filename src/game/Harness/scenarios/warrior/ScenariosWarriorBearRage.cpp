@@ -66,7 +66,7 @@ namespace Harness
          * (5487, put on him by a triggered self-cast), and a Camel three yards ahead of him. Rage is engine-wide: it is a
          * warrior's and a bear's alike (Unit::ModifyPower of the rage power type), and the form sets his base attack time to
          * its own (SpellShapeshiftForm.dbc's combat round time, 2.5 s). His white swing is made by call at the engine's own
-         * function (Unit::AttackerStateUpdate), his rage set to 0 before and read right after, a forced hit and then a forced
+         * function (UnitCombat::AttackerStateUpdate), his rage set to 0 before and read right after, a forced hit and then a forced
          * crit.
          *
          * `bear`: `form=<his form>,base=<his base attack time>,hit=<rage after the hit>,crit=<rage after the crit>`. OK at

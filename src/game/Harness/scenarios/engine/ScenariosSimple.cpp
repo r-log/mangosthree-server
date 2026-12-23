@@ -318,7 +318,7 @@ namespace Harness
                 At(1000, [this, g, gk]()
                 {
                     Creature* w = Get(g); Creature* k = Get(gk); if (!w || !k) { return; }
-                    // The combat entry the charge suspends. A creature's Unit::Attack sets the victim
+                    // The combat entry the charge suspends. A creature's UnitCombat::Attack sets the victim
                     // and nothing more -- the chase comes from the AI's AttackStart, and the AI only
                     // engages (and stops evading) once the target is on its threat list, which is what
                     // a real caster's damage would have put there.

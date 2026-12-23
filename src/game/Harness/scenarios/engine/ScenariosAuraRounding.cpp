@@ -73,9 +73,9 @@ namespace Harness
          *    armor bonus), the aura taken off him and Retribution Aura (7294) entered in its place;
          *  - step 2: the amount of the Retribution Aura holder on the friend at 58 (its effect 0, the damage shield);
          *  - step 3: nothing (the read of step 2).
-         * An aura reads its target's level (Unit::CalculateSpellDamage: a positive aura effect takes the level of the
-         * unit it lands on), so each friend's holder reads that level's amount: the scaled amount, in the client data,
-         * of 465 is 9.2 times its row of the level scaling table, and 7294's 0.118 times its own.
+         * An aura reads its target's level (UnitCombat::CalculateSpellDamage: a positive aura effect takes the level of
+         * the unit it lands on), so each friend's holder reads that level's amount: the scaled amount, in the client
+         * data, of 465 is 9.2 times its row of the level scaling table, and 7294's 0.118 times its own.
          *
          * `rounding`: `dev85=<>,dev19=<>,dev9=<>,ret58=<>,fort=<>,innerFire=<>,felArmor=<>,mageArmor=<>`. OK at
          * `dev85=4076,dev19=120,dev9=64,ret58=35,fort=585,innerFire=532,felArmor=638,mageArmor=45`: the scaled amounts

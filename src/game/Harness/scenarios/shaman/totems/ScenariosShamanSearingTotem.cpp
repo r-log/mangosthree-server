@@ -48,7 +48,7 @@ namespace Harness
         /**
          * What the two scenarios share: his crit taken to none, a Camel with Hit Me on it (+20 percent spell hit for whoever
          * casts at it, so that no bolt misses), the bolts the totem's Searing Bolt (3606) logged in a step's windows, and
-         * the way he enters combat: a point of damage dealt to a Camel (Unit::DealDamage as a melee hit: he attacks it, it
+         * the way he enters combat: a point of damage dealt to a Camel (UnitCombat::DealDamage as a melee hit: he attacks it, it
          * holds him on its threat list, both are in combat).
          */
         class SearingScenario : public ShamanProofScenario
@@ -138,7 +138,7 @@ namespace Harness
                 return false;
             }
 
-            /// He attacks the Camel: a point of melee damage dealt to it (Unit::DealDamage starts his attack, puts him on its
+            /// He attacks the Camel: a point of melee damage dealt to it (UnitCombat::DealDamage starts his attack, puts him on its
             /// threat list and both in combat).
             static void AttackCamel(Player& p, Creature& camel)
             {

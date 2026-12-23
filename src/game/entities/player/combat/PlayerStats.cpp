@@ -411,7 +411,7 @@ void Player::UpdateRating(CombatRating cr)
 
     switch (cr)
     {
-        case CR_WEAPON_SKILL:                               // Implemented in Unit::RollMeleeOutcomeAgainst
+        case CR_WEAPON_SKILL:                               // Implemented in UnitCombat::RollMeleeOutcomeAgainst
         case CR_DEFENSE_SKILL:
             break;
         case CR_DODGE:

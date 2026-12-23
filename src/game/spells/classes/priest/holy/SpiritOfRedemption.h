@@ -33,20 +33,21 @@
  * @brief Spirit of Redemption's form (27827), as the retail 4.3.4 sniff (build 15595, 2012-05-28) shows it: the
  * immunity the form carries and the stun it ends in: the leaves of SpiritOfRedemption.cpp.
  *
- * Unit::DealDamage casts the form, 27827 for 15 seconds, at a priest who holds the talent (20711) at his killing
- * blow (combat/UnitDamage.cpp). The form's shapeshift effect casts 27792 and then 27795 (Aura::HandleShapeshiftBoosts).
- * 27792 roots him, makes him unattackable and takes the mana cost off his Holy spells; 27795 pacifies him and holds
- * aura 176, whose removal kills him (Aura::HandleSpiritOfRedemption): that is the form's end. The sniff shows 27827
- * cast at the death, then 27795 and 62371 (packets 51739 and 51740), and 99755 at the end (packet 52943), 15.0
- * seconds after the cast; 27792 is never in it. SpiritOfRedemption.cpp adds the two spells the engine lacked and keeps
- * 27792 until a live test shows the sniff's set alone roots the priest and makes him unattackable:
+ * UnitCombat::DealDamage casts the form, 27827 for 15 seconds, at a priest who holds the talent (20711) at his killing
+ * blow (entities/unit/UnitCombatDamage.cpp). The form's shapeshift effect casts 27792 and then 27795
+ * (Aura::HandleShapeshiftBoosts). 27792 roots him, makes him unattackable and takes the mana cost off his Holy spells;
+ * 27795 pacifies him and holds aura 176, whose removal kills him (Aura::HandleSpiritOfRedemption): that is the form's
+ * end. The sniff shows 27827 cast at the death, then 27795 and 62371 (packets 51739 and 51740), and 99755 at the end
+ * (packet 52943), 15.0 seconds after the cast; 27792 is never in it. SpiritOfRedemption.cpp adds the two spells the
+ * engine lacked and keeps 27792 until a live test shows the sniff's set alone roots the priest and makes him
+ * unattackable:
  *  - an aura-apply row on 27827: once the form is on him and its boosts have cast 27792 and 27795, he casts 62371, the
  *    immunity to the damage of every school, at himself. 62371 is a passive, so UnitAuras::RemoveAllAurasOnDeath would not
  *    take it off his corpse;
  *  - an aura-remove row on 27792: the form ends by taking its boosts off in the order they were cast, 27792 first and
  *    then 27795, whose aura 176 kills him inside its own removal, so this is the last moment he is alive: he takes
- *    62371 off, as while it stands the stun misses him as immune (Unit::SpellHitResult), then casts 99755, the end's
- *    stun, at himself (SpiritOfRedemptionStuns). The form's own removal row would run after the holder's auras,
+ *    62371 off, as while it stands the stun misses him as immune (UnitCombat::SpellHitResult), then casts 99755, the
+ *    end's stun, at himself (SpiritOfRedemptionStuns). The form's own removal row would run after the holder's auras,
  *    27795's among them, and so after his death;
  *  - an aura-remove row on 27827: 62371 leaves him with the form, whatever takes the form off, when the root's row
  *    has not taken it already.

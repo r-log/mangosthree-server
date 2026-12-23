@@ -65,10 +65,11 @@ namespace Harness
          *  5. the Camel's health set to 25% of its maximum; Weakened Soul put on it after the first reads, taken off
          *     after the last;
          *  6. the Camel's health set to 50% of its maximum.
-         * Each crit read is the crit chance Unit::IsSpellCrit computes for his spell at the Camel as a heal, above his
-         * crit sheet for its school, in whole percent (Bonus): the least b at which kRolls rolls with the sheet set to
-         * -b by call never crit, the sheet put back after. Each heal read is Unit::SpellHealingBonusTaken of the Camel
-         * for kHealBase of Flash Heal from him and from the other priest.
+         * Each crit read is the crit chance UnitCombat::IsSpellCrit computes for his spell at the Camel as a heal,
+         * above his crit sheet for its school, in whole percent (Bonus): the least b at which kRolls rolls with the
+         * sheet set to -b by call never crit, the sheet put back after. Each heal read is
+         * UnitCombat::SpellHealingBonusTaken of the Camel for kHealBase of Flash Heal from him and from the other
+         * priest.
          *
          * `healCrit`: `crit=<Flash Heal at step 1>/<step 2>/<step 3, his Grace>/<step 4>/<step 3, his Grace and
          * Weakened Soul>/<step 5>/<step 5, Weakened Soul>/<step 6>,spells=<Greater Heal, Heal and Penance's heal at
@@ -320,7 +321,7 @@ namespace Harness
                 return info ? int64(info->CalculateSimpleValue(index)) : 0;
             }
 
-            /// The crit chance Unit::IsSpellCrit computes for his `spellId` at `target` as a heal, above his crit
+            /// The crit chance UnitCombat::IsSpellCrit computes for his `spellId` at `target` as a heal, above his crit
             /// sheet for the spell's school, in whole percent: the least b of 0 to kBonusCeiling at which kRolls
             /// rolls with that sheet set to -b by call never crit. A roll at a chance of 0 or less never crits, and
             /// at a whole bonus above b the chance is 1 or more, so it crits within kRolls rolls but for odds of
@@ -354,8 +355,8 @@ namespace Harness
                 return bonus;
             }
 
-            /// The heal the Camel takes of kHealBase of Flash Heal from `healer`, Unit::SpellHealingBonusTaken; -1
-            /// for no healer.
+            /// The heal the Camel takes of kHealBase of Flash Heal from `healer`, UnitCombat::SpellHealingBonusTaken;
+            /// -1 for no healer.
             static int64 Taken(Creature* target, Unit* healer)
             {
                 SpellEntry const* spell = sSpellStore.LookupEntry(kFlashHeal);

@@ -96,10 +96,10 @@ namespace Harness
          *  1. Divine Hymn cast by him at himself, triggered: an 8 second channel whose effect 0 casts 64844 every 2
          *     seconds. Right after it, before the first tick, every friend's health is set to half its maximum, and
          *     the data and his bonuses are read; then, at the first friend, by call: the crit chance
-         *     Unit::IsSpellCrit computes for his 64844 as a heal above his crit sheet (the 1221 read), with his 88684
-         *     put on the friend and with none; whether it crits with his sheet at 100; and what
-         *     Unit::SpellHealingBonusTaken makes of kTakenBase of his 64844 with his Grace on the friend and with the
-         *     second friend's; each aura taken off after its read;
+         *     UnitCombat::IsSpellCrit computes for his 64844 as a heal above his crit sheet (the 1221 read), with his
+         *     88684 put on the friend and with none; whether it crits with his sheet at 100; and what
+         *     UnitCombat::SpellHealingBonusTaken makes of kTakenBase of his 64844 with his Grace on the friend and with
+         *     the second friend's; each aura taken off after its read;
          *  2. a wait, after the channel's end: he and his friends leave the group, which is deleted.
          *
          * `divineHymn`: `targets=<the units each SMSG_SPELL_GO of 64844 in step 1's windows hits, per GO>,heals=<the
@@ -107,11 +107,11 @@ namespace Harness
          * that are a unit's first 64844 heal in the step, joined by +>,again=<the distinct heals of the later ones; -
          * for none>,crit=<his 64844's crit chance with his 88684 on the friend>/<with none>,rolls=<1 when it crits at
          * his sheet at 100, else 0>,grace=<kTakenBase of it taken with his Grace>/<with the other friend's>`. With C =
-         * 64843's effect 1 value, B = his 64844 effect 0 base (Unit::CalculateSpellDamage), S = his healing spell
-         * power (Unit::SpellBaseHealingBonusDone), P = Unit::SpellBonusWithCoeffs of S for 64844,
+         * 64843's effect 1 value, B = his 64844 effect 0 base (UnitCombat::CalculateSpellDamage), S = his healing spell
+         * power (UnitCombat::SpellBaseHealingBonusDone), P = UnitCombat::SpellBonusWithCoeffs of S for 64844,
          * M = what his spell modifiers of SPELLMOD_DAMAGE make of 100 for 64844, D = B + P with his spell modifiers
-         * of SPELLMOD_DAMAGE applied (as Unit::SpellHealingBonusDone applies them) and A = D under 64844's effect 1
-         * value as the healing-taken percent of a unit that holds 64844 from an earlier tick: OK when kFriends
+         * of SPELLMOD_DAMAGE applied (as UnitCombat::SpellHealingBonusDone applies them) and A = D under 64844's effect
+         * 1 value as the healing-taken percent of a unit that holds 64844 from an earlier tick: OK when kFriends
          * friends were spawned and grouped with him, C, B and S are positive, 64844's coefficient is 0.429, P is
          * within 1 of S x 0.429, M is 100 + 87336's effect 0 value + 87431's effect 0 value, he holds no
          * healing-done percent aura, at least one GO came, every GO hits C units and is followed by C heal logs, and

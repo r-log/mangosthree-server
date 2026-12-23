@@ -612,7 +612,7 @@ namespace Harness
      *     whose read the bomb is taken off the Camel;
      *  8.-10. Polymorph; Molten Armor's hit (34913) cast at the Camel by call as the armor's proc casts it; a Fireball;
      *  11.-14. Polymorph; the shield put on the Camel; a Fireball, which the shield takes whole; kSwings melee swings
-     *     of his at the Camel by call (Unit::AttackerStateUpdate), which the shield takes whole too;
+     *     of his at the Camel by call (UnitCombat::AttackerStateUpdate), which the shield takes whole too;
      *  15. the sheep's side of the proc call a Flash Heal (2061) of kHealAmount on it makes
      *     (Spell::DoAllEffectOnTarget: UnitAuras::ProcDamageAndSpell with the taken-positive-spell flag);
      *  16.-17. Polymorph and the shield taken off the Camel and Wyvern Sting put on; a Fireball, at whose read the

@@ -79,8 +79,8 @@ namespace Combat
 
     /// The resistance `victim` shows a spell of `caster` in the first school of `schoolMask`: its resistance there,
     /// plus the caster's target-resistance auras, less a player caster's spell penetration from items, at least 0
-    /// (EffectiveResistance). Defined with Unit::CalculateDamageAbsorbAndResist (combat/UnitDamage.cpp), whose resist
-    /// step and the magic hit roll's resist roll both read it.
+    /// (EffectiveResistance). Defined with UnitCombat::CalculateDamageAbsorbAndResist
+    /// (entities/unit/UnitCombatDamage.cpp), whose resist step and the magic hit roll's resist roll both read it.
     int32 ResistanceAgainst(Unit const& victim, Unit const& caster, uint32 schoolMask);
 }
 

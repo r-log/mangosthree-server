@@ -151,7 +151,7 @@ namespace Harness
          * with the damage the hit dealt to A as its base points (its own bp 1 is replaced, #1042's rule); 12723 cannot crit
          * (its attributes) and takes no done percents (DamageTables.cpp's DAMAGE_WITHOUT_DONE_BONUS: the dealt damage it copies
          * already holds them), so B takes that damage reduced by B's armor again, which the engine's own
-         * Unit::CalcArmorReducedDamage reads (the fraction it keeps of a million, taken at the first act), within a point or
+         * UnitCombat::CalcArmorReducedDamage reads (the fraction it keeps of a million, taken at the first act), within a point or
          * 1%. The crit's copy is the crit's dealt damage, not a crit. A white swing's damage is read from the swing's
          * SMSG_ATTACKERSTATEUPDATE (its first word after the two guids), a spell's from its damage log.
          *

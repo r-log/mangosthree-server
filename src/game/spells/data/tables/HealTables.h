@@ -51,18 +51,19 @@ SpellHurtHeal const* FindHolyShockSpells(uint32 spellId);
 
 namespace Spells
 {
-    /// Whether a heal of `spellId` takes none of its caster's healing-done bonus (Unit::SpellHealingBonusDone): the
-    /// amount it was cast with heals, before the target's taken side and a crit. Glyph of Power Word: Shield's heal
+    /// Whether a heal of `spellId` takes none of its caster's healing-done bonus (UnitCombat::SpellHealingBonusDone):
+    /// the amount it was cast with heals, before the target's taken side and a crit. Glyph of Power Word: Shield's heal
     /// (56160), whose retail heals are a fifth of the shield and twice that on a crit, and Divine Touch's heal (63544),
     /// cast for a share of a Renew tick that already holds the done bonus.
     bool HealTakesNoDoneBonus(uint32 spellId);
 
     /// Whether a heal of `spellId` whose damage class is none acts as a spell heal, as HealRuleDamageClass takes it:
-    ///  - it takes its caster's healing-done bonus (Unit::SpellHealingBonusDone): its spell power at its coefficient,
-    ///    his healing-done percent and his spell modifiers;
-    ///  - it takes the healed unit's taken bonuses (Unit::SpellHealingBonusTaken): its taken spell power and the
+    ///  - it takes its caster's healing-done bonus (UnitCombat::SpellHealingBonusDone): its spell power at its
+    ///    coefficient, his healing-done percent and his spell modifiers;
+    ///  - it takes the healed unit's taken bonuses (UnitCombat::SpellHealingBonusTaken): its taken spell power and the
     ///    healing-received auras its caster put on the unit (Grace);
-    ///  - it rolls its crit as a magic heal (Unit::IsSpellCrit): its caster's crit, the unit's crit-from-caster auras.
+    ///  - it rolls its crit as a magic heal (UnitCombat::IsSpellCrit): its caster's crit, the unit's crit-from-caster
+    ///    auras.
     /// Divine Hymn's heal (64844, coefficient 0.429 in the client's data) and Lightwell's Renew (7001), whose
     /// DefenseType is 0 while Grace's class mask names both and Holy Word: Serenity's names 64844, and Unleash Life's
     /// heal (73685, coefficient 0.201 in the client's data, DefenseType 0 while Resurgence's text names its crits and
@@ -73,12 +74,12 @@ namespace Spells
 
     /// The damage class the heal rules take a spell of `spellId` whose client damage class is `damageClass` as:
     /// SPELL_DAMAGE_CLASS_MAGIC for a class-none heal HealActsAsSpellHeal names, `damageClass` for any other spell.
-    /// Unit::SpellHealingBonusDone, Unit::SpellHealingBonusTaken and Unit::IsSpellCrit switch on it.
+    /// UnitCombat::SpellHealingBonusDone, UnitCombat::SpellHealingBonusTaken and UnitCombat::IsSpellCrit switch on it.
     uint32 HealRuleDamageClass(uint32 spellId, uint32 damageClass);
 
     /// Whether a heal of `spellId` ignores the healed unit's healing-taken percent (SPELL_AURA_MOD_HEALING_PCT, read
-    /// by Unit::SpellHealingBonusTaken). Echo of Light's heal over time (77489) alone, whose retail ticks keep their
-    /// amount while Guardian Spirit's +60% is on the unit they heal.
+    /// by UnitCombat::SpellHealingBonusTaken). Echo of Light's heal over time (77489) alone, whose retail ticks keep
+    /// their amount while Guardian Spirit's +60% is on the unit they heal.
     bool HealIgnoresTakenPercent(uint32 spellId);
 }
 

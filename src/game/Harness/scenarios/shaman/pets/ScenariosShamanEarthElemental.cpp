@@ -69,7 +69,7 @@ namespace Harness
          * strikes him: the Camel's AI is restored (Creature::AIM_Initialize: the harness silences every spawned target, and a
          * silenced Camel has no victim for ATTACK_ME to take its place; `Scenario.cpp` Silence, as the Voidwalker's Suffering
          * scenario 1409 does), its white damage pinned to 1 (StagedMeleeServices::CamelDamage, called after the AI is
-         * restored), his threat on it added, and the Camel made to attack him by call (Unit::Attack) and its victim chosen
+         * restored), his threat on it added, and the Camel made to attack him by call (UnitCombat::Attack) and its victim chosen
          * (Creature::SelectHostileTarget). The damage is pinned because the Camel now turns on the elemental: its AI picks
          * its victim on every tick, and once the list is in order of threat the elemental, whose melee takes it over the
          * margin, is the victim (box run of f92641bad with the Camel's own damage: its two swings at the elemental, about
@@ -99,7 +99,7 @@ namespace Harness
          * list's rule for taking a creature at any range, over 110% in melee reach (ThreatManager.cpp:594-595; 1,354 after the
          * elemental's second hit in the box run, over either margin), and the pick finds the elemental only when the list is
          * in order of threat, which a threat change marks (UnitEvents.h, ThreatContainer::update). Angered Earth is a
-         * melee-class spell (DefenseType 2, no SPELL_ATTR_EX3_CANT_MISS), so Unit::MeleeSpellHitResult rolls it like a melee
+         * melee-class spell (DefenseType 2, no SPELL_ATTR_EX3_CANT_MISS), so UnitCombat::MeleeSpellHitResult rolls it like a melee
          * ability, and the harness's seeded roll misses it in this scenario on every run; the elemental's melee makes the
          * threat. The step runs 8.0 s. The line judges the cast, the threat and the turn, not the roll.
          * On the tree before the fix of the threat list (the W4 head, baseline `16316a3ed`) the list keeps its join order,

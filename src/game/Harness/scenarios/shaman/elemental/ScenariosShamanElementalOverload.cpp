@@ -96,7 +96,7 @@ namespace Harness
          * The threat of the five bolts is judged against the control: the threat A holds of him after them is the control's
          * threat per point of damage times the damage of the six originals, the copies having none of their own. Each copy's
          * amount is judged against its own range: the spell's scaled base at his level (Spell.dbc's scaling row and the
-         * client's gtSpellScaling value, with the variance as Unit::CalculateSpellDamage reckons it) through the engine's
+         * client's gtSpellScaling value, with the variance as UnitCombat::CalculateSpellDamage reckons it) through the engine's
          * done-damage reckoning of his spell power and percents, and is refused when it falls in the original's range (the
          * copy's coefficients are 75 percent of the original's).
          *
@@ -278,7 +278,7 @@ namespace Harness
             }
 
             /// The range, in the damage the log shows, of one hit of `spell` on `target` for `p` at his level: Spell.dbc's
-            /// scaling row and the client's gtSpellScaling value give the base (and its variance), as Unit::CalculateSpellDamage
+            /// scaling row and the client's gtSpellScaling value give the base (and its variance), as UnitCombat::CalculateSpellDamage
             /// reckons them; the engine's done-damage reckoning then adds his spell power and applies his percents.
             struct AmountRange
             {

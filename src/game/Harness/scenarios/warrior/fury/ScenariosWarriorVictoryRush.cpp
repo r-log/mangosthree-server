@@ -324,7 +324,7 @@ namespace Harness
          * level 85, above the gray level of a level 85 player, and `Creature::GrantsXPAtKill` (Creature.h) is true
          * for a creature that is no totem, no pet and has no no-experience flag; the first kill of 1811 and 1834
          * (`kill=11`, `victorious=20000/25000`, OK on the record run) is the same Camel killed the same way
-         * (`Unit::DealDamage`).
+         * (`UnitCombat::DealDamage`).
          *
          * The rule that makes the two Victorious auras replace one another, read and not changed. 32216 and 82368 are
          * both family 4 with mask word 1 bit 18, one DUMMY aura effect, 20 s, the same name and the same icon (2053),

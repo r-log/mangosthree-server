@@ -52,7 +52,7 @@ namespace Harness
          * unit. Steps, each a wait whose act is named:
          *  1. at 0.3 s: his Unstable Affliction put on A by call, with him as its caster (a cast at a friendly unit is
          *     refused): the apply reckons the backlash into the holder's word; his spell power, the periodic effect's
-         *     value (Unit::CalculateSpellDamage), Shadow Mastery's percent and the word are read;       the step lasts 1 s;
+         *     value (UnitCombat::CalculateSpellDamage), Shadow Mastery's percent and the word are read;       the step lasts 1 s;
          *  2. at 1.3 s: B casts Dispel Magic at A, triggered, by call: his own cast, whose script casts the friendly
          *     dispel (97690, two harmful magic effects off, since B is a friend of A); the dispel path it makes
          *     (UnitAuras::RemoveAuraHolderDueToSpellByDispel with B as the dispeller) takes the dot off A, and the backlash

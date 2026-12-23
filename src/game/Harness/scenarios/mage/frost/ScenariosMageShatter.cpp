@@ -90,7 +90,7 @@ namespace Harness
      * whole crit chance of a spell that counts its target as frozen by 3, the glyph's 5 included. Steps: three Ice
      * Lances; then five times Frost Nova, its cooldown taken off first, and Ice Lance. At the first cast's act for each
      * state of the Camel the scenario takes the crit aura off him, reads his Frostbolt crit chance and rolls
-     * Unit::IsSpellCrit for Frostbolt at the Camel kRolls times, which runs the CritChance hook and the spell
+     * UnitCombat::IsSpellCrit for Frostbolt at the Camel kRolls times, which runs the CritChance hook and the spell
      * modifiers as a cast does, and puts the aura back.
      *
      * `shatter`: `iceLance=<frozen mean>,<plain mean>,ratio=<frozen over plain, in hundredths>,sheet=<his Frostbolt crit
@@ -151,8 +151,8 @@ namespace Harness
         }
 
         /// At each cast's act: the Camel's frozen state; and, at the first cast for each state, the sheet Frostbolt crit
-        /// chance with the crit aura off and the number of kRolls rolls of Unit::IsSpellCrit for Frostbolt at the Camel
-        /// that crit, with the aura put back as it was.
+        /// chance with the crit aura off and the number of kRolls rolls of UnitCombat::IsSpellCrit for Frostbolt at the
+        /// Camel that crit, with the aura put back as it was.
         void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
         {
             if (atRead || !IsCast(st.steps[k]))

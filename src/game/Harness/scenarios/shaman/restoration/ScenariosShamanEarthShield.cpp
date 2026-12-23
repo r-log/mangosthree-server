@@ -76,7 +76,7 @@ namespace Harness
          *     client data's value) put on him by call, then the shield cast at him (it leaves the first friend): its amount;
          *  3-4. the second friend still holds Attuned to Nature; in each step three times his health is set to half again, his
          *     cooldown of the heal 379 is taken off by call (the heal's 3 s proc cooldown runs on the clock the harness does not
-         *     step) and the Camel swings at him (Unit::AttackerStateUpdate); the heal logs of 379 on him and the holder's charges are read;
+         *     step) and the Camel swings at him (UnitCombat::AttackerStateUpdate); the heal logs of 379 on him and the holder's charges are read;
          *  5. Attuned to Nature taken off, Glyph of Earth Shield (63279) put on him by call, the first friend at full health,
          *     the shield cast at him again: the holder's amount.
          *

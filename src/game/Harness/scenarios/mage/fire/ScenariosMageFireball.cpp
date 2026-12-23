@@ -105,7 +105,7 @@ namespace Harness
      * crits (1.23% fire crit chance with no gear and no talent). The record states the amounts and crit flags.
      *
      * Categories: `staged` the player and the target as staged; `bonus` the spell power part the damage formula
-     * adds to every hit, Unit::SpellBonusWithCoeffs over the player's fire spell power, as a number; `casts` each
+     * adds to every hit, UnitCombat::SpellBonusWithCoeffs over the player's fire spell power, as a number; `casts` each
      * cast's packets: one SPELL_START, one SPELL_GO, then one damage log with its `self.hit.133` line and the
      * target's health lost equal to its amount (or the target in the miss list, no damage log and no health
      * lost), and the mana spent equal to the cost; `amounts` the amounts in cast order as a value (a crit marked
@@ -339,8 +339,8 @@ namespace Harness
             m_rec.Note("staged: " + text);
         }
 
-        /// The spell power part the damage formula adds to every hit of `info`: Unit::SpellBonusWithCoeffs over the
-        /// player's fire spell power, done side; the taken side's benefit is the target's, read and printed.
+        /// The spell power part the damage formula adds to every hit of `info`: UnitCombat::SpellBonusWithCoeffs over
+        /// the player's fire spell power, done side; the taken side's benefit is the target's, read and printed.
         void ReadBonus(Player* p, Creature* target, SpellEntry const* info, int32& power, int32& bonus, std::string& text)
         {
             const SpellSchoolMask school = GetSpellSchoolMask(info);
@@ -353,7 +353,7 @@ namespace Harness
                                                         school == SPELL_SCHOOL_MASK_NORMAL);
             char buf[512];
             snprintf(buf, sizeof(buf),
-                     "Unit::SpellBonusWithCoeffs over fire spell power %d: Fireball's EffectBonusCoefficient at level %u %.4f, the coefficient that applies %.4f; the target's taken benefit %d",
+                     "UnitCombat::SpellBonusWithCoeffs over fire spell power %d: Fireball's EffectBonusCoefficient at level %u %.4f, the coefficient that applies %.4f; the target's taken benefit %d",
                      power, p->getLevel(), client, applies, target->Combat().SpellBaseDamageBonusTaken(school));
             text = buf;
             m_rec.Note("bonus " + U(uint32(bonus)) + ": " + text);

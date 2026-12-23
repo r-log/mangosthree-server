@@ -84,9 +84,9 @@ struct AbsorbContext
         Aura* m_aura;                               ///< the shield's aura; NULL for a context built by a unit test
 };
 
-/// `Unit::CalculateDamageAbsorbAndResist`, for each school-absorb aura of the unit hit that the blow reaches, keyed by
-/// the shield's spell, before the shield is spent. Return(): the generic step does not spend this shield (the body took
-/// its part of the blow itself: the old `continue`); Continue(): the shield is spent as any (the old `break`).
+/// `UnitCombat::CalculateDamageAbsorbAndResist`, for each school-absorb aura of the unit hit that the blow reaches,
+/// keyed by the shield's spell, before the shield is spent. Return(): the generic step does not spend this shield (the
+/// body took its part itself: the old `continue`); Continue(): the shield is spent as any (the old `break`).
 struct AbsorbHook
 {
     static constexpr uint32 Key = SPELL_SCRIPT_HOOK_ABSORB;

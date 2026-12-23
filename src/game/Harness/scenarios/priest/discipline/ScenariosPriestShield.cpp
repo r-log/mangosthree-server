@@ -157,8 +157,8 @@ namespace Harness
          * aura 55672); kSpellPower spell power. After the stage his spell crit chance is held at 0 by Increased
          * Critical Spell (23434) at -100 points, so the glyph's heal never crits. Each shield is put on him by call,
          * his own, as the GM aura command puts it, with no cast, so no Weakened Soul and no Borrowed Time proc; each is
-         * used up by the call the Camel's hit makes on him (Unit::CalculateDamageAbsorbAndResist) for exactly what it
-         * holds, which removes it as broken and deals nothing. Steps:
+         * used up by the call the Camel's hit makes on him (UnitCombat::CalculateDamageAbsorbAndResist) for exactly
+         * what it holds, which removes it as broken and deals nothing. Steps:
          *  1. a wait: his health set to half his maximum, then the shield put on him;
          *  2. a wait: his mana set to half his maximum, then the shield used up;
          *  3. a wait, kBreakToRePutMs later: his health set to half again, then a second shield put on him;
@@ -173,14 +173,14 @@ namespace Harness
          * sent himself in step 1's windows, `c` added for a crit; none>,energize=<the 47755 energize amounts in step
          * 2's windows; none>/<in step 4's; none>/<in step 6's; none>,refused=<the result of the first
          * SMSG_CAST_FAILED of 47755 in step 4's windows; none>`. With plain = the shield's base
-         * (Unit::CalculateSpellDamage) plus its spell power part (Unit::SpellBonusWithCoeffs with the absorb kind),
-         * I = 14768's effect 0 percent, M = 77484's effect 0 bonus coefficient times his mastery points, truncated,
-         * G = 55672's effect 0 percent and R = 47537's effect 0 percent, all read from the client's data at step 1: OK
-         * when the amount is plain x (100 + I) x (100 + M) / 10000, truncated, one point either side allowed, the later
-         * shields' amounts are the first's, shown is the amount, the heal is amount x G / 100 and no crit, each shield
-         * was used up whole and gone after, the energizes are his maximum mana at the step x R / 100, none, and his
-         * maximum mana at step 6 x R / 100, and the second energize was refused as SPELL_FAILED_DONT_REPORT (28),
-         * as the retail client is told inside the lockout.
+         * (UnitCombat::CalculateSpellDamage) plus its spell power part (UnitCombat::SpellBonusWithCoeffs with the
+         * absorb kind), I = 14768's effect 0 percent, M = 77484's effect 0 bonus coefficient times his mastery points,
+         * truncated, G = 55672's effect 0 percent and R = 47537's effect 0 percent, all read from the client's data at
+         * step 1: OK when the amount is plain x (100 + I) x (100 + M) / 10000, truncated, one point either side
+         * allowed, the later shields' amounts are the first's, shown is the amount, the heal is amount x G / 100 and no
+         * crit, each shield was used up whole and gone after, the energizes are his maximum mana at the step x R / 100,
+         * none, and his maximum mana at step 6 x R / 100, and the second energize was refused as
+         * SPELL_FAILED_DONT_REPORT (28), as the retail client is told inside the lockout.
          */
         class PriestShieldAmount : public StagedCasterScenario
         {

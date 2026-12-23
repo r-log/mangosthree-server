@@ -58,8 +58,8 @@ struct CritChanceContext
     float& critChance;                              ///< the crit chance in percent, which a body may change
 };
 
-/// `Unit::IsSpellCrit`, for a magic or a melee-class spell with a victim, before its family switch. The outcome is not
-/// read.
+/// `UnitCombat::IsSpellCrit`, for a magic or a melee-class spell with a victim, before its family switch. The outcome
+/// is not read.
 struct CritChanceHook
 {
     static constexpr uint32 Key = SPELL_SCRIPT_HOOK_CRIT_CHANCE;

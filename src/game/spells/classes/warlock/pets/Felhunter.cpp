@@ -72,7 +72,7 @@ namespace
 
     /// 19658: the heal's first effect. The demon's spell power takes the heal's coefficient into the value the heal
     /// carries (Warlock::DevourMagicHeal), as the heal rules of a spell with a damage class would, for the heal has
-    /// none; the demon's spell power is what its damage takes (Unit::SpellBaseDamageBonusDone), half its owner's.
+    /// none; the demon's spell power is what its damage takes (UnitCombat::SpellBaseDamageBonusDone), half its owner's.
     SpellHandlerOutcome<void> DevourMagicValue(EffectValueContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)

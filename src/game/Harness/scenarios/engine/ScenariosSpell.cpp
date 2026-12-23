@@ -143,7 +143,7 @@
 // misses; 944 a hit-capped Fire mage's Flame Orb hits a Camel three levels above it fifteen times and none misses;
 // 946 and 947 are the same with a hit rating below the cap, with the pet's and the orb's share in proportion. 992 a
 // staged Frost mage's Ice Lance does double damage to a Camel that Frost Nova froze, and 2000 rolls of
-// Unit::IsSpellCrit for Frostbolt crit at the share Shatter's second rank gives the
+// UnitCombat::IsSpellCrit for Frostbolt crit at the share Shatter's second rank gives the
 // sheet chance and Glyph of Frostbolt's 5 together. 993 a staged Frost mage's Frostbolts give Fingers of Frost and
 // Replenishment and his Fire Blasts no charge; by call, Blizzard's Chilled and a Frostfire Bolt, bare or glyphed, give
 // charges and Frost Armor's Chilled none; Ice Block's glyph resets Frost Nova. 994 Fingers of Frost's two charges:
@@ -693,7 +693,7 @@ namespace Harness
      * TRIGGER_SPELL of 11920 (Net Guard, a 20 s DUMMY aura with no label anywhere) at A=6; no SD3
      * binding, no DBS_ON_SPELL chain, no spell_script_target; SPELLFAMILY_GENERIC but none of
      * GetSpellRangeAndRadius's dynamic labels. The stances: one APPLY_AURA DUMMY at A=1,
-     * SPELLFAMILY_WARRIOR, DefenseType 0 (so the self-cast draws no hit roll, UnitCombat.cpp:950);
+     * SPELLFAMILY_WARRIOR, DefenseType 0 (so the self-cast draws no hit roll, UnitCombat.cpp);
      * their case bodies cast 41102 or 59526 (Stance Cooldown, a DUMMY effect with no label) and
      * 41105 (Defensive Aura, an area aura on friends in 40 yd) on the cougar, and set its three
      * virtual items; the removal block takes 41105 off. Every one of those spells is fingerprinted.
@@ -1361,7 +1361,7 @@ namespace Harness
      * S933 `spell-proc-charges`: two auras with charges on a human priest, each proc'd by a spell a
      * spawned, silenced Mountain Cougar (2961) ten yards in front of him lands on him -- Burning
      * Shadows (40739), one point of fire damage with no SpellCategories row, so no hit roll
-     * (DefenseType 0, UnitCombat.cpp:950) and PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT on the victim
+     * (DefenseType 0, UnitCombat.cpp) and PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT on the victim
      * (SpellTargetList.cpp:514-515).
      *
      *  - Earth Shield (66063, the generic NPC one): a DUMMY aura, 6 charges, proc mask 0x222a8, no
@@ -1873,7 +1873,7 @@ namespace Harness
      *  - Bash (5211): a second silenced cougar three yards behind him casts it at him, triggered as
      *    the harness's creatures cast it (Scenario::SelfCast's convention). Its SpellCategories row
      *    has DefenseType 2 (MELEE), so the stun draws the seeded melee roll against the priest
-     *    (UnitCombat.cpp:640-700) -- recorded as it falls. The stun (MOD_STUN) is taken off by call
+     *    (UnitCombat.cpp) -- recorded as it falls. The stun (MOD_STUN) is taken off by call
      *    before the second cast, so nothing waits out its four seconds.
      *  - the player mover: one movement word down the handler the client's own packets go down
      *    (MovementHandlers::HandleMoverRelocation) with MOVEFLAG_FORWARD and a place one yard west; the
@@ -2116,7 +2116,7 @@ namespace Harness
      *
      * Hellfire's two effects are both APPLY_AURA at A=1 (TARGET_SELF): PERIODIC_TRIGGER_SPELL of
      * 5857 (the area damage) and PERIODIC_DAMAGE on the caster. They collapse into one target
-     * entry, the caster, whose hit result Unit::SpellHitResult answers SPELL_MISS_NONE for without
+     * entry, the caster, whose hit result UnitCombat::SpellHitResult answers SPELL_MISS_NONE for without
      * the magic roll (MagicSpellHitResult: 96% at level difference 0), so every cast holds both
      * auras. Pins: `selfMissCount` is OK only when none of the N casts missed its caster (a single
      * self-miss reads INVALID), and `oneRollBothEffects` that no cast ever holds one of the two

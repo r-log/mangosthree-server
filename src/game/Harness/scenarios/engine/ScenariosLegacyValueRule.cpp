@@ -32,8 +32,8 @@
 
 /**
  * @file ScenariosLegacyValueRule.cpp
- * @brief The scenario of the legacy spell value rule (74): what Unit::CalculateSpellDamage gives a legacy effect, by a
- * cast's random range and by reads of two effects, as the 4.3.4 client reads them (#941).
+ * @brief The scenario of the legacy spell value rule (74): what UnitCombat::CalculateSpellDamage gives a legacy effect,
+ * by a cast's random range and by reads of two effects, as the 4.3.4 client reads them (#941).
  */
 
 namespace Harness
@@ -62,7 +62,7 @@ namespace Harness
         /**
          * S74 `engine-legacy-value-rule`: a level 85 human warrior in Battle Stance and a Camel three yards ahead of him. One
          * step acts (the other only reads at its end), at 0.3 s, and every judged value is a read of
-         * Unit::CalculateSpellDamage, with no cast and no hit roll between:
+         * UnitCombat::CalculateSpellDamage, with no cast and no hit roll between:
          *  1. 40 reads of Spark's first effect (32110: a Nature damage effect of base points 2 and die sides 3) by the Camel on
          *     him, each `camel->CalculateSpellDamage(p, spark, EFFECT_INDEX_0, &points)` with
          *     `points = spark->CalculateSimpleValue(EFFECT_INDEX_0)`: the call Spell::CalculateDamage makes for a cast
@@ -71,7 +71,7 @@ namespace Harness
          *     cast reads it, the effect's own base points passed (a read without base points gave 0 before the rule as well:
          *     the die-1 error was in the cast);
          *  3. the value of Rallying Cry's first effect (97462: base points 20, die sides 0) as a read without base points
-         *     gets it, from Unit::CalculateSpellDamage with none passed.
+         *     gets it, from UnitCombat::CalculateSpellDamage with none passed.
          * The client's rule (Spell_C_GetMinMaxPoints, Spell_C.cpp:4266-4283, 4425-4447) gives a die of 3 on base 2 the range
          * 3 to 5, a die of 1 on base -1 exactly 0 and a die of 0 on base 20 exactly 20; the engine gave 2 to 4, -1 (for a cast
          * of a die-1 effect) and 21 (for a read without base points) until the legacy value rule of #941. Forty draws of a

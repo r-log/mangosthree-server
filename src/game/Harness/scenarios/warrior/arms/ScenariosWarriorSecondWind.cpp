@@ -110,7 +110,7 @@ namespace Harness
          * Second Wind's text: "$29841s2% of your total health over $29841d": rank 2's 5% over five ticks is 1% of his
          * maximum health a tick, 1500 at 150000. Field Dressing (84580: effect 1 and effect 2 each +20% on the mask word
          * 0x8000000 the buffs carry, the first on the damage operation and the second on the DoT operation) reaches a
-         * periodic heal through the DoT operation alone (Unit::SpellHealingBonusDone), but the buffs' damage class is none and
+         * periodic heal through the DoT operation alone (UnitCombat::SpellHealingBonusDone), but the buffs' damage class is none and
          * that function returns before the step, so SecondWindAmount applies the operation once; with the +6% healing
          * received (effect 0) at the tick the tick is 1500 x 1.2 x 1.06 = 1908, the engine's rounding one point either side.
          *

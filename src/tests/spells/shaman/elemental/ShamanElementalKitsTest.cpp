@@ -43,7 +43,7 @@ namespace
     float const kTable85 = 1004.4879f;
 
     /// His spell power term: the spell power times the effect's coefficient with the talent's points added to the percent, as
-    /// Unit::SpellBonusWithCoeffs reckons it (the coefficient as a percent, the flat modifier added, back, then truncated).
+    /// UnitCombat::SpellBonusWithCoeffs reckons it (the coefficient as a percent, the flat modifier added, back, then truncated).
     int32 PowerShare(int32 power, float coefficient, int32 plus)
     {
         float percent = coefficient * 100.0f;

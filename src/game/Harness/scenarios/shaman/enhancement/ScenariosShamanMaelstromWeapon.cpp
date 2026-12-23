@@ -87,7 +87,7 @@ namespace Harness
          * taken off him, so that a step's stacks are the procs it made.
          * Steps:
          *  1. the staging;
-         *  2-41. forty steps (1.5 s, a minute): thirty white swings (Unit::AttackerStateUpdate) and, in every fourth step,
+         *  2-41. forty steps (1.5 s, a minute): thirty white swings (UnitCombat::AttackerStateUpdate) and, in every fourth step,
          *        one Stormstrike (17364, triggered, its cooldown taken off by call): ten Stormstrikes;
          *  42-54. the buff put on him by call at five stacks (read back), his auto-attack stopped, his swing timers set to
          *         0, then a Lightning Bolt cast in full through the cast handler; thirteen steps of 0.5 s read his

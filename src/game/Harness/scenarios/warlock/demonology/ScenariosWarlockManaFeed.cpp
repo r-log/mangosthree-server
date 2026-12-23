@@ -51,7 +51,7 @@ namespace Harness
          * in 1340), a Camel stunned for the strike (Self Stun, 76216, cast by the Camel at itself: a stunned unit has no
          * dodge, parry or block) and the Felguard given Precision (13843) and a sure crit (Denounce, 85509, aura 290
          * MOD_ALL_CRIT_CHANCE, put on it by call at +100: a creature's crit is its auras' sum,
-         * Unit::GetUnitCriticalChance, which the melee-class branch of Unit::IsSpellCrit reads for Legion Strike). Steps,
+         * UnitCombat::GetUnitCriticalChance, which the melee-class branch of UnitCombat::IsSpellCrit reads for Legion Strike). Steps,
          * each a wait whose act is named:
          *  1. at 0.3 s: the Felguard summoned (Summon Felguard's own effect); the step lasts 2.5 s, which settles its
          *     attack power at his spell power;

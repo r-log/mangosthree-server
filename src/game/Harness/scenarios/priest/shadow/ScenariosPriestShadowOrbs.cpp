@@ -152,10 +152,10 @@ namespace Harness
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }
 
-            /// The crit chance Unit::IsSpellCrit computes for `p`'s direct hit of `spellId` at `target`, above his crit
-            /// sheet for the spell's school, in whole percent: the least b of 0 to kCritBonusCeiling at which kCritRolls
-            /// rolls with that sheet set to -b by call never crit. kCritBonusCeiling + 1 when every b crit; -1 when the
-            /// store lacks the spell. The sheet is put back as it was.
+            /// The crit chance UnitCombat::IsSpellCrit computes for `p`'s direct hit of `spellId` at `target`, above
+            /// his crit sheet for the spell's school, in whole percent: the least b of 0 to kCritBonusCeiling at which
+            /// kCritRolls rolls with that sheet set to -b by call never crit. kCritBonusCeiling + 1 when every b crit;
+            /// -1 when the store lacks the spell. The sheet is put back as it was.
             static int64 CritBonusOf(Player* p, Unit* target, uint32 spellId)
             {
                 SpellEntry const* spell = sSpellStore.LookupEntry(spellId);
@@ -549,7 +549,7 @@ namespace Harness
          *  3. a wait: the damage over time still on the Camel, and the stacks of Mind Spike's debuff (87178) and of
          *     Mind Melt's buff (87160) read;
          *  4. a second Mind Spike, and 5. a third;
-         *  6. a wait: the stacks read again; the crit chance Unit::IsSpellCrit computes for his Mind Blast at the Camel,
+         *  6. a wait: the stacks read again; the crit chance UnitCombat::IsSpellCrit computes for his Mind Blast at the Camel,
          *     above his sheet (the crit aura is not held), read by call; the friend's Mind Blast cast at the Camel,
          *     triggered, which hits 1500 ms later, before the next step;
          *  7. a wait: the debuff's stacks read; his shadow crit sheet set to kSheet by call, so that Mind Spike's debuff
@@ -1017,7 +1017,7 @@ namespace Harness
          * read for the caster's hits. Claim (#906, #904's close comment): the read that gives Mind Spike's debuff its
          * 30% on Mind Blast reaches Stormstrike's 25% on a shaman's Nature spells, and no spell of another family. Staged
          * as PriestShadowOrbRate stages him (the Shadow primary tree, Mind Blast learned); one step, a wait, the whole
-         * run in its own act. The crit chance Unit::IsSpellCrit computes for his direct hit at the Camel is read as 1445
+         * run in its own act. The crit chance UnitCombat::IsSpellCrit computes for his direct hit at the Camel is read as 1445
          * of 1235 reads it (CritBonusOf: the least b at which no roll of 2000 crits with his sheet at -b), for Mind Blast
          * (a priest spell) and for Lightning Bolt (403, a shaman's Nature spell: the read is a computation, so no shaman
          * is staged), each with no aura and with Stormstrike put on the Camel as the GM aura command puts it, the priest
@@ -1027,7 +1027,7 @@ namespace Harness
          * the Camel's Stormstrike>,amount=<effect 0 amount of the held aura>`. With V Stormstrike's effect 0 value (25,
          * the client's data) OK when the Lightning Bolt bonus with the priest's aura is V more than without it, the
          * Mind Blast bonus and the Lightning Bolt bonus with another caster's aura are unchanged, and the held amount
-         * is V. The code (`UnitSpellBonus.cpp:731`, `SpellAuras.cpp:1356`) reads the aura's caster and its class mask
+         * is V. The code (`UnitCombatBonus.cpp`, `SpellAuras.cpp:1356`) reads the aura's caster and its class mask
          * under its own family, shaman. Master reads the same.
          */
         class PriestStormstrikeCrit : public PriestShadowScenario

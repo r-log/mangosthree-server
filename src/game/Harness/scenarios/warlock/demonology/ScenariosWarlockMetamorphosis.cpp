@@ -373,15 +373,17 @@ namespace Harness
          *
          * `demonleap`: `demonleap=cast=<255 when the leap's cast went: a SPELL_GO and no SMSG_CAST_FAILED>,stun=<54786 held on the
          * Camel>/<its whole duration, ms>,damage=<damage logs of 54786>/<the hit>/<low>..<high>/base=<base>,moved=<his distance
-         * from his start, hundredths of a yard>`. The hit is effect 1's scaling value (`Unit::CalculateSpellDamage`,
-         * `Unit.cpp:2665-2700`): `base` is int(Coefficient_1 2.514 x the gtSpellScaling value of class 9 at level 85, 962.33563),
-         * 2419, plus irand(-rp, rp) / 2 with rp = int(Coefficient_1 x gt x Variance_1 0.17) (411, so +-205), plus his spell power
-         * part int(0.214 x his shadow spell power) (the effect's bonus coefficient), all x 1.20 (Metamorphosis' 20 percent).
-         * `<low>..<high>` is that range with 2 of rounding slack each way, printed. OK at
-         * `cast=255,stun=1/2000,damage=1/<d>/<low>..<high>`: one hit inside the range, no resist or absorb, no crit. `moved` is a
-         * print (the claim's 16 yards are the dev client's: how far the jump carries him is seen there). `stun=0` would be the
-         * engine gap (the area missing the Camel or the cast not reaching 54786). Units: milliseconds, points of damage,
-         * hundredths of a yard. The master reads the same rows: the line is the same on both trees.
+         * from his start, hundredths of a yard>`. The hit is effect 1's scaling value
+         * (`UnitCombat::CalculateSpellDamage`, `Unit.cpp:2665-2700`): `base` is int(Coefficient_1 2.514 x the
+         * gtSpellScaling value of class 9 at level 85, 962.33563), 2419, plus irand(-rp, rp) / 2 with rp =
+         * int(Coefficient_1 x gt x Variance_1 0.17) (411, so +-205), plus his spell power part int(0.214 x his shadow
+         * spell power) (the effect's bonus coefficient), all x 1.20 (Metamorphosis' 20 percent). `<low>..<high>` is
+         * that range with 2 of rounding slack each way, printed. OK at
+         * `cast=255,stun=1/2000,damage=1/<d>/<low>..<high>`: one hit inside the range, no resist or absorb, no crit.
+         * `moved` is a print (the claim's 16 yards are the dev client's: how far the jump carries him is seen there).
+         * `stun=0` would be the engine gap (the area missing the Camel or the cast not reaching 54786). Units:
+         * milliseconds, points of damage, hundredths of a yard. The master reads the same rows: the line is the same on
+         * both trees.
          */
         class WarlockDemonLeap : public WarlockSpecProofScenario
         {

@@ -65,9 +65,9 @@ namespace Harness
          *  2. 88684's aura put on the Camel as the GM aura command puts it (its effect 1 alone, effect 0 being a heal),
          *     with him as its caster, and taken off after the reads;
          *  3. the same with the other priest as its caster.
-         * Each crit read is the crit chance Unit::IsSpellCrit computes for his spell at the Camel, a heal for Flash
-         * Heal (2061) and a direct hit for Smite (585), above his crit sheet for its school, in whole percent: the
-         * least b at which kCritRolls rolls with the sheet set to -b by call never crit, the sheet put back after.
+         * Each crit read is the crit chance UnitCombat::IsSpellCrit computes for his spell at the Camel, a heal for
+         * Flash Heal (2061) and a direct hit for Smite (585), above his crit sheet for its school, in whole percent:
+         * the least b at which kCritRolls rolls with the sheet set to -b by call never crit, the sheet put back after.
          *
          * `critFromCaster`: `crit=<Flash Heal at step 2>/<Smite at step 2>/<Flash Heal at step 3>,base=<Flash Heal at
          * step 1>`. OK at crit=V/0/0,base=0 with V = 88684's effect 1 value, positive.

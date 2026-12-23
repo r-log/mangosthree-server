@@ -172,9 +172,9 @@ namespace Harness
 
         /// The numbers of a warlock that his demon follows through its scaling passives, as the passives' rows read them
         /// (PetScaling.cpp): his maximum health and mana, his spell power (the higher of his fire and shadow spell power,
-        /// Unit::SpellBaseDamageBonusDone), his cast haste (UNIT_MOD_CAST_HASTE, below 1 for haste), his spell crit as
-        /// a whole percent (the higher of his fire and shadow) and his spell penetration (PLAYER_FIELD_MOD_TARGET_RESISTANCE,
-        /// negative for penetration).
+        /// UnitCombat::SpellBaseDamageBonusDone), his cast haste (UNIT_MOD_CAST_HASTE, below 1 for haste), his spell
+        /// crit as a whole percent (the higher of his fire and shadow) and his spell penetration
+        /// (PLAYER_FIELD_MOD_TARGET_RESISTANCE, negative for penetration).
         struct OwnerRead
         {
             uint32 maxHealth = 0;
@@ -204,7 +204,7 @@ namespace Harness
 
         /// What a demon holds of what it takes of its warlock: its base health and mana (the create values), its maximum
         /// health and mana, its strength, its attack power (its attack power field and its mods, before the multiplier),
-        /// its spell damage (the shadow spell damage its auras give, Unit::SpellBaseDamageBonusDone), its cast haste, its
+        /// its spell damage (the shadow spell damage its auras give, UnitCombat::SpellBaseDamageBonusDone), its cast haste, its
         /// main-hand swing time in milliseconds, its crit (the sum of its all-crit auras), its spell penetration (the sum
         /// of its target resistance auras of the magic schools) and how many of the six scaling passives it holds.
         struct DemonRead

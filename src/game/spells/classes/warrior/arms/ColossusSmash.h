@@ -33,9 +33,10 @@
  * @brief Colossus Smash's glyph: the ids of ColossusSmash.cpp.
  *
  * Colossus Smash (86346) puts its armor-ignoring aura (aura 345, 100) on the target itself; the engine reads that aura
- * in Unit::CalcArmorReducedDamage. The 4.3.4 client's text adds "Your Colossus Smash also applies the Sunder Armor
- * effect to your target" under Glyph of Colossus Smash (89003). ColossusSmash.cpp registers one row, the after-hit row
- * of 86346: a warrior who holds the glyph casts Sunder Armor (58567) at the target, triggered, with the hit.
+ * in UnitCombat::CalcArmorReducedDamage. The 4.3.4 client's text adds "Your Colossus Smash also applies the Sunder
+ * Armor effect to your target" under Glyph of Colossus Smash (89003). ColossusSmash.cpp registers one row, the
+ * after-hit row of 86346: a warrior who holds the glyph casts Sunder Armor (58567) at the target, triggered, with the
+ * hit.
  */
 
 namespace Warrior

@@ -48,7 +48,7 @@ namespace
 
     /// The chance in percent the warlock's tick rolls: the effect's own value (20), with the warlock's modifiers of that
     /// effect on it (Impending Doom's flat +10, +20 or +30 on the second effect of Bane of Doom). The effect's value is
-    /// handed to Unit::CalculateSpellDamage as its points, as a cast hands it to the engine; the effect has no spread, so the
+    /// handed to UnitCombat::CalculateSpellDamage as its points, as a cast hands it to the engine; the effect has no spread, so the
     /// call returns it as it is, with or without the points. The effect's own value when the caster is not found.
     int32 DoomChance(PeriodicTickContext const& ctx)
     {

@@ -105,7 +105,7 @@ namespace Harness
          * the cost reads (the mana a cast took, taken past the regeneration of his combat state) compare the state before the
          * cast with the state at the next act, so the first cast must not change it.
          * Every amount is read from the engine's own reckoning of the client's scaled effect (ScaledEndsOf at his level, his
-         * modifiers, then Unit::SpellDamageBonusDone on the Camel: his spell power term, his percents, the truncation), read in
+         * modifiers, then UnitCombat::SpellDamageBonusDone on the Camel: his spell power term, his percents, the truncation), read in
          * the act before the cast, as its low and high ends; a plain hit is in its band within 3 points and a third of a percent,
          * and the amount is what the log carried before absorb and resist. A cost is the engine's own Spell::CalculatePowerCost
          * against the client's rule (the percent of his base mana) to a point, and the mana the cast took (read by the next act as

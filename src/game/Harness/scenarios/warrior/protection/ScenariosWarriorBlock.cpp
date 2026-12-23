@@ -539,8 +539,8 @@ namespace Harness
          * S1949 `warrior-shield-block-excess`: the staging above with the Mastery passive (86479) in his kit, Shield
          * Block (2565, its cooldown taken off, cast at himself by call: 25% more block, ten seconds, and its effect 2,
          * an aura of critical block chance of 0 points) and his avoidance against the Camel staged above 100%: the four
-         * chances the white roll is given (the Camel's miss chance against him, Unit::MeleeMissChanceCalc, and his
-         * dodge, parry and block chances, read by their public calls, printed apart) are brought to about 130 with
+         * chances the white roll is given (the Camel's miss chance against him, UnitCombat::MeleeMissChanceCalc, and
+         * his dodge, parry and block chances, read by their public calls, printed apart) are brought to about 130 with
          * a mastery rating put on him by call (1.5% block a mastery point; the client's rating table at level 85,
          * noted): miss + dodge + parry + block over 100 is the excess Shield Block adds to the critical block chance
          * (patch 4.0.3a: "if your total chance to block or avoid an attack exceeds 100%, your chance to critically

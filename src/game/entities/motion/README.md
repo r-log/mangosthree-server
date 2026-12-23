@@ -33,7 +33,7 @@ Since P3-B the facade's internals are the kernel's Controller: `Motion::Arbiter`
 
 ## Typed queries
 
-Since P3-C the facade answers two kinds of question: `ActiveKind()` is the selected kind — what runs now — and `IsChasing()`/`ChaseTarget()`, `IsFollowing()`/`FollowTarget()`, `IsPatrolling()`, `IsOnTaxi()` say whether the entry is held at all, selected or masked beneath a fear, an effect or a taxi (the end of a control episode resumes the masked chase while it still aims at the victim, and requests a fresh one otherwise). `IsReachable()` asks the selected behaviour; `SelectedVariant()` its variant (the timed flee's 1). `CombatStarted()` is the design's event row: `Unit::Attack` calls it when a new combat begins and the arbiter cancels the Distract layer, which priority selection alone would keep above the chase.
+Since P3-C the facade answers two kinds of question: `ActiveKind()` is the selected kind — what runs now — and `IsChasing()`/`ChaseTarget()`, `IsFollowing()`/`FollowTarget()`, `IsPatrolling()`, `IsOnTaxi()` say whether the entry is held at all, selected or masked beneath a fear, an effect or a taxi (the end of a control episode resumes the masked chase while it still aims at the victim, and requests a fresh one otherwise). `IsReachable()` asks the selected behaviour; `SelectedVariant()` its variant (the timed flee's 1). `CombatStarted()` is the design's event row: `UnitCombat::Attack` calls it when a new combat begins and the arbiter cancels the Distract layer, which priority selection alone would keep above the chase.
 
 The behavioral net over the same facade is `src/game/Harness` (`.debug movement scenario`).
 

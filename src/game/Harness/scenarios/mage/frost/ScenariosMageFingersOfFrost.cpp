@@ -337,9 +337,9 @@ namespace Harness
      * triggered, as a staged glyph is, and the earlier bolts' holder taken off the Camel, and a second instant bolt,
      * whose new holder keeps the periodic damage the glyph keeps, at whose act, after its launch and before it lands,
      * he casts a charge at himself; Brain Freeze's buff a third time, at whose act the scenario rolls
-     * Unit::IsSpellCrit for Frostfire Bolt at the unfrozen Camel kRolls times as a hit and kRolls times as a periodic
-     * tick (DOT), with the crit aura at kRollCritPoints for the rolls, while he holds Fingers of Frost and Brain
-     * Freeze's buff.
+     * UnitCombat::IsSpellCrit for Frostfire Bolt at the unfrozen Camel kRolls times as a hit and kRolls times as a
+     * periodic tick (DOT), with the crit aura at kRollCritPoints for the rolls, while he holds Fingers of Frost and
+     * Brain Freeze's buff.
      *
      * `fingers`: `lance=<each Ice Lance's damage over the third one's, in hundredths, or miss; the two of the copy's
      * step, the larger first>,stacks=<the stack of 44544 at the read of each step that may use a charge, and at the
@@ -630,9 +630,9 @@ namespace Harness
             return amounts;
         }
 
-        /// kRolls rolls of Unit::IsSpellCrit for Frostfire Bolt at the Camel as a hit, and kRolls as a periodic tick
-        /// (DOT), with the crit aura held at kRollCritPoints for them and put back as it was after; kept with his crit
-        /// chance for the bolt's first school at the rolls and whether he held Fingers of Frost and Brain Freeze's
+        /// kRolls rolls of UnitCombat::IsSpellCrit for Frostfire Bolt at the Camel as a hit, and kRolls as a periodic
+        /// tick (DOT), with the crit aura held at kRollCritPoints for them and put back as it was after; kept with his
+        /// crit chance for the bolt's first school at the rolls and whether he held Fingers of Frost and Brain Freeze's
         /// buff.
         void RollBolt(Seen& seen, Player* p, Creature* target)
         {
@@ -981,7 +981,7 @@ namespace Harness
      *  2. Ice Lance at the Camel, which the immunity turns away (the step is flagged `refusal`: no hit is logged);
      *  3. a wait, at whose act the immunity is taken off and 44544 is cast at himself again;
      *  4. Ice Lance at the Camel, flagged `refusal`; at its act, right after the base's cast, the Camel is killed by
-     *     call (Unit::DealDamage of its health), while the Lance is in flight (speed 38, 10 yd is about 260 ms).
+     *     call (UnitCombat::DealDamage of its health), while the Lance is in flight (speed 38, 10 yd is about 260 ms).
      * After steps 2 and 4 the scenario keeps the stack of 44544 he holds. Step 2's SPELL_GO names the Camel's miss
      * condition (995's read, SPELL_MISS_IMMUNE is 7); step 4's read is whether a SPELL_GO of 30455 came in its
      * windows (CastPathOf).

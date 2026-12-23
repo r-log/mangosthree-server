@@ -86,8 +86,8 @@ namespace Warlock
 
     /// The tick `warlock`'s ember on `victim` is to hold after a hit of `damage` of Soul Fire or of his Imp's Firebolt,
     /// under his talent of `rank` whose first effect holds `percent` and whose second `flatCap`: BurningEmberTick of the
-    /// hit, the warlock's fire spell power (Unit::SpellBaseDamageBonusDone, the figure his demons scale by) and the
-    /// tick of his own holder of the ember on `victim` (0 when there is none). 0 when nothing lands.
+    /// hit, the warlock's fire spell power (UnitCombat::SpellBaseDamageBonusDone, the figure his demons scale by) and
+    /// the tick of his own holder of the ember on `victim` (0 when there is none). 0 when nothing lands.
     int32 EmberTickAfterHit(Unit& warlock, Unit& victim, uint32 damage, uint32 rank, int32 percent, int32 flatCap);
 }
 

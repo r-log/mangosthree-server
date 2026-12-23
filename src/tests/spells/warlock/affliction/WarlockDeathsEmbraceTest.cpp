@@ -277,8 +277,8 @@ TEST(WarlockDrainTalents_TheEnginesLowHealthQueryNamesMoltenFurysScriptsAndNoLon
 {
     // The class-script list of Spells::LowHealthDamageMultiplier holds Molten Fury's three scripts and none of Death's
     // Embrace's (6917, 6926, 6928); SpellScriptHooksTest reads the query itself with the auras. The two legacy cases of
-    // Unit::SpellDamageBonusDone, Soul Siphon's (4992, 4993) and Death's Embrace's unreachable one (6916, 6925, 6927),
-    // are gone with it.
+    // UnitCombat::SpellDamageBonusDone, Soul Siphon's (4992, 4993) and Death's Embrace's unreachable one (6916, 6925,
+    // 6927), are gone with it.
     std::string const queries = GameFile("spells/auras", "SpellScriptQueries.cpp");
     CHECK(!queries.empty());
     std::size_t const list = queries.find("LOW_HEALTH_SCRIPTS[] = {");

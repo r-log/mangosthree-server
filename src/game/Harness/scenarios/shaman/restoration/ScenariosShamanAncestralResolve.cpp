@@ -70,7 +70,7 @@ namespace Harness
          * S1725 `shaman-ancestral-resolve`: the Restoration stage (a level 85 dwarf shaman at 3000 spell power, the crit aura
          * at -100, Tidal Focus's rank, the Mastery passive learnt and a mastery rating added), a friend of his 8 yards in
          * front of him in his group, a Camel 20 yards ahead. Ancestral Resolve rank 2 (77830) is put on him by call. Nine
-         * short steps, each a wait whose act is one swing of the Camel at him (Unit::AttackerStateUpdate, as the base's swing
+         * short steps, each a wait whose act is one swing of the Camel at him (UnitCombat::AttackerStateUpdate, as the base's swing
          * steps make it), read at its end:
          *  1. his Healing Wave (331) at the friend, cast as the handler makes it (3 s at his level; the engine allows two
          *     pushbacks and caps the timer, so the cast ends about 3.8 s after it starts), then the first swing at once; the next three swings follow 0.5 s apart and the last five

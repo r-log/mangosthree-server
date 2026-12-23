@@ -260,7 +260,7 @@ namespace Harness
          * S1388 `warlock-bane-of-havoc-resurrected`: Bane of Havoc's copies after the warlock dies and is resurrected with the
          * bane still on its target. The same warlock as 1366 (Bane of Havoc taught, Incinerate taught), Camel A six yards
          * ahead and Camel B three yards across from it, who puts the bane on B, hits A with Incinerate (the copy B takes is the
-         * baseline), is dealt all his health as plain damage by the Camel (Unit::DealDamage, the call a blow makes), is put back
+         * baseline), is dealt all his health as plain damage by the Camel (UnitCombat::DealDamage, the call a blow makes), is put back
          * to life at full health by call (Player::ResurrectPlayer, as the harness puts a dead caster back) with the bane's 300
          * seconds still running on B, and hits A with Incinerate again. His mana is set to its maximum before each cast, which is
          * the cast handler's (CastAsHandler). Steps, each a wait whose act is named:

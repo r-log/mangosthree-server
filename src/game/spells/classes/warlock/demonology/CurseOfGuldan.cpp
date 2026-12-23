@@ -34,7 +34,7 @@ namespace
 {
     /// The abilities of the warlock's demons the curse's crit reaches: Firebolt, Torment, Whiplash, Lash of Pain, Pursuit,
     /// Legion Strike, Shadow Bite, the Doomguard's Doom Bolt and Felstorm's tick. Their damage class is magic (the
-    /// existing dispatch of Unit::IsSpellCrit) except Legion Strike's and Felstorm's, which are melee-class (the melee and
+    /// existing dispatch of UnitCombat::IsSpellCrit) except Legion Strike's and Felstorm's, which are melee-class (the melee and
     /// ranged branch's dispatch).
     uint32 const DEMON_ABILITIES[] = { 3110, 3716, 6360, 7814, 30153, 30213, 54049, 85692, 89753 };
 

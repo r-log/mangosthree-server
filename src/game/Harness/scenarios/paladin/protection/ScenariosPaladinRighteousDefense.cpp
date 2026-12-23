@@ -66,7 +66,7 @@ namespace Harness
          * (31789), a friend (a level 85 warrior in his group, four yards to his side) and four Camels (the first three
          * yards ahead of him, the others three yards from it). Three steps 2.5 s apart, each acting at its start: the
          * taunt of the step before taken off the Camels, every Camel's attack stopped, the first N Camels set on the
-         * friend (Unit::Attack; threat and combat both ways), the spell's cooldown, its category's and the global
+         * friend (UnitCombat::Attack; threat and combat both ways), the spell's cooldown, its category's and the global
          * cooldown taken off him and his mana full, and the cast made at the friend as the cast handler makes it
          * (CastAsHandler); the Camels that hold the taunt (31790) are then counted:
          *  - 0: three attackers (the fourth Camel stays out of it);

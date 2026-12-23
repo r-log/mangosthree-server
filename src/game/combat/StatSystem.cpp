@@ -144,7 +144,7 @@ void Player::ApplySpellPowerBonus(int32 amount, bool apply)
  */
 void Player::UpdateSpellDamageAndHealingBonus()
 {
-    // Magic damage modifiers implemented in Unit::SpellDamageBonusDone
+    // Magic damage modifiers implemented in UnitCombat::SpellDamageBonusDone
     // This information for client side use only
     // Get healing bonus for all schools
     SetStatInt32Value(PLAYER_FIELD_MOD_HEALING_DONE_POS, Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_ALL));

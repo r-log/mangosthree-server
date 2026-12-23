@@ -40,11 +40,11 @@ namespace
     SpellEffectIndex const RAGE_EFFECT = EFFECT_INDEX_1;
 
     /// 29144, its dummy effect, at a white swing of his: the effect's percent of the rage the swing itself paid is
-    /// added to his rage. The swing paid it before its procs run (Unit::AttackerStateUpdate), by its hand's base attack
-    /// time (halved for the off hand) and his Anger Management, times the server's rage income; the row reckons it
-    /// again from the same three, the hand read from the event (the off hand's event carries the main hand's flag too).
-    /// A swing with a spell (a special attack) and one at a victim that is targeting him answer nothing and leave the
-    /// engine's handler its event.
+    /// added to his rage. The swing paid it before its procs run (UnitCombat::AttackerStateUpdate), by its hand's base
+    /// attack time (halved for the off hand) and his Anger Management, times the server's rage income; the row reckons
+    /// it again from the same three, the hand read from the event (the off hand's event carries the main hand's flag
+    /// too). A swing with a spell (a special attack) and one at a victim that is targeting him answer nothing and leave
+    /// the engine's handler its event.
     ProcOutcome SentinelPays(OnProcContext& ctx)
     {
         if (ctx.effIndex != RAGE_EFFECT || ctx.procSpell || !ctx.victim ||

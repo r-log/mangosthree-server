@@ -60,7 +60,7 @@ namespace Harness
 
         /**
          * S1804 `warrior-white-rage`: a level 85 human warrior and a Camel three yards ahead of him. His white swing is made
-         * by call at the engine's own function (Unit::AttackerStateUpdate: the roll of the swing's outcome armed through the
+         * by call at the engine's own function (UnitCombat::AttackerStateUpdate: the roll of the swing's outcome armed through the
          * seam, the swing, its damage and its rage), his rage set to 0 before each swing and read right after it, with the
          * Camel's health made whole before each. Per weapon, once without and once with Anger Management (12296 put on him by
          * call, him the caster):

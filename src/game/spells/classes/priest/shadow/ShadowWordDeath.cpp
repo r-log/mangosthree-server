@@ -78,7 +78,7 @@ namespace
 
     /// 32379: Shadow Word: Death: a direct hit at a target below the text's percent deals the text's three times
     /// (Priest::ShadowWordDeathMultiplier). The done multiplier is applied to the hit's base and its spell power share
-    /// alike (Unit::SpellDamageBonusDone), so the whole hit is tripled.
+    /// alike (UnitCombat::SpellDamageBonusDone), so the whole hit is tripled.
     SpellHandlerOutcome<void> ShadowWordDeathDamageDone(DamageDoneContext& ctx)
     {
         ctx.doneTotalMod *= Priest::ShadowWordDeathMultiplier(ctx.damageType, ctx.victim.GetHealth(),

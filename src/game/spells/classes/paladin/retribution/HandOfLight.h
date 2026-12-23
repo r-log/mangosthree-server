@@ -38,8 +38,8 @@
  * row casts 96172 at the victim for the mastery's percent of the whole hit, its absorbed part included. The percent is
  * the mastery effect's coefficient times the paladin's mastery points, exact (2.1 a point, 16.8 percent at the 8 points
  * the passive gives); Inquisition's 30 percent more Holy damage multiplies it. 96172 has its Holy damage as its first
- * effect's base points, takes no damage modifier at all (it is melee-class: Unit::MeleeDamageBonusDone returns its
- * amount at once for its attribute, before even the spell modifiers) and is never dodged or parried
+ * effect's base points, takes no damage modifier at all (it is melee-class: UnitCombat::MeleeDamageBonusDone returns
+ * its amount at once for its attribute, before even the spell modifiers) and is never dodged or parried
  * (Spells::RollsNoAvoidance).
  */
 

@@ -51,7 +51,7 @@ namespace Harness
          * as a spell and cast with no item) cast by a level 85 human warlock at a friend, a level 85 mage 4 yards to his
          * side in his group, whom the Camel has struck dead. The cast takes 3,000 ms (the client's data; the time
          * SMSG_SPELL_START tells is read from the trace). Steps, each a wait whose act is named:
-         *  1. at 0.3 s: the Camel deals the friend all his health as plain damage (Unit::DealDamage);
+         *  1. at 0.3 s: the Camel deals the friend all his health as plain damage (UnitCombat::DealDamage);
          *  2. at 1.5 s: the warlock's Soulstone Resurrection at the dead friend; the step lasts 3.6 s;
          *  3. at 5.1 s, 0.6 s after the cast ended: whether the friend has a resurrection request
          *     (Player::isRessurectRequested) and, when he has one, he accepts it

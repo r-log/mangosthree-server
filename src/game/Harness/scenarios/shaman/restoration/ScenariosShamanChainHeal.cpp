@@ -348,17 +348,17 @@ namespace Harness
          *  8. Chain Heal at A again, with Riptide on B and none on A (a jump onto B is not the cast's target).
          *
          * A base is rolled for each target of the cast, not once (Spell::CalculateDamage rolls for each target, and a scaled
-         * effect's roll is coefficient x scale x variance, halved, either side: Unit::CalculateSpellDamage), so what is
-         * judged is the range of each target's heal, taken before each cast from the engine: 2000 samples of the effect's
-         * scaled value as a cast takes it, each through Unit::SpellHealingBonusDone for that friend at his half health
-         * (his Deep Healing term, his mastery and the done percents included). A heal is in its band when it lies between
-         * the band's lowest and highest times the cast's factor for its place in the chain (1, 0.7, 0.49, 0.343; with the
-         * glyph, whose effect 1 adds 15 percent to the jump multiplier, 1, 0.805, 0.805 squared and cubed; times 2 for a
-         * crit, which the jump takes on its own roll after the multiplier, and times 1.25 for a chain that consumed
-         * Riptide), with 12 points and 0.5 percent of slack for the sampling's ends. At 10000 healing power the share is
-         * 3500 against a base of 3515 rolled 233 either side, so a jump that cuts the base alone (0.7 x base + share) lies
-         * above its band by 0.3 x 3500 less the spread, and a chain that does not take Riptide's percent on its jumps or on
-         * the whole amount lies outside its band.
+         * effect's roll is coefficient x scale x variance, halved, either side: UnitCombat::CalculateSpellDamage), so
+         * what is judged is the range of each target's heal, taken before each cast from the engine: 2000 samples of
+         * the effect's scaled value as a cast takes it, each through UnitCombat::SpellHealingBonusDone for that friend
+         * at his half health (his Deep Healing term, his mastery and the done percents included). A heal is in its band
+         * when it lies between the band's lowest and highest times the cast's factor for its place in the chain (1,
+         * 0.7, 0.49, 0.343; with the glyph, whose effect 1 adds 15 percent to the jump multiplier, 1, 0.805, 0.805
+         * squared and cubed; times 2 for a crit, which the jump takes on its own roll after the multiplier, and times
+         * 1.25 for a chain that consumed Riptide), with 12 points and 0.5 percent of slack for the sampling's ends. At
+         * 10000 healing power the share is 3500 against a base of 3515 rolled 233 either side, so a jump that cuts the
+         * base alone (0.7 x base + share) lies above its band by 0.3 x 3500 less the spread, and a chain that does not
+         * take Riptide's percent on its jumps or on the whole amount lies outside its band.
          *
          * The glyph's own cut is judged against the percents the engine composes for Chain Heal's done amount (SpellModMgr::ApplySpellMod
          * over his modifiers, read in each act): the glyph lowers that percent and A's highest heal follows the ratio of the two. The
@@ -603,7 +603,8 @@ namespace Harness
 
             /// Before a cast of `spell`: the friends' health set to half, his mana full and `spell`'s cooldown taken off;
             /// for a chain heal each friend's band (lowest and highest heal of the effect's scaled value through
-            /// Unit::SpellHealingBonusDone for that friend, `kSamples` samples) kept in `reads` as lo<i> and hi<i>.
+            /// UnitCombat::SpellHealingBonusDone for that friend, `kSamples` samples) kept in `reads` as lo<i> and
+            /// hi<i>.
             void PrepareCast(Player& p, uint32 spell, std::map<std::string, int64>& reads, bool bands)
             {
                 for (uint32 i = 0; i < kFriends; ++i)

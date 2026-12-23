@@ -50,8 +50,8 @@ namespace Harness
          * a dummy aura whose 45% of what his shield absorbs comes back at the attacker as 33619), learned as a talent
          * rank; a second harness player, a human warrior, stands kOtherOffset yards to his side. Each shield is his,
          * put by call at kShieldAmount, with no Weakened Soul; each hit is the call the Camel's melee hit makes on its
-         * victim (Unit::CalculateDamageAbsorbAndResist with the reflect allowed), kHit physical damage the shield takes
-         * whole. Steps:
+         * victim (UnitCombat::CalculateDamageAbsorbAndResist with the reflect allowed), kHit physical damage the shield
+         * takes whole. Steps:
          *  1. a wait: his shield put on himself, then the Camel's hit on him;
          *  2. a wait: his shield put on the other player, then the Camel's hit on the other player;
          *  3. a wait, for the last read.

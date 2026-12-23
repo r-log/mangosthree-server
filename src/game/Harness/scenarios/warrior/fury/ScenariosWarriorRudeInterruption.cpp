@@ -67,7 +67,8 @@ namespace Harness
          * Rude Interruption rank 2 (FuryPath() with 61221 in place of 61216: 2 points instead of 1) and taught Pummel
          * (6552), a Camel three yards ahead. In six steps, each a wait whose act is made by call:
          *  1. the staging: the talent's holder, Pummel known, and what the buff will raise, read before it stands: his
-         *     main-hand damage fields and the done step of a fixed 10000 for Bloodthirst (Unit::MeleeDamageBonusDone);
+         *     main-hand damage fields and the done step of a fixed 10000 for Bloodthirst
+         *     (UnitCombat::MeleeDamageBonusDone);
          *  2. the Camel starts Spark (32110: 2000 ms, Nature, interruptible) at him and leaves it running
          *     (EnemyStartsCast);
          *  3. 0.8 s later a forced-hit Pummel (a plain hit armed for its roll, its cooldown, its category 88 and the

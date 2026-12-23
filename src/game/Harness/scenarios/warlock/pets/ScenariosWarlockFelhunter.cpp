@@ -71,16 +71,16 @@ namespace Harness
          * effects=<the owner's holders of the three spells on the second Camel>,devour=<the heals of the Felhunter joined
          * by +>/<the heals of the warlock>/want <the amount wanted>,glyph=<the heals of the Felhunter>/<the heals of the
          * warlock>/want <the amount wanted>`, `none` for no heal. The amount wanted is the heal's own first effect at the
-         * Felhunter's level (Unit::CalculateSpellDamage's scaling arm: the scaling row's coefficient times the class
-         * scale of the level, cut to a whole number: 1283 at level 85) and the heal's coefficient (0.3, its first effect's
-         * bonus coefficient, from the client's data) of the Felhunter's spell power (Unit::SpellBaseDamageBonusDone, half
-         * the warlock's), the fraction cut off, read at the act. OK when the three effects were held, neither hit crit, the
-         * ratio of the hits is between 1750 and 2050 thousandths (30 percent for each of the three effects on the whole
-         * hit, 1900, and the hit's base roll, which ranges over a third of its value, moves it by a few percent: the
-         * master's base-only rise gives about 1100), the Felhunter's heal is the amount wanted and none reaches the warlock
-         * without the glyph, and with it each reaches one of the amount wanted. The master raises the base roll alone
-         * (a ratio of about 1100), heals the Felhunter for the scaled value alone, 1283, and heals the warlock for nothing
-         * (BUG).
+         * Felhunter's level (UnitCombat::CalculateSpellDamage's scaling arm: the scaling row's coefficient times the
+         * class scale of the level, cut to a whole number: 1283 at level 85) and the heal's coefficient (0.3, its first
+         * effect's bonus coefficient, from the client's data) of the Felhunter's spell power
+         * (UnitCombat::SpellBaseDamageBonusDone, half the warlock's), the fraction cut off, read at the act. OK when
+         * the three effects were held, neither hit crit, the ratio of the hits is between 1750 and 2050 thousandths (30
+         * percent for each of the three effects on the whole hit, 1900, and the hit's base roll, which ranges over a
+         * third of its value, moves it by a few percent: the master's base-only rise gives about 1100), the Felhunter's
+         * heal is the amount wanted and none reaches the warlock without the glyph, and with it each reaches one of the
+         * amount wanted. The master raises the base roll alone (a ratio of about 1100), heals the Felhunter for the
+         * scaled value alone, 1283, and heals the warlock for nothing (BUG).
          */
         class WarlockFelhunter : public WarlockDemonAbilitiesScenario
         {
@@ -332,7 +332,7 @@ namespace Harness
             }
 
             /// The heal the Felhunter's Devour Magic is wanted to give at its level and spell power `spellPower`: the heal's
-            /// own first effect as Unit::CalculateSpellDamage's scaling arm reckons it with no variance (the scaling row's
+            /// own first effect as UnitCombat::CalculateSpellDamage's scaling arm reckons it with no variance (the scaling row's
             /// coefficient times the class scale of the level, cut to a whole number; the row holds no cast time and no
             /// nerf factor) and the heal's bonus coefficient of the spell power, the fraction cut off; typed here so the
             /// file builds on master too. 0 when the client's data lacks a row.

@@ -83,7 +83,7 @@ namespace Harness
          * <first tick of the second cast>/<wanted>`. OK at six ticks, one crit, and each amount within 1% (or 2 points) of its
          * wanted one. The master's Rend adds a fifth of the term a tick in place of a quarter (BUG: the first tick falls short
          * by a twentieth of the term); the head's is the text's (OK). The crit works on both trees (Aura::IsCritFromAbilityAura rolls
-         * Unit::IsSpellCrit for every periodic damage tick, and the bleed's defense type is the melee one).
+         * UnitCombat::IsSpellCrit for every periodic damage tick, and the bleed's defense type is the melee one).
          */
         class WarriorRend : public WarriorStrikeScenario
         {

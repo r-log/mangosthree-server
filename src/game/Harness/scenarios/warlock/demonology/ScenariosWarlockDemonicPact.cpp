@@ -239,7 +239,7 @@ namespace Harness
          * pact+flame=<total>/<holders of 53646 and 52109>,power=<his shadow spell power at the five reads>` (percent; the power
          * in points). A PIN of the engine's values, not a claim: the three auras stand together (SpellMgr.cpp:1823-1827: 52109
          * is passive and 53646 is not; SpellMgr.cpp:2745-2748: 77747 has no class options, so it stands beside 53646) and each
-         * aura 317 multiplies spell power (UnitSpellBonus.cpp:629-636). Retail's rule is unknown (#932 Left: "whether the
+         * aura 317 multiplies spell power (UnitCombatBonus.cpp). Retail's rule is unknown (#932 Left: "whether the
          * engine keeps them exclusive is read on the live round first"). OK at `base=0,pact=10,pact+wrath=20/11,flame=6,
          * pact+flame=16/11,power=<about 3000/3300/3630/3180/3498>`: each alone gives its own amount and together the amounts
          * add (20, 16), both holders held; the power read is what the engine uses (each aura multiplies; the sum of
@@ -327,7 +327,7 @@ namespace Harness
                                           std::to_string(Kept(st, 3, "power")) + "/" + std::to_string(Kept(st, 4, "power"));
                 std::string const detail =
                     "Demonic Pact (" + U(kPact) + ") gives 10 percent spell power and, beside Totemic Wrath (" + U(kWrath) + ") or Flametongue Totem (" + U(kFlame) +
-                    "), the amounts add (a pin of the engine: the three stand together, SpellMgr.cpp:1823 and :2745, and each multiplies spell power, UnitSpellBonus.cpp:630; retail's rule is unknown, #932 Left: read on the live round)";
+                    "), the amounts add (a pin of the engine: the three stand together, SpellMgr.cpp:1823 and :2745, and each multiplies spell power, UnitCombatBonus.cpp; retail's rule is unknown, #932 Left: read on the live round)";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

@@ -136,7 +136,8 @@ namespace Harness
          * (55694) and Berserker Rage (18499), a Camel three yards ahead, held in combat. In four steps, each a wait
          * whose act is made by call and read in the act:
          *  1. the staging: the passive's holder, and the sum of the melee critical chances against him that his auras
-         *     give (the aura 187 total, which Unit::GetUnitCriticalChance takes from the victim: -6, the passive's);
+         *     give (the aura 187 total, which UnitCombat::GetUnitCriticalChance takes from the victim: -6, the
+         *     passive's);
          *  2. the Camel's white swing at him forced to a dodge (made and read from its log: CamelSwingsAt), the answer
          *     of Bastion's chance armed as landed (two armed, the rest dropped): 57516 on him and its maximum duration;
          *  3. 57516 taken off, Berserker Rage by call (the Enrage state set at its apply), Enraged Regeneration cast as

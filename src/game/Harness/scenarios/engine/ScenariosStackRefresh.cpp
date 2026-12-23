@@ -56,8 +56,8 @@ namespace Harness
          * three yards ahead. Forty-eight steps 500 ms apart; at steps 0, 4, 8, 12 and 16 (0, 2, 4, 6 and 8 s) he casts
          * Censure (31803: a periodic Holy damage aura, five stacks) at the Camel by call as a triggered cast, its hit
          * made certain by the fixture's forced clean hit (Censure's damage class is melee, DefenseType 2, so its hit is
-         * the special-attack roll, Unit::MeleeSpellHitResult, not the magic one). Each act reads the Camel's holder
-         * before the cast and after it: the time to the next tick (Aura::GetPeriodicTimer), the ticks dealt
+         * the special-attack roll, UnitCombat::MeleeSpellHitResult, not the magic one). Each act reads the Camel's
+         * holder before the cast and after it: the time to the next tick (Aura::GetPeriodicTimer), the ticks dealt
          * (Aura::GetAuraTicks), the ticks over the holder's duration (Aura::GetAuraMaxTicks, the count a script
          * reads) and the holder's time left. The time the holder has run at an act is the sum of the durations it
          * lost between the acts, and the next tick falls at that time plus the timer; a tick has fallen between two

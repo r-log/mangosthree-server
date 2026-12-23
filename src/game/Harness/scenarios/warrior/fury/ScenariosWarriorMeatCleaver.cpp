@@ -60,8 +60,9 @@ namespace Harness
          *  5. Bloodthirst: no stack;
          *  6. the buff taken off, Whirlwind again with a weapon in each hand: three hits of each hand;
          *  7. Cleave (it hits two Camels, which the file judges by its hits: a refused cast reads INVALID): the buff
-         *     is at 3 stacks; the done step of 10000 (Unit::MeleeDamageBonusDone, as WarriorFuryScenario reads it) for
-         *     Whirlwind, Cleave and Bloodthirst with the three stacks, over the same read with the buff taken off.
+         *     is at 3 stacks; the done step of 10000 (UnitCombat::MeleeDamageBonusDone, as WarriorFuryScenario reads
+         *     it) for Whirlwind, Cleave and Bloodthirst with the three stacks, over the same read with the buff taken
+         *     off.
          *
          * The client's text reads "Dealing damage with Cleave or Whirlwind increases the damage of Cleave and Whirlwind
          * by 10% for 10 sec. This effect stacks up to 3 times": the buff's first effect adds 10 percent a stack on the

@@ -68,8 +68,8 @@ namespace Harness
          * stage's attack power 1395 and Holy spell power 96 (2026's stage on the record) 37 + 1 = 38 a stack, so A is
          * about 38 and B about 190 with no done percent on him).
          * Before the done step took a periodic damage aura's coefficient terms on an amount of 0 (Censure's base
-         * points are 0: Unit::MeleeDamageBonusDone returned it at once), every tick was 0, so the record (the W1a top,
-         * world 22.16.045) reads BUG `censure=stacks=1/2/3/4/5,tick=0/0,x5=no,duration=15000,end=gone` (one line;
+         * points are 0: UnitCombat::MeleeDamageBonusDone returned it at once), every tick was 0, so the record (the W1a
+         * top, world 22.16.045) reads BUG `censure=stacks=1/2/3/4/5,tick=0/0,x5=no,duration=15000,end=gone` (one line;
          * the stacks, the 15000 ms and the end hold, a tick read as 0 is the engine's bug and not a stage that did not
          * hold), and the head reads the OK line above. INVALID only when no tick of Censure is logged in the windows
          * of swing 1 or swing 5.

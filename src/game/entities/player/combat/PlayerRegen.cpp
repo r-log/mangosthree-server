@@ -49,11 +49,11 @@
 /**
  * @brief Awards rage generated from receiving damage.
  *
- * The rage of dealing damage is paid by the white swing itself (Combat::SwingRage, Unit::AttackerStateUpdate), by the
- * weapon's base speed and not by the damage, so a call that says the player dealt the damage pays nothing. The rage of
- * receiving damage is a share of the player's maximum health (Combat::RageFromDamageTaken), the same under Berserker
- * Rage (the retail 4.3.4 capture shows no scaling under Berserker Rage), and Unit::DealDamageMods calls this for each
- * hit that left something.
+ * The rage of dealing damage is paid by the white swing itself (Combat::SwingRage, UnitCombat::AttackerStateUpdate), by
+ * the weapon's base speed and not by the damage, so a call that says the player dealt the damage pays nothing. The rage
+ * of receiving damage is a share of the player's maximum health (Combat::RageFromDamageTaken), the same under Berserker
+ * Rage (the retail 4.3.4 capture shows no scaling under Berserker Rage), and UnitCombat::DealDamageMods calls this for
+ * each hit that left something.
  *
  * @param damage The hit taken: what it left after armor and block, with the part his absorbs took.
  */

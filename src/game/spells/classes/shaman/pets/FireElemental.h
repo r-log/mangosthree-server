@@ -50,10 +50,11 @@ class Unit;
  * now benefits from 55% of its master's spell power, up from 50%"; a snapshot of the owner's stats at the summon; the
  * health, mana and weapon numbers of the community's 4.3.3 simulation model): the Fire Elemental takes 4,643 health
  * and 8,508 mana and 7.5 and 4.5 for each point of its owner's stamina and intellect, a weapon of 427 to 461 at 2.0 s,
- * and 55 percent of his fire spell power as its bonus damage (Pet::SetBonusDamage, which Unit::SpellDamageBonusDone
- * adds to its spell power); no crit or haste of its owner's. It casts Fire Blast (57984) at its victim within 20 yards
- * every 6 s, Fire Nova (12470, a 2 s cast, 10 yards) every 30 s while an enemy is within 10 yards, and Fire Shield
- * (13376) every 3 s while it is in combat; the client's data holds no cooldown for any of them.
+ * and 55 percent of his fire spell power as its bonus damage (Pet::SetBonusDamage, which
+ * UnitCombat::SpellDamageBonusDone adds to its spell power); no crit or haste of its owner's. It casts Fire Blast
+ * (57984) at its victim within 20 yards every 6 s, Fire Nova (12470, a 2 s cast, 10 yards) every 30 s while an enemy is
+ * within 10 yards, and Fire Shield (13376) every 3 s while it is in combat; the client's data holds no cooldown for any
+ * of them.
  */
 
 namespace Shaman

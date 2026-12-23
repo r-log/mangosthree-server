@@ -58,22 +58,23 @@ namespace Harness
          * (SummonDemon) and, when it strikes, given Precision and Denounce (85509, aura 290 at -100, for ten minutes) by
          * call, so that its strike can neither miss nor crit, and set down two yards from the Camel it strikes. Each
          * Camel the strike can reach is stunned for the strike (Self Stun, 76216, cast by the Camel at itself): a
-         * stunned unit has no dodge, parry or block (Unit::GetUnitDodgeChance, GetUnitParryChance, GetUnitBlockChance),
-         * so the only rolls left in the hit are the weapon damage's own and the armor takes the same share of the
-         * whole, which the bounds below reckon through the engine's own Unit::CalcArmorReducedDamage.
+         * stunned unit has no dodge, parry or block (UnitCombat::GetUnitDodgeChance, GetUnitParryChance,
+         * GetUnitBlockChance), so the only rolls left in the hit are the weapon damage's own and the armor takes the
+         * same share of the whole, which the bounds below reckon through the engine's own
+         * UnitCombat::CalcArmorReducedDamage.
          *
          * What one strike's amount is, as Spell::EffectWeaponDmg builds it and the damage log reads: the spell's second
          * effect (weapon damage, 6 yd around the Felguard) adds up its added part, the attack power share (0.264 of the
-         * Felguard's attack power, the world's spell_bonus_data row of 30213, read through Unit::SpellBonusWithCoeffs as
-         * the engine reads it) and the effect's flat value (Unit::CalculateSpellDamage), multiplies it by the Felguard's
+         * Felguard's attack power, the world's spell_bonus_data row of 30213, read through UnitCombat::SpellBonusWithCoeffs as
+         * the engine reads it) and the effect's flat value (UnitCombat::CalculateSpellDamage), multiplies it by the Felguard's
          * weapon total percent (UNIT_MOD_DAMAGE_MAINHAND, TOTAL_PCT: the 18% of Master Demonologist's Tamed Pet Passive,
          * 30147), and adds the weapon damage, a roll between the Felguard's UNIT_FIELD_MINDAMAGE and MAXDAMAGE, which
          * Pet::UpdateDamagePhysical has already multiplied by the same total percent. So the multiplier is in each part
          * once, and the hit before the target's armor is `weapon roll + (added part x multiplier)`: the plan's
          * `(weapon + added) x multiplier` would apply it twice to the weapon, which the fields hold already. The
-         * weapon damage and the added part then pass Unit::MeleeDamageBonusDone, which for a weapon damage spell adds
-         * nothing the Felguard holds (its done percent and flat are inside the weapon damage already), and
-         * Unit::CalculateSpellDamage, which cuts the armor's share of a physical hit (the Camel's 11,225 armor).
+         * weapon damage and the added part then pass UnitCombat::MeleeDamageBonusDone, which for a weapon damage spell
+         * adds nothing the Felguard holds (its done percent and flat are inside the weapon damage already), and
+         * UnitCombat::CalculateSpellDamage, which cuts the armor's share of a physical hit (the Camel's 11,225 armor).
          * The bounds are reckoned at the act of the strike, from the fields it reads.
          */
         class WarlockFelguardScenario : public StagedWarlockScenario
@@ -221,15 +222,15 @@ namespace Harness
             }
 
             /// What the Felguard's strike is made of, read at its act: the weapon damage's two ends (the fields
-            /// Unit::CalculateDamage rolls between, the Felguard's done percent inside them already), the added part's two
+            /// UnitCombat::CalculateDamage rolls between, the Felguard's done percent inside them already), the added part's two
             /// pieces (the attack power share and the effect's flat value, summed before the multiplier) and the weapon
             /// total percent that multiplies the sum.
             struct StrikeReads
             {
                 uint32 weaponLow = 0;
                 uint32 weaponHigh = 0;
-                int32 share = 0;        ///< Unit::SpellBonusWithCoeffs: the attack power share, as the engine reads it
-                int32 flat = 0;         ///< Unit::CalculateSpellDamage of the second effect
+                int32 share = 0;        ///< UnitCombat::SpellBonusWithCoeffs: the attack power share, as the engine has it
+                int32 flat = 0;         ///< UnitCombat::CalculateSpellDamage of the second effect
                 float multiplier = 1.0f;///< UNIT_MOD_DAMAGE_MAINHAND, TOTAL_PCT
                 float attackPower = 0.0f;
             };
@@ -257,7 +258,7 @@ namespace Harness
             /// The bounds of one hit of the strike at `camel` when `targets` enemies share its added part: the weapon roll
             /// plus the added part (the share and the flat value, times the multiplier, each cut as the engine cuts it,
             /// and divided by the targets when there are more than one), and the armor's cut of each end, by the engine's
-            /// own Unit::CalcArmorReducedDamage of the Felguard against the Camel.
+            /// own UnitCombat::CalcArmorReducedDamage of the Felguard against the Camel.
             static void HitBounds(Pet* pet, Creature* camel, StrikeReads const& r, uint32 targets, int64& low, int64& high)
             {
                 int32 added = int32(float(r.share + r.flat) * r.multiplier);
@@ -943,7 +944,7 @@ namespace Harness
          * twice with Legion Strike (30213) through the pet cast handler, with no Dark Arts and then with it, as 1430 does with the
          * glyph: the Felguard's weapon damage pinned to its maximum by call before each strike, the Camel stunned, Precision and
          * Denounce on the Felguard. Lesson 5: the bonus is the pet's own, so before each strike the Felguard's own damage bonus of
-         * a base of 1000 for Legion Strike (Unit::SpellDamageBonusDone of the Felguard at the Camel, which takes the owner's
+         * a base of 1000 for Legion Strike (UnitCombat::SpellDamageBonusDone of the Felguard at the Camel, which takes the owner's
          * modifiers through the spell-modifier owner) is read as well as the hit. Steps, each a wait whose act is named:
          *  1. at 0.3 s: the Felguard summoned; the step lasts 2.5 s;
          *  2. at 2.8 s: the strike made ready, the weapon pinned, the bonus read, Legion Strike; 3.0 s;

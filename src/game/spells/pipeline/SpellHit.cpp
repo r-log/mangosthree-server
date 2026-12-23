@@ -78,9 +78,9 @@ namespace
      * @brief Holds the armor-ignoring auras (aura 345) of a hit's own holder at 0 for as long as it lives.
      *
      * A spell whose hit puts an armor-ignoring aura on the unit it damages (Colossus Smash) is reckoned against the
-     * unit's full armor: the aura starts with the caster's next attack (Unit::CalcArmorReducedDamage sums the amounts
-     * of the attacker's holders on the victim). The amounts are written straight into the auras, which nothing but that
-     * sum reads, so nothing is sent to a client; the destructor puts them back.
+     * unit's full armor: the aura starts with the caster's next attack (UnitCombat::CalcArmorReducedDamage sums the
+     * amounts of the attacker's holders on the victim). The amounts are written straight into the auras, which nothing
+     * but that sum reads, so nothing is sent to a client; the destructor puts them back.
      */
     class OwnBlowArmorHold
     {

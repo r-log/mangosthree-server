@@ -98,9 +98,10 @@ namespace Harness
      *  15. a Frostfire Bolt cast in full, at whose act, right after the cast starts, Fingers of Frost's talent aura
      *      (83074) is taken off him, so the bolt's hit gives no charge, and he casts a Fingers of Frost
      *      charge (44544) and the buff at himself, triggered; then, with Shatter's second rank (12982) cast at him,
-     *      triggered, and the crit aura at kRollCritPoints, the scenario rolls Unit::IsSpellCrit for Frostfire Bolt at
-     *      the unfrozen Camel kRolls times while his bolt is cast, after which Shatter is taken off him and the crit
-     *      aura set back; at its read the charge is taken off him and the talent aura cast at him again, triggered;
+     *      triggered, and the crit aura at kRollCritPoints, the scenario rolls UnitCombat::IsSpellCrit for Frostfire
+     *      Bolt at the unfrozen Camel kRolls times while his bolt is cast, after which Shatter is taken off him and the
+     *      crit aura set back; at its read the charge is taken off him and the talent aura cast at him again,
+     *      triggered;
      *  16. a wait at whose act he casts the buff at himself, triggered, and Wily Wits (75533, 100 less chance for a
      *      spell to hit its holder) is put on the Camel as PutReadyAura puts it;
      *  17. a Frostfire Bolt the buff makes instant, cast with Precision taken off him, which misses; the Camel's aura
@@ -400,8 +401,8 @@ namespace Harness
         }
 
         /// With Shatter's second rank cast at him, triggered, and the crit aura at kRollCritPoints: his crit chance
-        /// for Frostfire Bolt's first school, and kRolls rolls of Unit::IsSpellCrit for the bolt at the Camel, while
-        /// his own bolt is cast; then Shatter taken off him and the crit aura set back to its points.
+        /// for Frostfire Bolt's first school, and kRolls rolls of UnitCombat::IsSpellCrit for the bolt at the Camel,
+        /// while his own bolt is cast; then Shatter taken off him and the crit aura set back to its points.
         void RollAtFullCast(Seen& seen, Player* p, Creature* target)
         {
             SpellEntry const* bolt = sSpellStore.LookupEntry(kFrostfireBolt);

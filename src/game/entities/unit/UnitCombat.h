@@ -699,7 +699,6 @@ class UnitCombat
         uint32 GetReactiveTimer(ReactiveType reactive) const { return m_reactiveTimer[reactive]; }
         void UpdateReactives(uint32 p_time);
 
-
     private:
         uint32 m_reactiveTimer[MAX_REACTIVE];
         uint32 m_attackTimer[MAX_ATTACK];

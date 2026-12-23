@@ -159,7 +159,7 @@ Creature::Creature(CreatureSubtype subtype) : Unit(),
     m_valuesCount = UNIT_END;
 
     // Zero sentinel: lets waypoint evade tell "combat start never recorded"
-    // apart from a real recorded position (set in Unit::Attack), so it can
+    // apart from a real recorded position (set in UnitCombat::Attack), so it can
     // resume from the departure point instead of the last reached waypoint.
     m_combatStart = Geometry::Vector3();
 

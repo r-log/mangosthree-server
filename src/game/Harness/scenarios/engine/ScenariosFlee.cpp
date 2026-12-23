@@ -166,7 +166,7 @@ namespace Harness
                 {
                     Creature* a = Get(g); Creature* b = Get(h);
                     if (!a || !b) { Log("ERR actors gone"); return; }
-                    const bool ok = a->Combat().Attack(b, true);   // Unit::Attack sets the victim directly, bypassing the AI's refusal
+                    const bool ok = a->Combat().Attack(b, true);   // UnitCombat::Attack sets the victim directly, bypassing the AI's refusal
                     a->GetMotionMaster()->MoveChase(b, 0.0f, 0.0f);
                     Log("Attack=%s + MoveChase %.1f yd away, mt=%s", ok ? "true" : "false",
                         Dist2(a->Where().X(), a->Where().Y(), b->Where().X(), b->Where().Y()), TypeName(a));
@@ -340,7 +340,7 @@ namespace Harness
                     Creature* a = Get(g); Creature* b = Get(h);
                     if (!a || !b) { Log("ERR actors gone"); return; }
                     *atAttack = Dist2(a->Where().X(), a->Where().Y(), b->Where().X(), b->Where().Y());
-                    a->AI()->AttackStart(b);   // through the recording AI to the creature's own: Unit::Attack (the row), then its chase
+                    a->AI()->AttackStart(b);   // through the recording AI to the creature's own: UnitCombat::Attack (the row), then its chase
                     Log("AttackStart at %.1f yd, mt=%s victim=%s", *atAttack, TypeName(a), a->getVictim() ? "true" : "false");
                 });
                 for (uint32 i = 1; i <= 10; ++i)

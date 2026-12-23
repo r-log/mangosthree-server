@@ -80,11 +80,11 @@ namespace Harness
          *    as the bar's maximum;
          *  - each gear set (a two-hander of 3.6 s, a one-hander and a shield of 2.6 s, nothing in his hands) with the
          *    swing delay of his main hand read back (Unit::GetAttackTime, the unhasted base);
-         *  - his white swing at the Camel (Unit::CalculateMeleeDamage, whose outcome is
-         *    Unit::RollMeleeOutcomeAgainst's) forced miss, dodge, parry, crit and hit, in that order, Crusader Strike's
-         *    hit roll (Unit::MeleeSpellHitResult) forced dodge and parry and its crit roll (Unit::IsSpellCrit) forced
-         *    crit, and the magic hit roll (Unit::MagicSpellHitResult) of Seal of Justice's stun, a holy magic spell
-         *    (20170), forced miss;
+         *  - his white swing at the Camel (UnitCombat::CalculateMeleeDamage, whose outcome is
+         *    UnitCombat::RollMeleeOutcomeAgainst's) forced miss, dodge, parry, crit and hit, in that order, Crusader
+         *    Strike's hit roll (UnitCombat::MeleeSpellHitResult) forced dodge and parry and its crit roll
+         *    (UnitCombat::IsSpellCrit) forced crit, and the magic hit roll (UnitCombat::MagicSpellHitResult) of Seal of
+         *    Justice's stun, a holy magic spell (20170), forced miss;
          *  - after each of those nine uses, the same roll once more with nothing armed: the log shows the seam asked
          *    and answered none, and nothing is left armed;
          *  - a friend (FriendCaster: a paladin at level 85 with that level's stats) in his group, read at the second

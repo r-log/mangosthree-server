@@ -81,9 +81,9 @@ namespace Harness
          * 46823, hostile, spawned at level 85) four yards beyond it. Four steps, each acting at its start: his attack
          * power written to its field, his Holy spell power read back, his mana full and Exorcism ready, every magic
          * roll of the cast and of its ticks made a plain hit (a magic hit, no resist, no partial resist; four sets, for
-         * the glyph step's hit and its three ticks, each of which asks the crit roll through Unit::IsSpellCrit) and,
-         * except at the Undead, the crit roll made a plain hit too (no crit), and the cast made as the cast handler
-         * makes it (CastAsHandler); the hit lands 1.5 s later, in the step's own windows:
+         * the glyph step's hit and its three ticks, each of which asks the crit roll through UnitCombat::IsSpellCrit)
+         * and, except at the Undead, the crit roll made a plain hit too (no crit), and the cast made as the cast
+         * handler makes it (CastAsHandler); the hit lands 1.5 s later, in the step's own windows:
          *  - step 0: attack power 10040 above the spell power, the Camel, no glyph;
          *  - step 1: attack power 1000 below the spell power, the Camel, no glyph;
          *  - step 2: attack power 1000, the Undead, no glyph and no crit rolled (the crit is the spell's own);
@@ -382,10 +382,10 @@ namespace Harness
             /// partial-resist rolls of Exorcism (kMagicSets sets), whatever was armed before dropped, and, when
             /// `noCrit`, the crit roll a plain hit as well (no crit). The glyph's step makes four of each of the crit
             /// and partial-resist rolls: the hit's and one for each of the three ticks (a tick asks the crit roll
-            /// through Aura::IsCritFromAbilityAura, which calls Unit::IsSpellCrit as the hit does, and its resist
-            /// through the partial-resist roll of Unit::CalculateDamageAbsorbAndResist), so four sets are armed; the
-            /// answers a cast does not take are dropped at the next arming. An Undead's crit is the spell's own: its
-            /// crit roll is left to the engine.
+            /// through Aura::IsCritFromAbilityAura, which calls UnitCombat::IsSpellCrit as the hit does, and its resist
+            /// through the partial-resist roll of UnitCombat::CalculateDamageAbsorbAndResist), so four sets are armed;
+            /// the answers a cast does not take are dropped at the next arming. An Undead's crit is the spell's own:
+            /// its crit roll is left to the engine.
             static void ArmMagicRolls(Player& p, bool noCrit)
             {
                 DropForced();

@@ -21,29 +21,9 @@ src/game/combat/StatSystem.cpp -> src/game/entities/player/Player.h
 src/game/combat/StatSystem.cpp -> src/game/entities/player/talents/TalentMgr.h
 src/game/combat/StatSystem.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/combat/ThreatManager.cpp -> src/game/entities/player/Player.h
-# reached through Player.h before it held its managers by pointer
-src/game/combat/UnitCombat.cpp -> src/game/entities/player/ClientCallbacks.h
-src/game/combat/UnitCombat.cpp -> src/game/entities/player/Player.h
-# moved from the ObjectMgr::GetPlayer wrapper in #653
-src/game/combat/UnitCombat.cpp -> src/game/entities/player/PlayerRegistry.h
-# reached through Player.h before it held its managers by pointer
-src/game/combat/UnitCombat.cpp -> src/game/entities/player/inventory/InventoryMgr.h
-src/game/combat/UnitCombat.cpp -> src/game/spells/auras/SpellAuras.h
-# reached through Player.h before it held its managers by pointer
-src/game/combat/UnitDamage.cpp -> src/game/entities/player/ClientCallbacks.h
-src/game/combat/UnitDamage.cpp -> src/game/entities/player/Player.h
-# reached through Player.h before it held its managers by pointer
-src/game/combat/UnitDamage.cpp -> src/game/entities/player/inventory/ItemCallbacks.h
-src/game/combat/UnitDamage.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/combat/UnitHostility.cpp -> src/game/entities/player/Player.h
 # reached through Player.h before it held its managers by pointer
 src/game/combat/UnitHostility.cpp -> src/game/entities/player/social/ReputationMgr.h
-src/game/combat/UnitMeleeDamage.cpp -> src/game/entities/player/Player.h
-# reached through Player.h before it held its managers by pointer
-src/game/combat/UnitMeleeDamage.cpp -> src/game/entities/player/inventory/ItemCallbacks.h
-src/game/combat/UnitMeleeDamage.cpp -> src/game/spells/auras/SpellAuras.h
-# reached through ObjectMgr.h before #512
-src/game/combat/UnitThreat.cpp -> src/game/entities/player/Player.h
 src/game/economy/AuctionHouseMgr.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/economy/AuctionHouseMgr.cpp -> src/game/entities/player/PlayerRegistry.h
@@ -178,6 +158,36 @@ src/game/entities/unit/UnitAuraProcs.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/unit/UnitAuras.cpp -> src/game/spells/auras/AuraNotices.h
 # the aura part owns the bodies that work on auras and holders; they moved from spells/auras/
 src/game/entities/unit/UnitAuras.cpp -> src/game/spells/auras/SpellAuras.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombat.cpp -> src/game/entities/player/ClientCallbacks.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombat.cpp -> src/game/entities/player/Player.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombat.cpp -> src/game/entities/player/PlayerRegistry.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombat.cpp -> src/game/entities/player/inventory/InventoryMgr.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombat.cpp -> src/game/spells/auras/SpellAuras.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombatBonus.cpp -> src/game/entities/player/Player.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombatBonus.cpp -> src/game/spells/auras/SpellAuras.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombatDamage.cpp -> src/game/entities/player/ClientCallbacks.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombatDamage.cpp -> src/game/entities/player/Player.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombatDamage.cpp -> src/game/entities/player/inventory/ItemCallbacks.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombatDamage.cpp -> src/game/spells/auras/SpellAuras.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombatMelee.cpp -> src/game/entities/player/Player.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombatMelee.cpp -> src/game/entities/player/inventory/ItemCallbacks.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombatMelee.cpp -> src/game/spells/auras/SpellAuras.h
+# the combat part owns these bodies; they moved from combat/ and spells/pipeline/
+src/game/entities/unit/UnitCombatThreat.cpp -> src/game/entities/player/Player.h
 src/game/maps/GridNotifiers.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
 src/game/maps/GridNotifiers.cpp -> src/game/entities/player/PlayerSession.h
@@ -465,5 +475,3 @@ src/game/spells/pipeline/SpellTargeting.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellTargeting.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through GridNotifiersImpl.h before #572
 src/game/spells/pipeline/SpellTargeting.cpp -> src/game/spells/auras/SpellAuras.h
-src/game/spells/pipeline/UnitSpellBonus.cpp -> src/game/entities/player/Player.h
-src/game/spells/pipeline/UnitSpellBonus.cpp -> src/game/spells/auras/SpellAuras.h

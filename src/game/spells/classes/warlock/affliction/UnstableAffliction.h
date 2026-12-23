@@ -73,8 +73,8 @@ namespace Warlock
     int32 UnstableAfflictionBacklash(int32 base, int32 spellPower, float coefficient);
 
     /// The backlash `caster`'s Unstable Affliction `spell` on `target` would cast now: UnstableAfflictionBacklash of the
-    /// periodic effect's value at his level (Unit::CalculateSpellDamage, before his spell power), his Shadow spell power
-    /// (Unit::SpellBaseDamageBonusDone of the spell's school) and the effect's coefficient read from the spell. A refresh
+    /// periodic effect's value at his level (UnitCombat::CalculateSpellDamage, before his spell power), his Shadow spell power
+    /// (UnitCombat::SpellBaseDamageBonusDone of the spell's school) and the effect's coefficient read from the spell. A refresh
     /// that re-reads the caster's numbers re-reckons the word with it.
     int32 ReckonUnstableAfflictionBacklash(Unit& caster, Unit& target, SpellEntry const& spell);
 

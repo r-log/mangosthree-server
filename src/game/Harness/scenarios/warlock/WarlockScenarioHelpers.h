@@ -1164,10 +1164,10 @@ namespace Harness
                 return got + slack >= want && got <= want + slack;
             }
 
-            /// The band the effect 0 base of `info` rolls in at `level`, as Unit::CalculateSpellDamage reckons it: the
-            /// scaling row's coefficient times the gtSpellScaling value of its class and level, its integer, then half of
-            /// the same product times the row's variance (its integer) either side. Above the row's cast-time and nerf
-            /// levels only, where the scaling multiplier is 1; `refusal` says why otherwise.
+            /// The band the effect 0 base of `info` rolls in at `level`, as UnitCombat::CalculateSpellDamage reckons
+            /// it: the scaling row's coefficient times the gtSpellScaling value of its class and level, its integer,
+            /// then half of the same product times the row's variance (its integer) either side. Above the row's
+            /// cast-time and nerf levels only, where the scaling multiplier is 1; `refusal` says why otherwise.
             static void BaseBand(SpellEntry const* info, uint32 level, int32& low, int32& high, std::string& refusal)
             {
                 SpellScalingEntry const* scaling = info->GetSpellScaling();
@@ -2749,7 +2749,7 @@ namespace Harness
          * names the Demonology tree as his primary one (so the tree teaches Master Demonologist, Demonic Knowledge and
          * Summon Felguard, as in 1340), with Precision (13843, put on him by call, so that no hit can miss) and the reads
          * of what a step's act kept. Each scenario's steps are waits whose acts are in ReadOwn. A death in either is the
-         * Camel's blow, dealt by the plain damage call a blow makes (Unit::DealDamage), at a unit that is not the warlock,
+         * Camel's blow, dealt by the plain damage call a blow makes (UnitCombat::DealDamage), at a unit that is not the warlock,
          * so the scenario declares that something dies (Dies).
          */
         class WarlockSoulstoneRebirthScenario : public StagedWarlockScenario
@@ -2812,7 +2812,7 @@ namespace Harness
                 return whole > 0 ? (amount * 1000 + whole / 2) / whole : -1;
             }
 
-            /// The Camel deals `victim` all its health as plain damage (Unit::DealDamage, no spell: the call the blow of a
+            /// The Camel deals `victim` all its health as plain damage (UnitCombat::DealDamage, no spell: the call the blow of a
             /// step makes after its absorb and resist), and the victim's death follows from it.
             static void CamelStrikes(Creature* camel, Unit* victim)
             {

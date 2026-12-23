@@ -263,14 +263,14 @@ namespace Harness
             { ACHIEVEMENT_CRITERIA_TYPE_GAIN_HONORED_REPUTATION,    Judge::AnyFaction },
             { ACHIEVEMENT_CRITERIA_TYPE_HIGHEST_GOLD_VALUE_OWNED,   Judge::MoneyMoves },
             { ACHIEVEMENT_CRITERIA_TYPE_RECEIVE_EPIC_ITEM,          Judge::EpicItem },
-            // the spell family: Player::CreditDamageDealt, which Unit::DealDamage calls for every
+            // the spell family: Player::CreditDamageDealt, which UnitCombat::DealDamage calls for every
             // hit the player deals on another unit, moves both; read as reached by any damage, the
             // loosest sound bound, so no amount has to be predicted
             { ACHIEVEMENT_CRITERIA_TYPE_DAMAGE_DONE,                Judge::DamageDealt },
             { ACHIEVEMENT_CRITERIA_TYPE_HIGHEST_HIT_DEALT,          Judge::DamageDealt },
             // D11 PR 2: what scenarios 931-938 move beside it -- the damage the player takes
-            // (Unit::DealDamage on a player victim, Unit.cpp:1110-1111), the healing he does and
-            // is given (Unit::DealHeal), each read as reached by any of it, the loosest sound bound,
+            // (UnitCombat::DealDamage on a player victim, Unit.cpp:1110-1111), the healing he does and
+            // is given (UnitCombat::DealHeal), each read as reached by any of it, the loosest sound bound,
             // as the damage types above are; and the area his own movement explores
             // (Player::CheckAreaExploreAndOutdoor), read as AchievementMgr reads it
             // (AchievementMgr.cpp:1213-1253): reached when the criteria's WorldMapOverlay names an
@@ -282,7 +282,7 @@ namespace Harness
             { ACHIEVEMENT_CRITERIA_TYPE_TOTAL_HEALING_RECEIVED,     Judge::Healing },
             { ACHIEVEMENT_CRITERIA_TYPE_HIGHEST_HEALING_RECEIVED,   Judge::Healing },
             { ACHIEVEMENT_CRITERIA_TYPE_EXPLORE_AREA,               Judge::Explores },
-            // a death: Player::SetDeathState moves the three death types, Unit::DealDamage the killed-by
+            // a death: Player::SetDeathState moves the three death types, UnitCombat::DealDamage the killed-by
             // type of the killer, the environment the deaths-from type; read as reached by any death the
             // plan names, the loosest sound bound, as the damage types above are
             { ACHIEVEMENT_CRITERIA_TYPE_DEATH_AT_MAP,               Judge::Dies },

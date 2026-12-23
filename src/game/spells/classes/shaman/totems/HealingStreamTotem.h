@@ -41,7 +41,7 @@ struct SpellEntry;
  * seconds at each party member within 30 yards of the totem. The tick's base is the amount of the totem's own 5672
  * aura (the client text's $5672m1: 28 at level 85), plus 0.0827 of the shaman's healing power (5672 effect 0's
  * coefficient, added to the base: HealingStreamShare), with his healing-done percents on the sum
- * (Unit::SpellHealingBonusDone for 5672); Soothing Rains (16187 and 16205, +25 and +50 percent
+ * (UnitCombat::SpellHealingBonusDone for 5672); Soothing Rains (16187 and 16205, +25 and +50 percent
  * of the heal, a dummy aura of the shaman) raises the whole of it. The row casts the heal 52042 at the party member
  * with that amount, triggered by the totem, which adds nothing of its own to it.
  */
@@ -58,8 +58,8 @@ namespace Shaman
 
     /// The spell power share of a Healing Stream tick: `owner`'s healing power for `stream`'s school (5672) times its
     /// effect 0's coefficient (0.0827), scaled by the client's spell scaling for his level as the engine scales a
-    /// coefficient (1 at 85), rounded down. Unit::SpellHealingBonusDone does not read it: the effect is a periodic
-    /// trigger, not a heal.
+    /// coefficient (1 at 85), rounded down. UnitCombat::SpellHealingBonusDone does not read it: the effect is a
+    /// periodic trigger, not a heal.
     int32 HealingStreamShare(Unit& owner, SpellEntry const& stream);
 }
 

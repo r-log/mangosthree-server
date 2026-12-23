@@ -120,8 +120,8 @@ namespace Harness
          *
          * He is out of combat in every step (nothing strikes him and every heal is on a friend or on himself), so no step changes his
          * combat state, and Meditation's two fields are read together in one act. Every cast is made as the cast handler makes it. Every
-         * amount is the engine's own reckoning at the target, as 1738 reads it (Unit::SpellHealingBonusDone through BandOf, then
-         * Unit::SpellHealingBonusTaken at the target for a heal on himself) and a talent's share of it is proved apart: the band is read
+         * amount is the engine's own reckoning at the target, as 1738 reads it (UnitCombat::SpellHealingBonusDone through BandOf, then
+         * UnitCombat::SpellHealingBonusTaken at the target for a heal on himself) and a talent's share of it is proved apart: the band is read
          * again with the talent's aura off him, which is put back before the cast, and the two bands are compared by the client's
          * percent. A heal is in its band within three points and a third of a percent (WithinBand). A cost is the engine's, with his cost
          * modifiers (CostEngineOf), against the spell's percent of his base mana through the client's talent percent.
@@ -390,7 +390,7 @@ namespace Harness
                 return std::llabs(a - b) <= 3 + std::llabs(b) / 300;
             }
 
-            /// The amount of a heal of `spell` after it is taken at `target` (Unit::SpellHealingBonusTaken).
+            /// The amount of a heal of `spell` after it is taken at `target` (UnitCombat::SpellHealingBonusTaken).
             static int64 TakenOf(Player& p, Unit& target, uint32 spell, int64 amount)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(spell);

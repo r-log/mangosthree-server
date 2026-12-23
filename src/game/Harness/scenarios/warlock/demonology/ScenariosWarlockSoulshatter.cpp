@@ -46,11 +46,11 @@ namespace Harness
         /**
          * S1402 `warlock-soulshatter`: Soulshatter (29858: a dummy effect at the enemies within 50 yards whose script has
          * the caster cast 32835, MODIFY_THREAT_PERCENT -90, on each hostile creature) cast by a level 85 Destruction warlock
-         * taught it, who holds 1,000 threat on the Camel six yards ahead (put on by call, Unit::AddThreat). Steps, each a
+         * taught it, who holds 1,000 threat on the Camel six yards ahead (put on by call, UnitCombat::AddThreat). Steps, each a
          * wait whose act is named:
          *  1. at 0.3 s: the Camel's threat for him added (1,000), read, Soulshatter cast at himself; the step lasts 0.8 s;
          *  2. at 1.1 s: the step marks the end (its read keeps the threat after).
-         * The Camel is made to attack him by call (Unit::Attack at the first step, before the cast: threat alone starts no combat
+         * The Camel is made to attack him by call (UnitCombat::Attack at the first step, before the cast: threat alone starts no combat
          * in a Creature, which the box run showed), which makes it his enemy for Soulshatter's dummy: `EffectDummyGenericSoulshatter` casts 32835 only on a target hostile
          * to him (`SpellEffectDummyHandlers.cpp:798`), and the Camel's faction 7 is neutral, hostile only as his attacker
          * (`UnitHostility.cpp:63-64`). The plan therefore says he takes damage. Box run before the fix: threat=1000/1000, no 32835 cast, the Camel

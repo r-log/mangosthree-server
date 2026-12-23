@@ -53,7 +53,7 @@ namespace Combat
     /**
      * @brief The critical damage bonus a spell's damage class earns, before talents.
      *
-     * The block at the head of Unit::SpellCriticalDamageBonus,
+     * The block at the head of UnitCombat::SpellCriticalDamageBonus,
      * src/game/Object/UnitSpellBonus.cpp:995-1010 at 82e9c4f65, moved verbatim. The
      * ApplySpellMod that follows it stays in the host, which is why this stops at the
      * percentage modifier.
@@ -70,7 +70,7 @@ namespace Combat
     /**
      * @brief Applies the victim's critical damage modifiers to a spell's crit bonus.
      *
-     * The tail of Unit::SpellCriticalDamageBonus,
+     * The tail of UnitCombat::SpellCriticalDamageBonus,
      * src/game/Object/UnitSpellBonus.cpp:1018-1050 at 82e9c4f65, moved verbatim. The
      * `if (!pVictim) return damage += crit_bonus;` early return stays here as
      * `if (!hasVictim)`; the host gathers the victim's aggregators under the original
@@ -96,7 +96,7 @@ namespace Combat
     /**
      * @brief Folds the mechanic and area-of-effect avoidance into a taken-damage multiplier.
      *
-     * The block inside Unit::SpellDamageBonusTaken,
+     * The block inside UnitCombat::SpellDamageBonusTaken,
      * src/game/Object/UnitSpellBonus.cpp:633-644 at 82e9c4f65, moved verbatim. The aura
      * loops above it and the SpellBaseDamageBonusTaken/SpellBonusWithCoeffs calls below
      * it stay in the host.
@@ -119,7 +119,7 @@ namespace Combat
     /**
      * @brief The healing-taken multiplier from the two SPELL_AURA_MOD_HEALING_PCT extremes.
      *
-     * The block at the head of Unit::SpellHealingBonusTaken,
+     * The block at the head of UnitCombat::SpellHealingBonusTaken,
      * src/game/Object/UnitSpellBonus.cpp:1245-1259 at 82e9c4f65, moved verbatim. The
      * SPELL_DAMAGE_CLASS_NONE early return that follows stays in the host, using the
      * multiplier this returns.
@@ -130,7 +130,7 @@ namespace Combat
      */
     float SpellHealingTakenPercent(int32 healingPctNegative, int32 healingPctPositive);
 
-    /// What the legacy (non-GtSpellScaling) arm of Unit::CalculateSpellDamage assigns.
+    /// What the legacy (non-GtSpellScaling) arm of UnitCombat::CalculateSpellDamage assigns.
     struct SpellLegacyValue
     {
         /// The caster's level bonus: the client's Spell_C_GetSpellLevelBonus. The host also feeds it to the
@@ -179,10 +179,10 @@ namespace Combat
     /**
      * @brief Whether the done step of a melee- or ranged-class periodic damage aura runs on an amount of 0.
      *
-     * Unit::MeleeDamageBonusDone leaves an amount of 0 at 0 before it reads any term. A periodic damage aura whose
-     * whole value is its coefficient terms holds 0 as its amount (Censure, 31803: base points 0, 0.014 of the spell
-     * power and 0.027 of the attack power a stack), so for the casters whose coefficients are the spell's own, a player
-     * and a pet, it takes the step; any other amount takes it, any other caster's 0 stays 0.
+     * UnitCombat::MeleeDamageBonusDone leaves an amount of 0 at 0 before it reads any term. A periodic damage aura
+     * whose whole value is its coefficient terms holds 0 as its amount (Censure, 31803: base points 0, 0.014 of the
+     * spell power and 0.027 of the attack power a stack), so for the casters whose coefficients are the spell's own, a
+     * player and a pet, it takes the step; any other amount takes it, any other caster's 0 stays 0.
      *
      * @param amount The aura's amount before the done step (stacks included).
      * @param coefficientCaster Whether the caster is a player or a pet.
@@ -223,7 +223,7 @@ namespace Combat
      * @brief The spell power a player's hit or tick takes its coefficient share of, by the spell's school.
      *
      * @param schoolMask The spell's school mask.
-     * @param schoolSpellPower The spell power of the school mask (Unit::SpellBaseDamageBonusDone).
+     * @param schoolSpellPower The spell power of the school mask (UnitCombat::SpellBaseDamageBonusDone).
      * @param physicalDamageDone The flat physical damage-done auras alone.
      * @return `physicalDamageDone` for the physical school alone, `schoolSpellPower` for a mask without the physical
      *         school, and the larger of the two for a mask holding both, as the client takes the largest damage-done
@@ -272,12 +272,12 @@ namespace Combat
      * @brief The healing multiplier a caster's Deep Healing style auras give a heal on a victim.
      *
      * The loop over the caster's SPELL_AURA_MOD_HEALING_DONE_FROM_PCT_HEALTH auras that affect the spell
-     * (Unit::SpellHealingBonusDone), moved here unchanged: each aura gives `1 + amount x (1 - health fraction) / 100`
-     * for the victim's health now, and a player's mastery keeps its fraction. A heal over time reads it at each
+     * (UnitCombat::SpellHealingBonusDone), moved here unchanged: each aura gives `1 + amount x (1 - health fraction) /
+     * 100` for the victim's health now, and a player's mastery keeps its fraction. A heal over time reads it at each
      * tick, not at its application (the retail 4.3.4 sniff, build 15595: Riptide's ticks follow the target's health
      * at the tick).
      *
-     * Defined in spells/pipeline/UnitSpellBonus.cpp, beside the aura reads the combat leaves leave to it.
+     * Defined in entities/unit/UnitCombatBonus.cpp, beside the aura reads the combat leaves leave to it.
      *
      * @param caster The healer.
      * @param victim The unit healed.

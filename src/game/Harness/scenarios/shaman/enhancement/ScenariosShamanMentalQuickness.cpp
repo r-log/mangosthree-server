@@ -60,8 +60,9 @@ namespace Harness
         /**
          * S1703 `shaman-mental-quickness`: the Enhancement stage (a level 85 dwarf shaman who knows Mental Quickness, 30814,
          * the crit aura at -100) and a Camel 10 yards ahead. Steps (2.4 s for a wait):
-         *  1. the staging: his attack power, his Nature spell power (Unit::SpellBaseDamageBonusDone) and his Nature healing
-         *     power (Unit::SpellBaseHealingBonusDone) read from him by call, and Lightning Shield cast at himself;
+         *  1. the staging: his attack power, his Nature spell power (UnitCombat::SpellBaseDamageBonusDone) and his Nature healing
+         *     power (UnitCombat::SpellBaseHealingBonusDone) read from him by call, and Lightning Shield cast at
+         *     himself;
          *  2-5. the Camel swings at him, the proc's cooldown (26364, 324) taken off him by call after each swing: each orb
          *       (26364) that lands on the Camel is read from its damage log;
          *  6. his health set to half, Healing Surge (8004) cast at himself, triggered: the heal read from its heal log.
@@ -259,9 +260,9 @@ namespace Harness
                 reads["surgeKnown"] = reads["surgeHigh"] > base ? 1 : 0;
             }
 
-            /// `spell`'s effect 0 as Unit::CalculateSpellDamage reckons a scaled effect at `level`: the scaling row's
-            /// coefficient times the level's table value of the row's class, with no cast-time or nerf term (the level is
-            /// past both). False when the spell has no scaling row or the level is not past them.
+            /// `spell`'s effect 0 as UnitCombat::CalculateSpellDamage reckons a scaled effect at `level`: the scaling
+            /// row's coefficient times the level's table value of the row's class, with no cast-time or nerf term (the
+            /// level is past both). False when the spell has no scaling row or the level is not past them.
             static bool ScaledBase(SpellEntry const* spell, uint32 level, int32& base)
             {
                 SpellScalingEntry const* scaling = spell->GetSpellScaling();

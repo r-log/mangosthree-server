@@ -107,8 +107,8 @@ namespace Harness
      *  7. a wait, past the hidden aura's 10 s from step 5.
      * Every read comes kSwingReadMs after its step acts, a cast's too, and keeps whether he holds 33713, the time it has
      * left and the charges of 57531 (0 for none). A roll takes the crit aura off him, reads his sheet critical strike
-     * chance of the spell's school, rolls Unit::IsSpellCrit for the spell at the Camel kRolls times, which applies his
-     * spell modifiers as a hit does, and puts the aura back.
+     * chance of the spell's school, rolls UnitCombat::IsSpellCrit for the spell at the Camel kRolls times, which
+     * applies his spell modifiers as a hit does, and puts the aura back.
      *
      * `potency`: `hidden=<33713 at the reads of steps 3, 5 and 7: up or none>,left=<the ms 33713 had left at the reads
      * of steps 3 and 5, -1 for none>,charges=<the charges of 57531 at the reads of steps 1, 3 and 5>,missileCrit=<the
@@ -322,9 +322,9 @@ namespace Harness
         }
 
         /// Keeps in `reads` his sheet critical strike chance of `school` with the crit aura off him (`sheet`) and the
-        /// share of kRolls rolls of Unit::IsSpellCrit for `spellId` of `schoolMask` at the Camel that crit (`share`),
-        /// both in hundredths of a percent; the crit aura is taken off him for the rolls and put back at the points it
-        /// held. Nothing kept when the spell store lacks the spell.
+        /// share of kRolls rolls of UnitCombat::IsSpellCrit for `spellId` of `schoolMask` at the Camel that crit
+        /// (`share`), both in hundredths of a percent; the crit aura is taken off him for the rolls and put back at the
+        /// points it held. Nothing kept when the spell store lacks the spell.
         void Roll(std::map<std::string, int64>& reads, Player* p, Creature* target, uint32 spellId, SpellSchools school,
                   SpellSchoolMask schoolMask)
         {

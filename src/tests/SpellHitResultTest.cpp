@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Unit::SpellHitResult for a unit that is its own victim.
+/// UnitCombat::SpellHitResult for a unit that is its own victim.
 ///
 /// The unit is a bare Creature with its update fields allocated: no map, no template, no AI.
 /// A second unit cannot stand in as a victim here: Creature::IsImmuneToSpell reads the creature

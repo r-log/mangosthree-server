@@ -47,7 +47,7 @@
  * The other effects (armor and resistances, mana regeneration, hit and expertise) keep their 0. The rows act for the
  * five demons (creature entries 416, 417, 1860, 1863 and 17252) of a warlock player alone: the Infernal and the
  * Doomguard, whose skill line lists the passives too, keep their 0.
- * A warlock's "spell power" is the higher of his fire and shadow spell power (Unit::SpellBaseDamageBonusDone).
+ * A warlock's "spell power" is the higher of his fire and shadow spell power (UnitCombat::SpellBaseDamageBonusDone).
  */
 
 namespace Warlock

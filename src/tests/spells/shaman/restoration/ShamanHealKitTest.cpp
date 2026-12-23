@@ -24,9 +24,9 @@
  */
 
 /// Tests of the heal kit's one leaf the scenario cannot read from outside: the critical heal at twice the non-critical
-/// one (Combat::SpellCriticalHealingBonus, which Unit::SpellCriticalHealingBonus calls with the healer's product of
-/// SPELL_AURA_MOD_CRITICAL_HEALING_AMOUNT: 1 with no aura). The kit itself (the heals' bands, costs and casting times,
-/// Riptide's ticks, Unleash Life, Purification, Healing Stream Totem's reach) is scenario 1738.
+/// one (Combat::SpellCriticalHealingBonus, which UnitCombat::SpellCriticalHealingBonus calls with the healer's product
+/// of SPELL_AURA_MOD_CRITICAL_HEALING_AMOUNT: 1 with no aura). The kit itself (the heals' bands, costs and casting
+/// times, Riptide's ticks, Unleash Life, Purification, Healing Stream Totem's reach) is scenario 1738.
 
 #include "TestHarness.h"
 #include "combat/SpellBonus.h"

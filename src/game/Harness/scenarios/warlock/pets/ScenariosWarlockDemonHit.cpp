@@ -61,7 +61,7 @@ namespace Harness
          * and the share's spell hit is `Combat::InheritedHit(6, cap, cap)` (600: 6 is under the 17 percent spell cap) with
          * `Combat::InheritedExpertise(6, cap)` (229). The Imp's scaling passives 03-05 stay 0 on purpose
          * (`PetScaling.cpp:31-33`): the demon takes its owner's hit at each roll, not in its auras
-         * (`combat/HitInheritance.cpp:76-90`, `:137-163`; used at `combat/UnitCombat.cpp:843` for spell hit). This is a pin
+         * (`combat/HitInheritance.cpp:76-90`, `:137-163`; used at `entities/unit/UnitCombat.cpp` for spell hit). This is a pin
          * of the server's model: #913 lists the item under "To prove (the server looks right)", the issue's number is the
          * claim, and no capture gives retail's proportion below the cap. The melee share is printed, not judged.
          */

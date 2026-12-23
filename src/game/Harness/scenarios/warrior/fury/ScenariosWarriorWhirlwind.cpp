@@ -70,7 +70,7 @@ namespace Harness
          * Whirlwind and of its off-hand hit (44949), the third (6) of Whirlwind. Its own cooldown is 10 s. The second effect
          * holds the base points 46 with 0.432 a level from level 36 to 80, which the engine scales at every cast to 65 at level
          * 85 (46 + 44 x 0.432 = 65.008, rounded as the client rounds), as the client's tooltip and patch 4.1.0's 65 percent say; it is read here as the
-         * engine's own value at his level (Unit::CalculateSpellDamage, without base points), not as the raw points. The cast always
+         * engine's own value at his level (UnitCombat::CalculateSpellDamage, without base points), not as the raw points. The cast always
          * gave 65 (a cast passes the effect's base points); only this read gave 66, one more, until the legacy value rule (#941), which
          * reads a die-0 effect as its base points. The scenario judges 65 for both hands.
          *

@@ -83,7 +83,7 @@ namespace
         return owner && owner->IsInWorld() ? owner : NULL;
     }
 
-    /// Whether `unit` is immune to `freeze` as the freeze's hit finds it (Unit::SpellHitResult and
+    /// Whether `unit` is immune to `freeze` as the freeze's hit finds it (UnitCombat::SpellHitResult and
     /// Spell::AddUnitTarget): immune to the spell, to damage of its school, or to its effect.
     bool RingImmune(Unit& unit, SpellEntry const& freeze)
     {

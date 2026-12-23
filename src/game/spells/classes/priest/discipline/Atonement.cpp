@@ -68,8 +68,8 @@ namespace
     }
 
     /// The points the engine adds to a cast value of `heal` for `caster`'s level: the value it reckons for the heal's
-    /// effect from a cast value of 0 (Unit::CalculateSpellDamage). 81751 and 94472 hold one point a level above level
-    /// 1, so 84 for a priest of level 85.
+    /// effect from a cast value of 0 (UnitCombat::CalculateSpellDamage). 81751 and 94472 hold one point a level above
+    /// level 1, so 84 for a priest of level 85.
     int32 HealLevelPoints(Unit& caster, Unit const& healed, SpellEntry const& heal)
     {
         int32 const zero = 0;

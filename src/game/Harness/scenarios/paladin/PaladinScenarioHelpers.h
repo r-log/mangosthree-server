@@ -271,13 +271,13 @@ namespace Harness
             /// A plain hit armed for each roll the next kRollSets casts and swings of his make, whatever was armed
             /// before dropped, in both kinds. A melee-class spell (Censure 31803, the extra hit 42463, Righteousness'
             /// strike 25742, Judgement and its hits, Crusader Strike, Templar's Verdict, Hammer of Wrath) asks the
-            /// hit, block and crit rolls of a special attack (Unit::MeleeSpellHitResult, IsSpellBlocked, IsSpellCrit);
-            /// a magic-class spell (Justice's strike 20170, Exorcism, Holy Wrath, Consecration's tick) the magic hit,
-            /// resist and partial-resist rolls; Insight's proc 20167 has no damage class and rolls none. Both kinds
-            /// are armed because the kinds overlap: a magic-class spell also asks the melee crit roll (IsSpellCrit
-            /// takes it for every damage class but none), and every non-physical hit, whatever its class, asks the
-            /// partial-resist roll (CalculateDamageAbsorbAndResist). An answer no roll takes stays armed for a cast
-            /// with a cast time or a flight (Exorcism, Hammer of Wrath) and for a tick, and is dropped by the next
+            /// hit, block and crit rolls of a special attack (UnitCombat::MeleeSpellHitResult, IsSpellBlocked,
+            /// IsSpellCrit); a magic-class spell (Justice's strike 20170, Exorcism, Holy Wrath, Consecration's tick)
+            /// the magic hit, resist and partial-resist rolls; Insight's proc 20167 has no damage class and rolls none.
+            /// Both kinds are armed because the kinds overlap: a magic-class spell also asks the melee crit roll
+            /// (IsSpellCrit takes it for every damage class but none), and every non-physical hit, whatever its class,
+            /// asks the partial-resist roll (CalculateDamageAbsorbAndResist). An answer no roll takes stays armed for a
+            /// cast with a cast time or a flight (Exorcism, Hammer of Wrath) and for a tick, and is dropped by the next
             /// arming, by DropForced and by the scenario's Own.
             static void ArmSealRolls(Player& p)
             {

@@ -53,8 +53,8 @@ namespace
     /// Prayer of Mending's heal, whose critical heals echo without their critical bonus.
     uint32 const PRAYER_OF_MENDING_HEAL = 33110;
 
-    /// The heal the critical heal bonus is read back from: what Unit::SpellCriticalHealingBonus makes of it gives the
-    /// factor the engine applied.
+    /// The heal the critical heal bonus is read back from: what UnitCombat::SpellCriticalHealingBonus makes of it gives
+    /// the factor the engine applied.
     uint32 const CRIT_PROBE = 1000000;
 
     typedef SpellHandlerOutcome<SpellAuraProcResult> ProcOutcome;
@@ -73,7 +73,7 @@ namespace
     /// 77485: Echo of Light: the priest casts its heal over time (77489) at the unit he healed, triggered by the
     /// mastery, its tick the Echo of the heal spread over the ticks of 77489's duration (Priest::EchoTick): his heal
     /// mastery's percent (Priest::HealMastery) of the whole heal the event carries, or for a critical heal of Prayer
-    /// of Mending of the heal before the critical bonus his Unit::SpellCriticalHealingBonus applied
+    /// of Mending of the heal before the critical bonus his UnitCombat::SpellCriticalHealingBonus applied
     /// (Priest::HealBeforeCrit). When the unit holds his Echo already, what its ticks still due heal
     /// (Priest::EchoTicksLeft of its time left, through AuraHandle, times its tick) is added and the sum spread over
     /// one tick more: the new holder keeps the old one's time to its next tick and lasts that long past 77489's

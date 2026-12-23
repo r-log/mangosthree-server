@@ -83,7 +83,7 @@ namespace Harness
          * the numbers of his snapshot at its first update, attacks his victim, and casts Fire Blast (57984) at it. Steps, each
          * a wait whose act is named:
          *  1. at 0.3 s: his stamina, his intellect and his fire spell power read (the numbers the elemental takes), his attack
-         *     on the Camel (his victim, Unit::Attack with no melee swing), Fire Elemental Totem dropped; the step lasts 9.5 s
+         *     on the Camel (his victim, UnitCombat::Attack with no melee swing), Fire Elemental Totem dropped; the step lasts 9.5 s
          *     (Fire Nova at once, the Camel being within its 10 yards, then Fire Blast at about 2.4 s and 8.4 s);
          *  2. at 9.8 s: the elemental read (its owner, its level, its maximum health and mana, its weapon, its swing, its
          *     bonus damage) and the Fire Blasts of step 1 read; Totemic Recall cast (his triggered cast of 36936: it ends the
@@ -248,7 +248,7 @@ namespace Harness
 
         private:
             /// The least and the greatest hit a Fire Blast may deal. Its effect's value as the elemental's cast reckons it
-            /// (Unit::CalculateSpellDamage with the cast's points: the base 23 and a die of 6, 24 to 29 as the client's rule
+            /// (UnitCombat::CalculateSpellDamage with the cast's points: the base 23 and a die of 6, 24 to 29 as the client's rule
             /// reads it; the span taken here, 23 to 29, is a point wider at the low end), times the level rule of SPELL_ATTR_LEVEL_DAMAGE_CALCULATION, which
             /// 57984 holds (0.25 x e^(L x (70 - S) / 1000), S the spell's level 20, L the caster's level above it, 85 - 20:
             /// x 6.4476, truncated, 148 to 186), plus its bonus coefficient of the elemental's bonus damage, 55 percent of

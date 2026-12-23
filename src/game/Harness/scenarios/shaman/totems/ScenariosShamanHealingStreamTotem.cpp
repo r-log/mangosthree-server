@@ -58,8 +58,8 @@ namespace Harness
          *  1. at 0.3 s: the friend at half health; the totem dropped; its own 5672 amount read; the step lasts 7.0 s (ticks
          *     at about 2.1, 4.1 and 6.1 s after the drop);
          *  2. at 7.3 s: the three heals of 52042 the friend took are read, the tick the engine reckons for the base 28
-         *     (his healing bonus for 5672, Unit::SpellHealingBonusDone), then Soothing Rains put on him; the step lasts
-         *     6.5 s (ticks at about 8.1, 10.1 and 12.1 s);
+         *     (his healing bonus for 5672, UnitCombat::SpellHealingBonusDone), then Soothing Rains put on him; the step
+         *     lasts 6.5 s (ticks at about 8.1, 10.1 and 12.1 s);
          *  3. at 13.8 s: the three heals of this step are read; the totem is ended and Soothing Rains taken off him; he
          *     and the friend leave the group.
          *

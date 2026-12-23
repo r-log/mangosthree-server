@@ -181,7 +181,7 @@ namespace Harness
         /// ReadSpellHealLog: the healed unit's and the healer's packed guids as roles, the spell,
         /// the heal, the overheal, the absorbed amount, the critical byte and the unused byte.
         bool DecodeSpellHealLog(uint8 const* data, size_t size, Roles const& roles, std::string& out);
-        /// SMSG_SPELLENERGIZELOG (Unit::SendEnergizeSpellLog, Unit.cpp:3942-3947): the energized
+        /// SMSG_SPELLENERGIZELOG (UnitCombat::SendEnergizeSpellLog, Unit.cpp:3942-3947): the energized
         /// unit's and the caster's packed guids as roles, the spell, the power type and the amount.
         bool DecodeSpellEnergizeLog(uint8 const* data, size_t size, Roles const& roles, std::string& out);
         /// SMSG_SPELL_COOLDOWN (Player::ProhibitSpellSchool, Player.cpp:4629-4652; the weapon

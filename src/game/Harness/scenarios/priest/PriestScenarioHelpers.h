@@ -152,8 +152,8 @@ namespace Harness
         uint32 const kCritRolls = 2000;
         int64 const kCritBonusCeiling = 60;
 
-        /// The crit chance Unit::IsSpellCrit computes for `p`'s `spellId` at `target` as a hit of `type`, above his
-        /// crit sheet for the spell's school, in whole percent: the least b of 0 to kCritBonusCeiling at which
+        /// The crit chance UnitCombat::IsSpellCrit computes for `p`'s `spellId` at `target` as a hit of `type`, above
+        /// his crit sheet for the spell's school, in whole percent: the least b of 0 to kCritBonusCeiling at which
         /// kCritRolls rolls with that sheet set to -b by call never crit. kCritBonusCeiling + 1 when every b crit; -1
         /// when the store lacks the spell. The sheet is put back as it was.
         inline int64 CritBonusOf(Player* p, Unit* target, uint32 spellId, DamageEffectType type)

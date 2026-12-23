@@ -86,7 +86,7 @@ namespace Harness
          * The heal's band is built from the client rule and read in the act: the scaled value V of effect 0 (the class 7 scaling
          * value at his level times the coefficient 2.79, the SpellScaling rule) and its variance: for a scaled effect the engine
          * (and the 4.x client) ignores the effect's base points (479) and die (41) and takes `V + irand(-r, r) / 2` with
-         * `r = V x variance` (`Unit::CalculateSpellDamage`), so the band's base part runs from `V - r / 2` to `V + r / 2`; the
+         * `r = V x variance` (`UnitCombat::CalculateSpellDamage`), so the band's base part runs from `V - r / 2` to `V + r / 2`; the
          * base and the die are read only to refuse a band that lies at the bare base. His spell power share is the effect's
          * coefficient (0.282) times his Nature healing power, read in the act. Then Deep Healing (77226, a stage holder; its mask
          * names Cleansing Waters' class bit 0x20000) multiplies the sum by `1 + c x M x (1 - h / H) / 100` for the friend's health

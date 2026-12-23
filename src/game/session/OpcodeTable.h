@@ -161,7 +161,7 @@ inline const char* LookupOpcodeName(uint16 id)
  * drained
  *
  * To not create this packet and send it all the time you need it you can use
- * \ref Unit::SendPeriodicAuraLog
+ * \ref UnitCombat::SendPeriodicAuraLog
  *
  * Also, this should be sent with \ref Object::SendMessageToSet so that all nearby (in
  * the same \ref Cell) \ref Player s get the information. To do this with an \ref Aura
@@ -193,7 +193,7 @@ inline const char* LookupOpcodeName(uint16 id)
  * - A \ref uint8 that's usually 0 and is used as a flag to use extended data (taken from source)
  *
  * To not create this packet and send it all the time you need it you can use
- * \ref Unit::SendSpellNonMeleeDamageLog
+ * \ref UnitCombat::SendSpellNonMeleeDamageLog
  *
  * Also, this should be sent with \ref Object::SendMessageToSet so that all nearby (in
  * the same \ref Cell) \ref Player s get the information.
@@ -212,7 +212,7 @@ inline const char* LookupOpcodeName(uint16 id)
  * - the damage or in this case gain as a \ref uint32
  *
  * To not create this packet and send it all the time you need it you can use
- * \ref Unit::SendEnergizeSpellLog
+ * \ref UnitCombat::SendEnergizeSpellLog
  * Also, this should be sent with \ref Object::SendMessageToSet so that all nearby (in
  * the same \ref Cell) \ref Player s get the information.
  * \todo Is it actually for the combat log?
@@ -231,7 +231,7 @@ inline const char* LookupOpcodeName(uint16 id)
  * - And a \ref uint8 with the value 0 which doesn't seem to be used in the client
  *
  * To not create this packet and send it all the time you need it you can use
- * \ref Unit::SendHealSpellLog
+ * \ref UnitCombat::SendHealSpellLog
  * Also, this should be sent with \ref Object::SendMessageToSet so that all nearby (in
  * the same \ref Cell) \ref Player s get the information.
  * \todo Is it actually for the combat log?
@@ -258,9 +258,9 @@ inline const char* LookupOpcodeName(uint16 id)
  * - The targets state as a \ref uint32 (see \ref CalcDamageInfo::TargetState)
  * - If the absorbed part is zero add a 0 as an \ref uint32 otherwise add a -1 as an \ref uint32
  * - The spell id as a \ref uint32 if a spell was used, although in
- * \ref Unit::SendAttackStateUpdate it is always 0.
+ * \ref UnitCombat::SendAttackStateUpdate it is always 0.
  * - The blocked amount as a \ref uint32 (see \ref CalcDamageInfo::blocked_amount) this is
- * normally \ref HitInfo::HITINFO_NOACTION according to comments in \ref Unit::SendAttackStateUpdate
+ * normally \ref HitInfo::HITINFO_NOACTION according to comments in \ref UnitCombat::SendAttackStateUpdate
  *
  * It appears this should also be sent with \ref Object::SendMessageToSet to that all nearby (in
  * the same \ref Cell) \ref Player s can get take part of the info

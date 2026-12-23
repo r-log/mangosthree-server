@@ -81,10 +81,11 @@ namespace Harness
          *    state that Berserker Rage gave him (the spell needs it): the amount its holder holds;
          *  - Raging Blow's hit (96103), effect 1 (the weapon percent: 72 and 0.683 a level between the spell's levels
          *    39 and 80, 100 at level 85): the value a cast reckons, the effect's own base points through
-         *    Unit::CalculateSpellDamage (the level step is added to them: ruling 18).
+         *    UnitCombat::CalculateSpellDamage (the level step is added to them: ruling 18).
          *
-         * Then, at the first mastery, the done step of a fixed 10000 damage (Unit::MeleeDamageBonusDone) for a white
-         * swing and for Bloodthirst (23881), at no rage and at the most: the mastery raises no damage by his rage.
+         * Then, at the first mastery, the done step of a fixed 10000 damage (UnitCombat::MeleeDamageBonusDone) for a
+         * white swing and for Bloodthirst (23881), at no rage and at the most: the mastery raises no damage by his
+         * rage.
          *
          * `unshackledFury`: `mastery=<first>/<second>,rating=<the rating put on him>,at2=<14202>/<12292>/<12292 taken>/
          * <55694>/<23690 as rage>/<96103>,at12=<the same>,done=<white swing>/<Bloodthirst>`, each done pair the

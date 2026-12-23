@@ -80,13 +80,13 @@ Header: `spells/hooks/OnProcHook.h`.
 
 Header: `spells/hooks/DamageDoneHook.h`.
 
-Three dispatch points. `Unit::SpellDamageBonusDone`, before its family switch: for the spell, then once for each SPELL_AURA_DUMMY aura of the caster, keyed by that aura's spell, so a talent's row changes the damage of the spells it covers; the melee dispatch of `Unit::MeleeDamageBonusDone`; and the heal dispatch of `Unit::SpellHealingBonusDone`. A body changes only the done multiplier. Its damage type is what the caller passed: SPELL_DIRECT_DAMAGE for a hit, DOT for the amount of a periodic effect (a DoT's or a HoT's apply: DOT does not tell the two apart); the heal dispatch passes HEAL for a direct heal, but Earth Shield's amount (EarthShield.cpp) and a Lifebloom apply (SpellAuraDummy.cpp) pass SPELL_DIRECT_DAMAGE. A row for a spell that both heals and damages cannot tell them apart by the damage type alone: HEAL names a direct heal, nothing else.
+Three dispatch points. `UnitCombat::SpellDamageBonusDone`, before its family switch: for the spell, then once for each SPELL_AURA_DUMMY aura of the caster, keyed by that aura's spell, so a talent's row changes the damage of the spells it covers; the melee dispatch of `UnitCombat::MeleeDamageBonusDone`; and the heal dispatch of `UnitCombat::SpellHealingBonusDone`. A body changes only the done multiplier. Its damage type is what the caller passed: SPELL_DIRECT_DAMAGE for a hit, DOT for the amount of a periodic effect (a DoT's or a HoT's apply: DOT does not tell the two apart); the heal dispatch passes HEAL for a direct heal, but Earth Shield's amount (EarthShield.cpp) and a Lifebloom apply (SpellAuraDummy.cpp) pass SPELL_DIRECT_DAMAGE. A row for a spell that both heals and damages cannot tell them apart by the damage type alone: HEAL names a direct heal, nothing else.
 
 ### CritChance
 
 Header: `spells/hooks/CritChanceHook.h`.
 
-`Unit::IsSpellCrit`, for a magic or a melee-class spell with a victim, before its family switch. A body changes only the crit chance. Its damage type tells a hit (SPELL_DIRECT_DAMAGE) from a periodic tick (DOT) and a heal (HEAL).
+`UnitCombat::IsSpellCrit`, for a magic or a melee-class spell with a victim, before its family switch. A body changes only the crit chance. Its damage type tells a hit (SPELL_DIRECT_DAMAGE) from a periodic tick (DOT) and a heal (HEAL).
 
 ### DummyAura
 
@@ -128,13 +128,13 @@ Header: `spells/hooks/PreHitHook.h`.
 
 Header: `spells/hooks/AbsorbHook.h`.
 
-`Unit::CalculateDamageAbsorbAndResist`, for each school-absorb aura of the unit hit that the blow reaches, keyed by the shield's spell, before the shield is spent, where the family switch's custom absorbs ran. A body may lower the blow's remaining damage and the shield's absorb (AbsorbContext::remaining, ::absorb) and ask for a reflect (AbsorbContext::Reflect). Return(): the generic step does not spend this shield (the body took its part of the blow itself: the old `continue`); Continue(): the shield is spent as any (the old `break`). The Druid, Shaman and Death Knight arms of the same switch are the next users: their `RemainingDamage -= ...; continue` becomes `ctx.remaining -= ...; Return()`.
+`UnitCombat::CalculateDamageAbsorbAndResist`, for each school-absorb aura of the unit hit that the blow reaches, keyed by the shield's spell, before the shield is spent, where the family switch's custom absorbs ran. A body may lower the blow's remaining damage and the shield's absorb (AbsorbContext::remaining, ::absorb) and ask for a reflect (AbsorbContext::Reflect). Return(): the generic step does not spend this shield (the body took its part itself: the old `continue`); Continue(): the shield is spent as any (the old `break`). The Druid, Shaman and Death Knight arms of the same switch are the next users: their `RemainingDamage -= ...; continue` becomes `ctx.remaining -= ...; Return()`.
 
 ### DamageTaken
 
 Header: `spells/hooks/DamageTakenHook.h`.
 
-`Unit::DealDamageMods`, at its end, for a hit on the victim that left damage or an absorbed part (`damage + absorbed` above 0), keyed by the spell of an aura the victim holds: once for each holder of each spell with a row (Spells::DispatchDamageTaken), each held in use through its row. Every path that deals damage passes there with the hit's absorbed part, after armor and block: the white swing, the spell hit, the periodic ticks, a proc's damage, the environmental hit and the `.damage` command. The attacker is the victim himself for an environmental hit and for damage he does himself. It runs before `Unit::DealDamage`, so a body neither deals damage nor removes the victim: it may cast (DamageTakenContext::CastTriggeredFrom) and write the amounts of the holder's auras (AuraHandle::ChangeAmount, SetAmount).
+`UnitCombat::DealDamageMods`, at its end, for a hit on the victim that left damage or an absorbed part (`damage + absorbed` above 0), keyed by the spell of an aura the victim holds: once for each holder of each spell with a row (Spells::DispatchDamageTaken), each held in use through its row. Every path that deals damage passes there with the hit's absorbed part, after armor and block: the white swing, the spell hit, the periodic ticks, a proc's damage, the environmental hit and the `.damage` command. The attacker is the victim himself for an environmental hit and for damage he does himself. It runs before `UnitCombat::DealDamage`, so a body neither deals damage nor removes the victim: it may cast (DamageTakenContext::CastTriggeredFrom) and write the amounts of the holder's auras (AuraHandle::ChangeAmount, SetAmount).
 
 ## What the hooks share
 
@@ -246,7 +246,7 @@ AfterHit's context. Value: void.
 - `void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints = NULL);`: `from` casts `spellId` at `to`, triggered, with this context's caster as the original caster and this spell as the trigger. `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
 - `void CastTriggeredAsOwn(Unit& from, Unit& to, uint32 spellId);`: `from` casts `spellId` at `to`, triggered, as his own cast: `from` is the original caster too, and no spell is the trigger, since a cast of speed 0 takes its trigger's speed (Spell::cast) and would land after this hit, not with it. CastTriggeredFrom differs in the original caster, which it takes from this context's caster, and in the trigger; a totem's hit that casts through it makes the totem the owner of the aura it lands, where this makes `from` (the totem's shaman) the owner.
 - `void EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const;`: Fills `out`, cleared first, with the units an area spell of the caster that strikes enemies takes within `radius` yards of `center`, as the area fill of SPELL_TARGETS_AOE_DAMAGE takes them: alive and attackable, no totem, in the caster's phase, not friendly to a player-controlled caster (hostile to any other), then in the caster's line of sight, as Spell::CheckTarget asks. `center` itself among them when it qualifies. Empty when `center` is in no world.
-- `void ShowImmune(Unit& to, uint32 spellId);`: Tells the units around the caster that `to` is immune to his `spellId`, as the engine tells a spell its target is immune to (Unit::SendSpellMiss, SPELL_MISS_IMMUNE); nothing is cast.
+- `void ShowImmune(Unit& to, uint32 spellId);`: Tells the units around the caster that `to` is immune to his `spellId`, as the engine tells a spell its target is immune to (UnitCombat::SendSpellMiss, SPELL_MISS_IMMUNE); nothing is cast.
 - `void RemoveAura(Unit& from, uint32 spellId);`: Removes every aura of `spellId` from `from`.
 - `bool OnCooldown(uint32 spellId) const;`: Whether the caster's cooldown store holds `spellId` on cooldown now (a spell cooldown that has not run out, a category cooldown too, as the store keeps each as one for every spell it covers). False for a caster that is not a player (a creature, a pet, a unit another player has charmed), whose store holds none. Its body sits in SpellScriptHooks.cpp.
 - `void StartCooldownOf(uint32 spellId, uint32 ms);`: Starts a cooldown of `ms` on `spellId` in the caster's store and tells his client (the cooldown packet Player::ProhibitSpellSchool sends, the spell and `ms`), replacing a cooldown the spell holds; `spellId` need not be the spell cast (a passive spell's own limiter is kept under its id). The store keeps whole seconds, as a cast's own cooldown does: it ends `ms` / 1000 seconds on, so a time under a second is told to the client and kept by no store. Nothing for a caster that is not a player and nothing for an `ms` of 0. Its body sits in SpellScriptHooks.cpp.
@@ -402,7 +402,7 @@ DamageDone's context. Value: void.
 - `float& doneTotalMod;`: the done multiplier, which a body may change
 - `int32* m_castWord;`: the cast's shared word; NULL when the call has no cast
 
-`DamageDoneHook`: `Unit::SpellDamageBonusDone`, before its family switch, for the spell and for each dummy aura of the caster; the melee dispatch of `Unit::MeleeDamageBonusDone`; and the heal dispatch of `Unit::SpellHealingBonusDone` (HEAL for a direct heal; DOT for a HoT's apply, which a DoT's amount shares; two callers pass SPELL_DIRECT_DAMAGE). The outcome is not read.
+`DamageDoneHook`: `UnitCombat::SpellDamageBonusDone`, before its family switch, for the spell and for each dummy aura of the caster; the melee dispatch of `UnitCombat::MeleeDamageBonusDone`; and the heal dispatch of `UnitCombat::SpellHealingBonusDone` (HEAL for a direct heal; DOT for a HoT's apply, which a DoT's amount shares; two callers pass SPELL_DIRECT_DAMAGE). The outcome is not read.
 
 ### CritChanceContext
 
@@ -416,7 +416,7 @@ CritChance's context, for a magic or a melee-class spell with a victim. Value: v
 - `DamageEffectType damageType;`: SPELL_DIRECT_DAMAGE for a hit, DOT for a periodic tick, HEAL for a heal
 - `float& critChance;`: the crit chance in percent, which a body may change
 
-`CritChanceHook`: `Unit::IsSpellCrit`, for a magic or a melee-class spell with a victim, before its family switch. The outcome is not read.
+`CritChanceHook`: `UnitCombat::IsSpellCrit`, for a magic or a melee-class spell with a victim, before its family switch. The outcome is not read.
 
 ### DummyAuraContext
 
@@ -546,7 +546,7 @@ Absorb's context: a school-absorb aura of the unit hit that the blow reaches, be
 - `Aura*& m_reflectAura;`: the engine's reflect trigger aura
 - `Aura* m_aura;`: the shield's aura; NULL for a context built by a unit test
 
-`AbsorbHook`: `Unit::CalculateDamageAbsorbAndResist`, for each school-absorb aura of the unit hit that the blow reaches, keyed by the shield's spell, before the shield is spent. Return(): the generic step does not spend this shield (the body took its part of the blow itself: the old `continue`); Continue(): the shield is spent as any (the old `break`).
+`AbsorbHook`: `UnitCombat::CalculateDamageAbsorbAndResist`, for each school-absorb aura of the unit hit that the blow reaches, keyed by the shield's spell, before the shield is spent. Return(): the generic step does not spend this shield (the body took its part itself: the old `continue`); Continue(): the shield is spent as any (the old `break`).
 
 ### DamageTakenContext
 
@@ -562,7 +562,7 @@ DamageTaken's context: a hit on the victim that left damage or an absorbed part,
 - `uint32 damage;`: what the hit leaves for the victim's health
 - `uint32 absorbed;`: what the victim's absorbs took of it
 
-`DamageTakenHook`: `Unit::DealDamageMods`, at its end, for a hit that left damage or an absorbed part: once for each holder of a spell with a row that the victim holds. The outcome is not read: Return() is the same as Continue().
+`DamageTakenHook`: `UnitCombat::DealDamageMods`, at its end, for a hit that left damage or an absorbed part: once for each holder of a spell with a row that the victim holds. The outcome is not read: Return() is the same as Continue().
 
 ## AuraHandle
 
@@ -615,7 +615,7 @@ Header: `spells/hooks/DamageTakenHook.h`.
 
 - `std::vector<uint32> DamageTakenSpells(SpellHandlerRegistry const& registry);`: The spell ids that hold a DamageTaken row in `registry`, ascending. Its body sits in SpellScriptHooks.cpp.
 - `void DispatchDamageTaken(SpellHandlerRegistry const& registry, std::vector<uint32> const& spellIds, Unit& victim, Unit& attacker, uint32 damage, uint32 absorbed);`: The DamageTaken rows of `registry` for a hit on `victim` by `attacker` that left `damage` and an absorbed part `absorbed`: for each of `spellIds` (the ids DamageTakenSpells gave) the victim's holders of it that are ready and not deleted, one dispatch each. The holders are collected first and each held in use through the dispatches, so a row that removes a holder, its own or another's, leaves the rest to run on live holders (a deleted one is skipped). Its body sits in SpellScriptHooks.cpp.
-- `void DispatchDamageTaken(Unit& victim, Unit& attacker, uint32 damage, uint32 absorbed);`: The game's DamageTaken rows for a hit on `victim` by `attacker` (the dispatch above over the game's registry): the spell ids that hold a row are read once, from the game's table, at the first hit that reaches here (the table is built at world start, before any hit). Unit::DealDamageMods calls it at its end. Its body sits in SpellScriptHooks.cpp.
+- `void DispatchDamageTaken(Unit& victim, Unit& attacker, uint32 damage, uint32 absorbed);`: The game's DamageTaken rows for a hit on `victim` by `attacker` (the dispatch above over the game's registry): the spell ids that hold a row are read once, from the game's table, at the first hit that reaches here (the table is built at world start, before any hit). UnitCombat::DealDamageMods calls it at its end. Its body sits in SpellScriptHooks.cpp.
 
 ## Registration and keys
 

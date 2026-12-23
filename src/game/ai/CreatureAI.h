@@ -191,7 +191,7 @@ class CreatureAI
         /**
          * Called at any Damage from any attacker (before damage apply)
          * Note:    Use for recalculation damage or special reaction at damage
-         *          for attack reaction use AttackedBy called for not DOT damage in Unit::DealDamage also
+         *          for attack reaction use AttackedBy called for not DOT damage in UnitCombat::DealDamage also
          * @param pDealer Unit* who will deal Damage to the creature
          * @param uiDamage Amount of Damage that will be dealt, can be changed here
          */

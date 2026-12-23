@@ -2118,7 +2118,7 @@ namespace Harness
         /// combat, so combatEnded reads a state that had settled instead of one set in the same
         /// breath as the feign that ends it; and it is what gives the hostile reference below
         /// something to do, because a player in combat whom nothing hates is swept back out of
-        /// it by Unit::Update's own combat timer (Unit.cpp:482-499) on the very next tick.
+        /// it by UnitCombat::Update's own combat timer (Unit.cpp:482-499) on the very next tick.
         const uint32 kFeignCombatAt = 300;
         const uint32 kFeignCastAt = 500;
         const uint32 kFeignPullAt = 4000;
@@ -2245,7 +2245,7 @@ namespace Harness
                 Player* p = sPlayerRegistry.Find(g);
                 Creature* k = Get(gk);
                 if (!p || !k) { return; }
-                // A victim without a swing. Unit::Attack is the row itself -- it sets m_attacking
+                // A victim without a swing. UnitCombat::Attack is the row itself -- it sets m_attacking
                 // and nothing more, combat state included -- so the two halves are asked for
                 // separately, and the melee half is left out on purpose: a swinging player would
                 // be dealing damage through the whole window, and every reading below would then
@@ -2253,7 +2253,7 @@ namespace Harness
                 p->Combat().Attack(k, false);
                 p->Combat().SetInCombatWith(k);
                 // The kobold's threat list, not the player's: a player cannot have one
-                // (Unit::CanHaveThreatList refuses anything but a creature), and what this call
+                // (UnitCombat::CanHaveThreatList refuses anything but a creature), and what this call
                 // really builds is the HostileReference on the far side, which registers itself
                 // in the PLAYER's HostileRefManager. That reference is the only reason the
                 // combat opened above survives to the cast at all (Unit.cpp:482-499), and it is
@@ -2286,7 +2286,7 @@ namespace Harness
                 // depends on that. A triggered instant spell applies its aura inside this call
                 // (Spell::Prepare -> cast(true)), so this is the state SetFeignDeath left behind
                 // and nothing else has run yet. Sampled 100 ms later instead, the combat reading
-                // would be worthless: Unit::Update's combat timer ends the combat of a player
+                // would be worthless: UnitCombat::Update's combat timer ends the combat of a player
                 // nobody hates on the next tick anyway (UnitSpeed.cpp:557 empties that list), so
                 // a CombatStop() that never happened and one that did look identical from the
                 // next step onwards. Only the synchronous read tells them apart -- measured, not
@@ -2572,12 +2572,12 @@ namespace Harness
         /// NO HIT ROLL TWICE OVER. This scenario applies its stun THREE times in one run and all
         /// six of its categories are keyed on the aura being on, so a roll that missed would take
         /// the whole scenario out -- and the harness's RNG is seeded, so on every run rather than
-        /// occasionally. The stun is a self-cast, which Unit::SpellHitResult answers
-        /// SPELL_MISS_NONE for before reading the damage class (UnitCombat.cpp:942-946), and
+        /// occasionally. The stun is a self-cast, which UnitCombat::SpellHitResult answers
+        /// SPELL_MISS_NONE for before reading the damage class (UnitCombat.cpp), and
         /// 76216's damage class is NONE besides, which answers the same without a roll
         /// (:950-951). 5211 Bash, by contrast, has DefenseType 2 (SPELL_DAMAGE_CLASS_MELEE) and no
         /// SPELL_ATTR_IMPOSSIBLE_DODGE_PARRY_BLOCK, so cast at any unit but its caster it runs
-        /// Unit::MeleeSpellHitResult's miss, dodge and parry; and it wants bear form
+        /// UnitCombat::MeleeSpellHitResult's miss, dodge and parry; and it wants bear form
         /// (SpellShapeshift 67, stance mask 16), which only the triggered cast's skip of the
         /// shapeshift check keeps out of the way. 76216 relies on neither.
         ///
@@ -2740,7 +2740,7 @@ namespace Harness
             // AIM_Initialize hands the body a fresh factory AI, so this Silence only covers the
             // 200 ms before the take -- but those are 200 ms with a player standing 4 yd from
             // two hostile beasts, and an aggro there would put a melee swing (and with it
-            // Unit::DealDamage's own stand-state reset, Unit.cpp:903) on the path of every
+            // UnitCombat::DealDamage's own stand-state reset, Unit.cpp:903) on the path of every
             // reading below. After the take the body is quiet for different reasons: it holds
             // the player's faction, its charm info is REACT_PASSIVE/COMMAND_STAY, and the
             // Possessed inhibition refuses it movement (S34).
@@ -2798,9 +2798,9 @@ namespace Harness
                 driving.SetMovementFlags(kStunDrivingFlags);
                 p->AcceptClientStatus(driving);
                 p->SetStandState(UNIT_STAND_STATE_SIT);
-                // A victim without a swing, as player-feign took one: Unit::Attack is what
+                // A victim without a swing, as player-feign took one: UnitCombat::Attack is what
                 // writes UNIT_FIELD_TARGET (Unit.cpp:3063), and the melee half is left out so
-                // that no damage is dealt anywhere in the run -- Unit::DealDamage stands a
+                // that no damage is dealt anywhere in the run -- UnitCombat::DealDamage stands a
                 // sitting player up (Unit.cpp:903), which would be an alternative explanation
                 // for the stand state, and it is also the one thing that could end a stun early.
                 p->Combat().Attack(m, false);
@@ -3222,9 +3222,9 @@ namespace Harness
         /// is friendly or hostile, SpellTargeting.cpp:1119) -- and has no SpellCategories row at
         /// all, so its damage class, mechanic, category and start-recovery category all read 0.
         ///
-        /// DAMAGE CLASS NONE IS THE LOAD-BEARING HALF. Unit::SpellHitResult has no charm case: a
+        /// DAMAGE CLASS NONE IS THE LOAD-BEARING HALF. UnitCombat::SpellHitResult has no charm case: a
         /// spell whose class is MELEE, RANGED or MAGIC draws a roll against any target but its own
-        /// caster (UnitCombat.cpp:948-957), and under the harness's fixed seed a bad one fails
+        /// caster (UnitCombat.cpp), and under the harness's fixed seed a bad one fails
         /// every run. The charm is cast AT the wolf rather than at the caster, so the self-cast
         /// answer does not cover it, and the spell is picked to need no cover. Mechanic 0 matters
         /// for the same reason from the other end: MECHANIC_CHARM would put the aura in a
@@ -4209,8 +4209,8 @@ namespace Harness
         /// mechanic 5 (MECHANIC_FEAR); 118's points at row 53, DefenseType 1, mechanic 17. (Read
         /// out of server-release/dbc/Spell.dbc column 35 and SpellCategories.dbc on 2026-09-21,
         /// the same way player-stun read 76216's absent row and 5211's DefenseType 2.) A class
-        /// other than NONE sends Unit::SpellHitResult to MagicSpellHitResult
-        /// (UnitCombat.cpp:948-957), which rolls; the harness's seed is fixed, so a bad roll would
+        /// other than NONE sends UnitCombat::SpellHitResult to MagicSpellHitResult
+        /// (UnitCombat.cpp), which rolls; the harness's seed is fixed, so a bad roll would
         /// fail this scenario on EVERY run rather than occasionally -- and a pet is exactly the
         /// shape that gets the roll, since it is neither the caster nor immune. Both mechanics are
         /// also diminishing groups, and diminishing returns apply to a player's pet.

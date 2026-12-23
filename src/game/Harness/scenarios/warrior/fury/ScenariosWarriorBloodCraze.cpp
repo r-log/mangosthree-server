@@ -76,12 +76,12 @@ namespace Harness
          * (16492, a Fury rank taught by its spell: the passive only, with 10 percent to proc), rage 0, his health at
          * half and a Camel three yards ahead. Each of the two steps is one blow:
          *  0. the Camel's white swing at him, a forced plain hit (a plain hit forced for it,
-         *     Unit::AttackerStateUpdate), with Blood Craze's roll answered through the proc seam (ForceProc): 16491 on
-         *     him for its 5000 ms, and the five ticks of its heal in the six seconds that follow. The blow is a plain
-         *     hit on purpose: it needs world content 22.16.040 (DB-WR3 deletes the proc row (16487, 127, ..., procEx 2)
-         *     the 3.3.5 data left, which lets Blood Craze proc from critical hits taken alone; the 4.3.4 text says
-         *     "after taking any damage"). On world 039 neither tree reads the buff, and a critical blow would hide the
-         *     missing fix;
+         *     UnitCombat::AttackerStateUpdate), with Blood Craze's roll answered through the proc seam (ForceProc):
+         *     16491 on him for its 5000 ms, and the five ticks of its heal in the six seconds that follow. The blow is
+         *     a plain hit on purpose: it needs world content 22.16.040 (DB-WR3 deletes the proc row (16487, 127, ...,
+         *     procEx 2) the 3.3.5 data left, which lets Blood Craze proc from critical hits taken alone; the 4.3.4 text
+         *     says "after taking any damage"). On world 039 neither tree reads the buff, and a critical blow would hide
+         *     the missing fix;
          *  1. Field Dressing rank 2 (84580) put on him by call, he its caster (a talent put on by call: rule 22 of the
          *     Warlock round), then the same blow: the same five ticks with the caster's +20% and the 6% healing
          *     received. The buff is taken off him between the blows and his health put back to half, so that every tick
@@ -91,11 +91,11 @@ namespace Harness
          * holds 6 (aura 20, OBS_MOD_HEALTH, every 1000 ms over 5000 ms), half of it is 3% over five ticks, 0.6% of his
          * maximum health a tick, 900 at 150000. Field Dressing (84580: effect 1 and effect 2 each +20% on the mask word
          * 0x8000000 the buff carries, the first on the damage operation and the second on the DoT operation) reaches a
-         * periodic heal through the DoT operation alone (Unit::SpellHealingBonusDone), but the buff's damage class is
-         * none (its SpellCategories row 2463 is missing) and that function returns before the step, so the hook applies
-         * the operation once; with the +6% healing received (effect 0) at the tick the tick is 900 x 1.2 x 1.06 = 1144,
-         * the engine's rounding one point either side. The retail 4.3.4 sniff (build 15595, 2012-05-28) shows 361 ticks
-         * of 16491, the median 0.765% of the maximum health = 0.6% x 1.2 x 1.06.
+         * periodic heal through the DoT operation alone (UnitCombat::SpellHealingBonusDone), but the buff's damage
+         * class is none (its SpellCategories row 2463 is missing) and that function returns before the step, so the
+         * hook applies the operation once; with the +6% healing received (effect 0) at the tick the tick is 900 x 1.2 x
+         * 1.06 = 1144, the engine's rounding one point either side. The retail 4.3.4 sniff (build 15595, 2012-05-28)
+         * shows 361 ticks of 16491, the median 0.765% of the maximum health = 0.6% x 1.2 x 1.06.
          *
          * `bloodCraze`: `held=<buff>/<its duration in ms>,ticks=<ticks of the first blow>x<ticks of the second>,
          * heal=<a tick>,fd=<a tick with Field Dressing>`. OK at `held=16491/5000,ticks=5x5,heal=900,fd=1144` (the Field

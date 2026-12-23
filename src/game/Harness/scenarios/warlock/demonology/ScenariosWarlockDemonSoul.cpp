@@ -361,7 +361,7 @@ namespace Harness
          * guardian has no spell modifiers; the 4.3.4 data gives Doom Bolt an empty class mask)"). A level 85 human warlock with
          * no talent, Summon Doomguard (18540) and Bane of Doom (603) learned and Precision by call, as 1323 stages him, who
          * summons the Doomguard (creature 11859) as the cast handler takes the cast, with his Bane of Doom on the Camel. The
-         * Doomguard's own damage bonus of 1000 for Doom Bolt at the Camel (Unit::SpellDamageBonusDone of the guardian; a
+         * Doomguard's own damage bonus of 1000 for Doom Bolt at the Camel (UnitCombat::SpellDamageBonusDone of the guardian; a
          * guardian takes its owner's spell modifiers through the spell-modifier owner, as 1378 reads the Imp) and the critical
          * chance his modifiers give Doom Bolt are read with no Demon Soul and with Demon Soul: Imp put on him by call (him as its
          * caster, lesson 22). The control is Shadow Bolt (686, whose class mask the aura names): his modifiers must give it
@@ -514,9 +514,9 @@ namespace Harness
 
         private:
             /// What the spell modifiers of the critical chance of `unit` (the Doomguard) make of 0 for `spell`
-            /// (SpellModMgr::ApplySpellMod through the guardian's own modifier owner, as Unit::IsSpellCrit takes them:
-            /// UnitSpellBonus.cpp:825-828), rounded; -1 when it has none (a guardian that is not of the Pet class has no owner of
-            /// modifiers, and a read on his own would not be the guardian's).
+            /// (SpellModMgr::ApplySpellMod through the guardian's own modifier owner, as UnitCombat::IsSpellCrit takes
+            /// them: UnitCombatBonus.cpp), rounded; -1 when it has none (a guardian that is not of the Pet class has no
+            /// owner of modifiers, and a read on his own would not be the guardian's).
             static int64 CriticalPoints(Unit* unit, uint32 spell)
             {
                 float value = 0.0f;
@@ -551,7 +551,7 @@ namespace Harness
          * Succubus (1863) and then with a Felguard (17252), each built by call (`BuildOwnedPet`, as 1318 swaps its demons) beside
          * him, the demon before ended (`EndDemon`) and Demon Soul's cooldown taken off him by call. Each power is then put on him
          * by call with him as caster (lesson 22) in turn, taken off before the next, and what it does is read through his spell
-         * modifiers (`SpellModMgr::ApplySpellMod`) and the done step of his spells (`Unit::SpellDamageBonusDone` for 1000):
+         * modifiers (`SpellModMgr::ApplySpellMod`) and the done step of his spells (`UnitCombat::SpellDamageBonusDone` for 1000):
          * the Imp's 79459 (ADD_FLAT_MODIFIER of 30 on the critical chance, misc 7, the cast-time Destruction spells), the Felhunter's
          * 79460 (ADD_PCT_MODIFIER of 20 on the damage over time, misc 22), the Succubus' 79463 (ADD_PCT_MODIFIER of 10 on the damage,
          * misc 0, Shadow Bolt), the Felguard's 79462 (MOD_CASTING_SPEED_NOT_STACK of 15 and MOD_DAMAGE_PERCENT_DONE of 10 on the
@@ -571,7 +571,7 @@ namespace Harness
          * for 1000 points read just before the aura is put by call and again after it. OK at
          * `pick=79463/79462,imp=30/0,felhunter=12000,succubus=11000/10000,felguard=1500/1100/1100/1000` (the first two ratios
          * within 1): the done steps are judged as ratios, never as absolutes, because his done includes his 3000 spell power times
-         * the spell's coefficient (`UnitSpellBonus.cpp:512-520`); the Succubus gives its own
+         * the spell's coefficient (`UnitCombatBonus.cpp`); the Succubus gives its own
          * power alone and the Felguard its own, the Imp's 30 percent crit on Shadow Bolt and none on Corruption, the Felhunter's 20
          * percent on the periodic damage, the Succubus' 10 percent on Shadow Bolt only, the Felguard's 15 percent haste and 10 percent
          * on Fire and Shadow (1100 for Shadow Bolt and Incinerate, 1000 for the Frost control). Units: hundredths of a percent and
@@ -641,7 +641,7 @@ namespace Harness
                 return JoinedWith(held);
             }
 
-            /// The done step of `spell` for 1000 points at the Camel: Unit::SpellDamageBonusDone.
+            /// The done step of `spell` for 1000 points at the Camel: UnitCombat::SpellDamageBonusDone.
             static int64 DoneOf(Player* p, Creature* camel, uint32 spell)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(spell);

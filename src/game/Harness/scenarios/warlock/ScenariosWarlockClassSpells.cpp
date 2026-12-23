@@ -156,7 +156,7 @@ namespace Harness
          * bonus" of #913's To prove 2 (the mage's copy is read in `mage/fire/ScenariosMageOrb.cpp`) on a level 85 Destruction
          * warlock. The passive is read as the stage leaves it (held or not; when the stage did not teach it, it is put on him
          * by call with him as its caster), the crit damage of Shadow Bolt (686, a Shadow spell of the magic damage class) for a
-         * base damage of 1,000 on the Camel read with it (Unit::SpellCriticalDamageBonus) and again after it is taken off him
+         * base damage of 1,000 on the Camel read with it (UnitCombat::SpellCriticalDamageBonus) and again after it is taken off him
          * by call. Steps, each a wait whose act is named:
          *  1. at 0.3 s: the passive read, the crit damage read with it, it taken off him, read again; the step lasts 0.3 s;
          *  2. at 0.6 s: the step marks the end.

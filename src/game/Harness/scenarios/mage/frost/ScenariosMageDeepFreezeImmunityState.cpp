@@ -91,10 +91,11 @@ namespace Harness
      * he takes Precision (13843, +6% spell hit), so no cast misses, and the crit aura at -100, so none crits. Each
      * Fingers of Frost charge is a wait at whose act he casts 44544 at himself, triggered. Steps: two charges; Deep
      * Freeze at the Infernal, whose stun the Infernal is immune to, so Deep Freeze Immunity State (71761) casts Deep
-     * Freeze's damage (71757) at it; a wait at whose act the scenario reads Unit::SpellDamageBonusDone of kDoneBase for
-     * 71757 at the Infernal before and after his mastery rating is raised by kRatingGain (taken back after), then rolls
-     * Unit::IsSpellCrit for 71757 at it kRolls times with the crit aura at kRollCritPoints; Frost Nova, its cooldown
-     * taken off first; a wait at whose act the rolls are made again at the Infernal Frost Nova froze.
+     * Freeze's damage (71757) at it; a wait at whose act the scenario reads UnitCombat::SpellDamageBonusDone of
+     * kDoneBase for 71757 at the Infernal before and after his mastery rating is raised by kRatingGain (taken back
+     * after), then rolls UnitCombat::IsSpellCrit for 71757 at it kRolls times with the crit aura at kRollCritPoints;
+     * Frost Nova, its cooldown taken off first; a wait at whose act the rolls are made again at the Infernal Frost Nova
+     * froze.
      *
      * `deepFreeze`: `hits=<71757 damage logs in Deep Freeze's windows>,damage=<the first one's amount>,stun=<1 when the
      * Infernal held 44572 at Deep Freeze's read>,stacks=<44544's stack at the second charge's read and at Deep
@@ -311,8 +312,8 @@ namespace Harness
             return frostburn ? int64(frostburn->GetModifier()->m_amount) : kNone;
         }
 
-        /// Unit::SpellDamageBonusDone of kDoneBase for Deep Freeze's damage at the Infernal, with Frostburn's amount,
-        /// before and after his mastery rating is raised by kRatingGain; the rating is taken back after.
+        /// UnitCombat::SpellDamageBonusDone of kDoneBase for Deep Freeze's damage at the Infernal, with Frostburn's
+        /// amount, before and after his mastery rating is raised by kRatingGain; the rating is taken back after.
         void ReadDone(Seen& seen, Player* p, Creature* target)
         {
             SpellEntry const* damage = sSpellStore.LookupEntry(kDeepFreezeDamage);
@@ -333,7 +334,7 @@ namespace Harness
                        " more mastery rating; the Camel " + (target->Auras().IsFrozen() ? "frozen" : "not frozen"));
         }
 
-        /// kRolls rolls of Unit::IsSpellCrit for Deep Freeze's damage at the Infernal, with the crit aura held at
+        /// kRolls rolls of UnitCombat::IsSpellCrit for Deep Freeze's damage at the Infernal, with the crit aura held at
         /// kRollCritPoints for them and put back as it was after; kept with his frost crit chance at the rolls and the
         /// Infernal's frozen state.
         void Roll(Seen& seen, Player* p, Creature* target)

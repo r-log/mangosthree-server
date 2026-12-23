@@ -2780,7 +2780,7 @@ TEST(SpellScriptHooks_AnAfterHitContextShowsImmuneAsTheEngineDoesAndCastsNothing
     SpellEntry const& spell = HookSpell();
     AfterHitContext afterHit(caster, target, spell, 1200, false, 0, 0, false);
 
-    // The miss goes out as Unit::SendSpellMiss tells it: the caster's spell at the unit, immune; nothing is cast.
+    // The miss goes out as UnitCombat::SendSpellMiss tells it: the caster's spell at the unit, immune; nothing is cast.
     MissNotices notices;
     CombatNotices* previous = CombatNotices::Install(&notices);
     afterHit.ShowImmune(target, kOtherSpell);

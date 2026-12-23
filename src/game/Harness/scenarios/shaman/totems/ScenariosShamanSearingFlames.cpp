@@ -364,7 +364,7 @@ namespace Harness
                 return ticks;
             }
 
-            /// He attacks the Camel: a point of melee damage dealt to it (Unit::DealDamage starts his attack, puts him on its
+            /// He attacks the Camel: a point of melee damage dealt to it (UnitCombat::DealDamage starts his attack, puts him on its
             /// threat list and both in combat), as 1625's staging does.
             static void AttackCamel(Player& p, Creature& camel)
             {

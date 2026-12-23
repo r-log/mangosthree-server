@@ -65,7 +65,7 @@ namespace Harness
          * Incinerate by ..."; 17954: -500 and -125, 17955: -1000 and -250, each an ADD_FLAT_MODIFIER of the casting time,
          * misc 10, masks naming Soul Fire and Incinerate). The master reads the same rows (this wave changes no engine
          * code): the line proves the talent's data on both trees. `glyph=<the done bonus of 1000 with the glyph>/<without it>`
-         * (`Unit::SpellDamageBonusDone` for Incinerate, the engine's own damage path): OK when `with * 100 / without` is 105
+         * (`UnitCombat::SpellDamageBonusDone` for Incinerate, the engine's own damage path): OK when `with * 100 / without` is 105
          * within 1 (56242: +5 percent to the damage of Incinerate).
          */
         class WarlockEmberstormCastTimes : public WarlockProofScenario

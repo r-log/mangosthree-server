@@ -49,7 +49,7 @@ namespace Harness
          * the Camel with its health set to 20 percent by call before each. His mana is set to its maximum before each cast,
          * and his fire crit chance set to exactly 0 by call before each Searing Pain: the staged aura at -100 leaves his
          * chance at the intellect's share less 100 (about -90), which Soulburn's 100 would bring to 10, not to a sure crit,
-         * and `Unit::IsSpellCrit` adds the hook's 100 to the field before the spell modifiers and rolls against what is left.
+         * and `UnitCombat::IsSpellCrit` adds the hook's 100 to the field before the spell modifiers and rolls against what is left.
          * Steps, each a wait whose act is named; the state after a cast is read at the next step's act:
          *  1. at 0.3 s: Soulburn at himself; the step lasts 2 s;
          *  2. at 2.3 s: his Soulburn, its dummy (93312) and his crit chance read, then Searing Pain at the Camel under Soulburn

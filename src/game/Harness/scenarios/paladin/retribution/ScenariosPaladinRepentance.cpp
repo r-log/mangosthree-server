@@ -83,8 +83,8 @@ namespace Harness
          *    after it;
          *  - 4 (1.5 s): Repentance at the hostile player: the holder's whole duration, which a player's 6 s limit
          *    cuts from 60 s;
-         *  - 5 (1.5 s): the Camel attacks the friend (Unit::Attack: he is its victim, and it sets where its combat
-         *    began: a creature's pick keeps only the units within the threat radius of that point,
+         *  - 5 (1.5 s): the Camel attacks the friend (UnitCombat::Attack: he is its victim, and it sets where its
+         *    combat began: a creature's pick keeps only the units within the threat radius of that point,
          *    Creature::IsOutOfThreatArea, and a Camel that never attacked holds the origin, 3100 yards from the
          *    stage, so every unit of its list is out of its area and the pick finds none), holds his threat (200) and
          *    picks its victim as it does when it swings (ThreatManager::getHostileTarget): the friend, alone on its
@@ -260,8 +260,8 @@ namespace Harness
                         if (mate)
                         {
                             // the Camel attacks the friend: he is its victim, and the pick reads each unit's distance
-                            // from where its combat began, which only an attack sets (Unit::Attack, AnchorCombat):
-                            // until then it is the origin
+                            // from where its combat began, which only an attack sets (UnitCombat::Attack,
+                            // AnchorCombat): until then it is the origin
                             reads["attack"] = camel->Combat().Attack(mate, false) ? 1 : 0;
                             reads["anchored"] = camel->Where().WithinDist(camel->CombatAnchor(), kAnchorYards) ? 1 : 0;
                             HoldInCombat(*mate, *camel);

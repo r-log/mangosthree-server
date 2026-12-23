@@ -63,8 +63,8 @@ namespace Harness
         /**
          * S2063 `paladin-hand-of-salvation`: a level 85 human paladin with no talents, taught Hand of Salvation (1038),
          * two friends (a priest and a mage of level 85 in his group) and the Camel three yards ahead, which holds 10000
-         * threat on each friend (Unit::AddThreat) when the friend gets the Hand. Five steps, the Hand cast as the cast
-         * handler makes it with his mana full and the cooldown taken off first:
+         * threat on each friend (UnitCombat::AddThreat) when the friend gets the Hand. Five steps, the Hand cast as the
+         * cast handler makes it with his mana full and the cooldown taken off first:
          *  - 0 (2.5 s): no glyph on him; the Hand at the priest: the holder's first effect (the 2 percent a second) and
          *    the amount of its second effect (the threat reduction);
          *  - 1 (2.5 s): the priest's threat on the Camel after two of the Hand's ticks (read by the act, 2.5 s after

@@ -286,7 +286,7 @@ namespace Harness
                 return info ? int64(info->CalculateSimpleValue(EFFECT_INDEX_0)) : 0;
             }
 
-            /// `base` raised by `percent` as Unit::SpellBaseDamageBonusDone reckons one aura of type 317: the float product
+            /// `base` raised by `percent` as UnitCombat::SpellBaseDamageBonusDone reckons one aura of type 317: the float product
             /// truncated.
             static int64 Scaled(int64 base, int64 percent)
             {

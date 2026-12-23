@@ -188,7 +188,7 @@ namespace Harness
          * rank staged) and the same Blow of 12,345 (the Camel's physical blow, through the calls the `.damage` command makes). Soul
          * Link (19028) gives the Voidwalker its pet aura 25228 (the world's `spell_pet_auras` row of 19028), an area aura of its
          * owner that splits damage (SPLIT_DAMAGE_PCT of 20, every school) and whose amount the engine reads when the damage is dealt
-         * (`UnitDamage.cpp:627-655`: damage x 20 / 100, the fraction cut). His mana is set to its maximum before the cast (the cast
+         * (`UnitCombatDamage.cpp`: damage x 20 / 100, the fraction cut). His mana is set to its maximum before the cast (the cast
          * handler's, `CastAsHandler`). Steps, each a wait whose act is named:
          *  1. at 0.3 s: Soul Link cast at himself; the step lasts 2.5 s;
          *  2. at 2.8 s: what he and the Voidwalker hold of 25228 is read (its first effect's amount), and the Voidwalker's health;

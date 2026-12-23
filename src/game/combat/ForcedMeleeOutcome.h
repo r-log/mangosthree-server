@@ -47,16 +47,16 @@ namespace Combat
     /// The roll that asks: what it decides and which of the attacker's and the victim's rolls it is.
     enum class ForcedRoll : std::uint8_t
     {
-        WhiteSwing,     ///< a white swing's outcome (Unit::RollMeleeOutcomeAgainst)
-        SpecialHit,     ///< a special attack's miss, dodge and parry (Unit::MeleeSpellHitResult)
-        SpecialBlock,   ///< a special attack's block (Unit::IsSpellBlocked; the victim is the unit that blocks)
-        SpecialCrit,    ///< a special attack's or a tick's crit (Unit::IsSpellCrit)
-        CriticalBlock,  ///< a blocked white swing's critical block (Unit::CalculateMeleeDamage; the victim blocks)
-        MagicHit,       ///< a harmful magic spell's hit roll (Unit::MagicSpellHitResult; takes Miss; the chance is
+        WhiteSwing,     ///< a white swing's outcome (UnitCombat::RollMeleeOutcomeAgainst)
+        SpecialHit,     ///< a special attack's miss, dodge and parry (UnitCombat::MeleeSpellHitResult)
+        SpecialBlock,   ///< a special attack's block (UnitCombat::IsSpellBlocked; the victim is the unit that blocks)
+        SpecialCrit,    ///< a special attack's or a tick's crit (UnitCombat::IsSpellCrit)
+        CriticalBlock,  ///< a blocked white swing's critical block (UnitCombat::CalculateMeleeDamage; victim blocks)
+        MagicHit,       ///< a harmful magic spell's hit roll (UnitCombat::MagicSpellHitResult; takes Miss; its chance is
                         ///< the miss chance)
-        MagicResist,    ///< a magic spell's resist roll (Unit::MagicSpellHitResult; takes Resist; the chance is
+        MagicResist,    ///< a magic spell's resist roll (UnitCombat::MagicSpellHitResult; takes Resist; the chance is
                         ///< the resist chance)
-        PartialResist   ///< a magic damage hit's resist step (Unit::CalculateDamageAbsorbAndResist; Hit: no step;
+        PartialResist   ///< a magic damage hit's resist step (UnitCombat::CalculateDamageAbsorbAndResist; Hit: no step;
                         ///< the chance is the average resistance x 10000, in hundredths of a percent)
     };
 

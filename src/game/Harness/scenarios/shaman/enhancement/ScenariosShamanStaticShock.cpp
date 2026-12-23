@@ -249,7 +249,7 @@ namespace Harness
             }
 
             /// What the client's rule wants of an orb: 26364's scaled base (the spell scaling row's coefficient times the level 85
-            /// value of the class's table, which Unit::CalculateSpellDamage reckons for a scaled spell) through the done reckoning
+            /// value of the class's table, which UnitCombat::CalculateSpellDamage reckons for a scaled spell) through the done reckoning
             /// for the Camel, which adds his Nature spell power by the orb's own coefficient. Keeps `wantKnown` 1 when the scaling
             /// is read, `base`, `power` (his Nature spell power) and `want`.
             static void KeepOrbWant(std::map<std::string, int64>& reads, Player& p, Creature* camel)

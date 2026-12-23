@@ -238,7 +238,7 @@ namespace Harness
          *    Lava Burst on a Flame Shocked Camel crits (twice its band: Elemental Fury) and the bolts of the totem lie in the band;
          *  warding: 28998 holds -12 on schools 126 and the engine's taken-damage path takes 12 percent off Fire, Frost and Nature
          *    damage (1000 becomes 880; a Blow of the harness never reads it: DealDamageMods and CalculateDamageAbsorbAndResist
-         *    leave aura 87 to Unit::SpellDamageBonusTaken);
+         *    leave aura 87 to UnitCombat::SpellDamageBonusTaken);
          *  reach: Lightning Bolt, Chain Lightning, Lava Burst, Flame Shock and Earth Shock land at 38 yards (29000: +10 and +15
          *    on their ranges, Searing Bolt's 20 to 35), none refused;
          *  focus: Flame Shock's ticks crit once the crit is certain and Clearcasting stays absent; the Lightning Bolt crit then

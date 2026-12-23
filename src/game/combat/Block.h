@@ -56,7 +56,7 @@ namespace Combat
     /// The chance, in whole percent, that a block of `attacker`'s hit on `victim` is a critical block: the total of the
     /// victim's critical block auras (aura 253) plus, while he holds an aura of a spell Spells::ExcessToCriticalBlock
     /// names, the whole percent of ShieldBlockExcess of the four chances the white roll is given: the attacker's miss
-    /// chance against him (Unit::MeleeMissChanceCalc, main hand) and his dodge, parry and block chances.
+    /// chance against him (UnitCombat::MeleeMissChanceCalc, main hand) and his dodge, parry and block chances.
     int32 CriticalBlockChance(Unit const& victim, Unit const& attacker);
 }
 

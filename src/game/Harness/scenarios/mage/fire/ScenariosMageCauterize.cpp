@@ -241,7 +241,7 @@ namespace Harness
      * The claim (fire-mage/pr10-review.md:120-123): "Under a -25% healing debuff, a save from 1 health ends near 30%,
      * not 40%"; and (:149) "the death itself is left to the live round". Cauterize (86949) casts the follow-up 87023
      * with a heal that is the floor (40% of his maximum health) less his health (DeathPrevention.cpp:59-62) through
-     * Unit::CastCustomSpell (UnitDamage.cpp:695-700), and the heal effect goes through SpellHealingBonusTaken
+     * Unit::CastCustomSpell (UnitCombatDamage.cpp), and the heal effect goes through SpellHealingBonusTaken
      * (SpellEffectHealPower.cpp:386-387), so a debuff of the healing taken cuts it; 87023 goes on cooldown for 60 s
      * (DamageTables.cpp:57). Mortal Strike (12294: effect 0 MOD_HEALING_PCT -25) is put on him by call, the Camel its
      * caster, for 30000 ms, and the crit aura at -100, so the heal cannot crit. Steps:

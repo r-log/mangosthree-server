@@ -303,7 +303,7 @@ void SessionCombatNotices::PeriodicAuraLog(SpellPeriodicAuraLogInfo const& info)
     WorldPacket data;
     if (!BuildPeriodicAuraLogPacket(data, info))
     {
-        sLog.outError("Unit::SendPeriodicAuraLog: unknown aura %u", uint32(info.aura->GetModifier()->m_auraname));
+        sLog.outError("UnitCombat::SendPeriodicAuraLog: unknown aura %u", uint32(info.aura->GetModifier()->m_auraname));
         return;
     }
     info.aura->GetTarget()->SendMessageToSet(&data, true);

@@ -710,7 +710,7 @@ void Aura::HandleModSpellDamagePercentFromStat(bool /*apply*/, bool /*Real*/)
         return;
     }
 
-    // Magic damage modifiers implemented in Unit::SpellDamageBonusDone
+    // Magic damage modifiers implemented in UnitCombat::SpellDamageBonusDone
     // This information for client side use only
     // Recalculate bonus
     targetPlayer->UpdateSpellDamageAndHealingBonus();
@@ -755,7 +755,7 @@ void Aura::HandleModSpellDamagePercentFromAttackPower(bool /*apply*/, bool /*Rea
         return;
     }
 
-    // Magic damage modifiers implemented in Unit::SpellDamageBonusDone
+    // Magic damage modifiers implemented in UnitCombat::SpellDamageBonusDone
     // This information for client side use only
     // Recalculate bonus
     targetPlayer->UpdateSpellDamageAndHealingBonus();
@@ -786,7 +786,7 @@ void Aura::HandleModHealingDone(bool /*apply*/, bool /*Real*/)
     {
         return;
     }
-    // implemented in Unit::SpellHealingBonusDone
+    // implemented in UnitCombat::SpellHealingBonusDone
     // this information is for client side only
     targetPlayer->UpdateSpellDamageAndHealingBonus();
 }
@@ -1520,7 +1520,7 @@ void Aura::HandleModDamageDone(bool apply, bool Real)
         return;
     }
 
-    // Magic damage modifiers implemented in Unit::SpellDamageBonusDone
+    // Magic damage modifiers implemented in UnitCombat::SpellDamageBonusDone
     // This information for client side use only
     if (target->GetTypeId() == TYPEID_PLAYER)
     {
@@ -1620,7 +1620,7 @@ void Aura::HandleModDamagePercentDone(bool apply, bool Real)
         return;
     }
 
-    // Magic damage percent modifiers implemented in Unit::SpellDamageBonusDone
+    // Magic damage percent modifiers implemented in UnitCombat::SpellDamageBonusDone
     // Send info to client
     if (target->GetTypeId() == TYPEID_PLAYER)
         for (int i = SPELL_SCHOOL_HOLY; i < MAX_SPELL_SCHOOL; ++i)

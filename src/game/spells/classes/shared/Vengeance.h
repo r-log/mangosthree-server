@@ -38,11 +38,11 @@ struct DamageTakenContext;
  *
  * The four passives (the warrior's 93098, the paladin's 84839, the death knight's 93099 and the druid's 84840) hold a
  * DamageTaken row each, keyed by id: no family is read (93099 carries the warrior's class set in the client data). A
- * hit on a tank (Unit::DealDamageMods, so every path that deals damage: the white swing, the spell hit, the periodic
- * ticks, a proc's damage, the environmental hit) that leaves damage, from a creature or from himself (environmental
- * damage), counts by its size before the absorbs: what is left of it and the part his absorbs took. A hit that leaves
- * no damage (a fully absorbed one: the hotfix of 2011-08-16), a hit by a player or by a unit a player owns or charms
- * (patch 4.3.2) and, for the druid, a hit in any form but Bear Form give nothing.
+ * hit on a tank (UnitCombat::DealDamageMods, so every path that deals damage: the white swing, the spell hit, the
+ * periodic ticks, a proc's damage, the environmental hit) that leaves damage, from a creature or from himself
+ * (environmental damage), counts by its size before the absorbs: what is left of it and the part his absorbs took. A
+ * hit that leaves no damage (a fully absorbed one: the hotfix of 2011-08-16), a hit by a player or by a unit a player
+ * owns or charms (patch 4.3.2) and, for the druid, a hit in any form but Bear Form give nothing.
  *
  * The buff is 76691 (attack power, ranged attack power and a 2 second periodic dummy; dispel type Enrage), which the
  * tank casts at himself with the three amounts at the value's whole part rounded up. The holder's script words keep

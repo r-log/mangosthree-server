@@ -59,9 +59,9 @@ namespace Harness
          * (FuryPath()), with the warrior's Mastery passive (86479) in his kit so that his mastery is 2.00 (8 - 6, at no
          * rating), and a Camel three yards ahead, held in combat. Death Wish (12292, taught with the path) is cast by
          * him through the cast handler, twice: with rage 100 (1000 tenths) and its cooldown and the global cooldown
-         * off, the Camel's hit read through his damage-taken step on a fixed 10000 (Unit::MeleeDamageBonusTaken, a
-         * white swing's) before the cast and after it, and then the same with Glyph of Death Wish (94374) put on him by
-         * call, he its caster (a glyph's aura, with Death Wish taken off first). Each cast reads, in the act:
+         * off, the Camel's hit read through his damage-taken step on a fixed 10000 (UnitCombat::MeleeDamageBonusTaken,
+         * a white swing's) before the cast and after it, and then the same with Glyph of Death Wish (94374) put on him
+         * by call, he its caster (a glyph's aura, with Death Wish taken off first). Each cast reads, in the act:
          *  - the rage spent (the data's cost of 100 tenths, read from his rage before and after the cast);
          *  - the holder's duration (30000 ms) and the global cooldown after the cast (0: the data's global cooldown is
          *    0);
@@ -183,7 +183,7 @@ namespace Harness
             }
 
             /// His damage-taken step on a fixed 10000 for a white swing of the Camel's: the done side's counterpart
-            /// (Unit::MeleeDamageBonusTaken), which Death Wish's third effect (aura 87) raises.
+            /// (UnitCombat::MeleeDamageBonusTaken), which Death Wish's third effect (aura 87) raises.
             static int64 TakenStepOf(Player& p, Creature& camel)
             {
                 return int64(p.Combat().MeleeDamageBonusTaken(&camel, kDoneDamage, BASE_ATTACK, NULL, DIRECT_DAMAGE));

@@ -675,7 +675,7 @@ namespace
         return Harness::Trace::PacketRecord(opcode, "OP", p.contents(), p.size(), false, roles);
     }
 
-    /// Unit::SendSpellNonMeleeDamageLog(SpellNonMeleeDamage*), Unit.cpp:2617-2631, statement for
+    /// UnitCombat::SendSpellNonMeleeDamageLog(SpellNonMeleeDamage*), Unit.cpp:2617-2631, statement for
     /// statement, every field given.
     WorldPacket DamageLogOf(uint64 target, uint64 attacker, uint32 spell, uint32 damage, uint32 overkill, uint8 school,
                             uint32 absorb, uint32 resist, uint8 physical, uint8 unused, uint32 blocked, uint32 hitInfo,
@@ -704,7 +704,7 @@ namespace
         return DamageLogOf(target, attacker, spell, damage, overkill, 2, 0, 3, 0, 0, 0, hitInfo, 0);
     }
 
-    /// Unit::SendSpellMiss, Unit.cpp:2750-2758: the spell, the caster's raw guid, a flag byte, the
+    /// UnitCombat::SendSpellMiss, Unit.cpp:2750-2758: the spell, the caster's raw guid, a flag byte, the
     /// target count (always 1 there), then the target's raw guid and the miss condition.
     WorldPacket MissLog(uint32 spell, uint64 caster, uint64 target, uint8 missInfo)
     {
@@ -966,7 +966,7 @@ namespace
         CHECK(Harness::Trace::PacketRecord(opcode, "OP", longer.contents(), longer.size(), false, roles).find("OP undecoded size=") == 0);
     }
 
-    /// Unit::SendPeriodicAuraLog, Unit.cpp:2673-2712: the head, then the aura type's own fields.
+    /// UnitCombat::SendPeriodicAuraLog, Unit.cpp:2673-2712: the head, then the aura type's own fields.
     WorldPacket PeriodicHead(uint64 target, uint64 caster, uint32 spell, uint32 aura)
     {
         WorldPacket data(SMSG_PERIODICAURALOG, 30);
@@ -978,7 +978,7 @@ namespace
         return data;
     }
 
-    /// Unit::SendHealSpellLog, Unit.cpp:3920-3928.
+    /// UnitCombat::SendHealSpellLog, Unit.cpp:3920-3928.
     WorldPacket HealLog(uint64 target, uint64 caster, uint32 spell, uint32 heal, uint32 overheal, uint32 absorb, uint8 critical)
     {
         WorldPacket data(SMSG_SPELLHEALLOG, (8 + 8 + 4 + 4 + 1));
@@ -993,7 +993,7 @@ namespace
         return data;
     }
 
-    /// Unit::SendEnergizeSpellLog, Unit.cpp:3942-3947.
+    /// UnitCombat::SendEnergizeSpellLog, Unit.cpp:3942-3947.
     WorldPacket EnergizeLog(uint64 target, uint64 caster, uint32 spell, uint32 power, uint32 amount)
     {
         WorldPacket data(SMSG_SPELLENERGIZELOG, (8 + 8 + 4 + 4 + 4 + 1));
@@ -1214,7 +1214,7 @@ TEST(HarnessTrace_the_delay_the_dispel_and_the_resist_logs)
     CHECK_STR(SpellDecoded(SMSG_SPELLDISPELLOG, dispel).c_str(), "OP victim=target caster=self spell=527 unused=0 count=2 dispelled=[589:0,8921:1]");
     CheckRefusesOneByteEitherWay(SMSG_SPELLDISPELLOG, dispel, SpellRoles());
 
-    // Unit::SendSpellDamageResist, Unit.cpp:2779-2783: two raw guids
+    // UnitCombat::SendSpellDamageResist, Unit.cpp:2779-2783: two raw guids
     WorldPacket resist(SMSG_PROCRESIST, 8 + 8 + 4 + 1);
     resist << uint64(kCaster);
     resist << uint64(kSelf);
@@ -1250,7 +1250,7 @@ TEST(HarnessTrace_aura_update_all_reads_every_record)
 
 TEST(HarnessTrace_the_threat_packets_read_every_unit_as_a_role)
 {
-    // Unit::SendThreatUpdate, UnitThreat.cpp:198-205
+    // UnitCombat::SendThreatUpdate, UnitCombatThreat.cpp
     WorldPacket update(SMSG_THREAT_UPDATE, 8 + 16);
     update.appendPackGUID(kTarget);
     update << uint32(2);
@@ -1260,7 +1260,7 @@ TEST(HarnessTrace_the_threat_packets_read_every_unit_as_a_role)
     update << uint32(7);
     CHECK_STR(SpellDecoded(SMSG_THREAT_UPDATE, update, PetRoles()).c_str(), "OP unit=target count=2 list=[pet:36,self:7]");
     CheckRefusesOneByteEitherWay(SMSG_THREAT_UPDATE, update, PetRoles());
-    // Unit::SendHighestThreatUpdate, UnitThreat.cpp:216-224
+    // UnitCombat::SendHighestThreatUpdate, UnitCombatThreat.cpp
     WorldPacket highest(SMSG_HIGHEST_THREAT_UPDATE, 8 + 8 + 8);
     highest.appendPackGUID(kCaster);
     highest.appendPackGUID(kSelf);
@@ -1269,7 +1269,7 @@ TEST(HarnessTrace_the_threat_packets_read_every_unit_as_a_role)
     highest << uint32(14);
     CHECK_STR(SpellDecoded(SMSG_HIGHEST_THREAT_UPDATE, highest).c_str(), "OP unit=caster highest=self count=1 list=[self:14]");
     CheckRefusesOneByteEitherWay(SMSG_HIGHEST_THREAT_UPDATE, highest, SpellRoles());
-    // Unit::SendThreatClear, UnitThreat.cpp:232-233, and Unit::SendThreatRemove, :240-242
+    // UnitCombat::SendThreatClear and UnitCombat::SendThreatRemove, UnitCombatThreat.cpp
     WorldPacket clear(SMSG_THREAT_CLEAR, 8);
     clear.appendPackGUID(kTarget);
     CHECK_STR(SpellDecoded(SMSG_THREAT_CLEAR, clear).c_str(), "OP unit=target");
@@ -1291,7 +1291,7 @@ TEST(HarnessTrace_the_combat_packets_read_every_unit_as_a_role)
     reaction << uint32(2);
     CHECK_STR(SpellDecoded(SMSG_AI_REACTION, reaction).c_str(), "OP unit=caster reaction=2");
     CheckRefusesOneByteEitherWay(SMSG_AI_REACTION, reaction, SpellRoles());
-    // Unit::SendMeleeAttackStop, UnitCombat.cpp:483-486
+    // UnitCombat::SendMeleeAttackStop, UnitCombat.cpp
     WorldPacket stop(SMSG_ATTACKSTOP, (4 + 16));
     stop.appendPackGUID(kCaster);
     stop.appendPackGUID(kSelf);
@@ -1505,7 +1505,7 @@ namespace
 
 TEST(HarnessTrace_a_damage_log_reads_as_a_hit_line_with_its_crit_bit)
 {
-    // the hit-info word Unit::SendSpellNonMeleeDamageLog writes: SPELL_HIT_TYPE_UNK1 | UNK3 | UNK6, and CRIT (0x2) on a crit
+    // the hit-info word UnitCombat::SendSpellNonMeleeDamageLog writes: SPELL_HIT_TYPE_UNK1 | UNK3 | UNK6, and CRIT (0x2) on a crit
     WorldPacket plain = DamageLogOf(kTarget, kSelf, 133, 2179, 0, 4, 0, 0, 0, 0, 0, 0x25, 0);
     CHECK_STR(FieldLines(SMSG_SPELLNONMELEEDAMAGELOG, plain).c_str(), "hit self.hit.133=2179/0/0/0");
     WorldPacket crit = DamageLogOf(kTarget, kSelf, 133, 3268, 0, 4, 0, 0, 0, 0, 0, 0x27, 0);

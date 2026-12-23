@@ -36,7 +36,7 @@
  * Storm heals up to 3 party or raid members totaling 25% of the damage caused, and will grant a charge of Holy Power
  * if it hits 4 or more targets." Its first effect energizes the caster by 1 Holy Power on every cast, which the text
  * does not say: DivineStorm.cpp takes that effect off the caster's own hit (a pre-hit row) and gives the charge at the
- * cast's end when the cast landed on 4 or more enemies (an after-cast row, through Unit::EnergizeBySpell).
+ * cast's end when the cast landed on 4 or more enemies (an after-cast row, through UnitCombat::EnergizeBySpell).
  *
  * Its second effect, a dummy, holds the heal's 25 percent and carries no heal: the after-hit row casts the heal's
  * trigger (54171) at the caster for each enemy the hit damaged, with that enemy's share of the heal as its base

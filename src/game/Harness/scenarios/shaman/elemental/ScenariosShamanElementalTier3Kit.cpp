@@ -201,7 +201,7 @@ namespace Harness
          *  mastery: Elemental Mastery (16166) leaves one charge and its buff (64701: haste 20, damage +15, and -20 taken with the
          *    glyph: the engine's taken-damage path makes 1000 of Fire and of Nature damage 800), the first bolt is instant and spends
          *    the charge, the second is cast in 2000 / 1.20 = 1667 ms, and both lie in the band with +15 (a Blow of the harness never
-         *    reads the -20: DealDamageMods and CalculateDamageAbsorbAndResist leave aura 87 to Unit::SpellDamageBonusTaken);
+         *    reads the -20: DealDamageMods and CalculateDamageAbsorbAndResist leave aura 87 to UnitCombat::SpellDamageBonusTaken);
          *  earthquake: its cost is 60 percent of his base mana and its cooldown (10 s) refuses a second cast as NOT_READY (1661 is the
          *    record of its ten shakes);
          *  copies: the mastery 77222 stands with 2 on the chance of each point of mastery (the effect's coefficient) and 200 on

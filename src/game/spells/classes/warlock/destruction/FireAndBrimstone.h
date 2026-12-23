@@ -38,7 +38,7 @@
  * values), its second a flat spell modifier on Conflagrate's critical chance, which the engine's spell modifiers apply
  * as they are. The first effect's class mask names Immolate, not the spells it raises, so the damage half is a script:
  * FireAndBrimstone.cpp registers a damage-done row on each of the three ranks, which the engine runs for every damage
- * spell of a warlock that holds the dummy aura (Unit::SpellDamageBonusDone runs the row of each dummy aura, keyed by its
+ * spell of a warlock that holds the dummy aura (UnitCombat::SpellDamageBonusDone runs the row of each dummy aura, keyed by its
  * spell): a direct hit of Incinerate (29722) or Chaos Bolt (50796) at a target that holds the caster's own Immolate (348)
  * is multiplied by the rank's percent, with the rest of the caster's multipliers. Incinerate's own sixth for any
  * Immolate (Incinerate.cpp) stays. A damage over time is never raised: Immolate's ticks are not these spells.

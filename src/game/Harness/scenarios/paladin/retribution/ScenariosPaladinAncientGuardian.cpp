@@ -95,7 +95,7 @@ namespace Harness
          * the form summoned in the same act:
          *  - step 0: no victim and nothing selected (his attack stopped, his selection cleared);
          *  - step 1: the Camel selected (SelectCamel: his selection set by call), no victim;
-         *  - step 2: attacking the Camel (Unit::Attack by call), his selection the Camel's;
+         *  - step 2: attacking the Camel (UnitCombat::Attack by call), his selection the Camel's;
          *  - step 3: a wait, to end the last guardian and read nothing more.
          * Each read is the guardian's place and its stance: `front` when it stands between 2 and 4.5 yards from him,
          * under 45 degrees off the way he faces (the summon's point is the radius of its first effect, two yards, and

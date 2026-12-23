@@ -224,7 +224,7 @@ namespace Harness
          * Camel (which holds Hit Me, 100446, from its spawn so that the bite lands) and casts Shadow Bite (54049) at it through
          * the pet cast handler twice, with no Dark Arts and with it; the Camel holds no damage over time of his (Shadow Bite
          * adds 30 percent to its damage for each of them). Before each bite the pet's own damage bonus of 1000 for Shadow Bite at
-         * the Camel is read (`Unit::SpellDamageBonusDone`, lesson 5: the hit's path through the owner's modifiers is the pet's own).
+         * the Camel is read (`UnitCombat::SpellDamageBonusDone`, lesson 5: the hit's path through the owner's modifiers is the pet's own).
          * Between the bites the pet's cooldown of Shadow Bite and its category are taken off by call (`StrikeAt`'s way, 1461) and
          * the pet's global cooldown cancelled (`GetCharmInfo()->GetGlobalCooldownMgr().CancelGlobalCooldown`). Steps, each a wait
          * whose act is named:
@@ -240,7 +240,7 @@ namespace Harness
          * done step includes its spell power share, so it is printed whole (1461's box read 2311 and 2658 for the Felguard) and the
          * hits are not judged as a ratio of each other: each bite rolls its own base, 54049's scaling row of class 9 (effect 0
          * coefficient 0.126, variance 0.35: `Unit.cpp:2698-2700`) gives 121 +- 21 (base = int(0.126 x 962.33563), spread =
-         * int(0.126 x 962.33563 x 0.35) / 2), and the done step is linear (`UnitSpellBonus.cpp:527`: (base + spell power part) x
+         * int(0.126 x 962.33563 x 0.35) / 2), and the done step is linear (`UnitCombatBonus.cpp`: (base + spell power part) x
          * multiplier), so a bite lies in done(0) + (121 +- 21) x M, M = (done(1000) - done(0)) / 1000 read before that bite, with 2
          * of rounding slack each way. `ratio` is printed. Units: points of damage, thousandths. A ratio of 1000 is the BUG: the owner's Dark Arts does not reach
          * Shadow Bite. The master reads the same rows: the line is the same on both trees.

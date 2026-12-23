@@ -67,10 +67,10 @@ namespace Harness
             return prints;
         }
 
-        /// The scaled base of effect `eff` of `spellId` for a caster of `level`, as Unit::CalculateSpellDamage reckons
-        /// it: the class table's value with the cast-time and the nerf factors, times the effect's coefficient (a heal
-        /// effect keeps the integer part), and the half range of its roll (the base runs from `mid - half` to `mid +
-        /// half`); `exact` is the scaled value before the integer part is taken.
+        /// The scaled base of effect `eff` of `spellId` for a caster of `level`, as UnitCombat::CalculateSpellDamage
+        /// reckons it: the class table's value with the cast-time and the nerf factors, times the effect's coefficient
+        /// (a heal effect keeps the integer part), and the half range of its roll (the base runs from `mid - half` to
+        /// `mid + half`); `exact` is the scaled value before the integer part is taken.
         struct ScaledBase
         {
             bool ok = false;

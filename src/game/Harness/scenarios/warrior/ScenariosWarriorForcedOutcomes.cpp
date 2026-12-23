@@ -59,13 +59,13 @@ namespace Harness
          * yards ahead of him. The seam of combat/ForcedMeleeOutcome.h answers each roll the scenario armed, once, and the
          * roll after it is drawn as the game draws it. One step acts (the other only reads at its end), at 0.3 s, each swing
          * and roll made by call at the engine's own function, the outcome read from what the engine returned:
-         *  - his white swing at the Camel (Unit::CalculateMeleeDamage, whose outcome is Unit::RollMeleeOutcomeAgainst's)
+         *  - his white swing at the Camel (UnitCombat::CalculateMeleeDamage, whose outcome is UnitCombat::RollMeleeOutcomeAgainst's)
          *    forced miss, dodge, parry, block, crit and hit, in that order;
          *  - the Camel's white swing at him forced block (he holds a shield), dodge and parry;
-         *  - Strike (88161) as a special attack of his: Unit::MeleeSpellHitResult forced dodge and parry,
-         *    Unit::IsSpellCrit forced crit;
+         *  - Strike (88161) as a special attack of his: UnitCombat::MeleeSpellHitResult forced dodge and parry,
+         *    UnitCombat::IsSpellCrit forced crit;
          *  - after each of those thirteen uses, the same roll once more with nothing armed: the log shows the seam asked and
-         *    answered none, and nothing is left armed. The Camel's special attack on him forced block (Unit::IsSpellBlocked
+         *    answered none, and nothing is left armed. The Camel's special attack on him forced block (UnitCombat::IsSpellBlocked
          *    at him, which holds a shield) is read the same way and kept in the detail, not in the value;
          *  - the critical block roll of the Camel's blocked swing (the last group, since its arming makes the Camel's
          *    later asks of the kind log): the Camel's damage pinned to 2000 and his armor off, a swing forced to a

@@ -118,16 +118,18 @@ namespace Spells
     /// them, where those keep the order they were applied in.
     uint32 AbsorbSpendOrder(uint32 spellId);
 
-    /// Whether a hit or tick of `spellId` takes none of its caster's damage-done bonus (Unit::SpellDamageBonusDone):
-    /// the amount it was cast with deals, before the target's taken side and a crit. Improved Devouring Plague's hit
-    /// (63675), cast for a share of the plague's tick, which already holds the caster's done bonus, and Conflagrate's
-    /// hit (17962), cast for a share of the Immolate tick its caster's script reads, which holds it as well.
+    /// Whether a hit or tick of `spellId` takes none of its caster's damage-done bonus
+    /// (UnitCombat::SpellDamageBonusDone): the amount it was cast with deals, before the target's taken side and a
+    /// crit. Improved Devouring Plague's hit (63675), cast for a share of the plague's tick, which already holds the
+    /// caster's done bonus, and Conflagrate's hit (17962), cast for a share of the Immolate tick its caster's script
+    /// reads, which holds it as well.
     bool DamageTakesNoDoneBonus(uint32 spellId);
 
-    /// Whether a melee-class hit of `spellId` rolls no miss, dodge or parry (Unit::MeleeSpellHitResult answers a hit
-    /// before any forced outcome is asked; block and crit roll as for any hit): the blow that casts it rolled them once
-    /// for all of its hits. Raging Blow's two weapon hits, 96103 and 85384, whose blow 85288 is the cast that rolls,
-    /// and Hand of Light's hit (96172), which follows a hit of its parent that landed and is never dodged or parried.
+    /// Whether a melee-class hit of `spellId` rolls no miss, dodge or parry (UnitCombat::MeleeSpellHitResult answers a
+    /// hit before any forced outcome is asked; block and crit roll as for any hit): the blow that casts it rolled them
+    /// once for all of its hits. Raging Blow's two weapon hits, 96103 and 85384, whose blow 85288 is the cast that
+    /// rolls, and Hand of Light's hit (96172), which follows a hit of its parent that landed and is never dodged or
+    /// parried.
     bool RollsNoAvoidance(uint32 spellId);
 
     /// Whether an aura of critical block chance (SPELL_AURA_MOD_BLOCK_CRIT_CHANCE) of `spellId` adds the excess of

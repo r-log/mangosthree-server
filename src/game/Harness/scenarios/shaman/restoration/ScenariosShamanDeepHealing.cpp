@@ -73,7 +73,7 @@ namespace Harness
          *     before the second) read from the step's windows;
          *  4. the totem ended and the group left.
          *
-         * The wants are the engine's rule read in the act, never through Unit::SpellHealingBonusDone: the effect's own value as
+         * The wants are the engine's rule read in the act, never through UnitCombat::SpellHealingBonusDone: the effect's own value as
          * a cast takes it (Riptide's effect 1 holds no variance; the totem's own 5672 aura amount) plus the share of his healing
          * power (the effect's client coefficient, 0.1125 for Riptide's periodic effect and 0.0827 for 5672, times his healing
          * power, the integer of the product), times his healing-done percents, times 1 plus Deep Healing's term: the coefficient

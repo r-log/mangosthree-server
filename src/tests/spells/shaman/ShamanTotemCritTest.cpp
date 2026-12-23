@@ -23,8 +23,8 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of the rule that a totem whose owner is a player takes its crit chance from its owner: Unit::IsSpellCrit reads
-/// the owner's spell crit field of the spell's school (PLAYER_SPELL_CRIT_PERCENTAGE1 + school) in place of the
+/// Tests of the rule that a totem whose owner is a player takes its crit chance from its owner: UnitCombat::IsSpellCrit
+/// reads the owner's spell crit field of the spell's school (PLAYER_SPELL_CRIT_PERCENTAGE1 + school) in place of the
 /// creature's base chance (5 percent), and adds the victim's part as for any caster. A creature crits only when a player
 /// owns it, so a totem with no player owner on the map never crits, and a player's own chance is his field as before.
 /// The totem is a Totem with its update fields allocated (no map, template or AI), its owner a Player flagged in world

@@ -284,7 +284,7 @@ namespace Harness
                 return effect ? int64(effect->CalculateSimpleValue()) : 0;
             }
 
-            /// 52128's effect 0 as Unit::CalculateSpellDamage reckons a scaled effect at `level`, uncut and in thousandths:
+            /// 52128's effect 0 as UnitCombat::CalculateSpellDamage reckons a scaled effect at `level`, uncut and in thousandths:
             /// the scaling row's coefficient times the level's table value of the row's class (no cast-time or nerf term at
             /// level 85). 0 when the spell has no scaling row or the level is not past the terms.
             static int64 OrbBaseMilli(uint32 level)

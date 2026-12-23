@@ -67,7 +67,7 @@ namespace Harness
          * `stance`: `rage=<after Stance Mastery>/<after the first rank>/<after the second rank>` in tenths of a point. OK at
          * `rage=250/500/750` (the data's 25 rage of 12678 and 25 and 50 of the ranks, the second replacing the first: 25, 50 and
          * 75 rage); the tree before the change answers 260/520/770 (BUG): its sum of the spells' values reckoned with one more
-         * point each (Unit::CalculateSpellDamage without points answers one more at die 0).
+         * point each (UnitCombat::CalculateSpellDamage without points answers one more at die 0).
          */
         class WarriorStanceMastery : public WarriorProofScenario
         {

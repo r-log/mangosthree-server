@@ -71,7 +71,7 @@ namespace Harness
          * crit aura at -100), the outfit's Worn Mace (36) in the main hand and a Mace (852) in the off hand, Precision
          * (13843), and a Camel 3 yards ahead. Each step is one use of an ability at the Camel: a triggered cast with the
          * strikes' cooldowns taken off him by call, his mana set to half (so that no restore is held back by a full bar) and
-         * the Camel's health set to its maximum first, or one white swing (Unit::AttackerStateUpdate); what it did is read in
+         * the Camel's health set to its maximum first, or one white swing (UnitCombat::AttackerStateUpdate); what it did is read in
          * the step's windows (the damage logs of the hits that landed and the energizes of 63375, the talent's trigger).
          * Steps (1.5 s):
          *  1. the staging;

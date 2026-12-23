@@ -161,7 +161,7 @@ namespace Harness
                 {
                     Creature* a = Get(g); Creature* b = Get(h);
                     if (!a || !b) { Log("ERR actors gone"); return; }
-                    bool ok = a->Combat().Attack(b, true);   // Unit::Attack sets the victim directly, bypassing the AI's refusal
+                    bool ok = a->Combat().Attack(b, true);   // UnitCombat::Attack sets the victim directly, bypassing the AI's refusal
                     a->GetMotionMaster()->MoveChase(b, 0.0f, 0.0f);
                     Log("Attack=%s + MoveChase: wolf mt=%s victim=%s", ok ? "true" : "false", TypeName(a), a->getVictim() ? "true" : "false");
                 });

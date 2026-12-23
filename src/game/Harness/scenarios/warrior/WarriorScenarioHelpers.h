@@ -858,7 +858,8 @@ namespace Harness
                 : WarriorBloodthirstScenario(name, order, ownCategory) {}
 
         protected:
-            /// The damage the done step is read on: Unit::MeleeDamageBonusDone takes it through the caster's modifiers.
+            /// The damage the done step is read on: UnitCombat::MeleeDamageBonusDone takes it through the caster's
+            /// modifiers.
             static constexpr uint32 kDoneDamage = 10000;
 
             /// The longest duration, in ms, of `unit`'s holder of `spell`; -1 for none.
@@ -884,8 +885,9 @@ namespace Harness
             }
 
             /// What the done step makes of kDoneDamage for his main hand against `victim`: a white swing's when `spell`
-            /// is 0 (no spell, as the swing calls it), else that spell's own melee damage (Unit::MeleeDamageBonusDone,
-            /// as the damage of a melee-class spell takes it, combat/UnitDamage.cpp).
+            /// is 0 (no spell, as the swing calls it), else that spell's own melee damage
+            /// (UnitCombat::MeleeDamageBonusDone, as the damage of a melee-class spell takes it,
+            /// entities/unit/UnitCombatDamage.cpp).
             static int64 DoneStepOf(Player& p, Unit* victim, uint32 spell)
             {
                 SpellEntry const* info = spell ? sSpellStore.LookupEntry(spell) : NULL;

@@ -58,7 +58,7 @@ namespace Harness
          * Mastery": +30 percent Shadow damage) multiplies Shadow Bolt and the periodic tick and leaves Fire (Incinerate, the
          * control) alone; the ratio's band is the rounding of two whole ticks. The done reads are judged as ratios, never as
          * absolutes, because the player's done includes his 3000 spell power times the spell's coefficient before the percent
-         * mods (`UnitSpellBonus.cpp:512-520`): about 4240/2617 with it, 3262/2617 plain. Units: the done step for 1000 points
+         * mods (`UnitCombatBonus.cpp`): about 4240/2617 with it, 3262/2617 plain. Units: the done step for 1000 points
          * (printed raw), the done ratios and the tick ratio in thousandths, the tick in points of damage. A step that holds no
          * single tick or a cast the handler refused is a BUG. The master reads the same passive: the line is the same on both
          * trees.
@@ -86,7 +86,7 @@ namespace Harness
                 });
             }
 
-            /// The done step of `spell` for 1000 points at the Camel: Unit::SpellDamageBonusDone.
+            /// The done step of `spell` for 1000 points at the Camel: UnitCombat::SpellDamageBonusDone.
             static int64 DoneOf(Player* p, Creature* camel, uint32 spell)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(spell);

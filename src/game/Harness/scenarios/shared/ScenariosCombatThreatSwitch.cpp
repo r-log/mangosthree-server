@@ -53,10 +53,10 @@ namespace Harness
          * S917 `combat-threat-switch`: a level 85 human paladin with no talents, a friend (a mage of level 85 in his
          * group, four yards to his side) and two Camels ahead of him on his line: the first two yards from him (both
          * units within its melee reach), the second twelve yards from him (both beyond it). Each Camel is made to
-         * attack the friend by call (Unit::Attack, which sets where its combat began: a creature's pick keeps only
-         * the units within the threat radius of that point, Creature::IsOutOfThreatArea, and a Camel that never
+         * attack the friend by call (UnitCombat::Attack, which sets where its combat began: a creature's pick keeps
+         * only the units within the threat radius of that point, Creature::IsOutOfThreatArea, and a Camel that never
          * attacked holds the origin, far from the stage), the friend's threat put on it first (1,000) and the
-         * paladin's second, by call (Unit::AddThreat, no school and no spell: the number written is the number
+         * paladin's second, by call (UnitCombat::AddThreat, no school and no spell: the number written is the number
          * held). The Camel picks its victim as it does when it swings (ThreatManager::getHostileTarget, the list
          * sorted first when it is marked for it) after each of five changes, and the five picks of each Camel are the
          * line. The rule of the pick (`ThreatContainer::selectNextVictim`, ThreatManager.cpp): a unit on the list

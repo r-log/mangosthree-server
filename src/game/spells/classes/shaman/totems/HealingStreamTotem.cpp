@@ -62,9 +62,9 @@ namespace
     /// 52041 effect 0: the totem casts the heal 52042 at the party member it hit, for the tick's amount
     /// (Shaman::HealingStreamAmount): the base is the amount of the totem's own 5672 aura (52041's own value, 6, when it
     /// holds none), plus 0.0827 of the shaman's healing power (Shaman::HealingStreamShare), with his healing-done
-    /// percents on the sum (Unit::SpellHealingBonusDone for 5672), and Soothing Rains raises the whole. The heal's
-    /// own spell is of no damage class and takes no bonus of its own. A totem with no owner heals for the base alone.
-    /// Return(): the effect is the script's.
+    /// percents on the sum (UnitCombat::SpellHealingBonusDone for 5672), and Soothing Rains raises the whole. The
+    /// heal's own spell is of no damage class and takes no bonus of its own. A totem with no owner heals for the base
+    /// alone. Return(): the effect is the script's.
     SpellHandlerOutcome<void> HealingStreamTick(DummyEffectContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.target)
@@ -83,10 +83,10 @@ namespace
             if (SpellEntry const* stream = sSpellStore.LookupEntry(HEALING_STREAM_AURA))
             {
                 // The spell power share (5672 effect 0's coefficient, 0.0827: the text's $SP*0.0827) sits on a
-                // periodic-trigger effect, which Unit::SpellHealingBonusDone does not read (EffectBonusCoefficient
-                // counts heal effects only; 5672 has no spell_bonus_data row since 22.16.004): it is added to the base
-                // here, scaled as the engine scales a coefficient, and the done call puts the shaman's healing-done
-                // percents on the sum.
+                // periodic-trigger effect, which UnitCombat::SpellHealingBonusDone does not read
+                // (EffectBonusCoefficient counts heal effects only; 5672 has no spell_bonus_data row since 22.16.004):
+                // it is added to the base here, scaled as the engine scales a coefficient, and the done call puts the
+                // shaman's healing-done percents on the sum.
                 withBonus = int32(owner->Combat().SpellHealingBonusDone(ctx.target, stream, base + Shaman::HealingStreamShare(*owner, *stream), HEAL));
             }
             soothing = SoothingRainsPercent(*owner);

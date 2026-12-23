@@ -15,7 +15,7 @@ pch src/game/pchscripts.h 12
 pch src/game/pchsession.h 29
 pch src/game/pchworld.h 11
 pch src/scripts/legacy/pch.h 113
-includes src/game/Harness/SpellScenario.h 21
+includes src/game/Harness/SpellScenario.h 22
 includes src/game/Harness/StagedCasterScenario.h 4
 includes src/scripts/legacy/include/precompiled.h 23
 reach src/game/ai/CreatureAI.h 927
@@ -60,6 +60,7 @@ reach src/game/entities/player/PlayerSession.h 854
 reach src/game/entities/player/inventory/InventorySlots.h 1431
 reach src/game/entities/player/talents/PlayerSpellState.h 1426
 reach src/game/entities/unit/UnitAuras.h 1305
+reach src/game/entities/unit/UnitCombat.h 750
 reach src/game/maps/Cell.h 1722
 reach src/game/maps/GridDefines.h 2027
 reach src/game/maps/Map.h 1122

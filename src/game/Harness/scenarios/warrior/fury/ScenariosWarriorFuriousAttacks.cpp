@@ -54,7 +54,7 @@ namespace Harness
          *     the procs a minute of the world's row (spell_proc_event: 5.5), which the data's 100 percent does not
          *     give;
          *  2. a main-hand hit with the land armed: 56112 on the Camel (10000 ms), and the healing he takes from a heal
-         *     of 10000 (a Flash Heal through Unit::SpellHealingBonusTaken) is 7500: the aura's -25 percent;
+         *     of 10000 (a Flash Heal through UnitCombat::SpellHealingBonusTaken) is 7500: the aura's -25 percent;
          *  3. a main-hand hit with the fail armed: no 56112, and the chance was asked once;
          *  4. an off-hand hit with the land armed, the Camel's 56112 held with 3000 ms left by call: 10000 ms left
          *     again;
@@ -213,8 +213,8 @@ namespace Harness
             /// `value` (a chance, in percent) in hundredths as a whole number.
             static int64 Hundredths(double value) { return int64(std::lround(value * 100.0)); }
 
-            /// The heal of kHeal that `camel` takes of his Flash Heal, through Unit::SpellHealingBonusTaken (-1 when
-            /// the spell is not in the store).
+            /// The heal of kHeal that `camel` takes of his Flash Heal, through UnitCombat::SpellHealingBonusTaken (-1
+            /// when the spell is not in the store).
             static int64 HealTaken(Creature& camel, Player& p)
             {
                 SpellEntry const* heal = sSpellStore.LookupEntry(kFlashHeal);

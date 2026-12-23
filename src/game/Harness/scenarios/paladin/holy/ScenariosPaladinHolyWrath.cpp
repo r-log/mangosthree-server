@@ -91,8 +91,8 @@ namespace Harness
          * 0.75 s from its hit):
          *  - cast 0: the Undead alone;
          *  - cast 1: the Undead, the Elemental, the Humanoid, the Critter and the player, no glyph; the Critter dies of
-         *    its hit (any damage kills a critter, Unit::DealDamage, UnitDamage.cpp:1206-1222, whatever its health), its
-         *    damage log having been sent first;
+         *    its hit (any damage kills a critter, UnitCombat::DealDamage, UnitCombatDamage.cpp, whatever its health),
+         *    its damage log having been sent first;
          *  - cast 2: the five creatures that are not the Critter and the player (the corpse of the Critter is left
          *    unattackable: the area fill skips the dead), Glyph of Holy Wrath (56420) put on him by call.
          *

@@ -55,7 +55,7 @@ namespace Harness
          *     lasts 4 s;
          *  4. at 12.3 s: the same for Chaos Bolt (2.5 s and 0.3 s); the step lasts 4 s;
          *  5. at 16.3 s: the step marks the end.
-         * A hit's multiplier is read where the engine reckons it (Unit::SpellDamageBonusDone at a probe of 1,000,000 less its
+         * A hit's multiplier is read where the engine reckons it (UnitCombat::SpellDamageBonusDone at a probe of 1,000,000 less its
          * value at 0: the millionths of the done multiplier, the rank's dummy-aura row among them), and the hit, less the
          * spell-power part read at its act, is judged in the band of the base's roll (the scaling row's variance, as 1313
          * does, within a point), times that multiplier, with Incinerate's sixth added to both ends at the Immolated Camel.
@@ -194,7 +194,7 @@ namespace Harness
             static constexpr int32 kSixthDivisor = 6;           ///< Incinerate's "$/6;s1"
 
             /// What the engine holds for `spell` against the Camel at the act of its cast, kept in `reads` under `part` (the
-            /// spell-power part with the done multiplier, as Unit::SpellDamageBonusDone gives it for a base of 0), `factor`
+            /// spell-power part with the done multiplier, as UnitCombat::SpellDamageBonusDone gives it for a base of 0), `factor`
             /// (the done multiplier in millionths: the answer for a base of kProbe less `part`), `bandLow` and `bandHigh` (the
             /// roll of the base, 0 when the data gives none: `banded`) and `immolated` (1 when the Camel holds his Immolate), and
             /// noted.

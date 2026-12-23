@@ -1708,7 +1708,7 @@ enum SpellHitType
 };
 
 /**
- * TODO: Find out where these are used except for Unit::CalculateSpellDamage
+ * TODO: Find out where these are used except for UnitCombat::CalculateSpellDamage
  * and dox it properly
  */
 enum SpellDmgClass

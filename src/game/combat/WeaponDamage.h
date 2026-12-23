@@ -68,7 +68,7 @@ namespace Combat
                                uint32 attackTime, float ammoDPS, float baseMinDamage,
                                float baseMaxDamage, float& min_damage, float& max_damage);
 
-    /// The flat and percent taken modifiers Unit::MeleeDamageBonusTaken builds.
+    /// The flat and percent taken modifiers UnitCombat::MeleeDamageBonusTaken builds.
     struct MeleeDamageTakenParts
     {
         /// The flat taken bonus, before SpellBonusWithCoeffs may rework it.
@@ -80,7 +80,7 @@ namespace Combat
     /**
      * @brief The flat and percent taken modifiers of a melee hit.
      *
-     * The block inside Unit::MeleeDamageBonusTaken,
+     * The block inside UnitCombat::MeleeDamageBonusTaken,
      * src/game/Object/UnitSpellBonus.cpp:1877-1922 at 82e9c4f65, moved verbatim. The
      * dummy-aura loop below it and the SpellClassOptions lookup above it stay in the host.
      *
@@ -115,7 +115,7 @@ namespace Combat
                                            float aoeDamageAvoidanceMultiplier, bool isPet,
                                            float petAoeDamageAvoidanceMultiplier);
 
-    /// The done modifiers Unit::MeleeDamageBonusDone has built once the creature-type and
+    /// The done modifiers UnitCombat::MeleeDamageBonusDone has built once the creature-type and
     /// attack-power aggregators are folded in.
     struct MeleeDamageDoneParts
     {
@@ -130,7 +130,7 @@ namespace Combat
     /**
      * @brief Folds the creature-type and attack-power aggregators into the done modifiers.
      *
-     * The block inside Unit::MeleeDamageBonusDone,
+     * The block inside UnitCombat::MeleeDamageBonusDone,
      * src/game/Object/UnitSpellBonus.cpp:1577-1594 at 82e9c4f65, moved verbatim. It stops
      * before the `if (!isWeaponDamageBasedSpell)` percent aura loop that follows.
      *
@@ -157,7 +157,7 @@ namespace Combat
                                              int32 meleeApVersusMod);
 
     /**
-     * @brief The weapon-damage-based arm of Unit::MeleeDamageBonusDone's final calculation.
+     * @brief The weapon-damage-based arm of UnitCombat::MeleeDamageBonusDone's final calculation.
      *
      * src/game/Object/UnitSpellBonus.cpp:1814-1831 at 82e9c4f65, moved verbatim. The
      * `switch (attType)` that only chooses which UnitMods GetModifierValue reads stays in
@@ -174,7 +174,7 @@ namespace Combat
     float MeleeDamageDoneWeaponBased(float DoneTotal, int32 APbonus, int32 DoneFlat,
                                      float apMultiplier, float damageTotalPct);
 
-    /// The weapon damage range Unit::CalculateDamage then rolls between.
+    /// The weapon damage range UnitCombat::CalculateDamage then rolls between.
     struct WeaponDamageRange
     {
         /// The minimum weapon damage.

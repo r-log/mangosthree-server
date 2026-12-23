@@ -96,8 +96,8 @@ namespace Harness
          * ms>/<Commanding Shout's refusal>/<Charge's rage>,without=<the same>,call=<109128's value with>/<without>`,
          * the rage in the engine's tenths, Charge's the energize amount in the log with the talent and the value read
          * by call without. OK at `with=300/300/30000/not-ready/250,without=200/200/60000/not-ready/150,call=250/150` on
-         * both trees: the data's modifiers act through Unit::CalculateSpellDamage and the cooldown manager, no class
-         * script reads them.
+         * both trees: the data's modifiers act through UnitCombat::CalculateSpellDamage and the cooldown manager, no
+         * class script reads them.
          */
         class WarriorBoomingVoice : public WarriorFuryScenario
         {

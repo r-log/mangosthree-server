@@ -79,9 +79,9 @@ namespace
     }
 
     /// The damage-done row of the spell `Spell`. The engine runs a damage-done row for the damage spell and again for
-    /// each dummy aura its caster holds, keyed by that aura's spell (Unit::SpellDamageBonusDone), and Bane of Agony,
-    /// Seed of Corruption and Haunt apply a dummy aura: a row acts only for the spell it is keyed on, so no other spell
-    /// of a warlock that holds one of those auras is raised by it.
+    /// each dummy aura its caster holds, keyed by that aura's spell (UnitCombat::SpellDamageBonusDone), and Bane of
+    /// Agony, Seed of Corruption and Haunt apply a dummy aura: a row acts only for the spell it is keyed on, so no
+    /// other spell of a warlock that holds one of those auras is raised by it.
     template <uint32 Spell>
     SpellHandlerOutcome<void> DeathsEmbraceDone(DamageDoneContext& ctx)
     {

@@ -94,7 +94,7 @@ namespace Harness
          *  5. Chain Heal, cast at B and then at A (a jump, when one lands, goes to the other); 6. Riptide, its
          *     holders' periodic amounts read at the step's end; 7. Earthliving Weapon on his main hand; 8. Unleash Elements
          *     (Unleash Life heals the friend it is cast at), the buff it leaves taken off him after each cast.
-         * Each heal's unshielded range is taken from the engine before its casts: Unit::SpellHealingBonusDone for B (who holds
+         * Each heal's unshielded range is taken from the engine before its casts: UnitCombat::SpellHealingBonusDone for B (who holds
          * no shield) of the lowest and the highest base 400 samples of the spell's effect 0 give, so that no die roll or
          * variance moves a judge.
          *
@@ -352,7 +352,7 @@ namespace Harness
 
             /// The lowest and the highest heal an unshielded `target` takes from `spell`'s effect 0 as the engine reckons it
             /// before a crit: `kSamples` samples of the effect's scaled value as a cast takes it (its own base points
-            /// passed), each through Unit::SpellHealingBonusDone for `target`. Kept in `reads` as lo.<name> and hi.<name>.
+            /// passed), each through UnitCombat::SpellHealingBonusDone for `target`. Kept in `reads` as lo.<name> and hi.<name>.
             void Band(Player& p, Player& target, uint32 spell, std::map<std::string, int64>& reads, char const* name)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(spell);

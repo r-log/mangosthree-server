@@ -68,8 +68,8 @@ struct DamageTakenContext
     uint32 absorbed;                                ///< what the victim's absorbs took of it
 };
 
-/// `Unit::DealDamageMods`, at its end, for a hit that left damage or an absorbed part: once for each holder of a spell
-/// with a row that the victim holds. The outcome is not read: Return() is the same as Continue().
+/// `UnitCombat::DealDamageMods`, at its end, for a hit that left damage or an absorbed part: once for each holder of a
+/// spell with a row that the victim holds. The outcome is not read: Return() is the same as Continue().
 struct DamageTakenHook
 {
     static constexpr uint32 Key = SPELL_SCRIPT_HOOK_DAMAGE_TAKEN;

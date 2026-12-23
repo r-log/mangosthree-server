@@ -68,9 +68,9 @@ namespace Harness
         /**
          * S1726 `shaman-natures-guardian`: the Restoration stage (a level 85 dwarf shaman at 3000 spell power, the crit aura
          * at -100, Tidal Focus's rank, the Mastery passive learnt and a mastery rating added), a Camel 10 yards ahead that
-         * holds 1000 threat on him (put on by call, Unit::AddThreat, as Soulshatter's record does). Nature's Guardian rank 3
+         * holds 1000 threat on him (put on by call, UnitCombat::AddThreat, as Soulshatter's record does). Nature's Guardian rank 3
          * (30884) is put on him by call. Two steps of 3 s, each a wait whose act is a run of swings of the Camel at him
-         * (Unit::AttackerStateUpdate) until one landed (his health fell, or the Camel's threat on him was cut: the buff's
+         * (UnitCombat::AttackerStateUpdate) until one landed (his health fell, or the Camel's threat on him was cut: the buff's
          * gain can lift his health back above where it was), at most eight, since a swing can miss, dodge or parry:
          *  1. his health set before each swing to the threshold's floor plus one point: the rule fires when his health less
          *     the hit's damage is under 30 percent of his maximum (rounded down), and with his health one above that floor

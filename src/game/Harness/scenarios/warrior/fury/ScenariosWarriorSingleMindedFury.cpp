@@ -48,8 +48,8 @@ namespace Harness
          * each hand, and a Camel three yards ahead. In four steps, each a wait whose act reads by call:
          *  1. the staging: the talent held and the weapon in each hand fitting its requirement;
          *  2. dual wield, the talent on him: the done step of a fixed 10000 for Bloodthirst
-         *     (Unit::MeleeDamageBonusDone) and the damage fields of both hands (the minimum of each), then the same
-         *     with the talent's aura taken off by call, each over the other in thousandths; at the step's read War
+         *     (UnitCombat::MeleeDamageBonusDone) and the damage fields of both hands (the minimum of each), then the
+         *     same with the talent's aura taken off by call, each over the other in thousandths; at the step's read War
          *     Academy rank 3 (84572) and Glyph of Slam (58385) are taught by call (TeachRank);
          *  3. the modifiers of those two on Slam's off-hand blow (81101) and its Bloodsurge twin (97992), and on
          *     Bloodthirst for a control: what the spell modifiers of the damage operation make of 10000 and of the

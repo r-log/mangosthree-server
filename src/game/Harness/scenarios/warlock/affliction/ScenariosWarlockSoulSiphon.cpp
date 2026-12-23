@@ -67,7 +67,7 @@ namespace Harness
          * additional 6% for each of your Affliction effects on the target, up to a maximum of 18%"; each of his own, one
          * for each spell, Fear among them; another caster's not counted): the head's `other` is his Corruption alone, 106.
          * The master counts every holder of a warlock spell in its 3.3.5 mask whoever cast it, so Camel C's Curse of Weakness
-         * counts beside his Corruption, and reckons the step through Unit::CalculateSpellDamage, which gives 7 at level 85
+         * counts beside his Corruption, and reckons the step through UnitCombat::CalculateSpellDamage, which gives 7 at level 85
          * where the client's value is 6: `own2=114,own4=118,other=114,fear=107` (BUG; the box's master run).
          */
         class WarlockSoulSiphon : public WarlockDrainTalentsScenario

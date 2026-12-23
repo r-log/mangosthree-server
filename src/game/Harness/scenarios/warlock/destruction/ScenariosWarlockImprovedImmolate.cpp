@@ -60,7 +60,7 @@ namespace Harness
          * one and the tick with the glyph 140 percent, each within 2 points of the amount: the percent modifiers of one
          * operation add (the client's data: the text "Increases the damage done by your Immolate spell by $s1%" with the
          * talent's second effect of the damage over time at 30, and the glyph's "Increases the periodic damage of your
-         * Immolate by 10%"), and a tick takes the damage-over-time operation alone (`UnitSpellBonus.cpp` applies
+         * Immolate by 10%"), and a tick takes the damage-over-time operation alone (`UnitCombatBonus.cpp` applies
          * SPELLMOD_DOT for a periodic tick, SPELLMOD_DAMAGE otherwise). The direct hit is not judged: its base rolls in a
          * band. The master reads the same rows (this wave changes no engine code): the line proves the data on both trees.
          */

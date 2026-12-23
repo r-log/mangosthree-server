@@ -55,10 +55,11 @@ namespace Harness
          *     current victim, ATTACK_ME and tauntApply copied no threat and TauntApply's AI()->AttackStart went nowhere:
          *     `Scenario.cpp` Silence, `CreatureThreat.cpp:147-`, `SpellEffectSkillEnchantPet.cpp:1014-1037`,
          *     `ThreatManager.cpp:819-834`), his threat on the Camel added, the Camel made to attack him by call
-         *     (Unit::Attack: threat alone starts no combat in a Creature) and SelectHostileTarget called so the current
-         *     victim is the warlock, the Voidwalker set beside it, Suffering cast at it through the pet cast handler's calls
-         *     (PetCastAsHandler); the step lasts 1.0 s, the read 0.3 s after the act (a wait's kSwingReadMs), at least one
-         *     Camel update with the taunt aura held, where SelectHostileTarget picks the taunter (`CreatureThreat.cpp:184-200`);
+         *     (UnitCombat::Attack: threat alone starts no combat in a Creature) and SelectHostileTarget called so the
+         *     current victim is the warlock, the Voidwalker set beside it, Suffering cast at it through the pet cast
+         *     handler's calls (PetCastAsHandler); the step lasts 1.0 s, the read 0.3 s after the act (a wait's
+         *     kSwingReadMs), at least one Camel update with the taunt aura held, where SelectHostileTarget picks the
+         *     taunter (`CreatureThreat.cpp:184-200`);
          *  4. at 3.3 s: the Voidwalker ended.
          *
          * `suffering`: `suffering=known=<1 when it knows 17735>,cast=<the handler's answer>,aura=<1 when the Camel holds the
@@ -135,7 +136,7 @@ namespace Harness
                     // (AI()->AttackStart) went nowhere (box run lc2a2-030: threat 200/1000). AIM_Initialize hands it a fresh factory AI
                     camel->AIM_Initialize();
                     camel->Combat().AddThreat(p, kThreat);
-                    // the Camel's victim made by call (Unit::Attack, as the Aftermath and Conflagrate scenarios do): a Creature
+                    // the Camel's victim made by call (UnitCombat::Attack, as the Aftermath and Conflagrate scenarios do): a Creature
                     // starts no combat by itself on threat alone; then SelectHostileTarget by call sets the threat manager's current
                     // victim to the warlock now, so ATTACK_ME and the taunt find one to copy from (no update has to pass first)
                     camel->Combat().Attack(p, false);

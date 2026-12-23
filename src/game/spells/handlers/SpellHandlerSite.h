@@ -137,12 +137,12 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_SPELL_EFFECT_SCRIPT_GENERIC = 59,
     /// `GetSpellAllowedInLocationError`, after the battleground checks: its `switch (spellInfo->ID)`.
     SPELL_HANDLER_SITE_SPELL_ALLOWED_IN_LOCATION = 60,
-    /// `Unit::SpellDamageBonusTaken`, the loop over the dummy auras: its `switch ((*i)->GetId())`.
+    /// `UnitCombat::SpellDamageBonusTaken`, the loop over the dummy auras: its `switch ((*i)->GetId())`.
     SPELL_HANDLER_SITE_UNIT_SPELL_DAMAGE_TAKEN = 61,
-    /// `Unit::SpellHealingBonusDone`, Lifebloom, the loop over the owner's dummy auras: its
+    /// `UnitCombat::SpellHealingBonusDone`, Lifebloom, the loop over the owner's dummy auras: its
     /// `switch ((*i)->GetId())`.
     SPELL_HANDLER_SITE_UNIT_SPELL_HEALING_DONE = 62,
-    /// `Unit::MeleeDamageBonusTaken`, the loop over the dummy auras: its `switch ((*i)->GetId())`.
+    /// `UnitCombat::MeleeDamageBonusTaken`, the loop over the dummy auras: its `switch ((*i)->GetId())`.
     SPELL_HANDLER_SITE_UNIT_MELEE_DAMAGE_TAKEN = 63,
     /// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_GENERIC's `switch (dummySpell->ID)`.
     SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_GENERIC = 64,

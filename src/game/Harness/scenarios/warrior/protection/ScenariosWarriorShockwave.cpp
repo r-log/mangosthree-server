@@ -494,8 +494,9 @@ namespace Harness
             }
 
             /// What the done step makes of kDoneDamage for his main hand against `victim`, as the damage of a
-            /// melee-class spell takes it (Unit::MeleeDamageBonusDone, combat/UnitDamage.cpp): his stance's and his
-            /// auras' done percents, which the hit then takes as the cast reckons it; -1 for a spell the store lacks.
+            /// melee-class spell takes it (UnitCombat::MeleeDamageBonusDone, entities/unit/UnitCombatDamage.cpp): his
+            /// stance's and his auras' done percents, which the hit then takes as the cast reckons it; -1 for a spell
+            /// the store lacks.
             static int64 DoneStepOf(Player& p, Unit* victim)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(kShockwave);

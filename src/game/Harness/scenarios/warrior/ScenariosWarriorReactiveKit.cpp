@@ -69,7 +69,7 @@ namespace Harness
          *    combo target; Overpower cast, a hit; Overpower cast again, refused (its mark spent);
          *  - V2: Taste for Blood (60503) put on him by call, no dodge: Overpower cast, a hit; the aura taken off by call;
          *  - V3, in Defensive Stance: the Camel's swing at him forced to be dodged, then Revenge cast, a hit; the state taken
-         *    off by call (Unit::ClearAllReactives) and the same for a parry and for a block;
+         *    off by call (UnitCombat::ClearAllReactives) and the same for a parry and for a block;
          *  - V6, in Battle Stance: the Camel at 25 percent of its health, Execute refused; at 15 percent, Execute cast, a
          *    hit;
          *  - V7: the two reactive windows (REACTIVE_TIMER_START, one for Overpower, one for the defence state), printed.
@@ -244,7 +244,8 @@ namespace Harness
             }
 
             /// The Camel's white swing at him forced to `avoided` (a dodge, a parry or a block), the defence state he had
-            /// taken off first (Unit::ClearAllReactives); reads of the state it leaves and of the outcome used up.
+            /// taken off first (UnitCombat::ClearAllReactives); reads of the state it leaves and of the outcome used
+            /// up.
             void Avoid(St& st, uint32 k, Player& p, Creature* camel, Combat::ForcedOutcome avoided)
             {
                 std::map<std::string, int64>& reads = st.seen[k].reads;

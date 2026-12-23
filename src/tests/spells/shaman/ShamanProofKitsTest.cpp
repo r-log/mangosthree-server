@@ -24,10 +24,11 @@
  */
 
 /// Tests of the arithmetic the proof kits (scenarios 1742 to 1745) judge their damage bands by: the ends of a scaled effect
-/// as Unit::CalculateSpellDamage reckons them (the table value at the caster's level, the integer of the coefficient times
+/// as UnitCombat::CalculateSpellDamage reckons them (the table value at the caster's level, the integer of the coefficient times
 /// it, the integer spread, the engine's `irand(-spread, spread) / 2` on the base), worked by hand against the client's
 /// numbers for three spells at level 85 (the class table's value 1004.4879 for the shaman's row). The kits add his spell
-/// power term and his percents through the engine's own Unit::SpellDamageBonusDone; that part is read in the scenarios.
+/// power term and his percents through the engine's own UnitCombat::SpellDamageBonusDone; that part is read in the
+/// scenarios.
 
 #include "TestHarness.h"
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"

@@ -56,7 +56,7 @@ namespace
     /// maximum health over the buff's ticks (the text's 0.6% a second, where the aura alone would heal the whole 6% a
     /// tick), then the caster's DoT operation once (Field Dressing's +20%). The buff has no SpellCategories row in the
     /// 15595 data (2463 is missing), so its damage class is none and SpellHealingBonusDone returns before its own DoT
-    /// step (UnitSpellBonus.cpp, the class-none return); nothing else applies the operation, so it is applied here,
+    /// step (UnitCombatBonus.cpp, the class-none return); nothing else applies the operation, so it is applied here,
     /// once. The healing he receives (Field Dressing's own effect 0, 6%) still comes at the tick.
     SpellHandlerOutcome<void> BloodCrazeHeal(PeriodicTickContext& ctx)
     {

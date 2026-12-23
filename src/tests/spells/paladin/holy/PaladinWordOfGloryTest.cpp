@@ -109,8 +109,8 @@ namespace
     }
 
     /// The amount the engine's done step makes of a heal of `value` with the spell power share `share` and the done
-    /// total `done` (Unit::SpellHealingBonusDone: (value + share) x done), before the spell modifiers and the taken
-    /// side.
+    /// total `done` (UnitCombat::SpellHealingBonusDone: (value + share) x done), before the spell modifiers and the
+    /// taken side.
     float EngineHeal(int32 value, int32 share, float done)
     {
         return float(value + share) * done;
@@ -255,10 +255,10 @@ TEST(PaladinWordOfGlory_TheDoneTotalTakesTheChargesOfTheCastsWord)
 
 TEST(PaladinWordOfGlory_ThreeChargesHealThreeTimesOneChargeWithSpellPowerAboveZero)
 {
-    // The engine's done step takes (value + spell power share) x done total (Unit::SpellHealingBonusDone, the heal
-    // effect's stack 1). With the effect-value row leaving one charge's value and the done row taking the charges, a
-    // cast of three charges is three times the cast of one, the spell power share counted for each charge: here a value
-    // of 2133 with 990 of attack power (3123) and a spell power share of 836 (0.209 of 4000), done total 1.
+    // The engine's done step takes (value + spell power share) x done total (UnitCombat::SpellHealingBonusDone, the
+    // heal effect's stack 1). With the effect-value row leaving one charge's value and the done row taking the charges,
+    // a cast of three charges is three times the cast of one, the spell power share counted for each charge: here a
+    // value of 2133 with 990 of attack power (3123) and a spell power share of 836 (0.209 of 4000), done total 1.
     int32 const value = 2133;
     float const attackPower = 5000.0f;
     int32 const share = 836;

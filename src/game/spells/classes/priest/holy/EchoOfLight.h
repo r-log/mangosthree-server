@@ -47,7 +47,7 @@
  * The retail 4.3.4 sniff (build 15595, 2012-05-28) shows such sums: 2232 + 713 = 2945 over 7 ticks of 421, packets
  * 34976, 35168 and 35280, and 5 x 1068 + 2679 = 8019 over 7 ticks of 1146, packets 42101, 42322 and 42363, whose
  * holder lasts 6404 ms: 404 to its next tick and 6000 after it. Echo of Light's heal is of damage class none, so its
- * ticks never roll a crit (Unit::IsSpellCrit) and the healing-taken percent leaves them as they are
+ * ticks never roll a crit (UnitCombat::IsSpellCrit) and the healing-taken percent leaves them as they are
  * (Spells::HealIgnoresTakenPercent).
  */
 
@@ -81,8 +81,8 @@ namespace Priest
     bool EchoesHealBeforeCrit(uint32 spellId, uint32 procEx);
 
     /// The heal before its critical bonus of a critical heal of `heal`, where the critical bonus makes `probeCrit` of
-    /// `probe` (Unit::SpellCriticalHealingBonus): `heal` x `probe` / `probeCrit`, rounded to the nearest; `heal` as it
-    /// is when `probeCrit` is 0.
+    /// `probe` (UnitCombat::SpellCriticalHealingBonus): `heal` x `probe` / `probeCrit`, rounded to the nearest; `heal`
+    /// as it is when `probeCrit` is 0.
     uint32 HealBeforeCrit(uint32 heal, uint32 probe, uint32 probeCrit);
 
     /// The Echo of a heal of `heal` at a heal mastery of `masteryPercent` (HealMastery): `heal` x `masteryPercent` /

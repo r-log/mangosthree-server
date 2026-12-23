@@ -392,8 +392,8 @@ namespace Harness
             }
 
             /// What the done step makes of kDoneDamage for his main hand against `victim`, as the damage of a
-            /// melee-class spell takes it (Unit::MeleeDamageBonusDone, combat/UnitDamage.cpp): his stance's and his
-            /// auras' done percents; -1 for a spell the store lacks.
+            /// melee-class spell takes it (UnitCombat::MeleeDamageBonusDone, entities/unit/UnitCombatDamage.cpp): his
+            /// stance's and his auras' done percents; -1 for a spell the store lacks.
             static int64 DoneStepOf(Player& p, Unit* victim)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(kDevastate);
@@ -537,8 +537,8 @@ namespace Harness
                 return word.empty() ? "none" : word;
             }
 
-            /// The critical chance his spell modifiers add to `spell`, as Unit::IsSpellCrit takes them, rounded; -1
-            /// when he has no modifiers.
+            /// The critical chance his spell modifiers add to `spell`, as UnitCombat::IsSpellCrit takes them, rounded;
+            /// -1 when he has no modifiers.
             static int64 CriticalPoints(Unit& unit, uint32 spell)
             {
                 float value = 0.0f;

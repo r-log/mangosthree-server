@@ -152,11 +152,12 @@ namespace Harness
          *  - the primary tree's spells taught with the first talent: Mortal Strike, Anger Management, Two-Handed Weapon
          *    Specialization and Strikes of Opportunity known, and Anger Management's holder (12296) on him.
          * Read by call through the engine's own steps as well: a heal of 10000 on him (Flash Heal, he its healer)
-         * through Unit::SpellHealingBonusTaken (10600 with Field Dressing, 10000 without) and a crit of 10000 of Mortal
-         * Strike through Unit::SpellCriticalDamageBonus (22000 with Impale, 20000 without: 2.2 times a hit, 2.0
-         * without). Last, the reset of his talents (Player::resetTalents, no cost): the primary tree's four spells are
-         * gone after it. Victory Rush's modifier on 1000 with Field Dressing (34428, printed in the detail text, not
-         * judged). Tactical Mastery (T1-1) and Anger Management's rage (S-6) are read by scenarios 1810 and 1804.
+         * through UnitCombat::SpellHealingBonusTaken (10600 with Field Dressing, 10000 without) and a crit of 10000 of
+         * Mortal Strike through UnitCombat::SpellCriticalDamageBonus (22000 with Impale, 20000 without: 2.2 times a
+         * hit, 2.0 without). Last, the reset of his talents (Player::resetTalents, no cost): the primary tree's four
+         * spells are gone after it. Victory Rush's modifier on 1000 with Field Dressing (34428, printed in the detail
+         * text, not judged). Tactical Mastery (T1-1) and Anger Management's rage (S-6) are read by scenarios 1810 and
+         * 1804.
          *
          * `armsKit`: `fieldDressing=<with>/<without>,drums=<1160 with>/<without>,<1161
          * with>/<without>,impale=<with>/<without>,

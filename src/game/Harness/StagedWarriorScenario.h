@@ -528,8 +528,8 @@ namespace Harness
             int64 rageAfter = 0;                        ///< his rage just after it, the engine's units (tenths)
         };
 
-        /// One white swing of `camel` at `victim`, made (Unit::AttackerStateUpdate: its damage is dealt, its log sent
-        /// and its procs run, then the Camel's own attack stopped, as StrikeAt stops his), `forced` armed for its
+        /// One white swing of `camel` at `victim`, made (UnitCombat::AttackerStateUpdate: its damage is dealt, its log
+        /// sent and its procs run, then the Camel's own attack stopped, as StrikeAt stops his), `forced` armed for its
         /// outcome roll, and read in the same act: whether the seam answered the roll, the outcome (the victim state),
         /// the damage, absorbed, blocked and resisted parts and the total as the swing's own log shows them (`log`: the
         /// scenario's recorder, which holds the packet his client was sent; `logged` is false when no such packet came,
@@ -586,11 +586,11 @@ namespace Harness
         /// first, then its CalculateDamageAbsorbAndResist, and, when anything is left, the attacker's DealDamageMods,
         /// DealDamage and SendAttackStateUpdate (no armor step: `amount` is what the victim takes before absorbs). The
         /// victim's health is read before and after in the same act (no regeneration, no aura state is read). The
-        /// damage starts the attacker's own auto-attack (Unit::DealDamage, Attack), which would swing again on the next
-        /// tick: it is stopped after the hit, as StrikeAt stops his. No duel starts. The combat state is what
-        /// Unit::DealDamage made and is left so (the tank scenarios hold combat on purpose): a player source leaves
-        /// both units in combat with each other and the source in contested PvP; a scenario that needs otherwise ends
-        /// it itself.
+        /// damage starts the attacker's own auto-attack (UnitCombat::DealDamage, Attack), which would swing again on
+        /// the next tick: it is stopped after the hit, as StrikeAt stops his. No duel starts. The combat state is what
+        /// UnitCombat::DealDamage made and is left so (the tank scenarios hold combat on purpose): a player source
+        /// leaves both units in combat with each other and the source in contested PvP; a scenario that needs otherwise
+        /// ends it itself.
         static HitRead BlowAt(Unit& attacker, Unit& victim, uint32 amount, SpellSchoolMask school)
         {
             HitRead read;
@@ -776,9 +776,9 @@ namespace Harness
             return false;
         }
 
-        /// The outcome a swing's log shows, as Unit::CalculateMeleeDamage sets the hit info and the victim state for
-        /// each outcome: an evade or an immune target (the outcome stays an evade there), a dodge, a parry, a miss, a
-        /// block, a critical hit, a glancing blow, a crushing blow, else a normal hit.
+        /// The outcome a swing's log shows, as UnitCombat::CalculateMeleeDamage sets the hit info and the victim state
+        /// for each outcome: an evade or an immune target (the outcome stays an evade there), a dodge, a parry, a miss,
+        /// a block, a critical hit, a glancing blow, a crushing blow, else a normal hit.
         static MeleeHitOutcome OutcomeOfLog(uint32 hitInfo, VictimState state)
         {
             if (state == VICTIMSTATE_EVADES || state == VICTIMSTATE_IS_IMMUNE)

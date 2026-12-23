@@ -81,9 +81,9 @@ namespace Harness
          *  7. the barriers, kLateMs after the cast;
          *  8. the barriers, kEndMs after the cast; 81782 and 90785 on him.
          * The Camel's hit is kHit physical damage through the calls a melee hit makes for what its victim takes
-         * (Unit::MeleeDamageBonusTaken, which reads his damage-taken auras), then those the `.damage` command makes
-         * (his CalculateDamageAbsorbAndResist, then the Camel's DealDamageMods, DealDamage and SendAttackStateUpdate),
-         * his health set to its maximum first; the hit is the health he lost.
+         * (UnitCombat::MeleeDamageBonusTaken, which reads his damage-taken auras), then those the `.damage` command
+         * makes (his CalculateDamageAbsorbAndResist, then the Camel's DealDamageMods, DealDamage and
+         * SendAttackStateUpdate), his health set to its maximum first; the hit is the health he lost.
          *
          * `barrier`: `barriers=<live 33248 right after the cast>,channel=<81781 on the first at step 2: 81781,
          * none>,faction=<its faction>/<his>,owner=<its owner: him, other>,ward=<81782's effect 0 on him at step 2>/<on

@@ -37,11 +37,11 @@
  * Soul Link (63312: a dummy aura whose first effect is the 5 the glyph adds). The spell itself (19028) only gives the
  * demon its pet aura 25228 (the world's `spell_pet_auras` row), which the demon casts at itself: an area aura of the
  * demon's owner (SPLIT_DAMAGE_PCT, 20, every school, 100 yards), so that the demon holds one holder of it and the warlock
- * holds one more, each with the demon as its caster; the engine's damage split (Unit::CalculateDamageAbsorbAndResist)
- * takes the share from the amount of the warlock's holder when the damage is dealt. SoulLink.cpp registers one row, the
- * aura-amount row of 25228's first effect, which runs for both holders when the aura is made: the amount is the data's
- * 20 plus the glyph's amount (Warlock::SoulLinkGlyphBonus) of the glyph the demon's owner holds then. A glyph put on or
- * taken off after Soul Link is out shows at the next Soul Link.
+ * holds one more, each with the demon as its caster; the engine's damage split
+ * (UnitCombat::CalculateDamageAbsorbAndResist) takes the share from the amount of the warlock's holder when the damage
+ * is dealt. SoulLink.cpp registers one row, the aura-amount row of 25228's first effect, which runs for both holders
+ * when the aura is made: the amount is the data's 20 plus the glyph's amount (Warlock::SoulLinkGlyphBonus) of the glyph
+ * the demon's owner holds then. A glyph put on or taken off after Soul Link is out shows at the next Soul Link.
  */
 
 namespace Warlock

@@ -301,7 +301,7 @@ namespace Harness
                 return int64(std::lround(damage));
             }
 
-            /// The Camel's white swing at him forced to a dodge, the defence state he had taken off first (Unit::ClearAllReactives);
+            /// The Camel's white swing at him forced to a dodge, the defence state he had taken off first (UnitCombat::ClearAllReactives);
             /// reads of the state it leaves and of the outcome used up.
             void Avoid(St& st, uint32 k, Player& p, Creature* camel)
             {

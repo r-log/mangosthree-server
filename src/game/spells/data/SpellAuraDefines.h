@@ -59,7 +59,7 @@ enum AuraType
     /**
      * The aura should do periodic damage, the function that handles
      * this is Aura::HandlePeriodicDamage, the amount is usually decided
-     * by the Unit::SpellDamageBonusDone or Unit::MeleeDamageBonusDone
+     * by the UnitCombat::SpellDamageBonusDone or UnitCombat::MeleeDamageBonusDone
      * which increases/decreases the Modifier::m_amount
      */
     SPELL_AURA_PERIODIC_DAMAGE = 3,
@@ -76,7 +76,7 @@ enum AuraType
     SPELL_AURA_MOD_FEAR = 7,
     /**
      * The aura will do periodic heals of a target, handled by
-     * Aura::HandlePeriodicHeal, uses Unit::SpellHealingBonusDone
+     * Aura::HandlePeriodicHeal, uses UnitCombat::SpellHealingBonusDone
      * to calculate whether to increase or decrease Modifier::m_amount
      */
     SPELL_AURA_PERIODIC_HEAL = 8,
@@ -111,11 +111,11 @@ enum AuraType
     SPELL_AURA_MOD_DAMAGE_DONE = 13,
     /**
      * Not handled by the Aura class but instead this is implemented in
-     * Unit::MeleeDamageBonusTaken and Unit::SpellBaseDamageBonusTaken
+     * UnitCombat::MeleeDamageBonusTaken and UnitCombat::SpellBaseDamageBonusTaken
      */
     SPELL_AURA_MOD_DAMAGE_TAKEN = 14,
     /**
-     * Not handled by the Aura class, implemented in Unit::DealMeleeDamage
+     * Not handled by the Aura class, implemented in UnitCombat::DealMeleeDamage
      */
     SPELL_AURA_DAMAGE_SHIELD = 15,
     /**

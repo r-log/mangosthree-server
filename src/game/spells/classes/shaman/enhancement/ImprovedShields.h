@@ -36,7 +36,7 @@
  * 0x420, on the effect-0 value of Water Shield's family spells, the orb's included (its effect 0 is Lightning Shield's
  * damage). The orb's value is scaled (coefficient 1.712, 758.416 at level 85): the engine cuts it to 758 before
  * the percent and so gave 871 at rank 3, where the retail orbs are 872 (758.4 x 1.15 = 872.2). ImprovedShields.cpp
- * registers an effect-value row on the orb that takes the value Unit::CalculateSpellDamage reckons on the unrounded base
+ * registers an effect-value row on the orb that takes the value UnitCombat::CalculateSpellDamage reckons on the unrounded base
  * (its exact out-parameter, the modifiers applied to a float) and cuts it once, at the end.
  */
 

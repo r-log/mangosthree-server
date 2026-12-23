@@ -103,14 +103,14 @@ namespace Harness
          * damage, three Camels (the first three yards ahead, the others at its side) and a critter (Cockroach 45439, a
          * creature of type Critter at level 85, hostile as the Camels are), all within 10 yards of him. Thirteen steps,
          * each acting at its start; a stack is a hit of his, or a swing of his guardian, that dealt damage. Any damage
-         * kills a critter (Unit::DealDamage, JustKilledCreature), so nothing but the Fury may touch it before the Fury
-         * is read, and the control that it stands in an area of enemies comes last:
+         * kills a critter (UnitCombat::DealDamage, JustKilledCreature), so nothing but the Fury may touch it before the
+         * Fury is read, and the control that it stands in an area of enemies comes last:
          *  - step 0: the Camels made his foes and the critter made as hostile and attackable as they are, their
          *    distances read, his selection and victim cleared;
          *  - steps 1, 5 and 9, a form: his own Ancient Power, Ancient Crusader and form and the guardians of the step
-         *    before gone, the first Camel selected and attacked (SelectCamel, Unit::Attack: the form's summon wants a
-         *    victim or a selection at the W3 master, and the head's guardian attacks a victim, a selection only when
-         *    it is hostile), Guardian of Ancient Kings cast as the cast handler makes it (his cooldown, its
+         *    before gone, the first Camel selected and attacked (SelectCamel, UnitCombat::Attack: the form's summon
+         *    wants a victim or a selection at the W3 master, and the head's guardian attacks a victim, a selection only
+         *    when it is hostile), Guardian of Ancient Kings cast as the cast handler makes it (his cooldown, its
          *    category's and the global cooldown off first, his mana full); the guardian read (found, Ancient Crusader
          *    on him and on it), then ended as a fighter (Passive, its attack stopped, and his own: nothing but the
          *    steps swings);
@@ -135,7 +135,7 @@ namespace Harness
          * gtSpellScaling value, its integer, half the variance of that either side) and 0.061 of his Holy spell power,
          * times his stacks over the units the split kept, whole; the Camels' taken step is none (the Holy Wrath
          * scenario's rule: its slack is the two the truncations make, three here). It never crits: its damage class is
-         * none, which Unit::IsSpellCrit answers false before any roll.
+         * none, which UnitCombat::IsSpellCrit answers false before any roll.
          *
          * `ancientFury`: `stacks=<ten>/<ten>,swing=<in or out>,expire=<Camels struck>/<band>/<critter hits>/<gone>,
          * kill=<the same>,death=<Fury logs>/<gone>` (one line). OK at `stacks=10/10,swing=in,expire=3/exact/0/gone,

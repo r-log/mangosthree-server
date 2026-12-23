@@ -181,9 +181,9 @@ namespace Harness
                 camel.Combat().m_modSpellHitChance = owned;
             }
 
-            /// The result of the Camel's own magic hit roll at `victim` for `spellId` (Unit::MagicSpellHitResult), its
-            /// spell hit raised by 100 as CamelCasts raises it; a forced outcome armed for the roll takes the place of
-            /// the draw.
+            /// The result of the Camel's own magic hit roll at `victim` for `spellId`
+            /// (UnitCombat::MagicSpellHitResult), its spell hit raised by 100 as CamelCasts raises it; a forced outcome
+            /// armed for the roll takes the place of the draw.
             static int64 HitResultOf(Creature& camel, Player& victim, uint32 spellId)
             {
                 SpellEntry const* spell = sSpellStore.LookupEntry(spellId);
@@ -223,7 +223,7 @@ namespace Harness
          *  2. Mark of the Wild (79061) put on him by call, he its caster (aura 143 on every school but the physical
          *     one), his frost resistance read: Frost Nova again, the resist roll asks with its chance;
          *  3. the resist roll forced to a resist (the hit roll forced to land): the result of the Camel's hit roll for
-         *     Frost Nova at him, read from the engine's Unit::MagicSpellHitResult;
+         *     Frost Nova at him, read from the engine's UnitCombat::MagicSpellHitResult;
          *  4. the hit roll forced to a miss: the result it answers;
          *  5. the Camel's Frost Arrow (29502: one frost damage effect, pure, instant: speed 0) at him with the same
          *     resistance: the resist roll asks nothing, the damage hit's partial step asks the average resistance.

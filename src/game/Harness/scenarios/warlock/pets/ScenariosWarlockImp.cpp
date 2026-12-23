@@ -61,7 +61,7 @@ namespace Harness
          * `glyphofimp`: `glyphofimp=percent=<what 100 becomes with the glyph>/<without it>,done=<the Imp's done bonus of 1000 with the glyph>/<without it>,firebolt=<the hit with the glyph>/<the
          * hit without>`. OK at `percent=120/100` and the done ratio 120 (within 1), with each Firebolt one plain hit of the Imp: the glyph's modifier (the client's
          * data: 56248's one effect, ADD_PCT_MODIFIER 20 of the damage operation, class mask the Imp's Firebolt) applies to the
-         * spell the Imp casts through its owner's spell modifiers (`UnitSpellBonus.cpp` takes them from the spell-modifier owner,
+         * spell the Imp casts through its owner's spell modifiers (`UnitCombatBonus.cpp` takes them from the spell-modifier owner,
          * the warlock, for a pet) and not otherwise. The proof is the Imp's own damage path: `pet->SpellDamageBonusDone` of a
          * base of 1000 for Firebolt, read with and without the glyph, and `with * 100 / without` judged 120 within 1 (printed as
          * `done=<with>/<without>`; the warlock's own modifier read stays as the `percent` field). The two hits are printed and not
@@ -197,7 +197,7 @@ namespace Harness
                 return int64(std::lround(value));
             }
 
-            /// The Imp's own damage bonus of a base of 1000 for Firebolt (Unit::SpellDamageBonusDone, which takes the owner's spell
+            /// The Imp's own damage bonus of a base of 1000 for Firebolt (UnitCombat::SpellDamageBonusDone, which takes the owner's spell
             /// modifiers through the spell-modifier owner for a pet), at the Camel; -1 with no Imp or no Camel.
             static int64 ImpDone(Pet* pet, Creature* camel)
             {

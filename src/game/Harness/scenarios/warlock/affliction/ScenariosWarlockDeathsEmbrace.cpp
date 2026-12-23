@@ -49,13 +49,13 @@ namespace Harness
          * S1335 `warlock-deaths-embrace-damage`: Death's Embrace rank 3 (47200: +12% Shadow damage done to a target at or below
          * 25% of its health), a Shadow Bolt (686) at Camel A at 30% of its health, then at 25%, and a Corruption (172)
          * applied at A at 30% and read after A has been taken to 20% by call, against a Corruption applied at Camel B at 20%.
-         * The Shadow Bolt rolls its base at each cast (the scaling row's variance: Unit::CalculateSpellDamage, which
-         * `BaseBand` reckons the band of), so each hit is judged in its own band and the two hits are not compared with each
-         * other: the done multiplier the engine gives the bolt (Unit::SpellDamageBonusDone, read by call at the Camel's health
-         * of the step, at the step's read, with and without a large amount, so that its spell power part and its
-         * multiplier come apart) is read at full health, at 30% and at 25%, and the hit is the base roll times it plus the
-         * spell power part. A Corruption ticks the same amount every tick, so the two Corruptions are compared with each
-         * other. Steps, each a wait whose act is named:
+         * The Shadow Bolt rolls its base at each cast (the scaling row's variance: UnitCombat::CalculateSpellDamage,
+         * which `BaseBand` reckons the band of), so each hit is judged in its own band and the two hits are not
+         * compared with each other: the done multiplier the engine gives the bolt (UnitCombat::SpellDamageBonusDone,
+         * read by call at the Camel's health of the step, at the step's read, with and without a large amount, so that
+         * its spell power part and its multiplier come apart) is read at full health, at 30% and at 25%, and the hit is
+         * the base roll times it plus the spell power part. A Corruption ticks the same amount every tick, so the two
+         * Corruptions are compared with each other. Steps, each a wait whose act is named:
          *  1. at 0.3 s: the multiplier read at A's full health, then A's health to 30% by call and Shadow Bolt at A;
          *     the step lasts 4.5 s, the hit in it (a cast of 3 s at level 85, the client's 1.7 s base lengthened with the
          *     caster's level, and the flight; A, out of combat until a hit, regains a third of its health at the 2.2 s
@@ -235,7 +235,7 @@ namespace Harness
             static constexpr uint32 kFall = 3;
             static constexpr uint32 kSecond = 4;
 
-            /// The done step of Shadow Bolt for `amount` as it would be dealt to `camel` now: Unit::SpellDamageBonusDone.
+            /// The done step of Shadow Bolt for `amount` as it would be dealt to `camel` now: UnitCombat::SpellDamageBonusDone.
             static int64 Done(Player* p, Creature* camel, uint32 amount)
             {
                 SpellEntry const* bolt = sSpellStore.LookupEntry(kShadowBolt);
@@ -269,7 +269,7 @@ namespace Harness
                 return hit + 2 >= least && hit <= most + 2;
             }
 
-            /// The band the Shadow Bolt's base rolls in at `level`, as Unit::CalculateSpellDamage reckons it: the scaling row's
+            /// The band the Shadow Bolt's base rolls in at `level`, as UnitCombat::CalculateSpellDamage reckons it: the scaling row's
             /// coefficient times the gtSpellScaling value of its class and level, its integer, then half of the same product
             /// times the row's variance (its integer) either side. Above the row's cast-time and nerf levels only, where the
             /// scaling multiplier is 1; `refusal` says why otherwise.

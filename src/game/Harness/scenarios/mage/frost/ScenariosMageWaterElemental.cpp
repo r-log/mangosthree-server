@@ -96,8 +96,8 @@ namespace Harness
      *  2. Frostbolt at the Camel, nine seconds to the next step: the Assist pet attacks the Camel and fires Waterbolt
      *     on its own; read: its victim;
      *  3. a wait whose act sends the Passive button, three seconds long so a bolt it was casting ends; the scenario
-     *     claims nothing of the Passive pet: the hit of that bolt sets the pet on the Camel again (Unit::DealDamage),
-     *     and the pet goes on casting Waterbolt;
+     *     claims nothing of the Passive pet: the hit of that bolt sets the pet on the Camel again
+     *     (UnitCombat::DealDamage), and the pet goes on casting Waterbolt;
      *  4. the fade (66) cast by him at himself, four seconds to the next step: its expiry at three seconds casts his
      *     Invisibility (32612); read: his 32612 and the pet's 96243;
      *  5. Frostbolt at the Camel, which takes his 32612 off him; the pet's 96243 is read right after the cast, before
@@ -309,7 +309,8 @@ namespace Harness
      * 10. Ice Lance at A, four seconds: a Defensive pet keeps B;
      * 11. a wait read four seconds after it: still B;
      * 12. a wait whose act sends the Passive button, which stops the pet;
-     * 13. a wait whose act sends the Defensive button, then starts his melee attack on A (Unit::Attack; A stands out of
+     * 13. a wait whose act sends the Defensive button, then starts his melee attack on A (UnitCombat::Attack; A stands
+     * out of
      *     his reach, so he never swings): a Defensive pet with no victim attacks only a unit attacking him, and A is
      *     not; his attack is stopped at its read;
      * 14. Polymorph at B, kPolymorphEveryMs; its act sends the Assist button while the cast runs, so the idle pet is in
