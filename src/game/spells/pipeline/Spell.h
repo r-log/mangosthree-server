@@ -48,7 +48,6 @@
 #ifndef MANGOS_H_SPELL
 #define MANGOS_H_SPELL
 
-#include "Utilities/Errors.h"
 #include "Platform/Define.h"
 #include "Utilities/MathDefines.h"
 #include <ctime>
@@ -56,16 +55,15 @@
 #include <vector>
 #include <map>
 #include <list>
-#include "maps/GridDefines.h"
-#include "Log/Log.h"
 #include "data/dbc/SharedDefines.h"
 #include "data/dbc/DBCEnums.h"
 #include "Utilities/ObjectGuid.h"
-#include "economy/LootMgr.h"
+#include "economy/LootType.h"
+#include "spells/SpellModMgr.h"
 #include "entities/Unit.h"
-#include "entities/Creature.h"
-#include "entities/player/Player.h"
 
+class Creature;
+class Player;
 class PlayerSession;
 class DynamicObj;
 class Item;
@@ -161,46 +159,7 @@ class SpellCastTargets
         /// @brief Assignment operator
         /// @param target Source targets to copy
         /// @return Reference to this object
-        SpellCastTargets& operator=(const SpellCastTargets& target)
-        {
-            m_unitTarget = target.m_unitTarget;
-            m_itemTarget = target.m_itemTarget;
-            m_GOTarget   = target.m_GOTarget;
-
-            m_unitTargetGUID    = target.m_unitTargetGUID;
-            m_GOTargetGUID      = target.m_GOTargetGUID;
-            m_CorpseTargetGUID  = target.m_CorpseTargetGUID;
-            m_itemTargetGUID    = target.m_itemTargetGUID;
-            m_srcTransportGUID  = target.m_srcTransportGUID;
-            m_destTransportGUID = target.m_destTransportGUID;
-
-            m_itemTargetEntry  = target.m_itemTargetEntry;
-
-            m_srcX = target.m_srcX;
-            m_srcY = target.m_srcY;
-            m_srcZ = target.m_srcZ;
-
-            m_destX = target.m_destX;
-            m_destY = target.m_destY;
-            m_destZ = target.m_destZ;
-
-            m_srcTransOffsetX = target.m_srcTransOffsetX;
-            m_srcTransOffsetY = target.m_srcTransOffsetY;
-            m_srcTransOffsetZ = target.m_srcTransOffsetZ;
-
-            m_destTransOffsetX = target.m_destTransOffsetX;
-            m_destTransOffsetY = target.m_destTransOffsetY;
-            m_destTransOffsetZ = target.m_destTransOffsetZ;
-
-            m_strTarget = target.m_strTarget;
-
-            m_targetMask = target.m_targetMask;
-
-            m_elevation = target.m_elevation;
-            m_speed = target.m_speed;
-
-            return *this;
-        }
+        SpellCastTargets& operator=(const SpellCastTargets& target);
 
         void setUnitTarget(Unit* target);
         /// Targets the caster itself, as a cast sent with the self flag alone does: the caster's
@@ -245,14 +204,7 @@ class SpellCastTargets
 
         void setTradeItemTarget(Player* caster);
 
-        void updateTradeSlotItem()
-        {
-            if (m_itemTarget && (m_targetMask & TARGET_FLAG_TRADE_ITEM))
-            {
-                m_itemTargetGUID = m_itemTarget->GetObjectGuid();
-                m_itemTargetEntry = m_itemTarget->GetEntry();
-            }
-        }
+        void updateTradeSlotItem();
 
         bool IsEmpty() const { return !m_GOTargetGUID && !m_unitTargetGUID && !m_itemTarget && !m_CorpseTargetGUID; }
 
@@ -817,261 +769,6 @@ enum ReplenishType
     REPLENISH_MANA      = 21,
     REPLENISH_RAGE      = 22
 };
-
-namespace MaNGOS
-{
-    struct SpellNotifierPlayer              // Currently unused. When put to use this one requires handling for source-location (smilar to below)
-    {
-        Spell::UnitList& i_data;
-        Spell& i_spell;
-        const uint32& i_index;
-        float i_radius;
-        WorldObject* i_originalCaster;
-
-        SpellNotifierPlayer(Spell& spell, Spell::UnitList& data, const uint32& i, float radius)
-            : i_data(data), i_spell(spell), i_index(i), i_radius(radius)
-        {
-            i_originalCaster = i_spell.GetAffectiveCasterObject();
-        }
-
-        void Visit(PlayerMapType& m)
-        {
-            if (!i_originalCaster)
-            {
-                return;
-            }
-
-            for (PlayerMapType::iterator itr = m.begin(); itr != m.end(); ++itr)
-            {
-                Player* pPlayer = itr->getSource();
-                if (!pPlayer->IsAlive() || pPlayer->IsTaxiFlying())
-                {
-                    continue;
-                }
-
-                if (i_originalCaster->IsFriendlyTo(pPlayer))
-                {
-                    continue;
-                }
-
-                if (pPlayer->Where().WithinDist(Geometry::Vector3(i_spell.m_targets.m_destX, i_spell.m_targets.m_destY, i_spell.m_targets.m_destZ), i_radius))
-                {
-                    i_data.push_back(pPlayer);
-                }
-            }
-        }
-        template<class SKIP> void Visit(GridRefManager<SKIP>&) {}
-    };
-
-    struct SpellNotifierCreatureAndPlayer
-    {
-        Spell::UnitList* i_data;
-        Spell& i_spell;
-        SpellNotifyPushType i_push_type;
-        float i_radius;
-        SpellTargets i_TargetType;
-        WorldObject* i_originalCaster;
-        WorldObject* i_castingObject;
-        bool i_playerControlled;
-        float i_centerX;
-        float i_centerY;
-        float i_centerZ;
-
-        float GetCenterX() const { return i_centerX; }
-        float GetCenterY() const { return i_centerY; }
-
-        SpellNotifierCreatureAndPlayer(Spell& spell, Spell::UnitList& data, float radius, SpellNotifyPushType type,
-                                       SpellTargets TargetType = SPELL_TARGETS_NOT_FRIENDLY, WorldObject* originalCaster = NULL)
-            : i_data(&data), i_spell(spell), i_push_type(type), i_radius(radius), i_TargetType(TargetType),
-              i_originalCaster(originalCaster), i_castingObject(i_spell.GetCastingObject()),
-              i_centerX(0.0f), i_centerY(0.0f), i_centerZ(0.0f)
-        {
-            if (!i_originalCaster)
-            {
-                i_originalCaster = i_spell.GetAffectiveCasterObject();
-            }
-            i_playerControlled = i_originalCaster  ? i_originalCaster->IsControlledByPlayer() : false;
-
-            switch (i_push_type)
-            {
-                case PUSH_IN_FRONT:
-                case PUSH_IN_FRONT_90:
-                case PUSH_IN_FRONT_30:
-                case PUSH_IN_FRONT_15:
-                case PUSH_IN_BACK:
-                case PUSH_SELF_CENTER:
-                    if (i_castingObject)
-                    {
-                        i_centerX = i_castingObject->Where().X();
-                        i_centerY = i_castingObject->Where().Y();
-                    }
-                    break;
-                case PUSH_DEST_CENTER:
-                    if (i_spell.m_targets.m_targetMask & TARGET_FLAG_SOURCE_LOCATION)
-                    {
-                        i_spell.m_targets.getSource(i_centerX, i_centerY, i_centerZ);
-                    }
-                    else
-                    {
-                        i_spell.m_targets.getDestination(i_centerX, i_centerY, i_centerZ);
-                    }
-                    break;
-                case PUSH_TARGET_CENTER:
-                    if (Unit* target = i_spell.m_targets.getUnitTarget())
-                    {
-                        i_centerX = target->Where().X();
-                        i_centerY = target->Where().Y();
-                    }
-                    break;
-                default:
-                    sLog.outError("SpellNotifierCreatureAndPlayer: unsupported PUSH_* case %u.", i_push_type);
-            }
-        }
-
-        template<class T> inline void Visit(GridRefManager<T>&  m)
-        {
-            MANGOS_ASSERT(i_data);
-
-            if (!i_originalCaster || !i_castingObject)
-            {
-                return;
-            }
-
-            for (typename GridRefManager<T>::iterator itr = m.begin(); itr != m.end(); ++itr)
-            {
-                // there are still more spells which can be casted on dead, but
-                // they are no AOE and don't have such a nice SPELL_ATTR flag
-                if ((i_TargetType != SPELL_TARGETS_ALL && !itr->getSource()->IsTargetableForAttack(i_spell.m_spellInfo->HasAttribute(SPELL_ATTR_EX3_CAST_ON_DEAD)))
-                    // mostly phase check
-                    || !itr->getSource()->Where().ShareFrame(i_originalCaster->Where()))
-                    {
-                        continue;
-                    }
-
-                switch (i_TargetType)
-                {
-                    case SPELL_TARGETS_HOSTILE:
-                        if (!i_originalCaster->IsHostileTo(itr->getSource()))
-                        {
-                            continue;
-                        }
-                        break;
-                    case SPELL_TARGETS_NOT_FRIENDLY:
-                        if (i_originalCaster->IsFriendlyTo(itr->getSource()))
-                        {
-                            continue;
-                        }
-                        break;
-                    case SPELL_TARGETS_NOT_HOSTILE:
-                        if (i_originalCaster->IsHostileTo(itr->getSource()))
-                        {
-                            continue;
-                        }
-                        break;
-                    case SPELL_TARGETS_FRIENDLY:
-                        if (!i_originalCaster->IsFriendlyTo(itr->getSource()))
-                        {
-                            continue;
-                        }
-                        break;
-                    case SPELL_TARGETS_AOE_DAMAGE:
-                    {
-                        if (itr->getSource()->IsTotem())
-                        {
-                            continue;
-                        }
-
-                        if (i_playerControlled)
-                        {
-                            if (i_originalCaster->IsFriendlyTo(itr->getSource()))
-                            {
-                                continue;
-                            }
-                        }
-                        else
-                        {
-                            if (!i_originalCaster->IsHostileTo(itr->getSource()))
-                            {
-                                continue;
-                            }
-                        }
-                    }
-                    break;
-                    case SPELL_TARGETS_ALL:
-                        break;
-                    default: continue;
-                }
-
-                // we don't need to check InMap here, it's already done some lines above
-                switch (i_push_type)
-                {
-                    case PUSH_IN_FRONT:
-                        if (InFrontPhased(*i_castingObject, *((Unit*)(itr->getSource())), i_radius, 2 * M_PI_F / 3))
-                        {
-                            i_data->push_back(itr->getSource());
-                        }
-                        break;
-                    case PUSH_IN_FRONT_90:
-                        if (InFrontPhased(*i_castingObject, *((Unit*)(itr->getSource())), i_radius, M_PI_F / 2))
-                        {
-                            i_data->push_back(itr->getSource());
-                        }
-                        break;
-                    case PUSH_IN_FRONT_30:
-                        if (InFrontPhased(*i_castingObject, *((Unit*)(itr->getSource())), i_radius, M_PI_F / 6))
-                        {
-                            i_data->push_back(itr->getSource());
-                        }
-                        break;
-                    case PUSH_IN_FRONT_15:
-                        if (InFrontPhased(*i_castingObject, *((Unit*)(itr->getSource())), i_radius, M_PI_F / 12))
-                        {
-                            i_data->push_back(itr->getSource());
-                        }
-                        break;
-                    case PUSH_IN_BACK:
-                        if (InBackPhased(*i_castingObject, *((Unit*)(itr->getSource())), i_radius, 2 * M_PI_F / 3))
-                        {
-                            i_data->push_back(itr->getSource());
-                        }
-                        break;
-                    case PUSH_SELF_CENTER:
-                        if (i_castingObject->Where().WithinDist(((Unit*)(itr->getSource()))->Where(), i_radius))
-                        {
-                            i_data->push_back(itr->getSource());
-                        }
-                        break;
-                    case PUSH_DEST_CENTER:
-                        if (itr->getSource()->Where().WithinDist(Geometry::Vector3(i_centerX, i_centerY, i_centerZ), i_radius))
-                        {
-                            i_data->push_back(itr->getSource());
-                        }
-                        break;
-                    case PUSH_TARGET_CENTER:
-                        if (i_spell.m_targets.getUnitTarget() && i_spell.m_targets.getUnitTarget()->Where().WithinDist(((Unit*)(itr->getSource()))->Where(), i_radius))
-                        {
-                            i_data->push_back(itr->getSource());
-                        }
-                        break;
-                }
-            }
-        }
-
-#ifdef WIN32
-        template<> inline void Visit(CorpseMapType&) {}
-        template<> inline void Visit(GameObjectMapType&) {}
-        template<> inline void Visit(DynamicObjectMapType&) {}
-        template<> inline void Visit(CameraMapType&) {}
-#endif
-    };
-
-#ifndef WIN32
-    template<> inline void SpellNotifierCreatureAndPlayer::Visit(CorpseMapType&) {}
-    template<> inline void SpellNotifierCreatureAndPlayer::Visit(GameObjectMapType&) {}
-    template<> inline void SpellNotifierCreatureAndPlayer::Visit(DynamicObjectMapType&) {}
-    template<> inline void SpellNotifierCreatureAndPlayer::Visit(CameraMapType&) {}
-#endif
-}
 
 typedef void(Spell::*pEffect)(SpellEffectEntry const* spellEffect);
 

@@ -47,6 +47,7 @@
 #include <vector>
 #include <queue>
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/SpellNotifier.h"
 #include "Database/DatabaseEnv.h"
 #include "maps/GridNotifiersImpl.h"
 #include "Log/Log.h"

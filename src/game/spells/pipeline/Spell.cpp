@@ -46,6 +46,7 @@
 
 #include "Utilities/Errors.h"
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/SpellNotifier.h"
 #include "spells/pipeline/SpellNotices.h"
 #include "Database/DatabaseEnv.h"
 #include "maps/GridNotifiersImpl.h"
@@ -108,6 +109,47 @@ SpellCastTargets::SpellCastTargets()
 
 SpellCastTargets::~SpellCastTargets()
 {
+}
+
+SpellCastTargets& SpellCastTargets::operator=(const SpellCastTargets& target)
+{
+    m_unitTarget = target.m_unitTarget;
+    m_itemTarget = target.m_itemTarget;
+    m_GOTarget   = target.m_GOTarget;
+
+    m_unitTargetGUID    = target.m_unitTargetGUID;
+    m_GOTargetGUID      = target.m_GOTargetGUID;
+    m_CorpseTargetGUID  = target.m_CorpseTargetGUID;
+    m_itemTargetGUID    = target.m_itemTargetGUID;
+    m_srcTransportGUID  = target.m_srcTransportGUID;
+    m_destTransportGUID = target.m_destTransportGUID;
+
+    m_itemTargetEntry  = target.m_itemTargetEntry;
+
+    m_srcX = target.m_srcX;
+    m_srcY = target.m_srcY;
+    m_srcZ = target.m_srcZ;
+
+    m_destX = target.m_destX;
+    m_destY = target.m_destY;
+    m_destZ = target.m_destZ;
+
+    m_srcTransOffsetX = target.m_srcTransOffsetX;
+    m_srcTransOffsetY = target.m_srcTransOffsetY;
+    m_srcTransOffsetZ = target.m_srcTransOffsetZ;
+
+    m_destTransOffsetX = target.m_destTransOffsetX;
+    m_destTransOffsetY = target.m_destTransOffsetY;
+    m_destTransOffsetZ = target.m_destTransOffsetZ;
+
+    m_strTarget = target.m_strTarget;
+
+    m_targetMask = target.m_targetMask;
+
+    m_elevation = target.m_elevation;
+    m_speed = target.m_speed;
+
+    return *this;
 }
 
 /**
@@ -203,6 +245,15 @@ void SpellCastTargets::setTradeItemTarget(Player* caster)
     m_targetMask |= TARGET_FLAG_TRADE_ITEM;
 
     Update(caster);
+}
+
+void SpellCastTargets::updateTradeSlotItem()
+{
+    if (m_itemTarget && (m_targetMask & TARGET_FLAG_TRADE_ITEM))
+    {
+        m_itemTargetGUID = m_itemTarget->GetObjectGuid();
+        m_itemTargetEntry = m_itemTarget->GetEntry();
+    }
 }
 
 /**
@@ -700,6 +751,39 @@ bool Spell::HaveTargetsForEffect(SpellEffectIndex effect) const
     }
 
     return false;
+}
+
+MaNGOS::SpellNotifierPlayer::SpellNotifierPlayer(Spell& spell, Spell::UnitList& data, const uint32& i, float radius)
+    : i_data(data), i_spell(spell), i_index(i), i_radius(radius)
+{
+    i_originalCaster = i_spell.GetAffectiveCasterObject();
+}
+
+void MaNGOS::SpellNotifierPlayer::Visit(PlayerMapType& m)
+{
+    if (!i_originalCaster)
+    {
+        return;
+    }
+
+    for (PlayerMapType::iterator itr = m.begin(); itr != m.end(); ++itr)
+    {
+        Player* pPlayer = itr->getSource();
+        if (!pPlayer->IsAlive() || pPlayer->IsTaxiFlying())
+        {
+            continue;
+        }
+
+        if (i_originalCaster->IsFriendlyTo(pPlayer))
+        {
+            continue;
+        }
+
+        if (pPlayer->Where().WithinDist(Geometry::Vector3(i_spell.m_targets.m_destX, i_spell.m_targets.m_destY, i_spell.m_targets.m_destZ), i_radius))
+        {
+            i_data.push_back(pPlayer);
+        }
+    }
 }
 
 SpellEvent::SpellEvent(Spell* spell) : BasicEvent()
