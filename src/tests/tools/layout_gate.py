@@ -75,8 +75,11 @@ them), and one that is not fails here and does not compile. --bare with --check 
 --test-layout, with --check, and off unless given: every src/tests/**/*Test.cpp must sit in the folder that
 mirrors its subject (a test of src/<dir>/<Name>.h lives at src/tests/<dir>/<Name>Test.cpp): the folder
 src/<its folder under src/tests> must exist and hold a file named <Name> or a header the test includes.
-Tests under src/tests/spells/ (the class tests) and the helper folders are left out. It prints its count
-and the tests that fail it, and fails when there is one. No test runs it yet.
+Tests under src/tests/spells/ (the class tests) and the helper folders are left out. A test with no single
+subject stays where it is as a row of test_layout_allow.txt, read from next to the allow-list: one row per
+test ("<test file>", path from the repository root), its reason the "#" line directly above it, rows sorted.
+A row whose test does not exist or already passes, a row with no reason, and unsorted rows fail ("delete the
+row"). It prints its count and the tests that fail it, and fails when there is one. No test runs it yet.
 
 --renamed <map>, with --check or --generate: the map holds one "<old path> -> <new path>" line per
 renamed file, paths from the repository root ("#" lines and blank lines aside), as
@@ -170,6 +173,13 @@ BARE_CEILING = 0
 TEST_LAYOUT_SKIP = ('spells/', 'support/', 'goldens/', 'oracle/', 'tools/')
 INCLUDE_RX = re.compile(r'\s*#\s*include\s*"([^"]+)"')
 ALLOW_REL = 'src/tests/layout_allow.txt'
+TEST_ALLOW_NAME = 'test_layout_allow.txt'
+TEST_ALLOW_HEADER = '''\
+# The test-layout allow-list: src/tests/tools/layout_gate.py --check --test-layout.
+# One row per test that stays put because it has no single subject: "<test file>", path from the repository root.
+# The reason is the "#" line directly above the row. Rows are sorted. A row whose test is gone, or sits in the folder
+# that mirrors its subject, is deleted.
+'''
 ALLOW_HEADER = '''\
 # CheckLayout's allow-list: src/tests/tools/layout_gate.py, design/architecture.md sections 1 and 4.
 # Against-the-rule and seam edges: "<includer file> -> <header>", paths from the repository root.
@@ -655,9 +665,59 @@ def bare_report(result, ceiling, table, out):
     return True
 
 
-def test_layout(root, out=print):
-    """--test-layout: every src/tests/**/*Test.cpp sits in the folder that mirrors its subject. The number of
-    tests that do not, printed with their paths; 0 when none."""
+def read_test_allow(path):
+    """The test-layout allow-list: ([row, ...] in file order, [error, ...], {row: reason line}). A header block of
+    "#" lines and one blank line come first, then rows, each with its reason as the "#" line directly above it."""
+    rows, errors, reasons = [], [], {}
+    if not os.path.isfile(path):
+        return rows, ['the test-layout allow-list %s does not exist' % path], reasons
+    with open(path, encoding='utf-8') as fh:
+        lines = [ln.strip() for ln in fh]
+    header = 0
+    while header < len(lines) and lines[header].startswith('#'):
+        header += 1
+    if header == 0 or header == len(lines) or lines[header]:
+        errors.append('%s: the list does not start with a header block and one blank line' % path)
+        return rows, errors, reasons
+    reason = None
+    for n, s in enumerate(lines[header:], header + 1):
+        if s.startswith('#'):
+            if reason is not None:
+                errors.append('%s:%d: a reason line not directly above a row: %s' % (path, n - 1, reason))
+            reason = s if s[1:].strip() else None
+            if reason is None:
+                errors.append('%s:%d: a reason line with no text' % (path, n))
+            continue
+        if not s:
+            if reason is not None:
+                errors.append('%s:%d: a reason line not directly above a row: %s' % (path, n - 1, reason))
+                reason = None
+            continue
+        if not (s.startswith('src/tests/') and s.endswith('Test.cpp')) or ' ' in s:
+            errors.append('%s:%d: not a src/tests/**/*Test.cpp path: %s' % (path, n, s))
+            reason = None
+            continue
+        if s in reasons or s in rows:
+            errors.append('%s:%d: listed twice: %s' % (path, n, s))
+        if reason is None:
+            errors.append('%s:%d: the row has no reason line directly above it: %s' % (path, n, s))
+        else:
+            reasons[s] = reason
+        rows.append(s)
+        reason = None
+    if reason is not None:
+        errors.append('%s:%d: a reason line not directly above a row: %s' % (path, len(lines), reason))
+    for prev, row in zip(rows, rows[1:]):
+        if row < prev:
+            errors.append('%s: the rows are not sorted: %s comes after %s' % (path, row, prev))
+            break
+    return rows, errors, reasons
+
+
+def test_layout(root, out=print, allow_path=None):
+    """--test-layout: every src/tests/**/*Test.cpp sits in the folder that mirrors its subject, or is a row of the
+    test-layout allow-list (`allow_path`). The number of problems, printed: the tests that do not and are not
+    listed, the rows that fail, the list's own errors; 0 when none."""
     src = os.path.join(root, 'src')
     files = list_files(src)
     low = {x.lower(): x for x in files}
@@ -666,7 +726,9 @@ def test_layout(root, out=print):
     for f in files:
         if '/' in f:
             dirs[f.rsplit('/', 1)[0].lower()].add(f.rsplit('/', 1)[1].rsplit('.', 1)[0].lower())
-    misplaced, checked = [], 0
+    rows, problems, reasons = read_test_allow(allow_path) if allow_path else ([], [], {})
+    listed = set(rows)
+    misplaced, checked, covered, needed = [], 0, 0, set()
     for f in files:
         if not (f.startswith('tests/') and f.endswith('Test.cpp')) or f[len('tests/'):].startswith(TEST_LAYOUT_SKIP):
             continue
@@ -684,11 +746,23 @@ def test_layout(root, out=print):
                             ok = True
                             break
         if not ok:
-            misplaced.append('src/' + f)
-    out('layout: test layout: %d of %d test file(s) not in the folder that mirrors their subject' % (len(misplaced), checked))
+            if 'src/' + f in listed:
+                needed.add('src/' + f)
+                covered += 1
+            else:
+                misplaced.append('src/' + f)
+    stale = [r for r in rows if r not in needed]
+    out('layout: test layout: %d of %d test file(s) not in the folder that mirrors their subject%s'
+        % (len(misplaced), checked, ' (%d more on the allow-list)' % covered if covered else ''))
     for f in misplaced:
         out('  %s' % f)
-    return len(misplaced)
+    for p in problems:
+        out('layout: test layout: %s' % p)
+    for r in stale:
+        out('layout: test layout: %s is on the allow-list but %s: delete the row'
+            % (r, 'does not exist' if r[len('src/'):] not in low.values() else
+               'sits in the folder that mirrors its subject, or is left out'))
+    return len(misplaced) + len(problems) + len(stale)
 
 
 def check(root, allow_path, out=print, renamed=None, ceiling=BARE_CEILING, table=False, tests=False):
@@ -754,7 +828,8 @@ def check(root, allow_path, out=print, renamed=None, ceiling=BARE_CEILING, table
                 note += '   (its reason goes with it: %s)' % reasons[e]
             out('  %s -> %s%s' % (e[0], e[1], note))
     bare_ok = True if errors else bare_report(result, ceiling, table, out)
-    tests_bad = tests and not errors and test_layout(root, out) > 0
+    tests_bad = tests and not errors and test_layout(
+        root, out, os.path.join(os.path.dirname(os.path.abspath(allow_path)), TEST_ALLOW_NAME)) > 0
     if errors or new or moved or stale or not bare_ok or tests_bad:
         out('CheckLayout: FAIL')
         return 1
@@ -862,7 +937,7 @@ def self_test():
         if not cond:
             failures.append(what)
 
-    def build(tmp, tree, allow):
+    def build(tmp, tree, allow, test_allow=''):
         for rel, text in tree.items():
             p = os.path.join(tmp, *rel.split('/'))
             os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -872,13 +947,16 @@ def self_test():
         os.makedirs(os.path.dirname(ap), exist_ok=True)
         with open(ap, 'w', encoding='utf-8') as fh:
             fh.write(allow if isinstance(allow, str) else format_allow(allow))
+        if test_allow is not None:
+            with open(os.path.join(os.path.dirname(ap), TEST_ALLOW_NAME), 'w', encoding='utf-8') as fh:
+                fh.write(TEST_ALLOW_HEADER + '\n' + test_allow)
         return ap
 
-    def run(label, tree, allow, want, needles=(), absent=(), **opts):
+    def run(label, tree, allow, want, needles=(), absent=(), test_allow='', **opts):
         needles = [needles] if isinstance(needles, str) else list(needles)
         absent = [absent] if isinstance(absent, str) else list(absent)
         with tempfile.TemporaryDirectory() as tmp:
-            ap = build(tmp, tree, allow)
+            ap = build(tmp, tree, allow, test_allow)
             got = []
             rc = check(tmp, ap, out=got.append, **opts)
             text = '\n'.join(got)
@@ -1141,6 +1219,35 @@ def self_test():
     run('test-layout: the class tests and the helper folders are left out',
         dict(mirrored, **{'src/tests/spells/mage/MageTest.cpp': '', 'src/tests/support/HelperTest.cpp': ''}),
         SELF_ALLOW, 0, '0 of 1 test file(s)', tests=True)
+    # The test-layout allow-list: a flat test that is a row passes; a row for a test that is gone, that passes
+    # already, with no reason or out of order fails.
+    flat_row = '# no single subject\nsrc/tests/UnitTest.cpp\n'
+    run('test-layout: a flat test on the allow-list passes and is counted', SELF_TREE, SELF_ALLOW, 0,
+        ['layout: test layout: 0 of 1 test file(s) not in the folder that mirrors their subject (1 more on the '
+         'allow-list)', 'CheckLayout: OK'], test_allow=flat_row, tests=True)
+    run('test-layout: a row whose test does not exist fails',
+        SELF_TREE, SELF_ALLOW, 1,
+        'src/tests/GoneTest.cpp is on the allow-list but does not exist: delete the row',
+        test_allow='# was removed\nsrc/tests/GoneTest.cpp\n\n' + flat_row, tests=True)
+    run('test-layout: a row whose test already passes fails', mirrored, SELF_ALLOW, 1,
+        'src/tests/game/entities/UnitTest.cpp is on the allow-list but sits in the folder that mirrors its subject',
+        test_allow='# not needed\nsrc/tests/game/entities/UnitTest.cpp\n', tests=True)
+    run('test-layout: a row with no reason fails', SELF_TREE, SELF_ALLOW, 1,
+        'the row has no reason line directly above it: src/tests/UnitTest.cpp',
+        test_allow='src/tests/UnitTest.cpp\n', tests=True)
+    run('test-layout: a reason not directly above its row fails', SELF_TREE, SELF_ALLOW, 1,
+        'a reason line not directly above a row: # no single subject',
+        test_allow='# no single subject\n\nsrc/tests/UnitTest.cpp\n', tests=True)
+    run('test-layout: rows out of order fail',
+        dict(SELF_TREE, **{'src/tests/AaaTest.cpp': '#include "Common.h"\n'}), SELF_ALLOW, 1,
+        'the rows are not sorted: src/tests/AaaTest.cpp comes after src/tests/UnitTest.cpp',
+        test_allow=flat_row + '# no single subject either\nsrc/tests/AaaTest.cpp\n', tests=True)
+    run('test-layout: a row listed twice fails', SELF_TREE, SELF_ALLOW, 1, 'listed twice: src/tests/UnitTest.cpp',
+        test_allow=flat_row + flat_row, tests=True)
+    run('test-layout: a missing allow-list fails', SELF_TREE, SELF_ALLOW, 1,
+        'test-layout allow-list', test_allow=None, tests=True)
+    run('test-layout: the allow-list is not read unless asked', SELF_TREE, SELF_ALLOW, 0, 'CheckLayout: OK',
+        'allow-list but', test_allow='# gone\nsrc/tests/GoneTest.cpp\n')
     run('a zero scan fails', {'src/README': 'x', 'dep/zlib/zlib.h': ''}, [], 1, 'found no C/C++ file')
     with tempfile.TemporaryDirectory() as tmp:
         ap = build(tmp, SELF_TREE, [])

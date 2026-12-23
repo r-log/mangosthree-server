@@ -1,0 +1,19 @@
+# The test-layout allow-list: src/tests/tools/layout_gate.py --check --test-layout.
+# One row per test that stays put because it has no single subject: "<test file>", path from the repository root.
+# The reason is the "#" line directly above the row. Rows are sorted. A row whose test is gone, or sits in the folder
+# that mirrors its subject, is deleted.
+
+# Tests the database driver through support/FakeDatabase.h and includes no header of shared/Database.
+src/tests/DatabaseConcurrencyTest.cpp
+# Constructs a Creature to prove the world library links; no one header is its subject.
+src/tests/GameLinkTest.cpp
+# Drives kill credit through the battleground, outdoor PvP and group hooks together; no single subject.
+src/tests/KillCreditHooksTest.cpp
+# Pins an arithmetic identity and includes no project header.
+src/tests/KnockBackDirectionTest.cpp
+# Checks the type-id helpers against the whole object hierarchy, one class at a time; no one class is the subject.
+src/tests/ObjectTypeHelpersTest.cpp
+# The hit table needs a Creature, the DBC stores, SpellAuras and SpellMgr together; no single subject.
+src/tests/SpellHitResultTest.cpp
+# Pins the vendored utf8cpp library; no file of src/ is its subject.
+src/tests/Utf8Test.cpp
