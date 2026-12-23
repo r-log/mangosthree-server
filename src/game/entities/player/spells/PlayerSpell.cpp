@@ -973,3 +973,8 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
     */
     return true;
 }
+
+void Player::RemoveAllSpellCooldown()
+{
+    m_spellCooldownMgr.RemoveAllSpellCooldown(GetObjectGuid(), m_cooldownSinks->cleared);
+}

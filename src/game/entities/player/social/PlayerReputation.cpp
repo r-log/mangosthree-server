@@ -111,7 +111,7 @@ namespace
  */
 void Player::SetReputation(FactionEntry const* factionEntry, int32 standing)
 {
-    m_reputationMgr->SetReputation(factionEntry, standing, ReputationInputs(), ReputationSinks(this, m_clientSinks));
+    m_reputationMgr->SetReputation(factionEntry, standing, ReputationInputs(), ReputationSinks(this, *m_clientSinks));
 }
 
 /**
@@ -122,7 +122,7 @@ void Player::SetReputation(FactionEntry const* factionEntry, int32 standing)
  */
 void Player::ModifyReputation(FactionEntry const* factionEntry, int32 standing)
 {
-    m_reputationMgr->ModifyReputation(factionEntry, standing, ReputationInputs(), ReputationSinks(this, m_clientSinks));
+    m_reputationMgr->ModifyReputation(factionEntry, standing, ReputationInputs(), ReputationSinks(this, *m_clientSinks));
 }
 
 /**
@@ -132,7 +132,7 @@ void Player::ModifyReputation(FactionEntry const* factionEntry, int32 standing)
  */
 void Player::SetFactionVisible(FactionTemplateEntry const* factionTemplateEntry)
 {
-    m_reputationMgr->SetVisible(factionTemplateEntry, ReputationNotify(this, m_clientSinks));
+    m_reputationMgr->SetVisible(factionTemplateEntry, ReputationNotify(this, *m_clientSinks));
 }
 
 /**
@@ -142,7 +142,7 @@ void Player::SetFactionVisible(FactionTemplateEntry const* factionTemplateEntry)
  */
 void Player::SetFactionVisible(FactionEntry const* factionEntry)
 {
-    m_reputationMgr->SetVisible(factionEntry, ReputationNotify(this, m_clientSinks));
+    m_reputationMgr->SetVisible(factionEntry, ReputationNotify(this, *m_clientSinks));
 }
 
 /**
@@ -153,7 +153,7 @@ void Player::SetFactionVisible(FactionEntry const* factionEntry)
  */
 void Player::SetFactionAtWar(RepListID repListID, bool on)
 {
-    m_reputationMgr->SetAtWar(repListID, on, ReputationNotify(this, m_clientSinks));
+    m_reputationMgr->SetAtWar(repListID, on, ReputationNotify(this, *m_clientSinks));
 }
 
 /**
@@ -169,7 +169,7 @@ void Player::_LoadReputations(std::vector<ReputationRow> const& rows)
 
     if (!rows.empty())
     {
-        ReputationMgr::FlagNotify notify = ReputationNotify(this, m_clientSinks);
+        ReputationMgr::FlagNotify notify = ReputationNotify(this, *m_clientSinks);
         for (ReputationRow const& row : rows)
         {
             m_reputationMgr->LoadRow(row, notify);
@@ -398,10 +398,10 @@ void Player::RewardReputation(Quest const* pQuest)
 
 void Player::SendForceReactions()
 {
-    m_reputationMgr->SendForceReactions(m_clientSinks.forcedReactions);
+    m_reputationMgr->SendForceReactions(m_clientSinks->forcedReactions);
 }
 
 void Player::SendInitialReputations()
 {
-    m_reputationMgr->SendInitialReputations(m_clientSinks.initialReputations);
+    m_reputationMgr->SendInitialReputations(m_clientSinks->initialReputations);
 }

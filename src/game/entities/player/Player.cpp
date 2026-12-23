@@ -289,7 +289,9 @@ UpdateMask Player::updateVisualBits;
 Player::Player(PlayerSession* session): Unit(), m_taxi(std::make_unique<PlayerTaxi>()),
     m_currencyMgr(std::make_unique<CurrencyMgr>()), m_honorMgr(std::make_unique<HonorMgr>(time(NULL))),
     m_inventoryMgr(std::make_unique<InventoryMgr>()), m_questStatusMgr(std::make_unique<QuestStatusMgr>()),
-    m_talentMgr(std::make_unique<TalentMgr>()), m_glyphMgr(std::make_unique<GlyphMgr>()),
+    m_talentMgr(std::make_unique<TalentMgr>()),
+    m_cooldownSinks(std::make_unique<CooldownSinks>()), m_clientSinks(std::make_unique<ClientCallbacks>()),
+    m_itemSinks(std::make_unique<ItemCallbacks>()), m_glyphMgr(std::make_unique<GlyphMgr>()),
     m_spellModMgr(std::make_unique<SpellModMgr>()), m_runeMgr(std::make_unique<RuneMgr>()), m_camera(this),
     m_petMgr(std::make_unique<PetMgr>()), m_achievementMgr(std::make_unique<AchievementMgr>(this)),
     m_reputationMgr(std::make_unique<ReputationMgr>())
@@ -512,18 +514,18 @@ Player::Player(PlayerSession* session): Unit(), m_taxi(std::make_unique<PlayerTa
 
     m_slot = 255;
 
-    m_itemSinks.findItem = [this](ObjectGuid guid) { return GetInventoryMgr().GetItemByGuid(guid); };
-    m_itemSinks.durabilityPointLoss = [this](EquipmentSlots slot) { DurabilityPointLossForEquipSlot(slot); };
-    m_itemSinks.castItemCombatSpells = [this](Unit& target, WeaponAttackType attackType) { CastItemCombatSpell(&target, attackType); };
+    m_itemSinks->findItem = [this](ObjectGuid guid) { return GetInventoryMgr().GetItemByGuid(guid); };
+    m_itemSinks->durabilityPointLoss = [this](EquipmentSlots slot) { DurabilityPointLossForEquipSlot(slot); };
+    m_itemSinks->castItemCombatSpells = [this](Unit& target, WeaponAttackType attackType) { CastItemCombatSpell(&target, attackType); };
 
     // Unit reports the player's group-visible changes through the callbacks this player holds
     m_groupCallbacks = &m_groupSinks;
     // Unit tells the player's own client through the callbacks this player holds
-    m_clientCallbacks = &m_clientSinks;
+    m_clientCallbacks = m_clientSinks.get();
     // Unit starts and ends the player's cooldowns through the callbacks this player holds
-    m_cooldownCallbacks = &m_cooldownSinks;
+    m_cooldownCallbacks = m_cooldownSinks.get();
     // Unit asks and tells the player's inventory through the callbacks this player holds
-    m_itemCallbacks = &m_itemSinks;
+    m_itemCallbacks = m_itemSinks.get();
     // Unit reaches the player's spell modifiers, and those of its pets and totems, through this pointer
     m_spellMods = m_spellModMgr.get();
 }
@@ -3666,7 +3668,7 @@ void Player::SendUpdateWorldState(uint32 Field, uint32 Value)
     WorldStateUpdateFact fact;
     fact.state = Field;
     fact.value = Value;
-    ReportClientFact(m_clientSinks.worldStateUpdate, fact);
+    ReportClientFact(m_clientSinks->worldStateUpdate, fact);
 }
 
 /**
@@ -3756,7 +3758,7 @@ void Player::SendInitWorldStates(uint32 zoneid, uint32 areaid)
 
     FillBGWeekendWorldStates(states);
 
-    ReportClientFact(m_clientSinks.initWorldStates, fact);
+    ReportClientFact(m_clientSinks->initWorldStates, fact);
 }
 
 /**
@@ -4967,7 +4969,7 @@ void Player::SetClientControl(Unit* target, uint8 allowMove)
     {
         // Control taken (design v2 §8): the packet, then the revoke -- a new epoch
         // retires every pending change to a tombstone -- then the caller's behaviour.
-        ReportClientFact(m_clientSinks.controlUpdate, control);
+        ReportClientFact(m_clientSinks->controlUpdate, control);
         GetSession()->RevokeMover(target, now);
         return;
     }
@@ -4976,7 +4978,7 @@ void Player::SetClientControl(Unit* target, uint8 allowMove)
     // the grant, the control update, the active-mover set, and for this player's own
     // handback in the world a fresh time epoch (design v2 §6.3).
     GetSession()->GrantMover(target, now);
-    ReportClientFact(m_clientSinks.controlUpdate, control);
+    ReportClientFact(m_clientSinks->controlUpdate, control);
 
     // The reference core sends the active-mover set always; but a re-grant of
     // the body while a controlled unit is still selected (Add takes the
@@ -4987,7 +4989,7 @@ void Player::SetClientControl(Unit* target, uint8 allowMove)
     {
         ActiveMoverFact active;
         active.mover = target->GetObjectGuid();
-        ReportClientFact(m_clientSinks.activeMover, active);
+        ReportClientFact(m_clientSinks->activeMover, active);
     }
 
     if (target == this && IsInWorld())
@@ -5907,7 +5909,7 @@ void Player::SendTimeSync()
 
     TimeSyncRequestFact request;
     request.counter = m_timeSyncCounter++;
-    ReportClientFact(m_clientSinks.timeSyncRequest, request);
+    ReportClientFact(m_clientSinks->timeSyncRequest, request);
 
     // Schedule next sync in 10 sec
     m_timeSyncTimer = 10000;
@@ -6314,4 +6316,20 @@ void Player::SendPetitionSignResult(ObjectGuid petitionGuid, Player* player, uin
 void Player::SendPetitionTurnInResult(uint32 result)
 {
     sPlayerNotices.PetitionTurnInResultShown(*this, result);
+}
+
+void Player::SetCooldownSinks(CooldownSinks const& sinks)
+{
+    *m_cooldownSinks = sinks;
+}
+
+void Player::SetClientCallbacks(ClientCallbacks const& callbacks)
+{
+    *m_clientSinks = callbacks;
+}
+
+uint32 Player::GetAccountSecurityLevel() const
+{
+    MANGOS_ASSERT(m_clientSinks->securityLevel);
+    return m_clientSinks->securityLevel();
 }

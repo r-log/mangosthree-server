@@ -58,10 +58,8 @@
 #include "entities/Unit.h"
 #include <utility>
 #include <queue>
-#include "Common/ServerDefines.h"
 #include "Utilities/Errors.h"
 #include "Platform/Define.h"
-#include "Common/TimeConstants.h"
 #include <ctime>
 #include <map>
 #include <set>
@@ -69,22 +67,17 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#include "data/world/ItemPrototype.h"
 #include "entities/Item.h"
 #include <memory>
-#include "ClientCallbacks.h" // the facts and callbacks of the player's own client
-#include "entities/player/inventory/ItemCallbacks.h"   // what Unit asks of and tells the player's inventory
 #include "entities/GroupUpdateFacts.h" // the facts and callbacks of the player's group updates
 
 #include "data/world/QuestDef.h"
 #include "social/GroupReference.h"
 #include "maps/MapReference.h"
-#include "Utilities/Util.h"                                           // for Tokens typedef
-#include "entities/player/social/SocialList.h"     // the contact list and friend status facts of the player's own client
 #include "data/dbc/SharedDefines.h"
 #include "data/PlayerCreateInfo.h"
-#include "PlayerSession.h"
 #include "entities/CUFProfileLimit.h"
+#include "entities/player/inventory/InventorySlots.h"
 #include "entities/player/talents/PlayerSpellState.h"
 
 #include<string>
@@ -153,6 +146,10 @@ class RuneMgr;
 class PetMgr;
 class ReputationMgr;
 struct CUFProfile;
+class WorldStateList;
+struct ContactListFact;
+struct FriendStatusFact;
+typedef uint32 RepListID;
 class PlayerPetCache;
 struct SpellModChangedFact;
 typedef std::function<void(SpellModChangedFact const& fact)> SpellModChangedSink;
@@ -1233,7 +1230,7 @@ class Player : public Unit
         Item* GetWeaponForAttack(WeaponAttackType attackType, bool nonbroken, bool useable) const override final;
 
         // Get the item equipped in a slot
-        Item* GetEquippedItem(uint8 slot) const override final { return GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, slot); }
+        Item* GetEquippedItem(uint8 slot) const override final;
 
         // Get the shield (if usable)
         Item* GetShield(bool useable = false) const;
@@ -2148,28 +2145,18 @@ class Player : public Unit
 
         /// Where the cooldown event, the clear of every cooldown and a cut go: the session's callbacks,
         /// installed once by InstallPlayerPacketSinks where the player is created.
-        void SetCooldownSinks(CooldownSinks const& sinks) { m_cooldownSinks = sinks; }
+        void SetCooldownSinks(CooldownSinks const& sinks);
 
-        void SetClientCallbacks(ClientCallbacks const& callbacks) { m_clientSinks = callbacks; }
+        void SetClientCallbacks(ClientCallbacks const& callbacks);
 
         /// Tells the player's own client its contact list, which its social list reports.
-        void ReportContactList(ContactListFact const& fact) const { ReportClientFact(m_clientSinks.contactList, fact); }
+        void ReportContactList(ContactListFact const& fact) const;
         /// Tells the player's own client a contact's change, which SocialMgr reports.
-        void ReportFriendStatus(FriendStatusFact const& fact) const { ReportClientFact(m_clientSinks.friendStatus, fact); }
+        void ReportFriendStatus(FriendStatusFact const& fact) const;
         /// Sends the player's own client the string table entry `entry` as a system message.
-        void ReportSystemMessage(int32 entry) const
-        {
-            SystemMessageFact fact;
-            fact.entry = entry;
-            ReportClientFact(m_clientSinks.systemMessage, fact);
-        }
+        void ReportSystemMessage(int32 entry) const;
         /// Sends the player's own client `text` as a system message.
-        void ReportSystemText(std::string const& text) const
-        {
-            SystemMessageFact fact;
-            fact.text = text;
-            ReportClientFact(m_clientSinks.systemMessage, fact);
-        }
+        void ReportSystemText(std::string const& text) const;
 
         /// What the session installs for the player's group, once, by InstallPlayerPacketSinks where
         /// the player is created; Unit reports through it.
@@ -2201,10 +2188,7 @@ class Player : public Unit
         void RemoveArenaSpellCooldowns();
 
         // Remove all spell cooldowns
-        void RemoveAllSpellCooldown()
-        {
-            m_spellCooldownMgr.RemoveAllSpellCooldown(GetObjectGuid(), m_cooldownSinks.cleared);
-        }
+        void RemoveAllSpellCooldown();
 
         // Load spell cooldowns from the database
         void _LoadSpellCooldowns(std::vector<SpellCooldownRow> const& rows);
@@ -3802,9 +3786,9 @@ class Player : public Unit
         // Talents and specs: the per-spec talent maps, primary trees, active spec and spec count,
         // free and used points, and the last paid reset's cost and time
         std::unique_ptr<TalentMgr> m_talentMgr;
-        CooldownSinks m_cooldownSinks;
-        ClientCallbacks m_clientSinks;
-        ItemCallbacks m_itemSinks;
+        std::unique_ptr<CooldownSinks> m_cooldownSinks;
+        std::unique_ptr<ClientCallbacks> m_clientSinks;
+        std::unique_ptr<ItemCallbacks> m_itemSinks;
         GroupCallbacks m_groupSinks;
         SpellModChangedSink m_spellModSink;
         uint32 m_GuildIdInvited; // Guild ID invited
@@ -3914,10 +3898,7 @@ class Player : public Unit
 
         // Whether every base rune of a type is on cooldown, which Unit's Blade Barrier proc asks: what
         // the rune manager answers; private, so only a call through Unit reaches it
-        bool IsBaseRuneSlotsOnCooldown(RuneType runeType) const override final
-        {
-            return GetRuneMgr().IsBaseRuneSlotsOnCooldown(runeType);
-        }
+        bool IsBaseRuneSlotsOnCooldown(RuneType runeType) const override final;
 
         // Casts the passive spells the player knows whose caster aura state is the flag, which Unit's
         // ModifyAuraState asks for when it sets that aura state; private, so only a call through Unit
@@ -3927,11 +3908,7 @@ class Player : public Unit
         // The security level of the account playing this player, which Unit's GM visibility rule and
         // a pet's talent reset compare: what the query its session installed reads at this call;
         // private, so only a call through Unit reaches it
-        uint32 GetAccountSecurityLevel() const override final
-        {
-            MANGOS_ASSERT(m_clientSinks.securityLevel);
-            return m_clientSinks.securityLevel();
-        }
+        uint32 GetAccountSecurityLevel() const override final;
 
         // Teleports the player a short way on its own map, keeping its transport, combat and pet, which
         // Unit's NearTeleportTo asks for; private, so only a call through Unit reaches it

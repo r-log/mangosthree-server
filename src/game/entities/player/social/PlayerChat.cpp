@@ -160,3 +160,27 @@ void Player::Whisper(const std::string& text, uint32 language, ObjectGuid receiv
         sChatNotices.AutoReplied(*this, *rPlayer, rPlayer->isAFK() ? CHAT_MSG_AFK : CHAT_MSG_DND);
     }
 }
+
+void Player::ReportContactList(ContactListFact const& fact) const
+{
+    ReportClientFact(m_clientSinks->contactList, fact);
+}
+
+void Player::ReportFriendStatus(FriendStatusFact const& fact) const
+{
+    ReportClientFact(m_clientSinks->friendStatus, fact);
+}
+
+void Player::ReportSystemMessage(int32 entry) const
+{
+    SystemMessageFact fact;
+    fact.entry = entry;
+    ReportClientFact(m_clientSinks->systemMessage, fact);
+}
+
+void Player::ReportSystemText(std::string const& text) const
+{
+    SystemMessageFact fact;
+    fact.text = text;
+    ReportClientFact(m_clientSinks->systemMessage, fact);
+}

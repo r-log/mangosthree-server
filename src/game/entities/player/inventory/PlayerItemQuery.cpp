@@ -390,3 +390,8 @@ bool Player::HasTwoHandWeaponInOneHand() const
     Item* mainItem = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
     return offItem && ((mainItem && mainItem->GetProto()->InventoryType == INVTYPE_2HWEAPON) || offItem->GetProto()->InventoryType == INVTYPE_2HWEAPON);
 }
+
+Item* Player::GetEquippedItem(uint8 slot) const
+{
+    return GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+}

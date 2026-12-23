@@ -106,7 +106,7 @@ void Player::AddRuneByAuraEffect(uint8 index, RuneType newType, Aura const* aura
         CastSpell(this, 90507, true);   // Death Eater
     }
 
-    m_runeMgr->SetRuneConvertAura(index, aura); m_runeMgr->ConvertRune(index, newType, m_clientSinks.runeConverted);
+    m_runeMgr->SetRuneConvertAura(index, aura); m_runeMgr->ConvertRune(index, newType, m_clientSinks->runeConverted);
 }
 
 void Player::RestoreBaseRune(uint8 index)
@@ -121,7 +121,7 @@ void Player::RestoreBaseRune(uint8 index)
     // Don't drop passive talents providing rune convertion
     facts.convertsRunes = aura && aura->GetModifier()->m_auraname == SPELL_AURA_CONVERT_RUNE;
 
-    m_runeMgr->RestoreBaseRune(index, facts, m_clientSinks.runeConverted, DropConvertAura);
+    m_runeMgr->RestoreBaseRune(index, facts, m_clientSinks->runeConverted, DropConvertAura);
 }
 
 void Player::InitRunes()
@@ -131,20 +131,25 @@ void Player::InitRunes()
 
 void Player::RemoveRunesByAuraEffect(Aura const* aura)
 {
-    m_runeMgr->RemoveRunesByAuraEffect(aura, m_clientSinks.runeConverted);
+    m_runeMgr->RemoveRunesByAuraEffect(aura, m_clientSinks->runeConverted);
 }
 
 void Player::ConvertRune(uint8 index, RuneType newType)
 {
-    m_runeMgr->ConvertRune(index, newType, m_clientSinks.runeConverted);
+    m_runeMgr->ConvertRune(index, newType, m_clientSinks->runeConverted);
 }
 
 void Player::ResyncRunes()
 {
-    m_runeMgr->ResyncRunes(m_clientSinks.runesResynced);
+    m_runeMgr->ResyncRunes(m_clientSinks->runesResynced);
 }
 
 void Player::AddRunePower(uint8 index)
 {
-    m_runeMgr->AddRunePower(index, m_clientSinks.runePowerAdded);
+    m_runeMgr->AddRunePower(index, m_clientSinks->runePowerAdded);
+}
+
+bool Player::IsBaseRuneSlotsOnCooldown(RuneType runeType) const
+{
+    return GetRuneMgr().IsBaseRuneSlotsOnCooldown(runeType);
 }

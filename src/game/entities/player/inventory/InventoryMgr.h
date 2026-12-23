@@ -29,6 +29,7 @@
 #include "Platform/Define.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/world/ItemPrototype.h"  // InventoryResult, the storage checks' verdict, and ItemPrototype
+#include "entities/player/inventory/InventorySlots.h"
 
 #include <functional>
 #include <vector>
@@ -84,91 +85,6 @@
 class Item;
 struct ItemLimitCategoryEntry;
 
-/// The item slots of a character, as indexes into the slot array.
-enum PlayerSlots
-{
-    // First slot for item stored (in any way in the slot array)
-    PLAYER_SLOT_START           = 0,
-    // last+1 slot for item stored (in any way in the slot array)
-    PLAYER_SLOT_END             = 86,
-    PLAYER_SLOTS_COUNT          = (PLAYER_SLOT_END - PLAYER_SLOT_START)
-};
-
-#define INVENTORY_SLOT_BAG_0    255
-
-// Equipment slots (19 slots)
-enum EquipmentSlots
-{
-    EQUIPMENT_SLOT_START        = 0,
-    EQUIPMENT_SLOT_HEAD         = 0,  // Head slot
-    EQUIPMENT_SLOT_NECK         = 1,  // Neck slot
-    EQUIPMENT_SLOT_SHOULDERS    = 2,  // Shoulders slot
-    EQUIPMENT_SLOT_BODY         = 3,  // Body slot
-    EQUIPMENT_SLOT_CHEST        = 4,  // Chest slot
-    EQUIPMENT_SLOT_WAIST        = 5,  // Waist slot
-    EQUIPMENT_SLOT_LEGS         = 6,  // Legs slot
-    EQUIPMENT_SLOT_FEET         = 7,  // Feet slot
-    EQUIPMENT_SLOT_WRISTS       = 8,  // Wrists slot
-    EQUIPMENT_SLOT_HANDS        = 9,  // Hands slot
-    EQUIPMENT_SLOT_FINGER1      = 10, // First finger slot
-    EQUIPMENT_SLOT_FINGER2      = 11, // Second finger slot
-    EQUIPMENT_SLOT_TRINKET1     = 12, // First trinket slot
-    EQUIPMENT_SLOT_TRINKET2     = 13, // Second trinket slot
-    EQUIPMENT_SLOT_BACK         = 14, // Back slot
-    EQUIPMENT_SLOT_MAINHAND     = 15, // Main hand slot
-    EQUIPMENT_SLOT_OFFHAND      = 16, // Off hand slot
-    EQUIPMENT_SLOT_RANGED       = 17, // Ranged slot
-    EQUIPMENT_SLOT_TABARD       = 18, // Tabard slot
-    EQUIPMENT_SLOT_END          = 19  // End of equipment slots
-};
-
-// Inventory slots (4 slots)
-enum InventorySlots
-{
-    INVENTORY_SLOT_BAG_START    = 19, // Start of bag slots
-    INVENTORY_SLOT_BAG_END      = 23  // End of bag slots
-};
-
-// Inventory pack slots (16 slots)
-enum InventoryPackSlots
-{
-    INVENTORY_SLOT_ITEM_START   = 23, // Start of item slots
-    INVENTORY_SLOT_ITEM_END     = 39  // End of item slots
-};
-
-// Bank item slots (28 slots)
-enum BankItemSlots
-{
-    BANK_SLOT_ITEM_START        = 39, // Start of bank item slots
-    BANK_SLOT_ITEM_END          = 67  // End of bank item slots
-};
-
-// Bank bag slots (7 slots)
-enum BankBagSlots
-{
-    BANK_SLOT_BAG_START         = 67, // Start of bank bag slots
-    BANK_SLOT_BAG_END           = 74  // End of bank bag slots
-};
-
-// Buy back slots (12 slots)
-enum BuyBackSlots
-{
-    // Stored in the slot array, after the bank bag slots
-    BUYBACK_SLOT_START          = 74, // Start of buy back slots
-    BUYBACK_SLOT_END            = 86  // End of buy back slots
-};
-
-/// One destination a storage check found: a packed position (bag << 8 | slot) and how many of
-/// the item go there.
-struct ItemPosCount
-{
-    ItemPosCount(uint16 _pos, uint32 _count) : pos(_pos), count(_count) {}
-    bool isContainedIn(std::vector<ItemPosCount> const& vec) const;
-    uint16 pos;
-    uint32 count;
-};
-
-typedef std::vector<ItemPosCount> ItemPosCountVec;
 
 class InventoryMgr
 {

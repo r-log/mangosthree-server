@@ -124,7 +124,7 @@ uint32 Player::EnvironmentalDamage(EnviromentalDamage type, uint32 damage)
             DEBUG_LOG("We fell to death, losing 10 percent durability");
             DurabilityLossAll(0.10f, false);
             // durability lost message
-            ReportClientFact(m_clientSinks.durabilityDeath, DurabilityDeathFact());
+            ReportClientFact(m_clientSinks->durabilityDeath, DurabilityDeathFact());
         }
 
         GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_DEATHS_FROM, 1, type);
