@@ -215,9 +215,9 @@ namespace Harness
          * Before each step but the last the friends' health is set to half its maximum, so every heal sends a log.
          * Every cast of his own is made through the cast handler's calls with his mana at its maximum first; a
          * Sanctuary is a ground cast at a point, as the handler starts one; the cooldown of a Word that is cast again
-         * is taken off him by call (Player::RemoveSpellCooldown), for the 40 and 10 seconds of time(NULL) the stepped
-         * world does not move. Steps, each a wait, each acting right after it starts, the first eleven kQuickMs (1 s)
-         * apart and the last four kSlowMs (2 s) apart, so that a cast never follows another inside the 1.5 second
+         * is taken off him by call (UnitCasting::RemoveSpellCooldown), for the 40 and 10 seconds of time(NULL) the
+         * stepped world does not move. Steps, each a wait, each acting right after it starts, the first eleven kQuickMs
+         * (1 s) apart and the last four kSlowMs (2 s) apart, so that a cast never follows another inside the 1.5 second
          * global cooldown. The first Sanctuary's ticks fall at 2.8 and 4.8 seconds into the run, the second's, which
          * keeps the old aura's time to its next tick (UnitAuras::AddSpellAuraHolder), at 6.8, 8.8 and 10.8, half a second
          * from the edges of the steps' windows:

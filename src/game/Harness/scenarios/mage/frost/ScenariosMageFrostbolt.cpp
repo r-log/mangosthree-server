@@ -90,7 +90,7 @@ namespace Harness
      * unless he holds one; for its 15 s its modifiers (+300 or +600 ms on Frostbolt's cast time and global cooldown)
      * cancel the talent's (-300 or -600). The global cooldown takes its modifiers first; the haste and the 1000..1500
      * ms hold apply only above 1000 ms. Steps, each acting first:
-     *  1. Frostbolt, interrupted right after it starts (Unit::InterruptNonMeleeSpells);
+     *  1. Frostbolt, interrupted right after it starts (UnitCasting::InterruptNonMeleeSpells);
      *  2. Frostbolt under the first rank's lockout;
      *  3. a wait past the lockout's end, at which Power Infusion (10060, cast speed +20%) is put on him as PutReadyAura
      *     puts it;

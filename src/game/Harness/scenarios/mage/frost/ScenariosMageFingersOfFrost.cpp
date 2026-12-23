@@ -696,8 +696,8 @@ namespace Harness
      *  16. Cone of Cold at Camels 3 and 4; at its read the scenario keeps the Camels that hold his slow (120);
      *  17. a wait at whose act 44544 is taken off him and he casts Blizzard at Camel 1's point; its first tick (42208)
      *      hits Camels 1 and 2, and Ice Shards casts its chill (12485) at each;
-     *  18. a wait at whose act his channel is ended by call (Unit::InterruptSpell(CURRENT_CHANNELED_SPELL)), one tick
-     *      in.
+     *  18. a wait at whose act his channel is ended by call (UnitCasting::InterruptSpell(CURRENT_CHANNELED_SPELL)), one
+     *      tick in.
      *
      * `fingersOnHit`: `castEnd=<the cast-end calls that left him holding 44544>/<kCalls>,hit=<the same for the hit
      * calls>/<kCalls>,immune=<44544 SPELL_GO in steps 5-14's windows>,coc=<the Camels holding his slow at step 16's

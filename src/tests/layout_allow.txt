@@ -158,6 +158,10 @@ src/game/entities/unit/UnitAuraProcs.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/unit/UnitAuras.cpp -> src/game/spells/auras/AuraNotices.h
 # the aura part owns the bodies that work on auras and holders; they moved from spells/auras/
 src/game/entities/unit/UnitAuras.cpp -> src/game/spells/auras/SpellAuras.h
+# the casting part owns these bodies; they moved from Unit.cpp
+src/game/entities/unit/UnitCasting.cpp -> src/game/entities/player/ClientCallbacks.h
+# the casting part owns these bodies; they moved from Unit.cpp
+src/game/entities/unit/UnitCasting.cpp -> src/game/spells/auras/SpellAuras.h
 # the combat part owns these bodies; they moved from combat/ and spells/pipeline/
 src/game/entities/unit/UnitCombat.cpp -> src/game/entities/player/ClientCallbacks.h
 # the combat part owns these bodies; they moved from combat/ and spells/pipeline/

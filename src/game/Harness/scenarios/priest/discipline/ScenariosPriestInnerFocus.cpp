@@ -69,8 +69,8 @@ namespace Harness
          *     cooldown read; his health at half and his mana at its maximum, then his Greater Heal, the mana it takes
          *     read the same way;
          *  4. kGreaterMs later, once the Greater Heal landed: Inner Focus's cooldown read; then its cooldown taken off
-         *     him by call (Player::RemoveSpellCooldown), since the stepped clock never runs out a cooldown that ends on
-         *     time(NULL), and his Inner Focus again;
+         *     him by call (UnitCasting::RemoveSpellCooldown), since the stepped clock never runs out a cooldown that
+         *     ends on time(NULL), and his Inner Focus again;
          *  5. his health at half and his mana at its maximum, then his Greater Heal, the mana it takes read the same
          *     way;
          *  6. kGreaterMs later, once that Greater Heal landed: Inner Focus and its cooldown read.

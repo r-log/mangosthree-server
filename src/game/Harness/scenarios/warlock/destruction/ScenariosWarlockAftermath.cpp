@@ -58,7 +58,7 @@ namespace Harness
          *  3. at 11.0 s: A's and B's 18118 read (gone), then Rain of Fire (5740) at A's place, a channel of 8 s with a tick of
          *     42223 every 2 s at each Camel in its area (a channel is cast at the next update, so its ticks are read at the
          *     next step); the step lasts 4.8 s, so that two ticks fall in it;
-         *  4. at 15.8 s: A's and B's 18118 and 85387 read, then the channel ended by call (Unit::InterruptSpell), so that no
+         *  4. at 15.8 s: A's and B's 18118 and 85387 read, then the channel ended by call (UnitCasting::InterruptSpell), so that no
          *     third tick falls; the step lasts 0.7 s;
          *  5. at 16.5 s: the step marks the end.
          * Each Camel is in the fire's 8 yards, so each tick hits both: four hits of 42223 in the third step's windows.

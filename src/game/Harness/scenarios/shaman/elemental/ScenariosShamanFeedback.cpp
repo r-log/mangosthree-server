@@ -157,7 +157,7 @@ namespace Harness
                 {
                     // Elemental Mastery cast for real: while its aura stands the store holds its infinity mark (the spell is
                     // disabled while active); the aura's removal by call starts the 180 s category cooldown through
-                    // Unit::SendCooldownEvent, the engine's own write that Feedback cuts
+                    // UnitCasting::SendCooldownEvent, the engine's own write that Feedback cuts
                     p->CastSpell(p, kElementalMastery, true);
                     reads["mastery"] = Holds(p, kElementalMastery);
                     reads["onHold"] = StoredEnd(*p) - int64(time(NULL)) > int64(SpellCooldownMgr::infinityCooldownDelayCheck) ? 1 : 0;

@@ -1195,7 +1195,7 @@ namespace Harness
          * 10, a class mask whose first word 0x20000000 names Summon Felguard; `spell_info.py 74434 30146`) and Summon Felguard
          * (30146: a cast of 6,000 ms) are cast by a level 85 human warlock with Demonic Embrace's first rank (the Demonology tree the
          * Felguard base stages) and 3 Soul Shards (`StageShards`), by the cast handler as 1306 casts them (`CastAsHandler`), his mana
-         * set to its maximum first. The cast time is read right after the call as 1306 reads it (`Player::GetCurrentSpell(
+         * set to its maximum first. The cast time is read right after the call as 1306 reads it (`UnitCasting::GetCurrentSpell(
          * CURRENT_GENERIC_SPELL)->GetCastTime()`; an instant cast has finished and is counted as made when the Felguard stands,
          * -1 for a cast not under way and no demon). Steps, each a wait whose act is named:
          *  1. at 0.3 s: 3 shards, Soulburn; the step lasts 0.7 s;

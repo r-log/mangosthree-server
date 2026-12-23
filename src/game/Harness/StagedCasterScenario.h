@@ -61,7 +61,7 @@ namespace Harness
      *    that applies an aura and sends no damage log of its own.
      *    A moving cast (MovingCast) is made with his client's movement word at MOVEFLAG_FORWARD from just before the
      *    cast to its read, where the word he had is put back; a cast that clears its cooldown first takes the spell's
-     *    cooldown off him by call (Player::RemoveSpellCooldown), since the stepped clock never runs out a cooldown
+     *    cooldown off him by call (UnitCasting::RemoveSpellCooldown), since the stepped clock never runs out a cooldown
      *    that ends on time(NULL); a cast the Camel strikes (CastStruckAt) has the Camel's swing at him the step's
      *    `swingAtMs` after the cast starts, inside the cast's windows, his health set as for a swing first. A cast
      *    without the caster aura (`noCasterAura`) takes the scenario's caster aura off him by call instead of putting it

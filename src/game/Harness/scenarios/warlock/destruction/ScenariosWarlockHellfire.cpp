@@ -52,7 +52,7 @@ namespace Harness
          * whose act is named:
          *  1. at 0.3 s: Hellfire at himself; the step lasts 3.5 s, which holds the ticks at about 1.1, 2.1 and 3.1 s after
          *     the act;
-         *  2. at 3.8 s: the channel ended by call (Unit::InterruptSpell), so that no fourth tick falls; the step marks the
+         *  2. at 3.8 s: the channel ended by call (UnitCasting::InterruptSpell), so that no fourth tick falls; the step marks the
          *     end.
          *
          * `hellfire`: `hellfire=hits=<damage logs of 5857 in step 1's windows>,self=<ticks of 1949 on him in them>`. OK at

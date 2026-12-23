@@ -103,8 +103,8 @@ namespace Harness
      *  6. Ice Barrier;
      *  7. a wait at whose act he casts Ring of Frost at a point kRingBehind yards behind him;
      *  8. a wait at whose act the cooldowns of Summon Water Elemental are started by call
-     *     (Unit::AddSpellAndCategoryCooldowns, the call its cast makes; the cast itself loads and saves a pet through
-     *     the character database);
+     *     (UnitCasting::AddSpellAndCategoryCooldowns, the call its cast makes; the cast itself loads and saves a pet
+     *     through the character database);
      *  9. Icy Veins;
      * 10. Cold Snap;
      * 11. Ice Block again, under Hypothermia;

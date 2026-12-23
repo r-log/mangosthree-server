@@ -576,7 +576,7 @@ namespace Harness
          * (B the amount at k=2, P = 0.318 x his healing done at k=3, G = 60: `Priest::MendingHealAmount` and the bonus
          * row at the heal), and the set-on and the swapped heals equal the control within 1: the glyph's rise on the
          * first heal does not depend on the set nor on a swap. Prayer of Mending's 10 s cooldown is cleared before each
-         * cast (Player::RemoveSpellCooldown): without it every cast after the first was refused (SPELL_FAILED_NOT_READY),
+         * cast (UnitCasting::RemoveSpellCooldown): without it every cast after the first was refused (SPELL_FAILED_NOT_READY),
          * so no aura stood for the set-on and the swapped heals. Master answered the swap with no rise: it compared the
          * holder's charges (6) at the heal with the priest's charge modifiers then (5). The first heal is now the aura's
          * word (Priest::MendingTakeFirstHeal, carried by the jump), so the swapped heal takes the rise: OK expected.

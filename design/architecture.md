@@ -115,14 +115,16 @@ and `SpellModMgr` are in `spells/`, held through `Unit` (`Unit::GetSpellMods`), 
 | `SpellCooldownMgr` in `spells/`; `Creature` has its own cooldown model (6 methods, `entities/CreatureSpellCooldown.cpp`) | the creature fold is #600, on 4.3.4 evidence |
 | `SocialMgr` (realm-wide, built by the world, holds no player's state) in `entities/player/social/` | `social/` (#952) |
 
-**Today (`Unit`):** 447 member functions, grouped roughly by defining file and name: combat 98, movement 81, lifecycle
-and update 76, stats and power 70, pets, charm and summons 57, spell casting 55, auras 6, visibility 4. Two parts are
-classes of their own that a unit owns. `UnitAuras` (135 member functions, reached through `Unit::Auras()`) holds the
-aura storage, the immunities, the diminishing returns and the proc walk; `UnitCombat` (110, reached through
+**Today (`Unit`):** 418 member functions, grouped roughly by defining file and name: combat 97, movement 81, lifecycle
+and update 75, stats and power 70, pets, charm and summons 57, spell casting 28, auras 6, visibility 4. Three parts
+are classes of their own that a unit owns. `UnitAuras` (135 member functions, reached through `Unit::Auras()`) holds
+the aura storage, the immunities, the diminishing returns and the proc walk; `UnitCombat` (110, reached through
 `Unit::Combat()`) holds the attack state, the melee and spell hit rolls, the damage and healing formulas, the threat
-and the combo points. Their code is in `entities/unit/`, and a caller names the part: `unit_forwarders` keeps `Unit`
-from growing methods that only pass a call on. The threat managers and the leaf math are in `combat/`, the movement
-shell in `entities/motion/` over the kernel. The other parts are #601.
+and the combo points; `UnitCasting` (42, reached through `Unit::Casting()`) holds the current spells, the cooldowns
+with the last potion, the dynamic objects and the game objects of its casts. Their code is in `entities/unit/`, and a
+caller names the part: `unit_forwarders` keeps `Unit` from growing methods that only pass a call on. The threat
+managers and the leaf math are in `combat/`, the movement shell in `entities/motion/` over the kernel. The other parts
+are #601.
 
 **Today (player-only code in `Unit`):** its 18 `Unit*.cpp` files hold no C-style cast to `Player` (the two
 accessors that find the player behind a unit, `GetCharmerOrOwnerPlayerOrPlayerItself` and its const twin, use the
@@ -143,7 +145,7 @@ move together.
 
 | Ratchet | ctest | Today |
 |---|---|---|
-| method counts (`method_count.py --all --gate`) | `player_methods`, `unit_methods`, `unit_auras_methods`, `unit_combat_methods`, `world_session_methods`, `object_mgr_methods` | Player 897, Unit 447, UnitAuras 135, UnitCombat 110, WorldSession 150, ObjectMgr 233 |
+| method counts (`method_count.py --all --gate`) | `player_methods`, `unit_methods`, `unit_auras_methods`, `unit_combat_methods`, `unit_casting_methods`, `world_session_methods`, `object_mgr_methods` | Player 893, Unit 418, UnitAuras 135, UnitCombat 110, UnitCasting 42, WorldSession 150, ObjectMgr 233 |
 | downcasts in `src/game` (`downcast_count.py`) | `player_downcasts`, `creature_downcasts`, `pet_downcasts`, `subtype_downcasts` | 0 C-style casts to Player, Creature or Pet, 0 type-test-then-cast sites |
 | | `total_downcasts` | 514: the 512 calls of the checked `ToPlayer()`, `ToCreature()` and `ToPet()` plus the 2 `static_cast`s inside `ToPet`; a cast rewritten as a checked downcast leaves it where it was |
 | | `static_downcasts`, `dynamic_downcasts`, `const_casts` | 2, 12 (the waypoint commands' and the harness's), 0 |
@@ -357,23 +359,24 @@ each is applied to the code a PR touches, never as a sweep of its own.
 **Reach** of a header is the number of translation units (TUs, one compiled `.cpp` of one target) that rebuild when the
 header changes: every TU whose include closure holds it, and, with the precompiled header on (the gcc, aarch64 and MSVC
 jobs), every TU of a target whose precompiled header closure holds it. The clang job builds without precompiled
-headers and sees fewer. The model holds 2,782 TUs, the union of the platforms (a Linux build compiles 2,778 of them;
+headers and sees fewer. The model holds 2,785 TUs, the union of the platforms (a Linux build compiles 2,781 of them;
 the rest are the Windows and `io_uring` sources), and about 1,200 headers exist. A header edit rebuilds its whole reach, and
 the compiler cache cannot help: every one of those TUs sees changed input.
 
 | Header | Reach | Header | Reach |
 |---|---|---|---|
-| `shared/Platform/Define.h` | 2,710 | `entities/Unit.h` | 1,991 |
-| `shared/Utilities/Errors.h` | 2,494 | `entities/Creature.h` | 1,546 |
-| `shared/Utilities/ByteBuffer.h` | 2,324 | `data/dbc/DBCStores.h` | 1,539 |
-| `data/dbc/SharedDefines.h` | 2,311 | `entities/player/Player.h` | 1,424 |
-| `entities/Object.h` | 2,027 | `maps/Map.h` | 1,122 |
-| `entities/unit/UnitAuras.h` | 1,305 | `spells/auras/SpellAuras.h` | 840 |
-| `entities/unit/UnitCombat.h` | 750 | `spells/data/SpellMgr.h` | 662 |
+| `shared/Platform/Define.h` | 2,713 | `entities/Unit.h` | 1,994 |
+| `shared/Utilities/Errors.h` | 2,497 | `entities/Creature.h` | 1,548 |
+| `shared/Utilities/ByteBuffer.h` | 2,327 | `data/dbc/DBCStores.h` | 1,542 |
+| `data/dbc/SharedDefines.h` | 2,314 | `entities/player/Player.h` | 1,426 |
+| `entities/Object.h` | 2,030 | `maps/Map.h` | 1,125 |
+| `entities/unit/UnitAuras.h` | 1,308 | `spells/auras/SpellAuras.h` | 844 |
+| `entities/unit/UnitCombat.h` | 754 | `spells/data/SpellMgr.h` | 664 |
+| `entities/unit/UnitCasting.h` | 636 | | |
 
-115 headers reach more than 600 TUs; `src/tests/build_cost.txt` lists them all, with the closure size of each of the
+116 headers reach more than 600 TUs; `src/tests/build_cost.txt` lists them all, with the closure size of each of the
 five precompiled headers (11, 12, 11, 29 and 113 files: domain, scripts, world, session, legacy scripts), the
-include count of the three umbrella headers (`SpellScenario.h` 22, `StagedCasterScenario.h` 4, `precompiled.h` 23) and
+include count of the three umbrella headers (`SpellScenario.h` 23, `StagedCasterScenario.h` 4, `precompiled.h` 23) and
 the TU count the file was written at.
 
 **What a miss costs.** A cold compile of one TU takes 1.1 s (legacy scripts, persistence) to 3.0 s (scripts) of CPU, 1.4 s
@@ -439,8 +442,8 @@ section 1's directory table as code. Today's values are in parentheses.
   files (64). The facts: `grep -cE '^\s*struct\s+\w+Fact\b' <header>` per header named in section 2; the notices:
   `git ls-files 'src/game/**/*Notices.h' | wc -l` (19). The stores: `grep -hoE '^\s*(class|struct)\s+\w+Store\b' src/game/data/*.h | sort -u | wc -l` (43).
 - Method counts (section 4): `python src/tests/tools/method_count.py --class <C> --header <C.h> --all` for Player
-  (`entities/player/Player.h`, 897), Unit (`entities/Unit.h`, 447), UnitAuras (`entities/unit/UnitAuras.h`, 135),
-  UnitCombat (`entities/unit/UnitCombat.h`, 110),
+  (`entities/player/Player.h`, 893), Unit (`entities/Unit.h`, 418), UnitAuras (`entities/unit/UnitAuras.h`, 135),
+  UnitCombat (`entities/unit/UnitCombat.h`, 110), UnitCasting (`entities/unit/UnitCasting.h`, 42),
   WorldSession (`session/WorldSession.h`, 150) and ObjectMgr (`data/world/ObjectMgr.h`, 233). Downcasts: `python
   src/tests/tools/downcast_count.py src/game` (every counter of the table). Class logic: `python
   src/tests/tools/class_logic.py --root . --measure` (the sixteen counters). The gate values are the `--gate`
@@ -562,7 +565,7 @@ def main():
         for f in files(root):
             if f.startswith('game/') and f.endswith('.cpp'):
                 for m in re.finditer(r'\bUnit::(~?\w+)\s*\(', ''.join(lines(root, f))): defs[m.group(1)].add(f.rsplit('/', 1)[-1])
-        byfile = {'UnitDynObject': 'spell casting', 'UnitSpeed': 'movement', 'UnitPower': 'stats and power',
+        byfile = {'UnitSpeed': 'movement', 'UnitPower': 'stats and power',
                   'UnitStatModifier': 'stats and power', 'StatSystem': 'stats and power', 'UnitVisibility': 'visibility',
                   **{x: 'combat' for x in ('UnitHostility', 'UnitDiminishing')}}
         pat = [('auras', r'Aura|Holder|Dispel|Immun|Proc|Charges'), ('spell casting', r'Spell|Cast|Channel|Interrupt|Cooldown|School'),

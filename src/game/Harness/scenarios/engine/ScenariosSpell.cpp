@@ -1375,7 +1375,7 @@ namespace Harness
      *    cooldown under 26364's key (UnitAuraProcs.cpp), in the proc cooldown store
      *    (milliseconds of the world timer, 3 s): a hit inside it gives no 26364 and spends no charge, and before the
      *    next hit the scenario clears it by call
-     *    (Player::RemoveSpellCooldown(26364, true)) -- the rule: no proc re-attempted while a
+     *    (UnitCasting::RemoveSpellCooldown(26364, true)) -- the rule: no proc re-attempted while a
      *    cooldown it set is uncleared.
      *
      * Every spell qualifies by the guard: none binds SD3 or a DB script, no case body reached picks
@@ -1631,8 +1631,8 @@ namespace Harness
      *    effect (Spell::EffectInterruptCast) calls Player::ProhibitSpellSchool: SMSG_SPELL_COOLDOWN
      *    with every known holy spell and a stored key for each (Player.cpp:4626-4653).
      *
-     * Then the clears, each by call: Player::RemoveSpellCategoryCooldown(1182, true) (one
-     * SMSG_CLEAR_COOLDOWNS per key of the category), Player::RemoveSpellCooldown(89485, true) (one),
+     * Then the clears, each by call: UnitCasting::RemoveSpellCategoryCooldown(1182, true) (one
+     * SMSG_CLEAR_COOLDOWNS per key of the category), UnitCasting::RemoveSpellCooldown(89485, true) (one),
      * Player::RemoveAllSpellCooldown (one packet with every key left). Only then is Every Man for
      * Himself cast again, and the category's keys come back.
      *
@@ -2109,7 +2109,7 @@ namespace Harness
      * him: a human warlock at level 30 (the `.reset level` sequence) who has learned
      * Hellfire (1949, Player::learnSpell, both in a setup window) casts it kHellfireCasts times
      * through the CAST_SPELL handler's calls, one cast every 1.6 s (past its 1.5 s global cooldown),
-     * and the channel is ended by call (Unit::InterruptSpell(CURRENT_CHANNELED_SPELL)) 200 ms after
+     * and the channel is ended by call (UnitCasting::InterruptSpell(CURRENT_CHANNELED_SPELL)) 200 ms after
      * the cast, before the first 1 s tick, so no tick of its self damage or of its area trigger ever
      * runs. His mana is set to its maximum by call before each cast (Hellfire costs 64% of base
      * mana).

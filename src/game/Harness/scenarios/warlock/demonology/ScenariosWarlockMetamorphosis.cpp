@@ -181,7 +181,7 @@ namespace Harness
          *     on, `mod` and `damage` again (the holder keeps its amount: the snapshot), Shadow Bolt at the Camel; the step lasts
          *     4.5 s (the cast and its flight);
          *  3. at 6.3 s: the form taken off him, the cooldown of Metamorphosis taken off by call
-         *     (`Player::RemoveSpellCooldown`), Metamorphosis again; the step lasts 1.5 s;
+         *     (`UnitCasting::RemoveSpellCooldown`), Metamorphosis again; the step lasts 1.5 s;
          *  4. at 7.8 s: `damage` read again; the step marks the end.
          *
          * `metamastery`: `metamastery=points=<mastery hundredths at the first cast>/<after the rating>,mod=<before>/<after>,damage=

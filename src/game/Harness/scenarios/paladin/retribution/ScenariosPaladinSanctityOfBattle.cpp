@@ -283,9 +283,9 @@ namespace Harness
             /// `spell` cast once at `at` as the cast handler takes it (its cooldown, its category's and the global
             /// cooldown off first), then the store's entries for `firstSpell` and `secondSpell` read against the clock
             /// second read before the cast, kept as `first` and `second`. The cast stores its cooldown with the
-            /// `time(NULL)` it reads inside the cast (Unit::AddSpellAndCategoryCooldowns): when the clock second read
-            /// after the reads is the one read before the cast, that is the cast's own second and the end less it is
-            /// the whole seconds stored, exactly; when it turned, both stay -2 (INVALID) and nothing is cast again.
+            /// `time(NULL)` it reads inside the cast (UnitCasting::AddSpellAndCategoryCooldowns): when the clock second
+            /// read after the reads is the one read before the cast, that is the cast's own second and the end less it
+            /// is the whole seconds stored, exactly; when it turned, both stay -2 (INVALID) and nothing is cast again.
             void CastAndStore(Player& p, Unit& at, uint32 k, uint32 spell, uint32 firstSpell, uint32 secondSpell,
                               std::map<std::string, int64>& reads)
             {

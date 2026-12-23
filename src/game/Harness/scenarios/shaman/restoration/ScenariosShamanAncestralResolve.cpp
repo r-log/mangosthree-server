@@ -76,11 +76,12 @@ namespace Harness
          *     pushbacks and caps the timer, so the cast ends about 3.8 s after it starts), then the first swing at once; the next three swings follow 0.5 s apart and the last five
          *     1.5 s apart: the first swings land inside the cast, the last ones after its end (about five casting
          *     hits and three or four idle ones when all land).
-         * Each act reads, just before its swing, whether he casts (Unit::IsNonMeleeSpellCasted(false), the call the row
-         * itself makes), so a hit is counted as a casting hit by the state it met, not by the clock; each swing's damage log
-         * (SMSG_ATTACKERSTATEUPDATE, the damage after the absorb and the absorbed part beside it) is read in the step's
-         * windows, and a swing that missed, dodged or parried (no damage, no absorb) is left out: the Camel's rolls are the
-         * harness's seeded ones, and the line counts the swings that landed (n >= 1 each side).
+         * Each act reads, just before its swing, whether he casts (UnitCasting::IsNonMeleeSpellCasted(false), the call
+         * the row itself makes), so a hit is counted as a casting hit by the state it met, not by the clock; each
+         * swing's damage log (SMSG_ATTACKERSTATEUPDATE, the damage after the absorb and the absorbed part beside it) is
+         * read in the step's windows, and a swing that missed, dodged or parried (no damage, no absorb) is left out:
+         * the Camel's rolls are the harness's seeded ones, and the line counts the swings that landed (n >= 1 each
+         * side).
          *
          * `ancestralResolve`: `casting=<hits cut right>/<hits that landed casting>:<percent>pct,idle=<hits uncut>/<hits that
          * landed idle>:0,held=<1 when he held 77830 at every read>`. OK when every hit that landed while he cast has an
