@@ -31,6 +31,7 @@
 #include "combat/ForcedProcRoll.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/pipeline/Spell.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <algorithm>
 #include <map>

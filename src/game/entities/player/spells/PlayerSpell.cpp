@@ -48,6 +48,7 @@
 #include "entities/player/talents/TalentMgr.h"
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/PlayerSession.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <cmath>
 
@@ -974,6 +975,36 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
     }
     */
     return true;
+}
+
+/**
+ * @brief Checks whether the player has a cooldown running for a spell.
+ *
+ * @param spell_id The spell identifier to check.
+ * @return True while the cooldown runs; otherwise, false.
+ */
+bool Player::HasSpellCooldown(uint32 spell_id) const
+{
+    return m_spellCooldownMgr->HasSpellCooldown(spell_id, time(NULL));
+}
+
+/**
+ * @brief Returns the time left on a spell's cooldown.
+ *
+ * @param spell_id The spell identifier to check.
+ * @return The remaining cooldown in seconds.
+ */
+time_t Player::GetSpellCooldownDelay(uint32 spell_id) const
+{
+    return m_spellCooldownMgr->GetSpellCooldownDelay(spell_id, time(NULL));
+}
+
+/**
+ * @brief Saves the player's running spell cooldowns to the database.
+ */
+void Player::_SaveSpellCooldowns()
+{
+    m_spellCooldownMgr->SaveToDB(GetGUIDLow(), time(NULL));
 }
 
 void Player::RemoveAllSpellCooldown()

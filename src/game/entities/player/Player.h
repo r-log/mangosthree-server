@@ -2165,10 +2165,10 @@ class Player : public Unit
         void SetSpellModSink(SpellModChangedSink const& sink) { m_spellModSink = sink; }
 
         // Check if the player has a spell cooldown
-        bool HasSpellCooldown(uint32 spell_id) const { return m_spellCooldownMgr->HasSpellCooldown(spell_id, time(NULL)); }
+        bool HasSpellCooldown(uint32 spell_id) const;
 
         // Get the delay for a spell cooldown
-        time_t GetSpellCooldownDelay(uint32 spell_id) const { return m_spellCooldownMgr->GetSpellCooldownDelay(spell_id, time(NULL)); }
+        time_t GetSpellCooldownDelay(uint32 spell_id) const;
 
         // Prohibit a spell school for a specific duration
         void ProhibitSpellSchool(SpellSchoolMask idSchoolMask, uint32 unTimeMs) override;
@@ -2196,7 +2196,7 @@ class Player : public Unit
         void _LoadPetCache(SqlQueryHolder* holder);
 
         // Save spell cooldowns to the database
-        void _SaveSpellCooldowns() { m_spellCooldownMgr->SaveToDB(GetGUIDLow(), time(NULL)); }
+        void _SaveSpellCooldowns();
         void SetLastPotionId(uint32 item_id) { m_lastPotionId = item_id; }
         uint32 GetLastPotionId() { return m_lastPotionId; }
 

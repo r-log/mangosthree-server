@@ -35,6 +35,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "spells/pipeline/Spell.h"
 #include "maps/GridMap.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <algorithm>
 #include <cmath>
