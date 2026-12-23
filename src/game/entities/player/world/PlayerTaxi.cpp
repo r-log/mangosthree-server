@@ -30,6 +30,7 @@
 #include "data/dbc/Path.h"
 #include "data/world/TaxiDestinationsString.h"
 #include "data/world/TaxiRoute.h"
+#include "entities/Creature.h"
 #include "entities/player/Player.h"
 #include "data/Language.h"
 #include "Database/DatabaseEnv.h"

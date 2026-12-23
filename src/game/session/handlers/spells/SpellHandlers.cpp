@@ -43,6 +43,7 @@
 #include "persistence/characters/inventory/ItemRepository.h"
 #include "entities/player/PlayerConditions.h"
 #include "session/handlers/spells/CastTargetsReader.h"
+#include "entities/player/Player.h"
 
 namespace
 {

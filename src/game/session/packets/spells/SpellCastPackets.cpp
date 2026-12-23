@@ -36,6 +36,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/TargetingTables.h"
 #include "spells/pipeline/Spell.h"
+#include "entities/Creature.h"
 
 #include <cstring>
 

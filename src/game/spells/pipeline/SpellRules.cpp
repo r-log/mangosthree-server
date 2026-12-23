@@ -32,6 +32,7 @@
 #include "spells/handlers/SpellMgrHandlers.h"
 #include "spells/pipeline/Spell.h"
 #include "entities/player/PlayerConditions.h"
+#include "entities/player/Player.h"
 
 /**
  * @brief The duration the caster's cast haste gives a spell that has a periodic effect and carries
