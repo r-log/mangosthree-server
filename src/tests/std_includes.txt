@@ -56,9 +56,7 @@ src/game/Harness/SpellRecorder.cpp string
 src/game/Harness/SpellRecorder.cpp utility
 src/game/Harness/SpellRecorder.cpp vector
 src/game/Harness/SpellRecorder.h vector
-src/game/Harness/StagedCasterScenario.h algorithm
 src/game/Harness/StagedCasterScenario.h map
-src/game/Harness/StagedCasterScenario.h memory
 src/game/Harness/StagedCasterScenario.h set
 src/game/Harness/Timeline.cpp functional
 src/game/Harness/Timeline.cpp string
@@ -595,7 +593,6 @@ src/game/spells/data/SpellMgrChains.cpp vector
 src/game/spells/data/SpellMgrData.cpp vector
 src/game/spells/data/SpellMgrPet.cpp vector
 src/game/spells/data/SpellMgrProc.cpp vector
-src/game/spells/data/SpellTables.cpp vector
 src/game/spells/handlers/AurasHandlers.cpp iterator
 src/game/spells/handlers/AurasHandlers.cpp list
 src/game/spells/handlers/SpellEffectDummyHandlers.cpp array

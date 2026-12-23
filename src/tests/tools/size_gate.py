@@ -34,7 +34,7 @@ unchanged; a ratchet that is walked down in steps smaller than the slack moves t
 slack never accumulates, because the row stays where --generate put it and the band is measured from the row. --generate
 and --measure write and print the exact measure, so a cut that lowers the row sets it to the true number again.
 It also fails for a source over the limit that has no `source` row, a row whose file is missing, a row that is malformed (a kind that is not one of the four, a field that is
-missing or extra, a value that is not a positive whole number, a `source` row for a file that is not a non-legacy
+missing or extra, a value that is not a positive whole number (an `inline` row may be 0), a `source` row for a file that is not a non-legacy
 .cpp), a duplicate (kind, path), a rows file that is missing or holds no row, and a tree with no .cpp file under src/. Exit 0
 when none of them holds, 1 otherwise, 2 on a usage error. The rows are printed sorted, so a run prints the same lines on
 every platform.
@@ -247,7 +247,7 @@ def parse_rows(path):
         if kind not in KINDS:
             problems.append('%s: unknown kind %s (one of %s)' % (where, kind, ', '.join(KINDS)))
             continue
-        if not value.isdigit() or int(value) <= 0:
+        if not value.isdigit() or (int(value) == 0 and kind != 'inline'):
             problems.append('%s: the value of %s %s is not a positive whole number: %s' % (where, kind, rel, value))
             continue
         if rel.startswith('/') or '\\' in rel or '..' in rel.split('/'):
@@ -471,6 +471,10 @@ def self_test():
     expect_check('an extra field fails', files, rows + 'lines src/game/A.h 7 8\n', 1, 'malformed')
     expect_check('a value that is not a number fails', files, rows + 'comment src/game/A.h many\n', 1,
                  'positive whole number')
+    bare = {'src/game/D.h': 'class D\n{\n    void f();\n};\n'}
+    expect_check('a zero inline row passes', dict(files, **bare), rows + 'inline src/game/D.h 0\n', 0)
+    expect_check('an inline body over a zero row fails', dict(files, **{'src/game/D.h': header}),
+                 rows + 'inline src/game/D.h 0\n', 1, 'cut it')
     expect_check('a zero value fails', files, rows + 'comment src/game/A.h 0\n', 1, 'positive whole number')
     expect_check('a negative value fails', files, rows + 'comment src/game/A.h -3\n', 1, 'positive whole number')
     expect_check('a source row for a header fails', files, rows + 'source src/game/A.h 7\n', 1, 'non-legacy .cpp')
