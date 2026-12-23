@@ -1045,7 +1045,7 @@ def self_test():
     named = set(SKIPPED_SOURCES) | set(EXTRA_COMPILES) | set(n for ns in TOOL_TARGETS.values() for n in ns)
     known = sorted(named | set([p + 'x.cpp' for p in PLATFORM_SOURCES if p.endswith('/')])
                    | set(p for p in PLATFORM_SOURCES if p.endswith('.cpp'))
-                   | set(['src/game/Entity.cpp', 'src/tests/AaaTest.cpp', 'src/tests/spells/mage/BbbTest.cpp',
+                   | set(['src/game/Entity.cpp', 'src/tests/AaaTest.cpp', 'src/tests/game/spells/classes/mage/BbbTest.cpp',
                           'src/realmd/Auth/Srp6.cpp', 'src/shared/Common/c.cpp']))
     t = real_table(known)
     eq('a consistent file list has no table problem', t.problems, [])
@@ -1053,7 +1053,7 @@ def self_test():
     for c, target in t.tus:
         placed[c].append(target)
     eq('a test anywhere under src/tests is a test source',
-       (placed['src/tests/AaaTest.cpp'], placed['src/tests/spells/mage/BbbTest.cpp']),
+       (placed['src/tests/AaaTest.cpp'], placed['src/tests/game/spells/classes/mage/BbbTest.cpp']),
        (['mangos_tests'], ['mangos_tests']))
     eq('the net tests and the PCH source are not compiled',
        [c for c in SKIPPED_SOURCES if c in placed], [])

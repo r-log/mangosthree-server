@@ -327,7 +327,7 @@ each is applied to the code a PR touches, never as a sweep of its own.
   between classes.
 - **A mechanic more than one class has lives once, in `spells/classes/shared/`** (`Vengeance`, `LustLockout`,
   `ResistanceBuffs` today), registered by `RegisterSharedScripts` (`shared/Shared.cpp`) like a class, tested in
-  `src/tests/spells/shared/` and proven in `Harness/scenarios/shared/`.
+  `src/tests/game/spells/classes/shared/` and proven in `Harness/scenarios/shared/`.
 - **Each class campaign** starts by moving its class's registry rows there, then its arms of the engine's family
   switches; a legacy site of `spells/handlers/SpellHandlerRegistry.h` is deleted with its last row and its default,
   and `class_logic` ratchets the legacy sites, rows, switches and class literals in engine files down. A class is

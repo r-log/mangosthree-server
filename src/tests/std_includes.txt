@@ -928,6 +928,10 @@ src/tests/game/social/lfg/LFGDungeonResolutionTest.cpp vector
 src/tests/game/social/lfg/LFGProposalLogicTest.cpp vector
 src/tests/game/social/lfg/LFGRoleAssignmentTest.cpp vector
 src/tests/game/spells/SpellCooldownMgrTest.cpp utility
+src/tests/game/spells/classes/mage/MageScriptsTest.cpp algorithm
+src/tests/game/spells/classes/warlock/affliction/WarlockJinxTest.cpp utility
+src/tests/game/spells/classes/warlock/affliction/WarlockSoulSwapTest.cpp utility
+src/tests/game/spells/classes/warlock/affliction/WarlockSoulSwapTest.cpp vector
 src/tests/game/spells/handlers/SpellHandlerRegistryTest.cpp cstdio
 src/tests/game/spells/handlers/SpellHandlerRegistryTest.cpp utility
 src/tests/motion/MotionArbiterTest.cpp optional
@@ -944,10 +948,6 @@ src/tests/shared/Crypto/CryptoMontgomeryTest.cpp algorithm
 src/tests/shared/Utilities/CalendarTimeTest.cpp ctime
 src/tests/shared/net/NetworkStressTest.cpp cstdio
 src/tests/shared/terrain/TerrainModelTest.cpp optional
-src/tests/spells/mage/MageScriptsTest.cpp algorithm
-src/tests/spells/warlock/affliction/WarlockJinxTest.cpp utility
-src/tests/spells/warlock/affliction/WarlockSoulSwapTest.cpp utility
-src/tests/spells/warlock/affliction/WarlockSoulSwapTest.cpp vector
 src/tests/support/ItemFixture.cpp memory
 src/tests/support/ItemFixture.cpp string
 src/tests/support/ItemFixture.cpp vector

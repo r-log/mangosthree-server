@@ -16,4 +16,4 @@ One header and one source per area; a lookup is a free function over a table sor
 | `MovementTables` | how a jump or a charge moves |
 | `ClassSpellTables` | one class spell or one item rule that fits no other area: Starfall, Disengage, Wyvern Sting, Blazing Speed, haste lockouts, Titan Grip, Threat of Thassarian, zero dispel |
 
-The tests of each area are in `src/tests/spells/tables/<Area>TablesTest.cpp`; `SpellMgrTablesTest.cpp` holds the tests of the lookups `SpellMgr.h` owns.
+The tests of each area are in `src/tests/game/spells/data/tables/<Area>TablesTest.cpp`; `SpellMgrTablesTest.cpp` holds the tests of the lookups `SpellMgr.h` owns.
