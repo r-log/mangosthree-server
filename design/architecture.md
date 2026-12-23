@@ -218,7 +218,7 @@ and applied after the barrier (`World::ApplyAfterMapPhasePosts`, pinned by `Chec
 **Ownership is asserted at two seams** (`MANGOS_DEBUG`), both by the one-world rule (`Unit::IsOwnedByThisThread`):
 the movement kernel (`Unit::AssertMotionOwner`) and the spell seam (`Unit::AssertSpellSeamOwner`), run when a unit's
 per-spell handler context is built: the six registry contexts of the `Unit` sites (`UnitAuraProcHandlerHandlers.h`,
-`UnitSpellBonusHandlers.h`) and the script hook contexts of `spells/SpellScriptHooks.h`. The `Aura`,
+`UnitSpellBonusHandlers.h`) and the script hook contexts of `spells/hooks/`. The `Aura`,
 `SpellAuraHolder`, `Spell` and `SpellMgr` sites are not checked (#952). The game draws from the seeded `RNG` only:
 `CheckRawRand` holds `src/game` at 0 C library draws; SD3's 21 `rand()` draws (10 files) still use it, seeded by
 `World.cpp`'s one `srand`, which on Windows seeds the main thread only.
@@ -315,7 +315,7 @@ each is applied to the code a PR touches, never as a sweep of its own.
   file needs no line anywhere else (a mechanic's file name is unique within its class). `RegisterClassScripts`
   (`spells/handlers/SpellHandlerRegistry.cpp`) calls each class's registration after the generic handlers, when
   `SpellHandlerRegistry::Game()` is built at boot. A script is a free function in an anonymous namespace, registered
-  by spell id on one of the 21 hooks of `spells/SpellScriptHooks.h`; it includes neither `entities/player/` nor
+  by spell id on one of the 21 hooks of `spells/hooks/`; it includes neither `entities/player/` nor
   `spells/auras/`, asks the holder through `AuraHandle` and the player through `Unit`'s virtuals, and keeps per-aura
   state in the holder's script word. A behaviour is placed by one rule, in this order: client data, an engine
   mechanic, a shared engine helper beside its mechanic (`combat/`, `spells/`), a class script; code is never copied
@@ -468,7 +468,7 @@ section 1's directory table as code. Today's values are in parentheses.
 - The singletons (section 9):
   `grep -rhoE '#define\s+s[A-Z]\w+' --include=*.h src/game src/shared src/scripts src/proto src/motion | sort -u | wc -l` (78).
   The class layout: `git ls-files src/game/spells/classes src/tests/spells src/game/Harness/scenarios`, read by folder;
-  the hooks: `grep -cE '^struct \w+Hook\b' src/game/spells/SpellScriptHooks.h` (21).
+  the hooks: `grep -hE '^struct \w+Hook\b' src/game/spells/hooks/*Hook.h | wc -l` (21).
 - The gates: every `src/tests/Check*.cmake` runs as `cmake -DSOURCE_ROOT=<root> [-D<GATE>_PYTHON=<python>] -P <gate>`
   (the `-D` names are in `src/tests/CMakeLists.txt`); the Python gates as their ctest lines say.
 

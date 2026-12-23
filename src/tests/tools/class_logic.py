@@ -102,7 +102,7 @@ FAMILY_SKIP_FILES = ('data/dbc/DBCEnums.h',)
 ICON_SKIP_DIRS = ('spells/handlers/', 'spells/classes/')
 MASK_DIRS = ('spells/', 'combat/')
 
-FAILURE_HINT = ('new class logic goes to spells/classes/<class>/ on the script hooks of spells/SpellScriptHooks.h '
+FAILURE_HINT = ('new class logic goes to spells/classes/<class>/ on the script hooks of spells/hooks/ '
                 '(design/architecture.md section 9)')
 
 

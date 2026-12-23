@@ -44,7 +44,7 @@ header rows below, and a `source` row for every source over 3,000 lines. --measu
 and writes nothing.
 
 Built-in hot rows (the sizes that are cut; each is required: --check fails when the file exists and its row was deleted): lines of Unit.h, Player.h, SpellMgr.h, Spell.h, StagedCasterScenario.h,
-SpellScenario.h, ObjectMgr.h, SharedDefines.h and DBCStructure.h; inline of the same nine; comment of SpellScriptHooks.h.
+SpellScenario.h, ObjectMgr.h, SharedDefines.h and DBCStructure.h; inline of the same nine; comment of SpellScriptHooks.h and of each header under src/game/spells/hooks/.
 A built-in row whose file has moved is left out; the unit that moves a file edits the path in the rows file.
 
 Not caught: a body whose `)` is more than 160 characters from its `{`, a digit separator (`1'000`) that opens a character
@@ -105,7 +105,13 @@ HOT_HEADERS = ('src/game/entities/Unit.h', 'src/game/entities/player/Player.h', 
                'src/game/spells/pipeline/Spell.h', 'src/game/Harness/StagedCasterScenario.h',
                'src/game/Harness/SpellScenario.h', 'src/game/data/world/ObjectMgr.h',
                'src/game/data/dbc/SharedDefines.h', 'src/game/data/dbc/DBCStructure.h')
-HOT_COMMENT = ('src/game/spells/SpellScriptHooks.h',)
+HOOK_HEADERS = ('AbsorbHook', 'AfterCastHook', 'AfterHitHook', 'AuraAmountHook', 'AuraApplyHook', 'AuraHandle',
+                'AuraRemoveHook', 'CastStartHook', 'CheckCastHook', 'CheckProcHook', 'CritChanceHook',
+                'DamageDoneHook', 'DamageTakenHook', 'DispelWatch', 'DummyAuraHook', 'DummyEffectHook',
+                'EffectValueHook', 'HookKeys', 'LaunchHook', 'OnProcHook', 'PeriodicTickHook', 'PetDeathHook',
+                'PreHitHook', 'Register', 'SelectTargetsHook')
+HOT_COMMENT = ('src/game/spells/SpellScriptHooks.h',) + tuple(
+    'src/game/spells/hooks/%s.h' % n for n in HOOK_HEADERS)
 
 STRIP_RX = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
 QUALIFIERS_RX = re.compile(r'(?:\s|const\b|volatile\b|final\b|override\b|noexcept(?:\([^)]*\))?|&&?|try\b|->[^{;]*)*')
