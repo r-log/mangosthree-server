@@ -89,6 +89,8 @@ src/game/entities/GameObjectUse.cpp -> src/game/entities/player/ClientCallbacks.
 src/game/entities/GameObjectUse.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
 src/game/entities/GameObjectUse.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
+# reached through Player.h before the transfer types left it
+src/game/entities/GameObjectUse.cpp -> src/game/entities/player/world/PlayerTransfer.h
 # reached through ObjectMgr.h before #512
 src/game/entities/Item.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
@@ -189,6 +191,8 @@ src/game/maps/MapPersistentStateMgr.cpp -> src/game/entities/player/Player.h
 src/game/maps/TransportMap.cpp -> src/game/entities/player/Player.h
 # reached through Player.h before it held its managers by pointer
 src/game/maps/TransportMap.cpp -> src/game/entities/player/PlayerSession.h
+# reached through Player.h before the transfer types left it
+src/game/maps/TransportMap.cpp -> src/game/entities/player/world/PlayerTransfer.h
 src/game/maps/Weather.cpp -> src/game/entities/player/Player.h
 src/game/pvp/battleground/BattleGround.cpp -> src/game/entities/player/Player.h
 src/game/pvp/battleground/BattleGround.cpp -> src/game/entities/player/PlayerRegistry.h
@@ -382,6 +386,8 @@ src/game/spells/handlers/UnitAuraProcHandlerHandlers.cpp -> src/game/spells/aura
 # The bonus bodies read the dummy aura's modifier (its misc value and amount) through the aura's public getter; the origin's own edge; retires when those reads become queries on the unit that answer a number without the aura header.
 src/game/spells/handlers/UnitSpellBonusHandlers.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/Spell.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before the trade data left it
+src/game/spells/pipeline/Spell.cpp -> src/game/entities/player/interaction/TradeData.h
 # reached through Player.h before it held its managers by pointer
 src/game/spells/pipeline/Spell.cpp -> src/game/entities/player/inventory/InventoryMgr.h
 src/game/spells/pipeline/SpellAreaTargets.cpp -> src/game/entities/player/Player.h
@@ -393,6 +399,8 @@ src/game/spells/pipeline/SpellCast.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellCheckTarget.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellChecks.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellChecks.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before the trade data left it
+src/game/spells/pipeline/SpellChecks.cpp -> src/game/entities/player/interaction/TradeData.h
 # reached through Player.h before it held its managers by pointer
 src/game/spells/pipeline/SpellChecks.cpp -> src/game/entities/player/inventory/InventoryMgr.h
 # reached through Player.h before it held its managers by pointer
@@ -403,6 +411,8 @@ src/game/spells/pipeline/SpellCooldown.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellEffectDamageTeleport.cpp -> src/game/entities/player/Player.h
 # reached through Player.h before it held its managers by pointer
 src/game/spells/pipeline/SpellEffectDamageTeleport.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
+# reached through Player.h before the transfer types left it
+src/game/spells/pipeline/SpellEffectDamageTeleport.cpp -> src/game/entities/player/world/PlayerTransfer.h
 src/game/spells/pipeline/SpellEffectDamageTeleport.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellEffectDummy.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellEffectDummy.cpp -> src/game/spells/auras/SpellAuras.h
@@ -419,6 +429,8 @@ src/game/spells/pipeline/SpellEffectObjectCombat.cpp -> src/game/entities/player
 src/game/spells/pipeline/SpellEffectObjectCombat.cpp -> src/game/entities/player/talents/GlyphMgr.h
 # reached through Player.h before it held its managers by pointer
 src/game/spells/pipeline/SpellEffectObjectCombat.cpp -> src/game/entities/player/talents/TalentMgr.h
+# reached through Player.h before the transfer types left it
+src/game/spells/pipeline/SpellEffectObjectCombat.cpp -> src/game/entities/player/world/PlayerTransfer.h
 src/game/spells/pipeline/SpellEffectScript.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellEffectSkillEnchantPet.cpp -> src/game/entities/player/Player.h
 # reached through Player.h before it held its managers by pointer
@@ -445,6 +457,8 @@ src/game/spells/pipeline/SpellReports.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellRules.cpp -> src/game/entities/player/Player.h
 # the condition evaluator left ObjectMgr.cpp (data) in #655
 src/game/spells/pipeline/SpellRules.cpp -> src/game/entities/player/PlayerConditions.h
+# reached through Player.h before the trade data left it
+src/game/spells/pipeline/SpellRules.cpp -> src/game/entities/player/interaction/TradeData.h
 # reached through Player.h before it held its managers by pointer
 src/game/spells/pipeline/SpellRules.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
 src/game/spells/pipeline/SpellTargetList.cpp -> src/game/entities/player/Player.h

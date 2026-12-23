@@ -39,9 +39,9 @@ reached a header only through a header a PR cuts may include it directly in that
 peers is counted by layer pair and reported, not gated: the peers are one tier (section 6), and their coupling is
 reduced where the code is changed.
 
-**Today:** 299 seam lines listed (spells -> `entities/player` 70, entities 54, social 42, pvp 41, combat 17, maps 12,
-economy 10, ai 3; into `spells/aura`: entities 22, spells 21, combat 5, ai 1, social 1) and 1,291 sideways lines, the
-largest spells -> entities 517, entities -> maps 192, spells -> maps 106, spells -> combat 69, entities -> social 46,
+**Today:** 306 seam lines listed (spells -> `entities/player` 75, entities 55, social 42, pvp 41, combat 17, maps 13,
+economy 10, ai 3; into `spells/aura`: entities 22, spells 21, combat 5, ai 1, social 1) and 1,292 sideways lines, the
+largest spells -> entities 508, entities -> maps 192, spells -> maps 106, spells -> combat 73, entities -> social 46,
 maps -> entities 31, pvp -> entities 29, entities -> pvp 28. The class scripts under `spells/classes/` are most of
 spells -> entities.
 
@@ -145,8 +145,8 @@ move together.
 | | `total_downcasts` | 514: the 512 calls of the checked `ToPlayer()`, `ToCreature()` and `ToPet()` plus the 2 `static_cast`s inside `ToPet`; a cast rewritten as a checked downcast leaves it where it was |
 | | `static_downcasts`, `dynamic_downcasts`, `const_casts` | 2, 12 (the waypoint commands' and the harness's), 0 |
 | class logic left in engine files (`class_logic.py`) | `class_logic` | legacy sites 66, legacy rows 1146, family mentions 171, icon compares 122, mask literals 134, family switches 29; `arms_<class>` (`case SPELLFAMILY_<CLASS>` arms outside `spells/classes/`): mage, warrior, warlock, priest and shaman 0, paladin 11, deathknight 14, rogue 18, hunter 20, druid 22 |
-| seam edges (`layout_gate.py`) | `layout` | 299 listed, 0 against the table |
-| legacy reach (`script_surface.py`) | `script_surface` | 15,346 lines over 440 legacy files in `src/tests/script_legacy_reach.txt`, which can only shrink |
+| seam edges (`layout_gate.py`) | `layout` | 306 listed, 0 against the table |
+| legacy reach (`script_surface.py`) | `script_surface` | 15,351 lines over 440 legacy files in `src/tests/script_legacy_reach.txt`, which can only shrink |
 | raw random draws (`raw_rand.py`) | `raw_rand` | 0 `rand()` draws in `src/game`; one `srand`, `World.cpp`'s, kept for SD3's 21 draws |
 
 | Layer | Rule | Gate |
@@ -354,21 +354,21 @@ each is applied to the code a PR touches, never as a sweep of its own.
 **Reach** of a header is the number of translation units (TUs, one compiled `.cpp` of one target) that rebuild when the
 header changes: every TU whose include closure holds it, and, with the precompiled header on (the gcc, aarch64 and MSVC
 jobs), every TU of a target whose precompiled header closure holds it. The clang job builds without precompiled
-headers and sees fewer. The model holds 2,780 TUs, the union of the platforms (a Linux build compiles 2,776 of them;
+headers and sees fewer. The model holds 2,783 TUs, the union of the platforms (a Linux build compiles 2,779 of them;
 the rest are the Windows and `io_uring` sources), and about 1,200 headers exist. A header edit rebuilds its whole reach, and
 the compiler cache cannot help: every one of those TUs sees changed input.
 
 | Header | Reach | Header | Reach |
 |---|---|---|---|
-| `shared/Platform/Define.h` | 2,708 | `entities/Unit.h` | 2,021 |
-| `shared/Utilities/Errors.h` | 2,491 | `entities/Creature.h` | 1,545 |
-| `shared/Utilities/ByteBuffer.h` | 2,321 | `data/dbc/DBCStores.h` | 1,540 |
-| `data/dbc/SharedDefines.h` | 2,308 | `entities/player/Player.h` | 1,424 |
-| `entities/Object.h` | 2,057 | `maps/Map.h` | 1,122 |
-| `spells/AuraContainerTypes.h` | 2,022 | `spells/auras/SpellAuras.h` | 840 |
+| `shared/Platform/Define.h` | 2,711 | `entities/Unit.h` | 1,991 |
+| `shared/Utilities/Errors.h` | 2,494 | `entities/Creature.h` | 1,546 |
+| `shared/Utilities/ByteBuffer.h` | 2,324 | `data/dbc/DBCStores.h` | 1,540 |
+| `data/dbc/SharedDefines.h` | 2,311 | `entities/player/Player.h` | 1,425 |
+| `entities/Object.h` | 2,027 | `maps/Map.h` | 1,122 |
+| `spells/AuraContainerTypes.h` | 1,992 | `spells/auras/SpellAuras.h` | 840 |
 
-112 headers reach more than 600 TUs; `src/tests/build_cost.txt` lists them all, with the closure size of each of the
-five precompiled headers (11, 12, 11, 29 and 114 files: domain, scripts, world, session, legacy scripts), the
+114 headers reach more than 600 TUs; `src/tests/build_cost.txt` lists them all, with the closure size of each of the
+five precompiled headers (11, 12, 11, 29 and 115 files: domain, scripts, world, session, legacy scripts), the
 include count of the three umbrella headers (`SpellScenario.h` 20, `StagedCasterScenario.h` 4, `precompiled.h` 23) and
 the TU count the file was written at.
 
@@ -425,10 +425,10 @@ section 1's directory table as code. Today's values are in parentheses.
   proto 234, motion -> proto 23, proto -> proto 82 and proto -> foundation 54, nothing else from proto);
   `grep -hE '#\s*include\s*"(wire/[A-Za-z]+\.h|WorldPacket\.h|Opcodes\.h)"' src/motion/*.h src/motion/*.cpp | wc -l`
   (8) and the same over `src/motion/movement/*` (15).
-- The seams and the sideways lines: `python src/tests/tools/layout_gate.py --check --root .` (299 seam edges listed,
-  1,291 sideways, 0 against), which prints both per layer pair. `python layers.py src sideways` (1,515) counts every
-  include between two different peers: the 1,291 plus the 224 seam lines that cross peers; it leaves out the 75 seam
-  lines from a peer into its own seam (entities -> `entities/player` 54, spells -> `spells/aura` 21).
+- The seams and the sideways lines: `python src/tests/tools/layout_gate.py --check --root .` (306 seam edges listed,
+  1,292 sideways, 0 against), which prints both per layer pair. `python layers.py src sideways` (1,522) counts every
+  include between two different peers: the 1,292 plus the 230 seam lines that cross peers; it leaves out the 76 seam
+  lines from a peer into its own seam (entities -> `entities/player` 55, spells -> `spells/aura` 21).
 - Packets and the database (section 2): `python layers.py src packets` (285: session 276, scripts 6, app 3) and
   `python layers.py src db` (840, all persistence). For game `.cpp` only:
   `grep -rhoE '\b(Character|World|Login)Database\.' --include=*.cpp src/game | wc -l` (839), with `-l` for the

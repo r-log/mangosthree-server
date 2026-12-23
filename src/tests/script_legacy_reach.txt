@@ -148,6 +148,7 @@ legacy/base/follower_ai.cpp free Reset
 legacy/base/follower_ai.cpp free SetCombatMovement
 legacy/base/follower_ai.cpp free debug_log
 legacy/base/follower_ai.cpp free script_error_log
+legacy/base/follower_ai.cpp include game/data/CreatureRecords.h
 legacy/base/follower_ai.cpp include game/entities/Pet.h
 legacy/base/follower_ai.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/base/follower_ai.cpp include game/social/Group.h
@@ -222,6 +223,7 @@ legacy/base/pet_ai.cpp free InMeleeReach
 legacy/base/pet_ai.cpp free InReach
 legacy/base/pet_ai.cpp free Reset
 legacy/base/pet_ai.cpp free debug_log
+legacy/base/pet_ai.cpp include game/entities/CharmInfo.h
 legacy/base/pet_ai.cpp include game/entities/Pet.h
 legacy/base/pet_ai.h downcast Unit
 legacy/base/pet_ai.h free Reset
@@ -331,6 +333,7 @@ legacy/include/sc_creature.cpp free urand
 legacy/include/sc_creature.cpp include game/combat/ThreatManager.h
 legacy/include/sc_creature.cpp include game/data/world/ObjectMgr.h
 legacy/include/sc_creature.cpp include game/entities/Item.h
+legacy/include/sc_creature.cpp include game/entities/player/world/PlayerTransfer.h
 legacy/include/sc_creature.cpp include game/maps/Cell.h
 legacy/include/sc_creature.cpp include game/maps/CellImpl.h
 legacy/include/sc_creature.cpp include game/maps/GridNotifiers.h
@@ -6013,6 +6016,7 @@ legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp downcast Unit
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp free urand
+legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp include game/data/CreatureRecords.h
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp override Reset
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp override UpdateAI
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ossirian.cpp call CastSpell
@@ -15024,6 +15028,7 @@ legacy/scripts/world/mob_generic_creature.cpp call isAttackReady
 legacy/scripts/world/mob_generic_creature.cpp call resetAttackTimer
 legacy/scripts/world/mob_generic_creature.cpp free InMeleeReach
 legacy/scripts/world/mob_generic_creature.cpp free urand
+legacy/scripts/world/mob_generic_creature.cpp include game/data/CreatureRecords.h
 legacy/scripts/world/mob_generic_creature.cpp override Reset
 legacy/scripts/world/mob_generic_creature.cpp override UpdateAI
 legacy/scripts/world/npc_professions.cpp call CastSpell
