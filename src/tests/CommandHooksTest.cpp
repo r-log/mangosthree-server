@@ -26,7 +26,7 @@
 #include "TestHarness.h"
 
 #include "Auth/BigNumber.h"
-#include "ChatCommands/Chat.h"
+#include "commands/Chat.h"
 #include "data/CommandHooks.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"

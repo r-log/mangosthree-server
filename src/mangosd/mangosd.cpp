@@ -62,7 +62,7 @@
 #include "data/dbc/DBCStores.h"
 #include "social/MassMailMgr.h"
 #include "dbscripts/ScriptMgr.h"
-#include "ChatCommands/Chat.h"
+#include "commands/Chat.h"
 #include "data/CommandHooks.h"
 #include "data/DbScriptHooks.h"
 #include "data/BattleGroundHooks.h"

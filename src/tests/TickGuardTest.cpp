@@ -41,7 +41,7 @@
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "session/AccountMgr.h"
-#include "ChatCommands/Chat.h"
+#include "commands/Chat.h"
 
 #include <cctype>
 #include <cstdio>

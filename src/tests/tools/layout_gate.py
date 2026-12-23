@@ -312,7 +312,7 @@ def area(p):
         return 'tests'
     if p.startswith('scripts/legacy/'):
         return 'legacy'
-    if p.startswith(('scripts/', 'game/ChatCommands/', 'game/dbscripts/')):
+    if p.startswith(('scripts/', 'scripts/commands/', 'scripts/dbscripts/')):
         return 'scripts'
     if p.startswith('game/'):
         return 'core'

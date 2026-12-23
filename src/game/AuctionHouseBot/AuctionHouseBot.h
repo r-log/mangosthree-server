@@ -31,7 +31,7 @@
 #include "economy/AuctionHouseMgr.h"
 #include "data/dbc/SharedDefines.h"
 #include "entities/Item.h"
-#include "ChatCommands/AuctionBotControl.h"
+#include "commands/AuctionBotControl.h"
 
 /**
  * @file AuctionHouseBot.h

@@ -255,12 +255,12 @@ legacy/base/pet_ai.h override OwnerKilledUnit
 legacy/base/pet_ai.h override UpdateAI
 legacy/include/precompiled.h include game/ai/CreatureAI.h
 legacy/include/precompiled.h include game/ai/GameObjectAI.h
-legacy/include/precompiled.h include game/dbscripts/ScriptMgr.h
 legacy/include/precompiled.h include game/entities/Creature.h
 legacy/include/precompiled.h include game/entities/GameObject.h
 legacy/include/precompiled.h include game/entities/Object.h
 legacy/include/precompiled.h include game/entities/Unit.h
 legacy/include/precompiled.h include game/entities/motion/MotionMaster.h
+legacy/include/precompiled.h include scripts/dbscripts/ScriptMgr.h
 legacy/include/precompiled.h include shared/Common/TimeConstants.h
 legacy/include/precompiled.h include shared/Utilities/MathDefines.h
 legacy/include/precompiled.h include shared/Utilities/Util.h
@@ -373,8 +373,8 @@ legacy/include/sc_creature.h free DoFindFriendlyCC
 legacy/include/sc_creature.h free DoFindFriendlyMissingBuff
 legacy/include/sc_creature.h free DoSelectLowestHpFriendly
 legacy/include/sc_creature.h free SetCombatMovement
-legacy/include/sc_creature.h include game/ChatCommands/Chat.h
 legacy/include/sc_creature.h include game/data/dbc/DBCStores.h
+legacy/include/sc_creature.h include scripts/commands/Chat.h
 legacy/include/sc_creature.h override AttackStart
 legacy/include/sc_creature.h override AttackedBy
 legacy/include/sc_creature.h override CorpseRemoved
@@ -16111,7 +16111,7 @@ legacy/system/ScriptDevMgr.h free ServesScript
 legacy/system/ScriptDevMgr.h free Type
 legacy/system/ScriptDevMgr.h include game/data/dbc/DBCStructure.h
 legacy/system/ScriptDevMgr.h include game/data/world/QuestDef.h
-legacy/system/ScriptDevMgr.h include game/dbscripts/ScriptMgr.h
+legacy/system/ScriptDevMgr.h include scripts/dbscripts/ScriptMgr.h
 legacy/system/ScriptDevMgr.h include shared/Common/ServerDefines.h
 legacy/system/ScriptDevMgr.h include shared/Common/TimeConstants.h
 legacy/system/ScriptDevMgr.h include shared/Platform/Define.h

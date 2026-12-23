@@ -13,7 +13,7 @@ that session and motion build on: session includes it 233 times, the motion laye
 | Layer | Directories | May include |
 |---|---|---|
 | app | `src/mangosd/`; `src/game/app/` (`World`, `WorldConfig`, `GameEventScheduler`, `CharacterDatabaseCleaner`); `src/game/Harness/`; `src/game/AuctionHouseBot/` | everything |
-| scripts | `src/scripts/`: `surface/` (what a script may call), `dispatch/` (the one implementation of the core's hook interface), `legacy/` (SD3); `src/game/ChatCommands/` (the commands, `Chat`, `CommandMgr`) and `src/game/dbscripts/` (`ScriptMgr`, `ScriptAction`). No new-content directory exists yet | everything below app |
+| scripts | `src/scripts/`: `surface/` (what a script may call), `dispatch/` (the one implementation of the core's hook interface), `legacy/` (SD3); `src/scripts/commands/` (the commands, `Chat`, `CommandMgr`) and `src/scripts/dbscripts/` (`ScriptMgr`, `ScriptAction`). No new-content directory exists yet | everything below app |
 | session | `src/game/session/`: `WorldSession`, `OpcodeTable`, `SessionRegistry`, the gateway, `handlers/<domain>/` (combat, connection, economy, entities, maps, pvp, social, spells) and `packets/<domain>/` (chat, combat, economy, entities, maps, pvp, quests, social, spells) | domain, data, motion, proto, persistence, foundation |
 | domain | peers: `entities/` (`entities/player/` and its twelve sub-folders, `entities/motion/`), `spells/`, `combat/`, `maps/`, `ai/`, `social/`, `pvp/battleground/`, `pvp/outdoor/`, `economy/` | data, motion, persistence, foundation (**not** proto) |
 | data | `data/` (the 43 stores and the interfaces, directly in it), `data/dbc/` (the client data), `data/world/` (`ObjectMgr`, its loaders and the world tables), `spells/data/` (the spell tables, `SpellAuraDefines`) | persistence, foundation |
@@ -84,7 +84,7 @@ What is declared beside its owner today: 31 `*Fact` structs in `entities/player/
 `persistence/` makes every `CharacterDatabase.`, `WorldDatabase.` and `LoginDatabase.` call, and only it reads a
 `QueryResult` or a `Field`.
 
-**Today (packets):** 285 `WorldPacket data(` sites: session 276, scripts 6 (`ChatCommands/`), app 3 (`app/`),
+**Today (packets):** 285 `WorldPacket data(` sites: session 276, scripts 6 (`commands/`), app 3 (`app/`),
 the domain tier 0.
 
 **Today (database):** 840 database calls, all in `persistence/` (839 in the 64 `.cpp` files of `src/game`, one in a
@@ -243,7 +243,7 @@ domain's exclusion of proto, kept by `CheckDomainPackets`) and the peers inside 
 | data | `data` (`data/`, `data/dbc/`, `data/world/`, `spells/data/`), no precompiled header | `persistence` |
 | domain | `domain` (the domain directories whole; `pchdomain.h`) | `data`, `persistence`, `terrain`, `geometry`, `shared_db`, `motion`, Detour, zlib; `proto` comes through `motion` |
 | session | `session` (`pchsession.h`) | `domain`, `proto` |
-| scripts | `scripts` (`src/scripts/dispatch/`, `surface/`, `src/game/ChatCommands/`, `src/game/dbscripts/`; `pchscripts.h`); `scripts_legacy` (SD3, optional) | `session`; `scripts_legacy` links `scripts` |
+| scripts | `scripts` (`src/scripts/dispatch/`, `surface/`, `src/scripts/commands/`, `src/scripts/dbscripts/`; `pchscripts.h`); `scripts_legacy` (SD3, optional) | `session`; `scripts_legacy` links `scripts` |
 | app | `world` (`app/`, `AuctionHouseBot/`, the harness core; `pchworld.h`) and one `harness_<folder>` per folder of `Harness/scenarios/` (eight today: engine, mage, paladin, priest, shaman, shared, warlock, warrior) | `scripts`, `session`, `domain`, `data`, `persistence`, `terrain`, `geometry`, `shared_db`, `proto`, `motion`, Detour, zlib; each `harness_<folder>` links `world` and `world` links it (both private, `LINK_INTERFACE_MULTIPLICITY 3` for GNU ld), because one archive of every scenario passed MSVC's 4 GB limit |
 | app | `mangosd` | `world`, `proto`, `scripts`, and `scripts_legacy` when SD3 is built; it installs the dispatcher's hooks |
 | tests | `mangos_tests` | `world`, `scripts`, `motion`, `proto`, `shared_db` |
@@ -278,7 +278,7 @@ if a cycle is cut on purpose, along section 1's peer table.
 |---|---|
 | `AuctionHouseBot/` (2 source files, a non-blizzlike feature) | **Kept:** optional, off by default, app. A harness family that needs a quiet auction house disables it in the configuration |
 | The script surface: what scripts call on the core | **Decided.** Scripts are a layer of their own under `src/scripts/`: the surface (views over handles and strong ids, implemented on the core), the dispatcher (the one implementation of `data/ScriptHooks.h`), and SD3 as legacy. A new script includes only the surface and its object file refers to no symbol another project library defines; `CheckScriptSurface` checks both. Legacy reaches the core through the listed reach, which can only shrink and is deleted with the last legacy file. The surface sits in the scripts layer because it builds gossip menus and vendor lists, which are the session's. Each family lands whole, with tests, when the first new script needs it |
-| Where new scripts live | **Open.** No content directory exists under `src/scripts/`; it is made, with its target, by the first new-content PR, which also moves `ChatCommands/` and `dbscripts/` out of `src/game/` (#952) |
+| Where new scripts live | **Open.** No content directory exists under `src/scripts/`; it is made, with its target, by the first new-content PR, which also moves `commands/` and `dbscripts/` out of `src/game/` (#952) |
 | Per-directory domain libraries | **Open** until the unlisted peer pairs of section 1 are at zero |
 | `Creature`'s cooldown model folding into `SpellCooldownMgr` | **Open** (#600): a behaviour change, on 4.3.4 evidence |
 | `Unit` composed of parts; `SocialMgr` to `social/`; the charm and ownership model; the ownership check at the other spell sites; the `ObjectMgr` facade | **Open**, listed in #601 and #952 |
@@ -493,7 +493,7 @@ RULES = [
  (r'^(tools|genrev)/|^game/pch', None), (r'^tests/', 'tests'), (r'^realmd/', 'realmd'), (r'^mangosd/', 'app'),
  (r'^shared/Database/|^game/persistence/', 'persistence'),
  (r'^shared/', 'foundation'), (r'^proto/', 'proto'), (r'^motion/', 'motion'),
- (r'^scripts/|^game/(ChatCommands|dbscripts)/', 'scripts'),
+ (r'^scripts/|^game/(commands|dbscripts)/', 'scripts'),
  (r'^game/(Harness|AuctionHouseBot|app)/', 'app'),
  (r'^game/session/', 'session'),
  (r'^game/data/|^game/spells/data/', 'data'),

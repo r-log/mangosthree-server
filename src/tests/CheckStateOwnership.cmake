@@ -326,7 +326,7 @@ state_allow(spellmod src/game/session/packets/spells/SpellModPackets.cpp
 state_allow(spellmod src/tests/SpellModPacketsTest.cpp
     WHY "unit test of the session's builder and installed callback: checks each opcode and byte they produce, and replays the count written back to compare, sends nothing"
     NAMES SMSG_SET_FLAT_SPELL_MODIFIER SMSG_SET_PCT_SPELL_MODIFIER)
-state_allow(spellmod src/game/ChatCommands/DebugCommands.cpp
+state_allow(spellmod src/scripts/commands/DebugCommands.cpp
     WHY "the GM command .debug spellmods builds its own packet in another layout (backlog D-1)"
     NAMES SMSG_SET_FLAT_SPELL_MODIFIER SMSG_SET_PCT_SPELL_MODIFIER)
 state_allow(spellmod src/game/entities/player/Player.cpp

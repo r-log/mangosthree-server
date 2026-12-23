@@ -84,24 +84,24 @@ set(CONVERTED_FILES
     src/game/persistence/world/ScriptDataRepository.cpp
     src/game/persistence/DatabaseStatus.h
     src/game/persistence/DatabaseStatus.cpp
-    src/game/ChatCommands/CreatureCommands.cpp
-    src/game/ChatCommands/GameObjectCommands.cpp
-    src/game/ChatCommands/TeleportationAndPositionCommands.cpp
-    src/game/ChatCommands/ServerCommands.cpp
-    src/game/ChatCommands/GMCommands.cpp
-    src/game/ChatCommands/WaypointCommands.cpp
-    src/game/ChatCommands/CommandMgr.cpp
-    src/game/dbscripts/ScriptMgrBinding.cpp
-    src/game/dbscripts/ScriptMgrDbScripts.cpp
-    src/game/ChatCommands/ListCommands.cpp
-    src/game/ChatCommands/LookupCommands.cpp
-    src/game/ChatCommands/PlayerCommands.cpp
-    src/game/ChatCommands/PlayerMiscCommands.cpp
-    src/game/ChatCommands/PlayerStateCommands.cpp
+    src/scripts/commands/CreatureCommands.cpp
+    src/scripts/commands/GameObjectCommands.cpp
+    src/scripts/commands/TeleportationAndPositionCommands.cpp
+    src/scripts/commands/ServerCommands.cpp
+    src/scripts/commands/GMCommands.cpp
+    src/scripts/commands/WaypointCommands.cpp
+    src/scripts/commands/CommandMgr.cpp
+    src/scripts/dbscripts/ScriptMgrBinding.cpp
+    src/scripts/dbscripts/ScriptMgrDbScripts.cpp
+    src/scripts/commands/ListCommands.cpp
+    src/scripts/commands/LookupCommands.cpp
+    src/scripts/commands/PlayerCommands.cpp
+    src/scripts/commands/PlayerMiscCommands.cpp
+    src/scripts/commands/PlayerStateCommands.cpp
     src/game/persistence/login/BanRepository.h
     src/game/persistence/login/BanRepository.cpp
-    src/game/ChatCommands/BanAndKickCommands.cpp
-    src/game/ChatCommands/CommunicationCommands.cpp
+    src/scripts/commands/BanAndKickCommands.cpp
+    src/scripts/commands/CommunicationCommands.cpp
     src/game/persistence/world/events/GameEventDataRepository.h
     src/game/persistence/world/events/GameEventDataRepository.cpp
     src/game/persistence/characters/events/GameEventStatusRepository.h
@@ -194,7 +194,7 @@ set(CONVERTED_FILES
     src/game/persistence/characters/social/ArenaTeamRepository.h
     src/game/persistence/characters/social/ArenaTeamRepository.cpp
     src/game/social/GuildBank.cpp
-    src/game/ChatCommands/Chat.cpp
+    src/scripts/commands/Chat.cpp
     src/game/Harness/Harness.cpp
     src/game/maps/Map.cpp
     src/game/maps/InstanceData.cpp
@@ -214,7 +214,7 @@ set(CONVERTED_FILES
     src/game/social/GMTicketMgr.cpp
     src/game/economy/AuctionHouseMgr.cpp
     src/game/session/AccountMgr.cpp
-    src/game/ChatCommands/AccountCommands.cpp
+    src/scripts/commands/AccountCommands.cpp
     src/game/entities/player/quests/QuestStatusMgr.h
     src/game/entities/player/quests/QuestStatusMgr.cpp
     src/game/persistence/characters/quests/QuestStatusRepository.h
@@ -260,7 +260,7 @@ set(CONVERTED_FILES
 )
 
 set(ADMIN_SCOPE_FILES
-    src/game/ChatCommands/Chat.cpp
+    src/scripts/commands/Chat.cpp
     src/tests/TickGuardTest.cpp)
 
 set(ALLOW_GuildRepository_cpp
