@@ -31,7 +31,7 @@
 #include <vector>
 #include "Database/DatabaseEnv.h"
 #include "Utilities/ObjectGuid.h"
-#include "SocialList.h"                                     // PlayerSocial, FriendInfo, the enums and the facts
+#include "entities/player/social/SocialList.h"                                     // PlayerSocial, FriendInfo, the enums and the facts
 
 class Player;
 class PlayerRegistry;

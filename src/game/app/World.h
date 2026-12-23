@@ -51,7 +51,7 @@
 #include "data/hooks/WorldBroadcast.h"
 #include "data/hooks/ServerControl.h"
 #include "data/hooks/ResetSchedule.h"
-#include "entities/player/social/SocialMgr.h"
+#include "social/SocialMgr.h"
 #include "social/ArenaTeamRegistry.h"
 #include "social/GroupRegistry.h"
 

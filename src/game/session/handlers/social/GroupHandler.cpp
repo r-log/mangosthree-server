@@ -46,7 +46,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "social/Group.h"
 #include "social/LFGMgr.h"                                         // LFGRoles: PLAYER_ROLE_*
-#include "entities/player/social/SocialMgr.h"
+#include "social/SocialMgr.h"
 #include "Utilities/Util.h"
 #include "data/dbc/DB2Structure.h"
 #include "data/dbc/DB2Stores.h"

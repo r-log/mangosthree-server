@@ -210,7 +210,7 @@ set(CONVERTED_FILES
     src/game/session/handlers/social/TicketHandlers.cpp
     src/game/session/handlers/pvp/PvpHandlers.cpp
     src/game/session/handlers/connection/ClientHandlers.cpp
-    src/game/entities/player/social/SocialMgr.cpp
+    src/game/social/SocialMgr.cpp
     src/game/social/GMTicketMgr.cpp
     src/game/economy/AuctionHouseMgr.cpp
     src/game/session/AccountMgr.cpp

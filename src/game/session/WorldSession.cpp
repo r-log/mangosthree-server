@@ -80,7 +80,7 @@
 #include "pvp/battleground/BattleGround.h"
 #include "maps/MapManager.h"
 #include "maps/MapPersistentStateMgr.h"
-#include "entities/player/social/SocialMgr.h"
+#include "social/SocialMgr.h"
 #include "Auth/AuthCrypt.h"
 #include "SessionLinks.h"
 #include "WorldNetwork.h"

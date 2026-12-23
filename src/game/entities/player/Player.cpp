@@ -68,7 +68,7 @@
 #include "pvp/battleground/BattleGround.h"
 #include "pvp/outdoor/OutdoorPvP.h"
 #include "spells/pipeline/Spell.h"
-#include "entities/player/social/SocialMgr.h"
+#include "social/SocialMgr.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "social/Mail.h"
 #include "spells/auras/SpellAuras.h"

@@ -275,7 +275,6 @@ src/game/entities/player/social/PlayerReputation.cpp vector
 src/game/entities/player/social/ReputationMgr.cpp string
 src/game/entities/player/social/ReputationMgr.cpp utility
 src/game/entities/player/social/ReputationMgr.cpp vector
-src/game/entities/player/social/SocialMgr.cpp vector
 src/game/entities/player/spells/PlayerActionButton.cpp vector
 src/game/entities/player/spells/PlayerLearn.cpp vector
 src/game/entities/player/spells/PlayerSpellCooldown.cpp vector
@@ -518,6 +517,7 @@ src/game/social/LFGMgrProposal.cpp vector
 src/game/social/Mail.cpp memory
 src/game/social/Mail.cpp vector
 src/game/social/MassMailMgr.cpp vector
+src/game/social/SocialMgr.cpp vector
 src/game/spells/ActionBarOverride.cpp vector
 src/game/spells/SpellCooldownMgr.cpp map
 src/game/spells/SpellModMgr.cpp list

@@ -53,7 +53,7 @@
 #include "entities/creature/Pet.h"
 #include "Utilities/Util.h"
 #include "social/ArenaTeam.h"
-#include "entities/player/social/SocialMgr.h"
+#include "social/SocialMgr.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "social/Mail.h"
 #include "spells/auras/SpellAuras.h"

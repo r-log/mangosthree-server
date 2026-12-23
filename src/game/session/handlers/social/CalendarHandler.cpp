@@ -37,7 +37,7 @@
 #include "CalendarHandler.h"
 #include "data/stores/CharacterCache.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/player/social/SocialMgr.h"
+#include "social/SocialMgr.h"
 #include "data/hooks/GameConfig.h"
 #include "social/Guild.h"
 #include "social/GuildMgr.h"

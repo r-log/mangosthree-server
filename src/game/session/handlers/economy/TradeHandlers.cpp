@@ -36,7 +36,7 @@
 #include "entities/player/Player.h"
 #include "entities/item/Item.h"
 #include "spells/pipeline/Spell.h"
-#include "entities/player/social/SocialMgr.h"
+#include "social/SocialMgr.h"
 #include "data/records/Language.h"
 #include "data/dbc/DBCStores.h"
 #include "persistence/characters/CharacterTransaction.h"

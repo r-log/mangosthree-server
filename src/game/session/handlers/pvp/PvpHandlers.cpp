@@ -49,7 +49,7 @@
 #include "data/world/DisableMgr.h"
 #include "Time/GameTime.h"
 #include "entities/motion/MotionMaster.h"
-#include "entities/player/social/SocialMgr.h"
+#include "social/SocialMgr.h"
 #include "entities/player/PlayerRegistry.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"

@@ -185,8 +185,8 @@ set(OWNER_FILES
     entities/player/social/PlayerChannel.cpp
     entities/player/social/PlayerChat.cpp
     entities/player/social/PlayerReputation.cpp             # decoupling D4k: drives social/ReputationMgr
-    entities/player/social/SocialMgr.h                      # decoupling D4k: the global over every list; drives social/SocialList
-    entities/player/social/SocialMgr.cpp                    # decoupling D4k: the global over every list; drives social/SocialList
+    social/SocialMgr.h                      # decoupling D4k: the global over every list; drives social/SocialList
+    social/SocialMgr.cpp                    # decoupling D4k: the global over every list; drives social/SocialList
     entities/player/world/PlayerMovement.cpp
     entities/player/world/PlayerWorldNotices.h
     entities/player/world/PlayerWorldNotices.cpp
@@ -521,8 +521,8 @@ endif()
 set(STORE_FILES
     spells/data/SpellMgr.h
     spells/data/SpellMgr.cpp
-    entities/player/social/SocialMgr.h
-    entities/player/social/SocialMgr.cpp
+    social/SocialMgr.h
+    social/SocialMgr.cpp
     social/ArenaTeamRegistry.h
     social/ArenaTeamRegistry.cpp
     social/GroupRegistry.h
@@ -621,7 +621,7 @@ endif()
 set(OWNER_DEFINED
     # ContactHandlers.cpp's contact list request and the character's SendInitialPacketsBeforeAddToMap
     # call GetSocial()->SendSocialList() with no arguments; it finds the character by guid.
-    "PlayerSocial::SendSocialList|entities/player/social/SocialMgr.cpp"
+    "PlayerSocial::SendSocialList|social/SocialMgr.cpp"
 )
 # KNOWN MISSES, stated rather than chased: a definition that does not start in column 0 (indented,
 # or with the qualified name on a line after its return type), one written through a macro or a

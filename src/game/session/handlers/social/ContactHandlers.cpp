@@ -38,7 +38,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "data/stores/CharacterCache.h"
 #include "data/dbc/DBCStores.h"
-#include "entities/player/social/SocialMgr.h"
+#include "social/SocialMgr.h"
 
 /**
  * @brief Sends the player's friend list.

@@ -38,7 +38,7 @@
 #include "Utilities/Util.h"
 #include "pvp/battleground/BattleGroundMgr.h"
 #include "data/stores/DbScriptStore.h"
-#include "entities/player/social/SocialMgr.h"
+#include "social/SocialMgr.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DB2Stores.h"

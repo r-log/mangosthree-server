@@ -35,7 +35,7 @@
 #include "entities/creature/Pet.h"
 #include "Utilities/Util.h"
 #include "spells/pipeline/Spell.h"
-#include "entities/player/social/SocialMgr.h"
+#include "social/SocialMgr.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/dbc/DBCStores.h"
