@@ -30,6 +30,7 @@
 #include "social/ChannelMgr.h"
 #include "session/WorldSession.h"
 #include "session/OpcodeTable.h"
+#include "WorldPacket.h"
 
 /**
  * @brief Handles a client's request to join a chat channel.

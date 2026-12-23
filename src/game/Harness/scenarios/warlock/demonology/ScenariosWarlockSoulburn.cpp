@@ -31,6 +31,7 @@
 #include "session/handlers/entities/MovementHandlers.h"
 #include "wire/TeleportCodec.h"
 #include "entities/Pet.h"
+#include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "spells/pipeline/Spell.h"
 

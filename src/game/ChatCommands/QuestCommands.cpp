@@ -39,6 +39,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/Language.h"
 #include "data/GameConfig.h"
+#include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "persistence/characters/quests/QuestTrackerRepository.h"
 

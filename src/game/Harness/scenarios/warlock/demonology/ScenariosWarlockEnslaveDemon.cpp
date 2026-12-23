@@ -27,6 +27,7 @@
 #include "session/handlers/entities/PetHandlers.h"
 #include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
 #include "Harness/HarnessAI.h"
+#include "WorldPacket.h"
 #include "session/WorldSession.h"
 
 #include <map>

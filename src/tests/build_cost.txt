@@ -12,7 +12,7 @@
 tus 2780
 pch src/game/pchdomain.h 11
 pch src/game/pchscripts.h 12
-pch src/game/pchsession.h 34
+pch src/game/pchsession.h 29
 pch src/game/pchworld.h 11
 pch src/scripts/legacy/pch.h 144
 includes src/game/Harness/SpellScenario.h 20
@@ -102,7 +102,7 @@ reach src/motion/Arbiter.h 1182
 reach src/motion/Mobility.h 2036
 reach src/motion/MoveIntent.h 1009
 reach src/motion/movement/MovementInfo.h 2024
-reach src/proto/Opcodes.h 814
+reach src/proto/Opcodes.h 722
 reach src/shared/Common/Locales.h 2221
 reach src/shared/Common/ServerDefines.h 1505
 reach src/shared/Common/TimeConstants.h 2253
@@ -132,7 +132,7 @@ reach src/shared/Geometry/Quat.h 1097
 reach src/shared/Geometry/Shapes.h 2083
 reach src/shared/Geometry/Vector2.h 2098
 reach src/shared/Geometry/Vector3.h 2098
-reach src/shared/LockedQueue/LockedQueue.h 1643
+reach src/shared/LockedQueue/LockedQueue.h 1489
 reach src/shared/Log/Log.h 2030
 reach src/shared/Platform/CompilerDefs.h 2708
 reach src/shared/Platform/Define.h 2708

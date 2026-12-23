@@ -28,6 +28,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/Pet.h"
 #include "entities/player/PlayerRegistry.h"
+#include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "session/handlers/spells/SpellHandlers.h"
 #include "spells/pipeline/Spell.h"

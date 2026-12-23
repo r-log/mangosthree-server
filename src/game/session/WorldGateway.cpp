@@ -42,6 +42,7 @@
 #include "data/GameConfig.h"
 #include "WorldSession.h"
 #include "persistence/login/AccountRepository.h"
+#include "SessionMailbox.h"
 
 #include <string>
 

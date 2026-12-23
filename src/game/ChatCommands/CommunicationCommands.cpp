@@ -42,6 +42,7 @@
 #include "entities/player/Player.h"
 #include "data/WorldBroadcast.h"
 #include "session/SessionRegistry.h"
+#include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "persistence/login/AccountRepository.h"
 #include "maps/Map.h"

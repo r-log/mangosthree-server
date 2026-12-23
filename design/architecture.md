@@ -368,7 +368,7 @@ the compiler cache cannot help: every one of those TUs sees changed input.
 | `spells/SpellCooldownMgr.h` | 2,025 | `spells/auras/SpellAuras.h` | 840 |
 
 143 headers reach more than 600 TUs; `src/tests/build_cost.txt` lists them all, with the closure size of each of the
-five precompiled headers (11, 12, 11, 34 and 144 files: domain, scripts, world, session, legacy scripts), the
+five precompiled headers (11, 12, 11, 29 and 144 files: domain, scripts, world, session, legacy scripts), the
 include count of the three umbrella headers (`SpellScenario.h` 20, `StagedCasterScenario.h` 4, `precompiled.h` 23) and
 the TU count the file was written at.
 
