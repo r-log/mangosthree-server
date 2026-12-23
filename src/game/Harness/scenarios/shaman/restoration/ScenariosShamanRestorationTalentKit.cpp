@@ -394,7 +394,7 @@ namespace Harness
             static int64 TakenOf(Player& p, Unit& target, uint32 spell, int64 amount)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(spell);
-                return info ? int64(target.SpellHealingBonusTaken(&p, info, int32(amount), HEAL)) : -1;
+                return info ? int64(target.Combat().SpellHealingBonusTaken(&p, info, int32(amount), HEAL)) : -1;
             }
 
             /// Keeps in `reads` whether `unit` holds Earth Shield of his, with its charges and its full duration, under `name`.

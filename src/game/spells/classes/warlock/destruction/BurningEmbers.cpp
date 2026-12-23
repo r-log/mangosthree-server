@@ -26,6 +26,7 @@
 #include "spells/classes/warlock/destruction/BurningEmbers.h"
 #include "entities/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
@@ -166,6 +167,6 @@ int32 Warlock::EmberTickAfterHit(Unit& warlock, Unit& victim, uint32 damage, uin
     {
         current = AuraHandle(*ember).Amount(EFFECT_INDEX_0);
     }
-    int32 const spellPower = warlock.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
+    int32 const spellPower = warlock.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
     return BurningEmberTick(ToInt32(damage), percent, rank, spellPower, flatCap, current);
 }

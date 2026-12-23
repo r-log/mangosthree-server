@@ -26,6 +26,7 @@
 #include "spells/classes/warlock/pets/PetScaling.h"
 #include "entities/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/Register.h"
@@ -87,8 +88,8 @@ namespace
     /// The warlock's spell power: the higher of his fire and shadow spell power, as a demon of his scales.
     int32 SpellPowerOf(Unit& warlock)
     {
-        int32 const fire = warlock.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
-        int32 const shadow = warlock.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
+        int32 const fire = warlock.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
+        int32 const shadow = warlock.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
         return fire > shadow ? fire : shadow;
     }
 

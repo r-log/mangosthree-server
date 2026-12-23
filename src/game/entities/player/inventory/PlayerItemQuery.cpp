@@ -33,6 +33,7 @@
 #include "entities/player/Player.h"
 #include "entities/Bag.h"
 #include "InventoryMgr.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Updates a visible virtual weapon slot and consumes temporary enchant charges when needed.
@@ -322,7 +323,7 @@ Item* Player::GetWeaponForAttack(WeaponAttackType attackType, bool nonbroken, bo
         return NULL;
     }
 
-    if (useable && !CanUseEquippedWeapon(attackType))
+    if (useable && !Combat().CanUseEquippedWeapon(attackType))
     {
         return NULL;
     }
@@ -354,7 +355,7 @@ Item* Player::GetShield(bool useable) const
         return item;
     }
 
-    if (item->IsBroken() || !CanUseEquippedWeapon(OFF_ATTACK))
+    if (item->IsBroken() || !Combat().CanUseEquippedWeapon(OFF_ATTACK))
     {
         return NULL;
     }

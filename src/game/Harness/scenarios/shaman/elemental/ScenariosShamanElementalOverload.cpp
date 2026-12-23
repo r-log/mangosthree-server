@@ -160,7 +160,7 @@ namespace Harness
                 if (k == kStageStep)
                 {
                     // The control bolt has landed: his threat on A, in thousandths.
-                    reads["controlThreat"] = int64(camel->GetThreatManager().getThreat(p) * 1000.0f);
+                    reads["controlThreat"] = int64(camel->Combat().GetThreatManager().getThreat(p) * 1000.0f);
                     StageElementalMastery(*p, kMasteryRatingStaged);
                     reads["amount"] = AmountOf(p, kOverloadMastery, EFFECT_INDEX_0);
                     KeepRange(reads, "boltCopy", RangeOf(*p, camel, kBoltCopy));
@@ -179,7 +179,7 @@ namespace Harness
                 }
                 if (k == kChainStep)
                 {
-                    reads["threat"] = int64(camel->GetThreatManager().getThreat(p) * 1000.0f);
+                    reads["threat"] = int64(camel->Combat().GetThreatManager().getThreat(p) * 1000.0f);
                     m_rec.Note("his threat on A read after the five bolts and their copies");
                     CastAtA(*p, camel, kChainLightning);
                     return;
@@ -309,8 +309,8 @@ namespace Harness
                 }
                 int32 const points = int32(scaling->Coefficient[0] * gt->value);
                 int32 const random = int32(scaling->Coefficient[0] * gt->value * scaling->Variance[0]);
-                range.low = int64(p.SpellDamageBonusDone(target, info, uint32(points - random / 2), SPELL_DIRECT_DAMAGE));
-                range.high = int64(p.SpellDamageBonusDone(target, info, uint32(points + random / 2), SPELL_DIRECT_DAMAGE));
+                range.low = int64(p.Combat().SpellDamageBonusDone(target, info, uint32(points - random / 2), SPELL_DIRECT_DAMAGE));
+                range.high = int64(p.Combat().SpellDamageBonusDone(target, info, uint32(points + random / 2), SPELL_DIRECT_DAMAGE));
                 range.known = true;
                 return range;
             }

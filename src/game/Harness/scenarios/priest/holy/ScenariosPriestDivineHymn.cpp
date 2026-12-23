@@ -71,7 +71,7 @@ namespace Harness
             bool crit = false;
             for (uint32 roll = 0; roll < kCritRolls && !crit; ++roll)
             {
-                crit = p->IsSpellCrit(target, spell, mask, BASE_ATTACK, HEAL);
+                crit = p->Combat().IsSpellCrit(target, spell, mask, BASE_ATTACK, HEAL);
             }
             p->SetFloatValue(field, sheet);
             return crit ? 1 : 0;
@@ -354,10 +354,10 @@ namespace Harness
                     m_rec.Note("the store lacks " + U(kHymnHeal));
                     return;
                 }
-                const int32 power = p->SpellBaseHealingBonusDone(GetSpellSchoolMask(heal));
-                const int32 base = p->CalculateSpellDamage(someFriend ? static_cast<Unit*>(someFriend) : p, heal,
+                const int32 power = p->Combat().SpellBaseHealingBonusDone(GetSpellSchoolMask(heal));
+                const int32 base = p->Combat().CalculateSpellDamage(someFriend ? static_cast<Unit*>(someFriend) : p, heal,
                                                           EFFECT_INDEX_0);
-                const int32 part = p->SpellBonusWithCoeffs(heal, 0, power, 0, HEAL, true, SPELL_BONUS_KIND_HEAL);
+                const int32 part = p->Combat().SpellBonusWithCoeffs(heal, 0, power, 0, HEAL, true, SPELL_BONUS_KIND_HEAL);
                 float percent = 100.0f;
                 float wanted = float(base + part);
                 if (SpellModMgr* mods = p->GetSpellMods())
@@ -405,13 +405,13 @@ namespace Harness
                 seen.reads["critNone"] = CritBonusOf(p, healed, kHymnHeal, HEAL);
                 seen.reads["rolls"] = CritsAtFullSheet(p, healed, kHymnHeal);
                 PutAura(healed, kGrace, p);
-                seen.reads["graceOwn"] = int64(healed->SpellHealingBonusTaken(p, heal, int32(kTakenBase), HEAL, 1));
+                seen.reads["graceOwn"] = int64(healed->Combat().SpellHealingBonusTaken(p, heal, int32(kTakenBase), HEAL, 1));
                 const std::string graceHolder = HolderOf(healed, kGrace);
                 healed->Auras().RemoveAurasDueToSpell(kGrace);
                 PutAura(healed, kGrace, otherFriend);
                 seen.reads["graceOtherHeld"] =
                     healed->Auras().GetSpellAuraHolder(kGrace, otherFriend->GetObjectGuid()) ? 1 : 0;
-                seen.reads["graceOther"] = int64(healed->SpellHealingBonusTaken(p, heal, int32(kTakenBase), HEAL, 1));
+                seen.reads["graceOther"] = int64(healed->Combat().SpellHealingBonusTaken(p, heal, int32(kTakenBase), HEAL, 1));
                 const std::string graceOtherHolder = HolderOf(healed, kGrace);
                 healed->Auras().RemoveAurasDueToSpell(kGrace);
                 m_rec.Note("at the first friend: his " + U(kHymnHeal) + "'s crit chance +" +

@@ -132,7 +132,7 @@ namespace Harness
                 time_t const before = time(NULL);
                 reads["cast"] = int64(CastAsHandler(p, kStrike, camel, uint8(k + 1)));
                 time_t const after = time(NULL);
-                p->AttackStop();
+                p->Combat().AttackStop();
                 SpellEntry const* info = sSpellStore.LookupEntry(kStrike);
                 reads["left"] = int64(p->GetPower(POWER_RAGE));
                 reads["category"] = info ? int64(info->GetCategory()) : -1;

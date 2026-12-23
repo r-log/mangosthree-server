@@ -49,6 +49,7 @@
 #include "entities/player/ClientCallbacks.h"
 #include "CharmInfo.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Creates a pet instance of the specified type.
@@ -339,7 +340,7 @@ void Pet::Unsummon(PetSaveMode mode, Unit* owner /*= NULL*/)
         owner = GetOwner();
     }
 
-    CombatStop();
+    Combat().CombatStop();
 
     if (owner)
     {

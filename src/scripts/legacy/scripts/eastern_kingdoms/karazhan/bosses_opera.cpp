@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "karazhan.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /***********************************/
 /*** OPERA WIZARD OF OZ EVENT *****/
@@ -1067,12 +1068,12 @@ struct boss_julianne : public CreatureScript
             m_creature->InterruptNonMeleeSpells(false);
             m_creature->SetHealth(1);
             m_creature->StopMoving();
-            m_creature->ClearComboPointHolders();
+            m_creature->Combat().ClearComboPointHolders();
             m_creature->Auras().RemoveAllAurasOnDeath();
             m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
             m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
             m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-            m_creature->ClearAllReactives();
+            m_creature->Combat().ClearAllReactives();
             m_creature->SetTargetGuid(ObjectGuid());
             m_creature->GetMotionMaster()->Clear();
             m_creature->GetMotionMaster()->MoveIdle();
@@ -1143,8 +1144,8 @@ struct boss_julianne : public CreatureScript
                             // if Romulos is dead, then self kill
                             if (pRomulo->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE))
                             {
-                                m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
-                                pRomulo->DealDamage(pRomulo, pRomulo->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                                m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                                pRomulo->Combat().DealDamage(pRomulo, pRomulo->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                             }
                             else
                             {
@@ -1377,12 +1378,12 @@ struct boss_romulo : public CreatureScript
             m_creature->InterruptNonMeleeSpells(false);
             m_creature->SetHealth(1);
             m_creature->StopMoving();
-            m_creature->ClearComboPointHolders();
+            m_creature->Combat().ClearComboPointHolders();
             m_creature->Auras().RemoveAllAurasOnDeath();
             m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
             m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
             m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-            m_creature->ClearAllReactives();
+            m_creature->Combat().ClearAllReactives();
             m_creature->SetTargetGuid(ObjectGuid());
             m_creature->GetMotionMaster()->Clear();
             m_creature->GetMotionMaster()->MoveIdle();
@@ -1433,8 +1434,8 @@ struct boss_romulo : public CreatureScript
                             // if Julianne is dead, then self kill
                             if (pJulianne->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE))
                             {
-                                m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
-                                pJulianne->DealDamage(pJulianne, pJulianne->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                                m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                                pJulianne->Combat().DealDamage(pJulianne, pJulianne->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                             }
                             else
                             {

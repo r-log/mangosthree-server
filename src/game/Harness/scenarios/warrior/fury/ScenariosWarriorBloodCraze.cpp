@@ -159,8 +159,8 @@ namespace Harness
                 DropForcedProcs();
                 ForceProc(*p, kBloodCrazeRank3, true);
                 Force(*camel, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
-                camel->AttackerStateUpdate(p);
-                p->AttackStop();
+                camel->Combat().AttackerStateUpdate(p);
+                p->Combat().AttackStop();
                 DropForced();
                 DropForcedProcs();
                 reads["held"] = Holds(p, kBuff);

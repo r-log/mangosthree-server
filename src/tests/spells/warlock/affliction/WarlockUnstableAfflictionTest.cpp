@@ -43,6 +43,7 @@
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "spells/warlock/WarlockTestHelpers.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <vector>
 
@@ -297,7 +298,7 @@ TEST(WarlockRefreshes_ARefreshedUnstableAfflictionReckonsItsBacklashAgainWithThe
     dot->CarryTickTimer(2000);
     holder->SetAuraDuration(9000);
     AuraHandle handle(*holder);
-    int32 const base = warlock.CalculateSpellDamage(&warlock, shape, EFFECT_INDEX_1);
+    int32 const base = warlock.Combat().CalculateSpellDamage(&warlock, shape, EFFECT_INDEX_1);
     int32 const before = Warlock::UnstableAfflictionBacklash(base, 0, 0.2f);
     handle.ScriptWord(EFFECT_INDEX_1) = before;
     CHECK_EQ(Warlock::ReckonUnstableAfflictionBacklash(warlock, warlock, *shape), before);

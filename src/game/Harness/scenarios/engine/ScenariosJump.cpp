@@ -34,6 +34,7 @@
 #include "movement/typedefs.h"
 #include "movement/JumpArc.h"
 #include "movement/MoveSpline.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cmath>
 #include <cstdio>
@@ -160,7 +161,7 @@ namespace Harness
                 {
                     Creature* a = Get(g); Creature* b = Get(h);
                     if (!a || !b) { Log("ERR actors gone"); return; }
-                    bool ok = a->Attack(b, true);   // Unit::Attack sets the victim directly, bypassing the AI's refusal
+                    bool ok = a->Combat().Attack(b, true);   // Unit::Attack sets the victim directly, bypassing the AI's refusal
                     a->GetMotionMaster()->MoveChase(b, 0.0f, 0.0f);
                     Log("Attack=%s + MoveChase: wolf mt=%s victim=%s", ok ? "true" : "false", TypeName(a), a->getVictim() ? "true" : "false");
                 });

@@ -55,6 +55,7 @@
 #include "HostileRefManager.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 //==============================================================
 //================= ThreatCalcHelper ===========================
@@ -99,7 +100,7 @@ float ThreatCalcHelper::CalcThreat(Unit* pHatedUnit, Unit* /*pHatingUnit*/, floa
         }
     }
 
-    threat = pHatedUnit->ApplyTotalThreatModifier(threat, schoolMask);
+    threat = pHatedUnit->Combat().ApplyTotalThreatModifier(threat, schoolMask);
     return threat;
 }
 
@@ -134,17 +135,7 @@ HostileReference::HostileReference(Unit* pUnit, ThreatManager* pThreatManager, f
  */
 void HostileReference::targetObjectBuildLink()
 {
-    getTarget()->addHatedBy(this);
-}
-
-/**
- * @brief Called when target is being destroyed
- *
- * Removes this hostile reference from the target's list.
- */
-void HostileReference::targetObjectDestroyLink()
-{
-    getTarget()->removeHatedBy(this);
+    getTarget()->Combat().addHatedBy(this);
 }
 
 /**
@@ -694,9 +685,9 @@ void ThreatManager::addThreat(Unit* pVictim, float pThreat, bool crit, SpellScho
 
     if (threat > 0.0f)
     {
-        if (float redirectedMod = pVictim->GetHostileRefManager().GetThreatRedirectionMod())
+        if (float redirectedMod = pVictim->Combat().GetHostileRefManager().GetThreatRedirectionMod())
         {
-            if (Unit* redirectedTarget = pVictim->GetHostileRefManager().GetThreatRedirectionTarget())
+            if (Unit* redirectedTarget = pVictim->Combat().GetHostileRefManager().GetThreatRedirectionTarget())
             {
                 if (redirectedTarget != getOwner() && redirectedTarget->IsAlive())
                 {
@@ -871,7 +862,7 @@ void ThreatManager::setCurrentVictim(HostileReference* pHostileReference)
 
     if (pHostileReference)
     {
-        iOwner->SendHighestThreatUpdate(pHostileReference);
+        iOwner->Combat().SendHighestThreatUpdate(pHostileReference);
     }
 
     iCurrentVictim = pHostileReference;
@@ -912,7 +903,7 @@ void ThreatManager::processThreatEvent(ThreatRefStatusChangeEvent* threatRefStat
                     setCurrentVictim(NULL);
                     setDirty(true);
                 }
-                iOwner->SendThreatRemove(hostileReference);
+                iOwner->Combat().SendThreatRemove(hostileReference);
                 iThreatContainer.remove(hostileReference);
                 iUpdateNeed = true;
                 iThreatOfflineContainer.addReference(hostileReference);
@@ -936,7 +927,7 @@ void ThreatManager::processThreatEvent(ThreatRefStatusChangeEvent* threatRefStat
             }
             if (hostileReference->isOnline())
             {
-                iOwner->SendThreatRemove(hostileReference);
+                iOwner->Combat().SendThreatRemove(hostileReference);
                 iThreatContainer.remove(hostileReference);
                 iUpdateNeed = true;
             }
@@ -958,7 +949,7 @@ void ThreatManager::UpdateForClient(uint32 diff)
     iUpdateTimer.Update(diff);
     if (iUpdateTimer.Passed())
     {
-        iOwner->SendThreatUpdate();
+        iOwner->Combat().SendThreatUpdate();
         iUpdateTimer.Reset(THREAT_UPDATE_INTERVAL);
         iUpdateNeed = false;
     }

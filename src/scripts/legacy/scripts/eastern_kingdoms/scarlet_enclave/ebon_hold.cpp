@@ -51,6 +51,7 @@ EndContentData */
 #include "entities/Pet.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 // four guards spawned for the outro
 static sSpawnLocation aGuardsSpawnLoc[MAX_LIGHT_GUARDS] =
@@ -700,8 +701,8 @@ struct npc_death_knight_initiate : public CreatureScript
                     // complete duel and evade (without home movemnet)
                     m_bIsDuelComplete = true;
                     m_creature->Auras().RemoveAllAurasOnEvade();
-                    m_creature->DeleteThreatList();
-                    m_creature->CombatStop(true);
+                    m_creature->Combat().DeleteThreatList();
+                    m_creature->Combat().CombatStop(true);
                     m_creature->SetLootRecipient(nullptr);
                     m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PASSIVE);
 
@@ -1581,7 +1582,7 @@ struct npc_scarlet_ghoul : public CreatureScript
             {
                 if (m_uiUnsummonTimer <= uiDiff)
                 {
-                    m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                    m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                     if (m_creature->IsPet())
                     {
                         ((Pet*)m_creature)->Unsummon(PET_SAVE_AS_DELETED);
@@ -1989,7 +1990,7 @@ struct npc_highlord_darion_mograine : public CreatureScript
                     {
                         if (Creature* pTemp = m_creature->GetMap()->GetCreature(*itr))
                         {
-                            pTemp->DealDamage(pTemp, pTemp->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                            pTemp->Combat().DealDamage(pTemp, pTemp->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                         }
                     }
 
@@ -2697,7 +2698,7 @@ struct npc_highlord_darion_mograine : public CreatureScript
                                     {
                                         if (Creature* pTemp = m_creature->GetMap()->GetCreature(*itr))
                                         {
-                                            pTemp->DealDamage(pTemp, pTemp->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                                            pTemp->Combat().DealDamage(pTemp, pTemp->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                                         }
                                     }
                                     // workaround for the light champions - spell doesn't work right
@@ -2794,7 +2795,7 @@ struct npc_highlord_darion_mograine : public CreatureScript
                                 }
                                 if (Creature* pTirion = m_pInstance->GetSingleCreatureFromStorage(NPC_HIGHLORD_TIRION_FORDRING))
                                 {
-                                    pTirion->DeleteThreatList();
+                                    pTirion->Combat().DeleteThreatList();
                                 }
                                 m_uiEventTimer = 1000;
                                 break;
@@ -3248,8 +3249,8 @@ struct npc_fellow_death_knight : public CreatureScript
             else if (m_pInstance->GetData(TYPE_BATTLE) == DONE)
             {
                 m_creature->Auras().RemoveAllAurasOnEvade();
-                m_creature->DeleteThreatList();
-                m_creature->CombatStop(true);
+                m_creature->Combat().DeleteThreatList();
+                m_creature->Combat().CombatStop(true);
                 m_creature->LoadCreatureAddon(true);
                 m_creature->SetLootRecipient(nullptr);
 
@@ -3407,8 +3408,8 @@ struct npc_acherus_deathcharger : public CreatureScript
             if (m_bIsRiderDead)
             {
                 m_creature->Auras().RemoveAllAurasOnEvade();
-                m_creature->DeleteThreatList();
-                m_creature->CombatStop(true);
+                m_creature->Combat().DeleteThreatList();
+                m_creature->Combat().CombatStop(true);
                 m_creature->LoadCreatureAddon(true);
                 m_creature->SetLootRecipient(nullptr);
 

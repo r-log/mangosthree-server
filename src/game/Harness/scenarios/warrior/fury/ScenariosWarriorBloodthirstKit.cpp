@@ -135,7 +135,7 @@ namespace Harness
                 SetRage(*p, kCostRage);
                 ForceCleanHit(*p);
                 reads["cast"] = int64(CastAsHandler(p, kBloodthirst, camel, uint8(k + 1)));
-                p->AttackStop();
+                p->Combat().AttackStop();
                 reads["amount"] = FirstAmountOf(p, kBloodthirstBuff);
                 reads["ap"] = AttackPowerOf(*p);
                 m_rec.Note("his Bloodthirst at the Camel: cast " + std::to_string(reads["cast"]) + ", attack power " + std::to_string(reads["ap"]) +

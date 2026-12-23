@@ -239,7 +239,7 @@ namespace Harness
             static int64 Done(Player* p, Creature* camel, uint32 amount)
             {
                 SpellEntry const* bolt = sSpellStore.LookupEntry(kShadowBolt);
-                return bolt ? int64(p->SpellDamageBonusDone(camel, bolt, amount, SPELL_DIRECT_DAMAGE, 1)) : -1;
+                return bolt ? int64(p->Combat().SpellDamageBonusDone(camel, bolt, amount, SPELL_DIRECT_DAMAGE, 1)) : -1;
             }
 
             /// The multiplier of the done step in thousandths, from its read for 0 and for kBigAmount (the multiplier times

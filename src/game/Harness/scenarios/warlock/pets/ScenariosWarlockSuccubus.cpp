@@ -164,10 +164,10 @@ namespace Harness
                     camel->SetHealth(camel->GetMaxHealth());
                     SetBeside(pet, camel);
                     SpellEntry const* lash = sSpellStore.LookupEntry(kLashOfPain);
-                    reads["without"] = lash ? int64(pet->SpellDamageBonusDone(camel, lash, 1000, SPELL_DIRECT_DAMAGE)) : -1;
+                    reads["without"] = lash ? int64(pet->Combat().SpellDamageBonusDone(camel, lash, 1000, SPELL_DIRECT_DAMAGE)) : -1;
                     PutAura(p, kGlyph, p);
                     reads["glyph"] = Holds(p, kGlyph);
-                    reads["with"] = lash ? int64(pet->SpellDamageBonusDone(camel, lash, 1000, SPELL_DIRECT_DAMAGE)) : -1;
+                    reads["with"] = lash ? int64(pet->Combat().SpellDamageBonusDone(camel, lash, 1000, SPELL_DIRECT_DAMAGE)) : -1;
                     reads["lashKnown"] = pet->HasSpell(kLashOfPain) ? 1 : 0;
                     reads["cast"] = int64(PetCastAsHandler(p, pet, kLashOfPain, camel, uint8(k + 1)));
                 }

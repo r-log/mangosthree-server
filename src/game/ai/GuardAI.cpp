@@ -33,6 +33,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Determines whether GuardAI can control the given creature.
@@ -106,8 +107,8 @@ void GuardAI::EnterEvadeMode()
         i_state = STATE_NORMAL;
 
         i_victimGuid.Clear();
-        m_creature->CombatStop(true);
-        m_creature->DeleteThreatList();
+        m_creature->Combat().CombatStop(true);
+        m_creature->Combat().DeleteThreatList();
         return;
     }
 
@@ -135,9 +136,9 @@ void GuardAI::EnterEvadeMode()
     }
 
     m_creature->Auras().RemoveAllAurasOnEvade();
-    m_creature->DeleteThreatList();
+    m_creature->Combat().DeleteThreatList();
     i_victimGuid.Clear();
-    m_creature->CombatStop(true);
+    m_creature->Combat().CombatStop(true);
     i_state = STATE_NORMAL;
 
     // A held chase, masked or not, is dropped for the run home
@@ -207,12 +208,12 @@ void GuardAI::AttackStart(Unit* u)
         return;
     }
 
-    if (m_creature->Attack(u, true))
+    if (m_creature->Combat().Attack(u, true))
     {
         i_victimGuid = u->GetObjectGuid();
-        m_creature->AddThreat(u);
-        m_creature->SetInCombatWith(u);
-        u->SetInCombatWith(m_creature);
+        m_creature->Combat().AddThreat(u);
+        m_creature->Combat().SetInCombatWith(u);
+        u->Combat().SetInCombatWith(m_creature);
 
         HandleMovementOnAttackStart(u);
     }

@@ -357,7 +357,7 @@ namespace Harness
             static void ReadPowers(Player& p, std::map<std::string, int64>& reads)
             {
                 reads["ap"] = int64(p.GetTotalAttackPowerValue(BASE_ATTACK));
-                reads["sp"] = int64(std::max(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
+                reads["sp"] = int64(std::max(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
             }
 
             /// His attack power written to its field as `power` and read back whole: the field the share reads, his

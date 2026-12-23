@@ -2852,7 +2852,7 @@ namespace Harness
                     charmed->Auras().RemoveAurasDueToSpell(CHARM);
                     charmed->SetAI(new HarnessAI(charmed, charmed->AI(), this));
                     Silence(charmed);
-                    charmed->CombatStop(true);
+                    charmed->Combat().CombatStop(true);
                 }
             });
 
@@ -3146,7 +3146,7 @@ namespace Harness
         void ReadStage(St& st, Player* p, Creature* target, uint32 level)
         {
             SpellEntry const* hit = sSpellStore.LookupEntry(HitSpell());
-            const int32 spellPower = hit ? p->SpellBaseDamageBonusDone(GetSpellSchoolMask(hit)) : 0;
+            const int32 spellPower = hit ? p->Combat().SpellBaseDamageBonusDone(GetSpellSchoolMask(hit)) : 0;
             const float melee = p->GetTotalAttackPowerValue(BASE_ATTACK);
             const float ranged = p->GetTotalAttackPowerValue(RANGED_ATTACK);
             const float meleeAdded = p->GetModifierValue(UNIT_MOD_ATTACK_POWER, TOTAL_VALUE);

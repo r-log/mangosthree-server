@@ -40,6 +40,7 @@
 #include "persistence/characters/pvp/BattleGroundStatsRepository.h"
 #include "entities/player/PlayerSession.h"
 #include "combat/HostileRefManager.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @file BattleGroundReward.cpp
@@ -273,8 +274,8 @@ void BattleGround::EndBattleGround(Team winner)
         else
         {
             // needed cause else in av some creatures will kill the players at the end
-            plr->CombatStop();
-            plr->GetHostileRefManager().deleteReferences();
+            plr->Combat().CombatStop();
+            plr->Combat().GetHostileRefManager().deleteReferences();
         }
 
         // this line is obsolete - team is set ALWAYS
@@ -344,7 +345,7 @@ void BattleGround::EndBattleGround(Team winner)
             RewardMark(plr, ITEM_LOSER_COUNT);
         }
 
-        plr->CombatStopWithPets(true);
+        plr->Combat().CombatStopWithPets(true);
 
         BlockMovement(plr);
 

@@ -34,6 +34,7 @@
 #include "maps/GridNotifiersImpl.h"
 #include "maps/CellImpl.h"
 #include "entities/motion/MotionMaster.h"
+#include "entities/unit/UnitCombat.h"
 
 static_assert(MAXIMAL_AI_EVENT_EVENTAI <= 32, "Maximal 32 AI_EVENTs supported with EventAI");
 
@@ -215,7 +216,7 @@ CanCastResult CreatureAI::DoCastSpellIfCan(Unit* pTarget, uint32 uiSpell, uint32
  */
 bool CreatureAI::DoMeleeAttackIfReady()
 {
-    return m_creature->UpdateMeleeAttackingState();
+    return m_creature->Combat().UpdateMeleeAttackingState();
 }
 
 void CreatureAI::SetCombatMovement(bool enable, bool stopOrStartMovement /*=false*/)

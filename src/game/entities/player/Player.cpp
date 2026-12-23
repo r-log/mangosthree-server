@@ -106,6 +106,7 @@
 #include "spells/SpellCooldownMgr.h"
 #include "entities/player/world/PlayerTransfer.h"
 #include "entities/player/interaction/TradeData.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cmath>
 
@@ -886,9 +887,9 @@ void Player::Update(uint32 update_diff, uint32 p_time)
     }
 
     // Update player-only attacks
-    if (uint32 ranged_att = getAttackTimer(RANGED_ATTACK))
+    if (uint32 ranged_att = Combat().getAttackTimer(RANGED_ATTACK))
     {
-        setAttackTimer(RANGED_ATTACK, (update_diff >= ranged_att ? 0 : ranged_att - update_diff));
+        Combat().setAttackTimer(RANGED_ATTACK, (update_diff >= ranged_att ? 0 : ranged_att - update_diff));
     }
 
     time_t now = time(NULL);
@@ -942,7 +943,7 @@ void Player::Update(uint32 update_diff, uint32 p_time)
     // Update melee attacking state
     if (hasUnitState(UNIT_STAT_MELEE_ATTACKING))
     {
-        UpdateMeleeAttackingState();
+        Combat().UpdateMeleeAttackingState();
 
         Unit* pVictim = getVictim();
         if (pVictim && !IsNonMeleeSpellCasted(false))
@@ -1475,7 +1476,7 @@ bool Player::TeleportTo(uint32 mapid, float x, float y, float z, float orientati
 
         if (!(options & TELE_TO_NOT_LEAVE_COMBAT))
         {
-            CombatStop();
+            Combat().CombatStop();
         }
 
         // this will be used instead of the current location in SaveToDB
@@ -1525,7 +1526,7 @@ bool Player::TeleportTo(uint32 mapid, float x, float y, float z, float orientati
 
             SetSelectionGuid(ObjectGuid());
 
-            CombatStop();
+            Combat().CombatStop();
 
             ResetContestedPvP();
 
@@ -1911,7 +1912,7 @@ void Player::SetInWater(bool apply)
     // remove auras that need water/land
     Auras().RemoveAurasWithInterruptFlags(apply ? AURA_INTERRUPT_FLAG_NOT_ABOVEWATER : AURA_INTERRUPT_FLAG_NOT_UNDERWATER);
 
-    GetHostileRefManager().updateThreatTables();
+    Combat().GetHostileRefManager().updateThreatTables();
 }
 
 struct SetGameMasterOnHelper
@@ -1920,7 +1921,7 @@ struct SetGameMasterOnHelper
     void operator()(Unit* unit) const
     {
         unit->setFaction(35);
-        unit->GetHostileRefManager().setOnlineOfflineState(false);
+        unit->Combat().GetHostileRefManager().setOnlineOfflineState(false);
     }
 };
 
@@ -1930,7 +1931,7 @@ struct SetGameMasterOffHelper
     void operator()(Unit* unit) const
     {
         unit->setFaction(faction);
-        unit->GetHostileRefManager().setOnlineOfflineState(true);
+        unit->Combat().GetHostileRefManager().setOnlineOfflineState(true);
     }
     uint32 faction;
 };
@@ -1953,14 +1954,14 @@ void Player::SetGameMaster(bool on)
         SetFFAPvP(false);
         ResetContestedPvP();
 
-        GetHostileRefManager().setOnlineOfflineState(false);
-        CombatStopWithPets();
+        Combat().GetHostileRefManager().setOnlineOfflineState(false);
+        Combat().CombatStopWithPets();
 
         if (Pet* pet = GetPet())
         {
             if (m_ExtraFlags & PLAYER_EXTRA_GM_ON)
                 pet->setFaction(35);
-            pet->GetHostileRefManager().setOnlineOfflineState(false);
+            pet->Combat().GetHostileRefManager().setOnlineOfflineState(false);
         }
 
         SetPhaseMask(PHASEMASK_ANYWHERE, false);            // see and visible in all phases
@@ -1992,7 +1993,7 @@ void Player::SetGameMaster(bool on)
         if (Pet* pet = GetPet())
         {
             pet->setFaction(getFaction());
-            pet->GetHostileRefManager().setOnlineOfflineState(true);
+            pet->Combat().GetHostileRefManager().setOnlineOfflineState(true);
         }
 
         CallForAllControlledUnits(SetGameMasterOffHelper(getFaction()), CONTROLLED_PET | CONTROLLED_TOTEMS | CONTROLLED_GUARDIANS | CONTROLLED_CHARM);
@@ -2006,7 +2007,7 @@ void Player::SetGameMaster(bool on)
         // restore FFA PvP area state, remove not allowed for GM mounts
         UpdateArea(m_areaUpdateId);
 
-        GetHostileRefManager().setOnlineOfflineState(true);
+        Combat().GetHostileRefManager().setOnlineOfflineState(true);
     }
 
     m_camera.UpdateVisibilityForOwner();
@@ -5965,7 +5966,7 @@ void Player::UpdateArmorSpecializations()
 
         // recalculate modifier depending on current tree
         aura->ApplyModifier(false, false);
-        aura->GetModifier()->m_amount = CalculateSpellDamage(this, spellProto, EFFECT_INDEX_0);
+        aura->GetModifier()->m_amount = Combat().CalculateSpellDamage(this, spellProto, EFFECT_INDEX_0);
         aura->ApplyModifier(true, false);
     }
 }

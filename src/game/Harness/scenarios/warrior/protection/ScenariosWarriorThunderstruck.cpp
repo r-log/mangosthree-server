@@ -279,7 +279,7 @@ namespace Harness
                 reads["stacksBefore"] = StacksOf(*p);
                 reads["cast"] = int64(CastAsHandler(p, kShockwave, camel, uint8(k + 1)));
                 DropForced();
-                p->AttackStop();
+                p->Combat().AttackStop();
                 reads["spent"] = Holds(p, kBuff) ? 0 : 1;
                 reads["ap"] = AttackPowerOf(*p);
                 m_rec.Note("his Shockwave at the first Camel with " + std::to_string(reads["stacksBefore"]) + " stack(s): cast " +

@@ -54,6 +54,7 @@
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cmath>
 #include <cstddef>
@@ -704,21 +705,21 @@ TEST(PriestShadowOrbs_ACritFromCasterAuraRaisesTheCritChanceOfTheCastersDamageSp
 
         // No aura on the victim: with his sheet at 0 nothing crits, with it at 100 everything does.
         priest.SetFloatValue(shadowSheet, 0.0f);
-        CHECK(!priest.IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
+        CHECK(!priest.Combat().IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
         priest.SetFloatValue(shadowSheet, 100.0f);
-        CHECK(priest.IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
+        CHECK(priest.Combat().IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
 
         // His aura at 100, a damage spell his aura's mask names (Mind Blast's class bit): it crits at a sheet of 0, a
         // direct hit and a periodic tick alike.
         priest.SetFloatValue(shadowSheet, 0.0f);
         SpellAuraHolder* own = ListedDebuff(victim, 100, priest.GetObjectGuid());
-        CHECK(priest.IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
-        CHECK(priest.IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, DOT));
+        CHECK(priest.Combat().IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
+        CHECK(priest.Combat().IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, DOT));
 
         // A damage spell its mask does not name (Mind Spike's class bit) takes nothing; a heal the mask names takes
         // it as before.
-        CHECK(!priest.IsSpellCrit(&victim, spike, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
-        CHECK(priest.IsSpellCrit(&victim, heal, shadow, BASE_ATTACK, HEAL));
+        CHECK(!priest.Combat().IsSpellCrit(&victim, spike, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
+        CHECK(priest.Combat().IsSpellCrit(&victim, heal, shadow, BASE_ATTACK, HEAL));
         victim.Unlist(SPELL_AURA_MOD_CRIT_FROM_CASTER);
         delete own;
 
@@ -726,23 +727,23 @@ TEST(PriestShadowOrbs_ACritFromCasterAuraRaisesTheCritChanceOfTheCastersDamageSp
         // sheet of -90 makes 0, never one.
         own = ListedDebuff(victim, 90, priest.GetObjectGuid());
         priest.SetFloatValue(shadowSheet, 10.0f);
-        CHECK(priest.IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
+        CHECK(priest.Combat().IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
         priest.SetFloatValue(shadowSheet, -90.0f);
-        CHECK(!priest.IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
+        CHECK(!priest.Combat().IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
         victim.Unlist(SPELL_AURA_MOD_CRIT_FROM_CASTER);
         delete own;
 
         // The other caster's aura: nothing crits, damage or heal.
         priest.SetFloatValue(shadowSheet, 0.0f);
         SpellAuraHolder* others = ListedDebuff(victim, 100, other.GetObjectGuid());
-        CHECK(!priest.IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
-        CHECK(!priest.IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, DOT));
-        CHECK(!priest.IsSpellCrit(&victim, heal, shadow, BASE_ATTACK, HEAL));
+        CHECK(!priest.Combat().IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
+        CHECK(!priest.Combat().IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, DOT));
+        CHECK(!priest.Combat().IsSpellCrit(&victim, heal, shadow, BASE_ATTACK, HEAL));
         victim.Unlist(SPELL_AURA_MOD_CRIT_FROM_CASTER);
         delete others;
 
         // The aura gone: back to the sheet.
-        CHECK(!priest.IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
+        CHECK(!priest.Combat().IsSpellCrit(&victim, blast, shadow, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
     }
     ForgetCritRows();
     CHECK(sSpellStore.LookupEntry(kMindBlastLike) == NULL);

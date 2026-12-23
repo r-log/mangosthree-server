@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "culling_of_stratholme.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/unit/UnitCombat.h"
 #include "legacy/base/escort_ai.h"
 #include "spells/auras/SpellAuras.h"
 
@@ -990,7 +991,7 @@ struct spell_cos_crusader_strike : public SpellScript
             // only apply this for certain citizens
             if (pCreatureTarget->GetEntry() == NPC_STRATHOLME_RESIDENT || pCreatureTarget->GetEntry() == NPC_STRATHOLME_CITIZEN)
             {
-                pCreatureTarget->DealDamage(pCreatureTarget, pCreatureTarget->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                pCreatureTarget->Combat().DealDamage(pCreatureTarget, pCreatureTarget->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
             }
             // always return true when we are handling this spell and effect
             return true;

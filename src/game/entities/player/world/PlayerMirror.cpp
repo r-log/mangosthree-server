@@ -44,6 +44,7 @@
 #include "data/world/DisableMgr.h"
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/PlayerSession.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cmath>
 
@@ -98,16 +99,16 @@ uint32 Player::EnvironmentalDamage(EnviromentalDamage type, uint32 damage)
     uint32 resist = 0;
     if (type == DAMAGE_LAVA)
     {
-        CalculateDamageAbsorbAndResist(this, SPELL_SCHOOL_MASK_FIRE, DIRECT_DAMAGE, damage, &absorb, &resist);
+        Combat().CalculateDamageAbsorbAndResist(this, SPELL_SCHOOL_MASK_FIRE, DIRECT_DAMAGE, damage, &absorb, &resist);
     }
     else if (type == DAMAGE_SLIME)
     {
-        CalculateDamageAbsorbAndResist(this, SPELL_SCHOOL_MASK_NATURE, DIRECT_DAMAGE, damage, &absorb, &resist);
+        Combat().CalculateDamageAbsorbAndResist(this, SPELL_SCHOOL_MASK_NATURE, DIRECT_DAMAGE, damage, &absorb, &resist);
     }
 
     damage -= absorb + resist;
 
-    DealDamageMods(this, damage, &absorb);
+    Combat().DealDamageMods(this, damage, &absorb);
 
     sPlayerWorldNotices.EnvironmentalDamageLogged(*this, type, damage, absorb, resist);
 
@@ -117,7 +118,7 @@ uint32 Player::EnvironmentalDamage(EnviromentalDamage type, uint32 damage)
         damageType = SELF_DAMAGE_ROGUE_FALL;
     }
 
-    uint32 final_damage = DealDamage(this, damage, NULL, damageType, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+    uint32 final_damage = Combat().DealDamage(this, damage, NULL, damageType, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
 
     if (!IsAlive())
     {

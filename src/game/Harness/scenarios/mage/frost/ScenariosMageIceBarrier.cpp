@@ -203,7 +203,7 @@ namespace Harness
             }
             char buf[96];
             snprintf(buf, sizeof(buf), "his barrier's amount %lld; frost spell power %d; ", (long long)reads["amount"],
-                     p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FROST));
+                     p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FROST));
             m_rec.Note(buf + std::string("his ") + U(kFreeze) + " on each Camel: " + text);
         }
 

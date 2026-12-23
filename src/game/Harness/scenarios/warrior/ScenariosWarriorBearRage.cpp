@@ -151,8 +151,8 @@ namespace Harness
                 camel->SetHealth(camel->GetMaxHealth());
                 p->SetPower(POWER_RAGE, 0);
                 ForcedOutcomes::Arm(p->GetObjectGuid(), Combat::ForcedRoll::WhiteSwing, forced);
-                p->AttackerStateUpdate(camel, BASE_ATTACK);
-                p->AttackStop();    // the swing's damage started his own attack, which would swing again on the next tick
+                p->Combat().AttackerStateUpdate(camel, BASE_ATTACK);
+                p->Combat().AttackStop();    // the swing's damage started his own attack, which would swing again on the next tick
                 uint32 const rage = p->GetPower(POWER_RAGE);
                 ForcedOutcomes::DropArmed();
                 return rage;
@@ -265,9 +265,9 @@ namespace Harness
                 {
                     p->CastSpell(p, kBearForm, true);
                     m_form = p->GetShapeshiftForm();
-                    camel->AddThreat(p, 100.0f);
-                    p->SetInCombatWith(camel);
-                    camel->SetInCombatWith(p);
+                    camel->Combat().AddThreat(p, 100.0f);
+                    p->Combat().SetInCombatWith(camel);
+                    camel->Combat().SetInCombatWith(p);
                     ForcedOutcomes::DropArmed();
                     p->SetPower(POWER_RAGE, kRageBefore);
                     ForcedOutcomes::Arm(p->GetObjectGuid(), Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Dodge);
@@ -281,8 +281,8 @@ namespace Harness
                 if (k == 1)
                 {
                     // out of combat: neither unit in combat with the other
-                    p->CombatStop();
-                    camel->CombatStop();
+                    p->Combat().CombatStop();
+                    camel->Combat().CombatStop();
                     p->SetPower(POWER_RAGE, kRageIdle);
                 }
                 m_rage[k - 1] = p->GetPower(POWER_RAGE);

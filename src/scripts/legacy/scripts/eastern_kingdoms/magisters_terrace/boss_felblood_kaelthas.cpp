@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "magisters_terrace.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -200,12 +201,12 @@ struct boss_felblood_kaelthas : public CreatureScript
             m_creature->InterruptNonMeleeSpells(true);
             m_creature->SetHealth(1);
             m_creature->StopMoving();
-            m_creature->ClearComboPointHolders();
+            m_creature->Combat().ClearComboPointHolders();
             m_creature->Auras().RemoveAllAurasOnDeath();
             m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
             m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
             m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-            m_creature->ClearAllReactives();
+            m_creature->Combat().ClearAllReactives();
             m_creature->GetMotionMaster()->Clear();
             m_creature->GetMotionMaster()->MoveIdle();
         }
@@ -252,18 +253,18 @@ struct boss_felblood_kaelthas : public CreatureScript
                     break;
                 case NPC_PHOENIX_EGG:
                     m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                    m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                    m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                     break;
             }
         }
 
         void AttackStart(Unit* pWho) override
         {
-            if (m_creature->Attack(pWho, true))
+            if (m_creature->Combat().Attack(pWho, true))
             {
-                m_creature->AddThreat(pWho);
-                m_creature->SetInCombatWith(pWho);
-                pWho->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
+                m_creature->Combat().SetInCombatWith(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
                 DoStartMovement(pWho, 20.0f);
             }
         }
@@ -556,12 +557,12 @@ struct mob_felkael_phoenix : public CreatureScript
             m_creature->InterruptNonMeleeSpells(false);
             m_creature->SetHealth(1);
             m_creature->StopMoving();
-            m_creature->ClearComboPointHolders();
+            m_creature->Combat().ClearComboPointHolders();
             m_creature->Auras().RemoveAllAurasOnDeath();
             m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
             m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
             m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-            m_creature->ClearAllReactives();
+            m_creature->Combat().ClearAllReactives();
             m_creature->SetTargetGuid(ObjectGuid());
             m_creature->GetMotionMaster()->Clear();
             m_creature->GetMotionMaster()->MoveIdle();
@@ -595,7 +596,7 @@ struct mob_felkael_phoenix : public CreatureScript
             // Self kill if the egg is killed
             if (m_bFakeDeath)
             {
-                m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
             }
         }
 
@@ -622,7 +623,7 @@ struct mob_felkael_phoenix : public CreatureScript
                 }
                 else
                 {
-                    m_creature->DealDamage(m_creature, uiDmg, 0, DOT, SPELL_SCHOOL_MASK_FIRE, nullptr, false);
+                    m_creature->Combat().DealDamage(m_creature, uiDmg, 0, DOT, SPELL_SCHOOL_MASK_FIRE, nullptr, false);
                 }
 
                 m_uiBurnTimer = 2000;
@@ -703,7 +704,7 @@ struct mob_arcane_sphere : public CreatureScript
             // Should despawn when aura 44251 expires
             if (m_uiDespawnTimer < uiDiff)
             {
-                m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                 m_uiDespawnTimer = 0;
             }
             else

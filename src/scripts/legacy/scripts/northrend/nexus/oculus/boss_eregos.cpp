@@ -35,6 +35,7 @@ EndScriptData */
 #include "oculus.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -115,11 +116,11 @@ struct boss_eregos : public CreatureScript
 
         void AttackStart(Unit* pWho) override
         {
-            if (m_creature->Attack(pWho, false))
+            if (m_creature->Combat().Attack(pWho, false))
             {
-                m_creature->AddThreat(pWho);
-                m_creature->SetInCombatWith(pWho);
-                pWho->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
+                m_creature->Combat().SetInCombatWith(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
                 DoStartMovement(pWho, 20.0f);
             }
         }
@@ -203,7 +204,7 @@ struct boss_eregos : public CreatureScript
                     m_vAnomalyTargets.clear();
                     m_uiAnomalyTargetIndex = 0;
 
-                    ThreatList const& threatList = m_creature->GetThreatManager().getThreatList();
+                    ThreatList const& threatList = m_creature->Combat().GetThreatManager().getThreatList();
                     for (ThreatList::const_iterator itr = threatList.begin(); itr != threatList.end(); ++itr)
                     {
                         if (Unit* pTarget = m_creature->GetMap()->GetUnit((*itr)->getUnitGuid()))

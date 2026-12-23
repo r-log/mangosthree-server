@@ -202,7 +202,7 @@ namespace Harness
                 {
                     HalveHealth(secondPlayer);
                     secondPlayer->RemoveSpellCooldown(kEarthShieldHeal, true);
-                    camel->AttackerStateUpdate(secondPlayer);
+                    camel->Combat().AttackerStateUpdate(secondPlayer);
                 }
                 m_rec.Note("three swings of the Camel at the second friend, his health halved and the heal's cooldown taken off before each");
             }
@@ -294,8 +294,8 @@ namespace Harness
                     return;
                 }
                 int32 points = shieldEffect->EffectBasePoints;
-                int32 const base = p.CalculateSpellDamage(&friendPlayer, shield, EFFECT_INDEX_0, &points);
-                int32 const power = p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
+                int32 const base = p.Combat().CalculateSpellDamage(&friendPlayer, shield, EFFECT_INDEX_0, &points);
+                int32 const power = p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
                 int32 const share = int32(power * kShieldCoefficient);
                 float const mastery = p.GetFloatValue(PLAYER_MASTERY);
                 uint32 const maxHealth = friendPlayer.GetMaxHealth();

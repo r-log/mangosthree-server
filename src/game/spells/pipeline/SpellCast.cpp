@@ -70,6 +70,7 @@
 #include "entities/UnitDisableSubject.h"
 #include "maps/Map.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <vector>
 
@@ -455,7 +456,7 @@ void Spell::cast(bool skipCheck)
         case SPELLFAMILY_ROGUE:
             // Fan of Knives (main hand)
             if (m_spellInfo->ID == 51723 && m_caster->GetTypeId() == TYPEID_PLAYER &&
-                    m_caster->haveOffhandWeapon())
+                    m_caster->Combat().haveOffhandWeapon())
             {
                 AddTriggeredSpell(52874);                   // Fan of Knives (offhand)
             }
@@ -1086,7 +1087,7 @@ void Spell::finish(bool ok)
                     SpellEffectIndex auraSpellIdx = (*i)->GetEffIndex();
                     // Calculate chance at that moment (can be depend for example from combo points)
                     int32 auraBasePoints = (*i)->GetBasePoints();
-                    int32 chance = m_caster->CalculateSpellDamage(unit, auraSpellInfo, auraSpellIdx, &auraBasePoints);
+                    int32 chance = m_caster->Combat().CalculateSpellDamage(unit, auraSpellInfo, auraSpellIdx, &auraBasePoints);
                     if (roll_chance_i(chance))
                         if (SpellEffectEntry const* spellEffect = auraSpellInfo->GetSpellEffect(auraSpellIdx))
                         {
@@ -1101,16 +1102,16 @@ void Spell::finish(bool ok)
     if (m_healthLeech)
     {
         uint32 absorb = 0;
-        m_caster->CalculateHealAbsorb(uint32(m_healthLeech), &absorb);
-        m_caster->DealHeal(m_caster, uint32(m_healthLeech) - absorb, m_spellInfo, false, absorb);
+        m_caster->Combat().CalculateHealAbsorb(uint32(m_healthLeech), &absorb);
+        m_caster->Combat().DealHeal(m_caster, uint32(m_healthLeech) - absorb, m_spellInfo, false, absorb);
     }
 
     if (IsMeleeAttackResetSpell() && !m_keepsSwingTimers)
     {
-        m_caster->resetAttackTimer(BASE_ATTACK);
-        if (m_caster->haveOffhandWeapon())
+        m_caster->Combat().resetAttackTimer(BASE_ATTACK);
+        if (m_caster->Combat().haveOffhandWeapon())
         {
-            m_caster->resetAttackTimer(OFF_ATTACK);
+            m_caster->Combat().resetAttackTimer(OFF_ATTACK);
         }
     }
 
@@ -1155,7 +1156,7 @@ void Spell::finish(bool ok)
     // Stop Attack for some spells
     if (m_spellInfo->HasAttribute(SPELL_ATTR_STOP_ATTACK_TARGET))
     {
-        m_caster->AttackStop();
+        m_caster->Combat().AttackStop();
     }
 
     // update encounter state if needed

@@ -31,6 +31,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -72,8 +73,8 @@ namespace
             return 0;
         }
         int32 points = effect->EffectBasePoints;
-        int32 const scaledBase = shaman.CalculateSpellDamage(&target, orb, EFFECT_INDEX_0, &points);
-        int32 const power = shaman.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE);
+        int32 const scaledBase = shaman.Combat().CalculateSpellDamage(&target, orb, EFFECT_INDEX_0, &points);
+        int32 const power = shaman.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE);
         double const share = power > 0 ? double(effect->EffectBonusCoefficient) * double(power) : 0.0;
         return scaledBase + int32(share + 0.5);
     }

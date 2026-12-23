@@ -480,7 +480,7 @@ namespace Harness
                 ForceProc(p, kBattleTrance, false);
                 reads["before"] = int64(p.GetPower(POWER_RAGE));
                 reads["cast"] = int64(CastAsHandler(&p, kStrikeSpell, &camel, uint8(kFreeStep + 1)));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 reads["after"] = int64(p.GetPower(POWER_RAGE));
                 DropForced();
                 DropForcedProcs();
@@ -515,7 +515,7 @@ namespace Harness
                 reads["ap"] = AttackPowerOf(p);
                 VengeanceState const vengeance = VengeanceRead(p);
                 reads["cast"] = int64(CastAsHandler(&p, kShieldSlam, &camel, uint8(k + 1)));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 DropForced();
                 m_rec.Note("his Shield Slam at the Camel in step " + U(k + 1) + ": attack power " +
                            std::to_string(reads["ap"]) + ", Vengeance " + (vengeance.held ? "held" : "not held") +

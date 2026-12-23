@@ -41,6 +41,7 @@
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
 #include "combat/HostileRefManager.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -59,7 +60,7 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        ctx.target.GetHostileRefManager().addThreatPercent(Mage::InvisibilityThreatPercent(ctx.spell.ID));
+        ctx.target.Combat().GetHostileRefManager().addThreatPercent(Mage::InvisibilityThreatPercent(ctx.spell.ID));
         return SpellHandlerOutcome<void>::Return();
     }
 

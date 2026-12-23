@@ -36,6 +36,7 @@ EndScriptData */
 #include "data/GameConfig.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -228,8 +229,8 @@ struct boss_thorim : public CreatureScript
         void EnterEvadeMode() override
         {
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
 
             if (m_creature->IsAlive() && !m_bEventFinished)
             {
@@ -505,7 +506,7 @@ struct boss_thorim : public CreatureScript
             }
 
             std::vector<Unit*> suitableTargets;
-            ThreatList const& threatList = m_creature->GetThreatManager().getThreatList();
+            ThreatList const& threatList = m_creature->Combat().GetThreatManager().getThreatList();
 
             for (ThreatList::const_iterator itr = threatList.begin(); itr != threatList.end(); ++itr)
             {
@@ -803,8 +804,8 @@ struct boss_sif : public CreatureScript
             }
 
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
             m_creature->SetLootRecipient(nullptr);
 
             Reset();

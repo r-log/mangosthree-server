@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "obsidian_sanctum.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -1345,7 +1346,7 @@ struct mob_twilight_eggs : public CreatureScript
                 m_creature->SetPhaseMask(PHASEMASK_NORMAL, true);
                 DoCastSpellIfCan(m_creature, uiSpellEntry, CAST_TRIGGERED);
 
-                m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                 m_uiHatchTimer = 0;
             }
             else

@@ -42,6 +42,7 @@ EndContentData */
 #include "legacy/base/escort_ai.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /*######
 ## mob_lump
@@ -102,8 +103,8 @@ struct mob_lump : public CreatureScript
                 uiDamage = 0;                               // Take 0 damage
 
                 m_creature->Auras().RemoveAllAuras();
-                m_creature->DeleteThreatList();
-                m_creature->CombatStop(true);
+                m_creature->Combat().DeleteThreatList();
+                m_creature->Combat().CombatStop(true);
 
                 // should get unit_flags UNIT_FLAG_OOC_NOT_ATTACKABLE | UNIT_FLAG_PASSIVE at faction change, but unclear why/for what reason, skipped (no flags expected as default)
                 m_creature->SetFactionTemporary(FACTION_FRIENDLY, TEMPFACTION_RESTORE_REACH_HOME);
@@ -511,11 +512,11 @@ struct npc_rethhedron : public CreatureScript
 
         void AttackStart(Unit* pWho) override
         {
-            if (m_creature->Attack(pWho, true))
+            if (m_creature->Combat().Attack(pWho, true))
             {
-                m_creature->AddThreat(pWho);
-                m_creature->SetInCombatWith(pWho);
-                pWho->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
+                m_creature->Combat().SetInCombatWith(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
                 DoStartMovement(pWho, 30.0f);
             }
         }

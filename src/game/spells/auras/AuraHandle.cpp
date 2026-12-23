@@ -25,6 +25,7 @@
 
 #include "spells/hooks/AuraHandle.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/SpellRules.h"
 
@@ -375,11 +376,11 @@ void AuraHandle::Refresh()
         uint32 const dmgClass = spell->GetDmgClass();
         if (dmgClass == SPELL_DAMAGE_CLASS_NONE || dmgClass == SPELL_DAMAGE_CLASS_MAGIC)
         {
-            done = caster->SpellDamageBonusDone(target, spell, uint32(beforeDone), DOT, stacks);
+            done = caster->Combat().SpellDamageBonusDone(target, spell, uint32(beforeDone), DOT, stacks);
         }
         else
         {
-            done = caster->MeleeDamageBonusDone(target, uint32(beforeDone), GetWeaponAttackType(spell), spell, DOT, stacks);
+            done = caster->Combat().MeleeDamageBonusDone(target, uint32(beforeDone), GetWeaponAttackType(spell), spell, DOT, stacks);
         }
         aura->SetTickAmountBeforeDone(beforeDone);
         aura->ChangeAmount(int32(done), false);

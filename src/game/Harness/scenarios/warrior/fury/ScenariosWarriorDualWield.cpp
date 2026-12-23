@@ -236,7 +236,7 @@ namespace Harness
             static double OwnOf(Player& p, WeaponAttackType hand, WeaponDamageRange type)
             {
                 return double(p.GetWeaponDamageRange(hand, type)) +
-                       double(p.GetTotalAttackPowerValue(hand)) / 14.0 * double(p.GetAPMultiplier(hand, false));
+                       double(p.GetTotalAttackPowerValue(hand)) / 14.0 * double(p.Combat().GetAPMultiplier(hand, false));
             }
 
             /// The multiplier of his `unitMod` total percent group, in thousandths.
@@ -266,11 +266,11 @@ namespace Harness
                 m_dualHeld = GiveDualWield(p);
                 ReadOffHand(p, reads, "With");
                 reads["mainWith"] = MultiplierOf(p, UNIT_MOD_DAMAGE_MAINHAND);
-                reads["hit"] = int64(std::lround(double(p.m_modMeleeHitChance) * 100.0));
+                reads["hit"] = int64(std::lround(double(p.Combat().m_modMeleeHitChance) * 100.0));
                 int32 const skillDiff = int32(p.GetMaxSkillValueForLevel()) - int32(camel.GetMaxSkillValueForLevel(&p));
                 SpellEntry const* strike = sSpellStore.LookupEntry(kHeroicStrike);
-                reads["missDual"] = int64(std::lround(double(p.MeleeMissChanceCalc(&camel, BASE_ATTACK)) * 100.0));
-                reads["missSpecial"] = strike ? int64(std::lround(double(p.MeleeSpellMissChance(&camel, BASE_ATTACK, skillDiff, strike)) * 100.0)) : -1;
+                reads["missDual"] = int64(std::lround(double(p.Combat().MeleeMissChanceCalc(&camel, BASE_ATTACK)) * 100.0));
+                reads["missSpecial"] = strike ? int64(std::lround(double(p.Combat().MeleeSpellMissChance(&camel, BASE_ATTACK, skillDiff, strike)) * 100.0)) : -1;
                 m_rec.Note("his skill " + U(p.GetMaxSkillValueForLevel()) + ", the Camel's defense " + U(camel.GetMaxSkillValueForLevel(&p)) +
                            " (a difference of " + std::to_string(skillDiff) + "); the off hand's multiplier " + std::to_string(reads["shareWith"]) +
                            " of 1000, its fields " + std::to_string(reads["fieldMinWith"]) + " over the weapon's own " + std::to_string(reads["ownMinWith"]) +
@@ -279,7 +279,7 @@ namespace Harness
                 // no weapon in the off hand: the one-hander and a shield
                 m_singleHeld = GiveOneHandAndShield(p);
                 reads["mainWithout"] = MultiplierOf(p, UNIT_MOD_DAMAGE_MAINHAND);
-                reads["missNone"] = int64(std::lround(double(p.MeleeMissChanceCalc(&camel, BASE_ATTACK)) * 100.0));
+                reads["missNone"] = int64(std::lround(double(p.Combat().MeleeMissChanceCalc(&camel, BASE_ATTACK)) * 100.0));
                 m_rec.Note(std::string("with no off-hand weapon: the main hand's multiplier ") + std::to_string(reads["mainWithout"]) +
                            " of 1000, a white swing misses " + std::to_string(reads["missNone"]) + " hundredths of a percent");
                 m_dualHeldAgain = GiveDualWield(p);

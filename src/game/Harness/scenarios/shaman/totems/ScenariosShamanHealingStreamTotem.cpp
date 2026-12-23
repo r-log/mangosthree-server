@@ -114,7 +114,7 @@ namespace Harness
                 if (k == 0)
                 {
                     reads["friend"] = friendPlayer ? 1 : 0;
-                    reads["power"] = int64(p->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE));
+                    reads["power"] = int64(p->Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE));
                     DropTotem(*p, kHealingStreamTotemSpell);
                     Totem* totem = FirstTotem(*p);
                     reads["totem"] = totem ? 1 : 0;

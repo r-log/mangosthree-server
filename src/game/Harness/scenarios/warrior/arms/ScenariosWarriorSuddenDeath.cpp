@@ -304,9 +304,9 @@ namespace Harness
             /// cast), and every armed outcome and proc answer dropped.
             static void Ready(Player& p, Creature& camel)
             {
-                camel.AddThreat(&p, 100.0f);
-                p.SetInCombatWith(&camel);
-                camel.SetInCombatWith(&p);
+                camel.Combat().AddThreat(&p, 100.0f);
+                p.Combat().SetInCombatWith(&camel);
+                camel.Combat().SetInCombatWith(&p);
                 DropForced();
                 DropForcedProcs();
             }

@@ -55,6 +55,7 @@
 #include "entities/player/ClientCallbacks.h"
 #include "spells/SpellCooldownMgr.h"
 #include "combat/DamageInfo.h"
+#include "UnitCombat.h"
 
 pAuraProcHandler AuraProcHandler[TOTAL_AURAS] =
 {
@@ -645,7 +646,7 @@ bool UnitAuras::IsTriggeredAtSpellProcEvent(Unit* pVictim, SpellAuraHolder* hold
         {
             // Check if player is wearing shield
             Item *item = m_owner.GetEquippedItem(EQUIPMENT_SLOT_OFFHAND);
-            if (!item || item->IsBroken() || !m_owner.CanUseEquippedWeapon(OFF_ATTACK) || item->GetProto()->Class != ITEM_CLASS_ARMOR || !((1<<item->GetProto()->SubClass) & eqItems->EquippedItemSubclass))
+            if (!item || item->IsBroken() || !m_owner.Combat().CanUseEquippedWeapon(OFF_ATTACK) || item->GetProto()->Class != ITEM_CLASS_ARMOR || !((1<<item->GetProto()->SubClass) & eqItems->EquippedItemSubclass))
             {
                 return false;
             }
@@ -1093,7 +1094,7 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
             if (dummySpell->SpellIconID == 2023)
             {
                 // Must Dual Wield
-                if (!procSpell || !m_owner.haveOffhandWeapon())
+                if (!procSpell || !m_owner.Combat().haveOffhandWeapon())
                 {
                     return SPELL_AURA_PROC_FAILED;
                 }
@@ -1131,7 +1132,7 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
             // Wandering Plague
             if (dummySpell->SpellIconID == 1614)
             {
-                if (!roll_chance_f(m_owner.GetUnitCriticalChance(BASE_ATTACK, pVictim)))
+                if (!roll_chance_f(m_owner.Combat().GetUnitCriticalChance(BASE_ATTACK, pVictim)))
                 {
                     return SPELL_AURA_PROC_FAILED;
                 }
@@ -1520,7 +1521,7 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
     }
 
     // not allow proc extra attack spell at extra attack
-    if (m_owner.m_extraAttacks && IsSpellHaveEffect(triggerEntry, SPELL_EFFECT_ADD_EXTRA_ATTACKS))
+    if (m_owner.Combat().m_extraAttacks && IsSpellHaveEffect(triggerEntry, SPELL_EFFECT_ADD_EXTRA_ATTACKS))
     {
         return SPELL_AURA_PROC_FAILED;
     }
@@ -1583,11 +1584,11 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerDamageAuraProc(Unit* pVictim, ui
     DEBUG_FILTER_LOG(LOG_FILTER_SPELL_CAST, "ProcDamageAndSpell: doing %u damage from spell id %u (triggered by auratype %u of spell %u)",
                      triggeredByAura->GetModifier()->m_amount, spellInfo->ID, triggeredByAura->GetModifier()->m_auraname, triggeredByAura->GetId());
     SpellNonMeleeDamage damageInfo(&m_owner, pVictim, spellInfo->ID, SpellSchoolMask(spellInfo->SchoolMask));
-    m_owner.CalculateSpellDamage(&damageInfo, triggeredByAura->GetModifier()->m_amount, spellInfo);
-    damageInfo.target->CalculateAbsorbResistBlock(&m_owner, &damageInfo, spellInfo);
-    m_owner.DealDamageMods(damageInfo.target, damageInfo.damage, &damageInfo.absorb);
-    m_owner.SendSpellNonMeleeDamageLog(&damageInfo);
-    m_owner.DealSpellDamage(&damageInfo, true);
+    m_owner.Combat().CalculateSpellDamage(&damageInfo, triggeredByAura->GetModifier()->m_amount, spellInfo);
+    damageInfo.target->Combat().CalculateAbsorbResistBlock(&m_owner, &damageInfo, spellInfo);
+    m_owner.Combat().DealDamageMods(damageInfo.target, damageInfo.damage, &damageInfo.absorb);
+    m_owner.Combat().SendSpellNonMeleeDamageLog(&damageInfo);
+    m_owner.Combat().DealSpellDamage(&damageInfo, true);
     return SPELL_AURA_PROC_OK;
 }
 
@@ -1828,7 +1829,7 @@ SpellAuraProcResult UnitAuras::HandleSpellMagnetAuraProc(Unit* /*pVictim*/, uint
         // for spells that doesn't do damage but need to destroy totem anyway
         if ((!damage || damage < m_owner.GetHealth()) && m_owner.IsTotem())
         {
-            m_owner.DealDamage(&m_owner, m_owner.GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+            m_owner.Combat().DealDamage(&m_owner, m_owner.GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
             return SPELL_AURA_PROC_OK;
         }
     }
@@ -1953,11 +1954,11 @@ float UnitAuras::GetWeaponProcChance() const
 {
     // normalized proc chance for weapon attack speed
     // (odd formula...)
-    if (m_owner.isAttackReady(BASE_ATTACK))
+    if (m_owner.Combat().isAttackReady(BASE_ATTACK))
     {
         return (m_owner.GetAttackTime(BASE_ATTACK) * 1.8f / 1000.0f);
     }
-    else if (m_owner.haveOffhandWeapon() && m_owner.isAttackReady(OFF_ATTACK))
+    else if (m_owner.Combat().haveOffhandWeapon() && m_owner.Combat().isAttackReady(OFF_ATTACK))
     {
         return (m_owner.GetAttackTime(OFF_ATTACK) * 1.6f / 1000.0f);
     }
@@ -2080,7 +2081,7 @@ void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procF
                     if (m_owner.getClass() != CLASS_ROGUE) // skip Rogue Riposte
                     {
                         ModifyAuraState(AURA_STATE_DEFENSE, true);
-                        m_owner.StartReactiveTimer(REACTIVE_DEFENSE);
+                        m_owner.Combat().StartReactiveTimer(REACTIVE_DEFENSE);
                     }
                 }
                 // if victim and parry attack
@@ -2090,19 +2091,19 @@ void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procF
                     if (m_owner.getClass() == CLASS_HUNTER)
                     {
                         ModifyAuraState(AURA_STATE_HUNTER_PARRY, true);
-                        m_owner.StartReactiveTimer(REACTIVE_HUNTER_PARRY);
+                        m_owner.Combat().StartReactiveTimer(REACTIVE_HUNTER_PARRY);
                     }
                     else
                     {
                         ModifyAuraState(AURA_STATE_DEFENSE, true);
-                        m_owner.StartReactiveTimer(REACTIVE_DEFENSE);
+                        m_owner.Combat().StartReactiveTimer(REACTIVE_DEFENSE);
                     }
                 }
                 // if and victim block attack
                 if (procExtra & PROC_EX_BLOCK)
                 {
                     ModifyAuraState(AURA_STATE_DEFENSE, true);
-                    m_owner.StartReactiveTimer(REACTIVE_DEFENSE);
+                    m_owner.Combat().StartReactiveTimer(REACTIVE_DEFENSE);
                 }
             }
             else // For attacker
@@ -2111,7 +2112,7 @@ void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procF
                 if (procExtra & PROC_EX_DODGE && m_owner.GetTypeId() == TYPEID_PLAYER && m_owner.getClass() == CLASS_WARRIOR)
                 {
                     m_owner.AddComboPoints(pTarget, 1);
-                    m_owner.StartReactiveTimer(REACTIVE_OVERPOWER);
+                    m_owner.Combat().StartReactiveTimer(REACTIVE_OVERPOWER);
                 }
             }
         }

@@ -30,6 +30,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "data/CreatureRecords.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitCombat.h"
 
 CharmedPetAI::CharmedPetAI(Creature* creature) : CreatureAI(creature), m_inCombat(false)
 {
@@ -56,13 +57,13 @@ void CharmedPetAI::MoveInLineOfSight(Unit* who)
         && m_creature->Where().HeightGapTo(who->Where()) <= CREATURE_Z_ATTACK_RANGE && HasLineOfSight(*m_creature, *who))
     {
         AttackStart(who);
-        controller->SetInCombatState(true, who);
+        controller->Combat().SetInCombatState(true, who);
     }
 }
 
 void CharmedPetAI::AttackStart(Unit* who)
 {
-    if (!who || !m_creature->Attack(who, true))
+    if (!who || !m_creature->Combat().Attack(who, true))
     {
         return;
     }
@@ -97,7 +98,7 @@ void CharmedPetAI::UpdateAI(uint32 const /*diff*/)
     Unit* victim = m_creature->getVictim();
     if (m_inCombat && !victim)
     {
-        m_creature->AttackStop(true);
+        m_creature->Combat().AttackStop(true);
         m_inCombat = false;
     }
 
@@ -110,7 +111,7 @@ void CharmedPetAI::UpdateAI(uint32 const /*diff*/)
     // a charmed creature's former target of threat can be its controller once the charm has taken its target away
     if ((m_creature->IsCharmed() && victim == m_creature->GetCharmer()) || !victim->IsTargetableForAttack())
     {
-        m_creature->CombatStop();
+        m_creature->Combat().CombatStop();
         m_inCombat = false;
         return;
     }
@@ -128,7 +129,7 @@ void CharmedPetAI::UpdateAI(uint32 const /*diff*/)
         }
         if (DoMeleeAttackIfReady())
         {
-            victim->AddThreat(m_creature);
+            victim->Combat().AddThreat(m_creature);
         }
     }
     else if (!(m_creature->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_DISABLE_MOVE) || !m_creature->IsStopped()))

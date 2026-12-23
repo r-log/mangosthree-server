@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "violet_hold.h"
+#include "entities/unit/UnitCombat.h"
 #include <random>
 
 struct BossInformation
@@ -419,7 +420,7 @@ struct is_violet_hold : public InstanceScript
                             case FAIL:
                                 if (Creature* pSinclari = GetSingleCreatureFromStorage(NPC_SINCLARI))
                                 {
-                                    pSinclari->DealDamage(pSinclari, pSinclari->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                                    pSinclari->Combat().DealDamage(pSinclari, pSinclari->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                                 }
                                 if (Creature* pController = GetSingleCreatureFromStorage(NPC_EVENT_CONTROLLER))
                                 {

@@ -48,6 +48,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cstddef>
 #include <vector>
@@ -236,10 +237,10 @@ TEST(PriestShield_TheGlyphHealIsAFifthOfTheShieldWithNoHealingDoneBonusAndTwiceT
         priest.ListAura(SPELL_AURA_MOD_HEALING_DONE_PERCENT, twin->GetAuraByEffectIndex(EFFECT_INDEX_0));
         CHECK_EQ(s_glyphHeal.Entry().GetDmgClass(), uint32(SPELL_DAMAGE_CLASS_MAGIC));
 
-        uint32 const healed = priest.SpellHealingBonusDone(&priest, &s_glyphHeal.Entry(), int32(cast), HEAL);
+        uint32 const healed = priest.Combat().SpellHealingBonusDone(&priest, &s_glyphHeal.Entry(), int32(cast), HEAL);
         CHECK_EQ(healed, uint32(2120));
-        CHECK_EQ(priest.SpellCriticalHealingBonus(&s_glyphHeal.Entry(), healed, &priest), uint32(4240));
-        CHECK_EQ(priest.SpellHealingBonusDone(&priest, &s_otherHeal.Entry(), int32(cast), HEAL), uint32(2247));
+        CHECK_EQ(priest.Combat().SpellCriticalHealingBonus(&s_glyphHeal.Entry(), healed, &priest), uint32(4240));
+        CHECK_EQ(priest.Combat().SpellHealingBonusDone(&priest, &s_otherHeal.Entry(), int32(cast), HEAL), uint32(2247));
         delete twin;
     }
     ForgetHealRows();

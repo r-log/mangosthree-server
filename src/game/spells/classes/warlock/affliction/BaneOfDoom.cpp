@@ -29,6 +29,7 @@
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -52,7 +53,7 @@ namespace
     int32 DoomChance(PeriodicTickContext const& ctx)
     {
         int32 const own = ctx.spell.CalculateSimpleValue(CHANCE_EFFECT);
-        return ctx.caster ? ctx.caster->CalculateSpellDamage(&ctx.target, &ctx.spell, CHANCE_EFFECT, &own) : own;
+        return ctx.caster ? ctx.caster->Combat().CalculateSpellDamage(&ctx.target, &ctx.spell, CHANCE_EFFECT, &own) : own;
     }
 
     /// 603: Bane of Doom's tick. For each tick of the damage effect (effect 0), whatever it deals, a draw at the chance

@@ -196,9 +196,9 @@ namespace Harness
                     case kStageStep:
                         // in combat with each other from the start, so that every cost read shares one combat state (the first hit would
                         // otherwise change his regeneration between the cast and the read)
-                        camel->AddThreat(p);
-                        camel->SetInCombatWith(p);
-                        p->SetInCombatWith(camel);
+                        camel->Combat().AddThreat(p);
+                        camel->Combat().SetInCombatWith(p);
+                        p->Combat().SetInCombatWith(camel);
                         ReadTheStage(*p, *camel, reads);
                         break;
                     case kBoltStep:
@@ -263,7 +263,7 @@ namespace Harness
                         else if (k >= kSwingFirst && k < kSwingFirst + kSwings)
                         {
                             p->SetHealth(p->GetMaxHealth());
-                            camel->AttackerStateUpdate(p);
+                            camel->Combat().AttackerStateUpdate(p);
                             m_rec.Note("the Camel swings at him");
                         }
                         break;
@@ -347,9 +347,9 @@ namespace Harness
             /// crit aura at -100.
             void ReadTheStage(Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
-                reads["nature"] = int64(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE));
-                reads["fire"] = int64(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
-                reads["frost"] = int64(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FROST));
+                reads["nature"] = int64(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE));
+                reads["fire"] = int64(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
+                reads["frost"] = int64(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FROST));
                 reads["baseMana"] = int64(p.GetCreateMana());
                 reads["weapon"] = MainHandWeapon(p) ? 1 : 0;
                 reads["hitMe"] = Holds(&camel, kHitMe);
@@ -395,8 +395,8 @@ namespace Harness
                 int64 share = 0;
                 if (info)
                 {
-                    fixed = int64(p.CalculateSpellDamage(&camel, info, EFFECT_INDEX_0));
-                    share = int64(p.SpellBonusWithCoeffs(info, 0, 0, 0, SPELL_DIRECT_DAMAGE, true, SPELL_BONUS_KIND_DAMAGE));
+                    fixed = int64(p.Combat().CalculateSpellDamage(&camel, info, EFFECT_INDEX_0));
+                    share = int64(p.Combat().SpellBonusWithCoeffs(info, 0, 0, 0, SPELL_DIRECT_DAMAGE, true, SPELL_BONUS_KIND_DAMAGE));
                 }
                 float const total = p.GetModifierValue(UNIT_MOD_DAMAGE_MAINHAND, TOTAL_PCT);
                 int64 const bonus = int64(float(fixed + share) * total);
@@ -404,8 +404,8 @@ namespace Harness
                 int64 const maxDamage = int64(p.GetFloatValue(UNIT_FIELD_MAXDAMAGE));
                 reads["rawLo"] = bonus + minDamage;
                 reads["rawHi"] = bonus + maxDamage;
-                reads["lo"] = int64(p.CalcArmorReducedDamage(&camel, uint32(std::max<int64>(reads["rawLo"], 0))));
-                reads["hi"] = int64(p.CalcArmorReducedDamage(&camel, uint32(std::max<int64>(reads["rawHi"], 0))));
+                reads["lo"] = int64(p.Combat().CalcArmorReducedDamage(&camel, uint32(std::max<int64>(reads["rawLo"], 0))));
+                reads["hi"] = int64(p.Combat().CalcArmorReducedDamage(&camel, uint32(std::max<int64>(reads["rawHi"], 0))));
                 reads["tickCast"] = RegenTickOf(p);
                 reads["combatCast"] = p.IsInCombat() ? 1 : 0;
                 reads["costEngine"] = CostEngineOf(p, kPrimalStrike);
@@ -427,11 +427,11 @@ namespace Harness
                 Item* weapon = MainHandWeapon(p);
                 reads["enchant"] = TemporaryEnchantOf(weapon);
                 m_rec.Note("Frostbrand's band " + std::to_string(reads["lo"]) + " to " + std::to_string(reads["hi"]) + " (scaled base " + std::to_string(band.points) + ", his frost spell power " +
-                           std::to_string(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FROST)) + "); the weapon's temporary enchantment " + std::to_string(reads["enchant"]));
+                           std::to_string(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FROST)) + "); the weapon's temporary enchantment " + std::to_string(reads["enchant"]));
                 for (uint32 swing = 0; swing < kBrandSwings; ++swing)
                 {
                     camel.SetHealth(camel.GetMaxHealth());
-                    p.AttackerStateUpdate(&camel);
+                    p.Combat().AttackerStateUpdate(&camel);
                 }
                 m_rec.Note(U(kBrandSwings) + " swings of his at the Camel");
             }

@@ -26,6 +26,7 @@
 #include "spells/classes/warlock/demonology/HealthFunnel.h"
 #include "entities/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
@@ -162,8 +163,8 @@ uint32 Warlock::HealthFunnelPay(Unit& warlock, SpellEntry const& spell, int32 pe
     // The cost takes all the health he has left, and kills him: through the engine's self-damage path (a fall's), so
     // that the death is a real one (his death state, the channel ended, the demon dismissed), with the funnel's line.
     SpellSchoolMask const school = GetSpellSchoolMask(&spell);
-    warlock.SendSpellNonMeleeDamageLog(&warlock, spell.ID, cost, school, 0, 0, false, 0, false);
-    warlock.DealDamage(&warlock, cost, NULL, SELF_DAMAGE, school, NULL, false);
+    warlock.Combat().SendSpellNonMeleeDamageLog(&warlock, spell.ID, cost, school, 0, 0, false, 0, false);
+    warlock.Combat().DealDamage(&warlock, cost, NULL, SELF_DAMAGE, school, NULL, false);
     return cost;
 }
 

@@ -174,7 +174,7 @@ namespace Harness
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note(std::string("his spell crit taken to none by the crit aura: ") +
                            (p.Auras().HasAura(kCritAura) ? "held" : "not held") + "; his healing power " +
-                           std::to_string(p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)));
+                           std::to_string(p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)));
                 m_friend = ObjectGuid();
                 if (Player* mate = FriendCaster(CLASS_MAGE, kFriendLevel))
                 {
@@ -361,7 +361,7 @@ namespace Harness
             {
                 ScaledBase const base = ScaledBaseOf(spell, EFFECT_INDEX_0, p.getLevel());
                 reads["term"] = base.ok ? 1 : 0;
-                int32 const power = std::max(p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY), 0);
+                int32 const power = std::max(p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY), 0);
                 float done = 1.0f;
                 UnitAuras::AuraList const& percents = p.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
                 for (UnitAuras::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)

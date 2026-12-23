@@ -326,7 +326,7 @@ namespace Harness
                     reads["ran"] = 1;
                     if (k == kBeforeStep)
                     {
-                        reads["victim"] = camel->Attack(p, false) && camel->getVictim() == p ? 1 : 0;
+                        reads["victim"] = camel->Combat().Attack(p, false) && camel->getVictim() == p ? 1 : 0;
                         ReadAndNote(reads, camel, "before the cast");
                     }
                     else if (k == kAfterStep)

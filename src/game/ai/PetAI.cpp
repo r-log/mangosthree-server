@@ -41,6 +41,7 @@
 #include "PetAssist.h"
 #include "data/CreatureRecords.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Determines whether PetAI can control the given creature.
@@ -102,7 +103,7 @@ void PetAI::MoveInLineOfSight(Unit* pWho)
 
             if (Unit* owner = m_creature->GetOwner())
             {
-                owner->SetInCombatState(true, pWho);
+                owner->Combat().SetInCombatState(true, pWho);
             }
         }
     }
@@ -126,7 +127,7 @@ void PetAI::AttackStart(Unit* u)
         ClearAssistCandidate();
     }
 
-    if (m_creature->Attack(u, true))
+    if (m_creature->Combat().Attack(u, true))
     {
         // TMGs call CreatureRelocation which via MoveInLineOfSight can call this function
         // thus with the following clear the original TMG gets invalidated and crash, doh
@@ -199,7 +200,7 @@ void PetAI::_stopAttack()
         m_creature->GetMotionMaster()->Clear(false);
         m_creature->GetMotionMaster()->MoveIdle();
     }
-    m_creature->AttackStop();
+    m_creature->Combat().AttackStop();
 }
 
 /**
@@ -244,7 +245,7 @@ void PetAI::UpdateAI(const uint32 diff)
 
     if (inCombat && !victim)
     {
-        m_creature->AttackStop(true);
+        m_creature->Combat().AttackStop(true);
         inCombat = false;
     }
 
@@ -477,7 +478,7 @@ void PetAI::UpdateAI(const uint32 diff)
         if ((m_creature->IsCharmed() && victim == m_creature->GetCharmer()) || !victim->IsTargetableForAttack())
         {
             DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "PetAI (guid = %u) is stopping attack.", m_creature->GetGUIDLow());
-            m_creature->CombatStop();
+            m_creature->Combat().CombatStop();
             inCombat = false;
 
             return;
@@ -503,7 +504,7 @@ void PetAI::UpdateAI(const uint32 diff)
 
             if (DoMeleeAttackIfReady())
             {
-                victim->AddThreat(m_creature);
+                victim->Combat().AddThreat(m_creature);
             }
         }
         else if (!(m_creature->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_DISABLE_MOVE)

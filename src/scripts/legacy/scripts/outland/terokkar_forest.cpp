@@ -50,6 +50,7 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/pet_ai.h"
 
@@ -95,8 +96,8 @@ struct mob_unkor_the_ruthless : public CreatureScript
             m_creature->SetFactionTemporary(FACTION_FRIENDLY, TEMPFACTION_RESTORE_REACH_HOME);
             m_creature->SetStandState(UNIT_STAND_STATE_SIT);
             m_creature->Auras().RemoveAllAuras();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
             m_uiUnfriendlyTimer = 60000;
         }
 

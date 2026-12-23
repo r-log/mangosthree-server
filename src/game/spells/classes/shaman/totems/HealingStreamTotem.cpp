@@ -31,6 +31,7 @@
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cstdint>
 
@@ -86,7 +87,7 @@ namespace
                 // counts heal effects only; 5672 has no spell_bonus_data row since 22.16.004): it is added to the base
                 // here, scaled as the engine scales a coefficient, and the done call puts the shaman's healing-done
                 // percents on the sum.
-                withBonus = int32(owner->SpellHealingBonusDone(ctx.target, stream, base + Shaman::HealingStreamShare(*owner, *stream), HEAL));
+                withBonus = int32(owner->Combat().SpellHealingBonusDone(ctx.target, stream, base + Shaman::HealingStreamShare(*owner, *stream), HEAL));
             }
             soothing = SoothingRainsPercent(*owner);
         }
@@ -114,7 +115,7 @@ int32 Shaman::HealingStreamShare(Unit& owner, SpellEntry const& stream)
     {
         coefficient *= SpellScalingMultiplier(scaling, owner.getLevel());
     }
-    return int32(owner.SpellBaseHealingBonusDone(SpellSchoolMask(stream.SchoolMask)) * coefficient);
+    return int32(owner.Combat().SpellBaseHealingBonusDone(SpellSchoolMask(stream.SchoolMask)) * coefficient);
 }
 
 int32 Shaman::HealingStreamAmount(int32 withBonus, int32 soothingRainsPercent)

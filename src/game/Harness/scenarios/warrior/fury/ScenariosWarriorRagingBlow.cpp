@@ -156,7 +156,7 @@ namespace Harness
                 time_t const before = time(NULL);
                 reads["cast"] = int64(CastAsHandler(&p, kRagingBlow, &camel, uint8(k + 1)));
                 time_t const after = time(NULL);
-                p.AttackStop();
+                p.Combat().AttackStop();
                 SpellEntry const* info = sSpellStore.LookupEntry(kRagingBlow);
                 reads["rage"] = kCostRage - int64(p.GetPower(POWER_RAGE));
                 reads["cooldown"] = StoredCooldownMsOf(p, kRagingBlow, before, after, kCooldownSeconds);
@@ -182,7 +182,7 @@ namespace Harness
                 float high = 0.0f;
                 static_cast<Unit&>(p).CalculateMinMaxDamage(hand, true, low, high);
                 SpellEntry const* info = sSpellStore.LookupEntry(spell);
-                double const done = info ? double(p.MeleeDamageBonusDone(&camel, kDoneDamage, hand, info, SPELL_DIRECT_DAMAGE)) /
+                double const done = info ? double(p.Combat().MeleeDamageBonusDone(&camel, kDoneDamage, hand, info, SPELL_DIRECT_DAMAGE)) /
                                            double(kDoneDamage) : 0.0;
                 reads[name + "Low"] = int64(std::floor(double(uint32(low)) * done * (1.0 - kBandPercent))) - kBandPoints;
                 reads[name + "High"] = int64(std::ceil(double(uint32(high)) * done * (1.0 + kBandPercent))) + kBandPoints;

@@ -78,6 +78,7 @@
 #include "data/CreatureAddonStore.h"
 #include "data/CreatureEquipmentStore.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Executes a delayed forced-despawn event.
@@ -2518,7 +2519,7 @@ bool Creature::CanInitiateAttack()
         return false;
     }
 
-    if (!CanAttackByItself())
+    if (!Combat().CanAttackByItself())
     {
         return false;
     }
@@ -2738,7 +2739,7 @@ void Creature::SendZoneUnderAttackMessage(Player* attacker)
  */
 void Creature::SetInCombatWithZone()
 {
-    if (!CanHaveThreatList())
+    if (!Combat().CanHaveThreatList())
     {
         sLog.outError("Creature entry %u call SetInCombatWithZone but creature can not have threat list.", GetEntry());
         return;
@@ -2770,8 +2771,8 @@ void Creature::SetInCombatWithZone()
 
             if (pPlayer->IsAlive() && !IsFriendlyTo(pPlayer))
             {
-                pPlayer->SetInCombatWith(this);
-                AddThreat(pPlayer);
+                pPlayer->Combat().SetInCombatWith(this);
+                Combat().AddThreat(pPlayer);
             }
         }
     }
@@ -2868,13 +2869,13 @@ Unit* Creature::SelectAttackingTarget(AttackingTarget target, uint32 position, u
  */
 Unit* Creature::SelectAttackingTarget(AttackingTarget target, uint32 position, SpellEntry const* pSpellInfo /*= NULL*/, uint32 selectFlags/*= 0*/) const
 {
-    if (!CanHaveThreatList())
+    if (!Combat().CanHaveThreatList())
     {
         return NULL;
     }
 
     // ThreatList m_threatlist;
-    ThreatList const& threatlist = GetThreatManager().getThreatList();
+    ThreatList const& threatlist = Combat().GetThreatManager().getThreatList();
     ThreatList::const_iterator itr = threatlist.begin();
     ThreatList::const_reverse_iterator ritr = threatlist.rbegin();
 
@@ -3261,12 +3262,12 @@ void Creature::ApplyGameEventSpells(GameEventCreatureData const* eventData, bool
  */
 void Creature::FillGuidsListFromThreatList(GuidVector& guids, uint32 maxamount /*= 0*/)
 {
-    if (!CanHaveThreatList())
+    if (!Combat().CanHaveThreatList())
     {
         return;
     }
 
-    ThreatList const& threats = GetThreatManager().getThreatList();
+    ThreatList const& threats = Combat().GetThreatManager().getThreatList();
 
     maxamount = maxamount > 0 ? std::min(maxamount, uint32(threats.size())) : threats.size();
 

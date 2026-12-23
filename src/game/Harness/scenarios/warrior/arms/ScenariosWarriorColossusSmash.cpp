@@ -258,7 +258,7 @@ namespace Harness
             /// What of kProbe damage `victim` leaves his blows, as the engine reckons it (Unit::CalcArmorReducedDamage).
             static int64 LeftOf(Player& p, Unit* victim)
             {
-                return int64(p.CalcArmorReducedDamage(victim, kProbe));
+                return int64(p.Combat().CalcArmorReducedDamage(victim, kProbe));
             }
 
             /// What of kProbe damage half of `victim`'s armor leaves: the pinned leaf with his own level, resistance
@@ -401,7 +401,7 @@ namespace Harness
                 {
                     if (k == 0 || k == 2)
                     {
-                        reads["factor"] = int64(p->CalcArmorReducedDamage(camel, kProbe));
+                        reads["factor"] = int64(p->Combat().CalcArmorReducedDamage(camel, kProbe));
                         m_rec.Note(std::string("the Camel's armor factor ") + (k == 0 ? "before any Smash" : "inside the first Smash") +
                                    ", of 100000 damage left: " + std::to_string(reads["factor"]));
                     }
@@ -523,9 +523,9 @@ namespace Harness
             /// He and the Camel held in combat with each other, out of combat a decay tick could take his rage.
             static void HoldInCombat(Player& p, Creature& camel)
             {
-                camel.AddThreat(&p, 100.0f);
-                p.SetInCombatWith(&camel);
-                camel.SetInCombatWith(&p);
+                camel.Combat().AddThreat(&p, 100.0f);
+                p.Combat().SetInCombatWith(&camel);
+                camel.Combat().SetInCombatWith(&p);
             }
         };
     }

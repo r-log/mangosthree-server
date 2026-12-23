@@ -36,6 +36,7 @@
 #include "legacy/include/precompiled.h"
 #include "temple_of_ahnqiraj.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -277,9 +278,9 @@ struct boss_vem : public CreatureScript
             {
                 if (DoCastSpellIfCan(m_creature->getVictim(), SPELL_KNOCKBACK) == CAST_OK)
                 {
-                    if (m_creature->GetThreatManager().getThreat(m_creature->getVictim()))
+                    if (m_creature->Combat().GetThreatManager().getThreat(m_creature->getVictim()))
                     {
-                        m_creature->GetThreatManager().modifyThreatPercent(m_creature->getVictim(), -80);
+                        m_creature->Combat().GetThreatManager().modifyThreatPercent(m_creature->getVictim(), -80);
                     }
 
                     m_uiKnockBackTimer = urand(15000, 25000);

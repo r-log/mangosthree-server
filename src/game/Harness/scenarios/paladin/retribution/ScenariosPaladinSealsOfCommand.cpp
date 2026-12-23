@@ -201,7 +201,7 @@ namespace Harness
                                 camels[kBehindIndex]->Where().DistanceTo(camel->Where()) > kReachYards ? 1 : 0;
                 reads["held"] = int64(HoldWeaponDamage(*p));
                 // the strike's damage the effect reckons (Spell::EffectWeaponDmg): the held hit at 7 percent, cut
-                reads["want"] = int64(int32(float(p->CalculateDamage(BASE_ATTACK, false)) *
+                reads["want"] = int64(int32(float(p->Combat().CalculateDamage(BASE_ATTACK, false)) *
                                             (float(kStrikePercent) / 100.0f)));
                 SetHolyPower(*p, 0);
                 ArmPlenty(*p);
@@ -217,7 +217,7 @@ namespace Harness
                     ReadyCast(*p, spell);
                     reads["cast"] = CastAsHandler(p, spell, camel, uint8(k + 1)) ? 1 : 0;
                 }
-                p->AttackStop();
+                p->Combat().AttackStop();
                 reads["stacks"] = int64(StacksOf(*p, *camel, kCensure));
                 m_rec.Note("step " + U(k) + ": seal " + U(seal) + ", " + AttackName(attack) + ", " +
                            U(uint32(reads["pack"])) + " Camels in the pack, held weapon hit " +

@@ -141,9 +141,9 @@ namespace Harness
                     return;
                 }
                 // he and the Camel in combat first, then the rage set, the cooldown off and every outcome armed
-                camel->AddThreat(p, 100.0f);
-                p->SetInCombatWith(camel);
-                camel->SetInCombatWith(p);
+                camel->Combat().AddThreat(p, 100.0f);
+                p->Combat().SetInCombatWith(camel);
+                camel->Combat().SetInCombatWith(p);
                 DropForced();
                 DropForcedProcs();
                 uint32 const spell = k == 2 ? kMortalStrike : kHeroicStrike;
@@ -161,7 +161,7 @@ namespace Harness
                 }
                 reads["held"] = Holds(p, kBuff);
                 reads["cast"] = int64(CastAsHandler(p, spell, camel, uint8(k + 1)));
-                p->AttackStop();
+                p->Combat().AttackStop();
                 DropForced();
                 m_rec.Note("his " + U(spell) + " at the Camel: cast " + std::to_string(reads["cast"]) + ", Incite's buff held before it: " +
                            (reads["held"] ? "yes" : "no"));

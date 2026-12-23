@@ -159,14 +159,14 @@ namespace Harness
                 for (Creature* one : camels)
                 {
                     one->Auras().RemoveAurasDueToSpell(kTaunt);
-                    one->AttackStop();
+                    one->Combat().AttackStop();
                 }
                 for (uint32 i = 0; i < wanted; ++i)
                 {
-                    camels[i]->SetInCombatWith(mate);
-                    mate->SetInCombatWith(camels[i]);
-                    camels[i]->AddThreat(mate, kThreat);
-                    camels[i]->Attack(mate, false);
+                    camels[i]->Combat().SetInCombatWith(mate);
+                    mate->Combat().SetInCombatWith(camels[i]);
+                    camels[i]->Combat().AddThreat(mate, kThreat);
+                    camels[i]->Combat().Attack(mate, false);
                 }
                 reads["attackers"] = int64(mate->getAttackers().size());
 

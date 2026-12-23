@@ -425,7 +425,7 @@ namespace Harness
             uint32 hits = 0;
             for (uint32 roll = 0; roll < kRolls; ++roll)
             {
-                hits += p->IsSpellCrit(target, bolt, mask) ? 1 : 0;
+                hits += p->Combat().IsSpellCrit(target, bolt, mask) ? 1 : 0;
             }
             p->Auras().RemoveAurasDueToSpell(kCritAura);
             if (points)

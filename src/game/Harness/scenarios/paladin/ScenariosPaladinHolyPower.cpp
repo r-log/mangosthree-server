@@ -227,7 +227,7 @@ namespace Harness
                 ArmCleanHits(p);
                 reads["cast"] = int64(CastAsHandler(&p, kCrusaderStrike, &camel, uint8(k + 1)));
                 DropForced();
-                p.AttackStop();
+                p.Combat().AttackStop();
                 reads["after"] = int64(HolyPower(p));
                 p.Auras().RemoveAurasDueToSpell(kZealotry);
                 m_rec.Note(std::string("Crusader Strike") + (zealous ? " under Zealotry" : "") + " at the Camel with his Holy Power at " +
@@ -355,8 +355,8 @@ namespace Harness
                 if (k == 0 || k == kCombatFirst || k == kLeftFirst)
                 {
                     // each phase starts from a bar of 3, set at its first act: out of combat, held in combat, out again
-                    p->CombatStop();
-                    camel->CombatStop();
+                    p->Combat().CombatStop();
+                    camel->Combat().CombatStop();
                     SetHolyPower(*p, kMaxHolyPower);
                 }
                 if (k == kDeadFirst)

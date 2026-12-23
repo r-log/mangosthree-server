@@ -424,7 +424,7 @@ namespace Harness
                 camel.Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
                 NoArmor(camel);
                 reads["held"] = int64(HoldWeaponDamage(p));
-                reads["want"] = int64(int32(float(p.CalculateDamage(BASE_ATTACK, false)) *
+                reads["want"] = int64(int32(float(p.Combat().CalculateDamage(BASE_ATTACK, false)) *
                                             (float(kPercentThree) / 100.0f)));
                 reads["mark"] = int64(ForcedProcs::LogSize());
                 switch (k)
@@ -536,7 +536,7 @@ namespace Harness
                     ForceProc(p, kRankTwo, proc == kProcLands);
                 }
                 reads["cast"] = CastAsHandler(&p, spell, at, uint8(k + 1)) ? 1 : 0;
-                p.AttackStop();
+                p.Combat().AttackStop();
                 m_rec.Note("step " + U(k + 1) + ": " + U(spell) + " cast, Holy Power " + U(HolyPower(p)) +
                            " right after");
             }
@@ -553,7 +553,7 @@ namespace Harness
                 reads["cast"] = CastAsHandler(&p, kJudgement, &camel, uint8(k + 1)) ? 1 : 0;
                 reads["dodged"] = TookDodge(p, asked) ? 1 : 0;
                 DropForced();
-                p.AttackStop();
+                p.Combat().AttackStop();
             }
 
             /// Whether the cast's roll took the dodge armed for it: an ask of his special-hit roll since the log held

@@ -257,14 +257,14 @@ namespace Harness
                     return;
                 }
                 int32 const base = int32(scaling->Coefficient[0] * gt->value);
-                int32 const power = p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE);
+                int32 const power = p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE);
                 int32 const share = power > 0 ? int32(double(effect->EffectBonusCoefficient) * double(power) + 0.5) : 0;
                 reads["power"] = power;
                 int32 const orbAmount = base + share;
                 reads["base"] = base;
-                reads["want6"] = int64(p.SpellDamageBonusDone(camel, hit, uint32(6 * orbAmount), SPELL_DIRECT_DAMAGE));
-                reads["want2"] = int64(p.SpellDamageBonusDone(camel, hit, uint32(2 * orbAmount), SPELL_DIRECT_DAMAGE));
-                reads["flat"] = int64(p.SpellDamageBonusDone(camel, hit, 0, SPELL_DIRECT_DAMAGE));
+                reads["want6"] = int64(p.Combat().SpellDamageBonusDone(camel, hit, uint32(6 * orbAmount), SPELL_DIRECT_DAMAGE));
+                reads["want2"] = int64(p.Combat().SpellDamageBonusDone(camel, hit, uint32(2 * orbAmount), SPELL_DIRECT_DAMAGE));
+                reads["flat"] = int64(p.Combat().SpellDamageBonusDone(camel, hit, 0, SPELL_DIRECT_DAMAGE));
                 reads["wantKnown"] = 1;
             }
         };

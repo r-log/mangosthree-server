@@ -93,6 +93,7 @@
 #include "combat/HostileRefManager.h"
 #include "combat/DamageInfo.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #define NULL_AURA_SLOT 0xFF
 
@@ -502,7 +503,7 @@ Aura::Aura(SpellEntry const* spellproto, SpellEffectIndex eff, int32* currentBas
     {
         // a percent-of-maximum-mana tick keeps the fraction the spell modifiers give its percent
         float* const exact = m_spellEffect->EffectAura == SPELL_AURA_OBS_MOD_MANA ? &exactDamage : NULL;
-        damage = caster->CalculateSpellDamage(target, spellproto, m_effIndex, &m_currentBasePoints, exact);
+        damage = caster->Combat().CalculateSpellDamage(target, spellproto, m_effIndex, &m_currentBasePoints, exact);
 
         if (!damage && castItem && castItem->GetItemSuffixFactor())
         {
@@ -1826,7 +1827,7 @@ void Aura::PeriodicTick()
             }
 
             if ( spellProto->GetSpellEffectIdByIndex(GetEffIndex()) == SPELL_EFFECT_PERSISTENT_AREA_AURA &&
-                pCaster->SpellHitResult(target, spellProto, false, SpellHitFor::Cast) != SPELL_MISS_NONE)
+                pCaster->Combat().SpellHitResult(target, spellProto, false, SpellHitFor::Cast) != SPELL_MISS_NONE)
                 {
                     return;
                 }
@@ -1880,13 +1881,13 @@ void Aura::PeriodicTick()
                 {
                     pdamage = uint32(pdamage * Spells::LowHealthDamageMultiplier(*pCaster, *target, *spellProto));
                 }
-                pdamage = target->SpellDamageBonusTaken(pCaster, spellProto, pdamage, DOT, GetStackAmount());
+                pdamage = target->Combat().SpellDamageBonusTaken(pCaster, spellProto, pdamage, DOT, GetStackAmount());
             }
             // MeleeDamagebonus for weapon based spells
             else
             {
                 WeaponAttackType attackType = GetWeaponAttackType(spellProto);
-                pdamage = target->MeleeDamageBonusTaken(pCaster, pdamage, attackType, spellProto, DOT, GetStackAmount());
+                pdamage = target->Combat().MeleeDamageBonusTaken(pCaster, pdamage, attackType, spellProto, DOT, GetStackAmount());
             }
 
             // Calculate armor mitigation if it is a physical spell
@@ -1894,7 +1895,7 @@ void Aura::PeriodicTick()
             if (GetSpellSchoolMask(spellProto) & SPELL_SCHOOL_MASK_NORMAL &&
                     GetEffectMechanic(spellProto, m_effIndex) != MECHANIC_BLEED)
             {
-                uint32 pdamageReductedArmor = pCaster->CalcArmorReducedDamage(target, pdamage);
+                uint32 pdamageReductedArmor = pCaster->Combat().CalcArmorReducedDamage(target, pdamage);
                 cleanDamage.damage += pdamage - pdamageReductedArmor;
                 pdamage = pdamageReductedArmor;
             }
@@ -1914,10 +1915,10 @@ void Aura::PeriodicTick()
             // FIXME: need use SpellDamageBonus instead?
             if (pCaster->GetTypeId() == TYPEID_PLAYER)
             {
-                pdamage -= target->GetDamageReduction(pdamage);
+                pdamage -= target->Combat().GetDamageReduction(pdamage);
             }
 
-            target->CalculateDamageAbsorbAndResist(pCaster, GetSpellSchoolMask(spellProto), DOT, pdamage, &absorb, &resist, !GetSpellProto()->HasAttribute(SPELL_ATTR_EX_CANT_REFLECTED));
+            target->Combat().CalculateDamageAbsorbAndResist(pCaster, GetSpellSchoolMask(spellProto), DOT, pdamage, &absorb, &resist, !GetSpellProto()->HasAttribute(SPELL_ATTR_EX_CANT_REFLECTED));
 
             DETAIL_FILTER_LOG(LOG_FILTER_PERIODIC_AFFECTS, "PeriodicTick: %s attacked %s for %u dmg inflicted by %u abs is %u",
                               GetCasterGuid().GetString().c_str(), target->GetGuidStr().c_str(), pdamage, GetId(), absorb);
@@ -1925,7 +1926,7 @@ void Aura::PeriodicTick()
             // The tick as it reaches him: absorbs and resists come off before the hit-taken point (rage, the
             // DamageTaken rows), which counts the absorbed part on its own.
             pdamage = (pdamage <= absorb + resist) ? 0 : (pdamage - absorb - resist);
-            pCaster->DealDamageMods(target, pdamage, &absorb);
+            pCaster->Combat().DealDamageMods(target, pdamage, &absorb);
 
             // Set trigger flag
             uint32 procAttacker = PROC_FLAG_ON_DO_PERIODIC; //  | PROC_FLAG_SUCCESSFUL_HARMFUL_SPELL_HIT;
@@ -1934,7 +1935,7 @@ void Aura::PeriodicTick()
 
             uint32 overkill = pdamage > target->GetHealth() ? pdamage - target->GetHealth() : 0;
             SpellPeriodicAuraLogInfo pInfo(this, pdamage, overkill, absorb, resist, 0.0f, isCrit);
-            target->SendPeriodicAuraLog(&pInfo);
+            target->Combat().SendPeriodicAuraLog(&pInfo);
 
             if (pdamage)
             {
@@ -1944,7 +1945,7 @@ void Aura::PeriodicTick()
             pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, pdamage, BASE_ATTACK, spellProto,
                                         absorb);
 
-            pCaster->DealDamage(target, pdamage, &cleanDamage, DOT, GetSpellSchoolMask(spellProto), spellProto, true);
+            pCaster->Combat().DealDamage(target, pdamage, &cleanDamage, DOT, GetSpellSchoolMask(spellProto), spellProto, true);
 
             break;
         }
@@ -1969,7 +1970,7 @@ void Aura::PeriodicTick()
             }
 
             if ( spellProto->GetSpellEffectIdByIndex(GetEffIndex()) == SPELL_EFFECT_PERSISTENT_AREA_AURA &&
-                pCaster->SpellHitResult(target, spellProto, false, SpellHitFor::Cast) != SPELL_MISS_NONE)
+                pCaster->Combat().SpellHitResult(target, spellProto, false, SpellHitFor::Cast) != SPELL_MISS_NONE)
                 {
                     return;
                 }
@@ -1989,12 +1990,12 @@ void Aura::PeriodicTick()
             // Calculate armor mitigation if it is a physical spell
             if (GetSpellSchoolMask(spellProto) & SPELL_SCHOOL_MASK_NORMAL)
             {
-                uint32 pdamageReductedArmor = pCaster->CalcArmorReducedDamage(target, pdamage);
+                uint32 pdamageReductedArmor = pCaster->Combat().CalcArmorReducedDamage(target, pdamage);
                 cleanDamage.damage += pdamage - pdamageReductedArmor;
                 pdamage = pdamageReductedArmor;
             }
 
-            pdamage = target->SpellDamageBonusTaken(pCaster, spellProto, pdamage, DOT, GetStackAmount());
+            pdamage = target->Combat().SpellDamageBonusTaken(pCaster, spellProto, pdamage, DOT, GetStackAmount());
 
             bool isCrit = IsCritFromAbilityAura(pCaster, pdamage);
 
@@ -2010,10 +2011,10 @@ void Aura::PeriodicTick()
             // FIXME: need use SpellDamageBonus instead?
             if (GetCasterGuid().IsPlayer())
             {
-                pdamage -= target->GetDamageReduction(pdamage);
+                pdamage -= target->Combat().GetDamageReduction(pdamage);
             }
 
-            target->CalculateDamageAbsorbAndResist(pCaster, GetSpellSchoolMask(spellProto), DOT, pdamage, &absorb, &resist, !spellProto->HasAttribute(SPELL_ATTR_EX_CANT_REFLECTED));
+            target->Combat().CalculateDamageAbsorbAndResist(pCaster, GetSpellSchoolMask(spellProto), DOT, pdamage, &absorb, &resist, !spellProto->HasAttribute(SPELL_ATTR_EX_CANT_REFLECTED));
 
             DETAIL_FILTER_LOG(LOG_FILTER_PERIODIC_AFFECTS, "PeriodicTick: %s health leech of %s for %u dmg inflicted by %u abs is %u",
                               GetCasterGuid().GetString().c_str(), target->GetGuidStr().c_str(), pdamage, GetId(), absorb);
@@ -2021,10 +2022,10 @@ void Aura::PeriodicTick()
             // The tick as it reaches him: absorbs and resists come off before the hit-taken point (rage, the
             // DamageTaken rows), which counts the absorbed part on its own.
             pdamage = (pdamage <= absorb + resist) ? 0 : (pdamage - absorb - resist);
-            pCaster->DealDamageMods(target, pdamage, &absorb);
+            pCaster->Combat().DealDamageMods(target, pdamage, &absorb);
 
             // the log takes the whole tick and takes the absorbed and resisted parts off itself
-            pCaster->SendSpellNonMeleeDamageLog(target, GetId(), pdamage + absorb + resist, GetSpellSchoolMask(spellProto), absorb, resist, false, 0, isCrit);
+            pCaster->Combat().SendSpellNonMeleeDamageLog(target, GetId(), pdamage + absorb + resist, GetSpellSchoolMask(spellProto), absorb, resist, false, 0, isCrit);
 
             float multiplier = m_spellEffect->EffectAmplitude > 0 ? m_spellEffect->EffectAmplitude : 1;
 
@@ -2040,7 +2041,7 @@ void Aura::PeriodicTick()
 
             pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, pdamage, BASE_ATTACK, spellProto,
                                         absorb);
-            int32 new_damage = pCaster->DealDamage(target, pdamage, &cleanDamage, DOT, GetSpellSchoolMask(spellProto), spellProto, false);
+            int32 new_damage = pCaster->Combat().DealDamage(target, pdamage, &cleanDamage, DOT, GetSpellSchoolMask(spellProto), spellProto, false);
 
             if (!target->IsAlive() && pCaster->IsNonMeleeSpellCasted(false))
                 for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_MAX_SPELL; ++i)
@@ -2056,18 +2057,18 @@ void Aura::PeriodicTick()
                 modOwner->ApplySpellMod(GetId(), SPELLMOD_MULTIPLE_VALUE, multiplier);
             }
 
-            int32 heal = pCaster->SpellHealingBonusTaken(pCaster, spellProto, int32(new_damage * multiplier), DOT, GetStackAmount());
+            int32 heal = pCaster->Combat().SpellHealingBonusTaken(pCaster, spellProto, int32(new_damage * multiplier), DOT, GetStackAmount());
 
             uint32 absorbHeal = 0;
-            pCaster->CalculateHealAbsorb(heal, &absorbHeal);
+            pCaster->Combat().CalculateHealAbsorb(heal, &absorbHeal);
 
-            int32 gain = pCaster->DealHeal(pCaster, heal - absorbHeal, spellProto, false, absorbHeal);
+            int32 gain = pCaster->Combat().DealHeal(pCaster, heal - absorbHeal, spellProto, false, absorbHeal);
             // Health Leech effects do not generate healing aggro
             if (m_modifier.m_auraname == SPELL_AURA_PERIODIC_LEECH)
             {
                 break;
             }
-            pCaster->GetHostileRefManager().threatAssist(pCaster, gain * 0.5f * sSpellMgr.GetSpellThreatMultiplier(spellProto), spellProto);
+            pCaster->Combat().GetHostileRefManager().threatAssist(pCaster, gain * 0.5f * sSpellMgr.GetSpellThreatMultiplier(spellProto), spellProto);
             break;
         }
         case SPELL_AURA_PERIODIC_HEAL:
@@ -2142,16 +2143,16 @@ void Aura::PeriodicTick()
                     pdamage = uint32(pdamage * fromHealth);
                 }
 
-                pdamage = target->SpellHealingBonusTaken(pCaster, spellProto, pdamage, DOT, GetStackAmount());
+                pdamage = target->Combat().SpellHealingBonusTaken(pCaster, spellProto, pdamage, DOT, GetStackAmount());
 
                 // a heal tick crits as a heal does: the heal's crit roll and the critical healing bonus (twice the
                 // tick, then the critical healing auras), not a damage tick's; retail's critical Renew ticks are 2.06
                 // times its plain ones with the 3% meta gem
                 bool const isCrit =
-                    pCaster->IsSpellCrit(target, spellProto, GetSpellSchoolMask(spellProto), BASE_ATTACK, HEAL);
+                    pCaster->Combat().IsSpellCrit(target, spellProto, GetSpellSchoolMask(spellProto), BASE_ATTACK, HEAL);
                 if (isCrit)
                 {
-                    pdamage = pCaster->SpellCriticalHealingBonus(spellProto, pdamage, target);
+                    pdamage = pCaster->Combat().SpellCriticalHealingBonus(spellProto, pdamage, target);
                 }
 
                 // the tick's procs see the whole tick: before the healed unit's heal absorbs and before overheal
@@ -2168,7 +2169,7 @@ void Aura::PeriodicTick()
 
                 // the healed unit's heal absorbs take their part of the tick
                 uint32 absorbHeal = 0;
-                target->CalculateHealAbsorb(pdamage, &absorbHeal);
+                target->Combat().CalculateHealAbsorb(pdamage, &absorbHeal);
                 pdamage -= absorbHeal;
 
                 DETAIL_FILTER_LOG(LOG_FILTER_PERIODIC_AFFECTS, "PeriodicTick: %s heal of %s for %u health  (absorbed %u) inflicted by %u",
@@ -2176,7 +2177,7 @@ void Aura::PeriodicTick()
 
                 int32 gain = target->ModifyHealth(pdamage);
                 SpellPeriodicAuraLogInfo pInfo(this, pdamage, (pdamage - uint32(gain)), absorbHeal, 0, 0.0f, isCrit);
-                target->SendPeriodicAuraLog(&pInfo);
+                target->Combat().SendPeriodicAuraLog(&pInfo);
 
                 pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, wholeTick, BASE_ATTACK,
                                             spellProto);
@@ -2188,7 +2189,7 @@ void Aura::PeriodicTick()
                         bg->UpdatePlayerScore(casterPlayer, SCORE_HEALING_DONE, gain);
                     }
 
-                target->GetHostileRefManager().threatAssist(pCaster, float(gain) * 0.5f * sSpellMgr.GetSpellThreatMultiplier(spellProto), spellProto);
+                target->Combat().GetHostileRefManager().threatAssist(pCaster, float(gain) * 0.5f * sSpellMgr.GetSpellThreatMultiplier(spellProto), spellProto);
 
                 // apply damage part to caster if needed (ex. health funnel)
                 if (target != pCaster && spellProto->SpellVisualID[0] == 163)
@@ -2196,12 +2197,12 @@ void Aura::PeriodicTick()
                     uint32 damage = spellProto->GetManaPerSecond();
                     uint32 absorb = 0;
 
-                    pCaster->DealDamageMods(pCaster, damage, &absorb);
+                    pCaster->Combat().DealDamageMods(pCaster, damage, &absorb);
                     if (pCaster->GetHealth() > damage)
                     {
-                        pCaster->SendSpellNonMeleeDamageLog(pCaster, GetId(), damage, GetSpellSchoolMask(spellProto), absorb, 0, false, 0, false);
+                        pCaster->Combat().SendSpellNonMeleeDamageLog(pCaster, GetId(), damage, GetSpellSchoolMask(spellProto), absorb, 0, false, 0, false);
                         CleanDamage cleanDamage = CleanDamage(0, BASE_ATTACK, MELEE_HIT_NORMAL);
-                        pCaster->DealDamage(pCaster, damage, &cleanDamage, NODAMAGE, GetSpellSchoolMask(spellProto), spellProto, true);
+                        pCaster->Combat().DealDamage(pCaster, damage, &cleanDamage, NODAMAGE, GetSpellSchoolMask(spellProto), spellProto, true);
                     }
                     else
                     {
@@ -2249,7 +2250,7 @@ void Aura::PeriodicTick()
             }
 
             if ( GetSpellProto()->GetSpellEffectIdByIndex(GetEffIndex()) == SPELL_EFFECT_PERSISTENT_AREA_AURA &&
-                pCaster->SpellHitResult(target, spellProto, false, SpellHitFor::Cast) != SPELL_MISS_NONE)
+                pCaster->Combat().SpellHitResult(target, spellProto, false, SpellHitFor::Cast) != SPELL_MISS_NONE)
                 {
                     return;
                 }
@@ -2299,7 +2300,7 @@ void Aura::PeriodicTick()
             }
 
             SpellPeriodicAuraLogInfo pInfo(this, drain_amount, 0, 0, 0, gain_multiplier);
-            target->SendPeriodicAuraLog(&pInfo);
+            target->Combat().SendPeriodicAuraLog(&pInfo);
 
             if (int32 gain_amount = int32(drain_amount * gain_multiplier))
             {
@@ -2312,7 +2313,7 @@ void Aura::PeriodicTick()
                             pCaster->CastCustomSpell(pCaster, 32554, &pet_gain, NULL, NULL, true);
                         }
 
-                target->AddThreat(pCaster, float(gain) * 0.5f, pInfo.critical, GetSpellSchoolMask(spellProto), spellProto);
+                target->Combat().AddThreat(pCaster, float(gain) * 0.5f, pInfo.critical, GetSpellSchoolMask(spellProto), spellProto);
             }
 
             // Some special cases
@@ -2350,13 +2351,13 @@ void Aura::PeriodicTick()
             }
 
             SpellPeriodicAuraLogInfo pInfo(this, pdamage, 0, 0, 0, 0.0f);
-            target->SendPeriodicAuraLog(&pInfo);
+            target->Combat().SendPeriodicAuraLog(&pInfo);
 
             int32 gain = target->ModifyPower(power, pdamage);
 
             if (Unit* pCaster = GetCaster())
             {
-                target->GetHostileRefManager().threatAssist(pCaster, float(gain) * 0.5f * sSpellMgr.GetSpellThreatMultiplier(spellProto), spellProto);
+                target->Combat().GetHostileRefManager().threatAssist(pCaster, float(gain) * 0.5f * sSpellMgr.GetSpellThreatMultiplier(spellProto), spellProto);
             }
             break;
         }
@@ -2381,13 +2382,13 @@ void Aura::PeriodicTick()
             }
 
             SpellPeriodicAuraLogInfo pInfo(this, pdamage, 0, 0, 0, 0.0f);
-            target->SendPeriodicAuraLog(&pInfo);
+            target->Combat().SendPeriodicAuraLog(&pInfo);
 
             int32 gain = target->ModifyPower(POWER_MANA, pdamage);
 
             if (Unit* pCaster = GetCaster())
             {
-                target->GetHostileRefManager().threatAssist(pCaster, float(gain) * 0.5f * sSpellMgr.GetSpellThreatMultiplier(spellProto), spellProto);
+                target->Combat().GetHostileRefManager().threatAssist(pCaster, float(gain) * 0.5f * sSpellMgr.GetSpellThreatMultiplier(spellProto), spellProto);
             }
             break;
         }
@@ -2429,15 +2430,15 @@ void Aura::PeriodicTick()
 
             // maybe has to be sent different to client, but not by SMSG_PERIODICAURALOG
             SpellNonMeleeDamage damageInfo(pCaster, target, spellProto->ID, SpellSchoolMask(spellProto->SchoolMask));
-            pCaster->CalculateSpellDamage(&damageInfo, gain, spellProto);
+            pCaster->Combat().CalculateSpellDamage(&damageInfo, gain, spellProto);
 
             // periodic: this is a tick, so a full resist here must not be announced
             // as a resisted spell -- the power drain above has already happened.
-            damageInfo.target->CalculateAbsorbResistBlock(pCaster, &damageInfo, spellProto, BASE_ATTACK, true);
+            damageInfo.target->Combat().CalculateAbsorbResistBlock(pCaster, &damageInfo, spellProto, BASE_ATTACK, true);
 
-            pCaster->DealDamageMods(damageInfo.target, damageInfo.damage, &damageInfo.absorb);
+            pCaster->Combat().DealDamageMods(damageInfo.target, damageInfo.damage, &damageInfo.absorb);
 
-            pCaster->SendSpellNonMeleeDamageLog(&damageInfo);
+            pCaster->Combat().SendSpellNonMeleeDamageLog(&damageInfo);
 
             // Set trigger flag
             uint32 procAttacker = PROC_FLAG_ON_DO_PERIODIC; //  | PROC_FLAG_SUCCESSFUL_HARMFUL_SPELL_HIT;
@@ -2451,7 +2452,7 @@ void Aura::PeriodicTick()
             pCaster->Auras().ProcDamageAndSpell(damageInfo.target, procAttacker, procVictim, procEx, damageInfo.damage,
                                         BASE_ATTACK, spellProto, damageInfo.absorb);
 
-            pCaster->DealSpellDamage(&damageInfo, true);
+            pCaster->Combat().DealSpellDamage(&damageInfo, true);
             break;
         }
         case SPELL_AURA_MOD_REGEN:
@@ -2465,7 +2466,7 @@ void Aura::PeriodicTick()
             int32 gain = target->ModifyHealth(m_modifier.m_amount);
             if (Unit* caster = GetCaster())
             {
-                target->GetHostileRefManager().threatAssist(caster, float(gain) * 0.5f  * sSpellMgr.GetSpellThreatMultiplier(spellProto), spellProto);
+                target->Combat().GetHostileRefManager().threatAssist(caster, float(gain) * 0.5f  * sSpellMgr.GetSpellThreatMultiplier(spellProto), spellProto);
             }
             break;
         }
@@ -2671,7 +2672,7 @@ void Aura::PeriodicDummyTick()
             {
                 // Increases your attack power by $s1 for every $s2 armor value you have.
                 // Calculate AP bonus (from 1 effect of this spell)
-                int32 apBonus = m_modifier.m_amount * target->GetArmor() / target->CalculateSpellDamage(target, spell, EFFECT_INDEX_1);
+                int32 apBonus = m_modifier.m_amount * target->GetArmor() / target->Combat().CalculateSpellDamage(target, spell, EFFECT_INDEX_1);
                 target->CastCustomSpell(target, 61217, &apBonus, &apBonus, NULL, true, NULL, this);
                 return;
             }
@@ -2686,7 +2687,7 @@ void Aura::PeriodicDummyTick()
             {
                 // damage not expected to be show in logs, not any damage spell related to damage apply
                 uint32 deal = m_modifier.m_amount * target->GetMaxHealth() / 100;
-                target->DealDamage(target, deal, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                target->Combat().DealDamage(target, deal, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                 return;
             }
             break;
@@ -2706,9 +2707,9 @@ void Aura::PeriodicDummyTick()
 
 bool Aura::IsCritFromAbilityAura(Unit* caster, uint32& damage)
 {
-    if (caster->IsSpellCrit(GetTarget(), GetSpellProto(), GetSpellSchoolMask(GetSpellProto()), BASE_ATTACK, DOT))
+    if (caster->Combat().IsSpellCrit(GetTarget(), GetSpellProto(), GetSpellSchoolMask(GetSpellProto()), BASE_ATTACK, DOT))
     {
-        damage = caster->SpellCriticalDamageBonus(GetSpellProto(), damage, GetTarget());
+        damage = caster->Combat().SpellCriticalDamageBonus(GetSpellProto(), damage, GetTarget());
         return true;
     }
 
@@ -3354,7 +3355,7 @@ void SpellAuraHolder::SetStackAmount(uint32 stackAmount)
             if (Aura* aur = m_auras[i])
             {
                 int32 bp = aur->GetBasePoints();
-                int32 amount = m_stackAmount * caster->CalculateSpellDamage(target, m_spellProto, SpellEffectIndex(i), &bp);
+                int32 amount = m_stackAmount * caster->Combat().CalculateSpellDamage(target, m_spellProto, SpellEffectIndex(i), &bp);
                 // Reapply if amount change
                 if (amount != aur->GetModifier()->m_amount)
                 {

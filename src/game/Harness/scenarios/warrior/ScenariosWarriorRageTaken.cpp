@@ -457,9 +457,9 @@ namespace Harness
                 m_form = p->GetShapeshiftForm();
                 m_powerRage = p->GetPowerType() == POWER_RAGE;
                 // held in combat, so that no rage decays between the hit and its read
-                camel->AddThreat(p, 100.0f);
-                p->SetInCombatWith(camel);
-                camel->SetInCombatWith(p);
+                camel->Combat().AddThreat(p, 100.0f);
+                p->Combat().SetInCombatWith(camel);
+                camel->Combat().SetInCombatWith(p);
                 m_big = RageAfterBlow(*p, *camel, kBigBlow);
                 m_small = RageAfterBlow(*p, *camel, kSmallBlow);
                 m_rec.Note("his form " + std::to_string(uint32(m_form)) + ", maximum health " +

@@ -42,6 +42,7 @@
 #include "maps/GridMap.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * ContentData
@@ -1193,10 +1194,10 @@ struct npc_guardian : public CreatureScript
                 return;
             }
 
-            if (m_creature->isAttackReady())
+            if (m_creature->Combat().isAttackReady())
             {
                 m_creature->CastSpell(m_creature->getVictim(), SPELL_DEATHTOUCH, true);
-                m_creature->resetAttackTimer();
+                m_creature->Combat().resetAttackTimer();
             }
         }
     };
@@ -1695,8 +1696,8 @@ struct npc_burster_worm : public CreatureScript
         void EnterEvadeMode() override
         {
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
             m_creature->LoadCreatureAddon(true);
             m_creature->SetLootRecipient(nullptr);
 

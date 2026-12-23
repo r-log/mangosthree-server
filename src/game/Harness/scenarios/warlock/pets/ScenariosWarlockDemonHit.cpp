@@ -111,8 +111,8 @@ namespace Harness
                         return;
                     }
                     Combat::OwnerHitShare const share = Combat::OwnerShareOf(*pet);
-                    reads["owner"] = int64(std::lround(p->m_modSpellHitChance * 100.0f));
-                    reads["petField"] = int64(std::lround(pet->m_modSpellHitChance * 100.0f));
+                    reads["owner"] = int64(std::lround(p->Combat().m_modSpellHitChance * 100.0f));
+                    reads["petField"] = int64(std::lround(pet->Combat().m_modSpellHitChance * 100.0f));
                     reads["shareSpell"] = int64(std::lround(share.spell * 100.0f));
                     reads["shareMelee"] = int64(std::lround(share.melee * 100.0f));
                     reads["shareExpertise"] = share.expertise;

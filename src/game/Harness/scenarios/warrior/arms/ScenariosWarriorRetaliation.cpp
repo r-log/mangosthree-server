@@ -207,8 +207,8 @@ namespace Harness
             {
                 ForceCleanHit(p);
                 Force(*camel, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
-                camel->AttackerStateUpdate(&p);
-                p.AttackStop();
+                camel->Combat().AttackerStateUpdate(&p);
+                p.Combat().AttackStop();
             }
 
             /// The damage logs of `spell` he dealt in step k's windows.

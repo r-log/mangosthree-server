@@ -217,7 +217,7 @@ namespace Harness
                 reads["cast"] = CastAsHandler(&p, spell, spell == kZealotry ? static_cast<Unit*>(&p)
                                                                              : static_cast<Unit*>(&camel),
                                               uint8(k + 1)) ? 1 : 0;
-                p.AttackStop();
+                p.Combat().AttackStop();
                 m_rec.Note("step " + U(k + 1) + ": " + U(spell) + " cast with Holy Power " +
                            U(uint32(reads["before"])) + ", " + U(HolyPower(p)) + " right after");
             }

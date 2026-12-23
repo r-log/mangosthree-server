@@ -30,6 +30,7 @@
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cstdint>
 
@@ -144,8 +145,8 @@ int32 Warlock::UnstableAfflictionBacklash(int32 base, int32 spellPower, float co
 int32 Warlock::ReckonUnstableAfflictionBacklash(Unit& caster, Unit& target, SpellEntry const& spell)
 {
     SpellEffectEntry const* periodic = spell.GetSpellEffect(PERIODIC_EFFECT);
-    return UnstableAfflictionBacklash(caster.CalculateSpellDamage(&target, &spell, PERIODIC_EFFECT),
-                                      caster.SpellBaseDamageBonusDone(GetSpellSchoolMask(&spell)),
+    return UnstableAfflictionBacklash(caster.Combat().CalculateSpellDamage(&target, &spell, PERIODIC_EFFECT),
+                                      caster.Combat().SpellBaseDamageBonusDone(GetSpellSchoolMask(&spell)),
                                       periodic ? periodic->EffectBonusCoefficient : 0.0f);
 }
 

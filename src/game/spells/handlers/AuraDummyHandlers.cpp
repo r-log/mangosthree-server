@@ -34,15 +34,16 @@
 #include "entities/player/Player.h"
 #include "combat/HostileRefManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /// SPELLFAMILY_GENERIC, AT APPLY 1515: Tame Beast
 static SpellHandlerOutcome<void> AuraDummyApplyGeneric1515(AuraDummyApplyGenericContext& ctx)
 {
     // FIX_ME: this is 2.0.12 threat effect replaced in 2.1.x by dummy aura, must be checked for correctness
-    if (ctx.target->CanHaveThreatList())
+    if (ctx.target->Combat().CanHaveThreatList())
         if (Unit* caster = ctx.aura->GetCaster())
         {
-            ctx.target->AddThreat(caster, 10.0f, false, GetSpellSchoolMask(ctx.aura->GetSpellProto()), ctx.aura->GetSpellProto());
+            ctx.target->Combat().AddThreat(caster, 10.0f, false, GetSpellSchoolMask(ctx.aura->GetSpellProto()), ctx.aura->GetSpellProto());
         }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -733,7 +734,7 @@ static SpellHandlerOutcome<void> AuraDummyRemoveThreatRedirection(AuraDummyRemov
 {
     if (Unit* pCaster = ctx.aura->GetCaster())
     {
-        pCaster->GetHostileRefManager().ResetThreatRedirection();
+        pCaster->Combat().GetHostileRefManager().ResetThreatRedirection();
     }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -842,7 +843,7 @@ static SpellHandlerOutcome<void> AuraDummyRemove45934(AuraDummyRemoveContext& ct
     // Kill target if dispelled
     if (ctx.aura->GetRemoveMode() == AURA_REMOVE_BY_DISPEL)
     {
-        ctx.target->DealDamage(ctx.target, ctx.target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+        ctx.target->Combat().DealDamage(ctx.target, ctx.target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
     }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -1363,7 +1364,7 @@ static SpellHandlerOutcome<void> AuraDummyRogue57934(AuraDummyApplyRemoveContext
         // used for direct in code aura removes and spell proc event charges expire
         if (ctx.aura->GetRemoveMode() != AURA_REMOVE_BY_DEFAULT)
         {
-            ctx.target->GetHostileRefManager().ResetThreatRedirection();
+            ctx.target->Combat().GetHostileRefManager().ResetThreatRedirection();
         }
     }
     return SpellHandlerOutcome<void>::Return();
@@ -1381,7 +1382,7 @@ static SpellHandlerOutcome<void> AuraDummyHunter34477(AuraDummyApplyRemoveContex
         // used for direct in code aura removes and spell proc event charges expire
         if (ctx.aura->GetRemoveMode() != AURA_REMOVE_BY_DEFAULT)
         {
-            ctx.target->GetHostileRefManager().ResetThreatRedirection();
+            ctx.target->Combat().GetHostileRefManager().ResetThreatRedirection();
         }
     }
     return SpellHandlerOutcome<void>::Return();

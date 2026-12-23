@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "the_eye.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -154,7 +155,7 @@ struct boss_void_reaver : public CreatureScript
             {
                 // Search only for players which are not within 18 yards of the boss
                 std::vector<Unit*> suitableTargets;
-                ThreatList const& threatList = m_creature->GetThreatManager().getThreatList();
+                ThreatList const& threatList = m_creature->Combat().GetThreatManager().getThreatList();
 
                 for (ThreatList::const_iterator itr = threatList.begin(); itr != threatList.end(); ++itr)
                 {

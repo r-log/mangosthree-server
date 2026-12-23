@@ -43,6 +43,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitCombat.h"
 
 /*######
 ## go_mausoleum_door
@@ -154,7 +155,7 @@ struct npc_calvin_montague : public CreatureScript
             {
                 uiDamage = 0;
 
-                m_creature->CombatStop(true);
+                m_creature->Combat().CombatStop(true);
                 m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PASSIVE);
                 m_uiPhase = 1;
 

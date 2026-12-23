@@ -1214,7 +1214,7 @@ namespace Harness
                 }
             }
             Player* p = sPlayerRegistry.Find(st.player);
-            const float owner = p ? p->m_modSpellHitChance : 0.0f;
+            const float owner = p ? p->Combat().m_modSpellHitChance : 0.0f;
             const Combat::HitCaps caps = Combat::BossHitCaps();
             const float wantShare = m_capped ? caps.spell : Combat::InheritedHit(owner, caps.spell, caps.spell);
             const int32 wantExpertise = m_capped ? 650 : Combat::InheritedExpertise(owner, caps.spell);

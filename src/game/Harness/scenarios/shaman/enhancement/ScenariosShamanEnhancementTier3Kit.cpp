@@ -109,7 +109,7 @@ namespace Harness
         int64 TakenProbe(Unit& victim, Unit& caster, uint32 spell)
         {
             SpellEntry const* info = sSpellStore.LookupEntry(spell);
-            return info ? int64(victim.SpellDamageBonusTaken(&caster, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
+            return info ? int64(victim.Combat().SpellDamageBonusTaken(&caster, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
         }
 
         /**
@@ -409,7 +409,7 @@ namespace Harness
             {
                 Item* main = MainHandWeapon(p);
                 PutPrecision(p);
-                p.DealDamage(&camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                p.Combat().DealDamage(&camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                 camel.SetHealth(camel.GetMaxHealth());
                 reads["weapon"] = main ? 1 : 0;
                 reads["combat"] = p.IsInCombat() ? 1 : 0;
@@ -438,7 +438,7 @@ namespace Harness
                 while (swings < kMaxSwings && !camel.Auras().GetSpellAuraHolder(kFrostbrandAttack, p.GetObjectGuid()))
                 {
                     camel.SetHealth(camel.GetMaxHealth());
-                    p.AttackerStateUpdate(&camel);
+                    p.Combat().AttackerStateUpdate(&camel);
                     ++swings;
                 }
                 SpellAuraHolder* holder = camel.Auras().GetSpellAuraHolder(kFrostbrandAttack, p.GetObjectGuid());
@@ -527,7 +527,7 @@ namespace Harness
                         break;
                     }
                     camel.SetHealth(camel.GetMaxHealth());
-                    p.AttackerStateUpdate(&camel);
+                    p.Combat().AttackerStateUpdate(&camel);
                     ++swings;
                 }
                 SpellAuraHolder* holder = p.Auras().GetSpellAuraHolder(kMaelstromBuff);
@@ -613,7 +613,7 @@ namespace Harness
                 DropTotem(p, kSearingTotemSpell);
                 Totem* totem = FirstTotem(p);
                 reads["totem"] = totem && totem->GetEntry() == kSearingTotem ? 1 : 0;
-                p.DealDamage(&camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                p.Combat().DealDamage(&camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                 reads["combat"] = p.IsInCombat() ? 1 : 0;
                 m_rec.Note(std::string("Searing Totem dropped (") + (reads["totem"] ? "standing" : "not standing") + "), the Camel struck, he is " + (reads["combat"] ? "in" : "not in") + " combat");
             }

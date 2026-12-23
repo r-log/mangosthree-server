@@ -239,7 +239,7 @@ namespace Harness
                 ForceCleanHit(p);
                 ArmBloodsurge(p, true);
                 reads["cast"] = int64(CastAsHandler(&p, kBloodthirst, &camel, uint8(k + 1)));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 reads["buff"] = Holds(&p, kBloodsurgeBuff);
                 reads["ms"] = HolderMsOf(&p, kBloodsurgeBuff);
                 reads["charges"] = ChargesOf(&p, kBloodsurgeBuff);
@@ -261,7 +261,7 @@ namespace Harness
                 ArmBloodsurge(p, true);
                 size_t const mark = ForcedProcs::LogSize();
                 reads["cast"] = int64(CastAsHandler(&p, spell, &camel, uint8(k + 1)));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 reads["asked"] = int64(ForcedProcs::LogSize() - mark);
                 reads["buff"] = Holds(&p, kBloodsurgeBuff);
                 m_rec.Note("his " + U(spell) + " at the Camel: cast " + std::to_string(reads["cast"]) + ", Bloodsurge's chance asked " +

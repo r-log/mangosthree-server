@@ -43,6 +43,7 @@
 #include "spells/hooks/Register.h"
 #include "combat/HostileRefManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <algorithm>
 #include <iterator>
@@ -159,7 +160,7 @@ uint32 Mage::PyromaniacTargets(Unit& mage)
     ObjectGuid const caster = mage.GetObjectGuid();
     std::vector<PeriodicDamageView> found;
     uint32 burning = 0;
-    for (HostileReference* ref = mage.GetHostileRefManager().getFirst(); ref; ref = ref->next())
+    for (HostileReference* ref = mage.Combat().GetHostileRefManager().getFirst(); ref; ref = ref->next())
     {
         Unit* enemy = ref->getSource()->getOwner();
         if (!enemy || !enemy->IsAlive() || !enemy->IsInWorld() || enemy->FindMap() != mage.FindMap())

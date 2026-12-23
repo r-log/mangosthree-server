@@ -354,7 +354,7 @@ namespace Harness
                 ForceCleanHit(p);
                 reads["cast"] = CastAsHandler(&p, kTemplarsVerdict, &camel, uint8(k + 1)) ? 1 : 0;
                 DropForced();
-                p.AttackStop();
+                p.Combat().AttackStop();
                 p.Auras().RemoveAurasDueToSpell(kVerdictGlyph);
                 m_rec.Note("step " + U(k) + ": Templar's Verdict, the glyph " + (glyph ? "on him" : "off him") +
                            ", the cast " + (reads["cast"] ? "was taken" : "was refused by the spellbook"));
@@ -379,7 +379,7 @@ namespace Harness
                 ReadyCast(p, kJudgement);
                 ArmSealRolls(p);
                 reads["cast"] = CastAsHandler(&p, kJudgement, &camel, uint8(k + 1)) ? 1 : 0;
-                p.AttackStop();
+                p.Combat().AttackStop();
                 p.Auras().RemoveAurasDueToSpell(kJudgementGlyph);
                 m_rec.Note("step " + U(k) + ": Judgement under Seal of Justice, the glyph " +
                            (glyph ? "on him" : "off him") + ", the cast " +

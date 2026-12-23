@@ -44,6 +44,7 @@
 #include "combat/ThreatManager.h"
 #include "data/CreatureRecords.h"
 #include "combat/DamageInfo.h"
+#include "entities/unit/UnitCombat.h"
 
 /// 812: Periodic Mana Burn
 static SpellHandlerOutcome<void> AuraTriggerSpellGeneric812(AuraTriggerSpellContext& ctx)
@@ -151,13 +152,13 @@ static SpellHandlerOutcome<void> AuraTriggerSpellGeneric23493(AuraTriggerSpellCo
 {
     uint32 heal = ctx.triggerTarget->GetMaxHealth() / 10;
     uint32 absorb = 0;
-    ctx.triggerTarget->CalculateHealAbsorb(heal, &absorb);
-    ctx.triggerTarget->DealHeal(ctx.triggerTarget, heal - absorb, ctx.auraSpellInfo, false, absorb);
+    ctx.triggerTarget->Combat().CalculateHealAbsorb(heal, &absorb);
+    ctx.triggerTarget->Combat().DealHeal(ctx.triggerTarget, heal - absorb, ctx.auraSpellInfo, false, absorb);
 
     if (int32 mana = ctx.triggerTarget->GetMaxPower(POWER_MANA))
     {
         mana /= 10;
-        ctx.triggerTarget->EnergizeBySpell(ctx.triggerTarget, 23493, mana, POWER_MANA);
+        ctx.triggerTarget->Combat().EnergizeBySpell(ctx.triggerTarget, 23493, mana, POWER_MANA);
     }
     return SpellHandlerOutcome<void>::Return();
 //                    // Stoneclaw Totem Passive TEST
@@ -180,7 +181,7 @@ static SpellHandlerOutcome<void> AuraTriggerSpellGeneric24210(AuraTriggerSpellCo
     for (std::list<Creature*>::const_iterator itr = lList.begin(); itr != lList.end(); ++itr)
         if ((*itr)->IsAlive())
         {
-            (*itr)->AddThreat(ctx.triggerTarget, float(5000));
+            (*itr)->Combat().AddThreat(ctx.triggerTarget, float(5000));
         }
 
     return SpellHandlerOutcome<void>::Return();
@@ -200,18 +201,18 @@ static SpellHandlerOutcome<void> AuraTriggerSpellGeneric24780(AuraTriggerSpellCo
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ThreatList const& tList = ctx.target->GetThreatManager().getThreatList();
+    ThreatList const& tList = ctx.target->Combat().GetThreatManager().getThreatList();
     for (ThreatList::const_iterator itr = tList.begin(); itr != tList.end(); ++itr)
     {
         Unit* pUnit = ctx.target->GetMap()->GetUnit((*itr)->getUnitGuid());
 
-        if (pUnit && ctx.target->GetThreatManager().getThreat(pUnit))
+        if (pUnit && ctx.target->Combat().GetThreatManager().getThreat(pUnit))
         {
-            ctx.target->GetThreatManager().modifyThreatPercent(pUnit, -100);
+            ctx.target->Combat().GetThreatManager().modifyThreatPercent(pUnit, -100);
         }
     }
 
-    if (Unit* pEnemy = ctx.target->SelectRandomUnfriendlyTarget(ctx.target->getVictim(), 100.0f))
+    if (Unit* pEnemy = ctx.target->Combat().SelectRandomUnfriendlyTarget(ctx.target->getVictim(), 100.0f))
     {
         ctx.target->AI()->AttackStart(pEnemy);
     }
@@ -350,8 +351,8 @@ static SpellHandlerOutcome<void> AuraTriggerSpellGenericTeslaPassive(AuraTrigger
         {
             // "Evade"
             ctx.target->Auras().RemoveAurasDueToSpell(ctx.auraId);
-            ctx.target->DeleteThreatList();
-            ctx.target->CombatStop(true);
+            ctx.target->Combat().DeleteThreatList();
+            ctx.target->Combat().CombatStop(true);
             // Recast chain (Stalagg Chain or Feugen Chain
             ctx.target->CastSpell(pCaster, ctx.auraId == 28097 ? 28096 : 28111, false);
         }
@@ -453,7 +454,7 @@ static SpellHandlerOutcome<void> AuraTriggerSpellGeneric30576(AuraTriggerSpellCo
 static SpellHandlerOutcome<void> AuraTriggerSpellGeneric31347(AuraTriggerSpellContext& ctx)
 {
     ctx.target->CastSpell(ctx.target, 31350, true);
-    ctx.target->DealDamage(ctx.target, ctx.target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+    ctx.target->Combat().DealDamage(ctx.target, ctx.target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -868,7 +869,7 @@ static SpellHandlerOutcome<void> AuraTriggerSpellGeneric64345(AuraTriggerSpellCo
 static SpellHandlerOutcome<void> AuraTriggerSpellGeneric69012(AuraTriggerSpellContext& ctx)
 {
     // Summon an Exploding Orb for each player in combat with the caster
-    ThreatList const& threatList = ctx.target->GetThreatManager().getThreatList();
+    ThreatList const& threatList = ctx.target->Combat().GetThreatManager().getThreatList();
     for (ThreatList::const_iterator itr = threatList.begin(); itr != threatList.end(); ++itr)
     {
         if (Unit* expectedTarget = ctx.target->GetMap()->GetUnit((*itr)->getUnitGuid()))
@@ -1104,7 +1105,7 @@ static SpellHandlerOutcome<void> AuraPeriodicDamageTick38772(AuraPeriodicDamageT
 {
     uint32 percent =
         ctx.aura->GetEffIndex() < EFFECT_INDEX_2 && ctx.spellProto->GetSpellEffectIdByIndex(ctx.aura->GetEffIndex()) == SPELL_EFFECT_DUMMY ?
-        ctx.pCaster->CalculateSpellDamage(ctx.target, ctx.spellProto, SpellEffectIndex(ctx.aura->GetEffIndex() + 1)) :
+        ctx.pCaster->Combat().CalculateSpellDamage(ctx.target, ctx.spellProto, SpellEffectIndex(ctx.aura->GetEffIndex() + 1)) :
         100;
     if (ctx.target->GetHealth() * 100 >= ctx.target->GetMaxHealth() * percent)
     {
@@ -1149,7 +1150,7 @@ static SpellHandlerOutcome<void> AuraPeriodicManaLeechTick32960(AuraPeriodicMana
         ctx.target->ModifyPower(POWER_MANA, -ctx.drain_amount);
 
         SpellPeriodicAuraLogInfo info(ctx.aura, ctx.drain_amount, 0, 0, 0, 0.0f);
-        ctx.target->SendPeriodicAuraLog(&info);
+        ctx.target->Combat().SendPeriodicAuraLog(&info);
     }
     // no break here
     return AuraPeriodicManaLeechTickMarkOfKazzak(ctx);
@@ -1527,7 +1528,7 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickGeneric61968(AuraPeriodicD
 static SpellHandlerOutcome<void> AuraPeriodicDummyTickGeneric62018(AuraPeriodicDummyTickContext& ctx)
 {
     // lose 1% of health every second
-    ctx.target->DealDamage(ctx.target, ctx.target->GetMaxHealth() * .01, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, NULL, false);
+    ctx.target->Combat().DealDamage(ctx.target, ctx.target->GetMaxHealth() * .01, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, NULL, false);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -1632,7 +1633,7 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickGeneric64217(AuraPeriodicD
     if (ctx.aura->GetHolder()->GetStackAmount() >= 10)
     {
         ctx.target->CastSpell(ctx.target, 64219, true);
-        ctx.target->DealDamage(ctx.target, ctx.target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+        ctx.target->Combat().DealDamage(ctx.target, ctx.target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
     }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -1760,7 +1761,7 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickDruid22842(AuraPeriodicDum
         return SpellHandlerOutcome<void>::Return();
     }
     int32 mod = (rage < 100) ? rage : 100;
-    int32 points = ctx.target->CalculateSpellDamage(ctx.target, ctx.spell, EFFECT_INDEX_1);
+    int32 points = ctx.target->Combat().CalculateSpellDamage(ctx.target, ctx.spell, EFFECT_INDEX_1);
     int32 regen = ctx.target->GetMaxHealth() * (mod * points / 10) / 1000;
     ctx.target->CastCustomSpell(ctx.target, 22845, &regen, NULL, NULL, true, NULL, ctx.aura);
     ctx.target->SetPower(POWER_RAGE, rage - mod);

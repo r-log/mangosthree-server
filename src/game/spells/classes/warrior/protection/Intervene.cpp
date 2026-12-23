@@ -29,6 +29,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -58,7 +59,7 @@ namespace
             {
                 return true;
             }
-            ThreatList const& list = unit->GetThreatManager().getThreatList();
+            ThreatList const& list = unit->Combat().GetThreatManager().getThreatList();
             for (ThreatList::const_iterator itr = list.begin(); itr != list.end(); ++itr)
             {
                 if (*itr && (*itr)->getUnitGuid() == friendGuid)

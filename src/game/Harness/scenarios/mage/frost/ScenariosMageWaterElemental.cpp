@@ -162,9 +162,9 @@ namespace Harness
                 seen.reads["boltButton"] = ButtonOf(pet, kWaterbolt);
                 seen.reads["freezeButton"] = ButtonOf(pet, kFreeze);
                 const int32 frost = int32(p->GetUInt32Value(PLAYER_FIELD_MOD_DAMAGE_DONE_POS + SPELL_SCHOOL_FROST));
-                const int32 power = pet->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FROST) + pet->GetBonusDamage();
+                const int32 power = pet->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FROST) + pet->GetBonusDamage();
                 SpellEntry const* bolt = sSpellStore.LookupEntry(kWaterbolt);
-                const int32 part = bolt ? pet->SpellBonusWithCoeffs(bolt, 0, power, 0, SPELL_DIRECT_DAMAGE, true,
+                const int32 part = bolt ? pet->Combat().SpellBonusWithCoeffs(bolt, 0, power, 0, SPELL_DIRECT_DAMAGE, true,
                                                                     SPELL_BONUS_KIND_DAMAGE)
                                         : -1;
                 seen.reads["frost"] = frost;
@@ -375,7 +375,7 @@ namespace Harness
                 if (k == kMeleeStep)
                 {
                     Creature* a = Get(st.targets[kCamelA]);
-                    const bool started = a && p->Attack(a, true);
+                    const bool started = a && p->Combat().Attack(a, true);
                     Unit* victim = p->getVictim();
                     m_rec.Note(std::string("his melee attack on A ") + (started ? "started" : "refused") +
                                "; his victim " + (victim ? U(victim->GetEntry()) : std::string("none")));
@@ -389,7 +389,7 @@ namespace Harness
             m_rec.Note("the pet's victim " + m_victims[k] + ", its stance " + m_stances[k]);
             if (k == kMeleeStep)
             {
-                p->AttackStop();
+                p->Combat().AttackStop();
             }
             else if (k == kLastStep)
             {

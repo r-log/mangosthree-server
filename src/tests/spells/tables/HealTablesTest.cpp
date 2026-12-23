@@ -35,6 +35,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/HealTables.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -264,17 +265,17 @@ TEST(SpellTables_DivineHymnsHealTakesItsHealersGraceAsASpellHealDoesAndAnotherCl
         CHECK(healer.GetObjectGuid() != other.GetObjectGuid());
 
         // No aura on the healed unit: 1000 of either heal is taken as 1000.
-        CHECK_EQ(healed.SpellHealingBonusTaken(&healer, hymn, 1000, HEAL, 1), uint32(1000));
-        CHECK_EQ(healed.SpellHealingBonusTaken(&healer, otherHeal, 1000, HEAL, 1), uint32(1000));
+        CHECK_EQ(healed.Combat().SpellHealingBonusTaken(&healer, hymn, 1000, HEAL, 1), uint32(1000));
+        CHECK_EQ(healed.Combat().SpellHealingBonusTaken(&healer, otherHeal, 1000, HEAL, 1), uint32(1000));
 
         // His Grace, 8%: the Hymn's heal from him, and its tick, take it; from the other caster they do not; the other
         // class-none heal, though Grace's mask names its class bit, returns before it.
         SpellAuraHolder* grace = ListedAura(healed, kGraceLike, SPELL_AURA_MOD_HEALING_RECEIVED, 8,
                                             healer.GetObjectGuid());
-        CHECK_EQ(healed.SpellHealingBonusTaken(&healer, hymn, 1000, HEAL, 1), uint32(1080));
-        CHECK_EQ(healed.SpellHealingBonusTaken(&healer, hymn, 1000, DOT, 1), uint32(1080));
-        CHECK_EQ(healed.SpellHealingBonusTaken(&other, hymn, 1000, HEAL, 1), uint32(1000));
-        CHECK_EQ(healed.SpellHealingBonusTaken(&healer, otherHeal, 1000, HEAL, 1), uint32(1000));
+        CHECK_EQ(healed.Combat().SpellHealingBonusTaken(&healer, hymn, 1000, HEAL, 1), uint32(1080));
+        CHECK_EQ(healed.Combat().SpellHealingBonusTaken(&healer, hymn, 1000, DOT, 1), uint32(1080));
+        CHECK_EQ(healed.Combat().SpellHealingBonusTaken(&other, hymn, 1000, HEAL, 1), uint32(1000));
+        CHECK_EQ(healed.Combat().SpellHealingBonusTaken(&healer, otherHeal, 1000, HEAL, 1), uint32(1000));
         healed.Unlist(SPELL_AURA_MOD_HEALING_RECEIVED);
         delete grace;
     }
@@ -297,28 +298,28 @@ TEST(SpellTables_DivineHymnsHealRollsItsCritAsAMagicHealDoesAndAnotherClassNoneH
 
         // His holy crit at 100: the Hymn's heal crits; the other class-none heal never rolls.
         healer.SetFloatValue(holySheet, 100.0f);
-        CHECK(healer.IsSpellCrit(&healed, hymn, SPELL_SCHOOL_MASK_HOLY, BASE_ATTACK, HEAL));
-        CHECK(!healer.IsSpellCrit(&healed, otherHeal, SPELL_SCHOOL_MASK_HOLY, BASE_ATTACK, HEAL));
+        CHECK(healer.Combat().IsSpellCrit(&healed, hymn, SPELL_SCHOOL_MASK_HOLY, BASE_ATTACK, HEAL));
+        CHECK(!healer.Combat().IsSpellCrit(&healed, otherHeal, SPELL_SCHOOL_MASK_HOLY, BASE_ATTACK, HEAL));
 
         // At 0, nothing crits.
         healer.SetFloatValue(holySheet, 0.0f);
-        CHECK(!healer.IsSpellCrit(&healed, hymn, SPELL_SCHOOL_MASK_HOLY, BASE_ATTACK, HEAL));
+        CHECK(!healer.Combat().IsSpellCrit(&healed, hymn, SPELL_SCHOOL_MASK_HOLY, BASE_ATTACK, HEAL));
 
         // His crit-from-caster aura at 100 on the healed unit, its mask naming the class bit: the Hymn's heal crits;
         // the other class-none heal still never rolls; the mask decides, not the kind of hit, so the same spell read
         // as a hit takes the aura too.
         SpellAuraHolder* own = ListedAura(healed, kSerenityLike, SPELL_AURA_MOD_CRIT_FROM_CASTER, 100,
                                           healer.GetObjectGuid());
-        CHECK(healer.IsSpellCrit(&healed, hymn, SPELL_SCHOOL_MASK_HOLY, BASE_ATTACK, HEAL));
-        CHECK(!healer.IsSpellCrit(&healed, otherHeal, SPELL_SCHOOL_MASK_HOLY, BASE_ATTACK, HEAL));
-        CHECK(healer.IsSpellCrit(&healed, hymn, SPELL_SCHOOL_MASK_HOLY, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
+        CHECK(healer.Combat().IsSpellCrit(&healed, hymn, SPELL_SCHOOL_MASK_HOLY, BASE_ATTACK, HEAL));
+        CHECK(!healer.Combat().IsSpellCrit(&healed, otherHeal, SPELL_SCHOOL_MASK_HOLY, BASE_ATTACK, HEAL));
+        CHECK(healer.Combat().IsSpellCrit(&healed, hymn, SPELL_SCHOOL_MASK_HOLY, BASE_ATTACK, SPELL_DIRECT_DAMAGE));
         healed.Unlist(SPELL_AURA_MOD_CRIT_FROM_CASTER);
         delete own;
 
         // The other caster's: nothing crits.
         SpellAuraHolder* others = ListedAura(healed, kSerenityLike, SPELL_AURA_MOD_CRIT_FROM_CASTER, 100,
                                              other.GetObjectGuid());
-        CHECK(!healer.IsSpellCrit(&healed, hymn, SPELL_SCHOOL_MASK_HOLY, BASE_ATTACK, HEAL));
+        CHECK(!healer.Combat().IsSpellCrit(&healed, hymn, SPELL_SCHOOL_MASK_HOLY, BASE_ATTACK, HEAL));
         healed.Unlist(SPELL_AURA_MOD_CRIT_FROM_CASTER);
         delete others;
     }

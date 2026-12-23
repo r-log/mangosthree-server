@@ -29,6 +29,7 @@
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cstdint>
 
@@ -65,7 +66,7 @@ namespace
         }
         if (ctx.victim && ctx.victim->IsAlive())
         {
-            ctx.victim->GetThreatManager().modifyThreatPercent(&ctx.caster, -THREAT_CUT_PERCENT);
+            ctx.victim->Combat().GetThreatManager().modifyThreatPercent(&ctx.caster, -THREAT_CUT_PERCENT);
         }
         int32 const points[MAX_EFFECT_INDEX] =
             { Shaman::NaturesGuardianHealth(ctx.triggerAmount, ctx.caster.GetMaxHealth()), 0, 0 };

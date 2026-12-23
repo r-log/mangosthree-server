@@ -81,7 +81,7 @@ namespace Harness
         {
             reads["ap"] = int64(std::max(p.GetTotalAttackPowerValue(BASE_ATTACK),
                                          p.GetTotalAttackPowerValue(RANGED_ATTACK)));
-            reads["sp"] = int64(std::max(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
+            reads["sp"] = int64(std::max(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
         }
 
         /// His attack power written to its field as `power` and read back whole (ReadPowers): the field the done step

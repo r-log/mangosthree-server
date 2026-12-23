@@ -231,7 +231,7 @@ namespace Harness
                 if (IsAvoidStep(k))
                 {
                     Combat::ForcedOutcome const outcome = AvoidOf(k);
-                    p->ClearAllReactives();
+                    p->Combat().ClearAllReactives();
                     DropForced();
                     if (outcome == Combat::ForcedOutcome::Block)
                     {
@@ -285,7 +285,7 @@ namespace Harness
                 time_t const before = time(NULL);
                 reads["cast"] = int64(CastAsHandler(p, kRevenge, camel, uint8(k + 1)));
                 time_t const after = time(NULL);
-                p->AttackStop();
+                p->Combat().AttackStop();
                 DropForcedProcs();
                 reads["rageAfter"] = int64(p->GetPower(POWER_RAGE));
                 reads["cooldown"] = StoredMs(*p, kRevenge, before, after, kCooldownSeconds);

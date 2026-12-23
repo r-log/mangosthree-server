@@ -144,9 +144,9 @@ namespace Harness
                 }
                 // he and the Camel in combat first, then the rage set, the cooldown off and every outcome and proc
                 // answer armed
-                camel->AddThreat(p, 100.0f);
-                p->SetInCombatWith(camel);
-                camel->SetInCombatWith(p);
+                camel->Combat().AddThreat(p, 100.0f);
+                p->Combat().SetInCombatWith(camel);
+                camel->Combat().SetInCombatWith(p);
                 DropForced();
                 DropForcedProcs();
                 uint32 const spell = k == 0 ? kMortalStrike : kHeroicStrike;
@@ -161,7 +161,7 @@ namespace Harness
                 ForceProc(*p, kBattleTranceRank3, k != 1);
                 reads["before"] = int64(p->GetPower(POWER_RAGE));
                 reads["cast"] = int64(CastAsHandler(p, spell, camel, uint8(k + 1)));
-                p->AttackStop();
+                p->Combat().AttackStop();
                 reads["after"] = int64(p->GetPower(POWER_RAGE));
                 reads["gone"] = Holds(p, kBuff) ? 0 : 1;
                 DropForcedProcs();

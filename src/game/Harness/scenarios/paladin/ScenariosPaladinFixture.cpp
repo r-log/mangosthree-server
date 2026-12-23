@@ -297,9 +297,9 @@ namespace Harness
                 size_t const before = ForcedOutcomes::LogSize();
                 Force(p, Combat::ForcedRoll::WhiteSwing, forced);
                 CalcDamageInfo first;
-                p.CalculateMeleeDamage(&camel, &first, BASE_ATTACK);
+                p.Combat().CalculateMeleeDamage(&camel, &first, BASE_ATTACK);
                 CalcDamageInfo second;
-                p.CalculateMeleeDamage(&camel, &second, BASE_ATTACK);
+                p.Combat().CalculateMeleeDamage(&camel, &second, BASE_ATTACK);
                 Settle(before, forced);
                 return SwingName(first.hitOutCome);
             }
@@ -315,15 +315,15 @@ namespace Harness
                 if (forced == Combat::ForcedOutcome::Crit)
                 {
                     Force(p, Combat::ForcedRoll::SpecialCrit, forced);
-                    bool const first = p.IsSpellCrit(&camel, &spell, SPELL_SCHOOL_MASK_NORMAL, BASE_ATTACK, SPELL_DIRECT_DAMAGE);
-                    p.IsSpellCrit(&camel, &spell, SPELL_SCHOOL_MASK_NORMAL, BASE_ATTACK, SPELL_DIRECT_DAMAGE);
+                    bool const first = p.Combat().IsSpellCrit(&camel, &spell, SPELL_SCHOOL_MASK_NORMAL, BASE_ATTACK, SPELL_DIRECT_DAMAGE);
+                    p.Combat().IsSpellCrit(&camel, &spell, SPELL_SCHOOL_MASK_NORMAL, BASE_ATTACK, SPELL_DIRECT_DAMAGE);
                     word = first ? "crit" : "none";
                 }
                 else
                 {
                     Force(p, Combat::ForcedRoll::SpecialHit, forced);
-                    SpellMissInfo const first = p.MeleeSpellHitResult(&camel, &spell);
-                    p.MeleeSpellHitResult(&camel, &spell);
+                    SpellMissInfo const first = p.Combat().MeleeSpellHitResult(&camel, &spell);
+                    p.Combat().MeleeSpellHitResult(&camel, &spell);
                     word = MissName(first);
                 }
                 Settle(before, forced);
@@ -336,8 +336,8 @@ namespace Harness
             {
                 size_t const before = ForcedOutcomes::LogSize();
                 Force(p, Combat::ForcedRoll::MagicHit, forced);
-                SpellMissInfo const first = p.MagicSpellHitResult(&camel, &spell);
-                p.MagicSpellHitResult(&camel, &spell);
+                SpellMissInfo const first = p.Combat().MagicSpellHitResult(&camel, &spell);
+                p.Combat().MagicSpellHitResult(&camel, &spell);
                 Settle(before, forced);
                 return MissName(first);
             }

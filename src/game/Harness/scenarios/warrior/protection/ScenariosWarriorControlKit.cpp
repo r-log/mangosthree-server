@@ -306,10 +306,10 @@ namespace Harness
             void Avoid(St& st, uint32 k, Player& p, Creature* camel)
             {
                 std::map<std::string, int64>& reads = st.seen[k].reads;
-                p.ClearAllReactives();
+                p.Combat().ClearAllReactives();
                 DropForced();   // what the step before it left armed is dropped: only the white swing is measured
                 Force(*camel, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Dodge);
-                camel->AttackerStateUpdate(&p);
+                camel->Combat().AttackerStateUpdate(&p);
                 reads["state"] = p.Auras().HasAuraState(AURA_STATE_DEFENSE) ? 1 : 0;
                 reads["spent"] = ForcedOutcomes::Pending() == 0 ? 1 : 0;
             }

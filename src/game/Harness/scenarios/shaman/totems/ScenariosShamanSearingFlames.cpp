@@ -368,7 +368,7 @@ namespace Harness
             /// threat list and both in combat), as 1625's staging does.
             static void AttackCamel(Player& p, Creature& camel)
             {
-                p.DealDamage(&camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                p.Combat().DealDamage(&camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
             }
 
             static constexpr uint32 kSearingTotemSpell = 3599;

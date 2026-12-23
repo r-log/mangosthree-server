@@ -154,7 +154,7 @@ namespace Harness
                 reads["ap"] = int64(std::max(p->GetTotalAttackPowerValue(BASE_ATTACK),
                                              p->GetTotalAttackPowerValue(RANGED_ATTACK)));
                 uint32 const before = p->GetHealth();
-                camel->AttackerStateUpdate(p);
+                camel->Combat().AttackerStateUpdate(p);
                 reads["before"] = int64(before);
                 reads["took"] = int64(before) - int64(p->GetHealth());
                 DropForced();

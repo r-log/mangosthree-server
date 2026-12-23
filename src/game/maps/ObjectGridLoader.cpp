@@ -57,6 +57,7 @@
 #include "data/GameConfig.h"
 #include "CellImpl.h"
 #include "GridDefines.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @class ObjectGridRespawnMover
@@ -483,8 +484,8 @@ ObjectGridStoper::Visit(CreatureMapType& m)
     // stop any fights at grid de-activation and remove dynobjects created at cast by creatures
     for (CreatureMapType::iterator iter = m.begin(); iter != m.end(); ++iter)
     {
-        iter->getSource()->CombatStop();
-        iter->getSource()->DeleteThreatList();
+        iter->getSource()->Combat().CombatStop();
+        iter->getSource()->Combat().DeleteThreatList();
         iter->getSource()->RemoveAllDynObjects();
     }
 }

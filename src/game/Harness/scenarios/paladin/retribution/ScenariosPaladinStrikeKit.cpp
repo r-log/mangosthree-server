@@ -160,7 +160,7 @@ namespace Harness
                 camel->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
                 reads["ap"] = int64(std::max(p->GetTotalAttackPowerValue(BASE_ATTACK),
                                              p->GetTotalAttackPowerValue(RANGED_ATTACK)));
-                reads["sp"] = int64(std::max(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
+                reads["sp"] = int64(std::max(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
                 switch (k)
                 {
                     case kStrikeStep:
@@ -177,7 +177,7 @@ namespace Harness
                             // the strike's damage by the engine's own rule (Spell::EffectWeaponDmg): the normalized
                             // damage of the held main hand (one value: its range holds no spread) at the percent the
                             // second effect holds, cut; the Camel's armor is off, so nothing reduces it
-                            reads["want"] = int64(int32(float(p->CalculateDamage(BASE_ATTACK, true)) *
+                            reads["want"] = int64(int32(float(p->Combat().CalculateDamage(BASE_ATTACK, true)) *
                                                         (float(kStrikePercent) / 100.0f)));
                         }
                         reads["before"] = int64(SetHolyPower(*p, k == kStrikeStep ? 0 : 1));
@@ -186,7 +186,7 @@ namespace Harness
                         reads["cast"] = int64(CastAsHandler(p, kCrusaderStrike, camel, uint8(k + 1)));
                         reads["dealt"] = int64(health) - int64(camel->GetHealth());
                         DropForced();
-                        p->AttackStop();
+                        p->Combat().AttackStop();
                         reads["after"] = int64(HolyPower(*p));
                         reads["delay"] = int64(p->GetSpellCooldownDelay(kCrusaderStrike));
                         break;

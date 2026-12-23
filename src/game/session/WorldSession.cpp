@@ -96,6 +96,7 @@
 #include "combat/HostileRefManager.h"
 #include "entities/player/world/PlayerTransfer.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <chrono>
 #include <mutex>
@@ -685,7 +686,7 @@ void WorldSession::LogoutPlayer(bool Save)
         // FIXME: logout must be delayed in case lost connection with client in time of combat
         if (_player->GetDeathTimer())
         {
-            _player->GetHostileRefManager().deleteReferences();
+            _player->Combat().GetHostileRefManager().deleteReferences();
             _player->BuildPlayerRepop();
             _player->RepopAtGraveyard();
         }
@@ -717,8 +718,8 @@ void WorldSession::LogoutPlayer(bool Save)
                 }
             }
 
-            _player->CombatStop();
-            _player->GetHostileRefManager().setOnlineOfflineState(false);
+            _player->Combat().CombatStop();
+            _player->Combat().GetHostileRefManager().setOnlineOfflineState(false);
 
             if (!aset.empty())
             {

@@ -33,6 +33,7 @@
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cstdint>
 
@@ -96,7 +97,7 @@ namespace
         if (Priest::EchoesHealBeforeCrit(ctx.procSpell->ID, ctx.procEx))
         {
             heal = Priest::HealBeforeCrit(heal, CRIT_PROBE,
-                                          ctx.caster.SpellCriticalHealingBonus(ctx.procSpell, CRIT_PROBE, ctx.victim));
+                                          ctx.caster.Combat().SpellCriticalHealingBonus(ctx.procSpell, CRIT_PROBE, ctx.victim));
         }
         double total = Priest::EchoAmount(heal, Priest::HealMastery(ctx.caster));
         uint32 ticks = Priest::EchoTicksLeft(GetSpellDuration(echo), period);

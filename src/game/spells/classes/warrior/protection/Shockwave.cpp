@@ -26,6 +26,7 @@
 
 #include "spells/classes/warrior/protection/Shockwave.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/Register.h"
 
@@ -42,7 +43,7 @@ namespace
     {
         if (ctx.effIndex == DAMAGE_EFFECT)
         {
-            int32 const percent = ctx.caster.CalculateSpellDamage(ctx.target, &ctx.spell, PERCENT_EFFECT);
+            int32 const percent = ctx.caster.Combat().CalculateSpellDamage(ctx.target, &ctx.spell, PERCENT_EFFECT);
             ctx.value += Warrior::ShockwaveValue(percent, ctx.caster.GetTotalAttackPowerValue(BASE_ATTACK));
         }
         return SpellHandlerOutcome<void>::Continue();

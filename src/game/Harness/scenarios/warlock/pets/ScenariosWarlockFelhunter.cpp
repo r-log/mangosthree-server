@@ -222,7 +222,7 @@ namespace Harness
                     pet->_AddCreatureSpellCooldown(kDevourMagic, 0);
                     pet->_AddCreatureCategoryCooldown(kDevourMagicCategory, 0);
                     PlaceBeside(pet, camel);
-                    int32 const spellPower = pet->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
+                    int32 const spellPower = pet->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
                     reads["spellPower"] = spellPower;
                     reads["want"] = WantedHeal(pet, spellPower);
                     reads["cast"] = int64(PetCastAsHandler(p, pet, kDevourMagic, camel, uint8(k + 1)));

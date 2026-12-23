@@ -32,6 +32,7 @@
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cstdint>
 #include <vector>
@@ -84,10 +85,10 @@ namespace
         }
         // The effect's own points, as a cast passes them (the scaled value takes none).
         int32 points = damageEffect->EffectBasePoints;
-        int32 const scaledBase = ctx.caster.CalculateSpellDamage(ctx.victim, imbue, EFFECT_INDEX_1, &points);
+        int32 const scaledBase = ctx.caster.Combat().CalculateSpellDamage(ctx.victim, imbue, EFFECT_INDEX_1, &points);
         int32 const power = Shaman::FlametongueUsesAttackPower(ctx.caster)
             ? int32(ctx.caster.GetTotalAttackPowerValue(BASE_ATTACK))
-            : ctx.caster.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
+            : ctx.caster.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
         int32 const hit = Shaman::FlametongueHit(weapon->GetProto()->Delay, scaledBase, power);
         if (hit <= 0)
         {

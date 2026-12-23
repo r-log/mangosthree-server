@@ -206,7 +206,7 @@ namespace Harness
                 {
                     return -1;
                 }
-                return int64(pet->SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE));
+                return int64(pet->Combat().SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE));
             }
 
             static constexpr uint32 kGlyphProperties = 284;     ///< the GlyphProperties id of the glyph whose spell is 56248

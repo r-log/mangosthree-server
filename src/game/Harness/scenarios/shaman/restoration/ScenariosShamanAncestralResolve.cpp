@@ -169,7 +169,7 @@ namespace Harness
                 p->SetHealth(p->GetMaxHealth());
                 reads["casting"] = p->IsNonMeleeSpellCasted(false) ? 1 : 0;
                 m_rec.Note(std::string("the Camel swings at him; he ") + (Kept(st, k, "casting") == 1 ? "casts" : "casts nothing"));
-                camel->AttackerStateUpdate(p);
+                camel->Combat().AttackerStateUpdate(p);
             }
 
             std::string Own(St const& st) const override

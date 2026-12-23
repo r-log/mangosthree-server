@@ -235,7 +235,7 @@ namespace Harness
                                        std::to_string(combustionStep.duration) + "/" + std::to_string(combustionStep.maxDuration)
                                      : std::string("no periodic effect");
             Player* mage = sPlayerRegistry.Find(st.player);
-            const int32 spellPower = mage ? mage->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE) : 0;
+            const int32 spellPower = mage ? mage->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE) : 0;
             char buf[768];
             snprintf(buf, sizeof(buf),
                      "Pyroblast %u%s; 12654 ticks [%s]; 11366 ticks [%s]; 83853 ticks [%s], %u wanted (%d ms over a period of %u), "
@@ -374,10 +374,10 @@ namespace Harness
         {
             if (k == kPowerStep && !atRead)
             {
-                const int32 before = p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
+                const int32 before = p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
                 int32 points = kSpellPowerGain;
                 p->CastCustomSpell(p, kSpellPowerAura, &points, NULL, NULL, true);
-                const int32 after = p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
+                const int32 after = p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
                 st.seen[k].reads["spBefore"] = before;
                 st.seen[k].reads["spAfter"] = after;
                 m_rec.Note("his " + U(kSpellPowerAura) + " cast on him at " + std::to_string(kSpellPowerGain) + "; fire spell power " +
@@ -398,9 +398,9 @@ namespace Harness
                                (bomb ? "held" : "absent") + ", Pyroblast " + (pyroblast ? "held" : "absent"));
                     return;
                 }
-                const uint32 bombDone = p->SpellDamageBonusDone(target, bombSpell, uint32(bomb->GetTickAmountBeforeDone()), DOT,
+                const uint32 bombDone = p->Combat().SpellDamageBonusDone(target, bombSpell, uint32(bomb->GetTickAmountBeforeDone()), DOT,
                                                                  bomb->GetStackAmount());
-                const uint32 pyroblastDone = p->SpellDamageBonusDone(target, pyroblastSpell, uint32(pyroblast->GetTickAmountBeforeDone()), DOT,
+                const uint32 pyroblastDone = p->Combat().SpellDamageBonusDone(target, pyroblastSpell, uint32(pyroblast->GetTickAmountBeforeDone()), DOT,
                                                                      pyroblast->GetStackAmount());
                 const uint32 igniteTick = uint32(ignite->GetModifier()->m_amount);
                 const double sum = double(igniteTick) * 1000.0 / double(kIgnitePeriod) + double(bombDone) * 1000.0 / double(kShareDbcPeriod) +
@@ -414,8 +414,8 @@ namespace Harness
                 seen.reads["bombBefore"] = bomb->GetTickAmountBeforeDone();
                 seen.reads["pyroblastBefore"] = pyroblast->GetTickAmountBeforeDone();
                 seen.reads["beforeTaken"] = before;
-                seen.reads["wantLow"] = target->SpellDamageBonusTaken(p, combustionSpell, low, DOT, 1);
-                seen.reads["wantHigh"] = target->SpellDamageBonusTaken(p, combustionSpell, before + 1, DOT, 1);
+                seen.reads["wantLow"] = target->Combat().SpellDamageBonusTaken(p, combustionSpell, low, DOT, 1);
+                seen.reads["wantHigh"] = target->Combat().SpellDamageBonusTaken(p, combustionSpell, before + 1, DOT, 1);
                 m_rec.Note("at the cast: Ignite's tick " + U(igniteTick) + ", Living Bomb " + U(uint32(bomb->GetTickAmountBeforeDone())) + " -> " +
                            U(bombDone) + ", Pyroblast " + U(uint32(pyroblast->GetTickAmountBeforeDone())) + " -> " + U(pyroblastDone) +
                            "; before the Camel's damage-taken effects " + U(before) + ", taken " + U(uint32(seen.reads["wantLow"])) + ".." +
@@ -662,9 +662,9 @@ namespace Harness
             if (k == kGainStep && !atRead)
             {
                 const uint32 unit = 100000;
-                const uint32 before = p->SpellDamageBonusDone(target, combustionSpell, unit, DOT, 1);
+                const uint32 before = p->Combat().SpellDamageBonusDone(target, combustionSpell, unit, DOT, 1);
                 p->ApplyRatingMod(CR_MASTERY, kMasteryGain, true);
-                const uint32 after = p->SpellDamageBonusDone(target, combustionSpell, unit, DOT, 1);
+                const uint32 after = p->Combat().SpellDamageBonusDone(target, combustionSpell, unit, DOT, 1);
                 st.seen[k].reads["flashburnBefore"] = before;
                 st.seen[k].reads["flashburnAfter"] = after;
                 m_rec.Note("his mastery rating raised by " + std::to_string(kMasteryGain) + ": mastery " +
@@ -683,16 +683,16 @@ namespace Harness
                                (pyroblast ? "held" : "absent") + ", Frostfire Bolt " + (glyph ? "held" : "absent"));
                     return;
                 }
-                const double flashburn = double(p->SpellDamageBonusDone(target, combustionSpell, 100000, DOT, 1)) / 100000.0;
+                const double flashburn = double(p->Combat().SpellDamageBonusDone(target, combustionSpell, 100000, DOT, 1)) / 100000.0;
                 const double before = double(Kept(st, kGainStep, "flashburnBefore")) / 100000.0;
                 const double igniteBase = double(ignite->GetTickAmountBeforeDone());
                 const double glyphBase = double(glyph->GetTickAmountBeforeDone());
                 const double glyphPeriod = double(glyph->GetModifier()->periodictime);
-                const double pyroblastDone = double(p->SpellDamageBonusDone(target, pyroblastSpell, uint32(pyroblast->GetTickAmountBeforeDone()),
+                const double pyroblastDone = double(p->Combat().SpellDamageBonusDone(target, pyroblastSpell, uint32(pyroblast->GetTickAmountBeforeDone()),
                                                                           DOT, pyroblast->GetStackAmount()));
                 const double sum = igniteBase * 1000.0 / double(kIgnitePeriod) + pyroblastDone * 1000.0 / double(kShareDbcPeriod) / flashburn +
                                    glyphBase * 1000.0 / glyphPeriod;
-                const uint32 done = p->SpellDamageBonusDone(target, combustionSpell, uint32(sum), DOT, 1);
+                const uint32 done = p->Combat().SpellDamageBonusDone(target, combustionSpell, uint32(sum), DOT, 1);
                 Seen& seen = st.seen[k];
                 seen.reads["ignite"] = int64(igniteBase);
                 seen.reads["igniteStored"] = ignite->GetModifier()->m_amount;
@@ -703,8 +703,8 @@ namespace Harness
                 seen.reads["stacks"] = glyph->GetStackAmount();
                 seen.reads["moveIgnite"] = int64(igniteBase * (flashburn - before) * 1000.0 / double(kIgnitePeriod));
                 seen.reads["moveGlyph"] = int64(glyphBase * (flashburn - before) * 1000.0 / glyphPeriod);
-                seen.reads["wantLow"] = target->SpellDamageBonusTaken(p, combustionSpell, done > 0 ? done - 1 : 0, DOT, 1);
-                seen.reads["wantHigh"] = target->SpellDamageBonusTaken(p, combustionSpell, done + 1, DOT, 1);
+                seen.reads["wantLow"] = target->Combat().SpellDamageBonusTaken(p, combustionSpell, done > 0 ? done - 1 : 0, DOT, 1);
+                seen.reads["wantHigh"] = target->Combat().SpellDamageBonusTaken(p, combustionSpell, done + 1, DOT, 1);
                 m_rec.Note("at the cast: Flashburn " + std::to_string(flashburn) + " (" + std::to_string(before) + " at the hits), Ignite " +
                            U(uint32(igniteBase)) + " (stored " + U(uint32(ignite->GetModifier()->m_amount)) + "), Pyroblast " + U(uint32(pyroblastDone)) +
                            ", Frostfire " + U(uint32(glyphBase)) + " over " + U(uint32(glyphPeriod)) + " (stored " + U(uint32(glyph->GetModifier()->m_amount)) +

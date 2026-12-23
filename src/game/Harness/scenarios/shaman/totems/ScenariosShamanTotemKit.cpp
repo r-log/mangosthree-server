@@ -507,7 +507,7 @@ namespace Harness
                     reads["lo"] = band.known ? band.low : 0;
                     reads["hi"] = band.known ? band.high : 0;
                     m_rec.Note("the band of " + U(hit) + ": " + std::to_string(reads["lo"]) + " to " + std::to_string(reads["hi"]) + " (scaled base " + std::to_string(band.points) +
-                               ", spread " + std::to_string(band.spread) + ", his fire spell power " + std::to_string(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) + ")");
+                               ", spread " + std::to_string(band.spread) + ", his fire spell power " + std::to_string(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) + ")");
                 }
                 if (drop.spell == 2484)
                 {
@@ -518,9 +518,9 @@ namespace Harness
                     // Searing Totem picks no victim while its owner and it are out of combat (SearingTotem.cpp, PickSearingVictim): he and the
                     // Camel are put in combat with each other before the drop. No other key reads a combat state or needs him out of combat.
                     reads["combatBefore"] = p.IsInCombat() ? 1 : 0;
-                    camel.AddThreat(&p);
-                    camel.SetInCombatWith(&p);
-                    p.SetInCombatWith(&camel);
+                    camel.Combat().AddThreat(&p);
+                    camel.Combat().SetInCombatWith(&p);
+                    p.Combat().SetInCombatWith(&camel);
                     reads["combatDrop"] = p.IsInCombat() ? 1 : 0;
                     m_rec.Note(std::string("he and the Camel put in combat for the Searing Totem: he was ") + (reads["combatBefore"] ? "in" : "out of") + " combat, now " +
                                (reads["combatDrop"] ? "in" : "out of") + " it");

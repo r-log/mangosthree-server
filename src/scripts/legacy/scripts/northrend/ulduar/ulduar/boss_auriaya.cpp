@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -328,11 +329,11 @@ struct boss_feral_defender : public CreatureScript
 
                 // the feign death aura doesn't do everything, so keep the following here as well
                 m_creature->SetHealth(0);
-                m_creature->ClearComboPointHolders();
+                m_creature->Combat().ClearComboPointHolders();
                 m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
                 m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
                 m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                m_creature->ClearAllReactives();
+                m_creature->Combat().ClearAllReactives();
                 m_creature->GetMotionMaster()->Clear();
                 m_creature->GetMotionMaster()->MoveIdle();
                 m_creature->SetStandState(UNIT_STAND_STATE_DEAD);

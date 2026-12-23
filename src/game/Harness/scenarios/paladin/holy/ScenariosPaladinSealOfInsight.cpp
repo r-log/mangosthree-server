@@ -140,7 +140,7 @@ namespace Harness
                 p->SetHealth(p->GetMaxHealth() / 2);
                 SetMana(*p, p->GetMaxPower(POWER_MANA) / 2);
                 reads["ap"] = int64(p->GetTotalAttackPowerValue(BASE_ATTACK));
-                reads["sp"] = int64(std::max(p->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
+                reads["sp"] = int64(std::max(p->Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
                 reads["base"] = int64(p->GetCreateMana());
                 int64 const manaBefore = int64(p->GetPower(POWER_MANA));
                 int64 const healthBefore = int64(p->GetHealth());

@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "black_temple.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -182,8 +183,8 @@ struct boss_reliquary_of_souls : public CreatureScript
                 m_uiAnimationTimer = 4000;
 
                 // Set the player in combat with the boss
-                pWho->SetInCombatWith(m_creature);
-                m_creature->AddThreat(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
 
                 // Start animation
                 m_creature->SetStandState(UNIT_STAND_STATE_STAND);
@@ -219,7 +220,7 @@ struct boss_reliquary_of_souls : public CreatureScript
             // Self kill when the Essence of Anger is killed
             if (pSummoned->GetEntry() == NPC_ESSENCE_ANGER)
             {
-                m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
             }
         }
 
@@ -413,12 +414,12 @@ struct essence_base_AI : public ScriptedAI
         m_creature->InterruptNonMeleeSpells(true);
         m_creature->SetHealth(0);
         m_creature->StopMoving();
-        m_creature->ClearComboPointHolders();
+        m_creature->Combat().ClearComboPointHolders();
         m_creature->Auras().RemoveAllAurasOnDeath();
         m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
         m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
         m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-        m_creature->ClearAllReactives();
+        m_creature->Combat().ClearAllReactives();
         m_creature->GetMotionMaster()->Clear();
 
         if (!m_pInstance)

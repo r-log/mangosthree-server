@@ -26,6 +26,7 @@
 #include "spells/classes/paladin/holy/HolyWrath.h"
 #include "entities/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/PreHitHook.h"
@@ -82,7 +83,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         int32 const struck = ctx.CastWord();
-        ctx.value = Paladin::HolyWrathShare(ctx.value, ctx.caster.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY),
+        ctx.value = Paladin::HolyWrathShare(ctx.value, ctx.caster.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY),
                                             struck > 0 ? uint32(struck) : 1u);
         return SpellHandlerOutcome<void>::Continue();
     }

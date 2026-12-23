@@ -32,6 +32,7 @@
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -88,7 +89,7 @@ namespace
         }
         // The effect's own points, as a cast passes them (the scaled value takes none).
         int32 points = bonusEffect->EffectBasePoints;
-        int32 bonusAttackPower = ctx.caster.CalculateSpellDamage(ctx.victim, imbue, EFFECT_INDEX_1, &points);
+        int32 bonusAttackPower = ctx.caster.Combat().CalculateSpellDamage(ctx.victim, imbue, EFFECT_INDEX_1, &points);
         if (SpellAuraHolder* splintering = ctx.caster.Auras().GetSpellAuraHolder(TOTEM_OF_SPLINTERING))
         {
             bonusAttackPower += AuraHandle(*splintering).Amount(EFFECT_INDEX_0);

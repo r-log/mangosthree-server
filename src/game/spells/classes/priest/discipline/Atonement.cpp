@@ -34,6 +34,7 @@
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -72,7 +73,7 @@ namespace
     int32 HealLevelPoints(Unit& caster, Unit const& healed, SpellEntry const& heal)
     {
         int32 const zero = 0;
-        return caster.CalculateSpellDamage(&healed, &heal, EFFECT_INDEX_0, &zero);
+        return caster.Combat().CalculateSpellDamage(&healed, &heal, EFFECT_INDEX_0, &zero);
     }
 
     /// A unit Atonement may heal around the enemy `center`, for `caster`: alive and targetable, no totem, in the

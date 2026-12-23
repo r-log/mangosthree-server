@@ -152,14 +152,14 @@ namespace Harness
                 if (k == kDropStep)
                 {
                     reads["stamina"] = int64(p->GetStat(STAT_STAMINA));
-                    reads["power"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE));
+                    reads["power"] = int64(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE));
                     // the Camel's AI back, then the Camel's attack on him (see the scenario's comment: 1409's order)
                     camel->AIM_Initialize();
                     // its blows pinned, after the AI is back: once the list is in order the Camel turns to the elemental, and
                     // its own damage (4,886 a swing at the shaman) would end the 10,048 health before the read
                     reads["pinned"] = StagedMeleeServices::CamelDamage(*camel, kCamelHit) ? 1 : 0;
-                    camel->AddThreat(p, kThreat);
-                    camel->Attack(p, false);
+                    camel->Combat().AddThreat(p, kThreat);
+                    camel->Combat().Attack(p, false);
                     camel->SelectHostileTarget();
                     reads["victimBefore"] = camel->getVictim() == p ? 1 : 0;
                     DropTotem(*p, kEarthElementalTotemSpell);
@@ -187,8 +187,8 @@ namespace Harness
                 reads["victim"] = guardian && victim && victim->GetObjectGuid() == guardian->GetObjectGuid() ? 1 : 0;
                 reads["alive"] = guardian && guardian->IsAlive() ? 1 : 0;
                 reads["turn"] = reads["victim"] ? kTurnElemental : (victim == p ? kTurnHim : (victim ? kTurnOther : kTurnNone));
-                reads["itsThreat"] = guardian ? int64(camel->GetThreatManager().getThreat(guardian) + 0.5f) : 0;
-                reads["hisThreat"] = int64(camel->GetThreatManager().getThreat(p) + 0.5f);
+                reads["itsThreat"] = guardian ? int64(camel->Combat().GetThreatManager().getThreat(guardian) + 0.5f) : 0;
+                reads["hisThreat"] = int64(camel->Combat().GetThreatManager().getThreat(p) + 0.5f);
                 m_rec.Note(GuardianText(read));
                 m_rec.Note("its attack power " + std::to_string(reads["power"]) + "; threat on the Camel: the elemental's " +
                            std::to_string(reads["itsThreat"]) + ", his " + std::to_string(reads["hisThreat"]) + "; the Camel's victim is " +

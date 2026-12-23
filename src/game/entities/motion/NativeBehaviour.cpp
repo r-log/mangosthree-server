@@ -45,6 +45,7 @@
 #include "entities/motion/MoveSplineSpeed.h" // the one speed-mode selector, shared with the spline launch
 #include "PatrolWelding.h"    // the kernel's weld bound (src/motion is on the include path, as BehaviourModel.h is)
 #include "TargetKinematics.h" // the kernel's pure velocity classifier
+#include "entities/unit/UnitCombat.h"
 
 #include <algorithm>
 
@@ -638,7 +639,7 @@ void NativeBehaviour::PerformEffects(Unit& owner, std::vector<Motion::Effect> co
                 {
                     if (owner.IsAlive())
                     {
-                        owner.AttackStop(true);
+                        owner.Combat().AttackStop(true);
                         if (creature.AI())
                         {
                             creature.AI()->AttackStart(victim);
@@ -726,7 +727,7 @@ void NativeBehaviour::PerformEffects(Unit& owner, std::vector<Motion::Effect> co
                 const float dz = mine.z - m_targetView.position.z;
                 if ((dx * dx) + (dy * dy) + (dz * dz) <= m_targetView.meleeRange * m_targetView.meleeRange)
                 {
-                    creature.Attack(target, true);
+                    creature.Combat().Attack(target, true);
                 }
                 break;
             }

@@ -37,6 +37,7 @@
 #include "wailing_caverns.h"
 #include "legacy/base/escort_ai.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -171,8 +172,8 @@ struct npc_disciple_of_naralex : public CreatureScript
             if (m_uiPoint == 15 || m_uiPoint == 32)
             {
                 m_creature->SetLootRecipient(nullptr);
-                m_creature->DeleteThreatList();
-                m_creature->CombatStop(false);
+                m_creature->Combat().DeleteThreatList();
+                m_creature->Combat().CombatStop(false);
                 Reset();
 
                 // Remove running

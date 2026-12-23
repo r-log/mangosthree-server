@@ -33,6 +33,7 @@
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cstdint>
 
@@ -88,7 +89,7 @@ namespace
         {
             return 0;
         }
-        return priest.SpellBonusWithCoeffs(heal, 0, priest.SpellBaseHealingBonusDone(GetSpellSchoolMask(heal)), 0, HEAL,
+        return priest.Combat().SpellBonusWithCoeffs(heal, 0, priest.Combat().SpellBaseHealingBonusDone(GetSpellSchoolMask(heal)), 0, HEAL,
                                            true, SPELL_BONUS_KIND_HEAL);
     }
 

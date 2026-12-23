@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "guard_ai.h"
+#include "entities/unit/UnitCombat.h"
 
 // This script is for use within every single guard to save coding time
 
@@ -167,7 +168,7 @@ void guardAI::UpdateAI(const uint32 uiDiff)
     }
 
     // Make sure our attack is ready and we arn't currently casting
-    if (m_creature->isAttackReady() && !m_creature->IsNonMeleeSpellCasted(false))
+    if (m_creature->Combat().isAttackReady() && !m_creature->IsNonMeleeSpellCasted(false))
     {
         // If we are within range melee the target
         if (InMeleeReach(*m_creature, *m_creature->getVictim()))
@@ -209,10 +210,10 @@ void guardAI::UpdateAI(const uint32 uiDiff)
             }
             else
             {
-                m_creature->AttackerStateUpdate(m_creature->getVictim());
+                m_creature->Combat().AttackerStateUpdate(m_creature->getVictim());
             }
 
-            m_creature->resetAttackTimer();
+            m_creature->Combat().resetAttackTimer();
         }
     }
     else

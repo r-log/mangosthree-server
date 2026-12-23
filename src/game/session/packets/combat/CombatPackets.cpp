@@ -33,6 +33,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "combat/DamageInfo.h"
+#include "entities/unit/UnitCombat.h"
 
 void BuildAttackStartPacket(WorldPacket& packet, Unit const& attacker, Unit const& victim)
 {
@@ -235,7 +236,7 @@ void BuildSpellDamageShieldPacket(WorldPacket& packet, Unit const& victim, Unit 
 
 void BuildThreatUpdatePacket(WorldPacket& packet, Unit const& owner)
 {
-    ThreatList const& tlist = owner.GetThreatManager().getThreatList();
+    ThreatList const& tlist = owner.Combat().GetThreatManager().getThreatList();
     uint32 count = tlist.size();
     packet.Initialize(SMSG_THREAT_UPDATE, 8 + count * 8);
     packet << owner.GetObjectGuid().WriteAsPacked();
@@ -249,7 +250,7 @@ void BuildThreatUpdatePacket(WorldPacket& packet, Unit const& owner)
 
 void BuildHighestThreatUpdatePacket(WorldPacket& packet, Unit const& owner, HostileReference const& highest)
 {
-    ThreatList const& tlist = owner.GetThreatManager().getThreatList();
+    ThreatList const& tlist = owner.Combat().GetThreatManager().getThreatList();
     uint32 count = tlist.size();
     packet.Initialize(SMSG_HIGHEST_THREAT_UPDATE, 8 + 8 + count * 8);
     packet << owner.GetObjectGuid().WriteAsPacked();

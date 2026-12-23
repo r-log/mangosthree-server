@@ -36,6 +36,7 @@
 #include "entities/UpdateData.h"
 #include "entities/player/Player.h"
 #include "maps/Map.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Handle auto-attack initiation (CMSG_ATTACKSWING)
@@ -92,7 +93,7 @@ void CombatHandlers::HandleAttackSwing(WorldSession& session, WorldPacket& recv_
         return;
     }
 
-    session.GetPlayer()->Attack(pEnemy, true);
+    session.GetPlayer()->Combat().Attack(pEnemy, true);
 }
 
 /**
@@ -104,7 +105,7 @@ void CombatHandlers::HandleAttackSwing(WorldSession& session, WorldPacket& recv_
  */
 void CombatHandlers::HandleAttackStop(WorldSession& session, WorldPacket& /*recv_data*/)
 {
-    session.GetPlayer()->AttackStop();
+    session.GetPlayer()->Combat().AttackStop();
 }
 
 /**
@@ -219,10 +220,10 @@ void CombatHandlers::HandleDuelCancelled(WorldSession& session, WorldPacket& rec
     // player surrendered in a duel using /forfeit
     if (session.GetPlayer()->duel->startTime != 0)
     {
-        session.GetPlayer()->CombatStopWithPets(true);
+        session.GetPlayer()->Combat().CombatStopWithPets(true);
         if (session.GetPlayer()->duel->opponent)
         {
-            session.GetPlayer()->duel->opponent->CombatStopWithPets(true);
+            session.GetPlayer()->duel->opponent->Combat().CombatStopWithPets(true);
         }
 
         session.GetPlayer()->CastSpell(session.GetPlayer(), 7267, true);    // beg

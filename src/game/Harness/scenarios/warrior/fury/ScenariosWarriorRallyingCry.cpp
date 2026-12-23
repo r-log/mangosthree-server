@@ -138,7 +138,7 @@ namespace Harness
                     reads["mates"] = (first ? 1 : 0) + (second ? 1 : 0);
                     // the buff's own value: the effect of the cast, as the engine reads it at his level
                     SpellEntry const* info = sSpellStore.LookupEntry(kRallyingCry);
-                    reads["value"] = info ? int64(p->CalculateSpellDamage(p, info, EFFECT_INDEX_0)) : -1;
+                    reads["value"] = info ? int64(p->Combat().CalculateSpellDamage(p, info, EFFECT_INDEX_0)) : -1;
                     reads["stance"] = p->GetShapeshiftForm() == FORM_BATTLESTANCE ? 1 : 0;
                 }
                 else if (k == kCry)

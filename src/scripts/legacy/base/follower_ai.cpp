@@ -39,6 +39,7 @@ EndScriptData */
 #include "data/CreatureRecords.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 const float MAX_PLAYER_DISTANCE = 100.0f;
 
@@ -60,11 +61,11 @@ void FollowerAI::AttackStart(Unit* pWho)
         return;
     }
 
-    if (m_creature->Attack(pWho, true))
+    if (m_creature->Combat().Attack(pWho, true))
     {
-        m_creature->AddThreat(pWho);
-        m_creature->SetInCombatWith(pWho);
-        pWho->SetInCombatWith(m_creature);
+        m_creature->Combat().AddThreat(pWho);
+        m_creature->Combat().SetInCombatWith(pWho);
+        pWho->Combat().SetInCombatWith(m_creature);
 
         if (IsCombatMovement())
         {
@@ -117,8 +118,8 @@ bool FollowerAI::AssistPlayerInCombat(Unit* pWho)
         }
         else
         {
-            pWho->SetInCombatWith(m_creature);
-            m_creature->AddThreat(pWho);
+            pWho->Combat().SetInCombatWith(m_creature);
+            m_creature->Combat().AddThreat(pWho);
             return true;
         }
     }
@@ -158,8 +159,8 @@ void FollowerAI::MoveInLineOfSight(Unit* pWho)
                 }
                 else if (m_creature->GetMap()->IsDungeon())
                 {
-                    pWho->SetInCombatWith(m_creature);
-                    m_creature->AddThreat(pWho);
+                    pWho->Combat().SetInCombatWith(m_creature);
+                    m_creature->Combat().AddThreat(pWho);
                 }
             }
         }
@@ -214,8 +215,8 @@ void FollowerAI::JustRespawned()
 void FollowerAI::EnterEvadeMode()
 {
     m_creature->Auras().RemoveAllAurasOnEvade();
-    m_creature->DeleteThreatList();
-    m_creature->CombatStop(true);
+    m_creature->Combat().DeleteThreatList();
+    m_creature->Combat().CombatStop(true);
     m_creature->SetLootRecipient(nullptr);
 
     if (HasFollowState(STATE_FOLLOW_INPROGRESS))

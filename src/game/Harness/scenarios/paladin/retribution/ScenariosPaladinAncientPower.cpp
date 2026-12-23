@@ -273,7 +273,7 @@ namespace Harness
                         break;
                 }
                 DropForced();
-                p->AttackStop();
+                p->Combat().AttackStop();
             }
 
             std::string Own(St const& st) const override
@@ -339,7 +339,7 @@ namespace Harness
                 CamelPack(p, camels, kCamels, kReachYards);
                 SealsOff(p);
                 reads["sealed"] = EnterSeal(p, kSealOfTruth) ? 1 : 0;
-                p.AttackStop();
+                p.Combat().AttackStop();
                 p.SetSelectionGuid(ObjectGuid());
                 reads["victim"] = p.getVictim() ? 1 : 0;
                 ReadyAgain(p, kGuardian);
@@ -356,7 +356,7 @@ namespace Harness
                     {
                         charm->SetReactState(REACT_PASSIVE);
                     }
-                    guardian.guardian->AttackStop();
+                    guardian.guardian->Combat().AttackStop();
                 }
                 m_rec.Note(std::string("seal: ") + Word(reads["sealed"] == 1) + ", the form: " +
                            Word(reads["form"] == 1) + ", Ancient Crusader on him: " + Word(reads["aura"] == 1) +
@@ -378,8 +378,8 @@ namespace Harness
                 StagedMeleeServices::NoArmor(camel);
                 Force(*guardian, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
                 uint32 const before = camel.GetHealth();
-                guardian->AttackerStateUpdate(&camel, BASE_ATTACK);
-                guardian->AttackStop();
+                guardian->Combat().AttackerStateUpdate(&camel, BASE_ATTACK);
+                guardian->Combat().AttackStop();
                 reads["dealt"] = int64(before) - int64(camel.GetHealth());
                 m_rec.Note("the guardian's swing: " + std::string(reads["dealt"] > 0 ? "dealt damage" : "dealt none"));
             }

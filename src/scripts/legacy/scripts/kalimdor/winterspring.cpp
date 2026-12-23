@@ -43,6 +43,7 @@
 #include "legacy/base/escort_ai.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 
 /*######
 # npc_ranshalla
@@ -687,7 +688,7 @@ struct npc_artorius_the_doombringer : public CreatureScript
                 if (creature_the_cleaner)
                 {
                     DoScriptText(SAY_THE_CLEANER_AGGRO, creature_the_cleaner);
-                    ThreatList const& tList = m_creature->GetThreatManager().getThreatList();
+                    ThreatList const& tList = m_creature->Combat().GetThreatManager().getThreatList();
                     for (auto itr : tList)
                     {
                         if (Unit* pUnit = m_creature->GetMap()->GetUnit(itr->getUnitGuid()))
@@ -766,7 +767,7 @@ struct npc_artorius_the_doombringer : public CreatureScript
                 return;
             }
 
-            if (m_creature->GetThreatManager().getThreatList().size() > 1)
+            if (m_creature->Combat().GetThreatManager().getThreatList().size() > 1)
             {
                 DemonDespawn(m_creature->getVictim());
             }

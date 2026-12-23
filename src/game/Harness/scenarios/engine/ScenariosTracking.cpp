@@ -37,6 +37,7 @@
 #include "data/GameConfig.h"
 #include "data/CreatureRecords.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <algorithm>
 #include <cmath>
@@ -347,8 +348,8 @@ namespace Harness
                     // which the chase needs, since TrackingBehaviour holds the whole tick while
                     // the target is not the victim -- and leaves the melee bit for the chase's own
                     // EngageInReach effect to grant when the wolf is actually in reach.
-                    w->Attack(k, false);
-                    w->AddThreat(k, 1000.0f);
+                    w->Combat().Attack(k, false);
+                    w->Combat().AddThreat(k, 1000.0f);
                     w->GetMotionMaster()->MoveChase(k);
                     Log("ranged Attack + MoveChase from %.1f yd, mt=%s, melee bit=%d, reaches %.2f + %.2f, melee range %.2f; the wolf runs at %.2f yd/s, the kobold walks at %.2f",
                         Dist3(w, k), TypeName(w), w->hasUnitState(UNIT_STAT_MELEE_ATTACKING) ? 1 : 0,
@@ -787,8 +788,8 @@ namespace Harness
                     Creature* w = Get(g); Creature* k = Get(h); if (!w || !k) { return; }
                     // Ranged, as order 48: the victim the chase needs, without the melee bit
                     // that would make `attacks` true before the wolf had moved an inch.
-                    w->Attack(k, false);
-                    w->AddThreat(k, 1000.0f);
+                    w->Combat().Attack(k, false);
+                    w->Combat().AddThreat(k, 1000.0f);
                     w->GetMotionMaster()->MoveChase(k);
                     Log("ranged Attack + MoveChase from %.2f yd at a standing target, mt=%s, melee bit=%d, melee range %.2f",
                         Dist3(w, k), TypeName(w), w->hasUnitState(UNIT_STAT_MELEE_ATTACKING) ? 1 : 0, MeleeRange(w, k));

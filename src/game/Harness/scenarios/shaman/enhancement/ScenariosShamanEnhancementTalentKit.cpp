@@ -195,8 +195,8 @@ namespace Harness
             {
                 return -1;
             }
-            int64 const big = int64(p.SpellDamageBonusDone(&target, info, 100000, SPELL_DIRECT_DAMAGE));
-            int64 const none = int64(p.SpellDamageBonusDone(&target, info, 0, SPELL_DIRECT_DAMAGE));
+            int64 const big = int64(p.Combat().SpellDamageBonusDone(&target, info, 100000, SPELL_DIRECT_DAMAGE));
+            int64 const none = int64(p.Combat().SpellDamageBonusDone(&target, info, 0, SPELL_DIRECT_DAMAGE));
             return big - none;
         }
 
@@ -598,7 +598,7 @@ namespace Harness
                 uint32 shield = 0;
                 Item* off = OffHandWeapon(p, shield);
                 PutPrecision(p);
-                p.DealDamage(&camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                p.Combat().DealDamage(&camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                 camel.SetHealth(camel.GetMaxHealth());
                 reads["weapons"] = main && off ? 1 : 0;
                 reads["mainDelay"] = main ? int64(main->GetProto()->Delay) : 0;
@@ -750,7 +750,7 @@ namespace Harness
                 ScaledBand const ends = ScaledOf(p, kLightningShieldOrb, EFFECT_INDEX_0);
                 DamageBand const engine = DamageBandOf(p, camel, kLightningShieldOrb, EFFECT_INDEX_0, SPELL_DIRECT_DAMAGE);
                 int64 const done = DonePercentProbe(p, camel, kWrath);
-                int32 const power = p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE);
+                int32 const power = p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE);
                 int64 lo = 0;
                 int64 hi = 0;
                 if (effect && ends.known && done > 0)
@@ -784,7 +784,7 @@ namespace Harness
                 p.RemoveSpellCooldown(kEarthShield, true);
                 SpellEntry const* shield = sSpellStore.LookupEntry(kEarthShield);
                 ScaledBand const ends = ScaledOf(p, kEarthShield, EFFECT_INDEX_0);
-                int32 const power = p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
+                int32 const power = p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
                 int32 const share = power > 0 ? int32(float(power) * kShieldCoefficient) : 0;
                 int32 base = ends.known ? int32(ends.low) : 0;
                 if (SpellModMgr* mods = p.GetSpellMods())
@@ -795,8 +795,8 @@ namespace Harness
                 int64 want = 0;
                 if (shield && ends.known)
                 {
-                    want = int64(p.SpellHealingBonusDone(&p, shield, base + share, SPELL_DIRECT_DAMAGE));
-                    want = int64(p.SpellHealingBonusTaken(&p, shield, uint32(want), SPELL_DIRECT_DAMAGE));
+                    want = int64(p.Combat().SpellHealingBonusDone(&p, shield, base + share, SPELL_DIRECT_DAMAGE));
+                    want = int64(p.Combat().SpellHealingBonusTaken(&p, shield, uint32(want), SPELL_DIRECT_DAMAGE));
                 }
                 reads["power"] = power;
                 reads["share"] = share;
@@ -817,7 +817,7 @@ namespace Harness
                 p.RemoveSpellCooldown(kLightningShieldOrb, true);
                 p.RemoveSpellCooldown(kEarthShieldHeal, true);
                 p.SetHealth(p.GetMaxHealth() / 2);
-                camel.AttackerStateUpdate(&p);
+                camel.Combat().AttackerStateUpdate(&p);
                 reads["charges"] = ChargesOf(&p, k < kEarth ? kLightningShield : kEarthShield);
                 m_rec.Note("the Camel swings at him; his shield holds " + std::to_string(reads["charges"]) + " charge(s)");
             }
@@ -868,7 +868,7 @@ namespace Harness
                 while (swings < 8 && ChargesOf(&p, kFlurryAura) >= 3)
                 {
                     camel.SetHealth(camel.GetMaxHealth());
-                    p.AttackerStateUpdate(&camel);
+                    p.Combat().AttackerStateUpdate(&camel);
                     ++swings;
                 }
                 reads["swings"] = int64(swings);
@@ -1001,7 +1001,7 @@ namespace Harness
                 if (bonusEffect)
                 {
                     int32 points = bonusEffect->EffectBasePoints;
-                    bonusPower = int64(p.CalculateSpellDamage(&camel, imbue, EFFECT_INDEX_1, &points));
+                    bonusPower = int64(p.Combat().CalculateSpellDamage(&camel, imbue, EFFECT_INDEX_1, &points));
                 }
                 int64 const plain = int64(float(bonusPower) / 14.0f * float(reads["time"]) / 1000.0f);
                 reads["power"] = bonusPower;
@@ -1012,7 +1012,7 @@ namespace Harness
                     p.RemoveSpellCooldown(kWindfuryAttack, true);
                     p.RemoveSpellCooldown(33750, true);
                     camel.SetHealth(camel.GetMaxHealth());
-                    p.AttackerStateUpdate(&camel);
+                    p.Combat().AttackerStateUpdate(&camel);
                 }
                 m_rec.Note("Windfury Weapon on his main hand (enchantment " + std::to_string(reads["enchant"]) + "), his swing " + std::to_string(reads["time"]) + " ms, the Camel's armor " +
                            std::to_string(reads["armor"]) + "; the bonus attack power " + std::to_string(reads["power"]) + " gives " + std::to_string(reads["plain"]) + " a hit, " +

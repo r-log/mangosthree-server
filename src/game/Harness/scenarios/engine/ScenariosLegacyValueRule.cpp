@@ -127,7 +127,7 @@ namespace Harness
                     int32 const points = spark->CalculateSimpleValue(EFFECT_INDEX_0);
                     for (uint32 read = 0; read < kReads; ++read)
                     {
-                        int64 const value = int64(camel->CalculateSpellDamage(p, spark, EFFECT_INDEX_0, &points));
+                        int64 const value = int64(camel->Combat().CalculateSpellDamage(p, spark, EFFECT_INDEX_0, &points));
                         m_least = read == 0 ? value : std::min(m_least, value);
                         m_greatest = read == 0 ? value : std::max(m_greatest, value);
                         if (value < kClientLeast)
@@ -140,12 +140,12 @@ namespace Harness
                 if (SpellEntry const* wound = sSpellStore.LookupEntry(kBleedingWound))
                 {
                     int32 const points = wound->CalculateSimpleValue(EFFECT_INDEX_0);
-                    m_die1 = int64(camel->CalculateSpellDamage(p, wound, EFFECT_INDEX_0, &points));
+                    m_die1 = int64(camel->Combat().CalculateSpellDamage(p, wound, EFFECT_INDEX_0, &points));
                 }
                 // a read without base points of a die-0 effect
                 if (SpellEntry const* cry = sSpellStore.LookupEntry(kRallyingCry))
                 {
-                    m_die0 = int64(p->CalculateSpellDamage(p, cry, EFFECT_INDEX_0));
+                    m_die0 = int64(p->Combat().CalculateSpellDamage(p, cry, EFFECT_INDEX_0));
                 }
                 m_rec.Note("Spark's " + U(kReads) + " reads gave " + std::to_string(m_least) + " to " +
                            std::to_string(m_greatest) + "; Bleeding Wound's first effect " + std::to_string(m_die1) + "; Rallying Cry's " +

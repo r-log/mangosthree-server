@@ -147,8 +147,8 @@ namespace Harness
                         return;
                     }
                     SpellEntry const* info = sSpellStore.LookupEntry(kUnstableAffliction);
-                    reads["base"] = info ? int64(p->CalculateSpellDamage(a, info, EFFECT_INDEX_1)) : -1;
-                    reads["sp"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
+                    reads["base"] = info ? int64(p->Combat().CalculateSpellDamage(a, info, EFFECT_INDEX_1)) : -1;
+                    reads["sp"] = int64(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
                     Aura* mastery = p->Auras().GetAura(kShadowMastery, EFFECT_INDEX_0);
                     reads["mastery"] = mastery ? int64(mastery->GetModifier()->m_amount) : 0;
                     PutAura(a, kUnstableAffliction, p);

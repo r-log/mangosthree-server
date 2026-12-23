@@ -172,13 +172,13 @@ namespace Harness
             /// place: they are what the asks read.
             static void CamelCasts(Creature& camel, Player& victim, uint32 spellId)
             {
-                float const owned = camel.m_modSpellHitChance;
+                float const owned = camel.Combat().m_modSpellHitChance;
                 uint32 const native = camel.getFaction();
-                camel.m_modSpellHitChance = owned + 100.0f;
+                camel.Combat().m_modSpellHitChance = owned + 100.0f;
                 camel.setFaction(kHostileCasterFaction);
                 camel.CastSpell(&victim, spellId, true, NULL, NULL, camel.GetObjectGuid());
                 camel.setFaction(native);
-                camel.m_modSpellHitChance = owned;
+                camel.Combat().m_modSpellHitChance = owned;
             }
 
             /// The result of the Camel's own magic hit roll at `victim` for `spellId` (Unit::MagicSpellHitResult), its
@@ -191,10 +191,10 @@ namespace Harness
                 {
                     return -1;
                 }
-                float const owned = camel.m_modSpellHitChance;
-                camel.m_modSpellHitChance = owned + 100.0f;
-                int64 const result = int64(camel.MagicSpellHitResult(&victim, spell));
-                camel.m_modSpellHitChance = owned;
+                float const owned = camel.Combat().m_modSpellHitChance;
+                camel.Combat().m_modSpellHitChance = owned + 100.0f;
+                int64 const result = int64(camel.Combat().MagicSpellHitResult(&victim, spell));
+                camel.Combat().m_modSpellHitChance = owned;
                 return result;
             }
 

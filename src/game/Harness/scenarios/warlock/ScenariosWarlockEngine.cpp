@@ -400,14 +400,14 @@ namespace Harness
                         m_rec.Note("no spell " + U(kShadowBolt));
                         return;
                     }
-                    float const saved = target->m_modSpellHitChance;
-                    target->m_modSpellHitChance = saved - 100.0f;
+                    float const saved = target->Combat().m_modSpellHitChance;
+                    target->Combat().m_modSpellHitChance = saved - 100.0f;
                     int64 misses = 0;
                     for (uint32 call = 0; call < kBoltReads; ++call)
                     {
-                        misses += target->SpellHitResult(p, bolt, false, SpellHitFor::Cast) != SPELL_MISS_NONE ? 1 : 0;
+                        misses += target->Combat().SpellHitResult(p, bolt, false, SpellHitFor::Cast) != SPELL_MISS_NONE ? 1 : 0;
                     }
-                    target->m_modSpellHitChance = saved;
+                    target->Combat().m_modSpellHitChance = saved;
                     reads["misses"] = misses;
                     m_rec.Note("the Camel's hit table for " + U(kShadowBolt) + " at him, read " + U(kBoltReads) + " times with its spell hit " +
                                "lowered by 100 points: " + (misses * 2 >= int64(kBoltReads) ? "at least half missed" : (misses ? "some missed" : "none missed")));

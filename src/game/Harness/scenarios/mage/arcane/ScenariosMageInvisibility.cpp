@@ -473,8 +473,8 @@ namespace Harness
         {
             const std::string prefix = atRead ? "" : "a_";
             std::map<std::string, int64>& reads = st.seen[k].reads;
-            reads[prefix + "threat"] = int64(target->GetThreatManager().getThreat(p) + 0.5f);
-            reads[prefix + "empty"] = target->GetThreatManager().isThreatListEmpty() ? 1 : 0;
+            reads[prefix + "threat"] = int64(target->Combat().GetThreatManager().getThreat(p) + 0.5f);
+            reads[prefix + "empty"] = target->Combat().GetThreatManager().isThreatListEmpty() ? 1 : 0;
             reads[prefix + "combat"] = p->IsInCombat() ? 1 : 0;
             reads[prefix + "invis"] = HolderOf(p, kInvisible) != "none" ? 1 : 0;
             reads[prefix + "fade"] = HolderOf(p, kFade) != "none" ? 1 : 0;

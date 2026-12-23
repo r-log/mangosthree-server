@@ -105,7 +105,7 @@ namespace Harness
                     m_rec.Note("his " + U(passive) + ": " + HolderOf(&p, passive) + ", amount " +
                                std::to_string(aura ? int64(aura->GetModifier()->m_amount) : int64(-1)));
                 }
-                m_rec.Note("his fire spell power " + std::to_string(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
+                m_rec.Note("his fire spell power " + std::to_string(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
             }
 
             /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
@@ -296,8 +296,8 @@ namespace Harness
                 if (k == kConflagrateStep)
                 {
                     ReadImmolate(reads, p, camel, "a", "before Conflagrate");
-                    m_rec.Note("Immolate's tick from the client's data and his fire spell power " + std::to_string(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) +
-                               ": " + std::to_string(DerivedTick(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE))));
+                    m_rec.Note("Immolate's tick from the client's data and his fire spell power " + std::to_string(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) +
+                               ": " + std::to_string(DerivedTick(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE))));
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                     reads["cast"] = int64(CastAsHandler(p, kConflagrate, camel, uint8(k + 1)));
                     m_rec.Note("he casts Conflagrate at the Camel: cast " + U(uint32(reads["cast"])));
@@ -449,8 +449,8 @@ namespace Harness
                 if (k == kConflagrateStep)
                 {
                     ReadImmolate(reads, p, a, "a", "before Conflagrate");
-                    m_rec.Note("Immolate's tick from the client's data and his fire spell power " + std::to_string(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) +
-                               ": " + std::to_string(DerivedTick(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE))));
+                    m_rec.Note("Immolate's tick from the client's data and his fire spell power " + std::to_string(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) +
+                               ": " + std::to_string(DerivedTick(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE))));
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                     reads["cast"] = int64(CastAsHandler(p, kConflagrate, a, uint8(k + 1)));
                     m_rec.Note("he casts Conflagrate at A: cast " + U(uint32(reads["cast"])));
@@ -636,7 +636,7 @@ namespace Harness
                     ReadHolders(reads, camel, own, "a");
                     // the Camel takes him as its victim first, so the Fear's end sends it after him and not home, where
                     // it would evade the Nightmare (1357's first runs: an evading Camel turned 60947 away on both trees)
-                    reads["victim"] = camel->Attack(p, false) ? 1 : 0;
+                    reads["victim"] = camel->Combat().Attack(p, false) ? 1 : 0;
                     m_rec.Note(std::string("the Camel takes him as its victim: ") + (reads["victim"] ? "it does" : "refused"));
                     PutAura(camel, kFear, p);
                     reads["fear"] = camel->Auras().HasAura(kFear) ? 1 : 0;

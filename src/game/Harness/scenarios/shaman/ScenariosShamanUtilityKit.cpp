@@ -351,7 +351,7 @@ namespace Harness
                         for (uint32 swing = 0; swing < kFocusSwings; ++swing)
                         {
                             p->SetHealth(p->GetMaxHealth());
-                            camel->AttackerStateUpdate(p);
+                            camel->Combat().AttackerStateUpdate(p);
                         }
                         m_rec.Note(U(kFocusSwings) + " swings of the Camel at him, a second into his cast");
                         break;

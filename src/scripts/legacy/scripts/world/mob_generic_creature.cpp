@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "data/CreatureRecords.h"
+#include "entities/unit/UnitCombat.h"
 
 #define GENERIC_CREATURE_COOLDOWN   5000
 
@@ -123,7 +124,7 @@ struct generic_creature : public CreatureScript
             if (InMeleeReach(*m_creature, *m_creature->getVictim()))
             {
                 // Make sure our attack is ready
-                if (m_creature->isAttackReady())
+                if (m_creature->Combat().isAttackReady())
                 {
                     bool Healing = false;
                     SpellEntry const* info = nullptr;
@@ -162,10 +163,10 @@ struct generic_creature : public CreatureScript
                     }
                     else
                     {
-                        m_creature->AttackerStateUpdate(m_creature->getVictim());
+                        m_creature->Combat().AttackerStateUpdate(m_creature->getVictim());
                     }
 
-                    m_creature->resetAttackTimer();
+                    m_creature->Combat().resetAttackTimer();
                 }
             }
             else

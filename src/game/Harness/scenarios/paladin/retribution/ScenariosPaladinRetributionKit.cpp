@@ -499,7 +499,7 @@ namespace Harness
                 ArmSealRolls(p);
                 reads["cast"] = int64(CastAsHandler(&p, spell, &camel, uint8(k + 1)));
                 DropForced();
-                p.AttackStop();
+                p.Combat().AttackStop();
             }
 
             /// One act of Judgement at `camel` under Seal of Justice, with Two-Handed Weapon Specialization on him
@@ -520,7 +520,7 @@ namespace Harness
                 ArmSealRolls(p);
                 reads["cast"] = int64(CastAsHandler(&p, kJudgement, &camel, uint8(k + 1)));
                 DropForced();
-                p.AttackStop();
+                p.Combat().AttackStop();
                 if (k == kJudgementOffStep)
                 {
                     PutAura(&p, kTwoHand, &p);
@@ -557,14 +557,14 @@ namespace Harness
                 reads["lawBack"] = CritAdded(*mods, kCrusaderStrike);
 
                 reads["ap"] = StageAttackPower(p);
-                reads["spOn"] = int64(std::max(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
-                reads["hitOn"] = int64(std::lround(p.m_modSpellHitChance * 100.0f));
+                reads["spOn"] = int64(std::max(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
+                reads["hitOn"] = int64(std::lround(p.Combat().m_modSpellHitChance * 100.0f));
                 p.Auras().RemoveAurasDueToSpell(kSheathOfLight);
-                reads["spOff"] = int64(std::max(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
-                reads["hitOff"] = int64(std::lround(p.m_modSpellHitChance * 100.0f));
+                reads["spOff"] = int64(std::max(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
+                reads["hitOff"] = int64(std::lround(p.Combat().m_modSpellHitChance * 100.0f));
                 PutAura(&p, kSheathOfLight, &p);
-                reads["spBack"] = int64(std::max(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
-                reads["hitBack"] = int64(std::lround(p.m_modSpellHitChance * 100.0f));
+                reads["spBack"] = int64(std::max(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
+                reads["hitBack"] = int64(std::lround(p.Combat().m_modSpellHitChance * 100.0f));
 
                 reads["held"] = int64(HoldWeaponDamage(p));
                 reads["swingOn"] = Swing(p, camel);

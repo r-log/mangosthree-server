@@ -27,6 +27,7 @@
 #include "ai/CreatureAI.h"
 #include "entities/Creature.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -97,7 +98,7 @@ namespace
                 }
                 if (m_creature->IsInCombat())
                 {
-                    m_creature->CombatStop();
+                    m_creature->Combat().CombatStop();
                 }
             }
 

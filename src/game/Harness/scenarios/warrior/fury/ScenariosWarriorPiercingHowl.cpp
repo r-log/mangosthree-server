@@ -145,14 +145,14 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 Creature* const second = Get(st.targets[1]);
                 Player* const hostile = sPlayerRegistry.Find(m_hostile);
-                camel->AddThreat(p, 100.0f);
-                p->SetInCombatWith(camel);
-                camel->SetInCombatWith(p);
+                camel->Combat().AddThreat(p, 100.0f);
+                p->Combat().SetInCombatWith(camel);
+                camel->Combat().SetInCombatWith(p);
                 if (second)
                 {
-                    second->AddThreat(p, 100.0f);
-                    p->SetInCombatWith(second);
-                    second->SetInCombatWith(p);
+                    second->Combat().AddThreat(p, 100.0f);
+                    p->Combat().SetInCombatWith(second);
+                    second->Combat().SetInCombatWith(p);
                 }
                 DropForced();
                 DropForcedProcs();
@@ -163,11 +163,11 @@ namespace Harness
                 }
                 p->RemoveSpellCooldown(kPiercingHowl, true);
                 SetRage(*p, 500);
-                float const owned = p->m_modSpellHitChance;
-                p->m_modSpellHitChance = owned + 100.0f;
+                float const owned = p->Combat().m_modSpellHitChance;
+                p->Combat().m_modSpellHitChance = owned + 100.0f;
                 uint32 const before = p->GetPower(POWER_RAGE);
                 reads["cast"] = int64(CastAsHandler(p, kPiercingHowl, camel, uint8(k + 1)));
-                p->m_modSpellHitChance = owned;
+                p->Combat().m_modSpellHitChance = owned;
                 reads["cost"] = int64(before) - int64(p->GetPower(POWER_RAGE));
                 reads["a"] = HolderDuration(camel, kPiercingHowl);
                 reads["b"] = HolderDuration(second, kPiercingHowl);

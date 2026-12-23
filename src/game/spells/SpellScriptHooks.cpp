@@ -34,6 +34,7 @@
 #include "maps/CellImpl.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "SpellCooldownMgr.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <ctime>
 #include <vector>
@@ -421,7 +422,7 @@ void AfterHitContext::EnemiesAround(Unit const& center, float radius, std::list<
 
 void AfterHitContext::ShowImmune(Unit& to, uint32 spellId)
 {
-    caster.SendSpellMiss(&to, spellId, SPELL_MISS_IMMUNE);
+    caster.Combat().SendSpellMiss(&to, spellId, SPELL_MISS_IMMUNE);
 }
 
 void AfterHitContext::RemoveAura(Unit& from, uint32 spellId)

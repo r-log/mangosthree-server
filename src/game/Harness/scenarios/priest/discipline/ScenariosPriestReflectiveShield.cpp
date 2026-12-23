@@ -124,7 +124,7 @@ namespace Harness
                 PutWithAmount(shielded, kShield, kAuraMs, kShieldAmount, p);
                 uint32 absorb = 0;
                 uint32 resist = 0;
-                shielded->CalculateDamageAbsorbAndResist(target, SPELL_SCHOOL_MASK_NORMAL, DIRECT_DAMAGE, kHit, &absorb,
+                shielded->Combat().CalculateDamageAbsorbAndResist(target, SPELL_SCHOOL_MASK_NORMAL, DIRECT_DAMAGE, kHit, &absorb,
                                                          &resist, true);
                 seen.reads["absorbed"] = absorb;
                 m_rec.Note(std::string("his ") + U(kShield) + " put on " +

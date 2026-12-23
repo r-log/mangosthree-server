@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -141,8 +142,8 @@ struct boss_kalecgos : public CreatureScript
             if (m_bIsUncorrupted)
             {
                 m_creature->Auras().RemoveAllAurasOnEvade();
-                m_creature->DeleteThreatList();
-                m_creature->CombatStop(true);
+                m_creature->Combat().DeleteThreatList();
+                m_creature->Combat().CombatStop(true);
                 m_creature->LoadCreatureAddon(true);
 
                 m_creature->SetLootRecipient(nullptr);
@@ -202,7 +203,7 @@ struct boss_kalecgos : public CreatureScript
             {
                 // The teleport spell doesn't work right for this, so we need to teleport him manually
                 pSathrovarr->NearTeleportTo(1704.34f, 928.17f, 53.08f, 0);
-                pSathrovarr->DealDamage(pSathrovarr, pSathrovarr->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                pSathrovarr->Combat().DealDamage(pSathrovarr, pSathrovarr->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
             }
 
             if (Creature* pKalec = m_pInstance->GetSingleCreatureFromStorage(NPC_KALECGOS_HUMAN))

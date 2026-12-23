@@ -44,6 +44,7 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/pet_ai.h"
 
@@ -110,8 +111,8 @@ struct npc_aeranas : public CreatureScript
             {
                 m_creature->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_QUESTGIVER);
                 m_creature->Auras().RemoveAllAuras();
-                m_creature->DeleteThreatList();
-                m_creature->CombatStop(true);
+                m_creature->Combat().DeleteThreatList();
+                m_creature->Combat().CombatStop(true);
                 DoScriptText(SAY_FREE, m_creature);
                 return;
             }
@@ -335,8 +336,8 @@ struct npc_demoniac_scryer : public CreatureScript
 
                     if (m_creature->IsInCombat())
                     {
-                        m_creature->DeleteThreatList();
-                        m_creature->CombatStop();
+                        m_creature->Combat().DeleteThreatList();
+                        m_creature->Combat().CombatStop();
                     }
 
                     m_bIsComplete = true;
@@ -1165,11 +1166,11 @@ struct npc_magister_aledis : public CreatureScript
 
         void AttackStart(Unit* pWho) override
         {
-            if (m_creature->Attack(pWho, false))
+            if (m_creature->Combat().Attack(pWho, false))
             {
-                m_creature->AddThreat(pWho);
-                m_creature->SetInCombatWith(pWho);
-                pWho->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
+                m_creature->Combat().SetInCombatWith(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
                 DoStartMovement(pWho, 10.0f);
             }
         }
@@ -1177,8 +1178,8 @@ struct npc_magister_aledis : public CreatureScript
         void EnterEvadeMode() override
         {
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
 
             if (!m_bIsDefeated)
             {

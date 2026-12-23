@@ -202,7 +202,7 @@ namespace Harness
             {
                 // the first Living Bomb tick breaks the Polymorph; a Camel with no victim would run home then and
                 // evade the next bomb (Unit::SetConfused, Creature::IsInEvadeMode)
-                const bool attacking = target->Attack(p, false);
+                const bool attacking = target->Combat().Attack(p, false);
                 m_rec.Note(std::string("the Camel takes him as its victim: ") + (attacking ? "it does" : "refused"));
             }
             if (k != kWaitStep || !target)

@@ -48,6 +48,7 @@ EndContentData */
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -380,8 +381,8 @@ struct npc_silvermoon_harry : public CreatureScript
                         uiDamage = 0;                           // Take 0 damage
 
                         m_creature->Auras().RemoveAllAurasOnDeath();
-                        m_creature->DeleteThreatList();
-                        m_creature->CombatStop(true);
+                        m_creature->Combat().DeleteThreatList();
+                        m_creature->Combat().CombatStop(true);
 
                         DoScriptText(SAY_BEATEN, m_creature);
                         m_bHarryBeaten = true;
@@ -589,7 +590,7 @@ struct npc_lich_king_village : public CreatureScript
                     {
                         DoCastSpellIfCan(pPlayer, SPELL_WRATH_LICH_KING_FIRST);
                         // handle spell scriptEffect in the script
-                        m_creature->DealDamage(pPlayer, pPlayer->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                        m_creature->Combat().DealDamage(pPlayer, pPlayer->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                     }
                     break;
                 case SPELL_WRATH_LICH_KING:
@@ -597,7 +598,7 @@ struct npc_lich_king_village : public CreatureScript
                     {
                         DoCastSpellIfCan(pPlayer, SPELL_WRATH_LICH_KING);
                         // handle spell scriptEffect in the script
-                        m_creature->DealDamage(pPlayer, pPlayer->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                        m_creature->Combat().DealDamage(pPlayer, pPlayer->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                     }
                     break;
                 case NPC_LICH_KING_WYRMSKULL:

@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "icecrown_citadel.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -614,8 +615,8 @@ struct npc_rimefang_icc : public CreatureScript
         void EnterEvadeMode() override
         {
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
 
             if (m_creature->IsAlive())
             {
@@ -817,8 +818,8 @@ struct npc_spinestalker_icc : public CreatureScript
         void EnterEvadeMode() override
         {
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
 
             if (m_creature->IsAlive())
             {

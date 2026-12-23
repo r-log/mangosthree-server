@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "forge_of_souls.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -206,7 +207,7 @@ struct boss_devourer_of_souls : public CreatureScript
                 {
                     // It seems the summoned should rather walk towards the boss, but this results in them attacking the healer
                     pSummoned->AI()->AttackStart(pEnemy);
-                    pSummoned->AddThreat(pEnemy, 10000.0f);
+                    pSummoned->Combat().AddThreat(pEnemy, 10000.0f);
                 }
                 pSummoned->ForcedDespawn(15000);                // Note that this is sort of a hack, the more correct fix however would require to toggle the interpretation of summon properties in mangos
             }
@@ -268,7 +269,7 @@ struct boss_devourer_of_souls : public CreatureScript
                     }
                 }
 
-                if (m_creature->GetThreatManager().isThreatListEmpty() || !m_creature->GetThreatManager().getHostileTarget())
+                if (m_creature->Combat().GetThreatManager().isThreatListEmpty() || !m_creature->Combat().GetThreatManager().getHostileTarget())
                 {
                     m_creature->SelectHostileTarget();          // Most likely must evade, use additional checks in case evading would be prevented
                 }

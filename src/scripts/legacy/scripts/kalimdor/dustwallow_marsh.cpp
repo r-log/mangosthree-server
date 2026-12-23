@@ -54,6 +54,7 @@
 #include "combat/ThreatManager.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /*######
 ## mobs_risen_husk_spirit
@@ -1173,7 +1174,7 @@ struct boss_tethyr : public CreatureScript
             }
 
             // Check if there are still enemies (marksmen) in the threatList
-            ThreatList const& threatList = m_creature->GetThreatManager().getThreatList();
+            ThreatList const& threatList = m_creature->Combat().GetThreatManager().getThreatList();
             for (ThreatList::const_iterator itr = threatList.begin(); itr != threatList.end(); ++itr)
             {
                 if ((*itr)->getUnitGuid().IsCreature())

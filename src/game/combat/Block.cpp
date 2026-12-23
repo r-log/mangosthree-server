@@ -27,6 +27,7 @@
 
 #include "entities/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "spells/data/tables/DamageTables.h"
 
@@ -73,9 +74,9 @@ int32 Combat::CriticalBlockChance(Unit const& victim, Unit const& attacker)
     int32 chance = victim.Auras().GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE);
     if (HoldsExcessToCriticalBlock(victim))
     {
-        chance += int32(ShieldBlockExcess(attacker.MeleeMissChanceCalc(&victim, BASE_ATTACK),
-                                          victim.GetUnitDodgeChance(), victim.GetUnitParryChance(),
-                                          victim.GetUnitBlockChance()));
+        chance += int32(ShieldBlockExcess(attacker.Combat().MeleeMissChanceCalc(&victim, BASE_ATTACK),
+                                          victim.Combat().GetUnitDodgeChance(), victim.Combat().GetUnitParryChance(),
+                                          victim.Combat().GetUnitBlockChance()));
     }
     return chance;
 }

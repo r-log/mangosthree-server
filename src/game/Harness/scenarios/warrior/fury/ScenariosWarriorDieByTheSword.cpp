@@ -251,7 +251,7 @@ namespace Harness
                 }
                 reads["health"] = int64(p.GetHealth());
                 EnemyCastsAt(camel, p, kThrust);
-                p.AttackStop();
+                p.Combat().AttackStop();
                 reads["damage"] = reads["health"] - int64(p.GetHealth());
                 reads["craze"] = Holds(&p, kBloodCrazeBuff);
                 int64 const held = Holds(&p, kBuffTwo) ? kBuffTwo : Holds(&p, kBuffOne) ? kBuffOne : 0;

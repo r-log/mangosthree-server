@@ -283,7 +283,7 @@ namespace Harness
                     uint32 resist = 0;
                     if (before > 0)
                     {
-                        p->CalculateDamageAbsorbAndResist(target, SPELL_SCHOOL_MASK_NORMAL, DIRECT_DAMAGE,
+                        p->Combat().CalculateDamageAbsorbAndResist(target, SPELL_SCHOOL_MASK_NORMAL, DIRECT_DAMAGE,
                                                           uint32(before), &absorb, &resist);
                     }
                     seen.reads["before"] = before;
@@ -467,10 +467,10 @@ namespace Harness
                 SpellEntry const* discipline = sSpellStore.LookupEntry(kShieldDiscipline);
                 SpellEffectEntry const* masteryEffect = discipline ? discipline->GetSpellEffect(EFFECT_INDEX_0) : NULL;
                 const float points = p->GetFloatValue(PLAYER_MASTERY);
-                const int32 spellPower = shield ? p->SpellBaseDamageBonusDone(GetSpellSchoolMask(shield)) : 0;
+                const int32 spellPower = shield ? p->Combat().SpellBaseDamageBonusDone(GetSpellSchoolMask(shield)) : 0;
                 seen.reads["spellPower"] = spellPower;
-                seen.reads["base"] = shield ? p->CalculateSpellDamage(p, shield, EFFECT_INDEX_0) : 0;
-                seen.reads["part"] = shield ? p->SpellBonusWithCoeffs(shield, 0, spellPower, 0, SPELL_DIRECT_DAMAGE,
+                seen.reads["base"] = shield ? p->Combat().CalculateSpellDamage(p, shield, EFFECT_INDEX_0) : 0;
+                seen.reads["part"] = shield ? p->Combat().SpellBonusWithCoeffs(shield, 0, spellPower, 0, SPELL_DIRECT_DAMAGE,
                                                                       true, SPELL_BONUS_KIND_ABSORB) : 0;
                 seen.reads["improved"] = DataValue(kImprovedShieldRank2, EFFECT_INDEX_0);
                 seen.reads["mastery"] = masteryEffect ? int64(int32(masteryEffect->EffectBonusCoefficient * points))

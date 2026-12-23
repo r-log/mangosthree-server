@@ -258,8 +258,8 @@ namespace Harness
                     }
                 }
                 const uint32 fireBlast = kFireBlasts[run];
-                reads["want"] = Share(p->SpellBaseDamageBonusDone(SchoolOf(kSpells[run])));
-                reads["wantFire"] = fireBlast ? Share(p->SpellBaseDamageBonusDone(SchoolOf(fireBlast))) : kNone;
+                reads["want"] = Share(p->Combat().SpellBaseDamageBonusDone(SchoolOf(kSpells[run])));
+                reads["wantFire"] = fireBlast ? Share(p->Combat().SpellBaseDamageBonusDone(SchoolOf(fireBlast))) : kNone;
                 if (run == kSheepRun)
                 {
                     p->CastSpell(target, kPolymorph, true);

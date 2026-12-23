@@ -51,6 +51,7 @@
 #include "maps/GridMap.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /*######
 ## npc_beaten_corpse
@@ -242,8 +243,8 @@ struct npc_taskmaster_fizzule : public CreatureScript
             if (m_uiResetTimer)
             {
                 m_creature->Auras().RemoveAllAurasOnEvade();
-                m_creature->DeleteThreatList();
-                m_creature->CombatStop(true);
+                m_creature->Combat().DeleteThreatList();
+                m_creature->Combat().CombatStop(true);
                 m_creature->LoadCreatureAddon(true);
 
                 m_creature->SetLootRecipient(nullptr);
@@ -1256,8 +1257,8 @@ struct horde_defender : public CreatureScript
         {
             if (eventType == AI_EVENT_CUSTOM_A)
             {
-                m_creature->AddThreat(pInvoker, 0.0f);
-                pSender->AddThreat(m_creature->ToUnit(), 0.0f);
+                m_creature->Combat().AddThreat(pInvoker, 0.0f);
+                pSender->Combat().AddThreat(m_creature->ToUnit(), 0.0f);
             }
         }
 
@@ -1348,8 +1349,8 @@ struct kolkar_invader : public CreatureScript
         {
             if (eventType == AI_EVENT_CUSTOM_A)
             {
-                m_creature->AddThreat(pInvoker, 0.0f);
-                pSender->AddThreat(m_creature->ToUnit(), 0.0f);
+                m_creature->Combat().AddThreat(pInvoker, 0.0f);
+                pSender->Combat().AddThreat(m_creature->ToUnit(), 0.0f);
             }
         }
 

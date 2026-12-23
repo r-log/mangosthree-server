@@ -167,7 +167,7 @@ namespace Harness
                     for (; !landed && taken < kMaxSwings; ++taken)
                     {
                         p->SetHealth(p->GetMaxHealth());
-                        camel->AttackerStateUpdate(p);
+                        camel->Combat().AttackerStateUpdate(p);
                         landed = p->GetHealth() < p->GetMaxHealth();
                     }
                     reads["swings"] = landed ? int64(taken) : -1;

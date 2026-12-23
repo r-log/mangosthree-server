@@ -46,6 +46,7 @@
 #include "data/world/ObjectMgr.h"
 #include "data/GameConfig.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /*######
 # npc_clintar_dw_spirit
@@ -778,8 +779,8 @@ struct boss_eranikus : public CreatureScript
             if (m_creature->GetHealthPercent() < 20.0f)
             {
                 m_creature->Auras().RemoveAllAurasOnEvade();
-                m_creature->DeleteThreatList();
-                m_creature->CombatStop(true);
+                m_creature->Combat().DeleteThreatList();
+                m_creature->Combat().CombatStop(true);
                 m_creature->LoadCreatureAddon(true);
 
                 m_creature->SetLootRecipient(nullptr);

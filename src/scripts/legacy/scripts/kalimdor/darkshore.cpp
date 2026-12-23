@@ -50,6 +50,7 @@
 #include "entities/Pet.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /*####
 # npc_kerlonian
@@ -774,8 +775,8 @@ struct npc_rabid_bear : public CreatureScript
                         pTrap->Use(m_creature);
                         // "Evade"
                         m_creature->Auras().RemoveAllAurasOnEvade();
-                        m_creature->DeleteThreatList();
-                        m_creature->CombatStop(true);
+                        m_creature->Combat().DeleteThreatList();
+                        m_creature->Combat().CombatStop(true);
                         m_creature->SetLootRecipient(nullptr);
                         Reset();
                         // Update Entry and start following player

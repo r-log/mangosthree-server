@@ -62,6 +62,7 @@
 #include "data/world/DisableMgr.h"
 #include "entities/player/spells/RuneMgr.h"
 #include "combat/HostileRefManager.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Consumes or updates the cast item after spell use when required.
@@ -189,7 +190,7 @@ void Spell::TakePower()
     if (m_spellInfo->PowerType == POWER_HEALTH)
     {
         m_caster->ModifyHealth(-(int32)m_powerCost);
-        m_caster->SendSpellNonMeleeDamageLog(m_caster, m_spellInfo->ID, m_powerCost, GetSpellSchoolMask(m_spellInfo), 0, 0, false, 0, false);
+        m_caster->Combat().SendSpellNonMeleeDamageLog(m_caster, m_spellInfo->ID, m_powerCost, GetSpellSchoolMask(m_spellInfo), 0, 0, false, 0, false);
         return;
     }
 
@@ -540,17 +541,17 @@ void Spell::HandleThreatSpells()
         // positive spells distribute threat among all units that are in combat with target, like healing
         if (positive)
         {
-            target->GetHostileRefManager().threatAssist(m_caster /*real_caster ??*/, threat, m_spellInfo);
+            target->Combat().GetHostileRefManager().threatAssist(m_caster /*real_caster ??*/, threat, m_spellInfo);
         }
         // for negative spells threat gets distributed among affected targets
         else
         {
-            if (!target->CanHaveThreatList())
+            if (!target->Combat().CanHaveThreatList())
             {
                 continue;
             }
 
-            target->AddThreat(m_caster, threat, false, GetSpellSchoolMask(m_spellInfo), m_spellInfo);
+            target->Combat().AddThreat(m_caster, threat, false, GetSpellSchoolMask(m_spellInfo), m_spellInfo);
         }
     }
 

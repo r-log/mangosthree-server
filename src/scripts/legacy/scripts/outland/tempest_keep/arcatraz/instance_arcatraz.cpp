@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "arcatraz.h"
+#include "entities/unit/UnitCombat.h"
 
 /* Arcatraz encounters:
 1 - Zereketh the Unbound event
@@ -565,7 +566,7 @@ struct is_arcatraz : public InstanceScript
                         if (Creature* pSkyriss = GetSingleCreatureFromStorage(NPC_SKYRISS))
                         {
                             pSkyriss->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PASSIVE);
-                            pMellichar->DealDamage(pMellichar, pMellichar->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                            pMellichar->Combat().DealDamage(pMellichar, pMellichar->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                         }
                         DoUseDoorOrButton(GO_SEAL_SPHERE);
                         break;

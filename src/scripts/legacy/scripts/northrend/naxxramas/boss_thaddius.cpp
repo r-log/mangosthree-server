@@ -41,6 +41,7 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "naxxramas.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -371,8 +372,8 @@ struct npc_tesla_coil : public CreatureScript
         // * To not remove the Passive spells when evading after ie killed a player
         void EnterEvadeMode() override
         {
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop();
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop();
         }
 
         bool SetupChain()
@@ -726,12 +727,12 @@ struct boss_thaddiusAddsAI : public ScriptedAI
         m_creature->InterruptNonMeleeSpells(false);
         m_creature->SetHealth(0);
         m_creature->StopMoving();
-        m_creature->ClearComboPointHolders();
+        m_creature->Combat().ClearComboPointHolders();
         m_creature->Auras().RemoveAllAurasOnDeath();
         m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
         m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
         m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-        m_creature->ClearAllReactives();
+        m_creature->Combat().ClearAllReactives();
         m_creature->GetMotionMaster()->Clear();
         m_creature->GetMotionMaster()->MoveIdle();
         m_creature->SetStandState(UNIT_STAND_STATE_DEAD);

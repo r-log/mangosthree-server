@@ -35,6 +35,7 @@ EndScriptData */
 #include "ulduar.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include <random>
 
 enum
@@ -338,8 +339,8 @@ struct boss_freya : public CreatureScript
         void EnterEvadeMode() override
         {
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
 
             if (m_creature->IsAlive() && !m_bEventFinished)
             {
@@ -610,9 +611,9 @@ struct boss_freya : public CreatureScript
 
                     if (pSpirit->Auras().HasAura(SPELL_FEIGN_DEATH) && pStormLasher->Auras().HasAura(SPELL_FEIGN_DEATH) && pSnapLasher->Auras().HasAura(SPELL_FEIGN_DEATH))
                     {
-                        m_creature->DealDamage(pSpirit, pSpirit->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
-                        m_creature->DealDamage(pStormLasher, pStormLasher->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
-                        m_creature->DealDamage(pSnapLasher, pSnapLasher->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                        m_creature->Combat().DealDamage(pSpirit, pSpirit->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                        m_creature->Combat().DealDamage(pStormLasher, pStormLasher->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                        m_creature->Combat().DealDamage(pSnapLasher, pSnapLasher->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                     }
                     else
                     {
@@ -816,11 +817,11 @@ struct three_nature_alliesAI : public ScriptedAI
             DoCastSpellIfCan(m_creature, SPELL_FEIGN_DEATH, CAST_TRIGGERED);
 
             m_creature->SetHealth(1);
-            m_creature->ClearComboPointHolders();
+            m_creature->Combat().ClearComboPointHolders();
             m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
             m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
             m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-            m_creature->ClearAllReactives();
+            m_creature->Combat().ClearAllReactives();
             m_creature->GetMotionMaster()->Clear();
             m_creature->GetMotionMaster()->MoveIdle();
             m_creature->SetStandState(UNIT_STAND_STATE_DEAD);

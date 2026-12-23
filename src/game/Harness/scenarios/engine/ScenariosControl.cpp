@@ -42,6 +42,7 @@
 #include "State.h"
 #include "combat/HostileRefManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cmath>
 #include <cstdio>
@@ -423,7 +424,7 @@ namespace Harness
                     st->cx = k->Where().X();
                     st->cy = k->Where().Y();
                     st->haveCorpse = true;
-                    k->DealDamage(k, k->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                    k->Combat().DealDamage(k, k->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                     Log("the kobold killed at (%.1f, %.1f): alive=%d", st->cx, st->cy, k->IsAlive() ? 1 : 0);
                 });
                 At(500, [this, g, gk]()
@@ -1100,8 +1101,8 @@ namespace Harness
             {
                 Creature* w = Get(g); Creature* k = Get(gk); if (!w || !k) { return; }
                 st->before = w->GetSpeed(MOVE_RUN);
-                w->Attack(k, true);
-                w->AddThreat(k, 1000.0f);
+                w->Combat().Attack(k, true);
+                w->Combat().AddThreat(k, 1000.0f);
                 Log("Attack + AddThreat on the kobold 20 yd east: victim=%d run speed %.4f yd/s", w->getVictim() ? 1 : 0, st->before);
             });
             At(1000, [this, g, st]()
@@ -1301,7 +1302,7 @@ namespace Harness
                 Creature* w = Get(g); if (!w) { return; }
                 st->boostedB = w->GetSpeed(MOVE_RUN);
                 st->auraB = w->IsFearedByAura();
-                w->DealDamage(w, w->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                w->Combat().DealDamage(w, w->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                 st->diedClean = !w->IsAlive();
                 Log("+2000ms killed mid-fear: alive=%d auraFeared %d -> %d, run speed %.4f -> %.4f yd/s",
                     w->IsAlive() ? 1 : 0, st->auraB ? 1 : 0, w->IsFearedByAura() ? 1 : 0, st->boostedB, w->GetSpeed(MOVE_RUN));
@@ -1431,8 +1432,8 @@ namespace Harness
                 Creature* w = Get(g); Creature* k = Get(gk); if (!w || !k) { return; }
                 // Ranged, as the tracking family does it: the victim the chase needs, without
                 // handing the melee bit out before the wolf is in reach.
-                w->Attack(k, false);
-                w->AddThreat(k, 1000.0f);
+                w->Combat().Attack(k, false);
+                w->Combat().AddThreat(k, 1000.0f);
                 w->GetMotionMaster()->MoveChase(k);
                 Log("chasing the kobold from %.1f yd, mt=%s", Dist2(w->Where().X(), w->Where().Y(), k->Where().X(), k->Where().Y()), TypeName(w));
             });
@@ -2249,18 +2250,18 @@ namespace Harness
                 // separately, and the melee half is left out on purpose: a swinging player would
                 // be dealing damage through the whole window, and every reading below would then
                 // have the fight's own progress as an alternative explanation.
-                p->Attack(k, false);
-                p->SetInCombatWith(k);
+                p->Combat().Attack(k, false);
+                p->Combat().SetInCombatWith(k);
                 // The kobold's threat list, not the player's: a player cannot have one
                 // (Unit::CanHaveThreatList refuses anything but a creature), and what this call
                 // really builds is the HostileReference on the far side, which registers itself
                 // in the PLAYER's HostileRefManager. That reference is the only reason the
                 // combat opened above survives to the cast at all (Unit.cpp:482-499), and it is
                 // also what UnitSpeed.cpp:557 deletes.
-                k->AddThreat(p, 1000.0f);
+                k->Combat().AddThreat(p, 1000.0f);
                 Log("+%4ums before the cast: victim=%d in combat=%d anything hating him=%d",
                     kFeignCastAt - kFeignCombatAt, p->getVictim() ? 1 : 0, p->IsInCombat() ? 1 : 0,
-                    p->GetHostileRefManager().isEmpty() ? 0 : 1);
+                    p->Combat().GetHostileRefManager().isEmpty() ? 0 : 1);
             });
             At(kFeignCastAt, [this, g, st]()
             {
@@ -2279,7 +2280,7 @@ namespace Harness
                 st->feignBefore = p->IsFeigningDeath() || p->GetMotionMaster()->Inhibited(Motion::Inhibition::Dead);
                 st->victimBefore = p->getVictim() != NULL;
                 st->combatBefore = p->IsInCombat();
-                st->refsBefore = !p->GetHostileRefManager().isEmpty();
+                st->refsBefore = !p->Combat().GetHostileRefManager().isEmpty();
                 SelfCast(p, FEIGN);
                 // EVERY READING BELOW IS TAKEN HERE, in the cast's own step, and combatEnded
                 // depends on that. A triggered instant spell applies its aura inside this call
@@ -2306,7 +2307,7 @@ namespace Harness
                 st->auraAtApply = p->Auras().HasAura(FEIGN);
                 st->victimAtApply = p->getVictim() != NULL;
                 st->combatAtApply = p->IsInCombat();
-                st->refsAtApply = !p->GetHostileRefManager().isEmpty();
+                st->refsAtApply = !p->Combat().GetHostileRefManager().isEmpty();
                 Log("the player casts %u on himself: flags 0x%08x -> 0x%08x, aura=%d feigning=%d dead-inhibited=%d victim=%d in combat=%d hated=%d",
                     FEIGN, st->flagsBefore, st->flagsAtApply, st->auraAtApply ? 1 : 0,
                     p->IsFeigningDeath() ? 1 : 0, p->GetMotionMaster()->Inhibited(Motion::Inhibition::Dead) ? 1 : 0,
@@ -2802,7 +2803,7 @@ namespace Harness
                 // that no damage is dealt anywhere in the run -- Unit::DealDamage stands a
                 // sitting player up (Unit.cpp:903), which would be an alternative explanation
                 // for the stand state, and it is also the one thing that could end a stun early.
-                p->Attack(m, false);
+                p->Combat().Attack(m, false);
                 st->pFlagsBefore = uint32(p->WireFlags());
                 st->pStandBefore = p->getStandState();
                 st->pTargetBefore = !p->GetTargetGuid().IsEmpty();

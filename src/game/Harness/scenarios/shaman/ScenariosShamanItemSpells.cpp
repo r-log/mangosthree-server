@@ -508,7 +508,7 @@ namespace Harness
                     // what his own done reckoning makes of 27635's 50 at the Camel (its coefficient times his nature spell power,
                     // truncated as the engine adds it), as scenario 1688 reads its wants
                     SpellEntry const* hit = sSpellStore.LookupEntry(kFreeShieldHit);
-                    reads["want"] = hit && camel ? int64(p->SpellDamageBonusDone(camel, hit, kFreeShieldBase, SPELL_DIRECT_DAMAGE)) : 0;
+                    reads["want"] = hit && camel ? int64(p->Combat().SpellDamageBonusDone(camel, hit, kFreeShieldBase, SPELL_DIRECT_DAMAGE)) : 0;
                     reads["charges"] = ChargesOf(p);
                     m_rec.Note("the three set bonuses off him, 23552 put on him: " + std::to_string(reads["charges"]) + " charges");
                     return;

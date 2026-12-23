@@ -30,6 +30,7 @@
 #include "Log/Log.h"
 #include "entities/motion/MotionMaster.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #define REACTOR_VISIBLE_RANGE (26.46f)
 
@@ -65,19 +66,19 @@ void ReactorAI::MoveInLineOfSight(Unit* /*pWho*/)
  */
 void ReactorAI::AttackStart(Unit* p)
 {
-    if (!p || !m_creature->CanAttackByItself())
+    if (!p || !m_creature->Combat().CanAttackByItself())
     {
         return;
     }
 
-    if (m_creature->Attack(p, true))
+    if (m_creature->Combat().Attack(p, true))
     {
         DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "Tag unit GUID: %u (TypeId: %u) as a victim", p->GetGUIDLow(), p->GetTypeId());
         i_victimGuid = p->GetObjectGuid();
-        m_creature->AddThreat(p);
+        m_creature->Combat().AddThreat(p);
 
-        m_creature->SetInCombatWith(p);
-        p->SetInCombatWith(m_creature);
+        m_creature->Combat().SetInCombatWith(p);
+        p->Combat().SetInCombatWith(m_creature);
 
         HandleMovementOnAttackStart(p);
     }
@@ -123,8 +124,8 @@ void ReactorAI::EnterEvadeMode()
         m_creature->GetMotionMaster()->MovementExpired();
         m_creature->GetMotionMaster()->MoveIdle();
         i_victimGuid.Clear();
-        m_creature->CombatStop(true);
-        m_creature->DeleteThreatList();
+        m_creature->Combat().CombatStop(true);
+        m_creature->Combat().DeleteThreatList();
         return;
     }
 
@@ -148,9 +149,9 @@ void ReactorAI::EnterEvadeMode()
     }
 
     m_creature->Auras().RemoveAllAurasOnEvade();
-    m_creature->DeleteThreatList();
+    m_creature->Combat().DeleteThreatList();
     i_victimGuid.Clear();
-    m_creature->CombatStop(true);
+    m_creature->Combat().CombatStop(true);
     m_creature->SetLootRecipient(NULL);
 
     // A held chase, masked or not, is dropped for the run home

@@ -414,7 +414,7 @@ namespace Harness
                     reads["armedTaken"] = Took(p, asked, avoided, 0) ? 1 : 0;
                 }
                 DropForced();
-                p.AttackStop();
+                p.Combat().AttackStop();
             }
 
             /// Whether a special-hit ask of his since the log held `from` asks, the `index`th of them (0: the first),

@@ -49,6 +49,7 @@
 #include "entities/player/pets/PlayerPetCache.h"
 #include "entities/CharmInfo.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 static_assert(int(PET_DECLINED_NAME_ROW_CASES) == int(MAX_DECLINED_NAME_CASES), "the saved row's declined forms");
 
@@ -77,7 +78,7 @@ static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature*
                 case COMMAND_STAY:                          // flat=1792  // STAY
                 {
                     pet->StopMoving();
-                    pet->AttackStop(true);
+                    pet->Combat().AttackStop(true);
                     pet->GetMotionMaster()->Clear();
                     if (asPet)
                     {
@@ -91,7 +92,7 @@ static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature*
                 case COMMAND_FOLLOW:                        // spellid=1792  // FOLLOW
                 {
                     pet->StopMoving();
-                    pet->AttackStop(true);
+                    pet->Combat().AttackStop(true);
                     pet->GetMotionMaster()->Clear();
                     if (asPet)
                     {
@@ -116,12 +117,12 @@ static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature*
 
                     if (targetUnit && targetUnit != pet && targetUnit->IsTargetableForAttack() && (!creature || targetUnit->isInAccessablePlaceFor(creature)))
                     {
-                        session.GetPlayer()->SetInCombatState(true, targetUnit);
+                        session.GetPlayer()->Combat().SetInCombatState(true, targetUnit);
 
                         // This is true if pet has no target or has target but targets differs.
                         if (pet->getVictim() != targetUnit)
                         {
-                            pet->AttackStop();
+                            pet->Combat().AttackStop();
                             pet->GetMotionMaster()->Clear();
 
                             if (pet->AI())
@@ -137,7 +138,7 @@ static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature*
                             }
                             else
                             {
-                                pet->Attack(targetUnit, true);
+                                pet->Combat().Attack(targetUnit, true);
                             }
                         }
                     }
@@ -185,7 +186,7 @@ static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature*
             {
                 case REACT_PASSIVE:                         // passive
                 {
-                    pet->AttackStop(true);
+                    pet->Combat().AttackStop(true);
                     if (asPet)
                     {
                         asPet->SetSpellOpener();
@@ -246,7 +247,7 @@ static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature*
                 return;
             }
 
-            session.GetPlayer()->SetInCombatState(true, unit_target);
+            session.GetPlayer()->Combat().SetInCombatState(true, unit_target);
 
             pet->GetMotionMaster()->ClearMovingLatches();
 
@@ -266,7 +267,7 @@ static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature*
                 spell->finish(false);
                 delete spell;
 
-                pet->AttackStop();
+                pet->Combat().AttackStop();
                 pet->GetMotionMaster()->Clear();
 
                 pet->AI()->AttackStart(unit_target);
@@ -479,7 +480,7 @@ void PetHandlers::HandlePetStopAttack(WorldSession& session, WorldPacket& recv_d
         return;
     }
 
-    pet->AttackStop();
+    pet->Combat().AttackStop();
 }
 
 /**

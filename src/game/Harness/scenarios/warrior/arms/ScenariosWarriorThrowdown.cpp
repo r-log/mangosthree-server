@@ -201,9 +201,9 @@ namespace Harness
             /// cast), 50 rage and a plain hit armed for the next cast.
             static void Arm(Player& p, Creature& camel)
             {
-                camel.AddThreat(&p, 100.0f);
-                p.SetInCombatWith(&camel);
-                camel.SetInCombatWith(&p);
+                camel.Combat().AddThreat(&p, 100.0f);
+                p.Combat().SetInCombatWith(&camel);
+                camel.Combat().SetInCombatWith(&p);
                 SetRage(p, kRageBefore);
                 ForceCleanHit(p);
             }

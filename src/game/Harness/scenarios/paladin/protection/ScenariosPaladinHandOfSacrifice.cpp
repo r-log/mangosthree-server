@@ -153,7 +153,7 @@ namespace Harness
                     Force(*camel, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
                     uint32 const before = p->GetHealth();
                     uint32 const friendBefore = mate->GetHealth();
-                    camel->AttackerStateUpdate(mate);
+                    camel->Combat().AttackerStateUpdate(mate);
                     reads["moved"] = int64(before) - int64(p->GetHealth());
                     reads["taken"] = int64(friendBefore) - int64(mate->GetHealth());
                     reads["held"] = Holds(mate, kHandOfSacrifice);

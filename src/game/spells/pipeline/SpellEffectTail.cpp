@@ -62,6 +62,7 @@
 #include "combat/HostileRefManager.h"
 #include "combat/ThreatManager.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Removes from the target the holders that carry the effect's mechanic. For the mount mechanic every such
@@ -325,7 +326,7 @@ void Spell::EffectModifyThreatPercent(SpellEffectEntry const* /*effect*/)
         return;
     }
 
-    unitTarget->GetThreatManager().modifyThreatPercent(m_caster, damage);
+    unitTarget->Combat().GetThreatManager().modifyThreatPercent(m_caster, damage);
 }
 
 /**
@@ -983,7 +984,7 @@ void Spell::EffectRedirectThreat(SpellEffectEntry const* /*effect*/)
         return;
     }
 
-    m_caster->GetHostileRefManager().SetThreatRedirection(unitTarget->GetObjectGuid(), uint32(damage));
+    m_caster->Combat().GetHostileRefManager().SetThreatRedirection(unitTarget->GetObjectGuid(), uint32(damage));
 }
 
 void Spell::EffectTeachTaxiNode(SpellEffectEntry const* effect)

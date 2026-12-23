@@ -34,6 +34,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Determines whether AggressorAI can control the given creature.
@@ -92,8 +93,8 @@ void AggressorAI::MoveInLineOfSight(Unit* u)
             }
             else if (sMapStore.LookupEntry(m_creature->GetMapId())->IsDungeon())
             {
-                m_creature->AddThreat(u);
-                u->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(u);
+                u->Combat().SetInCombatWith(m_creature);
             }
         }
     }
@@ -111,8 +112,8 @@ void AggressorAI::EnterEvadeMode()
     {
         DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "Creature stopped attacking, he is dead [guid=%u]", m_creature->GetGUIDLow());
         i_victimGuid.Clear();
-        m_creature->CombatStop(true);
-        m_creature->DeleteThreatList();
+        m_creature->Combat().CombatStop(true);
+        m_creature->Combat().DeleteThreatList();
         return;
     }
 
@@ -152,9 +153,9 @@ void AggressorAI::EnterEvadeMode()
         }
     }
 
-    m_creature->DeleteThreatList();
+    m_creature->Combat().DeleteThreatList();
     i_victimGuid.Clear();
-    m_creature->CombatStop(true);
+    m_creature->Combat().CombatStop(true);
     m_creature->SetLootRecipient(NULL);
 }
 
@@ -213,18 +214,18 @@ bool AggressorAI::CanIgnoreForRelocationNotify(Unit* pWho) const
  */
 void AggressorAI::AttackStart(Unit* u)
 {
-    if (!u || !m_creature->CanAttackByItself())
+    if (!u || !m_creature->Combat().CanAttackByItself())
     {
         return;
     }
 
-    if (m_creature->Attack(u, true))
+    if (m_creature->Combat().Attack(u, true))
     {
         i_victimGuid = u->GetObjectGuid();
 
-        m_creature->AddThreat(u);
-        m_creature->SetInCombatWith(u);
-        u->SetInCombatWith(m_creature);
+        m_creature->Combat().AddThreat(u);
+        m_creature->Combat().SetInCombatWith(u);
+        u->Combat().SetInCombatWith(m_creature);
 
         HandleMovementOnAttackStart(u);
     }

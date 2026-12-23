@@ -171,9 +171,9 @@ namespace Harness
             /// He and the Camel held in combat with each other (out of combat the cast's own power regen decays rage first).
             static void HoldInCombat(Player& p, Creature& camel)
             {
-                camel.AddThreat(&p, 100.0f);
-                p.SetInCombatWith(&camel);
-                camel.SetInCombatWith(&p);
+                camel.Combat().AddThreat(&p, 100.0f);
+                p.Combat().SetInCombatWith(&camel);
+                camel.Combat().SetInCombatWith(&p);
             }
 
             std::string Own(St const& st) const override
@@ -229,7 +229,7 @@ namespace Harness
             static int64 HealTaken(Creature* camel, Unit* healer)
             {
                 SpellEntry const* heal = sSpellStore.LookupEntry(kFlashHeal);
-                return heal ? int64(camel->SpellHealingBonusTaken(healer, heal, 10000, HEAL, 1)) : -1;
+                return heal ? int64(camel->Combat().SpellHealingBonusTaken(healer, heal, 10000, HEAL, 1)) : -1;
             }
         };
     }

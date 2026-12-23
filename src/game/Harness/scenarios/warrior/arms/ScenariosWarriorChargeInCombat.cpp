@@ -123,8 +123,8 @@ namespace Harness
                     m_rec.Note("Juggernaut's " + U(kJuggernaut) + " put on him by call, he the caster: " + HolderOf(p, kJuggernaut) +
                                "; he is in " + StanceName(p->GetShapeshiftForm()) + " stance, his cooldown of Charge taken off by call");
                 }
-                p->SetInCombatWith(camel);
-                camel->SetInCombatWith(p);
+                p->Combat().SetInCombatWith(camel);
+                camel->Combat().SetInCombatWith(p);
                 reads["inCombat"] = p->IsInCombat() ? 1 : 0;
                 reads["stance"] = int64(p->GetShapeshiftForm());
                 m_rec.Note(std::string("he is ") + (reads["inCombat"] ? "in combat" : "not in combat") + " and in " +

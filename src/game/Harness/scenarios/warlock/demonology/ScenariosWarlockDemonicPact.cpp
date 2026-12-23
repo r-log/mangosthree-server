@@ -282,7 +282,7 @@ namespace Harness
                 }
                 reads["ran"] = 1;
                 reads["total"] = int64(p->Auras().GetTotalAuraModifier(AuraType(kSpellPowerPct)));
-                reads["power"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
+                reads["power"] = int64(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
                 reads["pact"] = Holds(p, kPact);
                 reads["wrath"] = Holds(p, kWrath);
                 reads["flame"] = Holds(p, kFlame);

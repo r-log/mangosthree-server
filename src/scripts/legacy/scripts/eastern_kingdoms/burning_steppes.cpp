@@ -45,6 +45,7 @@
 #include "combat/ThreatManager.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /*######
 ## npc_ragged_john
@@ -356,14 +357,14 @@ struct npc_grark_lorkrub : public CreatureScript
                     m_creature->InterruptNonMeleeSpells(true);
                     m_creature->SetHealth(1);
                     m_creature->StopMoving();
-                    m_creature->ClearComboPointHolders();
+                    m_creature->Combat().ClearComboPointHolders();
                     m_creature->Auras().RemoveAllAurasOnDeath();
                     m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
 
                     m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
 
                     m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                    m_creature->ClearAllReactives();
+                    m_creature->Combat().ClearAllReactives();
                     m_creature->GetMotionMaster()->Clear();
                     m_creature->GetMotionMaster()->MoveIdle();
                     m_creature->SetStandState(UNIT_STAND_STATE_DEAD);
@@ -375,7 +376,7 @@ struct npc_grark_lorkrub : public CreatureScript
                         pPlayer->GroupEventHappens(QUEST_ID_PRECARIOUS_PREDICAMENT, m_creature);
                     }
                     // Kill self
-                    m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                    m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                     break;
             }
         }
@@ -665,7 +666,7 @@ struct npc_klinfran_the_crazed : public CreatureScript
                 if (creature_the_cleaner)
                 {
                     DoScriptText(SAY_THE_CLEANER_AGGRO, creature_the_cleaner);
-                    ThreatList const& tList = m_creature->GetThreatManager().getThreatList();
+                    ThreatList const& tList = m_creature->Combat().GetThreatManager().getThreatList();
                     for (auto itr : tList)
                     {
                         if (Unit* pUnit = m_creature->GetMap()->GetUnit(itr->getUnitGuid()))
@@ -742,7 +743,7 @@ struct npc_klinfran_the_crazed : public CreatureScript
                 return;
             }
 
-            if (m_creature->GetThreatManager().getThreatList().size() > 1 /*|| pHunter->IsDead()*/)
+            if (m_creature->Combat().GetThreatManager().getThreatList().size() > 1 /*|| pHunter->IsDead()*/)
             {
                 DemonDespawn(m_creature->getVictim());
             }

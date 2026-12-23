@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "trial_of_the_crusader.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -659,12 +660,12 @@ struct npc_anubarak_trial_frostsphere : public CreatureScript
             m_creature->InterruptNonMeleeSpells(false);
             m_creature->SetHealth(0);
             m_creature->StopMoving();
-            m_creature->ClearComboPointHolders();
+            m_creature->Combat().ClearComboPointHolders();
             m_creature->Auras().RemoveAllAurasOnDeath();
             m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
             m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
             m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-            m_creature->ClearAllReactives();
+            m_creature->Combat().ClearAllReactives();
             m_creature->SetTargetGuid(ObjectGuid());
 
             // Set proper Z position

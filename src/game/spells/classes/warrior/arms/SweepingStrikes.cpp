@@ -31,6 +31,7 @@
 #include "entities/Unit.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -70,7 +71,7 @@ namespace
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
-        Unit* const other = ctx.caster.SelectRandomUnfriendlyTarget(ctx.victim);
+        Unit* const other = ctx.caster.Combat().SelectRandomUnfriendlyTarget(ctx.victim);
         if (!other)
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);

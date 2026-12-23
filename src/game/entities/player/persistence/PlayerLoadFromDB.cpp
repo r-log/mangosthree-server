@@ -69,6 +69,7 @@
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/social/ReputationMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include <cmath>
 
 /**
@@ -487,7 +488,7 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
     Auras().RemoveAllAuras();
 
     // make sure the unit is considered out of combat for proper loading
-    ClearInCombat();
+    Combat().ClearInCombat();
 
     // make sure the unit is considered not in duel for proper loading
     SetGuidValue(PLAYER_DUEL_ARBITER, ObjectGuid());

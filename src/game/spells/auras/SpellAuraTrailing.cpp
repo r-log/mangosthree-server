@@ -62,6 +62,7 @@
 #include "maps/GridMap.h"
 #include "entities/player/PlayerSession.h"
 #include "entities/player/spells/RuneMgr.h"
+#include "entities/unit/UnitCombat.h"
 
 #define NULL_AURA_SLOT 0xFF
 
@@ -117,8 +118,8 @@ void Aura::HandleManaShield(bool apply, bool Real)
         Unit* caster = GetCaster();
         if (caster && sSpellMgr.GetSpellBonusData(GetSpellProto()->ID))
         {
-            int32 const spellPower = caster->SpellBaseDamageBonusDone(GetSpellSchoolMask(GetSpellProto()));
-            m_modifier.m_amount += caster->SpellBonusWithCoeffs(GetSpellProto(), 0, spellPower, 0, SPELL_DIRECT_DAMAGE, true, SPELL_BONUS_KIND_ABSORB);
+            int32 const spellPower = caster->Combat().SpellBaseDamageBonusDone(GetSpellSchoolMask(GetSpellProto()));
+            m_modifier.m_amount += caster->Combat().SpellBonusWithCoeffs(GetSpellProto(), 0, spellPower, 0, SPELL_DIRECT_DAMAGE, true, SPELL_BONUS_KIND_ABSORB);
         }
     }
 }

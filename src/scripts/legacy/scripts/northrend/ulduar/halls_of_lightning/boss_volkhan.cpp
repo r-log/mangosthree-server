@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "halls_of_lightning.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -411,8 +412,8 @@ struct mob_molten_golem : public CreatureScript
         {
             // Evade but keep the current location
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
             m_creature->LoadCreatureAddon(true);
 
             m_creature->SetLootRecipient(nullptr);
@@ -445,7 +446,7 @@ struct mob_molten_golem : public CreatureScript
             {
                 if (m_creature->GetEntry() == NPC_BRITTLE_GOLEM)
                 {
-                    m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                    m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                 }
             }
         }

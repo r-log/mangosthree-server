@@ -68,6 +68,7 @@
 #include "spells/data/tables/ClassSpellTables.h"
 #include "combat/HostileRefManager.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitCombat.h"
 
 #define NULL_AURA_SLOT 0xFF
 
@@ -230,9 +231,9 @@ void Aura::HandleModCharm(bool apply, bool Real)
         target->CastStop(target == caster ? GetId() : 0);
         caster->SetCharm(target);
 
-        target->CombatStop(true);
-        target->DeleteThreatList();
-        target->GetHostileRefManager().deleteReferences();
+        target->Combat().CombatStop(true);
+        target->Combat().DeleteThreatList();
+        target->Combat().GetHostileRefManager().deleteReferences();
 
         if (Creature* targetCreature = target->ToCreature())
         {
@@ -327,14 +328,14 @@ void Aura::HandleModCharm(bool apply, bool Real)
             caster->RemovePetActionBar();
         }
 
-        target->CombatStop(true);
-        target->DeleteThreatList();
-        target->GetHostileRefManager().deleteReferences();
+        target->Combat().CombatStop(true);
+        target->Combat().DeleteThreatList();
+        target->Combat().GetHostileRefManager().deleteReferences();
 
         if (Creature* targetCreature = target->ToCreature())
         {
             targetCreature->AIM_Initialize();
-            target->AttackedBy(caster);
+            target->Combat().AttackedBy(caster);
         }
     }
 }
@@ -1015,7 +1016,7 @@ void Aura::HandleModThreat(bool apply, bool Real)
         for (int8 x = 0; x < MAX_SPELL_SCHOOL; ++x)
             if (m_modifier.m_miscvalue & int32(1 << x))
             {
-                ApplyPercentModFloatVar(target->m_threatModifier[x], float(m_modifier.m_amount), apply);
+                ApplyPercentModFloatVar(target->Combat().m_threatModifier[x], float(m_modifier.m_amount), apply);
             }
 }
 
@@ -1047,7 +1048,7 @@ void Aura::HandleAuraModTotalThreat(bool apply, bool Real)
 
     if (!apply && m_modifier.m_amount < 0)
     {
-        target->GetHostileRefManager().RemoveThreatReduction(float(-m_modifier.m_amount));
+        target->Combat().GetHostileRefManager().RemoveThreatReduction(float(-m_modifier.m_amount));
         return;
     }
 
@@ -1060,13 +1061,13 @@ void Aura::HandleAuraModTotalThreat(bool apply, bool Real)
 
     if (m_modifier.m_amount < 0)
     {
-        target->GetHostileRefManager().AddThreatReduction(float(-m_modifier.m_amount));
+        target->Combat().GetHostileRefManager().AddThreatReduction(float(-m_modifier.m_amount));
         return;
     }
 
     float threatMod = apply ? float(m_modifier.m_amount) : float(-m_modifier.m_amount);
 
-    target->GetHostileRefManager().threatAssist(caster, threatMod, GetSpellProto());
+    target->Combat().GetHostileRefManager().threatAssist(caster, threatMod, GetSpellProto());
 }
 
 /**
@@ -1085,7 +1086,7 @@ void Aura::HandleModTaunt(bool apply, bool Real)
 
     Unit* target = GetTarget();
 
-    if (!target->IsAlive() || !target->CanHaveThreatList())
+    if (!target->IsAlive() || !target->Combat().CanHaveThreatList())
     {
         return;
     }

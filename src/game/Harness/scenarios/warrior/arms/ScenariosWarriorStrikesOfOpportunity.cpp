@@ -246,9 +246,9 @@ namespace Harness
                 {
                     if (Creature* camel = Get(st.targets[i]))
                     {
-                        camel->AddThreat(&p, 100.0f);
-                        p.SetInCombatWith(camel);
-                        camel->SetInCombatWith(&p);
+                        camel->Combat().AddThreat(&p, 100.0f);
+                        p.Combat().SetInCombatWith(camel);
+                        camel->Combat().SetInCombatWith(&p);
                     }
                 }
             }
@@ -268,7 +268,7 @@ namespace Harness
             /// The fraction of a hit the Camel's armor lets through, in millionths, from the engine's own reckoning.
             static int64 ArmorKeptMillionths(Player& p, Creature& camel)
             {
-                return int64(p.CalcArmorReducedDamage(&camel, 1000000));
+                return int64(p.Combat().CalcArmorReducedDamage(&camel, 1000000));
             }
 
             /// The average of a swing of his normalized as the text of Opportunity Strike reads

@@ -645,7 +645,6 @@ class UnitCombat
         ThreatManager& GetThreatManager() { return *m_threatManager; }
         ThreatManager const& GetThreatManager() const { return *m_threatManager; }
         void addHatedBy(HostileReference* pHostileReference);
-        void removeHatedBy(HostileReference* /*pHostileReference*/) { /* nothing to do yet */ }
         HostileRefManager& GetHostileRefManager() { return *m_hostileRefManager; }
 
         uint32 CalculateDamage(WeaponAttackType attType, bool normalized);
@@ -696,11 +695,13 @@ class UnitCombat
         // reactive attacks
         void ClearAllReactives();
         void StartReactiveTimer(ReactiveType reactive) { m_reactiveTimer[reactive] = REACTIVE_TIMER_START;}
+        /// The milliseconds left of a reactive window; 0 when it is closed.
+        uint32 GetReactiveTimer(ReactiveType reactive) const { return m_reactiveTimer[reactive]; }
         void UpdateReactives(uint32 p_time);
 
-        uint32 m_reactiveTimer[MAX_REACTIVE];
 
     private:
+        uint32 m_reactiveTimer[MAX_REACTIVE];
         uint32 m_attackTimer[MAX_ATTACK];
 
         bool m_isSorted;

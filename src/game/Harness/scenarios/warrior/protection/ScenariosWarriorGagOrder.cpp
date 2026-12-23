@@ -385,7 +385,7 @@ namespace Harness
                 Force(p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
                 reads["castingBefore"] = CastsSpark(camel);
                 CastAsHandler(&p, kPummel, &camel, uint8(k + 1));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 DropForced();
                 reads["castingAfter"] = CastsSpark(camel);
                 EnemyCastDone(camel);
@@ -426,7 +426,7 @@ namespace Harness
                 time_t const before = time(NULL);
                 CastAsHandler(&p, kHeroicThrow, &camel, uint8(k + 1));
                 time_t const after = time(NULL);
-                p.AttackStop();
+                p.Combat().AttackStop();
                 reads["cooldown"] = StoredCooldownMs(p, kHeroicThrow, before, after, kThrowCooldownSeconds);
                 m_rec.Note("his Heroic Throw at the idle Camel under " + U(rank) + ": the Camel casting before " +
                            std::to_string(reads["castingBefore"]) + ", the cooldown it stored " + std::to_string(reads["cooldown"]) + " ms");

@@ -39,6 +39,7 @@
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "spells/warlock/WarlockTestHelpers.h"
 #include "combat/HostileRefManager.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cstddef>
 
@@ -109,16 +110,16 @@ TEST(WarlockDemonKeepers_TheVoidwalkersPowerLeavingTheWarlockEndsTheThreatRedire
                                      AURA_REMOVE_BY_DEATH };
     for (AuraRemoveMode mode : modes)
     {
-        warlock.GetHostileRefManager().SetThreatRedirection(demon.GetObjectGuid(), 100);
-        CHECK_EQ(warlock.GetHostileRefManager().GetThreatRedirectionMod(), 1.0f);
+        warlock.Combat().GetHostileRefManager().SetThreatRedirection(demon.GetObjectGuid(), 100);
+        CHECK_EQ(warlock.Combat().GetHostileRefManager().GetThreatRedirectionMod(), 1.0f);
         AuraRemoveContext ends(warlock, &warlock, power, AuraHandle(holder), mode);
         CHECK(SpellHandlerRegistry::Game().Dispatch<AuraRemoveHook>(VOIDWALKER_POWER, ends).IsContinue());
-        CHECK_EQ(warlock.GetHostileRefManager().GetThreatRedirectionMod(), 0.0f);
-        CHECK(warlock.GetHostileRefManager().GetThreatRedirectionTarget() == NULL);
+        CHECK_EQ(warlock.Combat().GetHostileRefManager().GetThreatRedirectionMod(), 0.0f);
+        CHECK(warlock.Combat().GetHostileRefManager().GetThreatRedirectionTarget() == NULL);
     }
 
     // With none set, the row changes nothing.
     AuraRemoveContext none(warlock, &warlock, power, AuraHandle(holder), AURA_REMOVE_BY_DEFAULT);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AuraRemoveHook>(VOIDWALKER_POWER, none).IsContinue());
-    CHECK_EQ(warlock.GetHostileRefManager().GetThreatRedirectionMod(), 0.0f);
+    CHECK_EQ(warlock.Combat().GetHostileRefManager().GetThreatRedirectionMod(), 0.0f);
 }

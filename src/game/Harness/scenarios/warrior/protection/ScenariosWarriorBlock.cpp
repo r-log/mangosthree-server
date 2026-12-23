@@ -262,9 +262,9 @@ namespace Harness
             void StrikeBlocked(Player& p, Creature& camel, bool critical)
             {
                 p.SetHealth(p.GetMaxHealth());
-                float const owned = camel.m_modSpellHitChance;
+                float const owned = camel.Combat().m_modSpellHitChance;
                 uint32 const native = camel.getFaction();
-                camel.m_modSpellHitChance = owned + 100.0f;
+                camel.Combat().m_modSpellHitChance = owned + 100.0f;
                 camel.setFaction(kHostileCasterFaction);
                 ForcedOutcomes::DropArmedOf(camel.GetObjectGuid());
                 Force(camel, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
@@ -274,7 +274,7 @@ namespace Harness
                 camel.CastSpell(&p, kStrike, true, NULL, NULL, camel.GetObjectGuid());
                 ForcedOutcomes::DropArmedOf(camel.GetObjectGuid());
                 camel.setFaction(native);
-                camel.m_modSpellHitChance = owned;
+                camel.Combat().m_modSpellHitChance = owned;
             }
 
             /// The chance of a critical block the critical block roll of a block swing of the Camel's at him tells the
@@ -637,10 +637,10 @@ namespace Harness
             /// them (Combat::ShieldBlockExcess); each is noted.
             float FourChances(Player& p, Creature& camel)
             {
-                float const miss = camel.MeleeMissChanceCalc(&p, BASE_ATTACK);
-                float const dodge = p.GetUnitDodgeChance();
-                float const parry = p.GetUnitParryChance();
-                float const block = p.GetUnitBlockChance();
+                float const miss = camel.Combat().MeleeMissChanceCalc(&p, BASE_ATTACK);
+                float const dodge = p.Combat().GetUnitDodgeChance();
+                float const parry = p.Combat().GetUnitParryChance();
+                float const block = p.Combat().GetUnitBlockChance();
                 m_rec.Note("miss " + PercentText(int64(std::llround(double(miss) * 100.0))) + ", dodge " +
                            PercentText(int64(std::llround(double(dodge) * 100.0))) + ", parry " +
                            PercentText(int64(std::llround(double(parry) * 100.0))) + ", block " +

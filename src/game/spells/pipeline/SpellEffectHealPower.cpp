@@ -51,6 +51,7 @@
 #include "spells/handlers/SpellEffectHealPowerHandlers.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "combat/HostileRefManager.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Creates and attaches an aura effect to the current unit target.
@@ -142,8 +143,8 @@ void Spell::EffectPowerDrain(SpellEffectEntry const* effect)
     uint32 curPower = unitTarget->GetPower(drain_power);
 
     // add spell damage bonus
-    damage = m_caster->SpellDamageBonusDone(unitTarget, m_spellInfo, uint32(damage), SPELL_DIRECT_DAMAGE);
-    damage = unitTarget->SpellDamageBonusTaken(m_caster, m_spellInfo, uint32(damage), SPELL_DIRECT_DAMAGE);
+    damage = m_caster->Combat().SpellDamageBonusDone(unitTarget, m_spellInfo, uint32(damage), SPELL_DIRECT_DAMAGE);
+    damage = unitTarget->Combat().SpellDamageBonusTaken(m_caster, m_spellInfo, uint32(damage), SPELL_DIRECT_DAMAGE);
 
     // Cata 4.0.1: TBC-era crit-resilience mana-drain reduction removed
     // (resilience no longer has a separate crit-specific path).
@@ -177,7 +178,7 @@ void Spell::EffectPowerDrain(SpellEffectEntry const* effect)
 
         int32 gain = int32(new_damage * manaMultiplier);
 
-        m_caster->EnergizeBySpell(m_caster, m_spellInfo->ID, gain, POWER_MANA);
+        m_caster->Combat().EnergizeBySpell(m_caster, m_spellInfo->ID, gain, POWER_MANA);
     }
 }
 
@@ -282,7 +283,7 @@ void Spell::EffectHeal(SpellEffectEntry const* /*effect*/)
         if (m_spellInfo->ID == 20167)
         {
             float ap = caster->GetTotalAttackPowerValue(BASE_ATTACK);
-            int32 holy = caster->SpellBaseHealingBonusDone(GetSpellSchoolMask(m_spellInfo));
+            int32 holy = caster->Combat().SpellBaseHealingBonusDone(GetSpellSchoolMask(m_spellInfo));
             if (holy < 0)
             {
                 holy = 0;
@@ -370,13 +371,13 @@ void Spell::EffectHeal(SpellEffectEntry const* /*effect*/)
         }
 
         // the cast's word reaches the heal-done rows (Chain Heal's reads what its first target held)
-        addhealth = caster->SpellHealingBonusDone(unitTarget, m_spellInfo, addhealth, HEAL, 1, &m_scriptWord);
+        addhealth = caster->Combat().SpellHealingBonusDone(unitTarget, m_spellInfo, addhealth, HEAL, 1, &m_scriptWord);
         // a chain's jump cuts the whole done amount, spell power share included
         if (m_hitMultiplier != 1.0f)
         {
             addhealth = int32(addhealth * m_hitMultiplier);
         }
-        addhealth = unitTarget->SpellHealingBonusTaken(caster, m_spellInfo, addhealth, HEAL);
+        addhealth = unitTarget->Combat().SpellHealingBonusTaken(caster, m_spellInfo, addhealth, HEAL);
 
         m_healing += addhealth;
     }
@@ -395,14 +396,14 @@ void Spell::EffectHealPct(SpellEffectEntry const* /*effect*/)
 
         uint32 addhealth = unitTarget->GetMaxHealth() * damage / 100;
 
-        addhealth = caster->SpellHealingBonusDone(unitTarget, m_spellInfo, addhealth, HEAL);
-        addhealth = unitTarget->SpellHealingBonusTaken(caster, m_spellInfo, addhealth, HEAL);
+        addhealth = caster->Combat().SpellHealingBonusDone(unitTarget, m_spellInfo, addhealth, HEAL);
+        addhealth = unitTarget->Combat().SpellHealingBonusTaken(caster, m_spellInfo, addhealth, HEAL);
 
         uint32 absorb = 0;
-        unitTarget->CalculateHealAbsorb(addhealth, &absorb);
+        unitTarget->Combat().CalculateHealAbsorb(addhealth, &absorb);
 
-        int32 gain = caster->DealHeal(unitTarget, addhealth - absorb, m_spellInfo, false, absorb);
-        unitTarget->GetHostileRefManager().threatAssist(caster, float(gain) * 0.5f * sSpellMgr.GetSpellThreatMultiplier(m_spellInfo), m_spellInfo);
+        int32 gain = caster->Combat().DealHeal(unitTarget, addhealth - absorb, m_spellInfo, false, absorb);
+        unitTarget->Combat().GetHostileRefManager().threatAssist(caster, float(gain) * 0.5f * sSpellMgr.GetSpellThreatMultiplier(m_spellInfo), m_spellInfo);
     }
 }
 
@@ -423,13 +424,13 @@ void Spell::EffectHealMechanical(SpellEffectEntry const* /*effect*/)
             return;
         }
 
-        uint32 addhealth = caster->SpellHealingBonusDone(unitTarget, m_spellInfo, damage, HEAL);
-        addhealth = unitTarget->SpellHealingBonusTaken(caster, m_spellInfo, addhealth, HEAL);
+        uint32 addhealth = caster->Combat().SpellHealingBonusDone(unitTarget, m_spellInfo, damage, HEAL);
+        addhealth = unitTarget->Combat().SpellHealingBonusTaken(caster, m_spellInfo, addhealth, HEAL);
 
         uint32 absorb = 0;
-        unitTarget->CalculateHealAbsorb(addhealth, &absorb);
+        unitTarget->Combat().CalculateHealAbsorb(addhealth, &absorb);
 
-        caster->DealHeal(unitTarget, addhealth - absorb, m_spellInfo, false, absorb);
+        caster->Combat().DealHeal(unitTarget, addhealth - absorb, m_spellInfo, false, absorb);
     }
 }
 
@@ -457,7 +458,7 @@ void Spell::EffectHealthLeech(SpellEffectEntry const* effect)
     DEBUG_FILTER_LOG(LOG_FILTER_SPELL_CAST, "HealthLeech :%i", damage);
 
     uint32 curHealth = unitTarget->GetHealth();
-    damage = m_caster->SpellNonMeleeDamageLog(unitTarget, m_spellInfo->ID, damage);
+    damage = m_caster->Combat().SpellNonMeleeDamageLog(unitTarget, m_spellInfo->ID, damage);
     if ((int32)curHealth < damage)
     {
         damage = curHealth;
@@ -473,12 +474,12 @@ void Spell::EffectHealthLeech(SpellEffectEntry const* effect)
     int32 heal = int32(damage * multiplier);
     if (m_caster->IsAlive())
     {
-        heal = m_caster->SpellHealingBonusTaken(m_caster, m_spellInfo, heal, HEAL);
+        heal = m_caster->Combat().SpellHealingBonusTaken(m_caster, m_spellInfo, heal, HEAL);
 
         uint32 absorb = 0;
-        m_caster->CalculateHealAbsorb(heal, &absorb);
+        m_caster->Combat().CalculateHealAbsorb(heal, &absorb);
 
-        m_caster->DealHeal(m_caster, heal - absorb, m_spellInfo, false, absorb);
+        m_caster->Combat().DealHeal(m_caster, heal - absorb, m_spellInfo, false, absorb);
     }
 }
 
@@ -755,7 +756,7 @@ void Spell::EffectEnergize(SpellEffectEntry const* effect)
         return;
     }
 
-    m_caster->EnergizeBySpell(unitTarget, m_spellInfo->ID, damage, power);
+    m_caster->Combat().EnergizeBySpell(unitTarget, m_spellInfo->ID, damage, power);
 
     // Mad Alchemist's Potion
     if (m_spellInfo->ID == 45051)
@@ -831,6 +832,6 @@ void Spell::EffectEnergisePct(SpellEffectEntry const* effect)
     }
 
     uint32 gain = damage * maxPower / 100;
-    m_caster->EnergizeBySpell(unitTarget, m_spellInfo->ID, gain, power);
+    m_caster->Combat().EnergizeBySpell(unitTarget, m_spellInfo->ID, gain, power);
 }
 

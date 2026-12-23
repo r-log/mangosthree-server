@@ -36,6 +36,7 @@
 #include "legacy/include/precompiled.h"
 #include "ruins_of_ahnqiraj.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -195,8 +196,8 @@ struct npc_general_andorov : public CreatureScript
             }
 
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
 
             if (m_creature->IsAlive())
             {
@@ -377,8 +378,8 @@ struct npc_kaldorei_elite : public CreatureScript
             }
 
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
 
             // reset only to the last position
             if (m_creature->IsAlive())

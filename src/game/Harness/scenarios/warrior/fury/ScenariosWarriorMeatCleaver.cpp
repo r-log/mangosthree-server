@@ -263,7 +263,7 @@ namespace Harness
                     ForceProc(p, kBloodsurgeRank3, false);
                 }
                 reads["cast"] = int64(CastAsHandler(&p, spell, &camel, uint8(k + 1)));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 DropForced();
                 DropForcedProcs();
                 reads["stacks"] = StacksOf(&p, kBuffRank2);

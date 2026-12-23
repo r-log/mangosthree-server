@@ -35,6 +35,7 @@ EndScriptData */
 #include "sunwell_plateau.h"
 #include "entities/TemporarySummon.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -169,8 +170,8 @@ struct boss_felmyst : public CreatureScript
         void EnterEvadeMode() override
         {
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
 
             // Add the visual aura back when evading - workaround because there is no way to remove only the negative auras
             DoCastSpellIfCan(m_creature, SPELL_FELBLAZE_VISUAL, CAST_TRIGGERED);

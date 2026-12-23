@@ -342,7 +342,7 @@ namespace Harness
                 {
                     if (Creature* camel = Get(guid))
                     {
-                        const bool attacking = camel->Attack(p, false);
+                        const bool attacking = camel->Combat().Attack(p, false);
                         m_rec.Note(std::string("a Camel takes him as its victim: ") +
                                    (attacking ? "it does" : "refused"));
                     }
@@ -581,7 +581,7 @@ namespace Harness
                 {
                     if (Creature* victim = Get(st.targets[camel]))
                     {
-                        const bool attacking = victim->Attack(p, false);
+                        const bool attacking = victim->Combat().Attack(p, false);
                         m_rec.Note(std::string("a Camel takes him as its victim: ") +
                                    (attacking ? "it does" : "refused"));
                     }
@@ -713,7 +713,7 @@ namespace Harness
                 // a creature with no victim runs home when its confuse ends, and evades every spell on the way
                 // (Unit::SetConfused, Creature::IsInEvadeMode); the silenced Camel takes the mage as its victim, as
                 // a creature fighting him has him
-                const bool attacking = target->Attack(p, false);
+                const bool attacking = target->Combat().Attack(p, false);
                 m_rec.Note(std::string("the Camel takes him as its victim: ") + (attacking ? "it does" : "refused"));
             }
             else if (k == kStrikeStep)
@@ -738,7 +738,7 @@ namespace Harness
                 for (uint32 i = 0; i < kSwings; ++i)
                 {
                     const int64 before = ShieldLeft(target);
-                    p->AttackerStateUpdate(target);
+                    p->Combat().AttackerStateUpdate(target);
                     taken += ShieldLeft(target) < before ? 1 : 0;
                 }
                 seen.reads["swingsTaken"] = taken;
@@ -1119,7 +1119,7 @@ namespace Harness
             {
                 if (k == kFlamestrikeStep)
                 {
-                    const bool attacking = target->Attack(p, false);
+                    const bool attacking = target->Combat().Attack(p, false);
                     m_rec.Note(std::string("the Camel takes him as its victim: ") + (attacking ? "it does" : "refused"));
                     ReadyToCast(p);
                     CastAtPoint(p, kFlamestrike, target->Where().X(), target->Where().Y(), target->Where().Z(),

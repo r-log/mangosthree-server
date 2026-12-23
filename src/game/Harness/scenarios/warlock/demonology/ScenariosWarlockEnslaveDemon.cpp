@@ -145,7 +145,7 @@ namespace Harness
                     m_rec.Note("the demon's victim after the attack button: " + VictimText(reads["attack"]));
                     PetAction(p, demon, MAKE_UNIT_ACTION_BUTTON(REACT_PASSIVE, ACT_REACTION), ObjectGuid());
                     p->SetHealth(p->GetMaxHealth());
-                    camel->AttackerStateUpdate(p);
+                    camel->Combat().AttackerStateUpdate(p);
                     m_rec.Note("the Camel swings at him; the demon's victim " + VictimText(VictimOf(st, demon)) + ", its stance " + StanceOf(demon));
                     return;
                 }
@@ -162,7 +162,7 @@ namespace Harness
                     // him at once: the decorator goes back over it, it is silenced and its combat stopped before the verdict.
                     demon->SetAI(new HarnessAI(demon, demon->AI(), this));
                     Silence(demon);
-                    demon->CombatStop(true);
+                    demon->Combat().CombatStop(true);
                     return;
                 }
             }

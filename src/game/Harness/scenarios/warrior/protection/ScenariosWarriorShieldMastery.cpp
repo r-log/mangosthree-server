@@ -270,7 +270,7 @@ namespace Harness
                         break;
                     case kDodgeStep:
                         // the Camel's swing at him dodged: the state Revenge asks for, set at the next update
-                        p->ClearAllReactives();
+                        p->Combat().ClearAllReactives();
                         DropForced();
                         p->SetHealth(p->GetMaxHealth());
                         m_dodge = CamelSwingsAt(*camel, *p, Combat::ForcedOutcome::Dodge, m_rec);
@@ -377,7 +377,7 @@ namespace Harness
                 time_t const before = time(NULL);
                 uint32 const cast = CastAsHandler(&p, spell, target, uint8(k + 1));
                 time_t const after = time(NULL);
-                p.AttackStop();
+                p.Combat().AttackStop();
                 DropForced();
                 m_rec.Note("his cast of " + U(spell) + ": the handler took " + U(cast));
                 return StoredCooldownMs(p, spell, before, after, wantSeconds);

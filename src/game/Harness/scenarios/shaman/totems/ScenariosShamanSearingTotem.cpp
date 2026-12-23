@@ -142,7 +142,7 @@ namespace Harness
             /// threat list and both in combat).
             static void AttackCamel(Player& p, Creature& camel)
             {
-                p.DealDamage(&camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                p.Combat().DealDamage(&camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
             }
 
             /// `value` in hundredths, as a whole number a note and a read hold.

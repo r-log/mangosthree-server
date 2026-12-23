@@ -266,9 +266,9 @@ namespace Harness
             /// He and the Camel held in combat with each other, so that his rage does not decay before a read.
             static void HoldInCombat(Player& p, Creature& camel)
             {
-                camel.AddThreat(&p, 100.0f);
-                p.SetInCombatWith(&camel);
-                camel.SetInCombatWith(&p);
+                camel.Combat().AddThreat(&p, 100.0f);
+                p.Combat().SetInCombatWith(&camel);
+                camel.Combat().SetInCombatWith(&p);
             }
 
             bool m_weapon = false;

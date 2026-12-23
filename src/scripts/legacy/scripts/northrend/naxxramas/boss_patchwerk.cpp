@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "naxxramas.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -128,7 +129,7 @@ struct boss_patchwerk : public CreatureScript
             uint32 uiHighestHP = 0;
             uint32 uiTargets = m_bIsRegularMode ? 1 : 2;
 
-            ThreatList const& tList = m_creature->GetThreatManager().getThreatList();
+            ThreatList const& tList = m_creature->Combat().GetThreatManager().getThreatList();
             if (tList.size() > 1)                               // Check if more than two targets, and start loop with second-most aggro
             {
                 ThreatList::const_iterator iter = tList.begin();

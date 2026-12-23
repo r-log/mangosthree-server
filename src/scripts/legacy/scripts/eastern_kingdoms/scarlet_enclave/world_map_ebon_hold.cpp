@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "world_map_ebon_hold.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 struct map_ebon_hold : public ZoneScript
 {
@@ -341,7 +342,7 @@ struct map_ebon_hold : public ZoneScript
                     {
                         if (pTemp->IsAlive())
                         {
-                            pTemp->DealDamage(pTemp, pTemp->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                            pTemp->Combat().DealDamage(pTemp, pTemp->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                         }
                     }
                 }

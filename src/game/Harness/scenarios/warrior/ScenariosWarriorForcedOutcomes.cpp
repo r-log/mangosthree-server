@@ -192,9 +192,9 @@ namespace Harness
                 size_t const before = ForcedOutcomes::LogSize();
                 Force(*attacker, Combat::ForcedRoll::WhiteSwing, forced);
                 CalcDamageInfo first;
-                attacker->CalculateMeleeDamage(victim, &first, BASE_ATTACK);
+                attacker->Combat().CalculateMeleeDamage(victim, &first, BASE_ATTACK);
                 CalcDamageInfo second;
-                attacker->CalculateMeleeDamage(victim, &second, BASE_ATTACK);
+                attacker->Combat().CalculateMeleeDamage(victim, &second, BASE_ATTACK);
                 Settle(before, forced);
                 return SwingName(first.hitOutCome);
             }
@@ -210,22 +210,22 @@ namespace Harness
                 if (forced == Combat::ForcedOutcome::Crit)
                 {
                     Force(*attacker, Combat::ForcedRoll::SpecialCrit, forced);
-                    bool const first = attacker->IsSpellCrit(victim, spell, SPELL_SCHOOL_MASK_NORMAL, BASE_ATTACK, SPELL_DIRECT_DAMAGE);
-                    attacker->IsSpellCrit(victim, spell, SPELL_SCHOOL_MASK_NORMAL, BASE_ATTACK, SPELL_DIRECT_DAMAGE);
+                    bool const first = attacker->Combat().IsSpellCrit(victim, spell, SPELL_SCHOOL_MASK_NORMAL, BASE_ATTACK, SPELL_DIRECT_DAMAGE);
+                    attacker->Combat().IsSpellCrit(victim, spell, SPELL_SCHOOL_MASK_NORMAL, BASE_ATTACK, SPELL_DIRECT_DAMAGE);
                     word = first ? "crit" : "none";
                 }
                 else if (forced == Combat::ForcedOutcome::Block)
                 {
                     Force(*attacker, Combat::ForcedRoll::SpecialBlock, forced);
-                    bool const first = victim->IsSpellBlocked(attacker, spell, BASE_ATTACK);
-                    victim->IsSpellBlocked(attacker, spell, BASE_ATTACK);
+                    bool const first = victim->Combat().IsSpellBlocked(attacker, spell, BASE_ATTACK);
+                    victim->Combat().IsSpellBlocked(attacker, spell, BASE_ATTACK);
                     word = first ? "block" : "none";
                 }
                 else
                 {
                     Force(*attacker, Combat::ForcedRoll::SpecialHit, forced);
-                    SpellMissInfo const first = attacker->MeleeSpellHitResult(victim, spell);
-                    attacker->MeleeSpellHitResult(victim, spell);
+                    SpellMissInfo const first = attacker->Combat().MeleeSpellHitResult(victim, spell);
+                    attacker->Combat().MeleeSpellHitResult(victim, spell);
                     word = MissName(first);
                 }
                 Settle(before, forced);

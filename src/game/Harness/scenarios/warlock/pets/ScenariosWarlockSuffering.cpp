@@ -106,8 +106,8 @@ namespace Harness
                         SpellAuraHolder* taunt = camel->Auras().GetSpellAuraHolder(kSuffering, pet->GetObjectGuid());
                         reads["aura"] = taunt ? 1 : 0;
                         reads["whole"] = taunt ? int64(taunt->GetAuraMaxDuration()) : -1;
-                        reads["petThreat"] = int64(camel->GetThreatManager().getThreat(pet) + 0.5f);
-                        reads["ownerThreat"] = int64(camel->GetThreatManager().getThreat(p) + 0.5f);
+                        reads["petThreat"] = int64(camel->Combat().GetThreatManager().getThreat(pet) + 0.5f);
+                        reads["ownerThreat"] = int64(camel->Combat().GetThreatManager().getThreat(p) + 0.5f);
                         reads["victim"] = camel->getVictim() == pet ? 1 : 0;
                         m_rec.Note(std::string("the Camel's taunt from the Voidwalker: ") + (reads["aura"] ? "held" : "not held") + ", whole " + std::to_string(reads["whole"]) +
                                    " ms; threat of the Voidwalker " + std::to_string(reads["petThreat"]) + ", his " + std::to_string(reads["ownerThreat"]) +
@@ -134,11 +134,11 @@ namespace Harness
                     // Creature::SelectHostileTarget never ran, the threat manager had no current victim, and Creature::TauntApply
                     // (AI()->AttackStart) went nowhere (box run lc2a2-030: threat 200/1000). AIM_Initialize hands it a fresh factory AI
                     camel->AIM_Initialize();
-                    camel->AddThreat(p, kThreat);
+                    camel->Combat().AddThreat(p, kThreat);
                     // the Camel's victim made by call (Unit::Attack, as the Aftermath and Conflagrate scenarios do): a Creature
                     // starts no combat by itself on threat alone; then SelectHostileTarget by call sets the threat manager's current
                     // victim to the warlock now, so ATTACK_ME and the taunt find one to copy from (no update has to pass first)
-                    camel->Attack(p, false);
+                    camel->Combat().Attack(p, false);
                     camel->SelectHostileTarget();
                     reads["victimBefore"] = camel->getVictim() == p ? 1 : 0;
                     SetBeside(pet, camel);

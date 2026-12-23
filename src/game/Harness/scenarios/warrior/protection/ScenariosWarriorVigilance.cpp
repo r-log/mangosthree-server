@@ -306,7 +306,7 @@ namespace Harness
             /// so the read is the friend's threat redirection target, not a holder.
             static bool RedirectsTo(Unit& from, Unit& to)
             {
-                return from.GetHostileRefManager().GetThreatRedirectionTarget() == &to;
+                return from.Combat().GetHostileRefManager().GetThreatRedirectionTarget() == &to;
             }
 
             /// The stored cooldown of `spell` in milliseconds, from the entry's end and the clock read before and after

@@ -394,7 +394,7 @@ namespace Harness
                 {
                     percent = ignite->GetModifier()->m_amount;
                 }
-                spellPower = p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
+                spellPower = p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
             }
 
             bool ok = st.steps.size() == 2 && dotTicks == 2;

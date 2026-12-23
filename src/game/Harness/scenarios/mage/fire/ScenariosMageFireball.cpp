@@ -318,7 +318,7 @@ namespace Harness
         void ReadStage(Player* p, Creature* target, uint32 level, bool staged, std::string& text, bool& ok)
         {
             const SpellSchoolMask fire = SPELL_SCHOOL_MASK_FIRE;
-            const int32 power = p->SpellBaseDamageBonusDone(fire);
+            const int32 power = p->Combat().SpellBaseDamageBonusDone(fire);
             const int32 intellect = int32(p->GetStat(STAT_INTELLECT));
             const int32 fromIntellect = std::max(0, intellect - 10);
             const uint32 points = TalentMgr::CalculateTalentsPoints(p->getLevel(), p->getClass(),
@@ -344,8 +344,8 @@ namespace Harness
         void ReadBonus(Player* p, Creature* target, SpellEntry const* info, int32& power, int32& bonus, std::string& text)
         {
             const SpellSchoolMask school = GetSpellSchoolMask(info);
-            power = p->SpellBaseDamageBonusDone(school);
-            bonus = p->SpellBonusWithCoeffs(info, 0, power, 0, SPELL_DIRECT_DAMAGE, true, SPELL_BONUS_KIND_DAMAGE);
+            power = p->Combat().SpellBaseDamageBonusDone(school);
+            bonus = p->Combat().SpellBonusWithCoeffs(info, 0, power, 0, SPELL_DIRECT_DAMAGE, true, SPELL_BONUS_KIND_DAMAGE);
             SpellBonusEntry const* row = sSpellMgr.GetSpellBonusData(info->ID);
             const float client = EffectBonusCoefficient(info, p->getLevel(), SPELL_BONUS_KIND_DAMAGE, SPELL_DIRECT_DAMAGE);
             const float applies = SpellPowerCoefficient(client, row, SPELL_BONUS_KIND_DAMAGE, SPELL_DIRECT_DAMAGE,
@@ -354,7 +354,7 @@ namespace Harness
             char buf[512];
             snprintf(buf, sizeof(buf),
                      "Unit::SpellBonusWithCoeffs over fire spell power %d: Fireball's EffectBonusCoefficient at level %u %.4f, the coefficient that applies %.4f; the target's taken benefit %d",
-                     power, p->getLevel(), client, applies, target->SpellBaseDamageBonusTaken(school));
+                     power, p->getLevel(), client, applies, target->Combat().SpellBaseDamageBonusTaken(school));
             text = buf;
             m_rec.Note("bonus " + U(uint32(bonus)) + ": " + text);
         }

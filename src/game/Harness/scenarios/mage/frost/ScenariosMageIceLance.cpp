@@ -271,10 +271,10 @@ namespace Harness
             Combat::OwnerHitShare share;
             if (Player* p = sPlayerRegistry.Find(st.player))
             {
-                owner = p->m_modSpellHitChance;
+                owner = p->Combat().m_modSpellHitChance;
                 if (Pet* own = p->GetPet())
                 {
-                    pet = own->m_modSpellHitChance;
+                    pet = own->Combat().m_modSpellHitChance;
                     share = Combat::OwnerShareOf(*own);
                 }
             }

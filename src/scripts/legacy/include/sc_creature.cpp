@@ -35,6 +35,7 @@
 #include "maps/GridNotifiersImpl.h"
 #include "combat/ThreatManager.h"
 #include "entities/player/world/PlayerTransfer.h"
+#include "entities/unit/UnitCombat.h"
 
 // Spell summary for ScriptedAI::SelectSpell
 struct TSpellSummary
@@ -91,8 +92,8 @@ void ScriptedAI::MoveInLineOfSight(Unit* pWho)
             }
             else if (m_creature->GetMap()->IsDungeon())
             {
-                pWho->SetInCombatWith(m_creature);
-                m_creature->AddThreat(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
             }
         }
     }
@@ -108,11 +109,11 @@ void ScriptedAI::AttackStart(Unit* pWho)
     {
         return;
     }
-    if (pWho && m_creature->Attack(pWho, true))  // The Attack function also uses basic checks if pWho can be attacked
+    if (pWho && m_creature->Combat().Attack(pWho, true))  // The Attack function also uses basic checks if pWho can be attacked
     {
-        m_creature->AddThreat(pWho);
-        m_creature->SetInCombatWith(pWho);
-        pWho->SetInCombatWith(m_creature);
+        m_creature->Combat().AddThreat(pWho);
+        m_creature->Combat().SetInCombatWith(pWho);
+        pWho->Combat().SetInCombatWith(m_creature);
 
         HandleMovementOnAttackStart(pWho);
     }
@@ -159,8 +160,8 @@ void ScriptedAI::UpdateAI(const uint32 /*uiDiff*/)
 void ScriptedAI::EnterEvadeMode()
 {
     m_creature->Auras().RemoveAllAurasOnEvade();
-    m_creature->DeleteThreatList();
-    m_creature->CombatStop(true);
+    m_creature->Combat().DeleteThreatList();
+    m_creature->Combat().CombatStop(true);
 
     if (m_creature->IsAlive())
     {
@@ -214,7 +215,7 @@ void ScriptedAI::DoStopAttack()
 {
     if (m_creature->getVictim())
     {
-        m_creature->AttackStop();
+        m_creature->Combat().AttackStop();
     }
 }
 
@@ -580,20 +581,20 @@ void FillSpellSummary()
  */
 void ScriptedAI::DoResetThreat()
 {
-    if (!m_creature->CanHaveThreatList() || m_creature->GetThreatManager().isThreatListEmpty())
+    if (!m_creature->Combat().CanHaveThreatList() || m_creature->Combat().GetThreatManager().isThreatListEmpty())
     {
         script_error_log("DoResetThreat called for creature that either can not have threat list or has empty threat list (m_creature entry = %d)", m_creature->GetEntry());
         return;
     }
 
-    ThreatList const& tList = m_creature->GetThreatManager().getThreatList();
+    ThreatList const& tList = m_creature->Combat().GetThreatManager().getThreatList();
     for (ThreatList::const_iterator itr = tList.begin(); itr != tList.end(); ++itr)
     {
         Unit* pUnit = m_creature->GetMap()->GetUnit((*itr)->getUnitGuid());
 
-        if (pUnit && m_creature->GetThreatManager().getThreat(pUnit))
+        if (pUnit && m_creature->Combat().GetThreatManager().getThreat(pUnit))
         {
-            m_creature->GetThreatManager().modifyThreatPercent(pUnit, -100);
+            m_creature->Combat().GetThreatManager().modifyThreatPercent(pUnit, -100);
         }
     }
 }
@@ -855,11 +856,11 @@ void Scripted_NoMovementAI::AttackStart(Unit* pWho)
     {
         return;
     }
-    if (pWho && m_creature->Attack(pWho, true))
+    if (pWho && m_creature->Combat().Attack(pWho, true))
     {
-        m_creature->AddThreat(pWho);
-        m_creature->SetInCombatWith(pWho);
-        pWho->SetInCombatWith(m_creature);
+        m_creature->Combat().AddThreat(pWho);
+        m_creature->Combat().SetInCombatWith(pWho);
+        pWho->Combat().SetInCombatWith(m_creature);
 
         DoStartNoMovement(pWho);
     }

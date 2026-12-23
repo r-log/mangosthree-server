@@ -152,7 +152,7 @@ namespace Harness
                         // his white swing dodged: the Camel becomes his combo target, the mark Overpower asks for
                         DropForced();   // the clean hit armed for the refused Overpower was not taken: only the white swing is measured
                         Force(*p, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Dodge);
-                        p->AttackerStateUpdate(camel);
+                        p->Combat().AttackerStateUpdate(camel);
                         reads["mark"] = p->GetComboPoints() > 0 && p->GetComboTargetGuid() == camel->GetObjectGuid() ? 1 : 0;
                         reads["spent"] = ForcedOutcomes::Pending() == 0 ? 1 : 0;
                         break;
@@ -248,10 +248,10 @@ namespace Harness
             void Avoid(St& st, uint32 k, Player& p, Creature* camel, Combat::ForcedOutcome avoided)
             {
                 std::map<std::string, int64>& reads = st.seen[k].reads;
-                p.ClearAllReactives();
+                p.Combat().ClearAllReactives();
                 DropForced();   // what the cast before it left armed is dropped: only the white swing is measured
                 Force(*camel, Combat::ForcedRoll::WhiteSwing, avoided);
-                camel->AttackerStateUpdate(&p);
+                camel->Combat().AttackerStateUpdate(&p);
                 reads["state"] = p.Auras().HasAuraState(AURA_STATE_DEFENSE) ? 1 : 0;
                 reads["spent"] = ForcedOutcomes::Pending() == 0 ? 1 : 0;
             }

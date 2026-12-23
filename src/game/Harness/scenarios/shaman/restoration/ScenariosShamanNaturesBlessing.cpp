@@ -362,8 +362,8 @@ namespace Harness
                 for (uint32 i = 0; effect && i < kSamples; ++i)
                 {
                     int32 points = effect->EffectBasePoints;
-                    int32 const base = p.CalculateSpellDamage(&target, info, EFFECT_INDEX_0, &points);
-                    int64 const healed = int64(p.SpellHealingBonusDone(&target, info, base, HEAL));
+                    int32 const base = p.Combat().CalculateSpellDamage(&target, info, EFFECT_INDEX_0, &points);
+                    int64 const healed = int64(p.Combat().SpellHealingBonusDone(&target, info, base, HEAL));
                     lo = std::min(lo, healed);
                     hi = std::max(hi, healed);
                 }

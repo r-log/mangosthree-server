@@ -25,6 +25,7 @@
 
 #include "spells/classes/paladin/protection/SealOfJustice.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
@@ -70,7 +71,7 @@ namespace
         }
         ctx.value = Paladin::SealOfJusticeDamage(ctx.caster.GetAttackTime(BASE_ATTACK),
                                                  ctx.caster.GetTotalAttackPowerValue(BASE_ATTACK),
-                                                 ctx.caster.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY));
+                                                 ctx.caster.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY));
         return SpellHandlerOutcome<void>::Continue();
     }
 }

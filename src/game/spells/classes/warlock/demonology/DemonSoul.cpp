@@ -30,6 +30,7 @@
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
 #include "combat/HostileRefManager.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -79,7 +80,7 @@ namespace
     /// death): the redirection of his threat to the Voidwalker, which his cast set, ends with it.
     SpellHandlerOutcome<void> VoidwalkerPowerEnds(AuraRemoveContext& ctx)
     {
-        ctx.target.GetHostileRefManager().ResetThreatRedirection();
+        ctx.target.Combat().GetHostileRefManager().ResetThreatRedirection();
         return SpellHandlerOutcome<void>::Continue();
     }
 }

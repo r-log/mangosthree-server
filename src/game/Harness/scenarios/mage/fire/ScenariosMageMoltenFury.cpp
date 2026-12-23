@@ -210,7 +210,7 @@ namespace Harness
                 {
                     amount = moltenFury->GetModifier()->m_amount;
                 }
-                spellPower = p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
+                spellPower = p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
             }
             SpellEntry const* fireBlast = sSpellStore.LookupEntry(kFireBlast);
             SpellEffectEntry const* fireBlastHit = fireBlast ? fireBlast->GetSpellEffect(EFFECT_INDEX_0) : NULL;

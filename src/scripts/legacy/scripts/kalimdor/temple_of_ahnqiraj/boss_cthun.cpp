@@ -37,6 +37,7 @@
 #include "temple_of_ahnqiraj.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -229,7 +230,7 @@ struct boss_eye_of_cthun : public CreatureScript
             {
                 if (Creature* pTemp = m_creature->GetMap()->GetCreature(*itr))
                 {
-                    pTemp->DealDamage(pTemp, pTemp->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                    pTemp->Combat().DealDamage(pTemp, pTemp->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                 }
             }
 
@@ -242,9 +243,9 @@ struct boss_eye_of_cthun : public CreatureScript
             Unit* pTarget = nullptr;
             Unit* pOldTarget = m_creature->getVictim();
 
-            if (!m_creature->GetThreatManager().isThreatListEmpty())
+            if (!m_creature->Combat().GetThreatManager().isThreatListEmpty())
             {
-                pTarget = m_creature->GetThreatManager().getHostileTarget();
+                pTarget = m_creature->Combat().GetThreatManager().getHostileTarget();
             }
 
             if (pTarget)
@@ -473,7 +474,7 @@ struct boss_cthun : public CreatureScript
                 // Workaround for missing spell 26648
                 if (Player* pPlayer = m_creature->GetMap()->GetPlayer(*itr))
                 {
-                    m_creature->DealDamage(pPlayer, pPlayer->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                    m_creature->Combat().DealDamage(pPlayer, pPlayer->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                 }
             }
 
@@ -584,7 +585,7 @@ struct boss_cthun : public CreatureScript
             {
                 if (Creature* pTemp = m_creature->GetMap()->GetCreature(*itr))
                 {
-                    pTemp->DealDamage(pTemp, pTemp->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                    pTemp->Combat().DealDamage(pTemp, pTemp->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                 }
             }
 
@@ -606,9 +607,9 @@ struct boss_cthun : public CreatureScript
             Unit* pTarget = nullptr;
             Unit* pOldTarget = m_creature->getVictim();
 
-            if (!m_creature->GetThreatManager().isThreatListEmpty())
+            if (!m_creature->Combat().GetThreatManager().isThreatListEmpty())
             {
-                pTarget = m_creature->GetThreatManager().getHostileTarget();
+                pTarget = m_creature->Combat().GetThreatManager().getHostileTarget();
             }
 
             if (pTarget)
@@ -853,7 +854,7 @@ struct npc_giant_claw_tentacle : public CreatureScript
                             pCthun->SummonCreature(NPC_GIANT_CLAW_TENTACLE, pTarget->Where().X(), pTarget->Where().Y(), pTarget->Where().Z(), 0, TEMPSPAWN_DEAD_DESPAWN, 0);
 
                             // Self kill when a new tentacle is spawned
-                            m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                            m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                             return;
                         }
                     }

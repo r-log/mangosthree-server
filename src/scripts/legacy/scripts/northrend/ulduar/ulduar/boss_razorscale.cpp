@@ -36,6 +36,7 @@ EndScriptData */
 #include "combat/ThreatManager.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -351,7 +352,7 @@ struct boss_razorscale : public CreatureScript
             }
 
             // Check if there are still enemies (players)
-            ThreatList const& threatList = m_creature->GetThreatManager().getThreatList();
+            ThreatList const& threatList = m_creature->Combat().GetThreatManager().getThreatList();
             for (ThreatList::const_iterator itr = threatList.begin(); itr != threatList.end(); ++itr)
             {
                 if ((*itr)->getUnitGuid().IsPlayer())

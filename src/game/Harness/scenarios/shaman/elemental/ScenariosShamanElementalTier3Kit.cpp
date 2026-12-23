@@ -139,7 +139,7 @@ namespace Harness
                                                      : ScaledEndsOf(scaling->Coefficient[rule.effect], scaling->Variance[rule.effect], scale);
             float coefficient = effect->EffectBonusCoefficient * 100.0f + float(rule.coefficientPlus);
             coefficient /= 100.0f;
-            int32 const power = p.SpellBaseDamageBonusDone(rule.school);
+            int32 const power = p.Combat().SpellBaseDamageBonusDone(rule.school);
             int32 const share = int32(float(power) * coefficient);
             float const done = (100.0f + float(rule.donePercent)) / 100.0f;
             float const added = (100.0f + float(rule.percentAdd)) / 100.0f;
@@ -164,14 +164,14 @@ namespace Harness
         int64 TakenProbe(Player& p, Unit& attacker, uint32 spell)
         {
             SpellEntry const* info = sSpellStore.LookupEntry(spell);
-            return info ? int64(p.SpellDamageBonusTaken(&attacker, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
+            return info ? int64(p.Combat().SpellDamageBonusTaken(&attacker, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
         }
 
         /// What the engine's crit rule makes of 10000 of `spell`'s damage: the damage plus its crit bonus.
         int64 CritProbe(Player& p, Unit& target, uint32 spell)
         {
             SpellEntry const* info = sSpellStore.LookupEntry(spell);
-            return info ? int64(p.SpellCriticalDamageBonus(info, 10000, &target)) : -1;
+            return info ? int64(p.Combat().SpellCriticalDamageBonus(info, 10000, &target)) : -1;
         }
 
         /**
@@ -388,8 +388,8 @@ namespace Harness
             /// What the stage holds and what the client's numbers read as through the engine.
             void ReadTheStage(Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
-                reads["nature"] = int64(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE));
-                reads["fire"] = int64(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
+                reads["nature"] = int64(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE));
+                reads["fire"] = int64(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
                 reads["baseMana"] = int64(p.GetCreateMana());
                 reads["crit"] = Holds(&p, kCritAura);
                 reads["glyph"] = Holds(&p, kGlyphAura);

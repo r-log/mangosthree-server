@@ -45,6 +45,7 @@
 #include "entities/player/PlayerConditions.h"
 #include "maps/GridMap.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Updates the repeat timer for an EventAI event.
@@ -961,7 +962,7 @@ void CreatureEventAI::ProcessAction(CreatureEventAI_Action const& action, uint32
         case ACTION_T_THREAT_SINGLE_PCT:    //13
             if (Unit* target = GetTargetByType(action.threat_single_pct.target, pActionInvoker, pAIEventSender, reportTargetError))
             {
-                m_creature->GetThreatManager().modifyThreatPercent(target, action.threat_single_pct.percent);
+                m_creature->Combat().GetThreatManager().modifyThreatPercent(target, action.threat_single_pct.percent);
             }
             else if (reportTargetError)
             {
@@ -970,11 +971,11 @@ void CreatureEventAI::ProcessAction(CreatureEventAI_Action const& action, uint32
             break;
         case ACTION_T_THREAT_ALL_PCT:       //14
         {
-            ThreatList const& threatList = m_creature->GetThreatManager().getThreatList();
+            ThreatList const& threatList = m_creature->Combat().GetThreatManager().getThreatList();
             for (ThreatList::const_iterator i = threatList.begin(); i != threatList.end(); ++i)
                 if (Unit* Temp = m_creature->GetMap()->GetUnit((*i)->getUnitGuid()))
                 {
-                    m_creature->GetThreatManager().modifyThreatPercent(Temp, action.threat_all_pct.percent);
+                    m_creature->Combat().GetThreatManager().modifyThreatPercent(Temp, action.threat_all_pct.percent);
                 }
             break;
         }
@@ -1055,11 +1056,11 @@ void CreatureEventAI::ProcessAction(CreatureEventAI_Action const& action, uint32
 
             if (m_isCombatMovement && action.combat_movement.melee && m_creature->IsInCombat() && m_creature->getVictim())
             {
-                m_creature->SendMeleeAttackStart(m_creature->getVictim());
+                m_creature->Combat().SendMeleeAttackStart(m_creature->getVictim());
             }
             else if (action.combat_movement.melee && m_creature->IsInCombat() && m_creature->getVictim())
             {
-                m_creature->SendMeleeAttackStop(m_creature->getVictim());
+                m_creature->Combat().SendMeleeAttackStop(m_creature->getVictim());
             }
             break;
         case ACTION_T_SET_PHASE:            //22
@@ -1096,7 +1097,7 @@ void CreatureEventAI::ProcessAction(CreatureEventAI_Action const& action, uint32
         case ACTION_T_QUEST_EVENT_ALL:      //26
             if (action.quest_event_all.useThreatList)
             {
-                ThreatList const& threatList = m_creature->GetThreatManager().getThreatList();
+                ThreatList const& threatList = m_creature->Combat().GetThreatManager().getThreatList();
                 for (ThreatList::const_iterator i = threatList.begin(); i != threatList.end(); ++i)
                     if (Player* temp = m_creature->GetMap()->GetPlayer((*i)->getUnitGuid()))
                     {
@@ -1110,7 +1111,7 @@ void CreatureEventAI::ProcessAction(CreatureEventAI_Action const& action, uint32
             break;
         case ACTION_T_CAST_EVENT_ALL:       //27
         {
-            ThreatList const& threatList = m_creature->GetThreatManager().getThreatList();
+            ThreatList const& threatList = m_creature->Combat().GetThreatManager().getThreatList();
             for (ThreatList::const_iterator i = threatList.begin(); i != threatList.end(); ++i)
                 if (Player* temp = m_creature->GetMap()->GetPlayer((*i)->getUnitGuid()))
                 {
@@ -1263,7 +1264,7 @@ void CreatureEventAI::ProcessAction(CreatureEventAI_Action const& action, uint32
                 sLog.outErrorEventAI("Event %d ACTION_T_DIE on dead creature. Creature %d", EventId, m_creature->GetEntry());
                 return;
             }
-            m_creature->DealDamage(m_creature, m_creature->GetMaxHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+            m_creature->Combat().DealDamage(m_creature, m_creature->GetMaxHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
             break;
         case ACTION_T_ZONE_COMBAT_PULSE:    //38
         {
@@ -1451,8 +1452,8 @@ void CreatureEventAI::JustReachedHome()
 void CreatureEventAI::EnterEvadeMode()
 {
     m_creature->Auras().RemoveAllAurasOnEvade();
-    m_creature->DeleteThreatList();
-    m_creature->CombatStop(true);
+    m_creature->Combat().DeleteThreatList();
+    m_creature->Combat().CombatStop(true);
 
     // only alive creatures that are not on transport can return to home position
     if (m_creature->IsAlive() && !m_creature->IsBoarded())
@@ -1642,16 +1643,16 @@ void CreatureEventAI::EnterCombat(Unit* enemy)
  */
 void CreatureEventAI::AttackStart(Unit* who)
 {
-    if (!who || !m_creature->CanAttackByItself())
+    if (!who || !m_creature->Combat().CanAttackByItself())
     {
         return;
     }
 
-    if (m_creature->Attack(who, m_MeleeEnabled))
+    if (m_creature->Combat().Attack(who, m_MeleeEnabled))
     {
-        m_creature->AddThreat(who);
-        m_creature->SetInCombatWith(who);
-        who->SetInCombatWith(m_creature);
+        m_creature->Combat().AddThreat(who);
+        m_creature->Combat().SetInCombatWith(who);
+        who->Combat().SetInCombatWith(m_creature);
 
         HandleMovementOnAttackStart(who);
     }
@@ -1716,8 +1717,8 @@ void CreatureEventAI::MoveInLineOfSight(Unit* who)
             }
             else if (m_creature->GetMap()->IsDungeon())
             {
-                m_creature->AddThreat(who);
-                who->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(who);
+                who->Combat().SetInCombatWith(m_creature);
             }
         }
     }
@@ -1913,28 +1914,28 @@ inline Unit* CreatureEventAI::GetTargetByType(uint32 Target, Unit* pActionInvoke
             return resTarget;
         case TARGET_T_HOSTILE_SECOND_AGGRO:
             resTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_TOPAGGRO, 1, forSpellId, selectFlags);
-            if (!resTarget && ((forSpellId == 0 && selectFlags == 0 && m_creature->GetThreatManager().getThreatList().size() > 1) || m_creature->GetThreatManager().getThreatList().empty()))
+            if (!resTarget && ((forSpellId == 0 && selectFlags == 0 && m_creature->Combat().GetThreatManager().getThreatList().size() > 1) || m_creature->Combat().GetThreatManager().getThreatList().empty()))
             {
                 isError = true;
             }
             return resTarget;
         case TARGET_T_HOSTILE_LAST_AGGRO:
             resTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_BOTTOMAGGRO, 0, forSpellId, selectFlags);
-            if (!resTarget && m_creature->GetThreatManager().getThreatList().empty())
+            if (!resTarget && m_creature->Combat().GetThreatManager().getThreatList().empty())
             {
                 isError = true;
             }
             return resTarget;
         case TARGET_T_HOSTILE_RANDOM:
             resTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0, forSpellId, selectFlags);
-            if (!resTarget && m_creature->GetThreatManager().getThreatList().empty())
+            if (!resTarget && m_creature->Combat().GetThreatManager().getThreatList().empty())
             {
                 isError = true;
             }
             return resTarget;
         case TARGET_T_HOSTILE_RANDOM_NOT_TOP:
             resTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 1, forSpellId, selectFlags);
-            if (!resTarget && ((forSpellId == 0 && selectFlags == 0 && m_creature->GetThreatManager().getThreatList().size() > 1) || m_creature->GetThreatManager().getThreatList().empty()))
+            if (!resTarget && ((forSpellId == 0 && selectFlags == 0 && m_creature->Combat().GetThreatManager().getThreatList().size() > 1) || m_creature->Combat().GetThreatManager().getThreatList().empty()))
             {
                 isError = true;
             }
@@ -1948,7 +1949,7 @@ inline Unit* CreatureEventAI::GetTargetByType(uint32 Target, Unit* pActionInvoke
             return resTarget;
         case TARGET_T_HOSTILE_RANDOM_NOT_TOP_PLAYER:
             resTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 1, forSpellId, SELECT_FLAG_PLAYER | selectFlags);
-            if (!resTarget && ((forSpellId == 0 && selectFlags == 0 && m_creature->GetThreatManager().getThreatList().size() > 1) || m_creature->GetThreatManager().getThreatList().empty()))
+            if (!resTarget && ((forSpellId == 0 && selectFlags == 0 && m_creature->Combat().GetThreatManager().getThreatList().size() > 1) || m_creature->Combat().GetThreatManager().getThreatList().empty()))
             {
                 isError = true;
             }

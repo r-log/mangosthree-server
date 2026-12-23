@@ -212,7 +212,7 @@ namespace Harness
                 time_t const before = time(NULL);
                 reads["cast"] = int64(CastAsHandler(p, kConcussionBlow, camel, uint8(k + 1)));
                 time_t const after = time(NULL);
-                p->AttackStop();
+                p->Combat().AttackStop();
                 SpellAuraHolder const* stun = camel->Auras().GetSpellAuraHolder(kConcussionBlow);
                 reads["stunMs"] = stun ? int64(stun->GetAuraMaxDuration()) : -1;
                 reads["rage"] = int64(kCostRage) - int64(p->GetPower(POWER_RAGE));
@@ -308,7 +308,7 @@ namespace Harness
                 {
                     return -1;
                 }
-                return int64(p.MeleeDamageBonusDone(victim, kDoneDamage, BASE_ATTACK, info, SPELL_DIRECT_DAMAGE));
+                return int64(p.Combat().MeleeDamageBonusDone(victim, kDoneDamage, BASE_ATTACK, info, SPELL_DIRECT_DAMAGE));
             }
 
             /// `value` to the hundredth, as a line prints a share.

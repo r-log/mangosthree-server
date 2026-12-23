@@ -41,6 +41,7 @@
 #include "combat/HostileRefManager.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @file PlayerStateCommands.cpp
@@ -942,8 +943,8 @@ bool ChatHandler::HandleCombatStopCommand(char* args)
         return false;
     }
 
-    target->CombatStop();
-    target->GetHostileRefManager().deleteReferences();
+    target->Combat().CombatStop();
+    target->Combat().GetHostileRefManager().deleteReferences();
     return true;
 }
 

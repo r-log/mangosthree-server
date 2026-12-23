@@ -157,7 +157,7 @@ namespace Harness
                                                      : ScaledEndsOf(scaling->Coefficient[rule.effect], scaling->Variance[rule.effect], scale);
             float coefficient = effect->EffectBonusCoefficient * 100.0f + float(rule.coefficientPlus);
             coefficient /= 100.0f;
-            int32 const power = p.SpellBaseDamageBonusDone(rule.school);
+            int32 const power = p.Combat().SpellBaseDamageBonusDone(rule.school);
             int32 const share = int32(float(power) * coefficient);
             float const done = (100.0f + float(rule.donePercent)) / 100.0f;
             float const added = (100.0f + float(rule.percentAdd)) / 100.0f;
@@ -188,8 +188,8 @@ namespace Harness
             {
                 return -1;
             }
-            int64 const big = int64(p.SpellDamageBonusDone(&target, info, 100000, SPELL_DIRECT_DAMAGE));
-            int64 const none = int64(p.SpellDamageBonusDone(&target, info, 0, SPELL_DIRECT_DAMAGE));
+            int64 const big = int64(p.Combat().SpellDamageBonusDone(&target, info, 100000, SPELL_DIRECT_DAMAGE));
+            int64 const none = int64(p.Combat().SpellDamageBonusDone(&target, info, 0, SPELL_DIRECT_DAMAGE));
             return big - none;
         }
 
@@ -197,7 +197,7 @@ namespace Harness
         int64 TakenProbe(Player& p, Unit& attacker, uint32 spell)
         {
             SpellEntry const* info = sSpellStore.LookupEntry(spell);
-            return info ? int64(p.SpellDamageBonusTaken(&attacker, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
+            return info ? int64(p.Combat().SpellDamageBonusTaken(&attacker, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
         }
 
         /**
@@ -477,7 +477,7 @@ namespace Harness
             static int64 CritProbe(Player& p, Unit& target)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(kLightningBolt);
-                return info ? int64(p.SpellCriticalDamageBonus(info, 10000, &target)) : -1;
+                return info ? int64(p.Combat().SpellCriticalDamageBonus(info, 10000, &target)) : -1;
             }
 
             /// Whether two band ends agree within the room a float truncation leaves: 3 points and a third of a percent.
@@ -489,9 +489,9 @@ namespace Harness
             /// What the stage holds, and what the client's numbers read as through the modifiers and the engine's own probes.
             void ReadTheStage(Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
-                reads["nature"] = int64(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE));
-                reads["fire"] = int64(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
-                reads["frost"] = int64(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FROST));
+                reads["nature"] = int64(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE));
+                reads["fire"] = int64(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
+                reads["frost"] = int64(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FROST));
                 reads["baseMana"] = int64(p.GetCreateMana());
                 reads["crit"] = Holds(&p, kCritAura);
                 reads["talents"] = Holds(&p, kConvectionRankTwo) + Holds(&p, kConcussionRankThree) + Holds(&p, kCallOfFlameRankTwo) + Holds(&p, kWardingRankThree) +
@@ -672,7 +672,7 @@ namespace Harness
                 DropTotem(p, kSearingTotemSpell);
                 Totem* totem = FirstTotem(p);
                 reads["totem"] = totem && totem->GetEntry() == kSearingTotem ? 1 : 0;
-                p.DealDamage(&camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                p.Combat().DealDamage(&camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                 reads["combat"] = p.IsInCombat() ? 1 : 0;
                 m_rec.Note("Searing Totem dropped (" + std::string(reads["totem"] ? "standing" : "not standing") + "), the Camel moved to 25 yards and struck, he is " +
                            (reads["combat"] ? "in" : "not in") + " combat; the bolt's band " + std::to_string(reads["lo"]) + " to " + std::to_string(reads["hi"]) + " by the engine, " +

@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "dark_portal.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitCombat.h"
 
 struct PortalData
 {
@@ -257,7 +258,7 @@ struct is_dark_portal : public InstanceScript
                                 {
                                     if (pMedivh->IsAlive())
                                     {
-                                        pMedivh->DealDamage(pMedivh, pMedivh->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                                        pMedivh->Combat().DealDamage(pMedivh, pMedivh->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                                     }
                                 }
                             }

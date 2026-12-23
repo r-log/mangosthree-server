@@ -64,6 +64,7 @@
 #include "data/MangosStringStore.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/auras/SpellAuras.h"
 
 /**
@@ -1083,7 +1084,7 @@ struct spell_throw_gordawg_boulder : public SpellScript
 
             if (pCreatureTarget->getVictim())
             {
-                pCaster->DealDamage(pCreatureTarget, pCreatureTarget->GetMaxHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                pCaster->Combat().DealDamage(pCreatureTarget, pCreatureTarget->GetMaxHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                 return true;
             }
 

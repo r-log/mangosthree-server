@@ -649,7 +649,7 @@ namespace Harness
                         Cast(reads, p, target);
                         break;
                     case 3:
-                        reads["power"] = p->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY);
+                        reads["power"] = p->Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY);
                         reads["glyphAmount"] = AmountOf(p, kGlyph);
                         Hit(p, target);
                         break;
@@ -750,7 +750,7 @@ namespace Harness
                 reads["charges"] = holder ? int64(holder->GetAuraCharges()) : -1;
                 m_rec.Note("his " + U(kMending) + " cast at the Camel: the aura's amount " + Shown(reads["amount"]) +
                            ", charges " + Shown(reads["charges"]) + "; his healing done " +
-                           Shown(p->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)));
+                           Shown(p->Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)));
             }
 
             /// The priest's normal hit at the Camel (the proc call), the Camel's health at half first; the first heal log

@@ -32,6 +32,7 @@
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -58,7 +59,7 @@ namespace
     /// dual-wields and the main hand's swing timer is the longer, else the main hand's.
     float WeaponAverage(Unit& warrior)
     {
-        if (warrior.haveOffhandWeapon() && warrior.getAttackTimer(BASE_ATTACK) > warrior.getAttackTimer(OFF_ATTACK))
+        if (warrior.Combat().haveOffhandWeapon() && warrior.Combat().getAttackTimer(BASE_ATTACK) > warrior.Combat().getAttackTimer(OFF_ATTACK))
         {
             return (warrior.GetFloatValue(UNIT_FIELD_MINOFFHANDDAMAGE) + warrior.GetFloatValue(UNIT_FIELD_MAXOFFHANDDAMAGE)) / 2;
         }

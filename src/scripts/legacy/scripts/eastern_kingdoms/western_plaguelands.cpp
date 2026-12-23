@@ -48,6 +48,7 @@
 #include "maps/GridMap.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /*######
 ## npc_the_scourge_cauldron
@@ -64,7 +65,7 @@ struct npc_the_scourge_cauldron : public CreatureScript
         void DoDie()
         {
             // summoner dies here
-            m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+            m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
             // override any database `spawntimesecs` to prevent duplicated summons
             uint32 rTime = m_creature->GetRespawnDelay();
             if (rTime < 600)
@@ -446,18 +447,18 @@ struct npc_taelan_fordring : public CreatureScript
             if (m_bTaelanDead)
             {
                 m_creature->Auras().RemoveAllAurasOnEvade();
-                m_creature->DeleteThreatList();
-                m_creature->CombatStop(true);
+                m_creature->Combat().DeleteThreatList();
+                m_creature->Combat().CombatStop(true);
                 m_creature->SetLootRecipient(nullptr);
 
                 m_creature->InterruptNonMeleeSpells(true);
                 m_creature->SetHealth(0);
                 m_creature->StopMoving();
-                m_creature->ClearComboPointHolders();
+                m_creature->Combat().ClearComboPointHolders();
                 m_creature->Auras().RemoveAllAurasOnDeath();
                 m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
                 m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                m_creature->ClearAllReactives();
+                m_creature->Combat().ClearAllReactives();
                 m_creature->GetMotionMaster()->Clear();
                 m_creature->GetMotionMaster()->MoveIdle();
                 m_creature->SetStandState(UNIT_STAND_STATE_DEAD);
@@ -926,8 +927,8 @@ struct npc_isillien : public CreatureScript
             if (m_bTaelanDead)
             {
                 m_creature->Auras().RemoveAllAurasOnEvade();
-                m_creature->DeleteThreatList();
-                m_creature->CombatStop(true);
+                m_creature->Combat().DeleteThreatList();
+                m_creature->Combat().CombatStop(true);
                 m_creature->SetLootRecipient(nullptr);
 
                 m_creature->GetMotionMaster()->MoveIdle();
@@ -1118,8 +1119,8 @@ struct npc_tirion_fordring : public CreatureScript
         void EnterEvadeMode() override
         {
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
             m_creature->SetLootRecipient(nullptr);
 
             // on evade go to Taelan

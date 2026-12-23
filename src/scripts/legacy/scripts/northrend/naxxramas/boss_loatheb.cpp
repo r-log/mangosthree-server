@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "naxxramas.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -116,7 +117,7 @@ struct boss_loatheb : public CreatureScript
 
             if (Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0))
             {
-                pSummoned->AddThreat(pTarget);
+                pSummoned->Combat().AddThreat(pTarget);
             }
         }
 

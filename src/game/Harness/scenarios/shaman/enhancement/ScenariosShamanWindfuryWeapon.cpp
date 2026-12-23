@@ -150,7 +150,7 @@ namespace Harness
                 p->RemoveSpellCooldown(kWindfuryAttackOffHand, true);
                 p->RemoveSpellCooldown(kWindfuryPassive, true);
                 reads["time"] = int64(p->GetAttackTime(BASE_ATTACK));
-                p->AttackerStateUpdate(camel);
+                p->Combat().AttackerStateUpdate(camel);
                 m_rec.Note("he swings; his main-hand swing time " + std::to_string(reads["time"]) + " ms");
             }
 

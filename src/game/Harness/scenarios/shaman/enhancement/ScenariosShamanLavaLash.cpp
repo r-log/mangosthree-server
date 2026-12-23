@@ -1069,7 +1069,7 @@ namespace Harness
                 uint32 swings = 0;
                 while (swings < kMostSwings && !camel.Auras().GetSpellAuraHolder(kFrostbrandAttack, p.GetObjectGuid()))
                 {
-                    p.AttackerStateUpdate(&camel, OFF_ATTACK);
+                    p.Combat().AttackerStateUpdate(&camel, OFF_ATTACK);
                     ++swings;
                 }
                 return swings;

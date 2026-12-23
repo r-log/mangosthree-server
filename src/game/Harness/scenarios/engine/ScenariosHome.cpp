@@ -28,6 +28,7 @@
 #include "entities/Creature.h"
 #include "entities/motion/MotionMaster.h"
 #include "Log/Log.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cstdio>
 #include <memory>
@@ -78,7 +79,7 @@ namespace Harness
                     Creature* a = Get(g); if (!a) { Log("ERR wolf gone"); return; }
                     killAt->x = a->Where().X(); killAt->y = a->Where().Y(); killAt->z = a->Where().Z();
                     Log("KILL at %.2f %.2f %.2f mt=%s (%.1f yd from home)", killAt->x, killAt->y, killAt->z, TypeName(a), Dist2(killAt->x, killAt->y, SC.x, SC.y));
-                    a->DealDamage(a, a->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                    a->Combat().DealDamage(a, a->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                 });
                 for (uint32 i = 1; i <= 15; ++i)
                 {

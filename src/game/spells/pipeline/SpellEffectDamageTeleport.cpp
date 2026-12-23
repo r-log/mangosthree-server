@@ -52,6 +52,7 @@
 #include "spells/data/tables/MovementTables.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/player/world/PlayerTransfer.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Sends a resurrection request to a dead player target.
@@ -110,7 +111,7 @@ void Spell::EffectInstaKill(SpellEffectEntry const* /*effect*/)
 
     sSpellEffectNotices.InstaKillLog(*this, caster && caster->GetTypeId() != TYPEID_GAMEOBJECT ? m_caster->GetObjectGuid() : ObjectGuid(), *unitTarget);
 
-    m_caster->DealDamage(unitTarget, unitTarget->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, m_spellInfo, false);
+    m_caster->Combat().DealDamage(unitTarget, unitTarget->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, m_spellInfo, false);
 }
 
 /**
@@ -128,9 +129,9 @@ void Spell::EffectEnvironmentalDMG(SpellEffectEntry const* effect)
     // currently each enemy selected explicitly and self cast damage, we prevent apply self casted spell bonuses/etc
     damage = effect->CalculateSimpleValue();
 
-    m_caster->CalculateDamageAbsorbAndResist(m_caster, GetSpellSchoolMask(m_spellInfo), SPELL_DIRECT_DAMAGE, damage, &absorb, &resist);
+    m_caster->Combat().CalculateDamageAbsorbAndResist(m_caster, GetSpellSchoolMask(m_spellInfo), SPELL_DIRECT_DAMAGE, damage, &absorb, &resist);
 
-    m_caster->SendSpellNonMeleeDamageLog(m_caster, m_spellInfo->ID, damage, GetSpellSchoolMask(m_spellInfo), absorb, resist, false, 0, false);
+    m_caster->Combat().SendSpellNonMeleeDamageLog(m_caster, m_spellInfo->ID, damage, GetSpellSchoolMask(m_spellInfo), absorb, resist, false, 0, false);
     if (Player* casterPlayer = m_caster->ToPlayer())
     {
         casterPlayer->EnvironmentalDamage(DAMAGE_FIRE, damage);
@@ -281,7 +282,7 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
                 {
                     // Add main hand dps * effect[2] amount
                     float average = (m_caster->GetFloatValue(UNIT_FIELD_MINDAMAGE) + m_caster->GetFloatValue(UNIT_FIELD_MAXDAMAGE)) / 2;
-                    int32 count = m_caster->CalculateSpellDamage(unitTarget, m_spellInfo, EFFECT_INDEX_2);
+                    int32 count = m_caster->Combat().CalculateSpellDamage(unitTarget, m_spellInfo, EFFECT_INDEX_2);
                     uint32 attTime = m_caster->GetAttackTime(BASE_ATTACK);
                     damage += attTime ? count * int32(average * IN_MILLISECONDS) / attTime : 0;
                 }

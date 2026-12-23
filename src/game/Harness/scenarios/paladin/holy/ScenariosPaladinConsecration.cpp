@@ -166,7 +166,7 @@ namespace Harness
                 p->SetInt32Value(UNIT_FIELD_ATTACK_POWER_MOD_POS, 0);
                 p->SetFloatValue(UNIT_FIELD_ATTACK_POWER_MULTIPLIER, 0.0f);
                 reads["ap"] = int64(p->GetTotalAttackPowerValue(BASE_ATTACK));
-                reads["sp"] = int64(std::max(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
+                reads["sp"] = int64(std::max(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
                 ReadyCast(*p, kConsecration);
                 ArmMagicRolls(*p);
                 reads["cast"] = CastAsHandler(p, kConsecration, p, uint8(k + 1)) ? 1 : 0;

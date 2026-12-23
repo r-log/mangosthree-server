@@ -35,6 +35,7 @@ EndScriptData */
 #include "icecrown_citadel.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -232,8 +233,8 @@ struct boss_deathbringer_saurfang : public CreatureScript
         void EnterEvadeMode() override
         {
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
 
             // Boss needs to evade to the point in front of the door
             if (m_creature->IsAlive())
@@ -295,7 +296,7 @@ struct boss_deathbringer_saurfang : public CreatureScript
         {
             // Search only for players which are not within 18 yards of the boss
             std::vector<Unit*> suitableTargets;
-            ThreatList const& threatList = m_creature->GetThreatManager().getThreatList();
+            ThreatList const& threatList = m_creature->Combat().GetThreatManager().getThreatList();
 
             for (ThreatList::const_iterator itr = threatList.begin(); itr != threatList.end(); ++itr)
             {

@@ -338,7 +338,7 @@ namespace Harness
                 }
                 if (k == kKillStep)
                 {
-                    a->DealDamage(p, p->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                    a->Combat().DealDamage(p, p->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                     reads["killed"] = p->IsAlive() ? 0 : 1;
                     m_rec.Note(std::string("the Camel deals him all his health: he is ") + (reads["killed"] ? "dead" : "alive"));
                     return;

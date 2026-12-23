@@ -38,6 +38,7 @@
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -275,9 +276,9 @@ namespace
                     return;
                 }
                 owner.CastSpell(m_creature, CLONE_ME, true);
-                m_spellBonus = Mage::ImageBonusDamage(owner.SpellBaseDamageBonusDone(SchoolOf(m_row->spell)));
+                m_spellBonus = Mage::ImageBonusDamage(owner.Combat().SpellBaseDamageBonusDone(SchoolOf(m_row->spell)));
                 m_fireBlastBonus = m_row->fireBlast ?
-                    Mage::ImageBonusDamage(owner.SpellBaseDamageBonusDone(SchoolOf(m_row->fireBlast))) : 0;
+                    Mage::ImageBonusDamage(owner.Combat().SpellBaseDamageBonusDone(SchoolOf(m_row->fireBlast))) : 0;
             }
 
             /// Casts the image's next spell at `target` (Mage::ImageSpellToCast), or its spell when the Fire Blast

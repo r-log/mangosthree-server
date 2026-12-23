@@ -49,6 +49,7 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/pet_ai.h"
 #include "social/Group.h"
@@ -580,11 +581,11 @@ struct npc_wilda : public CreatureScript
 
         void AttackStart(Unit* pWho) override
         {
-            if (m_creature->Attack(pWho, true))
+            if (m_creature->Combat().Attack(pWho, true))
             {
-                m_creature->AddThreat(pWho);
-                m_creature->SetInCombatWith(pWho);
-                pWho->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
+                m_creature->Combat().SetInCombatWith(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
                 DoStartMovement(pWho, 10.0f);
             }
         }
@@ -1041,7 +1042,7 @@ struct mob_torloth : public CreatureScript
                 case 5:
                     if (Player* pTarget = m_creature->GetMap()->GetPlayer(m_playerGuid))
                     {
-                        m_creature->AddThreat(pTarget);
+                        m_creature->Combat().AddThreat(pTarget);
                         m_creature->SetFacingToObject(pTarget);
                         m_creature->HandleEmote(EMOTE_ONESHOT_POINT);
                     }
@@ -1895,8 +1896,8 @@ struct npc_spawned_oronok_tornheart : public CreatureScript
         void EnterEvadeMode() override
         {
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
             m_creature->LoadCreatureAddon(true);
 
             m_creature->SetLootRecipient(nullptr);

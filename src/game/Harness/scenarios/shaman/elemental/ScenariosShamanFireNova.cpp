@@ -149,11 +149,11 @@ namespace Harness
                 }
                 SpellEntry const* nova = sSpellStore.LookupEntry(kFireNovaWave);
                 SpellEffectEntry const* effect = nova ? nova->GetSpellEffect(EFFECT_INDEX_1) : NULL;
-                int64 const power = p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
+                int64 const power = p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
                 if (nova && effect)
                 {
-                    reads["low"] = int64(p->SpellDamageBonusDone(camels[kCamelA], nova, uint32(ScaledLow()), SPELL_DIRECT_DAMAGE));
-                    reads["high"] = int64(p->SpellDamageBonusDone(camels[kCamelA], nova, uint32(ScaledHigh()), SPELL_DIRECT_DAMAGE));
+                    reads["low"] = int64(p->Combat().SpellDamageBonusDone(camels[kCamelA], nova, uint32(ScaledLow()), SPELL_DIRECT_DAMAGE));
+                    reads["high"] = int64(p->Combat().SpellDamageBonusDone(camels[kCamelA], nova, uint32(ScaledHigh()), SPELL_DIRECT_DAMAGE));
                 }
                 m_rec.Note("his Flame Shock on the Camels A/B/C/D: " + held + "; his fire spell power " + std::to_string(power) +
                            "; the range of a wave " + std::to_string(Kept(st, k, "low")) + " to " + std::to_string(Kept(st, k, "high")));

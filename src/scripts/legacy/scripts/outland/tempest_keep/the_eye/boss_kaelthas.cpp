@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "the_eye.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -260,8 +261,8 @@ struct boss_kaelthas : public CreatureScript
                 m_uiPhase = PHASE_1_ADVISOR;
 
                 // Set the player in combat with the boss
-                pWho->SetInCombatWith(m_creature);
-                m_creature->AddThreat(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
 
                 if (m_pInstance)
                 {
@@ -272,11 +273,11 @@ struct boss_kaelthas : public CreatureScript
 
         void AttackStart(Unit* pWho) override
         {
-            if (m_creature->Attack(pWho, true))
+            if (m_creature->Combat().Attack(pWho, true))
             {
-                m_creature->AddThreat(pWho);
-                m_creature->SetInCombatWith(pWho);
-                pWho->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
+                m_creature->Combat().SetInCombatWith(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
                 DoStartMovement(pWho, 25.0f);
             }
         }
@@ -883,12 +884,12 @@ struct advisor_base_ai : public ScriptedAI
         m_creature->InterruptNonMeleeSpells(true);
         m_creature->SetHealth(0);
         m_creature->StopMoving();
-        m_creature->ClearComboPointHolders();
+        m_creature->Combat().ClearComboPointHolders();
         m_creature->Auras().RemoveAllAurasOnDeath();
         m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
         m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
         m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-        m_creature->ClearAllReactives();
+        m_creature->Combat().ClearAllReactives();
         m_creature->GetMotionMaster()->Clear();
         m_creature->GetMotionMaster()->MoveIdle();
         m_creature->SetStandState(UNIT_STAND_STATE_DEAD);
@@ -1123,11 +1124,11 @@ struct boss_grand_astromancer_capernian : public CreatureScript
 
         void AttackStart(Unit* pWho) override
         {
-            if (m_creature->Attack(pWho, true))
+            if (m_creature->Combat().Attack(pWho, true))
             {
-                m_creature->AddThreat(pWho);
-                m_creature->SetInCombatWith(pWho);
-                pWho->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
+                m_creature->Combat().SetInCombatWith(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
 
                 m_creature->GetMotionMaster()->MoveChase(pWho, 20.0f);
             }
@@ -1360,12 +1361,12 @@ struct mob_phoenix_tk : public CreatureScript
             m_creature->InterruptNonMeleeSpells(false);
             m_creature->SetHealth(1);
             m_creature->StopMoving();
-            m_creature->ClearComboPointHolders();
+            m_creature->Combat().ClearComboPointHolders();
             m_creature->Auras().RemoveAllAurasOnDeath();
             m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
             m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
             m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-            m_creature->ClearAllReactives();
+            m_creature->Combat().ClearAllReactives();
             m_creature->SetTargetGuid(ObjectGuid());
             m_creature->GetMotionMaster()->Clear();
             m_creature->GetMotionMaster()->MoveIdle();
@@ -1399,7 +1400,7 @@ struct mob_phoenix_tk : public CreatureScript
             // Self kill if the egg is killed
             if (m_bFakeDeath)
             {
-                m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
             }
         }
 
@@ -1426,7 +1427,7 @@ struct mob_phoenix_tk : public CreatureScript
                 }
                 else
                 {
-                    m_creature->DealDamage(m_creature, uiDmg, 0, DOT, SPELL_SCHOOL_MASK_FIRE, nullptr, false);
+                    m_creature->Combat().DealDamage(m_creature, uiDmg, 0, DOT, SPELL_SCHOOL_MASK_FIRE, nullptr, false);
                 }
 
                 m_uiCycleTimer = 2000;

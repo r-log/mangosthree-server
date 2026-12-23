@@ -86,7 +86,12 @@ namespace
 
             std::vector<uint32> Reactives() const
             {
-                return std::vector<uint32>(Combat().m_reactiveTimer, Combat().m_reactiveTimer + MAX_REACTIVE);
+                std::vector<uint32> timers;
+                for (uint32 i = 0; i < MAX_REACTIVE; ++i)
+                {
+                    timers.push_back(Combat().GetReactiveTimer(ReactiveType(i)));
+                }
+                return timers;
             }
     };
 

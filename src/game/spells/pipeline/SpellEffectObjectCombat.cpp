@@ -67,6 +67,7 @@
 #include "entities/player/inventory/InventoryMgr.h"
 #include "combat/HostileRefManager.h"
 #include "entities/player/world/PlayerTransfer.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Adds flat threat from the caster to the unit target.
@@ -80,12 +81,12 @@ void Spell::EffectThreat(SpellEffectEntry const* /*effect*/)
         return;
     }
 
-    if (!unitTarget->CanHaveThreatList())
+    if (!unitTarget->Combat().CanHaveThreatList())
     {
         return;
     }
 
-    unitTarget->AddThreat(m_caster, float(damage), false, GetSpellSchoolMask(m_spellInfo), m_spellInfo);
+    unitTarget->Combat().AddThreat(m_caster, float(damage), false, GetSpellSchoolMask(m_spellInfo), m_spellInfo);
 }
 
 /**
@@ -277,8 +278,8 @@ void Spell::EffectSanctuary(SpellEffectEntry const* /*effect*/)
     }
     // unitTarget->CombatStop();
 
-    unitTarget->CombatStop();
-    unitTarget->GetHostileRefManager().deleteReferences();  // stop all fighting
+    unitTarget->Combat().CombatStop();
+    unitTarget->Combat().GetHostileRefManager().deleteReferences();  // stop all fighting
 
     // Vanish allows to remove all threat and cast regular stealth so other spells can be used
     if (m_spellInfo->IsFitToFamily(SPELLFAMILY_ROGUE, UI64LIT(0x0000000000000800)))
@@ -973,12 +974,12 @@ void Spell::EffectAddExtraAttacks(SpellEffectEntry const* /*effect*/)
         return;
     }
 
-    if (unitTarget->m_extraAttacks)
+    if (unitTarget->Combat().m_extraAttacks)
     {
         return;
     }
 
-    unitTarget->m_extraAttacks = damage;
+    unitTarget->Combat().m_extraAttacks = damage;
 }
 
 /**
@@ -1352,7 +1353,7 @@ void Spell::EffectCharge(SpellEffectEntry const* /*effect*/)
     // not all charge effects used in negative spells
     if (unitTarget != m_caster && !IsPositiveSpell(m_spellInfo->ID))
     {
-        m_caster->Attack(unitTarget, true);
+        m_caster->Combat().Attack(unitTarget, true);
     }
 }
 
@@ -1378,7 +1379,7 @@ void Spell::EffectCharge2(SpellEffectEntry const* /*effect*/)
     // not all charge effects used in negative spells
     if (unitTarget && unitTarget != m_caster && !IsPositiveSpell(m_spellInfo->ID))
     {
-        m_caster->Attack(unitTarget, true);
+        m_caster->Combat().Attack(unitTarget, true);
     }
 }
 

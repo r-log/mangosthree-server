@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "mechanar.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -296,7 +297,7 @@ struct mob_nether_wraith : public CreatureScript
                 if (DoCastSpellIfCan(m_creature, SPELL_DETONATION, CAST_TRIGGERED) == CAST_OK)
                 {
                     // Selfkill after the detonation
-                    m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                    m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                     m_bHasDetonated = true;
                     return;
                 }

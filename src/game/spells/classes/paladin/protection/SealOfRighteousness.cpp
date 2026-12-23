@@ -26,6 +26,7 @@
 #include "spells/classes/paladin/protection/SealOfRighteousness.h"
 #include "entities/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 
@@ -59,7 +60,7 @@ namespace
         {
             Paladin::SealOfRighteousnessDamage(ctx.caster.GetAttackTime(BASE_ATTACK),
                                                ctx.caster.GetTotalAttackPowerValue(BASE_ATTACK),
-                                               ctx.caster.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY)),
+                                               ctx.caster.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY)),
             0, 0
         };
         uint32 const strike = Paladin::SealOfRighteousnessStrike(ctx.caster.Auras().HasAura(Paladin::SEALS_OF_COMMAND));

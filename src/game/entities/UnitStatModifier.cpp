@@ -43,6 +43,7 @@
 #include "movement/MoveSpline.h"
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <math.h>
 #include <stdarg.h>
@@ -310,7 +311,7 @@ float Unit::GetTotalAttackPowerValue(WeaponAttackType attType) const
  */
 float Unit::GetWeaponDamageRange(WeaponAttackType attType , WeaponDamageRange type) const
 {
-    if (attType == OFF_ATTACK && !haveOffhandWeapon())
+    if (attType == OFF_ATTACK && !Combat().haveOffhandWeapon())
     {
         return 0.0f;
     }

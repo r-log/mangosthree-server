@@ -140,13 +140,13 @@ namespace Harness
                 if (k == 0)
                 {
                     PutAura(p, kNaturesGuardian, p);
-                    camel->AddThreat(p, kThreat);
+                    camel->Combat().AddThreat(p, kThreat);
                     reads["percent"] = AmountOf(p, kNaturesGuardian, EFFECT_INDEX_0);
                     SpellEntry const* rank = sSpellStore.LookupEntry(kNaturesGuardian);
                     reads["threshold"] = rank ? rank->CalculateSimpleValue(EFFECT_INDEX_1) : 0;
                     m_rec.Note("Nature's Guardian rank 3 put on him by call: " + std::string(p->Auras().HasAura(kNaturesGuardian) ? "held" : "not held") + ", its percent " +
                                std::to_string(Kept(st, 0, "percent")) + ", its threshold " + std::to_string(Kept(st, 0, "threshold")) +
-                               "; the Camel holds " + std::to_string(int64(camel->GetThreatManager().getThreat(p) + 0.5f)) + " threat on him");
+                               "; the Camel holds " + std::to_string(int64(camel->Combat().GetThreatManager().getThreat(p) + 0.5f)) + " threat on him");
                 }
                 uint32 const threshold = uint32(Kept(st, 0, "threshold") > 0 ? Kept(st, 0, "threshold") : 30);
                 int64 landed = 0;
@@ -157,9 +157,9 @@ namespace Harness
                     uint32 const health = uint32(uint64(maxHealth) * threshold / 100) + 1;
                     p->SetHealth(health);
                     reads["maxBefore"] = maxHealth;
-                    reads["threatBefore"] = int64(camel->GetThreatManager().getThreat(p) * 1000.0f);
-                    camel->AttackerStateUpdate(p);
-                    reads["threatAfter"] = int64(camel->GetThreatManager().getThreat(p) * 1000.0f);
+                    reads["threatBefore"] = int64(camel->Combat().GetThreatManager().getThreat(p) * 1000.0f);
+                    camel->Combat().AttackerStateUpdate(p);
+                    reads["threatAfter"] = int64(camel->Combat().GetThreatManager().getThreat(p) * 1000.0f);
                     // a swing that landed lowered his health or, with the buff's gain added to it, cut the Camel's threat
                     // on him (a missed, dodged or parried swing does neither)
                     landed = p->GetHealth() < health || Kept(st, k, "threatAfter") != Kept(st, k, "threatBefore") ? 1 : 0;

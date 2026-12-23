@@ -196,7 +196,7 @@ namespace Harness
                         reads["wells"] = KeepOneWell(p);
                         Creature* well = Well(p);
                         ReadWell(reads, p, well);
-                        p->SetInCombatState(true, target);
+                        p->Combat().SetInCombatState(true, target);
                         ReadCombat(reads, p, well);
                         break;
                     }
@@ -214,7 +214,7 @@ namespace Harness
                         const uint16 field = uint16(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_HOLY);
                         p->SetFloatValue(field, -100.0f);
                         reads["sheet"] = int64(p->GetFloatValue(field));
-                        reads["spellPower"] = p->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY);
+                        reads["spellPower"] = p->Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY);
                         m_rec.Note("his Holy spell crit sheet set to " + Shown(reads["sheet"]) +
                                    " by call, so that the ticks never crit; his spell power for a Holy heal: " +
                                    Shown(reads["spellPower"]));
@@ -582,7 +582,7 @@ namespace Harness
                 reads["cleared"] = 0;
                 if (ally->IsInCombat())
                 {
-                    ally->CombatStop();
+                    ally->Combat().CombatStop();
                     reads["cleared"] = 1;
                     m_rec.Note("the friend was in combat: cleared by call (Unit::CombatStop), so that the click is not the "
                                "handler's refusal of a player in combat");
@@ -746,10 +746,10 @@ namespace Harness
                         reads["wells"] = KeepOneWell(p);
                         break;
                     case kCombat:
-                        ally->SetInCombatState(true, target);
+                        ally->Combat().SetInCombatState(true, target);
                         reads["allyCombat"] = ally->IsInCombat() ? 1 : 0;
                         ClickOnce(reads, p, ally);
-                        ally->CombatStop();
+                        ally->Combat().CombatStop();
                         break;
                     case kControl:
                         reads["allyCombat"] = ally->IsInCombat() ? 1 : 0;

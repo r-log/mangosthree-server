@@ -44,6 +44,7 @@
 #include "entities/player/talents/TalentMgr.h"
 #include "data/CreatureRecords.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /*#######################################
 ########                         ########
@@ -146,11 +147,11 @@ void Player::UpdateSpellDamageAndHealingBonus()
     // Magic damage modifiers implemented in Unit::SpellDamageBonusDone
     // This information for client side use only
     // Get healing bonus for all schools
-    SetStatInt32Value(PLAYER_FIELD_MOD_HEALING_DONE_POS, SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_ALL));
+    SetStatInt32Value(PLAYER_FIELD_MOD_HEALING_DONE_POS, Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_ALL));
     // Get damage bonus for all schools
     for (int i = SPELL_SCHOOL_HOLY; i < MAX_SPELL_SCHOOL; ++i)
     {
-        SetStatInt32Value(PLAYER_FIELD_MOD_DAMAGE_DONE_POS + i, SpellBaseDamageBonusDone(SpellSchoolMask(1 << i)));
+        SetStatInt32Value(PLAYER_FIELD_MOD_DAMAGE_DONE_POS + i, Combat().SpellBaseDamageBonusDone(SpellSchoolMask(1 << i)));
     }
 
     SetStatFloatValue(PLAYER_FIELD_OVERRIDE_SPELL_POWER_BY_AP_PCT, Auras().GetTotalAuraModifier(SPELL_AURA_OVERRIDE_SPELL_POWER_BY_AP_PCT));
@@ -434,7 +435,7 @@ void Player::UpdateAttackPowerAndDamage(bool ranged)
     else
     {
         UpdateDamagePhysical(BASE_ATTACK);
-        if (CanDualWield() && haveOffhandWeapon())          // allow update offhand damage only if player knows DualWield Spec and has equipped offhand weapon
+        if (CanDualWield() && Combat().haveOffhandWeapon())          // allow update offhand damage only if player knows DualWield Spec and has equipped offhand weapon
         {
             UpdateDamagePhysical(OFF_ATTACK);
         }
@@ -472,7 +473,7 @@ void Player::CalculateMinMaxDamage(WeaponAttackType attType, bool normalized, fl
             break;
     }
 
-    float const att_speed = GetAPMultiplier(attType, normalized);
+    float const att_speed = Combat().GetAPMultiplier(attType, normalized);
     float const modifierBaseValue = GetModifierValue(unitMod, BASE_VALUE);
     float const modifierBasePct = GetModifierValue(unitMod, BASE_PCT);
     float const modifierTotalValue = GetModifierValue(unitMod, TOTAL_VALUE);
@@ -493,7 +494,7 @@ void Player::CalculateMinMaxDamage(WeaponAttackType attType, bool normalized, fl
     }
     else
     {
-        canUseEquippedWeapon = CanUseEquippedWeapon(attType);
+        canUseEquippedWeapon = Combat().CanUseEquippedWeapon(attType);
         if (canUseEquippedWeapon && attType == RANGED_ATTACK)
         {
             ammoDPS = GetAmmoDPS();
@@ -735,20 +736,20 @@ void Player::UpdateSpellCritChance(uint32 school)
 
 void Player::UpdateMeleeHitChances()
 {
-    m_modMeleeHitChance = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_HIT_CHANCE);
-    m_modMeleeHitChance +=  GetRatingBonusValue(CR_HIT_MELEE);
+    Combat().m_modMeleeHitChance = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_HIT_CHANCE);
+    Combat().m_modMeleeHitChance +=  GetRatingBonusValue(CR_HIT_MELEE);
 }
 
 void Player::UpdateRangedHitChances()
 {
-    m_modRangedHitChance = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_HIT_CHANCE);
-    m_modRangedHitChance += GetRatingBonusValue(CR_HIT_RANGED);
+    Combat().m_modRangedHitChance = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_HIT_CHANCE);
+    Combat().m_modRangedHitChance += GetRatingBonusValue(CR_HIT_RANGED);
 }
 
 void Player::UpdateSpellHitChances()
 {
-    m_modSpellHitChance = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_SPELL_HIT_CHANCE);
-    m_modSpellHitChance += GetRatingBonusValue(CR_HIT_SPELL);
+    Combat().m_modSpellHitChance = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_SPELL_HIT_CHANCE);
+    Combat().m_modSpellHitChance += GetRatingBonusValue(CR_HIT_SPELL);
 }
 
 /**
@@ -1118,7 +1119,7 @@ void Creature::UpdateDamagePhysical(WeaponAttackType attType)
 
     /* difference in AP between current attack power and base value from DB */
     float att_pwr_change = GetTotalAttackPowerValue(attType) - GetCreatureInfo()->MeleeAttackPower;
-    float base_value  = GetModifierValue(unitMod, BASE_VALUE) + (att_pwr_change * GetAPMultiplier(attType, false) / 14.0f);
+    float base_value  = GetModifierValue(unitMod, BASE_VALUE) + (att_pwr_change * Combat().GetAPMultiplier(attType, false) / 14.0f);
     float base_pct    = GetModifierValue(unitMod, BASE_PCT);
     float total_value = GetModifierValue(unitMod, TOTAL_VALUE);
     float total_pct   = GetModifierValue(unitMod, TOTAL_PCT);
@@ -1524,7 +1525,7 @@ void Pet::UpdateOwnerScaling()
                 continue;
             }
             int32 basePoints = aura->GetBasePoints();
-            int32 amount = caster->CalculateSpellDamage(this, spellInfo, SpellEffectIndex(i), &basePoints);
+            int32 amount = caster->Combat().CalculateSpellDamage(this, spellInfo, SpellEffectIndex(i), &basePoints);
             AuraAmountContext amountCtx(caster, *this, *spellInfo, SpellEffectIndex(i), amount);
             registry.Dispatch<AuraAmountHook>(spellInfo->ID, amountCtx);
             amount *= int32(holder->GetStackAmount());

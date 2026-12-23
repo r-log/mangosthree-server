@@ -106,7 +106,7 @@ namespace Harness
                     return -1;
                 }
                 int32 const own = info->CalculateSimpleValue(EFFECT_INDEX_1);
-                return int64(p->CalculateSpellDamage(camel, info, EFFECT_INDEX_1, &own));
+                return int64(p->Combat().CalculateSpellDamage(camel, info, EFFECT_INDEX_1, &own));
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
@@ -125,7 +125,7 @@ namespace Harness
                     reads["talent"] = Holds(p, kImpendingDoomRank3);
                     reads["after"] = ChanceOf(p, camel);
                     SpellEntry const* info = sSpellStore.LookupEntry(kBaneOfDoom);
-                    reads["bare"] = info ? int64(p->CalculateSpellDamage(camel, info, EFFECT_INDEX_1)) : -1;
+                    reads["bare"] = info ? int64(p->Combat().CalculateSpellDamage(camel, info, EFFECT_INDEX_1)) : -1;
                     reads["cast"] = int64(CastAsHandler(p, kBaneOfDoom, camel, uint8(k + 1)));
                     reads["bane"] = Holds(camel, kBaneOfDoom);
                     m_rec.Note("the chance of his Bane of Doom: " + std::to_string(reads["before"]) + " without Impending Doom rank 3 (" + U(kImpendingDoomRank3) +

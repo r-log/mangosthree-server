@@ -50,6 +50,7 @@
 #include "entities/player/world/PlayerTransfer.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cmath>
 #include <limits>
@@ -395,7 +396,7 @@ bool Player::ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc 
     // Prepare to flight start now
 
     // stop combat at start taxi flight if any
-    CombatStop();
+    Combat().CombatStop();
 
     // stop trade (client cancel trade at taxi map open but cheating tools can be used for reopen it)
     TradeCancel(true);
@@ -693,7 +694,7 @@ void Player::TaxiTakeoff(uint32 mountDisplayId)
     // at the instant the wheel is taken from him. Backlog §4.7, design 2026-09-22 §3.
     Movement::MoveSplineInit(*this).StopHere();
     SetClientControl(this, 0);
-    GetHostileRefManager().setOnlineOfflineState(false);
+    Combat().GetHostileRefManager().setOnlineOfflineState(false);
     UnsummonPetTemporaryIfAny();
     Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_MOUNTING);
     SetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID, mountDisplayId);
@@ -783,7 +784,7 @@ void Player::PerformTaxiLanding()
     ResummonPetTemporaryUnSummonedIfAny();
     // The generator's Finalize, which ran these only when the client's spline-done packet had
     // already emptied the route (the race, design fact 5): now every landing runs them.
-    GetHostileRefManager().setOnlineOfflineState(true);
+    Combat().GetHostileRefManager().setOnlineOfflineState(true);
     if (pvpInfo.inHostileArea)
     {
         CastSpell(this, 2479, true);
@@ -805,7 +806,7 @@ void Player::TaxiAbort()
     Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_NOT_MOUNTED);
     SetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID, 0);
     ResummonPetTemporaryUnSummonedIfAny();
-    GetHostileRefManager().setOnlineOfflineState(true);
+    Combat().GetHostileRefManager().setOnlineOfflineState(true);
     m_taxi->ClearTaxiDestinations();
     // Every abort returns the client its mover, death included: no death or repop path grants
     // it, and a ghost whose mover the takeoff revoked could not move (design §6.6). The grant

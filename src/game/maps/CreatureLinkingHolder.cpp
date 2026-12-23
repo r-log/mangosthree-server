@@ -39,6 +39,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/SharedDefines.h"
+#include "entities/unit/UnitCombat.h"
 
 // Function to add slave-NPCs to the holder
 void CreatureLinkingHolder::AddSlaveToHolder(Creature* pCreature)
@@ -205,7 +206,7 @@ void CreatureLinkingHolder::DoCreatureLinkingEvent(CreatureLinkingEvent eventTyp
 
                         if (pMaster->IsInCombat())
                         {
-                            pMaster->SetInCombatWith(pEnemy);
+                            pMaster->Combat().SetInCombatWith(pEnemy);
                         }
                         else
                         {
@@ -282,7 +283,7 @@ void CreatureLinkingHolder::ProcessSlave(CreatureLinkingEvent eventType, Creatur
 
                 if (pSlave->IsInCombat())
                 {
-                    pSlave->SetInCombatWith(pEnemy);
+                    pSlave->Combat().SetInCombatWith(pEnemy);
                 }
                 else
                 {
@@ -303,7 +304,7 @@ void CreatureLinkingHolder::ProcessSlave(CreatureLinkingEvent eventType, Creatur
         case LINKING_EVENT_DIE:
             if (flag & FLAG_SELFKILL_ON_DEATH && pSlave->IsAlive())
             {
-                pSlave->DealDamage(pSlave, pSlave->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                pSlave->Combat().DealDamage(pSlave, pSlave->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
             }
             if (flag & FLAG_DESPAWN_ON_DEATH && pSlave->IsAlive())
             {

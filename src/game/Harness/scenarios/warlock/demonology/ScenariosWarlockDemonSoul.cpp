@@ -304,9 +304,9 @@ namespace Harness
                 reads["power"] = Holds(p, kVoidwalkerPower);
                 reads["whole"] = HolderDuration(p, kVoidwalkerPower);
                 reads["onDemon"] = Holds(demon, kVoidwalkerPower);
-                Unit* redirected = p->GetHostileRefManager().GetThreatRedirectionTarget();
+                Unit* redirected = p->Combat().GetHostileRefManager().GetThreatRedirectionTarget();
                 reads["toDemon"] = redirected && redirected == static_cast<Unit*>(demon) ? 1 : 0;
-                reads["percent"] = int64(p->GetHostileRefManager().GetThreatRedirectionMod() * 100.0f + 0.5f);
+                reads["percent"] = int64(p->Combat().GetHostileRefManager().GetThreatRedirectionMod() * 100.0f + 0.5f);
                 m_rec.Note(std::string("he holds 79464 ") + std::to_string(reads["power"]) + ", whole duration " + std::to_string(reads["whole"]) +
                            " ms, the Voidwalker " + std::to_string(reads["onDemon"]) + "; his threat redirected to a unit: " +
                            (redirected ? "yes" : "no") + ", to the Voidwalker: " + std::to_string(reads["toDemon"]) + ", " + std::to_string(reads["percent"]) +
@@ -478,7 +478,7 @@ namespace Harness
                     }
                     SpellEntry const* info = sSpellStore.LookupEntry(kDoomBolt);
                     std::string const tag = pass == 2 ? "meta" : (pass ? "with" : "without");
-                    reads[tag + ".done"] = guard && info && camel ? int64(guard->SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
+                    reads[tag + ".done"] = guard && info && camel ? int64(guard->Combat().SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
                     reads[tag + ".crit"] = CriticalPoints(guard, kDoomBolt);
                     reads[tag + ".control"] = CriticalPoints(guard, kShadowBolt);
                     m_rec.Note("Doom Bolt " + tag + " Demon Soul: the Doomguard's bonus of 1000 " + std::to_string(reads[tag + ".done"]) + ", his critical points for Doom Bolt " +
@@ -645,7 +645,7 @@ namespace Harness
             static int64 DoneOf(Player* p, Creature* camel, uint32 spell)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(spell);
-                return info ? int64(p->SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
+                return info ? int64(p->Combat().SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
             }
 
             /// His cast haste in hundredths of a percent, -1 for a field that is not above 0 (ApplyHasteRating's formula).

@@ -150,7 +150,7 @@ namespace Harness
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA) / 2);
                 if (k >= kSwingFirst)
                 {
-                    p->AttackerStateUpdate(camel);
+                    p->Combat().AttackerStateUpdate(camel);
                     m_rec.Note("he swings at the Camel");
                     return;
                 }

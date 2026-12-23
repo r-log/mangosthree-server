@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "black_temple.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -617,8 +618,8 @@ struct boss_shade_of_akama : public CreatureScript
                 AttackStart(pAkama);
 
                 // Crazy amount of threat
-                m_creature->AddThreat(pAkama, 10000000.0f);
-                pAkama->AddThreat(m_creature, 10000000.0f);
+                m_creature->Combat().AddThreat(pAkama, 10000000.0f);
+                pAkama->Combat().AddThreat(m_creature, 10000000.0f);
             }
         }
 

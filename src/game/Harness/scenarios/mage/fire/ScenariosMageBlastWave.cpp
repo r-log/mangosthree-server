@@ -191,7 +191,7 @@ namespace Harness
             int32 spellPower = 0;
             if (Player* p = sPlayerRegistry.Find(st.player))
             {
-                spellPower = p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
+                spellPower = p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
             }
             const int32 blastShare = Share(spellPower, kBlastWave, EFFECT_INDEX_0);
             const int32 hitShare = Share(spellPower, kFreeFlamestrike, EFFECT_INDEX_0);

@@ -68,6 +68,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "combat/HostileRefManager.h"
 #include "combat/DamageInfo.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <algorithm>
 
@@ -240,9 +241,9 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
                     unit->AI()->AttackedBy(real_caster);
                 }
 
-                unit->AddThreat(real_caster);
-                unit->SetInCombatWith(real_caster);
-                real_caster->SetInCombatWith(unit);
+                unit->Combat().AddThreat(real_caster);
+                unit->Combat().SetInCombatWith(real_caster);
+                real_caster->Combat().SetInCombatWith(unit);
             }
         }
     }
@@ -255,12 +256,12 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
     if (m_healing)
     {
         bool crit = real_caster &&
-                    real_caster->IsSpellCrit(unitTarget, m_spellInfo, m_spellSchoolMask, BASE_ATTACK, HEAL);
+                    real_caster->Combat().IsSpellCrit(unitTarget, m_spellInfo, m_spellSchoolMask, BASE_ATTACK, HEAL);
         uint32 addhealth = m_healing;
         if (crit)
         {
             procEx |= PROC_EX_CRITICAL_HIT;
-            addhealth = caster->SpellCriticalHealingBonus(m_spellInfo, addhealth, NULL);
+            addhealth = caster->Combat().SpellCriticalHealingBonus(m_spellInfo, addhealth, NULL);
         }
         else
         {
@@ -271,7 +272,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         // the heal's procs see the whole heal: before the healed unit's heal absorbs and before overheal
         uint32 const wholeHeal = addhealth;
         uint32 absorb = 0;
-        unitTarget->CalculateHealAbsorb(addhealth, &absorb);
+        unitTarget->Combat().CalculateHealAbsorb(addhealth, &absorb);
         addhealth -= absorb;
 
         // Do triggers for unit (reflect triggers passed on hit phase for correct drop charge)
@@ -280,7 +281,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
             caster->Auras().ProcDamageAndSpell(unitTarget, real_caster ? procAttacker : uint32(PROC_FLAG_NONE), procVictim, procEx, wholeHeal, m_attackType, m_spellInfo);
         }
 
-        int32 gain = caster->DealHeal(unitTarget, addhealth, m_spellInfo, crit, absorb);
+        int32 gain = caster->Combat().DealHeal(unitTarget, addhealth, m_spellInfo, crit, absorb);
 
         AfterHitContext afterHealCtx(*caster, *unitTarget, *m_spellInfo, addhealth, crit, absorb, 0, true,
                                      &m_scriptWord);
@@ -288,7 +289,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
 
         if (real_caster)
         {
-            unitTarget->GetHostileRefManager().threatAssist(real_caster, float(gain) * 0.5f * sSpellMgr.GetSpellThreatMultiplier(m_spellInfo), m_spellInfo);
+            unitTarget->Combat().GetHostileRefManager().threatAssist(real_caster, float(gain) * 0.5f * sSpellMgr.GetSpellThreatMultiplier(m_spellInfo), m_spellInfo);
         }
     }
     // Do damage and triggers
@@ -310,7 +311,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
             // hit stays in force.
             OwnBlowArmorHold ownBlow(!heldBefore && real_caster && UnitHoldsHolder(hitUnit, m_spellInfo->ID, m_spellAuraHolder)
                                          ? m_spellAuraHolder : NULL);
-            caster->CalculateSpellDamage(&damageInfo, m_damage, m_spellInfo, m_attackType);
+            caster->Combat().CalculateSpellDamage(&damageInfo, m_damage, m_spellInfo, m_attackType);
             // a chain's jump cuts the whole hit, spell power share included
             if (m_hitMultiplier != 1.0f)
             {
@@ -318,12 +319,12 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
             }
         }
 
-        unitTarget->CalculateAbsorbResistBlock(caster, &damageInfo, m_spellInfo);
+        unitTarget->Combat().CalculateAbsorbResistBlock(caster, &damageInfo, m_spellInfo);
 
-        caster->DealDamageMods(damageInfo.target, damageInfo.damage, &damageInfo.absorb);
+        caster->Combat().DealDamageMods(damageInfo.target, damageInfo.damage, &damageInfo.absorb);
 
         // Send log damage message to client
-        caster->SendSpellNonMeleeDamageLog(&damageInfo);
+        caster->Combat().SendSpellNonMeleeDamageLog(&damageInfo);
 
         procEx = createProcExtendMask(&damageInfo, missInfo) | interruptEx;
         procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
@@ -344,7 +345,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
 
         SpellClassOptionsEntry const *classOpt = m_spellInfo->GetSpellClassOptions();
 
-        caster->DealSpellDamage(&damageInfo, true);
+        caster->Combat().DealSpellDamage(&damageInfo, true);
 
         AfterHitContext afterDamageCtx(*caster, *unitTarget, *m_spellInfo, damageInfo.damage,
                                        (damageInfo.HitInfo & SPELL_HIT_TYPE_CRIT) != 0, damageInfo.absorb,
@@ -455,7 +456,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
     {
         if (realCaster)
         {
-            realCaster->SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_IMMUNE);
+            realCaster->Combat().SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_IMMUNE);
         }
 
         ResetEffectDamageAndHeal();
@@ -480,7 +481,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
                 unit->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE) &&
                 unit->GetCharmerOrOwnerGuid() != m_caster->GetObjectGuid())
         {
-            realCaster->SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_EVADE);
+            realCaster->Combat().SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_EVADE);
             ResetEffectDamageAndHeal();
             return;
         }
@@ -491,7 +492,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
             if (speed > 0.0f && unit == m_targets.getUnitTarget() &&
                     !unit->IsVisibleForOrDetect(m_caster, m_caster, false))
             {
-                realCaster->SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_EVADE);
+                realCaster->Combat().SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_EVADE);
                 ResetEffectDamageAndHeal();
                 return;
             }
@@ -522,12 +523,12 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
 
                 if (!unit->IsInCombat() && unit->GetTypeId() != TYPEID_PLAYER && unit->AI())
                 {
-                    unit->AttackedBy(realCaster);
+                    unit->Combat().AttackedBy(realCaster);
                 }
 
-                unit->AddThreat(realCaster);
-                unit->SetInCombatWith(realCaster);
-                realCaster->SetInCombatWith(unit);
+                unit->Combat().AddThreat(realCaster);
+                unit->Combat().SetInCombatWith(realCaster);
+                realCaster->Combat().SetInCombatWith(unit);
                 if (Spells::CountsAsOwnerAttack(*m_spellInfo))
                 {
                     Pets::NotifyOwnerAttacked(*realCaster, *unit);
@@ -544,7 +545,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
             // for delayed spells ignore negative spells (after duel end) for friendly targets
             if (speed > 0.0f && !IsPositiveSpell(m_spellInfo->ID))
             {
-                realCaster->SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_EVADE);
+                realCaster->Combat().SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_EVADE);
                 ResetEffectDamageAndHeal();
                 return;
             }
@@ -557,8 +558,8 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
 
             if (unit->IsInCombat() && !m_spellInfo->HasAttribute(SPELL_ATTR_EX3_NO_INITIAL_AGGRO))
             {
-                realCaster->SetInCombatState(unit->GetCombatTimer() > 0);
-                unit->GetHostileRefManager().threatAssist(realCaster, 0.0f, m_spellInfo);
+                realCaster->Combat().SetInCombatState(unit->Combat().GetCombatTimer() > 0);
+                unit->Combat().GetHostileRefManager().threatAssist(realCaster, 0.0f, m_spellInfo);
             }
         }
     }
@@ -796,7 +797,7 @@ void Spell::HandleDelayedSpellLaunch(TargetInfo* target)
 
         if (m_damage > 0)
         {
-            caster->CalculateSpellDamage(&damageInfo, m_damage, m_spellInfo, m_attackType);
+            caster->Combat().CalculateSpellDamage(&damageInfo, m_damage, m_spellInfo, m_attackType);
             // a chain's jump cuts the whole hit, spell power share included
             if (m_hitMultiplier != 1.0f)
             {

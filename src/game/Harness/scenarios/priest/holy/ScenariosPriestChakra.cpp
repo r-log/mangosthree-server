@@ -604,7 +604,7 @@ namespace Harness
                     {
                         camel->setFaction(p->getFaction());
                         camel->SetHealth(camel->GetMaxHealth() / 2);
-                        camel->SetInCombatState(false);
+                        camel->Combat().SetInCombatState(false);
                         p->CastSpell(camel, kRenew, true);
                     }
                     ReadTiming(reads, "a", first);

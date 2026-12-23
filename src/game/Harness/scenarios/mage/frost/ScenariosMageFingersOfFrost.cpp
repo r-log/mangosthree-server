@@ -655,8 +655,8 @@ namespace Harness
             uint32 ticks = 0;
             for (uint32 roll = 0; roll < kRolls; ++roll)
             {
-                hits += p->IsSpellCrit(target, bolt, mask) ? 1 : 0;
-                ticks += p->IsSpellCrit(target, bolt, mask, BASE_ATTACK, DOT) ? 1 : 0;
+                hits += p->Combat().IsSpellCrit(target, bolt, mask) ? 1 : 0;
+                ticks += p->Combat().IsSpellCrit(target, bolt, mask, BASE_ATTACK, DOT) ? 1 : 0;
             }
             p->Auras().RemoveAurasDueToSpell(kCritAura);
             if (points)
@@ -1052,7 +1052,7 @@ namespace Harness
             }
             else if (k == kDeadLanceStep)
             {
-                p->DealDamage(target, target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                p->Combat().DealDamage(target, target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                 m_rec.Note(std::string("the Camel killed by call, the Lance in flight: ") + (target->IsAlive() ? "still alive" : "dead"));
             }
         }

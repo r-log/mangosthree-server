@@ -61,6 +61,7 @@
 #include "entities/player/PlayerSession.h"
 #include "combat/ThreatManager.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Teaches a spell to the target player or pet.
@@ -340,7 +341,7 @@ void Spell::EffectPickPocket(SpellEffectEntry const* /*effect*/)
         {
             // Reveal action + get attack
             m_caster->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
-            unitTarget->AttackedBy(m_caster);
+            unitTarget->Combat().AttackedBy(m_caster);
         }
     }
 }
@@ -1000,9 +1001,9 @@ void Spell::EffectTaunt(SpellEffectEntry const* /*effect*/)
     }
 
     // Also use this effect to set the taunter's threat to the taunted creature's highest value
-    if (unitTarget->CanHaveThreatList() && unitTarget->GetThreatManager().getCurrentVictim())
+    if (unitTarget->Combat().CanHaveThreatList() && unitTarget->Combat().GetThreatManager().getCurrentVictim())
     {
-        unitTarget->GetThreatManager().addThreat(m_caster, unitTarget->GetThreatManager().getCurrentVictim()->getThreat());
+        unitTarget->Combat().GetThreatManager().addThreat(m_caster, unitTarget->Combat().GetThreatManager().getCurrentVictim()->getThreat());
     }
 }
 
@@ -1203,7 +1204,7 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
     }
 
     // the spell's attack power share: the weapon damage percent multiplies it as it does the fixed bonus
-    if (int32 ap = m_caster->SpellBonusWithCoeffs(m_spellInfo, 0, 0, 0, SPELL_DIRECT_DAMAGE, true, SPELL_BONUS_KIND_DAMAGE))
+    if (int32 ap = m_caster->Combat().SpellBonusWithCoeffs(m_spellInfo, 0, 0, 0, SPELL_DIRECT_DAMAGE, true, SPELL_BONUS_KIND_DAMAGE))
     {
         spell_bonus += ap;
         spellBonusNeedWeaponDamagePercentMod = true;
@@ -1283,7 +1284,7 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
     }
 
     // + weapon damage with applied weapon% dmg to base weapon damage in call
-    bonus += int32(m_caster->CalculateDamage(m_attackType, normalized) * weaponDamagePercentMod);
+    bonus += int32(m_caster->Combat().CalculateDamage(m_attackType, normalized) * weaponDamagePercentMod);
 
     // total damage
     bonus = int32(bonus * totalDamagePercentMod);

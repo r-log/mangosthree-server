@@ -249,7 +249,7 @@ namespace Harness
                     ForceProc(p, kBattleTranceRank3, lands);
                 }
                 reads["cast"] = int64(CastAsHandler(&p, kBloodthirst, &camel, uint8(k + 1)));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 DropForcedProcs();
             }
 
@@ -262,7 +262,7 @@ namespace Harness
                 ForceCleanHits(p, 2);
                 reads["before"] = int64(p.GetPower(POWER_RAGE));
                 reads["cast"] = int64(CastAsHandler(&p, spell, &camel, uint8(k + 1)));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 reads["after"] = int64(p.GetPower(POWER_RAGE));
                 m_rec.Note("his " + U(spell) + " at the Camel: cast " + std::to_string(reads["cast"]) + ", rage " + std::to_string(reads["before"]) +
                            " before and " + std::to_string(reads["after"]) + " after");

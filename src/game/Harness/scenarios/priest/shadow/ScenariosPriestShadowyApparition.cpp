@@ -385,12 +385,12 @@ namespace Harness
                 }
                 int32 points = NonCritAuraPoints();
                 p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
-                p->DealDamage(camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                p->Combat().DealDamage(camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                 p->SetHealth(p->GetMaxHealth() / 2);
                 reads["health"] = int64(p->GetHealth());
                 reads["camel"] = int64(camel->GetHealth());
                 reads["holders"] = int64(p->Auras().GetSpellAuraHolderMap().size());
-                reads["power"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
+                reads["power"] = int64(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
                 m_rec.Note(std::string("he is ") + (p->IsInCombat() ? "in" : "not in") + " combat; his health " +
                            Shown(reads["health"]) + " of " + U(p->GetMaxHealth()) + ", the Camel's " +
                            Shown(reads["camel"]) + ", his holders " + Shown(reads["holders"]) + ", his Shadow spell power " +
@@ -659,7 +659,7 @@ namespace Harness
                     }
                     int32 points = NonCritAuraPoints();
                     p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
-                    p->DealDamage(target, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                    p->Combat().DealDamage(target, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                     PutReadyAura(target, kPolymorph, kLongMs, p);
                 }
                 else if (k == 1)

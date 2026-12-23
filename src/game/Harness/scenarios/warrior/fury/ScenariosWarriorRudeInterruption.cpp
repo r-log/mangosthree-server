@@ -272,7 +272,7 @@ namespace Harness
                 Force(p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
                 reads["castingBefore"] = CastsSpark(camel);
                 CastAsHandler(&p, kPummel, &camel, uint8(k + 1));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 DropForced();
                 reads["castingAfter"] = CastsSpark(camel);
                 EnemyCastDone(camel);

@@ -31,6 +31,7 @@
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cstdint>
 
@@ -99,12 +100,12 @@ namespace
             int32 const taken = -target->ModifyHealth(-int32(loss));
             if (taken > 0)
             {
-                target->SendSpellNonMeleeDamageLog(target, SPIRIT_LINK_HEALTH, uint32(taken), SPELL_SCHOOL_MASK_NATURE, 0, 0, false, 0);
+                target->Combat().SendSpellNonMeleeDamageLog(target, SPIRIT_LINK_HEALTH, uint32(taken), SPELL_SCHOOL_MASK_NATURE, 0, 0, false, 0);
             }
         }
         else if (delta > 0)
         {
-            ctx.caster.DealHeal(target, uint32(delta), link);
+            ctx.caster.Combat().DealHeal(target, uint32(delta), link);
         }
         return SpellHandlerOutcome<void>::Return();
     }

@@ -33,6 +33,7 @@
 #include "Utilities/MathDefines.h"
 #include "Log/Log.h"
 #include "data/CreatureRecords.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <algorithm>
 #include <cmath>
@@ -352,8 +353,8 @@ namespace Harness
                 // here with no range test at all, and the contact time -- which this family gates
                 // on -- would be the scenario's own doing. A ranged attack sets the victim the
                 // chase needs and leaves the melee bit to the chase's own EngageInReach effect.
-                c->Attack(t, false);
-                c->AddThreat(t, 1000.0f);
+                c->Combat().Attack(t, false);
+                c->Combat().AddThreat(t, 1000.0f);
                 c->GetMotionMaster()->MoveChase(t);
                 st->melee = MeleeRange(c, t);
                 st->started = true;

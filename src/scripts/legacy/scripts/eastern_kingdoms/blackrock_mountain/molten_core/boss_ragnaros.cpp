@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "molten_core.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * Notes:
@@ -360,10 +361,10 @@ struct boss_ragnaros : public CreatureScript
             if (InMeleeReach(*m_creature, *m_creature->getVictim()))
             {
                 // Make sure our attack is ready
-                if (m_creature->isAttackReady())
+                if (m_creature->Combat().isAttackReady())
                 {
-                    m_creature->AttackerStateUpdate(m_creature->getVictim());
-                    m_creature->resetAttackTimer();
+                    m_creature->Combat().AttackerStateUpdate(m_creature->getVictim());
+                    m_creature->Combat().resetAttackTimer();
                     m_bHasYelledMagmaBurst = false;
                 }
             }

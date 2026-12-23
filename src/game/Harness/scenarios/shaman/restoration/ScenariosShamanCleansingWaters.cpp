@@ -199,7 +199,7 @@ namespace Harness
                 }
                 SetCrit(*p, false);
                 // what the heal is reckoned from, read in the act that heals
-                reads["power"] = int64(p->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE));
+                reads["power"] = int64(p->Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE));
                 reads["mastery"] = int64(std::lround(p->GetFloatValue(PLAYER_MASTERY) * 1000.0f));
                 reads["health"] = int64(friendPlayer->GetHealth());
                 reads["maxHealth"] = int64(friendPlayer->GetMaxHealth());

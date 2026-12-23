@@ -170,7 +170,7 @@ namespace Harness
                         ForceCleanHit(*p);
                         p->RemoveSpellCooldown(kHeroicStrike, true);
                         reads["cast"] = int64(CastAsHandler(p, kHeroicStrike, camel, uint8(k + 1)));
-                        p->AttackStop();
+                        p->Combat().AttackStop();
                         break;
                     default:
                         break;
@@ -273,7 +273,7 @@ namespace Harness
                 ReadyAgain(p, kBloodthirst);
                 ForceCleanHit(p);
                 reads["cast"] = int64(CastAsHandler(&p, kBloodthirst, &camel, uint8(k + 1)));
-                p.AttackStop();
+                p.Combat().AttackStop();
             }
 
             /// A white swing of his `hand` at the Camel with `outcome` forced for it, nothing else armed.

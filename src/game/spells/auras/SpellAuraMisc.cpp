@@ -60,6 +60,7 @@
 #include "maps/GridNotifiersImpl.h"
 #include "data/Language.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "entities/unit/UnitCombat.h"
 
 #define NULL_AURA_SLOT 0xFF
 
@@ -577,7 +578,7 @@ void Aura::HandleModUnattackable(bool Apply, bool Real)
 {
     if (Real && Apply)
     {
-        GetTarget()->CombatStop();
+        GetTarget()->Combat().CombatStop();
         GetTarget()->Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_IMMUNE_OR_LOST_SELECTION);
     }
     GetTarget()->ApplyModFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE, Apply);
@@ -619,7 +620,7 @@ void Aura::HandleSpiritOfRedemption(bool apply, bool Real)
     // die at aura end
     else
     {
-        target->DealDamage(target, target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, GetSpellProto(), false);
+        target->Combat().DealDamage(target, target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, GetSpellProto(), false);
     }
 }
 
@@ -662,8 +663,8 @@ void Aura::HandleSchoolAbsorb(bool apply, bool Real)
             else if (sSpellMgr.GetSpellBonusData(spellProto->ID) &&
                      !SpellHandlerRegistry::Game().Find<AuraAmountHook>(spellProto->ID))
             {
-                int32 const spellPower = caster->SpellBaseDamageBonusDone(GetSpellSchoolMask(spellProto));
-                DoneActualBenefit = float(caster->SpellBonusWithCoeffs(spellProto, 0, spellPower, 0, SPELL_DIRECT_DAMAGE, true, SPELL_BONUS_KIND_ABSORB));
+                int32 const spellPower = caster->Combat().SpellBaseDamageBonusDone(GetSpellSchoolMask(spellProto));
+                DoneActualBenefit = float(caster->Combat().SpellBonusWithCoeffs(spellProto, 0, spellPower, 0, SPELL_DIRECT_DAMAGE, true, SPELL_BONUS_KIND_ABSORB));
             }
 
             m_modifier.m_amount += (int32)DoneActualBenefit;

@@ -415,7 +415,7 @@ namespace Harness
                 }
                 m_staged = all && m_more.size() == kFriends - 1;
                 m_rec.Note(std::string("A, B, C and D ") + (m_staged ? "spawned" : "not all spawned") + ", 8 yards apart in a line, in his group; his healing power " +
-                           std::to_string(p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE)) + " (staged " + std::to_string(kHealingPower) + ")");
+                           std::to_string(p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE)) + " (staged " + std::to_string(kHealingPower) + ")");
             }
 
             std::vector<Step> Steps() const override
@@ -477,7 +477,7 @@ namespace Harness
                 }
                 if (k == kStageStep)
                 {
-                    reads["power"] = p->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE) >= kHealingPower * 9 / 10 ? 1 : 0;
+                    reads["power"] = p->Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE) >= kHealingPower * 9 / 10 ? 1 : 0;
                     return;
                 }
                 if (k == kGlyphStep)
@@ -626,8 +626,8 @@ namespace Harness
                     for (uint32 sample = 0; effect && sample < kSamples; ++sample)
                     {
                         int32 points = effect->EffectBasePoints;
-                        int32 const base = p.CalculateSpellDamage(At(i), info, EFFECT_INDEX_0, &points);
-                        int64 const healed = int64(p.SpellHealingBonusDone(At(i), info, base, HEAL));
+                        int32 const base = p.Combat().CalculateSpellDamage(At(i), info, EFFECT_INDEX_0, &points);
+                        int64 const healed = int64(p.Combat().SpellHealingBonusDone(At(i), info, base, HEAL));
                         lo = std::min(lo, healed);
                         hi = std::max(hi, healed);
                     }

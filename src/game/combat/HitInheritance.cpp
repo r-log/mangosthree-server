@@ -33,6 +33,7 @@
 #include "data/dbc/SharedDefines.h"
 #include "entities/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace Combat
 {
@@ -78,14 +79,14 @@ namespace Combat
         {
             HitCaps const caps = BossHitCaps();
             HitKind const kind = SummonHitKind(owner.getClass(), UsesMeleeTree(owner), totem, caps);
-            float percent = owner.m_modSpellHitChance;
+            float percent = owner.Combat().m_modSpellHitChance;
             if (kind.source == HIT_SOURCE_MELEE)
             {
-                percent = owner.m_modMeleeHitChance;
+                percent = owner.Combat().m_modMeleeHitChance;
             }
             else if (kind.source == HIT_SOURCE_RANGED)
             {
-                percent = owner.m_modRangedHitChance;
+                percent = owner.Combat().m_modRangedHitChance;
             }
             return InheritedShare(kind, percent, caps);
         }

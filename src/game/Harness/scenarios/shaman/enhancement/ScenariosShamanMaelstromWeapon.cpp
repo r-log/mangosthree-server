@@ -197,7 +197,7 @@ namespace Harness
                     else
                     {
                         reads["storm"] = 0;
-                        p->AttackerStateUpdate(camel);
+                        p->Combat().AttackerStateUpdate(camel);
                         m_rec.Note("he swings at the Camel");
                     }
                     return;
@@ -207,7 +207,7 @@ namespace Harness
                     bool const first = k == kBoltFiveFirst || k == kBoltZeroFirst;
                     if (!first)
                     {
-                        reads["t"] = int64(p->getAttackTimer(BASE_ATTACK));
+                        reads["t"] = int64(p->Combat().getAttackTimer(BASE_ATTACK));
                         reads["held"] = Holds(p, kBuff);
                         return;
                     }
@@ -226,12 +226,12 @@ namespace Harness
                     SpellAuraHolder* put = p->Auras().GetSpellAuraHolder(kBuff);
                     reads["stacks"] = put ? int64(put->GetStackAmount()) : 0;
                     // his auto-attack stopped: a swing of his own at a timer of 0 would set it before the bolt lands
-                    p->AttackStop();
+                    p->Combat().AttackStop();
                     reads["victim"] = p->getVictim() ? 1 : 0;
-                    p->setAttackTimer(BASE_ATTACK, 0);
-                    p->setAttackTimer(OFF_ATTACK, 0);
+                    p->Combat().setAttackTimer(BASE_ATTACK, 0);
+                    p->Combat().setAttackTimer(OFF_ATTACK, 0);
                     p->RemoveSpellCooldown(kLightningBolt, true);
-                    reads["before"] = int64(p->getAttackTimer(BASE_ATTACK));
+                    reads["before"] = int64(p->Combat().getAttackTimer(BASE_ATTACK));
                     reads["cast"] = int64(CastAsHandler(p, kLightningBolt, camel, uint8(k + 1)));
                     m_rec.Note("he casts " + U(kLightningBolt) + " at the Camel in full, holding " + std::to_string(reads["stacks"]) + " stacks of " +
                                U(kBuff) + ", his main-hand swing timer " + std::to_string(reads["before"]));
@@ -249,7 +249,7 @@ namespace Harness
                     return;
                 }
                 reads["absorbBefore"] = AmountOf(camel, kAbsorb, EFFECT_INDEX_0);
-                p->AttackerStateUpdate(camel);
+                p->Combat().AttackerStateUpdate(camel);
                 m_rec.Note("he swings at the Camel, the absorb holding");
             }
 

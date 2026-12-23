@@ -35,6 +35,7 @@ EndScriptData */
 #include "utgarde_pinnacle.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -440,7 +441,7 @@ struct npc_grauf : public CreatureScript
                 }
 
                 // Deal 35% damage on each harpoon hit
-                m_creature->DealDamage(m_creature, m_creature->GetMaxHealth() * 0.35f, nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                m_creature->Combat().DealDamage(m_creature, m_creature->GetMaxHealth() * 0.35f, nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
             }
             // TODO: Temporary workaround - please remove when the boarding wrappers are implemented in core
             else if (SD3_SpellId(pSpell) == SPELL_RIDE_VEHICLE && pCaster->GetEntry() == NPC_SKADI)

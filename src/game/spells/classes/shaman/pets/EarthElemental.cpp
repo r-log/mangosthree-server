@@ -27,6 +27,7 @@
 #include "entities/Creature.h"
 #include "entities/Pet.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -48,7 +49,7 @@ namespace
             void TakeSnapshot(Unit& owner, Pet& guardian) override
             {
                 Apply(guardian, Shaman::EarthElementalNumbers(int32(owner.GetStat(STAT_STAMINA)),
-                                                              owner.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE)));
+                                                              owner.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE)));
             }
 
             /// It lives with the Earth Elemental Totem of its owner's earth slot.

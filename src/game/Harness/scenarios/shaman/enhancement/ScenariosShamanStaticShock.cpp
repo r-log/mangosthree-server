@@ -275,8 +275,8 @@ namespace Harness
                 }
                 int32 const base = int32(scaling->Coefficient[0] * gt->value);
                 reads["base"] = base;
-                reads["power"] = p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE);
-                reads["want"] = int64(p.SpellDamageBonusDone(camel, orb, uint32(base), SPELL_DIRECT_DAMAGE));
+                reads["power"] = p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE);
+                reads["want"] = int64(p.Combat().SpellDamageBonusDone(camel, orb, uint32(base), SPELL_DIRECT_DAMAGE));
                 reads["wantKnown"] = reads["want"] > base ? 1 : 0;
             }
 

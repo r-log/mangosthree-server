@@ -52,6 +52,7 @@
 #include "persistence/world/creatures/CreatureDataRepository.h"
 #include "persistence/world/spawns/SpawnRepository.h"
 #include "session/WorldSession.h"
+#include "entities/unit/UnitCombat.h"
 
 #ifdef _DEBUG_VMAPS
 #endif
@@ -675,7 +676,7 @@ bool ChatHandler::HandleNpcDeleteCommand(char* args)
     {
         case CREATURE_SUBTYPE_GENERIC:
         {
-            unit->CombatStop();
+            unit->Combat().CombatStop();
             if (CreatureData const* data = sObjectMgr.GetCreatureData(unit->GetGUIDLow()))
             {
                 Creature::AddToRemoveListInMaps(unit->GetGUIDLow(), data);
@@ -1432,7 +1433,7 @@ bool ChatHandler::HandleNpcWatchCommand(char* /*args*/)
     PSendSysMessage("  movement=%s in-combat=%s combat-timer=%u",
                     Motion::KindName(target->GetMotionMaster()->ActiveKind()),
                     target->IsInCombat() ? "yes" : "no",
-                    target->GetCombatTimer());
+                    target->Combat().GetCombatTimer());
 
     if (Unit* victim = target->getVictim())
     {

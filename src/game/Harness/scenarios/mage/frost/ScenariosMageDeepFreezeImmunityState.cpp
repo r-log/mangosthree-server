@@ -321,10 +321,10 @@ namespace Harness
                 return;
             }
             seen.reads["frostburnBefore"] = FrostburnAmount(p);
-            seen.reads["doneBefore"] = p->SpellDamageBonusDone(target, damage, kDoneBase, SPELL_DIRECT_DAMAGE, 1);
+            seen.reads["doneBefore"] = p->Combat().SpellDamageBonusDone(target, damage, kDoneBase, SPELL_DIRECT_DAMAGE, 1);
             p->ApplyRatingMod(CR_MASTERY, kRatingGain, true);
             seen.reads["frostburnAfter"] = FrostburnAmount(p);
-            seen.reads["doneAfter"] = p->SpellDamageBonusDone(target, damage, kDoneBase, SPELL_DIRECT_DAMAGE, 1);
+            seen.reads["doneAfter"] = p->Combat().SpellDamageBonusDone(target, damage, kDoneBase, SPELL_DIRECT_DAMAGE, 1);
             p->ApplyRatingMod(CR_MASTERY, kRatingGain, false);
             m_rec.Note("71757 done on " + U(kDoneBase) + ": " + std::to_string(seen.reads["doneBefore"]) +
                        " with Frostburn " + std::to_string(seen.reads["frostburnBefore"]) + ", " +
@@ -355,7 +355,7 @@ namespace Harness
             uint32 crits = 0;
             for (uint32 roll = 0; roll < kRolls; ++roll)
             {
-                crits += p->IsSpellCrit(target, damage, SPELL_SCHOOL_MASK_FROST) ? 1 : 0;
+                crits += p->Combat().IsSpellCrit(target, damage, SPELL_SCHOOL_MASK_FROST) ? 1 : 0;
             }
             p->Auras().RemoveAurasDueToSpell(kCritAura);
             if (points)

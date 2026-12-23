@@ -320,7 +320,7 @@ namespace Harness
                 float const scale = gt->value;
                 int32 const scaled = int32(scaling->Coefficient[0] * scale);
                 int32 const roll = int32(scaling->Coefficient[0] * scale * scaling->Variance[0]);
-                int32 const power = p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
+                int32 const power = p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
                 int32 const share = int32(float(power) * effect->EffectBonusCoefficient);
                 float done = 1.0f;
                 UnitAuras::AuraList const& percents = p.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);

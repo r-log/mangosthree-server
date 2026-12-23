@@ -314,8 +314,8 @@ namespace Harness
                 reads["w2" + tail] = Holds(friendPlayer, kTotemicWrathAura);
                 reads["f1" + tail] = Holds(p, kFlametongueAura);
                 reads["f2" + tail] = Holds(friendPlayer, kFlametongueAura);
-                reads["power" + tail] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
-                reads["friendPower" + tail] = friendPlayer ? int64(friendPlayer->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) : -1;
+                reads["power" + tail] = int64(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
+                reads["friendPower" + tail] = friendPlayer ? int64(friendPlayer->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) : -1;
                 m_rec.Note("77747 held by him " + std::to_string(reads["w1" + tail]) + ", by the friend " + std::to_string(reads["w2" + tail]) +
                            "; 52109 held by him " + std::to_string(reads["f1" + tail]) + ", by the friend " + std::to_string(reads["f2" + tail]) +
                            "; fire spell power: his " + std::to_string(reads["power" + tail]) + ", the friend's " + std::to_string(reads["friendPower" + tail]) +

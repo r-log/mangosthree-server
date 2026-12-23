@@ -30,6 +30,7 @@
 #include "spells/pipeline/Spell.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCombat.h"
 #include "entities/Pet.h"
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"
@@ -120,7 +121,7 @@ uint32 Mage::EffectTriggerSpell(OnProcContext const& ctx)
 SpellAuraProcResult Mage::CastProcTriggerSpell(OnProcContext& ctx, uint32 spellId, Unit* to, int32 const* basePoints)
 {
     SpellEntry const* entry = sSpellStore.LookupEntry(spellId);
-    if (!entry || (ctx.caster.m_extraAttacks && IsSpellHaveEffect(entry, SPELL_EFFECT_ADD_EXTRA_ATTACKS)))
+    if (!entry || (ctx.caster.Combat().m_extraAttacks && IsSpellHaveEffect(entry, SPELL_EFFECT_ADD_EXTRA_ATTACKS)))
     {
         return SPELL_AURA_PROC_FAILED;
     }

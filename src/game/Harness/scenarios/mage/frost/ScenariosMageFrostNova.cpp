@@ -195,7 +195,7 @@ namespace Harness
                 m_fullHealth = target->GetMaxHealth();
                 target->SetMaxHealth(kTinyHealth);
                 target->SetHealth(kTinyHealth);
-                const bool attacking = target->Attack(p, false);
+                const bool attacking = target->Combat().Attack(p, false);
                 PutReadyAura(target, kFrostNova, kAuraMs, p);
                 PutReadyAura(target, kShield, kAuraMs);
                 if (Aura* shield = target->Auras().GetAura(kShield, EFFECT_INDEX_0))

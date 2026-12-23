@@ -127,9 +127,9 @@ namespace Harness
                 {
                     // the next cast: both held in combat first (out of combat a decay tick could take rage before the
                     // cast: 25 tenths every 2 s), then its rage, the Camel wounded, a plain hit forced
-                    camel->AddThreat(p, 100.0f);
-                    p->SetInCombatWith(camel);
-                    camel->SetInCombatWith(p);
+                    camel->Combat().AddThreat(p, 100.0f);
+                    p->Combat().SetInCombatWith(camel);
+                    camel->Combat().SetInCombatWith(p);
                     SetRage(*p, kRageBefore[k]);
                     camel->SetHealth(camel->GetMaxHealth() * 15 / 100);
                     ForceCleanHit(*p);

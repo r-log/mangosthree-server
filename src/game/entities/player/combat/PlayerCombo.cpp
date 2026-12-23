@@ -41,6 +41,7 @@
 #include "data/dbc/DB2Stores.h"
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cmath>
 /**
@@ -80,13 +81,13 @@ void Player::AddComboPoints(Unit* target, int8 count)
         if (m_comboTargetGuid)
             if (Unit* target2 = ObjectLookup::GetUnit(*this, m_comboTargetGuid))
             {
-                target2->RemoveComboPointHolder(GetGUIDLow());
+                target2->Combat().RemoveComboPointHolder(GetGUIDLow());
             }
 
         m_comboTargetGuid = target->GetObjectGuid();
         m_comboPoints = count;
 
-        target->AddComboPointHolder(GetGUIDLow());
+        target->Combat().AddComboPointHolder(GetGUIDLow());
     }
 
     if (m_comboPoints > 5)
@@ -120,7 +121,7 @@ void Player::ClearComboPoints()
 
     if (Unit* target = ObjectLookup::GetUnit(*this, m_comboTargetGuid))
     {
-        target->RemoveComboPointHolder(GetGUIDLow());
+        target->Combat().RemoveComboPointHolder(GetGUIDLow());
     }
 
     m_comboTargetGuid.Clear();

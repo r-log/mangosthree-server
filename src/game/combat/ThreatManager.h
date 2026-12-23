@@ -226,7 +226,7 @@ class HostileReference : public Reference<Unit, ThreatManager>
          *
          * Tell our refTo (target) object that the link is cut.
          */
-        void targetObjectDestroyLink() override;
+        void targetObjectDestroyLink() override {}
 
         /**
          * @brief Destroy link from source object

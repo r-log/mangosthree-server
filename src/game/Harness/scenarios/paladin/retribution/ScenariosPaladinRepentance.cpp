@@ -195,7 +195,7 @@ namespace Harness
                         reads["foe"] = HumanoidFoe(*p, *foe) ? 1 : 0;
                         NoArmor(*foe);
                         foe->Auras().RemoveAurasDueToSpell(kRepentance);
-                        foe->Attack(p, false);
+                        foe->Combat().Attack(p, false);
                         CastRepentance(k, *p, *foe);
                         reads["held"] = Holds(foe, kRepentance);
                         reads["ms"] = int64(HolderDuration(foe, kRepentance));
@@ -262,10 +262,10 @@ namespace Harness
                             // the Camel attacks the friend: he is its victim, and the pick reads each unit's distance
                             // from where its combat began, which only an attack sets (Unit::Attack, AnchorCombat):
                             // until then it is the origin
-                            reads["attack"] = camel->Attack(mate, false) ? 1 : 0;
+                            reads["attack"] = camel->Combat().Attack(mate, false) ? 1 : 0;
                             reads["anchored"] = camel->Where().WithinDist(camel->CombatAnchor(), kAnchorYards) ? 1 : 0;
                             HoldInCombat(*mate, *camel);
-                            camel->AddThreat(mate, kExtraThreat);
+                            camel->Combat().AddThreat(mate, kExtraThreat);
                             reads["first"] = Pick(*camel, *p, *mate);
                             m_rec.Note(std::string("the Camel's pick, the friend alone on its list: ") +
                                        PickName(reads["first"]) + "; " + AtThePick(*camel, *p, *mate));
@@ -413,7 +413,7 @@ namespace Harness
                 reads["recast"] = 0;
                 if (!Holds(&foe, kRepentance))
                 {
-                    foe.Attack(&p, false);
+                    foe.Combat().Attack(&p, false);
                     CastRepentance(k, p, foe);
                     reads["recast"] = Holds(&foe, kRepentance);
                 }
@@ -422,7 +422,7 @@ namespace Harness
             /// The unit the Camel's threat picks as its victim: the friend, the paladin or none.
             static int64 Pick(Creature& camel, Player& p, Player& mate)
             {
-                Unit* picked = camel.GetThreatManager().getHostileTarget();
+                Unit* picked = camel.Combat().GetThreatManager().getHostileTarget();
                 return picked == &mate ? kPickedFriend : (picked == &p ? kPickedPaladin : kPickedNone);
             }
 
@@ -457,10 +457,10 @@ namespace Harness
                                    yes(mate.isInAccessablePlaceFor(&camel)) + ", visible " +
                                    yes(mate.IsVisibleForOrDetect(&camel, &camel, false)) + ", " + gap +
                                    "); the Camel's attack victim " + who(camel.getVictim()) + ", its threat victim ";
-                HostileReference* victim = camel.GetThreatManager().getCurrentVictim();
+                HostileReference* victim = camel.Combat().GetThreatManager().getCurrentVictim();
                 text += std::string(who(victim ? victim->getTarget() : NULL)) + ", its list [";
                 bool first = true;
-                for (HostileReference* ref : camel.GetThreatManager().getThreatList())
+                for (HostileReference* ref : camel.Combat().GetThreatManager().getThreatList())
                 {
                     text += std::string(first ? "" : ", ") + who(ref->getTarget()) + " " +
                             std::to_string(int64(ref->getThreat()));

@@ -253,7 +253,7 @@ namespace Harness
                     PutAura(p, kGlyph, p);
                     reads["glyph"] = Holds(p, kGlyph);
                 }
-                reads["sp"] = int64(std::max(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
+                reads["sp"] = int64(std::max(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
                 ReadyCast(*p, kHolyWrath);
                 ArmMagicRolls(*p);
                 reads["cast"] = CastAsHandler(p, kHolyWrath, p, uint8(cast + 1)) ? 1 : 0;

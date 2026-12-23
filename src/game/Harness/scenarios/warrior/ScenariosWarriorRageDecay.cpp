@@ -114,8 +114,8 @@ namespace Harness
                         PutAura(p, kAngerManagement, p);
                     }
                     // out of combat: neither unit in combat with the other
-                    p->CombatStop();
-                    camel->CombatStop();
+                    p->Combat().CombatStop();
+                    camel->Combat().CombatStop();
                     SetRage(*p, kRageStart);
                     if (k == kShoutFirst)
                     {

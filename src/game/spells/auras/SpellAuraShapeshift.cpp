@@ -61,6 +61,7 @@
 #include "data/Language.h"
 #include "spells/handlers/AuraShapeshiftHandlers.h"
 #include "entities/player/social/ReputationMgr.h"
+#include "entities/unit/UnitCombat.h"
 
 #define NULL_AURA_SLOT 0xFF
 
@@ -666,7 +667,7 @@ void Aura::HandleForceReaction(bool apply, bool Real)
     // stop fighting if at apply forced rank friendly or at remove real rank friendly
     if ((apply && faction_rank >= REP_FRIENDLY) || (!apply && player->GetReputationRank(faction_id) >= REP_FRIENDLY))
     {
-        player->StopAttackFaction(faction_id);
+        player->Combat().StopAttackFaction(faction_id);
     }
 }
 

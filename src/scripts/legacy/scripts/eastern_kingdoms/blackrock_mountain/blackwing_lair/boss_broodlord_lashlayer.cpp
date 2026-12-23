@@ -36,6 +36,7 @@
 #include "legacy/include/precompiled.h"
 #include "blackwing_lair.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -150,9 +151,9 @@ struct boss_broodlord : public CreatureScript
             {
                 DoCastSpellIfCan(m_creature->getVictim(), SPELL_KNOCK_AWAY);
                 // Drop 50% aggro - TODO should be scriptedEffect?
-                if (m_creature->GetThreatManager().getThreat(m_creature->getVictim()))
+                if (m_creature->Combat().GetThreatManager().getThreat(m_creature->getVictim()))
                 {
-                    m_creature->GetThreatManager().modifyThreatPercent(m_creature->getVictim(), -50);
+                    m_creature->Combat().GetThreatManager().modifyThreatPercent(m_creature->getVictim(), -50);
                 }
 
                 m_uiKnockAwayTimer = urand(15000, 30000);

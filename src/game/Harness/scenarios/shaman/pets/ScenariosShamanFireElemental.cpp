@@ -146,8 +146,8 @@ namespace Harness
                 {
                     reads["stamina"] = int64(p->GetStat(STAT_STAMINA));
                     reads["intellect"] = int64(p->GetStat(STAT_INTELLECT));
-                    reads["power"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
-                    reads["victim"] = p->Attack(camel, false) && p->getVictim() == camel ? 1 : 0;
+                    reads["power"] = int64(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
+                    reads["victim"] = p->Combat().Attack(camel, false) && p->getVictim() == camel ? 1 : 0;
                     DropTotem(*p, kFireElementalTotemSpell);
                     Totem* totem = TotemIn(*p, kFireSlot);
                     reads["totem"] = totem ? int64(totem->GetEntry()) : 0;

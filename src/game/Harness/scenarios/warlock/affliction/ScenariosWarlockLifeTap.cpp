@@ -164,7 +164,7 @@ namespace Harness
                 p->SetHealth(p->GetMaxHealth());
                 p->SetPower(POWER_MANA, 0);
                 reads["full"] = p->GetMaxHealth();
-                reads["power"] = p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
+                reads["power"] = p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
                 reads["cast"] = int64(CastAsHandler(p, kLifeTap, p, uint8(k + 1)));
                 reads["paid"] = reads["full"] - int64(p->GetHealth());
                 reads["mana"] = int64(p->GetPower(POWER_MANA));

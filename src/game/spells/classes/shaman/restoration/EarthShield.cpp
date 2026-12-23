@@ -32,6 +32,7 @@
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cstdint>
 
@@ -67,9 +68,9 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         Unit& caster = *ctx.caster;
-        int32 const share = Shaman::EarthShieldShare(caster.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE),
+        int32 const share = Shaman::EarthShieldShare(caster.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE),
                                                      Shaman::EarthShieldCoefficient());
-        int32 amount = int32(caster.SpellHealingBonusDone(&ctx.target, &ctx.spell, ctx.amount + share,
+        int32 amount = int32(caster.Combat().SpellHealingBonusDone(&ctx.target, &ctx.spell, ctx.amount + share,
                                                           SPELL_DIRECT_DAMAGE));
         ctx.amount = Shaman::EarthShieldGlyphed(amount, GlyphPercent(caster));
         return SpellHandlerOutcome<void>::Continue();

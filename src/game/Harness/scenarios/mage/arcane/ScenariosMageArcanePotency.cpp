@@ -344,7 +344,7 @@ namespace Harness
             uint32 crits = 0;
             for (uint32 roll = 0; roll < kRolls; ++roll)
             {
-                crits += p->IsSpellCrit(target, info, schoolMask) ? 1 : 0;
+                crits += p->Combat().IsSpellCrit(target, info, schoolMask) ? 1 : 0;
             }
             if (points)
             {

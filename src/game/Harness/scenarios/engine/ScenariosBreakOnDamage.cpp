@@ -431,10 +431,10 @@ namespace Harness
             /// dropped first) with the magic hit, resist and partial rolls forced to a plain hit.
             static void ShockAt(Creature& camel, Player& victim)
             {
-                float const owned = camel.m_modSpellHitChance;
+                float const owned = camel.Combat().m_modSpellHitChance;
                 uint32 const native = camel.getFaction();
                 int32 const base = kShockBase;
-                camel.m_modSpellHitChance = owned + 100.0f;
+                camel.Combat().m_modSpellHitChance = owned + 100.0f;
                 camel.setFaction(kHostileCasterFaction);
                 ForcedOutcomes::DropArmedOf(camel.GetObjectGuid());
                 Force(camel, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
@@ -443,7 +443,7 @@ namespace Harness
                 camel.CastCustomSpell(&victim, kShadowShock, &base, NULL, NULL, true, NULL, NULL, camel.GetObjectGuid());
                 ForcedOutcomes::DropArmedOf(camel.GetObjectGuid());
                 camel.setFaction(native);
-                camel.m_modSpellHitChance = owned;
+                camel.Combat().m_modSpellHitChance = owned;
             }
 
             static constexpr int32 kShockBase = 3000;

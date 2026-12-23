@@ -33,6 +33,7 @@
 #include "maps/GridNotifiers.h"
 #include "maps/GridNotifiersImpl.h"
 #include "maps/CellImpl.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <map>
 
@@ -113,7 +114,7 @@ void TotemAI::MoveInLineOfSight(Unit* /*pWho*/)
  */
 void TotemAI::EnterEvadeMode()
 {
-    m_creature->CombatStop(true);
+    m_creature->Combat().CombatStop(true);
 }
 
 /**

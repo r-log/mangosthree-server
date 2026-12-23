@@ -271,7 +271,7 @@ namespace Harness
                 size_t const asksBefore = ForcedProcs::LogSize();
                 CastAsHandler(&p, kBloodthirst, &camel, uint8(k + 1));
                 size_t const asks = ForcedProcs::LogSize() - asksBefore;
-                p.AttackStop();
+                p.Combat().AttackStop();
                 DropForced();
                 DropForcedProcs();
                 reads["after"] = LeftMsOf(&p, kEnrageBuff);

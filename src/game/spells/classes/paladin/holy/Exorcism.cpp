@@ -26,6 +26,7 @@
 #include "spells/classes/paladin/holy/Exorcism.h"
 #include "entities/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"
@@ -55,7 +56,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         ctx.value += Paladin::ExorcismPowerShare(ctx.caster.GetTotalAttackPowerValue(BASE_ATTACK),
-                                                 ctx.caster.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY));
+                                                 ctx.caster.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY));
         return SpellHandlerOutcome<void>::Continue();
     }
 

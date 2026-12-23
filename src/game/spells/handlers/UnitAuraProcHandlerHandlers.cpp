@@ -40,6 +40,7 @@
 #include "combat/HostileRefManager.h"
 #include "spells/SpellCooldownMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include <ctime>
 
 /// `Unit`'s own list and map types, so the bodies can name them unqualified.
@@ -56,7 +57,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric18765(DummyA
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
     }
 
-    ctx.target = ctx.unit->SelectRandomUnfriendlyTarget(ctx.pVictim);
+    ctx.target = ctx.unit->Combat().SelectRandomUnfriendlyTarget(ctx.pVictim);
     if (!ctx.target)
     {
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
@@ -772,7 +773,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid70664(DummyAur
 
     ctx.unit->GetSpellMods()->ApplySpellMod(ctx.procSpell->ID, SPELLMOD_RADIUS, radius);
 
-    Unit* second = ctx.pVictim->SelectRandomFriendlyTarget(ctx.pVictim, radius);
+    Unit* second = ctx.pVictim->Combat().SelectRandomFriendlyTarget(ctx.pVictim, radius);
 
     if (!second)
     {
@@ -825,7 +826,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcRogue32748(DummyAur
 static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcRogue57934(DummyAuraProcContext& ctx)
 {
     ctx.triggered_spell_id = 57933;             // Tricks of the Trade, increased damage buff
-    ctx.target = ctx.unit->GetHostileRefManager().GetThreatRedirectionTarget();
+    ctx.target = ctx.unit->Combat().GetHostileRefManager().GetThreatRedirectionTarget();
     if (!ctx.target)
     {
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
@@ -1223,7 +1224,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin71406(DummyA
         ctx.unit->Auras().RemoveAurasDueToSpell(71432);       // Mote of Anger
 
         // Manifest Anger (main hand/off hand)
-        ctx.unit->CastSpell(ctx.pVictim, !ctx.unit->haveOffhandWeapon() || roll_chance_i(50) ? 71433 : 71434, true);
+        ctx.unit->CastSpell(ctx.pVictim, !ctx.unit->Combat().haveOffhandWeapon() || roll_chance_i(50) ? 71433 : 71434, true);
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
     }
     else
@@ -1340,7 +1341,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin71892(DummyA
 static SpellHandlerOutcome<SpellAuraProcResult> HasteAuraProcRogue13877(HasteAuraProcContext& ctx)
 {
         // Blade Flurry
-    ctx.target = ctx.unit->SelectRandomUnfriendlyTarget(ctx.pVictim);
+    ctx.target = ctx.unit->Combat().SelectRandomUnfriendlyTarget(ctx.pVictim);
     if (!ctx.target)
     {
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
@@ -1696,7 +1697,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
     {
         curBonus = aur->GetModifier()->m_amount;
     }
-    int32 spellDamage  = owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_MAGIC) - curBonus;
+    int32 spellDamage  = owner->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_MAGIC) - curBonus;
     if (spellDamage <= 0)
     {
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);

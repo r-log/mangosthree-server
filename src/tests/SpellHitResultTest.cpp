@@ -50,6 +50,7 @@
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -155,7 +156,7 @@ namespace
             BareUnit() : Creature(CREATURE_SUBTYPE_PET)
             {
                 _InitValues();
-                m_modSpellHitChance = -100.0f;
+                Combat().m_modSpellHitChance = -100.0f;
             }
 
             /// Unit::CleanupsBeforeDelete runs the in-world teardown only for an object whose
@@ -184,7 +185,7 @@ namespace
             }
 
             /// Sets the unit's spell hit chance modifier (a bare unit starts at -100).
-            void SetSpellHit(float percent) { m_modSpellHitChance = percent; }
+            void SetSpellHit(float percent) { Combat().m_modSpellHitChance = percent; }
     };
 
     /// How many of kCalls seeded calls answered `result`.
@@ -199,7 +200,7 @@ namespace
         int n = 0;
         for (int i = 0; i < kCalls; ++i)
         {
-            if (unit.SpellHitResult(&unit, spell, canReflect, hitFor) == result)
+            if (unit.Combat().SpellHitResult(&unit, spell, canReflect, hitFor) == result)
             {
                 ++n;
             }

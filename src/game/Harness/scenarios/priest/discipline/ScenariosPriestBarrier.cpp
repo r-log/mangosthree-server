@@ -429,17 +429,17 @@ namespace Harness
                 const uint32 before = p->GetHealth();
                 const float taken = p->Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
                                                                         SPELL_SCHOOL_MASK_NORMAL);
-                const uint32 damage = p->MeleeDamageBonusTaken(camel, kHit, BASE_ATTACK);
+                const uint32 damage = p->Combat().MeleeDamageBonusTaken(camel, kHit, BASE_ATTACK);
                 uint32 absorb = 0;
                 uint32 resist = 0;
-                p->CalculateDamageAbsorbAndResist(camel, SPELL_SCHOOL_MASK_NORMAL, DIRECT_DAMAGE, damage, &absorb,
+                p->Combat().CalculateDamageAbsorbAndResist(camel, SPELL_SCHOOL_MASK_NORMAL, DIRECT_DAMAGE, damage, &absorb,
                                                   &resist);
                 if (damage > absorb + resist)
                 {
                     uint32 left = damage - absorb - resist;
-                    camel->DealDamageMods(p, left, &absorb);
-                    camel->DealDamage(p, left, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
-                    camel->SendAttackStateUpdate(HITINFO_NORMALSWING2, p, SPELL_SCHOOL_MASK_NORMAL, left, absorb,
+                    camel->Combat().DealDamageMods(p, left, &absorb);
+                    camel->Combat().DealDamage(p, left, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                    camel->Combat().SendAttackStateUpdate(HITINFO_NORMALSWING2, p, SPELL_SCHOOL_MASK_NORMAL, left, absorb,
                                                  resist, VICTIMSTATE_NORMAL, 0);
                 }
                 const uint32 after = p->GetHealth();

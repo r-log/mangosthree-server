@@ -145,8 +145,8 @@ namespace Harness
                     SpellEntry const* whirl = sSpellStore.LookupEntry(kWhirlwind);
                     SpellEntry const* offHand = sSpellStore.LookupEntry(kOffHandHit);
                     Unit const* aim = Get(st.targets[0]);
-                    reads["main"] = whirl ? int64(p->CalculateSpellDamage(aim, whirl, EFFECT_INDEX_1)) : -1;
-                    reads["off"] = offHand ? int64(p->CalculateSpellDamage(aim, offHand, EFFECT_INDEX_1)) : -1;
+                    reads["main"] = whirl ? int64(p->Combat().CalculateSpellDamage(aim, whirl, EFFECT_INDEX_1)) : -1;
+                    reads["off"] = offHand ? int64(p->Combat().CalculateSpellDamage(aim, offHand, EFFECT_INDEX_1)) : -1;
                     m_rec.Note("the second effect of Whirlwind at his level " + std::to_string(reads["main"]) + ", of its off-hand hit " +
                                std::to_string(reads["off"]) + ", its third effect's cut " +
                                std::to_string(whirl ? int64(whirl->CalculateSimpleValue(EFFECT_INDEX_2)) : -1) + " s");
@@ -166,9 +166,9 @@ namespace Harness
                             // the warrior (and for the warrior's victim): its combat, victim and threat are cleared first
                             bool const fought = fourth->getVictim() == p;
                             fourth->setFaction(p->getFaction());
-                            fourth->AttackStop();
-                            fourth->CombatStop(true);
-                            fourth->DeleteThreatList();
+                            fourth->Combat().AttackStop();
+                            fourth->Combat().CombatStop(true);
+                            fourth->Combat().DeleteThreatList();
                             m_rec.Note(std::string("the fourth Camel had him as its victim: ") + (fought ? "yes" : "no") + ", his victim is it: " +
                                        (p->getVictim() == fourth ? "yes" : "no"));
                             m_rec.Note(std::string("the fourth Camel given his faction by call: ") + (p->IsFriendlyTo(fourth) ? "his friend" : "not his friend"));

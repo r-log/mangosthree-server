@@ -343,7 +343,7 @@ namespace Harness
                     bool crit = false;
                     for (uint32 roll = 0; roll < kRolls && !crit; ++roll)
                     {
-                        crit = p->IsSpellCrit(target, spell, mask, BASE_ATTACK, HEAL);
+                        crit = p->Combat().IsSpellCrit(target, spell, mask, BASE_ATTACK, HEAL);
                     }
                     if (!crit)
                     {
@@ -363,7 +363,7 @@ namespace Harness
                 {
                     return -1;
                 }
-                return int64(target->SpellHealingBonusTaken(healer, spell, int32(kHealBase), HEAL, 1));
+                return int64(target->Combat().SpellHealingBonusTaken(healer, spell, int32(kHealBase), HEAL, 1));
             }
 
             /// Whether `health` is at or under `percent` percent of `maxHealth`; false for a health or a maximum not

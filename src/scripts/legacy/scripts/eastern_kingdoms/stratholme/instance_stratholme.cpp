@@ -37,6 +37,7 @@
 #include "stratholme.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 struct EventLocation
 {
@@ -583,7 +584,7 @@ struct is_stratholme : public InstanceScript
                     {
                         if (Creature* pYsida = pBaron->SummonCreature(NPC_YSIDA, aStratholmeLocation[9].m_fX, aStratholmeLocation[9].m_fY, aStratholmeLocation[9].m_fZ, aStratholmeLocation[9].m_fO, TEMPSPAWN_DEAD_DESPAWN, 0))
                         {
-                            pYsida->DealDamage(pYsida, pYsida->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                            pYsida->Combat().DealDamage(pYsida, pYsida->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                         }
                     }
                 }
@@ -1049,7 +1050,7 @@ struct is_stratholme : public InstanceScript
                         // Kill Crystal
                         if (Creature* pCrystal = instance->GetCreature(m_zigguratStorage[i].m_crystalGuid))
                         {
-                            pCrystal->DealDamage(pCrystal, pCrystal->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                            pCrystal->Combat().DealDamage(pCrystal, pCrystal->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                         }
 
                         switch (i)

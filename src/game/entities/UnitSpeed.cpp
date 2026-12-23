@@ -42,6 +42,7 @@
 #include "State.h"
 #include "maps/Map.h"
 #include "combat/HostileRefManager.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <math.h>
 #include <stdarg.h>
@@ -358,7 +359,7 @@ void Unit::SetFeared(bool apply, ObjectGuid casterGuid, uint32 spellID, uint32 t
             // attack caster if can: the caster becomes the victim before the end rule reads one
             if (Unit* caster = IsInWorld() ? GetMap()->GetUnit(casterGuid) : NULL)
             {
-                AttackedBy(caster);
+                Combat().AttackedBy(caster);
             }
 
             // The end of control (reference §3.1.4, §3.1.6): a victim means the chase resumes
@@ -495,7 +496,7 @@ void Unit::SetFeignDeath(bool apply, ObjectGuid casterGuid, uint32 spellID)
         SetFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_DEAD);
 
         GetMotionMaster()->Inhibit(Motion::Inhibition::Dead, source);
-        CombatStop();
+        Combat().CombatStop();
         GetMotionMaster()->ExpireCombat();   // CombatStop() clears the victim, not the Combat entry; end the chase as combat itself ends
         Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_IMMUNE_OR_LOST_SELECTION);
 
@@ -505,7 +506,7 @@ void Unit::SetFeignDeath(bool apply, ObjectGuid casterGuid, uint32 spellID)
             FinishSpell(CURRENT_GENERIC_SPELL, false);
         }
         InterruptNonMeleeSpells(true);
-        GetHostileRefManager().deleteReferences();
+        Combat().GetHostileRefManager().deleteReferences();
     }
     else
     {

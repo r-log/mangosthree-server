@@ -283,9 +283,9 @@ namespace Harness
         /// hit taken in combat.
         void HoldCombat(Player& p, Creature& foe)
         {
-            foe.AddThreat(&p, 100.0f);
-            p.SetInCombatWith(&foe);
-            foe.SetInCombatWith(&p);
+            foe.Combat().AddThreat(&p, 100.0f);
+            p.Combat().SetInCombatWith(&foe);
+            foe.Combat().SetInCombatWith(&p);
         }
 
         /// The series a list of reads makes: the amount at each, "gone" when the buff is not held, with commas.

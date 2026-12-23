@@ -372,7 +372,7 @@ namespace Harness
                 }
                 reads["percent"] = int64(uint64(camel.GetHealth()) * 100 / camel.GetMaxHealth());
                 reads["cast"] = int64(CastAsHandler(&p, spell, &camel, uint8(k + 1)));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 DropForcedProcs();
                 m_rec.Note("his " + U(spell) + " at the Camel at " + std::to_string(reads["percent"]) + "% health: cast " +
                            std::to_string(reads["cast"]) + ", Impending Victory's Victorious held " + U(uint32(Holds(&p, kImpendingVictorious))));
@@ -395,7 +395,7 @@ namespace Harness
                 reads["maxHealth"] = int64(StageMaxHealth(p, m_maxHealth));
                 p.SetHealth(m_maxHealth / 2);
                 reads["cast"] = int64(CastAsHandler(&p, kVictoryRush, &camel, uint8(k + 1)));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 m_rec.Note("his health set to " + U(m_maxHealth / 2) + " of " + U(p.GetMaxHealth()) + ", Victory Rush at the Camel: cast " +
                            std::to_string(reads["cast"]) + ", Victory Rush's state before it " + std::to_string(reads["state"]));
             }

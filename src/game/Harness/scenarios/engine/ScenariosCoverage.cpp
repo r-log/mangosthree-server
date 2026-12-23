@@ -32,6 +32,7 @@
 #include "movement/MoveSpline.h"
 #include "Log/Log.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cmath>
 #include <cstdio>
@@ -409,8 +410,8 @@ namespace Harness
                 At(500, [this, gw, gk]()
                 {
                     Creature* w = Get(gw); Creature* k = Get(gk); if (!w || !k) { return; }
-                    w->Attack(k, true);
-                    w->AddThreat(k, 1000.0f);
+                    w->Combat().Attack(k, true);
+                    w->Combat().AddThreat(k, 1000.0f);
                     w->GetMotionMaster()->MoveChase(k, 0.0f, 0.0f);
                     Log("Attack + MoveChase from 20 yd, mt=%s", TypeName(w));
                 });
@@ -440,7 +441,7 @@ namespace Harness
                 At(2000, [this, gw]()
                 {
                     Creature* w = Get(gw); if (!w) { return; }
-                    w->DealDamage(w, w->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                    w->Combat().DealDamage(w, w->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                     Log("killed: alive=%d state=%d mt=%s", w->IsAlive() ? 1 : 0, int(w->GetDeathState()), TypeName(w));
                 });
                 At(2500, [this, gw, deathDrops]()

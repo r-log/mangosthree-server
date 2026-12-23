@@ -143,7 +143,7 @@ namespace Harness
                 ReadyCast(*p, kTemplarsVerdict);
                 reads["held"] = int64(HoldWeaponDamage(*p));
                 // the weapon effect's own reckoning (Spell::EffectWeaponDmg): the held hit at the percent, cut
-                reads["want"] = int64(int32(float(p->CalculateDamage(BASE_ATTACK, false)) * (float(percent) / 100.0f)));
+                reads["want"] = int64(int32(float(p->Combat().CalculateDamage(BASE_ATTACK, false)) * (float(percent) / 100.0f)));
                 if (purpose)
                 {
                     PutAura(p, kDivinePurpose, p);
@@ -162,7 +162,7 @@ namespace Harness
                 reads["cast"] = int64(CastAsHandler(p, kTemplarsVerdict, camel, uint8(k + 1)));
                 reads["dodged"] = TookDodge(*p, asked) ? 1 : 0;
                 DropForced();
-                p->AttackStop();
+                p->Combat().AttackStop();
                 reads["after"] = int64(HolyPower(*p));
                 if (purpose)
                 {

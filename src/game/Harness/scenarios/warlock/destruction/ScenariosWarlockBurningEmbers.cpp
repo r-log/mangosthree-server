@@ -121,7 +121,7 @@ namespace Harness
                     reads["talent"] = Holds(p, kBurningEmbers);
                     reads["percent"] = EffectAmount(p, kBurningEmbers, EFFECT_INDEX_0);
                     reads["flat"] = EffectAmount(p, kBurningEmbers, EFFECT_INDEX_1);
-                    reads["sp"] = p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
+                    reads["sp"] = p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE);
                     m_rec.Note("his Burning Embers (" + U(kBurningEmbers) + "): " + HolderOf(p, kBurningEmbers) + ", the percent " + std::to_string(reads["percent"]) +
                                ", the cap's flat part " + std::to_string(reads["flat"]) + "; his fire spell power " + std::to_string(reads["sp"]));
                     if (!pet)

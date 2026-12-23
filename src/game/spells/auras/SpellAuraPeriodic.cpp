@@ -61,6 +61,7 @@
 #include "data/Language.h"
 #include "spells/handlers/AuraPeriodicHandlers.h"
 #include "spells/data/tables/AuraRuleTables.h"
+#include "entities/unit/UnitCombat.h"
 
 #define NULL_AURA_SLOT 0xFF
 
@@ -238,7 +239,7 @@ void Aura::HandlePeriodicHeal(bool apply, bool /*Real*/)
         if (GetSpellProto()->SpellIconID == 329 && GetSpellProto()->SpellVisualID[0] == 7625)
         {
             int32 ap = int32(0.22f * caster->GetTotalAttackPowerValue(BASE_ATTACK));
-            int32 holy = caster->SpellBaseDamageBonusDone(GetSpellSchoolMask(GetSpellProto()));
+            int32 holy = caster->Combat().SpellBaseDamageBonusDone(GetSpellSchoolMask(GetSpellProto()));
             if (holy < 0)
             {
                 holy = 0;
@@ -253,7 +254,7 @@ void Aura::HandlePeriodicHeal(bool apply, bool /*Real*/)
             m_modifier.m_amount += healthBonus;
         }
 
-        m_modifier.m_amount = caster->SpellHealingBonusDone(target, GetSpellProto(), m_modifier.m_amount, DOT, GetStackAmount());
+        m_modifier.m_amount = caster->Combat().SpellHealingBonusDone(target, GetSpellProto(), m_modifier.m_amount, DOT, GetStackAmount());
 
         // Rejuvenation
         if (GetSpellProto()->IsFitToFamily(SPELLFAMILY_DRUID, UI64LIT(0x0000000000000010)))
@@ -378,13 +379,13 @@ void Aura::HandlePeriodicDamage(bool apply, bool Real)
             uint32 dmgClass = spellProto->GetDmgClass();
             if (dmgClass == SPELL_DAMAGE_CLASS_NONE || dmgClass == SPELL_DAMAGE_CLASS_MAGIC)
             {
-                m_modifier.m_amount = caster->SpellDamageBonusDone(target, GetSpellProto(), m_modifier.m_amount, DOT, GetStackAmount());
+                m_modifier.m_amount = caster->Combat().SpellDamageBonusDone(target, GetSpellProto(), m_modifier.m_amount, DOT, GetStackAmount());
             }
             // MeleeDamagebonusDone for weapon based spells
             else
             {
                 WeaponAttackType attackType = GetWeaponAttackType(GetSpellProto());
-                m_modifier.m_amount = caster->MeleeDamageBonusDone(target, m_modifier.m_amount, attackType, GetSpellProto(), DOT, GetStackAmount());
+                m_modifier.m_amount = caster->Combat().MeleeDamageBonusDone(target, m_modifier.m_amount, attackType, GetSpellProto(), DOT, GetStackAmount());
             }
         }
     }
@@ -437,7 +438,7 @@ void Aura::HandlePeriodicLeech(bool apply, bool /*Real*/)
             return;
         }
 
-        m_modifier.m_amount = caster->SpellDamageBonusDone(GetTarget(), GetSpellProto(), m_modifier.m_amount, DOT, GetStackAmount());
+        m_modifier.m_amount = caster->Combat().SpellDamageBonusDone(GetTarget(), GetSpellProto(), m_modifier.m_amount, DOT, GetStackAmount());
     }
 }
 
@@ -479,7 +480,7 @@ void Aura::HandlePeriodicHealthFunnel(bool apply, bool /*Real*/)
             return;
         }
 
-        m_modifier.m_amount = caster->SpellDamageBonusDone(GetTarget(), GetSpellProto(), m_modifier.m_amount, DOT, GetStackAmount());
+        m_modifier.m_amount = caster->Combat().SpellDamageBonusDone(GetTarget(), GetSpellProto(), m_modifier.m_amount, DOT, GetStackAmount());
     }
 }
 
@@ -1230,8 +1231,8 @@ void Aura::HandleModHitChance(bool apply, bool /*Real*/)
     }
     else
     {
-        target->m_modMeleeHitChance += apply ? m_modifier.m_amount : (-m_modifier.m_amount);
-        target->m_modRangedHitChance += apply ? m_modifier.m_amount : (-m_modifier.m_amount);
+        target->Combat().m_modMeleeHitChance += apply ? m_modifier.m_amount : (-m_modifier.m_amount);
+        target->Combat().m_modRangedHitChance += apply ? m_modifier.m_amount : (-m_modifier.m_amount);
     }
 }
 
@@ -1249,7 +1250,7 @@ void Aura::HandleModSpellHitChance(bool apply, bool /*Real*/)
     }
     else
     {
-        GetTarget()->m_modSpellHitChance += apply ? m_modifier.m_amount : (-m_modifier.m_amount);
+        GetTarget()->Combat().m_modSpellHitChance += apply ? m_modifier.m_amount : (-m_modifier.m_amount);
     }
 }
 
@@ -1273,7 +1274,7 @@ void Aura::HandleModSpellCritChance(bool apply, bool Real)
     }
     else
     {
-        GetTarget()->m_baseSpellCritChance += apply ? m_modifier.m_amount : (-m_modifier.m_amount);
+        GetTarget()->Combat().m_baseSpellCritChance += apply ? m_modifier.m_amount : (-m_modifier.m_amount);
     }
 }
 

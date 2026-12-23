@@ -31,6 +31,7 @@
 #include "Authority.h"
 #include "entities/player/PlayerSession.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Creates a temporary summon instance.
@@ -275,7 +276,7 @@ void TemporarySummon::Summon(TempSpawnType type, uint32 lifetime)
  */
 void TemporarySummon::UnSummon()
 {
-    CombatStop();
+    Combat().CombatStop();
 
     if (m_linkedToOwnerAura & TEMPSPAWN_LINKED_AURA_REMOVE_OWNER)
     {

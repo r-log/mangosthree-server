@@ -141,9 +141,9 @@ namespace Harness
                 }
                 if (k == 0)
                 {
-                    camel->AddThreat(friendUnit, kThreat);
-                    camel->SetInCombatWith(friendUnit);
-                    friendUnit->SetInCombatWith(camel);
+                    camel->Combat().AddThreat(friendUnit, kThreat);
+                    camel->Combat().SetInCombatWith(friendUnit);
+                    friendUnit->Combat().SetInCombatWith(camel);
                 }
                 else
                 {
@@ -229,7 +229,7 @@ namespace Harness
             /// The friend's threat on the Camel, in whole points; -1 when the Camel keeps none.
             static int64 Threat(Creature* camel, Unit* friendUnit)
             {
-                return int64(std::lround(camel->GetThreatManager().getThreat(friendUnit)));
+                return int64(std::lround(camel->Combat().GetThreatManager().getThreat(friendUnit)));
             }
 
             /// Whether `after` is `before` less a tenth, to a point (the threat is a float the line rounds).

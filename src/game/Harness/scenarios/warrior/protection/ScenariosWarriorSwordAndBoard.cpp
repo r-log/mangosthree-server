@@ -251,7 +251,7 @@ namespace Harness
                         ArmRolls(*p, kDevastateAnswers);
                         reads["cast"] = int64(CastAsHandler(p, kDevastate, camel, uint8(k + 1)));
                         DropForcedProcs();
-                        p->AttackStop();
+                        p->Combat().AttackStop();
                         break;
                     case kFreeStep:
                     {
@@ -260,14 +260,14 @@ namespace Harness
                         reads["buffBefore"] = Holds(p, kBuff);
                         reads["rageBefore"] = int64(p->GetPower(POWER_RAGE));
                         reads["cast"] = int64(CastAsHandler(p, kShieldSlam, camel, uint8(k + 1)));
-                        p->AttackStop();
+                        p->Combat().AttackStop();
                         reads["rageAfter"] = int64(p->GetPower(POWER_RAGE));
                         break;
                     }
                     case kAvoidStep:
                     {
                         p->Auras().RemoveAurasDueToSpell(kBuff);
-                        p->ClearAllReactives();
+                        p->Combat().ClearAllReactives();
                         DropForced();
                         CamelSwing const swing = CamelSwingsAt(*camel, *p, Combat::ForcedOutcome::Dodge, m_rec);
                         reads["answered"] = swing.answered ? 1 : 0;
@@ -284,7 +284,7 @@ namespace Harness
                         ArmRolls(*p, kProcAnswers);
                         size_t const from = ForcedProcs::LogSize();
                         reads["cast"] = int64(CastAsHandler(p, kRevenge, camel, uint8(k + 1)));
-                        p->AttackStop();
+                        p->Combat().AttackStop();
                         reads["asks"] = AsksOf(*p, from);
                         break;
                     }
@@ -385,7 +385,7 @@ namespace Harness
                 time_t const before = time(NULL);
                 int64 const cast = int64(CastAsHandler(&p, spell, &camel, uint8(k + 1)));
                 time_t const after = time(NULL);
-                p.AttackStop();
+                p.Combat().AttackStop();
                 cooldown = StoredMs(p, spell, before, after, kSlamSeconds);
                 return cast;
             }

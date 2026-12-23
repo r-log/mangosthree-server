@@ -254,7 +254,7 @@ namespace Harness
                 ArmBloodsurge(p, false);
                 reads["before"] = int64(p.GetPower(POWER_RAGE));
                 reads["cast"] = int64(CastAsHandler(&p, kHeroicStrike, &camel, uint8(k + 1)));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 reads["after"] = int64(p.GetPower(POWER_RAGE));
                 reads["trance"] = Holds(&p, kBattleTranceBuff);
                 m_rec.Note("his Heroic Strike at the Camel: cast " + std::to_string(reads["cast"]) + ", rage " + std::to_string(reads["before"]) +

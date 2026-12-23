@@ -132,9 +132,9 @@ namespace Harness
                     return;
                 }
                 // he and the Camel in combat first, the Camel put at 15 percent of a large maximum health, the rage set
-                camel->AddThreat(p, 100.0f);
-                p->SetInCombatWith(camel);
-                camel->SetInCombatWith(p);
+                camel->Combat().AddThreat(p, 100.0f);
+                p->Combat().SetInCombatWith(camel);
+                camel->Combat().SetInCombatWith(p);
                 DropForced();
                 DropForcedProcs();
                 camel->SetMaxHealth(kCamelHealth);
@@ -145,7 +145,7 @@ namespace Harness
                 SetRage(*p, 500);
                 ForceCleanHits(*p, 1);
                 reads["cast"] = int64(CastAsHandler(p, kExecute, camel, uint8(k + 1)));
-                p->AttackStop();
+                p->Combat().AttackStop();
                 DropForced();
                 m_rec.Note("his Execute at the Camel at " + U(uint32(uint64(camel->GetHealth()) * 100 / camel->GetMaxHealth())) +
                            "%: cast " + std::to_string(reads["cast"]));

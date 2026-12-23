@@ -50,6 +50,7 @@
 #include "spells/classes/warlock/affliction/CurseOfTongues.h"
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cmath>
 #include <cstddef>
@@ -139,7 +140,7 @@ namespace WarlockTests
             // His critical chance at a melee swing at `victim`.
             float SwingCrit(Unit const* victim) const
             {
-                return GetUnitCriticalChance(BASE_ATTACK, victim);
+                return Combat().GetUnitCriticalChance(BASE_ATTACK, victim);
             }
 
             // His health as `health` of `maxHealth`.

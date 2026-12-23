@@ -30,6 +30,7 @@
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -67,7 +68,7 @@ namespace
         Unit* totem = ctx.aura.Caster();
         if (totem && totem->IsAlive() && totem->IsTotem())
         {
-            totem->DealDamage(totem, totem->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+            totem->Combat().DealDamage(totem, totem->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
         }
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
     }

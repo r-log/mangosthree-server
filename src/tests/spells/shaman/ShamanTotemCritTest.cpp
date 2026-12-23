@@ -44,6 +44,7 @@
 #include "entities/Totem.h"
 #include "session/WorldSession.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <vector>
 
@@ -163,7 +164,7 @@ namespace
             /// The base chance a creature has of its own: 5 by default.
             void BaseChance(int32 percent)
             {
-                m_baseSpellCritChance = percent;
+                Combat().m_baseSpellCritChance = percent;
             }
     };
 
@@ -208,7 +209,7 @@ namespace
         int crits = 0;
         for (int i = 0; i < rolls; ++i)
         {
-            crits += caster.IsSpellCrit(victim, &s_hit.Entry(), mask, BASE_ATTACK, SPELL_DIRECT_DAMAGE) ? 1 : 0;
+            crits += caster.Combat().IsSpellCrit(victim, &s_hit.Entry(), mask, BASE_ATTACK, SPELL_DIRECT_DAMAGE) ? 1 : 0;
         }
         return crits;
     }

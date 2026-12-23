@@ -34,6 +34,7 @@
 #include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cstddef>
 
@@ -75,8 +76,8 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        int32 const spellPower = ctx.caster->SpellBaseDamageBonusDone(GetSpellSchoolMask(&ctx.spell));
-        int32 const part = ctx.caster->SpellBonusWithCoeffs(&ctx.spell, 0, spellPower, 0, SPELL_DIRECT_DAMAGE, true,
+        int32 const spellPower = ctx.caster->Combat().SpellBaseDamageBonusDone(GetSpellSchoolMask(&ctx.spell));
+        int32 const part = ctx.caster->Combat().SpellBonusWithCoeffs(&ctx.spell, 0, spellPower, 0, SPELL_DIRECT_DAMAGE, true,
                                                             SPELL_BONUS_KIND_ABSORB);
         int32 const improvedPercent = Priest::HeldAmount(*ctx.caster,
                                                          Priest::HeldRank(*ctx.caster, IMPROVED_POWER_WORD_SHIELD),

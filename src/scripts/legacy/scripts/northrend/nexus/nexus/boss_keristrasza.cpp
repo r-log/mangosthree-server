@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "nexus.h"
 #include "social/Group.h"
 #include "spells/auras/SpellAuras.h"
@@ -156,7 +157,7 @@ struct boss_keristrasza : public CreatureScript
             {
                 if (uiCheckIntenseColdTimer < uiDiff)
                 {
-                    ThreatList playerList = m_creature->GetThreatManager().getThreatList();
+                    ThreatList playerList = m_creature->Combat().GetThreatManager().getThreatList();
                     for (ThreatList::const_iterator itr = playerList.begin(); itr != playerList.end(); ++itr)
                     {
                         if (Player* pTarget = m_creature->GetMap()->GetPlayer((*itr)->getUnitGuid()))

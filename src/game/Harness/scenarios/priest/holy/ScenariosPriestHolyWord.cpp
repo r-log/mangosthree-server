@@ -773,7 +773,7 @@ namespace Harness
                     bool crit = false;
                     for (uint32 roll = 0; roll < kCritRolls && !crit; ++roll)
                     {
-                        crit = p->IsSpellCrit(target, spell, mask, BASE_ATTACK, type);
+                        crit = p->Combat().IsSpellCrit(target, spell, mask, BASE_ATTACK, type);
                     }
                     if (!crit)
                     {

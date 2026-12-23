@@ -366,7 +366,7 @@ namespace Harness
                 {
                     HalveHealth(&friendPlayer);
                     friendPlayer.RemoveSpellCooldown(kEarthShieldHeal, true);
-                    camel->AttackerStateUpdate(&friendPlayer);
+                    camel->Combat().AttackerStateUpdate(&friendPlayer);
                 }
                 reads["swings"] = 2;
                 m_rec.Note("two swings of the Camel at the friend, his health halved and the heal's cooldown taken off before each");

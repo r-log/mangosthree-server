@@ -236,7 +236,7 @@ namespace Harness
                 DropForced();
                 ForceCleanHit(p);
                 int64 const taken = Cast(k, p, kHammerOfWrath, camel);
-                p.AttackStop();
+                p.Combat().AttackStop();
                 return taken;
             }
 

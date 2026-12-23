@@ -37,6 +37,7 @@ EndScriptData */
 #include "entities/CharmInfo.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Constructor for ScriptedPetAI.
@@ -94,7 +95,7 @@ void ScriptedPetAI::MoveInLineOfSight(Unit* pWho)
  */
 void ScriptedPetAI::AttackStart(Unit* pWho)
 {
-    if (pWho && m_creature->Attack(pWho, true))
+    if (pWho && m_creature->Combat().Attack(pWho, true))
     {
         m_creature->GetMotionMaster()->MoveChase(pWho);
     }
@@ -135,7 +136,7 @@ void ScriptedPetAI::ResetPetCombat()
         m_creature->GetMotionMaster()->MoveIdle();
     }
 
-    m_creature->AttackStop();
+    m_creature->Combat().AttackStop();
 
     debug_log("SD3: ScriptedPetAI reset pet combat and stop attack.");
     Reset();

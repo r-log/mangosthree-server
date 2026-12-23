@@ -333,7 +333,7 @@ namespace Harness
                 if (k == kCallStep)
                 {
                     reads["rowsBefore"] = PetRows(p);
-                    reads["victim"] = p->Attack(camel, false) && p->getVictim() == camel ? 1 : 0;
+                    reads["victim"] = p->Combat().Attack(camel, false) && p->getVictim() == camel ? 1 : 0;
                     reads["cast"] = int64(CallWolves(p, k));
                     reads["guardianAtOnce"] = GuardianOf(*p, kSpiritWolf) ? 1 : 0;
                     reads["petAtOnce"] = p->GetPet() ? 1 : 0;
@@ -578,7 +578,7 @@ namespace Harness
                 {
                     case kCallStep:
                     {
-                        reads["victim"] = p->Attack(camel, false) && p->getVictim() == camel ? 1 : 0;
+                        reads["victim"] = p->Combat().Attack(camel, false) && p->getVictim() == camel ? 1 : 0;
                         reads["cast"] = int64(CallWolves(p, k));
                         m_rec.Note(std::string("his attack on the Camel ") + (reads["victim"] ? "started" : "refused") + "; Feral Spirit cast: " +
                                    U(uint32(reads["cast"])));
@@ -839,7 +839,7 @@ namespace Harness
                 int64 wolves = 0;
                 if (k == kCallStep)
                 {
-                    reads["victim"] = p->Attack(camel, false) && p->getVictim() == camel ? 1 : 0;
+                    reads["victim"] = p->Combat().Attack(camel, false) && p->getVictim() == camel ? 1 : 0;
                     reads["cast"] = int64(CallWolves(p, k));
                     reads["base"] = WolfAttackPower(p, wolves);
                     reads["wolves"] = wolves;

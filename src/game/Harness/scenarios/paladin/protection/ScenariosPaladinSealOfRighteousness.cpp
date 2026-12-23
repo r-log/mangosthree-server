@@ -117,7 +117,7 @@ namespace Harness
                 bool const hands = k == kTwoHandStep ? GiveTwoHander(*p) != NULL : GiveOneHandAndShield(*p);
                 reads["hands"] = hands ? 1 : 0;
                 HoldWeaponDamage(*p);
-                int32 const spellPower = std::max(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0);
+                int32 const spellPower = std::max(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0);
                 int32 const power = PowerWithAFraction(spellPower);
                 p->SetInt32Value(UNIT_FIELD_ATTACK_POWER, power);
                 p->SetInt32Value(UNIT_FIELD_ATTACK_POWER_MOD_POS, 0);

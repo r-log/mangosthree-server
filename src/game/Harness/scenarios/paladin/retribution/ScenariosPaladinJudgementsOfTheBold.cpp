@@ -266,7 +266,7 @@ namespace Harness
                 ReadyCast(p, kJudgement);
                 ArmSealRolls(p);
                 reads["cast"] = CastAsHandler(&p, kJudgement, &camel, uint8(k + 1)) ? 1 : 0;
-                p.AttackStop();
+                p.Combat().AttackStop();
                 SetMana(p, kManaAfter);
             }
 

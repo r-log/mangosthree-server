@@ -42,6 +42,7 @@ EndContentData */
 #include "legacy/base/escort_ai.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /*######
 ## npc_erozion
@@ -779,7 +780,7 @@ struct npc_thrall_old_hillsbrad : public CreatureScript
                     // also kill the armorer
                     if (Creature* pArmorer = m_pInstance->GetSingleCreatureFromStorage(NPC_ARMORER))
                     {
-                        pArmorer->DealDamage(pArmorer, pArmorer->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                        pArmorer->Combat().DealDamage(pArmorer, pArmorer->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                     }
                     break;
                 case 10:

@@ -35,6 +35,7 @@ EndScriptData */
 #include "black_temple.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "legacy/base/escort_ai.h"
 
 enum
@@ -468,7 +469,7 @@ struct boss_illidan_stormrage : public CreatureScript
             m_creature->StopMoving();
             m_creature->Auras().RemoveAllAurasOnDeath();
             m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-            m_creature->ClearAllReactives();
+            m_creature->Combat().ClearAllReactives();
 
             DoCastSpellIfCan(m_creature, SPELL_DEATH, CAST_TRIGGERED);
             DoCastSpellIfCan(m_creature, SPELL_TELEPORT_MAIEV, CAST_TRIGGERED);
@@ -528,7 +529,7 @@ struct boss_illidan_stormrage : public CreatureScript
                         if (Creature* pAkama = m_pInstance->GetSingleCreatureFromStorage(NPC_AKAMA))
                         {
                             pAkama->AI()->EnterEvadeMode();
-                            m_creature->GetThreatManager().modifyThreatPercent(pAkama, -101);
+                            m_creature->Combat().GetThreatManager().modifyThreatPercent(pAkama, -101);
                         }
                     }
                     break;
@@ -1505,8 +1506,8 @@ struct boss_maiev : public CreatureScript
         void EnterEvadeMode() override
         {
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
             m_creature->LoadCreatureAddon(true);
 
             m_creature->SetLootRecipient(nullptr);
@@ -1526,7 +1527,7 @@ struct boss_maiev : public CreatureScript
                     {
                         if (Creature* pIllidan = m_pInstance->GetSingleCreatureFromStorage(NPC_ILLIDAN_STORMRAGE))
                         {
-                            pIllidan->DealDamage(pIllidan, pIllidan->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                            pIllidan->Combat().DealDamage(pIllidan, pIllidan->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                         }
                     }
                     break;
@@ -1764,7 +1765,7 @@ struct npc_flame_of_azzinoth : public CreatureScript
             if (m_uiChargeTimer < uiDiff)
             {
                 std::vector<Unit*> suitableTargets;
-                ThreatList const& threatList = m_creature->GetThreatManager().getThreatList();
+                ThreatList const& threatList = m_creature->Combat().GetThreatManager().getThreatList();
 
                 for (ThreatList::const_iterator itr = threatList.begin(); itr != threatList.end(); ++itr)
                 {

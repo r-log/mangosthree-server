@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "black_temple.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -203,7 +204,7 @@ struct boss_gurtogg_bloodboil : public CreatureScript
                     if (DoCastSpellIfCan(m_creature->getVictim(), SPELL_EJECT_1) == CAST_OK)
                     {
                         // Script effect: reduce threat on main target
-                        m_creature->GetThreatManager().modifyThreatPercent(m_creature->getVictim(), -40);
+                        m_creature->Combat().GetThreatManager().modifyThreatPercent(m_creature->getVictim(), -40);
                         m_uiEjectTimer = 15000;
                     }
                 }

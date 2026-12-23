@@ -28,6 +28,7 @@
 #include "entities/Unit.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -42,7 +43,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         float exact = 0.0f;
-        ctx.caster.CalculateSpellDamage(ctx.target, &ctx.spell, EFFECT_INDEX_0, NULL, &exact);
+        ctx.caster.Combat().CalculateSpellDamage(ctx.target, &ctx.spell, EFFECT_INDEX_0, NULL, &exact);
         ctx.value = Shaman::WaterShieldOrbMana(exact, ctx.value);
         return SpellHandlerOutcome<void>::Continue();
     }

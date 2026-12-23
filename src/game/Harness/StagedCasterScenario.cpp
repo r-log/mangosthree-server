@@ -803,7 +803,7 @@ namespace Harness
             p->SetHealth(step.healthPermille ? std::max<uint32>(permille, 1) : named);
             seen.healthBefore = p->GetHealth();
             m_rec.Note("his health " + U(seen.healthBefore) + "; the Camel swings at him");
-            target->AttackerStateUpdate(p);
+            target->Combat().AttackerStateUpdate(p);
         }
         else if (step.blow)
         {
@@ -813,13 +813,13 @@ namespace Harness
                        U(step.amount) + " of school mask " + U(uint32(step.school)));
             uint32 absorb = 0;
             uint32 resist = 0;
-            p->CalculateDamageAbsorbAndResist(target, step.school, SPELL_DIRECT_DAMAGE, step.amount, &absorb, &resist);
+            p->Combat().CalculateDamageAbsorbAndResist(target, step.school, SPELL_DIRECT_DAMAGE, step.amount, &absorb, &resist);
             if (step.amount > absorb + resist)
             {
                 uint32 left = step.amount - absorb - resist;
-                target->DealDamageMods(p, left, &absorb);
-                target->DealDamage(p, left, NULL, DIRECT_DAMAGE, step.school, NULL, false);
-                target->SendAttackStateUpdate(HITINFO_NORMALSWING2, p, step.school, left, absorb, resist, VICTIMSTATE_NORMAL, 0);
+                target->Combat().DealDamageMods(p, left, &absorb);
+                target->Combat().DealDamage(p, left, NULL, DIRECT_DAMAGE, step.school, NULL, false);
+                target->Combat().SendAttackStateUpdate(HITINFO_NORMALSWING2, p, step.school, left, absorb, resist, VICTIMSTATE_NORMAL, 0);
             }
             seen.healthAfter = p->GetHealth();
             m_rec.Note("absorbed " + U(absorb) + ", resisted " + U(resist) + "; his health right after the blow " + U(seen.healthAfter) +
@@ -835,7 +835,7 @@ namespace Harness
         {
             seen.healthBefore = target->GetHealth();
             m_rec.Note("the Camel's health " + U(seen.healthBefore) + "; he deals it that much as plain damage");
-            p->DealDamage(target, target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+            p->Combat().DealDamage(target, target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
             m_rec.Note("the Camel's health right after " + U(target->GetHealth()) + (target->IsAlive() ? "" : ", dead"));
         }
         else if (step.wait)
@@ -875,7 +875,7 @@ namespace Harness
             seen.healthBefore = target->GetHealth();
             char buf[224];
             snprintf(buf, sizeof(buf), "his pet (level %u) casts %u at the Camel, which it reads at level %u; his spell hit %.2f%%, the pet's own %.2f%%; target health %u",
-                     pet->getLevel(), step.spell, target->GetLevelForTarget(pet), p->m_modSpellHitChance, pet->m_modSpellHitChance,
+                     pet->getLevel(), step.spell, target->GetLevelForTarget(pet), p->Combat().m_modSpellHitChance, pet->Combat().m_modSpellHitChance,
                      seen.healthBefore);
             m_rec.Note(buf);
             pet->CastSpell(target, step.spell, false);
@@ -991,7 +991,7 @@ namespace Harness
         p->SetHealth(SwingHealth() ? SwingHealth() : p->GetMaxHealth());
         seen.swingHealthBefore = p->GetHealth();
         m_rec.Note("his health " + U(seen.swingHealthBefore) + "; the Camel swings at him during his cast of " + U(st.steps[k].spell));
-        target->AttackerStateUpdate(p);
+        target->Combat().AttackerStateUpdate(p);
         seen.swingHealthAfter = p->GetHealth();
         m_rec.Note("his health after the swing " + U(seen.swingHealthAfter));
     }

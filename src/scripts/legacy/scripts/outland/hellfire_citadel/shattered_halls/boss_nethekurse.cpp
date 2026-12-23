@@ -39,6 +39,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "shattered_halls.h"
+#include "entities/unit/UnitCombat.h"
 
 struct Say
 {
@@ -195,7 +196,7 @@ struct boss_grand_warlock_nethekurse : public CreatureScript
             GetCreatureListWithEntryInGrid(lFelConverts, m_creature, NPC_FEL_ORC_CONVERT, 40.0f);
             for (std::list<Creature*>::iterator itr = lFelConverts.begin(); itr != lFelConverts.end(); ++itr)
             {
-                (*itr)->DealDamage(*itr, (*itr)->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                (*itr)->Combat().DealDamage(*itr, (*itr)->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
             }
 
             m_bIsIntroEvent = false;
@@ -217,11 +218,11 @@ struct boss_grand_warlock_nethekurse : public CreatureScript
                 return;
             }
 
-            if (m_creature->Attack(pWho, true))
+            if (m_creature->Combat().Attack(pWho, true))
             {
-                m_creature->AddThreat(pWho);
-                m_creature->SetInCombatWith(pWho);
-                pWho->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
+                m_creature->Combat().SetInCombatWith(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
 
                 if (m_bPhase)
                 {

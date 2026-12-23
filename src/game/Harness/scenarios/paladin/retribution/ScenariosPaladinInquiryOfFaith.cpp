@@ -232,7 +232,7 @@ namespace Harness
                 ReadyCast(p, kInquisition);
                 reads["before"] = int64(SetHolyPower(p, holyPower));
                 reads["cast"] = CastAsHandler(&p, kInquisition, &p, uint8(k + 1)) ? 1 : 0;
-                p.AttackStop();
+                p.Combat().AttackStop();
                 SpellAuraHolder const* holder = p.Auras().GetSpellAuraHolder(kInquisition);
                 reads["dur"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                 m_rec.Note("step " + U(k + 1) + ": Inquisition at Holy Power " + U(uint32(reads["before"])) + ", the "

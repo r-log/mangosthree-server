@@ -43,6 +43,7 @@
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "InventoryMgr.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cmath>
 
@@ -337,7 +338,7 @@ void Player::_ApplyItemBonuses(ItemPrototype const* proto, uint8 slot, bool appl
         SetBaseWeaponDamage(attType, MAXDAMAGE, damage);
     }
 
-    if (!CanUseEquippedWeapon(attType))
+    if (!Combat().CanUseEquippedWeapon(attType))
     {
         return;
     }
@@ -811,7 +812,7 @@ void Player::CastItemCombatSpell(Unit* Target, WeaponAttackType attType)
         }
 
         // not allow proc extra attack spell at extra attack
-        if (m_extraAttacks && IsSpellHaveEffect(spellInfo, SPELL_EFFECT_ADD_EXTRA_ATTACKS))
+        if (Combat().m_extraAttacks && IsSpellHaveEffect(spellInfo, SPELL_EFFECT_ADD_EXTRA_ATTACKS))
         {
             return;
         }

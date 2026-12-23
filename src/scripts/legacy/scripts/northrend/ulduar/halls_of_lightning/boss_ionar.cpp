@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "halls_of_lightning.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -150,11 +151,11 @@ struct boss_ionar : public CreatureScript
 
         void AttackStart(Unit* pWho) override
         {
-            if (m_creature->Attack(pWho, true))
+            if (m_creature->Combat().Attack(pWho, true))
             {
-                m_creature->AddThreat(pWho);
-                m_creature->SetInCombatWith(pWho);
-                pWho->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
+                m_creature->Combat().SetInCombatWith(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
 
                 if (m_creature->GetVisibility() != VISIBILITY_OFF)
                 {
@@ -372,7 +373,7 @@ struct spell_ionar_disperse : public SpellScript
                 pCreatureTarget->CastSpell(pCreatureTarget, SPELL_SUMMON_SPARK, true);
             }
 
-            pCreatureTarget->AttackStop();
+            pCreatureTarget->Combat().AttackStop();
             pCreatureTarget->SetVisibility(VISIBILITY_OFF);
 
             if (pCreatureTarget->GetMotionMaster()->ActiveKind() == Motion::Kind::Chase)

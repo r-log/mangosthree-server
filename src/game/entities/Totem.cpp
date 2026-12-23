@@ -36,6 +36,7 @@
 #include "maps/InstanceData.h"
 #include "ObjectLookup.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Initializes a totem creature instance.
@@ -187,7 +188,7 @@ void Totem::Summon(Unit* owner)
  */
 void Totem::UnSummon()
 {
-    CombatStop();
+    Combat().CombatStop();
     Auras().RemoveAurasDueToSpell(GetSpell());
 
     if (Unit* owner = GetOwner())

@@ -35,6 +35,7 @@ EndScriptData */
 #include "black_temple.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -208,7 +209,7 @@ struct boss_supremus : public CreatureScript
             uint32 uiHealth = 0;
             Unit* pTarget = nullptr;
 
-            ThreatList const& tList = m_creature->GetThreatManager().getThreatList();
+            ThreatList const& tList = m_creature->Combat().GetThreatManager().getThreatList();
             for (ThreatList::const_iterator iter = tList.begin(); iter != tList.end(); ++iter)
             {
                 Unit* pUnit = m_creature->GetMap()->GetUnit((*iter)->getUnitGuid());

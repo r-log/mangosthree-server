@@ -137,7 +137,7 @@ namespace Harness
                     m_rec.Note(TotemText(ReadTotem(totem)));
                     m_rec.Note("the hit he wants from a pulse: " + std::to_string(low) + " to " + std::to_string(high) + ", over the bare base " +
                                std::to_string(bare) + "; his fire spell power " +
-                               std::to_string(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
+                               std::to_string(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
                     if (totem)
                     {
                         m_rec.Note("hundredths of a yard from the totem to A " + std::to_string(Hundredths(totem->Where().DistanceTo(camelA->Where()))) +
@@ -202,7 +202,7 @@ namespace Harness
                     return false;
                 }
                 int64 const base = int64(int32(scaling->Coefficient[0] * gt->value));
-                int64 const share = int64(int32(float(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) * effect->EffectBonusCoefficient));
+                int64 const share = int64(int32(float(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) * effect->EffectBonusCoefficient));
                 bare = base;
                 low = base + share - kRoom;
                 high = base + share + kRoom;

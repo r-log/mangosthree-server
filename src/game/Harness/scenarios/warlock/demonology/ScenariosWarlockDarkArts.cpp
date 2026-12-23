@@ -344,8 +344,8 @@ namespace Harness
                     m_rec.Note("Dark Arts rank 3 (" + U(kDarkArts) + ") put on him by call: " + HolderOf(p, kDarkArts) + "; the Felhunter's cooldown of " + U(kShadowBite) +
                                ", its category and its global cooldown taken off by call");
                 }
-                reads["done"] = bite ? int64(pet->SpellDamageBonusDone(camel, bite, 1000, SPELL_DIRECT_DAMAGE)) : -1;
-                reads["done0"] = bite ? int64(pet->SpellDamageBonusDone(camel, bite, 0, SPELL_DIRECT_DAMAGE)) : -1;
+                reads["done"] = bite ? int64(pet->Combat().SpellDamageBonusDone(camel, bite, 1000, SPELL_DIRECT_DAMAGE)) : -1;
+                reads["done0"] = bite ? int64(pet->Combat().SpellDamageBonusDone(camel, bite, 0, SPELL_DIRECT_DAMAGE)) : -1;
                 camel->SetHealth(camel->GetMaxHealth());
                 pet->SetPower(POWER_MANA, pet->GetMaxPower(POWER_MANA));
                 PlaceBeside(pet, camel);

@@ -202,7 +202,7 @@ namespace Harness
                 m_staged = first && second && outsider;
                 m_rec.Note(std::string("A (20 yards), B (35 yards, in his group) and C (outside it) ") + (m_staged ? "spawned" : "were not all spawned") +
                            "; no mastery rating staged: his mastery " + std::to_string(int64(std::lround(p.GetFloatValue(PLAYER_MASTERY) * 1000.0f))) +
-                           " thousandths of a point, his healing power " + std::to_string(p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE)));
+                           " thousandths of a point, his healing power " + std::to_string(p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE)));
             }
 
             std::vector<Step> Steps() const override
@@ -506,7 +506,7 @@ namespace Harness
                 SpellEntry const* purification = sSpellStore.LookupEntry(kPurification);
                 SpellEffectEntry const* flat = purification ? purification->GetSpellEffect(EFFECT_INDEX_2) : NULL;
                 float const mastery = p.GetFloatValue(PLAYER_MASTERY);
-                reads["power"] = int64(p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE));
+                reads["power"] = int64(p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE));
                 reads["mastery"] = int64(std::lround(mastery * 1000.0f));
                 reads["deepStored"] = AmountOf(&p, kDeepHealing, EFFECT_INDEX_0);
                 reads["deepCoefficient"] = deepEffect ? int64(std::lround(deepEffect->EffectBonusCoefficient * 1000.0f)) : -1;
@@ -569,7 +569,7 @@ namespace Harness
                 int32 const scaled = effect->Effect == SPELL_EFFECT_APPLY_AURA ? int32(std::round(scaling->Coefficient[eff] * scale))
                                                                                : int32(scaling->Coefficient[eff] * scale);
                 int32 const roll = int32(scaling->Coefficient[eff] * scale * scaling->Variance[eff]);
-                int32 const power = p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
+                int32 const power = p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
                 int32 const share = int32(float(power) * effect->EffectBonusCoefficient);
                 float done = 1.0f;
                 UnitAuras::AuraList const& percents = p.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);

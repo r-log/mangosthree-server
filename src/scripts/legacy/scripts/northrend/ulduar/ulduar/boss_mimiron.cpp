@@ -36,6 +36,7 @@ EndScriptData */
 #include "combat/ThreatManager.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -771,9 +772,9 @@ struct boss_mimiron : public CreatureScript
                         StartNextDialogueText(SPELL_SLEEP_VISUAL);
 
                         // kill the robot parts
-                        m_creature->DealDamage(pLeviathan, pLeviathan->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
-                        m_creature->DealDamage(pVx001, pVx001->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
-                        m_creature->DealDamage(pAerial, pAerial->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                        m_creature->Combat().DealDamage(pLeviathan, pLeviathan->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                        m_creature->Combat().DealDamage(pVx001, pVx001->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                        m_creature->Combat().DealDamage(pAerial, pAerial->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                     }
                     m_uiWakeUpTimer = 0;
                 }
@@ -949,7 +950,7 @@ struct boss_leviathan_mk2 : public CreatureScript
                         if (Creature* pTurret = m_pInstance->GetSingleCreatureFromStorage(NPC_LEVIATHAN_MK_TURRET))
                         {
                             m_creature->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, pTurret->GetObjectGuid());
-                            m_creature->DealDamage(pTurret, pTurret->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
+                            m_creature->Combat().DealDamage(pTurret, pTurret->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                         }
                     }
 
@@ -1302,8 +1303,8 @@ struct boss_vx001 : public CreatureScript
                         // Note: we won't remove all auras because of the hard mode; Debuffs should be removed by the spell above
                         // m_creature->RemoveAllAurasOnEvade();
                         m_creature->Auras().RemoveAurasDueToSpell(m_bIsRegularMode ? SPELL_HEAT_WAVE : SPELL_HEAT_WAVE_H);
-                        m_creature->DeleteThreatList();
-                        m_creature->CombatStop();
+                        m_creature->Combat().DeleteThreatList();
+                        m_creature->Combat().CombatStop();
                         m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
                     }
                 }
@@ -1393,9 +1394,9 @@ struct boss_vx001 : public CreatureScript
             Unit* pTarget = nullptr;
             Unit* pOldTarget = m_creature->getVictim();
 
-            if (!m_creature->GetThreatManager().isThreatListEmpty())
+            if (!m_creature->Combat().GetThreatManager().isThreatListEmpty())
             {
-                pTarget = m_creature->GetThreatManager().getHostileTarget();
+                pTarget = m_creature->Combat().GetThreatManager().getHostileTarget();
             }
 
             if (pTarget)
@@ -2102,7 +2103,7 @@ struct npc_mimiron_flames : public CreatureScript
             }
 
             std::list<Unit*> lTargets;
-            ThreatList const& threatList = pLeviathan->GetThreatManager().getThreatList();
+            ThreatList const& threatList = pLeviathan->Combat().GetThreatManager().getThreatList();
 
             for (ThreatList::const_iterator itr = threatList.begin(); itr != threatList.end(); ++itr)
             {

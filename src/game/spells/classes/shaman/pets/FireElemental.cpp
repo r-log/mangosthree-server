@@ -33,6 +33,7 @@
 #include "maps/GridNotifiersImpl.h"
 #include "maps/CellImpl.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <list>
 
@@ -82,7 +83,7 @@ namespace
             void TakeSnapshot(Unit& owner, Pet& guardian) override
             {
                 Apply(guardian, Shaman::FireElementalNumbers(int32(owner.GetStat(STAT_STAMINA)), int32(owner.GetStat(STAT_INTELLECT)),
-                                                             owner.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
+                                                             owner.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
             }
 
             /// It lives with the Fire Elemental Totem of its owner's fire slot.

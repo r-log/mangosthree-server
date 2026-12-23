@@ -36,6 +36,7 @@
 #include "legacy/include/precompiled.h"
 #include "scholomance.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -128,9 +129,9 @@ struct boss_darkmaster_gandling : public CreatureScript
                         if (DoCastSpellIfCan(pTarget, SPELL_SHADOW_PORTAL) == CAST_OK)
                         {
                             // remove threat
-                            if (m_creature->GetThreatManager().getThreat(pTarget))
+                            if (m_creature->Combat().GetThreatManager().getThreat(pTarget))
                             {
-                                m_creature->GetThreatManager().modifyThreatPercent(pTarget, -100);
+                                m_creature->Combat().GetThreatManager().modifyThreatPercent(pTarget, -100);
                             }
 
                             m_uiTeleportTimer = urand(20000, 35000);

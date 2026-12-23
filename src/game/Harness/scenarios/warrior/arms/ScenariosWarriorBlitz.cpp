@@ -173,12 +173,12 @@ namespace Harness
                     PutAura(p, kBlitzRank2, p);
                 }
                 m_rec.Note("Blitz: rank 1 " + HolderOf(p, kBlitzRank1) + ", rank 2 " + HolderOf(p, kBlitzRank2));
-                p->CombatStop();
+                p->Combat().CombatStop();
                 for (size_t i = 0; i < st.targets.size(); ++i)
                 {
                     if (Creature* const member = Get(st.targets[i]))
                     {
-                        member->CombatStop();
+                        member->Combat().CombatStop();
                     }
                 }
                 p->RemoveSpellCooldown(kCharge, true);

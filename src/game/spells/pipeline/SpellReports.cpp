@@ -46,6 +46,7 @@
 #include "data/world/DisableMgr.h"
 #include "entities/motion/MotionMaster.h"
 #include "maps/Map.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Sends the cast result for this spell to the appropriate receiver.
@@ -129,7 +130,7 @@ void Spell::SendSpellStart()
                 prediction.type = 0;
                 Unit* target = m_targets.getUnitTarget() ? m_targets.getUnitTarget() : m_caster;
                 int32 amt = CalculateDamage(SpellEffectIndex(i), target);
-                amt = m_caster->SpellHealingBonusDone(target, m_spellInfo, amt, HEAL);
+                amt = m_caster->Combat().SpellHealingBonusDone(target, m_spellInfo, amt, HEAL);
                 prediction.amount = uint32(amt);
                 break;
             }

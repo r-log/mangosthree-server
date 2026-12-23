@@ -120,7 +120,7 @@ namespace Harness
                 p.HandleStatModifier(UNIT_MOD_ATTACK_POWER_RANGED, TOTAL_VALUE, float(kAttackPower), true);
                 m_rec.Note("his attack power " + std::to_string(int64(p.GetTotalAttackPowerValue(BASE_ATTACK))) + " with " +
                            std::to_string(kAttackPower) + " added; his fire spell power " +
-                           std::to_string(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
+                           std::to_string(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
@@ -165,9 +165,9 @@ namespace Harness
                 reads["delay"] = weapon ? int64(weapon->GetProto()->Delay) : 0;
                 reads["enchant"] = TemporaryEnchantOf(weapon);
                 reads["ap"] = int64(p->GetTotalAttackPowerValue(BASE_ATTACK));
-                reads["sp"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
+                reads["sp"] = int64(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
                 reads["pct"] = AmountOf(p, kFlametonguePassive, EFFECT_INDEX_1);
-                p->AttackerStateUpdate(camel);
+                p->Combat().AttackerStateUpdate(camel);
                 m_rec.Note(std::string("he swings; ") + (reads["melee"] ? "Enhanced Elements held" : "no Enhanced Elements") + ", attack power " +
                            std::to_string(reads["ap"]) + ", fire spell power " + std::to_string(reads["sp"]) + ", weapon speed " +
                            std::to_string(reads["delay"]) + " ms");

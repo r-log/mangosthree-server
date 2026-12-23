@@ -91,7 +91,7 @@ namespace Harness
                     reads["read"] = 1;
                     if (k == kEndStep && camel)
                     {
-                        reads["after"] = int64(camel->GetThreatManager().getThreat(p) + 0.5f);
+                        reads["after"] = int64(camel->Combat().GetThreatManager().getThreat(p) + 0.5f);
                     }
                     return;
                 }
@@ -100,11 +100,11 @@ namespace Harness
                 {
                     return;
                 }
-                camel->AddThreat(p, kThreat);
+                camel->Combat().AddThreat(p, kThreat);
                 // threat alone starts no combat in a Creature (box run: no victim, so the Camel was not hostile to him and the
                 // dummy cast no 32835); the Camel made his attacker by call, as the Aftermath scenario does
-                reads["victim"] = camel->Attack(p, false) && camel->getVictim() == p ? 1 : 0;
-                reads["before"] = int64(camel->GetThreatManager().getThreat(p) + 0.5f);
+                reads["victim"] = camel->Combat().Attack(p, false) && camel->getVictim() == p ? 1 : 0;
+                reads["before"] = int64(camel->Combat().GetThreatManager().getThreat(p) + 0.5f);
                 reads["cast"] = Cast(p, kSoulshatter, p, k);
                 m_rec.Note(std::string("the Camel ") + (reads["victim"] ? "attacks him" : "does not attack him") + "; his threat on it " + std::to_string(reads["before"]) + "; he casts Soulshatter: cast " + U(uint32(reads["cast"])));
             }

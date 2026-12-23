@@ -45,6 +45,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "legacy/base/escort_ai.h"
 #include "shadowfang_keep.h"
 
@@ -466,8 +467,8 @@ struct mob_arugal_voidwalker : public CreatureScript
         void EnterEvadeMode() override
         {
             m_creature->Auras().RemoveAllAurasOnEvade();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
             m_creature->LoadCreatureAddon(true);
 
             m_creature->SetLootRecipient(nullptr);
@@ -826,7 +827,7 @@ struct boss_arugal : public CreatureScript
         {
             if (Unit* victim = m_creature->getVictim())
             {
-                m_creature->SendMeleeAttackStop(victim);
+                m_creature->Combat().SendMeleeAttackStop(victim);
             }
 
             if (m_creature->GetMotionMaster()->ActiveKind() == Motion::Kind::Chase)
@@ -841,7 +842,7 @@ struct boss_arugal : public CreatureScript
         {
             if (Unit* victim = m_creature->getVictim())
             {
-                m_creature->SendMeleeAttackStart(victim);
+                m_creature->Combat().SendMeleeAttackStart(victim);
             }
 
             if (m_creature->GetMotionMaster()->ActiveKind() == Motion::Kind::Idle)
@@ -1029,8 +1030,8 @@ struct npc_deathstalker_vincent : public CreatureScript
         {
             if (pDoneBy)
             {
-                m_creature->SetInCombatWith(pDoneBy);
-                pDoneBy->SetInCombatWith(m_creature);
+                m_creature->Combat().SetInCombatWith(pDoneBy);
+                pDoneBy->Combat().SetInCombatWith(m_creature);
             }
 
             if (m_creature->getStandState())
@@ -1060,8 +1061,8 @@ struct npc_deathstalker_vincent : public CreatureScript
         void EnterEvadeMode() override
         {
             m_creature->Auras().RemoveAllAuras();
-            m_creature->DeleteThreatList();
-            m_creature->CombatStop(true);
+            m_creature->Combat().DeleteThreatList();
+            m_creature->Combat().CombatStop(true);
             m_creature->LoadCreatureAddon(true);
             m_creature->SetLootRecipient(nullptr);
             Reset();

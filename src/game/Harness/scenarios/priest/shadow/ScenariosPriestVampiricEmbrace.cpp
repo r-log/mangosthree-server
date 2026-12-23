@@ -323,8 +323,8 @@ namespace Harness
                 {
                     return 0;
                 }
-                const uint32 done = p->SpellHealingBonusDone(to, heal, int32(base), HEAL);
-                return int64(to->SpellHealingBonusTaken(p, heal, int32(done), HEAL));
+                const uint32 done = p->Combat().SpellHealingBonusDone(to, heal, int32(base), HEAL);
+                return int64(to->Combat().SpellHealingBonusTaken(p, heal, int32(done), HEAL));
             }
 
             /// What the event of step `step`, a hit or a tick of `damage`, is wanted to heal him and the friend: his

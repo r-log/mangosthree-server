@@ -304,7 +304,7 @@ namespace Harness
                 }
                 else if (k == 2)
                 {
-                    reads["victim"] = camel->Attack(p, false) ? 1 : 0;
+                    reads["victim"] = camel->Combat().Attack(p, false) ? 1 : 0;
                     m_rec.Note(std::string("the Camel takes him as its victim: ") + (reads["victim"] ? "it does" : "refused"));
                     p->CastSpell(camel, kStun, true);
                     m_rec.Note("the stun (" + U(kStun) + ") cast at the Camel by call");

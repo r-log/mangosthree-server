@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "icecrown_citadel.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -484,7 +485,7 @@ struct spell_mana_barrier : public SpellScript
                 }
             }
 
-            pCreatureTarget->DealHeal(pCreatureTarget, uiDamage, GetSpellStore()->LookupEntry(SPELL_MANA_BARRIER));
+            pCreatureTarget->Combat().DealHeal(pCreatureTarget, uiDamage, GetSpellStore()->LookupEntry(SPELL_MANA_BARRIER));
             pCreatureTarget->ModifyPower(POWER_MANA, -int32(uiDamage));
 
             // always return true when we are handling this spell and effect

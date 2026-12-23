@@ -114,13 +114,13 @@ namespace Harness
                 if (k == 0)
                 {
                     // the Camel his attacker, its swings forced to miss; his own attack stopped
-                    camel->AddThreat(p, 100.0f);
-                    m_victim = camel->Attack(p, false) && camel->getVictim() == p;
+                    camel->Combat().AddThreat(p, 100.0f);
+                    m_victim = camel->Combat().Attack(p, false) && camel->getVictim() == p;
                     for (uint32 i = 0; i < kArmedMisses; ++i)
                     {
                         Force(*camel, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Miss);
                     }
-                    p->AttackStop();
+                    p->Combat().AttackStop();
                     SetRage(*p, 0);
                 }
                 else if (k == kReads)
@@ -130,9 +130,9 @@ namespace Harness
                 }
                 // Attack(p, false) sets the Camel's victim and neither unit enters combat: out of combat his rage decays and
                 // takes back the aura's tick. Both are put in combat at every step, the Camel with its threat on him.
-                p->SetInCombatWith(camel);
-                camel->SetInCombatWith(p);
-                camel->AddThreat(p, 100.0f);
+                p->Combat().SetInCombatWith(camel);
+                camel->Combat().SetInCombatWith(p);
+                camel->Combat().AddThreat(p, 100.0f);
                 m_rage[k] = p->GetPower(POWER_RAGE);
                 m_combat[k] = p->IsInCombat() ? 1 : 0;
                 m_held[k] = p->Auras().HasAura(kAngerManagement) ? 1 : 0;

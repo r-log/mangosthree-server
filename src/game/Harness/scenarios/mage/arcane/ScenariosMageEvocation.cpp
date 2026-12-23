@@ -246,7 +246,7 @@ namespace Harness
                     reads["mana"] = p->GetPower(POWER_MANA);
                     if (k == kShieldStep)
                     {
-                        reads["sp"] = p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_ARCANE);
+                        reads["sp"] = p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_ARCANE);
                     }
                     m_rec.Note(U(kManaShield) + " on him: " + HolderOf(p, kManaShield) + ", amount " + Num(reads["shield"]) +
                                "; his mana " + Num(reads["mana"]) + " of " + Num(reads["maxMana"]));

@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "escort_ai.h"
 #include "legacy/system/system.h"
 #include "social/Group.h"
@@ -101,11 +102,11 @@ void npc_escortAI::AttackStart(Unit* pWho)
         return;
     }
 
-    if (m_creature->Attack(pWho, true))
+    if (m_creature->Combat().Attack(pWho, true))
     {
-        m_creature->AddThreat(pWho);
-        m_creature->SetInCombatWith(pWho);
-        pWho->SetInCombatWith(m_creature);
+        m_creature->Combat().AddThreat(pWho);
+        m_creature->Combat().SetInCombatWith(pWho);
+        pWho->Combat().SetInCombatWith(m_creature);
 
         if (m_creature->GetMotionMaster()->ActiveKind() == Motion::Kind::Point)
         {
@@ -177,8 +178,8 @@ bool npc_escortAI::AssistPlayerInCombat(Unit* pWho)
         }
         else
         {
-            pWho->SetInCombatWith(m_creature);
-            m_creature->AddThreat(pWho);
+            pWho->Combat().SetInCombatWith(m_creature);
+            m_creature->Combat().AddThreat(pWho);
             return true;
         }
     }
@@ -218,8 +219,8 @@ void npc_escortAI::MoveInLineOfSight(Unit* pWho)
                 }
                 else if (m_creature->GetMap()->IsDungeon())
                 {
-                    pWho->SetInCombatWith(m_creature);
-                    m_creature->AddThreat(pWho);
+                    pWho->Combat().SetInCombatWith(m_creature);
+                    m_creature->Combat().AddThreat(pWho);
                 }
             }
         }
@@ -276,8 +277,8 @@ void npc_escortAI::JustRespawned()
 void npc_escortAI::EnterEvadeMode()
 {
     m_creature->Auras().RemoveAllAurasOnEvade();
-    m_creature->DeleteThreatList();
-    m_creature->CombatStop(true);
+    m_creature->Combat().DeleteThreatList();
+    m_creature->Combat().CombatStop(true);
     m_creature->SetLootRecipient(nullptr);
 
     if (HasEscortState(STATE_ESCORT_ESCORTING))

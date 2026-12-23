@@ -35,6 +35,7 @@ EndScriptData */
 #include "sunwell_plateau.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -171,11 +172,11 @@ struct boss_alythess : public CreatureScript
 
         void AttackStart(Unit* pWho) override
         {
-            if (m_creature->Attack(pWho, false))
+            if (m_creature->Combat().Attack(pWho, false))
             {
-                m_creature->AddThreat(pWho);
-                m_creature->SetInCombatWith(pWho);
-                pWho->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
+                m_creature->Combat().SetInCombatWith(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
 
                 // Only range attack
                 m_creature->GetMotionMaster()->MoveChase(pWho, 10.0f);
@@ -471,7 +472,7 @@ struct boss_sacrolash : public CreatureScript
         {
             std::vector<Unit*> m_vRangeTargets;
 
-            ThreatList const& tList = m_creature->GetThreatManager().getThreatList();
+            ThreatList const& tList = m_creature->Combat().GetThreatManager().getThreatList();
             for (ThreatList::const_iterator iter = tList.begin(); iter != tList.end(); ++iter)
             {
                 if (Unit* pTempTarget = m_creature->GetMap()->GetUnit((*iter)->getUnitGuid()))
@@ -568,9 +569,9 @@ struct boss_sacrolash : public CreatureScript
                 if (DoCastSpellIfCan(m_creature->getVictim(), SPELL_CONFOUNDING_BLOW) == CAST_OK)
                 {
                     // Reset threat
-                    if (m_creature->GetThreatManager().getThreat(m_creature->getVictim()))
+                    if (m_creature->Combat().GetThreatManager().getThreat(m_creature->getVictim()))
                     {
-                        m_creature->GetThreatManager().modifyThreatPercent(m_creature->getVictim(), -100);
+                        m_creature->Combat().GetThreatManager().modifyThreatPercent(m_creature->getVictim(), -100);
                     }
 
                     m_uiConfoundingBlowTimer = urand(25000, 30000);
@@ -600,12 +601,12 @@ struct boss_sacrolash : public CreatureScript
             if (InMeleeReach(*m_creature, *m_creature->getVictim()))
             {
                 // Make sure our attack is ready and we aren't currently casting
-                if (m_creature->isAttackReady() && !m_creature->IsNonMeleeSpellCasted(false))
+                if (m_creature->Combat().isAttackReady() && !m_creature->IsNonMeleeSpellCasted(false))
                 {
                     DoCastSpellIfCan(m_creature->getVictim(), SPELL_DARK_STRIKE);
 
-                    m_creature->AttackerStateUpdate(m_creature->getVictim());
-                    m_creature->resetAttackTimer();
+                    m_creature->Combat().AttackerStateUpdate(m_creature->getVictim());
+                    m_creature->Combat().resetAttackTimer();
                 }
             }
         }
@@ -655,7 +656,7 @@ struct npc_shadow_image : public CreatureScript
             {
                 if (m_uiSuicideTimer <= uiDiff)
                 {
-                    m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                    m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                     return;
                 }
                 else

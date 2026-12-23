@@ -230,10 +230,10 @@ namespace Harness
             /// amount of its second and the threat before the cast kept in the step's reads.
             void CastHand(uint32 k, Player& p, Creature& camel, Player& friendUnit, std::map<std::string, int64>& reads)
             {
-                friendUnit.SetInCombatWith(&camel);
-                camel.SetInCombatWith(&friendUnit);
-                camel.AddThreat(&friendUnit, kThreat);
-                reads["start"] = int64(camel.GetThreatManager().getThreat(&friendUnit) + 0.5f);
+                friendUnit.Combat().SetInCombatWith(&camel);
+                camel.Combat().SetInCombatWith(&friendUnit);
+                camel.Combat().AddThreat(&friendUnit, kThreat);
+                reads["start"] = int64(camel.Combat().GetThreatManager().getThreat(&friendUnit) + 0.5f);
                 ReadyAgain(p, kHandOfSalvation);
                 SetMana(p, p.GetMaxPower(POWER_MANA));
                 reads["cast"] = CastAsHandler(&p, kHandOfSalvation, &friendUnit, uint8(k + 1)) ? 1 : 0;
@@ -252,7 +252,7 @@ namespace Harness
             /// Camel's list is read through its threat manager.
             int64 Percent(Creature& camel, Player& friendUnit) const
             {
-                float const threat = camel.GetThreatManager().getThreat(&friendUnit);
+                float const threat = camel.Combat().GetThreatManager().getThreat(&friendUnit);
                 return int64(threat * 100.0f / kThreat + 0.5f);
             }
 

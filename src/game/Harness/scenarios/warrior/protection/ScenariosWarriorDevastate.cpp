@@ -214,7 +214,7 @@ namespace Harness
                     ForceProc(p, kImpendingVictory, false);
                 }
                 uint32 const cast = CastAsHandler(&p, spell, &camel, count);
-                p.AttackStop();
+                p.Combat().AttackStop();
                 return cast;
             }
 
@@ -401,7 +401,7 @@ namespace Harness
                 {
                     return -1;
                 }
-                return int64(p.MeleeDamageBonusDone(victim, kDoneDamage, BASE_ATTACK, info, SPELL_DIRECT_DAMAGE));
+                return int64(p.Combat().MeleeDamageBonusDone(victim, kDoneDamage, BASE_ATTACK, info, SPELL_DIRECT_DAMAGE));
             }
 
             static constexpr int64 kStackDamage = 854;              ///< 20243's second effect at level 85 (58 scaled)

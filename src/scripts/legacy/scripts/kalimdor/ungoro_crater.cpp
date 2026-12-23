@@ -45,6 +45,7 @@
 #include "entities/Pet.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 
 /*######
 ## npc_ame01
@@ -624,7 +625,7 @@ struct npc_simone_the_seductressAI : public ScriptedAI
             Creature* pCleaner = m_creature->SummonCreature(NPC_THE_CLEANER, m_creature->Where().X(), m_creature->Where().Y(), m_creature->Where().Z(), m_creature->Where().BearingTo(m_creature->Where()), TEMPSPAWN_CORPSE_DESPAWN, 20 * MINUTE * IN_MILLISECONDS);
             if (pCleaner)
             {
-                ThreatList const& SimonetList = m_creature->GetThreatManager().getThreatList();
+                ThreatList const& SimonetList = m_creature->Combat().GetThreatManager().getThreatList();
 
                 for (auto itr : SimonetList)
                 {
@@ -639,7 +640,7 @@ struct npc_simone_the_seductressAI : public ScriptedAI
 
                 if (Creature* pPrecious = m_creature->GetMap()->GetCreature(m_preciousGuid))
                 {
-                    ThreatList const& PrecioustList = pPrecious->GetThreatManager().getThreatList();
+                    ThreatList const& PrecioustList = pPrecious->Combat().GetThreatManager().getThreatList();
 
                     for (auto itr : PrecioustList)
                     {
@@ -713,7 +714,7 @@ struct npc_simone_the_seductressAI : public ScriptedAI
             return;
         }
 
-        if (m_creature->GetThreatManager().getThreatList().size() > 1)
+        if (m_creature->Combat().GetThreatManager().getThreatList().size() > 1)
         {
             DemonDespawn();
         }
@@ -722,7 +723,7 @@ struct npc_simone_the_seductressAI : public ScriptedAI
             m_uiThreatCheck_Timer = 2000;
             if (Creature* pPrecious = m_creature->GetMap()->GetCreature(m_preciousGuid))
             {
-                if (pPrecious->GetThreatManager().getThreatList().size() > 1)
+                if (pPrecious->Combat().GetThreatManager().getThreatList().size() > 1)
                 {
                     DemonDespawn();
                 }

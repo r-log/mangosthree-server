@@ -51,6 +51,7 @@
 #include "combat/ThreatManager.h"
 #include "data/ServerSpellStore.h"
 #include "spells/auras/SpellAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include <type_traits>
 
 namespace
@@ -198,7 +199,7 @@ namespace
 
     float Shown(ThreatTestCreature& lister, Unit& held)
     {
-        return lister.GetThreatManager().getThreat(&held);
+        return lister.Combat().GetThreatManager().getThreat(&held);
     }
 }
 
@@ -206,17 +207,17 @@ TEST(CreatureThreat_AnAskHoldsTheThreatEarnedUnderItAndShowsItWhole)
 {
     ThreatTestCreature mage;
     ThreatTestCreature camel;
-    camel.GetThreatManager().addThreat(&mage, 5000.0f);
+    camel.Combat().GetThreatManager().addThreat(&mage, 5000.0f);
     REQUIRE(Shown(camel, mage) == 5000.0f);
 
-    mage.GetHostileRefManager().AddThreatReduction(kAsk);
+    mage.Combat().GetHostileRefManager().AddThreatReduction(kAsk);
     CHECK_EQ(Shown(camel, mage), 0.0f);
-    CHECK(!camel.GetThreatManager().isThreatListEmpty());
+    CHECK(!camel.Combat().GetThreatManager().isThreatListEmpty());
 
-    camel.GetThreatManager().addThreat(&mage, 300.0f);
+    camel.Combat().GetThreatManager().addThreat(&mage, 300.0f);
     CHECK_EQ(Shown(camel, mage), 0.0f);
 
-    mage.GetHostileRefManager().RemoveThreatReduction(kAsk);
+    mage.Combat().GetHostileRefManager().RemoveThreatReduction(kAsk);
     CHECK_EQ(Shown(camel, mage), 5300.0f);
 }
 
@@ -224,16 +225,16 @@ TEST(CreatureThreat_TwoAsksAreWithdrawnOneAtATime)
 {
     ThreatTestCreature mage;
     ThreatTestCreature camel;
-    camel.GetThreatManager().addThreat(&mage, 5000.0f);
+    camel.Combat().GetThreatManager().addThreat(&mage, 5000.0f);
 
-    mage.GetHostileRefManager().AddThreatReduction(kAsk);
-    mage.GetHostileRefManager().AddThreatReduction(kAsk);
+    mage.Combat().GetHostileRefManager().AddThreatReduction(kAsk);
+    mage.Combat().GetHostileRefManager().AddThreatReduction(kAsk);
     CHECK_EQ(Shown(camel, mage), 0.0f);
 
-    mage.GetHostileRefManager().RemoveThreatReduction(kAsk);
+    mage.Combat().GetHostileRefManager().RemoveThreatReduction(kAsk);
     CHECK_EQ(Shown(camel, mage), 0.0f);
 
-    mage.GetHostileRefManager().RemoveThreatReduction(kAsk);
+    mage.Combat().GetHostileRefManager().RemoveThreatReduction(kAsk);
     CHECK_EQ(Shown(camel, mage), 5000.0f);
 }
 
@@ -241,13 +242,13 @@ TEST(CreatureThreat_AnAskOnNoThreatChangesNothing)
 {
     ThreatTestCreature mage;
     ThreatTestCreature camel;
-    camel.GetThreatManager().addThreat(&mage, 0.0f);
-    REQUIRE(!camel.GetThreatManager().isThreatListEmpty());
+    camel.Combat().GetThreatManager().addThreat(&mage, 0.0f);
+    REQUIRE(!camel.Combat().GetThreatManager().isThreatListEmpty());
 
-    mage.GetHostileRefManager().AddThreatReduction(kAsk);
+    mage.Combat().GetHostileRefManager().AddThreatReduction(kAsk);
     CHECK_EQ(Shown(camel, mage), 0.0f);
 
-    mage.GetHostileRefManager().RemoveThreatReduction(kAsk);
+    mage.Combat().GetHostileRefManager().RemoveThreatReduction(kAsk);
     CHECK_EQ(Shown(camel, mage), 0.0f);
 }
 
@@ -255,15 +256,15 @@ TEST(CreatureThreat_AnAskSmallerThanTheThreatHoldsOffItsAmount)
 {
     ThreatTestCreature mage;
     ThreatTestCreature camel;
-    camel.GetThreatManager().addThreat(&mage, 5000.0f);
+    camel.Combat().GetThreatManager().addThreat(&mage, 5000.0f);
 
-    mage.GetHostileRefManager().AddThreatReduction(1000.0f);
+    mage.Combat().GetHostileRefManager().AddThreatReduction(1000.0f);
     CHECK_EQ(Shown(camel, mage), 4000.0f);
 
-    camel.GetThreatManager().addThreat(&mage, 300.0f);
+    camel.Combat().GetThreatManager().addThreat(&mage, 300.0f);
     CHECK_EQ(Shown(camel, mage), 4300.0f);
 
-    mage.GetHostileRefManager().RemoveThreatReduction(1000.0f);
+    mage.Combat().GetHostileRefManager().RemoveThreatReduction(1000.0f);
     CHECK_EQ(Shown(camel, mage), 5300.0f);
 }
 
@@ -271,13 +272,13 @@ TEST(CreatureThreat_APercentUnderAnAskTakesItFromTheThreatEarned)
 {
     ThreatTestCreature mage;
     ThreatTestCreature camel;
-    camel.GetThreatManager().addThreat(&mage, 5000.0f);
+    camel.Combat().GetThreatManager().addThreat(&mage, 5000.0f);
 
-    mage.GetHostileRefManager().AddThreatReduction(kAsk);
-    mage.GetHostileRefManager().addThreatPercent(-10);
+    mage.Combat().GetHostileRefManager().AddThreatReduction(kAsk);
+    mage.Combat().GetHostileRefManager().addThreatPercent(-10);
     CHECK_EQ(Shown(camel, mage), 0.0f);
 
-    mage.GetHostileRefManager().RemoveThreatReduction(kAsk);
+    mage.Combat().GetHostileRefManager().RemoveThreatReduction(kAsk);
     CHECK_EQ(Shown(camel, mage), 4500.0f);
 }
 
@@ -285,11 +286,11 @@ TEST(CreatureThreat_TheTauntTemporaryUnderAnAskMovesTheThreatEarned)
 {
     ThreatTestCreature mage;
     ThreatTestCreature camel;
-    camel.GetThreatManager().addThreat(&mage, 5000.0f);
-    HostileReference* ref = mage.GetHostileRefManager().getFirst();
+    camel.Combat().GetThreatManager().addThreat(&mage, 5000.0f);
+    HostileReference* ref = mage.Combat().GetHostileRefManager().getFirst();
     REQUIRE(ref);
 
-    mage.GetHostileRefManager().AddThreatReduction(1000.0f);
+    mage.Combat().GetHostileRefManager().AddThreatReduction(1000.0f);
     REQUIRE(Shown(camel, mage) == 4000.0f);
 
     ref->setTempThreat(10000.0f);
@@ -298,7 +299,7 @@ TEST(CreatureThreat_TheTauntTemporaryUnderAnAskMovesTheThreatEarned)
     ref->resetTempThreat();
     CHECK_EQ(Shown(camel, mage), 4000.0f);
 
-    mage.GetHostileRefManager().RemoveThreatReduction(1000.0f);
+    mage.Combat().GetHostileRefManager().RemoveThreatReduction(1000.0f);
     CHECK_EQ(Shown(camel, mage), 5000.0f);
 }
 
@@ -309,19 +310,19 @@ TEST(CreatureThreat_TheManagerAsksEveryListAndALaterListIsUntouched)
     ThreatTestCreature second;
     ThreatTestCreature third;
     ThreatTestCreature later;
-    first.GetThreatManager().addThreat(&mage, 5000.0f);
-    second.GetThreatManager().addThreat(&mage, 700.0f);
-    third.GetThreatManager().addThreat(&mage, 2500.0f);
+    first.Combat().GetThreatManager().addThreat(&mage, 5000.0f);
+    second.Combat().GetThreatManager().addThreat(&mage, 700.0f);
+    third.Combat().GetThreatManager().addThreat(&mage, 2500.0f);
 
-    mage.GetHostileRefManager().AddThreatReduction(1000.0f);
+    mage.Combat().GetHostileRefManager().AddThreatReduction(1000.0f);
     CHECK_EQ(Shown(first, mage), 4000.0f);
     CHECK_EQ(Shown(second, mage), 0.0f);
     CHECK_EQ(Shown(third, mage), 1500.0f);
 
-    later.GetThreatManager().addThreat(&mage, 600.0f);
+    later.Combat().GetThreatManager().addThreat(&mage, 600.0f);
     CHECK_EQ(Shown(later, mage), 600.0f);
 
-    mage.GetHostileRefManager().RemoveThreatReduction(1000.0f);
+    mage.Combat().GetHostileRefManager().RemoveThreatReduction(1000.0f);
     CHECK_EQ(Shown(first, mage), 5000.0f);
     CHECK_EQ(Shown(second, mage), 700.0f);
     CHECK_EQ(Shown(third, mage), 2500.0f);
@@ -336,7 +337,7 @@ TEST(CreatureThreat_AReductionWhoseCasterIsGoneWhenItEndsIsWithdrawn)
     ThreatTestPlayer held(heldSession, 1);
     ThreatTestPlayer caster(casterSession, 2);
     ThreatTestCreature camel;
-    camel.GetThreatManager().addThreat(&held, 5000.0f);
+    camel.Combat().GetThreatManager().addThreat(&held, 5000.0f);
     REQUIRE(Shown(camel, held) == 5000.0f);
 
     // The aura on the held player, cast by the other one, who is there when it is applied.
@@ -369,8 +370,8 @@ TEST(CreatureThreat_AFloatEventAnswersTheFloatItWasBuiltWith)
 {
     ThreatTestCreature mage;
     ThreatTestCreature camel;
-    camel.GetThreatManager().addThreat(&mage, 100.0f);
-    HostileReference* ref = mage.GetHostileRefManager().getFirst();
+    camel.Combat().GetThreatManager().addThreat(&mage, 100.0f);
+    HostileReference* ref = mage.Combat().GetHostileRefManager().getFirst();
     REQUIRE(ref);
 
     float const values[] = { 250.5f, -75.25f, 0.0f, 1.0f, -1.0f };
@@ -388,8 +389,8 @@ TEST(CreatureThreat_ABoolEventAnswersTheBoolItWasBuiltWith)
 {
     ThreatTestCreature mage;
     ThreatTestCreature camel;
-    camel.GetThreatManager().addThreat(&mage, 100.0f);
-    HostileReference* ref = mage.GetHostileRefManager().getFirst();
+    camel.Combat().GetThreatManager().addThreat(&mage, 100.0f);
+    HostileReference* ref = mage.Combat().GetHostileRefManager().getFirst();
     REQUIRE(ref);
 
     ThreatRefStatusChangeEvent on(UEV_THREAT_REF_ONLINE_STATUS, ref, true);
@@ -410,8 +411,8 @@ TEST(CreatureThreat_AnEventBuiltWithNoValueCarriesNone)
 {
     ThreatTestCreature mage;
     ThreatTestCreature camel;
-    camel.GetThreatManager().addThreat(&mage, 100.0f);
-    HostileReference* ref = mage.GetHostileRefManager().getFirst();
+    camel.Combat().GetThreatManager().addThreat(&mage, 100.0f);
+    HostileReference* ref = mage.Combat().GetHostileRefManager().getFirst();
     REQUIRE(ref);
 
     ThreatRefStatusChangeEvent typeOnly(UEV_THREAT_REF_REMOVE_FROM_LIST);

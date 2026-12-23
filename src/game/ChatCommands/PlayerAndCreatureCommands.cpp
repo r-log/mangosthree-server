@@ -43,6 +43,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/motion/MotionMaster.h"
 #include "combat/DamageInfo.h"
+#include "entities/unit/UnitCombat.h"
 #include <cstdio>
 #include <string>
 
@@ -161,10 +162,10 @@ bool ChatHandler::HandleDamageCommand(char* args)
     // flat melee damage without resistance/etc reduction
     if (!*args)
     {
-        player->DealDamage(target, damage, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+        player->Combat().DealDamage(target, damage, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
         if (target != player)
         {
-            player->SendAttackStateUpdate(HITINFO_NORMALSWING2, target, SPELL_SCHOOL_MASK_NORMAL, damage, 0, 0, VICTIMSTATE_NORMAL, 0);
+            player->Combat().SendAttackStateUpdate(HITINFO_NORMALSWING2, target, SPELL_SCHOOL_MASK_NORMAL, damage, 0, 0, VICTIMSTATE_NORMAL, 0);
         }
         return true;
     }
@@ -184,7 +185,7 @@ bool ChatHandler::HandleDamageCommand(char* args)
 
     if (schoolmask & SPELL_SCHOOL_MASK_NORMAL)
     {
-        damage = player->CalcArmorReducedDamage(target, damage);
+        damage = player->Combat().CalcArmorReducedDamage(target, damage);
     }
 
     // melee damage by specific school
@@ -193,7 +194,7 @@ bool ChatHandler::HandleDamageCommand(char* args)
         uint32 absorb = 0;
         uint32 resist = 0;
 
-        target->CalculateDamageAbsorbAndResist(player, schoolmask, SPELL_DIRECT_DAMAGE, damage, &absorb, &resist);
+        target->Combat().CalculateDamageAbsorbAndResist(player, schoolmask, SPELL_DIRECT_DAMAGE, damage, &absorb, &resist);
 
         if (damage <= absorb + resist)
         {
@@ -202,9 +203,9 @@ bool ChatHandler::HandleDamageCommand(char* args)
 
         damage -= absorb + resist;
 
-        player->DealDamageMods(target, damage, &absorb);
-        player->DealDamage(target, damage, NULL, DIRECT_DAMAGE, schoolmask, NULL, false);
-        player->SendAttackStateUpdate(HITINFO_NORMALSWING2, target, schoolmask, damage, absorb, resist, VICTIMSTATE_NORMAL, 0);
+        player->Combat().DealDamageMods(target, damage, &absorb);
+        player->Combat().DealDamage(target, damage, NULL, DIRECT_DAMAGE, schoolmask, NULL, false);
+        player->Combat().SendAttackStateUpdate(HITINFO_NORMALSWING2, target, schoolmask, damage, absorb, resist, VICTIMSTATE_NORMAL, 0);
         return true;
     }
 
@@ -215,7 +216,7 @@ bool ChatHandler::HandleDamageCommand(char* args)
         return false;
     }
 
-    player->SpellNonMeleeDamageLog(target, spellid, damage);
+    player->Combat().SpellNonMeleeDamageLog(target, spellid, damage);
     return true;
 }
 
@@ -247,7 +248,7 @@ bool ChatHandler::HandleDieCommand(char* /*args*/)
 
     if (target->IsAlive())
     {
-        player->DealDamage(target, target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+        player->Combat().DealDamage(target, target->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
     }
 
     return true;

@@ -225,7 +225,7 @@ namespace Harness
                 ArmSealRolls(*p);
                 reads["cast"] = int64(CastAsHandler(p, kDivineStorm, p, uint8(k + 1)));
                 DropForced();
-                p->AttackStop();
+                p->Combat().AttackStop();
                 reads["after"] = int64(HolyPower(*p));
                 m_rec.Note("step " + U(k + 1) + ": " + U(pack) + " Camels in the pack, " + U(uint32(reads["pack"])) +
                            " of them within " + U(uint32(kReachYards)) + " yards, " + U(uint32(reads["members"])) +

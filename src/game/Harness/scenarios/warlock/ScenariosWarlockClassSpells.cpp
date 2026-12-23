@@ -215,9 +215,9 @@ namespace Harness
                     PutAura(p, kPassive, p);
                 }
                 reads["held"] = Holds(p, kPassive);
-                reads["with"] = int64(p->SpellCriticalDamageBonus(bolt, kBase, camel));
+                reads["with"] = int64(p->Combat().SpellCriticalDamageBonus(bolt, kBase, camel));
                 p->Auras().RemoveAurasDueToSpell(kPassive);
-                reads["without"] = int64(p->SpellCriticalDamageBonus(bolt, kBase, camel));
+                reads["without"] = int64(p->Combat().SpellCriticalDamageBonus(bolt, kBase, camel));
                 reads["dmgClass"] = int64(bolt->GetDmgClass());
                 m_rec.Note(std::string("his critical damage bonus passive ") + (taught ? "came with the stage" : "put on him by call") + "; the damage of a crit of " + U(kBase) +
                            " with it " + std::to_string(reads["with"]) + ", without it " + std::to_string(reads["without"]));

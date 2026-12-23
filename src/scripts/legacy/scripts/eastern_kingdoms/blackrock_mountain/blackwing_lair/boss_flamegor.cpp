@@ -36,6 +36,7 @@
 #include "legacy/include/precompiled.h"
 #include "blackwing_lair.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -122,9 +123,9 @@ struct boss_flamegor : public CreatureScript
             {
                 if (DoCastSpellIfCan(m_creature, SPELL_WING_BUFFET) == CAST_OK)
                 {
-                    if (m_creature->GetThreatManager().getThreat(m_creature->getVictim()))
+                    if (m_creature->Combat().GetThreatManager().getThreat(m_creature->getVictim()))
                     {
-                        m_creature->GetThreatManager().modifyThreatPercent(m_creature->getVictim(), -75);
+                        m_creature->Combat().GetThreatManager().modifyThreatPercent(m_creature->getVictim(), -75);
                     }
 
                     m_uiWingBuffetTimer = 25000;

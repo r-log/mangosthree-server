@@ -54,6 +54,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /*######
 ## npc_nesingwary_trapper
@@ -959,8 +960,8 @@ struct spell_capture_trigger : public SpellScript
 
         // evade and set friendly and start following @TODO move to creature script
         pCreatureTarget->SetFactionTemporary(FACTION_FRIENDLY, TEMPFACTION_RESTORE_REACH_HOME | TEMPFACTION_RESTORE_RESPAWN);
-        pCreatureTarget->DeleteThreatList();
-        pCreatureTarget->CombatStop(true);
+        pCreatureTarget->Combat().DeleteThreatList();
+        pCreatureTarget->Combat().CombatStop(true);
         pCreatureTarget->AI()->SendAIEvent(AI_EVENT_START_EVENT, pCaster, pCreatureTarget);
 
         // cast visual spells
@@ -1040,11 +1041,11 @@ struct npc_scourged_flamespitter : public CreatureScript
 
         void AttackStart(Unit* pWho) override
         {
-            if (m_creature->Attack(pWho, false))
+            if (m_creature->Combat().Attack(pWho, false))
             {
-                m_creature->AddThreat(pWho);
-                m_creature->SetInCombatWith(pWho);
-                pWho->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
+                m_creature->Combat().SetInCombatWith(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
                 DoStartMovement(pWho, 10.0f);
             }
         }

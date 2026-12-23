@@ -123,8 +123,8 @@ namespace Harness
                     reads["held"] = Holds(p, kMentalQuickness);
                     reads["pct"] = AmountOf(p, kMentalQuickness, EFFECT_INDEX_0);
                     reads["ap"] = int64(p->GetTotalAttackPowerValue(BASE_ATTACK));
-                    reads["power"] = p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE);
-                    reads["heal"] = p->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
+                    reads["power"] = p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE);
+                    reads["heal"] = p->Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
                     reads["want"] = SpellPowerOf(p->GetTotalAttackPowerValue(BASE_ATTACK), reads["pct"]);
                     p->CastSpell(p, kLightningShield, true);
                     reads["charges"] = ChargesOf(p, kLightningShield);
@@ -233,7 +233,7 @@ namespace Harness
                     return;
                 }
                 reads["orbBase"] = base;
-                reads["orbWant"] = int64(p.SpellDamageBonusDone(camel, orb, uint32(base), SPELL_DIRECT_DAMAGE));
+                reads["orbWant"] = int64(p.Combat().SpellDamageBonusDone(camel, orb, uint32(base), SPELL_DIRECT_DAMAGE));
                 reads["wantKnown"] = reads["orbWant"] > base ? 1 : 0;
             }
 
@@ -254,8 +254,8 @@ namespace Harness
                 GtSpellScalingEntry const* gt = sGtSpellScalingStore.LookupEntry(row * GT_MAX_LEVEL + p.getLevel() - 1);
                 int32 const dice = gt ? int32(scaling->Coefficient[0] * gt->value * scaling->Variance[0]) : 0;
                 int32 const reach = dice / 2;
-                reads["surgeLow"] = int64(p.SpellHealingBonusDone(&p, surge, base - reach, HEAL));
-                reads["surgeHigh"] = int64(p.SpellHealingBonusDone(&p, surge, base + reach, HEAL));
+                reads["surgeLow"] = int64(p.Combat().SpellHealingBonusDone(&p, surge, base - reach, HEAL));
+                reads["surgeHigh"] = int64(p.Combat().SpellHealingBonusDone(&p, surge, base + reach, HEAL));
                 reads["surgeKnown"] = reads["surgeHigh"] > base ? 1 : 0;
             }
 

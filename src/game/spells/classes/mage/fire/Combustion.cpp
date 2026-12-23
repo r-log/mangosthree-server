@@ -40,6 +40,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <algorithm>
 #include <iterator>
@@ -108,7 +109,7 @@ namespace
                 {
                     if (view.amountBeforeDone > 0 && view.basePeriodMs > 0)
                     {
-                        share.tick = int32(ctx.caster.SpellDamageBonusDone(ctx.target, dotSpell,
+                        share.tick = int32(ctx.caster.Combat().SpellDamageBonusDone(ctx.target, dotSpell,
                                                                            uint32(view.amountBeforeDone), DOT,
                                                                            view.stacks ? view.stacks : 1));
                     }

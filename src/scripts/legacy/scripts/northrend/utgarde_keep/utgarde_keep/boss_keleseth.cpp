@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "utgarde_keep.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -244,11 +245,11 @@ struct boss_keleseth : public CreatureScript
 
         void AttackStart(Unit* pWho) override
         {
-            if (m_creature->Attack(pWho, true))
+            if (m_creature->Combat().Attack(pWho, true))
             {
-                m_creature->AddThreat(pWho);
-                m_creature->SetInCombatWith(pWho);
-                pWho->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
+                m_creature->Combat().SetInCombatWith(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
 
                 m_creature->GetMotionMaster()->MoveChase(pWho, RUN_DISTANCE);
             }
@@ -374,7 +375,7 @@ struct boss_keleseth : public CreatureScript
 
                     if (Creature* pFrostTomb = m_creature->SummonCreature(NPC_FROST_TOMB, fPosX, fPosY, fPosZ, 0, TEMPSPAWN_TIMED_DESPAWN, 20000))
                     {
-                        pFrostTomb->AddThreat(pTombTarget);
+                        pFrostTomb->Combat().AddThreat(pTombTarget);
                         pFrostTomb->CastSpell(pTombTarget, SPELL_FROST_TOMB, false);
                     }
 

@@ -234,7 +234,7 @@ namespace Harness
                     break;
                 case kFirstBarrage:
                 case kSecondBarrage:
-                    reads["sp"] = p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_ARCANE);
+                    reads["sp"] = p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_ARCANE);
                     m_rec.Note("his arcane spell power " + Num(reads["sp"]) + "; " + U(kManaAdept) + " " + HolderOf(p, kManaAdept));
                     break;
                 default:

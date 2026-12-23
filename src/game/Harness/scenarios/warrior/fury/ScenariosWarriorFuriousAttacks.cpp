@@ -218,7 +218,7 @@ namespace Harness
             static int64 HealTaken(Creature& camel, Player& p)
             {
                 SpellEntry const* heal = sSpellStore.LookupEntry(kFlashHeal);
-                return heal ? int64(camel.SpellHealingBonusTaken(&p, heal, kHeal, HEAL, 1)) : -1;
+                return heal ? int64(camel.Combat().SpellHealingBonusTaken(&p, heal, kHeal, HEAL, 1)) : -1;
             }
 
             /// The chance of 46910 for each hand, in hundredths of a percent: the engine's own

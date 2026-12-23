@@ -48,6 +48,7 @@
 #include "social/Group.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 /*######
 ## go_service_gate
@@ -269,7 +270,7 @@ struct mob_restless_soul : public CreatureScript
                 {
                     if (Player* pPlayer = m_creature->GetMap()->GetPlayer(m_taggerGuid))
                     {
-                        pPlayer->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                        pPlayer->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                     }
                 }
                 else
@@ -349,7 +350,7 @@ struct mobs_spectral_ghostly_citizen : public CreatureScript
             {
                 if (m_uiDieTimer < uiDiff)
                 {
-                    m_creature->DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+                    m_creature->Combat().DealDamage(m_creature, m_creature->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
                 }
                 else
                 {

@@ -289,7 +289,7 @@ namespace Harness
                 if (k > 0)
                 {
                     reads["threshold"] = AmountOf(camel, kSeed, p->GetObjectGuid(), EFFECT_INDEX_1);
-                    reads["power"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
+                    reads["power"] = int64(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
                     m_rec.Note("the Seed's threshold on the Camel " + std::to_string(reads["threshold"]) + " (-9999 for no Seed of his); his shadow spell power " + std::to_string(reads["power"]));
                 }
                 if (k == kEnd)

@@ -247,9 +247,9 @@ namespace Harness
                 SpellEntry const* info = sSpellStore.LookupEntry(kLegionStrike);
                 if (info)
                 {
-                    r.share = pet->SpellBonusWithCoeffs(info, 0, 0, 0, SPELL_DIRECT_DAMAGE, true, SPELL_BONUS_KIND_DAMAGE);
+                    r.share = pet->Combat().SpellBonusWithCoeffs(info, 0, 0, 0, SPELL_DIRECT_DAMAGE, true, SPELL_BONUS_KIND_DAMAGE);
                     int32 const points = info->CalculateSimpleValue(EFFECT_INDEX_1);
-                    r.flat = pet->CalculateSpellDamage(aimed, info, EFFECT_INDEX_1, &points);
+                    r.flat = pet->Combat().CalculateSpellDamage(aimed, info, EFFECT_INDEX_1, &points);
                 }
                 return r;
             }
@@ -265,8 +265,8 @@ namespace Harness
                 {
                     added = int32(float(added) / float(targets));
                 }
-                low = int64(pet->CalcArmorReducedDamage(camel, uint32(int64(r.weaponLow) + added)));
-                high = int64(pet->CalcArmorReducedDamage(camel, uint32(int64(r.weaponHigh) + added)));
+                low = int64(pet->Combat().CalcArmorReducedDamage(camel, uint32(int64(r.weaponLow) + added)));
+                high = int64(pet->Combat().CalcArmorReducedDamage(camel, uint32(int64(r.weaponHigh) + added)));
             }
 
             /// The Felguard of step 1's act: made by its summon spell, as 1340 makes it, with its mana full.
@@ -445,7 +445,7 @@ namespace Harness
 
                 // Felstorm's tick: the attack power share its row gives, read as the engine reads it; the tick is not cast.
                 SpellEntry const* tick = sSpellStore.LookupEntry(kFelstormTick);
-                reads["felstorm"] = tick ? int64(pet->SpellBonusWithCoeffs(tick, 0, 0, 0, SPELL_DIRECT_DAMAGE, true, SPELL_BONUS_KIND_DAMAGE)) : -1;
+                reads["felstorm"] = tick ? int64(pet->Combat().SpellBonusWithCoeffs(tick, 0, 0, 0, SPELL_DIRECT_DAMAGE, true, SPELL_BONUS_KIND_DAMAGE)) : -1;
                 reads["wantFelstorm"] = int64(int32(kFelstormShare * strike.attackPower));
                 m_rec.Note("the hit is wanted in " + std::to_string(low) + ".." + std::to_string(high) + " after the Camel's armor; Felstorm's tick's share " +
                            std::to_string(reads["felstorm"]) + " of " + std::to_string(reads["wantFelstorm"]) + " wanted");
@@ -1018,7 +1018,7 @@ namespace Harness
                 pet->SetFloatValue(UNIT_FIELD_MINDAMAGE, pinned);
                 pet->SetFloatValue(UNIT_FIELD_MAXDAMAGE, pinned);
                 SpellEntry const* info = sSpellStore.LookupEntry(kLegionStrike);
-                reads["done"] = info ? int64(pet->SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
+                reads["done"] = info ? int64(pet->Combat().SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
                 reads["camel"] = int64(RawOf(camel));
                 m_rec.Note("the Felguard's weapon damage pinned to " + std::to_string(int64(pinned)) + " by call; its own damage bonus of 1000 for Legion Strike: " +
                            std::to_string(reads["done"]));

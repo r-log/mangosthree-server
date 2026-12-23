@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "pit_of_saron.h"
 #include "spells/auras/SpellAuras.h"
 
@@ -200,7 +201,7 @@ struct boss_forgemaster_garfrost : public CreatureScript
             {
                 if (m_uiCheckPermafrostTimer <= uiDiff) //@TODO rethink it with spellscripts maybe
                 {
-                    ThreatList playerList = m_creature->GetThreatManager().getThreatList();
+                    ThreatList playerList = m_creature->Combat().GetThreatManager().getThreatList();
                     for (ThreatList::const_iterator itr = playerList.begin(); itr != playerList.end(); ++itr)
                     {
                         if (Player* pTarget = m_creature->GetMap()->GetPlayer((*itr)->getUnitGuid()))

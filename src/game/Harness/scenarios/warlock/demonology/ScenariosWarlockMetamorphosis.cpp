@@ -438,7 +438,7 @@ namespace Harness
                     m_rec.Note("the Camel moved " + std::to_string(int64(std::llround(double(camel->Where().X() - p->Where().X()) * 100.0))) +
                                " hundredths of a yard ahead of him (2 yards edge to edge)");
                     camel->SetHealth(camel->GetMaxHealth());
-                    reads["power"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
+                    reads["power"] = int64(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
                     SpellEntry const* stunInfo = sSpellStore.LookupEntry(kStun);
                     SpellScalingEntry const* scaling = stunInfo ? stunInfo->GetSpellScaling() : NULL;
                     GtSpellScalingEntry const* gt = scaling ? sGtSpellScalingStore.LookupEntry(

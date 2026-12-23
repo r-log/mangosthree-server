@@ -164,7 +164,7 @@ namespace Harness
                         refusal.clear();
                         BaseBand(info, p->getLevel(), low, high, refusal);
                     }
-                    reads["part"] = info ? int64(p->SpellDamageBonusDone(camel, info, 0, SPELL_DIRECT_DAMAGE)) : -1;
+                    reads["part"] = info ? int64(p->Combat().SpellDamageBonusDone(camel, info, 0, SPELL_DIRECT_DAMAGE)) : -1;
                     reads["bandLow"] = low;
                     reads["bandHigh"] = high;
                     reads["banded"] = refusal.empty() ? 1 : 0;

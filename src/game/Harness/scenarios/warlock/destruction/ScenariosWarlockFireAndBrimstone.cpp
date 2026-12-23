@@ -208,8 +208,8 @@ namespace Harness
                     refusal.clear();
                     BaseBand(info, p->getLevel(), low, high, refusal);
                 }
-                int64 const part = info ? int64(p->SpellDamageBonusDone(camel, info, 0, SPELL_DIRECT_DAMAGE)) : -1;
-                int64 const probe = info ? int64(p->SpellDamageBonusDone(camel, info, kProbe, SPELL_DIRECT_DAMAGE)) : -1;
+                int64 const part = info ? int64(p->Combat().SpellDamageBonusDone(camel, info, 0, SPELL_DIRECT_DAMAGE)) : -1;
+                int64 const probe = info ? int64(p->Combat().SpellDamageBonusDone(camel, info, kProbe, SPELL_DIRECT_DAMAGE)) : -1;
                 reads["part"] = part;
                 reads["factor"] = info ? probe - part : -1;
                 reads["bandLow"] = low;

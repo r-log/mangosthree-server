@@ -25,6 +25,7 @@
 
 #include "spells/classes/paladin/retribution/DivineStorm.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/DummyEffectHook.h"
@@ -76,10 +77,10 @@ namespace
     {
         if (Paladin::DivineStormGivesHolyPower(ctx.enemiesHit))
         {
-            int32 const points = ctx.caster.CalculateSpellDamage(&ctx.caster, &ctx.spell, EFFECT_INDEX_0, NULL);
+            int32 const points = ctx.caster.Combat().CalculateSpellDamage(&ctx.caster, &ctx.spell, EFFECT_INDEX_0, NULL);
             if (points > 0)
             {
-                ctx.caster.EnergizeBySpell(&ctx.caster, ctx.spell.ID, uint32(points), POWER_HOLY_POWER);
+                ctx.caster.Combat().EnergizeBySpell(&ctx.caster, ctx.spell.ID, uint32(points), POWER_HOLY_POWER);
             }
         }
         Paladin::RollDivinePurpose(ctx, true);
@@ -96,7 +97,7 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        int32 const percent = ctx.caster.CalculateSpellDamage(&ctx.target, &ctx.spell, EFFECT_INDEX_1, NULL);
+        int32 const percent = ctx.caster.Combat().CalculateSpellDamage(&ctx.target, &ctx.spell, EFFECT_INDEX_1, NULL);
         int32 const heal = Paladin::DivineStormHeal(ctx.amount, ctx.absorbed, percent);
         if (heal > 0)
         {

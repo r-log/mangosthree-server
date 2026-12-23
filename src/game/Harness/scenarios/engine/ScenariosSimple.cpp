@@ -31,6 +31,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "movement/MoveSpline.h"
 #include "Log/Log.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <algorithm>
 #include <cmath>
@@ -321,7 +322,7 @@ namespace Harness
                     // and nothing more -- the chase comes from the AI's AttackStart, and the AI only
                     // engages (and stops evading) once the target is on its threat list, which is what
                     // a real caster's damage would have put there.
-                    w->AddThreat(k, 1000.0f);
+                    w->Combat().AddThreat(k, 1000.0f);
                     Log("threat on the kobold: mt=%s victim=%d", TypeName(w), w->getVictim() ? 1 : 0);
                 });
                 At(1300, [this, g, gk]()
@@ -333,7 +334,7 @@ namespace Harness
                         Log("the AI engaged on its own, mt=%s", before);
                         return;
                     }
-                    w->Attack(k, true);
+                    w->Combat().Attack(k, true);
                     w->GetMotionMaster()->MoveChase(k, 0.0f, 0.0f);
                     Log("the AI had not engaged yet (mt=%s): Attack + MoveChase called directly, mt=%s", before, TypeName(w));
                 });
@@ -357,7 +358,7 @@ namespace Harness
                     // the facade entry points the effect calls are exercised directly instead.
                     *spell = false;
                     w->GetMotionMaster()->MoveCharge(k, CHARGE_SPEED);
-                    w->Attack(k, true);
+                    w->Combat().Attack(k, true);
                     Log("the Charge spell was refused (mt=%s): MoveCharge + Attack called directly", TypeName(w));
                 });
                 At(1800, [this, g, selected]()
@@ -680,8 +681,8 @@ namespace Harness
                 At(500, [this, g, gk]()
                 {
                     Creature* w = Get(g); Creature* k = Get(gk); if (!w || !k) { return; }
-                    w->Attack(k, true);
-                    w->AddThreat(k, 1000.0f);
+                    w->Combat().Attack(k, true);
+                    w->Combat().AddThreat(k, 1000.0f);
                     Log("Attack + AddThreat on the kobold: victim=%d mt=%s", w->getVictim() ? 1 : 0, TypeName(w));
                 });
                 At(1000, [this, g, jump, called]()
@@ -764,7 +765,7 @@ namespace Harness
                 {
                     Creature* w = Get(g); if (!w) { return; }
                     *zAtKill = w->Where().Z();
-                    w->DealDamage(w, w->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                    w->Combat().DealDamage(w, w->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                     Log("killed at z=%.2f: alive=%d state=%d mt=%s", *zAtKill, w->IsAlive() ? 1 : 0, int(w->GetDeathState()), TypeName(w));
                 });
                 At(1000, [this, g, zAtHalf]()   // +500ms after the kill
@@ -938,8 +939,8 @@ namespace Harness
                 At(500, [this, g, gk]()
                 {
                     Creature* w = Get(g); Creature* k = Get(gk); if (!w || !k) { return; }
-                    w->Attack(k, true);
-                    w->AddThreat(k, 1000.0f);
+                    w->Combat().Attack(k, true);
+                    w->Combat().AddThreat(k, 1000.0f);
                     Log("Attack + AddThreat on the kobold: victim=%d mt=%s chasing=%d", w->getVictim() ? 1 : 0, TypeName(w),
                         w->GetMotionMaster()->IsChasing() ? 1 : 0);
                 });

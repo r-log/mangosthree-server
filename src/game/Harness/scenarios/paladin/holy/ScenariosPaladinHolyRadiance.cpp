@@ -385,7 +385,7 @@ namespace Harness
                 ScaledBase const first = ScaledBaseOf(kHolyRadiance, EFFECT_INDEX_1, p.getLevel());
                 ScaledBase const pulse = ScaledBaseOf(kPulse, EFFECT_INDEX_0, p.getLevel());
                 reads["term"] = first.ok && pulse.ok ? 1 : 0;
-                int32 const power = std::max(p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY), 0);
+                int32 const power = std::max(p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY), 0);
                 float done = 1.0f;
                 UnitAuras::AuraList const& percents = p.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
                 for (UnitAuras::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)

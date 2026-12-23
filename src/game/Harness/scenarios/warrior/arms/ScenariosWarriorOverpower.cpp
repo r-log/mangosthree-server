@@ -137,7 +137,7 @@ namespace Harness
                     {
                         // the cast has been made: what its first effect is worth, and what his modifiers make of 1000
                         SpellEntry const* info = sSpellStore.LookupEntry(kOverpower);
-                        reads["weapon"] = info ? int64(p->CalculateSpellDamage(camel, info, EFFECT_INDEX_0)) : -1;
+                        reads["weapon"] = info ? int64(p->Combat().CalculateSpellDamage(camel, info, EFFECT_INDEX_0)) : -1;
                         float damage = 1000.0f;
                         if (SpellModMgr* mods = p->GetSpellMods())
                         {

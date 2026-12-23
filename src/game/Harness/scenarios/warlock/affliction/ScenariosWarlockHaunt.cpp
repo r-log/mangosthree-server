@@ -440,7 +440,7 @@ namespace Harness
                     p->ApplySpellPowerBonus(kMoreSpellPower, true);
                     m_rec.Note("Haunt taken off the Camel, its cooldown off him; " + std::to_string(kMoreSpellPower) + " spell power put on him by call");
                 }
-                reads["power"] = p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
+                reads["power"] = p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
                 m_rec.Note("his shadow spell power " + std::to_string(reads["power"]));
                 camel->SetHealth(camel->GetMaxHealth());
                 reads["cast"] = Cast(p, kHaunt, camel, k);
@@ -553,7 +553,7 @@ namespace Harness
                 reads["maxmana"] = int64(p->GetMaxPower(POWER_MANA));
                 reads["cost"] = info ? int64(Spell::CalculatePowerCost(info, p)) : -1;
                 reads["base"] = int64(p->GetCreateMana()) * 12 / 100;
-                reads["power"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
+                reads["power"] = int64(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
                 SpellBonusEntry const* bonus = sSpellMgr.GetSpellBonusData(kHaunt);
                 float const share = bonus ? bonus->direct_damage : 0.0f;
                 SpellScalingEntry const* scaling = info ? info->GetSpellScaling() : NULL;

@@ -194,7 +194,7 @@ namespace Harness
                         Ready(*p, kHandOfReckoning);
                         ForceCleanHit(*p);
                         reads["cast"] = CastAsHandler(p, kHandOfReckoning, camel, uint8(k + 1)) ? 1 : 0;
-                        p->AttackStop();
+                        p->Combat().AttackStop();
                         reads["held"] = Holds(camel, kHandOfReckoning);
                         reads["ms"] = int64(HolderDuration(camel, kHandOfReckoning));
                         m_rec.Note("his Hand of Reckoning at the Camel: " + HolderOf(camel, kHandOfReckoning));
@@ -302,7 +302,7 @@ namespace Harness
                 ForceCleanHit(p);
                 reads["castingBefore"] = CastsSpark(camel);
                 CastAsHandler(&p, kRebuke, &camel, uint8(k + 1));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 reads["castingAfter"] = CastsSpark(camel);
                 EnemyCastDone(camel);
                 reads["locked"] = camel.IsSpellSchoolLocked(SPELL_SCHOOL_MASK_NATURE) ? 1 : 0;
@@ -325,7 +325,7 @@ namespace Harness
                 Ready(p, kHammerOfJustice);
                 ArmMagic(p);
                 CastAsHandler(&p, kHammerOfJustice, &camel, uint8(k + 1));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 reads["held"] = Holds(&camel, kHammerOfJustice);
                 reads["ms"] = int64(HolderDuration(&camel, kHammerOfJustice));
                 reads["range"] = Modified(p, kHammerOfJustice, SPELLMOD_RANGE, 10);
@@ -344,7 +344,7 @@ namespace Harness
                 Ready(p, kTurnEvil);
                 ArmMagic(p);
                 CastAsHandler(&p, kTurnEvil, &camel, uint8(k + 1));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 reads["castMs"] = Modified(p, kTurnEvil, SPELLMOD_CASTING_TIME, 1500);
                 reads["cooldown"] = Modified(p, kTurnEvil, SPELLMOD_COOLDOWN, 0);
                 PutAura(&p, kGlyphOfTurnEvil, &p);
@@ -370,7 +370,7 @@ namespace Harness
                 Ready(p, kTurnEvil);
                 ArmMagic(p);
                 CastAsHandler(&p, kTurnEvil, undead, uint8(k + 1));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 m_rec.Note("his Turn Evil at the Restless Infantry: " + HolderOf(undead, kTurnEvil));
             }
 

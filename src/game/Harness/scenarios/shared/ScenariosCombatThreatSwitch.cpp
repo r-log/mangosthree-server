@@ -263,13 +263,13 @@ namespace Harness
                      std::map<std::string, int64>& reads)
             {
                 std::string const name = half;
-                reads[name + "Clean"] = camel.GetThreatManager().isThreatListEmpty() ? 1 : 0;
-                reads[name + "Attack"] = camel.Attack(&mate, false) ? 1 : 0;
+                reads[name + "Clean"] = camel.Combat().GetThreatManager().isThreatListEmpty() ? 1 : 0;
+                reads[name + "Attack"] = camel.Combat().Attack(&mate, false) ? 1 : 0;
                 reads[name + "Anchored"] = camel.Where().WithinDist(camel.CombatAnchor(), kAnchorYards) ? 1 : 0;
-                p.SetInCombatWith(&camel);
-                mate.SetInCombatWith(&camel);
-                camel.SetInCombatWith(&p);
-                camel.SetInCombatWith(&mate);
+                p.Combat().SetInCombatWith(&camel);
+                mate.Combat().SetInCombatWith(&camel);
+                camel.Combat().SetInCombatWith(&p);
+                camel.Combat().SetInCombatWith(&mate);
                 reads[name + "ReachPaladin"] = InMeleeReach(camel, p) ? 1 : 0;
                 reads[name + "ReachFriend"] = InMeleeReach(camel, mate) ? 1 : 0;
                 reads[name + "InArea"] = !camel.IsOutOfThreatArea(&p) && !camel.IsOutOfThreatArea(&mate) ? 1 : 0;
@@ -284,9 +284,9 @@ namespace Harness
                 for (size_t i = 0; i < kPicks; ++i)
                 {
                     Player& rising = moves[i].paladin ? p : mate;
-                    float const before = camel.GetThreatManager().getThreat(&rising);
-                    camel.AddThreat(&rising, moves[i].to - before);
-                    float const held = camel.GetThreatManager().getThreat(&rising);
+                    float const before = camel.Combat().GetThreatManager().getThreat(&rising);
+                    camel.Combat().AddThreat(&rising, moves[i].to - before);
+                    float const held = camel.Combat().GetThreatManager().getThreat(&rising);
                     if (held != moves[i].to)
                     {
                         reads[name + "Exact"] = 0;
@@ -305,7 +305,7 @@ namespace Harness
             /// first when a change marked it, as the Camel's swing does).
             static int64 Pick(Creature& camel, Player& p, Player& mate)
             {
-                Unit* picked = camel.GetThreatManager().getHostileTarget();
+                Unit* picked = camel.Combat().GetThreatManager().getHostileTarget();
                 return picked == &mate ? kPickedFriend : (picked == &p ? kPickedPaladin : kPickedNone);
             }
 
@@ -339,11 +339,11 @@ namespace Harness
                 {
                     return unit == &p ? "paladin" : (unit == &mate ? "friend" : (unit ? "someone else" : "no one"));
                 };
-                HostileReference* victim = camel.GetThreatManager().getCurrentVictim();
+                HostileReference* victim = camel.Combat().GetThreatManager().getCurrentVictim();
                 std::string text = std::string("its threat victim ") + who(victim ? victim->getTarget() : NULL) +
                                    ", its list [";
                 bool first = true;
-                for (HostileReference* ref : camel.GetThreatManager().getThreatList())
+                for (HostileReference* ref : camel.Combat().GetThreatManager().getThreatList())
                 {
                     text += std::string(first ? "" : ", ") + who(ref->getTarget()) + " " +
                             std::to_string(int64(std::lround(ref->getThreat())));

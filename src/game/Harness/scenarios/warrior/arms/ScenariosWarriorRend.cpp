@@ -140,7 +140,7 @@ namespace Harness
                         // the bleed's scaled base at his level and Battle Stance's done percent, as the engine gives them
                         SpellEntry const* bleed = sSpellStore.LookupEntry(kBleed);
                         SpellEntry const* stance = sSpellStore.LookupEntry(kBattleStancePassive);
-                        reads["base"] = bleed ? int64(p->CalculateSpellDamage(camel, bleed, EFFECT_INDEX_0)) : 0;
+                        reads["base"] = bleed ? int64(p->Combat().CalculateSpellDamage(camel, bleed, EFFECT_INDEX_0)) : 0;
                         reads["stance"] = stance ? int64(stance->CalculateSimpleValue(EFFECT_INDEX_0)) : 0;
                         m_rec.Note("main hand " + U(uint32(p->GetWeaponDamageRange(BASE_ATTACK, MINDAMAGE))) + " to " +
                                    U(uint32(p->GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE))) + ", attack time " +

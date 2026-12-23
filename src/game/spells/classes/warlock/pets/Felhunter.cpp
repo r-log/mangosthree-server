@@ -31,6 +31,7 @@
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -81,7 +82,7 @@ namespace
         SpellEffectEntry const* effect = ctx.spell.GetSpellEffect(EFFECT_INDEX_0);
         if (effect)
         {
-            int32 const spellPower = ctx.caster.SpellBaseDamageBonusDone(GetSpellSchoolMask(&ctx.spell));
+            int32 const spellPower = ctx.caster.Combat().SpellBaseDamageBonusDone(GetSpellSchoolMask(&ctx.spell));
             ctx.value = Warlock::DevourMagicHeal(ctx.value, effect->EffectBonusCoefficient, spellPower);
         }
         return SpellHandlerOutcome<void>::Continue();

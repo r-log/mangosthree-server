@@ -228,7 +228,7 @@ namespace Harness
                 ForceCleanHit(*p);
                 reads["ap"] = int64(std::llround(p->GetTotalAttackPowerValue(BASE_ATTACK)));
                 reads["cast"] = int64(CastAsHandler(p, spell, camel, uint8(k + 1)));
-                p->AttackStop();
+                p->Combat().AttackStop();
                 DropForced();
                 reads["block"] = Holds(p, kShieldBlock);
                 m_rec.Note("his " + U(spell) + " in step " + U(k + 1) + ": attack power " + std::to_string(reads["ap"]) +

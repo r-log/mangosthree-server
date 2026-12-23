@@ -35,6 +35,7 @@ EndScriptData */
 #include "sunwell_plateau.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -287,12 +288,12 @@ struct boss_brutallus : public CreatureScript
                 pTarget->InterruptNonMeleeSpells(true);
                 pTarget->SetHealth(0);
                 pTarget->StopMoving();
-                pTarget->ClearComboPointHolders();
+                pTarget->Combat().ClearComboPointHolders();
                 pTarget->Auras().RemoveAllAurasOnDeath();
                 pTarget->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
                 pTarget->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
                 pTarget->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                pTarget->ClearAllReactives();
+                pTarget->Combat().ClearAllReactives();
                 pTarget->GetMotionMaster()->Clear();
                 pTarget->GetMotionMaster()->MoveIdle();
                 pTarget->SetStandState(UNIT_STAND_STATE_DEAD);

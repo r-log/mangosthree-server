@@ -298,7 +298,7 @@ namespace Harness
                 int64 const first = StoredLeft(p, firstSpell, before);
                 int64 const second = StoredLeft(p, secondSpell, before);
                 time_t const after = time(NULL);
-                p.AttackStop();
+                p.Combat().AttackStop();
                 if (before == after)
                 {
                     reads["first"] = first;

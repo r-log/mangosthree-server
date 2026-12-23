@@ -256,7 +256,7 @@ namespace Harness
                     ForceProc(p, kBloodsurge, false);
                 }
                 CastAsHandler(&p, spell, &camel, uint8(k + 1));
-                p.AttackStop();
+                p.Combat().AttackStop();
                 DropForced();
                 DropForcedProcs();
                 int64 const charges = ChargesOf(&p, buff);

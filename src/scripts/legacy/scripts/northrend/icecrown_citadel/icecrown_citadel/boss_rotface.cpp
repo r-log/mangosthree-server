@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "icecrown_citadel.h"
 #include "spells/auras/SpellAuras.h"
 
@@ -252,7 +253,7 @@ struct mob_little_ooze : public CreatureScript
 
         void Aggro(Unit* pWho) override
         {
-            m_creature->AddThreat(pWho, 500000.0f); // not sure about the threat amount but should be very high
+            m_creature->Combat().AddThreat(pWho, 500000.0f); // not sure about the threat amount but should be very high
             DoCastSpellIfCan(m_creature, SPELL_WEAK_RADIATING_OOZE, CAST_TRIGGERED);
             DoCastSpellIfCan(m_creature, SPELL_LITTLE_OOZE_COMBINE, CAST_TRIGGERED);
         }
@@ -314,7 +315,7 @@ struct mob_big_ooze : public CreatureScript
 
         void Aggro(Unit* pWho) override
         {
-            m_creature->AddThreat(pWho, 500000.0f);
+            m_creature->Combat().AddThreat(pWho, 500000.0f);
             DoCastSpellIfCan(m_creature, SPELL_RADIATING_OOZE, CAST_TRIGGERED);
             DoCastSpellIfCan(m_creature, SPELL_BIG_OOZE_COMBINE, CAST_TRIGGERED);
             DoCastSpellIfCan(m_creature, SPELL_BIG_OOZE_BUFF_COMB, CAST_TRIGGERED);

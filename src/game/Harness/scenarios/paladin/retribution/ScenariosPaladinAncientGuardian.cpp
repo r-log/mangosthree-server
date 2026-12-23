@@ -167,7 +167,7 @@ namespace Harness
                 {
                     p->Auras().RemoveAurasDueToSpell(aura);
                 }
-                p->AttackStop();
+                p->Combat().AttackStop();
                 p->SetSelectionGuid(ObjectGuid());
                 if (k == kLastStep)
                 {
@@ -181,7 +181,7 @@ namespace Harness
                 else if (k == kAttackingStep)
                 {
                     reads["selected"] = SelectCamel(*p, *camel) ? 1 : 0;
-                    reads["attacking"] = p->Attack(camel, true) ? 1 : 0;
+                    reads["attacking"] = p->Combat().Attack(camel, true) ? 1 : 0;
                 }
                 reads["victim"] = p->getVictim() ? 1 : 0;
 
@@ -199,7 +199,7 @@ namespace Harness
                            U(uint32(std::lround(guardian.distance * 10.0f))) + " tenths of a yard, bearing " +
                            std::to_string(int(std::lround(guardian.bearing * 180.0f / 3.14159265f))) +
                            " degrees, stance " + GuardianStance(guardian));
-                p->AttackStop();
+                p->Combat().AttackStop();
             }
 
             std::string Own(St const& st) const override

@@ -145,11 +145,11 @@ namespace Harness
                 Player* victim = (k == kHimStep || k == kMoreStep) ? p : mate;
                 reads["held"] = victim->Auras().HasAura(kRetributionAura) ? 1 : 0;
                 reads["amount"] = FirstAmount(*victim, kRetributionAura);
-                reads["sp"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY));
+                reads["sp"] = int64(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY));
                 reads["done"] = int64(DonePercents(*p) * kDoneScale + 0.5f);
                 reads["hit"] = ShieldHit(*camel, *victim);
-                p->AttackStop();
-                mate->AttackStop();
+                p->Combat().AttackStop();
+                mate->Combat().AttackStop();
                 m_rec.Note("step " + U(k + 1) + ": the Camel strikes " + (victim == p ? "him" : "the friend") +
                            ", the shield (amount " + std::to_string(reads["amount"]) + ", Holy spell power " +
                            std::to_string(reads["sp"]) + ") deals " + std::to_string(reads["hit"]));
@@ -207,7 +207,7 @@ namespace Harness
                 Force(camel, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
                 Force(victim, Combat::ForcedRoll::PartialResist, Combat::ForcedOutcome::Hit);
                 int64 const before = int64(camel.GetHealth());
-                camel.AttackerStateUpdate(&victim);
+                camel.Combat().AttackerStateUpdate(&victim);
                 return before - int64(camel.GetHealth());
             }
 

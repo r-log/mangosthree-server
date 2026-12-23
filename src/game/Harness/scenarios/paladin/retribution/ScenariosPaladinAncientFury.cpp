@@ -259,7 +259,7 @@ namespace Harness
                         reads["held"] = guardian ? 1 : 0;
                         if (guardian)
                         {
-                            camel->DealDamage(guardian, guardian->GetHealth(), NULL, DIRECT_DAMAGE,
+                            camel->Combat().DealDamage(guardian, guardian->GetHealth(), NULL, DIRECT_DAMAGE,
                                               SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                             reads["killed"] = guardian->IsAlive() ? 0 : 1;
                         }
@@ -270,7 +270,7 @@ namespace Harness
                     case kDeathStep:
                         reads["before"] = int64(Stacks(*p));
                         reads["held"] = Holds(p, kForm);
-                        camel->DealDamage(p, p->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL,
+                        camel->Combat().DealDamage(p, p->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL,
                                           false);
                         reads["killed"] = p->IsAlive() ? 0 : 1;
                         m_rec.Note(std::string("the Camel deals him his health as plain damage: he is ") +
@@ -290,7 +290,7 @@ namespace Harness
                         break;
                 }
                 DropForced();
-                p->AttackStop();
+                p->Combat().AttackStop();
             }
 
             std::string Own(St const& st) const override
@@ -396,7 +396,7 @@ namespace Harness
                        Creature& critter)
             {
                 MakeFoes(reads, p, camels, critter);
-                p.AttackStop();
+                p.Combat().AttackStop();
                 p.SetSelectionGuid(ObjectGuid());
                 m_rec.Note("the critter is entry " + U(kCritterEntry) + ", creature type " +
                            U(critter.GetCreatureType()) + ", " + U(uint32(reads["pack"])) + " Camels and " +
@@ -410,7 +410,7 @@ namespace Harness
                            Creature& critter, uint32 k)
             {
                 MakeFoes(reads, p, camels, critter);
-                p.AttackStop();
+                p.Combat().AttackStop();
                 p.SetSelectionGuid(ObjectGuid());
                 ReadyCast(p, kHolyWrath);
                 ArmHolyRolls(p);
@@ -429,10 +429,10 @@ namespace Harness
                 {
                     p.Auras().RemoveAurasDueToSpell(aura);
                 }
-                p.AttackStop();
+                p.Combat().AttackStop();
                 p.SetSelectionGuid(ObjectGuid());
                 reads["selected"] = SelectCamel(p, camel) ? 1 : 0;
-                reads["attacking"] = p.Attack(&camel, true) ? 1 : 0;
+                reads["attacking"] = p.Combat().Attack(&camel, true) ? 1 : 0;
                 reads["victim"] = p.getVictim() == &camel ? 1 : 0;
                 ReadyAgain(p, kGuardian);
                 SetMana(p, p.GetMaxPower(POWER_MANA));
@@ -448,9 +448,9 @@ namespace Harness
                     {
                         charm->SetReactState(REACT_PASSIVE);
                     }
-                    guardian.guardian->AttackStop();
+                    guardian.guardian->Combat().AttackStop();
                 }
-                p.AttackStop();
+                p.Combat().AttackStop();
                 m_rec.Note(std::string("the form: ") + Word(reads["form"] == 1) + ", Ancient Crusader on him: " +
                            Word(reads["aura"] == 1) + ", the guardian: " + (guardian.guardian ? "found" : "not found") +
                            " with its own aura: " + Word(reads["gaura"] == 1) + ", his victim: " +
@@ -488,8 +488,8 @@ namespace Harness
                 StagedMeleeServices::NoArmor(camel);
                 Force(*guardian, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
                 uint32 const health = camel.GetHealth();
-                guardian->AttackerStateUpdate(&camel, BASE_ATTACK);
-                guardian->AttackStop();
+                guardian->Combat().AttackerStateUpdate(&camel, BASE_ATTACK);
+                guardian->Combat().AttackStop();
                 reads["swung"] = 1;
                 reads["dealt"] = int64(health) - int64(camel.GetHealth());
                 m_rec.Note(std::string("the guardian's swing at the Camel with no armor: ") +
@@ -508,7 +508,7 @@ namespace Harness
                 reads["critterAlive"] = critter.IsAlive() ? 1 : 0;
                 MakeFoes(reads, p, camels, critter);
                 reads["before"] = int64(Stacks(p));
-                reads["sp"] = int64(std::max(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
+                reads["sp"] = int64(std::max(p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
                 int32 low = 0;
                 int32 high = 0;
                 SpellEntry const* info = sSpellStore.LookupEntry(kFury);

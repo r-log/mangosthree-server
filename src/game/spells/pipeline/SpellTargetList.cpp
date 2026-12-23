@@ -61,6 +61,7 @@
 #include "data/dbc/DB2Stores.h"
 #include "data/world/DisableMgr.h"
 #include "maps/Map.h"
+#include "entities/unit/UnitCombat.h"
 
 /**
  * @brief Builds the spell target lists for each active effect.
@@ -553,7 +554,7 @@ void Spell::AddUnitTarget(Unit* pVictim, SpellEffectIndex effIndex)
     target.processed  = false;                              // Effects not applied on target
 
     // Calculate hit result
-    target.missCondition = m_caster->SpellHitResult(pVictim, m_spellInfo, m_canReflect, SpellHitFor::Cast);
+    target.missCondition = m_caster->Combat().SpellHitResult(pVictim, m_spellInfo, m_canReflect, SpellHitFor::Cast);
 
     // spell fly from visual cast object
     WorldObject* affectiveObject = GetAffectiveCasterObject();
@@ -612,7 +613,7 @@ void Spell::AddUnitTarget(Unit* pVictim, SpellEffectIndex effIndex)
     if (target.missCondition == SPELL_MISS_REFLECT)
     {
         // Calculate reflected spell result on caster
-        target.reflectResult =  m_caster->SpellHitResult(m_caster, m_spellInfo, m_canReflect, SpellHitFor::Reflection);
+        target.reflectResult =  m_caster->Combat().SpellHitResult(m_caster, m_spellInfo, m_canReflect, SpellHitFor::Reflection);
 
         if (target.reflectResult == SPELL_MISS_REFLECT)     // Impossible reflect again, so simply deflect spell
         {

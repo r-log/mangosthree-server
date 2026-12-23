@@ -184,7 +184,7 @@ namespace Harness
                 ArmSealRolls(*p);
                 reads["rate0"] = int64(std::lround(p->GetSpeedRate(MOVE_RUN) * 100.0f));
                 reads["cast"] = CastAsHandler(p, kJudgement, camel, uint8(k + 1)) ? 1 : 0;
-                p->AttackStop();
+                p->Combat().AttackStop();
                 reads["buff"] = Holds(p, kLongArmSpeed);
                 reads["rate1"] = int64(std::lround(p->GetSpeedRate(MOVE_RUN) * 100.0f));
                 SpellAuraHolder const* holder = p->Auras().GetSpellAuraHolder(kLongArmSpeed);

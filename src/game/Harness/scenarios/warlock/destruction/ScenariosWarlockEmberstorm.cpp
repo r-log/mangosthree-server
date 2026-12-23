@@ -116,9 +116,9 @@ namespace Harness
                     SpellEntry const* info = sSpellStore.LookupEntry(kIncinerate);
                     if (camel && info)
                     {
-                        reads["without"] = int64(p->SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE));
+                        reads["without"] = int64(p->Combat().SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE));
                         PutAura(p, kGlyphOfIncinerate, p);
-                        reads["with"] = int64(p->SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE));
+                        reads["with"] = int64(p->Combat().SpellDamageBonusDone(camel, info, 1000, SPELL_DIRECT_DAMAGE));
                         m_rec.Note("his Glyph of Incinerate (" + U(kGlyphOfIncinerate) + ") put on him by call: " + HolderOf(p, kGlyphOfIncinerate) + "; his done bonus of 1000 for Incinerate " +
                                    std::to_string(reads["without"]) + " without, " + std::to_string(reads["with"]) + " with");
                     }

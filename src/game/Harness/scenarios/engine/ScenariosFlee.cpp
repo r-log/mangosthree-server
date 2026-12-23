@@ -30,6 +30,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "Log/Log.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cstdio>
 #include <string>
@@ -165,7 +166,7 @@ namespace Harness
                 {
                     Creature* a = Get(g); Creature* b = Get(h);
                     if (!a || !b) { Log("ERR actors gone"); return; }
-                    const bool ok = a->Attack(b, true);   // Unit::Attack sets the victim directly, bypassing the AI's refusal
+                    const bool ok = a->Combat().Attack(b, true);   // Unit::Attack sets the victim directly, bypassing the AI's refusal
                     a->GetMotionMaster()->MoveChase(b, 0.0f, 0.0f);
                     Log("Attack=%s + MoveChase %.1f yd away, mt=%s", ok ? "true" : "false",
                         Dist2(a->Where().X(), a->Where().Y(), b->Where().X(), b->Where().Y()), TypeName(a));
@@ -180,7 +181,7 @@ namespace Harness
                 {
                     Creature* a = Get(g); Creature* b = Get(h);
                     if (!a || !b) { Log("ERR actors gone"); return; }
-                    if (!a->getVictim()) { a->Attack(b, true); }
+                    if (!a->getVictim()) { a->Combat().Attack(b, true); }
                     *atDistract = Dist2(a->Where().X(), a->Where().Y(), b->Where().X(), b->Where().Y());
                     a->GetMotionMaster()->MoveSeekAssistanceDistract(1500);
                     Log("MoveSeekAssistanceDistract(1500) over it at %.1f yd, mt=%s victim=%s",
@@ -241,7 +242,7 @@ namespace Harness
                     Creature* a = Get(g); if (!a) { Log("ERR wolf gone"); return; }
                     killAt->x = a->Where().X(); killAt->y = a->Where().Y(); killAt->z = a->Where().Z();
                     Log("KILL at %.2f %.2f %.2f mt=%s", killAt->x, killAt->y, killAt->z, TypeName(a));
-                    a->DealDamage(a, a->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                    a->Combat().DealDamage(a, a->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                 });
                 for (uint32 i = 1; i <= 15; ++i)
                 {
@@ -426,8 +427,8 @@ namespace Harness
                 At(500, [this, g, h]()
                 {
                     Creature* a = Get(g); Creature* b = Get(h); if (!a || !b) { return; }
-                    a->Attack(b, true);
-                    a->AddThreat(b, 1000.0f);   // aggroed: the end-of-control rule resumes a chase only for a wolf with threat
+                    a->Combat().Attack(b, true);
+                    a->Combat().AddThreat(b, 1000.0f);   // aggroed: the end-of-control rule resumes a chase only for a wolf with threat
                     a->GetMotionMaster()->MoveChase(b, 0.0f, 0.0f);
                     Log("Attack + MoveChase, mt=%s", TypeName(a));
                 });
@@ -545,7 +546,7 @@ namespace Harness
                 At(5500, [this, g, gk, hx, hy, homeAtRemoval]()
                 {
                     Creature* a = Get(g); Creature* k = Get(gk); if (!a || !k) { return; }
-                    k->DealDamage(k, k->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);   // nothing to attack afterwards
+                    k->Combat().DealDamage(k, k->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);   // nothing to attack afterwards
                     a->SetFeared(false, gk, 5782, 0, 0);
                     *homeAtRemoval = Type(a) == Motion::Kind::Home;   // a wolf feared a few yards from home is back before the first sample
                     Log("fear removed %.1f yd from home, mt=%s", Dist2(a->Where().X(), a->Where().Y(), hx, hy), TypeName(a));
@@ -624,8 +625,8 @@ namespace Harness
                 At(500, [this, g, h]()
                 {
                     Creature* a = Get(g); Creature* b = Get(h); if (!a || !b) { return; }
-                    a->Attack(b, true);
-                    a->AddThreat(b, 1000.0f);   // aggroed: the end-of-control rule resumes a chase only for a wolf with threat
+                    a->Combat().Attack(b, true);
+                    a->Combat().AddThreat(b, 1000.0f);   // aggroed: the end-of-control rule resumes a chase only for a wolf with threat
                     a->GetMotionMaster()->MoveChase(b, 0.0f, 0.0f);
                 });
                 At(1500, [this, g, gc]() { Creature* a = Get(g); if (a) { a->SetFeared(true, gc, 5782, 0, 0); Log("fear applied, mt=%s", TypeName(a)); } });
@@ -682,8 +683,8 @@ namespace Harness
                 At(500, [this, g, h]()
                 {
                     Creature* a = Get(g); Creature* b = Get(h); if (!a || !b) { return; }
-                    a->Attack(b, true);
-                    a->AddThreat(b, 1000.0f);   // aggroed: the end-of-control rule resumes a chase only for a wolf with threat
+                    a->Combat().Attack(b, true);
+                    a->Combat().AddThreat(b, 1000.0f);   // aggroed: the end-of-control rule resumes a chase only for a wolf with threat
                     a->GetMotionMaster()->MoveChase(b, 0.0f, 0.0f);
                 });
                 At(1500, [this, g, h]()
@@ -751,8 +752,8 @@ namespace Harness
                 At(500, [this, g, h]()
                 {
                     Creature* a = Get(g); Creature* b = Get(h); if (!a || !b) { return; }
-                    a->Attack(b, true);
-                    a->AddThreat(b, 1000.0f);   // aggroed: the end-of-control rule resumes a chase only for a wolf with threat
+                    a->Combat().Attack(b, true);
+                    a->Combat().AddThreat(b, 1000.0f);   // aggroed: the end-of-control rule resumes a chase only for a wolf with threat
                     a->GetMotionMaster()->MoveChase(b, 0.0f, 0.0f);
                 });
                 At(1500, [this, g, gc]() { Creature* a = Get(g); if (a) { a->SetFeared(true, gc, 5782, 0, 0); Log("fear applied, mt=%s", TypeName(a)); } });
@@ -900,8 +901,8 @@ namespace Harness
                 At(500, [this, g, h]()
                 {
                     Creature* a = Get(g); Creature* b = Get(h); if (!a || !b) { return; }
-                    a->Attack(b, true);
-                    a->AddThreat(b, 1000.0f);
+                    a->Combat().Attack(b, true);
+                    a->Combat().AddThreat(b, 1000.0f);
                     a->GetMotionMaster()->MoveChase(b, 0.0f, 0.0f);
                     Log("Attack + MoveChase from 25 yd, mt=%s", TypeName(a));
                 });

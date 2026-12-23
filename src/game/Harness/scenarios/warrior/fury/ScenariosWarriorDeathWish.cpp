@@ -186,7 +186,7 @@ namespace Harness
             /// (Unit::MeleeDamageBonusTaken), which Death Wish's third effect (aura 87) raises.
             static int64 TakenStepOf(Player& p, Creature& camel)
             {
-                return int64(p.MeleeDamageBonusTaken(&camel, kDoneDamage, BASE_ATTACK, NULL, DIRECT_DAMAGE));
+                return int64(p.Combat().MeleeDamageBonusTaken(&camel, kDoneDamage, BASE_ATTACK, NULL, DIRECT_DAMAGE));
             }
 
             /// Death Wish cast as the client casts it (held in combat, rage 100 tenths over the cost, the cooldown and

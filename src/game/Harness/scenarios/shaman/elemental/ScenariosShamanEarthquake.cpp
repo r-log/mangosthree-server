@@ -136,9 +136,9 @@ namespace Harness
                 SpellEntry const* shake = sSpellStore.LookupEntry(kShake);
                 if (shake)
                 {
-                    reads["high"] = int64(p->SpellDamageBonusDone(camels[kCamelA], shake, uint32(Scaled()), SPELL_DIRECT_DAMAGE));
+                    reads["high"] = int64(p->Combat().SpellDamageBonusDone(camels[kCamelA], shake, uint32(Scaled()), SPELL_DIRECT_DAMAGE));
                 }
-                m_rec.Note("his spell power " + std::to_string(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NORMAL)) +
+                m_rec.Note("his spell power " + std::to_string(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NORMAL)) +
                            " (physical), the most a shake deals " + std::to_string(Kept(st, k, "high")));
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 p->RemoveSpellCooldown(kEarthquake, true);

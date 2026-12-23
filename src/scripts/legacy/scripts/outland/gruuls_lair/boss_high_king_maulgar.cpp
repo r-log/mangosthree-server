@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "gruuls_lair.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -391,7 +392,7 @@ struct boss_kiggler_the_crazed : public CreatureScript
                     return;
                 }
 
-                m_creature->GetThreatManager().modifyThreatPercent(pVictim, -75);
+                m_creature->Combat().GetThreatManager().modifyThreatPercent(pVictim, -75);
             }
         }
 
@@ -402,11 +403,11 @@ struct boss_kiggler_the_crazed : public CreatureScript
                 return;
             }
 
-            if (m_creature->Attack(pWho, false))
+            if (m_creature->Combat().Attack(pWho, false))
             {
-                m_creature->AddThreat(pWho);
-                m_creature->SetInCombatWith(pWho);
-                pWho->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
+                m_creature->Combat().SetInCombatWith(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
 
                 m_creature->GetMotionMaster()->MoveChase(pWho, 20.0f);
             }
@@ -583,11 +584,11 @@ struct boss_krosh_firehand : public CreatureScript
                 return;
             }
 
-            if (m_creature->Attack(pWho, true))
+            if (m_creature->Combat().Attack(pWho, true))
             {
-                m_creature->AddThreat(pWho);
-                m_creature->SetInCombatWith(pWho);
-                pWho->SetInCombatWith(m_creature);
+                m_creature->Combat().AddThreat(pWho);
+                m_creature->Combat().SetInCombatWith(pWho);
+                pWho->Combat().SetInCombatWith(m_creature);
 
                 m_creature->GetMotionMaster()->MoveChase(pWho, 30.0f);
             }

@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "oculus.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include <random>
 
 enum
@@ -243,8 +244,8 @@ struct boss_urom : public CreatureScript
             if (m_bIsPlatformPhase)
             {
                 m_creature->Auras().RemoveAllAurasOnEvade();
-                m_creature->DeleteThreatList();
-                m_creature->CombatStop(true);
+                m_creature->Combat().DeleteThreatList();
+                m_creature->Combat().CombatStop(true);
 
                 m_creature->SetLootRecipient(nullptr);
 

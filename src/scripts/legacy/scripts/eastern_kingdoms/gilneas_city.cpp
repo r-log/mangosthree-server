@@ -44,6 +44,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
+#include "entities/unit/UnitCombat.h"
 #include <cmath>
 
 /*######
@@ -178,7 +179,7 @@ struct npc_prince_liam_greymane_phase2 : public CreatureScript
 
         void Aggro(Unit* who) override
         {
-            if (!InMeleeReach(*m_creature, *who) && !m_creature->CanUseEquippedWeapon(RANGED_ATTACK))
+            if (!InMeleeReach(*m_creature, *who) && !m_creature->Combat().CanUseEquippedWeapon(RANGED_ATTACK))
             {
                 IsSelfRooted = true;
             }
@@ -239,15 +240,15 @@ struct npc_prince_liam_greymane_phase2 : public CreatureScript
             }
 
             // Equipped ranged weapon usable and not close to victim
-            if (CombatDistanceBetween(*m_creature, *m_creature->getVictim(), false) > 0 && m_creature->CanUseEquippedWeapon(RANGED_ATTACK) )
+            if (CombatDistanceBetween(*m_creature, *m_creature->getVictim(), false) > 0 && m_creature->Combat().CanUseEquippedWeapon(RANGED_ATTACK) )
             {
                 // Make sure our attack is ready
-                if (m_creature->isAttackReady(RANGED_ATTACK))
+                if (m_creature->Combat().isAttackReady(RANGED_ATTACK))
                 {
                     // Use spell instead of normal ranged attack that seem not working. TODO: check ranged attack!
                     DoCastSpellIfCan(m_creature->getVictim(), SPELL_SHOOT);
                     //m_creature->AttackerStateUpdate(m_creature->getVictim(),RANGED_ATTACK);
-                    m_creature->resetAttackTimer(RANGED_ATTACK);
+                    m_creature->Combat().resetAttackTimer(RANGED_ATTACK);
                 }
 
             }
@@ -255,12 +256,12 @@ struct npc_prince_liam_greymane_phase2 : public CreatureScript
             {
                 // If we are within range melee the target
                 // Make sure our attack is ready
-                if (m_creature->isAttackReady())
+                if (m_creature->Combat().isAttackReady())
                 {
                     printf("---> %s melee is ready %s! \n",m_creature->GetName(), m_creature->getVictim()->GetName());
-                    m_creature->AttackerStateUpdate(m_creature->getVictim());
+                    m_creature->Combat().AttackerStateUpdate(m_creature->getVictim());
 
-                    m_creature->resetAttackTimer();
+                    m_creature->Combat().resetAttackTimer();
                 }
 
             }
@@ -355,11 +356,11 @@ struct rampaging_worgen : public CreatureScript
             if (InMeleeReach(*m_creature, *m_creature->getVictim()))
             {
                 // Make sure our attack is ready
-                if (m_creature->isAttackReady())
+                if (m_creature->Combat().isAttackReady())
                 {
-                    m_creature->AttackerStateUpdate(m_creature->getVictim());
+                    m_creature->Combat().AttackerStateUpdate(m_creature->getVictim());
 
-                    m_creature->resetAttackTimer();
+                    m_creature->Combat().resetAttackTimer();
                 }
             }
             else if (IsSelfRooted)

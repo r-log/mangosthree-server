@@ -310,7 +310,7 @@ namespace Harness
             static int64 HealTaken(Player& p, int32 amount)
             {
                 SpellEntry const* heal = sSpellStore.LookupEntry(kFlashHeal);
-                return heal ? int64(p.SpellHealingBonusTaken(&p, heal, amount, HEAL, 1)) : -1;
+                return heal ? int64(p.Combat().SpellHealingBonusTaken(&p, heal, amount, HEAL, 1)) : -1;
             }
 
             /// A critical strike of `amount` of Mortal Strike through the engine's critical-bonus function; -1 for
@@ -318,7 +318,7 @@ namespace Harness
             static int64 CritOf(Player& p, Creature* camel, uint32 amount)
             {
                 SpellEntry const* strike = sSpellStore.LookupEntry(kMortalStrike);
-                return strike ? int64(p.SpellCriticalDamageBonus(strike, amount, camel)) : -1;
+                return strike ? int64(p.Combat().SpellCriticalDamageBonus(strike, amount, camel)) : -1;
             }
 
             /// What his spell modifiers of `op` make of `base` for `spell`, whole.

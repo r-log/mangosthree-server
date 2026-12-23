@@ -111,7 +111,7 @@ namespace Harness
                 bool const staged = StageFriend(p, kFriendYards);
                 m_rec.Note(std::string("the friend, a level ") + U(kFriendLevel) + " mage, " + (staged ? "spawned" : "was not spawned") +
                            " in his group, " + std::to_string(int(kFriendYards)) + " yards away, at half health; his healing power " +
-                           std::to_string(p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE)) + " (staged " + std::to_string(kHealingPower) + ")");
+                           std::to_string(p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE)) + " (staged " + std::to_string(kHealingPower) + ")");
             }
 
             std::vector<Step> Steps() const override
@@ -153,7 +153,7 @@ namespace Harness
                     friendPlayer->SetHealth(k == kRiptideStep ? friendPlayer->GetMaxHealth() / 2 : friendPlayer->GetMaxHealth() / 10 * 9);
                     if (camel)
                     {
-                        friendPlayer->SetInCombatState(true, camel);
+                        friendPlayer->Combat().SetInCombatState(true, camel);
                     }
                     reads["combat"] = friendPlayer->IsInCombat() ? 1 : 0;
                     SpellEntry const* riptide = sSpellStore.LookupEntry(kRiptide);
@@ -163,7 +163,7 @@ namespace Harness
                         return;
                     }
                     int32 points = periodic->EffectBasePoints;
-                    int32 const base = p->CalculateSpellDamage(friendPlayer, riptide, EFFECT_INDEX_1, &points);
+                    int32 const base = p->Combat().CalculateSpellDamage(friendPlayer, riptide, EFFECT_INDEX_1, &points);
                     KeepWants(*p, *friendPlayer, double(base), periodic->EffectBonusCoefficient, SPELLMOD_DOT, kRiptide, reads);
                     m_rec.Note(std::string("the friend at ") + (k == kRiptideStep ? "half" : "nine tenths") + " of his health, in combat: " + (reads["combat"] ? "yes" : "no") +
                                "; his mastery " + std::to_string(int64(p->GetFloatValue(PLAYER_MASTERY) * 1000.0f)) + " thousandths of a point; Deep Healing's stored amount " +
@@ -178,7 +178,7 @@ namespace Harness
                     friendPlayer->SetHealth(friendPlayer->GetMaxHealth() / 5);
                     if (camel)
                     {
-                        friendPlayer->SetInCombatState(true, camel);
+                        friendPlayer->Combat().SetInCombatState(true, camel);
                     }
                     reads["combat"] = friendPlayer->IsInCombat() ? 1 : 0;
                     m_rec.Note(std::string("the friend at a fifth of his health, in combat: ") + (reads["combat"] ? "yes" : "no"));
@@ -347,7 +347,7 @@ namespace Harness
                     percents *= (100.0 + double((*i)->GetModifier()->m_amount)) / 100.0;
                 }
                 double const modifiers = double(ModifiedPercent(p, spell, op)) / 100.0;
-                int32 const share = int32(float(p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE)) * coefficient);
+                int32 const share = int32(float(p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE)) * coefficient);
                 double const sum = base + double(share);
                 reads["stored"] = stored;
                 reads["threeTimes"] = int64(std::floor(points * 3.0 * 1000.0 + 0.5));

@@ -35,6 +35,7 @@ EndScriptData */
 #include "serpent_shrine.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 enum
 {
@@ -161,9 +162,9 @@ struct boss_the_lurker_below : public CreatureScript
             Unit* pTarget = nullptr;
             Unit* pOldTarget = m_creature->getVictim();
 
-            if (!m_creature->GetThreatManager().isThreatListEmpty())
+            if (!m_creature->Combat().GetThreatManager().isThreatListEmpty())
             {
-                pTarget = m_creature->GetThreatManager().getHostileTarget();
+                pTarget = m_creature->Combat().GetThreatManager().getHostileTarget();
             }
 
             if (pTarget)

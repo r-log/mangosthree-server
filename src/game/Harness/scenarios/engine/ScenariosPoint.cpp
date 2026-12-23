@@ -32,6 +32,7 @@
 #include "movement/MoveSpline.h"
 #include "Utilities/MathDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cmath>
 #include <cstdio>
@@ -186,7 +187,7 @@ namespace Harness
                     Creature* a = Get(g); Creature* b = Get(h);
                     if (!a || !b) { return; }
                     const float x = a->Where().X(), y = a->Where().Y();
-                    a->Attack(b, true);   // a real chase request (victim set), against a still-running point leg:
+                    a->Combat().Attack(b, true);   // a real chase request (victim set), against a still-running point leg:
                     a->GetMotionMaster()->MoveChase(b, 0.0f, 0.0f);   // does not win the claim here (task 5's roamingBits/projection confirm Type() stays POINT to the Clear() below) -- B4 covers the cut leg regardless
                     Log("MoveChase over the leg at %.1f %.1f (%.1f yd short of point 55) mt=%s", x, y, Dist2(x, y, SD.x - 40.0f, SD.y), TypeName(a));
                 });

@@ -120,7 +120,7 @@ namespace Harness
                     float const before = p->GetFloatValue(field);
                     p->SetFloatValue(field, kSheet);
                     reads["field"] = Hundredths(p->GetFloatValue(field));
-                    p->DealDamage(camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                    p->Combat().DealDamage(camel, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                     reads["combat"] = p->IsInCombat() ? 1 : 0;
                     DropTotem(*p, kSearingTotemSpell);
                     Totem* totem = FirstTotem(*p);

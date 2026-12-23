@@ -46,6 +46,7 @@
 #include "entities/player/ClientCallbacks.h"
 #include "spells/SpellCooldownMgr.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitCombat.h"
 #include <algorithm>
 #include <ctime>
 #include <iterator>
@@ -498,9 +499,9 @@ static SpellHandlerOutcome<void> EffectDummyGenericArcaneVacuum(SpellEffectDummy
 
     // Spell used by Azuregos to teleport all the players to him
     // This also resets the target threat
-    if (ctx.m_caster->GetThreatManager().getThreat(ctx.unitTarget))
+    if (ctx.m_caster->Combat().GetThreatManager().getThreat(ctx.unitTarget))
     {
-        ctx.m_caster->GetThreatManager().modifyThreatPercent(ctx.unitTarget, -100);
+        ctx.m_caster->Combat().GetThreatManager().modifyThreatPercent(ctx.unitTarget, -100);
     }
 
     // cast summon player
@@ -1265,7 +1266,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericEndOfOozeChannel(SpellEffectD
     ctx.unitTarget->CastSpell(ctx.m_caster, 42486, true);
 
     // There is no known spell to kill the target
-    ctx.m_caster->DealDamage(ctx.unitTarget, ctx.unitTarget->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+    ctx.m_caster->Combat().DealDamage(ctx.unitTarget, ctx.unitTarget->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -3051,9 +3052,9 @@ static SpellHandlerOutcome<void> EffectDummyGenericHateToZero(SpellEffectDummyGe
         return SpellHandlerOutcome<void>::Return();
     }
 
-    if (ctx.m_caster->GetThreatManager().getThreat(ctx.unitTarget))
+    if (ctx.m_caster->Combat().GetThreatManager().getThreat(ctx.unitTarget))
     {
-        ctx.m_caster->GetThreatManager().modifyThreatPercent(ctx.unitTarget, -100);
+        ctx.m_caster->Combat().GetThreatManager().modifyThreatPercent(ctx.unitTarget, -100);
     }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -3068,7 +3069,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericTitanicStorm(SpellEffectDummy
     }
 
     // There is no known spell to kill the target
-    ctx.m_caster->DealDamage(ctx.unitTarget, ctx.unitTarget->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+    ctx.m_caster->Combat().DealDamage(ctx.unitTarget, ctx.unitTarget->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -3613,8 +3614,8 @@ static SpellHandlerOutcome<void> EffectDummyHunterScatterShot(SpellEffectDummyHu
 
     // break Auto Shot and autohit
     ctx.m_caster->InterruptSpell(CURRENT_AUTOREPEAT_SPELL);
-    ctx.m_caster->AttackStop();
-    ctx.m_caster->SendAttackSwingCancelAttack();
+    ctx.m_caster->Combat().AttackStop();
+    ctx.m_caster->Combat().SendAttackSwingCancelAttack();
     return SpellHandlerOutcome<void>::Return();
 // Last Stand
 }
