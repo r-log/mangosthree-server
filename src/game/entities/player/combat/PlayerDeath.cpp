@@ -519,3 +519,15 @@ float Player::StateSpeedFactor() const
 
     return sGameConfig.getConfig(InBattleGround() ? CONFIG_FLOAT_GHOST_RUN_SPEED_BG : CONFIG_FLOAT_GHOST_RUN_SPEED_WORLD);
 }
+
+void Player::setResurrectRequestData(ObjectGuid guid, uint32 mapId, float X, float Y, float Z, uint32 health,
+                                     uint32 mana)
+{
+    m_resurrectGuid = guid;
+    m_resurrectMap = mapId;
+    m_resurrectX = X;
+    m_resurrectY = Y;
+    m_resurrectZ = Z;
+    m_resurrectHealth = health;
+    m_resurrectMana = mana;
+}

@@ -151,3 +151,35 @@ Mail* Player::GetMail(uint32 id)
     }
     return NULL;
 }
+
+Item* Player::GetMItem(uint32 id)
+{
+    ItemMap::const_iterator itr = mMitems.find(id);
+    return itr != mMitems.end() ? itr->second : NULL;
+}
+
+void Player::AddMItem(Item* it)
+{
+    MANGOS_ASSERT(it);
+    // ASSERT deleted, because items can be added before loading
+    mMitems[it->GetGUIDLow()] = it;
+}
+
+int Player::GetAuctionAccessMode() const
+{
+    return m_ExtraFlags & PLAYER_EXTRA_AUCTION_ENEMY ? -1 : (m_ExtraFlags & PLAYER_EXTRA_AUCTION_NEUTRAL ? 1 : 0);
+}
+
+void Player::SetAuctionAccessMode(int state)
+{
+    m_ExtraFlags &= ~(PLAYER_EXTRA_AUCTION_ENEMY | PLAYER_EXTRA_AUCTION_NEUTRAL);
+
+    if (state < 0)
+    {
+        m_ExtraFlags |= PLAYER_EXTRA_AUCTION_ENEMY;
+    }
+    else if (state > 0)
+    {
+        m_ExtraFlags |= PLAYER_EXTRA_AUCTION_NEUTRAL;
+    }
+}

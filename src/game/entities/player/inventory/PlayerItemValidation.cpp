@@ -658,3 +658,13 @@ void Player::RemoveAmmo()
     //if (CanModifyStats())
     //    UpdateDamagePhysical(RANGED_ATTACK);
 }
+
+InventoryResult Player::CanStoreItem(uint8 bag, uint8 slot, ItemPosCountVec& dest, Item* pItem, bool swap) const
+{
+    if (!pItem)
+    {
+        return EQUIP_ERR_ITEM_NOT_FOUND;
+    }
+    uint32 count = pItem->GetCount();
+    return _CanStoreItem(bag, slot, dest, pItem->GetEntry(), count, pItem, swap, NULL);
+}

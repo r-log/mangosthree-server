@@ -416,3 +416,10 @@ void Player::SetDrunkValue(uint8 newDrunkValue, uint32 itemId /*= 0*/)
 
     sPlayerWorldNotices.InebriationThresholdCrossed(*this, newDrunkenState, itemId);
 }
+
+void Player::StopMirrorTimers()
+{
+    StopMirrorTimer(FATIGUE_TIMER);
+    StopMirrorTimer(BREATH_TIMER);
+    StopMirrorTimer(FIRE_TIMER);
+}

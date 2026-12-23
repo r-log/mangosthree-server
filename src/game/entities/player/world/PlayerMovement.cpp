@@ -124,3 +124,34 @@ void Player::UpdateFallInformationIfNeed(MovementInfo const& minfo, bool landed)
         SetFallInformation(minfo.GetFallTime(), minfo.GetPos()->z);
     }
 }
+
+bool Player::IsHasDelayedTeleport() const
+{
+    // We should not execute delayed teleports for now dead players but has been alive at teleport
+    // because we don't want player's ghost teleported from graveyard
+    return m_bHasDelayedTeleport && (IsAlive() || !m_bHasBeenAliveAtDelayedTeleport);
+}
+
+bool Player::SetDelayedTeleportFlagIfCan()
+{
+    m_bHasDelayedTeleport = m_bCanDelayTeleport;
+    m_bHasBeenAliveAtDelayedTeleport = IsAlive();
+    return m_bHasDelayedTeleport;
+}
+
+void Player::ScheduleDelayedOperation(uint32 operation)
+{
+    if (operation < DELAYED_END)
+    {
+        m_DelayedOperations |= operation;
+    }
+}
+
+void Player::SetSummonPoint(uint32 mapid, float x, float y, float z)
+{
+    m_summon_expire = time(NULL) + MAX_PLAYER_SUMMON_DELAY;
+    m_summon_mapid = mapid;
+    m_summon_x = x;
+    m_summon_y = y;
+    m_summon_z = z;
+}

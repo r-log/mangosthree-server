@@ -132,3 +132,22 @@ void Player::UpdatePvP(bool state, bool ovrride)
         }
     }
 }
+
+void Player::SetPvPDeath(bool on)
+{
+    if (on)
+    {
+        m_ExtraFlags |= PLAYER_EXTRA_PVP_DEATH;
+    }
+    else
+    {
+        m_ExtraFlags &= ~PLAYER_EXTRA_PVP_DEATH;
+    }
+}
+
+void Player::ResetContestedPvP()
+{
+    clearUnitState(UNIT_STAT_ATTACK_PLAYER);
+    RemoveFlag(PLAYER_FLAGS, PLAYER_FLAGS_CONTESTED_PVP);
+    m_contestedPvPTimer = 0;
+}

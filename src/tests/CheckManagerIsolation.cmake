@@ -111,6 +111,9 @@ set(OWNER_FILES
     entities/player/README.md
     entities/player/Player.h
     entities/player/Player.cpp
+    entities/player/PlayerDefines.h
+    entities/player/social/LfgRoles.h
+    entities/player/world/PlayerTransfer.h
     entities/player/PlayerNotices.h
     entities/player/PlayerNotices.cpp
     entities/player/achievements/AchievementCriteriaRequirement.cpp

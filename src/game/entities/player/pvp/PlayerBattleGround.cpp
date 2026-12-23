@@ -366,3 +366,117 @@ void Player::SendRatedBGStats()
 {
     sPlayerWorldNotices.RatedBgStatsShown(*this);
 }
+
+void Player::SetInArenaTeam(uint32 ArenaTeamId, uint8 slot, ArenaType type)
+{
+    SetArenaTeamInfoField(slot, ARENA_TEAM_ID, ArenaTeamId);
+    SetArenaTeamInfoField(slot, ARENA_TEAM_TYPE, type);
+}
+
+bool Player::InBattleGroundQueue() const
+{
+    for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
+        if (m_bgBattleGroundQueueID[i].bgQueueTypeId != BATTLEGROUND_QUEUE_NONE)
+        {
+            return true;
+        }
+    return false;
+}
+
+BattleGroundQueueTypeId Player::GetBattleGroundQueueTypeIdByClientInstance(uint32 instanceId) const
+{
+    for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
+        if (m_bgBattleGroundQueueID[i].invitedToInstance == instanceId)
+        {
+            return m_bgBattleGroundQueueID[i].bgQueueTypeId;
+        }
+    return BATTLEGROUND_QUEUE_NONE;
+}
+
+uint32 Player::GetBattleGroundQueueIndex(BattleGroundQueueTypeId bgQueueTypeId) const
+{
+    for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
+        if (m_bgBattleGroundQueueID[i].bgQueueTypeId == bgQueueTypeId)
+        {
+            return i;
+        }
+    return PLAYER_MAX_BATTLEGROUND_QUEUES;
+}
+
+bool Player::IsInvitedForBattleGroundQueueType(BattleGroundQueueTypeId bgQueueTypeId) const
+{
+    for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
+        if (m_bgBattleGroundQueueID[i].bgQueueTypeId == bgQueueTypeId)
+        {
+            return m_bgBattleGroundQueueID[i].invitedToInstance != 0;
+        }
+    return false;
+}
+
+bool Player::InBattleGroundQueueForBattleGroundQueueType(BattleGroundQueueTypeId bgQueueTypeId) const
+{
+    return GetBattleGroundQueueIndex(bgQueueTypeId) < PLAYER_MAX_BATTLEGROUND_QUEUES;
+}
+
+void Player::SetBattleGroundId(uint32 val, BattleGroundTypeId bgTypeId)
+{
+    m_bgData.bgInstanceID = val;
+    m_bgData.bgTypeID = bgTypeId;
+    m_bgData.m_needSave = true;
+}
+
+uint32 Player::AddBattleGroundQueueId(BattleGroundQueueTypeId val)
+{
+    for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
+    {
+        if (m_bgBattleGroundQueueID[i].bgQueueTypeId == BATTLEGROUND_QUEUE_NONE || m_bgBattleGroundQueueID[i].bgQueueTypeId == val)
+        {
+            m_bgBattleGroundQueueID[i].bgQueueTypeId = val;
+            m_bgBattleGroundQueueID[i].invitedToInstance = 0;
+            return i;
+        }
+    }
+    return PLAYER_MAX_BATTLEGROUND_QUEUES;
+}
+
+bool Player::HasFreeBattleGroundQueueId()
+{
+    for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
+        if (m_bgBattleGroundQueueID[i].bgQueueTypeId == BATTLEGROUND_QUEUE_NONE)
+        {
+            return true;
+        }
+    return false;
+}
+
+void Player::RemoveBattleGroundQueueId(BattleGroundQueueTypeId val)
+{
+    for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
+    {
+        if (m_bgBattleGroundQueueID[i].bgQueueTypeId == val)
+        {
+            m_bgBattleGroundQueueID[i].bgQueueTypeId = BATTLEGROUND_QUEUE_NONE;
+            m_bgBattleGroundQueueID[i].invitedToInstance = 0;
+            return;
+        }
+    }
+}
+
+void Player::SetInviteForBattleGroundQueueType(BattleGroundQueueTypeId bgQueueTypeId, uint32 instanceId)
+{
+    for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
+        if (m_bgBattleGroundQueueID[i].bgQueueTypeId == bgQueueTypeId)
+        {
+            m_bgBattleGroundQueueID[i].invitedToInstance = instanceId;
+        }
+}
+
+bool Player::IsInvitedForBattleGroundInstance(uint32 instanceId) const
+{
+    for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
+        if (m_bgBattleGroundQueueID[i].invitedToInstance == instanceId)
+        {
+            return true;
+        }
+    return false;
+}

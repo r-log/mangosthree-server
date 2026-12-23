@@ -853,3 +853,9 @@ void Player::SaveCUFProfile(uint8 id, std::unique_ptr<CUFProfile> profile)
     m_cufProfiles[id] = std::move(profile);
     m_cufProfilesChanged = true;
 }
+
+CUFProfile* Player::GetCUFProfile(uint8 id) const
+{
+    MANGOS_ASSERT(id < MAX_CUF_PROFILES);
+    return m_cufProfiles[id].get();
+}

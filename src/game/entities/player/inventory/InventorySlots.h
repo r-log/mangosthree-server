@@ -28,6 +28,8 @@
 
 #include "Platform/Define.h"
 
+#include <map>
+#include <string>
 #include <vector>
 
 /// The item slots of a character, as indexes into the slot array.
@@ -104,6 +106,17 @@ enum BuyBackSlots
     BUYBACK_SLOT_END            = 86  // End of buy back slots
 };
 
+/**
+ * @brief Buy bank slot result enumeration
+ */
+enum BuyBankSlotResult
+{
+    ERR_BANKSLOT_FAILED_TOO_MANY = 0,    ///< Failed - too many bank slots
+    ERR_BANKSLOT_INSUFFICIENT_FUNDS = 1, ///< Failed - insufficient funds
+    ERR_BANKSLOT_NOTBANKER = 2,          ///< Failed - not a banker
+    ERR_BANKSLOT_OK = 3                  ///< Success
+};
+
 /// One destination a storage check found: a packed position (bag << 8 | slot) and how many of
 /// the item go there.
 struct ItemPosCount
@@ -115,5 +128,35 @@ struct ItemPosCount
 };
 
 typedef std::vector<ItemPosCount> ItemPosCountVec;
+
+enum EquipmentSetUpdateState
+{
+    EQUIPMENT_SET_UNCHANGED     = 0,
+    EQUIPMENT_SET_CHANGED       = 1,
+    EQUIPMENT_SET_NEW           = 2,
+    EQUIPMENT_SET_DELETED       = 3
+};
+
+struct EquipmentSet
+{
+    EquipmentSet() : Guid(0), IgnoreMask(0), state(EQUIPMENT_SET_NEW)
+    {
+        for (int i = 0; i < EQUIPMENT_SLOT_END; ++i)
+        {
+            Items[i] = 0;
+        }
+    }
+
+    uint64 Guid;
+    std::string Name;
+    std::string IconName;
+    uint32 IgnoreMask;
+    uint32 Items[EQUIPMENT_SLOT_END];
+    EquipmentSetUpdateState state;
+};
+
+#define MAX_EQUIPMENT_SET_INDEX 10                          // client limit
+
+typedef std::map<uint32, EquipmentSet> EquipmentSets;
 
 #endif

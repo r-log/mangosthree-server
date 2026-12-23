@@ -23,10 +23,15 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#ifndef MANGOS_H_CUFPROFILELIMIT
-#define MANGOS_H_CUFPROFILELIMIT
+#ifndef MANGOS_H_LFGROLES
+#define MANGOS_H_LFGROLES
 
-/// Maximum number of CompactUnitFrame profiles the client accepts
-#define MAX_CUF_PROFILES 5
+enum LfgRoles
+{
+    LEADER                      = 0x01,
+    TANK                        = 0x02,
+    HEALER                      = 0x04,
+    DAMAGE                      = 0x08
+};
 
 #endif

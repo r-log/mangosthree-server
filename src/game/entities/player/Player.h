@@ -76,9 +76,9 @@
 #include "maps/MapReference.h"
 #include "data/dbc/SharedDefines.h"
 #include "data/PlayerCreateInfo.h"
-#include "entities/CUFProfileLimit.h"
 #include "entities/player/inventory/InventorySlots.h"
 #include "entities/player/talents/PlayerSpellState.h"
+#include "entities/player/PlayerDefines.h"
 
 #include<string>
 #include<vector>
@@ -158,37 +158,6 @@ struct CreatureInfo;
 
 typedef std::deque<Mail*> PlayerMails;
 
-#define PLAYER_MAX_SKILLS           128
-#define PLAYER_MAX_DAILY_QUESTS     25
-#define PLAYER_EXPLORED_ZONES_SIZE  156
-
-/**
- * @brief Player underwater state enumeration
- *
- * 2^n internal values, they are never sent to the client.
- */
-enum PlayerUnderwaterState
-{
-    UNDERWATER_NONE = 0x00,        ///< Not underwater
-    UNDERWATER_INWATER = 0x01,     ///< In water (terrain type is water and player is afflicted by it)
-    UNDERWATER_INLAVA = 0x02,      ///< In lava (terrain type is lava and player is afflicted by it)
-    UNDERWATER_INSLIME = 0x04,     ///< In slime (terrain type is slime and player is afflicted by it)
-    UNDERWATER_INDARKWATER = 0x08, ///< In dark water (terrain type is dark water and player is afflicted by it)
-
-    UNDERWATER_EXIST_TIMERS = 0x10 ///< Underwater timers exist
-};
-
-/**
- * @brief Buy bank slot result enumeration
- */
-enum BuyBankSlotResult
-{
-    ERR_BANKSLOT_FAILED_TOO_MANY = 0,    ///< Failed - too many bank slots
-    ERR_BANKSLOT_INSUFFICIENT_FUNDS = 1, ///< Failed - insufficient funds
-    ERR_BANKSLOT_NOTBANKER = 2,          ///< Failed - not a banker
-    ERR_BANKSLOT_OK = 3                  ///< Success
-};
-
 // PlayerCurrencyFlag / PlayerCurrencyState / PlayerCurrency moved to CurrencyMgr.h (2026-05-12).
 // PlayerSpellState moved to TalentMgr.h (decoupling D4c): the talent map needs it there.
 
@@ -210,61 +179,6 @@ typedef std::unordered_map<uint32, PlayerSpell> PlayerSpellMap;
 
 // SpellCooldown / SpellCooldowns moved to SpellCooldownMgr.h
 
-/**
- * @brief Trainer spell state enumeration
- */
-enum TrainerSpellState
-{
-    TRAINER_SPELL_GRAY           = 0,
-    TRAINER_SPELL_GREEN          = 1,
-    TRAINER_SPELL_RED            = 2,
-    TRAINER_SPELL_GREEN_DISABLED = 10 ///< Green disabled (custom value, not sent to client: formally green but learn not allowed)
-};
-
-/**
- * @brief Action button update state enumeration
- */
-enum ActionButtonUpdateState
-{
-    ACTIONBUTTON_UNCHANGED = 0, ///< Button unchanged
-    ACTIONBUTTON_CHANGED = 1,   ///< Button changed
-    ACTIONBUTTON_NEW = 2,       ///< New button
-    ACTIONBUTTON_DELETED        = 3
-};
-
-// Structure to hold action button information
-struct ActionButton
-{
-    ActionButton() : packedData(0), uState(ACTIONBUTTON_NEW) {}
-
-    uint32 packedData;               // Packed data containing action and type
-    ActionButtonUpdateState uState;  // Update state of the action button
-
-    // Helpers
-    ActionButtonType GetType() const
-    {
-        return ActionButtonType(ACTION_BUTTON_TYPE(packedData));
-    }
-    uint32 GetAction() const
-    {
-        return ACTION_BUTTON_ACTION(packedData);
-    }
-    void SetActionAndType(uint32 action, ActionButtonType type)
-    {
-        uint32 newData = action | (uint32(type) << 24);
-        if (newData != packedData || uState == ACTIONBUTTON_DELETED)
-        {
-            packedData = newData;
-            if (uState != ACTIONBUTTON_NEW)
-            {
-                uState = ACTIONBUTTON_CHANGED;
-            }
-        }
-    }
-};
-
-typedef std::map<uint8, ActionButton> ActionButtonList;
-
 // Structure to hold PvP info
 struct PvPInfo
 {
@@ -272,18 +186,6 @@ struct PvPInfo
 
     bool inHostileArea; // Is in hostile area
     time_t endTimer;    // End timer
-};
-
-// Structure to hold duel info
-struct DuelInfo
-{
-    DuelInfo() : initiator(NULL), opponent(NULL), startTimer(0), startTime(0), outOfBound(0) {}
-
-    Player* initiator; // Initiator player
-    Player* opponent;  // Opponent player
-    time_t startTimer; // Start timer
-    time_t startTime;  // Start time
-    time_t outOfBound; // Out of bound timer
 };
 
 // Structure to hold area information
@@ -310,247 +212,6 @@ struct EnchantDuration
 typedef std::list<EnchantDuration> EnchantDurationList;
 typedef std::list<Item*> ItemDurationList;
 
-enum LfgRoles
-{
-    LEADER                      = 0x01,
-    TANK                        = 0x02,
-    HEALER                      = 0x04,
-    DAMAGE                      = 0x08
-};
-
-enum RaidGroupError
-{
-    ERR_RAID_GROUP_NONE                 = 0,
-    ERR_RAID_GROUP_LOWLEVEL             = 1,
-    ERR_RAID_GROUP_ONLY                 = 2,
-    ERR_RAID_GROUP_FULL                 = 3,
-    ERR_RAID_GROUP_REQUIREMENTS_UNMATCH = 4
-};
-
-enum DrunkenState
-{
-    DRUNKEN_SOBER               = 0,
-    DRUNKEN_TIPSY               = 1,
-    DRUNKEN_DRUNK               = 2,
-    DRUNKEN_SMASHED             = 3
-};
-
-#define MAX_DRUNKEN             4
-
-enum PlayerFlags
-{
-    PLAYER_FLAGS_NONE                   = 0x00000000,
-    PLAYER_FLAGS_GROUP_LEADER           = 0x00000001,
-    PLAYER_FLAGS_AFK                    = 0x00000002,
-    PLAYER_FLAGS_DND                    = 0x00000004,
-    PLAYER_FLAGS_GM                     = 0x00000008,
-    PLAYER_FLAGS_GHOST                  = 0x00000010,
-    PLAYER_FLAGS_RESTING                = 0x00000020,
-    PLAYER_FLAGS_SANCTUARY              = 0x00000040,
-    PLAYER_FLAGS_UNK8                   = 0x00000080,       // pre-3.0.3 PLAYER_FLAGS_FFA_PVP flag for FFA PVP state
-    PLAYER_FLAGS_CONTESTED_PVP          = 0x00000100,       // Player has been involved in a PvP combat and will be attacked by contested guards
-    PLAYER_FLAGS_IN_PVP                 = 0x00000200,
-    PLAYER_FLAGS_HIDE_HELM              = 0x00000400,
-    PLAYER_FLAGS_HIDE_CLOAK             = 0x00000800,
-    PLAYER_FLAGS_PARTIAL_PLAY_TIME      = 0x00001000,       // played long time
-    PLAYER_FLAGS_NO_PLAY_TIME           = 0x00002000,       // played too long time
-    PLAYER_FLAGS_IS_OUT_OF_BOUNDS       = 0x00004000,       // Lua_IsOutOfBounds
-    PLAYER_FLAGS_DEVELOPER              = 0x00008000,       // <Dev> chat tag, name prefix
-    PLAYER_FLAGS_ENABLE_LOW_LEVEL_RAID  = 0x00010000,       // triggers lua event EVENT_ENABLE_LOW_LEVEL_RAID
-    PLAYER_FLAGS_TAXI_BENCHMARK         = 0x00020000,       // taxi benchmark mode (on/off) (2.0.1)
-    PLAYER_FLAGS_PVP_TIMER              = 0x00040000,       // 3.0.2, pvp timer active (after you disable pvp manually)
-    PLAYER_FLAGS_COMMENTATOR            = 0x00080000,
-    PLAYER_FLAGS_UNK21                  = 0x00100000,
-    PLAYER_FLAGS_UNK22                  = 0x00200000,
-    PLAYER_FLAGS_COMMENTATOR_UBER       = 0x00400000,       // something like COMMENTATOR_CAN_USE_INSTANCE_COMMAND
-    PLAYER_FLAGS_UNK24                  = 0x00800000,       // EVENT_SPELL_UPDATE_USABLE and EVENT_UPDATE_SHAPESHIFT_USABLE, disabled all abilitys on tab except autoattack
-    PLAYER_FLAGS_UNK25                  = 0x01000000,       // EVENT_SPELL_UPDATE_USABLE and EVENT_UPDATE_SHAPESHIFT_USABLE, disabled all melee ability on tab include autoattack
-    PLAYER_FLAGS_XP_USER_DISABLED       = 0x02000000,
-    PLAYER_FLAGS_UNK27                  = 0x04000000,
-    PLAYER_FLAGS_AUTO_DECLINE_GUILDS    = 0x08000000,       // Automatically declines guild invites
-    PLAYER_FLAGS_GUILD_LEVELING_ENABLED = 0x10000000,       // Lua_GetGuildLevelEnabled() - enables guild leveling related UI
-    PLAYER_FLAGS_VOID_STORAGE_UNLOCKED  = 0x20000000,       // unlocks void storage
-    PLAYER_FLAGS_UNK30                  = 0x40000000,
-    PLAYER_FLAGS_UNK31                  = 0x80000000,
-};
-
-// Used for PLAYER__FIELD_KNOWN_TITLES field (uint64), (1<<bit_index) without (-1)
-// Can't use enum for uint64 values
-#define PLAYER_TITLE_DISABLED              UI64LIT(0x0000000000000000)
-#define PLAYER_TITLE_NONE                  UI64LIT(0x0000000000000001)
-#define PLAYER_TITLE_PRIVATE               UI64LIT(0x0000000000000002) // 1
-#define PLAYER_TITLE_CORPORAL              UI64LIT(0x0000000000000004) // 2
-#define PLAYER_TITLE_SERGEANT_A            UI64LIT(0x0000000000000008) // 3
-#define PLAYER_TITLE_MASTER_SERGEANT       UI64LIT(0x0000000000000010) // 4
-#define PLAYER_TITLE_SERGEANT_MAJOR        UI64LIT(0x0000000000000020) // 5
-#define PLAYER_TITLE_KNIGHT                UI64LIT(0x0000000000000040) // 6
-#define PLAYER_TITLE_KNIGHT_LIEUTENANT     UI64LIT(0x0000000000000080) // 7
-#define PLAYER_TITLE_KNIGHT_CAPTAIN        UI64LIT(0x0000000000000100) // 8
-#define PLAYER_TITLE_KNIGHT_CHAMPION       UI64LIT(0x0000000000000200) // 9
-#define PLAYER_TITLE_LIEUTENANT_COMMANDER  UI64LIT(0x0000000000000400) // 10
-#define PLAYER_TITLE_COMMANDER             UI64LIT(0x0000000000000800) // 11
-#define PLAYER_TITLE_MARSHAL               UI64LIT(0x0000000000001000) // 12
-#define PLAYER_TITLE_FIELD_MARSHAL         UI64LIT(0x0000000000002000) // 13
-#define PLAYER_TITLE_GRAND_MARSHAL         UI64LIT(0x0000000000004000) // 14
-#define PLAYER_TITLE_SCOUT                 UI64LIT(0x0000000000008000) // 15
-#define PLAYER_TITLE_GRUNT                 UI64LIT(0x0000000000010000) // 16
-#define PLAYER_TITLE_SERGEANT_H            UI64LIT(0x0000000000020000) // 17
-#define PLAYER_TITLE_SENIOR_SERGEANT       UI64LIT(0x0000000000040000) // 18
-#define PLAYER_TITLE_FIRST_SERGEANT        UI64LIT(0x0000000000080000) // 19
-#define PLAYER_TITLE_STONE_GUARD           UI64LIT(0x0000000000100000) // 20
-#define PLAYER_TITLE_BLOOD_GUARD           UI64LIT(0x0000000000200000) // 21
-#define PLAYER_TITLE_LEGIONNAIRE           UI64LIT(0x0000000000400000) // 22
-#define PLAYER_TITLE_CENTURION             UI64LIT(0x0000000000800000) // 23
-#define PLAYER_TITLE_CHAMPION              UI64LIT(0x0000000001000000) // 24
-#define PLAYER_TITLE_LIEUTENANT_GENERAL    UI64LIT(0x0000000002000000) // 25
-#define PLAYER_TITLE_GENERAL               UI64LIT(0x0000000004000000) // 26
-#define PLAYER_TITLE_WARLORD               UI64LIT(0x0000000008000000) // 27
-#define PLAYER_TITLE_HIGH_WARLORD          UI64LIT(0x0000000010000000) // 28
-#define PLAYER_TITLE_GLADIATOR             UI64LIT(0x0000000020000000) // 29
-#define PLAYER_TITLE_DUELIST               UI64LIT(0x0000000040000000) // 30
-#define PLAYER_TITLE_RIVAL                 UI64LIT(0x0000000080000000) // 31
-#define PLAYER_TITLE_CHALLENGER            UI64LIT(0x0000000100000000) // 32
-#define PLAYER_TITLE_SCARAB_LORD           UI64LIT(0x0000000200000000) // 33
-#define PLAYER_TITLE_CONQUEROR             UI64LIT(0x0000000400000000) // 34
-#define PLAYER_TITLE_JUSTICAR              UI64LIT(0x0000000800000000) // 35
-#define PLAYER_TITLE_CHAMPION_OF_THE_NAARU UI64LIT(0x0000001000000000) // 36
-#define PLAYER_TITLE_MERCILESS_GLADIATOR   UI64LIT(0x0000002000000000) // 37
-#define PLAYER_TITLE_OF_THE_SHATTERED_SUN  UI64LIT(0x0000004000000000) // 38
-#define PLAYER_TITLE_HAND_OF_ADAL          UI64LIT(0x0000008000000000) // 39
-#define PLAYER_TITLE_VENGEFUL_GLADIATOR    UI64LIT(0x0000010000000000) // 40
-
-#define KNOWN_TITLES_SIZE       4
-#define MAX_TITLE_INDEX         (KNOWN_TITLES_SIZE*64)      // 3 uint64 fields
-
-// used in (PLAYER_FIELD_BYTES, 0) byte values
-enum PlayerFieldByteFlags
-{
-    PLAYER_FIELD_BYTE_TRACK_STEALTHED   = 0x02, // Track stealthed units
-    PLAYER_FIELD_BYTE_RELEASE_TIMER     = 0x08, // Display time till auto release spirit
-    PLAYER_FIELD_BYTE_NO_RELEASE_WINDOW = 0x10  // Display no "release spirit" window at all
-};
-
-// used in byte (PLAYER_FIELD_BYTES2,3) values
-enum PlayerFieldByte2Flags
-{
-    PLAYER_FIELD_BYTE2_NONE              = 0x00, // No flags
-    PLAYER_FIELD_BYTE2_DETECT_AMORE_0    = 0x02, // SPELL_AURA_DETECT_AMORE, not used as value and maybe not related to, but used in code as base for mask apply
-    PLAYER_FIELD_BYTE2_DETECT_AMORE_1    = 0x04, // SPELL_AURA_DETECT_AMORE value 1
-    PLAYER_FIELD_BYTE2_DETECT_AMORE_2    = 0x08, // SPELL_AURA_DETECT_AMORE value 2
-    PLAYER_FIELD_BYTE2_DETECT_AMORE_3    = 0x10, // SPELL_AURA_DETECT_AMORE value 3
-    PLAYER_FIELD_BYTE2_STEALTH           = 0x20, // Stealth mode
-    PLAYER_FIELD_BYTE2_INVISIBILITY_GLOW = 0x40  // Invisibility glow effect
-};
-
-// Mirror timer types
-enum MirrorTimerType
-{
-    FATIGUE_TIMER               = 0,
-    BREATH_TIMER                = 1,
-    FIRE_TIMER                  = 2
-};
-
-#define MAX_TIMERS              3
-#define DISABLED_MIRROR_TIMER   -1
-
-// 2^n values for player extra flags
-enum PlayerExtraFlags
-{
-    // GM abilities
-    PLAYER_EXTRA_GM_ON              = 0x0001, // GM mode on
-    PLAYER_EXTRA_GM_ACCEPT_TICKETS  = 0x0002, // GM accepts tickets
-    PLAYER_EXTRA_ACCEPT_WHISPERS    = 0x0004, // Accept whispers
-    PLAYER_EXTRA_TAXICHEAT          = 0x0008, // Taxi cheat mode
-    PLAYER_EXTRA_GM_INVISIBLE       = 0x0010, // GM invisible mode
-    PLAYER_EXTRA_GM_CHAT            = 0x0020, // Show GM badge in chat messages
-    PLAYER_EXTRA_AUCTION_NEUTRAL    = 0x0040, // Neutral auction access
-    PLAYER_EXTRA_AUCTION_ENEMY      = 0x0080, // Enemy auction access, overwrites PLAYER_EXTRA_AUCTION_NEUTRAL
-
-    // Other states
-    PLAYER_EXTRA_PVP_DEATH          = 0x0100  // Store PvP death status until corpse creation
-};
-
-// 2^n values for at login flags
-enum AtLoginFlags
-{
-    AT_LOGIN_NONE                 = 0x00,
-    AT_LOGIN_RENAME               = 0x01,
-    AT_LOGIN_RESET_SPELLS         = 0x02,
-    AT_LOGIN_RESET_TALENTS        = 0x04,
-    AT_LOGIN_CUSTOMIZE            = 0x08,
-    AT_LOGIN_RESET_PET_TALENTS    = 0x10,
-    AT_LOGIN_FIRST                = 0x20,
-};
-
-// Offsets for quest slots
-enum QuestSlotOffsets
-{
-    QUEST_ID_OFFSET             = 0,
-    QUEST_STATE_OFFSET          = 1,
-    QUEST_COUNTS_OFFSET         = 2,                        // 2 and 3
-    QUEST_TIME_OFFSET           = 4
-};
-
-#define MAX_QUEST_OFFSET 5
-
-// State mask for quest slots
-enum QuestSlotStateMask
-{
-    QUEST_STATE_NONE            = 0x0000, // No state
-    QUEST_STATE_COMPLETE        = 0x0001, // Quest complete
-    QUEST_STATE_FAIL            = 0x0002  // Quest failed
-};
-
-// States for skill updates
-enum SkillUpdateState
-{
-    SKILL_UNCHANGED             = 0, // Skill unchanged
-    SKILL_CHANGED               = 1, // Skill changed
-    SKILL_NEW                   = 2, // New skill
-    SKILL_DELETED               = 3  // Skill deleted
-};
-
-// Structure to hold skill status data
-struct SkillStatusData
-{
-    SkillStatusData(uint8 _pos, SkillUpdateState _uState) : pos(_pos), uState(_uState) {}
-
-    uint8 pos;              // Position of the skill
-    SkillUpdateState uState; // Update state of the skill
-};
-
-typedef std::unordered_map<uint32, SkillStatusData> SkillStatusMap;
-
-enum EquipmentSetUpdateState
-{
-    EQUIPMENT_SET_UNCHANGED     = 0,
-    EQUIPMENT_SET_CHANGED       = 1,
-    EQUIPMENT_SET_NEW           = 2,
-    EQUIPMENT_SET_DELETED       = 3
-};
-
-struct EquipmentSet
-{
-    EquipmentSet() : Guid(0), IgnoreMask(0), state(EQUIPMENT_SET_NEW)
-    {
-        for (int i = 0; i < EQUIPMENT_SLOT_END; ++i)
-        {
-            Items[i] = 0;
-        }
-    }
-
-    uint64 Guid;
-    std::string Name;
-    std::string IconName;
-    uint32 IgnoreMask;
-    uint32 Items[EQUIPMENT_SLOT_END];
-    EquipmentSetUpdateState state;
-};
-
-#define MAX_EQUIPMENT_SET_INDEX 10                          // client limit
-
-typedef std::map<uint32, EquipmentSet> EquipmentSets;
-
 // ItemPosCount / ItemPosCountVec, the destinations the storage checks answer, live in
 // inventory/InventorySlots.h with the slot enums.
 
@@ -562,123 +223,6 @@ enum TradeSlots
     TRADE_SLOT_NONTRADED        = 6  // Non-traded slots count
 };
 
-// Reasons for transfer abort
-enum TransferAbortReason
-{
-    TRANSFER_ABORT_NONE                         = 0x00,
-    TRANSFER_ABORT_ERROR                        = 0x01,
-    TRANSFER_ABORT_MAX_PLAYERS                  = 0x02,     // Transfer Aborted: instance is full
-    TRANSFER_ABORT_NOT_FOUND                    = 0x03,     // Transfer Aborted: instance not found
-    TRANSFER_ABORT_TOO_MANY_INSTANCES           = 0x04,     // You have entered too many instances recently.
-    TRANSFER_ABORT_ZONE_IN_COMBAT               = 0x06,     // Unable to zone in while an encounter is in progress.
-    TRANSFER_ABORT_INSUF_EXPAN_LVL              = 0x07,     // You must have <TBC,WotLK> expansion installed to access this area.
-    TRANSFER_ABORT_DIFFICULTY                   = 0x08,     // <Normal,Heroic,Epic> difficulty mode is not available for %s.
-    TRANSFER_ABORT_UNIQUE_MESSAGE               = 0x09,     // Until you've escaped TLK's grasp, you cannot leave this place!
-    TRANSFER_ABORT_TOO_MANY_REALM_INSTANCES     = 0x0A,     // Additional instances cannot be launched, please try again later.
-    TRANSFER_ABORT_NEED_GROUP                   = 0x0B,     // 3.1
-    TRANSFER_ABORT_NOT_FOUND2                   = 0x0C,     // 3.1
-    TRANSFER_ABORT_NOT_FOUND3                   = 0x0D,     // 3.1
-    TRANSFER_ABORT_NOT_FOUND4                   = 0x0E,     // 3.2
-    TRANSFER_ABORT_REALM_ONLY                   = 0x0F,     // All players on party must be from the same realm.
-    TRANSFER_ABORT_MAP_NOT_ALLOWED              = 0x10,     // Map can't be entered at this time.
-    // 0x11 not found
-    TRANSFER_ABORT_LOCKED_TO_DIFFERENT_INSTANCE = 0x12,     // 4.0.1
-    TRANSFER_ABORT_ALREADY_COMPLETED_ENCOUNTER  = 0x13,     // 4.0.1
-};
-
-// Instance reset warning types
-enum InstanceResetWarningType
-{
-    RAID_INSTANCE_WARNING_HOURS     = 1,                    // WARNING! %s is scheduled to reset in %d hour(s).
-    RAID_INSTANCE_WARNING_MIN       = 2,                    // WARNING! %s is scheduled to reset in %d minute(s)!
-    RAID_INSTANCE_WARNING_MIN_SOON  = 3,                    // WARNING! %s is scheduled to reset in %d minute(s). Please exit the zone or you will be returned to your bind location!
-    RAID_INSTANCE_WELCOME           = 4,                    // Welcome to %s. This raid instance is scheduled to reset in %s.
-    RAID_INSTANCE_EXPIRED           = 5
-};
-
-// PLAYER_FIELD_ARENA_TEAM_INFO_1_1 offsets
-enum ArenaTeamInfoType
-{
-    ARENA_TEAM_ID               = 0,
-    ARENA_TEAM_TYPE             = 1,                        // new in 3.2 - team type?
-    ARENA_TEAM_MEMBER           = 2,                        // 0 - captain, 1 - member
-    ARENA_TEAM_GAMES_WEEK       = 3,
-    ARENA_TEAM_GAMES_SEASON     = 4,
-    ARENA_TEAM_WINS_SEASON      = 5,
-    ARENA_TEAM_PERSONAL_RATING  = 6,
-    ARENA_TEAM_END              = 7
-};
-
-// Rest types
-enum RestType
-{
-    REST_TYPE_NO                = 0, // No rest
-    REST_TYPE_IN_TAVERN         = 1, // Resting in a tavern
-    REST_TYPE_IN_CITY           = 2  // Resting in a city
-};
-
-// Duel completion types
-enum DuelCompleteType
-{
-    DUEL_INTERRUPTED            = 0, // Duel interrupted
-    DUEL_WON                    = 1, // Duel won
-    DUEL_FLED                   = 2  // Duel fled
-};
-
-// Teleport options
-enum TeleportToOptions
-{
-    TELE_TO_GM_MODE             = 0x01, // GM mode teleport
-    TELE_TO_NOT_LEAVE_TRANSPORT = 0x02, // Do not leave transport
-    TELE_TO_NOT_LEAVE_COMBAT    = 0x04, // Do not leave combat
-    TELE_TO_NOT_UNSUMMON_PET    = 0x08, // Do not unsummon pet
-    TELE_TO_SPELL               = 0x10  // Teleport by spell
-};
-
-// Types of environmental damages
-enum EnviromentalDamage
-{
-    DAMAGE_EXHAUSTED            = 0, // Exhausted damage
-    DAMAGE_DROWNING             = 1, // Drowning damage
-    DAMAGE_FALL                 = 2, // Fall damage
-    DAMAGE_LAVA                 = 3, // Lava damage
-    DAMAGE_SLIME                = 4, // Slime damage
-    DAMAGE_FIRE                 = 5, // Fire damage
-    DAMAGE_FALL_TO_VOID         = 6  // Custom case for fall without durability loss
-};
-
-// Played time indices
-enum PlayedTimeIndex
-{
-    PLAYED_TIME_TOTAL           = 0, // Total played time
-    PLAYED_TIME_LEVEL           = 1  // Played time at current level
-};
-
-#define MAX_PLAYED_TIME_INDEX   2
-
-// Delayed operations for players
-enum PlayerDelayedOperations
-{
-    DELAYED_SAVE_PLAYER         = 0x01,
-    DELAYED_RESURRECT_PLAYER    = 0x02,
-    DELAYED_SPELL_CAST_DESERTER = 0x04,
-    DELAYED_BG_MOUNT_RESTORE    = 0x08,                     ///< Flag to restore mount state after teleport from BG
-    DELAYED_BG_TAXI_RESTORE     = 0x10,                     ///< Flag to restore taxi state after teleport from BG
-    DELAYED_END
-};
-
-// Sources of reputation
-enum ReputationSource
-{
-    REPUTATION_SOURCE_KILL,   // Reputation from kills
-    REPUTATION_SOURCE_QUEST,  // Reputation from quests
-    REPUTATION_SOURCE_SPELL   // Reputation from spells
-};
-
-// Player summoning auto-decline time (in seconds)
-#define MAX_PLAYER_SUMMON_DELAY (2*MINUTE)
-#define MAX_MONEY_AMOUNT        (UI64LIT(9999999999))    // from wowpedia
-
 // Structure to hold instance player bind information
 struct InstancePlayerBind
 {
@@ -689,14 +233,6 @@ struct InstancePlayerBind
        that aren't already permanently bound when they are inside when a boss is killed
        or when they enter an instance that the group leader is permanently bound to. */
     InstancePlayerBind() : state(NULL), perm(false) {}
-};
-
-// Enum to represent player rest states
-enum PlayerRestState
-{
-    REST_STATE_RESTED           = 0x01, // Player is rested
-    REST_STATE_NORMAL           = 0x02, // Player is in a normal state
-    REST_STATE_RAF_LINKED       = 0x04  // Exact use unknown
 };
 
 /// Holder for BattleGround data
@@ -777,10 +313,7 @@ class TradeData
     public: // Access functions
 
         // Get the trader
-        Player* GetTrader() const
-        {
-            return m_trader;
-        }
+        Player* GetTrader() const { return m_trader; }
 
         // Get the trade data of the trader
         TradeData* GetTraderData() const;
@@ -792,37 +325,21 @@ class TradeData
         bool HasItem(ObjectGuid item_guid) const;
 
         // Get the spell applied to the trade
-        uint32 GetSpell() const
-        {
-            return m_spell;
-        }
+        uint32 GetSpell() const { return m_spell; }
 
         // Get the item used to cast the spell
         Item* GetSpellCastItem() const;
 
         // Check if there is a spell cast item
-        bool HasSpellCastItem() const
-        {
-            return !m_spellCastItem.IsEmpty();
-        }
+        bool HasSpellCastItem() const { return !m_spellCastItem.IsEmpty(); }
 
-        uint64 GetMoney() const
-        // Get the money placed in the trade
-        {
-            return m_money;
-        }
+        uint64 GetMoney() const { return m_money; } // Get the money placed in the trade
 
         // Check if the trade is accepted
-        bool IsAccepted() const
-        {
-            return m_accepted;
-        }
+        bool IsAccepted() const { return m_accepted; }
 
         // Check if the trade is in the accept process
-        bool IsInAcceptProcess() const
-        {
-            return m_acceptProccess;
-        }
+        bool IsInAcceptProcess() const { return m_acceptProccess; }
 
     public: // Access functions
 
@@ -839,10 +356,7 @@ class TradeData
         void SetAccepted(bool state, bool crosssend = false);
 
         // Set the accept process state of the trade
-        void SetInAcceptProcess(bool state)
-        {
-            m_acceptProccess = state;
-        }
+        void SetInAcceptProcess(bool state) { m_acceptProccess = state; }
 
     private: // Internal functions
 
@@ -898,14 +412,7 @@ class Player : public Unit
         bool TeleportToBGEntryPoint(); // Teleport the player to the battleground entry point
 
         // Set the summon point for the player
-        void SetSummonPoint(uint32 mapid, float x, float y, float z)
-        {
-            m_summon_expire = time(NULL) + MAX_PLAYER_SUMMON_DELAY;
-            m_summon_mapid = mapid;
-            m_summon_x = x;
-            m_summon_y = y;
-            m_summon_z = z;
-        }
+        void SetSummonPoint(uint32 mapid, float x, float y, float z);
         void SummonIfPossible(bool agree); // Summon the player if possible
 
         // Create a new player
@@ -916,27 +423,17 @@ class Player : public Unit
 
         void SetInWater(bool apply); // Set the player in water
 
-        bool IsInWater() const override // Check if the player is in water
-        {
-            return m_isInWater;
-        }
+        bool IsInWater() const override { return m_isInWater; } // Check if the player is in water
         bool IsUnderWater() const override; // Check if the player is underwater
 
-        bool IsFalling() // Check if the player is falling
-        {
-            return Where().Z() < m_lastFallZ;
-        }
+        bool IsFalling() { return Where().Z() < m_lastFallZ; } // Check if the player is falling
 
         void SendInitialPacketsBeforeAddToMap();
         void SendInitialPacketsAfterAddToMap();
         void SendInstanceResetWarning(uint32 mapid, Difficulty difficulty, uint32 time);
 
         /// Raid-frame (CompactUnitFrame) profiles; \c NULL slots are unused.
-        CUFProfile* GetCUFProfile(uint8 id) const
-        {
-            MANGOS_ASSERT(id < MAX_CUF_PROFILES);
-            return m_cufProfiles[id].get();
-        }
+        CUFProfile* GetCUFProfile(uint8 id) const;
         void SaveCUFProfile(uint8 id, std::unique_ptr<CUFProfile> profile);
 
         Creature* GetNPCIfCanInteractWith(ObjectGuid guid, uint32 NpcFlagsmask);
@@ -946,38 +443,20 @@ class Player : public Unit
 
         void ToggleAFK(); // Toggle AFK status
         void ToggleDND(); // Toggle DND status
-        bool isAFK() const // Check if the player is AFK
-        {
-            return HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_AFK);
-        }
-        bool isDND() const // Check if the player is DND
-        {
-            return HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_DND);
-        }
+        bool isAFK() const { return HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_AFK); } // Check if the player is AFK
+        bool isDND() const { return HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_DND); } // Check if the player is DND
         ChatTagFlags GetChatTag() const;
 
         std::string autoReplyMsg;
 
         uint32 GetBarberShopCost(uint8 newhairstyle, uint8 newhaircolor, uint8 newfacialhair, uint32 newskintone);
 
-        PlayerSocial* GetSocial()
-        {
-            return m_social;
-        }
-        PlayerSocial const* GetSocial() const
-        {
-            return m_social;
-        }
+        PlayerSocial* GetSocial() { return m_social; }
+        PlayerSocial const* GetSocial() const { return m_social; }
 
-        void SetCreatedDate(uint32 createdDate) // Set the created date of the player
-        {
-            m_created_date = createdDate;
-        }
+        void SetCreatedDate(uint32 createdDate) { m_created_date = createdDate; } // Set the created date of the player
 
-        uint32 GetCreatedDate() // Get the created date of the player
-        {
-            return m_created_date;
-        }
+        uint32 GetCreatedDate() { return m_created_date; } // Get the created date of the player
 
         std::unique_ptr<PlayerTaxi> m_taxi; // Player's taxi information
 
@@ -1058,39 +537,14 @@ class Player : public Unit
         void SetGMVisible(bool on);
 
         // Set the PvP death state
-        void SetPvPDeath(bool on)
-        {
-            if (on)
-            {
-                m_ExtraFlags |= PLAYER_EXTRA_PVP_DEATH;
-            }
-            else
-            {
-                m_ExtraFlags &= ~PLAYER_EXTRA_PVP_DEATH;
-            }
-        }
+        void SetPvPDeath(bool on);
 
         // Get the auction access mode
         // 0 = own auction, -1 = enemy auction, 1 = goblin auction
-        int GetAuctionAccessMode() const
-        {
-            return m_ExtraFlags & PLAYER_EXTRA_AUCTION_ENEMY ? -1 : (m_ExtraFlags & PLAYER_EXTRA_AUCTION_NEUTRAL ? 1 : 0);
-        }
+        int GetAuctionAccessMode() const;
 
         // Set the auction access mode
-        void SetAuctionAccessMode(int state)
-        {
-            m_ExtraFlags &= ~(PLAYER_EXTRA_AUCTION_ENEMY | PLAYER_EXTRA_AUCTION_NEUTRAL);
-
-            if (state < 0)
-            {
-                m_ExtraFlags |= PLAYER_EXTRA_AUCTION_ENEMY;
-            }
-            else if (state > 0)
-            {
-                m_ExtraFlags |= PLAYER_EXTRA_AUCTION_NEUTRAL;
-            }
-        }
+        void SetAuctionAccessMode(int state);
 
         // Give experience points to the player
         uint32 GiveXP(uint32 xp, Unit* victim);
@@ -1107,16 +561,10 @@ class Player : public Unit
         uint32 m_Played_time[MAX_PLAYED_TIME_INDEX]; // Played time array
 
         // Get the total played time
-        uint32 GetTotalPlayedTime()
-        {
-            return m_Played_time[PLAYED_TIME_TOTAL];
-        }
+        uint32 GetTotalPlayedTime() { return m_Played_time[PLAYED_TIME_TOTAL]; }
 
         // Get the played time at the current level
-        uint32 GetLevelPlayedTime()
-        {
-            return m_Played_time[PLAYED_TIME_LEVEL];
-        }
+        uint32 GetLevelPlayedTime() { return m_Played_time[PLAYED_TIME_LEVEL]; }
 
         // Reset time synchronization
         void ResetTimeSync();
@@ -1133,10 +581,7 @@ class Player : public Unit
         void SetDeathState(DeathState s) override; // overwrite Unit::SetDeathState
 
         // Get the rest bonus
-        float GetRestBonus() const
-        {
-            return m_rest_bonus;
-        }
+        float GetRestBonus() const { return m_rest_bonus; }
 
         // Set the rest bonus
         void SetRestBonus(float rest_bonus_new);
@@ -1157,25 +602,16 @@ class Player : public Unit
         void DoInteraction(ObjectGuid const& interactObjGuid);
 
         // Get the rest type
-        RestType GetRestType() const
-        {
-            return rest_type;
-        }
+        RestType GetRestType() const { return rest_type; }
 
         // Set the rest type
         void SetRestType(RestType n_r_type, uint32 areaTriggerId = 0);
 
         // Get the time the player entered the inn
-        time_t GetTimeInnEnter() const
-        {
-            return time_inn_enter;
-        }
+        time_t GetTimeInnEnter() const { return time_inn_enter; }
 
         // Update the inn enter time
-        void UpdateInnerTime(time_t time)
-        {
-            time_inn_enter = time;
-        }
+        void UpdateInnerTime(time_t time) { time_inn_enter = time; }
 
         uint32 GetPhaseMaskForSpawn() const;                // used for proper set phase for DB at GM-mode creature/GO spawn
 
@@ -1268,15 +704,8 @@ class Player : public Unit
         }
 
         // Check if the player can store an item
-        InventoryResult CanStoreItem(uint8 bag, uint8 slot, ItemPosCountVec& dest, Item* pItem, bool swap = false) const
-        {
-            if (!pItem)
-            {
-                return EQUIP_ERR_ITEM_NOT_FOUND;
-            }
-            uint32 count = pItem->GetCount();
-            return _CanStoreItem(bag, slot, dest, pItem->GetEntry(), count, pItem, swap, NULL);
-        }
+        InventoryResult CanStoreItem(uint8 bag, uint8 slot, ItemPosCountVec& dest, Item* pItem,
+                                     bool swap = false) const;
 
         // Check if the player can store multiple items
         InventoryResult CanStoreItems(Item** pItem, int count) const;
@@ -1355,10 +784,7 @@ class Player : public Unit
         void RemoveAmmo();
 
         // Get the ammo DPS
-        float GetAmmoDPS() const
-        {
-            return m_ammoDPS;
-        }
+        float GetAmmoDPS() const { return m_ammoDPS; }
 
         // Check if the ammo is compatible
         bool CheckAmmoCompatibility(const ItemPrototype* ammo_proto) const;
@@ -1373,10 +799,7 @@ class Player : public Unit
         void SetVisibleItemSlot(uint8 slot, Item* pItem);
 
         // Bank an item
-        Item* BankItem(ItemPosCountVec const& dest, Item* pItem, bool update)
-        {
-            return StoreItem(dest, pItem, update);
-        }
+        Item* BankItem(ItemPosCountVec const& dest, Item* pItem, bool update) { return StoreItem(dest, pItem, update); }
 
         // Bank an item (overloaded)
         Item* BankItem(uint16 pos, Item* pItem, bool update);
@@ -1431,28 +854,16 @@ class Player : public Unit
         void SendSellError(SellResult msg, Creature* pCreature, ObjectGuid itemGuid, uint32 param);
 
         // Add a weapon proficiency
-        void AddWeaponProficiency(uint32 newflag)
-        {
-            m_WeaponProficiency |= newflag;
-        }
+        void AddWeaponProficiency(uint32 newflag) { m_WeaponProficiency |= newflag; }
 
         // Add an armor proficiency
-        void AddArmorProficiency(uint32 newflag)
-        {
-            m_ArmorProficiency |= newflag;
-        }
+        void AddArmorProficiency(uint32 newflag) { m_ArmorProficiency |= newflag; }
 
         // Get the weapon proficiency
-        uint32 GetWeaponProficiency() const
-        {
-            return m_WeaponProficiency;
-        }
+        uint32 GetWeaponProficiency() const { return m_WeaponProficiency; }
 
         // Get the armor proficiency
-        uint32 GetArmorProficiency() const
-        {
-            return m_ArmorProficiency;
-        }
+        uint32 GetArmorProficiency() const { return m_ArmorProficiency; }
 
         // Check if a two-handed weapon is used
         bool IsTwoHandUsed() const;
@@ -1665,21 +1076,8 @@ class Player : public Unit
         uint32 GetQuestSlotQuestId(uint16 slot) const { return GetUInt32Value(PLAYER_QUEST_LOG_1_1 + slot * MAX_QUEST_OFFSET + QUEST_ID_OFFSET); }
 
         // Set the quest slot
-        void SetQuestSlot(uint16 slot, uint32 quest_id, uint32 timer = 0)
-        {
-            SetUInt32Value(PLAYER_QUEST_LOG_1_1 + slot * MAX_QUEST_OFFSET + QUEST_ID_OFFSET, quest_id);
-            SetUInt32Value(PLAYER_QUEST_LOG_1_1 + slot * MAX_QUEST_OFFSET + QUEST_STATE_OFFSET, 0);
-            SetUInt32Value(PLAYER_QUEST_LOG_1_1 + slot * MAX_QUEST_OFFSET + QUEST_COUNTS_OFFSET, 0);
-            SetUInt32Value(PLAYER_QUEST_LOG_1_1 + slot * MAX_QUEST_OFFSET + QUEST_COUNTS_OFFSET + 1, 0);
-            SetUInt32Value(PLAYER_QUEST_LOG_1_1 + slot * MAX_QUEST_OFFSET + QUEST_TIME_OFFSET, timer);
-        }
-        void SetQuestSlotCounter(uint16 slot, uint8 counter, uint16 count)
-        {
-            uint64 val = GetUInt64Value(PLAYER_QUEST_LOG_1_1 + slot * MAX_QUEST_OFFSET + QUEST_COUNTS_OFFSET);
-            val &= ~((uint64)0xFFFF << (counter * 16));
-            val |= ((uint64)count << (counter * 16));
-            SetUInt64Value(PLAYER_QUEST_LOG_1_1 + slot * MAX_QUEST_OFFSET + QUEST_COUNTS_OFFSET, val);
-        }
+        void SetQuestSlot(uint16 slot, uint32 quest_id, uint32 timer = 0);
+        void SetQuestSlotCounter(uint16 slot, uint8 counter, uint16 count);
 
         // Set the quest slot state
         void SetQuestSlotState(uint16 slot, uint32 state) { SetFlag(PLAYER_QUEST_LOG_1_1 + slot * MAX_QUEST_OFFSET + QUEST_STATE_OFFSET, state); }
@@ -1691,17 +1089,7 @@ class Player : public Unit
         void SetQuestSlotTimer(uint16 slot, uint32 timer) { SetUInt32Value(PLAYER_QUEST_LOG_1_1 + slot * MAX_QUEST_OFFSET + QUEST_TIME_OFFSET, timer); }
 
         // Swap two quest slots
-        void SwapQuestSlot(uint16 slot1, uint16 slot2)
-        {
-            for (int i = 0; i < MAX_QUEST_OFFSET; ++i)
-            {
-                uint32 temp1 = GetUInt32Value(PLAYER_QUEST_LOG_1_1 + MAX_QUEST_OFFSET * slot1 + i);
-                uint32 temp2 = GetUInt32Value(PLAYER_QUEST_LOG_1_1 + MAX_QUEST_OFFSET * slot2 + i);
-
-                SetUInt32Value(PLAYER_QUEST_LOG_1_1 + MAX_QUEST_OFFSET * slot1 + i, temp2);
-                SetUInt32Value(PLAYER_QUEST_LOG_1_1 + MAX_QUEST_OFFSET * slot2 + i, temp1);
-            }
-        }
+        void SwapQuestSlot(uint16 slot1, uint16 slot2);
 
         // Get the current count for a required kill or cast
         uint32 GetReqKillOrCastCurrentCount(uint32 quest_id, int32 entry);
@@ -1892,44 +1280,14 @@ class Player : public Unit
         void RegenerateAll(uint32 diff = REGEN_TIME_FULL);
         void Regenerate(Powers power, uint32 diff);
         void RegenerateHealth(uint32 diff);
-        void setRegenTimer(uint32 time)
-        {
-            m_regenTimer = time;
-        }
+        void setRegenTimer(uint32 time) { m_regenTimer = time; }
 
         // Set the weapon change timer
-        void setWeaponChangeTimer(uint32 time)
-        {
-            m_weaponChangeTimer = time;
-        }
+        void setWeaponChangeTimer(uint32 time) { m_weaponChangeTimer = time; }
 
         uint64 GetMoney() const { return GetUInt64Value(PLAYER_FIELD_COINAGE); }
-        void ModifyMoney(int64 d)
-        {
-            if (d < 0)
-            {
-                SetMoney(GetMoney() > uint64(-d) ? GetMoney() + d : 0);
-            }
-            else
-            {
-                SetMoney(GetMoney() < uint64(MAX_MONEY_AMOUNT - d) ? GetMoney() + d : MAX_MONEY_AMOUNT);
-            }
-
-            // "At Gold Limit"
-            if (GetMoney() >= MAX_MONEY_AMOUNT)
-            {
-                SendEquipError(EQUIP_ERR_TOO_MUCH_GOLD, NULL, NULL);
-            }
-        }
-        void SetMoney(uint64 value)
-        // Get the player's money
-        {
-
-        // Set the player's money
-            SetUInt64Value(PLAYER_FIELD_COINAGE, value);
-            MoneyChanged(value);
-            UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_HIGHEST_GOLD_VALUE_OWNED);
-        }
+        void ModifyMoney(int64 d);
+        void SetMoney(uint64 value); // Get the player's money
 
         // Get the player's current selection GUID
         ObjectGuid GetSelectionGuid() const override final { return m_curSelectionGuid; }
@@ -1974,25 +1332,16 @@ class Player : public Unit
         }
 
         // Get the size of the player's mail list
-        uint32 GetMailSize()
-        {
-            return m_mail.size();
-        }
+        uint32 GetMailSize() { return m_mail.size(); }
 
         // Get a mail by ID
         Mail* GetMail(uint32 id);
 
         // Get the beginning iterator of the player's mail list
-        PlayerMails::iterator GetMailBegin()
-        {
-            return m_mail.begin();
-        }
+        PlayerMails::iterator GetMailBegin() { return m_mail.begin(); }
 
         // Get the end iterator of the player's mail list
-        PlayerMails::iterator GetMailEnd()
-        {
-            return m_mail.end();
-        }
+        PlayerMails::iterator GetMailEnd() { return m_mail.end(); }
 
         /*********************************************************/
         /*** MAILED ITEMS SYSTEM ***/
@@ -2006,25 +1355,13 @@ class Player : public Unit
         ItemMap mMitems; // Map of mailed items
 
         // Get a mailed item by ID
-        Item* GetMItem(uint32 id)
-        {
-            ItemMap::const_iterator itr = mMitems.find(id);
-            return itr != mMitems.end() ? itr->second : NULL;
-        }
+        Item* GetMItem(uint32 id);
 
         // Add a mailed item
-        void AddMItem(Item* it)
-        {
-            MANGOS_ASSERT(it);
-            // ASSERT deleted, because items can be added before loading
-            mMitems[it->GetGUIDLow()] = it;
-        }
+        void AddMItem(Item* it);
 
         // Remove a mailed item by ID
-        bool RemoveMItem(uint32 id)
-        {
-            return mMitems.erase(id) ? true : false;
-        }
+        bool RemoveMItem(uint32 id) { return mMitems.erase(id) ? true : false; }
 
         // Initialize pet spells; with no pet, the bar of a guardian he commands, or its removal when `clearWhenNone`
         void PetSpellInitialize(bool clearWhenNone = false);
@@ -2118,16 +1455,10 @@ class Player : public Unit
         void InitPrimaryProfessions();
 
         // Get the player's spell map
-        PlayerSpellMap const& GetSpellMap() const
-        {
-            return m_spells;
-        }
+        PlayerSpellMap const& GetSpellMap() const { return m_spells; }
 
         // Get the player's spell map (non-const)
-        PlayerSpellMap& GetSpellMap()
-        {
-            return m_spells;
-        }
+        PlayerSpellMap& GetSpellMap() { return m_spells; }
 
         void AddSpellMod(Aura* aura, bool apply);
 
@@ -2177,10 +1508,7 @@ class Player : public Unit
         void SendClearCooldown(uint32 spell_id, Unit* target);
 
         // Get the global cooldown manager
-        GlobalCooldownMgr& GetGlobalCooldownMgr()
-        {
-            return m_GlobalCooldownMgr;
-        }
+        GlobalCooldownMgr& GetGlobalCooldownMgr() { return m_GlobalCooldownMgr; }
 
         // Remove all arena spell cooldowns
         void RemoveArenaSpellCooldowns();
@@ -2203,16 +1531,8 @@ class Player : public Unit
         void setResurrectRequestData(Unit* caster, uint32 health, uint32 mana);
         void setResurrectRequestDataToGhoul(Unit* caster);
         // Set resurrect request data
-        void setResurrectRequestData(ObjectGuid guid, uint32 mapId, float X, float Y, float Z, uint32 health, uint32 mana)
-        {
-            m_resurrectGuid = guid;
-            m_resurrectMap = mapId;
-            m_resurrectX = X;
-            m_resurrectY = Y;
-            m_resurrectZ = Z;
-            m_resurrectHealth = health;
-            m_resurrectMana = mana;
-        }
+        void setResurrectRequestData(ObjectGuid guid, uint32 mapId, float X, float Y, float Z, uint32 health,
+                                     uint32 mana);
 
         // Clear resurrect request data
         void clearResurrectRequestData() { setResurrectRequestData(ObjectGuid(), 0, 0.0f, 0.0f, 0.0f, 0, 0); }
@@ -2227,16 +1547,10 @@ class Player : public Unit
         void ResurectUsingRequestData();
 
         // Get the cinematic ID
-        uint32 getCinematic()
-        {
-            return m_cinematic;
-        }
+        uint32 getCinematic() { return m_cinematic; }
 
         // Set the cinematic ID
-        void setCinematic(uint32 cine)
-        {
-            m_cinematic = cine;
-        }
+        void setCinematic(uint32 cine) { m_cinematic = cine; }
 
         ActionButton* addActionButton(uint8 spec, uint8 button, uint32 action, uint8 type);
         void removeActionButton(uint8 spec, uint8 button);
@@ -2253,10 +1567,7 @@ class Player : public Unit
         void UpdateArea(uint32 newArea);
 
         // Get the cached zone ID
-        uint32 GetCachedZoneId() const
-        {
-            return m_zoneUpdateId;
-        }
+        uint32 GetCachedZoneId() const { return m_zoneUpdateId; }
 
         // Update zone-dependent auras
         void UpdateZoneDependentAuras();
@@ -2277,18 +1588,10 @@ class Player : public Unit
         void UpdateContestedPvP(uint32 currTime);
 
         // Set the contested PvP timer
-        void SetContestedPvPTimer(uint32 newTime)
-        {
-            m_contestedPvPTimer = newTime;
-        }
+        void SetContestedPvPTimer(uint32 newTime) { m_contestedPvPTimer = newTime; }
 
         // Reset contested PvP state
-        void ResetContestedPvP()
-        {
-            clearUnitState(UNIT_STAT_ATTACK_PLAYER);
-            RemoveFlag(PLAYER_FLAGS, PLAYER_FLAGS_CONTESTED_PVP);
-            m_contestedPvPTimer = 0;
-        }
+        void ResetContestedPvP();
 
         // Check if the player is in a duel with another player
             /** todo: -maybe move UpdateDuelFlag+DuelComplete to independent DuelHandler.. **/
@@ -2338,10 +1641,7 @@ class Player : public Unit
         // Set the player's guild rank
 
         // Set the guild ID the player is invited to
-        void SetGuildIdInvited(uint32 GuildId)
-        {
-            m_GuildIdInvited = GuildId;
-        }
+        void SetGuildIdInvited(uint32 GuildId) { m_GuildIdInvited = GuildId; }
         uint32 GetGuildId() const { return GetGuildGuid().GetCounter(); }
         ObjectGuid GetGuildGuid() const { return GetGuidValue(OBJECT_FIELD_DATA); }
         std::string GetGuildName() const;
@@ -2380,11 +1680,7 @@ class Player : public Unit
         // Remove petitions and signs for the player
 
         // Arena Team
-        void SetInArenaTeam(uint32 ArenaTeamId, uint8 slot, ArenaType type)
-        {
-            SetArenaTeamInfoField(slot, ARENA_TEAM_ID, ArenaTeamId);
-            SetArenaTeamInfoField(slot, ARENA_TEAM_TYPE, type);
-        }
+        void SetInArenaTeam(uint32 ArenaTeamId, uint8 slot, ArenaType type);
 
         // Set the player's arena team info field
         void SetArenaTeamInfoField(uint8 slot, ArenaTeamInfoType type, uint32 value)
@@ -2549,16 +1845,10 @@ class Player : public Unit
         bool FitArmorSpecializationRules(SpellEntry const * spellProto) const override final;
 
         // Get the GUID of the loot
-        ObjectGuid const& GetLootGuid() const
-        {
-            return m_lootGuid;
-        }
+        ObjectGuid const& GetLootGuid() const { return m_lootGuid; }
 
         // Set the GUID of the loot
-        void SetLootGuid(ObjectGuid const& guid)
-        {
-            m_lootGuid = guid;
-        }
+        void SetLootGuid(ObjectGuid const& guid) { m_lootGuid = guid; }
 
         // Set whether the player opts out of group loot
         void SetOptOutOfLoot(bool optOut) { m_isOptingOutOfLoot = optOut; }
@@ -2574,10 +1864,7 @@ class Player : public Unit
         Cell const& GetCurrentCell() const { return m_currentCell; }
         void SetCurrentCell(Cell const& cell) { m_currentCell = cell; }
 
-        PlayerSession* GetSession() const
-        {
-            return m_session;
-        }
+        PlayerSession* GetSession() const { return m_session; }
 
         // Build the create update block for the player
         void BuildCreateUpdateBlockForPlayer(UpdateData* data, Player* target) const override;
@@ -2665,12 +1952,7 @@ class Player : public Unit
         void UpdateMirrorTimers();
 
         // Stop all mirror timers
-        void StopMirrorTimers()
-        {
-            StopMirrorTimer(FATIGUE_TIMER);
-            StopMirrorTimer(BREATH_TIMER);
-            StopMirrorTimer(FIRE_TIMER);
-        }
+        void StopMirrorTimers();
 
         // Set levitate state
         void SetLevitate(bool enable) override;
@@ -3079,124 +2361,38 @@ class Player : public Unit
         // Get the battleground instance
         BattleGround* GetBattleGround() const;
 
-        bool InBattleGroundQueue() const
-        {
-            for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
-                if (m_bgBattleGroundQueueID[i].bgQueueTypeId != BATTLEGROUND_QUEUE_NONE)
-                {
-                    return true;
-                }
-            return false;
-        }
+        bool InBattleGroundQueue() const;
 
         // Get the battleground queue type ID
         BattleGroundQueueTypeId GetBattleGroundQueueTypeId(uint32 index) const { return m_bgBattleGroundQueueID[index].bgQueueTypeId; }
-        BattleGroundQueueTypeId GetBattleGroundQueueTypeIdByClientInstance(uint32 instanceId) const
-        {
-            for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
-                if (m_bgBattleGroundQueueID[i].invitedToInstance == instanceId)
-                {
-                    return m_bgBattleGroundQueueID[i].bgQueueTypeId;
-                }
-            return BATTLEGROUND_QUEUE_NONE;
-        }
+        BattleGroundQueueTypeId GetBattleGroundQueueTypeIdByClientInstance(uint32 instanceId) const;
 
         // Get the battleground queue index
-        uint32 GetBattleGroundQueueIndex(BattleGroundQueueTypeId bgQueueTypeId) const
-        {
-            for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
-                if (m_bgBattleGroundQueueID[i].bgQueueTypeId == bgQueueTypeId)
-                {
-                    return i;
-                }
-            return PLAYER_MAX_BATTLEGROUND_QUEUES;
-        }
+        uint32 GetBattleGroundQueueIndex(BattleGroundQueueTypeId bgQueueTypeId) const;
 
         // Check if the player is invited for a battleground queue type
-        bool IsInvitedForBattleGroundQueueType(BattleGroundQueueTypeId bgQueueTypeId) const
-        {
-            for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
-                if (m_bgBattleGroundQueueID[i].bgQueueTypeId == bgQueueTypeId)
-                {
-                    return m_bgBattleGroundQueueID[i].invitedToInstance != 0;
-                }
-            return false;
-        }
+        bool IsInvitedForBattleGroundQueueType(BattleGroundQueueTypeId bgQueueTypeId) const;
 
         // Check if the player is in a battleground queue for a specific queue type
-        bool InBattleGroundQueueForBattleGroundQueueType(BattleGroundQueueTypeId bgQueueTypeId) const
-        {
-            return GetBattleGroundQueueIndex(bgQueueTypeId) < PLAYER_MAX_BATTLEGROUND_QUEUES;
-        }
+        bool InBattleGroundQueueForBattleGroundQueueType(BattleGroundQueueTypeId bgQueueTypeId) const;
 
         // Set the battleground ID and type
-        void SetBattleGroundId(uint32 val, BattleGroundTypeId bgTypeId)
-        {
-            m_bgData.bgInstanceID = val;
-            m_bgData.bgTypeID = bgTypeId;
-            m_bgData.m_needSave = true;
-        }
+        void SetBattleGroundId(uint32 val, BattleGroundTypeId bgTypeId);
 
         // Add a battleground queue ID
-        uint32 AddBattleGroundQueueId(BattleGroundQueueTypeId val)
-        {
-            for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
-            {
-                if (m_bgBattleGroundQueueID[i].bgQueueTypeId == BATTLEGROUND_QUEUE_NONE || m_bgBattleGroundQueueID[i].bgQueueTypeId == val)
-                {
-                    m_bgBattleGroundQueueID[i].bgQueueTypeId = val;
-                    m_bgBattleGroundQueueID[i].invitedToInstance = 0;
-                    return i;
-                }
-            }
-            return PLAYER_MAX_BATTLEGROUND_QUEUES;
-        }
+        uint32 AddBattleGroundQueueId(BattleGroundQueueTypeId val);
 
         // Check if the player has a free battleground queue ID
-        bool HasFreeBattleGroundQueueId()
-        {
-            for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
-                if (m_bgBattleGroundQueueID[i].bgQueueTypeId == BATTLEGROUND_QUEUE_NONE)
-                {
-                    return true;
-                }
-            return false;
-        }
+        bool HasFreeBattleGroundQueueId();
 
         // Remove a battleground queue ID
-        void RemoveBattleGroundQueueId(BattleGroundQueueTypeId val)
-        {
-            for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
-            {
-                if (m_bgBattleGroundQueueID[i].bgQueueTypeId == val)
-                {
-                    m_bgBattleGroundQueueID[i].bgQueueTypeId = BATTLEGROUND_QUEUE_NONE;
-                    m_bgBattleGroundQueueID[i].invitedToInstance = 0;
-                    return;
-                }
-            }
-        }
+        void RemoveBattleGroundQueueId(BattleGroundQueueTypeId val);
 
         // Set the invite for a battleground queue type
-        void SetInviteForBattleGroundQueueType(BattleGroundQueueTypeId bgQueueTypeId, uint32 instanceId)
-        {
-            for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
-                if (m_bgBattleGroundQueueID[i].bgQueueTypeId == bgQueueTypeId)
-                {
-                    m_bgBattleGroundQueueID[i].invitedToInstance = instanceId;
-                }
-        }
+        void SetInviteForBattleGroundQueueType(BattleGroundQueueTypeId bgQueueTypeId, uint32 instanceId);
 
         // Check if the player is invited for a specific battleground instance
-        bool IsInvitedForBattleGroundInstance(uint32 instanceId) const
-        {
-            for (int i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
-                if (m_bgBattleGroundQueueID[i].invitedToInstance == instanceId)
-                {
-                    return true;
-                }
-            return false;
-        }
+        bool IsInvitedForBattleGroundInstance(uint32 instanceId) const;
 
         // Get the battleground entry point
         WorldLocation const& GetBattleGroundEntryPoint() const { return m_bgData.joinPos; }
@@ -3283,11 +2479,7 @@ class Player : public Unit
         void UpdateFallInformationIfNeed(MovementInfo const& minfo, bool landed);
 
         // Set fall information
-        void SetFallInformation(uint32 time, float z)
-        {
-            m_lastFallTime = time;
-            m_lastFallZ = z;
-        }
+        void SetFallInformation(uint32 time, float z) { m_lastFallTime = time; m_lastFallZ = z; }
 
         // Handle fall
         void HandleFall(MovementInfo const& movementInfo);
@@ -3932,29 +3124,13 @@ class Player : public Unit
         void SetCanDelayTeleport(bool setting) { m_bCanDelayTeleport = setting; }
 
         // Check if the player has a delayed teleport
-        bool IsHasDelayedTeleport() const
-        {
-            // We should not execute delayed teleports for now dead players but has been alive at teleport
-            // because we don't want player's ghost teleported from graveyard
-            return m_bHasDelayedTeleport && (IsAlive() || !m_bHasBeenAliveAtDelayedTeleport);
-        }
+        bool IsHasDelayedTeleport() const;
 
         // Set the delayed teleport flag if possible
-        bool SetDelayedTeleportFlagIfCan()
-        {
-            m_bHasDelayedTeleport = m_bCanDelayTeleport;
-            m_bHasBeenAliveAtDelayedTeleport = IsAlive();
-            return m_bHasDelayedTeleport;
-        }
+        bool SetDelayedTeleportFlagIfCan();
 
         // Schedule a delayed operation
-        void ScheduleDelayedOperation(uint32 operation)
-        {
-            if (operation < DELAYED_END)
-            {
-                m_DelayedOperations |= operation;
-            }
-        }
+        void ScheduleDelayedOperation(uint32 operation);
 
         void _fillGearScoreData(Item* item, GearScoreVec* gearScore, uint32& twoHandScore);
 
