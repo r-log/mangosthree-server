@@ -31,8 +31,8 @@
 // else; both used to carry their own copy of the list under this same guard, so
 // whichever the compiler saw first suppressed the other. The lists had drifted,
 // which meant a PCH build and a non-PCH build compiled the scripts against
-// different sets of headers -- the three below came only from pch.h, and
-// ScriptMgr.h and GameObjectAI.h only from here. This is the union.
+// different sets of headers. This is the one shared list; a script that needs
+// more (SpellAuras.h, for example) includes it itself.
 #include "legacy/system/ScriptDevMgr.h"
 #include "dbscripts/ScriptMgr.h"
 #include "entities/Object.h"
@@ -49,7 +49,6 @@
 #include "sc_gossip.h"
 #include "sc_grid_searchers.h"
 #include "sc_instance.h"
-#include "spells/auras/SpellAuras.h"
 
 // Common.h is being retired across the cores; these are the pieces the scripts
 // used to receive through it. Named here once rather than in 490 script files.
