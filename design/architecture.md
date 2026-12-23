@@ -39,9 +39,9 @@ reached a header only through a header a PR cuts may include it directly in that
 peers is counted by layer pair and reported, not gated: the peers are one tier (section 6), and their coupling is
 reduced where the code is changed.
 
-**Today:** 223 seam lines listed (spells -> `entities/player` 46, pvp 34, entities 33, social 32, combat 10, maps 9,
-economy 8, ai 3; into `spells/aura`: spells 21, entities 20, combat 5, ai 1, social 1) and 1,236 sideways lines, the
-largest spells -> entities 517, entities -> maps 173, spells -> maps 102, spells -> combat 52, entities -> social 46,
+**Today:** 299 seam lines listed (spells -> `entities/player` 70, entities 54, social 42, pvp 41, combat 17, maps 12,
+economy 10, ai 3; into `spells/aura`: entities 22, spells 21, combat 5, ai 1, social 1) and 1,291 sideways lines, the
+largest spells -> entities 517, entities -> maps 192, spells -> maps 106, spells -> combat 69, entities -> social 46,
 maps -> entities 31, pvp -> entities 29, entities -> pvp 28. The class scripts under `spells/classes/` are most of
 spells -> entities.
 
@@ -140,13 +140,13 @@ move together.
 
 | Ratchet | ctest | Today |
 |---|---|---|
-| method counts (`method_count.py --all --gate`) | `player_methods`, `unit_methods`, `world_session_methods`, `object_mgr_methods` | Player 899, Unit 671, WorldSession 150, ObjectMgr 233 |
+| method counts (`method_count.py --all --gate`) | `player_methods`, `unit_methods`, `world_session_methods`, `object_mgr_methods` | Player 897, Unit 671, WorldSession 150, ObjectMgr 233 |
 | downcasts in `src/game` (`downcast_count.py`) | `player_downcasts`, `creature_downcasts`, `pet_downcasts`, `subtype_downcasts` | 0 C-style casts to Player, Creature or Pet, 0 type-test-then-cast sites |
 | | `total_downcasts` | 514: the 512 calls of the checked `ToPlayer()`, `ToCreature()` and `ToPet()` plus the 2 `static_cast`s inside `ToPet`; a cast rewritten as a checked downcast leaves it where it was |
 | | `static_downcasts`, `dynamic_downcasts`, `const_casts` | 2, 12 (the waypoint commands' and the harness's), 0 |
 | class logic left in engine files (`class_logic.py`) | `class_logic` | legacy sites 66, legacy rows 1146, family mentions 171, icon compares 122, mask literals 134, family switches 29; `arms_<class>` (`case SPELLFAMILY_<CLASS>` arms outside `spells/classes/`): mage, warrior, warlock, priest and shaman 0, paladin 11, deathknight 14, rogue 18, hunter 20, druid 22 |
-| seam edges (`layout_gate.py`) | `layout` | 223 listed, 0 against the table |
-| legacy reach (`script_surface.py`) | `script_surface` | 15,253 lines over 440 legacy files in `src/tests/script_legacy_reach.txt`, which can only shrink |
+| seam edges (`layout_gate.py`) | `layout` | 299 listed, 0 against the table |
+| legacy reach (`script_surface.py`) | `script_surface` | 15,346 lines over 440 legacy files in `src/tests/script_legacy_reach.txt`, which can only shrink |
 | raw random draws (`raw_rand.py`) | `raw_rand` | 0 `rand()` draws in `src/game`; one `srand`, `World.cpp`'s, kept for SD3's 21 draws |
 
 | Layer | Rule | Gate |
@@ -365,10 +365,10 @@ the compiler cache cannot help: every one of those TUs sees changed input.
 | `shared/Utilities/ByteBuffer.h` | 2,321 | `data/dbc/DBCStores.h` | 1,540 |
 | `data/dbc/SharedDefines.h` | 2,308 | `entities/player/Player.h` | 1,424 |
 | `entities/Object.h` | 2,057 | `maps/Map.h` | 1,122 |
-| `spells/SpellCooldownMgr.h` | 2,025 | `spells/auras/SpellAuras.h` | 840 |
+| `spells/AuraContainerTypes.h` | 2,022 | `spells/auras/SpellAuras.h` | 840 |
 
-143 headers reach more than 600 TUs; `src/tests/build_cost.txt` lists them all, with the closure size of each of the
-five precompiled headers (11, 12, 11, 29 and 144 files: domain, scripts, world, session, legacy scripts), the
+112 headers reach more than 600 TUs; `src/tests/build_cost.txt` lists them all, with the closure size of each of the
+five precompiled headers (11, 12, 11, 29 and 114 files: domain, scripts, world, session, legacy scripts), the
 include count of the three umbrella headers (`SpellScenario.h` 20, `StagedCasterScenario.h` 4, `precompiled.h` 23) and
 the TU count the file was written at.
 
@@ -422,20 +422,20 @@ From the repository root, with Python 3 and a POSIX shell. `layers.py` is the sc
 section 1's directory table as code. Today's values are in parentheses.
 
 - Edges (section 1): `python layers.py src against` (0); `python layers.py src edges | grep -E 'proto'` (session ->
-  proto 233, motion -> proto 23, proto -> proto 82 and proto -> foundation 54, nothing else from proto);
+  proto 234, motion -> proto 23, proto -> proto 82 and proto -> foundation 54, nothing else from proto);
   `grep -hE '#\s*include\s*"(wire/[A-Za-z]+\.h|WorldPacket\.h|Opcodes\.h)"' src/motion/*.h src/motion/*.cpp | wc -l`
   (8) and the same over `src/motion/movement/*` (15).
-- The seams and the sideways lines: `python src/tests/tools/layout_gate.py --check --root .` (223 seam edges listed,
-  1,236 sideways, 0 against), which prints both per layer pair. `python layers.py src sideways` (1,405) counts every
-  include between two different peers: the 1,236 plus the 169 seam lines that cross peers; it leaves out the 54 seam
-  lines from a peer into its own seam (entities -> `entities/player` 33, spells -> `spells/aura` 21).
+- The seams and the sideways lines: `python src/tests/tools/layout_gate.py --check --root .` (299 seam edges listed,
+  1,291 sideways, 0 against), which prints both per layer pair. `python layers.py src sideways` (1,515) counts every
+  include between two different peers: the 1,291 plus the 224 seam lines that cross peers; it leaves out the 75 seam
+  lines from a peer into its own seam (entities -> `entities/player` 54, spells -> `spells/aura` 21).
 - Packets and the database (section 2): `python layers.py src packets` (285: session 276, scripts 6, app 3) and
   `python layers.py src db` (840, all persistence). For game `.cpp` only:
   `grep -rhoE '\b(Character|World|Login)Database\.' --include=*.cpp src/game | wc -l` (839), with `-l` for the
   files (64). The facts: `grep -cE '^\s*struct\s+\w+Fact\b' <header>` per header named in section 2; the notices:
   `git ls-files 'src/game/**/*Notices.h' | wc -l` (19). The stores: `grep -hoE '^\s*(class|struct)\s+\w+Store\b' src/game/data/*.h | sort -u | wc -l` (43).
 - Method counts (section 4): `python src/tests/tools/method_count.py --class <C> --header <C.h> --all` for Player
-  (`entities/player/Player.h`, 899), Unit (`entities/Unit.h`, 671), WorldSession (`session/WorldSession.h`, 150) and
+  (`entities/player/Player.h`, 897), Unit (`entities/Unit.h`, 671), WorldSession (`session/WorldSession.h`, 150) and
   ObjectMgr (`data/world/ObjectMgr.h`, 233). Downcasts: `python src/tests/tools/downcast_count.py src/game` (every
   counter of the table). Class logic: `python src/tests/tools/class_logic.py --root . --measure` (the sixteen
   counters). The gate values are the `--gate` arguments of `src/tests/CMakeLists.txt`, and equal the measured ones.

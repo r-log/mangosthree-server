@@ -17,24 +17,40 @@ src/game/ai/PetAI.cpp -> src/game/entities/player/Player.h
 src/game/combat/CreatureThreat.cpp -> src/game/entities/player/Player.h
 src/game/combat/CreatureThreat.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/combat/StatSystem.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/combat/StatSystem.cpp -> src/game/entities/player/talents/TalentMgr.h
 src/game/combat/StatSystem.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/combat/ThreatManager.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/combat/UnitCombat.cpp -> src/game/entities/player/ClientCallbacks.h
 src/game/combat/UnitCombat.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/combat/UnitCombat.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/combat/UnitCombat.cpp -> src/game/entities/player/inventory/InventoryMgr.h
 src/game/combat/UnitCombat.cpp -> src/game/spells/auras/SpellAuras.h
+# reached through Player.h before it held its managers by pointer
+src/game/combat/UnitDamage.cpp -> src/game/entities/player/ClientCallbacks.h
 src/game/combat/UnitDamage.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/combat/UnitDamage.cpp -> src/game/entities/player/inventory/ItemCallbacks.h
 src/game/combat/UnitDamage.cpp -> src/game/spells/auras/SpellAuras.h
 # reached through ObjectMgr.h before #512
 src/game/combat/UnitDiminishing.cpp -> src/game/entities/player/Player.h
 src/game/combat/UnitHostility.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/combat/UnitHostility.cpp -> src/game/entities/player/social/ReputationMgr.h
 src/game/combat/UnitMeleeDamage.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/combat/UnitMeleeDamage.cpp -> src/game/entities/player/inventory/ItemCallbacks.h
 src/game/combat/UnitMeleeDamage.cpp -> src/game/spells/auras/SpellAuras.h
 # reached through ObjectMgr.h before #512
 src/game/combat/UnitThreat.cpp -> src/game/entities/player/Player.h
 src/game/economy/AuctionHouseMgr.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/economy/AuctionHouseMgr.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/economy/AuctionHouseMgr.cpp -> src/game/entities/player/PlayerSession.h
 # the achievements are the player's (page section 3), so this include of the achievement manager crosses into the player seam
 src/game/economy/AuctionHouseMgr.cpp -> src/game/entities/player/achievements/AchievementMgr.h
 # reached through ObjectMgr.h before #512
@@ -42,6 +58,8 @@ src/game/economy/LootMgr.cpp -> src/game/entities/player/Player.h
 # the condition evaluator left ObjectMgr.cpp (data) in #655
 src/game/economy/LootMgr.cpp -> src/game/entities/player/PlayerConditions.h
 src/game/economy/LootMgr.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/economy/LootMgr.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
 src/game/economy/SkillDiscovery.cpp -> src/game/entities/player/Player.h
 src/game/economy/SkillExtraItems.cpp -> src/game/entities/player/Player.h
 # reached through ObjectMgr.h before #512
@@ -58,43 +76,90 @@ src/game/entities/Creature.cpp -> src/game/spells/auras/SpellAuras.h
 # reached through GridNotifiersImpl.h before #572
 src/game/entities/DynamicObject.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/GameObject.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/GameObject.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/GameObject.cpp -> src/game/entities/player/social/ReputationMgr.h
 # reached through GridNotifiersImpl.h before #572
 src/game/entities/GameObject.cpp -> src/game/spells/auras/SpellAuras.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/GameObjectUpdate.cpp -> src/game/entities/player/ClientCallbacks.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/GameObjectUse.cpp -> src/game/entities/player/ClientCallbacks.h
 src/game/entities/GameObjectUse.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/GameObjectUse.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
 # reached through ObjectMgr.h before #512
 src/game/entities/Item.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/entities/Item.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/Item.cpp -> src/game/entities/player/PlayerSession.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/Item.cpp -> src/game/entities/player/inventory/InventoryMgr.h
 # reached through ObjectMgr.h before #512
 src/game/entities/ItemEnchantment.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/ItemEnchantment.cpp -> src/game/entities/player/PlayerSession.h
 # reached through ObjectMgr.h before #512
 src/game/entities/ItemPersistence.cpp -> src/game/entities/player/Player.h
 src/game/entities/ObjectLookup.cpp -> src/game/entities/player/Player.h
 src/game/entities/ObjectLookup.cpp -> src/game/entities/player/PlayerRegistry.h
 src/game/entities/ObjectUpdate.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/ObjectUpdate.cpp -> src/game/entities/player/PlayerSession.h
 src/game/entities/ObjectValues.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/Pet.cpp -> src/game/entities/player/ClientCallbacks.h
 # reached through ObjectMgr.h before #512
 src/game/entities/Pet.cpp -> src/game/entities/player/Player.h
 # reached through ObjectMgr.h before #512
 src/game/entities/Pet.cpp -> src/game/entities/player/inventory/InventoryMgr.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/Pet.cpp -> src/game/entities/player/pets/PetMgr.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/Pet.cpp -> src/game/entities/player/talents/TalentMgr.h
 src/game/entities/PetDatabase.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/PetDatabase.cpp -> src/game/entities/player/pets/PetMgr.h
 src/game/entities/PetDatabase.cpp -> src/game/entities/player/pets/PlayerPetCache.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/PetSpells.cpp -> src/game/entities/player/ClientCallbacks.h
 src/game/entities/PetSpells.cpp -> src/game/entities/player/Player.h
 src/game/entities/PetSpells.cpp -> src/game/entities/player/pets/PlayerPetCache.h
 src/game/entities/PetSpells.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/TemporarySummon.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/TemporarySummon.cpp -> src/game/entities/player/PlayerSession.h
 src/game/entities/Totem.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/Unit.cpp -> src/game/entities/player/ClientCallbacks.h
 src/game/entities/Unit.cpp -> src/game/entities/player/Player.h
 src/game/entities/Unit.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/Unit.cpp -> src/game/entities/player/PlayerSession.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/Unit.cpp -> src/game/entities/player/inventory/ItemCallbacks.h
+# reached through Unit.h before it held the aura container by pointer
+src/game/entities/Unit.cpp -> src/game/spells/AuraContainer.h
 src/game/entities/Unit.cpp -> src/game/spells/auras/SpellAuras.h
-src/game/entities/Unit.h -> src/game/spells/AuraContainer.h
+# the aura maps and lists Unit.h's accessors return; the container itself stays out
+src/game/entities/Unit.h -> src/game/spells/AuraContainerTypes.h
 src/game/entities/UnitVisibility.cpp -> src/game/entities/player/Player.h
+# reached through Unit.h before it held the aura container by pointer
+src/game/entities/UnitVisibility.cpp -> src/game/spells/AuraContainer.h
 src/game/entities/UnitVisibility.cpp -> src/game/spells/auras/SpellAuras.h
 # reached through ObjectMgr.h before #512
 src/game/entities/Vehicle.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/WorldObjectChat.cpp -> src/game/entities/player/ClientCallbacks.h
 src/game/entities/WorldObjectChat.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/WorldObjectChat.cpp -> src/game/entities/player/PlayerSession.h
 src/game/entities/WorldObjectSummon.cpp -> src/game/entities/player/Player.h
 src/game/entities/motion/MotionMaster.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/entities/motion/MotionMaster.cpp -> src/game/entities/player/world/PlayerTaxi.h
 src/game/entities/motion/NativeBehaviour.cpp -> src/game/entities/player/Player.h
 src/game/entities/player/Player.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/player/combat/PlayerDeath.cpp -> src/game/spells/auras/SpellAuras.h
@@ -110,22 +175,34 @@ src/game/entities/player/spells/PlayerSpellMod.cpp -> src/game/spells/auras/Spel
 src/game/entities/player/world/PlayerMirror.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/player/world/PlayerZone.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/maps/GridNotifiers.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/maps/GridNotifiers.cpp -> src/game/entities/player/PlayerSession.h
 src/game/maps/GridNotifiers.h -> src/game/entities/player/Player.h
 src/game/maps/GridNotifiersImpl.h -> src/game/entities/player/Player.h
 src/game/maps/Map.cpp -> src/game/entities/player/Player.h
 src/game/maps/Map.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/maps/Map.cpp -> src/game/entities/player/PlayerSession.h
 # reached through ObjectMgr.h before #512
 src/game/maps/MapManager.cpp -> src/game/entities/player/Player.h
 src/game/maps/MapPersistentStateMgr.cpp -> src/game/entities/player/Player.h
 src/game/maps/TransportMap.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/maps/TransportMap.cpp -> src/game/entities/player/PlayerSession.h
 src/game/maps/Weather.cpp -> src/game/entities/player/Player.h
 src/game/pvp/battleground/BattleGround.cpp -> src/game/entities/player/Player.h
 src/game/pvp/battleground/BattleGround.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/pvp/battleground/BattleGround.cpp -> src/game/entities/player/PlayerSession.h
 # the achievements are the player's (page section 3), so this include of the achievement manager crosses into the player seam
 src/game/pvp/battleground/BattleGround.cpp -> src/game/entities/player/achievements/AchievementMgr.h
 src/game/pvp/battleground/BattleGroundAA.cpp -> src/game/entities/player/Player.h
 src/game/pvp/battleground/BattleGroundAB.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/pvp/battleground/BattleGroundAB.cpp -> src/game/entities/player/PlayerSession.h
 src/game/pvp/battleground/BattleGroundAV.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/pvp/battleground/BattleGroundAV.cpp -> src/game/entities/player/PlayerSession.h
 src/game/pvp/battleground/BattleGroundBE.cpp -> src/game/entities/player/Player.h
 src/game/pvp/battleground/BattleGroundDS.cpp -> src/game/entities/player/Player.h
 src/game/pvp/battleground/BattleGroundEY.cpp -> src/game/entities/player/Player.h
@@ -139,12 +216,16 @@ src/game/pvp/battleground/BattleGroundNA.cpp -> src/game/entities/player/Player.
 src/game/pvp/battleground/BattleGroundQueue.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/pvp/battleground/BattleGroundQueue.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/pvp/battleground/BattleGroundQueue.cpp -> src/game/entities/player/PlayerSession.h
 src/game/pvp/battleground/BattleGroundRB.cpp -> src/game/entities/player/Player.h
 src/game/pvp/battleground/BattleGroundRL.cpp -> src/game/entities/player/Player.h
 src/game/pvp/battleground/BattleGroundRV.cpp -> src/game/entities/player/Player.h
 src/game/pvp/battleground/BattleGroundReward.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/pvp/battleground/BattleGroundReward.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/pvp/battleground/BattleGroundReward.cpp -> src/game/entities/player/PlayerSession.h
 # the achievements are the player's (page section 3), so this include of the achievement manager crosses into the player seam
 src/game/pvp/battleground/BattleGroundReward.cpp -> src/game/entities/player/achievements/AchievementMgr.h
 src/game/pvp/battleground/BattleGroundSA.cpp -> src/game/entities/player/Player.h
@@ -152,12 +233,16 @@ src/game/pvp/battleground/BattleGroundWS.cpp -> src/game/entities/player/Player.
 src/game/pvp/outdoor/OutdoorPvP.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/pvp/outdoor/OutdoorPvP.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/pvp/outdoor/OutdoorPvP.cpp -> src/game/entities/player/PlayerSession.h
 src/game/pvp/outdoor/OutdoorPvPEP.cpp -> src/game/entities/player/Player.h
 src/game/pvp/outdoor/OutdoorPvPHP.cpp -> src/game/entities/player/Player.h
 src/game/pvp/outdoor/OutdoorPvPNA.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/pvp/outdoor/OutdoorPvPNA.cpp -> src/game/entities/player/PlayerRegistry.h
 src/game/pvp/outdoor/OutdoorPvPSI.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/pvp/outdoor/OutdoorPvPSI.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
 src/game/pvp/outdoor/OutdoorPvPTF.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/pvp/outdoor/OutdoorPvPTF.cpp -> src/game/entities/player/PlayerRegistry.h
@@ -165,12 +250,16 @@ src/game/pvp/outdoor/OutdoorPvPZM.cpp -> src/game/entities/player/Player.h
 src/game/social/ArenaTeam.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/social/ArenaTeam.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/social/ArenaTeam.cpp -> src/game/entities/player/PlayerSession.h
 # reached through ObjectMgr.h before #512
 src/game/social/Calendar.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/social/Calendar.cpp -> src/game/entities/player/PlayerRegistry.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/social/Channel.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/social/Channel.cpp -> src/game/entities/player/PlayerSession.h
 src/game/social/Channel.cpp -> src/game/entities/player/social/SocialList.h
 src/game/social/Channel.h -> src/game/entities/player/Player.h
 src/game/social/GMTicketMgr.cpp -> src/game/entities/player/Player.h
@@ -179,6 +268,8 @@ src/game/social/GMTicketMgr.cpp -> src/game/entities/player/PlayerRegistry.h
 src/game/social/Group.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/social/Group.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/social/Group.cpp -> src/game/entities/player/PlayerSession.h
 # the achievements are the player's (page section 3), so this include of the achievement manager crosses into the player seam
 src/game/social/Group.cpp -> src/game/entities/player/achievements/AchievementMgr.h
 src/game/social/GroupInstance.cpp -> src/game/entities/player/Player.h
@@ -188,16 +279,30 @@ src/game/social/GroupMemberState.cpp -> src/game/entities/player/Player.h
 src/game/social/GroupMemberState.cpp -> src/game/entities/player/PlayerRegistry.h
 src/game/social/Guild.cpp -> src/game/entities/player/Player.h
 src/game/social/Guild.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/social/Guild.cpp -> src/game/entities/player/PlayerSession.h
 src/game/social/Guild.cpp -> src/game/entities/player/social/SocialList.h
 src/game/social/Guild.h -> src/game/entities/player/PlayerRegistry.h
 src/game/social/GuildBank.cpp -> src/game/entities/player/Player.h
 src/game/social/GuildBank.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/social/GuildBank.cpp -> src/game/entities/player/PlayerSession.h
+# reached through Player.h before it held its managers by pointer
+src/game/social/GuildBank.cpp -> src/game/entities/player/inventory/InventoryMgr.h
 src/game/social/LFGMgr.cpp -> src/game/entities/player/Player.h
 src/game/social/LFGMgr.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/social/LFGMgr.cpp -> src/game/entities/player/PlayerSession.h
 # the achievements are the player's (page section 3), so this include of the achievement manager crosses into the player seam
 src/game/social/LFGMgr.cpp -> src/game/entities/player/achievements/AchievementMgr.h
+# reached through Player.h before it held its managers by pointer
+src/game/social/LFGMgr.cpp -> src/game/entities/player/inventory/CurrencyMgr.h
+# reached through Player.h before it held its managers by pointer
+src/game/social/LFGMgr.cpp -> src/game/entities/player/inventory/InventoryMgr.h
 src/game/social/LFGMgrProposal.cpp -> src/game/entities/player/Player.h
 src/game/social/LFGMgrProposal.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/social/LFGMgrProposal.cpp -> src/game/entities/player/inventory/CurrencyMgr.h
 src/game/social/LFGMgrProposal.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/social/LFGMgrQueue.cpp -> src/game/entities/player/Player.h
 src/game/social/LFGMgrQueue.cpp -> src/game/entities/player/PlayerRegistry.h
@@ -206,6 +311,8 @@ src/game/social/Mail.cpp -> src/game/entities/player/Player.h
 src/game/social/Mail.cpp -> src/game/entities/player/PlayerRegistry.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/social/MassMailMgr.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/SpellScriptHooks.cpp -> src/game/entities/player/inventory/InventoryMgr.h
 # AuraHandle::Shorten sets a holder's time left and its whole duration together
 src/game/spells/SpellScriptHooks.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/auras/SpellAuraAddModifier.cpp -> src/game/entities/player/Player.h
@@ -215,8 +322,18 @@ src/game/spells/auras/SpellAuraLate.cpp -> src/game/entities/player/Player.h
 src/game/spells/auras/SpellAuraMisc.cpp -> src/game/entities/player/Player.h
 src/game/spells/auras/SpellAuraPeriodic.cpp -> src/game/entities/player/Player.h
 src/game/spells/auras/SpellAuraShapeshift.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/auras/SpellAuraShapeshift.cpp -> src/game/entities/player/social/ReputationMgr.h
 src/game/spells/auras/SpellAuraTrailing.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/auras/SpellAuraTrailing.cpp -> src/game/entities/player/PlayerSession.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/auras/SpellAuraTrailing.cpp -> src/game/entities/player/spells/RuneMgr.h
 src/game/spells/auras/SpellAuras.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/auras/SpellAuras.cpp -> src/game/entities/player/inventory/InventoryMgr.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/auras/UnitAuraProcHandler.cpp -> src/game/entities/player/ClientCallbacks.h
 src/game/spells/auras/UnitAuraProcHandler.cpp -> src/game/entities/player/Player.h
 # The bodies cast a unit to a player for player methods and to name the player a sound plays to; retires with the Unit page's row 13 successor.
 src/game/spells/handlers/AuraDummyHandlers.cpp -> src/game/entities/player/Player.h
@@ -234,16 +351,24 @@ src/game/spells/handlers/SpellChecksHandlers.cpp -> src/game/entities/player/Pla
 src/game/spells/handlers/SpellEffectDamageTeleportHandlers.cpp -> src/game/entities/player/Player.h
 # The Cloak of Shadows body reads the aura holders, the origin's own edge; retires when the Cloak of Shadows read becomes a query on the unit that answers holders without the aura header.
 src/game/spells/handlers/SpellEffectDamageTeleportHandlers.cpp -> src/game/spells/auras/SpellAuras.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/handlers/SpellEffectDummyHandlers.cpp -> src/game/entities/player/ClientCallbacks.h
 # Casts for player-only methods; retires with the Unit page's row 13 successor.
 src/game/spells/handlers/SpellEffectDummyHandlers.cpp -> src/game/entities/player/Player.h
 # The Pygmy Oil body reads the shrink aura holder's stack amount, the origin's own edge; retires when the stack count becomes a query on the unit that answers a number without the aura header.
 src/game/spells/handlers/SpellEffectDummyHandlers.cpp -> src/game/spells/auras/SpellAuras.h
 # The injector bodies read the target's skill as a player.
 src/game/spells/handlers/SpellEffectHealPowerHandlers.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/handlers/SpellEffectScriptHandlers.cpp -> src/game/entities/player/ClientCallbacks.h
 # The bodies cast a unit to a player for player-only methods; it goes with the Unit page's row 13 casts.
 src/game/spells/handlers/SpellEffectScriptHandlers.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/spells/handlers/SpellEffectScriptHandlers.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/handlers/SpellEffectScriptHandlers.cpp -> src/game/entities/player/inventory/InventoryMgr.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/handlers/SpellEffectScriptHandlers.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
 # The bodies read the target's aura holders and auras through their public getters (the spell id, the spell entry, the caster or its guid, the stack amount, the aura at an effect index, its modifier and ticks) and refresh a holder; it goes when those reads become queries on the unit.
 src/game/spells/handlers/SpellEffectScriptHandlers.cpp -> src/game/spells/auras/SpellAuras.h
 # The location bodies ask the player for its battleground and whether it is in a battleground or an arena; retires with the Unit page's row 13 successor.
@@ -257,6 +382,8 @@ src/game/spells/handlers/UnitAuraProcHandlerHandlers.cpp -> src/game/spells/aura
 # The bonus bodies read the dummy aura's modifier (its misc value and amount) through the aura's public getter; the origin's own edge; retires when those reads become queries on the unit that answer a number without the aura header.
 src/game/spells/handlers/UnitSpellBonusHandlers.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/Spell.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/Spell.cpp -> src/game/entities/player/inventory/InventoryMgr.h
 src/game/spells/pipeline/SpellAreaTargets.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellCast.cpp -> src/game/entities/player/Player.h
 # the achievements are the player's (page section 3), so this include of the achievement manager crosses into the player seam
@@ -266,22 +393,44 @@ src/game/spells/pipeline/SpellCast.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellCheckTarget.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellChecks.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellChecks.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/SpellChecks.cpp -> src/game/entities/player/inventory/InventoryMgr.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/SpellChecks.cpp -> src/game/entities/player/pets/PlayerPetCache.h
 # reached through GridNotifiersImpl.h before #572
 src/game/spells/pipeline/SpellChecks.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellCooldown.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellEffectDamageTeleport.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/SpellEffectDamageTeleport.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
 src/game/spells/pipeline/SpellEffectDamageTeleport.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellEffectDummy.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellEffectDummy.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellEffectHealPower.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/SpellEffectHealPower.cpp -> src/game/entities/player/inventory/InventoryMgr.h
 src/game/spells/pipeline/SpellEffectHealPower.cpp -> src/game/spells/auras/SpellAuras.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/SpellEffectObjectCombat.cpp -> src/game/entities/player/ClientCallbacks.h
 src/game/spells/pipeline/SpellEffectObjectCombat.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/SpellEffectObjectCombat.cpp -> src/game/entities/player/inventory/InventoryMgr.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/SpellEffectObjectCombat.cpp -> src/game/entities/player/talents/GlyphMgr.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/SpellEffectObjectCombat.cpp -> src/game/entities/player/talents/TalentMgr.h
 src/game/spells/pipeline/SpellEffectScript.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellEffectSkillEnchantPet.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/SpellEffectSkillEnchantPet.cpp -> src/game/entities/player/PlayerSession.h
 src/game/spells/pipeline/SpellEffectSkillEnchantPet.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellEffectSummonLock.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellEffectSummonLock.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellEffectTail.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/SpellEffectTail.cpp -> src/game/entities/player/inventory/InventoryMgr.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/SpellEffectTail.cpp -> src/game/entities/player/world/PlayerTaxi.h
 src/game/spells/pipeline/SpellEffectTail.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellHit.cpp -> src/game/entities/player/Player.h
 # the achievements are the player's (page section 3), so this include of the achievement manager crosses into the player seam
@@ -289,11 +438,15 @@ src/game/spells/pipeline/SpellHit.cpp -> src/game/entities/player/achievements/A
 # reached through GridNotifiersImpl.h before #572
 src/game/spells/pipeline/SpellHit.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellPower.cpp -> src/game/entities/player/Player.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/SpellPower.cpp -> src/game/entities/player/spells/RuneMgr.h
 src/game/spells/pipeline/SpellReports.cpp -> src/game/entities/player/Player.h
 # reached through Spell.h before Spell.h stopped including Player.h
 src/game/spells/pipeline/SpellRules.cpp -> src/game/entities/player/Player.h
 # the condition evaluator left ObjectMgr.cpp (data) in #655
 src/game/spells/pipeline/SpellRules.cpp -> src/game/entities/player/PlayerConditions.h
+# reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/SpellRules.cpp -> src/game/entities/player/quests/QuestStatusMgr.h
 src/game/spells/pipeline/SpellTargetList.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellTargeting.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellTargeting.cpp -> src/game/entities/player/PlayerRegistry.h

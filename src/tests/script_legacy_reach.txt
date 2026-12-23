@@ -68,6 +68,7 @@ legacy/base/escort_ai.cpp free SetCombatMovement
 legacy/base/escort_ai.cpp free debug_log
 legacy/base/escort_ai.cpp free error_db_log
 legacy/base/escort_ai.cpp free script_error_log
+legacy/base/escort_ai.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/base/escort_ai.cpp include game/social/Group.h
 legacy/base/escort_ai.h call GetMap
 legacy/base/escort_ai.h call GetPlayer
@@ -148,6 +149,7 @@ legacy/base/follower_ai.cpp free SetCombatMovement
 legacy/base/follower_ai.cpp free debug_log
 legacy/base/follower_ai.cpp free script_error_log
 legacy/base/follower_ai.cpp include game/entities/Pet.h
+legacy/base/follower_ai.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/base/follower_ai.cpp include game/social/Group.h
 legacy/base/follower_ai.h downcast Unit
 legacy/base/follower_ai.h override AttackStart
@@ -326,6 +328,7 @@ legacy/include/sc_creature.cpp free Reset
 legacy/include/sc_creature.cpp free SpellEffectIndex
 legacy/include/sc_creature.cpp free script_error_log
 legacy/include/sc_creature.cpp free urand
+legacy/include/sc_creature.cpp include game/combat/ThreatManager.h
 legacy/include/sc_creature.cpp include game/data/world/ObjectMgr.h
 legacy/include/sc_creature.cpp include game/entities/Item.h
 legacy/include/sc_creature.cpp include game/maps/Cell.h
@@ -384,6 +387,7 @@ legacy/include/sc_gossip.h free GetSession
 legacy/include/sc_gossip.h include game/data/world/QuestDef.h
 legacy/include/sc_gossip.h include game/entities/GossipDef.h
 legacy/include/sc_gossip.h include game/entities/player/Player.h
+legacy/include/sc_gossip.h include game/entities/player/PlayerSession.h
 legacy/include/sc_grid_searchers.cpp call CellEnvStats
 legacy/include/sc_grid_searchers.cpp call GetMap
 legacy/include/sc_grid_searchers.cpp call GetMapId
@@ -578,6 +582,7 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_de
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp free Reset
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp free Start
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp free urand
+legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp override AttackStart
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp override EffectDummy
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp override JustDied
@@ -867,6 +872,7 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord_lashlayer.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord_lashlayer.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord_lashlayer.cpp free urand
+legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord_lashlayer.cpp include game/combat/ThreatManager.h
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord_lashlayer.cpp override JustDied
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord_lashlayer.cpp override JustReachedHome
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord_lashlayer.cpp override Reset
@@ -917,6 +923,7 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.c
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.cpp free urand
+legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.cpp include game/combat/ThreatManager.h
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.cpp override JustDied
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.cpp override JustReachedHome
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.cpp override Reset
@@ -933,6 +940,7 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.cpp free urand
+legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.cpp include game/combat/ThreatManager.h
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.cpp override JustDied
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.cpp override JustReachedHome
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.cpp override Reset
@@ -1425,6 +1433,7 @@ legacy/scripts/eastern_kingdoms/blasted_lands.cpp call GetTeam
 legacy/scripts/eastern_kingdoms/blasted_lands.cpp call IsQuestGiver
 legacy/scripts/eastern_kingdoms/blasted_lands.cpp call PrepareQuestMenu
 legacy/scripts/eastern_kingdoms/blasted_lands.cpp call RegisterSelf
+legacy/scripts/eastern_kingdoms/blasted_lands.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/eastern_kingdoms/blasted_lands.cpp override OnGossipHello
 legacy/scripts/eastern_kingdoms/blasted_lands.cpp override OnGossipSelect
 legacy/scripts/eastern_kingdoms/boss_kazzak.cpp call GetTypeId
@@ -1526,6 +1535,8 @@ legacy/scripts/eastern_kingdoms/burning_steppes.cpp free InReach
 legacy/scripts/eastern_kingdoms/burning_steppes.cpp free Reset
 legacy/scripts/eastern_kingdoms/burning_steppes.cpp free Transform
 legacy/scripts/eastern_kingdoms/burning_steppes.cpp free urand
+legacy/scripts/eastern_kingdoms/burning_steppes.cpp include game/combat/ThreatManager.h
+legacy/scripts/eastern_kingdoms/burning_steppes.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/eastern_kingdoms/burning_steppes.cpp override EffectDummy
 legacy/scripts/eastern_kingdoms/burning_steppes.cpp override JustDied
 legacy/scripts/eastern_kingdoms/burning_steppes.cpp override JustSummoned
@@ -1587,6 +1598,7 @@ legacy/scripts/eastern_kingdoms/deadmines/instance_deadmines.cpp call str
 legacy/scripts/eastern_kingdoms/deadmines/instance_deadmines.cpp free Initialize
 legacy/scripts/eastern_kingdoms/deadmines/instance_deadmines.cpp free SaveToDB
 legacy/scripts/eastern_kingdoms/deadmines/instance_deadmines.cpp free SetData
+legacy/scripts/eastern_kingdoms/deadmines/instance_deadmines.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/eastern_kingdoms/deadmines/instance_deadmines.cpp override GetData
 legacy/scripts/eastern_kingdoms/deadmines/instance_deadmines.cpp override GetInstanceData
 legacy/scripts/eastern_kingdoms/deadmines/instance_deadmines.cpp override Initialize
@@ -1673,6 +1685,7 @@ legacy/scripts/eastern_kingdoms/eversong_woods.cpp free Reset
 legacy/scripts/eastern_kingdoms/eversong_woods.cpp free StartEvent
 legacy/scripts/eastern_kingdoms/eversong_woods.cpp free urand
 legacy/scripts/eastern_kingdoms/eversong_woods.cpp include game/entities/TemporarySummon.h
+legacy/scripts/eastern_kingdoms/eversong_woods.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/eastern_kingdoms/eversong_woods.cpp override JustDied
 legacy/scripts/eastern_kingdoms/eversong_woods.cpp override JustSummoned
 legacy/scripts/eastern_kingdoms/eversong_woods.cpp override OnGossipHello
@@ -2755,6 +2768,7 @@ legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp free Start
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp free countof
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp free urand
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp include game/entities/Pet.h
+legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp override AttackStart
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp override DamageTaken
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp override EffectDummy
@@ -2960,6 +2974,7 @@ legacy/scripts/eastern_kingdoms/scholomance/boss_darkmaster_gandling.cpp call mo
 legacy/scripts/eastern_kingdoms/scholomance/boss_darkmaster_gandling.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/scholomance/boss_darkmaster_gandling.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/scholomance/boss_darkmaster_gandling.cpp free urand
+legacy/scripts/eastern_kingdoms/scholomance/boss_darkmaster_gandling.cpp include game/combat/ThreatManager.h
 legacy/scripts/eastern_kingdoms/scholomance/boss_darkmaster_gandling.cpp override Reset
 legacy/scripts/eastern_kingdoms/scholomance/boss_darkmaster_gandling.cpp override UpdateAI
 legacy/scripts/eastern_kingdoms/scholomance/boss_jandice_barov.cpp call AI
@@ -3263,6 +3278,7 @@ legacy/scripts/eastern_kingdoms/stormwind_city.cpp free Reset
 legacy/scripts/eastern_kingdoms/stormwind_city.cpp free Start
 legacy/scripts/eastern_kingdoms/stormwind_city.cpp free UpdateAI
 legacy/scripts/eastern_kingdoms/stormwind_city.cpp free urand
+legacy/scripts/eastern_kingdoms/stormwind_city.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/eastern_kingdoms/stormwind_city.cpp override AttackedBy
 legacy/scripts/eastern_kingdoms/stormwind_city.cpp override DamageTaken
 legacy/scripts/eastern_kingdoms/stormwind_city.cpp override JustSummoned
@@ -3289,6 +3305,7 @@ legacy/scripts/eastern_kingdoms/stranglethorn_vale.cpp call getVictim
 legacy/scripts/eastern_kingdoms/stranglethorn_vale.cpp downcast Player
 legacy/scripts/eastern_kingdoms/stranglethorn_vale.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/stranglethorn_vale.cpp free EnterEvadeMode
+legacy/scripts/eastern_kingdoms/stranglethorn_vale.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/eastern_kingdoms/stranglethorn_vale.cpp override EnterEvadeMode
 legacy/scripts/eastern_kingdoms/stranglethorn_vale.cpp override Reset
 legacy/scripts/eastern_kingdoms/stranglethorn_vale.cpp override SpellHit
@@ -3409,6 +3426,7 @@ legacy/scripts/eastern_kingdoms/stratholme/instance_stratholme.cpp free SaveToDB
 legacy/scripts/eastern_kingdoms/stratholme/instance_stratholme.cpp free SetData
 legacy/scripts/eastern_kingdoms/stratholme/instance_stratholme.cpp free debug_log
 legacy/scripts/eastern_kingdoms/stratholme/instance_stratholme.cpp free urand
+legacy/scripts/eastern_kingdoms/stratholme/instance_stratholme.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/eastern_kingdoms/stratholme/instance_stratholme.cpp override GetData
 legacy/scripts/eastern_kingdoms/stratholme/instance_stratholme.cpp override GetInstanceData
 legacy/scripts/eastern_kingdoms/stratholme/instance_stratholme.cpp override Initialize
@@ -3456,6 +3474,7 @@ legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp free EnterEvadeMode
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp free InReach
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp free RandomGroundPointNear
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp free urand
+legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp include game/social/Group.h
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp override JustDied
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp override JustSummoned
@@ -3521,6 +3540,7 @@ legacy/scripts/eastern_kingdoms/sunken_temple/sunken_temple.cpp call Z
 legacy/scripts/eastern_kingdoms/sunken_temple/sunken_temple.cpp downcast GameObject
 legacy/scripts/eastern_kingdoms/sunken_temple/sunken_temple.cpp downcast Player
 legacy/scripts/eastern_kingdoms/sunken_temple/sunken_temple.cpp downcast Unit
+legacy/scripts/eastern_kingdoms/sunken_temple/sunken_temple.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/eastern_kingdoms/sunken_temple/sunken_temple.cpp override EffectDummy
 legacy/scripts/eastern_kingdoms/sunken_temple/sunken_temple.cpp override UpdateAI
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp call AI
@@ -3631,6 +3651,7 @@ legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp free DoCas
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp free InMeleeReach
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp free InReach
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp free urand
+legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp include game/combat/ThreatManager.h
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp override AttackStart
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp override JustDied
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp override JustReachedHome
@@ -3948,6 +3969,7 @@ legacy/scripts/eastern_kingdoms/tirisfal_glades.cpp call getVictim
 legacy/scripts/eastern_kingdoms/tirisfal_glades.cpp free AttackStart
 legacy/scripts/eastern_kingdoms/tirisfal_glades.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/tirisfal_glades.cpp free EnterEvadeMode
+legacy/scripts/eastern_kingdoms/tirisfal_glades.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/eastern_kingdoms/tirisfal_glades.cpp override AttackedBy
 legacy/scripts/eastern_kingdoms/tirisfal_glades.cpp override DamageTaken
 legacy/scripts/eastern_kingdoms/tirisfal_glades.cpp override OnQuestAccept
@@ -4125,6 +4147,8 @@ legacy/scripts/eastern_kingdoms/western_plaguelands.cpp free Reset
 legacy/scripts/eastern_kingdoms/western_plaguelands.cpp free SendAIEvent
 legacy/scripts/eastern_kingdoms/western_plaguelands.cpp free Start
 legacy/scripts/eastern_kingdoms/western_plaguelands.cpp free urand
+legacy/scripts/eastern_kingdoms/western_plaguelands.cpp include game/entities/player/quests/QuestStatusMgr.h
+legacy/scripts/eastern_kingdoms/western_plaguelands.cpp include game/maps/GridMap.h
 legacy/scripts/eastern_kingdoms/western_plaguelands.cpp override EffectDummy
 legacy/scripts/eastern_kingdoms/western_plaguelands.cpp override EnterEvadeMode
 legacy/scripts/eastern_kingdoms/western_plaguelands.cpp override JustReachedHome
@@ -4536,6 +4560,7 @@ legacy/scripts/kalimdor/azshara.cpp free Reset
 legacy/scripts/kalimdor/azshara.cpp free Start
 legacy/scripts/kalimdor/azshara.cpp free countof
 legacy/scripts/kalimdor/azshara.cpp free urand
+legacy/scripts/kalimdor/azshara.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/azshara.cpp override JustSummoned
 legacy/scripts/kalimdor/azshara.cpp override MoveInLineOfSight
 legacy/scripts/kalimdor/azshara.cpp override OnGossipHello
@@ -4585,6 +4610,7 @@ legacy/scripts/kalimdor/azuremyst_isle.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/azuremyst_isle.cpp free InReach
 legacy/scripts/kalimdor/azuremyst_isle.cpp free UI64LIT
 legacy/scripts/kalimdor/azuremyst_isle.cpp free urand
+legacy/scripts/kalimdor/azuremyst_isle.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/azuremyst_isle.cpp override MoveInLineOfSight
 legacy/scripts/kalimdor/azuremyst_isle.cpp override OnGossipHello
 legacy/scripts/kalimdor/azuremyst_isle.cpp override OnGossipSelect
@@ -4707,6 +4733,7 @@ legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratho
 legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratholme.cpp free EnterEvadeMode
 legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratholme.cpp free Start
 legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratholme.cpp free urand
+legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratholme.cpp include game/entities/player/inventory/InventoryMgr.h
 legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratholme.cpp include game/spells/auras/SpellAuras.h
 legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratholme.cpp override EffectDummy
 legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratholme.cpp override JustDied
@@ -4902,6 +4929,7 @@ legacy/scripts/kalimdor/caverns_of_time/dark_portal/instance_dark_portal.cpp fre
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/instance_dark_portal.cpp free UpdateWorldState
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/instance_dark_portal.cpp free debug_log
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/instance_dark_portal.cpp free urand
+legacy/scripts/kalimdor/caverns_of_time/dark_portal/instance_dark_portal.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/instance_dark_portal.cpp override GetData
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/instance_dark_portal.cpp override GetInstanceData
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/instance_dark_portal.cpp override Initialize
@@ -4963,6 +4991,7 @@ legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjal.cpp call StoreNewItemInInven
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjal.cpp call isGameMaster
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjal.cpp free debug_log
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjal.cpp free urand
+legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjal.cpp include game/entities/player/inventory/InventoryMgr.h
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjal.cpp override OnGossipHello
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjal.cpp override OnGossipSelect
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.cpp call CombatStop
@@ -5149,6 +5178,7 @@ legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp free DoM
 legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp free RandomGroundPointNear
 legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp free Start
 legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp free urand
+legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp include game/entities/player/inventory/InventoryMgr.h
 legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp override CorpseRemoved
 legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp override EnterEvadeMode
 legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp override JustDied
@@ -5208,6 +5238,7 @@ legacy/scripts/kalimdor/darkshore.cpp free Reset
 legacy/scripts/kalimdor/darkshore.cpp free Start
 legacy/scripts/kalimdor/darkshore.cpp free urand
 legacy/scripts/kalimdor/darkshore.cpp include game/entities/Pet.h
+legacy/scripts/kalimdor/darkshore.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/darkshore.cpp override JustRespawned
 legacy/scripts/kalimdor/darkshore.cpp override JustSummoned
 legacy/scripts/kalimdor/darkshore.cpp override MoveInLineOfSight
@@ -5267,6 +5298,7 @@ legacy/scripts/kalimdor/desolace.cpp free RandomGroundPointNear
 legacy/scripts/kalimdor/desolace.cpp free Reset
 legacy/scripts/kalimdor/desolace.cpp free urand
 legacy/scripts/kalimdor/desolace.cpp include game/entities/Pet.h
+legacy/scripts/kalimdor/desolace.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/desolace.cpp include game/social/Group.h
 legacy/scripts/kalimdor/desolace.cpp override EffectDummy
 legacy/scripts/kalimdor/desolace.cpp override JustDied
@@ -5445,8 +5477,10 @@ legacy/scripts/kalimdor/dustwallow_marsh.cpp free GetQuestTemplateStore
 legacy/scripts/kalimdor/dustwallow_marsh.cpp free ObjectGuid
 legacy/scripts/kalimdor/dustwallow_marsh.cpp free Start
 legacy/scripts/kalimdor/dustwallow_marsh.cpp free urand
+legacy/scripts/kalimdor/dustwallow_marsh.cpp include game/combat/ThreatManager.h
 legacy/scripts/kalimdor/dustwallow_marsh.cpp include game/data/GameConfig.h
 legacy/scripts/kalimdor/dustwallow_marsh.cpp include game/entities/TemporarySummon.h
+legacy/scripts/kalimdor/dustwallow_marsh.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/dustwallow_marsh.cpp override AttackedBy
 legacy/scripts/kalimdor/dustwallow_marsh.cpp override DamageTaken
 legacy/scripts/kalimdor/dustwallow_marsh.cpp override JustDied
@@ -5524,6 +5558,7 @@ legacy/scripts/kalimdor/felwood.cpp free StartEvent
 legacy/scripts/kalimdor/felwood.cpp free roll_chance_i
 legacy/scripts/kalimdor/felwood.cpp free urand
 legacy/scripts/kalimdor/felwood.cpp include game/data/world/ObjectMgr.h
+legacy/scripts/kalimdor/felwood.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/felwood.cpp override EffectDummy
 legacy/scripts/kalimdor/felwood.cpp override JustDied
 legacy/scripts/kalimdor/felwood.cpp override JustSummoned
@@ -5785,6 +5820,7 @@ legacy/scripts/kalimdor/orgrimmar.cpp call SelectHostileTarget
 legacy/scripts/kalimdor/orgrimmar.cpp call getVictim
 legacy/scripts/kalimdor/orgrimmar.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/orgrimmar.cpp free EnterEvadeMode
+legacy/scripts/kalimdor/orgrimmar.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/orgrimmar.cpp override OnGossipHello
 legacy/scripts/kalimdor/orgrimmar.cpp override OnGossipSelect
 legacy/scripts/kalimdor/orgrimmar.cpp override OnQuestAccept
@@ -6167,7 +6203,9 @@ legacy/scripts/kalimdor/silithus.cpp free RandomGroundPointNear
 legacy/scripts/kalimdor/silithus.cpp free Reset
 legacy/scripts/kalimdor/silithus.cpp free Transform
 legacy/scripts/kalimdor/silithus.cpp free urand
+legacy/scripts/kalimdor/silithus.cpp include game/combat/ThreatManager.h
 legacy/scripts/kalimdor/silithus.cpp include game/data/world/ObjectMgr.h
+legacy/scripts/kalimdor/silithus.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/silithus.cpp override EnterEvadeMode
 legacy/scripts/kalimdor/silithus.cpp override JustDied
 legacy/scripts/kalimdor/silithus.cpp override JustSummoned
@@ -6261,6 +6299,8 @@ legacy/scripts/kalimdor/tanaris.cpp free InReach
 legacy/scripts/kalimdor/tanaris.cpp free Reset
 legacy/scripts/kalimdor/tanaris.cpp free Start
 legacy/scripts/kalimdor/tanaris.cpp free urand
+legacy/scripts/kalimdor/tanaris.cpp include game/entities/player/inventory/InventoryMgr.h
+legacy/scripts/kalimdor/tanaris.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/tanaris.cpp override JustSummoned
 legacy/scripts/kalimdor/tanaris.cpp override MoveInLineOfSight
 legacy/scripts/kalimdor/tanaris.cpp override MovementInform
@@ -6278,6 +6318,7 @@ legacy/scripts/kalimdor/teldrassil.cpp call GroupEventHappens
 legacy/scripts/kalimdor/teldrassil.cpp call RegisterSelf
 legacy/scripts/kalimdor/teldrassil.cpp call getVictim
 legacy/scripts/kalimdor/teldrassil.cpp free InReach
+legacy/scripts/kalimdor/teldrassil.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/teldrassil.cpp override MoveInLineOfSight
 legacy/scripts/kalimdor/teldrassil.cpp override OnQuestAccept
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp call AI
@@ -6308,6 +6349,7 @@ legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp free DoMeleeAttackI
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp free DoSelectLowestHpFriendly
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp free RandomGroundPointNear
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp free urand
+legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp include game/combat/ThreatManager.h
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp override JustDied
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp override JustReachedHome
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp override ReceiveAIEvent
@@ -6366,6 +6408,7 @@ legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp free SelectHostileTarg
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp free frand
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp free script_error_log
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp free urand
+legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp include game/combat/ThreatManager.h
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp override DamageTaken
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp override EnterEvadeMode
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp override JustDied
@@ -6738,6 +6781,8 @@ legacy/scripts/kalimdor/the_barrens.cpp free UpdateAI
 legacy/scripts/kalimdor/the_barrens.cpp free advance
 legacy/scripts/kalimdor/the_barrens.cpp free debug_log
 legacy/scripts/kalimdor/the_barrens.cpp free urand
+legacy/scripts/kalimdor/the_barrens.cpp include game/entities/player/quests/QuestStatusMgr.h
+legacy/scripts/kalimdor/the_barrens.cpp include game/maps/GridMap.h
 legacy/scripts/kalimdor/the_barrens.cpp override EnterEvadeMode
 legacy/scripts/kalimdor/the_barrens.cpp override JustRespawned
 legacy/scripts/kalimdor/the_barrens.cpp override JustSummoned
@@ -6774,6 +6819,7 @@ legacy/scripts/kalimdor/thousand_needles.cpp call SummonCreature
 legacy/scripts/kalimdor/thousand_needles.cpp call getVictim
 legacy/scripts/kalimdor/thousand_needles.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/thousand_needles.cpp free EnterEvadeMode
+legacy/scripts/kalimdor/thousand_needles.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/thousand_needles.cpp override JustSummoned
 legacy/scripts/kalimdor/thousand_needles.cpp override OnGossipHello
 legacy/scripts/kalimdor/thousand_needles.cpp override OnGossipSelect
@@ -6837,7 +6883,9 @@ legacy/scripts/kalimdor/ungoro_crater.cpp free InReach
 legacy/scripts/kalimdor/ungoro_crater.cpp free Reset
 legacy/scripts/kalimdor/ungoro_crater.cpp free Transform
 legacy/scripts/kalimdor/ungoro_crater.cpp free urand
+legacy/scripts/kalimdor/ungoro_crater.cpp include game/combat/ThreatManager.h
 legacy/scripts/kalimdor/ungoro_crater.cpp include game/entities/Pet.h
+legacy/scripts/kalimdor/ungoro_crater.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/ungoro_crater.cpp override EnterEvadeMode
 legacy/scripts/kalimdor/ungoro_crater.cpp override JustDied
 legacy/scripts/kalimdor/ungoro_crater.cpp override JustReachedHome
@@ -6857,6 +6905,7 @@ legacy/scripts/kalimdor/wailing_caverns/instance_wailing_caverns.cpp call Regist
 legacy/scripts/kalimdor/wailing_caverns/instance_wailing_caverns.cpp call str
 legacy/scripts/kalimdor/wailing_caverns/instance_wailing_caverns.cpp free Initialize
 legacy/scripts/kalimdor/wailing_caverns/instance_wailing_caverns.cpp free SaveToDB
+legacy/scripts/kalimdor/wailing_caverns/instance_wailing_caverns.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/wailing_caverns/instance_wailing_caverns.cpp override GetData
 legacy/scripts/kalimdor/wailing_caverns/instance_wailing_caverns.cpp override GetInstanceData
 legacy/scripts/kalimdor/wailing_caverns/instance_wailing_caverns.cpp override Initialize
@@ -6974,6 +7023,8 @@ legacy/scripts/kalimdor/winterspring.cpp free InReach
 legacy/scripts/kalimdor/winterspring.cpp free Reset
 legacy/scripts/kalimdor/winterspring.cpp free Transform
 legacy/scripts/kalimdor/winterspring.cpp free urand
+legacy/scripts/kalimdor/winterspring.cpp include game/combat/ThreatManager.h
+legacy/scripts/kalimdor/winterspring.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/winterspring.cpp override JustDied
 legacy/scripts/kalimdor/winterspring.cpp override OnGossipHello
 legacy/scripts/kalimdor/winterspring.cpp override OnGossipSelect
@@ -7093,6 +7144,7 @@ legacy/scripts/maelstrom/kezan.cpp call SendNotification
 legacy/scripts/maelstrom/kezan.cpp call getGender
 legacy/scripts/maelstrom/kezan.cpp free Reset
 legacy/scripts/maelstrom/kezan.cpp free urand
+legacy/scripts/maelstrom/kezan.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/maelstrom/kezan.cpp include game/session/WorldSession.h
 legacy/scripts/maelstrom/kezan.cpp override OnQuestAccept
 legacy/scripts/maelstrom/kezan.cpp override Reset
@@ -7579,6 +7631,7 @@ legacy/scripts/northrend/borean_tundra.cpp free Start
 legacy/scripts/northrend/borean_tundra.cpp free UpdateAI
 legacy/scripts/northrend/borean_tundra.cpp free urand
 legacy/scripts/northrend/borean_tundra.cpp include game/entities/TemporarySummon.h
+legacy/scripts/northrend/borean_tundra.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/northrend/borean_tundra.cpp include game/spells/auras/SpellAuras.h
 legacy/scripts/northrend/borean_tundra.cpp override AttackStart
 legacy/scripts/northrend/borean_tundra.cpp override AttackedBy
@@ -7815,6 +7868,7 @@ legacy/scripts/northrend/dalaran.cpp downcast Unit
 legacy/scripts/northrend/dalaran.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/dalaran.cpp free HasLineOfSight
 legacy/scripts/northrend/dalaran.cpp free InReach
+legacy/scripts/northrend/dalaran.cpp include game/maps/GridMap.h
 legacy/scripts/northrend/dalaran.cpp override AttackedBy
 legacy/scripts/northrend/dalaran.cpp override MoveInLineOfSight
 legacy/scripts/northrend/dalaran.cpp override Reset
@@ -8259,6 +8313,8 @@ legacy/scripts/northrend/howling_fjord.cpp free StartEvent
 legacy/scripts/northrend/howling_fjord.cpp free advance
 legacy/scripts/northrend/howling_fjord.cpp free roll_chance_i
 legacy/scripts/northrend/howling_fjord.cpp free urand
+legacy/scripts/northrend/howling_fjord.cpp include game/entities/player/inventory/InventoryMgr.h
+legacy/scripts/northrend/howling_fjord.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/northrend/howling_fjord.cpp override AttackedBy
 legacy/scripts/northrend/howling_fjord.cpp override DamageTaken
 legacy/scripts/northrend/howling_fjord.cpp override JustSummoned
@@ -8317,6 +8373,7 @@ legacy/scripts/northrend/icecrown.cpp free Reset
 legacy/scripts/northrend/icecrown.cpp free SendAIEventAround
 legacy/scripts/northrend/icecrown.cpp free Start
 legacy/scripts/northrend/icecrown.cpp free urand
+legacy/scripts/northrend/icecrown.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/northrend/icecrown.cpp override EnterEvadeMode
 legacy/scripts/northrend/icecrown.cpp override JustRespawned
 legacy/scripts/northrend/icecrown.cpp override JustSummoned
@@ -8393,6 +8450,7 @@ legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devou
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devourer_of_souls.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devourer_of_souls.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devourer_of_souls.cpp free urand
+legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devourer_of_souls.cpp include game/combat/ThreatManager.h
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devourer_of_souls.cpp override JustDied
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devourer_of_souls.cpp override JustReachedHome
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devourer_of_souls.cpp override JustSummoned
@@ -8452,6 +8510,7 @@ legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgema
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgemaster_garfrost.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgemaster_garfrost.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgemaster_garfrost.cpp free SetCombatMovement
+legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgemaster_garfrost.cpp include game/combat/ThreatManager.h
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgemaster_garfrost.cpp include game/spells/auras/SpellAuras.h
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgemaster_garfrost.cpp override JustDied
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgemaster_garfrost.cpp override JustReachedHome
@@ -8741,6 +8800,7 @@ legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_sau
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_saurfang.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_saurfang.cpp free Reset
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_saurfang.cpp free urand
+legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_saurfang.cpp include game/combat/ThreatManager.h
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_saurfang.cpp override EnterEvadeMode
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_saurfang.cpp override JustDied
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_saurfang.cpp override JustReachedHome
@@ -9209,6 +9269,7 @@ legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp free InMeleeReach
 legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp free urand
+legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp include game/combat/ThreatManager.h
 legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp override JustDied
 legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp override JustReachedHome
 legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp override Reset
@@ -9375,6 +9436,7 @@ legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp free InMeleeReach
 legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp free Reset
 legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp free urand
+legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp include game/combat/ThreatManager.h
 legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp override JustDied
 legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp override JustReachedHome
 legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp override KilledUnit
@@ -9674,6 +9736,7 @@ legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp free InReach
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp free urand
+legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp include game/combat/ThreatManager.h
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp include game/social/Group.h
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp include game/spells/auras/SpellAuras.h
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp override JustDied
@@ -9798,6 +9861,7 @@ legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp downcast Unit
 legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp free InReach
 legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp free urand
+legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp include game/combat/ThreatManager.h
 legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp override AttackStart
 legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp override JustDied
 legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp override JustReachedHome
@@ -10199,6 +10263,7 @@ legacy/scripts/northrend/sholazar_basin.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/sholazar_basin.cpp free EnterEvadeMode
 legacy/scripts/northrend/sholazar_basin.cpp free FindFreeSpotNear
 legacy/scripts/northrend/sholazar_basin.cpp free urand
+legacy/scripts/northrend/sholazar_basin.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/northrend/sholazar_basin.cpp override EffectDummy
 legacy/scripts/northrend/sholazar_basin.cpp override OnGossipHello
 legacy/scripts/northrend/sholazar_basin.cpp override OnGossipSelect
@@ -10565,6 +10630,7 @@ legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp free DoCastSpellIfCa
 legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp free SetCombatMovement
 legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp free urand
+legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp include game/maps/GridMap.h
 legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp override JustDied
 legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp override JustReachedHome
 legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp override JustSummoned
@@ -10861,6 +10927,7 @@ legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp free EnterEvadeMode
 legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp free Reset
 legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp free urand
+legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp include game/combat/ThreatManager.h
 legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp include game/entities/TemporarySummon.h
 legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp override AttackStart
 legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp override DamageTaken
@@ -11028,6 +11095,7 @@ legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp free SetCombatMovement
 legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp free countof
 legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp free script_error_log
 legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp free urand
+legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp include game/combat/ThreatManager.h
 legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp override AttackStart
 legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp override DamageTaken
 legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp override EffectDummy
@@ -11106,6 +11174,7 @@ legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp free SendAIEvent
 legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp free SetCombatMovement
 legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp free roll_chance_i
 legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp free script_error_log
+legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp include game/combat/ThreatManager.h
 legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp override AttackStart
 legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp override EffectDummy
 legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp override JustDied
@@ -11174,6 +11243,7 @@ legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp free SetCombatMovement
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp free advance
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp free roll_chance_i
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp free urand
+legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp include game/combat/ThreatManager.h
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp include game/data/GameConfig.h
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp override AttackStart
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp override DamageTaken
@@ -12346,6 +12416,7 @@ legacy/scripts/outland/black_temple/boss_bloodboil.cpp downcast Unit
 legacy/scripts/outland/black_temple/boss_bloodboil.cpp free DoCastSpellIfCan
 legacy/scripts/outland/black_temple/boss_bloodboil.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/black_temple/boss_bloodboil.cpp free urand
+legacy/scripts/outland/black_temple/boss_bloodboil.cpp include game/combat/ThreatManager.h
 legacy/scripts/outland/black_temple/boss_bloodboil.cpp override JustDied
 legacy/scripts/outland/black_temple/boss_bloodboil.cpp override JustReachedHome
 legacy/scripts/outland/black_temple/boss_bloodboil.cpp override KilledUnit
@@ -12428,6 +12499,7 @@ legacy/scripts/outland/black_temple/boss_illidan.cpp free SendAIEvent
 legacy/scripts/outland/black_temple/boss_illidan.cpp free SetCombatMovement
 legacy/scripts/outland/black_temple/boss_illidan.cpp free Start
 legacy/scripts/outland/black_temple/boss_illidan.cpp free urand
+legacy/scripts/outland/black_temple/boss_illidan.cpp include game/combat/ThreatManager.h
 legacy/scripts/outland/black_temple/boss_illidan.cpp override AttackStart
 legacy/scripts/outland/black_temple/boss_illidan.cpp override DamageTaken
 legacy/scripts/outland/black_temple/boss_illidan.cpp override EnterEvadeMode
@@ -12607,6 +12679,7 @@ legacy/scripts/outland/black_temple/boss_supremus.cpp free CombatDistanceBetween
 legacy/scripts/outland/black_temple/boss_supremus.cpp free DoCastSpellIfCan
 legacy/scripts/outland/black_temple/boss_supremus.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/black_temple/boss_supremus.cpp free InMeleeReach
+legacy/scripts/outland/black_temple/boss_supremus.cpp include game/combat/ThreatManager.h
 legacy/scripts/outland/black_temple/boss_supremus.cpp override AttackStart
 legacy/scripts/outland/black_temple/boss_supremus.cpp override JustDied
 legacy/scripts/outland/black_temple/boss_supremus.cpp override JustReachedHome
@@ -12787,6 +12860,7 @@ legacy/scripts/outland/blades_edge_mountains.cpp free InReach
 legacy/scripts/outland/blades_edge_mountains.cpp free countof
 legacy/scripts/outland/blades_edge_mountains.cpp free urand
 legacy/scripts/outland/blades_edge_mountains.cpp include game/entities/TemporarySummon.h
+legacy/scripts/outland/blades_edge_mountains.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/outland/blades_edge_mountains.cpp include game/social/Group.h
 legacy/scripts/outland/blades_edge_mountains.cpp override AttackStart
 legacy/scripts/outland/blades_edge_mountains.cpp override EffectDummy
@@ -13028,6 +13102,7 @@ legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.c
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.cpp free ObjectGuid
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.cpp free SelectHostileTarget
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.cpp free urand
+legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.cpp include game/combat/ThreatManager.h
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.cpp override JustDied
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.cpp override JustReachedHome
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.cpp override JustSummoned
@@ -13292,6 +13367,7 @@ legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp free InReach
 legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp free Reset
 legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp free SendAIEvent
 legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp free urand
+legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp include game/combat/ThreatManager.h
 legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp override AttackStart
 legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp override JustDied
 legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp override JustReachedHome
@@ -13852,6 +13928,7 @@ legacy/scripts/outland/hellfire_peninsula.cpp free UpdateAI
 legacy/scripts/outland/hellfire_peninsula.cpp free frand
 legacy/scripts/outland/hellfire_peninsula.cpp free script_error_log
 legacy/scripts/outland/hellfire_peninsula.cpp free urand
+legacy/scripts/outland/hellfire_peninsula.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/outland/hellfire_peninsula.cpp override AttackStart
 legacy/scripts/outland/hellfire_peninsula.cpp override AttackedBy
 legacy/scripts/outland/hellfire_peninsula.cpp override EffectDummy
@@ -13918,6 +13995,7 @@ legacy/scripts/outland/nagrand.cpp free GetQuestTemplateStore
 legacy/scripts/outland/nagrand.cpp free InReach
 legacy/scripts/outland/nagrand.cpp free Start
 legacy/scripts/outland/nagrand.cpp free urand
+legacy/scripts/outland/nagrand.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/outland/nagrand.cpp override AttackStart
 legacy/scripts/outland/nagrand.cpp override AttackedBy
 legacy/scripts/outland/nagrand.cpp override DamageTaken
@@ -13997,6 +14075,9 @@ legacy/scripts/outland/netherstorm.cpp free Reset
 legacy/scripts/outland/netherstorm.cpp free Start
 legacy/scripts/outland/netherstorm.cpp free debug_log
 legacy/scripts/outland/netherstorm.cpp free urand
+legacy/scripts/outland/netherstorm.cpp include game/entities/player/inventory/InventoryMgr.h
+legacy/scripts/outland/netherstorm.cpp include game/entities/player/quests/QuestStatusMgr.h
+legacy/scripts/outland/netherstorm.cpp include game/maps/GridMap.h
 legacy/scripts/outland/netherstorm.cpp override AttackStart
 legacy/scripts/outland/netherstorm.cpp override AttackedBy
 legacy/scripts/outland/netherstorm.cpp override JustDied
@@ -14116,6 +14197,7 @@ legacy/scripts/outland/shadowmoon_valley.cpp free StartEvent
 legacy/scripts/outland/shadowmoon_valley.cpp free roll_chance_i
 legacy/scripts/outland/shadowmoon_valley.cpp free script_error_log
 legacy/scripts/outland/shadowmoon_valley.cpp free urand
+legacy/scripts/outland/shadowmoon_valley.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/outland/shadowmoon_valley.cpp include game/social/Group.h
 legacy/scripts/outland/shadowmoon_valley.cpp include game/spells/auras/SpellAuras.h
 legacy/scripts/outland/shadowmoon_valley.cpp override AttackStart
@@ -14178,6 +14260,7 @@ legacy/scripts/outland/shattrath_city.cpp free InReach
 legacy/scripts/outland/shattrath_city.cpp free Start
 legacy/scripts/outland/shattrath_city.cpp free StartEvent
 legacy/scripts/outland/shattrath_city.cpp free script_error_log
+legacy/scripts/outland/shattrath_city.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/outland/shattrath_city.cpp override AttackedBy
 legacy/scripts/outland/shattrath_city.cpp override DamageTaken
 legacy/scripts/outland/shattrath_city.cpp override MoveInLineOfSight
@@ -14602,6 +14685,7 @@ legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp downcast Unit
 legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp free urand
+legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp include game/combat/ThreatManager.h
 legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp override JustDied
 legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp override JustReachedHome
 legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp override JustSummoned
@@ -14757,6 +14841,7 @@ legacy/scripts/outland/terokkar_forest.cpp free SetCombatMovement
 legacy/scripts/outland/terokkar_forest.cpp free Start
 legacy/scripts/outland/terokkar_forest.cpp free script_error_log
 legacy/scripts/outland/terokkar_forest.cpp free urand
+legacy/scripts/outland/terokkar_forest.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/outland/terokkar_forest.cpp override JustDied
 legacy/scripts/outland/terokkar_forest.cpp override JustSummoned
 legacy/scripts/outland/terokkar_forest.cpp override MoveInLineOfSight
@@ -14822,6 +14907,7 @@ legacy/scripts/world/areatrigger_scripts.cpp call getLootState
 legacy/scripts/world/areatrigger_scripts.cpp call isGameMaster
 legacy/scripts/world/areatrigger_scripts.cpp free RandomGroundPointNear
 legacy/scripts/world/areatrigger_scripts.cpp include game/entities/Pet.h
+legacy/scripts/world/areatrigger_scripts.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/world/bosses_emerald_dragons.cpp call AI
 legacy/scripts/world/bosses_emerald_dragons.cpp call AttackStart
 legacy/scripts/world/bosses_emerald_dragons.cpp call CastSpell
@@ -14882,6 +14968,7 @@ legacy/scripts/world/go_scripts.cpp free countof
 legacy/scripts/world/go_scripts.cpp free script_error_log
 legacy/scripts/world/go_scripts.cpp free urand
 legacy/scripts/world/go_scripts.cpp include game/ai/GameObjectAI.h
+legacy/scripts/world/go_scripts.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/world/guards.cpp call CastSpell
 legacy/scripts/world/guards.cpp call Clear
 legacy/scripts/world/guards.cpp call GetMap
@@ -14920,6 +15007,7 @@ legacy/scripts/world/item_scripts.cpp call outString
 legacy/scripts/world/item_scripts.cpp free GetSpellStore
 legacy/scripts/world/item_scripts.cpp free OnGossipSelect
 legacy/scripts/world/item_scripts.cpp free debug_log
+legacy/scripts/world/item_scripts.cpp include game/maps/GridMap.h
 legacy/scripts/world/item_scripts.cpp include game/spells/pipeline/Spell.h
 legacy/scripts/world/item_scripts.cpp singleton sLog
 legacy/scripts/world/mob_generic_creature.cpp call AttackerStateUpdate
@@ -14968,6 +15056,7 @@ legacy/scripts/world/npc_professions.cpp downcast Player
 legacy/scripts/world/npc_professions.cpp free GetSpellStore
 legacy/scripts/world/npc_professions.cpp free SpellEffectIndex
 legacy/scripts/world/npc_professions.cpp free debug_log
+legacy/scripts/world/npc_professions.cpp include game/entities/player/inventory/InventoryMgr.h
 legacy/scripts/world/npc_professions.cpp override OnGossipHello
 legacy/scripts/world/npc_professions.cpp override OnGossipSelect
 legacy/scripts/world/npcs_special.cpp call AI
@@ -15077,6 +15166,8 @@ legacy/scripts/world/npcs_special.cpp free script_error_log
 legacy/scripts/world/npcs_special.cpp free urand
 legacy/scripts/world/npcs_special.cpp include game/data/world/GameEventMgr.h
 legacy/scripts/world/npcs_special.cpp include game/data/world/ObjectMgr.h
+legacy/scripts/world/npcs_special.cpp include game/entities/player/quests/QuestStatusMgr.h
+legacy/scripts/world/npcs_special.cpp include game/maps/GridMap.h
 legacy/scripts/world/npcs_special.cpp include game/spells/auras/SpellAuras.h
 legacy/scripts/world/npcs_special.cpp override EnterEvadeMode
 legacy/scripts/world/npcs_special.cpp override MoveInLineOfSight
@@ -15135,6 +15226,7 @@ legacy/scripts/world/spell_scripts.cpp free countof
 legacy/scripts/world/spell_scripts.cpp free frand
 legacy/scripts/world/spell_scripts.cpp free irand
 legacy/scripts/world/spell_scripts.cpp free urand
+legacy/scripts/world/spell_scripts.cpp include game/data/MangosStringStore.h
 legacy/scripts/world/spell_scripts.cpp include game/data/world/ObjectMgr.h
 legacy/scripts/world/spell_scripts.cpp include game/spells/auras/SpellAuras.h
 legacy/scripts/world/spell_scripts.cpp override EffectDummy
@@ -15182,6 +15274,7 @@ legacy/system/ScriptDevMgr.cpp free debug_log
 legacy/system/ScriptDevMgr.cpp free outstring_log
 legacy/system/ScriptDevMgr.cpp free script_error_log
 legacy/system/ScriptDevMgr.cpp free setScriptLibraryErrorFile
+legacy/system/ScriptDevMgr.cpp include game/data/MangosStringStore.h
 legacy/system/ScriptDevMgr.cpp include game/data/dbc/DBCStores.h
 legacy/system/ScriptDevMgr.cpp include game/data/world/ObjectMgr.h
 legacy/system/ScriptDevMgr.cpp include game/spells/auras/SpellAuras.h
