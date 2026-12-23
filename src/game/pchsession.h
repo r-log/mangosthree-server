@@ -30,13 +30,10 @@
 #include <map>
 #include <vector>
 
-#include "maps/MapManager.h"
 #include "Log/Log.h"
 #include "Utilities/ObjectGuid.h"
 #include "Opcodes.h"
 #include "data/dbc/SharedDefines.h"
 #include "session/WorldSession.h"
-#include "social/GuildMgr.h"
-#include "data/world/ObjectMgr.h"
 
 #endif

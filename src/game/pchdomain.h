@@ -30,11 +30,8 @@
 #include <map>
 #include <vector>
 
-#include "maps/MapManager.h"
 #include "Log/Log.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/dbc/SharedDefines.h"
-#include "social/GuildMgr.h"
-#include "data/world/ObjectMgr.h"
 
 #endif

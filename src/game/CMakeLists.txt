@@ -589,7 +589,7 @@ endif()
 # link line as repeated groups (MSVC's linker searches all of them for each symbol). mangosd and the tests link world
 # and reach the folder libraries through its link interface, so neither names them. Each library compiles as world
 # does: the include directories come with world (PUBLIC ones only: none of its files includes the generated list),
-# /permissive- and the same precompiled header (a scenario file may lean on what pchworld.h includes). Both edges are
+# /permissive- and the same precompiled header (a scenario file still includes what it uses). Both edges are
 # PRIVATE (for a static library CMake still hands them on to the executables as link-only), so no usage requirement
 # runs in a circle. LINK_INTERFACE_MULTIPLICITY: the cycle goes on the link line three times instead of CMake's two,
 # for GNU ld, which reads each archive in turn.
