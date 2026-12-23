@@ -49,6 +49,7 @@
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "session/packets/entities/PetActionBarPacket.h"
+#include "entities/CharmInfo.h"
 
 #include <string>
 #include <type_traits>

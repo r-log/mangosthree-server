@@ -40,6 +40,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "spells/data/SpellAuraDefines.h"
+#include "entities/CharmInfo.h"
 
 #include <cstddef>
 #include <string>

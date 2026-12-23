@@ -64,6 +64,7 @@
 #include "entities/player/inventory/ItemCallbacks.h"
 #include "HostileRefManager.h"
 #include "spells/SpellCooldownMgr.h"
+#include "DamageInfo.h"
 
 #include <math.h>
 #include <stdarg.h>

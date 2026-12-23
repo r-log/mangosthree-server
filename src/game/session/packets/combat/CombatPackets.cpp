@@ -32,6 +32,7 @@
 #include "combat/ThreatManager.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
+#include "combat/DamageInfo.h"
 
 void BuildAttackStartPacket(WorldPacket& packet, Unit const& attacker, Unit const& victim)
 {

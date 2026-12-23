@@ -55,6 +55,7 @@
 #include <limits>
 #include "persistence/world/items/ItemDataRepository.h"
 #include "data/ItemConvertStore.h"
+#include "data/TextPool.h"
 
 static_assert(int(ITEM_LOCALE_ROW_LOCALES) == int(MAX_LOCALE) - 1, "an item locale row holds a text for every locale but the default one");
 

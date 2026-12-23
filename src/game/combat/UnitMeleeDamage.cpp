@@ -45,6 +45,7 @@
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
 #include "entities/player/inventory/ItemCallbacks.h"
+#include "DamageInfo.h"
 
 /**
  * @file UnitMeleeDamage.cpp

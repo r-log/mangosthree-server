@@ -27,6 +27,7 @@
 
 #include "entities/Unit.h"
 #include "data/GameConfig.h"
+#include "DamageInfo.h"
 
 #include <algorithm>
 #include <cmath>

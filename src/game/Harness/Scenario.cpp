@@ -46,6 +46,7 @@
 #include "movement/MoveSpline.h"
 #include "session/packets/PlayerPacketSinks.h"
 #include "entities/player/talents/TalentMgr.h"
+#include "entities/CharmInfo.h"
 
 #include <cstdarg>
 #include <cstdio>

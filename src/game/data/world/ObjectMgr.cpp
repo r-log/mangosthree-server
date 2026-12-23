@@ -103,6 +103,7 @@
 #include "data/ServerSpellStore.h"
 #include "data/TrainerSpellStore.h"
 #include "data/VendorItemStore.h"
+#include "data/TextPool.h"
 
 static_assert(int(STRING_ROW_LOCALES) == int(MAX_LOCALE) - 1, "a string row holds every locale but the default");
 

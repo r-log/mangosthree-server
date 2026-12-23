@@ -55,6 +55,7 @@
 #include "session/packets/spells/SpellVisualPackets.h"
 #include "entities/player/pets/PlayerPetCache.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/CharmInfo.h"
 
 namespace
 {

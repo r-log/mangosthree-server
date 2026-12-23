@@ -35,6 +35,7 @@
 #include "Utilities/MathDefines.h"
 #include "Log/Log.h"
 #include "data/GameConfig.h"
+#include "data/CreatureRecords.h"
 
 #include <algorithm>
 #include <cmath>

@@ -67,6 +67,7 @@
 #include "spells/SpellScriptQueries.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "combat/HostileRefManager.h"
+#include "combat/DamageInfo.h"
 
 #include <algorithm>
 

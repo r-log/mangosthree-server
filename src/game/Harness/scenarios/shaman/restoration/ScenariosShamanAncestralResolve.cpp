@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
 #include "Opcodes.h"
+#include "combat/DamageInfo.h"
 #include "data/world/ObjectMgr.h"
 
 #include <algorithm>

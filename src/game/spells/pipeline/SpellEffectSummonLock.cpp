@@ -52,6 +52,7 @@
 #include "maps/GridNotifiersImpl.h"
 #include "Geometry/Vector3.h"
 #include "economy/LootMgr.h"
+#include "entities/CharmInfo.h"
 #include <random>
 
 namespace

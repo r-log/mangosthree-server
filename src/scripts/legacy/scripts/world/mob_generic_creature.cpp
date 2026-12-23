@@ -34,6 +34,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "data/CreatureRecords.h"
 
 #define GENERIC_CREATURE_COOLDOWN   5000
 

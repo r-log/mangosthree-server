@@ -39,6 +39,7 @@
 #include "Time/GameTime.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/ClientCallbacks.h"
+#include "CharmInfo.h"
 
 /**
  * @file PetSpells.cpp

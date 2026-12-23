@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "Opcodes.h"
+#include "combat/DamageInfo.h"
 
 #include <string>
 #include <vector>

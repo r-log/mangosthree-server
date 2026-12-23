@@ -41,6 +41,7 @@
 #include "entities/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/Unit.h"
+#include "data/CreatureRecords.h"
 
 #include <type_traits>
 #include <utility>

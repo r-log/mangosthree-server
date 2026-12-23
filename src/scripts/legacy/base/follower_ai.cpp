@@ -36,6 +36,7 @@ EndScriptData */
 #include "entities/Pet.h"
 #include "social/Group.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "data/CreatureRecords.h"
 
 const float MAX_PLAYER_DISTANCE = 100.0f;
 

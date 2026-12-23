@@ -28,6 +28,8 @@
 #include "entities/Pet.h"
 #include "PetAssist.h"
 #include "entities/motion/MotionMaster.h"
+#include "data/CreatureRecords.h"
+#include "entities/CharmInfo.h"
 
 CharmedPetAI::CharmedPetAI(Creature* creature) : CreatureAI(creature), m_inCombat(false)
 {

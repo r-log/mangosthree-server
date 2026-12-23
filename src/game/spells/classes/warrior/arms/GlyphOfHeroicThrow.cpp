@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/warrior/arms/GlyphOfHeroicThrow.h"
+#include "data/dbc/DBCStructure.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
 

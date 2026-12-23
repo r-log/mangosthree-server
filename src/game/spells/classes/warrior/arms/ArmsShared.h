@@ -26,6 +26,7 @@
 #ifndef MANGOSSERVER_SPELLS_CLASSES_WARRIOR_ARMSSHARED_H
 #define MANGOSSERVER_SPELLS_CLASSES_WARRIOR_ARMSSHARED_H
 
+#include "data/dbc/DBCStructure.h"
 #include "spells/classes/warrior/Warrior.h"
 #include "spells/hooks/AuraHandle.h"
 #include "Time/GameTime.h"

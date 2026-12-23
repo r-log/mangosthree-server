@@ -43,6 +43,7 @@
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "TalentMgr.h"
+#include "data/CreatureRecords.h"
 
 #include <cmath>
 

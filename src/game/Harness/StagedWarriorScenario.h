@@ -33,6 +33,7 @@
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "combat/DamageInfo.h"
 
 #include <algorithm>
 #include <cmath>

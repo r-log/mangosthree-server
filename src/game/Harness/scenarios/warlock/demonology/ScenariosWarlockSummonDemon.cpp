@@ -28,6 +28,7 @@
 #include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
 #include "Harness/scenarios/warlock/WarlockSpecProofHelpers.h"
 #include "entities/Pet.h"
+#include "entities/CharmInfo.h"
 
 #include <map>
 #include <string>

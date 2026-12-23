@@ -25,6 +25,7 @@
 
 #include "spells/classes/warrior/fury/MeatCleaver.h"
 #include "Time/GameTime.h"
+#include "data/dbc/DBCStructure.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 

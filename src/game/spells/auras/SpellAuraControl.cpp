@@ -67,6 +67,7 @@
 #include "spells/handlers/AuraControlHandlers.h"
 #include "spells/data/tables/ClassSpellTables.h"
 #include "combat/HostileRefManager.h"
+#include "entities/CharmInfo.h"
 
 #define NULL_AURA_SLOT 0xFF
 

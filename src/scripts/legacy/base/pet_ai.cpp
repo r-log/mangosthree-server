@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "pet_ai.h"
 #include "entities/Pet.h"
+#include "entities/CharmInfo.h"
 
 /**
  * @brief Constructor for ScriptedPetAI.

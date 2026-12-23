@@ -31,6 +31,7 @@
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
+#include "entities/Unit.h"
 #include "spells/classes/warrior/arms/BloodFrenzy.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"

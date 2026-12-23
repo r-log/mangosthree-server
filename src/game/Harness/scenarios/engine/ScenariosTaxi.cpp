@@ -43,6 +43,7 @@
 #include "session/handlers/entities/MovementHandlers.h"
 #include "entities/player/pets/PetMgr.h"
 #include "entities/player/world/PlayerTaxi.h"
+#include "entities/CharmInfo.h"
 
 #include <cmath>
 #include <cstdio>

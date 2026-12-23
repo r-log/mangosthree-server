@@ -52,6 +52,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/ClientCallbacks.h"
 #include "spells/SpellCooldownMgr.h"
+#include "combat/DamageInfo.h"
 
 pAuraProcHandler AuraProcHandler[TOTAL_AURAS] =
 {

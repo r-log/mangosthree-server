@@ -25,6 +25,7 @@
 
 #include "Harness/StagedWarlockScenario.h"
 #include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
+#include "entities/CharmInfo.h"
 #include "entities/Pet.h"
 #include "movement/MoveSpline.h"
 

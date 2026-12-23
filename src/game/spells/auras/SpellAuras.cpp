@@ -91,6 +91,7 @@
 #include "spells/SpellScriptQueries.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "combat/HostileRefManager.h"
+#include "combat/DamageInfo.h"
 
 #define NULL_AURA_SLOT 0xFF
 

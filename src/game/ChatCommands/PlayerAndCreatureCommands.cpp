@@ -42,6 +42,7 @@
 #include "entities/player/Player.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/motion/MotionMaster.h"
+#include "combat/DamageInfo.h"
 #include <cstdio>
 #include <string>
 

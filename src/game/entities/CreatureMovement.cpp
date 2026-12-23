@@ -36,6 +36,7 @@
 #include "Common/TimeConstants.h"
 #include "entities/motion/MotionMaster.h"
 #include "State.h"
+#include "data/CreatureRecords.h"
 
 namespace
 {

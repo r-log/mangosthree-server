@@ -32,6 +32,7 @@
 #include "movement/MoveSpline.h"
 #include "Utilities/MathDefines.h"
 #include "Log/Log.h"
+#include "data/CreatureRecords.h"
 
 #include <algorithm>
 #include <cmath>

@@ -26,6 +26,7 @@
 #include "PetActionBarPacket.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
+#include "entities/CharmInfo.h"
 #include "entities/Unit.h"
 
 void BuildPetActionBarClearedPacket(WorldPacket& packet, PetActionBarClearedFact const& /*fact*/)

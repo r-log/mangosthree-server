@@ -38,6 +38,7 @@
 #include "data/world/CreatureLinkingMgr.h"
 #include "maps/Map.h"
 #include "maps/CreatureLinkingHolder.h"
+#include "data/CreatureRecords.h"
 
 //======================================================================
 

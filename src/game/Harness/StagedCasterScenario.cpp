@@ -35,6 +35,7 @@
 #include "maps/CellImpl.h"
 #include "maps/GridNotifiersImpl.h"
 #include "entities/player/talents/TalentMgr.h"
+#include "combat/DamageInfo.h"
 
 #include <algorithm>
 #include <memory>

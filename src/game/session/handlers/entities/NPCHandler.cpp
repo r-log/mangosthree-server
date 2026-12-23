@@ -55,6 +55,7 @@
 #include "session/packets/entities/TrainerPackets.h"
 #include "maps/Map.h"
 #include "entities/player/pets/PlayerPetCache.h"
+#include "entities/CharmInfo.h"
 
 /**
  * @brief Sends the tabard vendor activation packet.

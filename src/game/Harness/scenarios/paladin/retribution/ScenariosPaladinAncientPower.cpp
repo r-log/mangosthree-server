@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "entities/CharmInfo.h"
 #include "entities/Pet.h"
 
 #include <map>

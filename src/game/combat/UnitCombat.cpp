@@ -56,6 +56,7 @@
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "HostileRefManager.h"
+#include "DamageInfo.h"
 
 #include <math.h>
 #include <stdarg.h>

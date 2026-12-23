@@ -53,6 +53,7 @@
 #include "maps/Map.h"
 #include "social/Group.h"
 #include "entities/WorldObjectNotices.h"
+#include "CharmInfo.h"
 
 uint32 VehicleMoveFlags2(VehicleEntry const& entry)
 {

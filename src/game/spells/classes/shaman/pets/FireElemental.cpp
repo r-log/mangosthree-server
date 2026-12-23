@@ -32,6 +32,7 @@
 #include "maps/GridNotifiers.h"
 #include "maps/GridNotifiersImpl.h"
 #include "maps/CellImpl.h"
+#include "entities/CharmInfo.h"
 
 #include <list>
 

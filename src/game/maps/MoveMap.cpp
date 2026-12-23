@@ -33,6 +33,7 @@
 
 #include "MoveMap.h"
 #include "MoveMapSharedDefines.h"
+#include "data/CreatureRecords.h"
 
 /**
  * @file MoveMap.cpp

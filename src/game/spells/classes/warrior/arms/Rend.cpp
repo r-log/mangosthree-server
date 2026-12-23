@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/warrior/arms/Rend.h"
+#include "entities/Unit.h"
 #include "spells/classes/warrior/arms/BloodFrenzy.h"
 #include "entities/Unit.h"
 #include "spells/hooks/AuraAmountHook.h"

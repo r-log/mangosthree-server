@@ -39,6 +39,7 @@
 #include "Opcodes.h"
 #include "entities/Pet.h"
 #include "maps/Map.h"
+#include "entities/CharmInfo.h"
 
 /**
  * @brief Sends pet name data for a specific pet number and guid.

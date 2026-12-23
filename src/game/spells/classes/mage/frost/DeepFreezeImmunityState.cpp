@@ -34,6 +34,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "data/CreatureRecords.h"
 
 #include <algorithm>
 #include <iterator>

@@ -47,6 +47,7 @@
 #include "entities/player/pets/PetMgr.h"
 #include "entities/player/talents/TalentMgr.h"
 #include "entities/player/ClientCallbacks.h"
+#include "CharmInfo.h"
 
 /**
  * @brief Creates a pet instance of the specified type.

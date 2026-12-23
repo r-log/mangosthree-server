@@ -25,6 +25,7 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "ai/CreatureAI.h"
+#include "data/CreatureRecords.h"
 
 #include <cmath>
 #include <map>

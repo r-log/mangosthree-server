@@ -78,6 +78,7 @@
 #include "data/CreatureAddonStore.h"
 #include "data/CreatureEquipmentStore.h"
 #include "combat/ThreatManager.h"
+#include "CharmInfo.h"
 
 /**
  * @brief Executes a delayed forced-despawn event.

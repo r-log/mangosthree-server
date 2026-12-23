@@ -29,6 +29,7 @@
 #include "Harness/HarnessAI.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
+#include "entities/CharmInfo.h"
 
 #include <map>
 #include <string>

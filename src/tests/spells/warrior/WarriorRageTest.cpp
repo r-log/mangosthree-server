@@ -29,6 +29,7 @@
 #include "TestHarness.h"
 #include "entities/Unit.h"
 #include "combat/Rage.h"
+#include "combat/DamageInfo.h"
 
 TEST(WarriorRage_WhiteSwingRageFollowsTheBaseAttackTime)
 {

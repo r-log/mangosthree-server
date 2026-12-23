@@ -26,6 +26,7 @@
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/PlayerRegistry.h"
+#include "combat/DamageInfo.h"
 
 #include <string>
 #include <vector>

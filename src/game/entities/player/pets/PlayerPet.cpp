@@ -42,6 +42,7 @@
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "PetMgr.h"
+#include "entities/CharmInfo.h"
 
 #include <cmath>
 

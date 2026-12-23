@@ -60,6 +60,7 @@
 #include "spells/hooks/EffectValueHook.h"
 #include "entities/player/PlayerSession.h"
 #include "combat/ThreatManager.h"
+#include "entities/CharmInfo.h"
 
 /**
  * @brief Teaches a spell to the target player or pet.

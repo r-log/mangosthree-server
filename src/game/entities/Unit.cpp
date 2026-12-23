@@ -78,6 +78,7 @@
 #include "combat/ThreatManager.h"
 #include "spells/AuraContainer.h"
 #include "spells/SpellCooldownMgr.h"
+#include "CharmInfo.h"
 
 #include <math.h>
 #include <stdarg.h>

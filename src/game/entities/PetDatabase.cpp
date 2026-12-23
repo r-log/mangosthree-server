@@ -39,6 +39,7 @@
 #include "Unit.h"
 #include "Utilities/Util.h"
 #include "entities/player/pets/PetMgr.h"
+#include "CharmInfo.h"
 
 /**
  * @file PetDatabase.cpp

@@ -39,6 +39,8 @@
 #include "Utilities/Util.h"
 #include "entities/motion/MotionMaster.h"
 #include "PetAssist.h"
+#include "data/CreatureRecords.h"
+#include "entities/CharmInfo.h"
 
 /**
  * @brief Determines whether PetAI can control the given creature.

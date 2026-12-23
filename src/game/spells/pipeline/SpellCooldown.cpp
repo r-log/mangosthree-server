@@ -58,6 +58,7 @@
 #include "Utilities/Util.h"
 #include "data/dbc/DB2Stores.h"
 #include "data/world/DisableMgr.h"
+#include "entities/CharmInfo.h"
 
 /**
  * @brief Checks whether the spell is currently blocked by the global cooldown.

@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/shaman/pets/SpiritWolf.h"
+#include "entities/CharmInfo.h"
 #include "entities/Creature.h"
 #include "entities/Pet.h"
 #include "entities/Unit.h"

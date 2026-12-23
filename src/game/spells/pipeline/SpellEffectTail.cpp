@@ -61,6 +61,7 @@
 #include "entities/player/inventory/InventoryMgr.h"
 #include "combat/HostileRefManager.h"
 #include "combat/ThreatManager.h"
+#include "entities/CharmInfo.h"
 
 /**
  * @brief Removes from the target the holders that carry the effect's mechanic. For the mount mechanic every such
