@@ -4,3 +4,19 @@
 
 # Every include names its header by the path from its library root (7,149 include lines, nothing else)
 a07a5d42f2b9abae8a78fa79017455f77d194608
+
+# Folder moves and the include lines that name them, nothing else
+# Chat commands and database scripts move to src/scripts/
+0071d7a363872a77985488b909e7c3e5a9e32352
+# src/game/data/ splits into stores/, records/ and hooks/
+01b45dae19b6e49f6ac7e69544754ff1377e4d99
+# src/game/entities/ splits by kind of object
+be65a1822d44cd4dea5567f8e94e0bd57d6057b5
+# SocialMgr moves to src/game/social/
+8c9b00c55474d4eccf9308c62cb714a05c608002
+# Test helpers move to src/tests/support/
+e0af48393acc5b1662465c27bf9bc8c7cd47ead2
+# Grid files share maps/grid/, social/ has a folder per topic, small shared groups merge
+e261ad6aeed9ab964b94ef5ee1958219cf983411
+# A unit test stands at the path of the file it tests
+75c1fe39b065bb16b6997b8e7289bbd5c7f78a51
