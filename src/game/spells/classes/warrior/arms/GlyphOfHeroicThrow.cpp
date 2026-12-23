@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/warrior/arms/GlyphOfHeroicThrow.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

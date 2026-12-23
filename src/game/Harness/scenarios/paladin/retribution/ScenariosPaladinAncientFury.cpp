@@ -24,6 +24,10 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "Opcodes.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/Pet.h"
+#include "spells/SpellScriptHooks.h"
 
 #include <algorithm>
 #include <map>

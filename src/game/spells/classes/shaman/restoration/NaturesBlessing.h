@@ -28,6 +28,8 @@
 
 #include "spells/classes/shaman/Shaman.h"
 
+class Unit;
+
 /**
  * @file NaturesBlessing.h
  * @brief Nature's Blessing (30867, 30868, 30869): the heals it raises on a target holding the shaman's Earth Shield:

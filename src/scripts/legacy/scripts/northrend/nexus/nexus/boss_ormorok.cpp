@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "nexus.h"
+#include "spells/auras/SpellAuras.h"
 
 enum
 {

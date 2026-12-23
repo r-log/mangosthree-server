@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "pit_of_saron.h"
+#include "spells/auras/SpellAuras.h"
 
 enum
 {

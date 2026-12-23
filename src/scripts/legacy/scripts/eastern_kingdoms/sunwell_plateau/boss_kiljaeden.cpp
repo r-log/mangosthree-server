@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
 #include "entities/TemporarySummon.h"
+#include "spells/auras/SpellAuras.h"
 
 enum
 {

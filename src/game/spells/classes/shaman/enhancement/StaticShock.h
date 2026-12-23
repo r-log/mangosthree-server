@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_SHAMAN_ENHANCEMENT_STATICSHOCK_H
 
 #include "spells/classes/shaman/Shaman.h"
+#include "spells/SpellScriptHooks.h"
 
 /**
  * @file StaticShock.h

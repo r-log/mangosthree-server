@@ -24,6 +24,8 @@
  */
 
 #include "Harness/StagedWarlockScenario.h"
+#include "data/dbc/DBCStores.h"
+#include "data/world/ObjectMgr.h"
 
 #include <cstdio>
 #include <string>

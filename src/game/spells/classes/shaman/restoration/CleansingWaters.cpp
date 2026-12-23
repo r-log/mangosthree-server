@@ -25,6 +25,7 @@
 
 #include "spells/classes/shaman/restoration/CleansingWaters.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

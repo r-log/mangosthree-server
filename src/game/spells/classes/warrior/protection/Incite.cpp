@@ -28,6 +28,7 @@
 #include "spells/SpellScriptQueries.h"
 #include "entities/Unit.h"
 #include "Time/GameTime.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

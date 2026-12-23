@@ -29,6 +29,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/mage/Mage.h"
+#include "spells/data/SpellMgr.h"
 #include "spells/mage/MageTestHelpers.h"
 
 #include <cstddef>

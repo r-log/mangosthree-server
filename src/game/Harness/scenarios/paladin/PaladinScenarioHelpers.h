@@ -27,6 +27,8 @@
 #define MANGOS_HARNESS_SCENARIOS_PALADIN_PALADINSCENARIOHELPERS_H
 
 #include "Harness/StagedPaladinScenario.h"
+#include "Opcodes.h"
+#include "entities/Pet.h"
 
 #include <algorithm>
 #include <cmath>

@@ -25,6 +25,7 @@
 
 #include "spells/classes/warrior/fury/MeatCleaver.h"
 #include "Time/GameTime.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

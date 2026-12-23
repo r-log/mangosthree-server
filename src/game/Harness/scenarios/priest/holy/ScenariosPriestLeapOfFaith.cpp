@@ -24,6 +24,10 @@
  */
 
 #include "Harness/StagedCasterScenario.h"
+#include "Opcodes.h"
+#include "data/dbc/DBCStores.h"
+#include "movement/typedefs.h"
+#include "spells/data/SpellMgr.h"
 #include "wire/MonsterMoveCodec.h"
 
 #include <cmath>

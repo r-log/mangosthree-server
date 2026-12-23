@@ -32,6 +32,7 @@
 #include "spells/classes/mage/arcane/RitualOfRefreshment.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/SpellEffectDummyHandlers.h"
+#include "session/WorldSession.h"
 
 #include <ctime>
 #include <vector>

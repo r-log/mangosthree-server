@@ -28,6 +28,8 @@
 
 #include "spells/classes/shaman/Shaman.h"
 
+class Unit;
+
 /**
  * @file FocusedInsight.h
  * @brief Focused Insight (77794, 77795, 77796): the buff a shock leaves, and the leaves Healing Rain's launch row reads:

@@ -27,6 +27,7 @@
 #include "entities/Creature.h"
 #include "entities/Pet.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

@@ -25,6 +25,8 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
+#include "Opcodes.h"
+#include "entities/Pet.h"
 
 #include <map>
 #include <string>

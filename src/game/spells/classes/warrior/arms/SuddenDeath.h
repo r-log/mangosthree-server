@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_WARRIOR_SUDDENDEATH_H
 
 #include "spells/classes/warrior/Warrior.h"
+#include "spells/SpellScriptHooks.h"
 
 /**
  * @file SuddenDeath.h

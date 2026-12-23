@@ -24,6 +24,9 @@
  */
 
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
+#include "data/world/ObjectMgr.h"
+#include "spells/data/SpellMgr.h"
+#include "spells/pipeline/Spell.h"
 
 #include <map>
 #include <string>

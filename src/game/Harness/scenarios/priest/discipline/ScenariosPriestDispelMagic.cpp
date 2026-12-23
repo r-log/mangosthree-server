@@ -24,6 +24,10 @@
  */
 
 #include "Harness/StagedCasterScenario.h"
+#include "Opcodes.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/PlayerRegistry.h"
+#include "spells/data/SpellMgr.h"
 
 #include <map>
 #include <string>

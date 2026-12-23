@@ -33,6 +33,7 @@
 #include "spells/classes/mage/fire/Combustion.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/AurasHandlers.h"
+#include "spells/data/SpellMgr.h"
 
 using namespace MageTests;
 

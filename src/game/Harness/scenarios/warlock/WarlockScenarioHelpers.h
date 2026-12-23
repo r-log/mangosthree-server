@@ -27,6 +27,11 @@
 #define MANGOS_HARNESS_SCENARIOS_WARLOCK_WARLOCKSCENARIOHELPERS_H
 
 #include "Harness/StagedWarlockScenario.h"
+#include "Opcodes.h"
+#include "entities/Pet.h"
+#include "maps/CellImpl.h"
+#include "maps/GridNotifiersImpl.h"
+#include "spells/pipeline/Spell.h"
 
 #include <algorithm>
 #include <cmath>

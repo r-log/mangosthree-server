@@ -34,6 +34,7 @@
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
 #include "spells/classes/shaman/enhancement/WindfuryWeapon.h"
 #include "spells/classes/shaman/restoration/EarthShield.h"
+#include "data/world/ObjectMgr.h"
 
 using Harness::ShamanScenarios::ScaledEnds;
 using Harness::ShamanScenarios::ScaledEndsOf;

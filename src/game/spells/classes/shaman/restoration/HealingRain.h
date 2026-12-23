@@ -28,6 +28,8 @@
 
 #include "spells/classes/shaman/Shaman.h"
 
+class Unit;
+
 /**
  * @file HealingRain.h
  * @brief Healing Rain (73920): the leaves of HealingRain.cpp.

@@ -30,6 +30,8 @@
 #include "ForcedSeams.h"
 #include "combat/ForcedMeleeOutcome.h"
 #include "combat/ForcedProcRoll.h"
+#include "Opcodes.h"
+#include "data/dbc/DBCStores.h"
 
 #include <algorithm>
 #include <cmath>

@@ -25,6 +25,7 @@
 
 #include "spells/classes/shaman/restoration/TelluricCurrents.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 
 #include <cstdint>
 

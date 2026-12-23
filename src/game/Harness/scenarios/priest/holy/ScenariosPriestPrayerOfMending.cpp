@@ -25,7 +25,12 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
+#include "Opcodes.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/Pet.h"
+#include "entities/player/PlayerRegistry.h"
 #include "social/Group.h"
+#include "spells/data/SpellMgr.h"
 
 #include <algorithm>
 #include <cmath>

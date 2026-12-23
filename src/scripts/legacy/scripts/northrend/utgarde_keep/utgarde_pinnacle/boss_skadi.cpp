@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "utgarde_pinnacle.h"
+#include "spells/auras/SpellAuras.h"
 
 enum
 {

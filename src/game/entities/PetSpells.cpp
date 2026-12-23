@@ -37,6 +37,7 @@
 #include "Unit.h"
 #include "Utilities/Util.h"
 #include "Time/GameTime.h"
+#include "data/dbc/DBCStores.h"
 
 /**
  * @file PetSpells.cpp

@@ -32,6 +32,7 @@
 #include "spells/classes/mage/arcane/FocusMagic.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
+#include "spells/data/SpellMgr.h"
 
 using namespace MageTests;
 

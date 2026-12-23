@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "spells/pipeline/Spell.h"
 
 #include <ctime>
 #include <map>

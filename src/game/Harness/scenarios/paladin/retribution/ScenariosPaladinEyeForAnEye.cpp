@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "Opcodes.h"
 
 #include <algorithm>
 #include <cstdio>

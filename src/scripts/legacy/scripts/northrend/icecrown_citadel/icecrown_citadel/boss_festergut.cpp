@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "icecrown_citadel.h"
+#include "spells/auras/SpellAuras.h"
 
 enum
 {

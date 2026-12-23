@@ -28,6 +28,10 @@
 
 #include "spells/classes/shaman/Shaman.h"
 
+class Unit;
+
+struct SpellEntry;
+
 /**
  * @file HealingStreamTotem.h
  * @brief Healing Stream Totem's tick: its amount, from the totem's own Healing Stream aura (5672), the shaman's healing

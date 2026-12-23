@@ -24,6 +24,8 @@
  */
 
 #include "Harness/StagedCasterScenario.h"
+#include "Opcodes.h"
+#include "entities/player/PlayerRegistry.h"
 
 #include <algorithm>
 #include <map>

@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "follower_ai.h"
 #include "entities/Pet.h"
+#include "social/Group.h"
 
 const float MAX_PLAYER_DISTANCE = 100.0f;
 

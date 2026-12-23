@@ -25,6 +25,7 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
+#include "Opcodes.h"
 
 #include <string>
 #include <vector>

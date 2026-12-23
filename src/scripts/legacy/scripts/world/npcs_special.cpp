@@ -38,6 +38,7 @@
 #include "legacy/base/pet_ai.h"
 #include "data/world/ObjectMgr.h"
 #include "data/world/GameEventMgr.h"
+#include "spells/auras/SpellAuras.h"
 
 /**
  * ContentData

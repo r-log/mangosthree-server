@@ -33,6 +33,7 @@
 #include "spells/classes/mage/arcane/ArcaneShared.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/SpellScriptQueries.h"
+#include "spells/data/SpellMgr.h"
 
 using namespace MageTests;
 

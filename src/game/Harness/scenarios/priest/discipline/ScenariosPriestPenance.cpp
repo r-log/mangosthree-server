@@ -24,6 +24,8 @@
  */
 
 #include "Harness/StagedCasterScenario.h"
+#include "Opcodes.h"
+#include "spells/pipeline/Spell.h"
 
 #include <cstdio>
 #include <cstring>

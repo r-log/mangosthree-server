@@ -47,6 +47,7 @@
 #include "spells/data/tables/HealTables.h"
 #include "spells/data/tables/ProcTables.h"
 #include "spells/SpellScriptHooks.h"
+#include "data/dbc/DBCStores.h"
 
 pAuraProcHandler AuraProcHandler[TOTAL_AURAS] =
 {

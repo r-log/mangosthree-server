@@ -37,6 +37,7 @@
 #include "spells/handlers/AurasHandlers.h"
 #include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
+#include "spells/data/SpellMgr.h"
 
 #include <cstddef>
 #include <list>

@@ -51,6 +51,7 @@
 #include "legacy/base/escort_ai.h"
 #include "entities/TemporarySummon.h"
 #include "legacy/base/follower_ai.h"
+#include "spells/auras/SpellAuras.h"
 
 /*######
 ## npc_nesingwary_trapper

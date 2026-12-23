@@ -26,6 +26,11 @@
 #include "Harness/StagedCasterScenario.h"
 #include "entities/DynamicObject.h"
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
+#include "Opcodes.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/PlayerRegistry.h"
+#include "spells/data/SpellMgr.h"
+#include "spells/pipeline/Spell.h"
 
 #include <cstdio>
 #include <iterator>

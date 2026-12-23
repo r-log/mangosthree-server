@@ -34,6 +34,7 @@
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
 #include "spells/classes/shaman/Shaman.h"
+#include "spells/SpellScriptHooks.h"
 
 #include <algorithm>
 #include <cstddef>

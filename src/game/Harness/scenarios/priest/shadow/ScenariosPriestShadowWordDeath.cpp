@@ -24,6 +24,9 @@
  */
 
 #include "Harness/StagedCasterScenario.h"
+#include "Opcodes.h"
+#include "data/dbc/DBCStores.h"
+#include "spells/data/SpellMgr.h"
 
 #include <cmath>
 #include <map>

@@ -30,6 +30,7 @@
 #include "ForcedSeams.h"
 #include "social/Group.h"
 #include "combat/ForcedMeleeOutcome.h"
+#include "data/dbc/DBCStores.h"
 
 #include <algorithm>
 #include <memory>

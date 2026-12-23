@@ -27,7 +27,12 @@
 #define MANGOS_HARNESS_SCENARIOS_SHAMAN_SHAMANSCENARIOHELPERS_H
 
 #include "Harness/StagedShamanScenario.h"
+#include "Opcodes.h"
+#include "data/GameConfig.h"
+#include "entities/player/PlayerRegistry.h"
 #include "social/Group.h"
+#include "spells/data/SpellMgr.h"
+#include "spells/pipeline/Spell.h"
 
 #include <algorithm>
 #include <climits>

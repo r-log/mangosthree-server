@@ -28,6 +28,7 @@
 #include "spells/classes/warrior/arms/ColossusSmash.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/SpellScriptHooks.h"
 
 #include <algorithm>
 

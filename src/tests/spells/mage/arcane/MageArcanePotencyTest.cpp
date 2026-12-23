@@ -33,6 +33,7 @@
 #include "spells/classes/mage/arcane/ArcaneShared.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/data/tables/ProcTables.h"
+#include "spells/data/SpellMgr.h"
 
 #include <cstddef>
 

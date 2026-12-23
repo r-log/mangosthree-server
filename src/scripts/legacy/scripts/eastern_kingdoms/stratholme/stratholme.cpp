@@ -45,6 +45,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "stratholme.h"
+#include "social/Group.h"
 
 /*######
 ## go_service_gate

@@ -28,6 +28,7 @@
 #include "entities/DynamicObject.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/SpellScriptHooks.h"
 
 #include <list>
 

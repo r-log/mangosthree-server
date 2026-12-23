@@ -364,6 +364,7 @@
 #include "Auth/BigNumber.h"
 #include "Log/Log.h"
 #include "maps/MapPhase.h"
+#include "data/dbc/DBCStores.h"
 
 #include <algorithm>
 #include <chrono>

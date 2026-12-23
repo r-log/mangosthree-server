@@ -25,6 +25,8 @@
 
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
 
+#include "data/world/ObjectMgr.h"
+#include "session/WorldSession.h"
 #include "session/handlers/entities/SkillHandlers.h"
 
 #include <map>

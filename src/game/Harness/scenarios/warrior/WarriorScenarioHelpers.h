@@ -30,6 +30,10 @@
 #include "wire/MonsterMoveCodec.h"
 #include "social/Group.h"
 #include "spells/SpellScriptQueries.h"
+#include "Opcodes.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/PlayerRegistry.h"
+#include "spells/pipeline/Spell.h"
 
 #include <algorithm>
 #include <cmath>

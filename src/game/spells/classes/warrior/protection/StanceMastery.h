@@ -28,6 +28,8 @@
 
 #include "spells/classes/warrior/Warrior.h"
 
+class Unit;
+
 /**
  * @file StanceMastery.h
  * @brief How much rage a warrior keeps when he changes stance: Stance Mastery and Tactical Mastery, the leaves of

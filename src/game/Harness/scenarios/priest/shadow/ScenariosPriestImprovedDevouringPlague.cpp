@@ -25,6 +25,7 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
+#include "data/dbc/DBCStores.h"
 
 #include <map>
 #include <string>

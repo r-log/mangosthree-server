@@ -24,7 +24,9 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "Opcodes.h"
 #include "data/dbc/DBCStores.h"
+#include "entities/player/PlayerRegistry.h"
 
 #include <cstdio>
 #include <cstdlib>

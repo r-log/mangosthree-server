@@ -26,6 +26,7 @@
 #include "spells/classes/shaman/restoration/HealingWave.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/SpellScriptHooks.h"
 
 #include <cstdint>
 

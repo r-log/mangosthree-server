@@ -32,6 +32,7 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
+#include "session/WorldSession.h"
 
 #include <cstddef>
 #include <ctime>

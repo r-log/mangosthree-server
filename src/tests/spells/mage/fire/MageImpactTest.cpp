@@ -32,6 +32,8 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/fire/Impact.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "session/WorldSession.h"
+#include "spells/data/SpellMgr.h"
 
 #include <cstddef>
 #include <ctime>

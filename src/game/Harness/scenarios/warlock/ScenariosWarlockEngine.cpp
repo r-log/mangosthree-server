@@ -25,6 +25,12 @@
 
 #include "Harness/StagedWarlockScenario.h"
 #include "ai/CreatureAI.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/Pet.h"
+#include "entities/player/PlayerRegistry.h"
+#include "session/WorldSession.h"
+#include "session/handlers/spells/SpellHandlers.h"
+#include "spells/pipeline/Spell.h"
 
 #include <map>
 #include <string>

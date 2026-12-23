@@ -24,7 +24,10 @@
  */
 
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
+#include "data/world/ObjectMgr.h"
 #include "entities/player/pets/PlayerPetCache.h"
+#include "session/WorldSession.h"
+#include "session/handlers/entities/PetHandlers.h"
 
 #include <cmath>
 #include <cstdio>

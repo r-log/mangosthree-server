@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "draktharon_keep.h"
+#include "spells/auras/SpellAuras.h"
 
 enum
 {

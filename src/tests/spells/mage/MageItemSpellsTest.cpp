@@ -31,6 +31,7 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/ItemSpells.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/data/SpellMgr.h"
 
 using namespace MageTests;
 

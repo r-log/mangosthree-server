@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "uldaman.h"
+#include "spells/auras/SpellAuras.h"
 
 enum
 {

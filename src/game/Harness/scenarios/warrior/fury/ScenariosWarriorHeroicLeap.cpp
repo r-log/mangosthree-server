@@ -26,6 +26,9 @@
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 
 #include "movement/JumpArc.h"
+#include "session/WorldSession.h"
+#include "session/handlers/spells/SpellHandlers.h"
+#include "session/packets/spells/CastTargetsPacket.h"
 
 #include <cmath>
 #include <cstdio>

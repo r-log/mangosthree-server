@@ -30,6 +30,9 @@
 #include "State.h"
 #include "session/handlers/entities/MovementHandlers.h"
 #include "wire/TeleportCodec.h"
+#include "entities/Pet.h"
+#include "session/WorldSession.h"
+#include "spells/pipeline/Spell.h"
 
 #include <cmath>
 #include <cstdio>

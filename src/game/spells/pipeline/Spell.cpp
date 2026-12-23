@@ -66,6 +66,7 @@
 #include "spells/data/tables/TargetingTables.h"
 #include "spells/pipeline/SpellRules.h"
 #include "maps/Map.h"
+#include "data/GameConfig.h"
 
 /**
  * @brief Checks whether a spell matches the quest tame spell pattern.

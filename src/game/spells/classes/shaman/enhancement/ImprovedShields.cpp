@@ -26,6 +26,7 @@
 #include "spells/classes/shaman/enhancement/ImprovedShields.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

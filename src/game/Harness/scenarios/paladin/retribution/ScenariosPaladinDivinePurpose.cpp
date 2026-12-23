@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "Opcodes.h"
 #include "spells/data/tables/StackingTables.h"
 
 #include <algorithm>

@@ -24,6 +24,9 @@
  */
 
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
+#include "Opcodes.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/player/PlayerRegistry.h"
 
 #include <cmath>
 #include <cstdio>

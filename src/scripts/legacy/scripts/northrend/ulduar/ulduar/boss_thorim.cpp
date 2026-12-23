@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
+#include "data/GameConfig.h"
 
 enum
 {

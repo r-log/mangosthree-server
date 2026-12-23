@@ -26,6 +26,7 @@
 #include "spells/classes/shaman/elemental/Earthquake.h"
 #include "entities/DynamicObject.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 #include "Utilities/Util.h"
 
 namespace

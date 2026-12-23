@@ -25,6 +25,7 @@
 
 #include "Harness/StagedWarlockScenario.h"
 #include "Harness/scenarios/warlock/WarlockSpecProofHelpers.h"
+#include "spells/pipeline/Spell.h"
 
 #include <map>
 #include <string>

@@ -25,6 +25,8 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
+#include "data/dbc/DBCStores.h"
+#include "spells/data/SpellMgr.h"
 
 #include <map>
 #include <string>

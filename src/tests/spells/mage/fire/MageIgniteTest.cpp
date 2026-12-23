@@ -33,6 +33,7 @@
 #include "spells/classes/mage/fire/FireShared.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/PeriodicTiming.h"
+#include "spells/data/SpellMgr.h"
 
 using namespace MageTests;
 

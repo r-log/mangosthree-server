@@ -24,7 +24,9 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "Opcodes.h"
 #include "combat/ArmorReduction.h"
+#include "entities/player/PlayerRegistry.h"
 
 #include <map>
 #include <string>

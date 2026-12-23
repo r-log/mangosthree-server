@@ -25,6 +25,8 @@
 
 #include "Harness/StagedWarlockScenario.h"
 #include "Harness/scenarios/warlock/WarlockSpecProofHelpers.h"
+#include "entities/player/PlayerRegistry.h"
+#include "spells/SpellScriptHooks.h"
 
 #include <map>
 #include <string>

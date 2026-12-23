@@ -24,6 +24,7 @@
  */
 
 #include "StagedCasterScenario.h"
+#include "ai/CreatureAI.h"
 
 #include <cmath>
 #include <map>

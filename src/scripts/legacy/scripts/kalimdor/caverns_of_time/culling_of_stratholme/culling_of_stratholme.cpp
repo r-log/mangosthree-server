@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "culling_of_stratholme.h"
 #include "legacy/base/escort_ai.h"
+#include "spells/auras/SpellAuras.h"
 
 /** *************
  *  ** npc_chromie (gossip, quest-accept)

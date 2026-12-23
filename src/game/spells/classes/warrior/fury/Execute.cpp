@@ -26,6 +26,7 @@
 #include "spells/classes/warrior/fury/Execute.h"
 #include "spells/classes/warrior/arms/SuddenDeath.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 
 #include <algorithm>
 

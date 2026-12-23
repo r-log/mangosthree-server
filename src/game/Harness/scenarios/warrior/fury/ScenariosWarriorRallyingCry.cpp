@@ -24,6 +24,8 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/PlayerRegistry.h"
 
 #include <map>
 #include <string>

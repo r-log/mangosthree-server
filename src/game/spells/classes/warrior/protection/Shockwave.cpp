@@ -26,6 +26,7 @@
 
 #include "spells/classes/warrior/protection/Shockwave.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

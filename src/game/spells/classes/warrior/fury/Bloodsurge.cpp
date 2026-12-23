@@ -27,6 +27,7 @@
 #include "spells/classes/warrior/arms/SuddenDeath.h"
 #include "spells/classes/warrior/fury/Slam.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

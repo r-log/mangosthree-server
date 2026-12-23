@@ -27,6 +27,9 @@
 #define MANGOSSERVER_SPELLS_CLASSES_WARRIOR_VIGILANCE_H
 
 #include "spells/classes/warrior/Warrior.h"
+#include "data/dbc/DBCEnums.h"
+
+class Unit;
 
 /**
  * @file Vigilance.h

@@ -25,6 +25,11 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
+#include "Opcodes.h"
+#include "combat/SpellBonus.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/PlayerRegistry.h"
+#include "spells/data/SpellMgr.h"
 
 #include <algorithm>
 #include <map>

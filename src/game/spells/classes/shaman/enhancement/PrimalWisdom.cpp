@@ -25,6 +25,7 @@
 
 #include "spells/classes/shaman/enhancement/PrimalWisdom.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

@@ -25,6 +25,7 @@
 
 #include "spells/classes/warrior/fury/IntimidatingShout.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 #include "spells/pipeline/Spell.h"
 
 namespace

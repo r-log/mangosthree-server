@@ -25,6 +25,10 @@
 
 #include "Harness/StagedWarlockScenario.h"
 #include "Harness/scenarios/warlock/WarlockSpecProofHelpers.h"
+#include "Opcodes.h"
+#include "entities/Pet.h"
+#include "spells/data/SpellMgr.h"
+#include "spells/pipeline/Spell.h"
 
 #include <algorithm>
 #include <cstdio>

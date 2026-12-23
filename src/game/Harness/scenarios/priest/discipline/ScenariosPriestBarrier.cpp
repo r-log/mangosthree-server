@@ -24,6 +24,12 @@
  */
 
 #include "Harness/StagedCasterScenario.h"
+#include "maps/CellImpl.h"
+#include "maps/GridNotifiersImpl.h"
+#include "session/WorldSession.h"
+#include "session/handlers/entities/MovementHandlers.h"
+#include "spells/data/SpellMgr.h"
+#include "spells/pipeline/Spell.h"
 
 #include <cstdio>
 #include <list>

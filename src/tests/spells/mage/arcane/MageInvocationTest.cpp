@@ -30,6 +30,7 @@
 #include "TestHarness.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/arcane/Invocation.h"
+#include "spells/data/SpellMgr.h"
 #include "spells/mage/MageTestHelpers.h"
 
 using namespace MageTests;

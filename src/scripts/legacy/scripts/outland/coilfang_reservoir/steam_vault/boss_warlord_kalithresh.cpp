@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "steam_vault.h"
+#include "spells/auras/SpellAuras.h"
 
 enum
 {

@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_SHAMAN_ENHANCEMENT_WINDFURYWEAPON_H
 
 #include "spells/classes/shaman/Shaman.h"
+#include "data/dbc/SharedDefines.h"
 
 /**
  * @file WindfuryWeapon.h

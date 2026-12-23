@@ -62,6 +62,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "data/world/ObjectMgr.h"
+#include "spells/auras/SpellAuras.h"
 
 /**
  * When you make a spell effect:

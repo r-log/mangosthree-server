@@ -31,6 +31,8 @@
 #include <list>
 #include <vector>
 
+class Unit;
+
 /**
  * @file AncestralAwakening.h
  * @brief Ancestral Awakening (51556, 51557, 51558): the proc that heals the lowest-percent friend within 40 yards for a

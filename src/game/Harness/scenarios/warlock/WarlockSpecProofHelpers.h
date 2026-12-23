@@ -27,6 +27,8 @@
 #define MANGOS_HARNESS_SCENARIOS_WARLOCK_WARLOCKSPECPROOFHELPERS_H
 
 #include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
+#include "Opcodes.h"
+#include "spells/data/SpellMgr.h"
 
 #include <algorithm>
 #include <cmath>

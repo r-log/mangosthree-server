@@ -26,6 +26,7 @@
 #include "spells/classes/warrior/fury/Bloodthirst.h"
 #include "spells/SpellModMgr.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

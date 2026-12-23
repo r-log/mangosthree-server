@@ -27,6 +27,7 @@
 #include "spells/classes/warrior/fury/DeathWish.h"
 #include "spells/classes/warrior/fury/EnragedRegeneration.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

@@ -32,6 +32,7 @@
 #include "combat/ForcedProcRoll.h"
 #include "combat/SpellBonus.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

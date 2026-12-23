@@ -26,6 +26,7 @@
 #include "spells/classes/warrior/arms/Charge.h"
 #include "spells/classes/warrior/arms/Juggernaut.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

@@ -27,6 +27,7 @@
 #define MANGOS_HARNESS_STAGEDWARLOCKSCENARIO_H
 
 #include "StagedCasterScenario.h"
+#include "entities/Pet.h"
 
 #include <algorithm>
 #include <cstdio>

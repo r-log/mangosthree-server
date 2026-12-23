@@ -24,6 +24,8 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "Opcodes.h"
+#include "entities/player/PlayerRegistry.h"
 
 #include <algorithm>
 #include <map>

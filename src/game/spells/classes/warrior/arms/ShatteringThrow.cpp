@@ -25,6 +25,7 @@
 
 #include "spells/classes/warrior/arms/ShatteringThrow.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

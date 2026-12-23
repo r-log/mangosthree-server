@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "Opcodes.h"
 
 #include <cstdio>
 #include <string>

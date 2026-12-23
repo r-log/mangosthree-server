@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_SHAMAN_TOTEMS_EARTHBINDTOTEM_H
 
 #include "spells/classes/shaman/Shaman.h"
+#include "data/dbc/DBCEnums.h"
 
 /**
  * @file EarthbindTotem.h

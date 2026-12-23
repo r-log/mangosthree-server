@@ -27,6 +27,9 @@
 #define MANGOS_HARNESS_SCENARIOS_PRIEST_PRIESTSCENARIOHELPERS_H
 
 #include "Harness/StagedCasterScenario.h"
+#include "Opcodes.h"
+#include "data/dbc/DBCStores.h"
+#include "spells/data/SpellMgr.h"
 
 #include <algorithm>
 #include <map>

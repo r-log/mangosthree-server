@@ -31,6 +31,7 @@
 
 #include "TestHarness.h"
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
+#include "data/world/ObjectMgr.h"
 
 using Harness::ShamanScenarios::ScaleAtLevel;
 using Harness::ShamanScenarios::ScaledEnds;

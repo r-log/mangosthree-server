@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "data/dbc/DBCStores.h"
 
 #include <algorithm>
 #include <cstdlib>

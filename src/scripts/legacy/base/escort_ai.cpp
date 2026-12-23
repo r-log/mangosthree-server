@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "escort_ai.h"
 #include "legacy/system/system.h"
+#include "social/Group.h"
 
 const float MAX_PLAYER_DISTANCE = 66.0f;
 

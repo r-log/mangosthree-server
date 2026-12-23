@@ -28,6 +28,7 @@
 #include "entities/Unit.h"
 #include "entities/Item.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

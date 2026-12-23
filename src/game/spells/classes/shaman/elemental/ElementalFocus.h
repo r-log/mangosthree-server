@@ -28,6 +28,8 @@
 
 #include "spells/classes/shaman/Shaman.h"
 
+class Unit;
+
 /**
  * @file ElementalFocus.h
  * @brief Elemental Focus (16164), the Clearcasting it gives (16246) and Elemental Oath's damage while it stands: the

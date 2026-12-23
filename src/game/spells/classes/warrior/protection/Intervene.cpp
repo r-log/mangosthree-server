@@ -26,6 +26,7 @@
 #include "spells/classes/warrior/protection/Intervene.h"
 #include "entities/Unit.h"
 #include "combat/ThreatManager.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

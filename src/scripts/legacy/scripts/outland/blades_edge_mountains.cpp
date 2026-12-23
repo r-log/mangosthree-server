@@ -40,6 +40,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "entities/TemporarySummon.h"
+#include "social/Group.h"
 
 /*######
 ## mobs_nether_drake

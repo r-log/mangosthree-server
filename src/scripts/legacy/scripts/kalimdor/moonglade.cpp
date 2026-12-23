@@ -44,6 +44,7 @@
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
 #include "data/world/ObjectMgr.h"
+#include "data/GameConfig.h"
 
 /*######
 # npc_clintar_dw_spirit

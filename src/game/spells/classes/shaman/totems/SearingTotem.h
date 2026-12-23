@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_SHAMAN_TOTEMS_SEARINGTOTEM_H
 
 #include "spells/classes/shaman/Shaman.h"
+#include "Utilities/ObjectGuid.h"
 
 #include <vector>
 

@@ -24,6 +24,8 @@
  */
 
 #include "Harness/StagedWarlockScenario.h"
+#include "Opcodes.h"
+#include "entities/Pet.h"
 
 #include <algorithm>
 #include <cstdlib>

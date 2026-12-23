@@ -50,6 +50,7 @@
 #include "persistence/characters/CharacterRepository.h"
 #include "persistence/characters/inventory/ItemRepository.h"
 #include "persistence/world/spawns/SpawnRepository.h"
+#include "data/dbc/DBCStores.h"
 
 static uint32 ReputationRankStrIndex[MAX_REPUTATION_RANK] =
 {

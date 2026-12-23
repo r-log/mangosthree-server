@@ -49,6 +49,8 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/pet_ai.h"
+#include "social/Group.h"
+#include "spells/auras/SpellAuras.h"
 
 /*#####
 # mob_mature_netherwing_drake

@@ -27,8 +27,11 @@
 #define MANGOSSERVER_SPELLS_CLASSES_SHAMAN_ELEMENTAL_FIRENOVA_H
 
 #include "spells/classes/shaman/Shaman.h"
+#include "Utilities/ObjectGuid.h"
 
 #include <list>
+
+class Unit;
 
 /**
  * @file FireNova.h

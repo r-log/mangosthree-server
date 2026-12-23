@@ -26,6 +26,9 @@
 #include "Harness/StagedWarlockScenario.h"
 #include "social/Group.h"
 #include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
+#include "entities/Pet.h"
+#include "entities/player/PlayerRegistry.h"
+#include "spells/data/SpellMgr.h"
 
 #include <cstdio>
 #include <map>

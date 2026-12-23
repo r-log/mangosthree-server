@@ -30,6 +30,8 @@
 
 #include <list>
 
+class Unit;
+
 /**
  * @file SunderArmor.h
  * @brief The second target of Glyph of Sunder Armor: the leaves of SunderArmor.cpp.

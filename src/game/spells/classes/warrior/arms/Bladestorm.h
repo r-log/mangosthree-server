@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_WARRIOR_BLADESTORM_H
 
 #include "spells/classes/warrior/Warrior.h"
+#include "data/dbc/DBCEnums.h"
 
 /**
  * @file Bladestorm.h

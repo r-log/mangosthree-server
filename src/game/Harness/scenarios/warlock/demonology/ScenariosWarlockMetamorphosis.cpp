@@ -25,6 +25,7 @@
 
 #include "Harness/StagedWarlockScenario.h"
 #include "Harness/scenarios/warlock/WarlockSpecProofHelpers.h"
+#include "movement/MoveSpline.h"
 
 #include <map>
 #include <string>

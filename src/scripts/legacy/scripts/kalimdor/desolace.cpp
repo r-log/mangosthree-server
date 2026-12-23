@@ -44,6 +44,7 @@
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
 #include "entities/Pet.h"
+#include "social/Group.h"
 
 /*######
 ## npc_aged_dying_ancient_kodo

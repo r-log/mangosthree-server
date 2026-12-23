@@ -33,6 +33,7 @@
 #include "legacy/system/ScriptLoader.h"
 #include "legacy/system/system.h"
 #include "ScriptDevMgr.h"
+#include "spells/auras/SpellAuras.h"
 
 typedef std::vector<Script*> SDScriptVec;
 int num_sc_scripts;

@@ -27,6 +27,10 @@
 #define MANGOSSERVER_SPELLS_CLASSES_SHAMAN_ENHANCEMENT_FLAMETONGUEWEAPON_H
 
 #include "spells/classes/shaman/Shaman.h"
+#include "data/dbc/DBCEnums.h"
+#include "data/dbc/SharedDefines.h"
+
+class Unit;
 
 /**
  * @file FlametongueWeapon.h

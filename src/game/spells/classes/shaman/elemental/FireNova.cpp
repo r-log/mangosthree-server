@@ -25,6 +25,7 @@
 
 #include "spells/classes/shaman/elemental/FireNova.h"
 #include "entities/Unit.h"
+#include "spells/SpellScriptHooks.h"
 
 namespace
 {

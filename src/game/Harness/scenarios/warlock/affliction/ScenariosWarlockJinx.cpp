@@ -24,6 +24,8 @@
  */
 
 #include "Harness/StagedWarlockScenario.h"
+#include "data/dbc/DBCStores.h"
+#include "spells/pipeline/Spell.h"
 
 #include <map>
 #include <string>

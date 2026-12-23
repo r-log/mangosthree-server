@@ -24,6 +24,8 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "Opcodes.h"
+#include "entities/player/PlayerRegistry.h"
 
 #include <algorithm>
 #include <map>

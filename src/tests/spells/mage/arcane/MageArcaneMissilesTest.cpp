@@ -30,7 +30,9 @@
 #include "TestHarness.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/arcane/ArcaneMissiles.h"
+#include "spells/data/SpellMgr.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/pipeline/Spell.h"
 
 #include <memory>
 

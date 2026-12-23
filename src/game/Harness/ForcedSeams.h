@@ -29,6 +29,8 @@
 #include "StagedCasterScenario.h"
 #include "combat/ForcedMeleeOutcome.h"
 #include "combat/ForcedProcRoll.h"
+#include "data/dbc/DBCStores.h"
+#include "spells/pipeline/Spell.h"
 
 #include <algorithm>
 #include <map>

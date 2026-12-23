@@ -24,6 +24,7 @@
  */
 
 #include "scenarios/paladin/PaladinScenarioHelpers.h"
+#include "entities/player/PlayerRegistry.h"
 
 #include <map>
 #include <string>

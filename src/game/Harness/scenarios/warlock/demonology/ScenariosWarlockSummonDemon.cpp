@@ -27,6 +27,7 @@
 #include "entities/player/pets/PlayerPetCache.h"
 #include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
 #include "Harness/scenarios/warlock/WarlockSpecProofHelpers.h"
+#include "entities/Pet.h"
 
 #include <map>
 #include <string>
