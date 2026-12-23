@@ -36,6 +36,7 @@
 #include "spells/SpellCooldownMgr.h"
 
 #include <ctime>
+#include <memory>
 #include <type_traits>
 
 namespace
