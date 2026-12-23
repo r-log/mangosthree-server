@@ -68,6 +68,7 @@
 #include "spells/pipeline/SpellRules.h"
 #include "maps/Map.h"
 #include "data/GameConfig.h"
+#include "maps/GridMap.h"
 
 /**
  * @brief Checks whether a spell matches the quest tame spell pattern.

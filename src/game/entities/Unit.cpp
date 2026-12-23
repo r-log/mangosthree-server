@@ -69,6 +69,8 @@
 #include "maps/Transports.h"
 #include "maps/TransportMap.h"
 #include "social/Group.h"
+#include "maps/CreatureLinkingHolder.h"
+#include "maps/GridMap.h"
 
 #include <math.h>
 #include <stdarg.h>

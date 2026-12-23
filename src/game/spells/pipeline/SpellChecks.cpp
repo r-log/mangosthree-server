@@ -75,6 +75,7 @@
 #include "spells/pipeline/SpellRules.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/SpellScriptQueries.h"
+#include "maps/GridMap.h"
 
 /**
  * @brief Validates whether the spell can currently be cast.

@@ -25,6 +25,7 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "maps/CellImpl.h"
+#include "maps/GridMap.h"
 #include "maps/GridNotifiersImpl.h"
 #include "session/WorldSession.h"
 #include "session/handlers/entities/MovementHandlers.h"

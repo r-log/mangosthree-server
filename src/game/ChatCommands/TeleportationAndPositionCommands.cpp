@@ -49,6 +49,7 @@
 #include "persistence/world/spawns/SpawnRepository.h"
 #include "SpawnFinders.h"
 #include "social/Group.h"
+#include "maps/GridMap.h"
 
 #ifdef _DEBUG_VMAPS
 #endif

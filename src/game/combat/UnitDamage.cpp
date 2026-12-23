@@ -59,6 +59,7 @@
 #include "movement/MoveSpline.h"
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
+#include "maps/CreatureLinkingHolder.h"
 
 #include <math.h>
 #include <stdarg.h>

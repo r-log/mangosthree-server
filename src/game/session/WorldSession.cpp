@@ -91,6 +91,7 @@
 #include "persistence/characters/CharacterRepository.h"
 #include "persistence/characters/account/AccountDataRepository.h"
 #include "persistence/login/AccountRepository.h"
+#include "maps/GridMap.h"
 
 #include <chrono>
 #include <mutex>

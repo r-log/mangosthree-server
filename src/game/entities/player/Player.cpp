@@ -90,6 +90,7 @@
 #include "persistence/characters/social/TicketRepository.h"
 #include "Authority.h"
 #include "TimeBase.h"
+#include "maps/GridMap.h"
 
 #include <cmath>
 

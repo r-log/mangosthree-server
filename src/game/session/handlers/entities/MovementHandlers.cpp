@@ -55,6 +55,7 @@
 #include "PacketMatrix.h"
 #include "entities/motion/MotionMaster.h"
 #include "State.h"
+#include "maps/GridMap.h"
 
 namespace
 {

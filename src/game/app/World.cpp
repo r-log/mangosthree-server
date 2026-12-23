@@ -140,6 +140,7 @@
 #include "persistence/world/BroadcastDataRepository.h"
 #include "GameEventScheduler.h"
 #include "session/ClientNotices.h"
+#include "maps/GridMap.h"
 
 
 namespace

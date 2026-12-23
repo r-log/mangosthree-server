@@ -60,6 +60,7 @@
 #include <random>
 #include "spells/handlers/SpellEffectObjectCombatHandlers.h"
 #include "spells/SpellScriptQueries.h"
+#include "maps/GridMap.h"
 
 /**
  * @brief Adds flat threat from the caster to the unit target.

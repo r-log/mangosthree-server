@@ -48,6 +48,7 @@
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
 #include "entities/motion/MotionMaster.h"
+#include "maps/CreatureLinkingHolder.h"
 
 /**
  * @file WorldObjectSummon.cpp

@@ -49,6 +49,7 @@
 #include "data/GameConfig.h"
 #include "data/dbc/DBCStores.h"
 #include "data/world/ObjectMgr.h"
+#include "maps/CreatureLinkingHolder.h"
 
 namespace
 {

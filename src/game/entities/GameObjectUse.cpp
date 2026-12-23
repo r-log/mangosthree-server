@@ -49,6 +49,7 @@
 #include <memory>
 #include "entities/player/PlayerRegistry.h"
 #include "social/Group.h"
+#include "maps/GridMap.h"
 
 /**
  * @file GameObjectUse.cpp

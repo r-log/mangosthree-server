@@ -51,6 +51,7 @@
 #include "persistence/characters/CharacterRepository.h"
 #include "persistence/login/AccountRepository.h"
 #include "maps/Map.h"
+#include "maps/GridMap.h"
 
 /**
  * @brief Handler for HandlePInfoCommand command.

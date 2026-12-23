@@ -41,6 +41,7 @@
 #include "session/packets/entities/QueryPackets.h"
 #include "maps/MapManager.h"
 #include "maps/Map.h"
+#include "maps/GridMap.h"
 
 /**
  * @brief Handles a client request to query another player's name.

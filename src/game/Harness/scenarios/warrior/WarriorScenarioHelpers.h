@@ -34,6 +34,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/PlayerRegistry.h"
 #include "spells/pipeline/Spell.h"
+#include "maps/GridMap.h"
 
 #include <algorithm>
 #include <cmath>

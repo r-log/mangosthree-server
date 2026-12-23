@@ -31,6 +31,7 @@
 #include "entities/Vehicle.h"
 #include "WorldPacket.h"
 #include "spells/auras/SpellAuras.h"
+#include "maps/GridMap.h"
 
 #include <cstring>
 

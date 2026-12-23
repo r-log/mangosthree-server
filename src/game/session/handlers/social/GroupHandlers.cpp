@@ -50,6 +50,7 @@
 #include "entities/Vehicle.h"
 #include "entities/player/PlayerRegistry.h"
 #include "session/packets/social/GroupPackets.h"
+#include "maps/GridMap.h"
 
 /**
  * @brief Handles a request to invite a player into a party.

@@ -40,6 +40,7 @@
 #include "data/world/CreatureLinkingMgr.h"
 #include "entities/motion/MotionMaster.h"
 #include "maps/Map.h"
+#include "maps/CreatureLinkingHolder.h"
 
 //======================================================================
 

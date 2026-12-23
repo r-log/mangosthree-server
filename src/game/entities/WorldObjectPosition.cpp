@@ -41,6 +41,7 @@
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
 #include "maps/TransportMap.h"
+#include "maps/GridMap.h"
 
 /**
  * @file WorldObjectPosition.cpp

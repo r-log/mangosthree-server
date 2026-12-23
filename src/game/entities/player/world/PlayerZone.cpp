@@ -48,6 +48,7 @@
 #include "data/CharacterCache.h"
 #include "data/world/DisableMgr.h"
 #include "spells/pipeline/SpellRules.h"
+#include "maps/GridMap.h"
 
 #include <cmath>
 

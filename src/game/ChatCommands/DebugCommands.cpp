@@ -68,6 +68,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "State.h"
 #include "session/packets/spells/SpellModPackets.h"
+#include "maps/GridMap.h"
 
 /**
  * @brief Handler for HandleDebugSendSpellFailCommand command.

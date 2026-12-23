@@ -62,6 +62,7 @@
 #include "pvp/battleground/BattleGround.h"
 #include "pvp/outdoor/OutdoorPvP.h"
 #include "social/Mail.h"
+#include "maps/GridMap.h"
 
 #include <cstring> /* std::strcmp */
 

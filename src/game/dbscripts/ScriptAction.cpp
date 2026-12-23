@@ -46,6 +46,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "entities/player/PlayerConditions.h"
 #include "social/Group.h"
+#include "maps/GridMap.h"
 
 // /////////////////////////////////////////////////////////
 //              DB SCRIPT ENGINE

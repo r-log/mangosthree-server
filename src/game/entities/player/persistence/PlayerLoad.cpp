@@ -68,6 +68,7 @@
 #include "persistence/characters/maps/InstanceBindRepository.h"
 #include "persistence/characters/talents/TalentRepository.h"
 #include "persistence/characters/quests/QuestStatusRepository.h"
+#include "maps/GridMap.h"
 
 static_assert(int(LOGIN_DECLINED_NAME_ROW_CASES) == int(MAX_DECLINED_NAME_CASES), "a declined name row holds every case");
 static_assert(int(LOGIN_EQUIPMENT_SET_ROW_ITEMS) == int(EQUIPMENT_SLOT_END), "an equipment set row holds every equipment slot");

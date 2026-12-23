@@ -66,6 +66,7 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
 #include "Utilities/WorldClock.h"
+#include "GridMap.h"
 
 
 MapManager::MapManager()

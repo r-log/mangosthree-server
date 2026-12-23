@@ -40,6 +40,7 @@
 #include "data/GameConfig.h"
 #include "spells/AuraQueries.h"
 #include "spells/data/SpellMgr.h"
+#include "maps/GridMap.h"
 
 // Attention: make sure to keep this list in sync with ConditionSource to avoid array
 //            out of bounds access! It is accessed with ConditionSource as index!

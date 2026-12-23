@@ -58,6 +58,7 @@
 #include "ObjectLookup.h"
 #include "persistence/world/spawns/SpawnRepository.h"
 #include "maps/PoolSpawner.h"
+#include "maps/GridMap.h"
 
 enum
 {

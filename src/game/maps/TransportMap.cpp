@@ -46,6 +46,7 @@
 #include "CellImpl.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
+#include "GridMap.h"
 
 ObjectGuid TransportMap::VesselGuid() const
 {

@@ -43,6 +43,7 @@
 #include "data/Language.h"
 #include "entities/motion/MotionMaster.h"
 #include "entities/player/PlayerConditions.h"
+#include "maps/GridMap.h"
 
 /**
  * @brief Updates the repeat timer for an EventAI event.

@@ -41,6 +41,7 @@
 #include "maps/Map.h"
 #include "maps/InstanceData.h"
 #include "pvp/battleground/BattleGround.h"
+#include "maps/GridMap.h"
 
 bool AchievementCriteriaRequirement::IsValid(AchievementCriteriaEntry const* criteria)
 {

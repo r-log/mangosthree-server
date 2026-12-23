@@ -34,6 +34,7 @@
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "spells/pipeline/Spell.h"
+#include "maps/GridMap.h"
 
 #include <cmath>
 #include <cstdio>

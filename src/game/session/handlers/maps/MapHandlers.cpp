@@ -41,6 +41,7 @@
 #include "data/ScriptHooks.h"
 #include "pvp/battleground/BattleGround.h"
 #include "pvp/outdoor/OutdoorPvP.h"
+#include "maps/GridMap.h"
 
 /**
  * @brief Updates the player's cached zone and area.

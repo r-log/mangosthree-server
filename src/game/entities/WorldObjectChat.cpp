@@ -49,6 +49,7 @@
 #include "entities/WorldObjectNotices.h"
 #include "Time/GameTime.h"
 #include "maps/TransportMap.h"
+#include "maps/GridMap.h"
 
 /**
  * @file WorldObjectChat.cpp

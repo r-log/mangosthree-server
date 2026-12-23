@@ -36,6 +36,7 @@ npc_dalaran_guardian_mage
 EndContentData */
 
 #include "legacy/include/precompiled.h"
+#include "maps/GridMap.h"
 
 enum
 {

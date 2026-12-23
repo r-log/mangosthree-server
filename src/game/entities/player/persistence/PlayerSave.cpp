@@ -56,6 +56,7 @@
 #include "persistence/characters/inventory/ItemRepository.h"
 #include "persistence/characters/mail/MailRepository.h"
 #include "persistence/characters/quests/QuestStatusRepository.h"
+#include "maps/GridMap.h"
 
 #include <cmath>
 

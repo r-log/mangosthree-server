@@ -48,6 +48,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
+#include "maps/GridMap.h"
 
 /*######
 ## npc_beaten_corpse

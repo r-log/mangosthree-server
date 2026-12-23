@@ -67,6 +67,7 @@
 #include "QuestRewardRules.h"
 #include "persistence/characters/quests/QuestTrackerRepository.h"
 #include "spells/pipeline/SpellRules.h"
+#include "maps/GridMap.h"
 
 /**
  * @brief GetQuestTemplate as the lookup the quest status manager takes.

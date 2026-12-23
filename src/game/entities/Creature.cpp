@@ -73,6 +73,8 @@
 #include "entities/motion/MotionMaster.h"
 #include "persistence/world/spawns/SpawnRepository.h"
 #include "maps/PoolSpawner.h"
+#include "maps/GridMap.h"
+#include "maps/CreatureLinkingHolder.h"
 
 /**
  * @brief Executes a delayed forced-despawn event.
