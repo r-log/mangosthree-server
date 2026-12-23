@@ -35,7 +35,6 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/creature/Pet.h"
 #include "Utilities/Util.h"
-#include "social/friends/SocialMgr.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/dbc/DBCStores.h"

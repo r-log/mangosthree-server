@@ -39,7 +39,6 @@
 #include "pvp/battleground/BattleGround.h"
 #include "pvp/battleground/BattleGroundMgr.h"
 #include "social/arena/ArenaTeam.h"
-#include "social/friends/SocialMgr.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/dbc/DBCStores.h"

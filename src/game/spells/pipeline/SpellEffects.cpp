@@ -28,7 +28,6 @@
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
-#include "social/groups/Group.h"
 #include "data/dbc/SharedDefines.h"
 #include "data/records/Language.h"
 #include "Utilities/Util.h"

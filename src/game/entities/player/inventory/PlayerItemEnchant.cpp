@@ -34,7 +34,6 @@
 #include "Log/Log.h"
 #include "entities/player/inventory/InventoryNotices.h"
 #include "data/dbc/DBCStores.h"
-#include "social/groups/Group.h"
 #include "InventoryMgr.h"
 #include "entities/player/PlayerSession.h"
 #include "entities/unit/UnitAuras.h"

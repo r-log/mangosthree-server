@@ -53,7 +53,6 @@
 #include "entities/corpse/CorpseManager.h"
 #include "social/groups/Group.h"
 #include "session/PlayerDump.h"
-#include "social/friends/SocialMgr.h"
 #include "Utilities/Util.h"
 #include "data/records/Language.h"
 #include "spells/data/SpellMgr.h"

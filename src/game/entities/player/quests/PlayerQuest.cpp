@@ -58,7 +58,6 @@
 #include "Common/Version.h"
 #include "data/hooks/ScriptHooks.h"
 #include "data/stores/DbScriptStore.h"
-#include "social/friends/SocialMgr.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "social/mail/Mail.h"
 #include "data/dbc/DBCStores.h"

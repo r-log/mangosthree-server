@@ -24,15 +24,15 @@ reach src/game/data/dbc/DBCEnums.h 2187
 reach src/game/data/dbc/DBCStores.h 1542
 reach src/game/data/dbc/DBCStructure.h 2111
 reach src/game/data/dbc/SharedDefines.h 2314
-reach src/game/data/hooks/DbScriptHooks.h 1127
+reach src/game/data/hooks/DbScriptHooks.h 1125
 reach src/game/data/records/GameObjectRecords.h 1275
 reach src/game/data/records/GossipRecords.h 931
 reach src/game/data/records/MapGeometry.h 2037
 reach src/game/data/records/PlayerCreateInfo.h 1431
-reach src/game/data/stores/DbScriptStore.h 1135
+reach src/game/data/stores/DbScriptStore.h 1133
 reach src/game/data/stores/GameObjectTemplateStore.h 1114
 reach src/game/data/stores/MultiRecordStore.h 955
-reach src/game/data/stores/ScriptNameStore.h 1134
+reach src/game/data/stores/ScriptNameStore.h 1132
 reach src/game/data/stores/SkillLevelSpellStore.h 666
 reach src/game/data/stores/SpellScriptTargetStore.h 665
 reach src/game/data/world/ItemEnchantmentMgr.h 1741
@@ -62,8 +62,8 @@ reach src/game/entities/unit/UnitAuras.h 1308
 reach src/game/entities/unit/UnitCasting.h 636
 reach src/game/entities/unit/UnitCombat.h 754
 reach src/game/entities/unit/UnitDefines.h 2019
-reach src/game/maps/Map.h 1125
-reach src/game/maps/MapRefManager.h 1125
+reach src/game/maps/Map.h 1123
+reach src/game/maps/MapRefManager.h 1123
 reach src/game/maps/MapReference.h 1427
 reach src/game/maps/grid/Cell.h 1725
 reach src/game/maps/grid/Grid.h 2030
@@ -75,7 +75,7 @@ reach src/game/maps/grid/TypeContainer.h 2030
 reach src/game/maps/grid/TypeContainerVisitor.h 2030
 reach src/game/pchdomain.h 629
 reach src/game/social/groups/GroupReference.h 1432
-reach src/game/spells/GlobalCooldownMgr.h 1431
+reach src/game/spells/GlobalCooldownMgr.h 1430
 reach src/game/spells/auras/SpellAuras.h 844
 reach src/game/spells/classes/ClassScripts.h 607
 reach src/game/spells/data/SpellAuraDefines.h 1444
@@ -89,7 +89,7 @@ reach src/motion/MoveIntent.h 1012
 reach src/motion/movement/MovementInfo.h 1997
 reach src/proto/Opcodes.h 726
 reach src/shared/Common/Locales.h 2191
-reach src/shared/Common/ServerDefines.h 923
+reach src/shared/Common/ServerDefines.h 899
 reach src/shared/Common/TimeConstants.h 2198
 reach src/shared/DataStores/DBCFileLoader.h 1549
 reach src/shared/DataStores/DBCStore.h 1542
@@ -130,7 +130,7 @@ reach src/shared/Utilities/ObjectGuid.h 2272
 reach src/shared/Utilities/ObjectRegistry.h 927
 reach src/shared/Utilities/Singleton.h 2117
 reach src/shared/Utilities/Timer.h 2049
-reach src/shared/Utilities/TypeList.h 1206
+reach src/shared/Utilities/TypeList.h 1205
 reach src/shared/Utilities/Util.h 2169
 reach src/shared/Utilities/WorldClock.h 2050
 reach src/tests/support/TestHarness.h 663

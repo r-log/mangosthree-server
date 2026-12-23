@@ -42,7 +42,6 @@
 #include "social/guilds/Guild.h"
 #include "social/guilds/GuildMgr.h"
 #include "entities/object/GossipDef.h"
-#include "social/friends/SocialMgr.h"
 #include "social/calendar/Calendar.h"
 #include "entities/player/PlayerRegistry.h"
 #include "persistence/characters/CharacterTransaction.h"

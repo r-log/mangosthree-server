@@ -56,7 +56,6 @@
 #include "Utilities/Util.h"
 #include "entities/creature/Totem.h"
 #include "entities/creature/Vehicle.h"
-#include "pvp/battleground/BattleGround.h"
 #include "maps/InstanceData.h"
 #include "maps/MapPhase.h"
 #include "maps/grid/GridNotifiersImpl.h"

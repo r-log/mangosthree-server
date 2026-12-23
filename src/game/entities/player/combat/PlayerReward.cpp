@@ -38,7 +38,6 @@
 #include "social/groups/Group.h"
 #include "entities/creature/Pet.h"
 #include "Utilities/Util.h"
-#include "social/friends/SocialMgr.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DB2Stores.h"
