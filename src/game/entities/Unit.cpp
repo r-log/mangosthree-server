@@ -76,7 +76,7 @@
 #include "entities/player/inventory/ItemCallbacks.h"
 #include "combat/HostileRefManager.h"
 #include "combat/ThreatManager.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/SpellCooldownMgr.h"
 #include "CharmInfo.h"
 
@@ -143,7 +143,7 @@ void GlobalCooldownMgr::CancelGlobalCooldown(SpellEntry const* spellInfo)
 
 Unit::Unit() :
     movespline(new Movement::MoveSpline()),
-    m_auras(std::make_unique<AuraContainer>()),
+    m_auras(std::make_unique<UnitAuras>(*this)),
     m_spellCooldownMgr(std::make_unique<SpellCooldownMgr>()),
     m_charmInfo(NULL),
     i_motionMaster(std::make_unique<MotionMaster>(this)),
@@ -184,11 +184,6 @@ Unit::Unit() :
 
     m_castCounter = 0;
 
-    // m_Aura = NULL;
-    // m_AurasCheck = 2000;
-    // m_removeAuraTimer = 4;
-    m_AuraFlags = 0;
-
     m_Visibility = VISIBILITY_ON;
     m_AINotifyScheduled = false;
 
@@ -197,10 +192,6 @@ Unit::Unit() :
     m_transform = 0;
     m_canModifyStats = false;
 
-    for (int i = 0; i < MAX_SPELL_IMMUNITY; ++i)
-    {
-        m_spellImmune[i].clear();
-    }
     for (int i = 0; i < UNIT_MOD_END; ++i)
     {
         m_auraModifiersGroup[i][BASE_VALUE] = 0.0f;
@@ -453,7 +444,7 @@ void Unit::Update(uint32 update_diff, uint32 p_time)
     m_Events.Update(update_diff);
     _UpdateSpells(update_diff);
 
-    CleanupDeletedAuras();
+    m_auras->CleanupDeletedAuras();
 
     // A unit a client moves (a player, a possessed creature) forgets its expired retired
     // counters here. A server-driven unit has nothing pending.
@@ -517,9 +508,9 @@ void Unit::Update(uint32 update_diff, uint32 p_time)
 
     if (IsAlive())
     {
-        ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, GetHealth() < GetMaxHealth() * 0.20f);
-        ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, GetHealth() < GetMaxHealth() * 0.35f);
-        ModifyAuraState(AURA_STATE_HEALTH_ABOVE_75_PERCENT, GetHealth() > GetMaxHealth() * 0.75f);
+        m_auras->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, GetHealth() < GetMaxHealth() * 0.20f);
+        m_auras->ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, GetHealth() < GetMaxHealth() * 0.35f);
+        m_auras->ModifyAuraState(AURA_STATE_HEALTH_ABOVE_75_PERCENT, GetHealth() > GetMaxHealth() * 0.75f);
     }
 
     // A stop took the spline's position: write it now, where a cell switch is safe --
@@ -660,7 +651,7 @@ void Unit::CastSpell(Unit* Victim, SpellEntry const* spellInfo, bool triggered, 
     }
     else
     {
-        triggeredByAura = GetTriggeredByClientAura(spellInfo->ID);
+        triggeredByAura = Auras().GetTriggeredByClientAura(spellInfo->ID);
         if (triggeredByAura)
         {
             triggered = true;
@@ -920,42 +911,6 @@ void Unit::HandleEmote(uint32 emote_id)
     }
 }
 
-namespace
-{
-    /// Posts the update of `holder` on `target` for the world thread, and says whether it did: when
-    /// its caster is another player, in the world, whom this thread does not own.
-    bool PostOffMapAuraUpdate(Unit const& target, SpellAuraHolder const& holder, uint32 diff)
-    {
-        ObjectGuid const casterGuid = holder.GetCasterGuid();
-        if (!casterGuid.IsPlayer() || casterGuid == target.GetObjectGuid())
-        {
-            return false;
-        }
-
-        Unit const* caster = holder.GetCaster();
-        if (!caster || !caster->IsInWorld())
-        {
-            return false;
-        }
-
-        Transport const* vessel = Transport::VesselOf(*caster);
-        if (!OffMapAuraUpdates::Waits(caster->GetMap(), vessel ? vessel->FindMap() : NULL))
-        {
-            return false;
-        }
-
-        OffMapAuraUpdate update;
-        update.mapId = target.GetMapId();
-        update.instanceId = target.GetInstanceId();
-        update.target = target.GetObjectGuid().GetRawValue();
-        update.spellId = holder.GetId();
-        update.caster = casterGuid.GetRawValue();
-        update.diff = diff;
-        OffMapAuraUpdates::Post(update);
-        return true;
-    }
-}
-
 /**
  * @brief Updates active spells, auras, and owned game objects.
  *
@@ -978,33 +933,7 @@ void Unit::_UpdateSpells(uint32 time)
         }
     }
 
-    // update auras
-    // the container's update iterator can be moved on by AuraContainer::EraseHolder from indirectly
-    // called code at aura remove, to skip an entry that was planned to update but has been removed
-    for (SpellAuraHolder* i_holder = m_auras->BeginUpdate(); i_holder; i_holder = m_auras->NextUpdate())
-    {
-        if (PostOffMapAuraUpdate(*this, *i_holder, time))
-        {
-            continue;                                       // the world thread runs it after the map phase, expiry included
-        }
-        i_holder->UpdateHolder(time);                       // the walk already shifted to the next element, so a removal from in here is safe
-    }
-
-    // remove expired auras
-    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
-    {
-        SpellAuraHolder* holder = iter->second;
-
-        if (!(holder->IsPermanent() || holder->IsPassive()) && holder->GetAuraDuration() == 0)
-        {
-            RemoveSpellAuraHolder(holder, AURA_REMOVE_BY_EXPIRE);
-            iter = m_auras->Holders().begin();
-        }
-        else
-        {
-            ++iter;
-        }
-    }
+    m_auras->UpdateHolders(time);
 
     if (!m_gameObj.empty())
     {
@@ -1037,7 +966,7 @@ void Unit::_UpdateAutoRepeatSpell()
 
     // check movement
     if (GetTypeId() == TYPEID_PLAYER && isMoving() &&
-        !HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_currentSpells[CURRENT_AUTOREPEAT_SPELL]->m_spellInfo))
+        !Auras().HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_currentSpells[CURRENT_AUTOREPEAT_SPELL]->m_spellInfo))
     {
         // cancel wand shoot
         if (!isAutoShot)
@@ -1317,7 +1246,7 @@ namespace
     /// (Combat::HasteScaledCooldown).
     void ApplyHasteToCooldown(Unit* unit, uint32 spellId, int32& cooldown)
     {
-        Unit::AuraList const& auras = unit->GetAurasByType(SPELL_AURA_MOD_CD_FROM_HASTE);
+        UnitAuras::AuraList const& auras = unit->Auras().GetAurasByType(SPELL_AURA_MOD_CD_FROM_HASTE);
         if (auras.empty())
         {
             return;
@@ -1331,7 +1260,7 @@ namespace
         }
 
         float const multiplier = unit->GetFloatValue(UNIT_FIELD_BASEATTACKTIME + BASE_ATTACK) / float(unhasted);
-        for (Unit::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+        for (UnitAuras::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
         {
             Aura const* aura = *itr;
             if (aura->GetModifier()->m_miscvalue == SPELLMOD_COOLDOWN && aura->isAffectedOnSpell(spell))
@@ -1866,9 +1795,9 @@ void Unit::Uncharm()
 {
     if (Unit* charm = GetCharm())
     {
-        charm->RemoveSpellsCausingAura(SPELL_AURA_MOD_CHARM);
-        charm->RemoveSpellsCausingAura(SPELL_AURA_MOD_POSSESS);
-        charm->RemoveSpellsCausingAura(SPELL_AURA_MOD_POSSESS_PET);
+        charm->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_CHARM);
+        charm->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_POSSESS);
+        charm->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_POSSESS_PET);
 
         // TODO:: find a way to get rid of this bad hack to remove Raise ally aura
         if (Creature* charmCreature = charm->ToCreature())
@@ -1876,7 +1805,7 @@ void Unit::Uncharm()
             uint32 createdBySpellId = charm->GetUInt32Value(UNIT_CREATED_BY_SPELL);
             if (charmCreature->IsTemporarySummon() && createdBySpellId)
             {
-                RemoveAurasDueToSpell(createdBySpellId);
+                Auras().RemoveAurasDueToSpell(createdBySpellId);
             }
         }
     }
@@ -2200,8 +2129,8 @@ Unit* Unit::SelectMagnetTarget(Unit* victim, Spell* spell, SpellEffectIndex eff)
     // Magic case
     if (spell && (spell->m_spellInfo->GetDmgClass() == SPELL_DAMAGE_CLASS_NONE || spell->m_spellInfo->GetDmgClass() == SPELL_DAMAGE_CLASS_MAGIC))
     {
-        Unit::AuraList const& magnetAuras = victim->GetAurasByType(SPELL_AURA_SPELL_MAGNET);
-        for (Unit::AuraList::const_iterator itr = magnetAuras.begin(); itr != magnetAuras.end(); ++itr)
+        UnitAuras::AuraList const& magnetAuras = victim->Auras().GetAurasByType(SPELL_AURA_SPELL_MAGNET);
+        for (UnitAuras::AuraList::const_iterator itr = magnetAuras.begin(); itr != magnetAuras.end(); ++itr)
         {
             if (Unit* magnet = (*itr)->GetCaster())
             {
@@ -2215,8 +2144,8 @@ Unit* Unit::SelectMagnetTarget(Unit* victim, Spell* spell, SpellEffectIndex eff)
     // Melee && ranged case
     else
     {
-        AuraList const& hitTriggerAuras = victim->GetAurasByType(SPELL_AURA_ADD_CASTER_HIT_TRIGGER);
-        for (AuraList::const_iterator i = hitTriggerAuras.begin(); i != hitTriggerAuras.end(); ++i)
+        UnitAuras::AuraList const& hitTriggerAuras = victim->Auras().GetAurasByType(SPELL_AURA_ADD_CASTER_HIT_TRIGGER);
+        for (UnitAuras::AuraList::const_iterator i = hitTriggerAuras.begin(); i != hitTriggerAuras.end(); ++i)
         {
             if (Unit* magnet = (*i)->GetCaster())
             {
@@ -2277,7 +2206,7 @@ void Unit::Mount(uint32 mount, uint32 spellId, bool canFly)
         return;
     }
 
-    RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_MOUNTING);
+    Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_MOUNTING);
 
     SetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID, mount);
 
@@ -2365,7 +2294,7 @@ void Unit::Unmount(bool from_aura)
         return;
     }
 
-    RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_NOT_MOUNTED);
+    Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_NOT_MOUNTED);
 
     SetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID, 0);
     RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_MOUNT);
@@ -2484,7 +2413,7 @@ MountCapabilityEntry const* Unit::GetMountCapability(uint32 mountType) const
             continue;
         }
 
-        if (mountCapability->RequiredAura && !HasAura(mountCapability->RequiredAura))
+        if (mountCapability->RequiredAura && !Auras().HasAura(mountCapability->RequiredAura))
         {
             continue;
         }
@@ -2605,7 +2534,7 @@ void Unit::SetDeathState(DeathState s)
 
     if (s == JUST_DIED)
     {
-        RemoveAllAurasOnDeath();
+        Auras().RemoveAllAurasOnDeath();
         RemoveGuardians();
         RemoveMiniPet();
         UnsummonAllTotems();
@@ -2622,14 +2551,14 @@ void Unit::SetDeathState(DeathState s)
         // Unboard from transport
         if (GetTransportInfo() && ((Unit*)GetTransportInfo()->GetTransport())->IsVehicle())
         {
-            ((Unit*)GetTransportInfo()->GetTransport())->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, GetObjectGuid());
+            ((Unit*)GetTransportInfo()->GetTransport())->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, GetObjectGuid());
         }
 
-        ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
-        ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
+        Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
+        Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
         // remove aurastates allowing special moves
         ClearAllReactives();
-        ClearDiminishings();
+        Auras().ClearDiminishings();
     }
     else if (s == JUST_ALIVED)
     {
@@ -2857,7 +2786,7 @@ bool Unit::IsVisibleForInState(Player const* u, WorldObject const* viewPoint, bo
 /// returns true if creature can't be seen by alive units
 bool Unit::IsInvisibleForAlive() const
 {
-    if (m_AuraFlags & UNIT_AURAFLAG_ALIVE_INVISIBLE)
+    if (Auras().m_AuraFlags & UNIT_AURAFLAG_ALIVE_INVISIBLE)
     {
         return true;
     }
@@ -3007,13 +2936,13 @@ void Unit::RemoveFromWorld()
         }
 
         Uncharm();
-        RemoveNotOwnTrackedTargetAuras();
+        Auras().RemoveNotOwnTrackedTargetAuras();
         RemoveGuardians();
         RemoveMiniPet();
         UnsummonAllTotems();
         RemoveAllGameObjects();
         RemoveAllDynObjects();
-        CleanupDeletedAuras();
+        m_auras->CleanupDeletedAuras();
         GetViewPoint().Event_RemovedFromWorld();
     }
 
@@ -3040,7 +2969,7 @@ void Unit::CleanupsBeforeDelete()
         {
             GetHostileRefManager().deleteReferences();
         }
-        RemoveAllAuras(AURA_REMOVE_BY_DELETE);
+        Auras().RemoveAllAuras(AURA_REMOVE_BY_DELETE);
     }
     WorldObject::CleanupsBeforeDelete();
 }
@@ -3590,7 +3519,7 @@ void Unit::SetStandState(uint8 state)
 
     if (IsStandState())
     {
-        RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_NOT_SEATED);
+        Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_NOT_SEATED);
     }
 
     if (GetTypeId() == TYPEID_PLAYER)
@@ -3612,16 +3541,6 @@ void Unit::SendStandStateUpdate(uint8 state)
         fact.state = state;
         ReportClientFact(client->standState, fact);
     }
-}
-
-/**
- * @brief Checks whether the unit is currently polymorphed.
- *
- * @return True if the transform is a polymorph effect; otherwise, false.
- */
-bool Unit::IsPolymorphed() const
-{
-    return GetSpellSpecific(getTransForm()) == SPELL_MAGE_POLYMORPH;
 }
 
 /**
@@ -3844,7 +3763,7 @@ void Unit::SetPhaseMask(uint32 newPhaseMask, bool update)
 
     if (IsInWorld())
     {
-        RemoveNotOwnTrackedTargetAuras(newPhaseMask);       // we can lost access to caster or target
+        Auras().RemoveNotOwnTrackedTargetAuras(newPhaseMask);       // we can lost access to caster or target
 
         // all controlled except not owned charmed units
         CallForAllControlledUnits(SetPhaseMaskHelper(newPhaseMask), CONTROLLED_PET | CONTROLLED_GUARDIANS | CONTROLLED_MINIPET | CONTROLLED_TOTEMS);
@@ -3987,30 +3906,29 @@ void Unit::KnockBackWithAngle(float angle, float horizontalSpeed, float vertical
     }
 }
 
-namespace
+/**
+ * @brief Checks whether the unit is immune to an entire spell.
+ *
+ * @param spellInfo The spell entry to test.
+ * @param castOnSelf Unused self-cast flag placeholder.
+ * @return True if the spell is immune; otherwise, false.
+ */
+bool Unit::IsImmuneToSpell(SpellEntry const* spellInfo, bool castOnSelf)
 {
-    /// The misc value of an ignore-unit-state aura (SPELL_AURA_IGNORE_UNIT_STATE) that stands for every state the
-    /// client ignores by the aura's class mask alone: Sanctified Wrath's 57318 holds it (a client-data scan finds no
-    /// other aura of that kind with it: the others hold 0, 1 and 126, the values of IgnoreUnitState).
-    int32 const IGNORE_EVERY_UNIT_STATE = 127;
+    return m_auras->IsImmuneToSpell(spellInfo, castOnSelf);
 }
 
-bool Unit::IsIgnoreUnitState(SpellEntry const* spell, IgnoreUnitState ignoreState)
+/**
+ * @brief Checks whether the unit is immune to a specific spell effect.
+ *
+ * @param spellInfo The spell entry to test.
+ * @param index The effect index.
+ * @param castOnSelf Unused self-cast flag placeholder.
+ * @return True if the effect is immune; otherwise, false.
+ */
+bool Unit::IsImmuneToSpellEffect(SpellEntry const* spellInfo, SpellEffectIndex index, bool castOnSelf) const
 {
-    Unit::AuraList const& stateAuras = GetAurasByType(SPELL_AURA_IGNORE_UNIT_STATE);
-    for (Unit::AuraList::const_iterator itr = stateAuras.begin(); itr != stateAuras.end(); ++itr)
-    {
-        int32 const miscvalue = (*itr)->GetModifier()->m_miscvalue;
-        if (miscvalue == ignoreState || miscvalue == IGNORE_EVERY_UNIT_STATE)
-        {
-            if ((*itr)->isAffectedOnSpell(spell))
-            {
-                return true;
-            }
-        }
-    }
-
-    return false;
+    return m_auras->IsImmuneToSpellEffect(spellInfo, index, castOnSelf);
 }
 
 /**
@@ -4192,8 +4110,8 @@ bool Unit::IsSplineEnabled() const
 
 bool Unit::IsInWorgenForm(bool inPermanent) const
 {
-    AuraList const& vTransformAuras = GetAurasByType(SPELL_AURA_WORGEN_TRANSFORM);
-    for (AuraList::const_iterator itr = vTransformAuras.begin(); itr != vTransformAuras.end(); ++itr)
+    UnitAuras::AuraList const& vTransformAuras = Auras().GetAurasByType(SPELL_AURA_WORGEN_TRANSFORM);
+    for (UnitAuras::AuraList::const_iterator itr = vTransformAuras.begin(); itr != vTransformAuras.end(); ++itr)
         if (!inPermanent || (*itr)->GetHolder()->IsPermanent())
         {
             return true;
@@ -4204,7 +4122,7 @@ bool Unit::IsInWorgenForm(bool inPermanent) const
 
 bool Unit::HasWorgenForm() const
 {
-    return HasAuraType(SPELL_AURA_ALLOW_WORGEN_TRANSFORM);
+    return Auras().HasAuraType(SPELL_AURA_ALLOW_WORGEN_TRANSFORM);
 }
 
 void Unit::SendCollisionHeightUpdate(float height)

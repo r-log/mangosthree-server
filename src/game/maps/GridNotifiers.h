@@ -637,14 +637,7 @@ namespace MaNGOS
         public:
             ExplodeCorpseObjectCheck(WorldObject const* fobj, float range) : i_fobj(fobj), i_range(range) {}
             WorldObject const& GetFocusObject() const { return *i_fobj; }
-            bool operator()(Player* u)
-            {
-                if (u->GetDeathState() != CORPSE || u->IsTaxiFlying() ||
-                        u->HasAuraType(SPELL_AURA_GHOST) || (u->GetDisplayId() != u->GetNativeDisplayId()))
-                    return false;
-
-                return InReach(*i_fobj, *u, i_range);
-            }
+            bool operator()(Player* u);
             bool operator()(Creature* u)
             {
                 if (u->GetDeathState() != CORPSE || u->IsTaxiFlying() || u->IsDeadByDefault() ||
@@ -904,15 +897,7 @@ namespace MaNGOS
         public:
             FriendlyCCedInRangeCheck(WorldObject const* obj, float range) : i_obj(obj), i_range(range) {}
             WorldObject const& GetFocusObject() const { return *i_obj; }
-            bool operator()(Unit* u)
-            {
-                if (u->IsAlive() && u->IsInCombat() && !i_obj->IsHostileTo(u) && InReach(*i_obj, *u, i_range) &&
-                        (u->IsCharmed() || u->IsFrozen() || u->CannotReact()))
-                {
-                    return true;
-                }
-                return false;
-            }
+            bool operator()(Unit* u);
         private:
             WorldObject const* i_obj;
             float i_range;
@@ -923,15 +908,7 @@ namespace MaNGOS
         public:
             FriendlyMissingBuffInRangeCheck(WorldObject const* obj, float range, uint32 spellid) : i_obj(obj), i_range(range), i_spell(spellid) {}
             WorldObject const& GetFocusObject() const { return *i_obj; }
-            bool operator()(Unit* u)
-            {
-                if (u->IsAlive() && u->IsInCombat() && !i_obj->IsHostileTo(u) && InReach(*i_obj, *u, i_range) &&
-                    !(u->HasAura(i_spell, EFFECT_INDEX_0) || u->HasAura(i_spell, EFFECT_INDEX_1) || u->HasAura(i_spell, EFFECT_INDEX_2)))
-                {
-                    return true;
-                }
-                return false;
-            }
+            bool operator()(Unit* u);
         private:
             WorldObject const* i_obj;
             float i_range;
@@ -1322,12 +1299,7 @@ namespace MaNGOS
             AnyPlayerInObjectRangeWithAuraCheck(WorldObject const* obj, float range, uint32 spellId)
                 : i_obj(obj), i_range(range), i_spellId(spellId) {}
             WorldObject const& GetFocusObject() const { return *i_obj; }
-            bool operator()(Player* u)
-            {
-                return u->IsAlive()
-                       && InReach(*i_obj, *u, i_range)
-                       && u->HasAura(i_spellId);
-            }
+            bool operator()(Player* u);
         private:
             WorldObject const* i_obj;
             float i_range;

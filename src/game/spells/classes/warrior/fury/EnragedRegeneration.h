@@ -28,6 +28,7 @@
 
 #include "spells/classes/warrior/Warrior.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @file EnragedRegeneration.h
@@ -52,7 +53,7 @@ namespace Warrior
     /// Berserker Rage are then refused at the cast, and the Enrage talent and Wrecking Crew do not proc.
     inline bool NewEnrageBlocked(Unit const& unit)
     {
-        return unit.HasAura(ENRAGED_REGENERATION);
+        return unit.Auras().HasAura(ENRAGED_REGENERATION);
     }
 }
 

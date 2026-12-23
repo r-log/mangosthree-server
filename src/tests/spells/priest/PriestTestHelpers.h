@@ -37,7 +37,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 /// What more than one of the priest's shadow tests shares: the bare Creature the scripts run on, the spell-row and
 /// holder storage the contexts name, the type of the stored spell rows and the spell ids the tests use in common.
@@ -62,7 +62,7 @@ namespace PriestTests
             // map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -70,7 +70,7 @@ namespace PriestTests
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
 
             // The type the unit reports, so that the Silence row sees a player's.

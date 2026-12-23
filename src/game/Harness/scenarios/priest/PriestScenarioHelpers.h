@@ -29,6 +29,7 @@
 #include "Harness/StagedCasterScenario.h"
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/data/SpellMgr.h"
 
 #include <algorithm>
@@ -72,7 +73,7 @@ namespace Harness
             static void PutWithAmount(Unit* unit, uint32 spell, int32 durationMs, int32 amount, Unit* caster = NULL)
             {
                 PutReadyAura(unit, spell, durationMs, caster);
-                if (Aura* aura = unit->GetAura(spell, EFFECT_INDEX_0))
+                if (Aura* aura = unit->Auras().GetAura(spell, EFFECT_INDEX_0))
                 {
                     aura->GetModifier()->m_amount = amount;
                 }
@@ -81,14 +82,14 @@ namespace Harness
             /// The effect 0 amount of `unit`'s holder of `spell`; -1 when it holds none.
             static int64 AmountOf(Unit* unit, uint32 spell)
             {
-                Aura const* aura = unit->GetAura(spell, EFFECT_INDEX_0);
+                Aura const* aura = unit->Auras().GetAura(spell, EFFECT_INDEX_0);
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }
 
             /// The slot of `unit`'s holder of `spell`; -1 when it holds none.
             static int64 SlotOf(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder const* holder = unit->GetSpellAuraHolder(spell);
+                SpellAuraHolder const* holder = unit->Auras().GetSpellAuraHolder(spell);
                 return holder ? int64(holder->GetAuraSlot()) : -1;
             }
 

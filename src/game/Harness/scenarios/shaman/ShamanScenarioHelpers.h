@@ -31,6 +31,7 @@
 #include "data/GameConfig.h"
 #include "entities/player/PlayerRegistry.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/unit/UnitAuras.h"
 #include "social/Group.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
@@ -146,7 +147,7 @@ namespace Harness
             {
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
-                m_rec.Note("his spell crit taken to none by " + U(kCritAura) + " at -100: " + (p.HasAura(kCritAura) ? "held" : "not held"));
+                m_rec.Note("his spell crit taken to none by " + U(kCritAura) + " at -100: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
                 m_rec.Note("his healing power " + std::to_string(p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE)) + ", spell power staged " +
                            std::to_string(kSpellPower));
             }
@@ -189,13 +190,13 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// The amount of `unit`'s aura of `spell` at effect `eff`; -9999 when it holds none (a holder of any caster).
             static int64 AmountOf(Unit* unit, uint32 spell, SpellEffectIndex eff)
             {
-                Aura const* aura = unit ? unit->GetAura(spell, eff) : NULL;
+                Aura const* aura = unit ? unit->Auras().GetAura(spell, eff) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : -9999;
             }
 
@@ -531,7 +532,7 @@ namespace Harness
             /// mana rate times 2, truncated; 0 under a natural-regeneration stop (a cast's fall is read past it, as 1738 does).
             static int64 RegenTickOf(Player& p)
             {
-                if (p.HasAuraType(SPELL_AURA_STOP_NATURAL_MANA_REGEN))
+                if (p.Auras().HasAuraType(SPELL_AURA_STOP_NATURAL_MANA_REGEN))
                 {
                     return 0;
                 }
@@ -612,7 +613,7 @@ namespace Harness
             /// points the wanted side needs.
             static void SetCrit(Player& p, bool crit)
             {
-                p.RemoveAurasDueToSpell(kCritAura);
+                p.Auras().RemoveAurasDueToSpell(kCritAura);
                 int32 points = crit ? kCritAuraPoints : -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
             }
@@ -620,7 +621,7 @@ namespace Harness
             /// Precision put on him by call when he does not hold it.
             static void PutPrecision(Player& p)
             {
-                if (!p.HasAura(kPrecision))
+                if (!p.Auras().HasAura(kPrecision))
                 {
                     PutAura(&p, kPrecision, &p);
                 }
@@ -635,7 +636,7 @@ namespace Harness
             /// The charges of the holder of `spell` on `unit`; 0 for none.
             static int64 ElementalChargesOf(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraCharges()) : 0;
             }
 
@@ -796,7 +797,7 @@ namespace Harness
             /// Precision put on him by call when he does not hold it, so that no spell of his misses a level 85 Camel.
             static void PutPrecision(Player& p)
             {
-                if (!p.HasAura(kPrecisionAura))
+                if (!p.Auras().HasAura(kPrecisionAura))
                 {
                     PutAura(&p, kPrecisionAura, &p);
                 }
@@ -805,7 +806,7 @@ namespace Harness
             /// The charges of the holder of `spell` on `unit`; 0 for none.
             static int64 ChargesOf(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraCharges()) : 0;
             }
 
@@ -813,7 +814,7 @@ namespace Harness
             /// wanted side needs (the Elemental stage's helper, for the crit-fed keys of the Enhancement kits: a Lightning Bolt crit).
             static void SetCrit(Player& p, bool crit)
             {
-                p.RemoveAurasDueToSpell(kCritAura);
+                p.Auras().RemoveAurasDueToSpell(kCritAura);
                 int32 points = crit ? kCritAuraPoints : -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
             }
@@ -935,7 +936,7 @@ namespace Harness
             /// The charges of the holder of `spell` on `unit`; 0 for none.
             static int64 ChargesOfHolder(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraCharges()) : 0;
             }
 
@@ -971,7 +972,7 @@ namespace Harness
             /// points the wanted side needs (as the Elemental stage's SetCrit does).
             static void SetCrit(Player& p, bool crit)
             {
-                p.RemoveAurasDueToSpell(kCritAura);
+                p.Auras().RemoveAurasDueToSpell(kCritAura);
                 int32 points = crit ? kCritAuraPoints : -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
             }

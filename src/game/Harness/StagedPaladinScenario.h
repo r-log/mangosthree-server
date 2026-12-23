@@ -32,6 +32,7 @@
 #include "combat/ForcedMeleeOutcome.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <memory>
@@ -170,7 +171,7 @@ namespace Harness
         {
             p.RemoveSpellCooldown(seal, true);
             p.CastSpell(&p, seal, true);
-            return p.HasAura(seal);
+            return p.Auras().HasAura(seal);
         }
 
         /// What EnterAura read: whether the aura's holder is on him, the amount of its first aura effect as the holder
@@ -186,7 +187,7 @@ namespace Harness
         /// The first aura effect's amount of the holder of `spellId` on `unit`, 0 when it holds none.
         static int32 FirstAmount(Unit const& unit, uint32 spellId)
         {
-            SpellAuraHolder const* holder = unit.GetSpellAuraHolder(spellId);
+            SpellAuraHolder const* holder = unit.Auras().GetSpellAuraHolder(spellId);
             if (!holder)
             {
                 return 0;
@@ -210,11 +211,11 @@ namespace Harness
             AuraRead read;
             p.RemoveSpellCooldown(aura, true);
             p.CastSpell(&p, aura, true);
-            read.held = p.HasAura(aura);
+            read.held = p.Auras().HasAura(aura);
             read.amount = FirstAmount(p, aura);
             for (size_t i = 0; i < 3; ++i)
             {
-                read.overflow[i] = p.HasAura(kAuraOverflows[i]);
+                read.overflow[i] = p.Auras().HasAura(kAuraOverflows[i]);
             }
             return read;
         }

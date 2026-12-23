@@ -28,6 +28,7 @@
 
 #include "StagedCasterScenario.h"
 #include "entities/Pet.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -240,11 +241,11 @@ namespace Harness
             read.spellDamage = demon->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
             read.castHaste = demon->GetFloatValue(UNIT_MOD_CAST_HASTE);
             read.swing = demon->GetAttackTime(BASE_ATTACK);
-            read.crit = demon->GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
-            read.penetration = demon->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SPELL_SCHOOL_MASK_MAGIC);
+            read.crit = demon->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
+            read.penetration = demon->Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SPELL_SCHOOL_MASK_MAGIC);
             for (uint32 spell : kScalingPassives)
             {
-                read.holders += demon->GetSpellAuraHolder(spell) ? 1 : 0;
+                read.holders += demon->Auras().GetSpellAuraHolder(spell) ? 1 : 0;
             }
             return read;
         }

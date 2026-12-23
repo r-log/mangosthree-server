@@ -41,7 +41,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/SpellCooldownMgr.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cmath>
 #include <cstddef>
@@ -222,10 +222,10 @@ namespace MageTests
             // HoldAura put in the map are the test's own storage and leave the map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 for (AuraType type : m_markedTypes)
                 {
-                    m_auras->ByType(type).clear();
+                    Auras().ByType(type).clear();
                 }
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
@@ -234,7 +234,7 @@ namespace MageTests
             // Puts `holder` in the holder map under `spellId`, so Unit::HasAura(spellId) finds it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
 
             // The state a death leaves: a corpse, so Unit::IsAlive answers false.
@@ -247,7 +247,7 @@ namespace MageTests
             // emptied before the creature goes.
             void MarkAuraType(AuraType type)
             {
-                m_auras->ByType(type).push_back(NULL);
+                Auras().ByType(type).push_back(NULL);
                 m_markedTypes.push_back(type);
             }
 
@@ -255,7 +255,7 @@ namespace MageTests
             // emptied before the creature goes.
             void ListAura(AuraType type, Aura* aura)
             {
-                m_auras->ByType(type).push_back(aura);
+                Auras().ByType(type).push_back(aura);
                 m_markedTypes.push_back(type);
             }
 
@@ -275,7 +275,7 @@ namespace MageTests
             // The holders HoldAura put in the map are the test's own storage and leave the map first.
             ~SessionPlayer()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -283,7 +283,7 @@ namespace MageTests
             // Puts `holder` in the holder map under `spellId`, so Unit::HasAura(spellId) finds it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 

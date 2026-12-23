@@ -34,6 +34,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "combat/DamageInfo.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <cmath>
@@ -258,9 +259,9 @@ namespace Harness
                     p.DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
                 }
             }
-            if (p.HasAura(kTitansGripPenalty))
+            if (p.Auras().HasAura(kTitansGripPenalty))
             {
-                p.RemoveAurasDueToSpell(kTitansGripPenalty);
+                p.Auras().RemoveAurasDueToSpell(kTitansGripPenalty);
                 m_rec.Note("49152 taken off by call: Player::DestroyItem keeps it (only Player::RemoveItem takes it off)");
             }
         }
@@ -478,7 +479,7 @@ namespace Harness
         {
             p.RemoveSpellCooldown(enrageSpell, true);
             p.CastSpell(&p, enrageSpell, true);
-            return p.HasAuraState(AURA_STATE_ENRAGE);
+            return p.Auras().HasAuraState(AURA_STATE_ENRAGE);
         }
 
         /// Arms `main` and then `off` for the next two rolls of kind `roll` by `attacker`, in that order, behind
@@ -646,7 +647,7 @@ namespace Harness
         {
             VengeanceState state;
             state.attackPower = int32(unit.GetTotalAttackPowerValue(BASE_ATTACK));
-            SpellAuraHolder const* holder = unit.GetSpellAuraHolder(76691);
+            SpellAuraHolder const* holder = unit.Auras().GetSpellAuraHolder(76691);
             if (!holder)
             {
                 return state;

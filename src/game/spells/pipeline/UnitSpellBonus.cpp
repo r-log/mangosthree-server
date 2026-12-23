@@ -51,6 +51,7 @@
 #include "spells/hooks/CritChanceHook.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/SpellScriptQueries.h"
+#include "entities/unit/UnitAuras.h"
 // NOTE: no legacy movement-layout header to avoid here anymore -- the registry
 // in src/proto/wire is the only layout source (P2-B retired MovementStructures.h).
 
@@ -63,8 +64,8 @@ namespace
     int32 PhysicalDamageDone(Unit const& caster, Item const* weapon)
     {
         int32 done = 0;
-        Unit::AuraList const& mModDamageDone = caster.GetAurasByType(SPELL_AURA_MOD_DAMAGE_DONE);
-        for (Unit::AuraList::const_iterator i = mModDamageDone.begin(); i != mModDamageDone.end(); ++i)
+        UnitAuras::AuraList const& mModDamageDone = caster.Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_DONE);
+        for (UnitAuras::AuraList::const_iterator i = mModDamageDone.begin(); i != mModDamageDone.end(); ++i)
         {
             if ((*i)->GetModifier()->m_miscvalue & SPELL_SCHOOL_MASK_NORMAL &&           // schoolmask has to fit with the physical school
                 (((*i)->GetSpellProto()->GetEquippedItemClass() == -1) ||                 // general, weapon independent
@@ -244,8 +245,8 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
     // the unit's kind: a creature's elite rank rate
     DoneTotalMod *= SpellDamageRankFactor();
 
-    AuraList const& mModDamagePercentDone = GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
-    for (AuraList::const_iterator i = mModDamagePercentDone.begin(); i != mModDamagePercentDone.end(); ++i)
+    UnitAuras::AuraList const& mModDamagePercentDone = Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
+    for (UnitAuras::AuraList::const_iterator i = mModDamagePercentDone.begin(); i != mModDamagePercentDone.end(); ++i)
     {
         SpellEquippedItemsEntry const* spellEquip = (*i)->GetSpellProto()->GetSpellEquippedItems();
         if (((*i)->GetModifier()->m_miscvalue & GetSpellSchoolMask(spellProto)) &&
@@ -259,22 +260,22 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
     }
 
     // Add flat bonus from spell damage versus
-    DoneTotal += GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS, creatureTypeMask);
+    DoneTotal += Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS, creatureTypeMask);
 
     // Add pct bonus from spell damage versus
-    DoneTotalMod *= GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_VERSUS, creatureTypeMask);
+    DoneTotalMod *= Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_VERSUS, creatureTypeMask);
 
     // Add flat bonus from spell damage creature
-    DoneTotal += GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, creatureTypeMask);
+    DoneTotal += Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, creatureTypeMask);
 
     if (GetPowerType() == POWER_MANA)
     {
-        Unit::AuraList const& doneFromManaPctAuras = GetAurasByType(SPELL_AURA_MOD_DAMAGE_DONE_FROM_PCT_POWER);
+        UnitAuras::AuraList const& doneFromManaPctAuras = Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_DONE_FROM_PCT_POWER);
         if (!doneFromManaPctAuras.empty())
         {
             uint32 maxPower = GetMaxPower(POWER_MANA);
             float powerPct = maxPower ? std::min(float(GetPower(POWER_MANA)) / maxPower, 1.0f) : 0.0f;
-            for (Unit::AuraList::const_iterator itr = doneFromManaPctAuras.begin(); itr != doneFromManaPctAuras.end(); ++itr)
+            for (UnitAuras::AuraList::const_iterator itr = doneFromManaPctAuras.begin(); itr != doneFromManaPctAuras.end(); ++itr)
             {
                 if (GetSpellSchoolMask(spellProto) & (*itr)->GetModifier()->m_miscvalue)
                 {
@@ -291,8 +292,8 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
         owner = this;
     }
 
-    AuraList const& mOverrideClassScript = owner->GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
-    for (AuraList::const_iterator i = mOverrideClassScript.begin(); i != mOverrideClassScript.end(); ++i)
+    UnitAuras::AuraList const& mOverrideClassScript = owner->Auras().GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
+    for (UnitAuras::AuraList::const_iterator i = mOverrideClassScript.begin(); i != mOverrideClassScript.end(); ++i)
     {
         if (!(*i)->isAffectedOnSpell(spellProto))
         {
@@ -303,7 +304,7 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
         {
             case 5481: // Starfire Bonus
             {
-                if (pVictim->GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DRUID, UI64LIT(0x0000000000200002)))
+                if (pVictim->Auras().GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DRUID, UI64LIT(0x0000000000200002)))
                 {
                     DoneTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
                 }
@@ -328,7 +329,7 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
                 // Merciless Combat
                 if ((*i)->GetSpellProto()->SpellIconID == 2656)
                 {
-                    if (pVictim->HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT))
+                    if (pVictim->Auras().HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT))
                     {
                         DoneTotalMod *= (100.0f + (*i)->GetModifier()->m_amount) / 100.0f;
                     }
@@ -336,7 +337,7 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
                 else // Tundra Stalker
                 {
                     // Frost Fever (target debuff)
-                    if (pVictim->GetAura(SPELL_AURA_MOD_MELEE_HASTE, SPELLFAMILY_DEATHKNIGHT, UI64LIT(0x0000000000000000), 0x00000002))
+                    if (pVictim->Auras().GetAura(SPELL_AURA_MOD_MELEE_HASTE, SPELLFAMILY_DEATHKNIGHT, UI64LIT(0x0000000000000000), 0x00000002))
                     {
                         DoneTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
                     }
@@ -346,7 +347,7 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
             }
             case 7293: // Rage of Rivendare
             {
-                if (pVictim->GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DEATHKNIGHT, UI64LIT(0x0200000000000000)))
+                if (pVictim->Auras().GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DEATHKNIGHT, UI64LIT(0x0200000000000000)))
                 {
                     DoneTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
                 }
@@ -355,7 +356,7 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
             // Twisted Faith
             case 7377:
             {
-                if (pVictim->GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_PRIEST, UI64LIT(0x0000000000008000), 0, GetObjectGuid()))
+                if (pVictim->Auras().GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_PRIEST, UI64LIT(0x0000000000008000), 0, GetObjectGuid()))
                 {
                     DoneTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
                 }
@@ -368,7 +369,7 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
             case 7601:
             case 7602:
             {
-                if (pVictim->GetAura(SPELL_AURA_MOD_STALKED, SPELLFAMILY_HUNTER, UI64LIT(0x0000000000000400)))
+                if (pVictim->Auras().GetAura(SPELL_AURA_MOD_STALKED, SPELLFAMILY_HUNTER, UI64LIT(0x0000000000000400)))
                 {
                     DoneTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
                 }
@@ -389,8 +390,8 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
     // the rows of the caster's dummy auras, each keyed by its aura's spell: a talent that changes the damage of the
     // spells it covers; a dummy aura of the spell itself (another caster's Bane of Agony, Seed or Haunt on him) is
     // skipped, its row having run above
-    AuraList const& doneDummies = GetAurasByType(SPELL_AURA_DUMMY);
-    for (AuraList::const_iterator i = doneDummies.begin(); i != doneDummies.end(); ++i)
+    UnitAuras::AuraList const& doneDummies = Auras().GetAurasByType(SPELL_AURA_DUMMY);
+    for (UnitAuras::AuraList::const_iterator i = doneDummies.begin(); i != doneDummies.end(); ++i)
     {
         if ((*i)->GetId() == spellProto->ID)
         {
@@ -416,10 +417,10 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
             if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000000001))
             {
                 // if Insect Swarm on target
-                if (pVictim->GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DRUID, UI64LIT(0x000000000200000), 0, GetObjectGuid()))
+                if (pVictim->Auras().GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DRUID, UI64LIT(0x000000000200000), 0, GetObjectGuid()))
                 {
-                    Unit::AuraList const& improvedSwarm = GetAurasByType(SPELL_AURA_DUMMY);
-                    for (Unit::AuraList::const_iterator iter = improvedSwarm.begin(); iter != improvedSwarm.end(); ++iter)
+                    UnitAuras::AuraList const& improvedSwarm = Auras().GetAurasByType(SPELL_AURA_DUMMY);
+                    for (UnitAuras::AuraList::const_iterator iter = improvedSwarm.begin(); iter != improvedSwarm.end(); ++iter)
                     {
                         if ((*iter)->GetSpellProto()->SpellIconID == 1771)
                         {
@@ -438,8 +439,8 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
             {
                 // search disease
                 bool found = false;
-                Unit::SpellAuraHolderMap const& auras = pVictim->GetSpellAuraHolderMap();
-                for (Unit::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+                UnitAuras::SpellAuraHolderMap const& auras = pVictim->Auras().GetSpellAuraHolderMap();
+                for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
                 {
                     if (itr->second->GetSpellProto()->GetDispel() == DISPEL_DISEASE)
                     {
@@ -453,8 +454,8 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
                 }
 
                 // search for Glacier Rot dummy aura
-                Unit::AuraList const& dummyAuras = GetAurasByType(SPELL_AURA_DUMMY);
-                for (Unit::AuraList::const_iterator i = dummyAuras.begin(); i != dummyAuras.end(); ++i)
+                UnitAuras::AuraList const& dummyAuras = Auras().GetAurasByType(SPELL_AURA_DUMMY);
+                for (UnitAuras::AuraList::const_iterator i = dummyAuras.begin(); i != dummyAuras.end(); ++i)
                 {
                     if ((*i)->GetSpellProto()->GetEffectMiscValue((*i)->GetEffIndex()) == 7244)
                     {
@@ -466,7 +467,7 @@ uint32 Unit::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellProto, u
             // Death Coil (bonus from Item - Death Knight T8 DPS Relic)
             else if (classOptions && classOptions->SpellClassMask & UI64LIT(0x00002000))
             {
-                if (Aura* sigil = GetDummyAura(64962))
+                if (Aura* sigil = Auras().GetDummyAura(64962))
                 {
                     DoneTotal += sigil->GetModifier()->m_amount;
                 }
@@ -539,10 +540,10 @@ int32 Unit::SpellBaseDamageBonusDone(SpellSchoolMask schoolMask)
 {
     int32 DoneAdvertisedBenefit = 0;
 
-    Unit::AuraList const& mOverrideSpellPowerAuras = GetAurasByType(SPELL_AURA_OVERRIDE_SPELL_POWER_BY_AP_PCT);
+    UnitAuras::AuraList const& mOverrideSpellPowerAuras = Auras().GetAurasByType(SPELL_AURA_OVERRIDE_SPELL_POWER_BY_AP_PCT);
     if (!mOverrideSpellPowerAuras.empty())
     {
-        for (Unit::AuraList::const_iterator itr = mOverrideSpellPowerAuras.begin(); itr != mOverrideSpellPowerAuras.end(); ++itr)
+        for (UnitAuras::AuraList::const_iterator itr = mOverrideSpellPowerAuras.begin(); itr != mOverrideSpellPowerAuras.end(); ++itr)
             if (schoolMask & (*itr)->GetModifier()->m_miscvalue)
             {
                 DoneAdvertisedBenefit += (*itr)->GetModifier()->m_amount;
@@ -552,8 +553,8 @@ int32 Unit::SpellBaseDamageBonusDone(SpellSchoolMask schoolMask)
     }
 
     // ..done
-    AuraList const& mDamageDone = GetAurasByType(SPELL_AURA_MOD_DAMAGE_DONE);
-    for (AuraList::const_iterator i = mDamageDone.begin(); i != mDamageDone.end(); ++i)
+    UnitAuras::AuraList const& mDamageDone = Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_DONE);
+    for (UnitAuras::AuraList::const_iterator i = mDamageDone.begin(); i != mDamageDone.end(); ++i)
     {
         SpellEquippedItemsEntry const* spellEquip = (*i)->GetSpellProto()->GetSpellEquippedItems();
         if (((*i)->GetModifier()->m_miscvalue & schoolMask) != 0 &&
@@ -573,8 +574,8 @@ int32 Unit::SpellBaseDamageBonusDone(SpellSchoolMask schoolMask)
         }
 
         // Damage bonus from stats
-        AuraList const& mDamageDoneOfStatPercent = GetAurasByType(SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT);
-        for (AuraList::const_iterator i = mDamageDoneOfStatPercent.begin(); i != mDamageDoneOfStatPercent.end(); ++i)
+        UnitAuras::AuraList const& mDamageDoneOfStatPercent = Auras().GetAurasByType(SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT);
+        for (UnitAuras::AuraList::const_iterator i = mDamageDoneOfStatPercent.begin(); i != mDamageDoneOfStatPercent.end(); ++i)
         {
             if ((*i)->GetModifier()->m_miscvalue & schoolMask)
             {
@@ -584,8 +585,8 @@ int32 Unit::SpellBaseDamageBonusDone(SpellSchoolMask schoolMask)
             }
         }
         // ... and attack power
-        AuraList const& mDamageDonebyAP = GetAurasByType(SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER);
-        for (AuraList::const_iterator i = mDamageDonebyAP.begin(); i != mDamageDonebyAP.end(); ++i)
+        UnitAuras::AuraList const& mDamageDonebyAP = Auras().GetAurasByType(SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER);
+        for (UnitAuras::AuraList::const_iterator i = mDamageDonebyAP.begin(); i != mDamageDonebyAP.end(); ++i)
         {
             if ((*i)->GetModifier()->m_miscvalue & schoolMask)
             {
@@ -595,8 +596,8 @@ int32 Unit::SpellBaseDamageBonusDone(SpellSchoolMask schoolMask)
     }
 
     // pct spell power modifier
-    Unit::AuraList const& mSpellPowerPctAuras = GetAurasByType(SPELL_AURA_MOD_INCREASE_SPELL_POWER_PCT);
-    for (Unit::AuraList::const_iterator itr = mSpellPowerPctAuras.begin(); itr != mSpellPowerPctAuras.end(); ++itr)
+    UnitAuras::AuraList const& mSpellPowerPctAuras = Auras().GetAurasByType(SPELL_AURA_MOD_INCREASE_SPELL_POWER_PCT);
+    for (UnitAuras::AuraList::const_iterator itr = mSpellPowerPctAuras.begin(); itr != mSpellPowerPctAuras.end(); ++itr)
     {
         if (!(*itr)->GetModifier()->m_miscvalue || (*itr)->GetModifier()->m_miscvalue & schoolMask)
         {
@@ -618,8 +619,8 @@ int32 Unit::SpellBaseDamageBonusTaken(SpellSchoolMask schoolMask)
     int32 TakenAdvertisedBenefit = 0;
 
     // ..taken
-    AuraList const& mDamageTaken = GetAurasByType(SPELL_AURA_MOD_DAMAGE_TAKEN);
-    for (AuraList::const_iterator i = mDamageTaken.begin(); i != mDamageTaken.end(); ++i)
+    UnitAuras::AuraList const& mDamageTaken = Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_TAKEN);
+    for (UnitAuras::AuraList::const_iterator i = mDamageTaken.begin(); i != mDamageTaken.end(); ++i)
     {
         if (((*i)->GetModifier()->m_miscvalue & schoolMask) != 0)
         {
@@ -700,9 +701,9 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
             else
             {
                 crit_chance = float(m_baseSpellCritChance);
-                crit_chance += GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, schoolMask);
+                crit_chance += Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, schoolMask);
                 // a creature has no crit field for the all-crit aura (a player's is in his spell crit fields)
-                crit_chance += GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
+                crit_chance += Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
             }
             // taken
             if (pVictim)
@@ -710,15 +711,15 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
                 if (!IsPositiveSpell(spellProto->ID))
                 {
                     // Modify critical chance by victim SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE
-                    crit_chance += pVictim->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE, schoolMask);
+                    crit_chance += pVictim->Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE, schoolMask);
                     // Modify critical chance by victim SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE
-                    crit_chance += pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE);
+                    crit_chance += pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE);
                 }
 
                 // a spell takes the crit chance of the victim's crit-from-caster auras that its caster put on it and
                 // whose class mask names the spell: a heal, a hit or a periodic tick alike
-                AuraList const& critFromCaster = pVictim->GetAurasByType(SPELL_AURA_MOD_CRIT_FROM_CASTER);
-                for (AuraList::const_iterator i = critFromCaster.begin(); i != critFromCaster.end(); ++i)
+                UnitAuras::AuraList const& critFromCaster = pVictim->Auras().GetAurasByType(SPELL_AURA_MOD_CRIT_FROM_CASTER);
+                for (UnitAuras::AuraList::const_iterator i = critFromCaster.begin(); i != critFromCaster.end(); ++i)
                 {
                     if ((*i)->GetCasterGuid() == GetObjectGuid() && (*i)->isAffectedOnSpell(spellProto))
                     {
@@ -737,10 +738,10 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
                         if (spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000000004)))
                         {
                             // search for Moonfire on target
-                            if (pVictim->GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DRUID, UI64LIT(0x000000000000002), 0, GetObjectGuid()))
+                            if (pVictim->Auras().GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DRUID, UI64LIT(0x000000000000002), 0, GetObjectGuid()))
                             {
-                                Unit::AuraList const& improvedSwarm = GetAurasByType(SPELL_AURA_DUMMY);
-                                for (Unit::AuraList::const_iterator iter = improvedSwarm.begin(); iter != improvedSwarm.end(); ++iter)
+                                UnitAuras::AuraList const& improvedSwarm = Auras().GetAurasByType(SPELL_AURA_DUMMY);
+                                for (UnitAuras::AuraList::const_iterator iter = improvedSwarm.begin(); iter != improvedSwarm.end(); ++iter)
                                 {
                                     if ((*iter)->GetSpellProto()->SpellIconID == 1771)
                                     {
@@ -765,7 +766,7 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
                 crit_chance = GetUnitCriticalChance(attackType, pVictim);
             }
 
-            crit_chance += GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, schoolMask);
+            crit_chance += Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, schoolMask);
 
             // a script row of the cast spell, as the magic branch runs it (Curse of Gul'dan: Legion Strike, Felstorm)
             if (pVictim)
@@ -804,7 +805,7 @@ bool Unit::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolM
 uint32 Unit::SpellCriticalDamageBonus(SpellEntry const* spellProto, uint32 damage, Unit* pVictim)
 {
     uint32 const dmgClass = spellProto->GetDmgClass(); // read once for both tests
-    const int32 pctBonus = GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, GetSpellSchoolMask(spellProto));
+    const int32 pctBonus = Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, GetSpellSchoolMask(spellProto));
 
     int32 crit_bonus = Combat::SpellCritDamageBonusBase(damage, dmgClass, pctBonus);
 
@@ -827,16 +828,16 @@ uint32 Unit::SpellCriticalDamageBonus(SpellEntry const* spellProto, uint32 damag
             isRangedAttack = (GetWeaponAttackType(spellProto) == RANGED_ATTACK);
             if (isRangedAttack)
             {
-                victimRangedCritDamageMod = pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE);
+                victimRangedCritDamageMod = pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE);
             }
             else
             {
-                victimMeleeCritDamageMod = pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE);
+                victimMeleeCritDamageMod = pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE);
             }
         }
         else
         {
-            victimSpellCritDamageMod = pVictim->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_DAMAGE, GetSpellSchoolMask(spellProto));
+            victimSpellCritDamageMod = pVictim->Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_DAMAGE, GetSpellSchoolMask(spellProto));
         }
     }
 
@@ -855,7 +856,7 @@ uint32 Unit::SpellCriticalDamageBonus(SpellEntry const* spellProto, uint32 damag
  */
 uint32 Unit::SpellCriticalHealingBonus(SpellEntry const* /*spellProto*/, uint32 damage, Unit* /*pVictim*/)
 {
-    float const criticalHealingMultiplier = GetTotalAuraMultiplier(SPELL_AURA_MOD_CRITICAL_HEALING_AMOUNT);
+    float const criticalHealingMultiplier = Auras().GetTotalAuraMultiplier(SPELL_AURA_MOD_CRITICAL_HEALING_AMOUNT);
 
     return Combat::SpellCriticalHealingBonus(damage, criticalHealingMultiplier);
 }
@@ -867,14 +868,14 @@ uint32 Unit::SpellCriticalHealingBonus(SpellEntry const* /*spellProto*/, uint32 
 float Combat::HealingFromHealthPctMultiplier(Unit const& caster, Unit const& victim, SpellEntry const& spell)
 {
     float multiplier = 1.0f;
-    Unit::AuraList const& auras = caster.GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_FROM_PCT_HEALTH);
+    UnitAuras::AuraList const& auras = caster.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_FROM_PCT_HEALTH);
     if (auras.empty())
     {
         return multiplier;
     }
     uint32 const maxHealth = victim.GetMaxHealth();
     float const missing = maxHealth ? std::max(0.0f, 1.0f - float(victim.GetHealth()) / maxHealth) : 0.0f;
-    for (Unit::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
+    for (UnitAuras::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
     {
         Aura const* aura = *i;
         if (!aura->isAffectedOnSpell(&spell))
@@ -923,8 +924,8 @@ uint32 Unit::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, 
     int32  DoneTotal = 0;
 
     // Healing done percent
-    AuraList const& mHealingDonePct = GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
-    for (AuraList::const_iterator i = mHealingDonePct.begin(); i != mHealingDonePct.end(); ++i)
+    UnitAuras::AuraList const& mHealingDonePct = Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
+    for (UnitAuras::AuraList::const_iterator i = mHealingDonePct.begin(); i != mHealingDonePct.end(); ++i)
     {
         DoneTotalMod *= (100.0f + (*i)->GetModifier()->m_amount) / 100.0f;
     }
@@ -950,8 +951,8 @@ uint32 Unit::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, 
     {
         owner = this;
     }
-    AuraList const& mOverrideClassScript = owner->GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
-    for (AuraList::const_iterator i = mOverrideClassScript.begin(); i != mOverrideClassScript.end(); ++i)
+    UnitAuras::AuraList const& mOverrideClassScript = owner->Auras().GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
+    for (UnitAuras::AuraList::const_iterator i = mOverrideClassScript.begin(); i != mOverrideClassScript.end(); ++i)
     {
         if (!(*i)->isAffectedOnSpell(spellProto))
         {
@@ -974,7 +975,7 @@ uint32 Unit::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, 
                 break;
             case 7798: // Glyph of Regrowth
             {
-                if (pVictim->GetAura(SPELL_AURA_PERIODIC_HEAL, SPELLFAMILY_DRUID, UI64LIT(0x0000000000000040)))
+                if (pVictim->Auras().GetAura(SPELL_AURA_PERIODIC_HEAL, SPELLFAMILY_DRUID, UI64LIT(0x0000000000000040)))
                 {
                     DoneTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
                 }
@@ -986,8 +987,8 @@ uint32 Unit::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, 
 
                 int ownHotCount = 0;                        // counted HoT types amount, not stacks
 
-                Unit::AuraList const& RejorRegr = pVictim->GetAurasByType(SPELL_AURA_PERIODIC_HEAL);
-                for (Unit::AuraList::const_iterator itr = RejorRegr.begin(); itr != RejorRegr.end(); ++itr)
+                UnitAuras::AuraList const& RejorRegr = pVictim->Auras().GetAurasByType(SPELL_AURA_PERIODIC_HEAL);
+                for (UnitAuras::AuraList::const_iterator itr = RejorRegr.begin(); itr != RejorRegr.end(); ++itr)
                     if ((*itr)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DRUID &&
                             (*itr)->GetCasterGuid() == GetObjectGuid())
                         ++ownHotCount;
@@ -1008,8 +1009,8 @@ uint32 Unit::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, 
     if (classOptions && classOptions->SpellClassSet == SPELLFAMILY_DRUID && (classOptions->SpellClassMask & UI64LIT(0x0200000000000000)))
     {
         int ownHotCount = 0;                        // counted HoT types amount, not stacks
-        Unit::AuraList const& RejorRegr = pVictim->GetAurasByType(SPELL_AURA_PERIODIC_HEAL);
-        for(Unit::AuraList::const_iterator i = RejorRegr.begin(); i != RejorRegr.end(); ++i)
+        UnitAuras::AuraList const& RejorRegr = pVictim->Auras().GetAurasByType(SPELL_AURA_PERIODIC_HEAL);
+        for(UnitAuras::AuraList::const_iterator i = RejorRegr.begin(); i != RejorRegr.end(); ++i)
             if ((*i)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DRUID &&
                 (*i)->GetCasterGuid() == GetObjectGuid())
                 ++ownHotCount;
@@ -1018,7 +1019,7 @@ uint32 Unit::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, 
         {
             DoneTotalMod *= 1.2f;                       // base bonus at HoTs
 
-            if (Aura* glyph = GetAura(62971, EFFECT_INDEX_0))// Glyph of Nourish
+            if (Aura* glyph = Auras().GetAura(62971, EFFECT_INDEX_0))// Glyph of Nourish
             {
                 DoneTotalMod *= (glyph->GetModifier()->m_amount * ownHotCount + 100.0f) / 100.0f;
             }
@@ -1026,8 +1027,8 @@ uint32 Unit::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, 
         // Lifebloom
         else if (spellProto->IsFitToFamilyMask(UI64LIT(0x0000001000000000)))
         {
-            AuraList const& dummyList = owner->GetAurasByType(SPELL_AURA_DUMMY);
-            for (AuraList::const_iterator i = dummyList.begin(); i != dummyList.end(); ++i)
+            UnitAuras::AuraList const& dummyList = owner->Auras().GetAurasByType(SPELL_AURA_DUMMY);
+            for (UnitAuras::AuraList::const_iterator i = dummyList.begin(); i != dummyList.end(); ++i)
             {
                 SpellHealingDoneContext ctx(this, DoneTotal, i);
                 if (SpellHandlerRegistry::Game().Dispatch<SpellHealingDoneSite>((*i)->GetId(), ctx).IsLoopContinue())
@@ -1065,8 +1066,8 @@ uint32 Unit::SpellHealingBonusTaken(Unit* pCaster, SpellEntry const* spellProto,
     float TakenTotalMod = 1.0f;
     if (!Spells::HealIgnoresTakenPercent(spellProto->ID))
     {
-        int32 const healingPctNegative = GetMaxNegativeAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
-        int32 const healingPctPositive = GetMaxPositiveAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
+        int32 const healingPctNegative = Auras().GetMaxNegativeAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
+        int32 const healingPctPositive = Auras().GetMaxPositiveAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
         TakenTotalMod = Combat::SpellHealingTakenPercent(healingPctNegative, healingPctPositive);
     }
 
@@ -1088,8 +1089,8 @@ uint32 Unit::SpellHealingBonusTaken(Unit* pCaster, SpellEntry const* spellProto,
     TakenTotal = pCaster->SpellBonusWithCoeffs(spellProto, TakenTotal, TakenAdvertisedBenefit, 0, damagetype, false, SPELL_BONUS_KIND_HEAL);
 
     // A healing-received aura raises only the heals of the unit that put it on: its caster's.
-    AuraList const& mHealingGet = GetAurasByType(SPELL_AURA_MOD_HEALING_RECEIVED);
-    for (AuraList::const_iterator i = mHealingGet.begin(); i != mHealingGet.end(); ++i)
+    UnitAuras::AuraList const& mHealingGet = Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_RECEIVED);
+    for (UnitAuras::AuraList::const_iterator i = mHealingGet.begin(); i != mHealingGet.end(); ++i)
         if ((*i)->GetCasterGuid() == pCaster->GetObjectGuid() && (*i)->isAffectedOnSpell(spellProto))
         {
             TakenTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
@@ -1111,10 +1112,10 @@ int32 Unit::SpellBaseHealingBonusDone(SpellSchoolMask schoolMask)
 {
     int32 AdvertisedBenefit = 0;
 
-    Unit::AuraList const& mOverrideSpellPowerAuras = GetAurasByType(SPELL_AURA_OVERRIDE_SPELL_POWER_BY_AP_PCT);
+    UnitAuras::AuraList const& mOverrideSpellPowerAuras = Auras().GetAurasByType(SPELL_AURA_OVERRIDE_SPELL_POWER_BY_AP_PCT);
     if (!mOverrideSpellPowerAuras.empty())
     {
-        for (Unit::AuraList::const_iterator itr = mOverrideSpellPowerAuras.begin(); itr != mOverrideSpellPowerAuras.end(); ++itr)
+        for (UnitAuras::AuraList::const_iterator itr = mOverrideSpellPowerAuras.begin(); itr != mOverrideSpellPowerAuras.end(); ++itr)
             if (schoolMask & (*itr)->GetModifier()->m_miscvalue)
             {
                 AdvertisedBenefit += (*itr)->GetModifier()->m_amount;
@@ -1123,8 +1124,8 @@ int32 Unit::SpellBaseHealingBonusDone(SpellSchoolMask schoolMask)
         return Combat::SpellPowerFromAttackPower(GetTotalAttackPowerValue(BASE_ATTACK), AdvertisedBenefit);
     }
 
-    AuraList const& mHealingDone = GetAurasByType(SPELL_AURA_MOD_HEALING_DONE);
-    for (AuraList::const_iterator i = mHealingDone.begin(); i != mHealingDone.end(); ++i)
+    UnitAuras::AuraList const& mHealingDone = Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE);
+    for (UnitAuras::AuraList::const_iterator i = mHealingDone.begin(); i != mHealingDone.end(); ++i)
         if (!(*i)->GetModifier()->m_miscvalue || ((*i)->GetModifier()->m_miscvalue & schoolMask) != 0)
         {
             AdvertisedBenefit += (*i)->GetModifier()->m_amount;
@@ -1142,8 +1143,8 @@ int32 Unit::SpellBaseHealingBonusDone(SpellSchoolMask schoolMask)
         }
 
         // Healing bonus from stats
-        AuraList const& mHealingDoneOfStatPercent = GetAurasByType(SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT);
-        for (AuraList::const_iterator i = mHealingDoneOfStatPercent.begin(); i != mHealingDoneOfStatPercent.end(); ++i)
+        UnitAuras::AuraList const& mHealingDoneOfStatPercent = Auras().GetAurasByType(SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT);
+        for (UnitAuras::AuraList::const_iterator i = mHealingDoneOfStatPercent.begin(); i != mHealingDoneOfStatPercent.end(); ++i)
         {
             // stat used dependent from misc value (stat index)
             Stats usedStat = Stats((*i)->GetSpellProto()->GetEffectMiscValue((*i)->GetEffIndex()));
@@ -1151,8 +1152,8 @@ int32 Unit::SpellBaseHealingBonusDone(SpellSchoolMask schoolMask)
         }
 
         // ... and attack power
-        AuraList const& mHealingDonebyAP = GetAurasByType(SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER);
-        for (AuraList::const_iterator i = mHealingDonebyAP.begin(); i != mHealingDonebyAP.end(); ++i)
+        UnitAuras::AuraList const& mHealingDonebyAP = Auras().GetAurasByType(SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER);
+        for (UnitAuras::AuraList::const_iterator i = mHealingDonebyAP.begin(); i != mHealingDonebyAP.end(); ++i)
             if ((*i)->GetModifier()->m_miscvalue & schoolMask)
             {
                 AdvertisedBenefit += int32(GetTotalAttackPowerValue(BASE_ATTACK) * (*i)->GetModifier()->m_amount / 100.0f);
@@ -1160,8 +1161,8 @@ int32 Unit::SpellBaseHealingBonusDone(SpellSchoolMask schoolMask)
     }
 
     // pct spell power modifier
-    Unit::AuraList const& mSpellPowerPctAuras = GetAurasByType(SPELL_AURA_MOD_INCREASE_SPELL_POWER_PCT);
-    for (Unit::AuraList::const_iterator itr = mSpellPowerPctAuras.begin(); itr != mSpellPowerPctAuras.end(); ++itr)
+    UnitAuras::AuraList const& mSpellPowerPctAuras = Auras().GetAurasByType(SPELL_AURA_MOD_INCREASE_SPELL_POWER_PCT);
+    for (UnitAuras::AuraList::const_iterator itr = mSpellPowerPctAuras.begin(); itr != mSpellPowerPctAuras.end(); ++itr)
     {
         if (!(*itr)->GetModifier()->m_miscvalue || (*itr)->GetModifier()->m_miscvalue & schoolMask)
         {
@@ -1181,166 +1182,14 @@ int32 Unit::SpellBaseHealingBonusDone(SpellSchoolMask schoolMask)
 int32 Unit::SpellBaseHealingBonusTaken(SpellSchoolMask schoolMask)
 {
     int32 AdvertisedBenefit = 0;
-    AuraList const& mDamageTaken = GetAurasByType(SPELL_AURA_MOD_HEALING);
-    for (AuraList::const_iterator i = mDamageTaken.begin(); i != mDamageTaken.end(); ++i)
+    UnitAuras::AuraList const& mDamageTaken = Auras().GetAurasByType(SPELL_AURA_MOD_HEALING);
+    for (UnitAuras::AuraList::const_iterator i = mDamageTaken.begin(); i != mDamageTaken.end(); ++i)
         if ((*i)->GetModifier()->m_miscvalue & schoolMask)
         {
             AdvertisedBenefit += (*i)->GetModifier()->m_amount;
         }
 
     return AdvertisedBenefit;
-}
-
-/**
- * @brief Checks whether the unit is immune to a damage school mask.
- *
- * @param shoolMask The damage school mask.
- * @return True if the unit is immune; otherwise, false.
- */
-bool Unit::IsImmunedToDamage(SpellSchoolMask shoolMask)
-{
-    // If m_immuneToSchool type contain this school type, IMMUNE damage.
-    SpellImmuneList const& schoolList = m_spellImmune[IMMUNITY_SCHOOL];
-    for (SpellImmuneList::const_iterator itr = schoolList.begin(); itr != schoolList.end(); ++itr)
-        if (itr->type & shoolMask)
-        {
-            return true;
-        }
-
-    // If m_immuneToDamage type contain magic, IMMUNE damage.
-    SpellImmuneList const& damageList = m_spellImmune[IMMUNITY_DAMAGE];
-    for (SpellImmuneList::const_iterator itr = damageList.begin(); itr != damageList.end(); ++itr)
-        if (itr->type & shoolMask)
-        {
-            return true;
-        }
-
-    return false;
-}
-
-/**
- * @brief Checks whether the unit is immune to an entire spell.
- *
- * @param spellInfo The spell entry to test.
- * @param castOnSelf Unused self-cast flag placeholder.
- * @return True if the spell is immune; otherwise, false.
- */
-bool Unit::IsImmuneToSpell(SpellEntry const* spellInfo, bool /*castOnSelf*/)
-{
-    if (!spellInfo)
-    {
-        return false;
-    }
-
-    // TODO add spellEffect immunity checks!, player with flag in bg is immune to immunity buffs from other friendly players!
-    // SpellImmuneList const& dispelList = m_spellImmune[IMMUNITY_EFFECT];
-
-    SpellImmuneList const& dispelList = m_spellImmune[IMMUNITY_DISPEL];
-    for (SpellImmuneList::const_iterator itr = dispelList.begin(); itr != dispelList.end(); ++itr)
-        if (itr->type == spellInfo->GetDispel())
-        {
-            return true;
-        }
-
-    if (!spellInfo->HasAttribute(SPELL_ATTR_EX_UNAFFECTED_BY_SCHOOL_IMMUNE) &&          // unaffected by school immunity
-        !spellInfo->HasAttribute(SPELL_ATTR_EX_DISPEL_AURAS_ON_IMMUNITY))           // can remove immune (by dispell or immune it)
-    {
-        SpellImmuneList const& schoolList = m_spellImmune[IMMUNITY_SCHOOL];
-        for (SpellImmuneList::const_iterator itr = schoolList.begin(); itr != schoolList.end(); ++itr)
-            if (!(IsPositiveSpell(itr->spellId) && IsPositiveSpell(spellInfo->ID)) &&
-                (itr->type & GetSpellSchoolMask(spellInfo)))
-            {
-                return true;
-            }
-    }
-
-    if (uint32 mechanic = spellInfo->GetMechanic())
-    {
-        SpellImmuneList const& mechanicList = m_spellImmune[IMMUNITY_MECHANIC];
-        for (SpellImmuneList::const_iterator itr = mechanicList.begin(); itr != mechanicList.end(); ++itr)
-            if (itr->type == mechanic)
-            {
-                return true;
-            }
-
-        AuraList const& immuneAuraApply = GetAurasByType(SPELL_AURA_MECHANIC_IMMUNITY_MASK);
-        for (AuraList::const_iterator iter = immuneAuraApply.begin(); iter != immuneAuraApply.end(); ++iter)
-            if ((*iter)->GetModifier()->m_miscvalue & (1 << (mechanic - 1)))
-            {
-                return true;
-            }
-    }
-
-    return false;
-}
-
-/**
- * @brief Checks whether the unit is immune to a specific spell effect.
- *
- * @param spellInfo The spell entry to test.
- * @param index The effect index.
- * @param castOnSelf Unused self-cast flag placeholder.
- * @return True if the effect is immune; otherwise, false.
- */
-bool Unit::IsImmuneToSpellEffect(SpellEntry const* spellInfo, SpellEffectIndex index, bool /*castOnSelf*/) const
-{
-    // If m_immuneToEffect type contain this effect type, IMMUNE effect.
-    SpellEffectEntry const* spellEffect = spellInfo->GetSpellEffect(index);
-    if (!spellEffect)
-    {
-        return false;
-    }
-
-    uint32 effect = spellEffect->Effect;
-    SpellImmuneList const& effectList = m_spellImmune[IMMUNITY_EFFECT];
-    for (SpellImmuneList::const_iterator itr = effectList.begin(); itr != effectList.end(); ++itr)
-        if (itr->type == effect)
-        {
-            return true;
-        }
-
-    if (uint32 mechanic = spellEffect->EffectMechanic)
-    {
-        SpellImmuneList const& mechanicList = m_spellImmune[IMMUNITY_MECHANIC];
-        for (SpellImmuneList::const_iterator itr = mechanicList.begin(); itr != mechanicList.end(); ++itr)
-            if (itr->type == mechanic)
-            {
-                return true;
-            }
-
-        AuraList const& immuneAuraApply = GetAurasByType(SPELL_AURA_MECHANIC_IMMUNITY_MASK);
-        for (AuraList::const_iterator iter = immuneAuraApply.begin(); iter != immuneAuraApply.end(); ++iter)
-            if ((*iter)->GetModifier()->m_miscvalue & (1 << (mechanic - 1)))
-            {
-                return true;
-            }
-    }
-
-    if (uint32 aura = spellEffect->EffectAura)
-    {
-        SpellImmuneList const& list = m_spellImmune[IMMUNITY_STATE];
-        for (SpellImmuneList::const_iterator itr = list.begin(); itr != list.end(); ++itr)
-            if (itr->type == aura)
-            {
-                return true;
-            }
-
-        // Check for immune to application of harmful magical effects
-        AuraList const& immuneAuraApply = GetAurasByType(SPELL_AURA_MOD_IMMUNE_AURA_APPLY_SCHOOL);
-        if (!immuneAuraApply.empty() &&
-            spellInfo->GetDispel() == DISPEL_MAGIC &&       // Magic debuff)
-            !IsPositiveEffect(spellInfo, index))            // Harmful
-        {
-            // Check school
-            SpellSchoolMask schoolMask = GetSpellSchoolMask(spellInfo);
-            for (AuraList::const_iterator iter = immuneAuraApply.begin(); iter != immuneAuraApply.end(); ++iter)
-                if ((*iter)->GetModifier()->m_miscvalue & schoolMask)
-                {
-                    return true;
-                }
-        }
-    }
-    return false;
 }
 
 /**
@@ -1383,8 +1232,8 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
     }
     else if (!isWeaponDamageBasedSpell)
     {
-        AuraList const& mModDamageDone = GetAurasByType(SPELL_AURA_MOD_DAMAGE_DONE);
-        for (AuraList::const_iterator i = mModDamageDone.begin(); i != mModDamageDone.end(); ++i)
+        UnitAuras::AuraList const& mModDamageDone = Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_DONE);
+        for (UnitAuras::AuraList::const_iterator i = mModDamageDone.begin(); i != mModDamageDone.end(); ++i)
         {
             if ((*i)->GetModifier()->m_miscvalue & schoolMask &&                         // schoolmask has to fit with the intrinsic spell school
                 (*i)->GetModifier()->m_miscvalue & GetMeleeDamageSchoolMask() &&         // AND schoolmask has to fit with weapon damage school (essential for non-physical spells)
@@ -1403,20 +1252,20 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
     }
 
     // The creature-type and attack-power aggregators, gathered under the original guards.
-    int32 const damageDoneCreatureMod = GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, creatureTypeMask);
+    int32 const damageDoneCreatureMod = Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, creatureTypeMask);
     int32 victimRangedApAttackerBonus = 0;
     int32 rangedApVersusMod = 0;
     int32 victimMeleeApAttackerBonus = 0;
     int32 meleeApVersusMod = 0;
     if (attType == RANGED_ATTACK)
     {
-        victimRangedApAttackerBonus = pVictim->GetTotalAuraModifier(SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS);
-        rangedApVersusMod = GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS, creatureTypeMask);
+        victimRangedApAttackerBonus = pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS);
+        rangedApVersusMod = Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS, creatureTypeMask);
     }
     else
     {
-        victimMeleeApAttackerBonus = pVictim->GetTotalAuraModifier(SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS);
-        meleeApVersusMod = GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS, creatureTypeMask);
+        victimMeleeApAttackerBonus = pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS);
+        meleeApVersusMod = Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS, creatureTypeMask);
     }
 
     Combat::MeleeDamageDoneParts const doneParts = Combat::MeleeDamageDoneBase(DoneFlat, APbonus, attType,
@@ -1429,8 +1278,8 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
     // ..done pct, already included in weapon damage based spells
     if (!isWeaponDamageBasedSpell)
     {
-        AuraList const& mModDamagePercentDone = GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
-        for (AuraList::const_iterator i = mModDamagePercentDone.begin(); i != mModDamagePercentDone.end(); ++i)
+        UnitAuras::AuraList const& mModDamagePercentDone = Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
+        for (UnitAuras::AuraList::const_iterator i = mModDamagePercentDone.begin(); i != mModDamagePercentDone.end(); ++i)
         {
             // the school has to fit with the intrinsic spell school AND with the weapon damage school (essential for
             // non-physical hits); a damage over time with no physical school takes its own school's alone
@@ -1452,8 +1301,8 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
         // A weapon damage based spell of a magic school: an aura whose misc holds the physical school is already in the
         // weapon's damage (HandleModDamagePercentDone), one that holds none and holds the spell's school is not, and is
         // applied here (the mastery Enhanced Elements, Flametongue Weapon's percent).
-        AuraList const& mModDamagePercentDone = GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
-        for (AuraList::const_iterator i = mModDamagePercentDone.begin(); i != mModDamagePercentDone.end(); ++i)
+        UnitAuras::AuraList const& mModDamagePercentDone = Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
+        for (UnitAuras::AuraList::const_iterator i = mModDamagePercentDone.begin(); i != mModDamagePercentDone.end(); ++i)
         {
             if (!((*i)->GetModifier()->m_miscvalue & SPELL_SCHOOL_MASK_NORMAL) &&
                 ((*i)->GetModifier()->m_miscvalue & schoolMask) &&
@@ -1468,8 +1317,8 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
     if (!spellProto)
     {
         // apply SPELL_AURA_MOD_AUTOATTACK_DAMAGE for white damage
-        AuraList const& mModAutoAttackDamageAuras = GetAurasByType(SPELL_AURA_MOD_AUTOATTACK_DAMAGE);
-        for (AuraList::const_iterator i = mModAutoAttackDamageAuras.begin(); i != mModAutoAttackDamageAuras.end(); ++i)
+        UnitAuras::AuraList const& mModAutoAttackDamageAuras = Auras().GetAurasByType(SPELL_AURA_MOD_AUTOATTACK_DAMAGE);
+        for (UnitAuras::AuraList::const_iterator i = mModAutoAttackDamageAuras.begin(); i != mModAutoAttackDamageAuras.end(); ++i)
         {
             if ((*i)->GetSpellProto()->GetEquippedItemClass() == -1 ||                  // general, weapon independent
                 (pWeapon && pWeapon->IsFitToSpellRequirements((*i)->GetSpellProto())))  // OR used weapon fits aura requirements
@@ -1480,7 +1329,7 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
     }
 
     // ..done pct (by creature type mask)
-    DonePercent *= GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_VERSUS, creatureTypeMask);
+    DonePercent *= Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_VERSUS, creatureTypeMask);
 
     // the rows of the spell's own done-damage key: a melee-class spell reaches them here as a magic spell reaches them in
     // SpellDamageBonusDone
@@ -1501,8 +1350,8 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
     // ..done (class scripts)
     if (spellProto)
     {
-        AuraList const& mOverrideClassScript = owner->GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
-        for (AuraList::const_iterator i = mOverrideClassScript.begin(); i != mOverrideClassScript.end(); ++i)
+        UnitAuras::AuraList const& mOverrideClassScript = owner->Auras().GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
+        for (UnitAuras::AuraList::const_iterator i = mOverrideClassScript.begin(); i != mOverrideClassScript.end(); ++i)
         {
             if (!(*i)->isAffectedOnSpell(spellProto))
             {
@@ -1518,7 +1367,7 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
                     // Merciless Combat
                     if ((*i)->GetSpellProto()->SpellIconID == 2656)
                     {
-                        if (pVictim->HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT))
+                        if (pVictim->Auras().HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT))
                         {
                             DonePercent *= (100.0f + (*i)->GetModifier()->m_amount) / 100.0f;
                         }
@@ -1526,7 +1375,7 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
                     else // Tundra Stalker
                     {
                         // Frost Fever (target debuff)
-                        if (pVictim->GetAura(SPELL_AURA_MOD_MELEE_HASTE, SPELLFAMILY_DEATHKNIGHT, UI64LIT(0x0000000000000000), 0x00000002))
+                        if (pVictim->Auras().GetAura(SPELL_AURA_MOD_MELEE_HASTE, SPELLFAMILY_DEATHKNIGHT, UI64LIT(0x0000000000000000), 0x00000002))
                         {
                             DonePercent *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
                         }
@@ -1536,7 +1385,7 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
                 }
                 case 7293: // Rage of Rivendare
                 {
-                    if (pVictim->GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DEATHKNIGHT, UI64LIT(0x0200000000000000)))
+                    if (pVictim->Auras().GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DEATHKNIGHT, UI64LIT(0x0200000000000000)))
                     {
                         DonePercent *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
                     }
@@ -1549,7 +1398,7 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
                 case 7601:
                 case 7602:
                 {
-                    if (pVictim->GetAura(SPELL_AURA_MOD_STALKED, SPELLFAMILY_HUNTER, UI64LIT(0x0000000000000400)))
+                    if (pVictim->Auras().GetAura(SPELL_AURA_MOD_STALKED, SPELLFAMILY_HUNTER, UI64LIT(0x0000000000000400)))
                     {
                         DonePercent *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
                     }
@@ -1560,17 +1409,17 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
     }
 
     // .. done (class scripts)
-    AuraList const& mclassScritAuras = GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
-    for (AuraList::const_iterator i = mclassScritAuras.begin(); i != mclassScritAuras.end(); ++i)
+    UnitAuras::AuraList const& mclassScritAuras = Auras().GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
+    for (UnitAuras::AuraList::const_iterator i = mclassScritAuras.begin(); i != mclassScritAuras.end(); ++i)
     {
         switch ((*i)->GetMiscValue())
         {
                 // Dirty Deeds
             case 6427:
             case 6428:
-                if (pVictim->HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT))
+                if (pVictim->Auras().HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT))
                 {
-                    Aura* eff0 = GetAura((*i)->GetId(), EFFECT_INDEX_0);
+                    Aura* eff0 = Auras().GetAura((*i)->GetId(), EFFECT_INDEX_0);
                     if (!eff0 || (*i)->GetEffIndex() != EFFECT_INDEX_1)
                     {
                         sLog.outError("Spell structure of DD (%u) changed.", (*i)->GetId());
@@ -1593,8 +1442,8 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
         {
             // search disease
             bool found = false;
-            Unit::SpellAuraHolderMap const& auras = pVictim->GetSpellAuraHolderMap();
-            for (Unit::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+            UnitAuras::SpellAuraHolderMap const& auras = pVictim->Auras().GetSpellAuraHolderMap();
+            for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
             {
                 if (itr->second->GetSpellProto()->GetDispel() == DISPEL_DISEASE)
                 {
@@ -1606,8 +1455,8 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
             if (found)
             {
                 // search for Glacier Rot dummy aura
-                Unit::AuraList const& dummyAuras = GetAurasByType(SPELL_AURA_DUMMY);
-                for (Unit::AuraList::const_iterator i = dummyAuras.begin(); i != dummyAuras.end(); ++i)
+                UnitAuras::AuraList const& dummyAuras = Auras().GetAurasByType(SPELL_AURA_DUMMY);
+                for (UnitAuras::AuraList::const_iterator i = dummyAuras.begin(); i != dummyAuras.end(); ++i)
                 {
                     if ((*i)->GetSpellProto()->GetEffectMiscValue((*i)->GetEffIndex()) == 7244)
                     {
@@ -1621,9 +1470,9 @@ uint32 Unit::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackTyp
         else if (classOptions && classOptions->IsFitToFamily(SPELLFAMILY_HUNTER, UI64LIT(0x0000000100000000)))
         {
             // search for glyph dummy aura
-            if (Aura* aur = GetDummyAura(56826))
+            if (Aura* aur = Auras().GetDummyAura(56826))
                 // check for Serpent Sting at target
-                if (pVictim->GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_HUNTER, UI64LIT(0x0000000000004000)))
+                if (pVictim->Auras().GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_HUNTER, UI64LIT(0x0000000000004000)))
                 {
                     DonePercent *= (aur->GetModifier()->m_amount + 100.0f) / 100.0f;
                 }
@@ -1719,18 +1568,18 @@ uint32 Unit::MeleeDamageBonusTaken(Unit* pCaster, uint32 pdamage, WeaponAttackTy
     float meleeDamageTakenPct = 1.0f;
     if (attType == RANGED_ATTACK)
     {
-        rangedDamageTakenMod = GetTotalAuraModifier(SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN);
-        rangedDamageTakenPct = GetTotalAuraMultiplier(SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT);
+        rangedDamageTakenMod = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN);
+        rangedDamageTakenPct = Auras().GetTotalAuraMultiplier(SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT);
     }
     else
     {
-        meleeDamageTakenMod = GetTotalAuraModifier(SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN);
-        meleeDamageTakenPct = GetTotalAuraMultiplier(SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT);
+        meleeDamageTakenMod = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN);
+        meleeDamageTakenPct = Auras().GetTotalAuraMultiplier(SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT);
     }
 
-    int32 const damageTakenSchoolMod = GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_TAKEN, schoolMask);
-    float const damagePercentTakenMultiplier = GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, schoolMask);
-    float const mechanicDamageTakenMultiplier = GetTotalAuraMultiplierByMiscValueForMask(SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, mechanicMask);
+    int32 const damageTakenSchoolMod = Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_TAKEN, schoolMask);
+    float const damagePercentTakenMultiplier = Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, schoolMask);
+    float const mechanicDamageTakenMultiplier = Auras().GetTotalAuraMultiplierByMiscValueForMask(SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, mechanicMask);
 
     // ..taken pct (aoe avoidance)
     bool const isAreaOfEffectSpell = spellProto && IsAreaOfEffectSpell(spellProto);
@@ -1739,11 +1588,11 @@ uint32 Unit::MeleeDamageBonusTaken(Unit* pCaster, uint32 pdamage, WeaponAttackTy
     float petAoeDamageAvoidanceMultiplier = 1.0f;
     if (isAreaOfEffectSpell)
     {
-        aoeDamageAvoidanceMultiplier = GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, schoolMask);
+        aoeDamageAvoidanceMultiplier = Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, schoolMask);
         isPet = IsPet();
         if (isPet)
         {
-            petAoeDamageAvoidanceMultiplier = GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_PET_AOE_DAMAGE_AVOIDANCE, schoolMask);
+            petAoeDamageAvoidanceMultiplier = Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_PET_AOE_DAMAGE_AVOIDANCE, schoolMask);
         }
     }
 
@@ -1759,8 +1608,8 @@ uint32 Unit::MeleeDamageBonusTaken(Unit* pCaster, uint32 pdamage, WeaponAttackTy
     // =============================================
 
     // .. taken (dummy auras)
-    AuraList const& mDummyAuras = GetAurasByType(SPELL_AURA_DUMMY);
-    for (AuraList::const_iterator i = mDummyAuras.begin(); i != mDummyAuras.end(); ++i)
+    UnitAuras::AuraList const& mDummyAuras = Auras().GetAurasByType(SPELL_AURA_DUMMY);
+    for (UnitAuras::AuraList::const_iterator i = mDummyAuras.begin(); i != mDummyAuras.end(); ++i)
     {
         MeleeDamageTakenContext ctx(this, TakenPercent, i);
         if (SpellHandlerRegistry::Game().Dispatch<MeleeDamageTakenSite>((*i)->GetId(), ctx).IsLoopContinue())
@@ -1772,8 +1621,8 @@ uint32 Unit::MeleeDamageBonusTaken(Unit* pCaster, uint32 pdamage, WeaponAttackTy
     // .. taken (a debuff that raises the damage of its caster's spells of its mask, as Spells::DamageTakenMultiplier reads it)
     if (spellProto)
     {
-        AuraList const& mOwnerTaken = GetAurasByType(SPELL_AURA_MOD_DAMAGE_FROM_CASTER);
-        for (AuraList::const_iterator i = mOwnerTaken.begin(); i != mOwnerTaken.end(); ++i)
+        UnitAuras::AuraList const& mOwnerTaken = Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_FROM_CASTER);
+        for (UnitAuras::AuraList::const_iterator i = mOwnerTaken.begin(); i != mOwnerTaken.end(); ++i)
         {
             if ((*i)->GetCasterGuid() == pCaster->GetObjectGuid() && (*i)->isAffectedOnSpell(spellProto))
             {

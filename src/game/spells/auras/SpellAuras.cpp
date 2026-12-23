@@ -92,6 +92,7 @@
 #include "entities/player/inventory/InventoryMgr.h"
 #include "combat/HostileRefManager.h"
 #include "combat/DamageInfo.h"
+#include "entities/unit/UnitAuras.h"
 
 #define NULL_AURA_SLOT 0xFF
 
@@ -805,7 +806,7 @@ void RemoveDepletedShield(SpellAuraHolder* holder)
             holder->SendAuraPointsDepleted(SpellEffectIndex(i));
         }
     }
-    holder->GetTarget()->RemoveSpellAuraHolder(holder, AURA_REMOVE_BY_SHIELD_BREAK);
+    holder->GetTarget()->Auras().RemoveSpellAuraHolder(holder, AURA_REMOVE_BY_SHIELD_BREAK);
 }
 
 /**
@@ -1024,10 +1025,10 @@ void AreaAura::Update(uint32 diff)
                     continue;
                 }
 
-                Unit::SpellAuraHolderBounds spair = (*tIter)->GetSpellAuraHolderBounds(actualSpellInfo->ID);
+                UnitAuras::SpellAuraHolderBounds spair = (*tIter)->Auras().GetSpellAuraHolderBounds(actualSpellInfo->ID);
                 // we need ignore present caster self applied are auras sometime
                 // in cases if this only auras applied for spell effect
-                for (Unit::SpellAuraHolderMap::const_iterator i = spair.first; i != spair.second; ++i)
+                for (UnitAuras::SpellAuraHolderMap::const_iterator i = spair.first; i != spair.second; ++i)
                 {
                     if (i->second->IsDeleted())
                     {
@@ -1082,7 +1083,7 @@ void AreaAura::Update(uint32 diff)
                 bool partnerHeld = false;
                 for (uint32 p = 0; p < partnerCount && !partnerHeld; ++p)
                 {
-                    partnerHeld = (*tIter)->HasAura(partners[p]);
+                    partnerHeld = (*tIter)->Auras().HasAura(partners[p]);
                 }
                 if (partnerHeld)
                 {
@@ -1102,7 +1103,7 @@ void AreaAura::Update(uint32 diff)
                     actualBasePoints = actualSpellInfo->CalculateSimpleValue(m_effIndex);
                 }
 
-                SpellAuraHolder* holder = (*tIter)->GetSpellAuraHolder(actualSpellInfo->ID, GetCasterGuid());
+                SpellAuraHolder* holder = (*tIter)->Auras().GetSpellAuraHolder(actualSpellInfo->ID, GetCasterGuid());
 
                 bool addedToExisting = true;
                 if (!holder)
@@ -1118,12 +1119,12 @@ void AreaAura::Update(uint32 diff)
 
                 if (addedToExisting)
                 {
-                    (*tIter)->AddAuraToModList(aur);
+                    (*tIter)->Auras().AddAuraToModList(aur);
                     holder->SetInUse(true);
                     aur->ApplyModifier(true, true);
                     holder->SetInUse(false);
                 }
-                else if ((*tIter)->AddSpellAuraHolder(holder))
+                else if ((*tIter)->Auras().AddSpellAuraHolder(holder))
                 {
                     // no spell's hit marks this holder, so it procs from the add on
                     holder->SetState(SPELLAURAHOLDER_STATE_READY);
@@ -1147,12 +1148,12 @@ void AreaAura::Update(uint32 diff)
         bool needFriendly = (m_areaAuraType == AREA_AURA_ENEMY ? false : true);
         if (!caster ||
             caster->hasUnitState(UNIT_STAT_ISOLATED)               ||
-            !caster->HasAura(originalRankSpellId, GetEffIndex())   ||
+            !caster->Auras().HasAura(originalRankSpellId, GetEffIndex())   ||
             !InReach(*caster, *target, m_radius)           ||
             caster->IsFriendlyTo(target) != needFriendly
            )
         {
-            target->RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
+            target->Auras().RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
         }
         else if (m_areaAuraType == AREA_AURA_PARTY)         // check if in same sub group
         {
@@ -1167,12 +1168,12 @@ void AreaAura::Update(uint32 diff)
                     Player* checkTarget = target->GetCharmerOrOwnerPlayerOrPlayerItself();
                     if (!checkTarget || !pGroup->SameSubGroup(check, checkTarget))
                     {
-                        target->RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
+                        target->Auras().RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
                     }
                 }
                 else
                 {
-                    target->RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
+                    target->Auras().RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
                 }
             }
         }
@@ -1189,12 +1190,12 @@ void AreaAura::Update(uint32 diff)
                     Player* checkTarget = target->GetCharmerOrOwnerPlayerOrPlayerItself();
                     if (!checkTarget || !checkTarget->GetGroup() || checkTarget->GetGroup()->GetId() != pGroup->GetId())
                     {
-                        target->RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
+                        target->Auras().RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
                     }
                 }
                 else
                 {
-                    target->RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
+                    target->Auras().RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
                 }
             }
         }
@@ -1202,7 +1203,7 @@ void AreaAura::Update(uint32 diff)
         {
             if (target->GetObjectGuid() != caster->GetCharmerOrOwnerGuid())
             {
-                target->RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
+                target->Auras().RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
             }
         }
     }
@@ -1244,7 +1245,7 @@ void PersistentAreaAura::Update(uint32 diff)
 
     if (remove)
     {
-        GetTarget()->RemoveAura(GetId(), GetEffIndex());
+        GetTarget()->Auras().RemoveAura(GetId(), GetEffIndex());
     }
 }
 
@@ -1322,7 +1323,7 @@ void MaNGOS::DynamicObjectUpdater::VisitHelper(Unit* target)
 
     // Apply PersistentAreaAura on target
     // in case 2 dynobject overlap areas for same spell, same holder is selected, so dynobjects share holder
-    SpellAuraHolder* holder = target->GetSpellAuraHolder(spellInfo->ID, i_dynobject.GetCasterGuid());
+    SpellAuraHolder* holder = target->Auras().GetSpellAuraHolder(spellInfo->ID, i_dynobject.GetCasterGuid());
 
     if (holder)
     {
@@ -1330,7 +1331,7 @@ void MaNGOS::DynamicObjectUpdater::VisitHelper(Unit* target)
         {
             PersistentAreaAura* Aur = new PersistentAreaAura(spellInfo, eff_index, NULL, holder, target, i_dynobject.GetCaster());
             holder->AddAura(Aur, eff_index);
-            target->AddAuraToModList(Aur);
+            target->Auras().AddAuraToModList(Aur);
             holder->SetInUse(true);
             Aur->ApplyModifier(true, true);
             holder->SetInUse(false);
@@ -1346,7 +1347,7 @@ void MaNGOS::DynamicObjectUpdater::VisitHelper(Unit* target)
         holder = CreateSpellAuraHolder(spellInfo, target, i_dynobject.GetCaster());
         PersistentAreaAura* Aur = new PersistentAreaAura(spellInfo, eff_index, NULL, holder, target, i_dynobject.GetCaster());
         holder->AddAura(Aur, eff_index);
-        if (target->AddSpellAuraHolder(holder))
+        if (target->Auras().AddSpellAuraHolder(holder))
         {
             // no spell's hit marks this holder, so it procs from the add on
             holder->SetState(SPELLAURAHOLDER_STATE_READY);
@@ -1445,7 +1446,7 @@ void Aura::ReapplyAffectedPassiveAuras(Unit* target, bool owner_mode)
 
     std::set<uint32> affectedAuraCaster;
 
-    for (Unit::SpellAuraHolderMap::const_iterator itr = target->GetSpellAuraHolderMap().begin(); itr != target->GetSpellAuraHolderMap().end(); ++itr)
+    for (UnitAuras::SpellAuraHolderMap::const_iterator itr = target->Auras().GetSpellAuraHolderMap().begin(); itr != target->Auras().GetSpellAuraHolderMap().end(); ++itr)
     {
         // permanent passive or permanent area aura
         // passive spells can be affected only by own or owner spell mods)
@@ -1474,7 +1475,7 @@ void Aura::ReapplyAffectedPassiveAuras(Unit* target, bool owner_mode)
         for (std::map<uint32, ObjectGuid>::const_iterator map_itr = affectedSelf.begin(); map_itr != affectedSelf.end(); ++map_itr)
         {
             Item* item = pTarget && map_itr->second ? pTarget->GetInventoryMgr().GetItemByGuid(map_itr->second) : NULL;
-            target->RemoveAurasDueToSpell(map_itr->first);
+            target->Auras().RemoveAurasDueToSpell(map_itr->first);
             target->CastSpell(target, map_itr->first, true, item);
         }
     }
@@ -1484,7 +1485,7 @@ void Aura::ReapplyAffectedPassiveAuras(Unit* target, bool owner_mode)
         Unit* caster = GetCaster();
         for (std::set<uint32>::const_iterator set_itr = affectedAuraCaster.begin(); set_itr != affectedAuraCaster.end(); ++set_itr)
         {
-            target->RemoveAurasDueToSpell(*set_itr);
+            target->Auras().RemoveAurasDueToSpell(*set_itr);
             if (caster)
             {
                 caster->CastSpell(GetTarget(), *set_itr, true);
@@ -1831,7 +1832,7 @@ void Aura::PeriodicTick()
                 }
 
             // Check for immune (not use charges)
-            if (target->IsImmunedToDamage(GetSpellSchoolMask(spellProto)))
+            if (target->Auras().IsImmunedToDamage(GetSpellSchoolMask(spellProto)))
             {
                 return;
             }
@@ -1940,7 +1941,7 @@ void Aura::PeriodicTick()
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }
 
-            pCaster->ProcDamageAndSpell(target, procAttacker, procVictim, procEx, pdamage, BASE_ATTACK, spellProto,
+            pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, pdamage, BASE_ATTACK, spellProto,
                                         absorb);
 
             pCaster->DealDamage(target, pdamage, &cleanDamage, DOT, GetSpellSchoolMask(spellProto), spellProto, true);
@@ -1974,7 +1975,7 @@ void Aura::PeriodicTick()
                 }
 
             // Check for immune
-            if (target->IsImmunedToDamage(GetSpellSchoolMask(spellProto)))
+            if (target->Auras().IsImmunedToDamage(GetSpellSchoolMask(spellProto)))
             {
                 return;
             }
@@ -2037,7 +2038,7 @@ void Aura::PeriodicTick()
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }
 
-            pCaster->ProcDamageAndSpell(target, procAttacker, procVictim, procEx, pdamage, BASE_ATTACK, spellProto,
+            pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, pdamage, BASE_ATTACK, spellProto,
                                         absorb);
             int32 new_damage = pCaster->DealDamage(target, pdamage, &cleanDamage, DOT, GetSpellSchoolMask(spellProto), spellProto, false);
 
@@ -2119,7 +2120,7 @@ void Aura::PeriodicTick()
 
                         if (GetAuraTicks() != 1)
                             // Item - Druid T10 Restoration 2P Bonus
-                            if (Aura* aura = pCaster->GetAura(70658, EFFECT_INDEX_0))
+                            if (Aura* aura = pCaster->Auras().GetAura(70658, EFFECT_INDEX_0))
                             {
                                 addition += abs(int32((addition * aura->GetModifier()->m_amount) / ((ticks - 1) * 100)));
                             }
@@ -2160,7 +2161,7 @@ void Aura::PeriodicTick()
                 uint32 procEx = PROC_EX_PERIODIC_POSITIVE | (isCrit ? PROC_EX_CRITICAL_HIT : PROC_EX_NORMAL_HIT);
                 if (atMaxHealth)
                 {
-                    pCaster->ProcDamageAndSpell(target, procAttacker, procVictim, procEx, wholeTick, BASE_ATTACK,
+                    pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, wholeTick, BASE_ATTACK,
                                                 spellProto);
                     break;
                 }
@@ -2177,7 +2178,7 @@ void Aura::PeriodicTick()
                 SpellPeriodicAuraLogInfo pInfo(this, pdamage, (pdamage - uint32(gain)), absorbHeal, 0, 0.0f, isCrit);
                 target->SendPeriodicAuraLog(&pInfo);
 
-                pCaster->ProcDamageAndSpell(target, procAttacker, procVictim, procEx, wholeTick, BASE_ATTACK,
+                pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, wholeTick, BASE_ATTACK,
                                             spellProto);
 
                 // add HoTs to amount healed in bgs
@@ -2205,7 +2206,7 @@ void Aura::PeriodicTick()
                     else
                     {
                         // cannot apply damage part so we have to cancel responsible aura
-                        pCaster->RemoveAurasDueToSpell(GetId());
+                        pCaster->Auras().RemoveAurasDueToSpell(GetId());
 
                         // finish current generic/channeling spells, don't affect autorepeat
                         pCaster->FinishSpell(CURRENT_GENERIC_SPELL);
@@ -2254,7 +2255,7 @@ void Aura::PeriodicTick()
                 }
 
             // Check for immune (not use charges)
-            if (target->IsImmunedToDamage(GetSpellSchoolMask(spellProto)))
+            if (target->Auras().IsImmunedToDamage(GetSpellSchoolMask(spellProto)))
             {
                 return;
             }
@@ -2405,7 +2406,7 @@ void Aura::PeriodicTick()
             }
 
             // Check for immune (not use charges)
-            if (target->IsImmunedToDamage(GetSpellSchoolMask(spellProto)))
+            if (target->Auras().IsImmunedToDamage(GetSpellSchoolMask(spellProto)))
             {
                 return;
             }
@@ -2447,7 +2448,7 @@ void Aura::PeriodicTick()
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }
 
-            pCaster->ProcDamageAndSpell(damageInfo.target, procAttacker, procVictim, procEx, damageInfo.damage,
+            pCaster->Auras().ProcDamageAndSpell(damageInfo.target, procAttacker, procVictim, procEx, damageInfo.damage,
                                         BASE_ATTACK, spellProto, damageInfo.absorb);
 
             pCaster->DealSpellDamage(&damageInfo, true);
@@ -2582,7 +2583,7 @@ void Aura::PeriodicDummyTick()
                 if (victim && target->GetMaxHealth() && victim->GetMaxHealth() &&
                     (target->GetHealth() * 100 / target->GetMaxHealth() > victim->GetHealth() * 100 / victim->GetMaxHealth()))
                 {
-                    if (!target->HasAura(58670))
+                    if (!target->Auras().HasAura(58670))
                     {
                         int32 basepoints = GetBasePoints();
                         target->CastCustomSpell(target, 58670, &basepoints, 0, 0, true);
@@ -2590,7 +2591,7 @@ void Aura::PeriodicDummyTick()
                 }
                 else
                 {
-                    target->RemoveAurasDueToSpell(58670);
+                    target->Auras().RemoveAurasDueToSpell(58670);
                 }
             }
             break;
@@ -2646,7 +2647,7 @@ void Aura::PeriodicDummyTick()
             if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000400000000000))
             {
                 // Get 0 effect aura
-                Aura* slow = target->GetAura(GetId(), EFFECT_INDEX_0);
+                Aura* slow = target->Auras().GetAura(GetId(), EFFECT_INDEX_0);
                 if (slow)
                 {
                     slow->ApplyModifier(false, true);
@@ -2826,6 +2827,11 @@ void SpellAuraHolder::RemoveAura(SpellEffectIndex index)
     m_auraFlags &= ~(1 << index);
 }
 
+void SpellAuraHolder::SetVisibleAura(bool remove)
+{
+    m_target->Auras().SetVisibleAura(m_auraSlot, remove ? NULL : this);
+}
+
 /**
  * @brief Applies or removes all aura modifiers owned by the holder.
  *
@@ -2859,17 +2865,17 @@ void SpellAuraHolder::_AddSpellAuraHolder()
     uint8 slot = NULL_AURA_SLOT;
 
     // Lookup free slot
-    if (m_target->GetVisibleAurasCount() < MAX_AURAS)
+    if (m_target->Auras().GetVisibleAurasCount() < MAX_AURAS)
     {
-        Unit::VisibleAuraMap const& visibleAuras = m_target->GetVisibleAuras();
+        UnitAuras::VisibleAuraMap const& visibleAuras = m_target->Auras().GetVisibleAuras();
         for (uint8 i = 0; i < MAX_AURAS; ++i)
         {
-            Unit::VisibleAuraMap::const_iterator itr = visibleAuras.find(i);
+            UnitAuras::VisibleAuraMap::const_iterator itr = visibleAuras.find(i);
             if (itr == visibleAuras.end())
             {
                 slot = i;
                 // update for out of range group members (on 1 slot use)
-                m_target->UpdateAuraForGroup(slot);
+                m_target->Auras().UpdateAuraForGroup(slot);
                 break;
             }
         }
@@ -2960,50 +2966,50 @@ void SpellAuraHolder::_AddSpellAuraHolder()
         // register aura diminishing on apply
         if (getDiminishGroup() != DIMINISHING_NONE)
         {
-            m_target->ApplyDiminishingAura(getDiminishGroup(), true);
+            m_target->Auras().ApplyDiminishingAura(getDiminishGroup(), true);
             DiminishingGroup const shared = GetSharedDiminishingGroup(m_spellProto, getDiminishGroup(),
                                                                       m_target->GetTypeId() == TYPEID_PLAYER);
             if (shared != DIMINISHING_NONE)
             {
-                m_target->ApplyDiminishingAura(shared, true);
+                m_target->Auras().ApplyDiminishingAura(shared, true);
             }
         }
 
         // The aura state the holder table gives the spell (Conflagrate's, on Immolate; Judgement's, on a seal)
         if (AuraState const state = Spells::HolderAuraState(GetId()))
         {
-            m_target->ModifyAuraState(state, true);
+            m_target->Auras().ModifyAuraState(state, true);
         }
 
         // Faerie Fire (druid versions)
         if (m_spellProto->IsFitToFamily(SPELLFAMILY_DRUID, UI64LIT(0x0000000000000400)))
         {
-            m_target->ModifyAuraState(AURA_STATE_FAERIE_FIRE, true);
+            m_target->Auras().ModifyAuraState(AURA_STATE_FAERIE_FIRE, true);
         }
 
         // Swiftmend state on Regrowth & Rejuvenation
         if (m_spellProto->IsFitToFamily(SPELLFAMILY_DRUID, UI64LIT(0x0000000000000050)))
         {
-            m_target->ModifyAuraState(AURA_STATE_SWIFTMEND, true);
+            m_target->Auras().ModifyAuraState(AURA_STATE_SWIFTMEND, true);
         }
 
         // Deadly poison aura state
         if (m_spellProto->IsFitToFamily(SPELLFAMILY_ROGUE, UI64LIT(0x0000000000010000)))
         {
-            m_target->ModifyAuraState(AURA_STATE_DEADLY_POISON, true);
+            m_target->Auras().ModifyAuraState(AURA_STATE_DEADLY_POISON, true);
         }
 
         // Enrage aura state (not for a holder the table names: Vengeance's buff is an Enrage to dispel and no Enrage to
         // regenerate from)
         if (m_spellProto->GetDispel() == DISPEL_ENRAGE && !Spells::SetsNoEnrageState(GetId()))
         {
-            m_target->ModifyAuraState(AURA_STATE_ENRAGE, true);
+            m_target->Auras().ModifyAuraState(AURA_STATE_ENRAGE, true);
         }
 
         // Bleeding aura state
         if (GetAllSpellMechanicMask(m_spellProto) & (1 << (MECHANIC_BLEED - 1)))
         {
-            m_target->ModifyAuraState(AURA_STATE_BLEEDING, true);
+            m_target->Auras().ModifyAuraState(AURA_STATE_BLEEDING, true);
         }
     }
 }
@@ -3049,7 +3055,7 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
         return;
     }
 
-    if (!m_target->GetVisibleAura(slot))
+    if (!m_target->Auras().GetVisibleAura(slot))
     {
         return;
     }
@@ -3057,12 +3063,12 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
     // unregister aura diminishing (and store last time)
     if (getDiminishGroup() != DIMINISHING_NONE)
     {
-        m_target->ApplyDiminishingAura(getDiminishGroup(), false);
+        m_target->Auras().ApplyDiminishingAura(getDiminishGroup(), false);
         DiminishingGroup const shared = GetSharedDiminishingGroup(m_spellProto, getDiminishGroup(),
                                                                   m_target->GetTypeId() == TYPEID_PLAYER);
         if (shared != DIMINISHING_NONE)
         {
-            m_target->ApplyDiminishingAura(shared, false);
+            m_target->Auras().ApplyDiminishingAura(shared, false);
         }
     }
 
@@ -3075,7 +3081,7 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
         SendAuraUpdate(true);
 
         // update for out of range group members
-        m_target->UpdateAuraForGroup(slot);
+        m_target->Auras().UpdateAuraForGroup(slot);
 
         //*****************************************************
         // Update target aura state flag (at last aura remove)
@@ -3085,8 +3091,8 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
         {
             bool found = false;
 
-            Unit::SpellAuraHolderMap const& holders = m_target->GetSpellAuraHolderMap();
-            for (Unit::SpellAuraHolderMap::const_iterator itr = holders.begin(); itr != holders.end(); ++itr)
+            UnitAuras::SpellAuraHolderMap const& holders = m_target->Auras().GetSpellAuraHolderMap();
+            for (UnitAuras::SpellAuraHolderMap::const_iterator itr = holders.begin(); itr != holders.end(); ++itr)
             {
                 if (itr->second->GetSpellProto()->GetDispel() == DISPEL_ENRAGE &&
                     !Spells::SetsNoEnrageState(itr->second->GetId()))
@@ -3098,7 +3104,7 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
 
             if (!found)
             {
-                m_target->ModifyAuraState(AURA_STATE_ENRAGE, false);
+                m_target->Auras().ModifyAuraState(AURA_STATE_ENRAGE, false);
             }
         }
 
@@ -3107,8 +3113,8 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
         {
             bool found = false;
 
-            Unit::SpellAuraHolderMap const& holders = m_target->GetSpellAuraHolderMap();
-            for (Unit::SpellAuraHolderMap::const_iterator itr = holders.begin(); itr != holders.end(); ++itr)
+            UnitAuras::SpellAuraHolderMap const& holders = m_target->Auras().GetSpellAuraHolderMap();
+            for (UnitAuras::SpellAuraHolderMap::const_iterator itr = holders.begin(); itr != holders.end(); ++itr)
             {
                 if (GetAllSpellMechanicMask(itr->second->GetSpellProto()) & (1 << (MECHANIC_BLEED - 1)))
                 {
@@ -3119,7 +3125,7 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
 
             if (!found)
             {
-                m_target->ModifyAuraState(AURA_STATE_BLEEDING, false);
+                m_target->Auras().ModifyAuraState(AURA_STATE_BLEEDING, false);
             }
         }
 
@@ -3166,8 +3172,8 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
         if (removeState)
         {
             bool found = false;
-            Unit::SpellAuraHolderMap const& holders = m_target->GetSpellAuraHolderMap();
-            for (Unit::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
+            UnitAuras::SpellAuraHolderMap const& holders = m_target->Auras().GetSpellAuraHolderMap();
+            for (UnitAuras::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
             {
                 SpellEntry const* auraSpellInfo = (*i).second->GetSpellProto();
                 if (tableState ? Spells::HolderAuraState(auraSpellInfo->ID) == tableState
@@ -3181,7 +3187,7 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
             // this has been last aura
             if (!found)
             {
-                m_target->ModifyAuraState(AuraState(removeState), false);
+                m_target->Auras().ModifyAuraState(AuraState(removeState), false);
             }
         }
 
@@ -3240,7 +3246,7 @@ void SpellAuraHolder::CleanupTriggeredSpells()
                 continue;
             }
 
-        m_target->RemoveAurasDueToSpell(tSpellId);
+        m_target->Auras().RemoveAurasDueToSpell(tSpellId);
     }
 }
 
@@ -3527,8 +3533,8 @@ namespace
     /// being removed has left the map before its boosts run, so it is never among them.
     bool HoldsSpeedBuffMarkerCarrier(Unit const& unit)
     {
-        Unit::SpellAuraHolderMap const& holders = unit.GetSpellAuraHolderMap();
-        for (Unit::SpellAuraHolderMap::const_iterator itr = holders.begin(); itr != holders.end(); ++itr)
+        UnitAuras::SpellAuraHolderMap const& holders = unit.Auras().GetSpellAuraHolderMap();
+        for (UnitAuras::SpellAuraHolderMap::const_iterator itr = holders.begin(); itr != holders.end(); ++itr)
         {
             if (CarriesSpeedBuffMarker(*itr->second->GetSpellProto()))
             {
@@ -3560,7 +3566,7 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
         }
         else if (!HoldsSpeedBuffMarkerCarrier(*m_target))
         {
-            m_target->RemoveAurasDueToSpell(SpeedBuffMarker());
+            m_target->Auras().RemoveAurasDueToSpell(SpeedBuffMarker());
         }
     }
 
@@ -3586,7 +3592,7 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
         case SPELLFAMILY_DRUID:
         {
             // Barkskin
-            if (GetId() == 22812 && m_target->HasAura(63057)) // Glyph of Barkskin
+            if (GetId() == 22812 && m_target->Auras().HasAura(63057)) // Glyph of Barkskin
             {
                 spellId1 = 63058;                           // Glyph - Barkskin 01
             }
@@ -3604,7 +3610,7 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
             // Sprint (skip non player casted spells by category)
             if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000000040) && GetSpellProto()->GetCategory() == 44)
             {
-                if (!apply || m_target->HasAura(58039))     // Glyph of Blurred Speed
+                if (!apply || m_target->Auras().HasAura(58039))     // Glyph of Blurred Speed
                 {
                     spellId1 = 61922;                       // Sprint (waterwalk)
                 }
@@ -3663,7 +3669,7 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
             if (GetSpellProto()->SpellIconID == 2636 && m_isPassive)
             {
                 // if presence active: Frost Presence or Unholy Presence
-                if (apply && (m_target->HasAura(48263) || m_target->HasAura(48265)))
+                if (apply && (m_target->Auras().HasAura(48263) || m_target->Auras().HasAura(48265)))
                 {
                     Aura* aura = GetAuraByEffectIndex(EFFECT_INDEX_0);
                     if (!aura)
@@ -3676,7 +3682,7 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
                 }
                 else
                 {
-                    m_target->RemoveAurasDueToSpell(63611);
+                    m_target->Auras().RemoveAurasDueToSpell(63611);
                 }
                 return;
             }
@@ -3685,7 +3691,7 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
             if (GetSpellProto()->SpellIconID == 2632 && m_isPassive)
             {
                 // if presence active: Unholy Presence or Blood Presence
-                if (apply && (m_target->HasAura(48265) || m_target->HasAura(48266)))
+                if (apply && (m_target->Auras().HasAura(48265) || m_target->Auras().HasAura(48266)))
                 {
                     Aura* aura = GetAuraByEffectIndex(EFFECT_INDEX_0);
                     if (!aura)
@@ -3699,7 +3705,7 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
                 }
                 else
                 {
-                    m_target->RemoveAurasDueToSpell(61261);
+                    m_target->Auras().RemoveAurasDueToSpell(61261);
                 }
                 return;
             }
@@ -3708,7 +3714,7 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
             if (GetSpellProto()->SpellIconID == 2633 && m_isPassive)
             {
                 // if presence active: Unholy Presence
-                if (apply && m_target->HasAura(48265))
+                if (apply && m_target->Auras().HasAura(48265))
                 {
                     int32 bp = 5;
                     m_target->CastCustomSpell(m_target, 63622, &bp, &bp, &bp, true, NULL, NULL, GetCasterGuid());
@@ -3716,12 +3722,12 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
                 }
                 else
                 {
-                    m_target->RemoveAurasDueToSpell(63622);
-                    m_target->RemoveAurasDueToSpell(65095);
+                    m_target->Auras().RemoveAurasDueToSpell(63622);
+                    m_target->Auras().RemoveAurasDueToSpell(65095);
                 }
 
                 // if presence active: Frost Presence or Blood Presence
-                if (!apply || m_target->HasAura(48263) || m_target->HasAura(48266))
+                if (!apply || m_target->Auras().HasAura(48263) || m_target->Auras().HasAura(48266))
                 {
                     spellId1 = 49772;
                 }
@@ -3763,19 +3769,19 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
     {
         if (spellId1)
         {
-            m_target->RemoveAurasByCasterSpell(spellId1, GetCasterGuid());
+            m_target->Auras().RemoveAurasByCasterSpell(spellId1, GetCasterGuid());
         }
         if (spellId2)
         {
-            m_target->RemoveAurasByCasterSpell(spellId2, GetCasterGuid());
+            m_target->Auras().RemoveAurasByCasterSpell(spellId2, GetCasterGuid());
         }
         if (spellId3)
         {
-            m_target->RemoveAurasByCasterSpell(spellId3, GetCasterGuid());
+            m_target->Auras().RemoveAurasByCasterSpell(spellId3, GetCasterGuid());
         }
         if (spellId4)
         {
-            m_target->RemoveAurasByCasterSpell(spellId4, GetCasterGuid());
+            m_target->Auras().RemoveAurasByCasterSpell(spellId4, GetCasterGuid());
         }
     }
 
@@ -3845,7 +3851,7 @@ void SpellAuraHolder::Update(uint32 diff)
                 Unit* caster = GetCaster();
                 if (!caster)
                 {
-                    m_target->RemoveAurasByCasterSpell(GetId(), GetCasterGuid());
+                    m_target->Auras().RemoveAurasByCasterSpell(GetId(), GetCasterGuid());
                     return;
                 }
 
@@ -4039,16 +4045,16 @@ void SpellAuraHolder::UnregisterAndCleanupTrackedAuras()
     {
         if (Unit* caster = GetCaster())
         {
-            caster->GetTrackedAuraTargets(trackedType).erase(GetSpellProto());
+            caster->Auras().GetTrackedAuraTargets(trackedType).erase(GetSpellProto());
         }
     }
     else if (trackedType == TRACK_AURA_TYPE_TARGET_LIMIT)
     {
         if (Unit* caster = GetCaster())
         {
-            Unit::TrackedAuraTargetMap& scTargets = caster->GetTrackedAuraTargets(trackedType);
-            std::pair<Unit::TrackedAuraTargetMap::iterator, Unit::TrackedAuraTargetMap::iterator> bounds = scTargets.equal_range(GetSpellProto());
-            for (Unit::TrackedAuraTargetMap::iterator itr = bounds.first; itr != bounds.second; ++itr)
+            UnitAuras::TrackedAuraTargetMap& scTargets = caster->Auras().GetTrackedAuraTargets(trackedType);
+            std::pair<UnitAuras::TrackedAuraTargetMap::iterator, UnitAuras::TrackedAuraTargetMap::iterator> bounds = scTargets.equal_range(GetSpellProto());
+            for (UnitAuras::TrackedAuraTargetMap::iterator itr = bounds.first; itr != bounds.second; ++itr)
             {
                 if (itr->second == m_target->GetObjectGuid())
                 {
@@ -4063,20 +4069,20 @@ void SpellAuraHolder::UnregisterAndCleanupTrackedAuras()
         Unit* caster = GetCaster();
         if (caster && IsSpellHaveAura(GetSpellProto(), SPELL_AURA_CONTROL_VEHICLE, GetAuraFlags()))
         {
-            caster->GetTrackedAuraTargets(trackedType).erase(GetSpellProto());
-            caster->RemoveAurasDueToSpell(GetSpellProto()->ID);
+            caster->Auras().GetTrackedAuraTargets(trackedType).erase(GetSpellProto());
+            caster->Auras().RemoveAurasDueToSpell(GetSpellProto()->ID);
         }
         else if (caster)
         {
-            Unit::TrackedAuraTargetMap scTarget = caster->GetTrackedAuraTargets(trackedType);
-            Unit::TrackedAuraTargetMap::iterator find = scTarget.find(GetSpellProto());
+            UnitAuras::TrackedAuraTargetMap scTarget = caster->Auras().GetTrackedAuraTargets(trackedType);
+            UnitAuras::TrackedAuraTargetMap::iterator find = scTarget.find(GetSpellProto());
             if (find != scTarget.end())
             {
                 ObjectGuid vehicleGuid = find->second;
                 scTarget.erase(find);
                 if (Unit* vehicle = caster->GetMap()->GetUnit(vehicleGuid))
                 {
-                    vehicle->RemoveAurasDueToSpell(GetSpellProto()->ID, NULL, AURA_REMOVE_BY_DEFAULT);
+                    vehicle->Auras().RemoveAurasDueToSpell(GetSpellProto()->ID, NULL, AURA_REMOVE_BY_DEFAULT);
                 }
             }
         }

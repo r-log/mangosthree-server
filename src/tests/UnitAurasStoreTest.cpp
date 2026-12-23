@@ -23,21 +23,23 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Decoupling D5d (server #136): Unit's aura storage is an AuraContainer.
+/// The aura storage of a unit is its UnitAuras part.
 ///
 /// An `Aura` cannot be constructed in this binary -- its constructor reaches `sSpellStore`,
 /// whose identity assert is fatal without a loaded DBC set -- and neither can a
-/// `SpellAuraHolder`. That is exactly why the container is testable: it stores the two
+/// `SpellAuraHolder`. That is exactly why the storage is testable: it holds the two
 /// pointer types and never dereferences, copies through, or deletes what it stores, so
 /// pointers to sentinel bytes drive every operation it has. Nothing here ever reads a byte
-/// of `slots`; the addresses are the whole point.
+/// of `slots`; the addresses are the whole point. The part is reached as a bare creature's
+/// `Auras()`, a creature with its update fields allocated and no world, map, template or AI.
 ///
 /// What is pinned is the behaviour `Unit` relies on and could not otherwise prove without a
 /// live world: insertion order inside one spell id, the erasure-safe update walk and its
 /// rule, and the deferred-deletion lists' order and emptiness.
 
 #include "TestHarness.h"
-#include "spells/AuraContainer.h"
+#include "entities/Creature.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <vector>
 
@@ -53,16 +55,42 @@ static Aura* AuraAt(int i)
     return reinterpret_cast<Aura*>(slots[i]);
 }
 
-TEST(AuraContainer_BoundsKeepInsertionOrder)
+namespace
 {
-    AuraContainer c;
+    // A creature with its update fields allocated and no world, map, template or AI. The sentinel pointers the
+    // tests store are their own: the holders and the per-type lists leave the part before the creature goes.
+    class BareCreature : public Creature
+    {
+        public:
+            BareCreature()
+            {
+                _InitValues();
+            }
+
+            ~BareCreature()
+            {
+                Auras().GetSpellAuraHolderMap().clear();
+                for (int type = 0; type < TOTAL_AURAS; ++type)
+                {
+                    Auras().ByType(AuraType(type)).clear();
+                }
+                delete[] m_uint32Values;
+                m_uint32Values = NULL;
+            }
+    };
+}
+
+TEST(UnitAurasStore_BoundsKeepInsertionOrder)
+{
+    BareCreature unitC;
+    UnitAuras& c = unitC.Auras();
     c.AddHolder(100, Holder(0));
     c.AddHolder(200, Holder(1));
     c.AddHolder(100, Holder(2));
 
-    AuraContainer::HolderBounds bounds = c.Bounds(100);
+    UnitAuras::SpellAuraHolderBounds bounds = c.GetSpellAuraHolderBounds(100);
     std::vector<SpellAuraHolder*> found;
-    for (AuraContainer::HolderMap::iterator it = bounds.first; it != bounds.second; ++it)
+    for (UnitAuras::SpellAuraHolderMap::iterator it = bounds.first; it != bounds.second; ++it)
     {
         found.push_back(it->second);
     }
@@ -72,14 +100,15 @@ TEST(AuraContainer_BoundsKeepInsertionOrder)
     CHECK(found[1] == Holder(2));
 
     // the other id is untouched, and a missing id is an empty range
-    CHECK(c.Bounds(200).first->second == Holder(1));
-    CHECK(c.Bounds(300).first == c.Bounds(300).second);
-    CHECK_EQ(c.Holders().size(), size_t(3));
+    CHECK(c.GetSpellAuraHolderBounds(200).first->second == Holder(1));
+    CHECK(c.GetSpellAuraHolderBounds(300).first == c.GetSpellAuraHolderBounds(300).second);
+    CHECK_EQ(c.GetSpellAuraHolderMap().size(), size_t(3));
 }
 
-TEST(AuraContainer_UpdateWalkVisitsEveryHolderOnce)
+TEST(UnitAurasStore_UpdateWalkVisitsEveryHolderOnce)
 {
-    AuraContainer c;
+    BareCreature unitC;
+    UnitAuras& c = unitC.Auras();
     c.AddHolder(10, Holder(0));
     c.AddHolder(20, Holder(1));
     c.AddHolder(20, Holder(2));
@@ -102,17 +131,19 @@ TEST(AuraContainer_UpdateWalkVisitsEveryHolderOnce)
     CHECK(c.NextUpdate() == NULL);
 
     // an empty container walks zero times
-    AuraContainer empty;
+    BareCreature unitEmpty;
+    UnitAuras& empty = unitEmpty.Auras();
     CHECK(empty.BeginUpdate() == NULL);
 }
 
-TEST(AuraContainer_EraseUnderUpdateIteratorResumesAtTheNext)
+TEST(UnitAurasStore_EraseUnderUpdateIteratorResumesAtTheNext)
 {
     // Unit::Update's hazard: a holder's UpdateHolder() removes the holder the walk is
     // standing on. NextUpdate() has already returned Holder(0) and moved on to Holder(1),
     // so the entry at risk is Holder(1) -- erasing it must leave the walk on Holder(2),
     // neither skipping it nor repeating Holder(1).
-    AuraContainer c;
+    BareCreature unitC;
+    UnitAuras& c = unitC.Auras();
     c.AddHolder(10, Holder(0));
     c.AddHolder(20, Holder(1));
     c.AddHolder(30, Holder(2));
@@ -121,10 +152,10 @@ TEST(AuraContainer_EraseUnderUpdateIteratorResumesAtTheNext)
     SpellAuraHolder* first = c.BeginUpdate();
     CHECK(first == Holder(0));
 
-    AuraContainer::HolderBounds bounds = c.Bounds(20);
+    UnitAuras::SpellAuraHolderBounds bounds = c.GetSpellAuraHolderBounds(20);
     CHECK(bounds.first != bounds.second);
     c.EraseHolder(bounds.first);
-    CHECK_EQ(c.Holders().size(), size_t(3));
+    CHECK_EQ(c.GetSpellAuraHolderMap().size(), size_t(3));
 
     std::vector<SpellAuraHolder*> rest;
     for (SpellAuraHolder* h = c.NextUpdate(); h; h = c.NextUpdate())
@@ -137,9 +168,10 @@ TEST(AuraContainer_EraseUnderUpdateIteratorResumesAtTheNext)
     CHECK(rest[1] == Holder(3));
 }
 
-TEST(AuraContainer_EraseElsewhereLeavesTheWalkAlone)
+TEST(UnitAurasStore_EraseElsewhereLeavesTheWalkAlone)
 {
-    AuraContainer c;
+    BareCreature unitC;
+    UnitAuras& c = unitC.Auras();
     c.AddHolder(10, Holder(0));
     c.AddHolder(20, Holder(1));
     c.AddHolder(30, Holder(2));
@@ -148,7 +180,7 @@ TEST(AuraContainer_EraseElsewhereLeavesTheWalkAlone)
     CHECK(c.BeginUpdate() == Holder(0));
 
     // a LATER element: the iterator is on Holder(1), so erasing Holder(3) must not move it
-    AuraContainer::HolderBounds later = c.Bounds(40);
+    UnitAuras::SpellAuraHolderBounds later = c.GetSpellAuraHolderBounds(40);
     c.EraseHolder(later.first);
 
     std::vector<SpellAuraHolder*> rest;
@@ -162,13 +194,14 @@ TEST(AuraContainer_EraseElsewhereLeavesTheWalkAlone)
     CHECK(rest[1] == Holder(2));
 
     // and an EARLIER element, one the walk has already handed out, is equally harmless
-    AuraContainer d;
+    BareCreature unitD;
+    UnitAuras& d = unitD.Auras();
     d.AddHolder(10, Holder(0));
     d.AddHolder(20, Holder(1));
     d.AddHolder(30, Holder(2));
 
     CHECK(d.BeginUpdate() == Holder(0));
-    AuraContainer::HolderBounds earlier = d.Bounds(10);
+    UnitAuras::SpellAuraHolderBounds earlier = d.GetSpellAuraHolderBounds(10);
     d.EraseHolder(earlier.first);
 
     CHECK(d.NextUpdate() == Holder(1));
@@ -176,9 +209,10 @@ TEST(AuraContainer_EraseElsewhereLeavesTheWalkAlone)
     CHECK(d.NextUpdate() == NULL);
 }
 
-TEST(AuraContainer_TakeDeferredReturnsBothListsInOrderAndEmpties)
+TEST(UnitAurasStore_TakeDeferredReturnsBothListsInOrderAndEmpties)
 {
-    AuraContainer c;
+    BareCreature unitC;
+    UnitAuras& c = unitC.Auras();
     CHECK(c.DeferredEmpty());
 
     c.DeferDelete(AuraAt(0));
@@ -188,17 +222,17 @@ TEST(AuraContainer_TakeDeferredReturnsBothListsInOrderAndEmpties)
     c.DeferDelete(Holder(3));
     c.DeferDelete(Holder(4));
 
-    AuraContainer::AuraList auras;
-    AuraContainer::HolderList holders;
+    UnitAuras::AuraList auras;
+    UnitAuras::SpellAuraHolderList holders;
     c.TakeDeferred(auras, holders);
 
     CHECK_EQ(auras.size(), size_t(2));
-    AuraContainer::AuraList::const_iterator a = auras.begin();
+    UnitAuras::AuraList::const_iterator a = auras.begin();
     CHECK(*a++ == AuraAt(0));
     CHECK(*a++ == AuraAt(2));
 
     CHECK_EQ(holders.size(), size_t(3));
-    AuraContainer::HolderList::const_iterator h = holders.begin();
+    UnitAuras::SpellAuraHolderList::const_iterator h = holders.begin();
     CHECK(*h++ == Holder(1));
     CHECK(*h++ == Holder(3));
     CHECK(*h++ == Holder(4));
@@ -208,40 +242,41 @@ TEST(AuraContainer_TakeDeferredReturnsBothListsInOrderAndEmpties)
     // twice.
     CHECK(c.DeferredEmpty());
 
-    AuraContainer::AuraList again;
-    AuraContainer::HolderList againHolders;
+    UnitAuras::AuraList again;
+    UnitAuras::SpellAuraHolderList againHolders;
     c.TakeDeferred(again, againHolders);
     CHECK(again.empty());
     CHECK(againHolders.empty());
 }
 
-TEST(AuraContainer_ByTypeHoldsWhatWasAddedAndDropsWhatWasRemoved)
+TEST(UnitAurasStore_ByTypeHoldsWhatWasAddedAndDropsWhatWasRemoved)
 {
-    AuraContainer c;
+    BareCreature unitC;
+    UnitAuras& c = unitC.Auras();
     CHECK(c.ByType(SPELL_AURA_MOD_STUN).empty());
 
     c.ByType(SPELL_AURA_MOD_STUN).push_back(AuraAt(0));
     c.ByType(SPELL_AURA_MOD_STUN).push_back(AuraAt(1));
     c.ByType(SPELL_AURA_MOD_ROOT).push_back(AuraAt(2));
 
-    AuraContainer const& ro = c;
-    CHECK_EQ(ro.ByType(SPELL_AURA_MOD_STUN).size(), size_t(2));
-    CHECK(ro.ByType(SPELL_AURA_MOD_STUN).front() == AuraAt(0));
-    CHECK(ro.ByType(SPELL_AURA_MOD_STUN).back() == AuraAt(1));
-    CHECK_EQ(ro.ByType(SPELL_AURA_MOD_ROOT).size(), size_t(1));
+    UnitAuras const& ro = c;
+    CHECK_EQ(ro.GetAurasByType(SPELL_AURA_MOD_STUN).size(), size_t(2));
+    CHECK(ro.GetAurasByType(SPELL_AURA_MOD_STUN).front() == AuraAt(0));
+    CHECK(ro.GetAurasByType(SPELL_AURA_MOD_STUN).back() == AuraAt(1));
+    CHECK_EQ(ro.GetAurasByType(SPELL_AURA_MOD_ROOT).size(), size_t(1));
 
     // Unit::RemoveAura's spelling
     c.ByType(SPELL_AURA_MOD_STUN).remove(AuraAt(0));
-    CHECK_EQ(ro.ByType(SPELL_AURA_MOD_STUN).size(), size_t(1));
-    CHECK(ro.ByType(SPELL_AURA_MOD_STUN).front() == AuraAt(1));
+    CHECK_EQ(ro.GetAurasByType(SPELL_AURA_MOD_STUN).size(), size_t(1));
+    CHECK(ro.GetAurasByType(SPELL_AURA_MOD_STUN).front() == AuraAt(1));
 
     // the other types are untouched, including the last slot of the array
-    CHECK_EQ(ro.ByType(SPELL_AURA_MOD_ROOT).size(), size_t(1));
-    CHECK(ro.ByType(AuraType(TOTAL_AURAS - 1)).empty());
+    CHECK_EQ(ro.GetAurasByType(SPELL_AURA_MOD_ROOT).size(), size_t(1));
+    CHECK(ro.GetAurasByType(AuraType(TOTAL_AURAS - 1)).empty());
     c.ByType(AuraType(TOTAL_AURAS - 1)).push_back(AuraAt(3));
-    CHECK_EQ(ro.ByType(AuraType(TOTAL_AURAS - 1)).size(), size_t(1));
+    CHECK_EQ(ro.GetAurasByType(AuraType(TOTAL_AURAS - 1)).size(), size_t(1));
 
     // per-type lists and the holder map are separate stores
-    CHECK(c.Holders().empty());
+    CHECK(c.GetSpellAuraHolderMap().empty());
     CHECK(c.DeferredEmpty());
 }

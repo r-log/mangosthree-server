@@ -27,6 +27,7 @@
 #include "Utilities/MathDefines.h"
 #include <algorithm>
 #include <ctime>
+#include <list>
 #include <vector>
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
@@ -36,6 +37,7 @@
 #include "combat/ForcedProcRoll.h"
 #include "entities/player/Player.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/Creature.h"
@@ -56,377 +58,377 @@
 
 pAuraProcHandler AuraProcHandler[TOTAL_AURAS] =
 {
-    &Unit::HandleNULLProc,                                  //  0 SPELL_AURA_NONE
-    &Unit::HandleNULLProc,                                  //  1 SPELL_AURA_BIND_SIGHT
-    &Unit::HandleNULLProc,                                  //  2 SPELL_AURA_MOD_POSSESS
-    &Unit::HandleNULLProc,                                  //  3 SPELL_AURA_PERIODIC_DAMAGE
-    &Unit::HandleDummyAuraProc,                             //  4 SPELL_AURA_DUMMY
-    &Unit::HandleRemoveByDamageProc,                        //  5 SPELL_AURA_MOD_CONFUSE
-    &Unit::HandleNULLProc,                                  //  6 SPELL_AURA_MOD_CHARM
-    &Unit::HandleRemoveByDamageProc,                        //  7 SPELL_AURA_MOD_FEAR
-    &Unit::HandleNULLProc,                                  //  8 SPELL_AURA_PERIODIC_HEAL
-    &Unit::HandleNULLProc,                                  //  9 SPELL_AURA_MOD_ATTACKSPEED
-    &Unit::HandleNULLProc,                                  // 10 SPELL_AURA_MOD_THREAT
-    &Unit::HandleNULLProc,                                  // 11 SPELL_AURA_MOD_TAUNT
-    &Unit::HandleRemoveByDamageProc,                        // 12 SPELL_AURA_MOD_STUN
-    &Unit::HandleNULLProc,                                  // 13 SPELL_AURA_MOD_DAMAGE_DONE
-    &Unit::HandleNULLProc,                                  // 14 SPELL_AURA_MOD_DAMAGE_TAKEN
-    &Unit::HandleNULLProc,                                  // 15 SPELL_AURA_DAMAGE_SHIELD
-    &Unit::HandleNULLProc,                                  // 16 SPELL_AURA_MOD_STEALTH
-    &Unit::HandleNULLProc,                                  // 17 SPELL_AURA_MOD_STEALTH_DETECT
-    &Unit::HandleInvisibilityAuraProc,                      // 18 SPELL_AURA_MOD_INVISIBILITY
-    &Unit::HandleNULLProc,                                  // 19 SPELL_AURA_MOD_INVISIBILITY_DETECTION
-    &Unit::HandleNULLProc,                                  // 20 SPELL_AURA_OBS_MOD_HEALTH
-    &Unit::HandleNULLProc,                                  // 21 SPELL_AURA_OBS_MOD_MANA
-    &Unit::HandleModResistanceAuraProc,                     // 22 SPELL_AURA_MOD_RESISTANCE
-    &Unit::HandleNULLProc,                                  // 23 SPELL_AURA_PERIODIC_TRIGGER_SPELL
-    &Unit::HandleNULLProc,                                  // 24 SPELL_AURA_PERIODIC_ENERGIZE
-    &Unit::HandleNULLProc,                                  // 25 SPELL_AURA_MOD_PACIFY
-    &Unit::HandleRemoveByDamageProc,                        // 26 SPELL_AURA_MOD_ROOT
-    &Unit::HandleNULLProc,                                  // 27 SPELL_AURA_MOD_SILENCE
-    &Unit::HandleNULLProc,                                  // 28 SPELL_AURA_REFLECT_SPELLS
-    &Unit::HandleNULLProc,                                  // 29 SPELL_AURA_MOD_STAT
-    &Unit::HandleNULLProc,                                  // 30 SPELL_AURA_MOD_SKILL
-    &Unit::HandleNULLProc,                                  // 31 SPELL_AURA_MOD_INCREASE_SPEED
-    &Unit::HandleNULLProc,                                  // 32 SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED
-    &Unit::HandleNULLProc,                                  // 33 SPELL_AURA_MOD_DECREASE_SPEED
-    &Unit::HandleNULLProc,                                  // 34 SPELL_AURA_MOD_INCREASE_HEALTH
-    &Unit::HandleNULLProc,                                  // 35 SPELL_AURA_MOD_INCREASE_ENERGY
-    &Unit::HandleNULLProc,                                  // 36 SPELL_AURA_MOD_SHAPESHIFT
-    &Unit::HandleNULLProc,                                  // 37 SPELL_AURA_EFFECT_IMMUNITY
-    &Unit::HandleNULLProc,                                  // 38 SPELL_AURA_STATE_IMMUNITY
-    &Unit::HandleNULLProc,                                  // 39 SPELL_AURA_SCHOOL_IMMUNITY
-    &Unit::HandleNULLProc,                                  // 40 SPELL_AURA_DAMAGE_IMMUNITY
-    &Unit::HandleNULLProc,                                  // 41 SPELL_AURA_DISPEL_IMMUNITY
-    &Unit::HandleProcTriggerSpellAuraProc,                  // 42 SPELL_AURA_PROC_TRIGGER_SPELL
-    &Unit::HandleProcTriggerDamageAuraProc,                 // 43 SPELL_AURA_PROC_TRIGGER_DAMAGE
-    &Unit::HandleNULLProc,                                  // 44 SPELL_AURA_TRACK_CREATURES
-    &Unit::HandleNULLProc,                                  // 45 SPELL_AURA_TRACK_RESOURCES
-    &Unit::HandleNULLProc,                                  // 46 SPELL_AURA_46 4 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  // 47 SPELL_AURA_MOD_PARRY_PERCENT
-    &Unit::HandleNULLProc,                                  // 48 SPELL_AURA_PERIODIC_TRIGGER_BY_CLIENT
-    &Unit::HandleNULLProc,                                  // 49 SPELL_AURA_MOD_DODGE_PERCENT
-    &Unit::HandleNULLProc,                                  // 50 SPELL_AURA_MOD_CRITICAL_HEALING_AMOUNT
-    &Unit::HandleNULLProc,                                  // 51 SPELL_AURA_MOD_BLOCK_CHANCE_PERCENT
-    &Unit::HandleNULLProc,                                  // 52 SPELL_AURA_MOD_CRIT_PERCENT
-    &Unit::HandleNULLProc,                                  // 53 SPELL_AURA_PERIODIC_LEECH
-    &Unit::HandleNULLProc,                                  // 54 SPELL_AURA_MOD_HIT_CHANCE
-    &Unit::HandleNULLProc,                                  // 55 SPELL_AURA_MOD_SPELL_HIT_CHANCE
-    &Unit::HandleNULLProc,                                  // 56 SPELL_AURA_TRANSFORM
-    &Unit::HandleSpellCritChanceAuraProc,                   // 57 SPELL_AURA_MOD_SPELL_CRIT_CHANCE
-    &Unit::HandleNULLProc,                                  // 58 SPELL_AURA_MOD_INCREASE_SWIM_SPEED
-    &Unit::HandleNULLProc,                                  // 59 SPELL_AURA_MOD_DAMAGE_DONE_CREATURE
-    &Unit::HandleRemoveByDamageProc,                        // 60 SPELL_AURA_MOD_PACIFY_SILENCE
-    &Unit::HandleNULLProc,                                  // 61 SPELL_AURA_MOD_SCALE
-    &Unit::HandleNULLProc,                                  // 62 SPELL_AURA_PERIODIC_HEALTH_FUNNEL
-    &Unit::HandleNULLProc,                                  // 63 unused (3.0.8a-4.3.4) old SPELL_AURA_PERIODIC_MANA_FUNNEL
-    &Unit::HandleNULLProc,                                  // 64 SPELL_AURA_PERIODIC_MANA_LEECH
-    &Unit::HandleModCastingSpeedNotStackAuraProc,           // 65 SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK
-    &Unit::HandleNULLProc,                                  // 66 SPELL_AURA_FEIGN_DEATH
-    &Unit::HandleNULLProc,                                  // 67 SPELL_AURA_MOD_DISARM
-    &Unit::HandleNULLProc,                                  // 68 SPELL_AURA_MOD_STALKED
-    &Unit::HandleNULLProc,                                  // 69 SPELL_AURA_SCHOOL_ABSORB
-    &Unit::HandleNULLProc,                                  // 70 SPELL_AURA_EXTRA_ATTACKS      Useless, used by only one spell 41560 that has only visual effect (3.2.2a)
-    &Unit::HandleNULLProc,                                  // 71 SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL
-    &Unit::HandleModPowerCostSchoolAuraProc,                // 72 SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT
-    &Unit::HandleModPowerCostSchoolAuraProc,                // 73 SPELL_AURA_MOD_POWER_COST_SCHOOL
-    &Unit::HandleReflectSpellsSchoolAuraProc,               // 74 SPELL_AURA_REFLECT_SPELLS_SCHOOL
-    &Unit::HandleNULLProc,                                  // 75 SPELL_AURA_MOD_LANGUAGE
-    &Unit::HandleNULLProc,                                  // 76 SPELL_AURA_FAR_SIGHT
-    &Unit::HandleMechanicImmuneResistanceAuraProc,          // 77 SPELL_AURA_MECHANIC_IMMUNITY
-    &Unit::HandleNULLProc,                                  // 78 SPELL_AURA_MOUNTED
-    &Unit::HandleModDamagePercentDoneAuraProc,              // 79 SPELL_AURA_MOD_DAMAGE_PERCENT_DONE
-    &Unit::HandleNULLProc,                                  // 80 SPELL_AURA_MOD_PERCENT_STAT
-    &Unit::HandleNULLProc,                                  // 81 SPELL_AURA_SPLIT_DAMAGE_PCT
-    &Unit::HandleNULLProc,                                  // 82 SPELL_AURA_WATER_BREATHING
-    &Unit::HandleNULLProc,                                  // 83 SPELL_AURA_MOD_BASE_RESISTANCE
-    &Unit::HandleNULLProc,                                  // 84 SPELL_AURA_MOD_REGEN
-    &Unit::HandleCantTrigger,                               // 85 SPELL_AURA_MOD_POWER_REGEN
-    &Unit::HandleNULLProc,                                  // 86 SPELL_AURA_CHANNEL_DEATH_ITEM
-    &Unit::HandleNULLProc,                                  // 87 SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN
-    &Unit::HandleNULLProc,                                  // 88 SPELL_AURA_MOD_HEALTH_REGEN_PERCENT
-    &Unit::HandleNULLProc,                                  // 89 SPELL_AURA_PERIODIC_DAMAGE_PERCENT
-    &Unit::HandleNULLProc,                                  // 90 unused (3.0.8a-4.3.4) old SPELL_AURA_MOD_RESIST_CHANCE
-    &Unit::HandleNULLProc,                                  // 91 SPELL_AURA_MOD_DETECT_RANGE
-    &Unit::HandleNULLProc,                                  // 92 SPELL_AURA_PREVENTS_FLEEING
-    &Unit::HandleNULLProc,                                  // 93 SPELL_AURA_MOD_UNATTACKABLE
-    &Unit::HandleNULLProc,                                  // 94 SPELL_AURA_INTERRUPT_REGEN
-    &Unit::HandleNULLProc,                                  // 95 SPELL_AURA_GHOST
-    &Unit::HandleSpellMagnetAuraProc,                       // 96 SPELL_AURA_SPELL_MAGNET
-    &Unit::HandleNULLProc,                                  // 97 SPELL_AURA_MANA_SHIELD
-    &Unit::HandleNULLProc,                                  // 98 SPELL_AURA_MOD_SKILL_TALENT
-    &Unit::HandleNULLProc,                                  // 99 SPELL_AURA_MOD_ATTACK_POWER
-    &Unit::HandleNULLProc,                                  //100 SPELL_AURA_AURAS_VISIBLE obsolete 3.x? all player can see all auras now, but still have 2 spells including GM-spell (1852,2855)
-    &Unit::HandleNULLProc,                                  //101 SPELL_AURA_MOD_RESISTANCE_PCT
-    &Unit::HandleNULLProc,                                  //102 SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS
-    &Unit::HandleNULLProc,                                  //103 SPELL_AURA_MOD_TOTAL_THREAT
-    &Unit::HandleNULLProc,                                  //104 SPELL_AURA_WATER_WALK
-    &Unit::HandleNULLProc,                                  //105 SPELL_AURA_FEATHER_FALL
-    &Unit::HandleNULLProc,                                  //106 SPELL_AURA_HOVER
-    &Unit::HandleAddFlatModifierAuraProc,                   //107 SPELL_AURA_ADD_FLAT_MODIFIER
-    &Unit::HandleAddPctModifierAuraProc,                    //108 SPELL_AURA_ADD_PCT_MODIFIER
-    &Unit::HandleNULLProc,                                  //109 SPELL_AURA_ADD_TARGET_TRIGGER
-    &Unit::HandleNULLProc,                                  //110 SPELL_AURA_MOD_POWER_REGEN_PERCENT
-    &Unit::HandleNULLProc,                                  //111 SPELL_AURA_ADD_CASTER_HIT_TRIGGER
-    &Unit::HandleOverrideClassScriptAuraProc,               //112 SPELL_AURA_OVERRIDE_CLASS_SCRIPTS
-    &Unit::HandleNULLProc,                                  //113 SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN
-    &Unit::HandleNULLProc,                                  //114 SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT
-    &Unit::HandleNULLProc,                                  //115 SPELL_AURA_MOD_HEALING
-    &Unit::HandleNULLProc,                                  //116 SPELL_AURA_MOD_REGEN_DURING_COMBAT
-    &Unit::HandleMechanicImmuneResistanceAuraProc,          //117 SPELL_AURA_MOD_MECHANIC_RESISTANCE
-    &Unit::HandleNULLProc,                                  //118 SPELL_AURA_MOD_HEALING_PCT
-    &Unit::HandleNULLProc,                                  //119 unused (3.0.8a-4.3.4) old SPELL_AURA_SHARE_PET_TRACKING
-    &Unit::HandleNULLProc,                                  //120 SPELL_AURA_UNTRACKABLE
-    &Unit::HandleNULLProc,                                  //121 SPELL_AURA_EMPATHY
-    &Unit::HandleNULLProc,                                  //122 SPELL_AURA_MOD_OFFHAND_DAMAGE_PCT
-    &Unit::HandleNULLProc,                                  //123 SPELL_AURA_MOD_TARGET_RESISTANCE
-    &Unit::HandleNULLProc,                                  //124 SPELL_AURA_MOD_RANGED_ATTACK_POWER
-    &Unit::HandleNULLProc,                                  //125 SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN
-    &Unit::HandleNULLProc,                                  //126 SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT
-    &Unit::HandleNULLProc,                                  //127 SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS
-    &Unit::HandleNULLProc,                                  //128 SPELL_AURA_MOD_POSSESS_PET
-    &Unit::HandleNULLProc,                                  //129 SPELL_AURA_MOD_SPEED_ALWAYS
-    &Unit::HandleNULLProc,                                  //130 SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS
-    &Unit::HandleNULLProc,                                  //131 SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS
-    &Unit::HandleNULLProc,                                  //132 SPELL_AURA_MOD_INCREASE_ENERGY_PERCENT
-    &Unit::HandleNULLProc,                                  //133 SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT
-    &Unit::HandleNULLProc,                                  //134 SPELL_AURA_MOD_MANA_REGEN_INTERRUPT
-    &Unit::HandleNULLProc,                                  //135 SPELL_AURA_MOD_HEALING_DONE
-    &Unit::HandleNULLProc,                                  //136 SPELL_AURA_MOD_HEALING_DONE_PERCENT
-    &Unit::HandleNULLProc,                                  //137 SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE
-    &Unit::HandleHasteAuraProc,                             //138 SPELL_AURA_MOD_MELEE_HASTE
-    &Unit::HandleNULLProc,                                  //139 SPELL_AURA_FORCE_REACTION
-    &Unit::HandleNULLProc,                                  //140 SPELL_AURA_MOD_RANGED_HASTE
-    &Unit::HandleNULLProc,                                  //141 SPELL_AURA_MOD_RANGED_AMMO_HASTE
-    &Unit::HandleNULLProc,                                  //142 SPELL_AURA_MOD_BASE_RESISTANCE_PCT
-    &Unit::HandleNULLProc,                                  //143 SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE
-    &Unit::HandleNULLProc,                                  //144 SPELL_AURA_SAFE_FALL
-    &Unit::HandleNULLProc,                                  //145 SPELL_AURA_MOD_PET_TALENT_POINTS
-    &Unit::HandleNULLProc,                                  //146 SPELL_AURA_ALLOW_TAME_PET_TYPE
-    &Unit::HandleNULLProc,                                  //147 SPELL_AURA_MECHANIC_IMMUNITY_MASK
-    &Unit::HandleNULLProc,                                  //148 SPELL_AURA_RETAIN_COMBO_POINTS
-    &Unit::HandleCantTrigger,                               //149 SPELL_AURA_REDUCE_PUSHBACK
-    &Unit::HandleNULLProc,                                  //150 SPELL_AURA_MOD_SHIELD_BLOCKDAMAGE
-    &Unit::HandleNULLProc,                                  //151 SPELL_AURA_TRACK_STEALTHED
-    &Unit::HandleNULLProc,                                  //152 SPELL_AURA_MOD_DETECTED_RANGE
-    &Unit::HandleNULLProc,                                  //153 old SPELL_AURA_SPLIT_DAMAGE_FLAT
-    &Unit::HandleNULLProc,                                  //154 SPELL_AURA_MOD_STEALTH_LEVEL
-    &Unit::HandleNULLProc,                                  //155 SPELL_AURA_MOD_WATER_BREATHING
-    &Unit::HandleNULLProc,                                  //156 SPELL_AURA_MOD_REPUTATION_GAIN
-    &Unit::HandleNULLProc,                                  //157 SPELL_AURA_PET_DAMAGE_MULTI (single test like spell 20782, also single for 214 aura)
-    &Unit::HandleNULLProc,                                  //158 SPELL_AURA_MOD_SHIELD_BLOCKVALUE
-    &Unit::HandleNULLProc,                                  //159 SPELL_AURA_NO_PVP_CREDIT
-    &Unit::HandleNULLProc,                                  //160 old SPELL_AURA_MOD_AOE_AVOIDANCE
-    &Unit::HandleNULLProc,                                  //161 SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT
-    &Unit::HandleNULLProc,                                  //162 SPELL_AURA_POWER_BURN_MANA
-    &Unit::HandleNULLProc,                                  //163 SPELL_AURA_MOD_CRIT_DAMAGE_BONUS
-    &Unit::HandleNULLProc,                                  //164 2 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //165 SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS
-    &Unit::HandleNULLProc,                                  //166 SPELL_AURA_MOD_ATTACK_POWER_PCT
-    &Unit::HandleNULLProc,                                  //167 SPELL_AURA_MOD_RANGED_ATTACK_POWER_PCT
-    &Unit::HandleNULLProc,                                  //168 SPELL_AURA_MOD_DAMAGE_DONE_VERSUS
-    &Unit::HandleNULLProc,                                  //169 old SPELL_AURA_MOD_CRIT_PERCENT_VERSUS
-    &Unit::HandleNULLProc,                                  //170 SPELL_AURA_DETECT_AMORE       different spells that ignore transformation effects
-    &Unit::HandleNULLProc,                                  //171 SPELL_AURA_MOD_SPEED_NOT_STACK
-    &Unit::HandleNULLProc,                                  //172 SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK
-    &Unit::HandleNULLProc,                                  //173 unused (3.0.8a-4.3.4) no spells, old SPELL_AURA_ALLOW_CHAMPION_SPELLS  only for Proclaim Champion spell
-    &Unit::HandleNULLProc,                                  //174 SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT
-    &Unit::HandleNULLProc,                                  //175 SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT
-    &Unit::HandleNULLProc,                                  //176 SPELL_AURA_SPIRIT_OF_REDEMPTION   only for Spirit of Redemption spell, die at aura end
-    &Unit::HandleNULLProc,                                  //177 SPELL_AURA_AOE_CHARM (22 spells)
-    &Unit::HandleNULLProc,                                  //178 old SPELL_AURA_MOD_DEBUFF_RESISTANCE
-    &Unit::HandleNULLProc,                                  //179 SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE
-    &Unit::HandleNULLProc,                                  //180 SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS
-    &Unit::HandleNULLProc,                                  //181 unused (3.0.8a-4.3.4) old SPELL_AURA_MOD_FLAT_SPELL_CRIT_DAMAGE_VERSUS
-    &Unit::HandleNULLProc,                                  //182 SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT
-    &Unit::HandleNULLProc,                                  //183 SPELL_AURA_MOD_CRITICAL_THREAT only used in 28746
-    &Unit::HandleNULLProc,                                  //184 SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE
-    &Unit::HandleNULLProc,                                  //185 SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE
-    &Unit::HandleNULLProc,                                  //186 SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE
-    &Unit::HandleNULLProc,                                  //187 SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_CHANCE
-    &Unit::HandleNULLProc,                                  //188 SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE
-    &Unit::HandleModRating,                                 //189 SPELL_AURA_MOD_RATING
-    &Unit::HandleNULLProc,                                  //190 SPELL_AURA_MOD_FACTION_REPUTATION_GAIN
-    &Unit::HandleNULLProc,                                  //191 SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED
-    &Unit::HandleNULLProc,                                  //192 SPELL_AURA_HASTE_MELEE
-    &Unit::HandleNULLProc,                                  //193 SPELL_AURA_HASTE_ALL (in fact combat (any type attack) speed pct)
-    &Unit::HandleNULLProc,                                  //194 SPELL_AURA_MOD_IGNORE_ABSORB_SCHOOL
-    &Unit::HandleNULLProc,                                  //195 SPELL_AURA_MOD_IGNORE_ABSORB_FOR_SPELL
-    &Unit::HandleNULLProc,                                  //196 SPELL_AURA_MOD_COOLDOWN (single spell 24818 in 3.2.2a)
-    &Unit::HandleNULLProc,                                  //197 SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCEe
-    &Unit::HandleNULLProc,                                  //198 unused (3.0.8a-4.3.4) old SPELL_AURA_MOD_ALL_WEAPON_SKILLS
-    &Unit::HandleNULLProc,                                  //199 old SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT
-    &Unit::HandleNULLProc,                                  //200 SPELL_AURA_MOD_KILL_XP_PCT
-    &Unit::HandleNULLProc,                                  //201 SPELL_AURA_FLY                             this aura enable flight mode...
-    &Unit::HandleNULLProc,                                  //202 SPELL_AURA_CANNOT_BE_DODGED
-    &Unit::HandleNULLProc,                                  //203 SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE
-    &Unit::HandleNULLProc,                                  //204 SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE
-    &Unit::HandleNULLProc,                                  //205 SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_DAMAGE
-    &Unit::HandleNULLProc,                                  //206 SPELL_AURA_MOD_FLIGHT_SPEED
-    &Unit::HandleNULLProc,                                  //207 SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED
-    &Unit::HandleNULLProc,                                  //208 SPELL_AURA_MOD_FLIGHT_SPEED_STACKING
-    &Unit::HandleNULLProc,                                  //209 SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING
-    &Unit::HandleNULLProc,                                  //210 SPELL_AURA_MOD_FLIGHT_SPEED_NOT_STACKING
-    &Unit::HandleNULLProc,                                  //211 SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_NOT_STACKING
-    &Unit::HandleNULLProc,                                  //212 old SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT
-    &Unit::HandleNULLProc,                                  //213 SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT implemented in Player::RewardRage
-    &Unit::HandleNULLProc,                                  //214 Tamed Pet Passive (single test like spell 20782, also single for 157 aura)
-    &Unit::HandleNULLProc,                                  //215 SPELL_AURA_ARENA_PREPARATION
-    &Unit::HandleNULLProc,                                  //216 SPELL_AURA_HASTE_SPELLS
-    &Unit::HandleNULLProc,                                  //217 8 spells in 4.3.4 melee haste related
-    &Unit::HandleNULLProc,                                  //218 SPELL_AURA_HASTE_RANGED
-    &Unit::HandleNULLProc,                                  //219 SPELL_AURA_MOD_MANA_REGEN_FROM_STAT
-    &Unit::HandleNULLProc,                                  //220 SPELL_AURA_MOD_RATING_FROM_STAT
-    &Unit::HandleNULLProc,                                  //221 SPELL_AURA_IGNORED 5 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //222 2 spells in 4.3.4 Prayer of Mending
-    &Unit::HandleNULLProc,                                  //223 dummy code (cast damage spell to attacker) and another dummy (jump to another nearby raid member)
-    &Unit::HandleNULLProc,                                  //224 unused (3.0.8a-4.3.4)
-    &Unit::HandleNULLProc,                                  //225 SPELL_AURA_PRAYER_OF_MENDING, 41635's on-proc row in priest/holy/PrayerOfMending.cpp
-    &Unit::HandleNULLProc,                                  //226 SPELL_AURA_PERIODIC_DUMMY
-    &Unit::HandleNULLProc,                                  //227 SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE
-    &Unit::HandleNULLProc,                                  //228 SPELL_AURA_DETECT_STEALTH
-    &Unit::HandleNULLProc,                                  //229 SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE
-    &Unit::HandleNULLProc,                                  //230 Commanding Shout
-    &Unit::HandleProcTriggerSpellAuraProc,                  //231 SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE
-    &Unit::HandleNULLProc,                                  //232 SPELL_AURA_MECHANIC_DURATION_MOD
-    &Unit::HandleNULLProc,                                  //233 set model id to the one of the creature with id m_modifier.m_miscvalue
-    &Unit::HandleNULLProc,                                  //234 SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK
-    &Unit::HandleNULLProc,                                  //235 SPELL_AURA_MOD_DISPEL_RESIST
-    &Unit::HandleNULLProc,                                  //236 SPELL_AURA_CONTROL_VEHICLE
-    &Unit::HandleNULLProc,                                  //237 SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER
-    &Unit::HandleNULLProc,                                  //238 SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER
-    &Unit::HandleNULLProc,                                  //239 SPELL_AURA_MOD_SCALE_2 only in Noggenfogger Elixir (16595) before 2.3.0 aura 61
-    &Unit::HandleNULLProc,                                  //240 SPELL_AURA_MOD_EXPERTISE
-    &Unit::HandleNULLProc,                                  //241 Forces the player to move forward
-    &Unit::HandleNULLProc,                                  //242 SPELL_AURA_MOD_SPELL_DAMAGE_FROM_HEALING (only 2 test spels in 3.2.2a)
-    &Unit::HandleNULLProc,                                  //243 faction reaction override spells
-    &Unit::HandleNULLProc,                                  //244 SPELL_AURA_COMPREHEND_LANGUAGE
-    &Unit::HandleNULLProc,                                  //245 SPELL_AURA_MOD_DURATION_OF_MAGIC_EFFECTS
-    &Unit::HandleNULLProc,                                  //246 SPELL_AURA_MOD_DURATION_OF_EFFECTS_BY_DISPEL
-    &Unit::HandleNULLProc,                                  //247 target to become a clone of the caster
-    &Unit::HandleNULLProc,                                  //248 SPELL_AURA_MOD_COMBAT_RESULT_CHANCE
-    &Unit::HandleNULLProc,                                  //249 SPELL_AURA_CONVERT_RUNE
-    &Unit::HandleNULLProc,                                  //250 SPELL_AURA_MOD_INCREASE_HEALTH_2
-    &Unit::HandleNULLProc,                                  //251 SPELL_AURA_MOD_ENEMY_DODGE
-    &Unit::HandleNULLProc,                                  //252 SPELL_AURA_SLOW_ALL
-    &Unit::HandleNULLProc,                                  //253 SPELL_AURA_MOD_BLOCK_CRIT_CHANCE
-    &Unit::HandleNULLProc,                                  //254 SPELL_AURA_MOD_DISARM_SHIELD disarm Shield
-    &Unit::HandleNULLProc,                                  //255 SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT
-    &Unit::HandleNULLProc,                                  //256 SPELL_AURA_NO_REAGENT_USE Use SpellClassMask for spell select
-    &Unit::HandleNULLProc,                                  //257 SPELL_AURA_MOD_TARGET_RESIST_BY_SPELL_CLASS Use SpellClassMask for spell select
-    &Unit::HandleNULLProc,                                  //258 SPELL_AURA_MOD_SPELL_VISUAL
-    &Unit::HandleNULLProc,                                  //259 old SPELL_AURA_MOD_PERIODIC_HEAL
-    &Unit::HandleNULLProc,                                  //260 SPELL_AURA_SCREEN_EFFECT (miscvalue = id in ScreenEffect.dbc) not required any code
-    &Unit::HandleNULLProc,                                  //261 SPELL_AURA_PHASE undetectable invisibility?
-    &Unit::HandleNULLProc,                                  //262 SPELL_AURA_IGNORE_UNIT_STATE
-    &Unit::HandleNULLProc,                                  //263 SPELL_AURA_ALLOW_ONLY_ABILITY player can use only abilities set in SpellClassMask
-    &Unit::HandleNULLProc,                                  //264 1 spell in 4.3.4 Deterrence
-    &Unit::HandleNULLProc,                                  //265 unused (3.0.8a-4.3.4)
-    &Unit::HandleNULLProc,                                  //266 unused (3.0.8a-4.3.4)
-    &Unit::HandleNULLProc,                                  //267 SPELL_AURA_MOD_IMMUNE_AURA_APPLY_SCHOOL
-    &Unit::HandleNULLProc,                                  //268 old SPELL_AURA_MOD_ATTACK_POWER_OF_STAT_PERCENT
-    &Unit::HandleNULLProc,                                  //269 SPELL_AURA_MOD_IGNORE_DAMAGE_REDUCTION_SCHOOL
-    &Unit::HandleNULLProc,                                  //270 old SPELL_AURA_MOD_IGNORE_TARGET_RESIST (unused in 3.2.2a)
-    &Unit::HandleModDamageFromCasterAuraProc,               //271 SPELL_AURA_MOD_DAMAGE_FROM_CASTER
-    &Unit::HandleNULLProc,                                  //272 SPELL_AURA_MAELSTROM_WEAPON (unclear use for aura, it used in (3.2.2a...3.3.0) in single spell 53817 that spellmode stacked and charged spell expected to be drop as stack
-    &Unit::HandleNULLProc,                                  //273 SPELL_AURA_X_RAY (client side implementation)
-    &Unit::HandleNULLProc,                                  //274 proc free shot?
-    &Unit::HandleNULLProc,                                  //275 SPELL_AURA_MOD_IGNORE_SHAPESHIFT Use SpellClassMask for spell select
-    &Unit::HandleNULLProc,                                  //276 SPELL_AURA_MOD_DAMAGE_DONE_BY_MECHANIC
-    &Unit::HandleNULLProc,                                  //277 old SPELL_AURA_MOD_MAX_AFFECTED_TARGETS
-    &Unit::HandleNULLProc,                                  //278 SPELL_AURA_MOD_DISARM_RANGED disarm ranged weapon
-    &Unit::HandleNULLProc,                                  //279 SPELL_AURA_INITIALIZE_IMAGES 9 spells in 4.3.4 visual effects?
-    &Unit::HandleNULLProc,                                  //280 SPELL_AURA_MOD_TARGET_ARMOR_PCT
-    &Unit::HandleNULLProc,                                  //281 SPELL_AURA_MOD_HONOR_GAIN
-    &Unit::HandleNULLProc,                                  //282 SPELL_AURA_INCREASE_BASE_HEALTH_PERCENT
-    &Unit::HandleNULLProc,                                  //283 SPELL_AURA_MOD_HEALING_RECEIVED
-    &Unit::HandleNULLProc,                                  //284 146 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //285 SPELL_AURA_MOD_ATTACK_POWER_OF_ARMOR
-    &Unit::HandleNULLProc,                                  //286 SPELL_AURA_ABILITY_PERIODIC_CRIT
-    &Unit::HandleNULLProc,                                  //287 SPELL_AURA_DEFLECT_SPELLS
-    &Unit::HandleNULLProc,                                  //288 increase parry/deflect, prevent attack (single spell used 67801)
-    &Unit::HandleNULLProc,                                  //289 1 spell in 4.3.4 Mortality
-    &Unit::HandleNULLProc,                                  //290 SPELL_AURA_MOD_ALL_CRIT_CHANCE
-    &Unit::HandleNULLProc,                                  //291 SPELL_AURA_MOD_QUEST_XP_PCT
-    &Unit::HandleNULLProc,                                  //292 call stabled pet
-    &Unit::HandleNULLProc,                                  //293 3 spells
-    &Unit::HandleNULLProc,                                  //294 2 spells, possible prevent mana regen
-    &Unit::HandleNULLProc,                                  //295 unused (4.3.4)
-    &Unit::HandleNULLProc,                                  //296 62 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //297 14 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //298 6 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //299 unused (3.2.2a-4.3.4)
-    &Unit::HandleNULLProc,                                  //300 21 spells (share damage?)
-    &Unit::HandleNULLProc,                                  //301 SPELL_AURA_HEAL_ABSORB 31 spells
-    &Unit::HandleNULLProc,                                  //302 unused (3.2.2a-4.3.4)
-    &Unit::HandleNULLProc,                                  //303 35 spells increases damage done vs. creature type
-    &Unit::HandleNULLProc,                                  //304 SPELL_AURA_FAKE_INEBRIATE
-    &Unit::HandleNULLProc,                                  //305 SPELL_AURA_MOD_MINIMUM_SPEED
-    &Unit::HandleNULLProc,                                  //306 0 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //307 0 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //308 new aura for hunter traps
-    &Unit::HandleNULLProc,                                  //309 0 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //310 SPELL_AURA_MOD_PET_AOE_DAMAGE_AVOIDANCE
-    &Unit::HandleNULLProc,                                  //311 2 spells in 4.3.4 some kind of stun effect
-    &Unit::HandleNULLProc,                                  //312 37 spells in 4.3.4 some cosmetic auras
-    &Unit::HandleNULLProc,                                  //313  0 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //314  SPELL_AURA_PREVENT_RESURRECTION 2 spells int 4.3.4 prevents ressurection ?
-    &Unit::HandleNULLProc,                                  //315 SPELL_AURA_UNDERWATER_WALKING 4 spells in 4.3.4 underwater walking
-    &Unit::HandleNULLProc,                                  //316 old SPELL_AURA_MOD_PERIODIC_HASTE 0 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //317 SPELL_AURA_MOD_INCREASE_SPELL_POWER_PCT 13 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //318 SPELL_AURA_MASTERY 12 spells in 4.3
-    &Unit::HandleNULLProc,                                  //319 SPELL_AURA_MOD_MELEE_ATTACK_SPEED 47 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //320 SPELL_AURA_MOD_RANGED_ATTACK_SPEED 5 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //321 1 spells in 4.3 Hex
-    &Unit::HandleNULLProc,                                  //322 SPELL_AURA_INTERFERE_TARGETING 6 spells in 4.3
-    &Unit::HandleNULLProc,                                  //323 0 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //324 2 spells in 4.3.4 test spells
-    &Unit::HandleNULLProc,                                  //325 0 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //326 SPELL_AURA_PHASE_2 24 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //327 0 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //328 SPELL_AURA_PROC_ON_POWER_AMOUNT 3 spells in 4.3.4 Eclipse Mastery Driver Passive
-    &Unit::HandleNULLProc,                                  //329 SPELL_AURA_MOD_RUNIC_POWER_REGEN 3 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //330 SPELL_AURA_ALLOW_CAST_WHILE_MOVING 16 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //331 SPELL_AURA_MOD_WEATHER 10 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //332 SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS 16 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //333 SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS_2 10 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //334 SPELL_AURA_BLIND_SIGHT 2 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //335 SPELL_AURA_SEE_WHILE_INVISIBLE invisibility-related 5 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //336 SPELL_AURA_FLIGHT_RESTRICTIONS 8 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //337 SPELL_AURA_MOD_VENDOR_PRICE 1 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //338 SPELL_AURA_MOD_DURABILITY_LOSS 3 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //339 SPELL_AURA_MOD_SKILLCHANCE 1 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //340 SPELL_AURA_MOD_RESSURECTED_HEALTH_PCT 1 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //341 SPELL_AURA_MOD_SPELL_CATEGORY_COOLDOWN 2 spells in 4.3.4 modifies cooldown of hearthstone and cast time of archaeology mining
-    &Unit::HandleNULLProc,                                  //342 SPELL_AURA_MOD_ATTACKSPEED_2 17 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //343 SPELL_AURA_MOD_ALL_DAMAGE_FROM_CASTER 2 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //344 SPELL_AURA_MOD_AUTOATTACK_DAMAGE 6 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //345 SPELL_AURA_MOD_IGNORE_ARMOR_PCT 3 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //346 SPELL_AURA_ALT_POWER_INDICATOR 32 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //347 SPELL_AURA_MOD_CD_FROM_HASTE 2 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //348 SPELL_AURA_MOD_MONEY_TO_GUILD_BANK 2 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //349 SPELL_AURA_MOD_CURRENCY_GAIN 16 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //350 SPELL_AURA_MOD_ITEM_LOOT 1 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //351 SPELL_AURA_MOD_CURRENCY_LOOT 8 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //352 SPELL_AURA_ALLOW_WORGEN_TRANSFORM 1 spells in 4.3.4 enables worgen<>human form switches
-    &Unit::HandleNULLProc,                                  //353 SPELL_AURA_MOD_CAMOUFLAGE 3 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //354 SPELL_AURA_MOD_HEALING_DONE_FROM_PCT_HEALTH 2 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //355 0 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //356 SPELL_AURA_MOD_DAMAGE_DONE_FROM_PCT_POWER 2 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //357 1 spells in 4.3.4 Enable Tower Assault Unit Frame
-    &Unit::HandleNULLProc,                                  //358 SPELL_AURA_WORGEN_TRANSFORM 5 spells in 4.3.4 forces client-side transformation to worgen form
-    &Unit::HandleNULLProc,                                  //359 1 spells in 4.3.4 healing done vs aurastate?
-    &Unit::HandleNULLProc,                                  //360 SPELL_AURA_PROC_DUPLICATE_SPELLS 2 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //361 SPELL_AURA_PROC_TRIGGER_SPELL_2 4 spells in 4.3.4 some damage spells
-    &Unit::HandleNULLProc,                                  //362 0 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //363 1 spells in 4.3.4 Throw Totem
-    &Unit::HandleNULLProc,                                  //364 0 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //365 1 spells in 4.3.4 Max Far Clip Plane
-    &Unit::HandleNULLProc,                                  //366 SPELL_AURA_OVERRIDE_SPELL_POWER_BY_AP_PCT 1 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //367 2 spells in 4.3.4 test spells
-    &Unit::HandleNULLProc,                                  //368 0 spells in 4.3.4
-    &Unit::HandleNULLProc,                                  //369 5 spells in 4.3.4 darkmoon faire related
-    &Unit::HandleNULLProc                                   //370 1 spells in 4.3.4 Fair Far Clip
+    &UnitAuras::HandleNULLProc,                                  //  0 SPELL_AURA_NONE
+    &UnitAuras::HandleNULLProc,                                  //  1 SPELL_AURA_BIND_SIGHT
+    &UnitAuras::HandleNULLProc,                                  //  2 SPELL_AURA_MOD_POSSESS
+    &UnitAuras::HandleNULLProc,                                  //  3 SPELL_AURA_PERIODIC_DAMAGE
+    &UnitAuras::HandleDummyAuraProc,                             //  4 SPELL_AURA_DUMMY
+    &UnitAuras::HandleRemoveByDamageProc,                        //  5 SPELL_AURA_MOD_CONFUSE
+    &UnitAuras::HandleNULLProc,                                  //  6 SPELL_AURA_MOD_CHARM
+    &UnitAuras::HandleRemoveByDamageProc,                        //  7 SPELL_AURA_MOD_FEAR
+    &UnitAuras::HandleNULLProc,                                  //  8 SPELL_AURA_PERIODIC_HEAL
+    &UnitAuras::HandleNULLProc,                                  //  9 SPELL_AURA_MOD_ATTACKSPEED
+    &UnitAuras::HandleNULLProc,                                  // 10 SPELL_AURA_MOD_THREAT
+    &UnitAuras::HandleNULLProc,                                  // 11 SPELL_AURA_MOD_TAUNT
+    &UnitAuras::HandleRemoveByDamageProc,                        // 12 SPELL_AURA_MOD_STUN
+    &UnitAuras::HandleNULLProc,                                  // 13 SPELL_AURA_MOD_DAMAGE_DONE
+    &UnitAuras::HandleNULLProc,                                  // 14 SPELL_AURA_MOD_DAMAGE_TAKEN
+    &UnitAuras::HandleNULLProc,                                  // 15 SPELL_AURA_DAMAGE_SHIELD
+    &UnitAuras::HandleNULLProc,                                  // 16 SPELL_AURA_MOD_STEALTH
+    &UnitAuras::HandleNULLProc,                                  // 17 SPELL_AURA_MOD_STEALTH_DETECT
+    &UnitAuras::HandleInvisibilityAuraProc,                      // 18 SPELL_AURA_MOD_INVISIBILITY
+    &UnitAuras::HandleNULLProc,                                  // 19 SPELL_AURA_MOD_INVISIBILITY_DETECTION
+    &UnitAuras::HandleNULLProc,                                  // 20 SPELL_AURA_OBS_MOD_HEALTH
+    &UnitAuras::HandleNULLProc,                                  // 21 SPELL_AURA_OBS_MOD_MANA
+    &UnitAuras::HandleModResistanceAuraProc,                     // 22 SPELL_AURA_MOD_RESISTANCE
+    &UnitAuras::HandleNULLProc,                                  // 23 SPELL_AURA_PERIODIC_TRIGGER_SPELL
+    &UnitAuras::HandleNULLProc,                                  // 24 SPELL_AURA_PERIODIC_ENERGIZE
+    &UnitAuras::HandleNULLProc,                                  // 25 SPELL_AURA_MOD_PACIFY
+    &UnitAuras::HandleRemoveByDamageProc,                        // 26 SPELL_AURA_MOD_ROOT
+    &UnitAuras::HandleNULLProc,                                  // 27 SPELL_AURA_MOD_SILENCE
+    &UnitAuras::HandleNULLProc,                                  // 28 SPELL_AURA_REFLECT_SPELLS
+    &UnitAuras::HandleNULLProc,                                  // 29 SPELL_AURA_MOD_STAT
+    &UnitAuras::HandleNULLProc,                                  // 30 SPELL_AURA_MOD_SKILL
+    &UnitAuras::HandleNULLProc,                                  // 31 SPELL_AURA_MOD_INCREASE_SPEED
+    &UnitAuras::HandleNULLProc,                                  // 32 SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED
+    &UnitAuras::HandleNULLProc,                                  // 33 SPELL_AURA_MOD_DECREASE_SPEED
+    &UnitAuras::HandleNULLProc,                                  // 34 SPELL_AURA_MOD_INCREASE_HEALTH
+    &UnitAuras::HandleNULLProc,                                  // 35 SPELL_AURA_MOD_INCREASE_ENERGY
+    &UnitAuras::HandleNULLProc,                                  // 36 SPELL_AURA_MOD_SHAPESHIFT
+    &UnitAuras::HandleNULLProc,                                  // 37 SPELL_AURA_EFFECT_IMMUNITY
+    &UnitAuras::HandleNULLProc,                                  // 38 SPELL_AURA_STATE_IMMUNITY
+    &UnitAuras::HandleNULLProc,                                  // 39 SPELL_AURA_SCHOOL_IMMUNITY
+    &UnitAuras::HandleNULLProc,                                  // 40 SPELL_AURA_DAMAGE_IMMUNITY
+    &UnitAuras::HandleNULLProc,                                  // 41 SPELL_AURA_DISPEL_IMMUNITY
+    &UnitAuras::HandleProcTriggerSpellAuraProc,                  // 42 SPELL_AURA_PROC_TRIGGER_SPELL
+    &UnitAuras::HandleProcTriggerDamageAuraProc,                 // 43 SPELL_AURA_PROC_TRIGGER_DAMAGE
+    &UnitAuras::HandleNULLProc,                                  // 44 SPELL_AURA_TRACK_CREATURES
+    &UnitAuras::HandleNULLProc,                                  // 45 SPELL_AURA_TRACK_RESOURCES
+    &UnitAuras::HandleNULLProc,                                  // 46 SPELL_AURA_46 4 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  // 47 SPELL_AURA_MOD_PARRY_PERCENT
+    &UnitAuras::HandleNULLProc,                                  // 48 SPELL_AURA_PERIODIC_TRIGGER_BY_CLIENT
+    &UnitAuras::HandleNULLProc,                                  // 49 SPELL_AURA_MOD_DODGE_PERCENT
+    &UnitAuras::HandleNULLProc,                                  // 50 SPELL_AURA_MOD_CRITICAL_HEALING_AMOUNT
+    &UnitAuras::HandleNULLProc,                                  // 51 SPELL_AURA_MOD_BLOCK_CHANCE_PERCENT
+    &UnitAuras::HandleNULLProc,                                  // 52 SPELL_AURA_MOD_CRIT_PERCENT
+    &UnitAuras::HandleNULLProc,                                  // 53 SPELL_AURA_PERIODIC_LEECH
+    &UnitAuras::HandleNULLProc,                                  // 54 SPELL_AURA_MOD_HIT_CHANCE
+    &UnitAuras::HandleNULLProc,                                  // 55 SPELL_AURA_MOD_SPELL_HIT_CHANCE
+    &UnitAuras::HandleNULLProc,                                  // 56 SPELL_AURA_TRANSFORM
+    &UnitAuras::HandleSpellCritChanceAuraProc,                   // 57 SPELL_AURA_MOD_SPELL_CRIT_CHANCE
+    &UnitAuras::HandleNULLProc,                                  // 58 SPELL_AURA_MOD_INCREASE_SWIM_SPEED
+    &UnitAuras::HandleNULLProc,                                  // 59 SPELL_AURA_MOD_DAMAGE_DONE_CREATURE
+    &UnitAuras::HandleRemoveByDamageProc,                        // 60 SPELL_AURA_MOD_PACIFY_SILENCE
+    &UnitAuras::HandleNULLProc,                                  // 61 SPELL_AURA_MOD_SCALE
+    &UnitAuras::HandleNULLProc,                                  // 62 SPELL_AURA_PERIODIC_HEALTH_FUNNEL
+    &UnitAuras::HandleNULLProc,                                  // 63 unused (3.0.8a-4.3.4) old SPELL_AURA_PERIODIC_MANA_FUNNEL
+    &UnitAuras::HandleNULLProc,                                  // 64 SPELL_AURA_PERIODIC_MANA_LEECH
+    &UnitAuras::HandleModCastingSpeedNotStackAuraProc,           // 65 SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK
+    &UnitAuras::HandleNULLProc,                                  // 66 SPELL_AURA_FEIGN_DEATH
+    &UnitAuras::HandleNULLProc,                                  // 67 SPELL_AURA_MOD_DISARM
+    &UnitAuras::HandleNULLProc,                                  // 68 SPELL_AURA_MOD_STALKED
+    &UnitAuras::HandleNULLProc,                                  // 69 SPELL_AURA_SCHOOL_ABSORB
+    &UnitAuras::HandleNULLProc,                                  // 70 SPELL_AURA_EXTRA_ATTACKS      Useless, used by only one spell 41560 that has only visual effect (3.2.2a)
+    &UnitAuras::HandleNULLProc,                                  // 71 SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL
+    &UnitAuras::HandleModPowerCostSchoolAuraProc,                // 72 SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT
+    &UnitAuras::HandleModPowerCostSchoolAuraProc,                // 73 SPELL_AURA_MOD_POWER_COST_SCHOOL
+    &UnitAuras::HandleReflectSpellsSchoolAuraProc,               // 74 SPELL_AURA_REFLECT_SPELLS_SCHOOL
+    &UnitAuras::HandleNULLProc,                                  // 75 SPELL_AURA_MOD_LANGUAGE
+    &UnitAuras::HandleNULLProc,                                  // 76 SPELL_AURA_FAR_SIGHT
+    &UnitAuras::HandleMechanicImmuneResistanceAuraProc,          // 77 SPELL_AURA_MECHANIC_IMMUNITY
+    &UnitAuras::HandleNULLProc,                                  // 78 SPELL_AURA_MOUNTED
+    &UnitAuras::HandleModDamagePercentDoneAuraProc,              // 79 SPELL_AURA_MOD_DAMAGE_PERCENT_DONE
+    &UnitAuras::HandleNULLProc,                                  // 80 SPELL_AURA_MOD_PERCENT_STAT
+    &UnitAuras::HandleNULLProc,                                  // 81 SPELL_AURA_SPLIT_DAMAGE_PCT
+    &UnitAuras::HandleNULLProc,                                  // 82 SPELL_AURA_WATER_BREATHING
+    &UnitAuras::HandleNULLProc,                                  // 83 SPELL_AURA_MOD_BASE_RESISTANCE
+    &UnitAuras::HandleNULLProc,                                  // 84 SPELL_AURA_MOD_REGEN
+    &UnitAuras::HandleCantTrigger,                               // 85 SPELL_AURA_MOD_POWER_REGEN
+    &UnitAuras::HandleNULLProc,                                  // 86 SPELL_AURA_CHANNEL_DEATH_ITEM
+    &UnitAuras::HandleNULLProc,                                  // 87 SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN
+    &UnitAuras::HandleNULLProc,                                  // 88 SPELL_AURA_MOD_HEALTH_REGEN_PERCENT
+    &UnitAuras::HandleNULLProc,                                  // 89 SPELL_AURA_PERIODIC_DAMAGE_PERCENT
+    &UnitAuras::HandleNULLProc,                                  // 90 unused (3.0.8a-4.3.4) old SPELL_AURA_MOD_RESIST_CHANCE
+    &UnitAuras::HandleNULLProc,                                  // 91 SPELL_AURA_MOD_DETECT_RANGE
+    &UnitAuras::HandleNULLProc,                                  // 92 SPELL_AURA_PREVENTS_FLEEING
+    &UnitAuras::HandleNULLProc,                                  // 93 SPELL_AURA_MOD_UNATTACKABLE
+    &UnitAuras::HandleNULLProc,                                  // 94 SPELL_AURA_INTERRUPT_REGEN
+    &UnitAuras::HandleNULLProc,                                  // 95 SPELL_AURA_GHOST
+    &UnitAuras::HandleSpellMagnetAuraProc,                       // 96 SPELL_AURA_SPELL_MAGNET
+    &UnitAuras::HandleNULLProc,                                  // 97 SPELL_AURA_MANA_SHIELD
+    &UnitAuras::HandleNULLProc,                                  // 98 SPELL_AURA_MOD_SKILL_TALENT
+    &UnitAuras::HandleNULLProc,                                  // 99 SPELL_AURA_MOD_ATTACK_POWER
+    &UnitAuras::HandleNULLProc,                                  //100 SPELL_AURA_AURAS_VISIBLE obsolete 3.x? all player can see all auras now, but still have 2 spells including GM-spell (1852,2855)
+    &UnitAuras::HandleNULLProc,                                  //101 SPELL_AURA_MOD_RESISTANCE_PCT
+    &UnitAuras::HandleNULLProc,                                  //102 SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS
+    &UnitAuras::HandleNULLProc,                                  //103 SPELL_AURA_MOD_TOTAL_THREAT
+    &UnitAuras::HandleNULLProc,                                  //104 SPELL_AURA_WATER_WALK
+    &UnitAuras::HandleNULLProc,                                  //105 SPELL_AURA_FEATHER_FALL
+    &UnitAuras::HandleNULLProc,                                  //106 SPELL_AURA_HOVER
+    &UnitAuras::HandleAddFlatModifierAuraProc,                   //107 SPELL_AURA_ADD_FLAT_MODIFIER
+    &UnitAuras::HandleAddPctModifierAuraProc,                    //108 SPELL_AURA_ADD_PCT_MODIFIER
+    &UnitAuras::HandleNULLProc,                                  //109 SPELL_AURA_ADD_TARGET_TRIGGER
+    &UnitAuras::HandleNULLProc,                                  //110 SPELL_AURA_MOD_POWER_REGEN_PERCENT
+    &UnitAuras::HandleNULLProc,                                  //111 SPELL_AURA_ADD_CASTER_HIT_TRIGGER
+    &UnitAuras::HandleOverrideClassScriptAuraProc,               //112 SPELL_AURA_OVERRIDE_CLASS_SCRIPTS
+    &UnitAuras::HandleNULLProc,                                  //113 SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN
+    &UnitAuras::HandleNULLProc,                                  //114 SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT
+    &UnitAuras::HandleNULLProc,                                  //115 SPELL_AURA_MOD_HEALING
+    &UnitAuras::HandleNULLProc,                                  //116 SPELL_AURA_MOD_REGEN_DURING_COMBAT
+    &UnitAuras::HandleMechanicImmuneResistanceAuraProc,          //117 SPELL_AURA_MOD_MECHANIC_RESISTANCE
+    &UnitAuras::HandleNULLProc,                                  //118 SPELL_AURA_MOD_HEALING_PCT
+    &UnitAuras::HandleNULLProc,                                  //119 unused (3.0.8a-4.3.4) old SPELL_AURA_SHARE_PET_TRACKING
+    &UnitAuras::HandleNULLProc,                                  //120 SPELL_AURA_UNTRACKABLE
+    &UnitAuras::HandleNULLProc,                                  //121 SPELL_AURA_EMPATHY
+    &UnitAuras::HandleNULLProc,                                  //122 SPELL_AURA_MOD_OFFHAND_DAMAGE_PCT
+    &UnitAuras::HandleNULLProc,                                  //123 SPELL_AURA_MOD_TARGET_RESISTANCE
+    &UnitAuras::HandleNULLProc,                                  //124 SPELL_AURA_MOD_RANGED_ATTACK_POWER
+    &UnitAuras::HandleNULLProc,                                  //125 SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN
+    &UnitAuras::HandleNULLProc,                                  //126 SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT
+    &UnitAuras::HandleNULLProc,                                  //127 SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS
+    &UnitAuras::HandleNULLProc,                                  //128 SPELL_AURA_MOD_POSSESS_PET
+    &UnitAuras::HandleNULLProc,                                  //129 SPELL_AURA_MOD_SPEED_ALWAYS
+    &UnitAuras::HandleNULLProc,                                  //130 SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS
+    &UnitAuras::HandleNULLProc,                                  //131 SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS
+    &UnitAuras::HandleNULLProc,                                  //132 SPELL_AURA_MOD_INCREASE_ENERGY_PERCENT
+    &UnitAuras::HandleNULLProc,                                  //133 SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT
+    &UnitAuras::HandleNULLProc,                                  //134 SPELL_AURA_MOD_MANA_REGEN_INTERRUPT
+    &UnitAuras::HandleNULLProc,                                  //135 SPELL_AURA_MOD_HEALING_DONE
+    &UnitAuras::HandleNULLProc,                                  //136 SPELL_AURA_MOD_HEALING_DONE_PERCENT
+    &UnitAuras::HandleNULLProc,                                  //137 SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE
+    &UnitAuras::HandleHasteAuraProc,                             //138 SPELL_AURA_MOD_MELEE_HASTE
+    &UnitAuras::HandleNULLProc,                                  //139 SPELL_AURA_FORCE_REACTION
+    &UnitAuras::HandleNULLProc,                                  //140 SPELL_AURA_MOD_RANGED_HASTE
+    &UnitAuras::HandleNULLProc,                                  //141 SPELL_AURA_MOD_RANGED_AMMO_HASTE
+    &UnitAuras::HandleNULLProc,                                  //142 SPELL_AURA_MOD_BASE_RESISTANCE_PCT
+    &UnitAuras::HandleNULLProc,                                  //143 SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE
+    &UnitAuras::HandleNULLProc,                                  //144 SPELL_AURA_SAFE_FALL
+    &UnitAuras::HandleNULLProc,                                  //145 SPELL_AURA_MOD_PET_TALENT_POINTS
+    &UnitAuras::HandleNULLProc,                                  //146 SPELL_AURA_ALLOW_TAME_PET_TYPE
+    &UnitAuras::HandleNULLProc,                                  //147 SPELL_AURA_MECHANIC_IMMUNITY_MASK
+    &UnitAuras::HandleNULLProc,                                  //148 SPELL_AURA_RETAIN_COMBO_POINTS
+    &UnitAuras::HandleCantTrigger,                               //149 SPELL_AURA_REDUCE_PUSHBACK
+    &UnitAuras::HandleNULLProc,                                  //150 SPELL_AURA_MOD_SHIELD_BLOCKDAMAGE
+    &UnitAuras::HandleNULLProc,                                  //151 SPELL_AURA_TRACK_STEALTHED
+    &UnitAuras::HandleNULLProc,                                  //152 SPELL_AURA_MOD_DETECTED_RANGE
+    &UnitAuras::HandleNULLProc,                                  //153 old SPELL_AURA_SPLIT_DAMAGE_FLAT
+    &UnitAuras::HandleNULLProc,                                  //154 SPELL_AURA_MOD_STEALTH_LEVEL
+    &UnitAuras::HandleNULLProc,                                  //155 SPELL_AURA_MOD_WATER_BREATHING
+    &UnitAuras::HandleNULLProc,                                  //156 SPELL_AURA_MOD_REPUTATION_GAIN
+    &UnitAuras::HandleNULLProc,                                  //157 SPELL_AURA_PET_DAMAGE_MULTI (single test like spell 20782, also single for 214 aura)
+    &UnitAuras::HandleNULLProc,                                  //158 SPELL_AURA_MOD_SHIELD_BLOCKVALUE
+    &UnitAuras::HandleNULLProc,                                  //159 SPELL_AURA_NO_PVP_CREDIT
+    &UnitAuras::HandleNULLProc,                                  //160 old SPELL_AURA_MOD_AOE_AVOIDANCE
+    &UnitAuras::HandleNULLProc,                                  //161 SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT
+    &UnitAuras::HandleNULLProc,                                  //162 SPELL_AURA_POWER_BURN_MANA
+    &UnitAuras::HandleNULLProc,                                  //163 SPELL_AURA_MOD_CRIT_DAMAGE_BONUS
+    &UnitAuras::HandleNULLProc,                                  //164 2 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //165 SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS
+    &UnitAuras::HandleNULLProc,                                  //166 SPELL_AURA_MOD_ATTACK_POWER_PCT
+    &UnitAuras::HandleNULLProc,                                  //167 SPELL_AURA_MOD_RANGED_ATTACK_POWER_PCT
+    &UnitAuras::HandleNULLProc,                                  //168 SPELL_AURA_MOD_DAMAGE_DONE_VERSUS
+    &UnitAuras::HandleNULLProc,                                  //169 old SPELL_AURA_MOD_CRIT_PERCENT_VERSUS
+    &UnitAuras::HandleNULLProc,                                  //170 SPELL_AURA_DETECT_AMORE       different spells that ignore transformation effects
+    &UnitAuras::HandleNULLProc,                                  //171 SPELL_AURA_MOD_SPEED_NOT_STACK
+    &UnitAuras::HandleNULLProc,                                  //172 SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK
+    &UnitAuras::HandleNULLProc,                                  //173 unused (3.0.8a-4.3.4) no spells, old SPELL_AURA_ALLOW_CHAMPION_SPELLS  only for Proclaim Champion spell
+    &UnitAuras::HandleNULLProc,                                  //174 SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT
+    &UnitAuras::HandleNULLProc,                                  //175 SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT
+    &UnitAuras::HandleNULLProc,                                  //176 SPELL_AURA_SPIRIT_OF_REDEMPTION   only for Spirit of Redemption spell, die at aura end
+    &UnitAuras::HandleNULLProc,                                  //177 SPELL_AURA_AOE_CHARM (22 spells)
+    &UnitAuras::HandleNULLProc,                                  //178 old SPELL_AURA_MOD_DEBUFF_RESISTANCE
+    &UnitAuras::HandleNULLProc,                                  //179 SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE
+    &UnitAuras::HandleNULLProc,                                  //180 SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS
+    &UnitAuras::HandleNULLProc,                                  //181 unused (3.0.8a-4.3.4) old SPELL_AURA_MOD_FLAT_SPELL_CRIT_DAMAGE_VERSUS
+    &UnitAuras::HandleNULLProc,                                  //182 SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT
+    &UnitAuras::HandleNULLProc,                                  //183 SPELL_AURA_MOD_CRITICAL_THREAT only used in 28746
+    &UnitAuras::HandleNULLProc,                                  //184 SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE
+    &UnitAuras::HandleNULLProc,                                  //185 SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE
+    &UnitAuras::HandleNULLProc,                                  //186 SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE
+    &UnitAuras::HandleNULLProc,                                  //187 SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_CHANCE
+    &UnitAuras::HandleNULLProc,                                  //188 SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE
+    &UnitAuras::HandleModRating,                                 //189 SPELL_AURA_MOD_RATING
+    &UnitAuras::HandleNULLProc,                                  //190 SPELL_AURA_MOD_FACTION_REPUTATION_GAIN
+    &UnitAuras::HandleNULLProc,                                  //191 SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED
+    &UnitAuras::HandleNULLProc,                                  //192 SPELL_AURA_HASTE_MELEE
+    &UnitAuras::HandleNULLProc,                                  //193 SPELL_AURA_HASTE_ALL (in fact combat (any type attack) speed pct)
+    &UnitAuras::HandleNULLProc,                                  //194 SPELL_AURA_MOD_IGNORE_ABSORB_SCHOOL
+    &UnitAuras::HandleNULLProc,                                  //195 SPELL_AURA_MOD_IGNORE_ABSORB_FOR_SPELL
+    &UnitAuras::HandleNULLProc,                                  //196 SPELL_AURA_MOD_COOLDOWN (single spell 24818 in 3.2.2a)
+    &UnitAuras::HandleNULLProc,                                  //197 SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCEe
+    &UnitAuras::HandleNULLProc,                                  //198 unused (3.0.8a-4.3.4) old SPELL_AURA_MOD_ALL_WEAPON_SKILLS
+    &UnitAuras::HandleNULLProc,                                  //199 old SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT
+    &UnitAuras::HandleNULLProc,                                  //200 SPELL_AURA_MOD_KILL_XP_PCT
+    &UnitAuras::HandleNULLProc,                                  //201 SPELL_AURA_FLY                             this aura enable flight mode...
+    &UnitAuras::HandleNULLProc,                                  //202 SPELL_AURA_CANNOT_BE_DODGED
+    &UnitAuras::HandleNULLProc,                                  //203 SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE
+    &UnitAuras::HandleNULLProc,                                  //204 SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE
+    &UnitAuras::HandleNULLProc,                                  //205 SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_DAMAGE
+    &UnitAuras::HandleNULLProc,                                  //206 SPELL_AURA_MOD_FLIGHT_SPEED
+    &UnitAuras::HandleNULLProc,                                  //207 SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED
+    &UnitAuras::HandleNULLProc,                                  //208 SPELL_AURA_MOD_FLIGHT_SPEED_STACKING
+    &UnitAuras::HandleNULLProc,                                  //209 SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING
+    &UnitAuras::HandleNULLProc,                                  //210 SPELL_AURA_MOD_FLIGHT_SPEED_NOT_STACKING
+    &UnitAuras::HandleNULLProc,                                  //211 SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_NOT_STACKING
+    &UnitAuras::HandleNULLProc,                                  //212 old SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT
+    &UnitAuras::HandleNULLProc,                                  //213 SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT implemented in Player::RewardRage
+    &UnitAuras::HandleNULLProc,                                  //214 Tamed Pet Passive (single test like spell 20782, also single for 157 aura)
+    &UnitAuras::HandleNULLProc,                                  //215 SPELL_AURA_ARENA_PREPARATION
+    &UnitAuras::HandleNULLProc,                                  //216 SPELL_AURA_HASTE_SPELLS
+    &UnitAuras::HandleNULLProc,                                  //217 8 spells in 4.3.4 melee haste related
+    &UnitAuras::HandleNULLProc,                                  //218 SPELL_AURA_HASTE_RANGED
+    &UnitAuras::HandleNULLProc,                                  //219 SPELL_AURA_MOD_MANA_REGEN_FROM_STAT
+    &UnitAuras::HandleNULLProc,                                  //220 SPELL_AURA_MOD_RATING_FROM_STAT
+    &UnitAuras::HandleNULLProc,                                  //221 SPELL_AURA_IGNORED 5 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //222 2 spells in 4.3.4 Prayer of Mending
+    &UnitAuras::HandleNULLProc,                                  //223 dummy code (cast damage spell to attacker) and another dummy (jump to another nearby raid member)
+    &UnitAuras::HandleNULLProc,                                  //224 unused (3.0.8a-4.3.4)
+    &UnitAuras::HandleNULLProc,                                  //225 SPELL_AURA_PRAYER_OF_MENDING, 41635's on-proc row in priest/holy/PrayerOfMending.cpp
+    &UnitAuras::HandleNULLProc,                                  //226 SPELL_AURA_PERIODIC_DUMMY
+    &UnitAuras::HandleNULLProc,                                  //227 SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE
+    &UnitAuras::HandleNULLProc,                                  //228 SPELL_AURA_DETECT_STEALTH
+    &UnitAuras::HandleNULLProc,                                  //229 SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE
+    &UnitAuras::HandleNULLProc,                                  //230 Commanding Shout
+    &UnitAuras::HandleProcTriggerSpellAuraProc,                  //231 SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE
+    &UnitAuras::HandleNULLProc,                                  //232 SPELL_AURA_MECHANIC_DURATION_MOD
+    &UnitAuras::HandleNULLProc,                                  //233 set model id to the one of the creature with id m_modifier.m_miscvalue
+    &UnitAuras::HandleNULLProc,                                  //234 SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK
+    &UnitAuras::HandleNULLProc,                                  //235 SPELL_AURA_MOD_DISPEL_RESIST
+    &UnitAuras::HandleNULLProc,                                  //236 SPELL_AURA_CONTROL_VEHICLE
+    &UnitAuras::HandleNULLProc,                                  //237 SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER
+    &UnitAuras::HandleNULLProc,                                  //238 SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER
+    &UnitAuras::HandleNULLProc,                                  //239 SPELL_AURA_MOD_SCALE_2 only in Noggenfogger Elixir (16595) before 2.3.0 aura 61
+    &UnitAuras::HandleNULLProc,                                  //240 SPELL_AURA_MOD_EXPERTISE
+    &UnitAuras::HandleNULLProc,                                  //241 Forces the player to move forward
+    &UnitAuras::HandleNULLProc,                                  //242 SPELL_AURA_MOD_SPELL_DAMAGE_FROM_HEALING (only 2 test spels in 3.2.2a)
+    &UnitAuras::HandleNULLProc,                                  //243 faction reaction override spells
+    &UnitAuras::HandleNULLProc,                                  //244 SPELL_AURA_COMPREHEND_LANGUAGE
+    &UnitAuras::HandleNULLProc,                                  //245 SPELL_AURA_MOD_DURATION_OF_MAGIC_EFFECTS
+    &UnitAuras::HandleNULLProc,                                  //246 SPELL_AURA_MOD_DURATION_OF_EFFECTS_BY_DISPEL
+    &UnitAuras::HandleNULLProc,                                  //247 target to become a clone of the caster
+    &UnitAuras::HandleNULLProc,                                  //248 SPELL_AURA_MOD_COMBAT_RESULT_CHANCE
+    &UnitAuras::HandleNULLProc,                                  //249 SPELL_AURA_CONVERT_RUNE
+    &UnitAuras::HandleNULLProc,                                  //250 SPELL_AURA_MOD_INCREASE_HEALTH_2
+    &UnitAuras::HandleNULLProc,                                  //251 SPELL_AURA_MOD_ENEMY_DODGE
+    &UnitAuras::HandleNULLProc,                                  //252 SPELL_AURA_SLOW_ALL
+    &UnitAuras::HandleNULLProc,                                  //253 SPELL_AURA_MOD_BLOCK_CRIT_CHANCE
+    &UnitAuras::HandleNULLProc,                                  //254 SPELL_AURA_MOD_DISARM_SHIELD disarm Shield
+    &UnitAuras::HandleNULLProc,                                  //255 SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT
+    &UnitAuras::HandleNULLProc,                                  //256 SPELL_AURA_NO_REAGENT_USE Use SpellClassMask for spell select
+    &UnitAuras::HandleNULLProc,                                  //257 SPELL_AURA_MOD_TARGET_RESIST_BY_SPELL_CLASS Use SpellClassMask for spell select
+    &UnitAuras::HandleNULLProc,                                  //258 SPELL_AURA_MOD_SPELL_VISUAL
+    &UnitAuras::HandleNULLProc,                                  //259 old SPELL_AURA_MOD_PERIODIC_HEAL
+    &UnitAuras::HandleNULLProc,                                  //260 SPELL_AURA_SCREEN_EFFECT (miscvalue = id in ScreenEffect.dbc) not required any code
+    &UnitAuras::HandleNULLProc,                                  //261 SPELL_AURA_PHASE undetectable invisibility?
+    &UnitAuras::HandleNULLProc,                                  //262 SPELL_AURA_IGNORE_UNIT_STATE
+    &UnitAuras::HandleNULLProc,                                  //263 SPELL_AURA_ALLOW_ONLY_ABILITY player can use only abilities set in SpellClassMask
+    &UnitAuras::HandleNULLProc,                                  //264 1 spell in 4.3.4 Deterrence
+    &UnitAuras::HandleNULLProc,                                  //265 unused (3.0.8a-4.3.4)
+    &UnitAuras::HandleNULLProc,                                  //266 unused (3.0.8a-4.3.4)
+    &UnitAuras::HandleNULLProc,                                  //267 SPELL_AURA_MOD_IMMUNE_AURA_APPLY_SCHOOL
+    &UnitAuras::HandleNULLProc,                                  //268 old SPELL_AURA_MOD_ATTACK_POWER_OF_STAT_PERCENT
+    &UnitAuras::HandleNULLProc,                                  //269 SPELL_AURA_MOD_IGNORE_DAMAGE_REDUCTION_SCHOOL
+    &UnitAuras::HandleNULLProc,                                  //270 old SPELL_AURA_MOD_IGNORE_TARGET_RESIST (unused in 3.2.2a)
+    &UnitAuras::HandleModDamageFromCasterAuraProc,               //271 SPELL_AURA_MOD_DAMAGE_FROM_CASTER
+    &UnitAuras::HandleNULLProc,                                  //272 SPELL_AURA_MAELSTROM_WEAPON (unclear use for aura, it used in (3.2.2a...3.3.0) in single spell 53817 that spellmode stacked and charged spell expected to be drop as stack
+    &UnitAuras::HandleNULLProc,                                  //273 SPELL_AURA_X_RAY (client side implementation)
+    &UnitAuras::HandleNULLProc,                                  //274 proc free shot?
+    &UnitAuras::HandleNULLProc,                                  //275 SPELL_AURA_MOD_IGNORE_SHAPESHIFT Use SpellClassMask for spell select
+    &UnitAuras::HandleNULLProc,                                  //276 SPELL_AURA_MOD_DAMAGE_DONE_BY_MECHANIC
+    &UnitAuras::HandleNULLProc,                                  //277 old SPELL_AURA_MOD_MAX_AFFECTED_TARGETS
+    &UnitAuras::HandleNULLProc,                                  //278 SPELL_AURA_MOD_DISARM_RANGED disarm ranged weapon
+    &UnitAuras::HandleNULLProc,                                  //279 SPELL_AURA_INITIALIZE_IMAGES 9 spells in 4.3.4 visual effects?
+    &UnitAuras::HandleNULLProc,                                  //280 SPELL_AURA_MOD_TARGET_ARMOR_PCT
+    &UnitAuras::HandleNULLProc,                                  //281 SPELL_AURA_MOD_HONOR_GAIN
+    &UnitAuras::HandleNULLProc,                                  //282 SPELL_AURA_INCREASE_BASE_HEALTH_PERCENT
+    &UnitAuras::HandleNULLProc,                                  //283 SPELL_AURA_MOD_HEALING_RECEIVED
+    &UnitAuras::HandleNULLProc,                                  //284 146 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //285 SPELL_AURA_MOD_ATTACK_POWER_OF_ARMOR
+    &UnitAuras::HandleNULLProc,                                  //286 SPELL_AURA_ABILITY_PERIODIC_CRIT
+    &UnitAuras::HandleNULLProc,                                  //287 SPELL_AURA_DEFLECT_SPELLS
+    &UnitAuras::HandleNULLProc,                                  //288 increase parry/deflect, prevent attack (single spell used 67801)
+    &UnitAuras::HandleNULLProc,                                  //289 1 spell in 4.3.4 Mortality
+    &UnitAuras::HandleNULLProc,                                  //290 SPELL_AURA_MOD_ALL_CRIT_CHANCE
+    &UnitAuras::HandleNULLProc,                                  //291 SPELL_AURA_MOD_QUEST_XP_PCT
+    &UnitAuras::HandleNULLProc,                                  //292 call stabled pet
+    &UnitAuras::HandleNULLProc,                                  //293 3 spells
+    &UnitAuras::HandleNULLProc,                                  //294 2 spells, possible prevent mana regen
+    &UnitAuras::HandleNULLProc,                                  //295 unused (4.3.4)
+    &UnitAuras::HandleNULLProc,                                  //296 62 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //297 14 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //298 6 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //299 unused (3.2.2a-4.3.4)
+    &UnitAuras::HandleNULLProc,                                  //300 21 spells (share damage?)
+    &UnitAuras::HandleNULLProc,                                  //301 SPELL_AURA_HEAL_ABSORB 31 spells
+    &UnitAuras::HandleNULLProc,                                  //302 unused (3.2.2a-4.3.4)
+    &UnitAuras::HandleNULLProc,                                  //303 35 spells increases damage done vs. creature type
+    &UnitAuras::HandleNULLProc,                                  //304 SPELL_AURA_FAKE_INEBRIATE
+    &UnitAuras::HandleNULLProc,                                  //305 SPELL_AURA_MOD_MINIMUM_SPEED
+    &UnitAuras::HandleNULLProc,                                  //306 0 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //307 0 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //308 new aura for hunter traps
+    &UnitAuras::HandleNULLProc,                                  //309 0 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //310 SPELL_AURA_MOD_PET_AOE_DAMAGE_AVOIDANCE
+    &UnitAuras::HandleNULLProc,                                  //311 2 spells in 4.3.4 some kind of stun effect
+    &UnitAuras::HandleNULLProc,                                  //312 37 spells in 4.3.4 some cosmetic auras
+    &UnitAuras::HandleNULLProc,                                  //313  0 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //314  SPELL_AURA_PREVENT_RESURRECTION 2 spells int 4.3.4 prevents ressurection ?
+    &UnitAuras::HandleNULLProc,                                  //315 SPELL_AURA_UNDERWATER_WALKING 4 spells in 4.3.4 underwater walking
+    &UnitAuras::HandleNULLProc,                                  //316 old SPELL_AURA_MOD_PERIODIC_HASTE 0 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //317 SPELL_AURA_MOD_INCREASE_SPELL_POWER_PCT 13 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //318 SPELL_AURA_MASTERY 12 spells in 4.3
+    &UnitAuras::HandleNULLProc,                                  //319 SPELL_AURA_MOD_MELEE_ATTACK_SPEED 47 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //320 SPELL_AURA_MOD_RANGED_ATTACK_SPEED 5 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //321 1 spells in 4.3 Hex
+    &UnitAuras::HandleNULLProc,                                  //322 SPELL_AURA_INTERFERE_TARGETING 6 spells in 4.3
+    &UnitAuras::HandleNULLProc,                                  //323 0 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //324 2 spells in 4.3.4 test spells
+    &UnitAuras::HandleNULLProc,                                  //325 0 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //326 SPELL_AURA_PHASE_2 24 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //327 0 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //328 SPELL_AURA_PROC_ON_POWER_AMOUNT 3 spells in 4.3.4 Eclipse Mastery Driver Passive
+    &UnitAuras::HandleNULLProc,                                  //329 SPELL_AURA_MOD_RUNIC_POWER_REGEN 3 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //330 SPELL_AURA_ALLOW_CAST_WHILE_MOVING 16 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //331 SPELL_AURA_MOD_WEATHER 10 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //332 SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS 16 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //333 SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS_2 10 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //334 SPELL_AURA_BLIND_SIGHT 2 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //335 SPELL_AURA_SEE_WHILE_INVISIBLE invisibility-related 5 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //336 SPELL_AURA_FLIGHT_RESTRICTIONS 8 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //337 SPELL_AURA_MOD_VENDOR_PRICE 1 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //338 SPELL_AURA_MOD_DURABILITY_LOSS 3 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //339 SPELL_AURA_MOD_SKILLCHANCE 1 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //340 SPELL_AURA_MOD_RESSURECTED_HEALTH_PCT 1 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //341 SPELL_AURA_MOD_SPELL_CATEGORY_COOLDOWN 2 spells in 4.3.4 modifies cooldown of hearthstone and cast time of archaeology mining
+    &UnitAuras::HandleNULLProc,                                  //342 SPELL_AURA_MOD_ATTACKSPEED_2 17 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //343 SPELL_AURA_MOD_ALL_DAMAGE_FROM_CASTER 2 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //344 SPELL_AURA_MOD_AUTOATTACK_DAMAGE 6 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //345 SPELL_AURA_MOD_IGNORE_ARMOR_PCT 3 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //346 SPELL_AURA_ALT_POWER_INDICATOR 32 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //347 SPELL_AURA_MOD_CD_FROM_HASTE 2 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //348 SPELL_AURA_MOD_MONEY_TO_GUILD_BANK 2 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //349 SPELL_AURA_MOD_CURRENCY_GAIN 16 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //350 SPELL_AURA_MOD_ITEM_LOOT 1 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //351 SPELL_AURA_MOD_CURRENCY_LOOT 8 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //352 SPELL_AURA_ALLOW_WORGEN_TRANSFORM 1 spells in 4.3.4 enables worgen<>human form switches
+    &UnitAuras::HandleNULLProc,                                  //353 SPELL_AURA_MOD_CAMOUFLAGE 3 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //354 SPELL_AURA_MOD_HEALING_DONE_FROM_PCT_HEALTH 2 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //355 0 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //356 SPELL_AURA_MOD_DAMAGE_DONE_FROM_PCT_POWER 2 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //357 1 spells in 4.3.4 Enable Tower Assault Unit Frame
+    &UnitAuras::HandleNULLProc,                                  //358 SPELL_AURA_WORGEN_TRANSFORM 5 spells in 4.3.4 forces client-side transformation to worgen form
+    &UnitAuras::HandleNULLProc,                                  //359 1 spells in 4.3.4 healing done vs aurastate?
+    &UnitAuras::HandleNULLProc,                                  //360 SPELL_AURA_PROC_DUPLICATE_SPELLS 2 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //361 SPELL_AURA_PROC_TRIGGER_SPELL_2 4 spells in 4.3.4 some damage spells
+    &UnitAuras::HandleNULLProc,                                  //362 0 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //363 1 spells in 4.3.4 Throw Totem
+    &UnitAuras::HandleNULLProc,                                  //364 0 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //365 1 spells in 4.3.4 Max Far Clip Plane
+    &UnitAuras::HandleNULLProc,                                  //366 SPELL_AURA_OVERRIDE_SPELL_POWER_BY_AP_PCT 1 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //367 2 spells in 4.3.4 test spells
+    &UnitAuras::HandleNULLProc,                                  //368 0 spells in 4.3.4
+    &UnitAuras::HandleNULLProc,                                  //369 5 spells in 4.3.4 darkmoon faire related
+    &UnitAuras::HandleNULLProc                                   //370 1 spells in 4.3.4 Fair Far Clip
 };
 
 namespace
@@ -456,7 +458,7 @@ namespace
             AuraType const type = aura->GetModifier()->m_auraname;
             bool const crowdControl =
                 type == SPELL_AURA_MOD_CONFUSE || type == SPELL_AURA_MOD_STUN || type == SPELL_AURA_MOD_PACIFY;
-            if (crowdControl ? holder.GetAuraCharges() > 0 : AuraProcHandler[type] == &Unit::HandleRemoveByDamageProc)
+            if (crowdControl ? holder.GetAuraCharges() > 0 : AuraProcHandler[type] == &UnitAuras::HandleRemoveByDamageProc)
             {
                 return true;
             }
@@ -477,10 +479,10 @@ namespace
     /// The product of (100 + amount) / 100 over the auras of `auras` with an amount below 0 that apply to a hit of
     /// school mask or mechanic mask `mask`, matched as Unit::GetTotalAuraMultiplierByMiscMask (School) and
     /// Unit::GetTotalAuraMultiplierByMiscValueForMask (Mechanic) match them; 1.0 when none does.
-    float ReductionsOf(Unit::AuraList const& auras, uint32 mask, TakenMatch match)
+    float ReductionsOf(UnitAuras::AuraList const& auras, uint32 mask, TakenMatch match)
     {
         float multiplier = 1.0f;
-        for (Unit::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
+        for (UnitAuras::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
         {
             Modifier const* mod = (*i)->GetModifier();
             if (mod->m_amount >= 0)
@@ -516,21 +518,21 @@ namespace
     float ReductionEffectsMultiplier(Unit const& victim, SpellEntry const* procSpell, WeaponAttackType attType,
                                      uint32 schoolMask)
     {
-        float multiplier = ReductionsOf(victim.GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN), schoolMask,
+        float multiplier = ReductionsOf(victim.Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN), schoolMask,
                                         TakenMatch::School);
 
         bool weaponHit = true;
         if (procSpell)
         {
-            multiplier *= ReductionsOf(victim.GetAurasByType(SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT),
+            multiplier *= ReductionsOf(victim.Auras().GetAurasByType(SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT),
                                        GetAllSpellMechanicMask(procSpell), TakenMatch::Mechanic);
             if (IsAreaOfEffectSpell(procSpell))
             {
-                multiplier *= ReductionsOf(victim.GetAurasByType(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE), schoolMask,
+                multiplier *= ReductionsOf(victim.Auras().GetAurasByType(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE), schoolMask,
                                            TakenMatch::School);
                 if (victim.IsPet())
                 {
-                    multiplier *= ReductionsOf(victim.GetAurasByType(SPELL_AURA_MOD_PET_AOE_DAMAGE_AVOIDANCE),
+                    multiplier *= ReductionsOf(victim.Auras().GetAurasByType(SPELL_AURA_MOD_PET_AOE_DAMAGE_AVOIDANCE),
                                                schoolMask, TakenMatch::School);
                 }
             }
@@ -544,7 +546,7 @@ namespace
         {
             AuraType const weaponTaken = attType == RANGED_ATTACK ? SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT
                                                                   : SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT;
-            multiplier *= ReductionsOf(victim.GetAurasByType(weaponTaken), 0, TakenMatch::Any);
+            multiplier *= ReductionsOf(victim.Auras().GetAurasByType(weaponTaken), 0, TakenMatch::Any);
         }
         return multiplier;
     }
@@ -563,7 +565,7 @@ namespace
  * @param spellProcEvent Receives the resolved proc event entry.
  * @return true if the aura should trigger; otherwise false.
  */
-bool Unit::IsTriggeredAtSpellProcEvent(Unit* pVictim, SpellAuraHolder* holder, SpellEntry const* procSpell, uint32 procFlag, uint32 procExtra, WeaponAttackType attType, bool isVictim, SpellProcEventEntry const*& spellProcEvent)
+bool UnitAuras::IsTriggeredAtSpellProcEvent(Unit* pVictim, SpellAuraHolder* holder, SpellEntry const* procSpell, uint32 procFlag, uint32 procExtra, WeaponAttackType attType, bool isVictim, SpellProcEventEntry const*& spellProcEvent)
 {
     SpellEntry const* spellProto = holder->GetSpellProto();
 
@@ -593,9 +595,9 @@ bool Unit::IsTriggeredAtSpellProcEvent(Unit* pVictim, SpellAuraHolder* holder, S
     }
 
     // In most cases req get honor or XP from kill
-    if (EventProcFlag & PROC_FLAG_KILL && GetTypeId() == TYPEID_PLAYER)
+    if (EventProcFlag & PROC_FLAG_KILL && m_owner.GetTypeId() == TYPEID_PLAYER)
     {
-        bool allow = isHonorOrXPTarget(pVictim);
+        bool allow = m_owner.isHonorOrXPTarget(pVictim);
         // Shadow Word: Death - can trigger from every kill
         if (holder->GetId() == 32409)
         {
@@ -614,7 +616,7 @@ bool Unit::IsTriggeredAtSpellProcEvent(Unit* pVictim, SpellAuraHolder* holder, S
     }
 
     // Check if current equipment allows aura to proc
-    if (!isVictim && GetTypeId() == TYPEID_PLAYER)
+    if (!isVictim && m_owner.GetTypeId() == TYPEID_PLAYER)
     {
         SpellEquippedItemsEntry const* eqItems = spellProto->GetSpellEquippedItems();
 
@@ -623,15 +625,15 @@ bool Unit::IsTriggeredAtSpellProcEvent(Unit* pVictim, SpellAuraHolder* holder, S
             Item* item = NULL;
             if (attType == BASE_ATTACK)
             {
-                item = GetEquippedItem(EQUIPMENT_SLOT_MAINHAND);
+                item = m_owner.GetEquippedItem(EQUIPMENT_SLOT_MAINHAND);
             }
             else if (attType == OFF_ATTACK)
             {
-                item = GetEquippedItem(EQUIPMENT_SLOT_OFFHAND);
+                item = m_owner.GetEquippedItem(EQUIPMENT_SLOT_OFFHAND);
             }
             else
             {
-                item = GetEquippedItem(EQUIPMENT_SLOT_RANGED);
+                item = m_owner.GetEquippedItem(EQUIPMENT_SLOT_RANGED);
             }
 
             if (!item || item->IsBroken() || item->GetProto()->Class != ITEM_CLASS_WEAPON || !((1<<item->GetProto()->SubClass) & eqItems->EquippedItemSubclass))
@@ -642,8 +644,8 @@ bool Unit::IsTriggeredAtSpellProcEvent(Unit* pVictim, SpellAuraHolder* holder, S
         else if (eqItems && eqItems->EquippedItemClass == ITEM_CLASS_ARMOR)
         {
             // Check if player is wearing shield
-            Item *item = GetEquippedItem(EQUIPMENT_SLOT_OFFHAND);
-            if (!item || item->IsBroken() || !CanUseEquippedWeapon(OFF_ATTACK) || item->GetProto()->Class != ITEM_CLASS_ARMOR || !((1<<item->GetProto()->SubClass) & eqItems->EquippedItemSubclass))
+            Item *item = m_owner.GetEquippedItem(EQUIPMENT_SLOT_OFFHAND);
+            if (!item || item->IsBroken() || !m_owner.CanUseEquippedWeapon(OFF_ATTACK) || item->GetProto()->Class != ITEM_CLASS_ARMOR || !((1<<item->GetProto()->SubClass) & eqItems->EquippedItemSubclass))
             {
                 return false;
             }
@@ -659,17 +661,17 @@ bool Unit::IsTriggeredAtSpellProcEvent(Unit* pVictim, SpellAuraHolder* holder, S
     // If PPM exist calculate chance from PPM
     if (!isVictim && spellProcEvent && spellProcEvent->ppmRate != 0)
     {
-        uint32 WeaponSpeed = GetAttackTime(attType);
+        uint32 WeaponSpeed = m_owner.GetAttackTime(attType);
         chance = GetPPMProcChance(WeaponSpeed, spellProcEvent->ppmRate);
     }
     // Apply chance modifier aura
-    if (SpellModMgr* modOwner = GetSpellMods())
+    if (SpellModMgr* modOwner = m_owner.GetSpellMods())
     {
         modOwner->ApplySpellMod(spellProto->ID, SPELLMOD_CHANCE_OF_SUCCESS, chance);
         modOwner->ApplySpellMod(spellProto->ID, SPELLMOD_FREQUENCY_OF_SUCCESS, chance);
     }
 
-    return Combat::ProcChanceLands(GetObjectGuid(), spellProto->ID, chance);
+    return Combat::ProcChanceLands(m_owner.GetObjectGuid(), spellProto->ID, chance);
 }
 
 /**
@@ -677,11 +679,11 @@ bool Unit::IsTriggeredAtSpellProcEvent(Unit* pVictim, SpellAuraHolder* holder, S
  *
  * @return SpellAuraProcResult The proc handling result.
  */
-SpellAuraProcResult Unit::HandleHasteAuraProc(Unit* pVictim, uint32 damage, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 cooldown)
+SpellAuraProcResult UnitAuras::HandleHasteAuraProc(Unit* pVictim, uint32 damage, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 cooldown)
 {
     SpellEntry const* hasteSpell = triggeredByAura->GetSpellProto();
 
-    Item* castItem = triggeredByAura->GetCastItemGuid() ? GetItemByGuid(triggeredByAura->GetCastItemGuid()) : NULL;
+    Item* castItem = triggeredByAura->GetCastItemGuid() ? m_owner.GetItemByGuid(triggeredByAura->GetCastItemGuid()) : NULL;
 
     uint32 triggered_spell_id = 0;
     Unit* target = pVictim;
@@ -691,7 +693,7 @@ SpellAuraProcResult Unit::HandleHasteAuraProc(Unit* pVictim, uint32 damage, Aura
     {
         case SPELLFAMILY_ROGUE:
         {
-            HasteAuraProcContext ctx(this, pVictim, damage, triggered_spell_id, target, basepoints0);
+            HasteAuraProcContext ctx(&m_owner, pVictim, damage, triggered_spell_id, target, basepoints0);
             SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<HasteAuraProcRogueSite>(hasteSpell->ID, ctx);
             if (outcome.IsReturn())
             {
@@ -718,34 +720,34 @@ SpellAuraProcResult Unit::HandleHasteAuraProc(Unit* pVictim, uint32 damage, Aura
     }
 
     // default case
-    if (!target || (target != this && !target->IsAlive()))
+    if (!target || (target != &m_owner && !target->IsAlive()))
     {
         return SPELL_AURA_PROC_FAILED;
     }
 
-    if (cooldown && GetTypeId() == TYPEID_PLAYER && (m_spellCooldownMgr->HasSpellCooldown(triggered_spell_id, time(NULL)) || m_spellCooldownMgr->HasProcCooldown(triggered_spell_id, getMSTime())))
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.m_spellCooldownMgr->HasSpellCooldown(triggered_spell_id, time(NULL)) || m_owner.m_spellCooldownMgr->HasProcCooldown(triggered_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }
 
     if (basepoints0)
     {
-        CastCustomSpell(target, triggered_spell_id, &basepoints0, NULL, NULL, true, castItem, triggeredByAura);
+        m_owner.CastCustomSpell(target, triggered_spell_id, &basepoints0, NULL, NULL, true, castItem, triggeredByAura);
     }
     else
     {
-        CastSpell(target, triggered_spell_id, true, castItem, triggeredByAura);
+        m_owner.CastSpell(target, triggered_spell_id, true, castItem, triggeredByAura);
     }
 
-    if (cooldown && GetTypeId() == TYPEID_PLAYER)
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER)
     {
-        m_spellCooldownMgr->AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
+        m_owner.m_spellCooldownMgr->AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
     }
 
     return SPELL_AURA_PROC_OK;
 }
 
-SpellAuraProcResult Unit::HandleSpellCritChanceAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* /*triggeredByAura*/, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
+SpellAuraProcResult UnitAuras::HandleSpellCritChanceAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* /*triggeredByAura*/, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
     if (!procSpell)
     {
@@ -761,7 +763,7 @@ SpellAuraProcResult Unit::HandleSpellCritChanceAuraProc(Unit* /*pVictim*/, uint3
  *
  * @return SpellAuraProcResult The proc handling result.
  */
-SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 procFlag, uint32 procEx, uint32 cooldown)
+SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 procFlag, uint32 procEx, uint32 cooldown)
 {
     SpellEntry const *dummySpell = triggeredByAura->GetSpellProto();
     SpellEffectIndex effIndex = triggeredByAura->GetEffIndex();
@@ -770,7 +772,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
     SpellClassOptionsEntry const* procClassOptions = procSpell ? procSpell->GetSpellClassOptions() : NULL;
     int32  triggerAmount = triggeredByAura->GetModifier()->m_amount;
 
-    Item* castItem = triggeredByAura->GetCastItemGuid() ? GetItemByGuid(triggeredByAura->GetCastItemGuid()) : NULL;
+    Item* castItem = triggeredByAura->GetCastItemGuid() ? m_owner.GetItemByGuid(triggeredByAura->GetCastItemGuid()) : NULL;
 
     // some dummy spells have trigger spell in spell data already (from 3.0.3)
     uint32 triggered_spell_id = dummySpellEffect->EffectAura == SPELL_AURA_DUMMY ? dummySpellEffect->EffectTriggerSpell : 0;
@@ -781,7 +783,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
     {
         case SPELLFAMILY_GENERIC:
         {
-            DummyAuraProcContext ctx(this, *m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
+            DummyAuraProcContext ctx(&m_owner, *m_owner.m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
                                      cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
                                      triggered_spell_id, target, basepoints);
             SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<DummyAuraProcGenericSite>(dummySpell->ID, ctx);
@@ -793,7 +795,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
         }
         case SPELLFAMILY_DRUID:
         {
-            DummyAuraProcContext ctx(this, *m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
+            DummyAuraProcContext ctx(&m_owner, *m_owner.m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
                                      cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
                                      triggered_spell_id, target, basepoints);
             SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<DummyAuraProcDruidSite>(dummySpell->ID, ctx);
@@ -843,7 +845,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
                         return SPELL_AURA_PROC_FAILED;
                     }
                     triggered_spell_id = 48518;
-                    target = this;
+                    target = &m_owner;
                     break;
                 }
                 // Starfire crit
@@ -854,7 +856,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
                         return SPELL_AURA_PROC_FAILED;
                     }
                     triggered_spell_id = 48517;
-                    target = this;
+                    target = &m_owner;
                     break;
                 }
                 return SPELL_AURA_PROC_FAILED;
@@ -870,7 +872,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
         }
         case SPELLFAMILY_ROGUE:
         {
-            DummyAuraProcContext ctx(this, *m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
+            DummyAuraProcContext ctx(&m_owner, *m_owner.m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
                                      cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
                                      triggered_spell_id, target, basepoints);
             SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<DummyAuraProcRogueSite>(dummySpell->ID, ctx);
@@ -918,7 +920,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
                     return SPELL_AURA_PROC_FAILED;
                 }
 
-                target = this;
+                target = &m_owner;
                 triggered_spell_id = 31663;
                 break;
             }
@@ -935,14 +937,14 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
                 }
 
                 // mana cost save
-                int32 mana = procSpell->GetManaCost() + procSpell->GetManaCostPercentage() * GetCreateMana() / 100;
+                int32 mana = procSpell->GetManaCost() + procSpell->GetManaCostPercentage() * m_owner.GetCreateMana() / 100;
                 basepoints[0] = mana * 40/100;
                 if (basepoints[0] <= 0)
                 {
                     return SPELL_AURA_PROC_FAILED;
                 }
 
-                target = this;
+                target = &m_owner;
                 triggered_spell_id = 34720;
                 break;
             }
@@ -950,7 +952,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
             if (dummySpell->SpellIconID == 3406)
             {
                 triggered_spell_id = 57669;
-                target = this;
+                target = &m_owner;
                 break;
             }
             // Lock and Load
@@ -962,7 +964,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
                     return SPELL_AURA_PROC_FAILED;
                 }
                 triggered_spell_id = 56453;
-                target = this;
+                target = &m_owner;
                 break;
             }
             // Rapid Recuperation
@@ -974,7 +976,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
                     return SPELL_AURA_PROC_FAILED;
                 }
 
-                target = this;
+                target = &m_owner;
 
                 if (uint32 rapidRecuperation = GetRapidRecuperationProcSpell(dummySpell->ID))
                 {
@@ -985,14 +987,14 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
             // Glyph of Mend Pet
             if (dummySpell->ID == 57870)
             {
-                pVictim->CastSpell(pVictim, 57894, true, NULL, NULL, GetObjectGuid());
+                pVictim->CastSpell(pVictim, 57894, true, NULL, NULL, m_owner.GetObjectGuid());
                 return SPELL_AURA_PROC_OK;
             }
             // Misdirection
             else if (dummySpell->ID == 34477)
             {
                 triggered_spell_id = 35079;                 // 4 sec buff on self
-                target = this;
+                target = &m_owner;
                 break;
             }
             // Wild Quiver (Marksmanship Hunter mastery — spell 76659).
@@ -1027,7 +1029,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
         }
         case SPELLFAMILY_PALADIN:
         {
-            DummyAuraProcContext ctx(this, *m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
+            DummyAuraProcContext ctx(&m_owner, *m_owner.m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
                                      cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
                                      triggered_spell_id, target, basepoints);
             SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<DummyAuraProcPaladinSite>(dummySpell->ID, ctx);
@@ -1044,7 +1046,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
             {
                 basepoints[0] = triggerAmount;
                 triggered_spell_id = 50163;
-                target = this;
+                target = &m_owner;
                 break;
             }
             // Dancing Rune Weapon
@@ -1069,9 +1071,9 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
             // Vendetta
             if (dummyClassOptions && dummyClassOptions->SpellClassMask & UI64LIT(0x0000000000010000))
             {
-                basepoints[0] = triggerAmount * GetMaxHealth() / 100;
+                basepoints[0] = triggerAmount * m_owner.GetMaxHealth() / 100;
                 triggered_spell_id = 50181;
-                target = this;
+                target = &m_owner;
                 break;
             }
             // Necrosis
@@ -1091,7 +1093,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
             if (dummySpell->SpellIconID == 2023)
             {
                 // Must Dual Wield
-                if (!procSpell || !haveOffhandWeapon())
+                if (!procSpell || !m_owner.haveOffhandWeapon())
                 {
                     return SPELL_AURA_PROC_FAILED;
                 }
@@ -1113,7 +1115,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
             if (dummySpell->ID == 61257)
             {
                 // only for spells and hit/crit (trigger start always) and not start from self casted spells
-                if (procSpell == 0 || !(procEx & (PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT)) || this == pVictim)
+                if (procSpell == 0 || !(procEx & (PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT)) || &m_owner == pVictim)
                 {
                     return SPELL_AURA_PROC_FAILED;
                 }
@@ -1123,13 +1125,13 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
                     return SPELL_AURA_PROC_FAILED;
                 }
                 triggered_spell_id = 61258;
-                target = this;
+                target = &m_owner;
                 break;
             }
             // Wandering Plague
             if (dummySpell->SpellIconID == 1614)
             {
-                if (!roll_chance_f(GetUnitCriticalChance(BASE_ATTACK, pVictim)))
+                if (!roll_chance_f(m_owner.GetUnitCriticalChance(BASE_ATTACK, pVictim)))
                 {
                     return SPELL_AURA_PROC_FAILED;
                 }
@@ -1170,30 +1172,30 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
     }
 
     // default case
-    if (!target || (target != this && !target->IsAlive()))
+    if (!target || (target != &m_owner && !target->IsAlive()))
     {
         return SPELL_AURA_PROC_FAILED;
     }
 
-    if (cooldown && GetTypeId() == TYPEID_PLAYER && (m_spellCooldownMgr->HasSpellCooldown(triggered_spell_id, time(NULL)) || m_spellCooldownMgr->HasProcCooldown(triggered_spell_id, getMSTime())))
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.m_spellCooldownMgr->HasSpellCooldown(triggered_spell_id, time(NULL)) || m_owner.m_spellCooldownMgr->HasProcCooldown(triggered_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }
 
     if (basepoints[EFFECT_INDEX_0] || basepoints[EFFECT_INDEX_1] || basepoints[EFFECT_INDEX_2])
-        CastCustomSpell(target, triggered_spell_id,
+        m_owner.CastCustomSpell(target, triggered_spell_id,
                         basepoints[EFFECT_INDEX_0] ? &basepoints[EFFECT_INDEX_0] : NULL,
                         basepoints[EFFECT_INDEX_1] ? &basepoints[EFFECT_INDEX_1] : NULL,
                         basepoints[EFFECT_INDEX_2] ? &basepoints[EFFECT_INDEX_2] : NULL,
                         true, castItem, triggeredByAura);
     else
     {
-        CastSpell(target, triggered_spell_id, true, castItem, triggeredByAura);
+        m_owner.CastSpell(target, triggered_spell_id, true, castItem, triggeredByAura);
     }
 
-    if (cooldown && GetTypeId() == TYPEID_PLAYER)
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER)
     {
-        m_spellCooldownMgr->AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
+        m_owner.m_spellCooldownMgr->AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
     }
 
     return SPELL_AURA_PROC_OK;
@@ -1204,7 +1206,7 @@ SpellAuraProcResult Unit::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura
  *
  * @return SpellAuraProcResult The proc handling result.
  */
-SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 damage, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 procFlags, uint32 procEx, uint32 cooldown)
+SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 damage, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 procFlags, uint32 procEx, uint32 cooldown)
 {
     // Get triggered aura spell info
     SpellEntry const* auraSpellInfo = triggeredByAura->GetSpellProto();
@@ -1224,7 +1226,7 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
         basepoints[0] = triggerAmount;
     }
 
-    Item* castItem = triggeredByAura->GetCastItemGuid() ? GetItemByGuid(triggeredByAura->GetCastItemGuid()) : NULL;
+    Item* castItem = triggeredByAura->GetCastItemGuid() ? m_owner.GetItemByGuid(triggeredByAura->GetCastItemGuid()) : NULL;
 
     // Try handle unknown trigger spells
     // Custom requirements (not listed in procEx) Warning! damage dealing after this
@@ -1233,7 +1235,7 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
     {
         case SPELLFAMILY_GENERIC:
         {
-            ProcTriggerSpellAuraProcContext ctx(this, pVictim, damage, triggeredByAura, procSpell, procFlags, procEx,
+            ProcTriggerSpellAuraProcContext ctx(&m_owner, pVictim, damage, triggeredByAura, procSpell, procFlags, procEx,
                                                 auraSpellInfo, procClassOptions, triggerAmount, trigger_spell_id,
                                                 target, basepoints, castItem);
             SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<ProcTriggerSpellAuraProcGenericSite>(auraSpellInfo->ID, ctx);
@@ -1248,7 +1250,7 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
             // Druid Forms Trinket
             if (auraSpellInfo->ID == 37336)
             {
-                switch (GetShapeshiftForm())
+                switch (m_owner.GetShapeshiftForm())
                 {
                     case FORM_NONE:     trigger_spell_id = 37344; break;
                     case FORM_CAT:      trigger_spell_id = 37341; break;
@@ -1262,7 +1264,7 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
             // Druid T9 Feral Relic (Lacerate, Swipe, Mangle, and Shred)
             else if (auraSpellInfo->ID == 67353)
             {
-                switch (GetShapeshiftForm())
+                switch (m_owner.GetShapeshiftForm())
                 {
                     case FORM_CAT:      trigger_spell_id = 67355; break;
                     case FORM_BEAR:     trigger_spell_id = 67354; break;
@@ -1341,13 +1343,13 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
             if (auraSpellInfo->ID == 37705)
             {
                 trigger_spell_id = 37706;
-                target = this;
+                target = &m_owner;
             }
             // Soul Preserver
             if (auraSpellInfo->ID == 60510)
             {
                 trigger_spell_id = 60515;
-                target = this;
+                target = &m_owner;
             }
             // Illumination
             else if (auraSpellInfo->SpellIconID == 241)
@@ -1376,10 +1378,10 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
                     return SPELL_AURA_PROC_FAILED;
                 }
                 // percent stored in effect 1 (class scripts) base points
-                int32 cost = originalSpell->GetManaCost() + originalSpell->GetManaCostPercentage() * GetCreateMana() / 100;
+                int32 cost = originalSpell->GetManaCost() + originalSpell->GetManaCostPercentage() * m_owner.GetCreateMana() / 100;
                 basepoints[0] = cost*auraSpellInfo->CalculateSimpleValue(EFFECT_INDEX_1)/100;
                 trigger_spell_id = 20272;
-                target = this;
+                target = &m_owner;
             }
             // Lightning Capacitor
             else if (auraSpellInfo->ID == 37657)
@@ -1389,7 +1391,7 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
                     return SPELL_AURA_PROC_FAILED;
                 }
                 // stacking
-                CastSpell(this, 37658, true, NULL, triggeredByAura);
+                m_owner.CastSpell(&m_owner, 37658, true, NULL, triggeredByAura);
 
                 Aura* dummy = GetDummyAura(37658);
                 // release at 3 aura in stack (cont contain in basepoint of trigger aura)
@@ -1419,7 +1421,7 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
                     return SPELL_AURA_PROC_FAILED;
                 }
                 // stacking
-                CastSpell(this, 54842, true, NULL, triggeredByAura);
+                m_owner.CastSpell(&m_owner, 54842, true, NULL, triggeredByAura);
 
                 // counting
                 Aura* dummy = GetDummyAura(54842);
@@ -1444,7 +1446,7 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
                 uint32 castSpell = auraSpellInfo->ID == 67758 ? 67759 : 67713;
 
                 // stacking
-                CastSpell(this, castSpell, true, NULL, triggeredByAura);
+                m_owner.CastSpell(&m_owner, castSpell, true, NULL, triggeredByAura);
 
                 // counting
                 Aura* dummy = GetDummyAura(castSpell);
@@ -1488,14 +1490,14 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
             // Blade Barrier
             else if (auraSpellInfo->SpellIconID == 85)
             {
-                if (GetTypeId() != TYPEID_PLAYER || getClass() != CLASS_DEATH_KNIGHT ||
-                        !IsBaseRuneSlotsOnCooldown(RUNE_BLOOD))
+                if (m_owner.GetTypeId() != TYPEID_PLAYER || m_owner.getClass() != CLASS_DEATH_KNIGHT ||
+                        !m_owner.IsBaseRuneSlotsOnCooldown(RUNE_BLOOD))
                     return SPELL_AURA_PROC_FAILED;
             }
             // Improved Blood Presence
             else if (auraSpellInfo->ID == 63611)
             {
-                if (GetTypeId() != TYPEID_PLAYER || !isHonorOrXPTarget(pVictim) || !damage)
+                if (m_owner.GetTypeId() != TYPEID_PLAYER || !m_owner.isHonorOrXPTarget(pVictim) || !damage)
                 {
                     return SPELL_AURA_PROC_FAILED;
                 }
@@ -1518,14 +1520,14 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
     }
 
     // not allow proc extra attack spell at extra attack
-    if (m_extraAttacks && IsSpellHaveEffect(triggerEntry, SPELL_EFFECT_ADD_EXTRA_ATTACKS))
+    if (m_owner.m_extraAttacks && IsSpellHaveEffect(triggerEntry, SPELL_EFFECT_ADD_EXTRA_ATTACKS))
     {
         return SPELL_AURA_PROC_FAILED;
     }
 
     // Custom basepoints/target for exist spell
     // dummy basepoints or other customs
-    ProcTriggerSpellAuraProcContext ctx(this, pVictim, damage, triggeredByAura, procSpell, procFlags, procEx,
+    ProcTriggerSpellAuraProcContext ctx(&m_owner, pVictim, damage, triggeredByAura, procSpell, procFlags, procEx,
                                         auraSpellInfo, procClassOptions, triggerAmount, trigger_spell_id, target,
                                         basepoints, castItem);
     SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<ProcTriggerSpellAuraProcTriggeredSite>(trigger_spell_id, ctx);
@@ -1534,7 +1536,7 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
         return outcome.GetValue();
     }
 
-    if (cooldown && GetTypeId() == TYPEID_PLAYER && (m_spellCooldownMgr->HasSpellCooldown(trigger_spell_id, time(NULL)) || m_spellCooldownMgr->HasProcCooldown(trigger_spell_id, getMSTime())))
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.m_spellCooldownMgr->HasSpellCooldown(trigger_spell_id, time(NULL)) || m_owner.m_spellCooldownMgr->HasProcCooldown(trigger_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }
@@ -1542,29 +1544,29 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
     // try detect target manually if not set
     if (target == NULL)
     {
-        target = !(procFlags & PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL) && IsPositiveSpell(trigger_spell_id) ? this : pVictim;
+        target = !(procFlags & PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL) && IsPositiveSpell(trigger_spell_id) ? &m_owner : pVictim;
     }
 
     // default case
-    if (!target || (target != this && !target->IsAlive()))
+    if (!target || (target != &m_owner && !target->IsAlive()))
     {
         return SPELL_AURA_PROC_FAILED;
     }
 
     if (basepoints[EFFECT_INDEX_0] || basepoints[EFFECT_INDEX_1] || basepoints[EFFECT_INDEX_2])
-        CastCustomSpell(target, trigger_spell_id,
+        m_owner.CastCustomSpell(target, trigger_spell_id,
                         basepoints[EFFECT_INDEX_0] ? &basepoints[EFFECT_INDEX_0] : NULL,
                         basepoints[EFFECT_INDEX_1] ? &basepoints[EFFECT_INDEX_1] : NULL,
                         basepoints[EFFECT_INDEX_2] ? &basepoints[EFFECT_INDEX_2] : NULL,
                         true, castItem, triggeredByAura);
     else
     {
-        CastSpell(target, trigger_spell_id, true, castItem, triggeredByAura);
+        m_owner.CastSpell(target, trigger_spell_id, true, castItem, triggeredByAura);
     }
 
-    if (cooldown && GetTypeId() == TYPEID_PLAYER)
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER)
     {
-        m_spellCooldownMgr->AddProcCooldown(trigger_spell_id, getMSTime(), cooldown);
+        m_owner.m_spellCooldownMgr->AddProcCooldown(trigger_spell_id, getMSTime(), cooldown);
     }
 
     return SPELL_AURA_PROC_OK;
@@ -1575,17 +1577,17 @@ SpellAuraProcResult Unit::HandleProcTriggerSpellAuraProc(Unit* pVictim, uint32 d
  *
  * @return SpellAuraProcResult The proc handling result.
  */
-SpellAuraProcResult Unit::HandleProcTriggerDamageAuraProc(Unit* pVictim, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlags*/, uint32 /*procEx*/, uint32 /*cooldown*/)
+SpellAuraProcResult UnitAuras::HandleProcTriggerDamageAuraProc(Unit* pVictim, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlags*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
     SpellEntry const* spellInfo = triggeredByAura->GetSpellProto();
     DEBUG_FILTER_LOG(LOG_FILTER_SPELL_CAST, "ProcDamageAndSpell: doing %u damage from spell id %u (triggered by auratype %u of spell %u)",
                      triggeredByAura->GetModifier()->m_amount, spellInfo->ID, triggeredByAura->GetModifier()->m_auraname, triggeredByAura->GetId());
-    SpellNonMeleeDamage damageInfo(this, pVictim, spellInfo->ID, SpellSchoolMask(spellInfo->SchoolMask));
-    CalculateSpellDamage(&damageInfo, triggeredByAura->GetModifier()->m_amount, spellInfo);
-    damageInfo.target->CalculateAbsorbResistBlock(this, &damageInfo, spellInfo);
-    DealDamageMods(damageInfo.target, damageInfo.damage, &damageInfo.absorb);
-    SendSpellNonMeleeDamageLog(&damageInfo);
-    DealSpellDamage(&damageInfo, true);
+    SpellNonMeleeDamage damageInfo(&m_owner, pVictim, spellInfo->ID, SpellSchoolMask(spellInfo->SchoolMask));
+    m_owner.CalculateSpellDamage(&damageInfo, triggeredByAura->GetModifier()->m_amount, spellInfo);
+    damageInfo.target->CalculateAbsorbResistBlock(&m_owner, &damageInfo, spellInfo);
+    m_owner.DealDamageMods(damageInfo.target, damageInfo.damage, &damageInfo.absorb);
+    m_owner.SendSpellNonMeleeDamageLog(&damageInfo);
+    m_owner.DealSpellDamage(&damageInfo, true);
     return SPELL_AURA_PROC_OK;
 }
 
@@ -1594,7 +1596,7 @@ SpellAuraProcResult Unit::HandleProcTriggerDamageAuraProc(Unit* pVictim, uint32 
  *
  * @return SpellAuraProcResult The proc handling result.
  */
-SpellAuraProcResult Unit::HandleOverrideClassScriptAuraProc(Unit* pVictim, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/ , uint32 cooldown)
+SpellAuraProcResult UnitAuras::HandleOverrideClassScriptAuraProc(Unit* pVictim, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/ , uint32 cooldown)
 {
     int32 scriptId = triggeredByAura->GetModifier()->m_miscvalue;
 
@@ -1603,7 +1605,7 @@ SpellAuraProcResult Unit::HandleOverrideClassScriptAuraProc(Unit* pVictim, uint3
         return SPELL_AURA_PROC_FAILED;
     }
 
-    Item* castItem = triggeredByAura->GetCastItemGuid() ? GetItemByGuid(triggeredByAura->GetCastItemGuid()) : NULL;
+    Item* castItem = triggeredByAura->GetCastItemGuid() ? m_owner.GetItemByGuid(triggeredByAura->GetCastItemGuid()) : NULL;
 
     // Basepoints of trigger aura
     int32 triggerAmount = triggeredByAura->GetModifier()->m_amount;
@@ -1683,16 +1685,16 @@ SpellAuraProcResult Unit::HandleOverrideClassScriptAuraProc(Unit* pVictim, uint3
         return SPELL_AURA_PROC_FAILED;
     }
 
-    if (cooldown && GetTypeId() == TYPEID_PLAYER && (m_spellCooldownMgr->HasSpellCooldown(triggered_spell_id, time(NULL)) || m_spellCooldownMgr->HasProcCooldown(triggered_spell_id, getMSTime())))
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.m_spellCooldownMgr->HasSpellCooldown(triggered_spell_id, time(NULL)) || m_owner.m_spellCooldownMgr->HasProcCooldown(triggered_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }
 
-    CastSpell(pVictim, triggered_spell_id, true, castItem, triggeredByAura);
+    m_owner.CastSpell(pVictim, triggered_spell_id, true, castItem, triggeredByAura);
 
-    if (cooldown && GetTypeId() == TYPEID_PLAYER)
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER)
     {
-        m_spellCooldownMgr->AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
+        m_owner.m_spellCooldownMgr->AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
     }
 
     return SPELL_AURA_PROC_OK;
@@ -1703,7 +1705,7 @@ SpellAuraProcResult Unit::HandleOverrideClassScriptAuraProc(Unit* pVictim, uint3
  *
  * @return SpellAuraProcResult The proc handling result.
  */
-SpellAuraProcResult Unit::HandleModCastingSpeedNotStackAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* /*triggeredByAura*/, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
+SpellAuraProcResult UnitAuras::HandleModCastingSpeedNotStackAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* /*triggeredByAura*/, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
     // Skip melee hits or instant cast spells
     return !(procSpell == NULL || GetSpellCastTime(procSpell) == 0) ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED;
@@ -1714,7 +1716,7 @@ SpellAuraProcResult Unit::HandleModCastingSpeedNotStackAuraProc(Unit* /*pVictim*
  *
  * @return SpellAuraProcResult The proc handling result.
  */
-SpellAuraProcResult Unit::HandleReflectSpellsSchoolAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
+SpellAuraProcResult UnitAuras::HandleReflectSpellsSchoolAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
     // Skip Melee hits and spells ws wrong school
     return !(procSpell == NULL || (triggeredByAura->GetModifier()->m_miscvalue & procSpell->SchoolMask) == 0) ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED;
@@ -1725,7 +1727,7 @@ SpellAuraProcResult Unit::HandleReflectSpellsSchoolAuraProc(Unit* /*pVictim*/, u
  *
  * @return SpellAuraProcResult The proc handling result.
  */
-SpellAuraProcResult Unit::HandleModPowerCostSchoolAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
+SpellAuraProcResult UnitAuras::HandleModPowerCostSchoolAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
     // Skip melee hits and spells ws wrong school or zero cost
     return !(procSpell == NULL ||
@@ -1738,20 +1740,20 @@ SpellAuraProcResult Unit::HandleModPowerCostSchoolAuraProc(Unit* /*pVictim*/, ui
  *
  * @return SpellAuraProcResult The proc handling result.
  */
-SpellAuraProcResult Unit::HandleMechanicImmuneResistanceAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
+SpellAuraProcResult UnitAuras::HandleMechanicImmuneResistanceAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
     // Compare mechanic
    return !(procSpell==NULL || int32(procSpell->GetMechanic()) != triggeredByAura->GetModifier()->m_miscvalue)
        ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED;
 }
 
-SpellAuraProcResult Unit::HandleModDamageFromCasterAuraProc(Unit* pVictim, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
+SpellAuraProcResult UnitAuras::HandleModDamageFromCasterAuraProc(Unit* pVictim, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
     // Compare casters
     return triggeredByAura->GetCasterGuid() == pVictim->GetObjectGuid() ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED;
 }
 
-SpellAuraProcResult Unit::HandleAddFlatModifierAuraProc(Unit* pVictim, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
+SpellAuraProcResult UnitAuras::HandleAddFlatModifierAuraProc(Unit* pVictim, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
     SpellEntry const* spellInfo = triggeredByAura->GetSpellProto();
 
@@ -1769,41 +1771,41 @@ SpellAuraProcResult Unit::HandleAddFlatModifierAuraProc(Unit* pVictim, uint32 /*
 
         // 68055's slow is 0 in the data: the talent's own flat modifier on it (effect 0) gives the -10 or -20; a
         // custom amount of the talent's would count it twice
-        CastSpell(pVictim, 68055, true, NULL, triggeredByAura);
+        m_owner.CastSpell(pVictim, 68055, true, NULL, triggeredByAura);
     }
 
     return SPELL_AURA_PROC_OK;
 }
 
-SpellAuraProcResult Unit::HandleAddPctModifierAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* /*triggeredByAura*/, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
+SpellAuraProcResult UnitAuras::HandleAddPctModifierAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* /*triggeredByAura*/, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
     return SPELL_AURA_PROC_OK;
 }
 
-SpellAuraProcResult Unit::HandleModDamagePercentDoneAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 cooldown)
+SpellAuraProcResult UnitAuras::HandleModDamagePercentDoneAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 cooldown)
 {
     SpellEntry const* spellInfo = triggeredByAura->GetSpellProto();
-    Item* castItem = triggeredByAura->GetCastItemGuid() ? GetItemByGuid(triggeredByAura->GetCastItemGuid()) : NULL;
+    Item* castItem = triggeredByAura->GetCastItemGuid() ? m_owner.GetItemByGuid(triggeredByAura->GetCastItemGuid()) : NULL;
 
     // Aspect of the Viper
     SpellClassOptionsEntry const* classOptions = spellInfo->GetSpellClassOptions();
     if (classOptions && classOptions->SpellClassSet == SPELLFAMILY_HUNTER && classOptions->SpellClassMask & UI64LIT(0x4000000000000))
     {
-        uint32 maxmana = GetMaxPower(POWER_MANA);
-        int32 bp = int32(maxmana * GetAttackTime(RANGED_ATTACK) / 1000.0f / 100.0f);
+        uint32 maxmana = m_owner.GetMaxPower(POWER_MANA);
+        int32 bp = int32(maxmana * m_owner.GetAttackTime(RANGED_ATTACK) / 1000.0f / 100.0f);
 
-        if (cooldown && GetTypeId() == TYPEID_PLAYER && (m_spellCooldownMgr->HasSpellCooldown(34075, time(NULL)) || m_spellCooldownMgr->HasProcCooldown(34075, getMSTime())))
+        if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.m_spellCooldownMgr->HasSpellCooldown(34075, time(NULL)) || m_owner.m_spellCooldownMgr->HasProcCooldown(34075, getMSTime())))
         {
             return SPELL_AURA_PROC_FAILED;
         }
 
-        CastCustomSpell(this, 34075, &bp, NULL, NULL, true, castItem, triggeredByAura);
+        m_owner.CastCustomSpell(&m_owner, 34075, &bp, NULL, NULL, true, castItem, triggeredByAura);
     }
 
     return SPELL_AURA_PROC_OK;
 }
 
-SpellAuraProcResult Unit::HandleModRating(Unit* /*pVictim*/, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
+SpellAuraProcResult UnitAuras::HandleModRating(Unit* /*pVictim*/, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
     SpellEntry const* spellInfo = triggeredByAura->GetSpellProto();
 
@@ -1819,14 +1821,14 @@ SpellAuraProcResult Unit::HandleModRating(Unit* /*pVictim*/, uint32 /*damage*/, 
     return SPELL_AURA_PROC_OK;
 }
 
-SpellAuraProcResult Unit::HandleSpellMagnetAuraProc(Unit* /*pVictim*/, uint32 damage, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
+SpellAuraProcResult UnitAuras::HandleSpellMagnetAuraProc(Unit* /*pVictim*/, uint32 damage, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
     if (triggeredByAura->GetId() == 8178)                   // Grounding Totem Effect
     {
         // for spells that doesn't do damage but need to destroy totem anyway
-        if ((!damage || damage < GetHealth()) && IsTotem())
+        if ((!damage || damage < m_owner.GetHealth()) && m_owner.IsTotem())
         {
-            DealDamage(this, GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+            m_owner.DealDamage(&m_owner, m_owner.GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
             return SPELL_AURA_PROC_OK;
         }
     }
@@ -1838,7 +1840,7 @@ SpellAuraProcResult Unit::HandleSpellMagnetAuraProc(Unit* /*pVictim*/, uint32 da
  *
  * @return SpellAuraProcResult The proc handling result.
  */
-SpellAuraProcResult Unit::HandleModResistanceAuraProc(Unit* /*pVictim*/, uint32 damage, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
+SpellAuraProcResult UnitAuras::HandleModResistanceAuraProc(Unit* /*pVictim*/, uint32 damage, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
     SpellEntry const* spellInfo = triggeredByAura->GetSpellProto();
 
@@ -1865,7 +1867,7 @@ SpellAuraProcResult Unit::HandleModResistanceAuraProc(Unit* /*pVictim*/, uint32 
  * @return SpellAuraProcResult The proc handling result. A confuse or a stun that stays without a roll answers OK, as an
  *         aura type with no proc handler does, so a holder with charges still spends one.
  */
-SpellAuraProcResult Unit::HandleRemoveByDamageProc(Unit* /*pVictim*/, uint32 damage, Aura* triggeredByAura,
+SpellAuraProcResult UnitAuras::HandleRemoveByDamageProc(Unit* /*pVictim*/, uint32 damage, Aura* triggeredByAura,
                                                    SpellEntry const* procSpell, uint32 procFlag, uint32 /*procEx*/,
                                                    uint32 /*cooldown*/)
 {
@@ -1879,8 +1881,8 @@ SpellAuraProcResult Unit::HandleRemoveByDamageProc(Unit* /*pVictim*/, uint32 dam
         // past it
         int32 const maxDuration = triggeredByAura->GetAuraMaxDuration();
         int32 const age = maxDuration > 0 ? maxDuration - triggeredByAura->GetAuraDuration() : kBreakWindowMs;
-        float const chance = BreakOnDamageChance(damage, GetMaxHealth(), age);
-        if (!Combat::ProcChanceLands(GetObjectGuid(), spellInfo->ID, chance))
+        float const chance = BreakOnDamageChance(damage, m_owner.GetMaxHealth(), age);
+        if (!Combat::ProcChanceLands(m_owner.GetObjectGuid(), spellInfo->ID, chance))
         {
             return SPELL_AURA_PROC_FAILED;
         }
@@ -1903,7 +1905,7 @@ SpellAuraProcResult Unit::HandleRemoveByDamageProc(Unit* /*pVictim*/, uint32 dam
  *
  * @return SpellAuraProcResult The proc handling result.
  */
-SpellAuraProcResult Unit::HandleInvisibilityAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
+SpellAuraProcResult UnitAuras::HandleInvisibilityAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
     if (triggeredByAura->GetSpellProto()->HasAttribute(SPELL_ATTR_PASSIVE) || triggeredByAura->GetSpellProto()->HasAttribute(SPELL_ATTR_NEGATIVE))
     {
@@ -1926,7 +1928,7 @@ SpellAuraProcResult Unit::HandleInvisibilityAuraProc(Unit* /*pVictim*/, uint32 /
  * @param procSpell The spell responsible for the event, if any.
  * @param absorb The part of the hit's damage the victim's absorbs took.
  */
-void Unit::ProcDamageAndSpell(Unit* pVictim, uint32 procAttacker, uint32 procVictim, uint32 procExtra, uint32 amount,
+void UnitAuras::ProcDamageAndSpell(Unit* pVictim, uint32 procAttacker, uint32 procVictim, uint32 procExtra, uint32 amount,
                               WeaponAttackType attType, SpellEntry const* procSpell, uint32 absorb)
 {
     // Not much to do if no flags are set.
@@ -1938,7 +1940,7 @@ void Unit::ProcDamageAndSpell(Unit* pVictim, uint32 procAttacker, uint32 procVic
     // Not much to do if no flags are set or there is no victim
     if (pVictim && pVictim->IsAlive() && procVictim)
     {
-        pVictim->ProcDamageAndSpellFor(true, this, procVictim, procExtra, attType, procSpell, amount, absorb);
+        pVictim->Auras().ProcDamageAndSpellFor(true, &m_owner, procVictim, procExtra, attType, procSpell, amount, absorb);
     }
 }
 
@@ -1947,17 +1949,17 @@ void Unit::ProcDamageAndSpell(Unit* pVictim, uint32 procAttacker, uint32 procVic
  *
  * @return The proc chance percentage.
  */
-float Unit::GetWeaponProcChance() const
+float UnitAuras::GetWeaponProcChance() const
 {
     // normalized proc chance for weapon attack speed
     // (odd formula...)
-    if (isAttackReady(BASE_ATTACK))
+    if (m_owner.isAttackReady(BASE_ATTACK))
     {
-        return (GetAttackTime(BASE_ATTACK) * 1.8f / 1000.0f);
+        return (m_owner.GetAttackTime(BASE_ATTACK) * 1.8f / 1000.0f);
     }
-    else if (haveOffhandWeapon() && isAttackReady(OFF_ATTACK))
+    else if (m_owner.haveOffhandWeapon() && m_owner.isAttackReady(OFF_ATTACK))
     {
-        return (GetAttackTime(OFF_ATTACK) * 1.6f / 1000.0f);
+        return (m_owner.GetAttackTime(OFF_ATTACK) * 1.6f / 1000.0f);
     }
 
     return 0.0f;
@@ -1970,7 +1972,7 @@ float Unit::GetWeaponProcChance() const
  * @param PPM The desired procs per minute.
  * @return The proc chance percentage.
  */
-float Unit::GetPPMProcChance(uint32 WeaponSpeed, float PPM) const
+float UnitAuras::GetPPMProcChance(uint32 WeaponSpeed, float PPM) const
 {
     // proc per minute chance calculation
     if (PPM <= 0.0f)
@@ -2059,7 +2061,7 @@ uint32 createProcExtendMask(SpellNonMeleeDamage* damageInfo, SpellMissInfo missC
  * @param damage The event damage amount.
  * @param absorb The part of the hit's damage the absorbs took.
  */
-void Unit::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procFlag, uint32 procExtra,
+void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procFlag, uint32 procExtra,
                                  WeaponAttackType attType, SpellEntry const* procSpell, uint32 damage, uint32 absorb)
 {
     // For melee/ranged based attack need update skills and set some Aura states
@@ -2075,41 +2077,41 @@ void Unit::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procFlag, 
                 if (procExtra & PROC_EX_DODGE)
                 {
                     // Update AURA_STATE on dodge
-                    if (getClass() != CLASS_ROGUE) // skip Rogue Riposte
+                    if (m_owner.getClass() != CLASS_ROGUE) // skip Rogue Riposte
                     {
                         ModifyAuraState(AURA_STATE_DEFENSE, true);
-                        StartReactiveTimer(REACTIVE_DEFENSE);
+                        m_owner.StartReactiveTimer(REACTIVE_DEFENSE);
                     }
                 }
                 // if victim and parry attack
                 if (procExtra & PROC_EX_PARRY)
                 {
                     // For Hunters only Counterattack (skip Mongoose bite)
-                    if (getClass() == CLASS_HUNTER)
+                    if (m_owner.getClass() == CLASS_HUNTER)
                     {
                         ModifyAuraState(AURA_STATE_HUNTER_PARRY, true);
-                        StartReactiveTimer(REACTIVE_HUNTER_PARRY);
+                        m_owner.StartReactiveTimer(REACTIVE_HUNTER_PARRY);
                     }
                     else
                     {
                         ModifyAuraState(AURA_STATE_DEFENSE, true);
-                        StartReactiveTimer(REACTIVE_DEFENSE);
+                        m_owner.StartReactiveTimer(REACTIVE_DEFENSE);
                     }
                 }
                 // if and victim block attack
                 if (procExtra & PROC_EX_BLOCK)
                 {
                     ModifyAuraState(AURA_STATE_DEFENSE, true);
-                    StartReactiveTimer(REACTIVE_DEFENSE);
+                    m_owner.StartReactiveTimer(REACTIVE_DEFENSE);
                 }
             }
             else // For attacker
             {
                 // Overpower on victim dodge
-                if (procExtra & PROC_EX_DODGE && GetTypeId() == TYPEID_PLAYER && getClass() == CLASS_WARRIOR)
+                if (procExtra & PROC_EX_DODGE && m_owner.GetTypeId() == TYPEID_PLAYER && m_owner.getClass() == CLASS_WARRIOR)
                 {
-                    AddComboPoints(pTarget, 1);
-                    StartReactiveTimer(REACTIVE_OVERPOWER);
+                    m_owner.AddComboPoints(pTarget, 1);
+                    m_owner.StartReactiveTimer(REACTIVE_OVERPOWER);
                 }
             }
         }
@@ -2160,7 +2162,7 @@ void Unit::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procFlag, 
             continue;
         }
 
-        CheckProcContext checkProcCtx(*this, pTarget, *itr->second->GetSpellProto(), AuraHandle(*itr->second), procSpell,
+        CheckProcContext checkProcCtx(m_owner, pTarget, *itr->second->GetSpellProto(), AuraHandle(*itr->second), procSpell,
                                       procFlag, procExtra, damage, absorb);
         SpellHandlerOutcome<bool> checkProc = SpellHandlerRegistry::Game().Dispatch<CheckProcHook>(itr->second->GetId(), checkProcCtx);
         if (checkProc.IsReturn() && !checkProc.GetValue())
@@ -2176,9 +2178,9 @@ void Unit::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procFlag, 
     {
         // the damage a victim's threshold effects count (CountsPreventedDamage): the hit's before its absorbs and
         // before the victim's damage-reduction effects, for the school the damage-taken code reads
-        uint32 const schoolMask = procSpell ? procSpell->SchoolMask : uint32(GetMeleeDamageSchoolMask());
+        uint32 const schoolMask = procSpell ? procSpell->SchoolMask : uint32(m_owner.GetMeleeDamageSchoolMask());
         uint32 const thresholdDamage = isVictim
-            ? ThresholdDamage(damage, absorb, ReductionEffectsMultiplier(*this, procSpell, attType, schoolMask))
+            ? ThresholdDamage(damage, absorb, ReductionEffectsMultiplier(m_owner, procSpell, attType, schoolMask))
             : damage;
 
         // Handle effects proceed this time
@@ -2198,7 +2200,7 @@ void Unit::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procFlag, 
 
             // For players set spell cooldown if need
             uint32 cooldown = 0;
-            if (GetTypeId() == TYPEID_PLAYER && spellProcEvent && spellProcEvent->cooldown)
+            if (m_owner.GetTypeId() == TYPEID_PLAYER && spellProcEvent && spellProcEvent->cooldown)
             {
                 cooldown = spellProcEvent->cooldown;
             }
@@ -2302,11 +2304,11 @@ void Unit::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procFlag, 
                     }
                 }
 
-                OnProcContext onProcCtx(*this, pTarget, *triggeredByHolder->GetSpellProto(), SpellEffectIndex(i),
+                OnProcContext onProcCtx(m_owner, pTarget, *triggeredByHolder->GetSpellProto(), SpellEffectIndex(i),
                                         AuraHandle(*triggeredByHolder), procSpell, procFlag, procExtra, damage,
                                         triggeredByAura->GetModifier()->m_amount, triggeredByAura->GetCastItemGuid(),
-                                        cooldown, triggeredByAura, *m_spellCooldownMgr,
-                                        m_cooldownCallbacks ? &m_cooldownCallbacks->modified : NULL, absorb);
+                                        cooldown, triggeredByAura, *m_owner.m_spellCooldownMgr,
+                                        m_owner.m_cooldownCallbacks ? &m_owner.m_cooldownCallbacks->modified : NULL, absorb);
                 SpellHandlerOutcome<SpellAuraProcResult> onProc = SpellHandlerRegistry::Game().Dispatch<OnProcHook>(triggeredByHolder->GetId(), onProcCtx);
                 SpellAuraProcResult procResult = onProc.IsReturn() ? onProc.GetValue()
                     : (*this.*AuraProcHandler[spellEffect->EffectAura])(pTarget, effectDamage, triggeredByAura,
@@ -2354,7 +2356,7 @@ void Unit::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procFlag, 
 
 bool OnProcContext::MoveAuraTo(Unit& to, Unit& auraCaster, uint32 charges)
 {
-    SpellAuraHolder* holder = caster.GetSpellAuraHolder(spell.ID, aura.CasterGuid());
+    SpellAuraHolder* holder = caster.Auras().GetSpellAuraHolder(spell.ID, aura.CasterGuid());
     Aura* procAura = holder ? holder->GetAuraByEffectIndex(effIndex) : NULL;
     if (!procAura || holder->GetTrackedAuraType() != TRACK_AURA_TYPE_SINGLE_TARGET)
     {
@@ -2383,7 +2385,7 @@ bool OnProcContext::MoveAuraTo(Unit& to, Unit& auraCaster, uint32 charges)
 
     // the old holder goes when the new one lands; its aura stays valid for the rest of the row
     procAura->SetInUse(true);
-    bool const added = to.AddSpellAuraHolder(moved);
+    bool const added = to.Auras().AddSpellAuraHolder(moved);
     procAura->SetInUse(false);
 
     // marked ready as every adder marks the holder it puts on; the proc loop passes over a holder that is not
@@ -2396,8 +2398,8 @@ bool OnProcContext::MoveAuraTo(Unit& to, Unit& auraCaster, uint32 charges)
 
 Unit* OnProcContext::TrackedSingleTarget(uint32 spellId) const
 {
-    Unit::TrackedAuraTargetMap const& tracked = caster.GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
-    for (Unit::TrackedAuraTargetMap::const_iterator i = tracked.begin(); i != tracked.end(); ++i)
+    UnitAuras::TrackedAuraTargetMap const& tracked = caster.Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
+    for (UnitAuras::TrackedAuraTargetMap::const_iterator i = tracked.begin(); i != tracked.end(); ++i)
     {
         if (!i->first || i->first->ID != spellId)
         {
@@ -2440,7 +2442,7 @@ Unit* OnProcContext::RandomGroupUnitNear(float radius) const
         for (Unit* candidate : candidates)
         {
             if (candidate && GroupUnitMayTake(candidate == &caster, candidate->IsAlive(),
-                                              InReach(caster, *candidate, radius), candidate->HasInvisibilityAura(),
+                                              InReach(caster, *candidate, radius), candidate->Auras().HasInvisibilityAura(),
                                               caster.IsHostileTo(candidate)))
             {
                 takers.push_back(candidate);

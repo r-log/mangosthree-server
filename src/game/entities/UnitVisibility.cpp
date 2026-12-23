@@ -43,7 +43,7 @@
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
 #include "maps/Map.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <math.h>
 #include <stdarg.h>
@@ -222,8 +222,8 @@ bool Unit::IsVisibleForOrDetect(Unit const* u, WorldObject const* viewPoint, boo
         if (u->IsHostileTo(this))
         {
             // Hunter mark functionality
-            AuraList const& auras = GetAurasByType(SPELL_AURA_MOD_STALKED);
-            for (AuraList::const_iterator iter = auras.begin(); iter != auras.end(); ++iter)
+            UnitAuras::AuraList const& auras = Auras().GetAurasByType(SPELL_AURA_MOD_STALKED);
+            for (UnitAuras::AuraList::const_iterator iter = auras.begin(); iter != auras.end(); ++iter)
                 if ((*iter)->GetCasterGuid() == u->GetObjectGuid())
                 {
                     return true;
@@ -292,19 +292,19 @@ bool Unit::IsVisibleForOrDetect(Unit const* u, WorldObject const* viewPoint, boo
     }
 
     // if doesn't have stealth detection (Shadow Sight), then check how stealthy the unit is, otherwise just check los
-    if (!u->HasAuraType(SPELL_AURA_DETECT_STEALTH))
+    if (!u->Auras().HasAuraType(SPELL_AURA_DETECT_STEALTH))
     {
         // Calculation if target is in front
 
         // Visible distance based on stealth value (stealth rank 4 300MOD, 10.5 - 3 = 7.5)
-        visibleDistance = 10.5f - (GetTotalAuraModifier(SPELL_AURA_MOD_STEALTH) / 100.0f);
+        visibleDistance = 10.5f - (Auras().GetTotalAuraModifier(SPELL_AURA_MOD_STEALTH) / 100.0f);
 
         // Visible distance is modified by
         //-Level Diff (every level diff = 1.0f in visible distance)
         visibleDistance += int32(u->GetLevelForTarget(this)) - int32(GetLevelForTarget(u));
 
         // This allows to check talent tree and will add addition stealth dependent on used points)
-        int32 stealthMod = GetTotalAuraModifier(SPELL_AURA_MOD_STEALTH_LEVEL);
+        int32 stealthMod = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_STEALTH_LEVEL);
         if (stealthMod < 0)
         {
             stealthMod = 0;
@@ -312,7 +312,7 @@ bool Unit::IsVisibleForOrDetect(Unit const* u, WorldObject const* viewPoint, boo
 
         //-Stealth Mod(positive like Master of Deception) and Stealth Detection(negative like paranoia)
         // based on wowwiki every 5 mod we have 1 more level diff in calculation
-        visibleDistance += (int32(u->GetTotalAuraModifier(SPELL_AURA_MOD_STEALTH_DETECT)) - stealthMod) / 5.0f;
+        visibleDistance += (int32(u->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_STEALTH_DETECT)) - stealthMod) / 5.0f;
         visibleDistance = visibleDistance > MAX_PLAYER_STEALTH_DETECT_RANGE ? MAX_PLAYER_STEALTH_DETECT_RANGE : visibleDistance;
 
         // recheck new distance
@@ -339,13 +339,13 @@ void Unit::UpdateVisibilityAndView()
     static const AuraType auratypes[] = {SPELL_AURA_BIND_SIGHT, SPELL_AURA_FAR_SIGHT, SPELL_AURA_NONE};
     for (AuraType const* type = &auratypes[0]; *type != SPELL_AURA_NONE; ++type)
     {
-        AuraList& alist = m_auras->ByType(*type);
+        UnitAuras::AuraList& alist = Auras().ByType(*type);
         if (alist.empty())
         {
             continue;
         }
 
-        for (AuraList::iterator it = alist.begin(); it != alist.end();)
+        for (UnitAuras::AuraList::iterator it = alist.begin(); it != alist.end();)
         {
             Aura* aura = (*it);
             Unit* owner = aura->GetCaster();
@@ -353,7 +353,7 @@ void Unit::UpdateVisibilityAndView()
             if (!owner || !IsVisibleForOrDetect(owner, this, false))
             {
                 alist.erase(it);
-                RemoveAura(aura);
+                Auras().RemoveAura(aura);
                 it = alist.begin();
             }
             else
@@ -403,8 +403,8 @@ bool Unit::canDetectInvisibilityOf(Unit const* u) const
 
             // find invisibility level
             int32 invLevel = 0;
-            Unit::AuraList const& iAuras = u->GetAurasByType(SPELL_AURA_MOD_INVISIBILITY);
-            for (Unit::AuraList::const_iterator itr = iAuras.begin(); itr != iAuras.end(); ++itr)
+            UnitAuras::AuraList const& iAuras = u->Auras().GetAurasByType(SPELL_AURA_MOD_INVISIBILITY);
+            for (UnitAuras::AuraList::const_iterator itr = iAuras.begin(); itr != iAuras.end(); ++itr)
                 if ((*itr)->GetModifier()->m_miscvalue == i && invLevel < (*itr)->GetModifier()->m_amount)
                 {
                     invLevel = (*itr)->GetModifier()->m_amount;
@@ -412,8 +412,8 @@ bool Unit::canDetectInvisibilityOf(Unit const* u) const
 
             // find invisibility detect level
             int32 detectLevel = 0;
-            Unit::AuraList const& dAuras = GetAurasByType(SPELL_AURA_MOD_INVISIBILITY_DETECTION);
-            for (Unit::AuraList::const_iterator itr = dAuras.begin(); itr != dAuras.end(); ++itr)
+            UnitAuras::AuraList const& dAuras = Auras().GetAurasByType(SPELL_AURA_MOD_INVISIBILITY_DETECTION);
+            for (UnitAuras::AuraList::const_iterator itr = dAuras.begin(); itr != dAuras.end(); ++itr)
                 if ((*itr)->GetModifier()->m_miscvalue == i && detectLevel < (*itr)->GetModifier()->m_amount)
                 {
                     detectLevel = (*itr)->GetModifier()->m_amount;

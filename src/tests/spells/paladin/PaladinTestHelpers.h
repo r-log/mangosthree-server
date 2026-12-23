@@ -33,7 +33,7 @@
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/dbc/SharedDefines.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 /// What the paladin test files share, kept once here in namespace PaladinTests: the spell ids of the Holy Power
 /// mechanics and a unit guid. A file adds what its own bodies need below the last one, in the stack order of the PRs
@@ -86,7 +86,7 @@ namespace PaladinTests
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }

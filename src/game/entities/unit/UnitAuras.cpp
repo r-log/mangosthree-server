@@ -25,6 +25,7 @@
 
 #include "Utilities/Errors.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "Utilities/ObjectGuid.h"
@@ -43,8 +44,10 @@
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
 
+#include <algorithm>
 #include <math.h>
 #include <stdarg.h>
+#include <utility>
 #include <vector>
 #include "spells/data/tables/AuraRuleTables.h"
 #include "spells/data/tables/TargetingTables.h"
@@ -52,9 +55,10 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "maps/Map.h"
+#include "maps/MapPhase.h"
+#include "maps/Transports.h"
 #include "social/Group.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "spells/AuraContainer.h"
 
 namespace
 {
@@ -104,13 +108,33 @@ namespace
     }
 }
 
+UnitAuras::UnitAuras(Unit& owner) :
+    m_owner(owner)
+{
+    m_updateIterator = m_holders.end();
+
+    // m_Aura = NULL;
+    // m_AurasCheck = 2000;
+    // m_removeAuraTimer = 4;
+    m_AuraFlags = 0;
+
+    for (int i = 0; i < MAX_SPELL_IMMUNITY; ++i)
+    {
+        m_spellImmune[i].clear();
+    }
+}
+
+UnitAuras::~UnitAuras()
+{
+}
+
 /**
  * @brief Sums all aura modifiers of a given type.
  *
  * @param auratype The aura type to sum.
  * @return The total modifier amount.
  */
-int32 Unit::GetTotalAuraModifier(AuraType auratype) const
+int32 UnitAuras::GetTotalAuraModifier(AuraType auratype) const
 {
     int32 modifier = 0;
 
@@ -129,7 +153,7 @@ int32 Unit::GetTotalAuraModifier(AuraType auratype) const
  * @param auratype The aura type to evaluate.
  * @return The combined multiplier.
  */
-float Unit::GetTotalAuraMultiplier(AuraType auratype) const
+float UnitAuras::GetTotalAuraMultiplier(AuraType auratype) const
 {
     float multiplier = 1.0f;
 
@@ -148,7 +172,7 @@ float Unit::GetTotalAuraMultiplier(AuraType auratype) const
  * @param auratype The aura type to inspect.
  * @return The largest positive modifier.
  */
-int32 Unit::GetMaxPositiveAuraModifier(AuraType auratype) const
+int32 UnitAuras::GetMaxPositiveAuraModifier(AuraType auratype) const
 {
     int32 modifier = 0;
 
@@ -168,7 +192,7 @@ int32 Unit::GetMaxPositiveAuraModifier(AuraType auratype) const
  * @param auratype The aura type to inspect.
  * @return The most negative modifier.
  */
-int32 Unit::GetMaxNegativeAuraModifier(AuraType auratype) const
+int32 UnitAuras::GetMaxNegativeAuraModifier(AuraType auratype) const
 {
     int32 modifier = 0;
 
@@ -189,7 +213,7 @@ int32 Unit::GetMaxNegativeAuraModifier(AuraType auratype) const
  * @param misc_mask The misc-value bitmask to match.
  * @return The total modifier amount.
  */
-int32 Unit::GetTotalAuraModifierByMiscMask(AuraType auratype, uint32 misc_mask) const
+int32 UnitAuras::GetTotalAuraModifierByMiscMask(AuraType auratype, uint32 misc_mask) const
 {
     if (!misc_mask)
     {
@@ -217,7 +241,7 @@ int32 Unit::GetTotalAuraModifierByMiscMask(AuraType auratype, uint32 misc_mask) 
  * @param misc_mask The misc-value bitmask to match.
  * @return The combined multiplier.
  */
-float Unit::GetTotalAuraMultiplierByMiscMask(AuraType auratype, uint32 misc_mask) const
+float UnitAuras::GetTotalAuraMultiplierByMiscMask(AuraType auratype, uint32 misc_mask) const
 {
     if (!misc_mask)
     {
@@ -245,7 +269,7 @@ float Unit::GetTotalAuraMultiplierByMiscMask(AuraType auratype, uint32 misc_mask
  * @param misc_mask The misc-value bitmask to match.
  * @return The largest positive modifier.
  */
-int32 Unit::GetMaxPositiveAuraModifierByMiscMask(AuraType auratype, uint32 misc_mask) const
+int32 UnitAuras::GetMaxPositiveAuraModifierByMiscMask(AuraType auratype, uint32 misc_mask) const
 {
     if (!misc_mask)
     {
@@ -274,7 +298,7 @@ int32 Unit::GetMaxPositiveAuraModifierByMiscMask(AuraType auratype, uint32 misc_
  * @param misc_mask The misc-value bitmask to match.
  * @return The most negative modifier.
  */
-int32 Unit::GetMaxNegativeAuraModifierByMiscMask(AuraType auratype, uint32 misc_mask) const
+int32 UnitAuras::GetMaxNegativeAuraModifierByMiscMask(AuraType auratype, uint32 misc_mask) const
 {
     if (!misc_mask)
     {
@@ -303,7 +327,7 @@ int32 Unit::GetMaxNegativeAuraModifierByMiscMask(AuraType auratype, uint32 misc_
  * @param misc_value The exact misc value to match.
  * @return The total modifier amount.
  */
-int32 Unit::GetTotalAuraModifierByMiscValue(AuraType auratype, int32 misc_value) const
+int32 UnitAuras::GetTotalAuraModifierByMiscValue(AuraType auratype, int32 misc_value) const
 {
     int32 modifier = 0;
 
@@ -326,7 +350,7 @@ int32 Unit::GetTotalAuraModifierByMiscValue(AuraType auratype, int32 misc_value)
  * @param misc_value The exact misc value to match.
  * @return The combined multiplier.
  */
-float Unit::GetTotalAuraMultiplierByMiscValue(AuraType auratype, int32 misc_value) const
+float UnitAuras::GetTotalAuraMultiplierByMiscValue(AuraType auratype, int32 misc_value) const
 {
     float multiplier = 1.0f;
 
@@ -349,7 +373,7 @@ float Unit::GetTotalAuraMultiplierByMiscValue(AuraType auratype, int32 misc_valu
  * @param misc_value The exact misc value to match.
  * @return The largest positive modifier.
  */
-int32 Unit::GetMaxPositiveAuraModifierByMiscValue(AuraType auratype, int32 misc_value) const
+int32 UnitAuras::GetMaxPositiveAuraModifierByMiscValue(AuraType auratype, int32 misc_value) const
 {
     int32 modifier = 0;
 
@@ -373,7 +397,7 @@ int32 Unit::GetMaxPositiveAuraModifierByMiscValue(AuraType auratype, int32 misc_
  * @param misc_value The exact misc value to match.
  * @return The most negative modifier.
  */
-int32 Unit::GetMaxNegativeAuraModifierByMiscValue(AuraType auratype, int32 misc_value) const
+int32 UnitAuras::GetMaxNegativeAuraModifierByMiscValue(AuraType auratype, int32 misc_value) const
 {
     int32 modifier = 0;
 
@@ -390,7 +414,7 @@ int32 Unit::GetMaxNegativeAuraModifierByMiscValue(AuraType auratype, int32 misc_
     return modifier;
 }
 
-float Unit::GetTotalAuraMultiplierByMiscValueForMask(AuraType auratype, uint32 mask) const
+float UnitAuras::GetTotalAuraMultiplierByMiscValueForMask(AuraType auratype, uint32 mask) const
 {
     if (!mask)
     {
@@ -491,11 +515,11 @@ static void RemoveTargetsOverLimit(Unit& caster, Unit& target, SpellEntry const*
         return;
     }
 
-    Unit::TrackedAuraTargetMap& scTargets = caster.GetTrackedAuraTargets(TRACK_AURA_TYPE_TARGET_LIMIT);
+    UnitAuras::TrackedAuraTargetMap& scTargets = caster.Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_TARGET_LIMIT);
     std::vector<ObjectGuid> guids;                          // a multimap keeps one key's entries in insertion order
     std::vector<Spells::TargetLimitEntry> entries;
-    std::pair<Unit::TrackedAuraTargetMap::iterator, Unit::TrackedAuraTargetMap::iterator> bounds = scTargets.equal_range(spellInfo);
-    for (Unit::TrackedAuraTargetMap::iterator itr = bounds.first; itr != bounds.second; ++itr)
+    std::pair<UnitAuras::TrackedAuraTargetMap::iterator, UnitAuras::TrackedAuraTargetMap::iterator> bounds = scTargets.equal_range(spellInfo);
+    for (UnitAuras::TrackedAuraTargetMap::iterator itr = bounds.first; itr != bounds.second; ++itr)
     {
         guids.push_back(itr->second);
         if (itr->second == target.GetObjectGuid())
@@ -504,7 +528,7 @@ static void RemoveTargetsOverLimit(Unit& caster, Unit& target, SpellEntry const*
         }
         else if (Unit* unit = target.GetMap()->GetUnit(itr->second))
         {
-            entries.push_back(unit->GetSpellAuraHolder(spellInfo->ID, caster.GetObjectGuid()) ? Spells::TargetLimitEntry::Holding
+            entries.push_back(unit->Auras().GetSpellAuraHolder(spellInfo->ID, caster.GetObjectGuid()) ? Spells::TargetLimitEntry::Holding
                                                                                                : Spells::TargetLimitEntry::WithoutAura);
         }
         else
@@ -524,14 +548,14 @@ static void RemoveTargetsOverLimit(Unit& caster, Unit& target, SpellEntry const*
         if (fates[i] == Spells::TargetLimitFate::Remove)
         {
             Unit* unit = target.GetMap()->GetUnit(guids[i]);
-            if (SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spellInfo->ID, caster.GetObjectGuid()) : NULL)
+            if (SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spellInfo->ID, caster.GetObjectGuid()) : NULL)
             {
-                unit->RemoveSpellAuraHolder(holder, AURA_REMOVE_BY_TARGET_LIMIT);
+                unit->Auras().RemoveSpellAuraHolder(holder, AURA_REMOVE_BY_TARGET_LIMIT);
             }
         }
 
         bounds = scTargets.equal_range(spellInfo);
-        for (Unit::TrackedAuraTargetMap::iterator itr = bounds.first; itr != bounds.second; ++itr)
+        for (UnitAuras::TrackedAuraTargetMap::iterator itr = bounds.first; itr != bounds.second; ++itr)
         {
             if (itr->second == guids[i])
             {
@@ -556,23 +580,23 @@ static void RemoveTargetsOverLimit(Unit& caster, Unit& target, SpellEntry const*
  * @param holder The aura holder to add.
  * @return True if the holder remained applied; otherwise, false.
  */
-bool Unit::AddSpellAuraHolder(SpellAuraHolder* holder)
+bool UnitAuras::AddSpellAuraHolder(SpellAuraHolder* holder)
 {
     SpellEntry const* aurSpellInfo = holder->GetSpellProto();
 
     // ghost spell check, allow apply any auras at player loading in ghost mode (will be cleanup after load)
-    if (!IsAlive() && !IsDeathPersistentSpell(aurSpellInfo) &&
+    if (!m_owner.IsAlive() && !IsDeathPersistentSpell(aurSpellInfo) &&
         !IsDeathOnlySpell(aurSpellInfo) &&
-        (GetTypeId() != TYPEID_PLAYER || !IsLoading()))
+        (m_owner.GetTypeId() != TYPEID_PLAYER || !m_owner.IsLoading()))
     {
         delete holder;
         return false;
     }
 
-    if (holder->GetTarget() != this)
+    if (holder->GetTarget() != &m_owner)
     {
         sLog.outError("Holder (spell %u) add to spell aura holder list of %s (lowguid: %u) but spell aura holder target is %s (lowguid: %u)",
-                      holder->GetId(), (GetTypeId() == TYPEID_PLAYER ? "player" : "creature"), GetGUIDLow(),
+                      holder->GetId(), (m_owner.GetTypeId() == TYPEID_PLAYER ? "player" : "creature"), m_owner.GetGUIDLow(),
                       (holder->GetTarget()->GetTypeId() == TYPEID_PLAYER ? "player" : "creature"), holder->GetTarget()->GetGUIDLow());
         delete holder;
         return false;
@@ -580,7 +604,7 @@ bool Unit::AddSpellAuraHolder(SpellAuraHolder* holder)
 
     // the holder's script shapes it before the stacking checks see it: the holder is not in the map and none of its
     // auras is applied; the outcome is not read
-    AuraApplyContext shapeCtx(*this, holder->GetCaster(), *aurSpellInfo, AuraHandle(*holder), false);
+    AuraApplyContext shapeCtx(m_owner, holder->GetCaster(), *aurSpellInfo, AuraHandle(*holder), false);
     SpellHandlerRegistry::Game().Dispatch<AuraApplyHook>(holder->GetId(), shapeCtx);
 
     // passive and persistent auras can stack with themselves any number of times
@@ -730,17 +754,17 @@ bool Unit::AddSpellAuraHolder(SpellAuraHolder* holder)
         {
             if (trackedType == TRACK_AURA_TYPE_TARGET_LIMIT)
             {
-                RemoveTargetsOverLimit(*caster, *this, aurSpellInfo);
+                RemoveTargetsOverLimit(*caster, m_owner, aurSpellInfo);
             }
 
             // Only compare TrackedAuras of same tracking type
-            TrackedAuraTargetMap& scTargets = caster->GetTrackedAuraTargets(trackedType);
+            TrackedAuraTargetMap& scTargets = caster->Auras().GetTrackedAuraTargets(trackedType);
             for (TrackedAuraTargetMap::iterator itr = scTargets.begin(); itr != scTargets.end();)
             {
                 SpellEntry const* itr_spellEntry = itr->first;
                 ObjectGuid itr_targetGuid = itr->second;    // Target on whom the tracked aura is
 
-                if (itr_targetGuid == GetObjectGuid())      // Note: I don't understand this check (based on old aura concepts, kept when adding holders)
+                if (itr_targetGuid == m_owner.GetObjectGuid())      // Note: I don't understand this check (based on old aura concepts, kept when adding holders)
                 {
                     ++itr;
                     continue;
@@ -754,9 +778,9 @@ bool Unit::AddSpellAuraHolder(SpellAuraHolder* holder)
                         {
                             removed = true;
                             // remove from target if target found
-                            if (Unit* itr_target = GetMap()->GetUnit(itr_targetGuid))
+                            if (Unit* itr_target = m_owner.GetMap()->GetUnit(itr_targetGuid))
                             {
-                                itr_target->RemoveAurasDueToSpell(itr_spellEntry->ID);  // TODO AURA_REMOVE_BY_TRACKING (might require additional work elsewhere)
+                                itr_target->Auras().RemoveAurasDueToSpell(itr_spellEntry->ID);  // TODO AURA_REMOVE_BY_TRACKING (might require additional work elsewhere)
                             }
                             else                            // Normally the tracking will be removed by the AuraRemoval
                             {
@@ -780,9 +804,9 @@ bool Unit::AddSpellAuraHolder(SpellAuraHolder* holder)
                             removed = true;                 // each caster can only control one vehicle
 
                             // remove from target if target found
-                            if (Unit* itr_target = GetMap()->GetUnit(itr_targetGuid))
+                            if (Unit* itr_target = m_owner.GetMap()->GetUnit(itr_targetGuid))
                             {
-                                itr_target->RemoveAurasByCasterSpell(itr_spellEntry->ID, caster->GetObjectGuid(), AURA_REMOVE_BY_TRACKING);
+                                itr_target->Auras().RemoveAurasByCasterSpell(itr_spellEntry->ID, caster->GetObjectGuid(), AURA_REMOVE_BY_TRACKING);
                             }
                             else                            // Normally the tracking will be removed by the AuraRemoval
                             {
@@ -818,10 +842,10 @@ bool Unit::AddSpellAuraHolder(SpellAuraHolder* holder)
                     [[fallthrough]];
                 case TRACK_AURA_TYPE_SINGLE_TARGET:         // Register spell holder single target
                     scTargets.erase(aurSpellInfo);
-                    scTargets.insert(TrackedAuraTargetMap::value_type(aurSpellInfo, GetObjectGuid()));
+                    scTargets.insert(TrackedAuraTargetMap::value_type(aurSpellInfo, m_owner.GetObjectGuid()));
                     break;
                 case TRACK_AURA_TYPE_TARGET_LIMIT:          // Register the spell holder's target as the caster's newest
-                    scTargets.insert(TrackedAuraTargetMap::value_type(aurSpellInfo, GetObjectGuid()));
+                    scTargets.insert(TrackedAuraTargetMap::value_type(aurSpellInfo, m_owner.GetObjectGuid()));
                     break;
                 default:
                     break;
@@ -831,7 +855,7 @@ bool Unit::AddSpellAuraHolder(SpellAuraHolder* holder)
 
     // add aura, register in lists and arrays
     holder->_AddSpellAuraHolder();
-    m_auras->AddHolder(holder->GetId(), holder);
+    AddHolder(holder->GetId(), holder);
 
     for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
         if (Aura* aur = holder->GetAuraByEffectIndex(SpellEffectIndex(i)))
@@ -849,7 +873,7 @@ bool Unit::AddSpellAuraHolder(SpellAuraHolder* holder)
         return false;
     }
 
-    AuraApplyContext applyCtx(*this, holder->GetCaster(), *holder->GetSpellProto(), AuraHandle(*holder), true);
+    AuraApplyContext applyCtx(m_owner, holder->GetCaster(), *holder->GetSpellProto(), AuraHandle(*holder), true);
     if (SpellHandlerRegistry::Game().Dispatch<AuraApplyHook>(holder->GetId(), applyCtx).IsReturn())
     {
         return true;
@@ -865,11 +889,11 @@ bool Unit::AddSpellAuraHolder(SpellAuraHolder* holder)
  *
  * @param aura The aura to register.
  */
-void Unit::AddAuraToModList(Aura* aura)
+void UnitAuras::AddAuraToModList(Aura* aura)
 {
     if (aura->GetModifier()->m_auraname < TOTAL_AURAS)
     {
-        m_auras->ByType(aura->GetModifier()->m_auraname).push_back(aura);
+        ByType(aura->GetModifier()->m_auraname).push_back(aura);
     }
 }
 
@@ -878,7 +902,7 @@ void Unit::AddAuraToModList(Aura* aura)
  *
  * @param spellId The spell identifier whose rank chain is checked.
  */
-void Unit::RemoveRankAurasDueToSpell(uint32 spellId)
+void UnitAuras::RemoveRankAurasDueToSpell(uint32 spellId)
 {
     SpellEntry const* spellInfo = sSpellStore.LookupEntry(spellId);
     if (!spellInfo)
@@ -886,7 +910,7 @@ void Unit::RemoveRankAurasDueToSpell(uint32 spellId)
         return;
     }
     SpellAuraHolderMap::const_iterator i, next;
-    for (i = m_auras->Holders().begin(); i != m_auras->Holders().end(); i = next)
+    for (i = GetSpellAuraHolderMap().begin(); i != GetSpellAuraHolderMap().end(); i = next)
     {
         next = i;
         ++next;
@@ -897,13 +921,13 @@ void Unit::RemoveRankAurasDueToSpell(uint32 spellId)
             {
                 RemoveAurasDueToSpell(i_spellId);
 
-                if (m_auras->Holders().empty())
+                if (GetSpellAuraHolderMap().empty())
                 {
                     break;
                 }
                 else
                 {
-                    next =  m_auras->Holders().begin();
+                    next =  GetSpellAuraHolderMap().begin();
                 }
             }
         }
@@ -919,7 +943,7 @@ void Unit::RemoveRankAurasDueToSpell(uint32 spellId)
  * @param holder The incoming aura holder.
  * @return True if conflicts were resolved and the holder may proceed; otherwise, false.
  */
-bool Unit::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
+bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
 {
     if (!holder)
     {
@@ -946,7 +970,7 @@ bool Unit::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
     SpellSpecific spellId_spec = GetSpellSpecific(spellId);
 
     SpellAuraHolderMap::iterator i, next;
-    for (i = m_auras->Holders().begin(); i != m_auras->Holders().end(); i = next)
+    for (i = GetSpellAuraHolderMap().begin(); i != GetSpellAuraHolderMap().end(); i = next)
     {
         next = i;
         ++next;
@@ -1016,13 +1040,13 @@ bool Unit::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
             }
             RemoveAurasDueToSpell(i_spellId);
 
-            if (m_auras->Holders().empty())
+            if (GetSpellAuraHolderMap().empty())
             {
                 break;
             }
             else
             {
-                next =  m_auras->Holders().begin();
+                next =  GetSpellAuraHolderMap().begin();
             }
 
             continue;
@@ -1047,13 +1071,13 @@ bool Unit::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
             }
             RemoveAurasDueToSpell(i_spellId);
 
-            if (m_auras->Holders().empty())
+            if (GetSpellAuraHolderMap().empty())
             {
                 break;
             }
             else
             {
-                next =  m_auras->Holders().begin();
+                next =  GetSpellAuraHolderMap().begin();
             }
 
             continue;
@@ -1078,13 +1102,13 @@ bool Unit::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
                 }
                 RemoveAurasDueToSpell(i_spellId);
 
-                if (m_auras->Holders().empty())
+                if (GetSpellAuraHolderMap().empty())
                 {
                     break;
                 }
                 else
                 {
-                    next = m_auras->Holders().begin();
+                    next = GetSpellAuraHolderMap().begin();
                 }
             }
             continue;
@@ -1108,13 +1132,13 @@ bool Unit::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
                 }
                 RemoveAurasDueToSpell(i_spellId);
 
-                if (m_auras->Holders().empty())
+                if (GetSpellAuraHolderMap().empty())
                 {
                     break;
                 }
                 else
                 {
-                    next =  m_auras->Holders().begin();
+                    next =  GetSpellAuraHolderMap().begin();
                 }
             }
         }
@@ -1129,7 +1153,7 @@ bool Unit::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
  * @param effindex The effect index to remove.
  * @param except An aura instance to keep.
  */
-void Unit::RemoveAura(uint32 spellId, SpellEffectIndex effindex, Aura* except)
+void UnitAuras::RemoveAura(uint32 spellId, SpellEffectIndex effindex, Aura* except)
 {
     SpellAuraHolderBounds spair = GetSpellAuraHolderBounds(spellId);
     for (SpellAuraHolderMap::iterator iter = spair.first; iter != spair.second;)
@@ -1155,7 +1179,7 @@ void Unit::RemoveAura(uint32 spellId, SpellEffectIndex effindex, Aura* except)
  * @param spellId The spell identifier.
  * @param casterGuid The caster GUID to match.
  */
-void Unit::RemoveAurasByCasterSpell(uint32 spellId, ObjectGuid casterGuid, AuraRemoveMode /*mode*/ /*=AURA_REMOVE_BY_DEFAULT*/)
+void UnitAuras::RemoveAurasByCasterSpell(uint32 spellId, ObjectGuid casterGuid, AuraRemoveMode /*mode*/ /*=AURA_REMOVE_BY_DEFAULT*/)
 {
     SpellAuraHolderBounds spair = GetSpellAuraHolderBounds(spellId);
     for (SpellAuraHolderMap::iterator iter = spair.first; iter != spair.second;)
@@ -1181,7 +1205,7 @@ void Unit::RemoveAurasByCasterSpell(uint32 spellId, ObjectGuid casterGuid, AuraR
  * @param casterGuid The caster GUID to match.
  * @param mode The aura removal mode.
  */
-void Unit::RemoveSingleAuraFromSpellAuraHolder(uint32 spellId, SpellEffectIndex effindex, ObjectGuid casterGuid, AuraRemoveMode mode)
+void UnitAuras::RemoveSingleAuraFromSpellAuraHolder(uint32 spellId, SpellEffectIndex effindex, ObjectGuid casterGuid, AuraRemoveMode mode)
 {
     SpellAuraHolderBounds spair = GetSpellAuraHolderBounds(spellId);
     for (SpellAuraHolderMap::iterator iter = spair.first; iter != spair.second;)
@@ -1209,7 +1233,7 @@ void Unit::RemoveSingleAuraFromSpellAuraHolder(uint32 spellId, SpellEffectIndex 
  * @param dispeller The unit whose dispel takes the stacks; the holder this call removes names it to the AuraRemove
  * hooks (AuraRemoveContext::dispeller), and a dispel with a backlash casts it at him.
  */
-void Unit::RemoveAuraHolderDueToSpellByDispel(uint32 spellId, uint32 stackAmount, ObjectGuid casterGuid, Unit* dispeller)
+void UnitAuras::RemoveAuraHolderDueToSpellByDispel(uint32 spellId, uint32 stackAmount, ObjectGuid casterGuid, Unit* dispeller)
 {
     DispelScope const dispelling(dispeller, spellId, casterGuid);
     SpellEntry const* spellEntry = sSpellStore.LookupEntry(spellId);
@@ -1222,7 +1246,7 @@ void Unit::RemoveAuraHolderDueToSpellByDispel(uint32 spellId, uint32 stackAmount
         if (Aura* dotAura = GetAura(SPELL_AURA_DUMMY, SPELLFAMILY_DRUID, UI64LIT(0x0000001000000000), 0x00000000, casterGuid))
         {
             int32 amount = (dotAura->GetModifier()->m_amount / dotAura->GetStackAmount()) * stackAmount;
-            CastCustomSpell(this, 33778, &amount, NULL, NULL, true, NULL, dotAura, casterGuid);
+            m_owner.CastCustomSpell(&m_owner, 33778, &amount, NULL, NULL, true, NULL, dotAura, casterGuid);
 
             if (Unit* caster = dotAura->GetCaster())
             {
@@ -1234,11 +1258,11 @@ void Unit::RemoveAuraHolderDueToSpellByDispel(uint32 spellId, uint32 stackAmount
     RemoveAuraHolderFromStack(spellId, stackAmount, casterGuid, AURA_REMOVE_BY_DISPEL);
 }
 
-void Unit::RemoveAurasDueToSpellBySteal(uint32 spellId, ObjectGuid casterGuid, Unit* stealer)
+void UnitAuras::RemoveAurasDueToSpellBySteal(uint32 spellId, ObjectGuid casterGuid, Unit* stealer)
 {
     SpellAuraHolder* holder = GetSpellAuraHolder(spellId, casterGuid);
     SpellEntry const* spellProto = sSpellStore.LookupEntry(spellId);
-    SpellAuraHolder* new_holder = CreateSpellAuraHolder(spellProto, stealer, this);
+    SpellAuraHolder* new_holder = CreateSpellAuraHolder(spellProto, stealer, &m_owner);
 
     // set its duration and maximum duration
     // max duration 2 minutes (in msecs)
@@ -1260,7 +1284,7 @@ void Unit::RemoveAurasDueToSpellBySteal(uint32 spellId, ObjectGuid casterGuid, U
         int32 basePoints = aur->GetBasePoints();
         // construct the new aura for the attacker - will never return NULL, it's just a wrapper for
         // some different constructors
-        Aura* new_aur = CreateAura(spellProto, aur->GetEffIndex(), &basePoints, new_holder, stealer, this);
+        Aura* new_aur = CreateAura(spellProto, aur->GetEffIndex(), &basePoints, new_holder, stealer, &m_owner);
 
         // set periodic to do at least one tick (for case when original aura has been at last tick preparing)
         int32 periodic = aur->GetModifier()->periodictime;
@@ -1277,7 +1301,7 @@ void Unit::RemoveAurasDueToSpellBySteal(uint32 spellId, ObjectGuid casterGuid, U
     // strange but intended behaviour: Stolen single target auras won't be treated as single targeted
     new_holder->SetTrackedAuraType(TRACK_AURA_TYPE_NOT_TRACKED);
 
-    if (stealer->AddSpellAuraHolder(new_holder))
+    if (stealer->Auras().AddSpellAuraHolder(new_holder))
     {
         // a stolen aura is no spell's hit, so it procs from the add on
         new_holder->SetState(SPELLAURAHOLDER_STATE_READY);
@@ -1289,7 +1313,7 @@ void Unit::RemoveAurasDueToSpellBySteal(uint32 spellId, ObjectGuid casterGuid, U
  *
  * @param spellId The spell identifier.
  */
-void Unit::RemoveAurasDueToSpellByCancel(uint32 spellId)
+void UnitAuras::RemoveAurasDueToSpellByCancel(uint32 spellId)
 {
     SpellAuraHolderBounds spair = GetSpellAuraHolderBounds(spellId);
     for (SpellAuraHolderMap::iterator iter = spair.first; iter != spair.second;)
@@ -1306,7 +1330,7 @@ void Unit::RemoveAurasDueToSpellByCancel(uint32 spellId)
  * @param type The dispel type to match.
  * @param casterGuid An optional caster GUID filter.
  */
-void Unit::RemoveAurasWithDispelType(DispelType type, ObjectGuid casterGuid)
+void UnitAuras::RemoveAurasWithDispelType(DispelType type, ObjectGuid casterGuid)
 {
     // Create dispel mask by dispel type
     uint32 dispelMask = GetDispellMask(type);
@@ -1336,7 +1360,7 @@ void Unit::RemoveAurasWithDispelType(DispelType type, ObjectGuid casterGuid)
  * @param casterGuid An optional caster GUID filter.
  * @param mode The aura removal mode if the holder is removed.
  */
-void Unit::RemoveAuraHolderFromStack(uint32 spellId, uint32 stackAmount, ObjectGuid casterGuid, AuraRemoveMode mode)
+void UnitAuras::RemoveAuraHolderFromStack(uint32 spellId, uint32 stackAmount, ObjectGuid casterGuid, AuraRemoveMode mode)
 {
     SpellAuraHolderBounds spair = GetSpellAuraHolderBounds(spellId);
     for (SpellAuraHolderMap::iterator iter = spair.first; iter != spair.second; ++iter)
@@ -1359,12 +1383,12 @@ void Unit::RemoveAuraHolderFromStack(uint32 spellId, uint32 stackAmount, ObjectG
  * @param except A holder to keep.
  * @param mode The aura removal mode.
  */
-void Unit::RemoveAurasDueToSpell(uint32 spellId, SpellAuraHolder* except, AuraRemoveMode mode)
+void UnitAuras::RemoveAurasDueToSpell(uint32 spellId, SpellAuraHolder* except, AuraRemoveMode mode)
 {
     SpellEntry const* spellEntry = sSpellStore.LookupEntry(spellId);
-    if (spellEntry && spellEntry->Difficulty && IsInWorld() && GetMap()->IsDungeon())
+    if (spellEntry && spellEntry->Difficulty && m_owner.IsInWorld() && m_owner.GetMap()->IsDungeon())
     {
-        if (SpellEntry const* spellDiffEntry = GetSpellEntryByDifficulty(spellEntry->Difficulty, GetMap()->GetDifficulty(), GetMap()->IsRaid()))
+        if (SpellEntry const* spellDiffEntry = GetSpellEntryByDifficulty(spellEntry->Difficulty, m_owner.GetMap()->GetDifficulty(), m_owner.GetMap()->IsRaid()))
         {
             spellId = spellDiffEntry->ID;
         }
@@ -1391,7 +1415,7 @@ void Unit::RemoveAurasDueToSpell(uint32 spellId, SpellAuraHolder* except, AuraRe
  * @param castItem The casting item.
  * @param spellId The spell identifier.
  */
-void Unit::RemoveAurasDueToItemSpell(Item* castItem, uint32 spellId)
+void UnitAuras::RemoveAurasDueToItemSpell(Item* castItem, uint32 spellId)
 {
     SpellAuraHolderBounds bounds = GetSpellAuraHolderBounds(spellId);
     for (SpellAuraHolderMap::iterator iter = bounds.first; iter != bounds.second;)
@@ -1414,14 +1438,14 @@ void Unit::RemoveAurasDueToItemSpell(Item* castItem, uint32 spellId)
  *
  * @param flags The interrupt flag mask.
  */
-void Unit::RemoveAurasWithInterruptFlags(uint32 flags)
+void UnitAuras::RemoveAurasWithInterruptFlags(uint32 flags)
 {
-    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = GetSpellAuraHolderMap().begin(); iter != GetSpellAuraHolderMap().end();)
     {
         if (iter->second->GetSpellProto()->GetAuraInterruptFlags() & flags)
         {
             RemoveSpellAuraHolder(iter->second);
-            iter = m_auras->Holders().begin();
+            iter = GetSpellAuraHolderMap().begin();
         }
         else
         {
@@ -1435,14 +1459,14 @@ void Unit::RemoveAurasWithInterruptFlags(uint32 flags)
  *
  * @param flags The spell attribute mask.
  */
-void Unit::RemoveAurasWithAttribute(uint32 flags)
+void UnitAuras::RemoveAurasWithAttribute(uint32 flags)
 {
-    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = GetSpellAuraHolderMap().begin(); iter != GetSpellAuraHolderMap().end();)
     {
         if (iter->second->GetSpellProto()->HasAttribute((SpellAttributes)flags))
         {
             RemoveSpellAuraHolder(iter->second);
-            iter = m_auras->Holders().begin();
+            iter = GetSpellAuraHolderMap().begin();
         }
         else
         {
@@ -1451,9 +1475,9 @@ void Unit::RemoveAurasWithAttribute(uint32 flags)
     }
 }
 
-void Unit::RemoveAurasOnCast(SpellEntry const* castedSpellEntry)
+void UnitAuras::RemoveAurasOnCast(SpellEntry const* castedSpellEntry)
 {
-    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = GetSpellAuraHolderMap().begin(); iter != GetSpellAuraHolderMap().end();)
     {
         SpellAuraHolder* holder = iter->second;
         SpellEntry const* spellEntry = holder->GetSpellProto();
@@ -1486,7 +1510,7 @@ void Unit::RemoveAurasOnCast(SpellEntry const* castedSpellEntry)
         if (removeThisHolder)
         {
             RemoveSpellAuraHolder(iter->second);
-            iter = m_auras->Holders().begin();
+            iter = GetSpellAuraHolderMap().begin();
         }
         else
         {
@@ -1498,10 +1522,10 @@ void Unit::RemoveAurasOnCast(SpellEntry const* castedSpellEntry)
 /**
  * @brief Clears tracked target auras that no longer belong to this unit.
  */
-void Unit::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
+void UnitAuras::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
 {
     // tracked aura targets from other casters are removed if the phase does no more fit
-    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = GetSpellAuraHolderMap().begin(); iter != GetSpellAuraHolderMap().end();)
     {
         TrackedAuraType trackedType = iter->second->GetTrackedAuraType();
         if (!trackedType)
@@ -1510,12 +1534,12 @@ void Unit::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
             continue;
         }
 
-        if (trackedType == TRACK_AURA_TYPE_CONTROL_VEHICLE || iter->second->GetCasterGuid() != GetObjectGuid())
+        if (trackedType == TRACK_AURA_TYPE_CONTROL_VEHICLE || iter->second->GetCasterGuid() != m_owner.GetObjectGuid())
         {
             if (!newPhase)
             {
                 RemoveSpellAuraHolder(iter->second);
-                iter = m_auras->Holders().begin();
+                iter = GetSpellAuraHolderMap().begin();
                 continue;
             }
             else
@@ -1524,7 +1548,7 @@ void Unit::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
                 if (!caster || !caster->InSamePhase(newPhase))
                 {
                     RemoveSpellAuraHolder(iter->second);
-                    iter = m_auras->Holders().begin();
+                    iter = GetSpellAuraHolderMap().begin();
                     continue;
                 }
             }
@@ -1542,16 +1566,16 @@ void Unit::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
             SpellEntry const* itr_spellEntry = itr->first;
             ObjectGuid itr_targetGuid = itr->second;
 
-            if (itr_targetGuid != GetObjectGuid())
+            if (itr_targetGuid != m_owner.GetObjectGuid())
             {
                 if (!newPhase)
                 {
                     scTargets.erase(itr);                   // remove for caster in any case
 
                     // remove from target if target found
-                    if (Unit* itr_target = GetMap()->GetUnit(itr_targetGuid))
+                    if (Unit* itr_target = m_owner.GetMap()->GetUnit(itr_targetGuid))
                     {
-                        itr_target->RemoveAurasByCasterSpell(itr_spellEntry->ID, GetObjectGuid());
+                        itr_target->Auras().RemoveAurasByCasterSpell(itr_spellEntry->ID, m_owner.GetObjectGuid());
                     }
 
                     itr = scTargets.begin();                // list can be changed at remove aura
@@ -1559,7 +1583,7 @@ void Unit::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
                 }
                 else
                 {
-                    Unit* itr_target = GetMap()->GetUnit(itr_targetGuid);
+                    Unit* itr_target = m_owner.GetMap()->GetUnit(itr_targetGuid);
                     if (!itr_target || !itr_target->InSamePhase(newPhase))
                     {
                         scTargets.erase(itr);               // remove for caster in any case
@@ -1567,7 +1591,7 @@ void Unit::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
                         // remove from target if target found
                         if (itr_target)
                         {
-                            itr_target->RemoveAurasByCasterSpell(itr_spellEntry->ID, GetObjectGuid());
+                            itr_target->Auras().RemoveAurasByCasterSpell(itr_spellEntry->ID, m_owner.GetObjectGuid());
                         }
 
                         itr = scTargets.begin();            // list can be changed at remove aura
@@ -1587,7 +1611,7 @@ void Unit::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
  * @param holder The aura holder to remove.
  * @param mode The aura removal mode.
  */
-void Unit::RemoveSpellAuraHolder(SpellAuraHolder* holder, AuraRemoveMode mode)
+void UnitAuras::RemoveSpellAuraHolder(SpellAuraHolder* holder, AuraRemoveMode mode)
 {
     // Statue unsummoned at holder remove
     SpellEntry const* AurSpellInfo = holder->GetSpellProto();
@@ -1604,7 +1628,7 @@ void Unit::RemoveSpellAuraHolder(SpellAuraHolder* holder, AuraRemoveMode mode)
     {
         if (itr->second == holder)
         {
-            m_auras->EraseHolder(itr);                       // shifts the Unit::Update iterator off this entry first
+            EraseHolder(itr);                       // shifts the Unit::Update iterator off this entry first
             break;
         }
     }
@@ -1624,7 +1648,7 @@ void Unit::RemoveSpellAuraHolder(SpellAuraHolder* holder, AuraRemoveMode mode)
 
     if (mode != AURA_REMOVE_BY_DELETE)
     {
-        AuraRemoveContext removeCtx(*this, holder->GetCaster(), *holder->GetSpellProto(), AuraHandle(*holder), mode,
+        AuraRemoveContext removeCtx(m_owner, holder->GetCaster(), *holder->GetSpellProto(), AuraHandle(*holder), mode,
                                     DispellerOf(*holder, mode));
         if (!SpellHandlerRegistry::Game().Dispatch<AuraRemoveHook>(holder->GetId(), removeCtx).IsReturn())
         {
@@ -1642,7 +1666,7 @@ void Unit::RemoveSpellAuraHolder(SpellAuraHolder* holder, AuraRemoveMode mode)
     if (holder->IsInUse())
     {
         holder->SetDeleted();
-        m_auras->DeferDelete(holder);
+        DeferDelete(holder);
     }
     else
     {
@@ -1650,7 +1674,7 @@ void Unit::RemoveSpellAuraHolder(SpellAuraHolder* holder, AuraRemoveMode mode)
     }
 
     if (mode != AURA_REMOVE_BY_EXPIRE && IsChanneledSpell(AurSpellInfo) && !IsAreaOfEffectSpell(AurSpellInfo) &&
-        caster && caster->GetObjectGuid() != GetObjectGuid())
+        caster && caster->GetObjectGuid() != m_owner.GetObjectGuid())
     {
         caster->InterruptSpell(CURRENT_CHANNELED_SPELL);
     }
@@ -1663,7 +1687,7 @@ void Unit::RemoveSpellAuraHolder(SpellAuraHolder* holder, AuraRemoveMode mode)
  * @param index The effect index to remove.
  * @param mode The aura removal mode.
  */
-void Unit::RemoveSingleAuraFromSpellAuraHolder(SpellAuraHolder* holder, SpellEffectIndex index, AuraRemoveMode mode)
+void UnitAuras::RemoveSingleAuraFromSpellAuraHolder(SpellAuraHolder* holder, SpellEffectIndex index, AuraRemoveMode mode)
 {
     Aura* aura = holder->GetAuraByEffectIndex(index);
     if (!aura)
@@ -1687,12 +1711,12 @@ void Unit::RemoveSingleAuraFromSpellAuraHolder(SpellAuraHolder* holder, SpellEff
  * @param Aur The aura to remove.
  * @param mode The aura removal mode.
  */
-void Unit::RemoveAura(Aura* Aur, AuraRemoveMode mode)
+void UnitAuras::RemoveAura(Aura* Aur, AuraRemoveMode mode)
 {
     // remove from list before mods removing (prevent cyclic calls, mods added before including to aura list - use reverse order)
     if (Aur->GetModifier()->m_auraname < TOTAL_AURAS)
     {
-        m_auras->ByType(Aur->GetModifier()->m_auraname).remove(Aur);
+        ByType(Aur->GetModifier()->m_auraname).remove(Aur);
     }
 
     // Set remove mode
@@ -1732,7 +1756,7 @@ void Unit::RemoveAura(Aura* Aur, AuraRemoveMode mode)
     // store it in aura list with delayed deletion
     if (Aur->IsInUse())
     {
-        m_auras->DeferDelete(Aur);
+        DeferDelete(Aur);
     }
     else
     {
@@ -1745,20 +1769,20 @@ void Unit::RemoveAura(Aura* Aur, AuraRemoveMode mode)
  *
  * @param mode The aura removal mode.
  */
-void Unit::RemoveAllAuras(AuraRemoveMode mode /*= AURA_REMOVE_BY_DEFAULT*/)
+void UnitAuras::RemoveAllAuras(AuraRemoveMode mode /*= AURA_REMOVE_BY_DEFAULT*/)
 {
-    while (!m_auras->Holders().empty())
+    while (!GetSpellAuraHolderMap().empty())
     {
-        SpellAuraHolderMap::iterator iter = m_auras->Holders().begin();
+        SpellAuraHolderMap::iterator iter = GetSpellAuraHolderMap().begin();
         RemoveSpellAuraHolder(iter->second, mode);
     }
 }
 
-void Unit::RemoveArenaAuras(bool onleave)
+void UnitAuras::RemoveArenaAuras(bool onleave)
 {
     // in join, remove positive buffs, on end, remove negative
     // used to remove positive visible auras in arenas
-    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = GetSpellAuraHolderMap().begin(); iter != GetSpellAuraHolderMap().end();)
     {
         if (!iter->second->GetSpellProto()->HasAttribute(SPELL_ATTR_EX4_UNK21) &&
                 // don't remove stances, shadowform, pally/hunter auras
@@ -1769,7 +1793,7 @@ void Unit::RemoveArenaAuras(bool onleave)
                 (iter->second->IsPositive() != onleave))    // remove positive buffs on enter, negative buffs on leave
         {
             RemoveSpellAuraHolder(iter->second);
-            iter = m_auras->Holders().begin();
+            iter = GetSpellAuraHolderMap().begin();
         }
         else
         {
@@ -1781,16 +1805,16 @@ void Unit::RemoveArenaAuras(bool onleave)
 /**
  * @brief Removes all non-persistent auras when the unit dies.
  */
-void Unit::RemoveAllAurasOnDeath()
+void UnitAuras::RemoveAllAurasOnDeath()
 {
     // used just after dieing to remove all visible auras
     // and disable the mods for the passive ones
-    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = GetSpellAuraHolderMap().begin(); iter != GetSpellAuraHolderMap().end();)
     {
         if (!iter->second->IsPassive() && !iter->second->IsDeathPersistent())
         {
             RemoveSpellAuraHolder(iter->second, AURA_REMOVE_BY_DEATH);
-            iter = m_auras->Holders().begin();
+            iter = GetSpellAuraHolderMap().begin();
         }
         else
         {
@@ -1802,17 +1826,17 @@ void Unit::RemoveAllAurasOnDeath()
 /**
  * @brief Removes removable auras when the unit enters evade mode.
  */
-void Unit::RemoveAllAurasOnEvade()
+void UnitAuras::RemoveAllAurasOnEvade()
 {
     // used when evading to remove all auras except some special auras
     // Vehicle control auras / Fly should not be removed on evade - neither should linked auras
-    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = GetSpellAuraHolderMap().begin(); iter != GetSpellAuraHolderMap().end();)
     {
         SpellEntry const* proto = iter->second->GetSpellProto();
         if (!IsSpellHaveAura(proto, SPELL_AURA_CONTROL_VEHICLE) && !IsSpellHaveAura(proto, SPELL_AURA_FLY))
         {
             RemoveSpellAuraHolder(iter->second, AURA_REMOVE_BY_DEFAULT);
-            iter = m_auras->Holders().begin();
+            iter = GetSpellAuraHolderMap().begin();
         }
         else
         {
@@ -1828,7 +1852,7 @@ void Unit::RemoveAllAurasOnEvade()
  * @param delaytime The delay amount in milliseconds.
  * @param casterGuid The caster GUID to match.
  */
-void Unit::DelaySpellAuraHolder(uint32 spellId, int32 delaytime, ObjectGuid casterGuid)
+void UnitAuras::DelaySpellAuraHolder(uint32 spellId, int32 delaytime, ObjectGuid casterGuid)
 {
     SpellAuraHolderBounds bounds = GetSpellAuraHolderBounds(spellId);
     for (SpellAuraHolderMap::iterator iter = bounds.first; iter != bounds.second; ++iter)
@@ -1851,16 +1875,16 @@ void Unit::DelaySpellAuraHolder(uint32 spellId, int32 delaytime, ObjectGuid cast
 
         holder->SendAuraUpdate(false);
 
-        DEBUG_FILTER_LOG(LOG_FILTER_SPELL_CAST, "Spell %u partially interrupted on %s, new duration: %u ms", spellId, GetGuidStr().c_str(), holder->GetAuraDuration());
+        DEBUG_FILTER_LOG(LOG_FILTER_SPELL_CAST, "Spell %u partially interrupted on %s, new duration: %u ms", spellId, m_owner.GetGuidStr().c_str(), holder->GetAuraDuration());
     }
 }
 
 /**
  * @brief Unapplies all aura modifiers currently active on the unit.
  */
-void Unit::_RemoveAllAuraMods()
+void UnitAuras::_RemoveAllAuraMods()
 {
-    for (SpellAuraHolderMap::const_iterator i = m_auras->Holders().begin(); i != m_auras->Holders().end(); ++i)
+    for (SpellAuraHolderMap::const_iterator i = GetSpellAuraHolderMap().begin(); i != GetSpellAuraHolderMap().end(); ++i)
     {
         (*i).second->ApplyAuraModifiers(false);
     }
@@ -1869,23 +1893,12 @@ void Unit::_RemoveAllAuraMods()
 /**
  * @brief Reapplies all aura modifiers currently active on the unit.
  */
-void Unit::_ApplyAllAuraMods()
+void UnitAuras::_ApplyAllAuraMods()
 {
-    for (SpellAuraHolderMap::const_iterator i = m_auras->Holders().begin(); i != m_auras->Holders().end(); ++i)
+    for (SpellAuraHolderMap::const_iterator i = GetSpellAuraHolderMap().begin(); i != GetSpellAuraHolderMap().end(); ++i)
     {
         (*i).second->ApplyAuraModifiers(true);
     }
-}
-
-/**
- * @brief Checks whether the unit has any aura of a given type.
- *
- * @param auraType The aura type to look for.
- * @return True if at least one matching aura exists; otherwise, false.
- */
-bool Unit::HasAuraType(AuraType auraType) const
-{
-    return !GetAurasByType(auraType).empty();
 }
 
 /**
@@ -1895,11 +1908,11 @@ bool Unit::HasAuraType(AuraType auraType) const
  * @param spellProto The spell entry to test.
  * @return True if a matching aura affects the spell; otherwise, false.
  */
-bool Unit::HasAffectedAura(AuraType auraType, SpellEntry const* spellProto) const
+bool UnitAuras::HasAffectedAura(AuraType auraType, SpellEntry const* spellProto) const
 {
-    Unit::AuraList const& auras = GetAurasByType(auraType);
+    UnitAuras::AuraList const& auras = GetAurasByType(auraType);
 
-    for (Unit::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+    for (UnitAuras::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
     {
         if ((*itr)->isAffectedOnSpell(spellProto))
         {
@@ -1917,7 +1930,7 @@ bool Unit::HasAffectedAura(AuraType auraType, SpellEntry const* spellProto) cons
  * @param effindex The effect index.
  * @return The matching aura, or NULL if none exists.
  */
-Aura* Unit::GetAura(uint32 spellId, SpellEffectIndex effindex)
+Aura* UnitAuras::GetAura(uint32 spellId, SpellEffectIndex effindex)
 {
     SpellAuraHolderBounds bounds = GetSpellAuraHolderBounds(spellId);
     if (bounds.first != bounds.second)
@@ -1934,7 +1947,7 @@ Aura* Unit::GetAura(uint32 spellId, SpellEffectIndex effindex)
  * @param effindex The effect index.
  * @return The matching aura, or NULL if none exists.
  */
-Aura const* Unit::GetAura(uint32 spellId, SpellEffectIndex effindex) const
+Aura const* UnitAuras::GetAura(uint32 spellId, SpellEffectIndex effindex) const
 {
     SpellAuraHolderConstBounds bounds = GetSpellAuraHolderBounds(spellId);
     if (bounds.first != bounds.second)
@@ -1953,7 +1966,7 @@ Aura const* Unit::GetAura(uint32 spellId, SpellEffectIndex effindex) const
  * @param casterGuid An optional caster GUID filter.
  * @return The matching aura, or NULL if none exists.
  */
-Aura* Unit::GetAura(AuraType type, SpellFamily family, uint64 familyFlag, uint32 familyFlag2, ObjectGuid casterGuid)
+Aura* UnitAuras::GetAura(AuraType type, SpellFamily family, uint64 familyFlag, uint32 familyFlag2, ObjectGuid casterGuid)
 {
     AuraList const& auras = GetAurasByType(type);
     for (AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
@@ -1966,7 +1979,7 @@ Aura* Unit::GetAura(AuraType type, SpellFamily family, uint64 familyFlag, uint32
     return NULL;
 }
 
-Aura* Unit::GetTriggeredByClientAura(uint32 spellId) const
+Aura* UnitAuras::GetTriggeredByClientAura(uint32 spellId) const
 {
     MANGOS_ASSERT(spellId);
 
@@ -1986,7 +1999,7 @@ Aura* Unit::GetTriggeredByClientAura(uint32 spellId) const
         }
 
         // NOTE for further development: If there are more spells of this aura type, it might be required to check that this is the effect that applies SPELL_AURA_PERIODIC_TRIGGER_BY_CLIENT
-        if (holder->GetCasterGuid() == GetObjectGuid() && spellEffect->EffectTriggerSpell == spellId)
+        if (holder->GetCasterGuid() == m_owner.GetObjectGuid() && spellEffect->EffectTriggerSpell == spellId)
         {
             return *itr;
         }
@@ -2002,7 +2015,7 @@ Aura* Unit::GetTriggeredByClientAura(uint32 spellId) const
  * @param effIndex The effect index.
  * @return True if a matching aura exists; otherwise, false.
  */
-bool Unit::HasAura(uint32 spellId, SpellEffectIndex effIndex) const
+bool UnitAuras::HasAura(uint32 spellId, SpellEffectIndex effIndex) const
 {
     //Find all auras with corresponding spellid, can be more than one
     SpellAuraHolderConstBounds spair = GetSpellAuraHolderBounds(spellId);
@@ -2015,16 +2028,16 @@ bool Unit::HasAura(uint32 spellId, SpellEffectIndex effIndex) const
     return false;
 }
 
-bool Unit::HasAuraOfDifficulty(uint32 spellId) const
+bool UnitAuras::HasAuraOfDifficulty(uint32 spellId) const
 {
     SpellEntry const* spellEntry = sSpellStore.LookupEntry(spellId);
-    if (spellEntry && spellEntry->Difficulty && IsInWorld() && GetMap()->IsDungeon())
-        if (SpellEntry const* spellDiffEntry = GetSpellEntryByDifficulty(spellEntry->Difficulty, GetMap()->GetDifficulty(), GetMap()->IsRaid()))
+    if (spellEntry && spellEntry->Difficulty && m_owner.IsInWorld() && m_owner.GetMap()->IsDungeon())
+        if (SpellEntry const* spellDiffEntry = GetSpellEntryByDifficulty(spellEntry->Difficulty, m_owner.GetMap()->GetDifficulty(), m_owner.GetMap()->IsRaid()))
         {
             spellId = spellDiffEntry->ID;
         }
 
-    return m_auras->Holders().find(spellId) != m_auras->Holders().end();
+    return GetSpellAuraHolderMap().find(spellId) != GetSpellAuraHolderMap().end();
 }
 
 /**
@@ -2032,12 +2045,12 @@ bool Unit::HasAuraOfDifficulty(uint32 spellId) const
  *
  * @param auraType The aura type to remove.
  */
-void Unit::RemoveSpellsCausingAura(AuraType auraType)
+void UnitAuras::RemoveSpellsCausingAura(AuraType auraType)
 {
-    for (AuraList::const_iterator iter = m_auras->ByType(auraType).begin(); iter != m_auras->ByType(auraType).end();)
+    for (AuraList::const_iterator iter = ByType(auraType).begin(); iter != ByType(auraType).end();)
     {
         RemoveAurasDueToSpell((*iter)->GetId());
-        iter = m_auras->ByType(auraType).begin();
+        iter = ByType(auraType).begin();
     }
 }
 
@@ -2047,9 +2060,9 @@ void Unit::RemoveSpellsCausingAura(AuraType auraType)
  * @param auraType The aura type to remove.
  * @param except The aura holder to keep.
  */
-void Unit::RemoveSpellsCausingAura(AuraType auraType, SpellAuraHolder* except)
+void UnitAuras::RemoveSpellsCausingAura(AuraType auraType, SpellAuraHolder* except)
 {
-    for (AuraList::const_iterator iter = m_auras->ByType(auraType).begin(); iter != m_auras->ByType(auraType).end();)
+    for (AuraList::const_iterator iter = ByType(auraType).begin(); iter != ByType(auraType).end();)
     {
         // skip `except` aura
         if ((*iter)->GetHolder() == except)
@@ -2059,7 +2072,7 @@ void Unit::RemoveSpellsCausingAura(AuraType auraType, SpellAuraHolder* except)
         }
 
         RemoveAurasDueToSpell((*iter)->GetId(), except);
-        iter = m_auras->ByType(auraType).begin();
+        iter = ByType(auraType).begin();
     }
 }
 
@@ -2069,14 +2082,14 @@ void Unit::RemoveSpellsCausingAura(AuraType auraType, SpellAuraHolder* except)
  * @param auraType The aura type to remove.
  * @param casterGuid The caster GUID whose auras should be removed.
  */
-void Unit::RemoveSpellsCausingAura(AuraType auraType, ObjectGuid casterGuid)
+void UnitAuras::RemoveSpellsCausingAura(AuraType auraType, ObjectGuid casterGuid)
 {
-    for (AuraList::const_iterator iter = m_auras->ByType(auraType).begin(); iter != m_auras->ByType(auraType).end();)
+    for (AuraList::const_iterator iter = ByType(auraType).begin(); iter != ByType(auraType).end();)
     {
         if ((*iter)->GetCasterGuid() == casterGuid)
         {
             RemoveSpellAuraHolder((*iter)->GetHolder());
-            iter = m_auras->ByType(auraType).begin();
+            iter = ByType(auraType).begin();
         }
         else
         {
@@ -2085,7 +2098,12 @@ void Unit::RemoveSpellsCausingAura(AuraType auraType, ObjectGuid casterGuid)
     }
 }
 
-bool Unit::HasAuraStateForCaster(AuraState flag, ObjectGuid casterGuid) const
+bool UnitAuras::HasAuraState(AuraState flag) const
+{
+    return m_owner.HasFlag(UNIT_FIELD_AURASTATE, 1 << (flag - 1));
+}
+
+bool UnitAuras::HasAuraStateForCaster(AuraState flag, ObjectGuid casterGuid) const
 {
     if (!HasAuraState(flag))
     {
@@ -2095,8 +2113,8 @@ bool Unit::HasAuraStateForCaster(AuraState flag, ObjectGuid casterGuid) const
     // single per-caster aura state
     if (flag == AURA_STATE_CONFLAGRATE)
     {
-        Unit::AuraList const& dotList = GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE);
-        for (Unit::AuraList::const_iterator i = dotList.begin(); i != dotList.end(); ++i)
+        UnitAuras::AuraList const& dotList = GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE);
+        for (UnitAuras::AuraList::const_iterator i = dotList.begin(); i != dotList.end(); ++i)
         {
             // a periodic damage aura the caster put on the unit, of a spell the holder table gives this state (Immolate)
             if ((*i)->GetCasterGuid() == casterGuid && Spells::HolderAuraState((*i)->GetId()) == flag)
@@ -2117,29 +2135,29 @@ bool Unit::HasAuraStateForCaster(AuraState flag, ObjectGuid casterGuid) const
  * @param flag The aura state flag.
  * @param apply True to apply the flag; false to remove it.
  */
-void Unit::ModifyAuraState(AuraState flag, bool apply)
+void UnitAuras::ModifyAuraState(AuraState flag, bool apply)
 {
     if (apply)
     {
-        if (!HasFlag(UNIT_FIELD_AURASTATE, 1 << (flag - 1)))
+        if (!m_owner.HasFlag(UNIT_FIELD_AURASTATE, 1 << (flag - 1)))
         {
-            SetFlag(UNIT_FIELD_AURASTATE, 1 << (flag - 1));
-            if (GetTypeId() == TYPEID_PLAYER)
+            m_owner.SetFlag(UNIT_FIELD_AURASTATE, 1 << (flag - 1));
+            if (m_owner.GetTypeId() == TYPEID_PLAYER)
             {
-                CastPassiveSpellsForAuraState(flag);
+                m_owner.CastPassiveSpellsForAuraState(flag);
             }
         }
     }
     else
     {
-        if (HasFlag(UNIT_FIELD_AURASTATE, 1 << (flag - 1)))
+        if (m_owner.HasFlag(UNIT_FIELD_AURASTATE, 1 << (flag - 1)))
         {
-            RemoveFlag(UNIT_FIELD_AURASTATE, 1 << (flag - 1));
+            m_owner.RemoveFlag(UNIT_FIELD_AURASTATE, 1 << (flag - 1));
 
             if (flag != AURA_STATE_ENRAGE)                  // enrage aura state triggering continues auras
             {
-                Unit::SpellAuraHolderMap& tAuras = GetSpellAuraHolderMap();
-                for (Unit::SpellAuraHolderMap::iterator itr = tAuras.begin(); itr != tAuras.end();)
+                UnitAuras::SpellAuraHolderMap& tAuras = GetSpellAuraHolderMap();
+                for (UnitAuras::SpellAuraHolderMap::iterator itr = tAuras.begin(); itr != tAuras.end();)
                 {
                     SpellEntry const* spellProto = (*itr).second->GetSpellProto();
                     if (AuraState(spellProto->GetCasterAuraState()) == flag)
@@ -2165,7 +2183,7 @@ void Unit::ModifyAuraState(AuraState flag, bool apply)
  * @param type The immune type value.
  * @param apply True to apply the immunity; false to remove it.
  */
-void Unit::ApplySpellImmune(uint32 spellId, uint32 op, uint32 type, bool apply)
+void UnitAuras::ApplySpellImmune(uint32 spellId, uint32 op, uint32 type, bool apply)
 {
     if (apply)
     {
@@ -2203,7 +2221,7 @@ void Unit::ApplySpellImmune(uint32 spellId, uint32 op, uint32 type, bool apply)
  * @param type The dispel type.
  * @param apply True to apply immunity; false to remove it.
  */
-void Unit::ApplySpellDispelImmunity(const SpellEntry* spellProto, DispelType type, bool apply)
+void UnitAuras::ApplySpellDispelImmunity(const SpellEntry* spellProto, DispelType type, bool apply)
 {
     ApplySpellImmune(spellProto->ID, IMMUNITY_DISPEL, type, apply);
 
@@ -2213,7 +2231,7 @@ void Unit::ApplySpellDispelImmunity(const SpellEntry* spellProto, DispelType typ
     }
 }
 
-int32 Unit::CalculateAuraDuration(SpellEntry const* spellProto, uint32 effectMask, int32 duration, Unit const* caster, Spell const* spell /*=NULL*/)
+int32 UnitAuras::CalculateAuraDuration(SpellEntry const* spellProto, uint32 effectMask, int32 duration, Unit const* caster, Spell const* spell /*=NULL*/)
 {
     if (duration <= 0)
     {
@@ -2257,7 +2275,7 @@ int32 Unit::CalculateAuraDuration(SpellEntry const* spellProto, uint32 effectMas
         }
     }
 
-    if (caster == this)
+    if (caster == &m_owner)
     {
         switch(spellProto->GetSpellFamilyName())
         {
@@ -2278,7 +2296,7 @@ int32 Unit::CalculateAuraDuration(SpellEntry const* spellProto, uint32 effectMas
 
         // A spell that lasts its duration for each Holy Power its cast spent (Inquisition)
         if (spell && Spells::LastsPerHolyPower(spellProto->ID) &&
-            GetPowerIndex(POWER_HOLY_POWER) != INVALID_POWER_INDEX)
+            m_owner.GetPowerIndex(POWER_HOLY_POWER) != INVALID_POWER_INDEX)
         {
             duration *= spell->GetUsedHolyPower();
         }
@@ -2292,7 +2310,7 @@ int32 Unit::CalculateAuraDuration(SpellEntry const* spellProto, uint32 effectMas
  *
  * @return True if the unit is frozen; otherwise, false.
  */
-bool Unit::IsFrozen() const
+bool UnitAuras::IsFrozen() const
 {
     return HasAuraState(AURA_STATE_FROZEN);
 }
@@ -2303,9 +2321,9 @@ bool Unit::IsFrozen() const
  * @param flag The interrupt flag to test.
  * @return True if a matching negative aura is active; otherwise, false.
  */
-bool Unit::hasNegativeAuraWithInterruptFlag(uint32 flag)
+bool UnitAuras::hasNegativeAuraWithInterruptFlag(uint32 flag)
 {
-    for (SpellAuraHolderMap::const_iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end(); ++iter)
+    for (SpellAuraHolderMap::const_iterator iter = GetSpellAuraHolderMap().begin(); iter != GetSpellAuraHolderMap().end(); ++iter)
     {
         if (!iter->second->IsPositive() && iter->second->GetSpellProto()->GetAuraInterruptFlags() & flag)
         {
@@ -2320,17 +2338,17 @@ bool Unit::hasNegativeAuraWithInterruptFlag(uint32 flag)
  *
  * @param slot The aura slot that changed.
  */
-void Unit::UpdateAuraForGroup(uint8 slot)
+void UnitAuras::UpdateAuraForGroup(uint8 slot)
 {
-    if (GetTypeId() == TYPEID_PLAYER)
+    if (m_owner.GetTypeId() == TYPEID_PLAYER)
     {
-        ReportGroupFact(InstalledGroupCallbacks(m_groupCallbacks).aura, GroupAuraFact{GROUP_UPDATE_FLAG_AURAS, slot});
+        ReportGroupFact(InstalledGroupCallbacks(m_owner.m_groupCallbacks).aura, GroupAuraFact{GROUP_UPDATE_FLAG_AURAS, slot});
     }
-    else if (Pet* pet = ToPet(this))
+    else if (Pet* pet = ToPet(&m_owner))
     {
         if (pet->isControlled())
         {
-            Unit* owner = GetOwner();
+            Unit* owner = m_owner.GetOwner();
             if (owner && (owner->GetTypeId() == TYPEID_PLAYER))
             {
                 ReportGroupFact(InstalledGroupCallbacks(owner->m_groupCallbacks).petAura, PetGroupAuraFact{GROUP_UPDATE_FLAG_PET_AURAS, slot, pet});
@@ -2345,10 +2363,10 @@ void Unit::UpdateAuraForGroup(uint8 slot)
  * @param spell_id The spell identifier to search for.
  * @return The matching aura, or null if not found.
  */
-Aura* Unit::GetDummyAura(uint32 spell_id) const
+Aura* UnitAuras::GetDummyAura(uint32 spell_id) const
 {
-    Unit::AuraList const& mDummy = GetAurasByType(SPELL_AURA_DUMMY);
-    for (Unit::AuraList::const_iterator itr = mDummy.begin(); itr != mDummy.end(); ++itr)
+    UnitAuras::AuraList const& mDummy = GetAurasByType(SPELL_AURA_DUMMY);
+    for (UnitAuras::AuraList::const_iterator itr = mDummy.begin(); itr != mDummy.end(); ++itr)
         if ((*itr)->GetId() == spell_id)
         {
             return *itr;
@@ -2362,10 +2380,10 @@ Aura* Unit::GetDummyAura(uint32 spell_id) const
  *
  * @param petSpell The pet aura definition.
  */
-void Unit::AddPetAura(PetAura const* petSpell)
+void UnitAuras::AddPetAura(PetAura const* petSpell)
 {
     m_petAuras.insert(petSpell);
-    if (Pet* pet = GetPet())
+    if (Pet* pet = m_owner.GetPet())
     {
         pet->CastPetAura(petSpell);
     }
@@ -2376,12 +2394,12 @@ void Unit::AddPetAura(PetAura const* petSpell)
  *
  * @param petSpell The pet aura definition.
  */
-void Unit::RemovePetAura(PetAura const* petSpell)
+void UnitAuras::RemovePetAura(PetAura const* petSpell)
 {
     m_petAuras.erase(petSpell);
-    if (Pet* pet = GetPet())
+    if (Pet* pet = m_owner.GetPet())
     {
-        pet->RemoveAurasDueToSpell(petSpell->GetAura(pet->GetEntry()));
+        pet->Auras().RemoveAurasDueToSpell(petSpell->GetAura(pet->GetEntry()));
     }
 }
 
@@ -2392,10 +2410,10 @@ void Unit::RemovePetAura(PetAura const* petSpell)
  * @param exceptSpellId A spell to ignore during removal.
  * @param non_positive True to limit removal to non-positive auras.
  */
-void Unit::RemoveAurasAtMechanicImmunity(uint32 mechMask, uint32 exceptSpellId, bool non_positive /*= false*/)
+void UnitAuras::RemoveAurasAtMechanicImmunity(uint32 mechMask, uint32 exceptSpellId, bool non_positive /*= false*/)
 {
-    Unit::SpellAuraHolderMap& auras = GetSpellAuraHolderMap();
-    for (Unit::SpellAuraHolderMap::iterator iter = auras.begin(); iter != auras.end();)
+    UnitAuras::SpellAuraHolderMap& auras = GetSpellAuraHolderMap();
+    for (UnitAuras::SpellAuraHolderMap::iterator iter = auras.begin(); iter != auras.end();)
     {
         SpellEntry const* spell = iter->second->GetSpellProto();
         if (spell->ID == exceptSpellId)
@@ -2433,7 +2451,7 @@ void Unit::RemoveAurasAtMechanicImmunity(uint32 mechMask, uint32 exceptSpellId, 
 /**
  * @brief Deletes aura holders and auras queued for deferred cleanup.
  */
-void Unit::CleanupDeletedAuras()
+void UnitAuras::CleanupDeletedAuras()
 {
     // The lists are taken BEFORE the delete loops, so no destructor reached from here may queue a
     // deferred deletion: such a pointer would land in the emptied container and survive to the next
@@ -2442,7 +2460,7 @@ void Unit::CleanupDeletedAuras()
     // ~SpellAuraHolder only deletes its three m_auras[i], which are Auras.
     AuraList deletedAuras;
     SpellAuraHolderList deletedHolders;
-    m_auras->TakeDeferred(deletedAuras, deletedHolders);
+    TakeDeferred(deletedAuras, deletedHolders);
 
     for (SpellAuraHolderList::const_iterator iter = deletedHolders.begin(); iter != deletedHolders.end(); ++iter)
     {
@@ -2462,50 +2480,16 @@ void Unit::CleanupDeletedAuras()
  * @param spellid The spell identifier to search for.
  * @return The matching aura holder, or null if none exists.
  */
-SpellAuraHolder* Unit::GetSpellAuraHolder(uint32 spellid) const
+SpellAuraHolder* UnitAuras::GetSpellAuraHolder(uint32 spellid) const
 {
-    SpellAuraHolderMap::const_iterator itr = m_auras->Holders().find(spellid);
-    return itr != m_auras->Holders().end() ? itr->second : NULL;
+    SpellAuraHolderMap::const_iterator itr = GetSpellAuraHolderMap().find(spellid);
+    return itr != GetSpellAuraHolderMap().end() ? itr->second : NULL;
 }
 
-int32 Unit::GetAuraDuration(uint32 spellId) const
+int32 UnitAuras::GetAuraDuration(uint32 spellId) const
 {
     SpellAuraHolder const* holder = GetSpellAuraHolder(spellId);
     return holder ? holder->GetAuraDuration() : 0;
-}
-
-Unit::SpellAuraHolderMap& Unit::GetSpellAuraHolderMap()
-{
-    return m_auras->Holders();
-}
-
-Unit::SpellAuraHolderMap const& Unit::GetSpellAuraHolderMap() const
-{
-    AuraContainer const& auras = *m_auras;
-    return auras.Holders();
-}
-
-Unit::AuraList const& Unit::GetAurasByType(AuraType type) const
-{
-    AuraContainer const& auras = *m_auras;
-    return auras.ByType(type);
-}
-
-Unit::SpellAuraHolderBounds Unit::GetSpellAuraHolderBounds(uint32 spell_id)
-{
-    return m_auras->Bounds(spell_id);
-}
-
-Unit::SpellAuraHolderConstBounds Unit::GetSpellAuraHolderBounds(uint32 spell_id) const
-{
-    AuraContainer const& auras = *m_auras;
-    return auras.Bounds(spell_id);
-}
-
-bool Unit::HasAura(uint32 spellId) const
-{
-    AuraContainer const& auras = *m_auras;
-    return auras.Holders().find(spellId) != auras.Holders().end();
 }
 
 /**
@@ -2515,7 +2499,7 @@ bool Unit::HasAura(uint32 spellId) const
  * @param casterGuid The caster guid to match.
  * @return The matching aura holder, or null if none exists.
  */
-SpellAuraHolder* Unit::GetSpellAuraHolder(uint32 spellid, ObjectGuid casterGuid) const
+SpellAuraHolder* UnitAuras::GetSpellAuraHolder(uint32 spellid, ObjectGuid casterGuid) const
 {
     SpellAuraHolderConstBounds bounds = GetSpellAuraHolderBounds(spellid);
     for (SpellAuraHolderMap::const_iterator iter = bounds.first; iter != bounds.second; ++iter)
@@ -2533,9 +2517,9 @@ SpellAuraHolder* Unit::GetSpellAuraHolder(uint32 spellid, ObjectGuid casterGuid)
  * @param aura The aura to add or remove.
  * @param apply True to add the aura; false to remove it.
  */
-void Unit::ApplyAuraProcTriggerDamage(Aura* aura, bool apply)
+void UnitAuras::ApplyAuraProcTriggerDamage(Aura* aura, bool apply)
 {
-    AuraList& tAuraProcTriggerDamage = m_auras->ByType(SPELL_AURA_PROC_TRIGGER_DAMAGE);
+    AuraList& tAuraProcTriggerDamage = ByType(SPELL_AURA_PROC_TRIGGER_DAMAGE);
     if (apply)
     {
         tAuraProcTriggerDamage.push_back(aura);
@@ -2551,12 +2535,419 @@ void Unit::ApplyAuraProcTriggerDamage(Aura* aura, bool apply)
  *
  * @param viewer The player whose client is told.
  */
-void Unit::SendVisibleAurasTo(Player& viewer) const
+void UnitAuras::SendVisibleAurasTo(Player& viewer) const
 {
     if (m_visibleAuras.empty())
     {
         return;
     }
 
-    sAuraNotices.VisibleAuras(viewer, *this);
+    sAuraNotices.VisibleAuras(viewer, m_owner);
+}
+
+/**
+ * @brief Gets the current diminishing return level for a control group.
+ *
+ * @param group The diminishing return group.
+ * @return The current diminishing level.
+ */
+DiminishingLevels UnitAuras::GetDiminishing(DiminishingGroup group)
+{
+    for (Diminishing::iterator i = m_Diminishing.begin(); i != m_Diminishing.end(); ++i)
+    {
+        if (i->DRGroup != group)
+        {
+            continue;
+        }
+
+        if (!i->hitCount)
+        {
+            return DIMINISHING_LEVEL_1;
+        }
+
+        if (!i->hitTime)
+        {
+            return DIMINISHING_LEVEL_1;
+        }
+
+        // If last spell was casted more than 15 seconds ago - reset the count.
+        if (i->stack == 0 && getMSTimeDiff(i->hitTime, GameTime::GetGameTimeMS()) > 15 * IN_MILLISECONDS)
+        {
+            i->hitCount = DIMINISHING_LEVEL_1;
+            return DIMINISHING_LEVEL_1;
+        }
+        // or else increase the count.
+        else
+        {
+            return DiminishingLevels(i->hitCount);
+        }
+    }
+    return DIMINISHING_LEVEL_1;
+}
+
+/**
+ * @brief Increments the diminishing return counter for a control group.
+ *
+ * @param group The diminishing return group.
+ */
+void UnitAuras::IncrDiminishing(DiminishingGroup group)
+{
+    // Checking for existing in the table
+    for (Diminishing::iterator i = m_Diminishing.begin(); i != m_Diminishing.end(); ++i)
+    {
+        if (i->DRGroup != group)
+        {
+            continue;
+        }
+        if (i->hitCount < DIMINISHING_LEVEL_IMMUNE)
+        {
+            i->hitCount += 1;
+        }
+        return;
+    }
+    m_Diminishing.push_back(DiminishingReturn(group, GameTime::GetGameTimeMS(), DIMINISHING_LEVEL_2));
+}
+
+/**
+ * @brief Applies diminishing return rules to a control effect duration.
+ *
+ * @param group The diminishing return group.
+ * @param duration The mutable duration in milliseconds.
+ * @param caster The caster applying the effect.
+ * @param Level The diminishing level being applied.
+ * @param isReflected True when the effect was reflected.
+ */
+void UnitAuras::ApplyDiminishingToDuration(DiminishingGroup group, int32& duration, Unit* caster, DiminishingLevels Level, int32 limitduration, bool isReflected)
+{
+    if (duration == -1 || group == DIMINISHING_NONE || (!isReflected && caster->IsFriendlyTo(&m_owner)))
+    {
+        return;
+    }
+
+    // Duration of crowd control abilities on pvp target is limited by 10 sec. (2.2.0)
+    if (limitduration > 0 && duration > limitduration)
+    {
+        // test pet/charm masters instead pets/charmeds
+        Unit const* targetOwner = m_owner.GetCharmerOrOwner();
+        Unit const* casterOwner = caster->GetCharmerOrOwner();
+
+        Unit const* target = targetOwner ? targetOwner : &m_owner;
+        Unit const* source = casterOwner ? casterOwner : caster;
+
+        if (target->GetTypeId() == TYPEID_PLAYER && source->GetTypeId() == TYPEID_PLAYER)
+        {
+            duration = limitduration;
+        }
+    }
+
+    float mod = 1.0f;
+
+    // Some diminishings applies to mobs too (for example, Stun)
+    if ((GetDiminishingReturnsGroupType(group) == DRTYPE_PLAYER && m_owner.GetTypeId() == TYPEID_PLAYER) || GetDiminishingReturnsGroupType(group) == DRTYPE_ALL)
+    {
+        DiminishingLevels diminish = Level;
+        switch (diminish)
+        {
+            case DIMINISHING_LEVEL_1: break;
+            case DIMINISHING_LEVEL_2: mod = 0.5f; break;
+            case DIMINISHING_LEVEL_3: mod = 0.25f; break;
+            case DIMINISHING_LEVEL_IMMUNE: mod = 0.0f; break;
+            default: break;
+        }
+    }
+
+    duration = int32(duration * mod);
+}
+
+/**
+ * @brief Updates active stack tracking for a diminishing return group.
+ *
+ * @param group The diminishing return group.
+ * @param apply True when an aura from the group is applied; false when it is removed.
+ */
+void UnitAuras::ApplyDiminishingAura(DiminishingGroup group, bool apply)
+{
+    // Checking for existing in the table
+    for (Diminishing::iterator i = m_Diminishing.begin(); i != m_Diminishing.end(); ++i)
+    {
+        if (i->DRGroup != group)
+        {
+            continue;
+        }
+
+        if (apply)
+        {
+            i->stack += 1;
+        }
+        else if (i->stack)
+        {
+            i->stack -= 1;
+            // Remember time after last aura from group removed
+            if (i->stack == 0)
+            {
+                i->hitTime = GameTime::GetGameTimeMS();
+            }
+        }
+        break;
+    }
+}
+
+/**
+ * @brief Checks whether the unit is currently polymorphed.
+ *
+ * @return True if the transform is a polymorph effect; otherwise, false.
+ */
+bool UnitAuras::IsPolymorphed() const
+{
+    return GetSpellSpecific(m_owner.getTransForm()) == SPELL_MAGE_POLYMORPH;
+}
+
+namespace
+{
+    /// The misc value of an ignore-unit-state aura (SPELL_AURA_IGNORE_UNIT_STATE) that stands for every state the
+    /// client ignores by the aura's class mask alone: Sanctified Wrath's 57318 holds it (a client-data scan finds no
+    /// other aura of that kind with it: the others hold 0, 1 and 126, the values of IgnoreUnitState).
+    int32 const IGNORE_EVERY_UNIT_STATE = 127;
+}
+
+bool UnitAuras::IsIgnoreUnitState(SpellEntry const* spell, IgnoreUnitState ignoreState)
+{
+    UnitAuras::AuraList const& stateAuras = GetAurasByType(SPELL_AURA_IGNORE_UNIT_STATE);
+    for (UnitAuras::AuraList::const_iterator itr = stateAuras.begin(); itr != stateAuras.end(); ++itr)
+    {
+        int32 const miscvalue = (*itr)->GetModifier()->m_miscvalue;
+        if (miscvalue == ignoreState || miscvalue == IGNORE_EVERY_UNIT_STATE)
+        {
+            if ((*itr)->isAffectedOnSpell(spell))
+            {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @brief Checks whether the unit is immune to a damage school mask.
+ *
+ * @param shoolMask The damage school mask.
+ * @return True if the unit is immune; otherwise, false.
+ */
+bool UnitAuras::IsImmunedToDamage(SpellSchoolMask shoolMask)
+{
+    // If m_immuneToSchool type contain this school type, IMMUNE damage.
+    SpellImmuneList const& schoolList = m_spellImmune[IMMUNITY_SCHOOL];
+    for (SpellImmuneList::const_iterator itr = schoolList.begin(); itr != schoolList.end(); ++itr)
+        if (itr->type & shoolMask)
+        {
+            return true;
+        }
+
+    // If m_immuneToDamage type contain magic, IMMUNE damage.
+    SpellImmuneList const& damageList = m_spellImmune[IMMUNITY_DAMAGE];
+    for (SpellImmuneList::const_iterator itr = damageList.begin(); itr != damageList.end(); ++itr)
+        if (itr->type & shoolMask)
+        {
+            return true;
+        }
+
+    return false;
+}
+
+/**
+ * @brief Checks whether the unit is immune to an entire spell.
+ *
+ * @param spellInfo The spell entry to test.
+ * @param castOnSelf Unused self-cast flag placeholder.
+ * @return True if the spell is immune; otherwise, false.
+ */
+bool UnitAuras::IsImmuneToSpell(SpellEntry const* spellInfo, bool /*castOnSelf*/)
+{
+    if (!spellInfo)
+    {
+        return false;
+    }
+
+    // TODO add spellEffect immunity checks!, player with flag in bg is immune to immunity buffs from other friendly players!
+    // SpellImmuneList const& dispelList = m_spellImmune[IMMUNITY_EFFECT];
+
+    SpellImmuneList const& dispelList = m_spellImmune[IMMUNITY_DISPEL];
+    for (SpellImmuneList::const_iterator itr = dispelList.begin(); itr != dispelList.end(); ++itr)
+        if (itr->type == spellInfo->GetDispel())
+        {
+            return true;
+        }
+
+    if (!spellInfo->HasAttribute(SPELL_ATTR_EX_UNAFFECTED_BY_SCHOOL_IMMUNE) &&          // unaffected by school immunity
+        !spellInfo->HasAttribute(SPELL_ATTR_EX_DISPEL_AURAS_ON_IMMUNITY))           // can remove immune (by dispell or immune it)
+    {
+        SpellImmuneList const& schoolList = m_spellImmune[IMMUNITY_SCHOOL];
+        for (SpellImmuneList::const_iterator itr = schoolList.begin(); itr != schoolList.end(); ++itr)
+            if (!(IsPositiveSpell(itr->spellId) && IsPositiveSpell(spellInfo->ID)) &&
+                (itr->type & GetSpellSchoolMask(spellInfo)))
+            {
+                return true;
+            }
+    }
+
+    if (uint32 mechanic = spellInfo->GetMechanic())
+    {
+        SpellImmuneList const& mechanicList = m_spellImmune[IMMUNITY_MECHANIC];
+        for (SpellImmuneList::const_iterator itr = mechanicList.begin(); itr != mechanicList.end(); ++itr)
+            if (itr->type == mechanic)
+            {
+                return true;
+            }
+
+        AuraList const& immuneAuraApply = GetAurasByType(SPELL_AURA_MECHANIC_IMMUNITY_MASK);
+        for (AuraList::const_iterator iter = immuneAuraApply.begin(); iter != immuneAuraApply.end(); ++iter)
+            if ((*iter)->GetModifier()->m_miscvalue & (1 << (mechanic - 1)))
+            {
+                return true;
+            }
+    }
+
+    return false;
+}
+
+/**
+ * @brief Checks whether the unit is immune to a specific spell effect.
+ *
+ * @param spellInfo The spell entry to test.
+ * @param index The effect index.
+ * @param castOnSelf Unused self-cast flag placeholder.
+ * @return True if the effect is immune; otherwise, false.
+ */
+bool UnitAuras::IsImmuneToSpellEffect(SpellEntry const* spellInfo, SpellEffectIndex index, bool /*castOnSelf*/) const
+{
+    // If m_immuneToEffect type contain this effect type, IMMUNE effect.
+    SpellEffectEntry const* spellEffect = spellInfo->GetSpellEffect(index);
+    if (!spellEffect)
+    {
+        return false;
+    }
+
+    uint32 effect = spellEffect->Effect;
+    SpellImmuneList const& effectList = m_spellImmune[IMMUNITY_EFFECT];
+    for (SpellImmuneList::const_iterator itr = effectList.begin(); itr != effectList.end(); ++itr)
+        if (itr->type == effect)
+        {
+            return true;
+        }
+
+    if (uint32 mechanic = spellEffect->EffectMechanic)
+    {
+        SpellImmuneList const& mechanicList = m_spellImmune[IMMUNITY_MECHANIC];
+        for (SpellImmuneList::const_iterator itr = mechanicList.begin(); itr != mechanicList.end(); ++itr)
+            if (itr->type == mechanic)
+            {
+                return true;
+            }
+
+        AuraList const& immuneAuraApply = GetAurasByType(SPELL_AURA_MECHANIC_IMMUNITY_MASK);
+        for (AuraList::const_iterator iter = immuneAuraApply.begin(); iter != immuneAuraApply.end(); ++iter)
+            if ((*iter)->GetModifier()->m_miscvalue & (1 << (mechanic - 1)))
+            {
+                return true;
+            }
+    }
+
+    if (uint32 aura = spellEffect->EffectAura)
+    {
+        SpellImmuneList const& list = m_spellImmune[IMMUNITY_STATE];
+        for (SpellImmuneList::const_iterator itr = list.begin(); itr != list.end(); ++itr)
+            if (itr->type == aura)
+            {
+                return true;
+            }
+
+        // Check for immune to application of harmful magical effects
+        AuraList const& immuneAuraApply = GetAurasByType(SPELL_AURA_MOD_IMMUNE_AURA_APPLY_SCHOOL);
+        if (!immuneAuraApply.empty() &&
+            spellInfo->GetDispel() == DISPEL_MAGIC &&       // Magic debuff)
+            !IsPositiveEffect(spellInfo, index))            // Harmful
+        {
+            // Check school
+            SpellSchoolMask schoolMask = GetSpellSchoolMask(spellInfo);
+            for (AuraList::const_iterator iter = immuneAuraApply.begin(); iter != immuneAuraApply.end(); ++iter)
+                if ((*iter)->GetModifier()->m_miscvalue & schoolMask)
+                {
+                    return true;
+                }
+        }
+    }
+    return false;
+}
+
+namespace
+{
+    /// Posts the update of `holder` on `target` for the world thread, and says whether it did: when
+    /// its caster is another player, in the world, whom this thread does not own.
+    bool PostOffMapAuraUpdate(Unit const& target, SpellAuraHolder const& holder, uint32 diff)
+    {
+        ObjectGuid const casterGuid = holder.GetCasterGuid();
+        if (!casterGuid.IsPlayer() || casterGuid == target.GetObjectGuid())
+        {
+            return false;
+        }
+
+        Unit const* caster = holder.GetCaster();
+        if (!caster || !caster->IsInWorld())
+        {
+            return false;
+        }
+
+        Transport const* vessel = Transport::VesselOf(*caster);
+        if (!OffMapAuraUpdates::Waits(caster->GetMap(), vessel ? vessel->FindMap() : NULL))
+        {
+            return false;
+        }
+
+        OffMapAuraUpdate update;
+        update.mapId = target.GetMapId();
+        update.instanceId = target.GetInstanceId();
+        update.target = target.GetObjectGuid().GetRawValue();
+        update.spellId = holder.GetId();
+        update.caster = casterGuid.GetRawValue();
+        update.diff = diff;
+        OffMapAuraUpdates::Post(update);
+        return true;
+    }
+}
+
+/**
+ * @brief Updates the holders: the update walk, then the sweep of the expired ones.
+ *
+ * @param time The elapsed update time in milliseconds.
+ */
+void UnitAuras::UpdateHolders(uint32 time)
+{
+    // update auras
+    // the container's update iterator can be moved on by AuraContainer::EraseHolder from indirectly
+    // called code at aura remove, to skip an entry that was planned to update but has been removed
+    for (SpellAuraHolder* i_holder = BeginUpdate(); i_holder; i_holder = NextUpdate())
+    {
+        if (PostOffMapAuraUpdate(m_owner, *i_holder, time))
+        {
+            continue;                                       // the world thread runs it after the map phase, expiry included
+        }
+        i_holder->UpdateHolder(time);                       // the walk already shifted to the next element, so a removal from in here is safe
+    }
+
+    // remove expired auras
+    for (SpellAuraHolderMap::iterator iter = GetSpellAuraHolderMap().begin(); iter != GetSpellAuraHolderMap().end();)
+    {
+        SpellAuraHolder* holder = iter->second;
+
+        if (!(holder->IsPermanent() || holder->IsPassive()) && holder->GetAuraDuration() == 0)
+        {
+            RemoveSpellAuraHolder(holder, AURA_REMOVE_BY_EXPIRE);
+            iter = GetSpellAuraHolderMap().begin();
+        }
+        else
+        {
+            ++iter;
+        }
+    }
 }

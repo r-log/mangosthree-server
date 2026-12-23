@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_WARRIOR_BLOODFRENZY_H
 
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/classes/warrior/arms/DeepWounds.h"
 #include "spells/classes/warrior/arms/Rend.h"
 #include "spells/hooks/AuraRemoveHook.h"
@@ -61,8 +62,8 @@ namespace Warrior
     inline void EndBloodFrenzyAfterLastBleed(AuraRemoveContext& ctx)
     {
         ObjectGuid const warrior = ctx.aura.CasterGuid();
-        if (!BloodFrenzyEnds(ctx.target.GetSpellAuraHolder(REND_BLEED, warrior) != NULL,
-                             ctx.target.GetSpellAuraHolder(DEEP_WOUNDS_BLEED, warrior) != NULL))
+        if (!BloodFrenzyEnds(ctx.target.Auras().GetSpellAuraHolder(REND_BLEED, warrior) != NULL,
+                             ctx.target.Auras().GetSpellAuraHolder(DEEP_WOUNDS_BLEED, warrior) != NULL))
         {
             return;
         }

@@ -76,6 +76,9 @@ source_group("Entities\\Player\\Talents" FILES ${SRC_GRP_ENTITIES_PLAYER_TALENTS
 file(GLOB SRC_GRP_ENTITIES_PLAYER_WORLD entities/player/world/*.cpp entities/player/world/*.h)
 source_group("Entities\\Player\\World" FILES ${SRC_GRP_ENTITIES_PLAYER_WORLD})
 
+file(GLOB SRC_GRP_ENTITIES_UNIT entities/unit/*.cpp entities/unit/*.h)
+source_group("Entities\\Unit" FILES ${SRC_GRP_ENTITIES_UNIT})
+
 file(GLOB SRC_GRP_MAP_THREAD maps/*.cpp maps/*.h)
 source_group("Map Threading" FILES ${SRC_GRP_MAP_THREAD})
 
@@ -432,6 +435,7 @@ add_library(domain STATIC
     ${SRC_GRP_ENTITIES_PLAYER_SPELLS}
     ${SRC_GRP_ENTITIES_PLAYER_TALENTS}
     ${SRC_GRP_ENTITIES_PLAYER_WORLD}
+    ${SRC_GRP_ENTITIES_UNIT}
     ${SRC_GRP_MAP_THREAD}
     ${SRC_GRP_OUTDOOR_PVP}
     ${SRC_GRP_SOCIAL}

@@ -29,6 +29,7 @@
 #include "GridNotifiers.h"
 #include "entities/Corpse.h"
 #include "entities/player/Player.h"
+#include "entities/unit/UnitAuras.h"
 #include "entities/UpdateData.h"
 #include "ai/CreatureAI.h"
 #include "data/dbc/DBCEnums.h"
@@ -165,6 +166,42 @@ inline void MaNGOS::DynamicObjectUpdater::Visit(PlayerMapType&  m)
     {
         VisitHelper(itr->getSource());
     }
+}
+
+inline bool MaNGOS::ExplodeCorpseObjectCheck::operator()(Player* u)
+{
+    if (u->GetDeathState() != CORPSE || u->IsTaxiFlying() ||
+            u->Auras().HasAuraType(SPELL_AURA_GHOST) || (u->GetDisplayId() != u->GetNativeDisplayId()))
+        return false;
+
+    return InReach(*i_fobj, *u, i_range);
+}
+
+inline bool MaNGOS::FriendlyCCedInRangeCheck::operator()(Unit* u)
+{
+    if (u->IsAlive() && u->IsInCombat() && !i_obj->IsHostileTo(u) && InReach(*i_obj, *u, i_range) &&
+            (u->IsCharmed() || u->Auras().IsFrozen() || u->CannotReact()))
+    {
+        return true;
+    }
+    return false;
+}
+
+inline bool MaNGOS::FriendlyMissingBuffInRangeCheck::operator()(Unit* u)
+{
+    if (u->IsAlive() && u->IsInCombat() && !i_obj->IsHostileTo(u) && InReach(*i_obj, *u, i_range) &&
+        !(u->Auras().HasAura(i_spell, EFFECT_INDEX_0) || u->Auras().HasAura(i_spell, EFFECT_INDEX_1) || u->Auras().HasAura(i_spell, EFFECT_INDEX_2)))
+    {
+        return true;
+    }
+    return false;
+}
+
+inline bool MaNGOS::AnyPlayerInObjectRangeWithAuraCheck::operator()(Player* u)
+{
+    return u->IsAlive()
+           && InReach(*i_obj, *u, i_range)
+           && u->Auras().HasAura(i_spellId);
 }
 
 // SEARCHERS & LIST SEARCHERS & WORKERS

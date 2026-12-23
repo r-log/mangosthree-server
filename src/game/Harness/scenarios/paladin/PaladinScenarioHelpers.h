@@ -30,6 +30,7 @@
 #include "Opcodes.h"
 #include "entities/CharmInfo.h"
 #include "entities/Pet.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <cmath>
@@ -165,7 +166,7 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// `yes` or `no`, as a trace prints a fact.
@@ -307,7 +308,7 @@ namespace Harness
             /// The stacks of `caster`'s holder of `spell` on `target`; 0 when it holds none.
             static uint32 StacksOf(Unit const& caster, Unit const& target, uint32 spell)
             {
-                SpellAuraHolder const* holder = target.GetSpellAuraHolder(spell, caster.GetObjectGuid());
+                SpellAuraHolder const* holder = target.Auras().GetSpellAuraHolder(spell, caster.GetObjectGuid());
                 return holder ? holder->GetStackAmount() : 0;
             }
 
@@ -324,7 +325,7 @@ namespace Harness
             {
                 for (uint32 seal : { kSealOfTruth, kSealOfRighteousness, kSealOfJustice, kSealOfInsight })
                 {
-                    p.RemoveAurasDueToSpell(seal);
+                    p.Auras().RemoveAurasDueToSpell(seal);
                 }
             }
         };
@@ -387,15 +388,15 @@ namespace Harness
         /// afterwards. It takes every hit of the next casts whole until it is gone (AbsorbOffCamel).
         inline bool AbsorbOnCamel(Creature& camel)
         {
-            camel.RemoveAurasDueToSpell(kAbsorbOnCamelSpell);
+            camel.Auras().RemoveAurasDueToSpell(kAbsorbOnCamelSpell);
             camel.CastSpell(&camel, kAbsorbOnCamelSpell, true);
-            return camel.HasAura(kAbsorbOnCamelSpell);
+            return camel.Auras().HasAura(kAbsorbOnCamelSpell);
         }
 
         /// The absorb of AbsorbOnCamel taken off `camel`.
         inline void AbsorbOffCamel(Creature& camel)
         {
-            camel.RemoveAurasDueToSpell(kAbsorbOnCamelSpell);
+            camel.Auras().RemoveAurasDueToSpell(kAbsorbOnCamelSpell);
         }
 
         /// `camel` moved by call (Unit::NearTeleportTo: a creature lands at once) to a point `yards` ahead of the
@@ -541,7 +542,7 @@ namespace Harness
         {
             if (aura)
             {
-                p.RemoveAurasDueToSpell(aura);
+                p.Auras().RemoveAurasDueToSpell(aura);
                 p.CastSpell(&p, aura, true);
             }
             float const unhasted = float(p.GetAttackTime(BASE_ATTACK));

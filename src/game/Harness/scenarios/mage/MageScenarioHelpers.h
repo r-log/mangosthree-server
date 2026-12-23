@@ -66,6 +66,7 @@
 #include "session/packets/spells/CastTargetsPacket.h"
 #include "spells/SpellCooldownMgr.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <cmath>
@@ -134,8 +135,8 @@ namespace Harness
             {
                 for (uint32 spell : spells)
                 {
-                    const bool held = p.HasAura(spell);
-                    p.RemoveAurasDueToSpell(spell);
+                    const bool held = p.Auras().HasAura(spell);
+                    p.Auras().RemoveAurasDueToSpell(spell);
                     m_rec.Note("his " + U(spell) + (held ? " taken off" : " was not on him"));
                 }
             }
@@ -370,14 +371,14 @@ namespace Harness
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*target*/) override
             {
                 Seen& seen = st.seen[k];
-                Aura const* ward = p->GetAura(kMageWard, EFFECT_INDEX_0);
+                Aura const* ward = p->Auras().GetAura(kMageWard, EFFECT_INDEX_0);
                 if (!atRead)
                 {
                     seen.reads["wardAtCast"] = ward ? ward->GetModifier()->m_amount : -1;
                     return;
                 }
-                seen.reads["slow"] = p->HasAura(kFrostfireBolt) ? 1 : 0;
-                seen.reads["speed"] = p->HasAura(kBlazingSpeed) ? 1 : 0;
+                seen.reads["slow"] = p->Auras().HasAura(kFrostfireBolt) ? 1 : 0;
+                seen.reads["speed"] = p->Auras().HasAura(kBlazingSpeed) ? 1 : 0;
                 seen.reads["ward"] = ward ? ward->GetModifier()->m_amount : -1;
                 m_rec.Note("on him: " + U(kFrostfireBolt) + " " + HolderOf(p, kFrostfireBolt) + "; " + U(kBlazingSpeed) +
                            " " + HolderOf(p, kBlazingSpeed) + "; " + U(kMageWard) + " " + HolderOf(p, kMageWard) +
@@ -645,7 +646,7 @@ namespace Harness
             /// The effect-`e` amount of the aura of `spell` on `unit`; kAbsent when it holds no such aura.
             static int64 EffectAmount(Unit* unit, uint32 spell, uint32 e)
             {
-                Aura const* aura = unit ? unit->GetAura(spell, SpellEffectIndex(e)) : NULL;
+                Aura const* aura = unit ? unit->Auras().GetAura(spell, SpellEffectIndex(e)) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : kAbsent;
             }
 
@@ -677,15 +678,15 @@ namespace Harness
             /// not hold it, by a triggered self-cast, the crit aura at kNoCritPoints, and his mana at its maximum.
             void ReadyToCast(Player* p)
             {
-                if (!p->HasAura(kPrecision))
+                if (!p->Auras().HasAura(kPrecision))
                 {
                     p->CastSpell(p, kPrecision, true);
                 }
                 int32 points = kNoCritPoints;
-                Aura const* critAura = p->GetAura(kCritAura, EFFECT_INDEX_0);
+                Aura const* critAura = p->Auras().GetAura(kCritAura, EFFECT_INDEX_0);
                 if (!critAura || critAura->GetModifier()->m_amount != points)
                 {
-                    p->RemoveAurasDueToSpell(kCritAura);
+                    p->Auras().RemoveAurasDueToSpell(kCritAura);
                     p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
                 }
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));

@@ -29,6 +29,7 @@
 #include "Harness/StagedWarlockScenario.h"
 #include "Opcodes.h"
 #include "entities/Pet.h"
+#include "entities/unit/UnitAuras.h"
 #include "maps/CellImpl.h"
 #include "maps/GridNotifiersImpl.h"
 #include "spells/pipeline/Spell.h"
@@ -88,14 +89,14 @@ namespace Harness
             /// 1 when `unit` holds `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// Which of the effects 0, 1 and 2 `unit`'s holder of `spell` holds an aura at, as a mask of bits 0 to 2; 0 for
             /// no holder.
             static int64 EffectsOf(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 int64 mask = 0;
                 for (uint32 i = 0; holder && i < MAX_EFFECT_INDEX; ++i)
                 {
@@ -168,7 +169,7 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// How many times `spell` is among the spells of step k's SPELL_GO packets that were not the step's own.
@@ -365,7 +366,7 @@ namespace Harness
             void AfterStage(Player& p) override
             {
                 PutAura(&p, kPrecision);
-                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.Auras().HasAura(kPrecision) ? "held" : "not held"));
             }
 
             /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
@@ -382,13 +383,13 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// The amount of `unit`'s aura of `spell` at effect `eff`; 0 when it holds none.
             static int64 AmountOf(Unit* unit, uint32 spell, SpellEffectIndex eff)
             {
-                Aura const* aura = unit ? unit->GetAura(spell, eff) : NULL;
+                Aura const* aura = unit ? unit->Auras().GetAura(spell, eff) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : 0;
             }
 
@@ -570,16 +571,16 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call; his spell crit taken to none by " + U(kCritAura) +
-                           " at -100: " + (p.HasAura(kCritAura) ? "held" : "not held"));
+                           " at -100: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
                 for (uint32 passive : { kFieryApocalypse, kCataclysm })
                 {
-                    Aura const* aura = p.GetAura(passive, EFFECT_INDEX_0);
+                    Aura const* aura = p.Auras().GetAura(passive, EFFECT_INDEX_0);
                     m_rec.Note("his " + U(passive) + ": " + HolderOf(&p, passive) + ", amount " +
                                std::to_string(aura ? int64(aura->GetModifier()->m_amount) : int64(-1)));
                 }
                 for (uint32 talent : PassiveTalents())
                 {
-                    bool const taught = p.HasAura(talent);
+                    bool const taught = p.Auras().HasAura(talent);
                     if (!taught)
                     {
                         PutAura(&p, talent);
@@ -605,7 +606,7 @@ namespace Harness
             /// amount); -1 for what a missing holder or aura lacks.
             static void ReadHolder(std::map<std::string, int64>& reads, Unit* unit, uint32 spell, ObjectGuid const& caster, std::string const& key)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell, caster) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell, caster) : NULL;
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 reads[key + ".held"] = holder ? 1 : 0;
                 reads[key + ".whole"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
@@ -731,7 +732,7 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call; his spell crit taken to none by " + U(kCritAura) +
-                           " at -100: " + (p.HasAura(kCritAura) ? "held" : "not held"));
+                           " at -100: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
             }
 
             /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
@@ -748,7 +749,7 @@ namespace Harness
             /// 1 when `unit` holds `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// `amounts` joined by `+`; `none` for no amount.
@@ -842,11 +843,11 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call; his crit aura (" + U(kCritAura) + ") at " + std::to_string(points) +
-                           " by call: " + (p.HasAura(kCritAura) ? "held" : "not held") + "; Shadow Mastery (" + U(kShadowMastery) + "): " +
-                           (p.HasAura(kShadowMastery) ? "held" : "not held"));
+                           " by call: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held") + "; Shadow Mastery (" + U(kShadowMastery) + "): " +
+                           (p.Auras().HasAura(kShadowMastery) ? "held" : "not held"));
                 if (uint32 const talent = PassiveTalent())
                 {
-                    bool const taught = p.HasAura(talent);
+                    bool const taught = p.Auras().HasAura(talent);
                     if (!taught)
                     {
                         PutAura(&p, talent);
@@ -869,7 +870,7 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell` cast by `caster`, else 0.
             static int64 HoldsOwn(Unit const* unit, uint32 spell, ObjectGuid caster)
             {
-                return unit && unit->GetSpellAuraHolder(spell, caster) ? 1 : 0;
+                return unit && unit->Auras().GetSpellAuraHolder(spell, caster) ? 1 : 0;
             }
 
             /// Whether `got` is within two points of `want`: the fraction of an amount is cut off along the way, once in
@@ -1052,7 +1053,7 @@ namespace Harness
             /// 1 when `unit` holds `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
         };
 
@@ -1120,16 +1121,16 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call; his spell crit taken to none by " + U(kCritAura) +
-                           " at -100: " + (p.HasAura(kCritAura) ? "held" : "not held"));
+                           " at -100: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
                 for (uint32 passive : { kFieryApocalypse, kCataclysm })
                 {
-                    Aura const* aura = p.GetAura(passive, EFFECT_INDEX_0);
+                    Aura const* aura = p.Auras().GetAura(passive, EFFECT_INDEX_0);
                     m_rec.Note("his " + U(passive) + ": " + HolderOf(&p, passive) + ", amount " +
                                std::to_string(aura ? int64(aura->GetModifier()->m_amount) : int64(-1)));
                 }
                 if (uint32 const talent = PassiveTalent())
                 {
-                    bool const taught = p.HasAura(talent);
+                    bool const taught = p.Auras().HasAura(talent);
                     if (!taught)
                     {
                         PutAura(&p, talent);
@@ -1153,7 +1154,7 @@ namespace Harness
             /// 1 when `unit` holds `spell`, else 0.
             static int64 Holds(Unit* unit, uint32 spell)
             {
-                return unit && unit->GetSpellAuraHolder(spell) ? 1 : 0;
+                return unit && unit->Auras().GetSpellAuraHolder(spell) ? 1 : 0;
             }
 
             /// Whether `got` is within `slack` of `want`.
@@ -1321,7 +1322,7 @@ namespace Harness
             /// 1 when `unit` holds `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// How many times `spell` is among the spells of step k's SPELL_GO packets that were not the step's own.
@@ -1468,8 +1469,8 @@ namespace Harness
                 int32 points = CritPoints();
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call; his crit aura (" + U(kCritAura) + ") at " + std::to_string(points) +
-                           " by call: " + (p.HasAura(kCritAura) ? "held" : "not held") + "; Shadow Mastery (" + U(kShadowMastery) + "): " +
-                           (p.HasAura(kShadowMastery) ? "held" : "not held"));
+                           " by call: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held") + "; Shadow Mastery (" + U(kShadowMastery) + "): " +
+                           (p.Auras().HasAura(kShadowMastery) ? "held" : "not held"));
             }
 
             /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
@@ -1613,16 +1614,16 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call; his spell crit taken to none by " + U(kCritAura) +
-                           " at -100: " + (p.HasAura(kCritAura) ? "held" : "not held"));
+                           " at -100: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
                 for (uint32 passive : { kFieryApocalypse, kCataclysm })
                 {
-                    Aura const* aura = p.GetAura(passive, EFFECT_INDEX_0);
+                    Aura const* aura = p.Auras().GetAura(passive, EFFECT_INDEX_0);
                     m_rec.Note("his " + U(passive) + ": " + HolderOf(&p, passive) + ", amount " +
                                std::to_string(aura ? int64(aura->GetModifier()->m_amount) : int64(-1)));
                 }
                 for (uint32 talent : PassiveTalents())
                 {
-                    bool const taught = p.HasAura(talent);
+                    bool const taught = p.Auras().HasAura(talent);
                     if (!taught)
                     {
                         PutAura(&p, talent);
@@ -1648,7 +1649,7 @@ namespace Harness
             /// amount); -1 for what a missing holder or aura lacks.
             static void ReadHolder(std::map<std::string, int64>& reads, Unit* unit, uint32 spell, ObjectGuid const& caster, std::string const& key)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell, caster) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell, caster) : NULL;
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 reads[key + ".held"] = holder ? 1 : 0;
                 reads[key + ".whole"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
@@ -1659,14 +1660,14 @@ namespace Harness
             /// The amount of `unit`'s aura of `spell` at effect `eff`; -1 for none.
             static int64 AmountAt(Unit* unit, uint32 spell, SpellEffectIndex eff)
             {
-                Aura const* aura = unit ? unit->GetAura(spell, eff) : NULL;
+                Aura const* aura = unit ? unit->Auras().GetAura(spell, eff) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : int64(-1);
             }
 
             /// The time left of any holder of `spell` on `unit`, whoever cast it; -1 for none.
             static int64 LeftOf(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraDuration()) : int64(-1);
             }
 
@@ -1860,16 +1861,16 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call; his spell crit taken to none by " + U(kCritAura) +
-                           " at -100: " + (p.HasAura(kCritAura) ? "held" : "not held"));
+                           " at -100: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
                 for (uint32 passive : { kFieryApocalypse, kCataclysm })
                 {
-                    Aura const* aura = p.GetAura(passive, EFFECT_INDEX_0);
+                    Aura const* aura = p.Auras().GetAura(passive, EFFECT_INDEX_0);
                     m_rec.Note("his " + U(passive) + ": " + HolderOf(&p, passive) + ", amount " +
                                std::to_string(aura ? int64(aura->GetModifier()->m_amount) : int64(-1)));
                 }
                 for (uint32 talent : PassiveTalents())
                 {
-                    bool const taught = p.HasAura(talent);
+                    bool const taught = p.Auras().HasAura(talent);
                     if (!taught)
                     {
                         // with him as its caster, so its effects take the level's scaling (Burning Embers' second effect
@@ -1895,13 +1896,13 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// The charges of `unit`'s holder of `spell`; 0 when it holds none.
             static int64 ChargesOf(Unit const* unit, uint32 spell)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraCharges()) : 0;
             }
 
@@ -1910,7 +1911,7 @@ namespace Harness
             /// amount); -1 for what a missing holder or aura lacks.
             static void ReadHolder(std::map<std::string, int64>& reads, Unit* unit, uint32 spell, ObjectGuid const& caster, std::string const& key)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell, caster) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell, caster) : NULL;
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 reads[key + ".held"] = holder ? 1 : 0;
                 reads[key + ".whole"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
@@ -1929,7 +1930,7 @@ namespace Harness
             /// The amount of `unit`'s aura of `spell` at effect `eff`; -1 when it has none.
             static int64 EffectAmount(Unit* unit, uint32 spell, SpellEffectIndex eff)
             {
-                Aura const* aura = unit->GetAura(spell, eff);
+                Aura const* aura = unit->Auras().GetAura(spell, eff);
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }
 
@@ -2082,7 +2083,7 @@ namespace Harness
             /// 1 when `unit` holds `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
         };
 
@@ -2142,14 +2143,14 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// The done percent of `unit` in the schools of `schoolMask`: the sum of its MOD_DAMAGE_PERCENT_DONE auras that
             /// name one of them; -1 for no unit.
             static int64 DonePercent(Unit const* unit, uint32 schoolMask)
             {
-                return unit ? int64(unit->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, schoolMask)) : -1;
+                return unit ? int64(unit->Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, schoolMask)) : -1;
             }
 
             /// His mastery in hundredths of a point, as PLAYER_MASTERY holds it.
@@ -2221,7 +2222,7 @@ namespace Harness
             void AfterStage(Player& p) override
             {
                 PutAura(&p, kPrecision);
-                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.Auras().HasAura(kPrecision) ? "held" : "not held"));
             }
 
             /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
@@ -2238,20 +2239,20 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// The charges of `unit`'s holder of `spell`; 0 when it holds none.
             static int64 ChargesOf(Unit const* unit, uint32 spell)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraCharges()) : 0;
             }
 
             /// The time `unit`'s holder of `spell` has left, in milliseconds, to the nearest 100; -1 when it holds none.
             static int64 LeftOf(Unit const* unit, uint32 spell)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? (int64(holder->GetAuraDuration()) + 50) / 100 * 100 : -1;
             }
 
@@ -2275,7 +2276,7 @@ namespace Harness
                         holder->AddAura(CreateAura(info, SpellEffectIndex(i), &amount, holder, unit, caster), SpellEffectIndex(i));
                     }
                 }
-                if (unit->AddSpellAuraHolder(holder))
+                if (unit->Auras().AddSpellAuraHolder(holder))
                 {
                     holder->SetAuraMaxDuration(durationMs);
                     holder->SetAuraDuration(durationMs);
@@ -2345,11 +2346,11 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call; his crit aura (" + U(kCritAura) + ") at " + std::to_string(points) +
-                           " by call: " + (p.HasAura(kCritAura) ? "held" : "not held") + "; Shadow Mastery (" + U(kShadowMastery) + "): " +
-                           (p.HasAura(kShadowMastery) ? "held" : "not held"));
+                           " by call: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held") + "; Shadow Mastery (" + U(kShadowMastery) + "): " +
+                           (p.Auras().HasAura(kShadowMastery) ? "held" : "not held"));
                 if (uint32 const talent = PassiveTalent())
                 {
-                    bool const taught = p.HasAura(talent);
+                    bool const taught = p.Auras().HasAura(talent);
                     if (!taught)
                     {
                         PutAura(&p, talent);
@@ -2627,8 +2628,8 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("his shards " + U(Shards(p)) + " of " + U(p.GetMaxPower(POWER_SOUL_SHARDS)) + " set by call; his crit aura (" + U(kCritAura) +
-                           ") at " + std::to_string(points) + " by call: " + (p.HasAura(kCritAura) ? "held" : "not held") + "; Shadow Mastery (" +
-                           U(kShadowMastery) + "): " + (p.HasAura(kShadowMastery) ? "held" : "not held") + "; he knows Soulburn: Seed of Corruption (" +
+                           ") at " + std::to_string(points) + " by call: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held") + "; Shadow Mastery (" +
+                           U(kShadowMastery) + "): " + (p.Auras().HasAura(kShadowMastery) ? "held" : "not held") + "; he knows Soulburn: Seed of Corruption (" +
                            U(kSoulburnSeed) + "): " + (p.HasSpell(kSoulburnSeed) ? "yes" : "no"));
             }
 
@@ -2646,20 +2647,20 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// 1 when `unit` holds the aura `spell` cast by `caster`, else 0.
             static int64 HoldsOwn(Unit const* unit, uint32 spell, ObjectGuid caster)
             {
-                return unit && unit->GetSpellAuraHolder(spell, caster) ? 1 : 0;
+                return unit && unit->Auras().GetSpellAuraHolder(spell, caster) ? 1 : 0;
             }
 
             /// The Seed's threshold on `camel`: the amount of the dummy aura of its second effect, the damage the unit may
             /// still take before the Seed detonates; -1 when it holds no Seed of his.
             static int64 ThresholdOn(Unit* camel, ObjectGuid caster)
             {
-                SpellAuraHolder* holder = camel ? camel->GetSpellAuraHolder(kSeed, caster) : NULL;
+                SpellAuraHolder* holder = camel ? camel->Auras().GetSpellAuraHolder(kSeed, caster) : NULL;
                 Aura* dummy = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_1) : NULL;
                 return dummy ? int64(dummy->GetModifier()->m_amount) : -1;
             }
@@ -2770,7 +2771,7 @@ namespace Harness
             void AfterStage(Player& p) override
             {
                 PutAura(&p, kPrecision);
-                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.Auras().HasAura(kPrecision) ? "held" : "not held"));
             }
 
             /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
@@ -2787,20 +2788,20 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// The amount of `unit`'s aura of `spell` at effect `eff`; 0 when it holds none.
             static int64 AmountOf(Unit* unit, uint32 spell, SpellEffectIndex eff)
             {
-                Aura const* aura = unit ? unit->GetAura(spell, eff) : NULL;
+                Aura const* aura = unit ? unit->Auras().GetAura(spell, eff) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : 0;
             }
 
             /// The charges of `unit`'s holder of `spell`; 0 when it holds none.
             static int64 ChargesOf(Unit const* unit, uint32 spell)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraCharges()) : 0;
             }
 
@@ -2954,20 +2955,20 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// The charges of `unit`'s holder of `spell`; 0 when it holds none.
             static int64 ChargesOf(Unit const* unit, uint32 spell)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraCharges()) : 0;
             }
 
             /// The time `unit`'s holder of `spell` has left, in milliseconds, to the nearest 100; -1 when it holds none.
             static int64 LeftOf(Unit const* unit, uint32 spell)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? (int64(holder->GetAuraDuration()) + 50) / 100 * 100 : -1;
             }
 
@@ -3047,7 +3048,7 @@ namespace Harness
             void AfterStage(Player& p) override
             {
                 PutAura(&p, kPrecision);
-                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.Auras().HasAura(kPrecision) ? "held" : "not held"));
             }
 
             /// `base` and then `more`, the spells `base` already holds left out of `more`.

@@ -36,6 +36,7 @@
 #include "spells/pipeline/Spell.h"
 #include "maps/GridMap.h"
 #include "spells/SpellCooldownMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <cmath>
@@ -209,7 +210,7 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// A cast refusal's name, as the scenarios of the warrior read it; its number for any other.
@@ -757,14 +758,14 @@ namespace Harness
             /// The charges of the holder of `spell` on `unit`; -1 when it has none.
             static int64 ChargesOf(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraCharges()) : -1;
             }
 
             /// The amount of the first effect of the aura of `spell` on `unit`; -1 when it has none.
             static int64 FirstAmountOf(Unit* unit, uint32 spell)
             {
-                Aura const* aura = unit ? unit->GetAura(spell, EFFECT_INDEX_0) : NULL;
+                Aura const* aura = unit ? unit->Auras().GetAura(spell, EFFECT_INDEX_0) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }
 
@@ -862,7 +863,7 @@ namespace Harness
             /// The longest duration, in ms, of `unit`'s holder of `spell`; -1 for none.
             static int64 HolderMsOf(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraMaxDuration()) : -1;
             }
 
@@ -956,13 +957,13 @@ namespace Harness
             /// Whether `unit` has its Enrage aura state set.
             static bool Enraged(Unit const& unit)
             {
-                return unit.HasAuraState(AURA_STATE_ENRAGE);
+                return unit.Auras().HasAuraState(AURA_STATE_ENRAGE);
             }
 
             /// The time left, in ms, of `unit`'s holder of `spell`; -1 for none.
             static int64 LeftMsOf(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraDuration()) : -1;
             }
 
