@@ -286,8 +286,9 @@ UpdateMask Player::updateVisualBits;
  * @param session The owning world session.
  */
 // Ordered as the members are DECLARED, which is the order they are actually
-// constructed in regardless of what this list says. Every one of them takes
-// `this` and nothing else, so the previous order was harmless -- but a member
+// constructed in regardless of what this list says. Only the camera and the
+// achievement manager take `this`, and neither reads another member, so the
+// previous order was harmless -- but a member
 // added here that reads another would have been constructed against whichever
 // one the declaration order happened to put first.
 Player::Player(PlayerSession* session): Unit(), m_taxi(std::make_unique<PlayerTaxi>()),

@@ -73,12 +73,15 @@ set(GAME_DIR "${SOURCE_ROOT}/src/game")
 set(MANAGER_FILES
     entities/player/quests/QuestStatusMgr.h                 # decoupling D4a
     entities/player/quests/QuestStatusMgr.cpp               # decoupling D4a
+    entities/player/quests/QuestLookups.h
     entities/player/quests/QuestRewardRules.h               # decoupling D4f
     entities/player/quests/QuestRewardRules.cpp             # decoupling D4f
     entities/player/talents/TalentMgr.h                     # decoupling D4c
     entities/player/talents/TalentMgr.cpp                   # decoupling D4c
+    entities/player/talents/PlayerSpellState.h
     entities/player/inventory/InventoryMgr.h                # decoupling D4e1
     entities/player/inventory/InventoryMgr.cpp              # decoupling D4e1
+    entities/player/inventory/InventorySlots.h
     entities/player/spells/RuneMgr.h                        # decoupling D4k
     entities/player/spells/RuneMgr.cpp                      # decoupling D4k
     spells/SpellCooldownMgr.h

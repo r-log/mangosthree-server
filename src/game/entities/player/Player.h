@@ -552,7 +552,7 @@ struct EquipmentSet
 typedef std::map<uint32, EquipmentSet> EquipmentSets;
 
 // ItemPosCount / ItemPosCountVec, the destinations the storage checks answer, live in
-// InventoryMgr.h with those checks (decoupling D4e2).
+// inventory/InventorySlots.h with the slot enums.
 
 // Trade slots
 enum TradeSlots

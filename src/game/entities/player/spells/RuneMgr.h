@@ -149,7 +149,7 @@ class RuneMgr
 
         /// The empty body keeps the state default-initialised exactly as before (the owner-bound
         /// constructor did not touch it); Init() remains the only initialiser. `= default` would let
-        /// the owner's `m_runeMgr()` zero it instead: unobservable today, but not the old code (backlog).
+        /// the owner's `make_unique<RuneMgr>()` zero it instead: unobservable today, but not the old code (backlog).
         RuneMgr() {}
 
         uint8 GetRunesState() const { return m_data.runeState; }
