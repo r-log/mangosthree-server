@@ -23,9 +23,9 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "Scenario.h"
-#include "Harness.h"
-#include "HarnessAI.h"
+#include "Harness/Scenario.h"
+#include "Harness/Harness.h"
+#include "Harness/HarnessAI.h"
 #include "entities/Creature.h"
 #include "ai/CreatureAI.h"
 #include "entities/Pet.h"

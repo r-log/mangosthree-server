@@ -167,7 +167,7 @@ state_allow(reputation src/game/session/PlayerDump.h
 state_allow(reputation src/game/Harness/Trace.cpp
     WHY "a test or harness that observes the packet (classifies it by opcode, builds nothing)"
     NAMES SMSG_SET_FACTION_STANDING SMSG_SET_FACTION_VISIBLE)
-state_allow(reputation src/game/Harness/ScenariosQuest.cpp
+state_allow(reputation src/game/Harness/scenarios/engine/ScenariosQuest.cpp
     WHY "a test or harness that observes the packet (classifies it by opcode, builds nothing)"
     NAMES SMSG_SET_FACTION_STANDING)
 state_allow(reputation src/tests/ReputationMgrTest.cpp
@@ -301,7 +301,7 @@ state_allow(cooldown src/game/Harness/Trace.h
 state_allow(cooldown src/game/Harness/Trace.cpp
     WHY "harness recorder (decoupling D11 PR 2): classifies the packets by opcode and decodes their bytes into a TRACE line, builds nothing"
     NAMES SMSG_COOLDOWN_EVENT SMSG_CLEAR_COOLDOWNS SMSG_MODIFY_COOLDOWN)
-state_allow(cooldown src/game/Harness/ScenariosSpell.cpp
+state_allow(cooldown src/game/Harness/scenarios/engine/ScenariosSpell.cpp
     WHY "harness spell scenarios (decoupling D11 PR 2): read the recorded packets by opcode for their categories, build nothing"
     NAMES SMSG_COOLDOWN_EVENT SMSG_CLEAR_COOLDOWNS)
 state_allow(cooldown src/game/Harness/scenarios/priest/discipline/ScenariosPriestInnerFocus.cpp
@@ -479,7 +479,7 @@ state_allow(currency src/tests/RealmRepositoryTest.cpp
 state_allow(currency src/game/Harness/Trace.cpp
     WHY "harness recorder rule table: classifies the packet by opcode (hashes it), builds nothing"
     NAMES SMSG_SET_CURRENCY)
-state_allow(currency src/game/Harness/ScenariosQuest.cpp
+state_allow(currency src/game/Harness/scenarios/engine/ScenariosQuest.cpp
     WHY "harness scenario 925 counts the recorded packets by opcode, builds nothing"
     NAMES SMSG_SET_CURRENCY)
 state_allow(currency src/tests/HarnessTest.cpp

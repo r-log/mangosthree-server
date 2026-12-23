@@ -23,11 +23,11 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "Scenario.h"
-#include "Harness.h"
-#include "RecordedScenario.h"
-#include "QuestRecorder.h"
-#include "QuestFixture.h"
+#include "Harness/Scenario.h"
+#include "Harness/Harness.h"
+#include "Harness/RecordedScenario.h"
+#include "Harness/QuestRecorder.h"
+#include "Harness/QuestFixture.h"
 #include "entities/Creature.h"
 #include "entities/Item.h"
 #include "maps/Map.h"

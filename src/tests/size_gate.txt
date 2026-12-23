@@ -49,8 +49,8 @@ comment src/game/spells/hooks/PetDeathHook.h 36
 comment src/game/spells/hooks/PreHitHook.h 41
 comment src/game/spells/hooks/Register.h 34
 comment src/game/spells/hooks/SelectTargetsHook.h 42
-source src/game/Harness/ScenariosControl.cpp 5143
-source src/game/Harness/ScenariosSpell.cpp 3495
+source src/game/Harness/scenarios/engine/ScenariosControl.cpp 5143
+source src/game/Harness/scenarios/engine/ScenariosSpell.cpp 3495
 source src/game/entities/Creature.cpp 3348
 source src/game/entities/Unit.cpp 4472
 source src/game/entities/player/Player.cpp 6302

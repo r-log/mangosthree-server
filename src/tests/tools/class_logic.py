@@ -283,7 +283,7 @@ SELF_TREE = {
         '        { 28682, &Combustion },\n'
         '    };\n'
         '    if (spell->IsFitToFamily(SPELLFAMILY_MAGE, UI64LIT(0x80)) && spell->SpellIconID == 937) {}\n'),
-    'src/game/Harness/ScenariosSpell.cpp': 'uint32 family = SPELLFAMILY_MAGE;\n',
+    'src/game/Harness/scenarios/engine/ScenariosSpell.cpp': 'uint32 family = SPELLFAMILY_MAGE;\n',
     'src/game/data/dbc/DBCEnums.h': 'enum SpellFamily { SPELLFAMILY_MAGE = 3 };\n',
     'src/game/combat/UnitDamage.cpp': (
         '    // SPELLFAMILY_WARRIOR in a comment\n'
@@ -312,7 +312,7 @@ SELF_PLANTS = (
      'inline bool IsMage(uint32 f) { return f == SPELLFAMILY_MAGE; }\n'),
     ('icon_compares', 'an icon compare', 'src/game/spells/auras/SpellAuraDummy.cpp',
      'if (GetSpellProto()->SpellIconID==2120) {}\n'),
-    ('icon_compares', 'an icon compare in Harness/', 'src/game/Harness/ScenariosSpell.cpp',
+    ('icon_compares', 'an icon compare in Harness/', 'src/game/Harness/scenarios/engine/ScenariosSpell.cpp',
      'if (spell->SpellIconID == 2120) {}\n'),
     ('mask_literals', 'a mask literal in combat/', 'src/game/combat/UnitDamage.cpp',
      'uint64 const mask = UI64LIT(0x200);\n'),

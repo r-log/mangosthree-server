@@ -2827,7 +2827,7 @@ class Player : public Unit
 
         // Build the reputation list, then load the saved rows (NULL: no rows, the list alone).
         // Public, unlike the other _Load* members: the harness's LoginReputations
-        // (Harness/ScenariosQuest.cpp, a free function, not a friend) builds a spawned character's
+        // (Harness/scenarios/engine/ScenariosQuest.cpp, a free function, not a friend) builds a spawned character's
         // list with it; login calls it from LoadFromDB.
         void _LoadReputations(std::vector<ReputationRow> const& rows);
 
