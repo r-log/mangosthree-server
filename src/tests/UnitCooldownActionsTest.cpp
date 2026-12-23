@@ -175,7 +175,7 @@ TEST(UnitCooldownActions_ACreatureStartsNoCooldown)
     unit.UpdatePotionCooldown();
     unit.UpdatePotionCooldown(NULL);
 
-    CHECK(creature.m_spellCooldownMgr.GetSpellCooldownMap().empty());
+    CHECK(creature.m_spellCooldownMgr->GetSpellCooldownMap().empty());
     CHECK(!creature.HasSpellCooldown(kSpell));
 }
 
@@ -186,7 +186,7 @@ TEST(UnitCooldownActions_ACreatureEndsNoCooldown)
     time_t const now = time(NULL);
     time_t const end = now + 3600;
 
-    creature.m_spellCooldownMgr.AddSpellCooldown(kSpell, 0, end);
+    creature.m_spellCooldownMgr->AddSpellCooldown(kSpell, 0, end);
     creature._AddCreatureSpellCooldown(kSpell, end);
     // The category holds the stored spell, so a removal that reached the manager would end it.
     sSpellCategoryStore[kCategory].insert(kSpell);
@@ -196,8 +196,8 @@ TEST(UnitCooldownActions_ACreatureEndsNoCooldown)
     unit.RemoveSpellCategoryCooldown(kCategory);
     unit.RemoveSpellCategoryCooldown(kCategory, true);
 
-    CHECK_EQ(creature.m_spellCooldownMgr.GetSpellCooldownMap().size(), size_t(1));
-    CHECK(creature.m_spellCooldownMgr.HasSpellCooldown(kSpell, now));
+    CHECK_EQ(creature.m_spellCooldownMgr->GetSpellCooldownMap().size(), size_t(1));
+    CHECK(creature.m_spellCooldownMgr->HasSpellCooldown(kSpell, now));
     CHECK(creature.HasSpellCooldown(kSpell));
 
     sSpellCategoryStore.erase(kCategory);

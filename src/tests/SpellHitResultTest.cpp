@@ -162,8 +162,8 @@ namespace
             /// update fields exist; this one was never in a world, so they go first.
             ~BareUnit()
             {
-                m_auras.ByType(SPELL_AURA_REFLECT_SPELLS).clear();
-                m_auras.ByType(SPELL_AURA_MOD_MECHANIC_RESISTANCE).clear();
+                m_auras->ByType(SPELL_AURA_REFLECT_SPELLS).clear();
+                m_auras->ByType(SPELL_AURA_MOD_MECHANIC_RESISTANCE).clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -171,7 +171,7 @@ namespace
             /// Puts the aura on the unit's REFLECT_SPELLS list, where the reflect check reads it.
             void Carry(Aura* reflect)
             {
-                m_auras.ByType(SPELL_AURA_REFLECT_SPELLS).push_back(reflect);
+                m_auras->ByType(SPELL_AURA_REFLECT_SPELLS).push_back(reflect);
             }
 
             /// Puts a mechanic resistance of 100 to `mechanic` on the unit.
@@ -180,7 +180,7 @@ namespace
                 Aura* aura = reinterpret_cast<Aura*>(s_mechanic.bytes);
                 aura->GetModifier()->m_amount = 100;
                 aura->GetModifier()->m_miscvalue = int32(mechanic);
-                m_auras.ByType(SPELL_AURA_MOD_MECHANIC_RESISTANCE).push_back(aura);
+                m_auras->ByType(SPELL_AURA_MOD_MECHANIC_RESISTANCE).push_back(aura);
             }
 
             /// Sets the unit's spell hit chance modifier (a bare unit starts at -100).

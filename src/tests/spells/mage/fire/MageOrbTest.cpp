@@ -71,7 +71,7 @@ namespace
             // The holders HoldAura put in the map are the test's own storage and leave the map first.
             ~OrbTestCreature()
             {
-                m_auras.Holders().clear();
+                m_auras->Holders().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -82,7 +82,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras.AddHolder(spellId, &holder);
+                m_auras->AddHolder(spellId, &holder);
             }
 
             // Places the creature in map 0's world frame at (x, 0, 0).

@@ -87,7 +87,7 @@ namespace
             // The holders of the unit's map leave it, so that the test deletes them itself.
             void ForgetHolders()
             {
-                m_auras.Holders().clear();
+                m_auras->Holders().clear();
             }
     };
 

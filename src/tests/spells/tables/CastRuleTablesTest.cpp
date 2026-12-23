@@ -162,7 +162,7 @@ namespace
             // in the map is the test's own and leaves the map first.
             ~MarkerBearer()
             {
-                m_auras.Holders().clear();
+                m_auras->Holders().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -173,7 +173,7 @@ namespace
             SpellAuraHolder* Hold(uint32 spellId)
             {
                 SpellAuraHolder* holder = new SpellAuraHolder(sSpellStore.LookupEntry(spellId), this, NULL, NULL, NULL);
-                m_auras.AddHolder(spellId, holder);
+                m_auras->AddHolder(spellId, holder);
                 return holder;
             }
     };

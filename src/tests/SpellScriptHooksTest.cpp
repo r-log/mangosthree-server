@@ -123,7 +123,7 @@ namespace
             // HoldAura put in the map are the test's own and leave the map first.
             ~BareCreature()
             {
-                m_auras.Holders().clear();
+                m_auras->Holders().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -131,7 +131,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras.AddHolder(spellId, &holder);
+                m_auras->AddHolder(spellId, &holder);
             }
 
             // Deletes the holders and auras the unit's removals left waiting (a holder removed while in use), as the unit's
@@ -140,7 +140,7 @@ namespace
             {
                 AuraContainer::AuraList auras;
                 AuraContainer::HolderList holders;
-                m_auras.TakeDeferred(auras, holders);
+                m_auras->TakeDeferred(auras, holders);
                 for (SpellAuraHolder* holder : holders)
                 {
                     holder->SetInUse(false);
@@ -429,7 +429,7 @@ namespace
             // Takes every class script off the list and deletes its holder.
             void Drop()
             {
-                m_auras.ByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS).clear();
+                m_auras->ByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS).clear();
                 for (SpellAuraHolder* holder : m_held)
                 {
                     delete holder;
@@ -462,8 +462,8 @@ namespace
 
             void Drop()
             {
-                m_auras.ByType(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN).clear();
-                m_auras.ByType(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE).clear();
+                m_auras->ByType(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN).clear();
+                m_auras->ByType(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE).clear();
                 for (SpellAuraHolder* holder : m_held)
                 {
                     delete holder;
@@ -1752,7 +1752,7 @@ namespace
             // Takes the spell power off the list and deletes its holder.
             void Drop()
             {
-                m_auras.ByType(SPELL_AURA_MOD_DAMAGE_DONE).clear();
+                m_auras->ByType(SPELL_AURA_MOD_DAMAGE_DONE).clear();
                 for (SpellAuraHolder* holder : m_held)
                 {
                     delete holder;

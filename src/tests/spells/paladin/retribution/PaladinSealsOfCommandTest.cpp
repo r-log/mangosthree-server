@@ -59,7 +59,7 @@ namespace
         public:
             void HoldTalent(SpellAuraHolder& holder)
             {
-                m_auras.AddHolder(kSealsOfCommand, &holder);
+                m_auras->AddHolder(kSealsOfCommand, &holder);
             }
     };
 

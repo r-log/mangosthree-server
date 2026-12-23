@@ -47,7 +47,7 @@ namespace
             using Unit::m_spellCooldownMgr;
     };
 
-    static_assert(std::is_same<decltype(&CooldownProbe::m_spellCooldownMgr), SpellCooldownMgr Unit::*>::value,
+    static_assert(std::is_same<decltype(&CooldownProbe::m_spellCooldownMgr), std::unique_ptr<SpellCooldownMgr> Unit::*>::value,
                   "the spell cooldown manager is a member of Unit");
 
     const uint32 kUnitSpell = 94701;
@@ -59,9 +59,9 @@ TEST(UnitSpellCooldown_AUnitHoldsADefaultConstructedManager)
     CooldownProbe probe;
     time_t const now = time(NULL);
 
-    CHECK(probe.m_spellCooldownMgr.GetSpellCooldownMap().empty());
-    CHECK(!probe.m_spellCooldownMgr.HasSpellCooldown(kUnitSpell, now));
-    CHECK_EQ(probe.m_spellCooldownMgr.GetSpellCooldownDelay(kUnitSpell, now), time_t(0));
+    CHECK(probe.m_spellCooldownMgr->GetSpellCooldownMap().empty());
+    CHECK(!probe.m_spellCooldownMgr->HasSpellCooldown(kUnitSpell, now));
+    CHECK_EQ(probe.m_spellCooldownMgr->GetSpellCooldownDelay(kUnitSpell, now), time_t(0));
 }
 
 TEST(UnitSpellCooldown_ACreaturesOwnCooldownsAreUntouched)
@@ -70,7 +70,7 @@ TEST(UnitSpellCooldown_ACreaturesOwnCooldownsAreUntouched)
     time_t const now = time(NULL);
     time_t const end = now + 3600;
 
-    probe.m_spellCooldownMgr.AddSpellCooldown(kUnitSpell, 0, end);
+    probe.m_spellCooldownMgr->AddSpellCooldown(kUnitSpell, 0, end);
     CHECK(!probe.HasSpellCooldown(kUnitSpell));
     CHECK_EQ(probe.GetCreatureSpellCooldownDelay(kUnitSpell), uint32(0));
 
@@ -78,7 +78,7 @@ TEST(UnitSpellCooldown_ACreaturesOwnCooldownsAreUntouched)
     CHECK(probe.HasSpellCooldown(kCreatureSpell));
     CHECK(probe.GetCreatureSpellCooldownDelay(kCreatureSpell) > uint32(3500));
 
-    CHECK_EQ(probe.m_spellCooldownMgr.GetSpellCooldownMap().size(), size_t(1));
-    CHECK(probe.m_spellCooldownMgr.HasSpellCooldown(kUnitSpell, now));
-    CHECK(!probe.m_spellCooldownMgr.HasSpellCooldown(kCreatureSpell, now));
+    CHECK_EQ(probe.m_spellCooldownMgr->GetSpellCooldownMap().size(), size_t(1));
+    CHECK(probe.m_spellCooldownMgr->HasSpellCooldown(kUnitSpell, now));
+    CHECK(!probe.m_spellCooldownMgr->HasSpellCooldown(kCreatureSpell, now));
 }

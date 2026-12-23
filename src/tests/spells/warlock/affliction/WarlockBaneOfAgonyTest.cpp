@@ -81,7 +81,7 @@ namespace
 
             void Drop()
             {
-                m_auras.ByType(SPELL_AURA_MOD_ALL_CRIT_CHANCE).clear();
+                m_auras->ByType(SPELL_AURA_MOD_ALL_CRIT_CHANCE).clear();
                 delete m_holder;
                 m_holder = NULL;
             }

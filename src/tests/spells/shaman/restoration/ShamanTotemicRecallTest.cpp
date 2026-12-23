@@ -56,7 +56,7 @@ namespace
 
             ~BareTotem()
             {
-                m_auras.Holders().clear();
+                m_auras->Holders().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }

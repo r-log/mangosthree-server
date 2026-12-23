@@ -124,7 +124,7 @@ namespace
             // Puts `holder` in his holder map under `spellId`; the test keeps the holder.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras.AddHolder(spellId, &holder);
+                m_auras->AddHolder(spellId, &holder);
             }
     };
 

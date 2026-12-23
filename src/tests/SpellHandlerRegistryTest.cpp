@@ -6826,7 +6826,7 @@ namespace
         public:
             SpellCooldownMgr& Cooldowns()
             {
-                return m_spellCooldownMgr;
+                return *m_spellCooldownMgr;
             }
     };
 

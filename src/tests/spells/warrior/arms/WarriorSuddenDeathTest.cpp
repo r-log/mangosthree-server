@@ -74,14 +74,14 @@ namespace
 
             ~BareCreature()
             {
-                m_auras.Holders().clear();
+                m_auras->Holders().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
 
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras.AddHolder(spellId, &holder);
+                m_auras->AddHolder(spellId, &holder);
             }
     };
 

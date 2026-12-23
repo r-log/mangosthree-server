@@ -70,10 +70,10 @@ namespace
             // filled are emptied.
             ~BareCreature()
             {
-                m_auras.Holders().clear();
+                m_auras->Holders().clear();
                 for (AuraType type : m_listedTypes)
                 {
-                    m_auras.ByType(type).clear();
+                    m_auras->ByType(type).clear();
                 }
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
@@ -82,13 +82,13 @@ namespace
             // Puts `holder` in the holder map under `spellId`, so Unit::HasAura(spellId) finds it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras.AddHolder(spellId, &holder);
+                m_auras->AddHolder(spellId, &holder);
             }
 
             // Puts `aura` in the list of `type`, so the unit's reads of that aura type read its amount.
             void ListAura(AuraType type, Aura* aura)
             {
-                m_auras.ByType(type).push_back(aura);
+                m_auras->ByType(type).push_back(aura);
                 m_listedTypes.push_back(type);
             }
 

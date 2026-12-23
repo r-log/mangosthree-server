@@ -84,13 +84,13 @@ namespace
             // Files `aura` in the list of his ignore-unit-state auras, as Unit::AddAuraToModList files it.
             void HoldIgnoreAura(Aura* aura)
             {
-                m_auras.ByType(SPELL_AURA_IGNORE_UNIT_STATE).push_back(aura);
+                m_auras->ByType(SPELL_AURA_IGNORE_UNIT_STATE).push_back(aura);
             }
 
             // The list of his ignore-unit-state auras empties, so that the test deletes the auras with their holders.
             void ForgetIgnoreAuras()
             {
-                m_auras.ByType(SPELL_AURA_IGNORE_UNIT_STATE).clear();
+                m_auras->ByType(SPELL_AURA_IGNORE_UNIT_STATE).clear();
             }
     };
 

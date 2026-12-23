@@ -84,7 +84,7 @@ namespace
             // Takes the spell power off the list and deletes its holder.
             void Drop()
             {
-                m_auras.ByType(SPELL_AURA_MOD_DAMAGE_DONE).clear();
+                m_auras->ByType(SPELL_AURA_MOD_DAMAGE_DONE).clear();
                 for (SpellAuraHolder* holder : m_held)
                 {
                     delete holder;

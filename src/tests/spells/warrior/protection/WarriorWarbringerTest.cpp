@@ -84,7 +84,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras.Holders().clear();
+                m_auras->Holders().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -185,7 +185,7 @@ namespace
             // Takes every class script off the list and deletes its holder.
             void Drop()
             {
-                m_auras.ByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS).clear();
+                m_auras->ByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS).clear();
                 for (SpellAuraHolder* holder : m_held)
                 {
                     delete holder;
