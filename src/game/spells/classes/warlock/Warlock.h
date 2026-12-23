@@ -43,7 +43,7 @@ struct AuraRemoveContext;
  * skill line a baseline spell is taught by) or in pets/ (what a demon casts or carries), is a mechanic file:
  * <Mechanic>.cpp, its name unique within the class, defines Warlock::Register<Mechanic>, which registers the file's
  * rows (a Row table per legacy site of SpellHandlerRegistry.h through RegisterRows, and RegisterScript or
- * RegisterRanks per script hook of SpellScriptHooks.h) and answers the rows and defaults it registered.
+ * RegisterRanks per script hook of spells/hooks/) and answers the rows and defaults it registered.
  * src/game/CMakeLists.txt lists the folder's mechanic files at configure time, in file-name order (from
  * ClassScriptFiles.inc.in, see ClassScripts.h), and RegisterWarlockScripts calls each of them, so a new mechanic file
  * needs no line in any other file. A mechanic file declares its leaves in a header of its own, <Mechanic>.h, and

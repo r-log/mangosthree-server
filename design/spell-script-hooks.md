@@ -44,7 +44,7 @@ Header: `spells/hooks/AfterHitHook.h`.
 
 Header: `spells/hooks/AuraAmountHook.h`.
 
-the `Aura` constructor, after the effect's amount is calculated, before the stack multiplies it. A body changes only the amount: the aura is not built yet. For a school absorb the amount a body leaves is the whole absorb: the absorb aura's apply adds no spell power part to a spell with a row here (Aura::HandleSchoolAbsorb), so the holder's slot update, sent before that apply, carries it.
+The `Aura` constructor, after the effect's amount is calculated, before the stack multiplies it. A body changes only the amount: the aura is not built yet. For a school absorb the amount a body leaves is the whole absorb: the absorb aura's apply adds no spell power part to a spell with a row here (Aura::HandleSchoolAbsorb), so the holder's slot update, sent before that apply, carries it.
 
 ### AuraApply
 
@@ -80,7 +80,7 @@ Header: `spells/hooks/OnProcHook.h`.
 
 Header: `spells/hooks/DamageDoneHook.h`.
 
-three dispatch points. `Unit::SpellDamageBonusDone`, before its family switch: for the spell, then once for each SPELL_AURA_DUMMY aura of the caster, keyed by that aura's spell, so a talent's row changes the damage of the spells it covers; the melee dispatch of `Unit::MeleeDamageBonusDone`; and the heal dispatch of `Unit::SpellHealingBonusDone`. A body changes only the done multiplier. Its damage type is what the caller passed: SPELL_DIRECT_DAMAGE for a hit, DOT for the amount of a periodic effect (a DoT's or a HoT's apply: DOT does not tell the two apart); the heal dispatch passes HEAL for a direct heal, but Earth Shield's amount (EarthShield.cpp) and a Lifebloom apply (SpellAuraDummy.cpp) pass SPELL_DIRECT_DAMAGE. A row for a spell that both heals and damages cannot tell them apart by the damage type alone: HEAL names a direct heal, nothing else.
+Three dispatch points. `Unit::SpellDamageBonusDone`, before its family switch: for the spell, then once for each SPELL_AURA_DUMMY aura of the caster, keyed by that aura's spell, so a talent's row changes the damage of the spells it covers; the melee dispatch of `Unit::MeleeDamageBonusDone`; and the heal dispatch of `Unit::SpellHealingBonusDone`. A body changes only the done multiplier. Its damage type is what the caller passed: SPELL_DIRECT_DAMAGE for a hit, DOT for the amount of a periodic effect (a DoT's or a HoT's apply: DOT does not tell the two apart); the heal dispatch passes HEAL for a direct heal, but Earth Shield's amount (EarthShield.cpp) and a Lifebloom apply (SpellAuraDummy.cpp) pass SPELL_DIRECT_DAMAGE. A row for a spell that both heals and damages cannot tell them apart by the damage type alone: HEAL names a direct heal, nothing else.
 
 ### CritChance
 
@@ -566,8 +566,6 @@ DamageTaken's context: a hit on the victim that left damage or an absorbed part,
 
 ## AuraHandle
 
-### AuraHandle
-
 Header: `spells/hooks/AuraHandle.h`.
 
 What a script may ask of the aura holder it runs for, without the aura headers.
@@ -602,8 +600,6 @@ What a script may ask of the aura holder it runs for, without the aura headers.
 
 ## DispelWatch
 
-### DispelWatch
-
 Header: `spells/hooks/DispelWatch.h`.
 
 What a unit has lost of the auras a dispel can take: the stacks it holds of the auras whose spells' dispel types a mask names, noted by spell and caster when the watch is made, against those it holds when Taken is asked. A dispel names the holder it takes by its spell and its caster (Unit::RemoveAuraHolderDueToSpellByDispel) and takes it a stack at a time. Its bodies sit in SpellScriptHooks.cpp.
@@ -614,8 +610,6 @@ What a unit has lost of the auras a dispel can take: the stacks it holds of the 
 - `static Stacks Held(Unit const& unit, uint32 dispelMask);`: The stacks of `unit`'s holders whose spells' dispel types `dispelMask` names, by spell and caster.
 
 ## Dispatch of DamageTaken
-
-### namespace Spells
 
 Header: `spells/hooks/DamageTakenHook.h`.
 

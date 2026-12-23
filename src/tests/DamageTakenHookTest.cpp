@@ -23,8 +23,8 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of the DamageTaken hook (spells/SpellScriptHooks.h) and of what it adds: the hook's key, the spell ids that
-/// hold a row (Spells::DamageTakenSpells), the dispatch of a hit (Spells::DispatchDamageTaken) on a test registry,
+/// Tests of the DamageTaken hook (spells/hooks/DamageTakenHook.h) and of what it adds: the hook's key, the spell ids
+/// that hold a row (Spells::DamageTakenSpells), the dispatch of a hit (Spells::DispatchDamageTaken) on a test registry,
 /// which runs each row once for each ready holder of its spell that the victim holds, with the hit's damage and
 /// absorbed part, each holder held in use through its row, and never for a spell without a row, a holder that is not
 /// ready and a holder an earlier row deleted; and AuraHandle::ChangeAmount, which takes an aura's modifier off, writes
