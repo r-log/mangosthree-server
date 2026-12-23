@@ -94,6 +94,7 @@
 #include "maps/GridMap.h"
 #include "entities/CUFProfile.h"
 #include "combat/HostileRefManager.h"
+#include "entities/player/world/PlayerTransfer.h"
 
 #include <chrono>
 #include <mutex>

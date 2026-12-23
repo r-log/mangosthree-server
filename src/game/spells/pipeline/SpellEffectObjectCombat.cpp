@@ -66,6 +66,7 @@
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "combat/HostileRefManager.h"
+#include "entities/player/world/PlayerTransfer.h"
 
 /**
  * @brief Adds flat threat from the caster to the unit target.

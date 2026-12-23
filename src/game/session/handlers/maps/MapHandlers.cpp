@@ -45,6 +45,7 @@
 #include "data/AreaTriggerStore.h"
 #include "data/InstanceTemplateStore.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/player/world/PlayerTransfer.h"
 
 /**
  * @brief Updates the player's cached zone and area.

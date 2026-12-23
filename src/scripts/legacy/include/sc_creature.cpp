@@ -34,6 +34,7 @@
 #include "maps/GridNotifiers.h"
 #include "maps/GridNotifiersImpl.h"
 #include "combat/ThreatManager.h"
+#include "entities/player/world/PlayerTransfer.h"
 
 // Spell summary for ScriptedAI::SelectSpell
 struct TSpellSummary

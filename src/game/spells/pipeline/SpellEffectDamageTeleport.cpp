@@ -51,6 +51,7 @@
 #include "spells/handlers/SpellEffectDamageTeleportHandlers.h"
 #include "spells/data/tables/MovementTables.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/player/world/PlayerTransfer.h"
 
 /**
  * @brief Sends a resurrection request to a dead player target.

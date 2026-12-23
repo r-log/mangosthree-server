@@ -28,6 +28,7 @@
 #include "Opcodes.h"
 #include "WorldPacket.h"
 #include "session/packets/spells/SpellEffectPackets.h"
+#include "entities/player/world/PlayerTransfer.h"
 
 #include <ctime>
 

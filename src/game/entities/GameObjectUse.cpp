@@ -52,6 +52,7 @@
 #include "maps/GridMap.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/player/ClientCallbacks.h"
+#include "entities/player/world/PlayerTransfer.h"
 
 /**
  * @file GameObjectUse.cpp
