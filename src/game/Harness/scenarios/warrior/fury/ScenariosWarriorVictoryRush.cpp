@@ -321,7 +321,7 @@ namespace Harness
          *
          * The kills give experience, which Victorious State's proc asks for (UnitAuraProcHandler.cpp:587-596: the
          * killer is a player and `Player::isHonorOrXPTarget` is true, PlayerReward.cpp:50-62): the Camel (50249) is
-         * level 85, above the gray level of a level 85 player, and `Creature::GrantsXPAtKill` (Creature.h:242) is true
+         * level 85, above the gray level of a level 85 player, and `Creature::GrantsXPAtKill` (Creature.h) is true
          * for a creature that is no totem, no pet and has no no-experience flag; the first kill of 1811 and 1834
          * (`kill=11`, `victorious=20000/25000`, OK on the record run) is the same Camel killed the same way
          * (`Unit::DealDamage`).

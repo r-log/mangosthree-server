@@ -26,12 +26,9 @@
 #ifndef MANGOSSERVER_MOVESPLINESPEED_H
 #define MANGOSSERVER_MOVESPLINESPEED_H
 
-// UnitMoveType is declared in Unit.h as an UNSCOPED enum with no fixed underlying type
-// (Unit.h: `enum UnitMoveType { MOVE_WALK = 0, ... }`), and such an enum cannot be
-// opaque-declared: an opaque declaration must carry an enum-base, and a definition without
-// one then contradicts it. So this header includes Unit.h rather than forward-declaring the
-// type. It is the only way the declaration below compiles.
-#include "entities/Unit.h"
+// UnitMoveType is an unscoped enum with no fixed underlying type, and such an enum cannot be
+// opaque-declared, so this header includes its definition.
+#include "entities/UnitDefines.h"
 
 namespace Movement
 {

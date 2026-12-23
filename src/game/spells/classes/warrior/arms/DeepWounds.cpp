@@ -24,7 +24,6 @@
  */
 
 #include "spells/classes/warrior/arms/DeepWounds.h"
-#include "entities/Unit.h"
 #include "spells/classes/warrior/arms/BloodFrenzy.h"
 #include "spells/data/SpellMgr.h"
 #include "combat/SpellBonus.h"
