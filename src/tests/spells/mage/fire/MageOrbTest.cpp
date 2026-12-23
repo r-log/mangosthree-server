@@ -48,6 +48,7 @@
 #include "data/ServerSpellStore.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "spells/AuraContainer.h"
 
 #include <cmath>
 #include <cstddef>

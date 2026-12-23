@@ -34,6 +34,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/HealTables.h"
+#include "spells/AuraContainer.h"
 
 #include <algorithm>
 #include <cstddef>

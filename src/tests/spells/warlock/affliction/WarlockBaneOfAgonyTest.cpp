@@ -45,6 +45,7 @@
 #include "data/dbc/SharedDefines.h"
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "spells/warlock/WarlockTestHelpers.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 

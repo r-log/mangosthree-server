@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "forge_of_souls.h"
+#include "combat/ThreatManager.h"
 
 enum
 {

@@ -35,6 +35,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <utility>

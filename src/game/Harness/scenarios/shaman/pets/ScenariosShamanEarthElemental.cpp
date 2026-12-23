@@ -26,6 +26,7 @@
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
 #include "Harness/ForcedSeams.h"
 #include "data/world/ObjectMgr.h"
+#include "combat/ThreatManager.h"
 
 #include <algorithm>
 #include <map>

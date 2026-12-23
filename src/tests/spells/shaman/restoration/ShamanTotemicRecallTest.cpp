@@ -36,6 +36,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 #include "entities/Totem.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <cstdint>

@@ -27,6 +27,7 @@
 #include "Opcodes.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "spells/SpellCooldownMgr.h"
 #include "spells/SpellScriptQueries.h"
 
 #include <algorithm>

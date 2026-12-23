@@ -41,6 +41,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
+#include "combat/HostileRefManager.h"
 
 #include <algorithm>
 #include <iterator>

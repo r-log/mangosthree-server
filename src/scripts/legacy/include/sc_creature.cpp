@@ -33,6 +33,7 @@
 #include "maps/CellImpl.h"
 #include "maps/GridNotifiers.h"
 #include "maps/GridNotifiersImpl.h"
+#include "combat/ThreatManager.h"
 
 // Spell summary for ScriptedAI::SelectSpell
 struct TSpellSummary

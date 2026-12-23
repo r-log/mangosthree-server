@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "the_eye.h"
+#include "combat/ThreatManager.h"
 
 enum
 {

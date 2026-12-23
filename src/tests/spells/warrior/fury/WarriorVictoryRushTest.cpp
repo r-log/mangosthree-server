@@ -41,6 +41,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/EffectValueHook.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <utility>

@@ -27,6 +27,7 @@
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/PlayerRegistry.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <cstdio>
 #include <cstdlib>

@@ -51,6 +51,7 @@
 #include "entities/TemporarySummon.h"
 #include "data/GameConfig.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "combat/ThreatManager.h"
 
 /*######
 ## mobs_risen_husk_spirit

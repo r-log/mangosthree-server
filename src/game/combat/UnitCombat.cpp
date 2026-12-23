@@ -55,6 +55,7 @@
 #include "maps/Map.h"
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "HostileRefManager.h"
 
 #include <math.h>
 #include <stdarg.h>

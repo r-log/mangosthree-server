@@ -38,6 +38,7 @@
 #include "ai/CreatureAI.h"
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "spells/warlock/WarlockTestHelpers.h"
+#include "combat/HostileRefManager.h"
 
 #include <cstddef>
 

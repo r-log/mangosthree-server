@@ -40,6 +40,7 @@
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
+#include "combat/HostileRefManager.h"
 
 namespace
 {

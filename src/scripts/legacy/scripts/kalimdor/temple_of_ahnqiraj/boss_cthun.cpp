@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "temple_of_ahnqiraj.h"
+#include "combat/ThreatManager.h"
 
 enum
 {

@@ -32,6 +32,7 @@ SDCategory: Pit of Saron
 EndScriptData */
 
 #include "legacy/include/precompiled.h"
+#include "combat/ThreatManager.h"
 #include "pit_of_saron.h"
 #include "spells/auras/SpellAuras.h"
 

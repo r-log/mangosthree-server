@@ -35,6 +35,7 @@
 #include "session/WorldSession.h"
 #include "entities/player/ClientCallbacks.h"
 #include "spells/hooks/DummyEffectHook.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <ctime>
 #include <vector>

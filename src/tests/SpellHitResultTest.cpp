@@ -49,6 +49,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
+#include "spells/AuraContainer.h"
 
 namespace
 {

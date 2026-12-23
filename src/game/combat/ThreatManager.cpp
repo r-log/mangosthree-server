@@ -52,6 +52,7 @@
 #include "entities/ObjectLookup.h"
 #include "UnitEvents.h"
 #include "spells/SpellModMgr.h"
+#include "HostileRefManager.h"
 
 //==============================================================
 //================= ThreatCalcHelper ===========================

@@ -44,6 +44,7 @@
 #include "legacy/base/follower_ai.h"
 #include "entities/Pet.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "combat/ThreatManager.h"
 
 /*######
 ## npc_ame01

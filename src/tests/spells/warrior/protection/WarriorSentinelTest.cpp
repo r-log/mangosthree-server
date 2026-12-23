@@ -45,6 +45,7 @@
 #include "data/GameConfig.h"
 #include "app/World.h"
 #include "entities/Creature.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <utility>

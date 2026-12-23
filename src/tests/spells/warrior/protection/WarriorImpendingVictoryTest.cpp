@@ -47,6 +47,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/EffectValueHook.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <utility>

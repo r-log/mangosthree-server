@@ -37,6 +37,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "entities/Creature.h"
 #include "spells/hooks/AfterCastHook.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <utility>

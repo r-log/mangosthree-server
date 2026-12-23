@@ -40,6 +40,7 @@
 #include "movement/MoveSpline.h"
 #include "Utilities/MathDefines.h"
 #include "State.h"
+#include "combat/HostileRefManager.h"
 
 #include <cmath>
 #include <cstdio>

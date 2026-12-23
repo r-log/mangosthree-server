@@ -77,6 +77,7 @@
 #include "maps/CreatureLinkingHolder.h"
 #include "data/CreatureAddonStore.h"
 #include "data/CreatureEquipmentStore.h"
+#include "combat/ThreatManager.h"
 
 /**
  * @brief Executes a delayed forced-despawn event.

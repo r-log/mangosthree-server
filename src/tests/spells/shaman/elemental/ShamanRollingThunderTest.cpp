@@ -38,6 +38,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 

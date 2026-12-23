@@ -59,6 +59,7 @@
 #include "spells/handlers/SpellEffectSkillEnchantPetHandlers.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "entities/player/PlayerSession.h"
+#include "combat/ThreatManager.h"
 
 /**
  * @brief Teaches a spell to the target player or pet.

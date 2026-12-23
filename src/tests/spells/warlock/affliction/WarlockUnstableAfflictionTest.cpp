@@ -42,6 +42,7 @@
 #include "spells/classes/warlock/affliction/Pandemic.h"
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "spells/warlock/WarlockTestHelpers.h"
+#include "spells/AuraContainer.h"
 
 #include <vector>
 

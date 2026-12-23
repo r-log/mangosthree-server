@@ -50,6 +50,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
+#include "spells/AuraContainer.h"
 
 #include <climits>
 #include <cstddef>

@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "combat/ThreatManager.h"
 #include "entities/player/PlayerRegistry.h"
 
 #include <map>

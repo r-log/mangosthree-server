@@ -43,6 +43,7 @@
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
 #include "maps/Map.h"
+#include "spells/AuraContainer.h"
 
 #include <math.h>
 #include <stdarg.h>

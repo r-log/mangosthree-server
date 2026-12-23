@@ -53,6 +53,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/ObjectGuid.h"
+#include "spells/AuraContainer.h"
 
 #include <algorithm>
 #include <cstddef>

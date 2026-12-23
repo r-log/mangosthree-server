@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "serpent_shrine.h"
+#include "combat/ThreatManager.h"
 
 enum
 {

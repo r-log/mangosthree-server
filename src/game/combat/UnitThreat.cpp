@@ -49,6 +49,8 @@
 #include "maps/GridNotifiersImpl.h"
 #include "movement/MoveSpline.h"
 #include "Time/GameTime.h"
+#include "ThreatManager.h"
+#include "HostileRefManager.h"
 
 #include <math.h>
 #include <stdarg.h>

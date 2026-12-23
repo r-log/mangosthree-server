@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "combat/ThreatManager.h"
 #include "entities/Pet.h"
 
 #include <cmath>

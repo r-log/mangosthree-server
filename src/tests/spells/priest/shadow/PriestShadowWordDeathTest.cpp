@@ -49,6 +49,7 @@
 #include "data/dbc/DBCStructure.h"
 #include "entities/player/Player.h"
 #include "combat/GrayLevel.h"
+#include "spells/AuraContainer.h"
 
 #include <cmath>
 #include <cstddef>

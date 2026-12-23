@@ -49,6 +49,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/ObjectGuid.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <cstdint>

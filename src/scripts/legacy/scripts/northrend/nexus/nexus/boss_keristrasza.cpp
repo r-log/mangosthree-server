@@ -32,6 +32,7 @@ SDCategory: Nexus
 EndScriptData */
 
 #include "legacy/include/precompiled.h"
+#include "combat/ThreatManager.h"
 #include "nexus.h"
 #include "social/Group.h"
 #include "spells/auras/SpellAuras.h"

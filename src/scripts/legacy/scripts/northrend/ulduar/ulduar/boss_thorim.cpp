@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
 #include "data/GameConfig.h"
+#include "combat/ThreatManager.h"
 
 enum
 {

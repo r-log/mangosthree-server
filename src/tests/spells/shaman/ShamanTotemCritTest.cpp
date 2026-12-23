@@ -43,6 +43,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "entities/Totem.h"
 #include "session/WorldSession.h"
+#include "spells/AuraContainer.h"
 
 #include <vector>
 

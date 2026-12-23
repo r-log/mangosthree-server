@@ -39,6 +39,7 @@
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <utility>

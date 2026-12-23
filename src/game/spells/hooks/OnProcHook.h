@@ -29,6 +29,7 @@
 #include "entities/Unit.h"
 #include "AuraHandle.h"
 #include "HookKeys.h"
+#include "spells/SpellCooldownMgr.h"
 
 class Aura;
 class Item;

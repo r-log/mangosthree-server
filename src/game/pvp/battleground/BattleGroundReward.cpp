@@ -39,6 +39,7 @@
 #include "maps/GridNotifiersImpl.h"
 #include "persistence/characters/pvp/BattleGroundStatsRepository.h"
 #include "entities/player/PlayerSession.h"
+#include "combat/HostileRefManager.h"
 
 /**
  * @file BattleGroundReward.cpp

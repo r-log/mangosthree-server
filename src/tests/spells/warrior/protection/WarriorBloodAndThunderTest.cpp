@@ -43,6 +43,7 @@
 #include "entities/Creature.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <utility>

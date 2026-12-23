@@ -49,6 +49,7 @@
 #include "spells/classes/warlock/affliction/CurseOfTheElements.h"
 #include "spells/classes/warlock/affliction/CurseOfTongues.h"
 #include "spells/handlers/SpellEffectScriptHandlers.h"
+#include "spells/AuraContainer.h"
 
 #include <cmath>
 #include <cstddef>

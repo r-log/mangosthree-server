@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "combat/HostileRefManager.h"
 #include "entities/player/PlayerRegistry.h"
 
 #include <cmath>

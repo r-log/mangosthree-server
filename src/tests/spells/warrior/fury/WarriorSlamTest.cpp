@@ -41,6 +41,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "entities/Creature.h"
 #include "spells/hooks/DummyEffectHook.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <utility>

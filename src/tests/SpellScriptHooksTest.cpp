@@ -68,6 +68,8 @@
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
 #include "data/ServerSpellStore.h"
+#include "spells/AuraContainer.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <algorithm>
 #include <cmath>

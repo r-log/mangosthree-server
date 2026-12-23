@@ -41,6 +41,7 @@
 #include "Utilities/Util.h"
 #include "entities/player/Player.h"
 #include "Geometry/Placement.h"
+#include "combat/ThreatManager.h"
 
 /// 812: Periodic Mana Burn
 static SpellHandlerOutcome<void> AuraTriggerSpellGeneric812(AuraTriggerSpellContext& ctx)

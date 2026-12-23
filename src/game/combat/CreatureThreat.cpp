@@ -41,6 +41,8 @@
 #include "entities/motion/MotionMaster.h"
 #include "maps/Map.h"
 #include "maps/CreatureLinkingHolder.h"
+#include "HostileRefManager.h"
+#include "ThreatManager.h"
 
 //======================================================================
 

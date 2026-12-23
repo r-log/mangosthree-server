@@ -74,6 +74,10 @@
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/PlayerSession.h"
 #include "entities/player/inventory/ItemCallbacks.h"
+#include "combat/HostileRefManager.h"
+#include "combat/ThreatManager.h"
+#include "spells/AuraContainer.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <math.h>
 #include <stdarg.h>

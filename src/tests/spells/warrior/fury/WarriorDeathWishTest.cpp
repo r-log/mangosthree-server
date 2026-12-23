@@ -44,6 +44,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckCastHook.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <utility>

@@ -47,6 +47,7 @@
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <filesystem>

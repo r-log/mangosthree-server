@@ -50,6 +50,7 @@
 #include "maps/TransportMap.h"
 #include "spells/handlers/SpellEffectHealPowerHandlers.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "combat/HostileRefManager.h"
 
 /**
  * @brief Creates and attaches an aura effect to the current unit target.

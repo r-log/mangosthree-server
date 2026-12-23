@@ -38,6 +38,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/ServerSpellStore.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <vector>

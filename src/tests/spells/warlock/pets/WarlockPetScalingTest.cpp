@@ -38,6 +38,7 @@
 #include "spells/data/SpellMgr.h"
 #include "data/dbc/SharedDefines.h"
 #include "spells/warlock/WarlockTestHelpers.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 

@@ -42,6 +42,7 @@
 #include "spells/pipeline/Spell.h"
 #include "spells/data/SpellMgr.h"
 #include "persistence/characters/spells/SpellCooldownRepository.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <ctime>
 

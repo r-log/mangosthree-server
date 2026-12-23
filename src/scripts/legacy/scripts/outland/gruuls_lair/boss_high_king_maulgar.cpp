@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "gruuls_lair.h"
+#include "combat/ThreatManager.h"
 
 enum
 {

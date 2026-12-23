@@ -42,6 +42,7 @@
 #include "legacy/include/precompiled.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "combat/ThreatManager.h"
 
 /*###
 ## npc_anachronos_the_ancient

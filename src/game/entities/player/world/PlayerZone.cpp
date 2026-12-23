@@ -49,6 +49,7 @@
 #include "data/world/DisableMgr.h"
 #include "spells/pipeline/SpellRules.h"
 #include "maps/GridMap.h"
+#include "spells/AuraContainer.h"
 
 #include <cmath>
 

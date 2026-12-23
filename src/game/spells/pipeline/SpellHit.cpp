@@ -66,6 +66,7 @@
 #include "ai/PetAssist.h"
 #include "spells/SpellScriptQueries.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "combat/HostileRefManager.h"
 
 #include <algorithm>
 

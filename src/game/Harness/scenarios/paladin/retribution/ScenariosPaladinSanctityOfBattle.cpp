@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <ctime>
 #include <map>

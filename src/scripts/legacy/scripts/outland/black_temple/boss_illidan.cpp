@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "black_temple.h"
+#include "combat/ThreatManager.h"
 #include "legacy/base/escort_ai.h"
 
 enum

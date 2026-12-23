@@ -43,6 +43,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/DamageDoneHook.h"
+#include "spells/AuraContainer.h"
 
 #include <cmath>
 #include <utility>

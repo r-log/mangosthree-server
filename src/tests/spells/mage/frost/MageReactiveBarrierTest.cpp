@@ -35,6 +35,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <cstddef>
 

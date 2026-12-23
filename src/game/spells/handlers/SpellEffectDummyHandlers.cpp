@@ -44,6 +44,8 @@
 #include "Utilities/Util.h"
 #include "entities/player/Player.h"
 #include "entities/player/ClientCallbacks.h"
+#include "spells/SpellCooldownMgr.h"
+#include "combat/ThreatManager.h"
 #include <algorithm>
 #include <ctime>
 #include <iterator>

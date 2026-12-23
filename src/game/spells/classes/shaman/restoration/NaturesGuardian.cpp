@@ -28,6 +28,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "combat/ThreatManager.h"
 
 #include <cstdint>
 

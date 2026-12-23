@@ -36,6 +36,7 @@
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "Harness/StagedWarriorScenario.h"
 #include "entities/Creature.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <utility>

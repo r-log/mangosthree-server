@@ -40,6 +40,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/priest/PriestTestHelpers.h"
 #include "SpellHandlerGolden.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <utility>

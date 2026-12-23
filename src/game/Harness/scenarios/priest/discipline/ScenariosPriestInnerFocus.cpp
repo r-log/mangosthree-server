@@ -26,6 +26,7 @@
 #include "Harness/StagedCasterScenario.h"
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
 

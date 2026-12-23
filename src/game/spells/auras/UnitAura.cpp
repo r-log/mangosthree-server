@@ -54,6 +54,7 @@
 #include "maps/Map.h"
 #include "social/Group.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/AuraContainer.h"
 
 namespace
 {

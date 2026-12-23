@@ -62,6 +62,7 @@
 #include "maps/CreatureLinkingHolder.h"
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/inventory/ItemCallbacks.h"
+#include "HostileRefManager.h"
 
 #include <math.h>
 #include <stdarg.h>

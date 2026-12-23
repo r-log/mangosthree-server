@@ -39,6 +39,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <iterator>

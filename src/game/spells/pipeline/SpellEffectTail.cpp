@@ -59,6 +59,8 @@
 #include "maps/GridMap.h"
 #include "entities/player/world/PlayerTaxi.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "combat/HostileRefManager.h"
+#include "combat/ThreatManager.h"
 
 /**
  * @brief Removes from the target the holders that carry the effect's mechanic. For the mount mechanic every such

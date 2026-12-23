@@ -29,6 +29,7 @@
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
+#include "combat/HostileRefManager.h"
 
 namespace
 {

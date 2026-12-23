@@ -32,6 +32,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/player/Player.h"
+#include "combat/HostileRefManager.h"
 
 /// SPELLFAMILY_GENERIC, AT APPLY 1515: Tame Beast
 static SpellHandlerOutcome<void> AuraDummyApplyGeneric1515(AuraDummyApplyGenericContext& ctx)

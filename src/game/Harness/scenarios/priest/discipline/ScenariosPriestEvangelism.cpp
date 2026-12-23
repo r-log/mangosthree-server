@@ -28,6 +28,7 @@
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/SpellModMgr.h"
+#include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
 
 #include <algorithm>

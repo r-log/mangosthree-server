@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
+#include "combat/ThreatManager.h"
 
 enum
 {

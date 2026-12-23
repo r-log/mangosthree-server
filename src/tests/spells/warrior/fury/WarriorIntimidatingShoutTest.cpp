@@ -39,6 +39,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/Creature.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <iterator>

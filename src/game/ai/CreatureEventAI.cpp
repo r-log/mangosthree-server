@@ -44,6 +44,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "entities/player/PlayerConditions.h"
 #include "maps/GridMap.h"
+#include "combat/ThreatManager.h"
 
 /**
  * @brief Updates the repeat timer for an EventAI event.

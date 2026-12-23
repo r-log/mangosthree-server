@@ -37,6 +37,8 @@
 #include "entities/Totem.h"
 #include "spells/SpellModMgr.h"
 #include "spells/pipeline/Spell.h"
+#include "combat/HostileRefManager.h"
+#include "spells/SpellCooldownMgr.h"
 #include <ctime>
 
 /// `Unit`'s own list and map types, so the bodies can name them unqualified.

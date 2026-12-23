@@ -41,6 +41,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "State.h"
 #include "maps/Map.h"
+#include "combat/HostileRefManager.h"
 
 #include <math.h>
 #include <stdarg.h>

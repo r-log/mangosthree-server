@@ -36,6 +36,7 @@
 #include "entities/GroupUpdateFacts.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/WorldObjectNotices.h"
+#include "spells/AuraContainer.h"
 
 /**
  * @brief Looks up the power-array index used by a given class for a power type.

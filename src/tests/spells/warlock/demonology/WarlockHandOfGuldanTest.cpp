@@ -48,6 +48,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "session/WorldSession.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <cstdint>

@@ -93,6 +93,7 @@
 #include "persistence/login/AccountRepository.h"
 #include "maps/GridMap.h"
 #include "entities/CUFProfile.h"
+#include "combat/HostileRefManager.h"
 
 #include <chrono>
 #include <mutex>

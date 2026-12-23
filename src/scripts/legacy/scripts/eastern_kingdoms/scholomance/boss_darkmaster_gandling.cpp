@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "scholomance.h"
+#include "combat/ThreatManager.h"
 
 enum
 {

@@ -31,6 +31,7 @@
 #include "TestHarness.h"
 #include "entities/Creature.h"
 #include "combat/Block.h"
+#include "spells/AuraContainer.h"
 
 namespace
 {

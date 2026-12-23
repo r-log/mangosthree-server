@@ -25,6 +25,7 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <ctime>
 #include <string>

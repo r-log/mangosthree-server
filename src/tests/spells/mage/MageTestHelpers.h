@@ -40,6 +40,8 @@
 #include "data/ServerSpellStore.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
+#include "spells/SpellCooldownMgr.h"
+#include "spells/AuraContainer.h"
 
 #include <cmath>
 #include <cstddef>

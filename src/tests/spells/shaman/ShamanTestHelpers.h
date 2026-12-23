@@ -33,6 +33,7 @@
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/dbc/SharedDefines.h"
+#include "spells/AuraContainer.h"
 
 /// What the shaman test files share: the totems' creature entries and spell ids the tests name, a bare creature and a
 /// Spell.dbc row with only its id, kept once here in namespace ShamanTests. A file adds what its own bodies need below

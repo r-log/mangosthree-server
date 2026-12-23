@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "oculus.h"
+#include "combat/ThreatManager.h"
 
 enum
 {

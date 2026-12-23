@@ -38,6 +38,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/DummyEffectHook.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <cstddef>
 #include <ctime>

@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "blackwing_lair.h"
+#include "combat/ThreatManager.h"
 
 enum
 {

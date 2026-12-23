@@ -45,6 +45,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DamageTakenHook.h"
 #include "spells/hooks/DummyEffectHook.h"
+#include "spells/AuraContainer.h"
 
 #include <cstddef>
 #include <utility>

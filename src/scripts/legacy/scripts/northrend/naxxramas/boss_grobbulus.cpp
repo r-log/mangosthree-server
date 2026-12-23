@@ -39,6 +39,7 @@ Enrages 26527*/
 
 #include "legacy/include/precompiled.h"
 #include "naxxramas.h"
+#include "combat/ThreatManager.h"
 
 enum
 {
