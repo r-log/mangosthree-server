@@ -30,7 +30,7 @@
 #include "CharmedPetAI.h"
 #include "entities/creature/Creature.h"
 #include "NullCreatureAI.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "data/hooks/ScriptHooks.h"
 #include "spells/data/tables/SummonPetTables.h"
 #include "entities/creature/Pet.h"

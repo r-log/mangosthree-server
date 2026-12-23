@@ -42,7 +42,7 @@
 #include "Log/Log.h"
 #include "maps/Transports.h"
 #include "maps/TransportMap.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "ObjectPosSelector.h"
 #include "entities/creature/TemporarySummon.h"
 #include "data/world/CreatureLinkingMgr.h"

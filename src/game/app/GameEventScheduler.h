@@ -27,7 +27,7 @@
 #define MANGOS_H_GAMEEVENTSCHEDULER
 
 #include "Platform/Define.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "data/world/GameEventMgr.h"
 
 /// The game event system's runtime, run by the world: it starts and stops the events GameEventMgr

@@ -64,22 +64,22 @@ set(SRC_GRP_DATABASE
 source_group("Database" FILES ${SRC_GRP_DATABASE})
 
 set(SRC_GRP_DYNAMIC
-  Dynamic/ObjectRegistry.h
+  Utilities/ObjectRegistry.h
 )
 source_group("Dynamic" FILES ${SRC_GRP_DYNAMIC})
 
 set(SRC_GRP_GAMESYSTEM
-  GameSystem/Grid.h
-  GameSystem/GridRefManager.h
-  GameSystem/GridReference.h
-  GameSystem/NGrid.h
-  GameSystem/TypeContainer.h
-  GameSystem/TypeContainerVisitor.h
+  maps/grid/Grid.h
+  maps/grid/GridRefManager.h
+  maps/grid/GridReference.h
+  maps/grid/NGrid.h
+  maps/grid/TypeContainer.h
+  maps/grid/TypeContainerVisitor.h
 )
 source_group("GameSystem" FILES ${SRC_GRP_GAMESYSTEM})
 
 set(SRC_GRP_LOCKQ
-  LockedQueue/LockedQueue.h
+  Utilities/LockedQueue.h
 )
 source_group("LockedQueue" FILES ${SRC_GRP_LOCKQ})
 
@@ -113,7 +113,7 @@ set(SRC_GRP_PLATFORM
 source_group("Platform" FILES ${SRC_GRP_PLATFORM})
 
 set(SRC_GRP_POLICIES
-  Policies/Singleton.h
+  Utilities/Singleton.h
 )
 source_group("Policies" FILES ${SRC_GRP_POLICIES})
 

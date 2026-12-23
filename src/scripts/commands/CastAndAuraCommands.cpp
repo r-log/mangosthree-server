@@ -42,7 +42,7 @@
 #include "entities/player/Player.h"
 #include "data/dbc/DBCStores.h"
 #include "session/WorldSession.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "entities/unit/UnitAuras.h"
 
 /**********************************************************************

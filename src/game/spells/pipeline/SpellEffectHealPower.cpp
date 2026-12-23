@@ -41,7 +41,7 @@
 #include "data/records/Language.h"
 #include "Utilities/Util.h"
 #include "data/hooks/DbScriptHooks.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "Geometry/Vector3.h"
 #include "economy/LootMgr.h"
 #include <random>

@@ -25,7 +25,7 @@
 
 #include "GuildPackets.h"
 #include "GuildBankPackets.h"
-#include "social/Calendar.h"
+#include "social/calendar/Calendar.h"
 #include "maps/GridMap.h"
 #include "Log/Log.h"
 #include "Opcodes.h"

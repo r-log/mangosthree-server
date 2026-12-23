@@ -32,7 +32,7 @@
 #include <map>
 #include <mutex>
 #include <functional>
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Utilities/Timer.h"
 
 /**

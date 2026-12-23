@@ -62,7 +62,7 @@
 #include <thread>
 #include <mutex>
 #include "ConsoleLogWriter.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Config/Config.h"
 #include "Utilities/Util.h"
 #include "Utilities/ByteBuffer.h"

@@ -53,7 +53,7 @@
 #include <ctime>
 #include "entities/object/Object.h"
 #include "Database/DatabaseEnv.h"
-#include "maps/GridDefines.h"
+#include "maps/grid/GridDefines.h"
 #include "economy/LootMgr.h"
 
 struct CorpseDataRow;

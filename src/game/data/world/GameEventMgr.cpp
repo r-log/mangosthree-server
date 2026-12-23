@@ -52,7 +52,7 @@
 #include "PoolManager.h"
 #include "Utilities/ProgressBar.h"
 #include "Log/Log.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "persistence/world/events/GameEventDataRepository.h"
 #include "Common/TimeConstants.h"
 

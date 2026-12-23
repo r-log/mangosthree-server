@@ -25,7 +25,7 @@
 
 #include "support/TestHarness.h"
 
-#include "social/LFGDungeonResolution.h"
+#include "social/lfg/LFGDungeonResolution.h"
 
 /**
  * @file LFGDungeonResolutionTest.cpp

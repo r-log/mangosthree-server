@@ -41,9 +41,9 @@
 #include "data/world/WaypointManager.h"
 #include "entities/creature/TemporarySummon.h"
 #include "maps/MoveMap.h"
-#include "maps/GridNotifiers.h"
-#include "maps/GridNotifiersImpl.h"
-#include "maps/CellImpl.h"
+#include "maps/grid/GridNotifiers.h"
+#include "maps/grid/GridNotifiersImpl.h"
+#include "maps/grid/CellImpl.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/motion/MotionMaster.h"
 

@@ -55,7 +55,7 @@
 #include "Utilities/ProgressBar.h"
 #include "Log/Log.h"
 #include "data/dbc/DBCStores.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "persistence/world/pools/PoolDataRepository.h"
 #include "data/stores/GameObjectTemplateStore.h"
 

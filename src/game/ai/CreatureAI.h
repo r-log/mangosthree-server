@@ -26,8 +26,8 @@
 #ifndef MANGOS_CREATUREAI_H
 #define MANGOS_CREATUREAI_H
 
-#include "Dynamic/ObjectRegistry.h"
-#include "Policies/Singleton.h"
+#include "Utilities/ObjectRegistry.h"
+#include "Utilities/Singleton.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/dbc/SharedDefines.h"
 #include "Arbiter.h"

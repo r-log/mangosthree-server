@@ -42,7 +42,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "economy/AuctionHouseMgr.h"
 #include "session/packets/economy/AuctionPackets.h"
-#include "social/Mail.h"
+#include "social/mail/Mail.h"
 #include "Utilities/Util.h"
 #include "data/hooks/CommandHooks.h"
 #include "persistence/characters/CharacterTransaction.h"

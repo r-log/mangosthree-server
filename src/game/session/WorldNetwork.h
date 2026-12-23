@@ -27,7 +27,7 @@
 
 #include "ConnectTo.h"
 #include "Listener.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "RedirectRegistry.h"
 #include "WorldGateway.h"
 

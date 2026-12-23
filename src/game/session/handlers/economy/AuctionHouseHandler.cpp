@@ -38,7 +38,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "economy/AuctionHouseMgr.h"
-#include "social/Mail.h"
+#include "social/mail/Mail.h"
 
 /** \addtogroup auctionhouse
  * @{

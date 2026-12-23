@@ -46,14 +46,14 @@
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/ProgressBar.h"
-#include "social/ArenaTeam.h"
+#include "social/arena/ArenaTeam.h"
 #include "data/hooks/GameConfig.h"
 #include "data/world/GameEventMgr.h"
 #include "data/world/DisableMgr.h"
 #include "Time/GameTime.h"
 
-#include "Policies/Singleton.h"
-#include "social/Group.h"
+#include "Utilities/Singleton.h"
+#include "social/groups/Group.h"
 #include "entities/player/PlayerSession.h"
 
 /**

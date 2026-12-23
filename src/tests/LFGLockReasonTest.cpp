@@ -25,7 +25,7 @@
 
 #include "support/TestHarness.h"
 
-#include "social/LFGLockReason.h"
+#include "social/lfg/LFGLockReason.h"
 
 /**
  * @file

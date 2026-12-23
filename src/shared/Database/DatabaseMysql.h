@@ -30,7 +30,7 @@
 
 #include <string>
 #include "Database.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include <mutex>
 #include <mysql.h>
 

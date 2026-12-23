@@ -50,8 +50,8 @@
  */
 
 #include "Log/Log.h"
-#include "GridStates.h"
-#include "CellImpl.h"
+#include "maps/grid/GridStates.h"
+#include "maps/grid/CellImpl.h"
 #include "Map.h"
 #include "data/dbc/DBCEnums.h"
 #include "data/dbc/DBCStores.h"
@@ -59,7 +59,7 @@
 #include "terrain/TileSerializer.hpp"
 #include "MoveMap.h"
 #include "data/hooks/GameConfig.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Utilities/Util.h"
 #include "data/hooks/TerrainFacts.h"
 

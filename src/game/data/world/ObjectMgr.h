@@ -45,7 +45,7 @@
 #include "data/records/GossipRecords.h"
 #include "Database/DatabaseEnv.h"
 #include "Utilities/ObjectGuid.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "data/records/CreatureDataPair.h"
 #include "data/records/CreatureRecords.h"
 #include "data/stores/DungeonEncounterStore.h"

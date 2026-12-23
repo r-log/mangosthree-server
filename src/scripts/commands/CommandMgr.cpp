@@ -38,7 +38,7 @@
 #include "Common/Locales.h"
 #include <string>
 #include "data/dbc/SharedDefines.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/records/Language.h"
 #include "CommandMgr.h"

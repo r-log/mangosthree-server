@@ -45,6 +45,6 @@
 #include "data/world/QuestDef.h"
 #include "entities/player/PlayerRegistry.h"
 #include "data/hooks/ScriptHooks.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "persistence/characters/quests/QuestTrackerRepository.h"
 

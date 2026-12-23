@@ -45,10 +45,10 @@
 #include "entities/creature/Creature.h"
 #include "entities/gameobject/GameObject.h"
 #include "data/records/Language.h"
-#include "social/ArenaTeam.h"
+#include "social/arena/ArenaTeam.h"
 #include "data/hooks/GameConfig.h"
 #include "Time/GameTime.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/world/ObjectMgr.h"
 #include <cstdarg>

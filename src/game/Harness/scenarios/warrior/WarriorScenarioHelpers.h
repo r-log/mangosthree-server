@@ -28,7 +28,7 @@
 
 #include "Harness/StagedWarriorScenario.h"
 #include "wire/MonsterMoveCodec.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "spells/SpellScriptQueries.h"
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"

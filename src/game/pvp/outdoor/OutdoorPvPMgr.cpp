@@ -24,7 +24,7 @@
  */
 
 #include "OutdoorPvPMgr.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "OutdoorPvP.h"
 #include "data/hooks/GameConfig.h"
 #include "Log/Log.h"

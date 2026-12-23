@@ -41,7 +41,7 @@
 #include "data/records/Language.h"
 #include "Log/Log.h"
 #include "maps/MapManager.h"
-#include "social/MassMailMgr.h"
+#include "social/mail/MassMailMgr.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/world/ObjectMgr.h"
 #include "data/world/PoolManager.h"

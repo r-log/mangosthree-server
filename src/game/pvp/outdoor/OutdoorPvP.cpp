@@ -31,7 +31,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "maps/Map.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "entities/player/PlayerSession.h"
 #include "entities/unit/UnitAuras.h"
 

@@ -43,7 +43,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "combat/Formulas.h"
 #include "Utilities/Util.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
 #include "entities/player/inventory/ItemCallbacks.h"

@@ -45,7 +45,7 @@
 #include "session/handlers/spells/CastTargetsReader.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/Player.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "entities/player/pets/PlayerPetCache.h"
 #include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitAuras.h"

@@ -31,8 +31,8 @@
 #include "entities/creature/Pet.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
-#include "maps/CellImpl.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/CellImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "spells/pipeline/Spell.h"
 
 #include <algorithm>

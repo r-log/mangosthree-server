@@ -26,7 +26,7 @@
 #include "Harness/StagedCasterScenario.h"
 #include "Opcodes.h"
 #include "entities/player/PlayerRegistry.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 
 #include <algorithm>
 #include <map>

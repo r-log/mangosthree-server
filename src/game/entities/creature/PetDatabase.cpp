@@ -31,7 +31,7 @@
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/pets/PetRepository.h"
 #include "Log/Log.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/data/SpellMgr.h"

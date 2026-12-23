@@ -35,7 +35,7 @@
 #include "Log/Log.h"
 #include "Utilities/ProgressBar.h"
 #include "data/world/ObjectMgr.h"
-#include "maps/GridDefines.h"
+#include "maps/grid/GridDefines.h"
 #include "entities/object/Object.h"
 #include "data/hooks/GameConfig.h"
 #include <data/dbc/DBCStores.h>

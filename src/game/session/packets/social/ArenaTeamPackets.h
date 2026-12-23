@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_ARENATEAMPACKETS
 #define MANGOS_H_ARENATEAMPACKETS
 
-#include "social/ArenaTeamNotices.h"
+#include "social/arena/ArenaTeamNotices.h"
 
 class WorldPacket;
 

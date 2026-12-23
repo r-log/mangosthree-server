@@ -73,7 +73,7 @@ legacy/base/escort_ai.cpp free script_error_log
 legacy/base/escort_ai.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/base/escort_ai.cpp include game/entities/unit/UnitAuras.h
 legacy/base/escort_ai.cpp include game/entities/unit/UnitCombat.h
-legacy/base/escort_ai.cpp include game/social/Group.h
+legacy/base/escort_ai.cpp include game/social/groups/Group.h
 legacy/base/escort_ai.cpp include game/spells/data/SpellAuraDefines.h
 legacy/base/escort_ai.h call GetMap
 legacy/base/escort_ai.h call GetPlayer
@@ -160,7 +160,7 @@ legacy/base/follower_ai.cpp include game/entities/creature/Pet.h
 legacy/base/follower_ai.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/base/follower_ai.cpp include game/entities/unit/UnitAuras.h
 legacy/base/follower_ai.cpp include game/entities/unit/UnitCombat.h
-legacy/base/follower_ai.cpp include game/social/Group.h
+legacy/base/follower_ai.cpp include game/social/groups/Group.h
 legacy/base/follower_ai.cpp include game/spells/data/SpellAuraDefines.h
 legacy/base/follower_ai.h downcast Unit
 legacy/base/follower_ai.h override AttackStart
@@ -358,10 +358,10 @@ legacy/include/sc_creature.cpp include game/entities/item/Item.h
 legacy/include/sc_creature.cpp include game/entities/player/world/PlayerTransfer.h
 legacy/include/sc_creature.cpp include game/entities/unit/UnitCasting.h
 legacy/include/sc_creature.cpp include game/entities/unit/UnitCombat.h
-legacy/include/sc_creature.cpp include game/maps/Cell.h
-legacy/include/sc_creature.cpp include game/maps/CellImpl.h
-legacy/include/sc_creature.cpp include game/maps/GridNotifiers.h
-legacy/include/sc_creature.cpp include game/maps/GridNotifiersImpl.h
+legacy/include/sc_creature.cpp include game/maps/grid/Cell.h
+legacy/include/sc_creature.cpp include game/maps/grid/CellImpl.h
+legacy/include/sc_creature.cpp include game/maps/grid/GridNotifiers.h
+legacy/include/sc_creature.cpp include game/maps/grid/GridNotifiersImpl.h
 legacy/include/sc_creature.cpp include game/spells/pipeline/Spell.h
 legacy/include/sc_creature.cpp include proto/WorldPacket.h
 legacy/include/sc_creature.h call GetManaCost
@@ -429,10 +429,10 @@ legacy/include/sc_grid_searchers.cpp call getConfig
 legacy/include/sc_grid_searchers.cpp call outError
 legacy/include/sc_grid_searchers.cpp free cell
 legacy/include/sc_grid_searchers.cpp include game/data/hooks/GameConfig.h
-legacy/include/sc_grid_searchers.cpp include game/maps/Cell.h
-legacy/include/sc_grid_searchers.cpp include game/maps/CellImpl.h
-legacy/include/sc_grid_searchers.cpp include game/maps/GridNotifiers.h
-legacy/include/sc_grid_searchers.cpp include game/maps/GridNotifiersImpl.h
+legacy/include/sc_grid_searchers.cpp include game/maps/grid/Cell.h
+legacy/include/sc_grid_searchers.cpp include game/maps/grid/CellImpl.h
+legacy/include/sc_grid_searchers.cpp include game/maps/grid/GridNotifiers.h
+legacy/include/sc_grid_searchers.cpp include game/maps/grid/GridNotifiersImpl.h
 legacy/include/sc_grid_searchers.cpp singleton sLog
 legacy/include/sc_grid_searchers.h call IsNearer
 legacy/include/sc_grid_searchers.h call Where
@@ -3653,7 +3653,7 @@ legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp free urand
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp include game/entities/unit/UnitAuras.h
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp include game/entities/unit/UnitCombat.h
-legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp include game/social/Group.h
+legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp include game/social/groups/Group.h
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp override JustDied
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp override JustSummoned
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp override ReceiveEmote
@@ -5565,7 +5565,7 @@ legacy/scripts/kalimdor/desolace.cpp free urand
 legacy/scripts/kalimdor/desolace.cpp include game/entities/creature/Pet.h
 legacy/scripts/kalimdor/desolace.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/desolace.cpp include game/entities/unit/UnitAuras.h
-legacy/scripts/kalimdor/desolace.cpp include game/social/Group.h
+legacy/scripts/kalimdor/desolace.cpp include game/social/groups/Group.h
 legacy/scripts/kalimdor/desolace.cpp override EffectDummy
 legacy/scripts/kalimdor/desolace.cpp override JustDied
 legacy/scripts/kalimdor/desolace.cpp override JustSummoned
@@ -10229,7 +10229,7 @@ legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp include game/combat/Th
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp include game/entities/unit/UnitAuras.h
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp include game/entities/unit/UnitCasting.h
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp include game/entities/unit/UnitCombat.h
-legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp include game/social/Group.h
+legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp include game/social/groups/Group.h
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp include game/spells/auras/SpellAuras.h
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp override JustDied
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp override KilledUnit
@@ -13521,7 +13521,7 @@ legacy/scripts/outland/blades_edge_mountains.cpp free urand
 legacy/scripts/outland/blades_edge_mountains.cpp include game/entities/creature/TemporarySummon.h
 legacy/scripts/outland/blades_edge_mountains.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/outland/blades_edge_mountains.cpp include game/entities/unit/UnitAuras.h
-legacy/scripts/outland/blades_edge_mountains.cpp include game/social/Group.h
+legacy/scripts/outland/blades_edge_mountains.cpp include game/social/groups/Group.h
 legacy/scripts/outland/blades_edge_mountains.cpp override AttackStart
 legacy/scripts/outland/blades_edge_mountains.cpp override EffectDummy
 legacy/scripts/outland/blades_edge_mountains.cpp override GetAIInformation
@@ -14934,7 +14934,7 @@ legacy/scripts/outland/shadowmoon_valley.cpp include game/entities/player/quests
 legacy/scripts/outland/shadowmoon_valley.cpp include game/entities/unit/UnitAuras.h
 legacy/scripts/outland/shadowmoon_valley.cpp include game/entities/unit/UnitCasting.h
 legacy/scripts/outland/shadowmoon_valley.cpp include game/entities/unit/UnitCombat.h
-legacy/scripts/outland/shadowmoon_valley.cpp include game/social/Group.h
+legacy/scripts/outland/shadowmoon_valley.cpp include game/social/groups/Group.h
 legacy/scripts/outland/shadowmoon_valley.cpp include game/spells/auras/SpellAuras.h
 legacy/scripts/outland/shadowmoon_valley.cpp override AttackStart
 legacy/scripts/outland/shadowmoon_valley.cpp override AttackedBy

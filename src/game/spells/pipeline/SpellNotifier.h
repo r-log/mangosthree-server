@@ -33,7 +33,7 @@
 
 #include "Utilities/Errors.h"
 #include "Log/Log.h"
-#include "maps/GridDefines.h"
+#include "maps/grid/GridDefines.h"
 #include "entities/object/Object.h"
 #include "entities/unit/Unit.h"
 #include "spells/pipeline/Spell.h"

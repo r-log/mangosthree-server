@@ -192,11 +192,6 @@ src/game/entities/unit/UnitCombatMelee.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/unit/UnitCombatThreat.cpp -> src/game/entities/player/Player.h
 src/game/entities/unit/UnitVisibility.cpp -> src/game/entities/player/Player.h
 src/game/entities/unit/UnitVisibility.cpp -> src/game/spells/auras/SpellAuras.h
-src/game/maps/GridNotifiers.cpp -> src/game/entities/player/PlayerRegistry.h
-# reached through Player.h before it held its managers by pointer
-src/game/maps/GridNotifiers.cpp -> src/game/entities/player/PlayerSession.h
-src/game/maps/GridNotifiers.h -> src/game/entities/player/Player.h
-src/game/maps/GridNotifiersImpl.h -> src/game/entities/player/Player.h
 src/game/maps/Map.cpp -> src/game/entities/player/Player.h
 src/game/maps/Map.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
@@ -210,6 +205,11 @@ src/game/maps/TransportMap.cpp -> src/game/entities/player/PlayerSession.h
 # reached through Player.h before the transfer types left it
 src/game/maps/TransportMap.cpp -> src/game/entities/player/world/PlayerTransfer.h
 src/game/maps/Weather.cpp -> src/game/entities/player/Player.h
+src/game/maps/grid/GridNotifiers.cpp -> src/game/entities/player/PlayerRegistry.h
+# reached through Player.h before it held its managers by pointer
+src/game/maps/grid/GridNotifiers.cpp -> src/game/entities/player/PlayerSession.h
+src/game/maps/grid/GridNotifiers.h -> src/game/entities/player/Player.h
+src/game/maps/grid/GridNotifiersImpl.h -> src/game/entities/player/Player.h
 src/game/pvp/battleground/BattleGround.cpp -> src/game/entities/player/Player.h
 src/game/pvp/battleground/BattleGround.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
@@ -267,70 +267,70 @@ src/game/pvp/outdoor/OutdoorPvPTF.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/pvp/outdoor/OutdoorPvPTF.cpp -> src/game/entities/player/PlayerRegistry.h
 src/game/pvp/outdoor/OutdoorPvPZM.cpp -> src/game/entities/player/Player.h
-src/game/social/ArenaTeam.cpp -> src/game/entities/player/Player.h
+src/game/social/arena/ArenaTeam.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
-src/game/social/ArenaTeam.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/social/arena/ArenaTeam.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
-src/game/social/ArenaTeam.cpp -> src/game/entities/player/PlayerSession.h
+src/game/social/arena/ArenaTeam.cpp -> src/game/entities/player/PlayerSession.h
 # reached through ObjectMgr.h before #512
-src/game/social/Calendar.cpp -> src/game/entities/player/Player.h
+src/game/social/calendar/Calendar.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
-src/game/social/Calendar.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/social/calendar/Calendar.cpp -> src/game/entities/player/PlayerRegistry.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
-src/game/social/Channel.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/social/channels/Channel.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
-src/game/social/Channel.cpp -> src/game/entities/player/PlayerSession.h
-src/game/social/Channel.cpp -> src/game/entities/player/social/SocialList.h
-src/game/social/Channel.h -> src/game/entities/player/Player.h
-src/game/social/GMTicketMgr.cpp -> src/game/entities/player/Player.h
+src/game/social/channels/Channel.cpp -> src/game/entities/player/PlayerSession.h
+src/game/social/channels/Channel.cpp -> src/game/entities/player/social/SocialList.h
+src/game/social/channels/Channel.h -> src/game/entities/player/Player.h
+src/game/social/groups/Group.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
-src/game/social/GMTicketMgr.cpp -> src/game/entities/player/PlayerRegistry.h
-src/game/social/Group.cpp -> src/game/entities/player/Player.h
-# moved from the ObjectMgr::GetPlayer wrapper in #653
-src/game/social/Group.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/social/groups/Group.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
-src/game/social/Group.cpp -> src/game/entities/player/PlayerSession.h
+src/game/social/groups/Group.cpp -> src/game/entities/player/PlayerSession.h
 # the achievements are the player's (page section 3), so this include of the achievement manager crosses into the player seam
-src/game/social/Group.cpp -> src/game/entities/player/achievements/AchievementMgr.h
-src/game/social/GroupInstance.cpp -> src/game/entities/player/Player.h
-src/game/social/GroupInstance.cpp -> src/game/entities/player/PlayerRegistry.h
-src/game/social/GroupMemberState.cpp -> src/game/entities/player/Player.h
+src/game/social/groups/Group.cpp -> src/game/entities/player/achievements/AchievementMgr.h
+src/game/social/groups/GroupInstance.cpp -> src/game/entities/player/Player.h
+src/game/social/groups/GroupInstance.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/social/groups/GroupMemberState.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
-src/game/social/GroupMemberState.cpp -> src/game/entities/player/PlayerRegistry.h
-src/game/social/Guild.cpp -> src/game/entities/player/Player.h
-src/game/social/Guild.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/social/groups/GroupMemberState.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/social/guilds/Guild.cpp -> src/game/entities/player/Player.h
+src/game/social/guilds/Guild.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
-src/game/social/Guild.cpp -> src/game/entities/player/PlayerSession.h
-src/game/social/Guild.cpp -> src/game/entities/player/social/SocialList.h
-src/game/social/Guild.h -> src/game/entities/player/PlayerRegistry.h
-src/game/social/GuildBank.cpp -> src/game/entities/player/Player.h
-src/game/social/GuildBank.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/social/guilds/Guild.cpp -> src/game/entities/player/PlayerSession.h
+src/game/social/guilds/Guild.cpp -> src/game/entities/player/social/SocialList.h
+src/game/social/guilds/Guild.h -> src/game/entities/player/PlayerRegistry.h
+src/game/social/guilds/GuildBank.cpp -> src/game/entities/player/Player.h
+src/game/social/guilds/GuildBank.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
-src/game/social/GuildBank.cpp -> src/game/entities/player/PlayerSession.h
+src/game/social/guilds/GuildBank.cpp -> src/game/entities/player/PlayerSession.h
 # reached through Player.h before it held its managers by pointer
-src/game/social/GuildBank.cpp -> src/game/entities/player/inventory/InventoryMgr.h
-src/game/social/LFGMgr.cpp -> src/game/entities/player/Player.h
-src/game/social/LFGMgr.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/social/guilds/GuildBank.cpp -> src/game/entities/player/inventory/InventoryMgr.h
+src/game/social/lfg/LFGMgr.cpp -> src/game/entities/player/Player.h
+src/game/social/lfg/LFGMgr.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
-src/game/social/LFGMgr.cpp -> src/game/entities/player/PlayerSession.h
+src/game/social/lfg/LFGMgr.cpp -> src/game/entities/player/PlayerSession.h
 # the achievements are the player's (page section 3), so this include of the achievement manager crosses into the player seam
-src/game/social/LFGMgr.cpp -> src/game/entities/player/achievements/AchievementMgr.h
+src/game/social/lfg/LFGMgr.cpp -> src/game/entities/player/achievements/AchievementMgr.h
 # reached through Player.h before it held its managers by pointer
-src/game/social/LFGMgr.cpp -> src/game/entities/player/inventory/CurrencyMgr.h
+src/game/social/lfg/LFGMgr.cpp -> src/game/entities/player/inventory/CurrencyMgr.h
 # reached through Player.h before it held its managers by pointer
-src/game/social/LFGMgr.cpp -> src/game/entities/player/inventory/InventoryMgr.h
-src/game/social/LFGMgrProposal.cpp -> src/game/entities/player/Player.h
-src/game/social/LFGMgrProposal.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/social/lfg/LFGMgr.cpp -> src/game/entities/player/inventory/InventoryMgr.h
+src/game/social/lfg/LFGMgrProposal.cpp -> src/game/entities/player/Player.h
+src/game/social/lfg/LFGMgrProposal.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
-src/game/social/LFGMgrProposal.cpp -> src/game/entities/player/inventory/CurrencyMgr.h
-src/game/social/LFGMgrProposal.cpp -> src/game/spells/auras/SpellAuras.h
-src/game/social/LFGMgrQueue.cpp -> src/game/entities/player/Player.h
-src/game/social/LFGMgrQueue.cpp -> src/game/entities/player/PlayerRegistry.h
-src/game/social/Mail.cpp -> src/game/entities/player/Player.h
+src/game/social/lfg/LFGMgrProposal.cpp -> src/game/entities/player/inventory/CurrencyMgr.h
+src/game/social/lfg/LFGMgrProposal.cpp -> src/game/spells/auras/SpellAuras.h
+src/game/social/lfg/LFGMgrQueue.cpp -> src/game/entities/player/Player.h
+src/game/social/lfg/LFGMgrQueue.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/social/mail/Mail.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
-src/game/social/Mail.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/social/mail/Mail.cpp -> src/game/entities/player/PlayerRegistry.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
-src/game/social/MassMailMgr.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/social/mail/MassMailMgr.cpp -> src/game/entities/player/PlayerRegistry.h
+src/game/social/tickets/GMTicketMgr.cpp -> src/game/entities/player/Player.h
+# moved from the ObjectMgr::GetPlayer wrapper in #653
+src/game/social/tickets/GMTicketMgr.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
 src/game/spells/SpellScriptHooks.cpp -> src/game/entities/player/inventory/InventoryMgr.h
 # AuraHandle::Shorten sets a holder's time left and its whole duration together

@@ -35,14 +35,14 @@
 #include "session/WorldSession.h"
 #include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
-#include "social/GroupRegistry.h"
+#include "social/groups/GroupRegistry.h"
 #include "entities/creature/Pet.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "entities/player/Player.h"
 #include "spells/auras/SpellAuras.h"
-#include "social/Group.h"
-#include "social/LFGMgr.h"                                         // LFGRoles: PLAYER_ROLE_*
-#include "social/SocialMgr.h"
+#include "social/groups/Group.h"
+#include "social/lfg/LFGMgr.h"                                         // LFGRoles: PLAYER_ROLE_*
+#include "social/friends/SocialMgr.h"
 #include "Utilities/Util.h"
 #include "data/dbc/DB2Structure.h"
 #include "data/dbc/DB2Stores.h"

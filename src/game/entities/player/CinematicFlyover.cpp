@@ -25,7 +25,7 @@
 #include "entities/creature/Creature.h"
 #include "data/world/ObjectMgr.h"
 #include "maps/Map.h"
-#include "maps/CellImpl.h"
+#include "maps/grid/CellImpl.h"
 #include "entities/object/Camera.h"
 #include "Log/Log.h"
 #include "data/hooks/GameConfig.h"

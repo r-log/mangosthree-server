@@ -31,7 +31,7 @@
 #include <string>
 #include "ObjectMgr.h"
 #include "Database/DatabaseEnv.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 
 /**
  * @brief Gets localized creature name and subname strings for a locale index.

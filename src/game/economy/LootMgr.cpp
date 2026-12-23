@@ -25,7 +25,7 @@
 
 #include "LootMgr.h"
 #include "Log/Log.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/item/Item.h"
 #include "entities/player/Player.h"

@@ -63,7 +63,7 @@
 #include "entities/object/UpdateFields.h"
 #include "data/world/ObjectMgr.h"
 #include "AccountMgr.h"
-#include "social/GMTicketMgr.h"
+#include "social/tickets/GMTicketMgr.h"
 #include "persistence/characters/CharacterDumpRepository.h"
 #include "persistence/characters/CharacterTransaction.h"
 

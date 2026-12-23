@@ -47,9 +47,9 @@
 #include "Utilities/Util.h"
 #include "data/stores/DbScriptStore.h"
 #include "data/hooks/ScriptHooks.h"
-#include "maps/GridNotifiers.h"
-#include "maps/GridNotifiersImpl.h"
-#include "maps/CellImpl.h"
+#include "maps/grid/GridNotifiers.h"
+#include "maps/grid/GridNotifiersImpl.h"
+#include "maps/grid/CellImpl.h"
 #include "Geometry/Vector3.h"
 #include "entities/motion/MotionMaster.h"
 #include <random>

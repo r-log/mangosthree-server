@@ -30,7 +30,7 @@
 
 #include "support/TestHarness.h"
 #include "support/InstalledArenaTeamRegistry.h"
-#include "social/ArenaTeam.h"
+#include "social/arena/ArenaTeam.h"
 #include "Utilities/ObjectGuid.h"
 #include "persistence/characters/social/ArenaTeamRepository.h"
 

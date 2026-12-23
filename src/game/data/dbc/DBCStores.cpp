@@ -37,7 +37,7 @@
 #include "DBCStores.h"
 #include "Path.h"
 #include "DB2Stores.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Log/Log.h"
 #include "Utilities/ProgressBar.h"
 #include "SharedDefines.h"

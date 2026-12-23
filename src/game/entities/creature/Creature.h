@@ -61,7 +61,7 @@
 #include "data/dbc/SharedDefines.h"
 #include "economy/LootMgr.h"
 #include "data/dbc/DBCEnums.h"
-#include "maps/Cell.h"
+#include "maps/grid/Cell.h"
 
 #include <list>
 

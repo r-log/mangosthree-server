@@ -42,7 +42,7 @@
 #include "entities/item/Item.h"
 #include "economy/LootMgr.h"
 #include "entities/object/Object.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/inventory/InventoryMgr.h"

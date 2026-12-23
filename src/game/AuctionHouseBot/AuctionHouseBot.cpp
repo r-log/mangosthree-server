@@ -44,7 +44,7 @@
 
 
 #include "Common/Version.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "persistence/world/economy/LootDataRepository.h"
 #include "persistence/world/npcs/NpcDataRepository.h"
 

@@ -39,7 +39,7 @@
 #include "Utilities/Util.h"
 #include "entities/creature/Pet.h"
 #include "entities/creature/Totem.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "movement/MoveSpline.h"
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
@@ -57,7 +57,7 @@
 #include "maps/Map.h"
 #include "maps/MapPhase.h"
 #include "maps/Transports.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/unit/UnitCasting.h"
 

@@ -31,7 +31,7 @@
 #include "Utilities/Util.h"
 #include <vector>
 
-#include "LockedQueue/LockedQueue.h"
+#include "Utilities/LockedQueue.h"
 #include <future>
 #include <queue>
 #include "Utilities/Callback.h"

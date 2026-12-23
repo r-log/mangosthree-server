@@ -141,8 +141,8 @@ set(CONVERTED_FILES
     src/game/data/world/ObjectMgrGossipMenu.cpp
     src/game/data/world/ObjectMgrGraveyard.cpp
     src/game/data/world/ObjectMgrInstanceData.cpp
-    src/game/social/ArenaTeamRegistry.cpp
-    src/game/social/GroupRegistry.cpp
+    src/game/social/arena/ArenaTeamRegistry.cpp
+    src/game/social/groups/GroupRegistry.cpp
     src/game/data/world/ObjectMgrItems.cpp
     src/game/data/world/ObjectMgrLocales.cpp
     src/game/data/world/ObjectMgrNameCheck.cpp
@@ -182,18 +182,18 @@ set(CONVERTED_FILES
     src/game/pvp/battleground/BattleGroundMgrUtil.cpp
     src/game/session/handlers/entities/NPCHandler.cpp
     src/game/spells/pipeline/SpellChecks.cpp
-    src/game/social/Guild.cpp
-    src/game/social/GuildRank.cpp
+    src/game/social/guilds/Guild.cpp
+    src/game/social/guilds/GuildRank.cpp
     src/game/entities/player/pvp/PlayerBattleGround.cpp
     src/game/session/handlers/social/CalendarHandler.cpp
-    src/game/social/Calendar.cpp
-    src/game/social/Mail.cpp
+    src/game/social/calendar/Calendar.cpp
+    src/game/social/mail/Mail.cpp
     src/game/session/handlers/social/MailHandlers.cpp
     src/game/session/handlers/spells/SpellHandlers.cpp
-    src/game/social/ArenaTeam.cpp
+    src/game/social/arena/ArenaTeam.cpp
     src/game/persistence/characters/social/ArenaTeamRepository.h
     src/game/persistence/characters/social/ArenaTeamRepository.cpp
-    src/game/social/GuildBank.cpp
+    src/game/social/guilds/GuildBank.cpp
     src/scripts/commands/Chat.cpp
     src/game/Harness/Harness.cpp
     src/game/maps/Map.cpp
@@ -210,8 +210,8 @@ set(CONVERTED_FILES
     src/game/session/handlers/social/TicketHandlers.cpp
     src/game/session/handlers/pvp/PvpHandlers.cpp
     src/game/session/handlers/connection/ClientHandlers.cpp
-    src/game/social/SocialMgr.cpp
-    src/game/social/GMTicketMgr.cpp
+    src/game/social/friends/SocialMgr.cpp
+    src/game/social/tickets/GMTicketMgr.cpp
     src/game/economy/AuctionHouseMgr.cpp
     src/game/session/AccountMgr.cpp
     src/scripts/commands/AccountCommands.cpp

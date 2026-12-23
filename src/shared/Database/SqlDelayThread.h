@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_SQLDELAYTHREAD
 #define MANGOS_H_SQLDELAYTHREAD
 
-#include "LockedQueue/LockedQueue.h"
+#include "Utilities/LockedQueue.h"
 #include "Threading/Threading.h"
 
 class Database;

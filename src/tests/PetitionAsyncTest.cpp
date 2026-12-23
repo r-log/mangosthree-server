@@ -43,7 +43,7 @@
 #include "Database/DatabaseEnv.h"
 #include "Database/SqlOperations.h"
 #include "Database/TickGuard.h"
-#include "social/Guild.h"
+#include "social/guilds/Guild.h"
 #include "Utilities/ObjectGuid.h"
 #include "session/WorldSession.h"
 #include "session/handlers/social/PetitionHandlers.h"

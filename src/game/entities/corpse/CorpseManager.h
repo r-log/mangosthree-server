@@ -26,9 +26,9 @@
 #ifndef MANGOS_H_CORPSEMANAGER_H
 #define MANGOS_H_CORPSEMANAGER_H
 
-#include "maps/GridDefines.h"
+#include "maps/grid/GridDefines.h"
 #include "Utilities/ObjectGuid.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Utilities/ConcurrentRegistry.h"
 
 class Corpse;

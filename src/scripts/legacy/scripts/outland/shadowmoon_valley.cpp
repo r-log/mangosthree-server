@@ -53,7 +53,7 @@ EndContentData */
 #include "entities/unit/UnitCombat.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/pet_ai.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "spells/auras/SpellAuras.h"
 
 /*#####

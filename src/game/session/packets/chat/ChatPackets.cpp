@@ -24,9 +24,9 @@
  */
 
 #include "ChatPackets.h"
-#include "maps/CellImpl.h"
-#include "maps/GridNotifiers.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/CellImpl.h"
+#include "maps/grid/GridNotifiers.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"

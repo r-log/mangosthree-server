@@ -32,8 +32,8 @@
 #include <string>
 #include <vector>
 #include "session/WorldSession.h"
-#include "social/Group.h"
-#include "social/LFGMgr.h"
+#include "social/groups/Group.h"
+#include "social/lfg/LFGMgr.h"
 #include "session/packets/social/LFGPackets.h"
 #include "Log/Log.h"
 #include "entities/player/Player.h"

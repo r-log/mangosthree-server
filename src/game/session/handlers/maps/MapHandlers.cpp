@@ -35,7 +35,7 @@
 #include "entities/corpse/Corpse.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCEnums.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "maps/Map.h"
 #include "session/WorldSession.h"
 #include "data/hooks/ScriptHooks.h"

@@ -33,7 +33,7 @@
 #include <map>
 #include <set>
 #include "Platform/Define.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "data/dbc/DBCStructure.h"
 
 class Creature;

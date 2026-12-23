@@ -27,7 +27,7 @@
 #define MANGOS_H_SCRIPTNAMESTORE
 
 #include "Platform/Define.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 
 #include <shared_mutex>
 #include <string>

@@ -44,7 +44,7 @@
 #include "entities/player/PlayerConditions.h"
 #include "session/handlers/spells/CastTargetsReader.h"
 #include "entities/player/Player.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"

@@ -34,13 +34,13 @@
  * The builders follow the client's own reader functions; each builder's comment
  * names its evidence. SMSG_LFG_SEARCH_RESULTS is not decoded and not built.
  *
- * The data the builders write is in social/LfgPacketData.h, which the dungeon
+ * The data the builders write is in social/lfg/LfgPacketData.h, which the dungeon
  * finder fills; the incoming requests are declared here beside their readers.
  * Nothing in this header knows about Player, Group, or WorldSession.
  */
 
 #include "WorldPacket.h"
-#include "social/LfgPacketData.h"
+#include "social/lfg/LfgPacketData.h"
 
 #include <array>
 #include <string>

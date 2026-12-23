@@ -26,7 +26,7 @@
 #ifndef MANGOS_TESTS_INSTALLEDGROUPREGISTRY_H
 #define MANGOS_TESTS_INSTALLEDGROUPREGISTRY_H
 
-#include "social/GroupRegistry.h"
+#include "social/groups/GroupRegistry.h"
 
 /// A group registry of the test's own, installed while the guard lives: the code under test
 /// finds its groups in it, and the registry installed before comes back when the guard goes.

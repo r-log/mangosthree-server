@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_GROUPPACKETS
 #define MANGOS_H_GROUPPACKETS
 
-#include "social/GroupNotices.h"
+#include "social/groups/GroupNotices.h"
 
 class WorldPacket;
 

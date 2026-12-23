@@ -48,20 +48,20 @@
 #include <set>
 #include "ScriptMgr.h"
 #include "data/hooks/DbScriptHooks.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Log/Log.h"
 #include "Utilities/ProgressBar.h"
 #include "data/world/ObjectMgr.h"
 #include "data/world/WaypointManager.h"
 #include <data/dbc/DBCStores.h>
 #include "data/dbc/Path.h"
-#include "maps/GridNotifiers.h"
-#include "maps/GridNotifiersImpl.h"
-#include "maps/Cell.h"
-#include "maps/CellImpl.h"
+#include "maps/grid/GridNotifiers.h"
+#include "maps/grid/GridNotifiersImpl.h"
+#include "maps/grid/Cell.h"
+#include "maps/grid/CellImpl.h"
 #include "pvp/battleground/BattleGround.h"
 #include "pvp/outdoor/OutdoorPvP.h"
-#include "social/Mail.h"
+#include "social/mail/Mail.h"
 #include "maps/GridMap.h"
 
 #include <cstring> /* std::strcmp */

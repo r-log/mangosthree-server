@@ -24,7 +24,7 @@
  */
 
 #include "Harness/StagedCasterScenario.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
 #include "Opcodes.h"
 #include "combat/SpellBonus.h"

@@ -25,7 +25,7 @@
 
 #include "support/TestHarness.h"
 
-#include "social/LFGCallToArmsLogic.h"
+#include "social/lfg/LFGCallToArmsLogic.h"
 
 /**
  * @file LFGCallToArmsLogicTest.cpp

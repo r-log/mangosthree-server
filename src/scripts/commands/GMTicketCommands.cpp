@@ -40,8 +40,8 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
 #include "data/hooks/GameConfig.h"
-#include "social/GMTicketMgr.h"
-#include "social/Mail.h"
+#include "social/tickets/GMTicketMgr.h"
+#include "social/mail/Mail.h"
 #include "entities/player/PlayerRegistry.h"
 #include "session/WorldSession.h"
 

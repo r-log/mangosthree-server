@@ -34,7 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "follower_ai.h"
 #include "entities/creature/Pet.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "data/records/CreatureRecords.h"
 #include "spells/data/SpellAuraDefines.h"

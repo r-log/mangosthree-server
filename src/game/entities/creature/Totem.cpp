@@ -27,7 +27,7 @@
 #include <cmath>
 #include "Totem.h"
 #include "Log/Log.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "entities/player/Player.h"
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"

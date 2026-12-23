@@ -27,7 +27,7 @@
 #include "Utilities/MathDefines.h"
 #include "PetAI.h"
 #include "Utilities/Errors.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "Log/Log.h"
 #include "entities/creature/Pet.h"
 #include "entities/player/Player.h"

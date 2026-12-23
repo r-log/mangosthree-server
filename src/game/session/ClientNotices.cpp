@@ -27,8 +27,8 @@
 
 #include "economy/AuctionHouseMgr.h"
 #include "session/handlers/social/CalendarHandler.h"
-#include "social/GMTicketMgr.h"
-#include "social/LFGMgr.h"
+#include "social/tickets/GMTicketMgr.h"
+#include "social/lfg/LFGMgr.h"
 #include "entities/player/Player.h"
 #include "WorldSession.h"
 #include "session/packets/chat/ChatPackets.h"

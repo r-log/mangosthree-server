@@ -26,7 +26,7 @@
 #include "support/TestHarness.h"
 
 #include "maps/BareMap.h"
-#include "maps/GridDefines.h"
+#include "maps/grid/GridDefines.h"
 #include "maps/MapManager.h"
 
 // The Map constructor used to decide the harness's bare map by comparing

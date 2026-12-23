@@ -34,7 +34,7 @@
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
 

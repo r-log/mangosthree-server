@@ -43,7 +43,7 @@
  */
 
 #include "CreatureLinkingMgr.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Utilities/ProgressBar.h"
 #include "Database/DatabaseEnv.h"
 #include "ObjectMgr.h"

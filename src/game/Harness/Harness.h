@@ -27,7 +27,7 @@
 #define MANGOS_HARNESS_H
 
 #include "Platform/Define.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Timeline.h"
 
 #include <memory>

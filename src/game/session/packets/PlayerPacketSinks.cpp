@@ -27,7 +27,7 @@
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
 #include "Log/Log.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "entities/creature/Pet.h"
 #include "session/packets/spells/CooldownPacketSinks.h"
 #include "session/packets/spells/SpellModPackets.h"

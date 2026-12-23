@@ -43,7 +43,7 @@
 #include "Utilities/ObjectGuid.h"
 #include "economy/AuctionEnums.h"
 #include "data/world/ItemPrototype.h"
-#include "social/LfgJoinResult.h"
+#include "social/lfg/LfgJoinResult.h"
 #include "SessionProtocolPolicy.h"
 #include "SessionId.h"
 #include "TimeBase.h"

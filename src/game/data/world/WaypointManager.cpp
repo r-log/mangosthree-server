@@ -26,7 +26,7 @@
 #include <set>
 #include "WaypointManager.h"
 #include "Database/DatabaseEnv.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Utilities/ProgressBar.h"
 #include "ObjectMgr.h"
 #include "data/hooks/TerrainFacts.h"

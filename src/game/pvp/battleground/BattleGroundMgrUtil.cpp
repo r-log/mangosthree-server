@@ -48,7 +48,7 @@
 #include "Time/GameTime.h"
 #include "persistence/world/pvp/BattleGroundDataRepository.h"
 
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 
 /**
  * @file BattleGroundMgrUtil.cpp

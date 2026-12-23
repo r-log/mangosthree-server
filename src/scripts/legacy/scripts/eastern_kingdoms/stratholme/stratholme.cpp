@@ -45,7 +45,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "stratholme.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"

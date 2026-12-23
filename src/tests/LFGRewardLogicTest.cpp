@@ -25,7 +25,7 @@
 
 #include "support/TestHarness.h"
 
-#include "social/LFGRewardLogic.h"
+#include "social/lfg/LFGRewardLogic.h"
 
 /**
  * @file LFGRewardLogicTest.cpp

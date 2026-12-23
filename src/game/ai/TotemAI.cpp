@@ -30,9 +30,9 @@
 #include "spells/SpellModMgr.h"
 #include "spells/data/SpellMgr.h"
 
-#include "maps/GridNotifiers.h"
-#include "maps/GridNotifiersImpl.h"
-#include "maps/CellImpl.h"
+#include "maps/grid/GridNotifiers.h"
+#include "maps/grid/GridNotifiersImpl.h"
+#include "maps/grid/CellImpl.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"
 

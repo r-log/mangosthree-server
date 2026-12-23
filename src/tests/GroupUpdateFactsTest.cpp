@@ -34,7 +34,7 @@
 #include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "entities/creature/Creature.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "entities/creature/Pet.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"

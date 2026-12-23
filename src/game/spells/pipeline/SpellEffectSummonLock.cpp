@@ -49,7 +49,7 @@
 #include "pvp/battleground/BattleGround.h"
 #include "data/records/Language.h"
 #include "Utilities/Util.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "Geometry/Vector3.h"
 #include "economy/LootMgr.h"
 #include "entities/unit/CharmInfo.h"

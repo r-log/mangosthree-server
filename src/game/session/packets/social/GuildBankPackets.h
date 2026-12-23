@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_GUILDBANKPACKETS
 #define MANGOS_H_GUILDBANKPACKETS
 
-#include "social/Guild.h"
+#include "social/guilds/Guild.h"
 
 #include <vector>
 

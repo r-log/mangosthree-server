@@ -42,7 +42,7 @@ EndContentData */
 #include "entities/creature/TemporarySummon.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 
 /*######
 ## mobs_nether_drake

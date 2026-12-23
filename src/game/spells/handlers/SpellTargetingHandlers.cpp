@@ -25,7 +25,7 @@
 
 #include "spells/handlers/SpellTargetingHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "maps/GridNotifiers.h"
+#include "maps/grid/GridNotifiers.h"
 #include "maps/Map.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/data/SpellMgr.h"

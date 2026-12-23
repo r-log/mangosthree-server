@@ -29,7 +29,7 @@
 #include <atomic>
 
 #include <atomic>
-#include "LockedQueue/LockedQueue.h"
+#include "Utilities/LockedQueue.h"
 #include "Threading/Threading.h"
 #include "Log.h"
 

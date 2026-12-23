@@ -27,7 +27,7 @@
 
 #include <string>
 #include <utility>
-#include "social/Mail.h"
+#include "social/mail/Mail.h"
 #include "data/records/Language.h"
 #include "Log/Log.h"
 #include "Utilities/ObjectGuid.h"

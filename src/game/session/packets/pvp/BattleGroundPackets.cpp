@@ -24,8 +24,8 @@
  */
 
 #include "BattleGroundPackets.h"
-#include "social/ArenaTeam.h"
-#include "social/ArenaTeamRegistry.h"
+#include "social/arena/ArenaTeam.h"
+#include "social/arena/ArenaTeamRegistry.h"
 #include "pvp/battleground/BattleGroundAB.h"
 #include "pvp/battleground/BattleGroundAV.h"
 #include "pvp/battleground/BattleGroundEY.h"

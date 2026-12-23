@@ -32,8 +32,8 @@
 #include "data/dbc/DBCStores.h"
 #include "Opcodes.h"
 #include "entities/creature/Pet.h"
-#include "maps/CellImpl.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/CellImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "entities/player/talents/TalentMgr.h"
 #include "combat/DamageInfo.h"
 

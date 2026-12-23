@@ -26,7 +26,7 @@
 #ifndef MANGOS_TESTS_INSTALLEDARENATEAMREGISTRY_H
 #define MANGOS_TESTS_INSTALLEDARENATEAMREGISTRY_H
 
-#include "social/ArenaTeamRegistry.h"
+#include "social/arena/ArenaTeamRegistry.h"
 
 /// An arena team registry of the test's own, installed while the guard lives: the code under test
 /// finds its teams in it, and the registry installed before comes back when the guard goes.

@@ -37,7 +37,7 @@ EndScriptData */
 #include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 #include "nexus.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "spells/auras/SpellAuras.h"
 
 enum

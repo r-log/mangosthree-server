@@ -46,7 +46,7 @@
 #include <string>
 #include "Utilities/Errors.h"
 #include "Utilities/Util.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Platform/Define.h"
 #include "Threading/Threading.h"
 #include "DatabaseEnv.h"

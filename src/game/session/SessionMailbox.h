@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_SESSIONMAILBOX
 #define MANGOS_H_SESSIONMAILBOX
 
-#include "LockedQueue/LockedQueue.h"
+#include "Utilities/LockedQueue.h"
 #include "WorldPacket.h"
 
 #include <memory>

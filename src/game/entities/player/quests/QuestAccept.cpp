@@ -27,7 +27,7 @@
 
 #include "entities/player/achievements/AchievementMgr.h"
 #include "entities/object/GossipDef.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "entities/player/Player.h"
 #include "data/world/QuestDef.h"
 

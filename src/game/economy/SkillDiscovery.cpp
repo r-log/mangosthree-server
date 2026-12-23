@@ -28,7 +28,7 @@
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
 #include "Utilities/ProgressBar.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "data/hooks/GameConfig.h"
 #include "Utilities/Util.h"
 #include "SkillDiscovery.h"

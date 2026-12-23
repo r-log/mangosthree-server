@@ -27,9 +27,9 @@
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "spells/auras/SpellAuras.h"
-#include "maps/CellImpl.h"
-#include "maps/GridNotifiers.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/CellImpl.h"
+#include "maps/grid/GridNotifiers.h"
+#include "maps/grid/GridNotifiersImpl.h"
 
 #include <algorithm>
 #include <list>

@@ -32,7 +32,7 @@
 
 #include <unordered_map>
 #include <deque>
-#include "LockedQueue/LockedQueue.h"
+#include "Utilities/LockedQueue.h"
 #include "Common/ServerDefines.h"
 #include "Platform/Define.h"
 #include "Common/Locales.h"
@@ -43,7 +43,7 @@
 #include <vector>
 #include "Utilities/Util.h"
 #include "Utilities/Timer.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "data/dbc/SharedDefines.h"
 #include "data/hooks/GameConfig.h"
 #include "Time/GameTime.h"
@@ -51,9 +51,9 @@
 #include "data/hooks/WorldBroadcast.h"
 #include "data/hooks/ServerControl.h"
 #include "data/hooks/ResetSchedule.h"
-#include "social/SocialMgr.h"
-#include "social/ArenaTeamRegistry.h"
-#include "social/GroupRegistry.h"
+#include "social/friends/SocialMgr.h"
+#include "social/arena/ArenaTeamRegistry.h"
+#include "social/groups/GroupRegistry.h"
 
 #include <map>
 #include <set>

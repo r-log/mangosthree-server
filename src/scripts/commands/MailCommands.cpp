@@ -38,8 +38,8 @@
 #include "Chat.h"
 #include "data/world/ObjectMgr.h"
 #include "data/records/Language.h"
-#include "social/Mail.h"
-#include "social/MassMailMgr.h"
+#include "social/mail/Mail.h"
+#include "social/mail/MassMailMgr.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
 

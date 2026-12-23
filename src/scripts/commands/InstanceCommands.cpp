@@ -43,7 +43,7 @@
 #include "data/dbc/DBCStores.h"
 #include "maps/MapPersistentStateMgr.h"
 #include "session/WorldSession.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 
 /**
  * @brief Handler for HandleInstanceListBindsCommand command.

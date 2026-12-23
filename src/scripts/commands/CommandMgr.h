@@ -24,7 +24,7 @@
 #include <unordered_map>
 #include <string>
 #include <vector>
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 struct CommandHelpLocale
 {
     std::vector<std::string> HelpText;

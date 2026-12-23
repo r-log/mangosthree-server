@@ -27,7 +27,7 @@
 #include "Opcodes.h"
 #include "entities/creature/Pet.h"
 #include "entities/player/PlayerRegistry.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 
 #include <algorithm>
 #include <cmath>

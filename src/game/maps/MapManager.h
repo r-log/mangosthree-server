@@ -31,9 +31,9 @@
 #include <map>
 #include <set>
 #include "Platform/Define.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Map.h"
-#include "GridStates.h"
+#include "maps/grid/GridStates.h"
 #include "MapUpdater.h"
 
 #include <mutex>

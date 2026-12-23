@@ -26,10 +26,10 @@
 
 #include "precompiled.h"
 
-#include "maps/Cell.h"
-#include "maps/CellImpl.h"
-#include "maps/GridNotifiers.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/Cell.h"
+#include "maps/grid/CellImpl.h"
+#include "maps/grid/GridNotifiers.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "data/hooks/GameConfig.h"
 
 /**

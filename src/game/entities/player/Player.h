@@ -73,7 +73,7 @@
 #include "entities/unit/GroupUpdateFacts.h" // the facts and callbacks of the player's group updates
 
 #include "data/world/QuestDef.h"
-#include "social/GroupReference.h"
+#include "social/groups/GroupReference.h"
 #include "maps/MapReference.h"
 #include "data/dbc/SharedDefines.h"
 #include "data/records/PlayerCreateInfo.h"
@@ -126,7 +126,7 @@ struct AreaTrigger;
 
 #include <memory>
 #include <optional>
-#include "maps/Cell.h"
+#include "maps/grid/Cell.h"
 
 // Decoupling D3: named by pointer or reference only. The .cpp files that use them include them.
 class SqlQueryHolder;

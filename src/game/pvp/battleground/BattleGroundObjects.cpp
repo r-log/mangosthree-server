@@ -30,7 +30,7 @@
 #include "data/records/Language.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/world/ObjectMgr.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 
 /**
  * @file BattleGroundObjects.cpp

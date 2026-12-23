@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_GUILDPACKETS
 #define MANGOS_H_GUILDPACKETS
 
-#include "social/GuildNotices.h"
+#include "social/guilds/GuildNotices.h"
 
 class ByteBuffer;
 class PlayerSession;

@@ -41,7 +41,7 @@
 #include "Utilities/Util.h"
 #include "data/hooks/GameConfig.h"
 #include "maps/Map.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "data/stores/PetLevelInfoStore.h"
 #include "entities/player/pets/PetMgr.h"

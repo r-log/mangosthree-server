@@ -37,7 +37,7 @@ EndScriptData */
 #include "entities/unit/UnitCombat.h"
 #include "escort_ai.h"
 #include "legacy/system/system.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "spells/data/SpellAuraDefines.h"
 
 const float MAX_PLAYER_DISTANCE = 66.0f;

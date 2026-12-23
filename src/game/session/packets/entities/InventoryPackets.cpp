@@ -24,7 +24,7 @@
  */
 
 #include "InventoryPackets.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "entities/item/Item.h"
 #include "data/world/ObjectMgr.h"
 #include "Opcodes.h"

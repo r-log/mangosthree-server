@@ -34,7 +34,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "data/hooks/GameConfig.h"
-#include "social/GuildMgr.h"
+#include "social/guilds/GuildMgr.h"
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCEnums.h"

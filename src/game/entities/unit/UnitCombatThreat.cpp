@@ -48,7 +48,7 @@
 #include "entities/creature/Creature.h"
 #include "combat/Formulas.h"
 #include "Utilities/Util.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "movement/MoveSpline.h"
 #include "Time/GameTime.h"
 #include "combat/ThreatManager.h"

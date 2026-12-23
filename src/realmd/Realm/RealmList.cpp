@@ -48,7 +48,7 @@
 #include "RealmList.h"
 #include "Auth/AuthCodes.h"
 #include "Utilities/Util.h"                                           // for Tokens typedef
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Database/DatabaseEnv.h"
 
 

@@ -40,9 +40,9 @@
 #include "entities/creature/Creature.h"
 #include "maps/MoveMap.h"
 #include "entities/motion/PathFinder.h" // for mmap manager
-#include "maps/GridNotifiers.h"
-#include "maps/GridNotifiersImpl.h"          // for mmap manager
-#include "maps/CellImpl.h"
+#include "maps/grid/GridNotifiers.h"
+#include "maps/grid/GridNotifiersImpl.h"          // for mmap manager
+#include "maps/grid/CellImpl.h"
 #include "entities/motion/MoveSplineInit.h"
 #include "entities/motion/MotionMaster.h"
 #include "session/WorldSession.h"

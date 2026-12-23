@@ -34,7 +34,7 @@
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "spells/auras/SpellAuras.h"
-#include "maps/GridNotifiers.h"
+#include "maps/grid/GridNotifiers.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"

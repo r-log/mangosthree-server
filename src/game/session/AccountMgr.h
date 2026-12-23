@@ -30,7 +30,7 @@
 #include "Platform/Define.h"
 #include <functional>
 #include <string>
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 
 /**
  * @brief Account operation result enumeration

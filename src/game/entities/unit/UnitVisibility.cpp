@@ -38,7 +38,7 @@
 #include "Utilities/Util.h"
 #include "entities/creature/Totem.h"
 #include "entities/creature/Vehicle.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "movement/MoveSpline.h"
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"

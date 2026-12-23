@@ -25,7 +25,7 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "spells/SpellScriptQueries.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/PlayerRegistry.h"
 #include "spells/data/SpellMgr.h"

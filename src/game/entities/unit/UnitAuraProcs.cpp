@@ -41,7 +41,7 @@
 #include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/creature/Creature.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "Utilities/Util.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/data/tables/ClassSpellTables.h"

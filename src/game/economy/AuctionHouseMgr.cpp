@@ -46,13 +46,13 @@
 #include "entities/player/PlayerRegistry.h"
 #include "Time/GameTime.h"
 #include "data/hooks/GameConfig.h"
-#include "social/Mail.h"
+#include "social/mail/Mail.h"
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/economy/AuctionRepository.h"
 #include "persistence/characters/mail/MailRepository.h"
 #include "persistence/login/AccountRepository.h"
 
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "entities/player/PlayerSession.h"
 
 /** \addtogroup auctionhouse

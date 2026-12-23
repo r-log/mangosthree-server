@@ -57,10 +57,10 @@
 #include <utility>
 #include "Platform/Define.h"
 
-#include "GridDefines.h"
-#include "Cell.h"
+#include "maps/grid/GridDefines.h"
+#include "maps/grid/Cell.h"
 #include "entities/object/Object.h"
-#include "GameSystem/GridRefManager.h"
+#include "maps/grid/GridRefManager.h"
 #include "MapRefManager.h"
 #include "Utilities/TypeList.h"
 #include "data/hooks/DbScriptHooks.h"

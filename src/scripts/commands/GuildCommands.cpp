@@ -38,8 +38,8 @@
 #include "Chat.h"
 #include "entities/player/Player.h"
 #include "data/records/Language.h"
-#include "social/GuildMgr.h"
-#include "social/Guild.h"
+#include "social/guilds/GuildMgr.h"
+#include "social/guilds/Guild.h"
 
 /** \brief GM command level 3 - Create a guild.
   *

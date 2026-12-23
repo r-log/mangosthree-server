@@ -35,7 +35,7 @@
 #include "data/dbc/SharedDefines.h"
 #include "Utilities/Timer.h"
 #include "Utilities/Util.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 
 class Player;
 class Map;

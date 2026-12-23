@@ -27,7 +27,7 @@
 #include "CorpseManager.h"
 
 #include "Corpse.h"
-#include "maps/GridNotifiers.h"
+#include "maps/grid/GridNotifiers.h"
 #include "Log/Log.h"
 #include "maps/Map.h"
 #include "maps/MapManager.h"

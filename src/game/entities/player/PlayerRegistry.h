@@ -28,7 +28,7 @@
 
 #include <utility>
 #include "Utilities/ObjectGuid.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Utilities/ConcurrentRegistry.h"
 
 class Player;

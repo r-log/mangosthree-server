@@ -32,7 +32,7 @@
 #include <set>
 #include <vector>
 #include <string>
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 
 enum WaypointPathOrigin
 {

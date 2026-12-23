@@ -31,7 +31,7 @@
 #include <set>
 #include "ObjectMgr.h"
 #include "Database/DatabaseEnv.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Log/Log.h"
 #include "Utilities/ProgressBar.h"
 #include "data/dbc/DBCStores.h"

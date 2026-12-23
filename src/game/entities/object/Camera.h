@@ -28,7 +28,7 @@
 
 #include <set>
 #include <list>
-#include "maps/GridDefines.h"
+#include "maps/grid/GridDefines.h"
 
 class ViewPoint;
 class WorldObject;

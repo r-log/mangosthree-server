@@ -27,7 +27,7 @@
 #define MANGOS_H_DBSCRIPTSTORE
 
 #include "Platform/Define.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "data/dbc/DBCEnums.h"
 
 #include <map>

@@ -1,0 +1,1811 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+/**
+ * @file Group.cpp
+ * @brief Player group/party implementation
+ *
+ * This file implements the Group class which manages player parties:
+ *
+ * - Group creation and disbanding
+ * - Member invite/accept/decline/kick
+ * - Leadership transfer
+ * - Loot method and master selection
+ * - Experience sharing
+ * - Quest credit sharing
+ * - Group chat
+ * - Roll-based loot distribution
+ *
+ * Groups support up to 5 members (regular) or 40 members (raid).
+ *
+ * @see Group for the group class
+ * @see GroupMgr for group management
+ */
+
+#include "Utilities/Errors.h"
+#include "Platform/Define.h"
+#include "Common/TimeConstants.h"
+#include <string>
+#include "social/groups/GroupNotices.h"
+#include "entities/player/achievements/AchievementMgr.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
+#include "data/hooks/GameConfig.h"
+#include "data/world/ObjectMgr.h"
+#include "Utilities/ObjectGuid.h"
+#include "Group.h"
+#include "combat/Formulas.h"
+#include "pvp/battleground/BattleGround.h"
+#include "maps/MapPersistentStateMgr.h"
+#include "Utilities/Util.h"
+#include "economy/LootMgr.h"
+#include "entities/unit/DynamicObject.h"                                  // raid markers are dynamic objects
+#include "spells/data/SpellMgr.h"                                       // GetSpellDuration / GetSpellRadius
+#include "data/dbc/DBCStores.h"
+#include "social/lfg/LFGMgr.h"
+#include "persistence/characters/CharacterTransaction.h"
+#include "persistence/characters/social/GroupRepository.h"
+#include "entities/player/PlayerSession.h"
+#include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
+#include <atomic>
+
+static_assert(int(GROUP_DATA_ROW_ICONS) == int(TARGET_ICON_COUNT), "a group row holds every target icon");
+
+#define LOOT_ROLL_TIMEOUT  (1*MINUTE*IN_MILLISECONDS)
+
+static_assert(int(GROUP_ROW_TARGET_ICONS) == int(TARGET_ICON_COUNT), "the saved group row's target icons");
+
+//===================================================
+//============== Roll ===============================
+//===================================================
+
+void Roll::targetObjectBuildLink()
+{
+    // called from link()
+    getTarget()->addLootValidatorRef(this);
+}
+
+void Roll::CalculateCommonVoteMask(uint32 max_enchanting_skill)
+{
+    m_commonVoteMask = ROLL_VOTE_MASK_ALL;
+
+    ItemPrototype const* itemProto = ObjectMgr::GetItemPrototype(itemid);
+
+    if (itemProto->Flags2 & ITEM_FLAG2_NEED_ROLL_DISABLED)
+    {
+        m_commonVoteMask = RollVoteMask(m_commonVoteMask & ~ROLL_VOTE_MASK_NEED);
+    }
+
+    if (!itemProto->DisenchantID || uint32(itemProto->RequiredDisenchantSkill) > max_enchanting_skill)
+    {
+        m_commonVoteMask = RollVoteMask(m_commonVoteMask & ~ROLL_VOTE_MASK_DISENCHANT);
+    }
+}
+
+RollVoteMask Roll::GetVoteMaskFor(Player* player) const
+{
+    ItemPrototype const* itemProto = ObjectMgr::GetItemPrototype(itemid);
+
+    // In NEED_BEFORE_GREED need disabled for non-usable item for player
+    if (m_method != NEED_BEFORE_GREED || player->CanUseItem(itemProto) == EQUIP_ERR_OK)
+    {
+        return m_commonVoteMask;
+    }
+    else
+    {
+        return RollVoteMask(m_commonVoteMask & ~ROLL_VOTE_MASK_NEED);
+    }
+}
+
+//===================================================
+//============== Group ==============================
+//===================================================
+
+Group::Group() : m_Id(0), m_groupType(GROUPTYPE_NORMAL),
+    m_dungeonDifficulty(REGULAR_DIFFICULTY), m_raidDifficulty(REGULAR_DIFFICULTY),
+    m_bgGroup(NULL), m_lootMethod(FREE_FOR_ALL), m_lootThreshold(ITEM_QUALITY_UNCOMMON),
+    m_subGroupsCounts(NULL)
+{
+}
+
+Group::~Group()
+{
+    if (m_bgGroup)
+    {
+        DEBUG_LOG("Group::~Group: battleground group being deleted.");
+        if (m_bgGroup->GetBgRaid(ALLIANCE) == this)
+        {
+            m_bgGroup->SetBgRaid(ALLIANCE, NULL);
+        }
+        else if (m_bgGroup->GetBgRaid(HORDE) == this)
+        {
+            m_bgGroup->SetBgRaid(HORDE, NULL);
+        }
+        else
+        {
+            sLog.outError("Group::~Group: battleground group is not linked to the correct battleground.");
+        }
+    }
+    Rolls::iterator itr;
+    while (!RollId.empty())
+    {
+        itr = RollId.begin();
+        Roll* r = *itr;
+        RollId.erase(itr);
+        delete(r);
+    }
+
+    // the group registry and the persistent state manager may be destroyed in either order,
+    // so both are handled
+    // this may unload some dungeon persistent state
+    for (uint8 i = 0; i < MAX_DIFFICULTY; ++i)
+    {
+        for (BoundInstancesMap::iterator itr2 = m_boundInstances[i].begin(); itr2 != m_boundInstances[i].end(); ++itr2)
+        {
+            itr2->second.state->RemoveGroup(this);
+        }
+    }
+
+    // Sub group counters clean up
+    delete[] m_subGroupsCounts;
+}
+
+/**
+ * @brief Creates a new group with the specified leader and persists it when needed.
+ *
+ * @param guid The leader player GUID.
+ * @param name The leader player name.
+ * @return true if the group and its first member were created successfully; otherwise false.
+ */
+bool Group::Create(ObjectGuid guid, const char* name)
+{
+    m_leaderGuid = guid;
+    m_leaderName = name;
+
+    m_groupType  = isBGGroup() ? GROUPTYPE_BGRAID : GROUPTYPE_NORMAL;
+
+    if (m_groupType & GROUPTYPE_RAID)
+    {
+        _initRaidSubGroupsCounter();
+    }
+
+    m_lootMethod = GROUP_LOOT;
+    m_lootThreshold = ITEM_QUALITY_UNCOMMON;
+    m_masterLooterGuid = guid;
+    m_currentLooterGuid = guid;                                             // used for round robin looter
+
+    m_dungeonDifficulty = DUNGEON_DIFFICULTY_NORMAL;
+    m_raidDifficulty = RAID_DIFFICULTY_10MAN_NORMAL;
+    if (!isBGGroup())
+    {
+        m_Id = sObjectMgr.GenerateGroupLowGuid();
+
+        Player* leader = sPlayerRegistry.Find(guid);
+        if (leader)
+        {
+            m_dungeonDifficulty = leader->GetDungeonDifficulty();
+            m_raidDifficulty = leader->GetRaidDifficulty();
+        }
+
+        Player::ConvertInstancesToGroup(leader, this, guid);
+
+        // store group in database
+        GroupRow row;
+        row.id             = m_Id;
+        row.leaderGuid     = m_leaderGuid.GetCounter();
+        row.mainTank       = m_mainTankGuid.GetCounter();
+        row.mainAssistant  = m_mainAssistantGuid.GetCounter();
+        row.lootMethod     = uint32(m_lootMethod);
+        row.looterGuid     = m_masterLooterGuid.GetCounter();
+        row.lootThreshold  = uint32(m_lootThreshold);
+        for (int i = 0; i < TARGET_ICON_COUNT; ++i)
+        {
+            row.targetIcons[i] = m_targetIcons[i].GetRawValue();
+        }
+        row.groupType      = uint8(m_groupType);
+        row.difficulty     = uint32(m_dungeonDifficulty);
+        row.raidDifficulty = uint32(m_raidDifficulty);
+
+        CharacterTransaction::Begin();
+        GroupRepository::Store(row);
+    }
+
+    if (!AddMember(guid, name))
+    {
+        return false;
+    }
+
+    if (!isBGGroup())
+    {
+        CharacterTransaction::Commit();
+    }
+
+    _updateLeaderFlag();
+
+    return true;
+}
+
+/**
+ * @brief Loads the core group record from a database row.
+ *
+ * @param fields The database fields containing group metadata.
+ * @return true if the group data was loaded successfully; otherwise false.
+ */
+bool Group::LoadGroupFromDB(GroupDataRow const& row)
+{
+    m_Id = row.groupId;
+    m_leaderGuid = ObjectGuid(HIGHGUID_PLAYER, row.leaderGuid);
+
+    // group leader not exist
+    if (!sObjectMgr.GetPlayerNameByGUID(m_leaderGuid, m_leaderName))
+    {
+        return false;
+    }
+
+    m_groupType  = GroupType(row.groupType);
+
+    if (m_groupType & GROUPTYPE_RAID)
+    {
+        _initRaidSubGroupsCounter();
+    }
+
+    uint32 diff = row.difficulty;
+    if (diff >= MAX_DUNGEON_DIFFICULTY)
+    {
+        diff = DUNGEON_DIFFICULTY_NORMAL;
+    }
+    m_dungeonDifficulty = Difficulty(diff);
+
+    uint32 r_diff = row.raidDifficulty;
+    if (r_diff >= MAX_RAID_DIFFICULTY)
+    {
+        r_diff = RAID_DIFFICULTY_10MAN_NORMAL;
+    }
+    m_raidDifficulty = Difficulty(r_diff);
+
+    m_mainTankGuid = ObjectGuid(HIGHGUID_PLAYER, row.mainTank);
+    m_mainAssistantGuid = ObjectGuid(HIGHGUID_PLAYER, row.mainAssistant);
+    m_lootMethod = LootMethod(row.lootMethod);
+    m_looterGuid = ObjectGuid(HIGHGUID_PLAYER, row.looterGuid);
+    m_lootThreshold = ItemQualities(row.lootThreshold);
+
+    for (int i = 0; i < TARGET_ICON_COUNT; ++i)
+    {
+        m_targetIcons[i] = ObjectGuid(row.icons[i]);
+    }
+
+    return true;
+}
+
+/**
+ * @brief Loads a member slot from database data and updates subgroup counters.
+ *
+ * @param guidLow The low GUID of the member player.
+ * @param subgroup The subgroup assignment.
+ * @param assistant True if the member is an assistant.
+ * @return true if the member was loaded successfully; otherwise false.
+ */
+bool Group::LoadMemberFromDB(uint32 guidLow, uint8 subgroup, bool assistant, uint8 roles)
+{
+    MemberSlot member;
+    member.guid      = ObjectGuid(HIGHGUID_PLAYER, guidLow);
+
+    // skip nonexistent member
+    if (!sObjectMgr.GetPlayerNameByGUID(member.guid, member.name))
+    {
+        return false;
+    }
+
+    member.group     = subgroup;
+    member.assistant = assistant;
+    member.roles     = roles;
+    m_memberSlots.push_back(member);
+
+    SubGroupCounterIncrease(subgroup);
+
+    return true;
+}
+
+/**
+ * @brief Binds the group to the dungeon instance a stored group-instance bind names.
+ *
+ * @param row The stored bind.
+ */
+void Group::LoadInstanceBindFromDB(GroupInstanceBindRow const& row)
+{
+    uint32 mapId = row.map;
+    Difficulty diff = (Difficulty)row.difficulty;
+
+    MapEntry const* mapEntry = sMapStore.LookupEntry(mapId);
+    if (!mapEntry || !mapEntry->IsDungeon())
+    {
+        sLog.outErrorDb("Incorrect entry in group_instance table : no dungeon map %d", mapId);
+        return;
+    }
+
+    if (diff >= (mapEntry->IsRaid() ? MAX_RAID_DIFFICULTY : MAX_DUNGEON_DIFFICULTY))
+    {
+        sLog.outErrorDb("Wrong dungeon difficulty use in group_instance table: %d", diff + 1);
+        diff = REGULAR_DIFFICULTY;                          // default for both difficaly types
+    }
+
+    DungeonPersistentState* state = (DungeonPersistentState*)sMapPersistentStateMgr.AddPersistentState(mapEntry, row.instance, Difficulty(diff), (time_t)row.resettime, (row.leaderPermanentBindCount == 0), true, true, row.encountersMask);
+    BindToInstance(state, row.permanent, true);
+}
+
+/**
+ * @brief Converts the group to raid mode and refreshes related state.
+ */
+void Group::ConvertToRaid()
+{
+    m_groupType = GroupType(m_groupType | GROUPTYPE_RAID);
+
+    _initRaidSubGroupsCounter();
+
+    if (!isBGGroup())
+    {
+        GroupRepository::SetGroupType(m_Id, uint8(m_groupType));
+    }
+    SendUpdate();
+
+    // update quest related GO states (quest activity dependent from raid membership)
+    for (member_citerator citr = m_memberSlots.begin(); citr != m_memberSlots.end(); ++citr)
+        if (Player* player = sPlayerRegistry.Find(citr->guid))
+        {
+            player->UpdateForQuestWorldObjects();
+        }
+}
+
+/**
+ * @brief Tells every member which raid world markers are currently placed.
+ */
+void Group::SendRaidMarkerUpdate()
+{
+    sGroupNotices.RaidMarkersChanged(*this);
+}
+
+/**
+ * Re-creates the beacon for one slot on another group member.
+ *
+ * @return the new owner, or an empty guid when nobody can host it.
+ */
+ObjectGuid Group::_resummonMarker(uint8 slot, ObjectGuid skip)
+{
+    RaidMarkerSlot const& marker = m_markers[slot];
+
+    SpellEntry const* spellInfo = sSpellStore.LookupEntry(marker.spellId);
+    if (!spellInfo)
+    {
+        return ObjectGuid();
+    }
+
+    SpellEffectEntry const* effect = spellInfo->GetSpellEffect(EFFECT_INDEX_0);
+    if (!effect)
+    {
+        return ObjectGuid();
+    }
+
+    for (member_citerator citr = m_memberSlots.begin(); citr != m_memberSlots.end(); ++citr)
+    {
+        if (citr->guid == skip)
+        {
+            continue;
+        }
+
+        Player* host = sPlayerRegistry.Find(citr->guid);
+        if (!host || !host->IsInWorld() || host->GetMapId() != marker.mapId)
+        {
+            continue;
+        }
+
+        DynamicObject* dynObj = new DynamicObject;
+        if (!dynObj->Create(host->GetMap()->GenerateLocalLowGuid(HIGHGUID_DYNAMICOBJECT), host,
+                            marker.spellId, EFFECT_INDEX_0, marker.x, marker.y, marker.z,
+                            GetSpellDuration(spellInfo),
+                            GetSpellRadius(sSpellRadiusStore.LookupEntry(effect->GetRadiusIndex())),
+                            DYNAMIC_OBJECT_RAID_MARKER))
+        {
+            delete dynObj;
+            continue;
+        }
+
+        host->Casting().AddDynObject(dynObj);
+        host->GetMap()->Add(dynObj);
+        return host->GetObjectGuid();
+    }
+
+    return ObjectGuid();
+}
+
+/**
+ * @brief Records a placed world marker so it can be kept alive and taken down later.
+ *
+ * @param slot Marker slot, from the spell effect's base points.
+ * @param caster Player currently hosting the dynamic object.
+ * @param spellId Spell used, needed to find that object again.
+ * @param x Beacon position.
+ * @param y Beacon position.
+ * @param z Beacon position.
+ * @param mapId Map the beacon stands on; the client is never told.
+ */
+void Group::SetRaidMarker(uint8 slot, ObjectGuid caster, uint32 spellId, float x, float y, float z, uint32 mapId)
+{
+    if (slot >= MAX_RAID_MARKERS)
+    {
+        return;
+    }
+
+    m_markers[slot].owner   = caster;
+    m_markers[slot].spellId = spellId;
+    m_markers[slot].mapId   = mapId;
+    m_markers[slot].x       = x;
+    m_markers[slot].y       = y;
+    m_markers[slot].z       = z;
+    m_markerMask |= (1 << slot);
+}
+
+/**
+ * @brief Takes down one world marker, or all of them.
+ *
+ * @param slot Marker slot; anything >= MAX_RAID_MARKERS clears every marker.
+ */
+void Group::ClearRaidMarker(uint8 slot)
+{
+    uint8 first = (slot >= MAX_RAID_MARKERS) ? 0 : slot;
+    uint8 last  = (slot >= MAX_RAID_MARKERS) ? MAX_RAID_MARKERS - 1 : slot;
+
+    for (uint8 i = first; i <= last; ++i)
+    {
+        if (m_markers[i].spellId)
+        {
+            Player* owner = sPlayerRegistry.Find(m_markers[i].owner);
+            if (owner)
+            {
+                owner->Casting().RemoveDynObject(m_markers[i].spellId);
+            }
+        }
+
+        m_markers[i] = RaidMarkerSlot();
+        m_markerMask &= ~(1 << i);
+    }
+
+    SendRaidMarkerUpdate();
+}
+
+/**
+ * @brief Keeps world markers standing when the player hosting them leaves.
+ *
+ * A marker belongs to the raid, not to whoever placed it -- nothing on the wire
+ * ties the two together. But in 4.3.4 the only thing the client can draw is the
+ * dynamic object, and that dies with its caster, so the beacon is re-summoned on
+ * another member. If nobody can host it the slot is dropped as well, because a
+ * ticked checkbox with no beacon would leave that slot unusable.
+ *
+ * @param leaver Player who is going away.
+ */
+void Group::ReanchorMarkersFrom(ObjectGuid leaver)
+{
+    bool changed = false;
+
+    for (uint8 i = 0; i < MAX_RAID_MARKERS; ++i)
+    {
+        if (!m_markers[i].spellId || m_markers[i].owner != leaver)
+        {
+            continue;
+        }
+
+        ObjectGuid host = _resummonMarker(i, leaver);
+        if (host)
+        {
+            m_markers[i].owner = host;
+            continue;
+        }
+
+        // nothing can render it any more -- drop both channels together
+        m_markers[i] = RaidMarkerSlot();
+        m_markerMask &= ~(1 << i);
+        changed = true;
+    }
+
+    if (changed)
+    {
+        SendRaidMarkerUpdate();
+    }
+}
+
+/**
+ * @brief Flags every member as assistant (PartyFlags bit 0x40).
+ *
+ * @param apply true to set, false to clear.
+ */
+void Group::SetEveryoneIsAssistant(bool apply)
+{
+    if (apply)
+    {
+        m_groupType = GroupType(m_groupType | GROUPTYPE_EVERYONE_ASSISTANT);
+    }
+    else
+    {
+        m_groupType = GroupType(m_groupType & ~GROUPTYPE_EVERYONE_ASSISTANT);
+    }
+
+    if (!isBGGroup())
+    {
+        GroupRepository::SetGroupType(m_Id, uint8(m_groupType));
+    }
+
+    SendUpdate();
+}
+
+/**
+ * @brief Records the role a member picked and republishes the roster.
+ *
+ * @param guid Member to update.
+ * @param roles Role mask from the client.
+ */
+void Group::SetLfgRoles(ObjectGuid guid, uint8 roles)
+{
+    member_witerator slot = _getMemberWSlot(guid);
+    if (slot == m_memberSlots.end())
+    {
+        return;
+    }
+
+    if (slot->roles == roles)
+    {
+        return;
+    }
+
+    slot->roles = roles;
+
+    if (!isBGGroup())
+    {
+        GroupRepository::SetMemberRoles(guid.GetCounter(), roles);
+    }
+
+    SendUpdate();
+}
+
+/**
+ * @brief Converts the group back to party mode; a party has one subgroup and no raid roles.
+ */
+void Group::ConvertToParty()
+{
+    m_groupType = GroupType(m_groupType & ~GROUPTYPE_RAID);
+
+    // main tank / main assistant only exist in a raid
+    m_mainTankGuid.Clear();
+    m_mainAssistantGuid.Clear();
+
+    // a party is a single subgroup, so everyone collapses into subgroup 0
+    for (member_witerator citr = m_memberSlots.begin(); citr != m_memberSlots.end(); ++citr)
+    {
+        citr->group     = 0;
+        citr->assistant = false;
+
+        Player* player = sPlayerRegistry.Find(citr->guid);
+        if (player && player->GetGroup() == this)
+        {
+            player->GetGroupRef().setSubGroup(0);
+        }
+    }
+
+    _initRaidSubGroupsCounter();
+
+    if (!isBGGroup())
+    {
+        GroupRepository::ConvertToParty(m_Id, uint8(m_groupType));
+    }
+
+    SendUpdate();
+
+    // update quest related GO states (quest activity dependent from raid membership)
+    for (member_citerator citr = m_memberSlots.begin(); citr != m_memberSlots.end(); ++citr)
+    {
+        Player* player = sPlayerRegistry.Find(citr->guid);
+        if (player)
+        {
+            player->UpdateForQuestWorldObjects();
+        }
+    }
+}
+
+/**
+ * @brief Adds a pending invitation for a player.
+ *
+ * @param player The invited player.
+ * @return true if the invite was recorded; otherwise false.
+ */
+bool Group::AddInvite(Player* player)
+{
+    if (!player || player->GetGroupInvite())
+    {
+        return false;
+    }
+    Group* group = player->GetGroup();
+    if (group && group->isBGGroup())
+    {
+        group = player->GetOriginalGroup();
+    }
+    if (group)
+    {
+        return false;
+    }
+
+    RemoveInvite(player);
+
+    m_invitees.insert(player);
+
+    player->SetGroupInvite(this);
+
+    return true;
+}
+
+/**
+ * @brief Adds an invitation and assigns the invited player as provisional leader.
+ *
+ * @param player The invited player.
+ * @return true if the invite was added; otherwise false.
+ */
+bool Group::AddLeaderInvite(Player* player)
+{
+    if (!AddInvite(player))
+    {
+        return false;
+    }
+
+    _updateLeaderFlag(true);
+    m_leaderGuid = player->GetObjectGuid();
+    m_leaderName = player->GetName();
+    _updateLeaderFlag();
+    return true;
+}
+
+/**
+ * @brief Removes a pending invitation from the group.
+ *
+ * @param player The player whose invite is being removed.
+ * @return uint32 The current member count.
+ */
+uint32 Group::RemoveInvite(Player* player)
+{
+    m_invitees.erase(player);
+
+    player->SetGroupInvite(NULL);
+    return GetMembersCount();
+}
+
+/**
+ * @brief Clears all pending invitations from the group.
+ */
+void Group::RemoveAllInvites()
+{
+    for (InvitesList::iterator itr = m_invitees.begin(); itr != m_invitees.end(); ++itr)
+    {
+        (*itr)->SetGroupInvite(NULL);
+    }
+
+    m_invitees.clear();
+}
+
+/**
+ * @brief Finds an invited player by GUID.
+ *
+ * @param guid The invited player GUID.
+ * @return Player* The invited player if present; otherwise NULL.
+ */
+Player* Group::GetInvited(ObjectGuid guid) const
+{
+    for (InvitesList::const_iterator itr = m_invitees.begin(); itr != m_invitees.end(); ++itr)
+        if ((*itr)->GetObjectGuid() == guid)
+        {
+            return (*itr);
+        }
+
+    return NULL;
+}
+
+/**
+ * @brief Finds an invited player by name.
+ *
+ * @param name The invited player name.
+ * @return Player* The invited player if present; otherwise NULL.
+ */
+Player* Group::GetInvited(const std::string& name) const
+{
+    for (InvitesList::const_iterator itr = m_invitees.begin(); itr != m_invitees.end(); ++itr)
+    {
+        if ((*itr)->GetName() == name)
+        {
+            return (*itr);
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Adds a member to the group and synchronizes related player and LFG state.
+ *
+ * @param guid The member player GUID.
+ * @param name The member player name.
+ * @return true if the member was added successfully; otherwise false.
+ */
+bool Group::AddMember(ObjectGuid guid, const char* name)
+{
+    if (!_addMember(guid, name))
+    {
+        return false;
+    }
+
+    sLFGMgr.OnGroupMemberAdded(GetObjectGuid(), guid);
+
+    SendUpdate();
+
+    if (Player* player = sPlayerRegistry.Find(guid))
+    {
+        if (!IsLeader(player->GetObjectGuid()) && !isBGGroup())
+        {
+            // reset the new member's instances, unless he is currently in one of them
+            // including raid/heroic instances that they are not permanently bound to!
+            player->ResetInstances(INSTANCE_RESET_GROUP_JOIN, false);
+            player->ResetInstances(INSTANCE_RESET_GROUP_JOIN, true);
+
+            if (player->getLevel() >= LEVELREQUIREMENT_HEROIC)
+            {
+                if (player->GetDungeonDifficulty() != GetDungeonDifficulty())
+                {
+                    player->SetDungeonDifficulty(GetDungeonDifficulty());
+                    player->SendDungeonDifficulty(true);
+                }
+                if (player->GetRaidDifficulty() != GetRaidDifficulty())
+                {
+                    player->SetRaidDifficulty(GetRaidDifficulty());
+                    player->SendRaidDifficulty(true);
+                }
+            }
+        }
+        player->SetGroupUpdateFlag(GROUP_UPDATE_FULL);
+        UpdatePlayerOutOfRange(player);
+
+        // quest related GO state dependent from raid membership
+        if (isRaidGroup())
+        {
+            player->UpdateForQuestWorldObjects();
+        }
+    }
+
+    return true;
+}
+
+/**
+ * @brief Removes a member from the group or disbands the group if too few members remain.
+ *
+ * @param guid The member player GUID.
+ * @param removeMethod The reason or removal method.
+ * @return uint32 The remaining member count.
+ */
+uint32 Group::RemoveMember(ObjectGuid guid, uint8 removeMethod)
+{
+    // remove member and change leader (if need) only if strong more 2 members _before_ member remove
+    if (GetMembersCount() > uint32(isBGGroup() ? 1 : 2))    // in BG group case allow 1 members group
+    {
+        bool leaderChanged = _removeMember(guid);
+
+        // removeMethod: 0 the player left, 1 they were kicked. The LFG hook
+        // needs the difference -- only one of the two earns Deserter.
+        sLFGMgr.OnGroupMemberRemoved(GetObjectGuid(), guid, removeMethod);
+        if (leaderChanged)
+        {
+            sLFGMgr.OnGroupLeaderChanged(GetObjectGuid(), m_memberSlots.front().guid);
+        }
+
+        if (Player* player = sPlayerRegistry.Find(guid))
+        {
+            // quest related GO state dependent from raid membership
+            if (isRaidGroup())
+            {
+                player->UpdateForQuestWorldObjects();
+            }
+
+            if (removeMethod == 1)
+            {
+                sGroupNotices.Uninvited(*player);
+            }
+
+            // we already removed player from group and in player->GetGroup() is his original group!
+            if (Group* group = player->GetGroup())
+            {
+                group->SendUpdate();
+            }
+            else
+            {
+                sGroupNotices.NoGroup(*player);
+            }
+
+            _homebindIfInstance(player);
+        }
+
+        if (leaderChanged)
+        {
+            sGroupNotices.LeaderChanged(*this, m_memberSlots.front().name);
+        }
+
+        SendUpdate();
+    }
+    // if group before remove <= 2 disband it
+    else
+    {
+        // Disband tears the whole group down and only fires OnGroupDisband,
+        // so the per-member hook above never sees this removal. Run it
+        // first: the player walking out of a two-man remnant left an
+        // unfinished dungeon just as surely as the first one did. It is a
+        // no-op for a group the finder does not know.
+        sLFGMgr.OnGroupMemberRemoved(GetObjectGuid(), guid, removeMethod);
+
+        Disband(true);
+    }
+
+    return m_memberSlots.size();
+}
+
+/**
+ * @brief Transfers group leadership to another member.
+ *
+ * @param guid The new leader GUID.
+ */
+void Group::ChangeLeader(ObjectGuid guid)
+{
+    member_citerator slot = _getMemberCSlot(guid);
+    if (slot == m_memberSlots.end())
+    {
+        return;
+    }
+
+    _setLeader(guid);
+
+    sLFGMgr.OnGroupLeaderChanged(GetObjectGuid(), guid);
+
+    sGroupNotices.LeaderChanged(*this, slot->name);
+    SendUpdate();
+}
+
+/**
+ * @brief Disbands the group, removes all members, and clears persistent state.
+ *
+ * @param hideDestroy True to suppress the destroyed notification packet.
+ */
+void Group::Disband(bool hideDestroy)
+{
+    sLFGMgr.OnGroupDisband(GetObjectGuid());
+
+    Player* player;
+
+    // markers outlive the group otherwise -- they carry a 4h duration
+    ClearRaidMarker(MAX_RAID_MARKERS);
+
+    for (member_citerator citr = m_memberSlots.begin(); citr != m_memberSlots.end(); ++citr)
+    {
+        player = sPlayerRegistry.Find(citr->guid);
+        if (!player)
+        {
+            continue;
+        }
+
+        // we can not call _removeMember because it would invalidate member iterator
+        // if we are removing player from battleground raid
+        if (isBGGroup())
+        {
+            player->RemoveFromBattleGroundRaid();
+        }
+        else
+        {
+            // we can remove player who is in battleground from his original group
+            if (player->GetOriginalGroup() == this)
+            {
+                player->SetOriginalGroup(NULL);
+            }
+            else
+            {
+                player->SetGroup(NULL);
+            }
+        }
+
+        // quest related GO state dependent from raid membership
+        if (isRaidGroup())
+        {
+            player->UpdateForQuestWorldObjects();
+        }
+
+        if (!player->GetSession())
+        {
+            continue;
+        }
+
+        if (!hideDestroy)
+        {
+            sGroupNotices.Destroyed(*player);
+        }
+
+        // we already removed player from group and in player->GetGroup() is his original group, send update
+        if (Group* group = player->GetGroup())
+        {
+            group->SendUpdate();
+        }
+        else
+        {
+            sGroupNotices.NoGroup(*player);
+        }
+
+        _homebindIfInstance(player);
+    }
+    RollId.clear();
+    m_memberSlots.clear();
+
+    RemoveAllInvites();
+
+    if (!isBGGroup())
+    {
+        GroupRepository::Disband(m_Id);
+        ResetInstances(INSTANCE_RESET_GROUP_DISBAND, false, NULL);
+        ResetInstances(INSTANCE_RESET_GROUP_DISBAND, true, NULL);
+    }
+
+    _updateLeaderFlag(true);
+
+    m_leaderGuid.Clear();
+    m_leaderName.clear();
+}
+
+/*********************************************************/
+/***                   LOOT SYSTEM                     ***/
+/*********************************************************/
+
+void Group::SendLootStartRoll(uint32 CountDown, uint32 mapid, const Roll& r)
+{
+    for (Roll::PlayerVote::const_iterator itr = r.playerVote.begin(); itr != r.playerVote.end(); ++itr)
+    {
+        Player* p = sPlayerRegistry.Find(itr->first);
+        if (!p || !p->GetSession())
+        {
+            continue;
+        }
+
+        if (itr->second == ROLL_NOT_VALID)
+        {
+            continue;
+        }
+
+        // dependent from player
+        sGroupNotices.LootStartRoll(*p, r, CountDown, mapid, r.GetVoteMaskFor(p));
+    }
+}
+
+/**
+ * @brief Sends a roll result update to all players participating in a loot roll.
+ *
+ * @param targetGuid The player GUID associated with the roll update.
+ * @param rollNumber The rolled number or pass marker.
+ * @param rollType The roll type being reported.
+ * @param r The roll state.
+ */
+void Group::SendLootRoll(ObjectGuid const& targetGuid, uint32 rollNumber, uint8 rollType, const Roll& r)
+{
+    sGroupNotices.LootRoll(*this, r, targetGuid, rollNumber, rollType);
+}
+
+/**
+ * @brief Sends the final winner notification for a completed loot roll.
+ *
+ * @param targetGuid The winning player GUID.
+ * @param rollNumber The winning roll number.
+ * @param rollType The winning roll type.
+ * @param r The completed roll state.
+ */
+void Group::SendLootRollWon(ObjectGuid const& targetGuid, uint32 rollNumber, RollVote rollType, const Roll& r)
+{
+    sGroupNotices.LootRollWon(*this, r, targetGuid, rollNumber, rollType);
+}
+
+/**
+ * @brief Sends the notification that all players passed on a loot roll.
+ *
+ * @param r The completed roll state.
+ */
+void Group::SendLootAllPassed(Roll const& r)
+{
+    sGroupNotices.LootAllPassed(*this, r);
+}
+
+void Group::SendToRollVoters(WorldPacket* packet, Roll const& roll) const
+{
+    for (Roll::PlayerVote::const_iterator itr = roll.playerVote.begin(); itr != roll.playerVote.end(); ++itr)
+    {
+        Player* p = sPlayerRegistry.Find(itr->first);
+        if (!p || !p->GetSession())
+        {
+            continue;
+        }
+
+        if (itr->second != ROLL_NOT_VALID)
+        {
+            p->GetSession()->SendPacket(packet);
+        }
+    }
+}
+
+/**
+ * @brief Starts group-loot rolls for loot items above the threshold.
+ *
+ * @param pSource The looted world object.
+ * @param loot The loot container being processed.
+ */
+void Group::GroupLoot(WorldObject* pSource, Loot* loot)
+{
+    uint32 maxEnchantingSkill = GetMaxSkillValueForGroup(SKILL_ENCHANTING);
+
+    for (uint8 itemSlot = 0; itemSlot < loot->items.size(); ++itemSlot)
+    {
+        LootItem& lootItem = loot->items[itemSlot];
+        if (lootItem.currency)
+        {
+            continue;
+        }
+
+        ItemPrototype const* itemProto = ObjectMgr::GetItemPrototype(lootItem.itemid);
+        if (!itemProto)
+        {
+            DEBUG_LOG("Group::GroupLoot: missing item prototype for item with id: %d", lootItem.itemid);
+            continue;
+        }
+
+        // roll for over-threshold item if it's one-player loot
+        if (itemProto->Quality >= uint32(m_lootThreshold) && !lootItem.freeforall)
+        {
+            StartLootRoll(pSource, GROUP_LOOT, loot, itemSlot, maxEnchantingSkill);
+        }
+        else
+        {
+            lootItem.is_underthreshold = 1;
+        }
+    }
+}
+
+/**
+ * @brief Starts need-before-greed rolls for loot items above the threshold.
+ *
+ * @param pSource The looted world object.
+ * @param loot The loot container being processed.
+ */
+void Group::NeedBeforeGreed(WorldObject* pSource, Loot* loot)
+{
+    uint32 maxEnchantingSkill = GetMaxSkillValueForGroup(SKILL_ENCHANTING);
+
+    for (uint8 itemSlot = 0; itemSlot < loot->items.size(); ++itemSlot)
+    {
+        LootItem& lootItem = loot->items[itemSlot];
+        if (lootItem.currency)
+        {
+            continue;
+        }
+
+        ItemPrototype const* itemProto = ObjectMgr::GetItemPrototype(lootItem.itemid);
+        if (!itemProto)
+        {
+            DEBUG_LOG("Group::NeedBeforeGreed: missing item prototype for item with id: %d", lootItem.itemid);
+            continue;
+        }
+
+        // only roll for one-player items, not for ones everyone can get
+        if (itemProto->Quality >= uint32(m_lootThreshold) && !lootItem.freeforall)
+        {
+            StartLootRoll(pSource, NEED_BEFORE_GREED, loot, itemSlot, maxEnchantingSkill);
+        }
+        else
+        {
+            lootItem.is_underthreshold = 1;
+        }
+    }
+}
+
+/**
+ * @brief Prepares master-loot distribution data for nearby group members.
+ *
+ * @param pSource The looted world object.
+ * @param loot The loot container being processed.
+ */
+void Group::MasterLoot(WorldObject* pSource, Loot* loot)
+{
+    for (LootItemList::iterator i = loot->items.begin(); i != loot->items.end(); ++i)
+    {
+        if (i->currency)
+        {
+            continue;
+        }
+
+        ItemPrototype const* item = ObjectMgr::GetItemPrototype(i->itemid);
+        if (!item)
+        {
+            continue;
+        }
+        if (item->Quality < uint32(m_lootThreshold))
+        {
+            i->is_underthreshold = 1;
+        }
+    }
+
+    std::vector<ObjectGuid> candidates;
+    for (GroupReference* itr = GetFirstMember(); itr != NULL; itr = itr->next())
+    {
+        Player* looter = itr->getSource();
+        if (!looter->IsInWorld())
+        {
+            continue;
+        }
+
+        if (looter->Where().WithinDist(pSource->Where(), sGameConfig.getConfig(CONFIG_FLOAT_GROUP_XP_DISTANCE), false))
+        {
+            candidates.push_back(looter->GetObjectGuid());
+        }
+    }
+
+    std::vector<Player*> recipients;
+    for (GroupReference* itr = GetFirstMember(); itr != NULL; itr = itr->next())
+    {
+        Player* looter = itr->getSource();
+        if (looter->Where().WithinDist(pSource->Where(), sGameConfig.getConfig(CONFIG_FLOAT_GROUP_XP_DISTANCE), false))
+        {
+            recipients.push_back(looter);
+        }
+    }
+
+    sGroupNotices.MasterLootList(candidates, recipients);
+}
+
+/**
+ * @brief Records a loot-roll vote by locating the matching roll entry.
+ *
+ * @param player The player casting the vote.
+ * @param lootedTarget The GUID of the looted object.
+ * @param itemSlot The loot slot being rolled on.
+ * @param vote The selected roll vote.
+ * @return true if a matching roll was found; otherwise false.
+ */
+bool Group::CountRollVote(Player* player, ObjectGuid const& lootedTarget, uint32 itemSlot, RollVote vote)
+{
+    Rolls::iterator rollI = RollId.begin();
+    for (; rollI != RollId.end(); ++rollI)
+        if ((*rollI)->isValid() && (*rollI)->lootedTargetGUID == lootedTarget && (*rollI)->itemSlot == itemSlot)
+        {
+            break;
+        }
+
+    if (rollI == RollId.end())
+    {
+        return false;
+    }
+
+    // possible cheating
+    RollVoteMask voteMask = (*rollI)->GetVoteMaskFor(player);
+    if ((voteMask & (1 << vote)) == 0)
+    {
+        return false;
+    }
+
+    CountRollVote(player->GetObjectGuid(), rollI, vote);    // result not related this function result meaning, ignore
+    return true;
+}
+
+/**
+ * @brief Applies a loot-roll vote to an existing roll entry.
+ *
+ * @param playerGUID The voting player GUID.
+ * @param rollI Iterator pointing to the roll entry.
+ * @param vote The selected roll vote.
+ * @return true if processing should continue safely; otherwise false.
+ */
+bool Group::CountRollVote(ObjectGuid const& playerGUID, Rolls::iterator& rollI, RollVote vote)
+{
+    Roll* roll = *rollI;
+
+    Roll::PlayerVote::iterator itr = roll->playerVote.find(playerGUID);
+    // this condition means that player joins to the party after roll begins
+    if (itr == roll->playerVote.end())
+    {
+        return true;                                         // result used for need iterator ++, so avoid for end of list
+    }
+
+    if (roll->getLoot())
+        if (roll->getLoot()->items.empty())
+        {
+            return false;
+        }
+
+    switch (vote)
+    {
+        case ROLL_PASS:                                     // Player choose pass
+        {
+            SendLootRoll(playerGUID, uint32(-1), ROLL_PASS, *roll);
+            ++roll->totalPass;
+            itr->second = ROLL_PASS;
+            break;
+        }
+        case ROLL_NEED:                                     // player choose Need
+        {
+            SendLootRoll(playerGUID, 0, 0, *roll);
+            ++roll->totalNeed;
+            itr->second = ROLL_NEED;
+            break;
+        }
+        case ROLL_GREED:                                    // player choose Greed
+        {
+            SendLootRoll(playerGUID, uint32(-1), ROLL_GREED, *roll);
+            ++roll->totalGreed;
+            itr->second = ROLL_GREED;
+            break;
+        }
+        case ROLL_DISENCHANT:                               // player choose Disenchant
+        {
+            SendLootRoll(playerGUID, uint32(-1), ROLL_DISENCHANT, *roll);
+            ++roll->totalGreed;
+            itr->second = ROLL_DISENCHANT;
+            break;
+        }
+        default:                                            // Roll removed case
+            break;
+    }
+
+    if (roll->totalPass + roll->totalNeed + roll->totalGreed >= roll->totalPlayersRolling)
+    {
+        CountTheRoll(rollI);
+        return true;
+    }
+
+    return false;
+}
+
+/**
+ * @brief Starts a loot roll for a specific item slot and eligible nearby members.
+ *
+ * @param lootTarget The looted world object.
+ * @param method The loot method driving the roll.
+ * @param loot The loot container.
+ * @param itemSlot The loot slot to roll on.
+ */
+void Group::StartLootRoll(WorldObject* lootTarget, LootMethod method, Loot* loot, uint8 itemSlot, uint32 maxEnchantingSkill)
+{
+    if (itemSlot >= loot->items.size())
+    {
+        return;
+    }
+
+    LootItem const& lootItem = loot->items[itemSlot];
+    if (lootItem.currency)
+    {
+        return;
+    }
+
+    Roll* r = new Roll(lootTarget->GetObjectGuid(), method, lootItem);
+
+    // a vector is filled with only near party members
+    for (GroupReference* itr = GetFirstMember(); itr != NULL; itr = itr->next())
+    {
+        Player* playerToRoll = itr->getSource();
+        if (!playerToRoll || !playerToRoll->GetSession())
+        {
+            continue;
+        }
+
+        if (playerToRoll->IsOptingOutOfLoot())
+        {
+            continue;
+        }
+
+        if (lootItem.AllowedForPlayer(playerToRoll, lootTarget))
+        {
+            if (InReach(*playerToRoll, *lootTarget, sGameConfig.getConfig(CONFIG_FLOAT_GROUP_XP_DISTANCE), false))
+            {
+                r->playerVote[playerToRoll->GetObjectGuid()] = ROLL_NOT_EMITED_YET;
+                ++r->totalPlayersRolling;
+            }
+        }
+    }
+
+    if (r->totalPlayersRolling > 0)                         // has looters
+    {
+        r->setLoot(loot);
+        r->itemSlot = itemSlot;
+
+        if (r->totalPlayersRolling == 1)                    // single looter
+        {
+            r->playerVote.begin()->second = ROLL_NEED;
+        }
+        else
+        {
+            // Only GO-group looting and NPC-group looting possible
+            MANGOS_ASSERT(lootTarget->isType(TYPEMASK_CREATURE_OR_GAMEOBJECT));
+
+            r->CalculateCommonVoteMask(maxEnchantingSkill); // dependent from item and possible skill
+
+            SendLootStartRoll(LOOT_ROLL_TIMEOUT, lootTarget->GetMapId(), *r);
+            loot->items[itemSlot].is_blocked = true;
+
+            lootTarget->StartGroupLoot(this, LOOT_ROLL_TIMEOUT);
+        }
+
+        RollId.push_back(r);
+    }
+    else                                            // no looters??
+    {
+        delete r;
+    }
+}
+
+// called when roll timer expires
+void Group::EndRoll()
+{
+    while (!RollId.empty())
+    {
+        // need more testing here, if rolls disappear
+        Rolls::iterator itr = RollId.begin();
+        CountTheRoll(itr);                                  // i don't have to edit player votes, who didn't vote ... he will pass
+    }
+}
+
+/**
+ * @brief Resolves a completed loot roll and awards or unlocks the item.
+ *
+ * @param rollI Iterator pointing to the roll entry.
+ */
+void Group::CountTheRoll(Rolls::iterator& rollI)
+{
+    Roll* roll = *rollI;
+
+    if (!roll->isValid())                                   // is loot already deleted ?
+    {
+        rollI = RollId.erase(rollI);
+        delete roll;
+        return;
+    }
+
+    // end of the roll
+    if (roll->totalNeed > 0)
+    {
+        if (!roll->playerVote.empty())
+        {
+            uint32 maxresul = 0;
+            ObjectGuid maxguid  = (*roll->playerVote.begin()).first;
+            Player* player;
+
+            for (Roll::PlayerVote::const_iterator itr = roll->playerVote.begin(); itr != roll->playerVote.end(); ++itr)
+            {
+                if (itr->second != ROLL_NEED)
+                {
+                    continue;
+                }
+
+                uint32 randomN = urand(1, 100);
+                SendLootRoll(itr->first, randomN, ROLL_NEED, *roll);
+                if (maxresul < randomN)
+                {
+                    maxguid  = itr->first;
+                    maxresul = randomN;
+                }
+            }
+            SendLootRollWon(maxguid, maxresul, ROLL_NEED, *roll);
+            player = sPlayerRegistry.Find(maxguid);
+
+            if (player && player->GetSession())
+            {
+                player->GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_ROLL_NEED_ON_LOOT, roll->itemid, maxresul);
+
+                ItemPosCountVec dest;
+                LootItem* item = &(roll->getLoot()->items[roll->itemSlot]);
+                InventoryResult msg = player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, roll->itemid, item->count);
+                if (msg == EQUIP_ERR_OK)
+                {
+                    item->is_looted = true;
+                    roll->getLoot()->NotifyItemRemoved(roll->itemSlot);
+                    --roll->getLoot()->unlootedCount;
+                    player->StoreNewItem(dest, roll->itemid, true, item->randomPropertyId);
+                    player->GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_LOOT_ITEM, roll->itemid, item->count);
+                    player->GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_LOOT_TYPE, roll->getLoot()->loot_type, item->count);
+                    player->GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_LOOT_EPIC_ITEM, roll->itemid, item->count);
+                }
+                else
+                {
+                    item->is_blocked = false;
+                    player->SendEquipError(msg, NULL, NULL, roll->itemid);
+                }
+            }
+        }
+    }
+    else if (roll->totalGreed > 0)
+    {
+        if (!roll->playerVote.empty())
+        {
+            uint32 maxresul = 0;
+            ObjectGuid maxguid = (*roll->playerVote.begin()).first;
+            Player* player;
+            RollVote rollvote = ROLL_PASS;                  // Fixed: Using uninitialized memory 'rollvote'
+
+            Roll::PlayerVote::iterator itr;
+            for (itr = roll->playerVote.begin(); itr != roll->playerVote.end(); ++itr)
+            {
+                if (itr->second != ROLL_GREED && itr->second != ROLL_DISENCHANT)
+                {
+                    continue;
+                }
+
+                uint32 randomN = urand(1, 100);
+                SendLootRoll(itr->first, randomN, itr->second, *roll);
+                if (maxresul < randomN)
+                {
+                    maxguid  = itr->first;
+                    maxresul = randomN;
+                    rollvote = itr->second;
+                }
+            }
+            SendLootRollWon(maxguid, maxresul, rollvote, *roll);
+            player = sPlayerRegistry.Find(maxguid);
+
+            if (player && player->GetSession())
+            {
+                player->GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_ROLL_GREED_ON_LOOT, roll->itemid, maxresul);
+
+                LootItem* item = &(roll->getLoot()->items[roll->itemSlot]);
+
+                if (rollvote == ROLL_GREED)
+                {
+                    ItemPosCountVec dest;
+                    InventoryResult msg = player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, roll->itemid, item->count);
+                    if (msg == EQUIP_ERR_OK)
+                    {
+                        item->is_looted = true;
+                        roll->getLoot()->NotifyItemRemoved(roll->itemSlot);
+                        --roll->getLoot()->unlootedCount;
+                        player->StoreNewItem(dest, roll->itemid, true, item->randomPropertyId);
+                        player->GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_LOOT_ITEM, roll->itemid, item->count);
+                        player->GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_LOOT_TYPE, roll->getLoot()->loot_type, item->count);
+                        player->GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_LOOT_EPIC_ITEM, roll->itemid, item->count);
+                    }
+                    else
+                    {
+                        item->is_blocked = false;
+                        player->SendEquipError(msg, NULL, NULL, roll->itemid);
+                    }
+                }
+                else if (rollvote == ROLL_DISENCHANT)
+                {
+                    item->is_looted = true;
+                    roll->getLoot()->NotifyItemRemoved(roll->itemSlot);
+                    --roll->getLoot()->unlootedCount;
+
+                    ItemPrototype const* pProto = ObjectMgr::GetItemPrototype(roll->itemid);
+                    player->AutoStoreLoot(roll->getLoot()->GetLootTarget(), pProto->DisenchantID, LootTemplates_Disenchant, true);
+                }
+            }
+        }
+    }
+    else
+    {
+        SendLootAllPassed(*roll);
+        LootItem* item = &(roll->getLoot()->items[roll->itemSlot]);
+        if (item)
+        {
+            item->is_blocked = false;
+        }
+    }
+
+    rollI = RollId.erase(rollI);
+    delete roll;
+}
+
+/**
+ * @brief Sets or clears a raid target icon and broadcasts the change.
+ *
+ * @param id The icon slot index.
+ * @param targetGuid The target GUID assigned to the icon.
+ */
+void Group::SetTargetIcon(uint8 id, ObjectGuid whoGuid, ObjectGuid targetGuid)
+{
+    if (id >= TARGET_ICON_COUNT)
+    {
+        return;
+    }
+
+    // clean other icons
+    if (targetGuid)
+        for (int i = 0; i < TARGET_ICON_COUNT; ++i)
+            if (m_targetIcons[i] == targetGuid)
+            {
+                SetTargetIcon(i, ObjectGuid(), ObjectGuid());
+            }
+
+    m_targetIcons[id] = targetGuid;
+
+    sGroupNotices.TargetIconSet(*this, whoGuid, id, targetGuid);
+}
+
+/**
+ * @brief Accumulates group XP reward data for a single qualifying player.
+ *
+ * @param player The player contributing to the calculation.
+ * @param victim The defeated unit.
+ * @param sum_level Running sum of qualifying player levels.
+ * @param member_with_max_level Tracks the highest-level qualifying member.
+ * @param not_gray_member_with_max_level Tracks the highest-level non-gray qualifying member.
+ */
+static void GetDataForXPAtKill_helper(Player* player, Unit const* victim, uint32& sum_level, Player*& member_with_max_level, Player*& not_gray_member_with_max_level)
+{
+    sum_level += player->getLevel();
+    if (!member_with_max_level || member_with_max_level->getLevel() < player->getLevel())
+    {
+        member_with_max_level = player;
+    }
+
+    uint32 gray_level = MaNGOS::XP::GetGrayLevel(player->getLevel());
+    if (victim->getLevel() > gray_level && (!not_gray_member_with_max_level
+                                            || not_gray_member_with_max_level->getLevel() < player->getLevel()))
+    {
+        not_gray_member_with_max_level = player;
+    }
+}
+
+/**
+ * @brief Collects qualifying group member data used for XP distribution on kill.
+ *
+ * @param victim The defeated unit.
+ * @param count Running count of qualifying players.
+ * @param sum_level Running sum of qualifying player levels.
+ * @param member_with_max_level Tracks the highest-level qualifying member.
+ * @param not_gray_member_with_max_level Tracks the highest-level non-gray qualifying member.
+ * @param additional Optional extra player to include after iterating group members.
+ */
+void Group::GetDataForXPAtKill(Unit const* victim, uint32& count, uint32& sum_level, Player*& member_with_max_level, Player*& not_gray_member_with_max_level, Player* additional)
+{
+    for (GroupReference* itr = GetFirstMember(); itr != NULL; itr = itr->next())
+    {
+        Player* member = itr->getSource();
+        if (!member || !member->IsAlive())                  // only for alive
+        {
+            continue;
+        }
+
+        // will proccesed later
+        if (member == additional)
+        {
+            continue;
+        }
+
+        if (!member->IsAtGroupRewardDistance(victim))       // at req. distance
+        {
+            continue;
+        }
+
+        ++count;
+        GetDataForXPAtKill_helper(member, victim, sum_level, member_with_max_level, not_gray_member_with_max_level);
+    }
+
+    if (additional)
+    {
+        if (additional->IsAtGroupRewardDistance(victim))    // at req. distance
+        {
+            ++count;
+            GetDataForXPAtKill_helper(additional, victim, sum_level, member_with_max_level, not_gray_member_with_max_level);
+        }
+    }
+}
+
+/**
+ * Roster version stamped into SMSG_GROUP_LIST.
+ *
+ * The client drops a roster it has already seen: for a matching party GUID less
+ * than 60s old it compares stored >= incoming and discards the packet. That makes
+ * a per-group counter unsafe, because group ids are reused and a fresh group
+ * starting at 1 would be rejected against the previous occupant's higher value. A
+ * server-wide counter can never regress. Zero disables the check, so it is skipped.
+ */
+static std::atomic<uint32> s_groupListSequence(0);
+
+static uint32 NextGroupListSequence()
+{
+    uint32 seq = ++s_groupListSequence;
+    if (seq == 0)                                           // wrapped
+    {
+        seq = ++s_groupListSequence;
+    }
+    return seq;
+}
+
+/**
+ * @brief Sends a full group list update to every connected member.
+ */
+void Group::SendUpdate()
+{
+    uint32 const sequence = NextGroupListSequence();
+
+    for (member_citerator citr = m_memberSlots.begin(); citr != m_memberSlots.end(); ++citr)
+    {
+        Player* player = sPlayerRegistry.Find(citr->guid);
+        if (!player || !player->GetSession() || player->GetGroup() != this)
+        {
+            continue;
+        }
+        LFGGroupUpdateData lfgData;
+        if (m_groupType & GROUPTYPE_LFD)
+        {
+            sLFGMgr.GetGroupUpdateData(GetObjectGuid(), citr->guid, lfgData);
+        }
+        sGroupNotices.GroupList(*this, *player, *citr, lfgData.state, lfgData.dungeonEntry, sequence);
+    }
+}
+
+/**
+ * @brief Sends updated party member stats to members who do not currently see the player.
+ *
+ * @param pPlayer The player whose stats changed.
+ */
+void Group::UpdatePlayerOutOfRange(Player* pPlayer)
+{
+    if (!pPlayer || !pPlayer->IsInWorld())
+    {
+        return;
+    }
+
+    if (pPlayer->GetGroupUpdateFlag() == GROUP_UPDATE_FLAG_NONE)
+    {
+        return;
+    }
+
+    sGroupNotices.PartyMemberStatsChanged(*this, *pPlayer);
+}
+
+void Group::SendToMembersNotSeeing(WorldPacket* packet, Player const& member) const
+{
+    for (GroupReference const* itr = GetFirstMember(); itr != NULL; itr = itr->next())
+        if (Player* player = itr->getSource())
+            if (player != &member && !player->HaveAtClient(&member))
+            {
+                player->GetSession()->SendPacket(packet);
+            }
+}
+
+/**
+ * @brief Broadcasts a packet to group members with optional subgroup and ignore filters.
+ *
+ * @param packet The packet to broadcast.
+ * @param ignorePlayersInBGRaid True to skip players whose active group differs from this one.
+ * @param group The subgroup filter, or -1 for all members.
+ * @param ignore A player GUID to exclude from delivery.
+ */
+void Group::BroadcastPacket(WorldPacket* packet, bool ignorePlayersInBGRaid, int group, ObjectGuid ignore)
+{
+    for (GroupReference* itr = GetFirstMember(); itr != NULL; itr = itr->next())
+    {
+        Player* pl = itr->getSource();
+        if (!pl || (ignore && pl->GetObjectGuid() == ignore) || (ignorePlayersInBGRaid && pl->GetGroup() != this))
+        {
+            continue;
+        }
+
+        if (pl->GetSession() && (group == -1 || itr->getSubGroup() == group))
+        {
+            pl->GetSession()->SendPacket(packet);
+        }
+    }
+}
+
+/**
+ * @brief Sends a ready-check packet to the leader and assistants.
+ *
+ * @param packet The ready-check packet to broadcast.
+ */
+void Group::BroadcastReadyCheck(WorldPacket* packet)
+{
+    for (GroupReference* itr = GetFirstMember(); itr != NULL; itr = itr->next())
+    {
+        Player* pl = itr->getSource();
+        if (pl && pl->GetSession())
+            if (IsLeader(pl->GetObjectGuid()) || IsAssistant(pl->GetObjectGuid()))
+            {
+                pl->GetSession()->SendPacket(packet);
+            }
+    }
+}
+
+/**
+ * @brief Marks offline members as not ready during a ready check.
+ */
+void Group::OfflineReadyCheck()
+{
+    for (member_citerator citr = m_memberSlots.begin(); citr != m_memberSlots.end(); ++citr)
+    {
+        Player* pl = sPlayerRegistry.Find(citr->guid);
+        if (!pl || !pl->GetSession())
+        {
+            sGroupNotices.ReadyCheckOffline(*this, citr->guid);
+        }
+    }
+}
+
+/**
+ * @brief Checks whether a player is visible to another through group visibility rules.
+ *
+ * @param player The player looked at.
+ * @param viewer The player to test visibility against.
+ * @return True if the player is group-visible; otherwise, false.
+ */
+bool IsGroupVisible(Player const& player, Player const* viewer)
+{
+    switch (sGameConfig.getConfig(CONFIG_UINT32_GROUP_VISIBILITY))
+    {
+        default:
+            return player.IsInSameGroupWith(viewer);
+        case 1:
+            return player.IsInSameRaidWith(viewer);
+        case 2:
+            return player.GetTeam() == viewer->GetTeam();
+    }
+}
+
+/**
+ * @brief Selects a random raid member near a player within a radius.
+ *
+ * @param player The player whose group is searched.
+ * @param radius The maximum search radius.
+ * @return A random eligible raid member, or NULL if none are found.
+ */
+Player* RandomRaidMemberNear(Player& player, float radius)
+{
+    Group* pGroup = player.GetGroup();
+    if (!pGroup)
+    {
+        return NULL;
+    }
+
+    std::vector<Player*> nearMembers;
+    nearMembers.reserve(pGroup->GetMembersCount());
+
+    for (GroupReference* itr = pGroup->GetFirstMember(); itr != NULL; itr = itr->next())
+    {
+        Player* Target = itr->getSource();
+
+        // IsHostileTo check duel and controlled by enemy
+        if (Target && Target != &player && InReach(player, *Target, radius) &&
+                !Target->Auras().HasInvisibilityAura() && !player.IsHostileTo(Target))
+                {
+                    nearMembers.push_back(Target);
+                }
+    }
+
+    if (nearMembers.empty())
+    {
+        return NULL;
+    }
+
+    uint32 randTarget = urand(0, nearMembers.size() - 1);
+    return nearMembers[randTarget];
+}

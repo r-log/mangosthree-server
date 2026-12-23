@@ -30,9 +30,9 @@
 #include <atomic>
 #include <unordered_map>
 #include "Platform/Define.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "data/dbc/DBCStructure.h"
-#include "GridDefines.h"
+#include "maps/grid/GridDefines.h"
 #include "entities/object/Object.h"
 #include "data/dbc/SharedDefines.h"
 #include "terrain/FusedTerrain.hpp"

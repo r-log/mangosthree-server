@@ -50,7 +50,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "Utilities/ObjectGuid.h"
 #include "entities/player/Player.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Utilities/Util.h"
 #include "Auth/Sha1.h"
 #include "persistence/characters/CharacterRepository.h"

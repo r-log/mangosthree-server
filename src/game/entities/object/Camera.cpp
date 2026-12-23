@@ -27,8 +27,8 @@
 #include <vector>
 #include <set>
 #include "Camera.h"
-#include "maps/GridNotifiersImpl.h"
-#include "maps/CellImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
+#include "maps/grid/CellImpl.h"
 #include "Log/Log.h"
 #include "Utilities/Errors.h"
 #include "entities/player/Player.h"

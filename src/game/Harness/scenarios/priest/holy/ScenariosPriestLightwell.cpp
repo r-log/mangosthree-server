@@ -25,8 +25,8 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "entities/player/PlayerRegistry.h"
-#include "maps/CellImpl.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/CellImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "session/handlers/spells/SpellHandlers.h"

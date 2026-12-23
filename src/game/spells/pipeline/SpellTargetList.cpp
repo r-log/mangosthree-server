@@ -47,7 +47,7 @@
 #include <cmath>
 #include "spells/pipeline/Spell.h"
 #include "Database/DatabaseEnv.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
@@ -55,7 +55,7 @@
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"
 #include "entities/object/ObjectLookup.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "data/dbc/SharedDefines.h"
 #include "Utilities/Util.h"
 #include "data/dbc/DB2Stores.h"

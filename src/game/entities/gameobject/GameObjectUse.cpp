@@ -40,7 +40,7 @@
 #include "data/hooks/GameConfig.h"
 #include "Database/DatabaseEnv.h"
 #include "economy/LootMgr.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "pvp/battleground/BattleGround.h"
 #include "pvp/outdoor/OutdoorPvP.h"
 #include "Utilities/Util.h"
@@ -48,7 +48,7 @@
 #include "data/hooks/ScriptHooks.h"
 #include <memory>
 #include "entities/player/PlayerRegistry.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "maps/GridMap.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/player/ClientCallbacks.h"

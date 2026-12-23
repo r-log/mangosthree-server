@@ -45,7 +45,7 @@
 #include <utility>
 #include "Platform/Define.h"
 #include <map>
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include <functional>
 
 // enum on which Events an action for linked NPCs can trigger

@@ -29,8 +29,8 @@
 #include "StagedCasterScenario.h"
 #include "entities/creature/Totem.h"
 #include "entities/creature/Pet.h"
-#include "maps/CellImpl.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/CellImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "data/world/ObjectMgr.h"
 
 #include <algorithm>

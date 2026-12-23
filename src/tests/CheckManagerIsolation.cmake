@@ -185,8 +185,8 @@ set(OWNER_FILES
     entities/player/social/PlayerChannel.cpp
     entities/player/social/PlayerChat.cpp
     entities/player/social/PlayerReputation.cpp             # decoupling D4k: drives social/ReputationMgr
-    social/SocialMgr.h                      # decoupling D4k: the global over every list; drives social/SocialList
-    social/SocialMgr.cpp                    # decoupling D4k: the global over every list; drives social/SocialList
+    social/friends/SocialMgr.h                      # decoupling D4k: the global over every list; drives social/SocialList
+    social/friends/SocialMgr.cpp                    # decoupling D4k: the global over every list; drives social/SocialList
     entities/player/world/PlayerMovement.cpp
     entities/player/world/PlayerWorldNotices.h
     entities/player/world/PlayerWorldNotices.cpp
@@ -521,12 +521,12 @@ endif()
 set(STORE_FILES
     spells/data/SpellMgr.h
     spells/data/SpellMgr.cpp
-    social/SocialMgr.h
-    social/SocialMgr.cpp
-    social/ArenaTeamRegistry.h
-    social/ArenaTeamRegistry.cpp
-    social/GroupRegistry.h
-    social/GroupRegistry.cpp
+    social/friends/SocialMgr.h
+    social/friends/SocialMgr.cpp
+    social/arena/ArenaTeamRegistry.h
+    social/arena/ArenaTeamRegistry.cpp
+    social/groups/GroupRegistry.h
+    social/groups/GroupRegistry.cpp
 )
 file(GLOB DATA_FILES LIST_DIRECTORIES false RELATIVE "${GAME_DIR}" "${GAME_DIR}/data/*.h" "${GAME_DIR}/data/*.cpp")
 list(APPEND STORE_FILES ${DATA_FILES})
@@ -621,7 +621,7 @@ endif()
 set(OWNER_DEFINED
     # ContactHandlers.cpp's contact list request and the character's SendInitialPacketsBeforeAddToMap
     # call GetSocial()->SendSocialList() with no arguments; it finds the character by guid.
-    "PlayerSocial::SendSocialList|social/SocialMgr.cpp"
+    "PlayerSocial::SendSocialList|social/friends/SocialMgr.cpp"
 )
 # KNOWN MISSES, stated rather than chased: a definition that does not start in column 0 (indented,
 # or with the qualified name on a line after its return type), one written through a macro or a

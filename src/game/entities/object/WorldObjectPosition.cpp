@@ -34,7 +34,7 @@
 #include "Utilities/Util.h"
 #include "Log/Log.h"
 #include "maps/Transports.h"
-#include "maps/GridNotifiersImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "ObjectPosSelector.h"
 #include "entities/creature/TemporarySummon.h"
 #include "movement/packet_builder.h"

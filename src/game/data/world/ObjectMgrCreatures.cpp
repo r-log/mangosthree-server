@@ -39,7 +39,7 @@
 #include "ObjectMgr.h"
 #include "LivingWorldAnchorPolicy.h"
 #include "Database/DatabaseEnv.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 
 #include "Log/Log.h"
 #include "Utilities/ObjectGuid.h"

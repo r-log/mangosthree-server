@@ -30,7 +30,7 @@
 #include <vector>
 #include <set>
 #include <list>
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Database/DatabaseEnv.h"
 #include "data/dbc/DBCEnums.h"
 #include "data/dbc/SharedDefines.h"

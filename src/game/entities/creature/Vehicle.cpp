@@ -51,7 +51,7 @@
 #include "TemporarySummon.h"
 #include "entities/motion/MotionMaster.h"
 #include "maps/Map.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "entities/object/WorldObjectNotices.h"
 #include "entities/unit/CharmInfo.h"
 #include "spells/data/SpellAuraDefines.h"

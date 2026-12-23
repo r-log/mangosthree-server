@@ -27,7 +27,7 @@
 #include "economy/AuctionHouseMgr.h"
 #include "entities/item/Item.h"
 #include "Log/Log.h"
-#include "social/Mail.h"
+#include "social/mail/Mail.h"
 #include "WorldPacket.h"
 
 #include <ctime>

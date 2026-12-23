@@ -29,7 +29,7 @@
 #include "Threading/Threading.h"
 #include "Platform/Define.h"
 #include <string>
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 
 class Config;
 class ByteBuffer;

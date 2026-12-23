@@ -43,7 +43,7 @@
 #include "data/hooks/ScriptHooks.h"
 #include "entities/player/quests/QuestGiverStatus.h"
 #include "entities/player/quests/QuestAccept.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "persistence/characters/quests/QuestTrackerRepository.h"
 #include "session/packets/quests/QuestCompletionNpcsPacket.h"
 #include "entities/player/quests/QuestStatusMgr.h"

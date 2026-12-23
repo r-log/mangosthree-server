@@ -32,7 +32,7 @@
 #include "Platform/Define.h"
 #include <string>
 #include "WorldPacket.h"
-#include "social/GMTicketMgr.h"
+#include "social/tickets/GMTicketMgr.h"
 #include "session/WorldSession.h"
 
 /**

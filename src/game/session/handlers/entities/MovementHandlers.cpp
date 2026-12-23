@@ -33,7 +33,7 @@
 #include "session/OpcodeTable.h"
 #include "Log/Log.h"
 #include "entities/corpse/Corpse.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "entities/player/Player.h"
 #include "entities/creature/Vehicle.h"
 #include "spells/auras/SpellAuras.h"

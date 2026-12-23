@@ -32,7 +32,7 @@
 #include "ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "Database/DatabaseEnv.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 
 #include "Log/Log.h"
 #include "Utilities/ObjectGuid.h"

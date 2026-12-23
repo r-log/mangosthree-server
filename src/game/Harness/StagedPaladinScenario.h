@@ -28,7 +28,7 @@
 
 #include "StagedCasterScenario.h"
 #include "ForcedSeams.h"
-#include "social/Group.h"
+#include "social/groups/Group.h"
 #include "combat/ForcedMeleeOutcome.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/inventory/InventoryMgr.h"

@@ -28,7 +28,7 @@
 
 #include "Utilities/ObjectGuid.h"
 #include "data/dbc/SharedDefines.h"
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 
 #include <memory>
 #include <shared_mutex>

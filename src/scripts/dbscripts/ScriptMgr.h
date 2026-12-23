@@ -32,7 +32,7 @@
 #include <vector>
 #include <map>
 #include <set>
-#include "Policies/Singleton.h"
+#include "Utilities/Singleton.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/dbc/DBCEnums.h"
 #include <mutex>

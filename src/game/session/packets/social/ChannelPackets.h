@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_CHANNELPACKETS
 #define MANGOS_H_CHANNELPACKETS
 
-#include "social/ChannelNotices.h"
+#include "social/channels/ChannelNotices.h"
 
 class WorldPacket;
 
