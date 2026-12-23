@@ -62,7 +62,6 @@
 #include "economy/LootMgr.h"
 #include "data/dbc/DBCEnums.h"
 #include "maps/Cell.h"
-#include "data/CreatureRecords.h"
 
 #include <list>
 
@@ -74,8 +73,14 @@ class Quest;
 class Player;
 class PlayerSession;
 
-struct GameEventCreatureData;
+struct CreatureData;
 struct CreatureDataAddon;
+struct GameEventCreatureData;
+struct TrainerSpellData;
+struct VendorItem;
+struct VendorItemData;
+
+enum CreatureMovementType : uint8;
 
 #define USE_DEFAULT_DATABASE_LEVEL  0                       // just used to show we don't want to force the new creature level and use the level stored in db
 
@@ -202,7 +207,7 @@ class Creature : public Unit
 
         bool HasStaticDBSpawnData() const;                  // listed in `creature` table and have fixed in DB guid
 
-        char const* GetSubName() const { return GetCreatureInfo()->SubName; }
+        char const* GetSubName() const;
 
         void Update(uint32 update_diff, uint32 time) override;  // overwrite Unit::Update
 
@@ -230,25 +235,22 @@ class Creature : public Unit
             }
         }
         uint32 GetCorpseDelay() const { return m_corpseDelay; }
-        bool IsRacialLeader() const { return GetCreatureInfo()->RacialLeader; }
-        bool IsCivilian() const { return (GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_CIVILIAN) != 0; }
-        bool IsGuard() const { return (GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_GUARD) != 0; }
-        bool IsUnkillable() const { return (GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_UNKILLABLE) != 0; }
-        bool IsImmobile() const { return (GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_IMMOBILE) != 0; }
-        uint32 GetCreatureType() const override { return GetCreatureInfo()->CreatureType; }
-        bool MayParry() const override { return !(GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_NO_PARRY); }
-        bool MayBlock() const override { return !(GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_NO_BLOCK); }
-        bool ParryHastensAttack() const override { return !(GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_NO_PARRY_HASTEN); }
-        bool GrantsXPAtKill() const override
-        {
-            return !IsTotem() && !IsPet() && !(GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_NO_XP_AT_KILL);
-        }
+        bool IsRacialLeader() const;
+        bool IsCivilian() const;
+        bool IsGuard() const;
+        bool IsUnkillable() const;
+        bool IsImmobile() const;
+        uint32 GetCreatureType() const override;
+        bool MayParry() const override;
+        bool MayBlock() const override;
+        bool ParryHastensAttack() const override;
+        bool GrantsXPAtKill() const override;
         void RestoreOriginalFaction() override;
 
-        bool CanWalk() const { return (GetCreatureInfo()->InhabitType & INHABIT_GROUND) != 0; }
+        bool CanWalk() const;
         bool CanSwim() const override; ///< Aquatic nature, swim unit flags, or actual deep-water immersion.
         bool IsSwimming() const { return (WireFlags() & MOVEFLAG_SWIMMING) != 0; }
-        bool CanFly() const override { return (GetCreatureInfo()->InhabitType & INHABIT_AIR) || (GetByteValue(UNIT_FIELD_BYTES_1, 3) & UNIT_BYTE1_FLAG_FLY_ANIM) || (WireFlags() & (MOVEFLAG_LEVITATING | MOVEFLAG_CAN_FLY)) != 0; }
+        bool CanFly() const override;
         bool IsFlying() const { return (WireFlags() & (MOVEFLAG_FLYING | MOVEFLAG_LEVITATING)) != 0; }
 
         /// Whether the creature trains the player: from trainer list `trainerList` (npc_trainer_template) when given,
@@ -267,26 +269,9 @@ class Creature : public Unit
         bool IsImmuneToSpellEffect(SpellEntry const* spellInfo, SpellEffectIndex index, bool castOnSelf) const override;
         bool IsTappedBy(Player* plr) const;
 
-        bool IsElite() const
-        {
-            if (IsPet())
-            {
-                return false;
-            }
+        bool IsElite() const;
 
-            uint32 rank = GetCreatureInfo()->Rank;
-            return rank != CREATURE_ELITE_NORMAL && rank != CREATURE_ELITE_RARE;
-        }
-
-        bool IsWorldBoss() const
-        {
-            if (IsPet())
-            {
-                return false;
-            }
-
-            return GetCreatureInfo()->Rank == CREATURE_ELITE_WORLDBOSS;
-        }
+        bool IsWorldBoss() const;
 
         uint32 GetLevelForTarget(Unit const* target) const override; // overwrite Unit::GetLevelForTarget for boss level support
 
@@ -521,20 +506,10 @@ class Creature : public Unit
         bool HasInvolvedQuest(uint32 quest_id)  const override;
 
         GridReference<Creature>& GetGridRef() { return m_gridRef; }
-        bool IsRegeneratingHealth() { return GetCreatureInfo()->RegenerateStats & REGEN_FLAG_HEALTH; }
-        bool IsRegeneratingPower() { return GetCreatureInfo()->RegenerateStats & REGEN_FLAG_POWER; }
+        bool IsRegeneratingHealth();
+        bool IsRegeneratingPower();
         virtual uint8 GetPetAutoSpellSize() const { return CREATURE_MAX_SPELLS; }
-        virtual uint32 GetPetAutoSpellOnPos(uint8 pos) const
-        {
-            if (pos >= CREATURE_MAX_SPELLS || m_charmInfo->GetCharmSpell(pos)->GetType() != ACT_ENABLED)
-            {
-                return 0;
-            }
-            else
-            {
-                return m_charmInfo->GetCharmSpell(pos)->GetAction();
-            }
-        }
+        virtual uint32 GetPetAutoSpellOnPos(uint8 pos) const;
 
         /// Where combat began, in the frame it began in. The leash point, and nothing
         /// composes it -- a creature pulled on a deck leashes to a deck spot.
