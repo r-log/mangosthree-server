@@ -49,6 +49,7 @@
 #include "session/AccountMgr.h"
 #include "session/WorldSession.h"
 #include "persistence/characters/CharacterRepository.h"
+#include "entities/player/social/ReputationMgr.h"
 
 
  /**********************************************************************

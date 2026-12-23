@@ -65,6 +65,9 @@
 #include "entities/player/pvp/HonorMgr.h"
 #include "entities/player/talents/TalentMgr.h"
 #include "entities/player/world/PlayerTaxi.h"
+#include "entities/player/PlayerSession.h"
+#include "entities/player/inventory/InventoryMgr.h"
+#include "entities/player/social/ReputationMgr.h"
 #include <cmath>
 
 /**

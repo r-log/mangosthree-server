@@ -42,6 +42,7 @@
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "combat/Rage.h"
+#include "entities/player/spells/RuneMgr.h"
 
 #include <cmath>
 

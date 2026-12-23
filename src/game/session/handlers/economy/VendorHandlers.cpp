@@ -35,6 +35,7 @@
 #include "entities/Bag.h"
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 /**
  * @brief Sells an item stack to a vendor.

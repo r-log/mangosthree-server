@@ -69,6 +69,7 @@
 #include "State.h"
 #include "session/packets/spells/SpellModPackets.h"
 #include "maps/GridMap.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 /**
  * @brief Handler for HandleDebugSendSpellFailCommand command.

@@ -26,6 +26,7 @@
 #include "PlayerRegistry.h"
 
 #include "Player.h"
+#include "PlayerSession.h"
 
 #include <cstring>
 

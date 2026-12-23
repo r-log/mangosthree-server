@@ -51,6 +51,7 @@
 #include "data/Language.h"
 // TODO REMOVE this when graveyard handling for pvp is updated
 #include "data/dbc/DBCStores.h"
+#include "entities/player/PlayerSession.h"
 
 /**
  * @brief Constructor for BattleGroundAV.

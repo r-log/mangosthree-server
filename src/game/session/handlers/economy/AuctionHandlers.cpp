@@ -48,6 +48,7 @@
 #include "persistence/characters/CharacterTransaction.h"
 #include "entities/Bag.h"
 #include "entities/Creature.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 // void called when player click on auctioneer npc
 void AuctionHandlers::HandleAuctionHello(WorldSession& session, WorldPacket& recv_data)

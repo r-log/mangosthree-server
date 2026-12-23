@@ -45,6 +45,7 @@
 #include "social/Group.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 void LootHandlers::HandleAutostoreLootItem(WorldSession& session, WorldPacket& recv_data)
 {

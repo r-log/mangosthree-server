@@ -30,6 +30,7 @@
 #include "entities/player/Player.h"
 #include "entities/GossipDef.h"
 #include "data/world/QuestDef.h"
+#include "entities/player/PlayerSession.h"
 
 // Gossip Item Text
 #define GOSSIP_TEXT_BROWSE_GOODS        "I'd like to browse your goods."

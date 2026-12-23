@@ -60,6 +60,7 @@
 #include "Utilities/Util.h"
 #include "data/dbc/DB2Stores.h"
 #include "data/world/DisableMgr.h"
+#include "entities/player/spells/RuneMgr.h"
 
 /**
  * @brief Consumes or updates the cast item after spell use when required.

@@ -48,6 +48,7 @@
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
 #include "spells/data/tables/TargetingTables.h"
+#include "entities/player/PlayerSession.h"
 
 /**
  * @file ObjectUpdate.cpp

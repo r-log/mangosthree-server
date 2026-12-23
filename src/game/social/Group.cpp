@@ -67,6 +67,7 @@
 #include "LFGMgr.h"
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/social/GroupRepository.h"
+#include "entities/player/PlayerSession.h"
 #include <atomic>
 
 static_assert(int(GROUP_DATA_ROW_ICONS) == int(TARGET_ICON_COUNT), "a group row holds every target icon");

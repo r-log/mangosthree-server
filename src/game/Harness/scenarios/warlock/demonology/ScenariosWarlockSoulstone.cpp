@@ -27,6 +27,7 @@
 #include "social/Group.h"
 #include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
 #include "entities/player/PlayerRegistry.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 #include <map>
 #include <memory>

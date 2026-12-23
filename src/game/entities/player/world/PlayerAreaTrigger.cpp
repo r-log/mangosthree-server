@@ -46,6 +46,8 @@
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "data/AreaTriggerStore.h"
+#include "entities/player/PlayerSession.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 #include <cmath>
 /**

@@ -51,6 +51,8 @@
 #include "maps/TransportMap.h"
 #include "maps/GridMap.h"
 #include "data/MangosStringStore.h"
+#include "entities/player/ClientCallbacks.h"
+#include "entities/player/PlayerSession.h"
 
 /**
  * @file WorldObjectChat.cpp

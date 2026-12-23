@@ -36,6 +36,8 @@
 #include "session/AccountMgr.h"
 #include "WorldPacket.h"
 #include "entities/player/talents/TalentMgr.h"
+#include "entities/player/inventory/CurrencyMgr.h"
+#include "entities/player/social/ReputationMgr.h"
 
 /**
  * @file PlayerStatsMods.cpp

@@ -43,6 +43,9 @@
 #include "persistence/characters/social/ReputationRepository.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/player/talents/TalentMgr.h"
+#include "entities/player/inventory/CurrencyMgr.h"
+#include "entities/player/inventory/InventoryMgr.h"
+#include "entities/player/social/ReputationMgr.h"
 
 #include <cstdio>
 #include <memory>

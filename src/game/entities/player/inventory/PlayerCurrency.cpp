@@ -43,6 +43,8 @@
 #include "data/GameConfig.h"
 #include "Database/DatabaseEnv.h"                           // QueryResult: the login loop fetches and advances it
 #include "persistence/characters/inventory/CurrencyRepository.h"
+#include "entities/player/ClientCallbacks.h"
+#include "entities/player/PlayerSession.h"
 
 namespace
 {

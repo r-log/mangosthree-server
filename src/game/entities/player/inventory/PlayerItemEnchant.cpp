@@ -35,6 +35,8 @@
 #include "entities/player/inventory/InventoryNotices.h"
 #include "data/dbc/DBCStores.h"
 #include "social/Group.h"
+#include "InventoryMgr.h"
+#include "entities/player/PlayerSession.h"
 
 /**
  * @brief Updates durations for items tracked by the player.

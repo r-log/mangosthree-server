@@ -35,6 +35,7 @@
 #include "session/WorldSession.h"
 #include "spells/pipeline/Spell.h"
 #include "maps/GridMap.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 #include <cmath>
 #include <cstdio>

@@ -39,6 +39,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "hyjalAI.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 enum
 {

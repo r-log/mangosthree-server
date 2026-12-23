@@ -44,6 +44,9 @@
 #include "persistence/characters/social/ReputationRepository.h"
 #include "maps/Map.h"
 #include "data/InstanceTemplateStore.h"
+#include "entities/player/ClientCallbacks.h"
+#include "entities/player/inventory/InventoryMgr.h"
+#include "entities/player/PlayerSession.h"
 
 #include <cmath>
 

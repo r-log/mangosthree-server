@@ -43,6 +43,8 @@
 #include "session/WorldSession.h"
 #include "persistence/characters/quests/QuestTrackerRepository.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/player/inventory/InventoryMgr.h"
+#include "entities/player/social/ReputationMgr.h"
 
 /**
  * @brief Adds a quest to the selected player.

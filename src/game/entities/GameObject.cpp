@@ -60,6 +60,7 @@
 #include "maps/PoolSpawner.h"
 #include "maps/GridMap.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/player/social/ReputationMgr.h"
 
 enum
 {

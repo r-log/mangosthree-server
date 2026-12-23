@@ -38,6 +38,8 @@
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/social/GuildBankRepository.h"
 #include "persistence/characters/social/GuildRepository.h"
+#include "entities/player/PlayerSession.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 /**
  * @file GuildBank.cpp

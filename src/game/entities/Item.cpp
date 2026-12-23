@@ -38,6 +38,8 @@
 #include "Database/DatabaseEnv.h"
 #include "data/world/ItemEnchantmentMgr.h"
 #include "maps/Map.h"
+#include "entities/player/PlayerSession.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 /**
  * @brief Applies item set bonuses when an item is equipped.

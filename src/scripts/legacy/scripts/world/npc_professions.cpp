@@ -34,6 +34,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 /**
  * Notes

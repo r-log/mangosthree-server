@@ -45,6 +45,7 @@
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "entities/player/PlayerConditions.h"
+#include "entities/player/PlayerSession.h"
 
 #include <cmath>
 

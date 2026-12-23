@@ -60,6 +60,8 @@
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
 #include "maps/CreatureLinkingHolder.h"
+#include "entities/player/ClientCallbacks.h"
+#include "entities/player/inventory/ItemCallbacks.h"
 
 #include <math.h>
 #include <stdarg.h>

@@ -31,6 +31,7 @@
 #include "social/Group.h"
 #include "combat/ForcedMeleeOutcome.h"
 #include "data/dbc/DBCStores.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 #include <algorithm>
 #include <memory>

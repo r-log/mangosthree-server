@@ -45,6 +45,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/motion/MoveSplineInit.h"
 #include "entities/motion/MotionMaster.h"
+#include "entities/player/PlayerSession.h"
 
 #include <cmath>
 #include <limits>

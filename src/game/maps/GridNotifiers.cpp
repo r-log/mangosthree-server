@@ -52,6 +52,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "pvp/battleground/BattleGroundMgr.h"
 #include "ai/CreatureAI.h"
+#include "entities/player/PlayerSession.h"
 
 using namespace MaNGOS;
 

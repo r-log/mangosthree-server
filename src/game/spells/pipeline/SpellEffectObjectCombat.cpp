@@ -63,6 +63,8 @@
 #include "maps/GridMap.h"
 #include "entities/player/talents/GlyphMgr.h"
 #include "entities/player/talents/TalentMgr.h"
+#include "entities/player/ClientCallbacks.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 /**
  * @brief Adds flat threat from the caster to the unit target.

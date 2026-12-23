@@ -53,6 +53,7 @@
 #include "persistence/login/AccountRepository.h"
 
 #include "Policies/Singleton.h"
+#include "entities/player/PlayerSession.h"
 
 /** \addtogroup auctionhouse
  * @{

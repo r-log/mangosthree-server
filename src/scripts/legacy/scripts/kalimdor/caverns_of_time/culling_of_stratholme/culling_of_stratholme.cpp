@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "culling_of_stratholme.h"
+#include "entities/player/inventory/InventoryMgr.h"
 #include "legacy/base/escort_ai.h"
 #include "spells/auras/SpellAuras.h"
 

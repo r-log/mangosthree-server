@@ -37,6 +37,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "persistence/characters/social/ArenaTeamRepository.h"
 #include "maps/Map.h"
+#include "entities/player/PlayerSession.h"
 
 void ArenaTeamMember::ModifyPersonalRating(Player* plr, int32 mod, uint32 slot)
 {

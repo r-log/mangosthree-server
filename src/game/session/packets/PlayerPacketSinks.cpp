@@ -33,6 +33,7 @@
 #include "session/packets/spells/SpellModPackets.h"
 #include "session/packets/chat/MonsterWhisperPacket.h"
 #include "session/packets/chat/SystemMessage.h"
+#include "entities/player/ClientCallbacks.h"
 
 namespace
 {

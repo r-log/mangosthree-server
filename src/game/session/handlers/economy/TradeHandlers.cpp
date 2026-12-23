@@ -40,6 +40,7 @@
 #include "data/Language.h"
 #include "data/dbc/DBCStores.h"
 #include "persistence/characters/CharacterTransaction.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 /**
  * @brief Handles the client notification that a trade request was ignored.

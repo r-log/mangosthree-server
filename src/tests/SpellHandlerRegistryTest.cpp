@@ -366,6 +366,7 @@
 #include "maps/MapPhase.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/DummyEffectHook.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 #include <algorithm>
 #include <chrono>

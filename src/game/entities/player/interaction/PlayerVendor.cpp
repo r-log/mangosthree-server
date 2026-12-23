@@ -43,6 +43,8 @@
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "entities/player/PlayerConditions.h"
+#include "entities/player/inventory/CurrencyMgr.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 #include <cmath>
 

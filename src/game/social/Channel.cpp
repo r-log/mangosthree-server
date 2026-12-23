@@ -50,6 +50,7 @@
 #include "entities/player/social/SocialList.h"
 #include "social/ChannelNotices.h"
 #include "entities/player/PlayerRegistry.h"
+#include "entities/player/PlayerSession.h"
 
 Channel::Channel(const std::string& name, uint32 channel_id)
     : m_announce(true), m_moderate(false), m_name(name), m_flags(0), m_channelId(channel_id)

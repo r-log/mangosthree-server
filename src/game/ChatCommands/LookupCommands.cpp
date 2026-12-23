@@ -53,6 +53,7 @@
 #include "persistence/login/AccountRepository.h"
 #include "data/GameObjectTemplateStore.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/player/social/ReputationMgr.h"
 
 /**
  * @brief Handler for LookupPlayerSearchCommand command.

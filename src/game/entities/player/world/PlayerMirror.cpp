@@ -42,6 +42,8 @@
 #include "data/dbc/DB2Stores.h"
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
+#include "entities/player/ClientCallbacks.h"
+#include "entities/player/PlayerSession.h"
 
 #include <cmath>
 

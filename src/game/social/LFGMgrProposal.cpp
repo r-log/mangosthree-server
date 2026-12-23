@@ -49,6 +49,7 @@
 #include "data/GameConfig.h"
 #include "data/AreaTriggerStore.h"
 #include "data/LfgDungeonEntranceStore.h"
+#include "entities/player/inventory/CurrencyMgr.h"
 
 /**
  * @file LFGMgrProposal.cpp

@@ -36,6 +36,7 @@
 #include "movement/MoveSpline.h"
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
+#include "entities/player/social/ReputationMgr.h"
 
 #include <math.h>
 #include <stdarg.h>

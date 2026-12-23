@@ -36,6 +36,7 @@
 #include "session/packets/chat/MessageChatPacket.h"
 #include "session/WorldSession.h"
 #include "Auth/BigNumber.h"
+#include "entities/player/ClientCallbacks.h"
 
 #include <cstdlib>
 #include <cstring>

@@ -37,6 +37,7 @@
 #include "data/world/ItemPrototypeLookup.h"
 #include "session/SessionRegistry.h"
 #include "maps/GridMap.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 /**
  * @file PlayerStateCommands.cpp

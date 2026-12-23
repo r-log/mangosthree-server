@@ -60,6 +60,8 @@
 #include "data/Language.h"
 #include "spells/pipeline/SpellRules.h"
 #include "maps/GridMap.h"
+#include "entities/player/PlayerSession.h"
+#include "entities/player/spells/RuneMgr.h"
 
 #define NULL_AURA_SLOT 0xFF
 

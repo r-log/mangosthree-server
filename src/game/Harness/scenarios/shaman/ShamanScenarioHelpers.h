@@ -30,6 +30,7 @@
 #include "Opcodes.h"
 #include "data/GameConfig.h"
 #include "entities/player/PlayerRegistry.h"
+#include "entities/player/inventory/InventoryMgr.h"
 #include "social/Group.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"

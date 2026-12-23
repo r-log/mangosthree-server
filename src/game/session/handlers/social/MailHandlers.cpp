@@ -46,6 +46,7 @@
 #include "data/CommandHooks.h"
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/mail/MailRepository.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 /**
  * @brief Verifies that the player can legally access the requested mailbox.

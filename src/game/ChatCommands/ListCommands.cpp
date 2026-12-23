@@ -51,6 +51,9 @@
 #include "persistence/characters/inventory/ItemRepository.h"
 #include "persistence/world/spawns/SpawnRepository.h"
 #include "data/dbc/DBCStores.h"
+#include "entities/player/inventory/CurrencyMgr.h"
+#include "entities/player/inventory/InventoryMgr.h"
+#include "entities/player/social/ReputationMgr.h"
 
 static uint32 ReputationRankStrIndex[MAX_REPUTATION_RANK] =
 {

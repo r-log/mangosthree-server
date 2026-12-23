@@ -32,6 +32,7 @@
 #include "maps/GridNotifiers.h"
 #include "maps/GridNotifiersImpl.h"
 #include "maps/CellImpl.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 #include <ctime>
 #include <vector>

@@ -55,6 +55,9 @@
 #include "persistence/characters/achievements/AchievementRepository.h"
 #include "persistence/characters/CharacterRepository.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/player/PlayerSession.h"
+#include "entities/player/inventory/InventoryMgr.h"
+#include "entities/player/social/ReputationMgr.h"
 
 
 namespace

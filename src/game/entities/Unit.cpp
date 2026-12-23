@@ -71,6 +71,9 @@
 #include "social/Group.h"
 #include "maps/CreatureLinkingHolder.h"
 #include "maps/GridMap.h"
+#include "entities/player/ClientCallbacks.h"
+#include "entities/player/PlayerSession.h"
+#include "entities/player/inventory/ItemCallbacks.h"
 
 #include <math.h>
 #include <stdarg.h>

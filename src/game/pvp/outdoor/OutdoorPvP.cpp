@@ -32,6 +32,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "maps/Map.h"
 #include "social/Group.h"
+#include "entities/player/PlayerSession.h"
 
 void ZonePlayerSet::Insert(ObjectGuid guid, bool isMainZone)
 {

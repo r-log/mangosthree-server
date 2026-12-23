@@ -44,6 +44,7 @@
 #include "maps/GridNotifiersImpl.h"
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
+#include "entities/player/inventory/ItemCallbacks.h"
 
 /**
  * @file UnitMeleeDamage.cpp

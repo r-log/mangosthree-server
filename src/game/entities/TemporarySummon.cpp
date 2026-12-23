@@ -29,6 +29,7 @@
 #include "Log/Log.h"
 #include "ai/CreatureAI.h"
 #include "Authority.h"
+#include "entities/player/PlayerSession.h"
 
 /**
  * @brief Creates a temporary summon instance.

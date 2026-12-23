@@ -44,6 +44,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/follower_ai.h"

@@ -38,6 +38,7 @@
 #include "combat/Formulas.h"
 #include "maps/GridNotifiersImpl.h"
 #include "persistence/characters/pvp/BattleGroundStatsRepository.h"
+#include "entities/player/PlayerSession.h"
 
 /**
  * @file BattleGroundReward.cpp

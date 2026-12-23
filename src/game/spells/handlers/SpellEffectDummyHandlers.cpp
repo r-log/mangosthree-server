@@ -43,6 +43,7 @@
 #include "data/dbc/DBCStores.h"
 #include "Utilities/Util.h"
 #include "entities/player/Player.h"
+#include "entities/player/ClientCallbacks.h"
 #include <algorithm>
 #include <ctime>
 #include <iterator>

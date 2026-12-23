@@ -41,6 +41,7 @@
 #include "entities/Object.h"
 #include "entities/Unit.h"
 #include "maps/Map.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 /**
  * @brief Finalizes loot state updates when a player releases a loot target.

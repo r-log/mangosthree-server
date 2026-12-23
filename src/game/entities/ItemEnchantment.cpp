@@ -29,6 +29,7 @@
 #include "Utilities/ObjectGuid.h"
 #include "entities/WorldObjectNotices.h"
 #include "Database/DatabaseEnv.h"
+#include "entities/player/PlayerSession.h"
 
 /**
  * @file ItemEnchantment.cpp

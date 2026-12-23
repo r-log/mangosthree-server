@@ -53,6 +53,8 @@
 #include "movement/MoveSpline.h"
 #include "Time/GameTime.h"
 #include "maps/Map.h"
+#include "entities/player/ClientCallbacks.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 #include <math.h>
 #include <stdarg.h>

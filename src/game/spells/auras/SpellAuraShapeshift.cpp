@@ -60,6 +60,7 @@
 #include "entities/Vehicle.h"
 #include "data/Language.h"
 #include "spells/handlers/AuraShapeshiftHandlers.h"
+#include "entities/player/social/ReputationMgr.h"
 
 #define NULL_AURA_SLOT 0xFF
 

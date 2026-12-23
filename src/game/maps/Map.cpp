@@ -88,6 +88,7 @@
 #include "entities/LivingWorldCellEnvelope.h"
 #include "entities/motion/MotionMaster.h"
 #include "persistence/characters/maps/InstanceDataRepository.h"
+#include "entities/player/PlayerSession.h"
 
 namespace
 {

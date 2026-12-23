@@ -61,6 +61,7 @@
 #include "session/handlers/entities/PetHandlers.h"
 #include "session/handlers/spells/SpellHandlers.h"
 #include "session/packets/spells/CastTargetsPacket.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 #include <algorithm>
 #include <cmath>

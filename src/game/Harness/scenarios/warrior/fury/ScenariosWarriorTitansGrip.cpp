@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 #include <cmath>
 #include <map>

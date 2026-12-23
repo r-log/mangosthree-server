@@ -45,6 +45,7 @@
 #include "persistence/characters/CharacterTransaction.h"
 #include "session/packets/social/GuildBankPackets.h"
 #include "session/packets/social/GuildPackets.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 void GuildHandlers::HandleGuildQuery(WorldSession& session, WorldPacket& recvPacket)
 {

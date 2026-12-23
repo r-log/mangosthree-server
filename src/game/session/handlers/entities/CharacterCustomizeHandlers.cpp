@@ -59,6 +59,8 @@
 #include "Utilities/Timer.h"
 #include "persistence/characters/CharacterRepository.h"
 #include "persistence/characters/CharacterTransaction.h"
+#include "entities/player/inventory/CurrencyMgr.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 static_assert(CHARACTER_DECLINED_NAME_ROW_CASES == MAX_DECLINED_NAME_CASES, "a character's saved declined names are its declined names");
 

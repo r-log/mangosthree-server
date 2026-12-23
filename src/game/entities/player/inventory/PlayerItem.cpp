@@ -45,6 +45,8 @@
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "spells/data/tables/ClassSpellTables.h"
+#include "InventoryMgr.h"
+#include "entities/player/PlayerSession.h"
 
 namespace
 {

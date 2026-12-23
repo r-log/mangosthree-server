@@ -40,6 +40,7 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "old_hillsbrad.h"
 #include "legacy/base/escort_ai.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 /*######
 ## npc_erozion

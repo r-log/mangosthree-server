@@ -45,6 +45,7 @@
 #include "session/packets/quests/QuestCompletePacket.h"
 #include "session/packets/spells/AutoRepeatPackets.h"
 #include "session/packets/spells/SpellEffectPackets.h"
+#include "entities/player/ClientCallbacks.h"
 
 class Player;
 

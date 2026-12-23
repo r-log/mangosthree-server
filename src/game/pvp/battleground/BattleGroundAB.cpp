@@ -49,6 +49,7 @@
 #include "BattleGroundMgr.h"
 #include "data/Language.h"
 #include "data/dbc/DBCStores.h"                                   // TODO REMOVE this when graveyard handling for pvp is updated
+#include "entities/player/PlayerSession.h"
 
 /**
  * @brief Constructor for BattleGroundAB.

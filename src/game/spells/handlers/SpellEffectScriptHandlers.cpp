@@ -49,6 +49,8 @@
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/player/ClientCallbacks.h"
+#include "entities/player/inventory/InventoryMgr.h"
 #include <iterator>
 
 /// 8856: Bending Shinbone

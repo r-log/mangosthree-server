@@ -69,6 +69,9 @@
 #include "persistence/characters/quests/QuestTrackerRepository.h"
 #include "spells/pipeline/SpellRules.h"
 #include "maps/GridMap.h"
+#include "entities/player/ClientCallbacks.h"
+#include "entities/player/PlayerSession.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 /**
  * @brief GetQuestTemplate as the lookup the quest status manager takes.

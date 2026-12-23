@@ -99,6 +99,9 @@
 #include "entities/player/talents/GlyphMgr.h"
 #include "entities/player/talents/TalentMgr.h"
 #include "entities/player/world/PlayerTaxi.h"
+#include "ClientCallbacks.h"
+#include "PlayerSession.h"
+#include "entities/player/inventory/ItemCallbacks.h"
 
 #include <cmath>
 

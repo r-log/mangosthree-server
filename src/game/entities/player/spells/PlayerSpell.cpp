@@ -46,6 +46,8 @@
 #include "data/world/DisableMgr.h"
 #include "persistence/characters/CharacterSaveRepository.h"
 #include "entities/player/talents/TalentMgr.h"
+#include "entities/player/ClientCallbacks.h"
+#include "entities/player/PlayerSession.h"
 
 #include <cmath>
 

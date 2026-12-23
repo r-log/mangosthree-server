@@ -73,6 +73,8 @@
 #include "entities/CUFProfile.h"
 #include "entities/player/pets/PlayerPetCache.h"
 #include "entities/player/talents/TalentMgr.h"
+#include "entities/player/PlayerSession.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 static_assert(int(LOGIN_DECLINED_NAME_ROW_CASES) == int(MAX_DECLINED_NAME_CASES), "a declined name row holds every case");
 static_assert(int(LOGIN_EQUIPMENT_SET_ROW_ITEMS) == int(EQUIPMENT_SLOT_END), "an equipment set row holds every equipment slot");

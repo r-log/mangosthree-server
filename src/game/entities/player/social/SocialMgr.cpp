@@ -33,6 +33,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "persistence/characters/social/SocialRepository.h"
 #include "maps/GridMap.h"
+#include "entities/player/PlayerSession.h"
 
 
 namespace

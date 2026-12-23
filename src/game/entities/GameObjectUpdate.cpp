@@ -38,6 +38,7 @@
 #include "Utilities/Util.h"
 #include "ai/GameObjectAI.h"
 #include "maps/PoolSpawner.h"
+#include "entities/player/ClientCallbacks.h"
 #include <memory>
 
 /**

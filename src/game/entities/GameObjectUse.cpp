@@ -51,6 +51,7 @@
 #include "social/Group.h"
 #include "maps/GridMap.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/player/ClientCallbacks.h"
 
 /**
  * @file GameObjectUse.cpp

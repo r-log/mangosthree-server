@@ -40,6 +40,8 @@
 #include "data/dbc/DBCStores.h"
 #include "pvp/battleground/BattleGround.h"
 #include "spells/data/tables/ClassSpellTables.h"
+#include "InventoryMgr.h"
+#include "entities/player/PlayerSession.h"
 
 namespace
 {

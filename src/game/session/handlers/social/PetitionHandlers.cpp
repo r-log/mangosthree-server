@@ -46,6 +46,7 @@
 #include "entities/Unit.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/Creature.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 // Charters ID in item_template
 constexpr uint32 GUILD_CHARTER = 5863;

@@ -54,6 +54,7 @@
 
 #include "Policies/Singleton.h"
 #include "social/Group.h"
+#include "entities/player/PlayerSession.h"
 
 /**
  * @file BattleGroundQueue.cpp

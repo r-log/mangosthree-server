@@ -53,6 +53,7 @@
 #include "data/world/ObjectMgr.h"
 #include <cstdarg>
 #include "entities/player/PlayerRegistry.h"
+#include "entities/player/PlayerSession.h"
 
 /**
  * @brief The online player of the battleground's list.

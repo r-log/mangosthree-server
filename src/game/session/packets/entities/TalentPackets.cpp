@@ -27,6 +27,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/Item.h"
 #include "entities/Pet.h"
+#include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/Player.h"
 #include "entities/player/talents/GlyphMgr.h"
 #include "entities/player/talents/TalentMgr.h"

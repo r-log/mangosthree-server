@@ -38,6 +38,7 @@
 #include "entities/player/Player.h"
 #include "entities/Item.h"
 #include "entities/UpdateData.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 /**
  * @brief Splits part of an item stack into another destination slot.

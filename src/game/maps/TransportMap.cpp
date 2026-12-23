@@ -47,6 +47,7 @@
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "GridMap.h"
+#include "entities/player/PlayerSession.h"
 
 ObjectGuid TransportMap::VesselGuid() const
 {

@@ -40,6 +40,7 @@
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/social/GuildRepository.h"
 #include "maps/GridMap.h"
+#include "entities/player/PlayerSession.h"
 
 static_assert(int(GUILD_MEMBER_DATA_ROW_TABS) == int(GUILD_BANK_MAX_TABS), "a guild member row holds every bank tab");
 

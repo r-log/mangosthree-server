@@ -45,6 +45,7 @@
 #include "session/handlers/spells/CastTargetsReader.h"
 #include "entities/player/Player.h"
 #include "social/Group.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 namespace
 {

@@ -39,6 +39,7 @@
 #include "Database/DatabaseEnv.h"
 #include "data/dbc/DBCStores.h"
 #include "persistence/characters/inventory/ItemRepository.h"
+#include "InventoryMgr.h"
 
 // Return stored item (if stored to stack, it can diff. from pItem). And pItem ca be deleted in this case.
 Item* Player::StoreNewItem(ItemPosCountVec const& dest, uint32 item, bool update, int32 randomPropertyId)

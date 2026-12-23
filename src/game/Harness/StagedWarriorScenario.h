@@ -32,6 +32,7 @@
 #include "combat/ForcedProcRoll.h"
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 #include <algorithm>
 #include <cmath>

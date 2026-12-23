@@ -89,6 +89,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/SpellScriptQueries.h"
+#include "entities/player/inventory/InventoryMgr.h"
 
 #define NULL_AURA_SLOT 0xFF
 

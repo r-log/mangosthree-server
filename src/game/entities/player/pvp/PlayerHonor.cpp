@@ -45,6 +45,7 @@
 #include "combat/Formulas.h"                                       // MaNGOS::XP::GetGrayLevel
 #include "pvp/battleground/BattleGround.h"                                   // SPELL_AURA_PLAYER_INACTIVE (a spell id)
 #include "HonorMgr.h"
+#include "entities/player/ClientCallbacks.h"
 
 namespace
 {

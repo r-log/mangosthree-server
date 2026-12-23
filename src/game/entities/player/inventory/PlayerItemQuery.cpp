@@ -32,6 +32,7 @@
 #include "Utilities/Errors.h"
 #include "entities/player/Player.h"
 #include "entities/Bag.h"
+#include "InventoryMgr.h"
 
 /**
  * @brief Updates a visible virtual weapon slot and consumes temporary enchant charges when needed.

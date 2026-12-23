@@ -45,6 +45,8 @@
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "persistence/characters/social/TicketRepository.h"
+#include "entities/player/ClientCallbacks.h"
+#include "entities/player/PlayerSession.h"
 
 #include <cmath>
 
