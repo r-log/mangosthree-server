@@ -96,8 +96,8 @@ void ObjectMgr::LoadCreatureTemplates()
     }
     else
     {
-        m_creatureTemplates.Clear();
-        m_creatureTemplateTexts.Clear();
+        m_creatureTemplates->Clear();
+        m_creatureTemplateTexts->Clear();
         BarGoLink bar(read.rows.size());
         for (CreatureTemplateRow const& row : read.rows)
         {
@@ -187,12 +187,12 @@ void ObjectMgr::LoadCreatureTemplates()
             info.EquipmentTemplateId = row.equipmentTemplateId;
             info.VehicleTemplateId = row.vehicleTemplateId;
             info.GossipMenuId = row.gossipMenuId;
-            info.Name = m_creatureTemplateTexts.Add(row.name);
-            info.SubName = m_creatureTemplateTexts.Add(row.subName);
-            info.FemaleName = m_creatureTemplateTexts.Add(row.femaleName);
-            info.IconName = m_creatureTemplateTexts.Add(row.iconName);
-            info.AIName = m_creatureTemplateTexts.Add(row.aiName);
-            m_creatureTemplates.Set(row.entry, info);
+            info.Name = m_creatureTemplateTexts->Add(row.name);
+            info.SubName = m_creatureTemplateTexts->Add(row.subName);
+            info.FemaleName = m_creatureTemplateTexts->Add(row.femaleName);
+            info.IconName = m_creatureTemplateTexts->Add(row.iconName);
+            info.AIName = m_creatureTemplateTexts->Add(row.aiName);
+            m_creatureTemplates->Set(row.entry, info);
         }
         loaded = uint32(read.rows.size());
     }
@@ -204,9 +204,9 @@ void ObjectMgr::LoadCreatureTemplates()
     std::set<uint32> hasDifficultyEntries[MAX_DIFFICULTY - 1]; // already loaded creatures with difficulty 1  values
 
     // check data correctness
-    for (uint32 i = 1; i < m_creatureTemplates.GetMaxEntry(); ++i)
+    for (uint32 i = 1; i < m_creatureTemplates->GetMaxEntry(); ++i)
     {
-        CreatureInfo* cInfo = m_creatureTemplates.FindForEdit(i);
+        CreatureInfo* cInfo = m_creatureTemplates->FindForEdit(i);
         if (!cInfo)
         {
             continue;

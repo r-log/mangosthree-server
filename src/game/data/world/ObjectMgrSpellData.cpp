@@ -114,7 +114,7 @@ void ObjectMgr::LoadNPCSpellClickSpells()
         m_spellClicks->Add(npc_entry, info);
 
         // mark creature template as spell clickable
-        m_creatureTemplates.FindForEdit(cInfo->Entry)->NpcFlags |= UNIT_NPC_FLAG_SPELLCLICK;
+        m_creatureTemplates->FindForEdit(cInfo->Entry)->NpcFlags |= UNIT_NPC_FLAG_SPELLCLICK;
 
         ++count;
     }
@@ -188,7 +188,7 @@ void ObjectMgr::LoadCreatureTemplateSpells()
     }
     else
     {
-        m_creatureTemplateSpells.Clear();
+        m_creatureTemplateSpells->Clear();
         BarGoLink bar(read.rows.size());
         for (CreatureTemplateSpellsRow const& row : read.rows)
         {
@@ -199,7 +199,7 @@ void ObjectMgr::LoadCreatureTemplateSpells()
             {
                 spells.spells[i] = row.spells[i];
             }
-            m_creatureTemplateSpells.Set(row.entry, spells);
+            m_creatureTemplateSpells->Set(row.entry, spells);
         }
         loaded = uint32(read.rows.size());
     }
@@ -210,14 +210,14 @@ void ObjectMgr::LoadCreatureTemplateSpells()
         if (!ObjectMgr::GetCreatureTemplate(row.entry))
         {
             sLog.outErrorDb("LoadCreatureTemplateSpells: Spells found for creature entry %u, but creature does not exist, skipping", row.entry);
-            m_creatureTemplateSpells.Erase(row.entry);
+            m_creatureTemplateSpells->Erase(row.entry);
         }
         for (uint8 i = 0; i < CREATURE_MAX_SPELLS; ++i)
         {
             if (row.spells[i] && !sSpellStore.LookupEntry(row.spells[i]))
             {
                 sLog.outErrorDb("LoadCreatureTemplateSpells: Spells found for creature entry %u, assigned spell %u does not exist, set to 0", row.entry, row.spells[i]);
-                if (CreatureTemplateSpells* spells = m_creatureTemplateSpells.FindForEdit(row.entry))
+                if (CreatureTemplateSpells* spells = m_creatureTemplateSpells->FindForEdit(row.entry))
                 {
                     spells->spells[i] = 0;
                 }

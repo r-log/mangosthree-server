@@ -223,7 +223,7 @@ void ObjectMgr::LoadGameObjectAddon()
     }
     else
     {
-        m_gameObjectAddons.Clear();
+        m_gameObjectAddons->Clear();
         BarGoLink bar(read.rows.size());
         for (GameObjectAddonRow const& row : read.rows)
         {
@@ -231,7 +231,7 @@ void ObjectMgr::LoadGameObjectAddon()
             GameObjectDataAddon addon;
             addon.guid = row.guid;
             addon.path_rotation = QuaternionData(row.pathRotation0, row.pathRotation1, row.pathRotation2, row.pathRotation3);
-            m_gameObjectAddons.Set(row.guid, addon);
+            m_gameObjectAddons->Set(row.guid, addon);
         }
         loaded = uint32(read.rows.size());
     }
@@ -239,9 +239,9 @@ void ObjectMgr::LoadGameObjectAddon()
     sLog.outString(">> Loaded %u gameobject addons", loaded);
     sLog.outString();
 
-    for (uint32 i = 1; i < m_gameObjectAddons.GetMaxEntry(); ++i)
+    for (uint32 i = 1; i < m_gameObjectAddons->GetMaxEntry(); ++i)
     {
-        GameObjectDataAddon* addon = m_gameObjectAddons.FindForEdit(i);
+        GameObjectDataAddon* addon = m_gameObjectAddons->FindForEdit(i);
         if (!addon)
         {
             continue;

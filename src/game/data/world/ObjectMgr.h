@@ -41,10 +41,7 @@
 #include "Log/Log.h"
 #include "data/dbc/SharedDefines.h"
 #include "data/dbc/DBCEnums.h"
-#include "data/CreatureRecords.h"
-#include "data/GameObjectRecords.h"
 #include "QuestDef.h"
-#include "ItemPrototype.h"
 #include "data/GossipRecords.h"
 #include "Database/DatabaseEnv.h"
 #include "Utilities/ObjectGuid.h"
@@ -62,8 +59,6 @@
 #include "data/QuestStore.h"
 #include "data/SpellClickStore.h"
 #include "data/CreatureModelInfoStore.h"
-#include "data/KeyedRecordStore.h"
-#include "data/TextPool.h"
 #include "data/VehicleAccessoryStore.h"
 
 #include <string>
@@ -96,6 +91,8 @@ class ReservedNameStore;
 class ServerSpellStore;
 class TrainerSpellStore;
 class VendorItemStore;
+class TextPool;
+template<class Record> class KeyedRecordStore;
 struct GameEventCreatureData;
 class Group;
 class ArenaTeam;
@@ -425,10 +422,7 @@ class ObjectMgr
         RepSpilloverTemplate const* GetRepSpilloverTemplate(uint32 factionId) const;
 
         /// The condition `id`, or NULL when there is none or the load erased it.
-        PlayerCondition const* GetCondition(uint32 id) const
-        {
-            return m_conditions.Find(id);
-        }
+        PlayerCondition const* GetCondition(uint32 id) const;
 
         PointOfInterest const* GetPointOfInterest(uint32 id) const;
 
@@ -452,13 +446,13 @@ class ObjectMgr
         /// The item prototypes.
         KeyedRecordStore<ItemPrototype> const& GetItemPrototypes() const
         {
-            return m_itemPrototypes;
+            return *m_itemPrototypes;
         }
 
         /// The creature templates.
         KeyedRecordStore<CreatureInfo> const& GetCreatureTemplates() const
         {
-            return m_creatureTemplates;
+            return *m_creatureTemplates;
         }
 
         /// The game object templates, walked in ascending entry order.
@@ -686,55 +680,31 @@ class ObjectMgr
 
         ActiveCreatureGuidsOnMap const* GetActiveCreatureGuids() const;
 
-        CreatureLocale const* GetCreatureLocale(uint32 entry) const
-        {
-            return m_creatureLocales.Find(entry);
-        }
+        CreatureLocale const* GetCreatureLocale(uint32 entry) const;
 
         void GetCreatureLocaleStrings(uint32 entry, int32 loc_idx, char const** namePtr, char const** subnamePtr = NULL) const;
 
-        GameObjectLocale const* GetGameObjectLocale(uint32 entry) const
-        {
-            return m_gameObjectLocales.Find(entry);
-        }
+        GameObjectLocale const* GetGameObjectLocale(uint32 entry) const;
 
-        ItemLocale const* GetItemLocale(uint32 entry) const
-        {
-            return m_itemLocales.Find(entry);
-        }
+        ItemLocale const* GetItemLocale(uint32 entry) const;
 
         void GetItemLocaleStrings(uint32 entry, int32 loc_idx, std::string* namePtr, std::string* descriptionPtr = NULL) const;
 
-        QuestLocale const* GetQuestLocale(uint32 entry) const
-        {
-            return m_questLocales.Find(entry);
-        }
+        QuestLocale const* GetQuestLocale(uint32 entry) const;
 
         void GetQuestLocaleStrings(uint32 entry, int32 loc_idx, std::string* titlePtr) const;
 
-        NpcTextLocale const* GetNpcTextLocale(uint32 entry) const
-        {
-            return m_npcTextLocales.Find(entry);
-        }
+        NpcTextLocale const* GetNpcTextLocale(uint32 entry) const;
 
         typedef std::string NpcTextArray[MAX_GOSSIP_TEXT_OPTIONS];
         void GetNpcTextLocaleStringsAll(uint32 entry, int32 loc_idx, NpcTextArray *text0_Ptr, NpcTextArray* text1_Ptr) const;
         void GetNpcTextLocaleStrings0(uint32 entry, int32 loc_idx, std::string* text0_0_Ptr, std::string* text1_0_Ptr) const;
 
-        PageTextLocale const* GetPageTextLocale(uint32 entry) const
-        {
-            return m_pageTextLocales.Find(entry);
-        }
+        PageTextLocale const* GetPageTextLocale(uint32 entry) const;
 
-        GossipMenuItemsLocale const* GetGossipMenuItemsLocale(uint32 entry) const
-        {
-            return m_gossipMenuItemsLocales.Find(entry);
-        }
+        GossipMenuItemsLocale const* GetGossipMenuItemsLocale(uint32 entry) const;
 
-        PointOfInterestLocale const* GetPointOfInterestLocale(uint32 poi_id) const
-        {
-            return m_pointOfInterestLocales.Find(poi_id);
-        }
+        PointOfInterestLocale const* GetPointOfInterestLocale(uint32 poi_id) const;
 
         GameObjectDataPair const* GetGODataPair(uint32 guid) const;
 
@@ -920,24 +890,24 @@ class ObjectMgr
 
         std::unique_ptr<VehicleAccessoryStore> m_vehicleAccessories;
 
-        KeyedRecordStore<PlayerCondition> m_conditions;
+        std::unique_ptr<KeyedRecordStore<PlayerCondition> > m_conditions;
 
         std::unique_ptr<CreatureAddonStore> m_creatureAddons;
         std::unique_ptr<CreatureAddonStore> m_creatureTemplateAddons;
 
         std::unique_ptr<CreatureModelInfoStore> m_creatureModels;
 
-        KeyedRecordStore<CreatureTemplateSpells> m_creatureTemplateSpells;
+        std::unique_ptr<KeyedRecordStore<CreatureTemplateSpells> > m_creatureTemplateSpells;
 
-        KeyedRecordStore<ItemPrototype> m_itemPrototypes;
-        TextPool m_itemPrototypeTexts;
+        std::unique_ptr<KeyedRecordStore<ItemPrototype> > m_itemPrototypes;
+        std::unique_ptr<TextPool> m_itemPrototypeTexts;
 
-        KeyedRecordStore<CreatureInfo> m_creatureTemplates;
-        TextPool m_creatureTemplateTexts;
+        std::unique_ptr<KeyedRecordStore<CreatureInfo> > m_creatureTemplates;
+        std::unique_ptr<TextPool> m_creatureTemplateTexts;
 
         std::unique_ptr<GameObjectTemplateStore> m_gameObjectTemplates;
 
-        KeyedRecordStore<GameObjectDataAddon> m_gameObjectAddons;
+        std::unique_ptr<KeyedRecordStore<GameObjectDataAddon> > m_gameObjectAddons;
 
         std::unique_ptr<ServerSpellStore> m_serverSpells;
 
@@ -987,16 +957,16 @@ class ObjectMgr
 
         std::unique_ptr<CellObjectGuidStore> m_cellObjectGuids;
         std::unique_ptr<CreatureSpawnStore> m_creatureSpawns;
-        KeyedRecordStore<CreatureLocale> m_creatureLocales;
+        std::unique_ptr<KeyedRecordStore<CreatureLocale> > m_creatureLocales;
         std::unique_ptr<GameObjectSpawnStore> m_gameObjectSpawns;
-        KeyedRecordStore<GameObjectLocale> m_gameObjectLocales;
-        KeyedRecordStore<ItemLocale> m_itemLocales;
-        KeyedRecordStore<QuestLocale> m_questLocales;
-        KeyedRecordStore<NpcTextLocale> m_npcTextLocales;
-        KeyedRecordStore<PageTextLocale> m_pageTextLocales;
+        std::unique_ptr<KeyedRecordStore<GameObjectLocale> > m_gameObjectLocales;
+        std::unique_ptr<KeyedRecordStore<ItemLocale> > m_itemLocales;
+        std::unique_ptr<KeyedRecordStore<QuestLocale> > m_questLocales;
+        std::unique_ptr<KeyedRecordStore<NpcTextLocale> > m_npcTextLocales;
+        std::unique_ptr<KeyedRecordStore<PageTextLocale> > m_pageTextLocales;
         std::unique_ptr<MangosStringStore> m_mangosStrings;
-        KeyedRecordStore<GossipMenuItemsLocale> m_gossipMenuItemsLocales;
-        KeyedRecordStore<PointOfInterestLocale> m_pointOfInterestLocales;
+        std::unique_ptr<KeyedRecordStore<GossipMenuItemsLocale> > m_gossipMenuItemsLocales;
+        std::unique_ptr<KeyedRecordStore<PointOfInterestLocale> > m_pointOfInterestLocales;
         std::unique_ptr<DungeonEncounterStore> m_dungeonEncounters;
 
         std::unique_ptr<CreatureModelRaceStore> m_creatureModelRaces;

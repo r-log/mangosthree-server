@@ -230,10 +230,17 @@ ObjectMgr::ObjectMgr() :
     m_instanceTemplates(new InstanceTemplateStore),
     m_creatureEquipment(new CreatureEquipmentStore),
     m_vehicleAccessories(new VehicleAccessoryStore),
+    m_conditions(new KeyedRecordStore<PlayerCondition>),
     m_creatureAddons(new CreatureAddonStore),
     m_creatureTemplateAddons(new CreatureAddonStore),
     m_creatureModels(new CreatureModelInfoStore),
+    m_creatureTemplateSpells(new KeyedRecordStore<CreatureTemplateSpells>),
+    m_itemPrototypes(new KeyedRecordStore<ItemPrototype>),
+    m_itemPrototypeTexts(new TextPool),
+    m_creatureTemplates(new KeyedRecordStore<CreatureInfo>),
+    m_creatureTemplateTexts(new TextPool),
     m_gameObjectTemplates(new GameObjectTemplateStore),
+    m_gameObjectAddons(new KeyedRecordStore<GameObjectDataAddon>),
     m_serverSpells(new ServerSpellStore),
     m_questPoi(new QuestPOIStore),
     m_dungeonFinder(new DungeonFinderStore),
@@ -254,8 +261,16 @@ ObjectMgr::ObjectMgr() :
     m_creatureClassLevelStats(new CreatureClassLevelStatsStore),
     m_cellObjectGuids(new CellObjectGuidStore),
     m_creatureSpawns(new CreatureSpawnStore),
+    m_creatureLocales(new KeyedRecordStore<CreatureLocale>),
     m_gameObjectSpawns(new GameObjectSpawnStore),
+    m_gameObjectLocales(new KeyedRecordStore<GameObjectLocale>),
+    m_itemLocales(new KeyedRecordStore<ItemLocale>),
+    m_questLocales(new KeyedRecordStore<QuestLocale>),
+    m_npcTextLocales(new KeyedRecordStore<NpcTextLocale>),
+    m_pageTextLocales(new KeyedRecordStore<PageTextLocale>),
     m_mangosStrings(new MangosStringStore),
+    m_gossipMenuItemsLocales(new KeyedRecordStore<GossipMenuItemsLocale>),
+    m_pointOfInterestLocales(new KeyedRecordStore<PointOfInterestLocale>),
     m_dungeonEncounters(new DungeonEncounterStore),
     m_creatureModelRaces(new CreatureModelRaceStore),
     m_vendorItems(new VendorItemStore),
@@ -270,6 +285,55 @@ ObjectMgr::ObjectMgr() :
 ObjectMgr::~ObjectMgr()
 {
     m_quests->Clear();
+}
+
+/* ********************************************************************************************* */
+/* *                              Accessors over the keyed stores                              * */
+/* ********************************************************************************************* */
+
+PlayerCondition const* ObjectMgr::GetCondition(uint32 id) const
+{
+    return m_conditions->Find(id);
+}
+
+CreatureLocale const* ObjectMgr::GetCreatureLocale(uint32 entry) const
+{
+    return m_creatureLocales->Find(entry);
+}
+
+GameObjectLocale const* ObjectMgr::GetGameObjectLocale(uint32 entry) const
+{
+    return m_gameObjectLocales->Find(entry);
+}
+
+ItemLocale const* ObjectMgr::GetItemLocale(uint32 entry) const
+{
+    return m_itemLocales->Find(entry);
+}
+
+QuestLocale const* ObjectMgr::GetQuestLocale(uint32 entry) const
+{
+    return m_questLocales->Find(entry);
+}
+
+NpcTextLocale const* ObjectMgr::GetNpcTextLocale(uint32 entry) const
+{
+    return m_npcTextLocales->Find(entry);
+}
+
+PageTextLocale const* ObjectMgr::GetPageTextLocale(uint32 entry) const
+{
+    return m_pageTextLocales->Find(entry);
+}
+
+GossipMenuItemsLocale const* ObjectMgr::GetGossipMenuItemsLocale(uint32 entry) const
+{
+    return m_gossipMenuItemsLocales->Find(entry);
+}
+
+PointOfInterestLocale const* ObjectMgr::GetPointOfInterestLocale(uint32 poi_id) const
+{
+    return m_pointOfInterestLocales->Find(poi_id);
 }
 
 /* ********************************************************************************************* */
@@ -651,7 +715,7 @@ GameObjectInfo const* ObjectMgr::GetGameObjectInfo(uint32 id) { return sObjectMg
  * @param lowguid The game object spawn guid.
  * @return The addon, or null if missing.
  */
-GameObjectDataAddon const* ObjectMgr::GetGameObjectAddon(uint32 lowguid) { return sObjectMgr.m_gameObjectAddons.Find(lowguid); }
+GameObjectDataAddon const* ObjectMgr::GetGameObjectAddon(uint32 lowguid) { return sObjectMgr.m_gameObjectAddons->Find(lowguid); }
 
 /**
  * @brief Gets static creature template data by entry id.
@@ -659,7 +723,7 @@ GameObjectDataAddon const* ObjectMgr::GetGameObjectAddon(uint32 lowguid) { retur
  * @param id The creature entry id.
  * @return The creature template, or null if missing.
  */
-CreatureInfo const* ObjectMgr::GetCreatureTemplate(uint32 id) { return sObjectMgr.m_creatureTemplates.Find(id); }
+CreatureInfo const* ObjectMgr::GetCreatureTemplate(uint32 id) { return sObjectMgr.m_creatureTemplates->Find(id); }
 
 /**
  * @brief Gets creature model metadata by display id.
@@ -675,7 +739,7 @@ CreatureModelInfo const* ObjectMgr::GetCreatureModelInfo(uint32 modelid) { retur
  * @param entry The creature entry.
  * @return The template spells, or null if missing.
  */
-CreatureTemplateSpells const* ObjectMgr::GetCreatureTemplateSpells(uint32 entry) { return sObjectMgr.m_creatureTemplateSpells.Find(entry); }
+CreatureTemplateSpells const* ObjectMgr::GetCreatureTemplateSpells(uint32 entry) { return sObjectMgr.m_creatureTemplateSpells->Find(entry); }
 
 /**
  * @brief Gets equipment template data by entry id.
@@ -707,7 +771,7 @@ CreatureDataAddon const* ObjectMgr::GetCreatureTemplateAddon(uint32 entry) { ret
  * @param id The item entry id.
  * @return The item prototype, or null if missing.
  */
-ItemPrototype const* ObjectMgr::GetItemPrototype(uint32 id) { return sObjectMgr.m_itemPrototypes.Find(id); }
+ItemPrototype const* ObjectMgr::GetItemPrototype(uint32 id) { return sObjectMgr.m_itemPrototypes->Find(id); }
 
 
 /**
@@ -850,7 +914,7 @@ void ObjectMgr::LoadConditions()
         exit(1);
     }
 
-    FillConditions(m_conditions, read);
+    FillConditions(*m_conditions, read);
 }
 
 /**
@@ -861,11 +925,11 @@ TableReadStatus ObjectMgr::ReloadConditions()
     TableRead<ConditionRow> read = ConditionRepository::QueryConditions();
     if (read.Unreadable())
     {
-        sLog.outError("Error loading `conditions` table: %s; the %u conditions already loaded are kept\n", TableReadReason(read.status), m_conditions.GetCount());
+        sLog.outError("Error loading `conditions` table: %s; the %u conditions already loaded are kept\n", TableReadReason(read.status), m_conditions->GetCount());
         return read.status;
     }
 
-    FillConditions(m_conditions, read);
+    FillConditions(*m_conditions, read);
     return read.status;
 }
 

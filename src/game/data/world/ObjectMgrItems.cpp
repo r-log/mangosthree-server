@@ -63,7 +63,7 @@ static_assert(int(ITEM_LOCALE_ROW_LOCALES) == int(MAX_LOCALE) - 1, "an item loca
  */
 void ObjectMgr::LoadItemLocales()
 {
-    m_itemLocales.Clear();                                  // need for reload case
+    m_itemLocales->Clear();                                  // need for reload case
 
     std::vector<ItemLocaleRow> rows = ItemDataRepository::QueryItemLocales();
     if (rows.empty())
@@ -88,7 +88,7 @@ void ObjectMgr::LoadItemLocales()
             continue;
         }
 
-        ItemLocale& data = m_itemLocales.FindOrAdd(entry);
+        ItemLocale& data = m_itemLocales->FindOrAdd(entry);
 
         for (int i = 1; i < MAX_LOCALE; ++i)
         {
@@ -124,7 +124,7 @@ void ObjectMgr::LoadItemLocales()
         }
     }
 
-    sLog.outString(">> Loaded %u Item locale strings", m_itemLocales.GetCount());
+    sLog.outString(">> Loaded %u Item locale strings", m_itemLocales->GetCount());
     sLog.outString();
 }
 
@@ -145,9 +145,9 @@ static_assert(int(ITEM_ROW_SOCKETS) == int(MAX_ITEM_PROTO_SOCKETS), "an item row
  */
 void ObjectMgr::FillItemPrototypes(std::vector<ItemTemplateRow> const& rows, std::vector<ItemSparseRow> const& sparseRows)
 {
-    m_itemPrototypes.Clear();
-    m_itemPrototypeTexts.Clear();
-    char* const noText = m_itemPrototypeTexts.Add("");
+    m_itemPrototypes->Clear();
+    m_itemPrototypeTexts->Clear();
+    char* const noText = m_itemPrototypeTexts->Add("");
     BarGoLink bar(rows.size() + sparseRows.size());
     for (ItemTemplateRow const& row : rows)
     {
@@ -167,13 +167,13 @@ void ObjectMgr::FillItemPrototypes(std::vector<ItemTemplateRow> const& rows, std
         proto.ExtraFlags = row.extraFlags;
         proto.Name1 = noText;
         proto.Description = noText;
-        m_itemPrototypes.Set(row.entry, proto);
+        m_itemPrototypes->Set(row.entry, proto);
     }
 
     for (ItemSparseRow const& row : sparseRows)
     {
         bar.step();
-        ItemPrototype* proto = m_itemPrototypes.FindForEdit(row.entry);
+        ItemPrototype* proto = m_itemPrototypes->FindForEdit(row.entry);
         if (!proto)
         {
             sLog.outErrorDb("Table `item_sparse` has item %u, which `item_template` does not list; skipped.", row.entry);
@@ -256,8 +256,8 @@ void ObjectMgr::FillItemPrototypes(std::vector<ItemTemplateRow> const& rows, std
         proto->StatScalingFactor = row.statScalingFactor;
         proto->Unknown400_1 = row.unknown400_1;
         proto->Unknown400_2 = row.unknown400_2;
-        proto->Name1 = m_itemPrototypeTexts.Add(row.name);
-        proto->Description = m_itemPrototypeTexts.Add(row.description);
+        proto->Name1 = m_itemPrototypeTexts->Add(row.name);
+        proto->Description = m_itemPrototypeTexts->Add(row.description);
     }
 }
 
@@ -306,9 +306,9 @@ void ObjectMgr::LoadItemPrototypes()
     uint32 serverOnly = 0;
     uint32 overridden = 0;
     uint32 unusedRows = 0;
-    for (uint32 i = 1; i < m_itemPrototypes.GetMaxEntry(); ++i)
+    for (uint32 i = 1; i < m_itemPrototypes->GetMaxEntry(); ++i)
     {
-        ItemPrototype* proto = m_itemPrototypes.FindForEdit(i);
+        ItemPrototype* proto = m_itemPrototypes->FindForEdit(i);
         if (!proto)
         {
             continue;
@@ -345,8 +345,8 @@ void ObjectMgr::LoadItemPrototypes()
         }
 
         TakeItemSparseRecord(*proto, *sparse);
-        proto->Name1 = m_itemPrototypeTexts.Add(sparse->Name[0][LOCALE_enUS]);
-        proto->Description = m_itemPrototypeTexts.Add(sparse->Description[LOCALE_enUS]);
+        proto->Name1 = m_itemPrototypeTexts->Add(sparse->Name[0][LOCALE_enUS]);
+        proto->Description = m_itemPrototypeTexts->Add(sparse->Description[LOCALE_enUS]);
         ++fromClient;
     }
     sLog.outString(">> %u items from the client's files, %u server-only items and %u overrides from the database",
@@ -363,9 +363,9 @@ void ObjectMgr::LoadItemPrototypes()
 
     // check data correctness
     uint32 rankWithoutFaction = 0;
-    for (uint32 i = 1; i < m_itemPrototypes.GetMaxEntry(); ++i)
+    for (uint32 i = 1; i < m_itemPrototypes->GetMaxEntry(); ++i)
     {
-        ItemPrototype* proto = m_itemPrototypes.FindForEdit(i);
+        ItemPrototype* proto = m_itemPrototypes->FindForEdit(i);
         ItemEntry const* dbcitem = sItemStore.LookupEntry(i);
         if (!proto)
         {
