@@ -1,7 +1,7 @@
 # Tests are found by their names, so a PR that adds one edits no list: every file under src/tests whose name ends in
 # Test.cpp (that case) is a test source, and any other .cpp there must be one of the helper sources named below, or
 # configure stops.
-# Each class's tests live under spells/<class>/, mirroring the class's scripts (design/architecture.md section 9):
+# Each class's tests live under game/spells/classes/<class>/, mirroring the class's scripts (design/architecture.md section 9):
 # <Class><Mechanic>Test.cpp in the spec folder of the mechanic file it tests, the class-wide ones in the class folder,
 # a class's shared test helpers in <Class>TestHelpers.h there. The files the harness itself needs are listed by name
 # below; they are not tests.
@@ -9,7 +9,7 @@ file(GLOB_RECURSE SRC_GRP_TESTS_ALL_CPP CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE
 set(SRC_GRP_TESTS_SOURCES ${SRC_GRP_TESTS_ALL_CPP})
 list(FILTER SRC_GRP_TESTS_SOURCES INCLUDE REGEX "Test\\.cpp$")
 file(GLOB SRC_GRP_TESTS_HEADERS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/support/*.h)
-file(GLOB_RECURSE SRC_GRP_TESTS_CLASS_HEADERS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/spells/*.h)
+file(GLOB_RECURSE SRC_GRP_TESTS_CLASS_HEADERS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/game/spells/classes/*.h)
 
 # The one place this file may name a *Test.cpp (CheckBuildPolicy reads this variable and nothing else): the socket
 # tests open real sockets and run for minutes, so they compile only with WITH_NET_TESTS (never in CI).
@@ -60,7 +60,7 @@ file(GLOB STRAY_CLASS_TESTS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
      Mage*Test.cpp Warrior*Test.cpp Warlock*Test.cpp Priest*Test.cpp Druid*Test.cpp Rogue*Test.cpp Hunter*Test.cpp
      Paladin*Test.cpp Shaman*Test.cpp DeathKnight*Test.cpp)
 if(STRAY_CLASS_TESTS)
-    message(FATAL_ERROR "Class tests belong under src/tests/spells/<class>/ (design/architecture.md section 9), "
+    message(FATAL_ERROR "Class tests belong under src/tests/game/spells/classes/<class>/ (design/architecture.md section 9), "
                         "not in src/tests: ${STRAY_CLASS_TESTS}")
 endif()
 
@@ -343,37 +343,41 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME downcast_counter_selftest
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/downcast_count.py --self-test)
 
+    # The core as the downcast ratchets read it: src/game and the scripts layer, without SD3 (src/scripts/legacy).
+    set(CORE_SOURCE_DIRS ${CMAKE_SOURCE_DIR}/src/game ${CMAKE_SOURCE_DIR}/src/scripts/commands
+        ${CMAKE_SOURCE_DIR}/src/scripts/dbscripts ${CMAKE_SOURCE_DIR}/src/scripts/dispatch
+        ${CMAKE_SOURCE_DIR}/src/scripts/surface)
     add_test(NAME subtype_downcasts
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/downcast_count.py
-            --gate subtype_sites=0 ${CMAKE_SOURCE_DIR}/src/game)
+            --gate subtype_sites=0 ${CORE_SOURCE_DIRS})
 
     add_test(NAME player_downcasts
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/downcast_count.py
-            --gate c_style_player=0 ${CMAKE_SOURCE_DIR}/src/game)
+            --gate c_style_player=0 ${CORE_SOURCE_DIRS})
 
     add_test(NAME creature_downcasts
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/downcast_count.py
-            --gate c_style_creature=0 ${CMAKE_SOURCE_DIR}/src/game)
+            --gate c_style_creature=0 ${CORE_SOURCE_DIRS})
 
     add_test(NAME pet_downcasts
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/downcast_count.py
-            --gate c_style_pet=0 ${CMAKE_SOURCE_DIR}/src/game)
+            --gate c_style_pet=0 ${CORE_SOURCE_DIRS})
 
     add_test(NAME total_downcasts
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/downcast_count.py
-            --gate downcasts=514 ${CMAKE_SOURCE_DIR}/src/game)
+            --gate downcasts=514 ${CORE_SOURCE_DIRS})
 
     add_test(NAME const_casts
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/downcast_count.py
-            --gate const_cast=0 ${CMAKE_SOURCE_DIR}/src/game)
+            --gate const_cast=0 ${CORE_SOURCE_DIRS})
 
     add_test(NAME static_downcasts
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/downcast_count.py
-            --gate static_cast=2 ${CMAKE_SOURCE_DIR}/src/game)
+            --gate static_cast=2 ${CORE_SOURCE_DIRS})
 
     add_test(NAME dynamic_downcasts
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/downcast_count.py
-            --gate dynamic_cast=12 ${CMAKE_SOURCE_DIR}/src/game)
+            --gate dynamic_cast=12 ${CORE_SOURCE_DIRS})
 
     # Decoupling D7a: the synchronous-call inventory is a hint generator, not a ratchet, so
     # only its own scanner is gated -- an inventory that miscounts is worse than none.

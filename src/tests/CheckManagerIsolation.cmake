@@ -533,8 +533,12 @@ set(STORE_FILES
     social/groups/GroupRegistry.h
     social/groups/GroupRegistry.cpp
 )
-file(GLOB DATA_FILES LIST_DIRECTORIES false RELATIVE "${GAME_DIR}" "${GAME_DIR}/data/*.h" "${GAME_DIR}/data/*.cpp")
-list(APPEND STORE_FILES ${DATA_FILES})
+foreach(DATA_DIR IN ITEMS stores records hooks)
+    file(GLOB DATA_FILES LIST_DIRECTORIES false RELATIVE "${GAME_DIR}" "${GAME_DIR}/data/${DATA_DIR}/*.h" "${GAME_DIR}/data/${DATA_DIR}/*.cpp")
+    list(LENGTH DATA_FILES DATA_COUNT)
+    gate_require_scanned(ManagerIsolation "${DATA_COUNT}" "files in src/game/data/${DATA_DIR}/")
+    list(APPEND STORE_FILES ${DATA_FILES})
+endforeach()
 
 set(SINGLETON_RE "${WORD_START}s([A-Z][A-Za-z0-9_]*)?(Mgr|Manager|Registry|World)${WORD_END}")
 set(INSTANCE_RE "${WORD_START}[A-Za-z_][A-Za-z0-9_]*(<[^<>]*>)?::Instance[ \t]*\\(")

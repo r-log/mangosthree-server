@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""downcast_count.py <src-root>
+"""downcast_count.py <src-root>...
 
-The downcast counter. It walks every *.cpp and *.h file under <src-root>, strips comments, and
+The downcast counter. It walks every *.cpp and *.h file under each <src-root>, strips comments, and
 counts eight classes of Player/Creature/Pet cast at the call site:
 
   c_style_player    a C-style cast to Player* immediately followed by an operand
@@ -373,7 +373,7 @@ def main(argv):
 
     list_class = None
     gates = []
-    root = None
+    roots = []
     i = 0
     while i < len(args):
         arg = args[i]
@@ -391,10 +391,10 @@ def main(argv):
             sys.stderr.write(__doc__)
             return 1
         else:
-            if root is not None:
-                sys.stderr.write("only one <src-root> is accepted\n")
+            if not os.path.isdir(arg):
+                sys.stderr.write(f"<src-root> '{arg}' is not a directory\n")
                 return 1
-            root = arg
+            roots.append(arg)
             i += 1
             continue
 
@@ -410,7 +410,7 @@ def main(argv):
                 sys.stderr.write(f"{exc}\n")
                 return 1
 
-    if root is None:
+    if not roots:
         sys.stderr.write(__doc__)
         return 1
 
@@ -419,7 +419,7 @@ def main(argv):
     listed = []
     gated_sites = {cls: [] for cls, _ in gates if cls in CLASS_MAP}
 
-    for dirpath, dirnames, names in os.walk(root):
+    for dirpath, dirnames, names in (step for root in roots for step in os.walk(root)):
         dirnames.sort()
         for name in sorted(names):
             if not name.endswith((".cpp", ".h")):

@@ -40,7 +40,8 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import case_labels  # noqa: E402
 
-SCOPE = 'src/game/'
+SCOPE = ('src/game/', 'src/scripts/')
+SKIP = 'src/scripts/legacy'
 EXTENSIONS = ('.h', '.hpp', '.cpp', '.inl', '.inc')
 SEED_FILE = 'src/game/app/World.cpp'
 SEED_LIMIT = 1
@@ -68,12 +69,12 @@ def tokens(text):
 
 
 def scan(root):
-    """{path: [(line, name)]} of the tokens under src/game, and the number of files read."""
+    """{path: [(line, name)]} of the tokens under SCOPE without SKIP (SD3), and the number of files read."""
     hits = {}
     files = 0
-    top = os.path.join(root, *SCOPE.rstrip('/').split('/'))
-    for d, dirs, names in os.walk(top):
-        dirs.sort()
+    tops = [os.path.join(root, *scope.rstrip('/').split('/')) for scope in SCOPE]
+    for d, dirs, names in (step for top in tops for step in os.walk(top)):
+        dirs[:] = sorted(n for n in dirs if os.path.relpath(os.path.join(d, n), root).replace(os.sep, '/') != SKIP)
         for name in sorted(names):
             if not name.endswith(EXTENSIONS):
                 continue
@@ -90,7 +91,7 @@ def scan(root):
 def check(root, out=print):
     hits, files = scan(root)
     if files == 0:
-        out('RawRand: read no file under %s%s -- a gate that scans nothing passes nothing' % (root, '/' + SCOPE))
+        out('RawRand: read no file under %s%s -- a gate that scans nothing passes nothing' % (root, '/' + ', /'.join(SCOPE)))
         return 1
     draws = [(p, line) for p in sorted(hits) for line, name in hits[p] if name == 'rand']
     seeds = [(p, line) for p in sorted(hits) for line, name in hits[p] if name == 'srand']
@@ -110,7 +111,7 @@ def check(root, out=print):
         failed = True
     if failed:
         return 1
-    out('RawRand OK: %d files under %s, 0 rand() draws, %d srand( (%s)' % (files, SCOPE, len(kept), SEED_FILE))
+    out('RawRand OK: %d files under %s, 0 rand() draws, %d srand( (%s)' % (files, ' and '.join(SCOPE), len(kept), SEED_FILE))
     return 0
 
 
@@ -169,7 +170,8 @@ def self_test():
     expect_check('a second seed fails', {SEED_FILE: 'void f()\n{\n    srand(1);\n    srand(2);\n}\n'}, 1)
     expect_check('a comment mention passes', dict(seed, **{'src/game/A.h': '/// draws from rand() no more\n'}), 0)
     expect_check('urand passes', dict(seed, **{'src/game/A.inl': 'uint32 x = urand(0, 3);\n'}), 0)
-    expect_check('outside src/game is not read', dict(seed, **{'src/scripts/legacy/a.cpp': 'int x = rand();\n'}), 0)
+    expect_check('a draw in a command fails', dict(seed, **{'src/scripts/commands/A.cpp': 'int x = rand();\n'}), 1)
+    expect_check('SD3 is not read', dict(seed, **{'src/scripts/legacy/a.cpp': 'int x = rand();\n'}), 0)
     expect_check('an empty scan fails', {'src/other/A.cpp': 'int x;\n'}, 1)
     expect_check('another extension is not read', dict(seed, **{'src/game/A.txt': 'rand()\n'}), 0)
 
@@ -180,7 +182,7 @@ def self_test():
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(description='CheckRawRand: no C library rand() draw or srand() seed in src/game.')
+    ap = argparse.ArgumentParser(description='CheckRawRand: no C library rand() draw or srand() seed in src/game or src/scripts, SD3 aside.')
     here = os.path.dirname(os.path.abspath(__file__))
     ap.add_argument('--root', default=os.path.abspath(os.path.join(here, '..', '..', '..')))
     g = ap.add_mutually_exclusive_group(required=True)

@@ -22,9 +22,10 @@ endif()
 list(JOIN DENY_NAMES "|" DENY_ALT)
 set(DENY_PATTERN "(^|[^A-Za-z0-9_])(${DENY_ALT})([^A-Za-z0-9_]|$)")
 
-file(GLOB_RECURSE GAME_SOURCES "${SOURCE_ROOT}/src/game/*.cpp" "${SOURCE_ROOT}/src/game/*.h")
+file(GLOB_RECURSE GAME_SOURCES "${SOURCE_ROOT}/src/game/*.cpp" "${SOURCE_ROOT}/src/game/*.h"
+     "${SOURCE_ROOT}/src/scripts/*.cpp" "${SOURCE_ROOT}/src/scripts/*.h")
 list(LENGTH GAME_SOURCES GAME_SOURCE_COUNT)
-gate_require_scanned(OpcodeDenylist "${GAME_SOURCE_COUNT}" "sources in src/game")
+gate_require_scanned(OpcodeDenylist "${GAME_SOURCE_COUNT}" "sources in src/game and src/scripts")
 set(VIOLATIONS "")
 
 foreach(FILE_PATH IN LISTS GAME_SOURCES)

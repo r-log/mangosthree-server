@@ -75,7 +75,7 @@ them), and one that is not fails here and does not compile. --bare with --check 
 --test-layout, with --check, and off unless given: every src/tests/**/*Test.cpp must sit in the folder that
 mirrors its subject (a test of src/<dir>/<Name>.h lives at src/tests/<dir>/<Name>Test.cpp): the folder
 src/<its folder under src/tests> must exist and hold a file named <Name> or a header the test includes.
-Tests under src/tests/spells/ (the class tests) and the helper folders are left out. A test with no single
+Tests under src/tests/game/spells/classes/ (the class tests) and the helper folders are left out. A test with no single
 subject stays where it is as a row of test_layout_allow.txt, read from next to the allow-list: one row per
 test ("<test file>", path from the repository root), its reason the "#" line directly above it, rows sorted.
 A row whose test does not exist or already passes, a row with no reason, and unsorted rows fail ("delete the
@@ -169,8 +169,8 @@ ANGLE_RX = re.compile(r'\s*#\s*include\s*<([^>]+)>')
 BARE_AREAS = ('core', 'classes', 'harness', 'tests', 'legacy', 'scripts', 'other')
 # The count of bare include lines the tree may hold; --check fails above it and below it. None is held.
 BARE_CEILING = 0
-# --test-layout leaves these out: the class tests (tests/spells/) and the helper and data folders.
-TEST_LAYOUT_SKIP = ('spells/', 'support/', 'goldens/', 'oracle/', 'tools/')
+# --test-layout leaves these out: the class tests (tests/game/spells/classes/) and the helper and data folders.
+TEST_LAYOUT_SKIP = ('game/spells/classes/', 'support/', 'goldens/', 'oracle/', 'tools/')
 INCLUDE_RX = re.compile(r'\s*#\s*include\s*"([^"]+)"')
 ALLOW_REL = 'src/tests/layout_allow.txt'
 TEST_ALLOW_NAME = 'test_layout_allow.txt'
@@ -1217,7 +1217,7 @@ def self_test():
         dict(mirrored, **{'src/tests/nowhere/UnitTest.cpp': '#include "Unit.h"\n'}), SELF_ALLOW, 1,
         '  src/tests/nowhere/UnitTest.cpp', tests=True)
     run('test-layout: the class tests and the helper folders are left out',
-        dict(mirrored, **{'src/tests/spells/mage/MageTest.cpp': '', 'src/tests/support/HelperTest.cpp': ''}),
+        dict(mirrored, **{'src/tests/game/spells/classes/mage/MageTest.cpp': '', 'src/tests/support/HelperTest.cpp': ''}),
         SELF_ALLOW, 0, '0 of 1 test file(s)', tests=True)
     # The test-layout allow-list: a flat test that is a row passes; a row for a test that is gone, that passes
     # already, with no reason or out of order fails.
