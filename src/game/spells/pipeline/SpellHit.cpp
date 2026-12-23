@@ -65,6 +65,7 @@
 #include "spells/hooks/PreHitHook.h"
 #include "ai/PetAssist.h"
 #include "spells/SpellScriptQueries.h"
+#include "spells/handlers/SpellHandlerRegistry.h"
 
 #include <algorithm>
 

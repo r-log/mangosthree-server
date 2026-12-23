@@ -69,6 +69,7 @@
 #include "spells/SpellScriptQueries.h"
 #include "entities/UnitDisableSubject.h"
 #include "maps/Map.h"
+#include "spells/handlers/SpellHandlerRegistry.h"
 
 #include <vector>
 

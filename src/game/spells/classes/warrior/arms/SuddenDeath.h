@@ -28,6 +28,7 @@
 
 #include "spells/classes/warrior/Warrior.h"
 
+class Unit;
 struct AfterCastContext;
 
 /**

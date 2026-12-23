@@ -27,7 +27,9 @@
 #define MANGOSSERVER_SPELLS_CLASSES_SHARED_VENGEANCE_H
 
 #include "spells/classes/shared/Shared.h"
+#include "data/dbc/DBCEnums.h"
 
+class Unit;
 struct DamageTakenContext;
 
 /**

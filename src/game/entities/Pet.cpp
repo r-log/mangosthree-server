@@ -42,6 +42,7 @@
 #include "data/GameConfig.h"
 #include "maps/Map.h"
 #include "social/Group.h"
+#include "spells/handlers/SpellHandlerRegistry.h"
 
 /**
  * @brief Creates a pet instance of the specified type.

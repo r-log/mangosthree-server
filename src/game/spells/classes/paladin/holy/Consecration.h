@@ -28,6 +28,8 @@
 
 #include "spells/classes/paladin/Paladin.h"
 
+class ObjectGuid;
+
 /**
  * @file Consecration.h
  * @brief Consecration (26573, Holy): the leaf of Consecration.cpp.

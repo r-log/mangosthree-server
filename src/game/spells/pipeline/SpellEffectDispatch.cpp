@@ -58,6 +58,7 @@
 #include "data/world/DisableMgr.h"
 #include "maps/Map.h"
 #include "spells/hooks/EffectValueHook.h"
+#include "spells/handlers/SpellHandlerRegistry.h"
 
 extern pEffect SpellEffects[TOTAL_SPELL_EFFECTS];
 

@@ -31,10 +31,12 @@
 #include <cstddef>
 #include <vector>
 
+class Unit;
 struct AfterCastContext;
 struct LaunchContext;
 struct OnProcContext;
 struct PreHitContext;
+struct SpellEntry;
 
 /**
  * @file Paladin.h

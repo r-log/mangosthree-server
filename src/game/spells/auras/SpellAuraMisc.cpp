@@ -59,6 +59,7 @@
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"
 #include "data/Language.h"
+#include "spells/handlers/SpellHandlerRegistry.h"
 
 #define NULL_AURA_SLOT 0xFF
 

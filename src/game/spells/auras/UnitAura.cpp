@@ -53,6 +53,7 @@
 #include "spells/hooks/AuraRemoveHook.h"
 #include "maps/Map.h"
 #include "social/Group.h"
+#include "spells/handlers/SpellHandlerRegistry.h"
 
 namespace
 {
