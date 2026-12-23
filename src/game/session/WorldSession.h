@@ -43,6 +43,7 @@
 #include "Utilities/ObjectGuid.h"
 #include "economy/AuctionEnums.h"
 #include "data/world/ItemPrototype.h"
+#include "social/LfgJoinResult.h"
 #include "SessionMailbox.h"
 #include "SessionProtocolPolicy.h"
 #include "IWorldGateway.h"
@@ -67,6 +68,7 @@ struct CharacterNameRow;
 struct RenameTargetRow;
 struct PetitionDetailsRow;
 struct LFGBoot;
+struct RideTicket;
 
 class ObjectGuid;
 class Creature;
