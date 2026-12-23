@@ -26,9 +26,13 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_ABSORBHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_ABSORBHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "AuraHandle.h"
 #include "HookKeys.h"
+#include "data/dbc/DBCEnums.h"
+
+struct SpellEntry;
+class Unit;
 
 class Aura;
 
@@ -51,7 +55,7 @@ struct AbsorbContext
           remaining(remainingDamage), absorb(absorbAmount), canReflect(reflectAllowed),
           m_reflectSpell(reflectSpellId), m_reflectDamage(reflectAmount), m_reflectAura(reflectAura), m_aura(thisAura)
     {
-        target.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(target);
     }
 
     /// Whether a reflect is already recorded: the engine's reflect aura is set (when the context was built with the

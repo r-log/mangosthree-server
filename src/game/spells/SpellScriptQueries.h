@@ -26,10 +26,17 @@
 #ifndef MANGOSSERVER_SPELLS_SPELLSCRIPTQUERIES_H
 #define MANGOSSERVER_SPELLS_SPELLSCRIPTQUERIES_H
 
-#include "entities/Unit.h"                                       // SpellEffectIndex, ObjectGuid, SpellEntry
+#include "Platform/Define.h"
+#include "Utilities/ObjectGuid.h"
+#include "data/dbc/DBCEnums.h"
+#include "data/dbc/SharedDefines.h"
+#include "entities/UnitDefines.h"
 
 #include <cstddef>
 #include <vector>
+
+class Unit;
+struct SpellEntry;
 
 /**
  * @file SpellScriptQueries.h

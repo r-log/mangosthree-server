@@ -26,8 +26,12 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_DAMAGEDONEHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_DAMAGEDONEHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "HookKeys.h"
+#include "data/dbc/SharedDefines.h"
+
+struct SpellEntry;
+class Unit;
 
 /**
  * @file DamageDoneHook.h
@@ -47,7 +51,7 @@ struct DamageDoneContext
         : caster(casterUnit), victim(victimUnit), spell(spellEntry), damageType(type), doneTotalMod(doneMultiplier),
           m_castWord(castWord)
     {
-        caster.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(caster);
     }
 
     /// The word the cast's hits share, 0 until a body sets it and 0 with no cast (a call that passes none).

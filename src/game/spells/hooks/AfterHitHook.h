@@ -26,10 +26,14 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_AFTERHITHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_AFTERHITHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "HookKeys.h"
+#include "data/dbc/DBCEnums.h"
 
 #include <list>
+
+struct SpellEntry;
+class Unit;
 
 /**
  * @file AfterHitHook.h
@@ -49,7 +53,7 @@ struct AfterHitContext
         : caster(casterUnit), target(targetUnit), spell(spellEntry), amount(dealt), crit(critical),
           absorbed(absorbedPart), resisted(resistedPart), heal(isHeal), m_castWord(castWord)
     {
-        caster.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(caster);
     }
 
     /// The caster casts `spellId` at `to`, triggered by this spell.

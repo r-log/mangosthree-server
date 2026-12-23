@@ -26,9 +26,14 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_DUMMYAURAHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_DUMMYAURAHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "AuraHandle.h"
 #include "HookKeys.h"
+#include "data/dbc/DBCEnums.h"
+#include "entities/UnitDefines.h"
+
+struct SpellEntry;
+class Unit;
 
 class Aura;
 
@@ -49,7 +54,7 @@ struct DummyAuraContext
         : target(targetUnit), caster(casterUnit), spell(spellEntry), effIndex(effectIndex), aura(holder),
           apply(applying), mode(removeMode), amount(auraAmount), m_aura(thisAura)
     {
-        target.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(target);
     }
 
     /// `from` casts `spellId` at `to`, triggered by this aura effect, as `from->CastSpell(to, spellId, true, NULL,

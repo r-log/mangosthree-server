@@ -26,8 +26,11 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_CASTSTARTHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_CASTSTARTHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "HookKeys.h"
+
+struct SpellEntry;
+class Unit;
 
 /**
  * @file CastStartHook.h
@@ -44,7 +47,7 @@ struct CastStartContext
     CastStartContext(Unit& casterUnit, SpellEntry const& spellEntry, Unit* explicitTarget, int32 castTime)
         : caster(casterUnit), spell(spellEntry), target(explicitTarget), castTimeMs(castTime)
     {
-        caster.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(caster);
     }
 
     /// The caster casts `spellId` at `to`, triggered, with no trigger spell and no triggering aura, so it does not

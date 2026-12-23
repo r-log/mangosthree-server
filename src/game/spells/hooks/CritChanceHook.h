@@ -26,8 +26,12 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_CRITCHANCEHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_CRITCHANCEHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "HookKeys.h"
+#include "data/dbc/SharedDefines.h"
+
+struct SpellEntry;
+class Unit;
 
 /**
  * @file CritChanceHook.h
@@ -44,7 +48,7 @@ struct CritChanceContext
                       float& chance)
         : caster(casterUnit), victim(victimUnit), spell(spellEntry), damageType(type), critChance(chance)
     {
-        caster.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(caster);
     }
 
     Unit& caster;                                   ///< the unit that casts

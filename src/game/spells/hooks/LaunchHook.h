@@ -26,8 +26,12 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_LAUNCHHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_LAUNCHHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "HookKeys.h"
+#include "spells/data/SpellAuraDefines.h"
+
+struct SpellEntry;
+class Unit;
 
 /**
  * @file LaunchHook.h
@@ -43,7 +47,7 @@ struct LaunchContext
     LaunchContext(Unit& casterUnit, SpellEntry const& spellEntry, uint32 castTimeMs)
         : caster(casterUnit), spell(spellEntry), castTime(castTimeMs)
     {
-        caster.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(caster);
     }
 
     /// Removes from the caster every holder with an aura of `type` whose amount is below 0: the slows of that type, not

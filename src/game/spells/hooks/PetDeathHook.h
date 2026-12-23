@@ -26,8 +26,11 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_PETDEATHHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_PETDEATHHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "HookKeys.h"
+
+struct SpellEntry;
+class Unit;
 
 /**
  * @file PetDeathHook.h
@@ -43,10 +46,10 @@ struct PetDeathContext
     PetDeathContext(Unit& deadPet, Unit* petOwner, SpellEntry const& summonSpellEntry)
         : pet(deadPet), owner(petOwner), summonSpell(summonSpellEntry)
     {
-        pet.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(pet);
         if (owner)
         {
-            owner->AssertSpellSeamOwner();
+            AssertSpellSeamOwner(*owner);
         }
     }
 

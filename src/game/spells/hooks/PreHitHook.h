@@ -26,8 +26,12 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_PREHITHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_PREHITHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "HookKeys.h"
+#include "data/dbc/DBCEnums.h"
+
+struct SpellEntry;
+class Unit;
 
 class Item;
 
@@ -48,7 +52,7 @@ struct PreHitContext
         : caster(casterUnit), target(hitUnit), spell(spellEntry), castItem(item), triggeredBySpell(triggerSpellId),
           m_hitEffects(hitEffects)
     {
-        caster.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(caster);
     }
 
     /// The caster casts `spellId` at `to`, triggered, from the cast's item, with no triggering aura and no trigger

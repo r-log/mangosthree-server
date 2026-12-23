@@ -26,11 +26,15 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_AURAREMOVEHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_AURAREMOVEHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "AuraHandle.h"
 #include "HookKeys.h"
+#include "entities/UnitDefines.h"
 
 #include <list>
+
+struct SpellEntry;
+class Unit;
 
 /**
  * @file AuraRemoveHook.h
@@ -48,7 +52,7 @@ struct AuraRemoveContext
         : target(targetUnit), caster(casterUnit), spell(spellEntry), aura(holder), mode(removeMode),
           dispeller(dispellingUnit)
     {
-        target.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(target);
     }
 
     /// The target casts `spellId` at `to`, triggered, for the aura's caster, as the holder's boosts cast: with no

@@ -26,8 +26,12 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_CHECKCASTHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_CHECKCASTHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "HookKeys.h"
+#include "data/dbc/SharedDefines.h"
+
+struct SpellEntry;
+class Unit;
 
 /**
  * @file CheckCastHook.h
@@ -43,7 +47,7 @@ struct CheckCastContext
     CheckCastContext(Unit const& casterUnit, Unit const* targetUnit, SpellEntry const& spellEntry, bool strictCheck)
         : caster(casterUnit), target(targetUnit), spell(spellEntry), strict(strictCheck)
     {
-        caster.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(caster);
     }
 
     Unit const& caster;                             ///< the caster

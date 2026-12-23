@@ -26,8 +26,12 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_EFFECTVALUEHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_EFFECTVALUEHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "HookKeys.h"
+#include "data/dbc/DBCEnums.h"
+
+struct SpellEntry;
+class Unit;
 
 class Spell;
 
@@ -49,7 +53,7 @@ struct EffectValueContext
         : caster(casterUnit), target(targetUnit), spell(spellEntry), effIndex(effectIndex), value(effectValue),
           m_cast(cast), m_castWord(castWord)
     {
-        caster.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(caster);
     }
 
     /// The Holy Power the cast spent, as Spell::GetUsedHolyPower holds it: the power the cost took, 3 under Divine

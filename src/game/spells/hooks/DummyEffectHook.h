@@ -26,8 +26,14 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_DUMMYEFFECTHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_DUMMYEFFECTHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "HookKeys.h"
+#include "data/dbc/DBCEnums.h"
+#include "data/dbc/SharedDefines.h"
+#include "Utilities/ObjectGuid.h"
+
+struct SpellEntry;
+class Unit;
 
 class Item;
 class GameObject;
@@ -53,7 +59,7 @@ struct DummyEffectContext
           effIndex(effectIndex), value(effectValue), originalCaster(originalCasterGuid), castTarget(castTargetUnit),
           word(scriptWord), m_cast(cast)
     {
-        caster.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(caster);
     }
 
     /// The caster casts `spellId` at `to`, triggered by this spell.

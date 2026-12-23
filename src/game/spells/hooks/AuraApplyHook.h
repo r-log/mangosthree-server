@@ -26,9 +26,13 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_AURAAPPLYHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_AURAAPPLYHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "AuraHandle.h"
 #include "HookKeys.h"
+#include "data/dbc/DBCEnums.h"
+
+struct SpellEntry;
+class Unit;
 
 /**
  * @file AuraApplyHook.h
@@ -45,7 +49,7 @@ struct AuraApplyContext
                      bool realApply)
         : target(targetUnit), caster(casterUnit), spell(spellEntry), aura(holder), real(realApply)
     {
-        target.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(target);
     }
 
     /// The target casts `spellId` at `to`, triggered, for the aura's caster, as the holder's boosts cast: with no

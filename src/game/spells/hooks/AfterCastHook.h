@@ -26,8 +26,11 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_AFTERCASTHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_AFTERCASTHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "HookKeys.h"
+
+struct SpellEntry;
+class Unit;
 
 class Spell;
 
@@ -52,7 +55,7 @@ struct AfterCastContext
           hasDestination(destinationSet), destX(x), destY(y), destZ(z), castItemEntry(itemEntry),
           triggered(triggeredCast), m_cast(cast)
     {
-        caster.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(caster);
     }
 
     /// The caster casts `spellId` at the point, triggered, with this cast's spell as the trigger and no triggering

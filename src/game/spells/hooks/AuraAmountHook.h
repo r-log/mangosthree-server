@@ -26,8 +26,12 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_AURAAMOUNTHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_AURAAMOUNTHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "HookKeys.h"
+#include "data/dbc/DBCEnums.h"
+
+struct SpellEntry;
+class Unit;
 
 /**
  * @file AuraAmountHook.h
@@ -44,7 +48,7 @@ struct AuraAmountContext
                       int32& auraAmount)
         : caster(casterUnit), target(targetUnit), spell(spellEntry), effIndex(effectIndex), amount(auraAmount)
     {
-        target.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(target);
     }
 
     Unit* caster;                                   ///< the aura's caster; NULL when there is none

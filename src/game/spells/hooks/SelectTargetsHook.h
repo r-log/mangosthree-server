@@ -26,10 +26,14 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_SELECTTARGETSHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_SELECTTARGETSHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "HookKeys.h"
+#include "data/dbc/DBCEnums.h"
 
 #include <list>
+
+struct SpellEntry;
+class Unit;
 
 class Spell;
 
@@ -54,7 +58,7 @@ struct SelectTargetsContext
           targets(unitTargets), maxTargets(maxTargetCount), castTarget(castTargetUnit), m_cast(cast),
           m_radius(effectRadius), m_castWord(castWord)
     {
-        caster.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(caster);
     }
 
     /// Puts in the list, in place of the units it holds, the `count` living units of the lowest health percent among

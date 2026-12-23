@@ -26,10 +26,15 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_ONPROCHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_ONPROCHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "AuraHandle.h"
 #include "HookKeys.h"
+#include "data/dbc/DBCEnums.h"
+#include "Utilities/ObjectGuid.h"
 #include <functional>
+
+struct SpellEntry;
+class Unit;
 
 class Aura;
 class Item;
@@ -59,7 +64,7 @@ struct OnProcContext
           absorbed(eventAbsorbed), triggerAmount(auraAmount), cooldown(procCooldown), m_castItemGuid(itemGuid),
           m_triggeredByAura(triggeringAura), m_cooldowns(ownerCooldowns), m_cutSink(ownerCutSink)
     {
-        caster.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(caster);
     }
 
     /// The item the aura was cast from, looked up in the caster's items when asked; NULL when none.

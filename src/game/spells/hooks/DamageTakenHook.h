@@ -26,11 +26,14 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_DAMAGETAKENHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_DAMAGETAKENHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "AuraHandle.h"
 #include "HookKeys.h"
 
 #include <vector>
+
+struct SpellEntry;
+class Unit;
 
 class SpellHandlerRegistry;
 
@@ -51,7 +54,7 @@ struct DamageTakenContext
         : victim(hitUnit), attacker(attackerUnit), spell(heldSpell), aura(holder), damage(damageTaken),
           absorbed(absorbedPart)
     {
-        victim.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(victim);
     }
 
     /// `from` casts `spellId` at `to`, triggered, with no trigger spell and no triggering aura...

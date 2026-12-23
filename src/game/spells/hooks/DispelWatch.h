@@ -31,6 +31,8 @@
 #include <map>
 #include <utility>
 
+class Unit;
+
 /**
  * @file DispelWatch.h
  * @brief What a unit has lost of the auras a dispel can take.

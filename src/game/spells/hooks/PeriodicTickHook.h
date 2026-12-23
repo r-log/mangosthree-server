@@ -26,9 +26,13 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_PERIODICTICKHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_PERIODICTICKHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "AuraHandle.h"
 #include "HookKeys.h"
+#include "data/dbc/DBCEnums.h"
+
+struct SpellEntry;
+class Unit;
 
 class Aura;
 
@@ -48,7 +52,7 @@ struct PeriodicTickContext
         : target(targetUnit), caster(casterUnit), spell(spellEntry), effIndex(effectIndex), aura(holder),
           amount(tickAmount), dummy(dummyTick), m_aura(thisAura)
     {
-        target.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(target);
     }
 
     /// The aura's caster casts `spellId` at the point, triggered, with the ticking aura's spell as the trigger and no

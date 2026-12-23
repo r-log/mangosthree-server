@@ -26,9 +26,12 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_AURAHANDLE_H
 #define MANGOSSERVER_SPELLS_HOOKS_AURAHANDLE_H
 
-#include "entities/Unit.h"
+#include "data/dbc/DBCEnums.h"
+#include "entities/UnitDefines.h"
+#include "Utilities/ObjectGuid.h"
 
 class Aura;
+class Unit;
 class SpellAuraHolder;
 struct AuraApplyContext;
 

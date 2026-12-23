@@ -26,9 +26,12 @@
 #ifndef MANGOSSERVER_SPELLS_HOOKS_CHECKPROCHOOK_H
 #define MANGOSSERVER_SPELLS_HOOKS_CHECKPROCHOOK_H
 
-#include "entities/Unit.h"
+#include "SeamOwner.h"
 #include "AuraHandle.h"
 #include "HookKeys.h"
+
+struct SpellEntry;
+class Unit;
 
 /**
  * @file CheckProcHook.h
@@ -47,7 +50,7 @@ struct CheckProcContext
         : owner(ownerUnit), victim(victimUnit), spell(spellEntry), aura(holder), procSpell(triggeringSpell),
           procFlag(flags), procEx(extraFlags), damage(eventDamage), absorbed(eventAbsorbed)
     {
-        owner.AssertSpellSeamOwner();
+        AssertSpellSeamOwner(owner);
     }
 
     Unit const& owner;                              ///< the unit that holds the aura
