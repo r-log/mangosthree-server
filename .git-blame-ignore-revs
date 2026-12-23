@@ -1,0 +1,6 @@
+# Commits that only rewrite lines mechanically. `git blame` skips them with
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# GitHub reads this file by itself.
+
+# Every include names its header by the path from its library root (7,149 include lines, nothing else)
+a07a5d42f2b9abae8a78fa79017455f77d194608

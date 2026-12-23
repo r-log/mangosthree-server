@@ -256,6 +256,12 @@ scenarios most of it), tests 179k, spells 116k, entities 95k, data 59k, session 
 social 22k, maps 20k, pvp 19k, combat 14k, motion 11k, proto 11k, ai 8k, realmd 5k, economy 3k. `src/game` is
 686,205 lines.
 
+**Includes name the path from the library root.** A target's own include directories are library roots, never folders inside one
+(`src/game`, `src/shared`, `src/proto`, `src/motion`, `src/scripts` and so on), so an include reads
+`"entities/player/Player.h"` and shows the layer it reaches into; a header in the includer's own directory may be named
+bare. `src/tests/tools/include_paths.py --check` (ctest `include_paths`) holds the rule, and `--apply` rewrites a line
+that breaks it.
+
 **The rule for splitting.** A layer becomes its own target in the PR that brings its upward edges to zero, never
 before: a library with an upward include does not link, so the split *is* that layer's finish line. The domain tier
 is one library because its peers have cycles (entities <-> spells, entities <-> maps); it splits per directory only
@@ -270,7 +276,7 @@ if a cycle is cut on purpose, along section 1's peer table.
 | Where new scripts live | **Open.** No content directory exists under `src/scripts/`; it is made, with its target, by the first new-content PR, which also moves `ChatCommands/` and `dbscripts/` out of `src/game/` (#952) |
 | Per-directory domain libraries | **Open** until the unlisted peer pairs of section 1 are at zero |
 | `Creature`'s cooldown model folding into `SpellCooldownMgr` | **Open** (#600): a behaviour change, on 4.3.4 evidence |
-| `Unit` composed of parts; `SocialMgr` to `social/`; the charm and ownership model; the ownership check at the other spell sites; the `ObjectMgr` facade; path-qualified includes | **Open**, listed in #601 and #952 |
+| `Unit` composed of parts; `SocialMgr` to `social/`; the charm and ownership model; the ownership check at the other spell sites; the `ObjectMgr` facade | **Open**, listed in #601 and #952 |
 
 ## 8. Divergences
 

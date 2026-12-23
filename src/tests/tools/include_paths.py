@@ -25,8 +25,9 @@ include the new roots cannot reach from a target that compiles its includer and 
 order does not settle are errors: nothing is written and the exit code is 1. A spelling that reaches no file under src/ (a system,
 a dep/ or a generated header: BuildInfo.h, the *ScriptFiles.inc lists) is left alone.
 
---check   prints the number of lines and files that would change and exits 1 when there is one, or when there is an error; the
-          lines come with --verbose, as `src/<file>:<line>: <old> -> <new>`.
+--check   prints each line that would change, as `src/<file>:<line>: <old> -> <new>`, and exits 1 when there is one, or when there
+          is an error. A spelling in another letter case than the file on disk is an error (Linux does not find it), and so is a
+          quoted include that reaches nothing while a header of that name exists under src/.
 --apply   rewrites the files; a second --apply changes nothing.
 --verbose also prints the lines inside an #if or #ifdef block of a platform (_WIN32, _MSC_VER, __linux__ and the like) or of
           #if 0, which nothing compiles on a machine of the other kind, the spellings that two files end with, the includes a
@@ -245,6 +246,23 @@ def locate(includer, spelling, quoted, dirs, lower):
     return None, False
 
 
+def case_matches(spelling, target):
+    """True when the spelling, apart from its ./ and ../ parts, ends the path of the file in the same letter case."""
+    parts = [p for p in normpath_parts(spelling) if p != '..']
+    return target.split('/')[-len(parts):] == parts
+
+
+def normpath_parts(spelling):
+    """The parts of a spelling with ./ dropped and `a/../` folded; leading ../ parts are kept."""
+    parts = []
+    for p in spelling.replace('\\', '/').split('/'):
+        if p == '..' and parts and parts[-1] != '..':
+            parts.pop()
+        elif p not in ('', '.'):
+            parts.append(p)
+    return parts
+
+
 def spelling_from_root(target):
     """The path of a file from the root it lies under, or None."""
     best = None
@@ -311,6 +329,11 @@ def analyse(root, verbose_out=None):
                 beside = beside or own
             hits = set(h for h in found.values() if h is not None)
             if not hits:
+                named = by_basename.get(sp.replace('\\', '/').rsplit('/', 1)[-1].lower())
+                if quoted and named:
+                    errors.append('src/%s:%d: #include "%s" reaches no file; name the path from the library root: %s'
+                                  % (f, idx + 1, sp, ' or '.join('"%s"' % (spelling_from_root(n) or n) for n in named)))
+                    continue
                 counts['outside src'] += 1
                 if verbose_out is not None and by_basename.get(sp.replace('\\', '/').rsplit('/', 1)[-1].lower()):
                     notes.append('src/%s:%d: #include %s%s%s reaches no file under src/ from %s, and a file of that '
@@ -327,11 +350,18 @@ def analyse(root, verbose_out=None):
                 notes.append('src/%s:%d: #include %s%s%s reaches src/%s, not from %s'
                              % (f, idx + 1, op, sp, cl, target, ', '.join(missing)))
             if beside:
+                if not case_matches(sp, target):
+                    errors.append('src/%s:%d: #include "%s" is src/%s in another letter case' % (f, idx + 1, sp, target))
+                    continue
                 counts['beside the includer'] += 1
                 continue
             targets = sorted(t for t, h in found.items() if h is not None)
             # the spelling as it is: does every target that reaches the header today still reach the same file?
             if all(locate(f, sp, quoted, new_dirs[t], lower)[0] == target for t in targets):
+                if not case_matches(sp, target):
+                    errors.append('src/%s:%d: #include %s%s%s is src/%s in another letter case'
+                                  % (f, idx + 1, op, sp, cl, target))
+                    continue
                 counts['from a root already'] += 1
                 continue
             new = spelling_from_root(target)
@@ -414,8 +444,7 @@ def run(root, apply, verbose, out):
     if verbose or not apply:
         for f in sorted(changes):
             for idx, pre, op, sp, cl, new in changes[f]:
-                if verbose:
-                    out('src/%s:%d: %s -> %s' % (f, idx + 1, sp, new))
+                out('src/%s:%d: %s -> %s' % (f, idx + 1, sp, new))
     if apply:
         src = os.path.join(root, 'src')
         for f in sorted(changes):
@@ -425,7 +454,7 @@ def run(root, apply, verbose, out):
                '%d %s in %d file(s)' % (counts['lines'], counts['beside the includer'], counts['from a root already'],
                                          counts['outside src'], total, 'rewritten' if apply else 'to rewrite', len(changes)))
     if total and not apply:
-        out('include_paths: FAIL: %s' % summary)
+        out('include_paths: FAIL: %s; `include_paths.py --apply` writes them' % summary)
         return 1
     out('include_paths: OK: %s' % summary)
     return 0
@@ -530,8 +559,22 @@ def self_test():
     go('a new spelling that a file of the includer\'s directory would capture is an error',
        with_({'game/spells/Spell.cpp': '#include "SharedDefines.h"\n', 'game/spells/data/dbc/SharedDefines.h': 'int x;\n'}),
        1, None, ['game/spells/Spell.cpp:1', 'data/dbc/SharedDefines.h'])
+    go('a path from a root in another letter case is an error', with_({'game/maps/Map.cpp': '#include "entities/unit.h"\n'}),
+       1, None, ['game/maps/Map.cpp:1', 'another letter case'])
+    go('a header beside the includer in another letter case is an error',
+       with_({'game/maps/A.h': '', 'game/maps/Map.cpp': '#include "a.h"\n'}), 1, None,
+       ['game/maps/Map.cpp:1', 'another letter case'])
+    go('a bare include no directory resolves is an error when the header exists',
+       with_({'game/newfolder/Fresh.h': '', 'game/maps/Map.cpp': '#include "Fresh.h"\n'}),
+       1, None, ['game/maps/Map.cpp:1', '"newfolder/Fresh.h"'])
+    go('an angle-bracket include does not search the includer\'s directory',
+       with_({'game/newfolder/Fresh.h': '', 'game/newfolder/Map.cpp': '#include <Fresh.h>\n'}), 0,
+       {'game/newfolder/Map.cpp': '#include <Fresh.h>\n'}, ['1 outside src/'])
+    go('a header no .cpp file reaches is read as the target of its folder',
+       with_({'game/maps/Alone.h': '#include "Unit.h"\n'}), 0, {'game/maps/Alone.h': '#include "entities/Unit.h"\n'})
     go('--check only reports', with_({'game/maps/Map.cpp': '#include "Unit.h"\n'}), 1,
-       {'game/maps/Map.cpp': '#include "Unit.h"\n'}, ['FAIL', '1 to rewrite'], apply=False)
+       {'game/maps/Map.cpp': '#include "Unit.h"\n'}, ['FAIL', '1 to rewrite', 'game/maps/Map.cpp:1: Unit.h -> entities/Unit.h', '--apply'],
+       apply=False)
     go('--check passes on a tree that is done',
        {'game/entities/Unit.h': 'class Unit;\n', 'game/maps/Map.cpp': '#include "entities/Unit.h"\n'}, 0, None, ['OK'], apply=False)
     go('a tree with no source file is an error', {'game/readme.txt': 'x\n'}, 1, None, ['no source file'])
