@@ -28,6 +28,7 @@
 #define MANGOSSERVER_SPELLS_HANDLERS_SPELLEFFECTSCRIPTHANDLERS_H
 
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/handlers/SpellHandlerSite.h"
 
 class Item;
 class ObjectGuid;

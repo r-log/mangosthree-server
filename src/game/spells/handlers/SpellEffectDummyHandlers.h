@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_HANDLERS_SPELLEFFECTDUMMYHANDLERS_H
 
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/handlers/SpellHandlerSite.h"
 #include "spells/pipeline/Spell.h"
 
 #include <array>

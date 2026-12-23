@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_HANDLERS_SPELLTARGETINGHANDLERS_H
 
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/handlers/SpellHandlerSite.h"
 
 #include <list>
 

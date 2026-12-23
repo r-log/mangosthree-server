@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_HANDLERS_AURASHAPESHIFTHANDLERS_H
 
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/handlers/SpellHandlerSite.h"
 
 class Unit;
 

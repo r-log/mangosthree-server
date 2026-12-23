@@ -54,6 +54,7 @@
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
+#include "spells/handlers/SpellHandlerSite.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/PeriodicTiming.h"
 #include "combat/CombatNotices.h"

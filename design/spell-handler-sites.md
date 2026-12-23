@@ -1,0 +1,38 @@
+# The spell handler sites
+
+The registry in `src/game/spells/handlers/SpellHandlerRegistry.h` keys every handler by (site, spell id).
+A site is one named top-level spell-id switch; its number is the value of an enumerator in
+`src/game/spells/handlers/SpellHandlerSite.h`, which only the files that register or dispatch at a site
+include. The enum is where a site is added.
+
+## Retiring a site
+
+A site is retired when the last case of its switch has moved into a class script. Its enumerator is
+removed from the enum and a row is added to the table below, in the same change. The number is never
+given to another site: the registry stores keys as plain numbers, so a reused number would route a
+handler to the wrong switch. Retiring a site edits this note and the enum's own file only, so no header
+that merely reads a site's key is rebuilt.
+
+## Retired numbers
+
+| Number | Site | Why retired |
+| ---: | --- | --- |
+| 1 | Aura::HandleAuraDummy's AT APPLY SPELLFAMILY_WARRIOR site | Retired with the warrior's last case there. |
+| 28 | Spell::EffectDummy's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
+| 29 | Spell::EffectDummy's SPELLFAMILY_WARRIOR site | Retired with the warrior's last case there. |
+| 38 | Aura::TriggerSpell's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
+| 41 | Aura::TriggerSpell's SPELLFAMILY_SHAMAN site | Retired with the shaman's last case there. |
+| 46 | Aura::PeriodicDummyTick's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
+| 50 | SpellAuraHolder::HandleSpellSpecificBoosts's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
+| 51 | SpellAuraHolder::HandleSpellSpecificBoosts's SPELLFAMILY_PRIEST site | Retired with the priest's last case there. |
+| 54 | Spell::EffectScriptEffect's SPELLFAMILY_WARLOCK site | Retired with the warlock's last switch case. |
+| 55 | Spell::EffectScriptEffect's SPELLFAMILY_PRIEST site | Retired with the priest's last switch case. |
+| 65 | Unit::HandleDummyAuraProc's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
+| 66 | Unit::HandleDummyAuraProc's SPELLFAMILY_WARLOCK site | Retired with the warlock's last switch case. |
+| 67 | Unit::HandleDummyAuraProc's SPELLFAMILY_PRIEST site | Retired with the priest's last switch case. |
+| 71 | Unit::HandleDummyAuraProc's SPELLFAMILY_SHAMAN site | Retired with the shaman's last case there. |
+| 73 | Unit::HandleSpellCritChanceAuraProc's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
+| 77 | Aura::HandleAuraDummy's AT APPLY shaman-family site | Retired with the shaman's last case there. |
+| 84 | Spell::EffectDummy's SPELLFAMILY_PRIEST site | Retired with the priest's last case there. |
+
+Live numbers are the enumerators of `SpellHandlerSite`.
