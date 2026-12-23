@@ -26,8 +26,8 @@
 #include "QueryPackets.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
-#include "data/CreatureRecords.h"
-#include "data/GameObjectTemplateStore.h"
+#include "data/records/CreatureRecords.h"
+#include "data/stores/GameObjectTemplateStore.h"
 
 void BuildGameObjectQueryResponse(WorldPacket& packet, GameObjectInfo const& info, std::string const& name,
                                   std::string const& castBarCaption)

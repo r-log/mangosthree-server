@@ -25,7 +25,7 @@
 
 #include <algorithm>
 #include "entities/player/Player.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
 #include "entities/UpdateMask.h"

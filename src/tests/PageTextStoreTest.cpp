@@ -28,7 +28,7 @@
 /// edited next page, and a cleared store.
 
 #include "TestHarness.h"
-#include "data/PageTextStore.h"
+#include "data/stores/PageTextStore.h"
 
 #include <string>
 

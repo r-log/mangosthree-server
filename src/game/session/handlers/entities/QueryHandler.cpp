@@ -32,12 +32,12 @@
 #include "Platform/Define.h"
 #include <string>
 #include <ctime>
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "Opcodes.h"
-#include "data/ResetSchedule.h"
-#include "data/GameConfig.h"
+#include "data/hooks/ResetSchedule.h"
+#include "data/hooks/GameConfig.h"
 #include "Utilities/ObjectGuid.h"
 #include "entities/player/Player.h"
 #include "persistence/characters/CharacterRepository.h"

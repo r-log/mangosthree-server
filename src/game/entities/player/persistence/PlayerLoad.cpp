@@ -34,7 +34,7 @@
 #include <map>
 #include <list>
 #include "entities/player/Player.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
 #include "spells/data/SpellMgr.h"

@@ -31,7 +31,7 @@
 #include "TestHarness.h"
 #include "entities/Creature.h"
 #include "Database/DatabaseEnv.h"   // WorldDatabase, CharacterDatabase, LoginDatabase (F13)
-#include "data/GameConfig.h"         // realmID
+#include "data/hooks/GameConfig.h"         // realmID
 
 TEST(GameLink_CreatureOnTheStackIsNotInWorld)
 {

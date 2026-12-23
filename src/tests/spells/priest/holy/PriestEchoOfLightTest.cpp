@@ -41,7 +41,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellCooldownMgr.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "Auth/BigNumber.h"
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"

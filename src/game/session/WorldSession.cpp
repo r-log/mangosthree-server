@@ -75,7 +75,7 @@
 #include "entities/CinematicFlyover.h"
 #include "social/Guild.h"
 #include "social/GuildMgr.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "pvp/battleground/BattleGroundMgr.h"
 #include "pvp/battleground/BattleGround.h"
 #include "maps/MapManager.h"

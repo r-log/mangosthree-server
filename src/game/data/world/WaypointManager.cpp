@@ -29,10 +29,10 @@
 #include "Policies/Singleton.h"
 #include "Utilities/ProgressBar.h"
 #include "ObjectMgr.h"
-#include "data/TerrainFacts.h"
-#include "data/MapGeometry.h"
+#include "data/hooks/TerrainFacts.h"
+#include "data/records/MapGeometry.h"
 #include "data/dbc/DBCStores.h"
-#include "data/DbScriptStore.h"
+#include "data/stores/DbScriptStore.h"
 #include "persistence/world/spawns/SpawnRepository.h"
 #include "persistence/world/waypoints/WaypointRepository.h"
 

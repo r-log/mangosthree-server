@@ -27,7 +27,7 @@
 #define MANGOS_H_ITEMPROTOTYPELOOKUP
 
 #include "Platform/Define.h"
-#include "data/KeyedRecordStore.h"
+#include "data/stores/KeyedRecordStore.h"
 
 #include <string>
 

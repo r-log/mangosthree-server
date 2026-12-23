@@ -35,7 +35,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "session/WorldSession.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Log/Log.h"
 #include "movement/MoveSpline.h"
 #include "Utilities/MathDefines.h"

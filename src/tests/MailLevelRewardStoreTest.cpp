@@ -28,7 +28,7 @@
 /// the uint8 key (levels 256 and 257 look up levels 0 and 1), and a cleared store.
 
 #include "TestHarness.h"
-#include "data/MailLevelRewardStore.h"
+#include "data/stores/MailLevelRewardStore.h"
 
 namespace
 {

@@ -58,10 +58,10 @@
 #include "GridMap.h"
 #include "terrain/TileSerializer.hpp"
 #include "MoveMap.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Policies/Singleton.h"
 #include "Utilities/Util.h"
-#include "data/TerrainFacts.h"
+#include "data/hooks/TerrainFacts.h"
 
 char const* MAP_MAGIC         = "MAPS";
 char const* MAP_VERSION_MAGIC = "v1.5";

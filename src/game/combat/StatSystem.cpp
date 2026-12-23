@@ -42,7 +42,7 @@
 #include "spells/data/tables/SummonPetTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/player/talents/TalentMgr.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 

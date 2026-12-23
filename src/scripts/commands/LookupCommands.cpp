@@ -43,7 +43,7 @@
 #include "entities/player/Player.h"
 #include "data/world/PoolManager.h"
 #include "data/dbc/DBCStores.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "session/AccountMgr.h"
 #include "data/world/GameEventMgr.h"
 #include "session/SessionRegistry.h"
@@ -51,7 +51,7 @@
 #include "session/WorldSession.h"
 #include "persistence/characters/CharacterRepository.h"
 #include "persistence/login/AccountRepository.h"
-#include "data/GameObjectTemplateStore.h"
+#include "data/stores/GameObjectTemplateStore.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/player/social/ReputationMgr.h"
 

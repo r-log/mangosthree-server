@@ -26,7 +26,7 @@
 #include "Platform/Define.h"
 #include <set>
 #include "entities/player/Player.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/Pet.h"
 #include "Utilities/ObjectGuid.h"
@@ -39,7 +39,7 @@
 #include "Utilities/Util.h"
 #include "economy/LootMgr.h"
 #include "persistence/characters/social/GroupRepository.h"
-#include "data/GroupHooks.h"
+#include "data/hooks/GroupHooks.h"
 
 /**
  * @file GroupInstance.cpp

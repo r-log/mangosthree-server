@@ -27,7 +27,7 @@
 
 #include "TestHarness.h"
 #include "WorldPacket.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 #include "session/packets/entities/TrainerPackets.h"
 
 TEST(TrainerPackets_SpellHoldsEveryFieldTheClientReads)

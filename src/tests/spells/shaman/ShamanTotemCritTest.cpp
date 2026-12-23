@@ -35,7 +35,7 @@
 #include "TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "spells/auras/SpellAuras.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"

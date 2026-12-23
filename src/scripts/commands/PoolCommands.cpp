@@ -37,7 +37,7 @@
 #include "Chat.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/GameObject.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "entities/player/Player.h"
 #include "data/world/PoolManager.h"
 #include "maps/MapPersistentStateMgr.h"

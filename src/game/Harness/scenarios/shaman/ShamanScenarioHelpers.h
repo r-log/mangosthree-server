@@ -28,7 +28,7 @@
 
 #include "Harness/StagedShamanScenario.h"
 #include "Opcodes.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/player/PlayerRegistry.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/unit/UnitAuras.h"

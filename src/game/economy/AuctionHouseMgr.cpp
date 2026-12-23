@@ -36,7 +36,7 @@
 #include "Utilities/ProgressBar.h"
 
 #include "entities/Item.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/Bag.h"
@@ -45,7 +45,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "Time/GameTime.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "social/Mail.h"
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/economy/AuctionRepository.h"

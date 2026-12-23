@@ -27,12 +27,12 @@
 #include "data/world/QuestDef.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "dbscripts/ScriptMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/achievements/AchievementMgr.h"
-#include "data/ReputationRecords.h"
+#include "data/records/ReputationRecords.h"
 
 #include <cstdio>
 

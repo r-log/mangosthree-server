@@ -35,7 +35,7 @@
 #include "persistence/characters/social/PetitionRepository.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
 #include "Log/Log.h"
 #include "Opcodes.h"

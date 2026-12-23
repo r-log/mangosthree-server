@@ -49,7 +49,7 @@
 #include "GridNotifiers.h"
 #include "GameSystem/Grid.h"
 #include "Log/Log.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 
 /**
  * @brief Destroy grid state

@@ -38,7 +38,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "maps/MapManager.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/player/spells/SkillLevelSpells.h"
 #include "maps/InstanceDataCache.h"
 #include "session/WorldSession.h"

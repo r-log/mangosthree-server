@@ -47,7 +47,7 @@
 #include "Platform/Define.h"
 #include <sstream>
 #include "CharacterDatabaseCleaner.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Database/DatabaseEnv.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/ProgressBar.h"

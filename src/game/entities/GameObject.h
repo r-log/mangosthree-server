@@ -42,7 +42,7 @@
  * - Custom model and animation support
  *
  * GameObjectInfo, the template data of every game object type with its type-specific
- * field unions, is in data/GameObjectTemplateStore.h.
+ * field unions, is in data/stores/GameObjectTemplateStore.h.
  *
  * @see GameObject for the main game object implementation
  * @see GameObjectInfo for template data structure
@@ -59,8 +59,8 @@
 #include <string>
 #include <vector>
 #include "data/dbc/SharedDefines.h"
-#include "data/GameObjectTemplateStore.h"
-#include "data/GameObjectRecords.h"
+#include "data/stores/GameObjectTemplateStore.h"
+#include "data/records/GameObjectRecords.h"
 #include "Object.h"
 #include "economy/LootMgr.h"
 #include "Database/DatabaseEnv.h"

@@ -30,7 +30,7 @@
 
 #include "TestHarness.h"
 #include "InstalledGroupRegistry.h"
-#include "data/CharacterCache.h"
+#include "data/stores/CharacterCache.h"
 #include "social/Group.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/dbc/SharedDefines.h"

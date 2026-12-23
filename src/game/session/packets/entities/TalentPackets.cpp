@@ -24,7 +24,7 @@
  */
 
 #include "TalentPackets.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/Item.h"
 #include "entities/Pet.h"

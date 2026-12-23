@@ -27,7 +27,7 @@
 #define MANGOS_H_HOTFIXPACKETS
 
 #include "Platform/Define.h"
-#include "data/HotfixStore.h"
+#include "data/stores/HotfixStore.h"
 
 class WorldPacket;
 

@@ -27,13 +27,13 @@
 
 #include "Platform/Define.h"
 #include <string>
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "WorldPacket.h"
 #include "Opcodes.h"
 #include "Log/Log.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "social/GuildMgr.h"
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"

@@ -34,7 +34,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "session/WorldSession.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Time/GameTime.h"
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"

@@ -39,7 +39,7 @@
 #include "Utilities/ObjectGuid.h"
 #include "maps/GridDefines.h"
 #include "spells/data/SpellMgr.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "persistence/world/ai/CreatureEventAIRepository.h"
 
 static_assert(int(CREATURE_AI_EVENT_ROW_ACTIONS) == int(MAX_ACTIONS), "a creature AI event row holds every action");

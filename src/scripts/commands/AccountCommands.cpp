@@ -38,9 +38,9 @@
 
 #include <string>
 #include <type_traits>
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Chat.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "session/AccountMgr.h"
 #include "Database/DatabaseEnv.h"
 #include "entities/player/Player.h"

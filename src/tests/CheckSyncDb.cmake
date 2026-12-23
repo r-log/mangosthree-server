@@ -153,7 +153,7 @@ set(CONVERTED_FILES
     src/game/data/world/ObjectMgrSpellData.cpp
     src/game/data/world/ObjectMgrText.cpp
     src/game/data/world/ObjectMgrTrainerVendor.cpp
-    src/game/data/CharacterCache.cpp
+    src/game/data/stores/CharacterCache.cpp
     src/game/persistence/world/spells/SpellDataRepository.h
     src/game/persistence/world/spells/SpellDataRepository.cpp
     src/game/persistence/world/ai/CreatureEventAIRepository.h

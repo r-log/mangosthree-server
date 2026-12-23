@@ -24,7 +24,7 @@
  */
 
 #include "entities/player/Player.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
 #include "entities/UpdateMask.h"
@@ -39,7 +39,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DB2Stores.h"
 #include "entities/Vehicle.h"
-#include "data/CharacterCache.h"
+#include "data/stores/CharacterCache.h"
 #include "data/world/DisableMgr.h"
 #include "persistence/characters/CharacterRepository.h"
 #include "maps/GridMap.h"

@@ -35,7 +35,7 @@
 #include "TestHarness.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 #include "spells/auras/SpellAuras.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 

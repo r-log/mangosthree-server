@@ -42,7 +42,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "app/World.h"
 #include "entities/Creature.h"
 #include "entities/unit/UnitAuras.h"

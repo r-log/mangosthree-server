@@ -39,7 +39,7 @@
 #include "SessionLinks.h"
 #include "data/dbc/SharedDefines.h"
 #include "session/SessionRegistry.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "WorldSession.h"
 #include "persistence/login/AccountRepository.h"
 #include "SessionMailbox.h"

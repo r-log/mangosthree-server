@@ -30,7 +30,7 @@
 #include "data/dbc/SharedDefines.h"
 #include "entities/WorldObjectNotices.h"
 #include "Log/Log.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Creature.h"
 #include "entities/player/Player.h"
 #include "Vehicle.h"

@@ -25,7 +25,7 @@
 
 #include "Platform/Define.h"
 #include "UpdateMask.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "ObjectLookup.h"
 #include "Database/DatabaseEnv.h"
 #include "maps/GridNotifiers.h"

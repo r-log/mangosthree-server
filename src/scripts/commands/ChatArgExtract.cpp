@@ -32,7 +32,7 @@
 #include <functional>
 #include <string>
 #include "Chat.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/GameObject.h"
 #include "entities/player/Player.h"
@@ -43,7 +43,7 @@
 #include "Utilities/Util.h"
 #include "SpawnFinders.h"
 #include "maps/Map.h"
-#include "data/AreaTriggerStore.h"
+#include "data/stores/AreaTriggerStore.h"
 
 /**
  * Function skip all whitespaces in args string

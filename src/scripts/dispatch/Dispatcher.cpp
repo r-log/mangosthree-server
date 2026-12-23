@@ -28,7 +28,7 @@
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
-#include "data/ScriptNameStore.h"
+#include "data/stores/ScriptNameStore.h"
 
 namespace Script
 {

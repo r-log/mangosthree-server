@@ -28,7 +28,7 @@
 /// key resetting its auras, the highest key, the edit access, and a cleared store.
 
 #include "TestHarness.h"
-#include "data/CreatureAddonStore.h"
+#include "data/stores/CreatureAddonStore.h"
 
 #include <vector>
 

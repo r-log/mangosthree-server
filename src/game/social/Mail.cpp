@@ -58,7 +58,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/mail/MailRepository.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Calendar.h"
 #include "economy/AuctionHouseMgr.h"
 

@@ -37,9 +37,9 @@
 #include "data/dbc/DBCEnums.h"
 #include <mutex>
 #include <shared_mutex>
-#include "data/DbScriptStore.h"
-#include "data/ScriptNameStore.h"
-#include "data/ScriptHooks.h"
+#include "data/stores/DbScriptStore.h"
+#include "data/stores/ScriptNameStore.h"
+#include "data/hooks/ScriptHooks.h"
 
 struct AreaTriggerEntry;
 struct SpellEntry;

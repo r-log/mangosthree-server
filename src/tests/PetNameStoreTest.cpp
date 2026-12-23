@@ -27,7 +27,7 @@
 /// two halves and the entries kept apart.
 
 #include "TestHarness.h"
-#include "data/PetNameStore.h"
+#include "data/stores/PetNameStore.h"
 
 TEST(PetNameStore_AnEntryWithNoPartsAnswersEmptyLists)
 {

@@ -31,7 +31,7 @@
 #include "TestHarness.h"
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "persistence/world/spells/SpellTemplateRepository.h"
 #include "DataStores/DBCStore.h"
 #include "spells/data/SpellAuraDefines.h"

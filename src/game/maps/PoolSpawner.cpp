@@ -41,7 +41,7 @@
 #include "MapPersistentStateMgr.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/world/ObjectMgr.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 
 ////////////////////////////////////////////////////////////
 // template class SpawnedPoolData

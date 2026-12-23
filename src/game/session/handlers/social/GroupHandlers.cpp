@@ -33,7 +33,7 @@
 #include "Log/Log.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
 #include "social/GroupRegistry.h"
 #include "entities/Pet.h"

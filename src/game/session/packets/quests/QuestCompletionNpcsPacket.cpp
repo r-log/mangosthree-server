@@ -26,7 +26,7 @@
 #include "QuestCompletionNpcsPacket.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
-#include "data/QuestRelationStore.h"
+#include "data/stores/QuestRelationStore.h"
 
 #include <iterator>
 

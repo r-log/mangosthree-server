@@ -33,7 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "pit_of_saron.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"

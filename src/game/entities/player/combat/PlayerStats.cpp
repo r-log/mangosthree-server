@@ -25,11 +25,11 @@
 
 #include "entities/player/Player.h"
 #include "combat/RatingFromStat.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
 #include "spells/data/SpellMgr.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/UpdateMask.h"
 #include "economy/SkillDiscovery.h"
 #include "data/world/QuestDef.h"

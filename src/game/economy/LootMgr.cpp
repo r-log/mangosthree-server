@@ -29,7 +29,7 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/Item.h"
 #include "entities/player/Player.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Utilities/Util.h"
 #include "data/dbc/SharedDefines.h"
 #include "data/dbc/DBCStores.h"

@@ -35,7 +35,7 @@
 #include "SpellHandlerGolden.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "spells/classes/paladin/holy/WordOfGlory.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/paladin/PaladinTestHelpers.h"

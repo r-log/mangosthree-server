@@ -27,7 +27,7 @@
 /// address while more texts are added, until the pool is cleared.
 
 #include "TestHarness.h"
-#include "data/TextPool.h"
+#include "data/stores/TextPool.h"
 
 #include <string>
 #include <vector>

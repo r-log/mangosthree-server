@@ -36,8 +36,8 @@
 
 #include <string>
 #include "Chat.h"
-#include "data/Language.h"
-#include "data/ServerControl.h"
+#include "data/records/Language.h"
+#include "data/hooks/ServerControl.h"
 #include "session/AccountMgr.h"
 #include "Utilities/Util.h"
 #include "data/world/ObjectMgr.h"

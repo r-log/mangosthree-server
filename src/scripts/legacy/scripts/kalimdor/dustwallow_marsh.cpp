@@ -49,7 +49,7 @@
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
 #include "entities/TemporarySummon.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "combat/ThreatManager.h"
 #include "spells/data/SpellAuraDefines.h"

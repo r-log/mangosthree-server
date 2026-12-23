@@ -36,7 +36,7 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "Opcodes.h"

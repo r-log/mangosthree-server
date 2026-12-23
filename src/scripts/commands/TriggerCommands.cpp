@@ -36,10 +36,10 @@
 #include "data/dbc/DBCStores.h"
 #include "Chat.h"
 #include "data/world/ObjectMgr.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
-#include "data/AreaTriggerStore.h"
+#include "data/stores/AreaTriggerStore.h"
 
 /**
  * @brief Helper function to display trigger target information.

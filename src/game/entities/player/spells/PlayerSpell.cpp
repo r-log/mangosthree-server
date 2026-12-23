@@ -25,12 +25,12 @@
 
 #include <vector>
 #include "entities/player/Player.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
 #include "spells/data/SpellMgr.h"
 #include "Time/GameTime.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/player/spells/PlayerSpellNotices.h"
 #include "entities/UpdateMask.h"
 #include "data/world/QuestDef.h"

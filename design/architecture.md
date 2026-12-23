@@ -249,7 +249,7 @@ domain's exclusion of proto, kept by `CheckDomainPackets`) and the peers inside 
 | tests | `mangos_tests` | `world`, `scripts`, `motion`, `proto`, `shared_db` |
 
 `world` does not link `scripts_legacy` (a `src/tests/CMakeLists.txt` guard): the core calls the scripts through
-`data/ScriptHooks.h`, and `mangosd` hands each hook to SD3. Every target holds its directories whole through
+`data/hooks/ScriptHooks.h`, and `mangosd` hands each hook to SD3. Every target holds its directories whole through
 `file(GLOB)`; no target lists a source by name. Two lists are generated at configure time by `write_source_file_list`
 in `src/game/CMakeLists.txt`: `HarnessScenarioFiles.inc` (every `Scenarios<Topic>.cpp` under `Harness/`, whose
 `Register<Topic>Scenarios` `Harness.cpp` calls) and one `<Class>ScriptFiles.inc` per class folder (section 9), so a
@@ -277,7 +277,7 @@ if a cycle is cut on purpose, along section 1's peer table.
 | Question | State |
 |---|---|
 | `AuctionHouseBot/` (2 source files, a non-blizzlike feature) | **Kept:** optional, off by default, app. A harness family that needs a quiet auction house disables it in the configuration |
-| The script surface: what scripts call on the core | **Decided.** Scripts are a layer of their own under `src/scripts/`: the surface (views over handles and strong ids, implemented on the core), the dispatcher (the one implementation of `data/ScriptHooks.h`), and SD3 as legacy. A new script includes only the surface and its object file refers to no symbol another project library defines; `CheckScriptSurface` checks both. Legacy reaches the core through the listed reach, which can only shrink and is deleted with the last legacy file. The surface sits in the scripts layer because it builds gossip menus and vendor lists, which are the session's. Each family lands whole, with tests, when the first new script needs it |
+| The script surface: what scripts call on the core | **Decided.** Scripts are a layer of their own under `src/scripts/`: the surface (views over handles and strong ids, implemented on the core), the dispatcher (the one implementation of `data/hooks/ScriptHooks.h`), and SD3 as legacy. A new script includes only the surface and its object file refers to no symbol another project library defines; `CheckScriptSurface` checks both. Legacy reaches the core through the listed reach, which can only shrink and is deleted with the last legacy file. The surface sits in the scripts layer because it builds gossip menus and vendor lists, which are the session's. Each family lands whole, with tests, when the first new script needs it |
 | Where new scripts live | **Open.** No content directory exists under `src/scripts/`; it is made, with its target, by the first new-content PR, which also moves `commands/` and `dbscripts/` out of `src/game/` (#952) |
 | Per-directory domain libraries | **Open** until the unlisted peer pairs of section 1 are at zero |
 | `Creature`'s cooldown model folding into `SpellCooldownMgr` | **Open** (#600): a behaviour change, on 4.3.4 evidence |

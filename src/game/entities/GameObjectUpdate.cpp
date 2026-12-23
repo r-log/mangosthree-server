@@ -29,7 +29,7 @@
 #include "data/world/ObjectMgr.h"
 #include "data/world/PoolManager.h"
 #include "UpdateMask.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Database/DatabaseEnv.h"
 #include "economy/LootMgr.h"
 #include "maps/GridNotifiers.h"

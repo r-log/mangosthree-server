@@ -36,7 +36,7 @@
 #include "Log/Log.h"
 #include "Utilities/ProgressBar.h"
 #include "persistence/world/maps/MapDataRepository.h"
-#include "data/AreaTriggerStore.h"
+#include "data/stores/AreaTriggerStore.h"
 
 /**
  * @brief Loads area trigger teleport destinations and access requirements.

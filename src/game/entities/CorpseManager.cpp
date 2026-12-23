@@ -32,7 +32,7 @@
 #include "maps/Map.h"
 #include "maps/MapManager.h"
 #include "data/world/ObjectMgr.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "persistence/characters/maps/CorpseRepository.h"
 #include "Utilities/ProgressBar.h"
 

@@ -33,7 +33,7 @@
 #include "Utilities/ObjectGuid.h"
 #include "data/dbc/SharedDefines.h"
 #include "OutdoorPvPMgr.h"
-#include "data/WorldStates.h"
+#include "data/records/WorldStates.h"
 
 // forward declaration
 class WorldObject;

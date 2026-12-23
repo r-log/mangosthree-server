@@ -46,7 +46,7 @@
 #include "Channel.h"
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/player/social/SocialList.h"
 #include "social/ChannelNotices.h"
 #include "entities/player/PlayerRegistry.h"

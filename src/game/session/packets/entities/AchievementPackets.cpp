@@ -30,7 +30,7 @@
 #include "Utilities/Util.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "session/packets/chat/LocalizedPackets.h"
 #include "session/packets/chat/MessageChatPacket.h"
 

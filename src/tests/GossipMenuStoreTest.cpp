@@ -28,7 +28,7 @@
 /// cleared on its own.
 
 #include "TestHarness.h"
-#include "data/GossipMenuStore.h"
+#include "data/stores/GossipMenuStore.h"
 
 namespace
 {

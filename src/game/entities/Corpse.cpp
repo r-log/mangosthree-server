@@ -31,7 +31,7 @@
 #include "CorpseManager.h"
 #include "Utilities/ObjectGuid.h"
 #include "Database/DatabaseEnv.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
 #include "maps/Map.h"
 #include "persistence/characters/CharacterTransaction.h"

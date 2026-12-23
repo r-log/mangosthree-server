@@ -28,7 +28,7 @@
 #include "Common/ServerDefines.h"
 #include "Platform/Define.h"
 #include <string>
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "session/OpcodeTable.h"

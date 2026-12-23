@@ -24,11 +24,11 @@
  */
 
 #include "entities/player/Player.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
 #include "spells/data/SpellMgr.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/player/world/PlayerWorldNotices.h"
 #include "entities/UpdateMask.h"
 #include "data/world/QuestDef.h"
@@ -45,7 +45,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DB2Stores.h"
 #include "entities/Vehicle.h"
-#include "data/CharacterCache.h"
+#include "data/stores/CharacterCache.h"
 #include "data/world/DisableMgr.h"
 #include "spells/pipeline/SpellRules.h"
 #include "maps/GridMap.h"

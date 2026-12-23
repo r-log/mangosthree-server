@@ -26,7 +26,7 @@
 #include "OutdoorPvPMgr.h"
 #include "Policies/Singleton.h"
 #include "OutdoorPvP.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Log/Log.h"
 #include "OutdoorPvPEP.h"
 #include "OutdoorPvPGH.h"
@@ -36,7 +36,7 @@
 #include "OutdoorPvPTF.h"
 #include "OutdoorPvPZM.h"
 #include "data/world/DisableMgr.h"
-#include "data/OutdoorPvPHooks.h"
+#include "data/hooks/OutdoorPvPHooks.h"
 
 namespace
 {

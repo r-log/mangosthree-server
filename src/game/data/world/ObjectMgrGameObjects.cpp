@@ -36,12 +36,12 @@
 #include "Log/Log.h"
 #include "Utilities/ProgressBar.h"
 #include "data/dbc/DBCStores.h"
-#include "data/MapGeometry.h"
+#include "data/records/MapGeometry.h"
 #include "DisableMgr.h"
 #include "persistence/world/spawns/GameObjectAddonRepository.h"
 #include "persistence/world/spawns/SpawnRepository.h"
-#include "data/CellObjectGuidStore.h"
-#include "data/GameObjectTemplateStore.h"
+#include "data/stores/CellObjectGuidStore.h"
+#include "data/stores/GameObjectTemplateStore.h"
 
 /**
  * @brief Loads gameobject spawn records and validates their database data.

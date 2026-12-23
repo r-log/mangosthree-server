@@ -33,7 +33,7 @@
 #include "Database/DatabaseEnv.h"
 #include "data/world/ObjectMgr.h"
 #include "persistence/world/creatures/CreatureAddonRepository.h"
-#include "data/CreatureAddonStore.h"
+#include "data/stores/CreatureAddonStore.h"
 
 #include <vector>
 

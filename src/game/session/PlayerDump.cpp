@@ -58,7 +58,7 @@
 #include <set>
 #include <sstream>
 #include "PlayerDump.h"
-#include "data/CharacterCache.h"
+#include "data/stores/CharacterCache.h"
 #include "Database/DatabaseEnv.h"
 #include "entities/UpdateFields.h"
 #include "data/world/ObjectMgr.h"

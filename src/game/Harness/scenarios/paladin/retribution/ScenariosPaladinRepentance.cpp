@@ -25,7 +25,7 @@
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
 #include "combat/ThreatManager.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/player/PlayerRegistry.h"
 
 #include <algorithm>

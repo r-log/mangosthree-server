@@ -30,7 +30,7 @@
 
 #include "TestHarness.h"
 #include "data/dbc/DBCStores.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 
 namespace
 {

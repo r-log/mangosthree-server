@@ -54,7 +54,7 @@
 #include "entities/GameObject.h"
 #include "entities/DynamicObject.h"
 #include "entities/Corpse.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "CellImpl.h"
 #include "GridDefines.h"
 #include "entities/unit/UnitCombat.h"

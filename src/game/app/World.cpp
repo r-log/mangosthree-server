@@ -51,7 +51,7 @@
 #include <set>
 #include <atomic>
 #include "World.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "Config/Config.h"
@@ -68,7 +68,7 @@
 #include "entities/player/achievements/AchievementMgr.h"
 #include "social/ArenaTeam.h"
 #include "economy/AuctionHouseMgr.h"
-#include "data/CharacterCache.h"
+#include "data/stores/CharacterCache.h"
 #include "maps/InstanceDataCache.h"
 #include "data/world/ObjectMgr.h"
 #include "ai/CreatureEventAIMgr.h"
@@ -114,7 +114,7 @@
 #include "maps/Weather.h"
 #include "social/LFGMgr.h"
 #include "data/world/DisableMgr.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "commands/CommandMgr.h"
 #include "Common/Version.h"
 #include "Time/UpdateTime.h"

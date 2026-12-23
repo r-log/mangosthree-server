@@ -35,7 +35,7 @@
 #include "spells/hooks/OnProcHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "SpellHandlerGolden.h"
 #include "entities/player/PlayerRegistry.h"
 #include "session/WorldSession.h"

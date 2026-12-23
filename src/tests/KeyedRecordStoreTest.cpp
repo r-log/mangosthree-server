@@ -28,7 +28,7 @@
 /// place, an erased key, and a cleared store.
 
 #include "TestHarness.h"
-#include "data/KeyedRecordStore.h"
+#include "data/stores/KeyedRecordStore.h"
 
 namespace
 {

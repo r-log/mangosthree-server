@@ -29,7 +29,7 @@
 #include "Platform/Define.h"
 #include "Utilities/Errors.h"
 #include "Utilities/ObjectGuid.h"
-#include "data/WorldStates.h"
+#include "data/records/WorldStates.h"
 
 #include <functional>
 #include <string>

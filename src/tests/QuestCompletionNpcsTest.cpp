@@ -41,7 +41,7 @@
 #include "Opcodes.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
-#include "data/QuestRelationStore.h"
+#include "data/stores/QuestRelationStore.h"
 #include "session/handlers/entities/QuestHandlers.h"
 #include "session/packets/quests/QuestCompletionNpcsPacket.h"
 

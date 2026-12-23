@@ -32,9 +32,9 @@
 #include "pvp/outdoor/OutdoorPvPMgr.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
-#include "data/BattleGroundHooks.h"
-#include "data/GroupHooks.h"
-#include "data/OutdoorPvPHooks.h"
+#include "data/hooks/BattleGroundHooks.h"
+#include "data/hooks/GroupHooks.h"
+#include "data/hooks/OutdoorPvPHooks.h"
 
 #include <string>
 #include <vector>

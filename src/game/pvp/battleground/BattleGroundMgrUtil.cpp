@@ -42,7 +42,7 @@
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/ProgressBar.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/world/GameEventMgr.h"
 #include "data/world/DisableMgr.h"
 #include "Time/GameTime.h"

@@ -32,7 +32,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "data/dbc/DBCStores.h"
-#include "data/ScriptNameStore.h"
+#include "data/stores/ScriptNameStore.h"
 #include "Utilities/ObjectGuid.h"
 #include "entities/WorldObjectNotices.h"
 #include "Database/DatabaseEnv.h"

@@ -38,7 +38,7 @@
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "session/SessionRegistry.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/Creature.h"
 #include "spells/data/SpellAuraDefines.h"

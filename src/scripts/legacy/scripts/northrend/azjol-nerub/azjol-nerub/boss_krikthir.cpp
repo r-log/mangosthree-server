@@ -33,7 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "azjol-nerub.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 
 enum
 {

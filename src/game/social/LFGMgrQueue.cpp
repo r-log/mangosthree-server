@@ -38,7 +38,7 @@
 #include "data/world/ObjectMgr.h"
 #include "social/GroupRegistry.h"
 #include "data/dbc/SharedDefines.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/unit/UnitAuras.h"
 
 /**

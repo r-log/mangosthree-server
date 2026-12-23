@@ -27,7 +27,7 @@
 #include "Object.h"
 #include "data/dbc/SharedDefines.h"
 #include "Log/Log.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Creature.h"
 #include "entities/player/Player.h"
 #include "Vehicle.h"
@@ -50,7 +50,7 @@
 #include "Time/GameTime.h"
 #include "maps/TransportMap.h"
 #include "maps/GridMap.h"
-#include "data/MangosStringStore.h"
+#include "data/stores/MangosStringStore.h"
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/PlayerSession.h"
 

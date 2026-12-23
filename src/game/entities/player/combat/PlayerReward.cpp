@@ -25,10 +25,10 @@
 
 #include "Utilities/Errors.h"
 #include "entities/player/Player.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/UpdateMask.h"
 #include "data/world/QuestDef.h"
 #include "maps/GridNotifiers.h"

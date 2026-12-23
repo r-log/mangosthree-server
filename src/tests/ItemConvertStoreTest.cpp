@@ -27,7 +27,7 @@
 /// one, a second target for the same item, and each part cleared on its own.
 
 #include "TestHarness.h"
-#include "data/ItemConvertStore.h"
+#include "data/stores/ItemConvertStore.h"
 
 TEST(ItemConvertStore_AnItemWithNoTargetAnswersZero)
 {

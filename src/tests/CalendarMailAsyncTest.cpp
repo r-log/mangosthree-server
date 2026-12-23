@@ -54,7 +54,7 @@
 #include "Database/TickGuard.h"
 #include "social/ArenaTeam.h"
 #include "social/Calendar.h"
-#include "data/CharacterCache.h"
+#include "data/stores/CharacterCache.h"
 #include "social/Guild.h"
 #include "social/Mail.h"
 #include "Utilities/ObjectGuid.h"

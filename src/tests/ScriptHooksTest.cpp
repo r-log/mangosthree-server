@@ -30,7 +30,7 @@
 /// when none is installed.
 
 #include "TestHarness.h"
-#include "data/ScriptHooks.h"
+#include "data/hooks/ScriptHooks.h"
 #include "entities/Creature.h"
 #include "ai/CreatureAISelector.h"
 #include "ai/NullCreatureAI.h"

@@ -27,7 +27,7 @@
 /// added, a model with none, and a cleared store.
 
 #include "TestHarness.h"
-#include "data/CreatureModelRaceStore.h"
+#include "data/stores/CreatureModelRaceStore.h"
 
 namespace
 {

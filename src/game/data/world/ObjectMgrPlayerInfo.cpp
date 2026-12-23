@@ -34,11 +34,11 @@
 #include "Policies/Singleton.h"
 
 #include "Log/Log.h"
-#include "data/MapGeometry.h"
+#include "data/records/MapGeometry.h"
 #include "Utilities/ObjectGuid.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Utilities/ProgressBar.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "PoolManager.h"
 #include "GameEventMgr.h"
 #include "Utilities/Util.h"
@@ -50,8 +50,8 @@
 #include <limits>
 #include "persistence/world/creatures/CreatureDataRepository.h"
 #include "persistence/world/players/PlayerDataRepository.h"
-#include "data/PetLevelInfoStore.h"
-#include "data/PlayerCreateInfoStore.h"
+#include "data/stores/PetLevelInfoStore.h"
+#include "data/stores/PlayerCreateInfoStore.h"
 
 static_assert(int(PLAYER_LEVEL_STATS_ROW_STATS) == int(MAX_STATS), "a player level stats row holds every stat");
 static_assert(int(PET_LEVEL_STATS_ROW_STATS) == int(MAX_STATS), "a pet level stats row holds every stat");

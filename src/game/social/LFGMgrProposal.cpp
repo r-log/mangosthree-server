@@ -46,9 +46,9 @@
 #include "spells/auras/SpellAuras.h"
 #include "data/dbc/SharedDefines.h"
 #include "Utilities/Util.h"
-#include "data/GameConfig.h"
-#include "data/AreaTriggerStore.h"
-#include "data/LfgDungeonEntranceStore.h"
+#include "data/hooks/GameConfig.h"
+#include "data/stores/AreaTriggerStore.h"
+#include "data/stores/LfgDungeonEntranceStore.h"
 #include "entities/player/inventory/CurrencyMgr.h"
 #include "entities/unit/UnitAuras.h"
 

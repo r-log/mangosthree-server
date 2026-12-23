@@ -76,7 +76,7 @@
 #include "social/GroupReference.h"
 #include "maps/MapReference.h"
 #include "data/dbc/SharedDefines.h"
-#include "data/PlayerCreateInfo.h"
+#include "data/records/PlayerCreateInfo.h"
 #include "entities/player/inventory/InventorySlots.h"
 #include "entities/player/talents/PlayerSpellState.h"
 #include "entities/player/PlayerDefines.h"

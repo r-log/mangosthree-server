@@ -63,9 +63,9 @@
 #include "GameSystem/GridRefManager.h"
 #include "MapRefManager.h"
 #include "Utilities/TypeList.h"
-#include "data/DbScriptHooks.h"
+#include "data/hooks/DbScriptHooks.h"
 #include "data/dbc/SharedDefines.h"
-#include "data/ScriptNameStore.h"
+#include "data/stores/ScriptNameStore.h"
 
 #include <bitset>
 #include <optional>

@@ -31,10 +31,10 @@
 #include "Utilities/ProgressBar.h"
 #include "data/dbc/SharedDefines.h"
 #include "Utilities/Util.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "persistence/world/economy/LootDataRepository.h"
 #include "spells/data/SpellMgr.h"
-#include "data/GameObjectTemplateStore.h"
+#include "data/stores/GameObjectTemplateStore.h"
 
 static eConfigFloatValues const qualityToRate[MAX_ITEM_QUALITY] =
 {

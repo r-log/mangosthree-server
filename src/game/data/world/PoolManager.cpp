@@ -57,7 +57,7 @@
 #include "data/dbc/DBCStores.h"
 #include "Policies/Singleton.h"
 #include "persistence/world/pools/PoolDataRepository.h"
-#include "data/GameObjectTemplateStore.h"
+#include "data/stores/GameObjectTemplateStore.h"
 
 ////////////////////////////////////////////////////////////
 // Methods of class PoolObject

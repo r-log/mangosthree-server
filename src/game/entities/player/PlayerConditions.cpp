@@ -37,7 +37,7 @@
 #include "maps/MapPersistentStateMgr.h"
 #include "entities/motion/MotionMaster.h"
 #include "Player.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "spells/AuraQueries.h"
 #include "spells/data/SpellMgr.h"
 #include "maps/GridMap.h"

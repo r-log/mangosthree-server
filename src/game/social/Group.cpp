@@ -52,7 +52,7 @@
 #include "entities/player/achievements/AchievementMgr.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
 #include "Utilities/ObjectGuid.h"
 #include "Group.h"

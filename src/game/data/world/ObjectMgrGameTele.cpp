@@ -33,7 +33,7 @@
 #include "Database/DatabaseEnv.h"
 #include "Policies/Singleton.h"
 #include "Log/Log.h"
-#include "data/MapGeometry.h"
+#include "data/records/MapGeometry.h"
 #include "Utilities/ProgressBar.h"
 #include "Utilities/Util.h"
 #include "persistence/world/maps/MapDataRepository.h"

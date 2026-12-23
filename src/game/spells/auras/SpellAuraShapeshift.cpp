@@ -58,7 +58,7 @@
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"
 #include "entities/Vehicle.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "spells/handlers/AuraShapeshiftHandlers.h"
 #include "entities/player/social/ReputationMgr.h"
 #include "entities/unit/UnitCombat.h"

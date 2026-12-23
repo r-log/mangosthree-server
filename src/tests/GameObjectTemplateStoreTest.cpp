@@ -28,7 +28,7 @@
 /// template, and the walk visits the templates in ascending entry order.
 
 #include "TestHarness.h"
-#include "data/GameObjectTemplateStore.h"
+#include "data/stores/GameObjectTemplateStore.h"
 
 #include <string>
 #include <vector>

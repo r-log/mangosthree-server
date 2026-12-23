@@ -26,7 +26,7 @@
 #include "entities/player/Player.h"
 #include "BattleGround.h"
 #include "BattleGroundNA.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Log/Log.h"
 
 BattleGroundNA::BattleGroundNA()

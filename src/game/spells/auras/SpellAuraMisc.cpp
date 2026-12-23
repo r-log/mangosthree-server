@@ -58,7 +58,7 @@
 #include "entities/Creature.h"
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"

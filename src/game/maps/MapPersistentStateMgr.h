@@ -39,7 +39,7 @@
 #include "data/dbc/DBCStores.h"
 #include "Utilities/ObjectGuid.h"
 #include "PoolSpawner.h"
-#include "data/CellObjectGuids.h"
+#include "data/records/CellObjectGuids.h"
 
 #include <mutex>
 

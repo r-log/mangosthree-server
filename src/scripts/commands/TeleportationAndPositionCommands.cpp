@@ -39,8 +39,8 @@
 #include <string>
 #include "Chat.h"
 #include "data/world/ObjectMgr.h"
-#include "data/Language.h"
-#include "data/GameConfig.h"
+#include "data/records/Language.h"
+#include "data/hooks/GameConfig.h"
 #include "maps/MapManager.h"
 #include "maps/CellImpl.h"
 #include "entities/player/Player.h"
@@ -51,8 +51,8 @@
 #include "SpawnFinders.h"
 #include "social/Group.h"
 #include "maps/GridMap.h"
-#include "data/AreaTriggerStore.h"
-#include "data/GraveyardStore.h"
+#include "data/stores/AreaTriggerStore.h"
+#include "data/stores/GraveyardStore.h"
 #include "entities/player/world/PlayerTaxi.h"
 #include "entities/player/world/PlayerTransfer.h"
 

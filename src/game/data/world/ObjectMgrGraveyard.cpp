@@ -29,16 +29,16 @@
  */
 
 #include "ObjectMgr.h"
-#include "data/TerrainFacts.h"
+#include "data/hooks/TerrainFacts.h"
 #include "data/dbc/DBCStores.h"
 #include "Database/DatabaseEnv.h"
 #include "Policies/Singleton.h"
 
 #include "Log/Log.h"
 #include "Utilities/ObjectGuid.h"
-#include "data/WorldBroadcast.h"
+#include "data/hooks/WorldBroadcast.h"
 #include "Utilities/ProgressBar.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "PoolManager.h"
 #include "GameEventMgr.h"
 #include "Utilities/Util.h"
@@ -49,7 +49,7 @@
 
 #include <limits>
 #include "persistence/world/maps/MapDataRepository.h"
-#include "data/GraveyardStore.h"
+#include "data/stores/GraveyardStore.h"
 
 /**
  * @brief Loads graveyard to zone links from the database.

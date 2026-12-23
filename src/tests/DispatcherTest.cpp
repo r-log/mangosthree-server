@@ -30,7 +30,7 @@
 
 #include "TestHarness.h"
 #include "dispatch/Dispatcher.h"
-#include "data/ScriptNameStore.h"
+#include "data/stores/ScriptNameStore.h"
 #include "data/dbc/DBCEnums.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/world/QuestDef.h"

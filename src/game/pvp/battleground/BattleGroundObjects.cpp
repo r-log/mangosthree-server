@@ -27,7 +27,7 @@
 #include "BattleGround.h"
 #include "BattleGroundMgr.h"
 #include "entities/Creature.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/world/ObjectMgr.h"
 #include "maps/GridNotifiersImpl.h"

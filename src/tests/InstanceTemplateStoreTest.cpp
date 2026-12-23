@@ -28,7 +28,7 @@
 /// erased map, and a cleared store.
 
 #include "TestHarness.h"
-#include "data/InstanceTemplateStore.h"
+#include "data/stores/InstanceTemplateStore.h"
 
 static InstanceTemplate MakeInstance(uint32 map, uint32 parent, uint32 levelMin, uint32 levelMax)
 {

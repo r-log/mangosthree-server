@@ -30,7 +30,7 @@
 #include <list>
 #include <queue>
 #include "OutdoorPvP.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 
 enum
 {

@@ -49,7 +49,7 @@
 #include "session/WorldSession.h"
 #include "combat/HostileRefManager.h"
 #include "combat/ThreatManager.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/unit/UnitCombat.h"
 #include <type_traits>

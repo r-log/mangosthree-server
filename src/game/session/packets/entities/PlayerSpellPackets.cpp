@@ -34,7 +34,7 @@
 #include "session/packets/entities/TalentPackets.h"
 #include "session/packets/spells/CooldownPackets.h"
 #include "spells/SpellCooldownMgr.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 #include "entities/CharmInfo.h"
 #include "entities/unit/UnitCasting.h"
 

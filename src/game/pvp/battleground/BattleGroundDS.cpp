@@ -26,7 +26,7 @@
 #include "entities/player/Player.h"
 #include "BattleGround.h"
 #include "BattleGroundDS.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 
 BattleGroundDS::BattleGroundDS()
 {

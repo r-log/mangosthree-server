@@ -37,7 +37,7 @@
 #include "entities/player/Player.h"
 #include "data/world/GameEventMgr.h"
 #include "Time/GameTime.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "maps/Map.h"
 #include "maps/InstanceData.h"
 #include "pvp/battleground/BattleGround.h"

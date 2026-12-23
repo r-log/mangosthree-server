@@ -155,7 +155,7 @@ legacy/base/follower_ai.cpp free Reset
 legacy/base/follower_ai.cpp free SetCombatMovement
 legacy/base/follower_ai.cpp free debug_log
 legacy/base/follower_ai.cpp free script_error_log
-legacy/base/follower_ai.cpp include game/data/CreatureRecords.h
+legacy/base/follower_ai.cpp include game/data/records/CreatureRecords.h
 legacy/base/follower_ai.cpp include game/entities/Pet.h
 legacy/base/follower_ai.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/base/follower_ai.cpp include game/entities/unit/UnitAuras.h
@@ -428,7 +428,7 @@ legacy/include/sc_grid_searchers.cpp call Z
 legacy/include/sc_grid_searchers.cpp call getConfig
 legacy/include/sc_grid_searchers.cpp call outError
 legacy/include/sc_grid_searchers.cpp free cell
-legacy/include/sc_grid_searchers.cpp include game/data/GameConfig.h
+legacy/include/sc_grid_searchers.cpp include game/data/hooks/GameConfig.h
 legacy/include/sc_grid_searchers.cpp include game/maps/Cell.h
 legacy/include/sc_grid_searchers.cpp include game/maps/CellImpl.h
 legacy/include/sc_grid_searchers.cpp include game/maps/GridNotifiers.h
@@ -5750,7 +5750,7 @@ legacy/scripts/kalimdor/dustwallow_marsh.cpp free ObjectGuid
 legacy/scripts/kalimdor/dustwallow_marsh.cpp free Start
 legacy/scripts/kalimdor/dustwallow_marsh.cpp free urand
 legacy/scripts/kalimdor/dustwallow_marsh.cpp include game/combat/ThreatManager.h
-legacy/scripts/kalimdor/dustwallow_marsh.cpp include game/data/GameConfig.h
+legacy/scripts/kalimdor/dustwallow_marsh.cpp include game/data/hooks/GameConfig.h
 legacy/scripts/kalimdor/dustwallow_marsh.cpp include game/entities/TemporarySummon.h
 legacy/scripts/kalimdor/dustwallow_marsh.cpp include game/entities/player/quests/QuestStatusMgr.h
 legacy/scripts/kalimdor/dustwallow_marsh.cpp include game/entities/unit/UnitAuras.h
@@ -5964,7 +5964,7 @@ legacy/scripts/kalimdor/moonglade.cpp free RandomGroundPointNear
 legacy/scripts/kalimdor/moonglade.cpp free SetCombatMovement
 legacy/scripts/kalimdor/moonglade.cpp free roll_chance_i
 legacy/scripts/kalimdor/moonglade.cpp free urand
-legacy/scripts/kalimdor/moonglade.cpp include game/data/GameConfig.h
+legacy/scripts/kalimdor/moonglade.cpp include game/data/hooks/GameConfig.h
 legacy/scripts/kalimdor/moonglade.cpp include game/data/world/ObjectMgr.h
 legacy/scripts/kalimdor/moonglade.cpp include game/entities/unit/UnitAuras.h
 legacy/scripts/kalimdor/moonglade.cpp include game/entities/unit/UnitCasting.h
@@ -6303,7 +6303,7 @@ legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp downcast Unit
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp free urand
-legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp include game/data/CreatureRecords.h
+legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp include game/data/records/CreatureRecords.h
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp include game/entities/unit/UnitAuras.h
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp override Reset
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp override UpdateAI
@@ -7854,7 +7854,7 @@ legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp free DoMeleeA
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp free HasLineOfSight
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp free InReach
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp free urand
-legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp include game/data/GameConfig.h
+legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp include game/data/hooks/GameConfig.h
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp override JustDied
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp override JustSummoned
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp override KilledUnit
@@ -9019,7 +9019,7 @@ legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourge
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp free Reset
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp free SetCombatMovement
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp free urand
-legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp include game/data/GameConfig.h
+legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp include game/data/hooks/GameConfig.h
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp include game/entities/unit/UnitAuras.h
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp include game/entities/unit/UnitCasting.h
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp include game/entities/unit/UnitCombat.h
@@ -11825,7 +11825,7 @@ legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp free advance
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp free roll_chance_i
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp free urand
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp include game/combat/ThreatManager.h
-legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp include game/data/GameConfig.h
+legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp include game/data/hooks/GameConfig.h
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp include game/entities/unit/UnitAuras.h
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp include game/entities/unit/UnitCasting.h
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp include game/entities/unit/UnitCombat.h
@@ -15814,7 +15814,7 @@ legacy/scripts/world/mob_generic_creature.cpp call isAttackReady
 legacy/scripts/world/mob_generic_creature.cpp call resetAttackTimer
 legacy/scripts/world/mob_generic_creature.cpp free InMeleeReach
 legacy/scripts/world/mob_generic_creature.cpp free urand
-legacy/scripts/world/mob_generic_creature.cpp include game/data/CreatureRecords.h
+legacy/scripts/world/mob_generic_creature.cpp include game/data/records/CreatureRecords.h
 legacy/scripts/world/mob_generic_creature.cpp include game/entities/unit/UnitCasting.h
 legacy/scripts/world/mob_generic_creature.cpp include game/entities/unit/UnitCombat.h
 legacy/scripts/world/mob_generic_creature.cpp override Reset
@@ -16027,7 +16027,7 @@ legacy/scripts/world/spell_scripts.cpp free countof
 legacy/scripts/world/spell_scripts.cpp free frand
 legacy/scripts/world/spell_scripts.cpp free irand
 legacy/scripts/world/spell_scripts.cpp free urand
-legacy/scripts/world/spell_scripts.cpp include game/data/MangosStringStore.h
+legacy/scripts/world/spell_scripts.cpp include game/data/stores/MangosStringStore.h
 legacy/scripts/world/spell_scripts.cpp include game/data/world/ObjectMgr.h
 legacy/scripts/world/spell_scripts.cpp include game/entities/unit/UnitAuras.h
 legacy/scripts/world/spell_scripts.cpp include game/entities/unit/UnitCombat.h
@@ -16077,8 +16077,8 @@ legacy/system/ScriptDevMgr.cpp free debug_log
 legacy/system/ScriptDevMgr.cpp free outstring_log
 legacy/system/ScriptDevMgr.cpp free script_error_log
 legacy/system/ScriptDevMgr.cpp free setScriptLibraryErrorFile
-legacy/system/ScriptDevMgr.cpp include game/data/MangosStringStore.h
 legacy/system/ScriptDevMgr.cpp include game/data/dbc/DBCStores.h
+legacy/system/ScriptDevMgr.cpp include game/data/stores/MangosStringStore.h
 legacy/system/ScriptDevMgr.cpp include game/data/world/ObjectMgr.h
 legacy/system/ScriptDevMgr.cpp include game/spells/auras/SpellAuras.h
 legacy/system/ScriptDevMgr.cpp include shared/Config/Config.h

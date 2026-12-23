@@ -158,7 +158,7 @@ class ChatHandler
         bool ParseCommands(const char* text);
         ChatCommand const* FindCommand(char const* text);
 
-        /// The command system's answers to the core (data/CommandHooks.h): FindCommand for whether a
+        /// The command system's answers to the core (data/hooks/CommandHooks.h): FindCommand for whether a
         /// player may use a command, ParseCommands for a line typed in chat. mangosd installs them.
         static CommandHooks& GetCommandHooks();
 

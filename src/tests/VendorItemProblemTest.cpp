@@ -30,7 +30,7 @@
 
 #include "TestHarness.h"
 #include "data/world/ObjectMgr.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 
 #include <vector>
 

@@ -36,10 +36,10 @@
 
 #include <string>
 #include "Chat.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "data/world/GameEventMgr.h"
 #include "Utilities/Util.h"
-#include "data/ServerControl.h"
+#include "data/hooks/ServerControl.h"
 
 /**
  * @brief Handler for HandleEventListCommand command.

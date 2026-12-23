@@ -26,7 +26,7 @@
 #include "Common/Locales.h"
 #include <string>
 #include "Chat.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "entities/player/Player.h"
 #include "data/dbc/DBCStores.h"
 

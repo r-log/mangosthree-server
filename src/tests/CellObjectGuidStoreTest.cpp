@@ -28,7 +28,7 @@
 /// the active creatures per map in the order added.
 
 #include "TestHarness.h"
-#include "data/CellObjectGuidStore.h"
+#include "data/stores/CellObjectGuidStore.h"
 
 TEST(CellObjectGuidStore_ACellIsAddedForAnEditAndFoundAgain)
 {

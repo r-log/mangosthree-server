@@ -35,7 +35,7 @@
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/data/SpellMgr.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Unit.h"
 #include "Utilities/Util.h"
 #include "entities/player/pets/PetMgr.h"

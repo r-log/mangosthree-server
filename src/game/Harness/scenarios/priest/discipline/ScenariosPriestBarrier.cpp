@@ -25,7 +25,7 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "combat/DamageInfo.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 #include "maps/CellImpl.h"
 #include "maps/GridMap.h"
 #include "maps/GridNotifiersImpl.h"

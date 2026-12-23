@@ -30,7 +30,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/TargetingTables.h"

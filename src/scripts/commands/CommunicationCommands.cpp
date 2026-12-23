@@ -36,11 +36,11 @@
 #include <string>
 #include "Chat.h"
 #include "Database/DatabaseEnv.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/Creature.h"
 #include "entities/player/Player.h"
-#include "data/WorldBroadcast.h"
+#include "data/hooks/WorldBroadcast.h"
 #include "session/SessionRegistry.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"

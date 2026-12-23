@@ -32,7 +32,7 @@
 #include "Utilities/ProgressBar.h"
 #include "Map.h"
 #include "Time/GameTime.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "maps/MapNotices.h"
 #include "Log/Log.h"
 #include "Utilities/Util.h"

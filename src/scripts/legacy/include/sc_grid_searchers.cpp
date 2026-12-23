@@ -30,7 +30,7 @@
 #include "maps/CellImpl.h"
 #include "maps/GridNotifiers.h"
 #include "maps/GridNotifiersImpl.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 
 /**
  * @brief Returns the closest GameObject with a specific entry within a given range.

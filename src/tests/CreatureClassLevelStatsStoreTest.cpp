@@ -28,7 +28,7 @@
 /// NULL, and a cleared store answers zeros again.
 
 #include "TestHarness.h"
-#include "data/CreatureClassLevelStatsStore.h"
+#include "data/stores/CreatureClassLevelStatsStore.h"
 
 namespace
 {

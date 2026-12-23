@@ -26,7 +26,7 @@
 #include <vector>
 #include "entities/player/Player.h"
 #include "entities/player/talents/PrimaryTalentTree.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
 #include "spells/data/SpellMgr.h"
@@ -43,7 +43,7 @@
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "TalentMgr.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 
 #include <cmath>
 

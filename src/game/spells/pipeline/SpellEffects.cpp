@@ -30,7 +30,7 @@
 #include "spells/pipeline/Spell.h"
 #include "social/Group.h"
 #include "data/dbc/SharedDefines.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"
 #include "Geometry/Vector3.h"

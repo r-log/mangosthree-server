@@ -35,7 +35,7 @@
 #include "FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/SqlOperations.h"
-#include "data/CharacterCache.h"
+#include "data/stores/CharacterCache.h"
 #include "Utilities/ObjectGuid.h"
 #include "Opcodes.h"
 #include "data/dbc/SharedDefines.h"

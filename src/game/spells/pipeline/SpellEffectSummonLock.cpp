@@ -47,7 +47,7 @@
 #include "entities/Totem.h"
 #include "ai/CreatureAI.h"
 #include "pvp/battleground/BattleGround.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"
 #include "Geometry/Vector3.h"

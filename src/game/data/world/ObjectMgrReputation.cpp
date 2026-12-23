@@ -36,7 +36,7 @@
 #include "Log/Log.h"
 #include "Utilities/ObjectGuid.h"
 #include "Utilities/ProgressBar.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "PoolManager.h"
 #include "GameEventMgr.h"
 #include "Utilities/Util.h"
@@ -47,7 +47,7 @@
 
 #include <limits>
 #include "persistence/world/reputation/ReputationDataRepository.h"
-#include "data/ReputationStore.h"
+#include "data/stores/ReputationStore.h"
 
 /**
  * @brief Loads faction-specific reputation reward rate multipliers.

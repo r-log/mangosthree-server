@@ -27,7 +27,7 @@
 /// filled in place, a second add that keeps it, and every entry walked in entry order.
 
 #include "TestHarness.h"
-#include "data/PetLevelInfoStore.h"
+#include "data/stores/PetLevelInfoStore.h"
 
 TEST(PetLevelInfoStore_AnEntryWithNoLevelsAnswersNull)
 {

@@ -35,7 +35,7 @@
 #include "entities/unit/UnitCombat.h"
 #include "entities/DynamicObject.h"
 #include "entities/GameObject.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/dbc/DBCStores.h"
 #include "data/world/ObjectMgr.h"
 #include "Utilities/ObjectGuid.h"

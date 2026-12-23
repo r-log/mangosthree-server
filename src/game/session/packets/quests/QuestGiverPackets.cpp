@@ -34,7 +34,7 @@
 #include "Opcodes.h"
 #include "WorldPacket.h"
 #include "combat/Formulas.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 
 void SessionGossipNotices::SendQuestGiverQuestList(PlayerSession& session, QuestMenu const& questMenu, QEmote eEmote, const std::string& Title, ObjectGuid npcGUID)
 {

@@ -33,8 +33,8 @@
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
-#include "data/ServerSpellStore.h"
-#include "data/GameObjectTemplateStore.h"
+#include "data/stores/ServerSpellStore.h"
+#include "data/stores/GameObjectTemplateStore.h"
 
 #include <chrono>
 #include <cstdio>

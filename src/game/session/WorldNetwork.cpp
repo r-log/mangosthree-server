@@ -27,7 +27,7 @@
 #include "WorldNetwork.h"
 
 #include "ClientConnection.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Config/Config.h"
 #include "Log/Log.h"
 #include "OpcodeTable.h"

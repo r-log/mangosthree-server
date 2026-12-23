@@ -59,7 +59,7 @@
 #include "social/Group.h"
 #include "Transports.h"
 #include "GridDefines.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "CellImpl.h"
 #include "Transports.h"
 #include "TransportMap.h"

@@ -37,7 +37,7 @@
 #include "Log/Log.h"
 #include "Utilities/ObjectGuid.h"
 #include "Utilities/ProgressBar.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "PoolManager.h"
 #include "GameEventMgr.h"
 #include "Utilities/Util.h"
@@ -48,7 +48,7 @@
 
 #include <limits>
 #include "persistence/world/maps/DungeonDataRepository.h"
-#include "data/LfgDungeonEntranceStore.h"
+#include "data/stores/LfgDungeonEntranceStore.h"
 
 void ObjectMgr::LoadDungeonFinderRequirements()
 {

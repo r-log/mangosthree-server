@@ -34,7 +34,7 @@
  */
 
 #include "Chat.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "entities/ObjectLookup.h"
 #include "Geometry/Vector3.h"
 #include "session/WorldSession.h"

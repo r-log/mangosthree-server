@@ -40,7 +40,7 @@
 #include "data/dbc/SharedDefines.h"
 #include "Policies/Singleton.h"
 #include "Utilities/ObjectGuid.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "CommandMgr.h"
 #include "data/world/ObjectMgr.h"
 #include "Utilities/ProgressBar.h"

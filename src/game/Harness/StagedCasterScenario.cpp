@@ -28,7 +28,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/data/SpellMgr.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/dbc/DBCStores.h"
 #include "Opcodes.h"
 #include "entities/Pet.h"

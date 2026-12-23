@@ -29,7 +29,7 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/Bag.h"
 #include "entities/player/PlayerRegistry.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/Item.h"
 #include "entities/player/Player.h"
 #include "social/GuildNotices.h"

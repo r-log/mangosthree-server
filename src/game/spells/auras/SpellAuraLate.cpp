@@ -55,7 +55,7 @@
 #include "Policies/Singleton.h"
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "maps/Map.h"
 
 #define NULL_AURA_SLOT 0xFF

@@ -49,9 +49,9 @@
 
 #include "data/dbc/DBCStores.h"
 #include "Utilities/ProgressBar.h"
-#include "data/ScriptHooks.h"
-#include "data/DbScriptStore.h"
-#include "data/GameConfig.h"
+#include "data/hooks/ScriptHooks.h"
+#include "data/stores/DbScriptStore.h"
+#include "data/hooks/GameConfig.h"
 #include "persistence/world/maps/MapDataRepository.h"
 
 /**

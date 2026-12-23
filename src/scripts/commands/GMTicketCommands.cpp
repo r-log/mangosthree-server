@@ -36,10 +36,10 @@
 #include <algorithm>
 #include <string>
 #include "Chat.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "social/GMTicketMgr.h"
 #include "social/Mail.h"
 #include "entities/player/PlayerRegistry.h"

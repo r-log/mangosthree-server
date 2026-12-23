@@ -32,7 +32,7 @@
 #include <string>
 #include <map>
 #include "ObjectMgr.h"
-#include "data/ReputationRecords.h"
+#include "data/records/ReputationRecords.h"
 #include "data/dbc/DBCStores.h"
 #include "Database/DatabaseEnv.h"
 #include "Policies/Singleton.h"
@@ -40,9 +40,9 @@
 #include "Log/Log.h"
 #include "Utilities/ObjectGuid.h"
 #include "spells/data/SpellMgr.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Utilities/ProgressBar.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "PoolManager.h"
 #include "GameEventMgr.h"
 #include "Utilities/Util.h"

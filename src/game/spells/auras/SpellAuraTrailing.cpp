@@ -57,7 +57,7 @@
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"
 #include "entities/Vehicle.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "spells/pipeline/SpellRules.h"
 #include "maps/GridMap.h"
 #include "entities/player/PlayerSession.h"

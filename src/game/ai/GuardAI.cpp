@@ -29,7 +29,7 @@
 #include "Log/Log.h"
 #include "maps/Map.h"
 #include "entities/player/Player.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/motion/MotionMaster.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"

@@ -38,7 +38,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/GameObject.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Log/Log.h"
 #include "maps/MapManager.h"
 #include "social/MassMailMgr.h"
@@ -46,8 +46,8 @@
 #include "data/world/ObjectMgr.h"
 #include "data/world/PoolManager.h"
 #include "maps/PoolSpawner.h"
-#include "data/GameConfig.h"
-#include "data/WorldBroadcast.h"
+#include "data/hooks/GameConfig.h"
+#include "data/hooks/WorldBroadcast.h"
 #include "persistence/characters/events/GameEventStatusRepository.h"
 
 /**

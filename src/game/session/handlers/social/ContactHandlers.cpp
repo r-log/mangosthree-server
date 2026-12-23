@@ -28,15 +28,15 @@
 #include "Common/ServerDefines.h"
 #include "Platform/Define.h"
 #include <string>
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "WorldPacket.h"
 #include "Log/Log.h"
 #include "entities/player/Player.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
 #include "session/WorldSession.h"
 #include "entities/player/PlayerRegistry.h"
-#include "data/CharacterCache.h"
+#include "data/stores/CharacterCache.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/social/SocialMgr.h"
 

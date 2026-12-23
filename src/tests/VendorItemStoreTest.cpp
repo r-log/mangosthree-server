@@ -29,7 +29,7 @@
 /// searches for a repeated item.
 
 #include "TestHarness.h"
-#include "data/VendorItemStore.h"
+#include "data/stores/VendorItemStore.h"
 
 TEST(VendorItemStore_AKeyWithNoListAnswersNull)
 {

@@ -30,7 +30,7 @@
 #include "Common/TimeConstants.h"
 #include <list>
 #include "OutdoorPvP.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 
 class Map;
 

@@ -41,7 +41,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/SharedDefines.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/player/PlayerSession.h"
 #include "entities/player/inventory/CurrencyMgr.h"
 #include "entities/player/inventory/InventoryMgr.h"

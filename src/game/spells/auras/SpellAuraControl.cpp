@@ -62,7 +62,7 @@
 #include "pvp/outdoor/OutdoorPvP.h"
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "entities/motion/MotionMaster.h"
 #include "spells/handlers/AuraControlHandlers.h"
 #include "spells/data/tables/ClassSpellTables.h"

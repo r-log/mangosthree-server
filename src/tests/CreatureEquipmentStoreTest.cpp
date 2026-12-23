@@ -28,7 +28,7 @@
 /// a cleared store.
 
 #include "TestHarness.h"
-#include "data/CreatureEquipmentStore.h"
+#include "data/stores/CreatureEquipmentStore.h"
 
 static EquipmentInfo MakeEquipment(uint32 entry, uint32 mainHand, uint32 offHand, uint32 ranged)
 {

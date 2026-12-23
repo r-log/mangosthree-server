@@ -27,7 +27,7 @@
 /// fills, and a second fill of the same id that overwrites what it sets and keeps the other ids.
 
 #include "TestHarness.h"
-#include "data/NpcTextStore.h"
+#include "data/stores/NpcTextStore.h"
 
 TEST(NpcTextStore_AnIdWithNoTextAnswersNull)
 {

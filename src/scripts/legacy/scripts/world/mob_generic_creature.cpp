@@ -34,7 +34,7 @@
  */
 
 #include "legacy/include/precompiled.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 #include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 

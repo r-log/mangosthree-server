@@ -36,7 +36,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/inventory/InventoryMgr.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
 

@@ -28,7 +28,7 @@
 #include "maps/CellImpl.h"
 #include "Camera.h"
 #include "Log/Log.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 
 CinematicFlyover::CinematicFlyover(Player* player, uint32 cinematicSequenceId)
     : m_player(player), m_route(nullptr), m_viewerMap(nullptr),

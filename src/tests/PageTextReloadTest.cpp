@@ -32,7 +32,7 @@
 #include "Database/DatabaseEnv.h"
 #include "data/world/ObjectMgr.h"
 #include "persistence/TableRead.h"
-#include "data/PageTextStore.h"
+#include "data/stores/PageTextStore.h"
 
 #include <string>
 

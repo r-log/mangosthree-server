@@ -35,10 +35,10 @@
 #include "Policies/Singleton.h"
 #include "Log/Log.h"
 #include "Utilities/ProgressBar.h"
-#include "data/DbScriptStore.h"
-#include "data/GossipRecords.h"
+#include "data/stores/DbScriptStore.h"
+#include "data/records/GossipRecords.h"
 #include "persistence/world/npcs/NpcDataRepository.h"
-#include "data/GameObjectTemplateStore.h"
+#include "data/stores/GameObjectTemplateStore.h"
 
 /**
  * @brief Loads gossip menu headers and validates linked texts, scripts, and conditions.

@@ -27,7 +27,7 @@
 /// added, a creature with none, and a cleared store.
 
 #include "TestHarness.h"
-#include "data/SpellClickStore.h"
+#include "data/stores/SpellClickStore.h"
 
 namespace
 {

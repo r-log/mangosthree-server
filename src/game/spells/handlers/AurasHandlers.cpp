@@ -42,7 +42,7 @@
 #include "entities/player/Player.h"
 #include "Geometry/Placement.h"
 #include "combat/ThreatManager.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 #include "combat/DamageInfo.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"

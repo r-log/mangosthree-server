@@ -29,7 +29,7 @@
 #include "Log/Log.h"
 #include "Utilities/ProgressBar.h"
 #include "Policies/Singleton.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Utilities/Util.h"
 #include "SkillDiscovery.h"
 #include "spells/data/SpellMgr.h"

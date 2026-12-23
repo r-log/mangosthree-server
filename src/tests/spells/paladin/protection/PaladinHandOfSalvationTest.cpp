@@ -32,7 +32,7 @@
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
 #include "data/dbc/DBCStores.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "spells/classes/paladin/protection/HandOfSalvation.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AuraAmountHook.h"

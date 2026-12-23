@@ -37,7 +37,7 @@
 #include "Log/Log.h"
 #include "Opcodes.h"
 #include "spells/pipeline/Spell.h"
-#include "data/ScriptHooks.h"
+#include "data/hooks/ScriptHooks.h"
 #include "entities/Totem.h"
 #include "spells/auras/SpellAuras.h"
 #include "persistence/characters/inventory/ItemRepository.h"

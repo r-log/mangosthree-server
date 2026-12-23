@@ -26,7 +26,7 @@
 #include "spells/classes/warrior/protection/Sentinel.h"
 #include "spells/data/SpellMgr.h"
 #include "combat/Rage.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/Unit.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"

@@ -29,8 +29,8 @@
 #include "TestHarness.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
-#include "data/CreatureRecords.h"
-#include "data/GameObjectTemplateStore.h"
+#include "data/records/CreatureRecords.h"
+#include "data/stores/GameObjectTemplateStore.h"
 #include "session/packets/entities/QueryPackets.h"
 
 #include <string>

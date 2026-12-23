@@ -47,7 +47,7 @@
 #include "Utilities/Errors.h"
 #include <set>
 #include "ScriptMgr.h"
-#include "data/DbScriptHooks.h"
+#include "data/hooks/DbScriptHooks.h"
 #include "Policies/Singleton.h"
 #include "Log/Log.h"
 #include "Utilities/ProgressBar.h"

@@ -29,7 +29,7 @@
 /// and a type past the last answers 0.
 
 #include "TestHarness.h"
-#include "data/ScriptNameStore.h"
+#include "data/stores/ScriptNameStore.h"
 
 #include <string>
 

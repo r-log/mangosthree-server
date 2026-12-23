@@ -58,7 +58,7 @@
 #include "Policies/Singleton.h"
 #include "Utilities/Util.h"
 #include "maps/GridNotifiersImpl.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "spells/handlers/AuraPeriodicHandlers.h"
 #include "spells/data/tables/AuraRuleTables.h"
 #include "entities/unit/UnitCombat.h"

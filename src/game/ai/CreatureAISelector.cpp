@@ -31,7 +31,7 @@
 #include "entities/Creature.h"
 #include "NullCreatureAI.h"
 #include "Policies/Singleton.h"
-#include "data/ScriptHooks.h"
+#include "data/hooks/ScriptHooks.h"
 #include "spells/data/tables/SummonPetTables.h"
 #include "entities/Pet.h"
 #include "Log/Log.h"

@@ -31,7 +31,7 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
 #include "Utilities/Util.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "persistence/characters/CharacterRepository.h"
 
 enum CharacterFlags

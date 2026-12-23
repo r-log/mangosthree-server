@@ -26,7 +26,7 @@
 #include "TestHarness.h"
 
 #include <string>
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "app/World.h"
 #include "session/handlers/social/ChatLinks.h"
 

@@ -42,7 +42,7 @@
 #include "DisableMgr.h"
 #include "ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "persistence/world/DisableDataRepository.h"
 
 namespace DisableMgr

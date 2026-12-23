@@ -38,7 +38,7 @@
 #include <sstream>
 #include <string>
 #include "Chat.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Geometry/Quat.h"
 #include "maps/MapManager.h"
 #include "data/world/GameEventMgr.h"

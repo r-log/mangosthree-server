@@ -27,7 +27,7 @@
 /// with one, a second value for the same level, and two levels side by side.
 
 #include "TestHarness.h"
-#include "data/ExplorationBaseXpStore.h"
+#include "data/stores/ExplorationBaseXpStore.h"
 
 TEST(ExplorationBaseXpStore_LevelWithNoValueAnswersZero)
 {

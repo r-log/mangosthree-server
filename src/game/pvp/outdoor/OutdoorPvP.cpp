@@ -24,7 +24,7 @@
  */
 
 #include "OutdoorPvP.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/Object.h"
 #include "entities/GameObject.h"

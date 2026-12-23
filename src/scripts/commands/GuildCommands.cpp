@@ -37,7 +37,7 @@
 #include <string>
 #include "Chat.h"
 #include "entities/player/Player.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "social/GuildMgr.h"
 #include "social/Guild.h"
 

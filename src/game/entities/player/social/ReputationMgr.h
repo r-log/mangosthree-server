@@ -29,7 +29,7 @@
 #include <utility>
 #include "Platform/Define.h"
 #include "data/dbc/SharedDefines.h"
-#include "data/ReputationRecords.h"
+#include "data/records/ReputationRecords.h"
 #include "data/dbc/DBCStructure.h"
 #include <functional>
 #include <list>

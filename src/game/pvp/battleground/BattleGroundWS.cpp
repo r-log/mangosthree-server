@@ -48,7 +48,7 @@
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "BattleGroundMgr.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "entities/unit/UnitAuras.h"
 
 /**

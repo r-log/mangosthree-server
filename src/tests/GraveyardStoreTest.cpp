@@ -27,7 +27,7 @@
 /// order added, a link found by graveyard, a team edited through the edit access, and a cleared store.
 
 #include "TestHarness.h"
-#include "data/GraveyardStore.h"
+#include "data/stores/GraveyardStore.h"
 
 namespace
 {

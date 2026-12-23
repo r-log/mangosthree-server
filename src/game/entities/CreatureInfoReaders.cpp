@@ -24,7 +24,7 @@
  */
 
 #include "Creature.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 
 char const* Creature::GetSubName() const
 {

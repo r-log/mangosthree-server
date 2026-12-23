@@ -36,8 +36,8 @@
 #include "data/dbc/SharedDefines.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "data/dbc/DBCStructure.h"
-#include "data/SkillLevelSpellStore.h"
-#include "data/SpellScriptTargetStore.h"
+#include "data/stores/SkillLevelSpellStore.h"
+#include "data/stores/SpellScriptTargetStore.h"
 
 #include <map>
 #include <string>

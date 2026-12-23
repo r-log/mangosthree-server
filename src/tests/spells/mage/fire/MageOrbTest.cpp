@@ -45,7 +45,7 @@
 #include "entities/Pet.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/SelectTargetsHook.h"
 #include "entities/unit/UnitAuras.h"

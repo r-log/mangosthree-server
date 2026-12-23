@@ -27,14 +27,14 @@
 
 #include "Platform/Define.h"
 #include <memory>
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "WorldPacket.h"
 #include "Opcodes.h"
 #include "Log/Log.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/CinematicFlyover.h"
 #include "entities/CUFProfile.h"
 #include "social/GuildMgr.h"

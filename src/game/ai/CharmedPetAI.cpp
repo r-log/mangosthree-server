@@ -28,7 +28,7 @@
 #include "entities/Pet.h"
 #include "PetAssist.h"
 #include "entities/motion/MotionMaster.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 #include "entities/CharmInfo.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"

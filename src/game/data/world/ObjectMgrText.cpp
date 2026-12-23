@@ -36,11 +36,11 @@
 #include "Log/Log.h"
 #include "Utilities/ProgressBar.h"
 #include "data/dbc/DBCStores.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "persistence/world/npcs/NpcDataRepository.h"
 #include "persistence/world/items/PageTextRepository.h"
-#include "data/NpcTextStore.h"
-#include "data/PageTextStore.h"
+#include "data/stores/NpcTextStore.h"
+#include "data/stores/PageTextStore.h"
 
 static_assert(int(NPC_TEXT_ROW_OPTIONS) == int(MAX_GOSSIP_TEXT_OPTIONS), "an NPC text row holds every option");
 static_assert(int(NPC_TEXT_ROW_EMOTES) == int(std::extent<decltype(GossipTextOption::Emotes)>::value), "an NPC text option row holds every emote");

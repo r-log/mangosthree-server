@@ -45,7 +45,7 @@
 #include "combat/HitInheritance.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "combat/SpellBonus.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/dbc/DBCStores.h"
 #include "Opcodes.h"
 #include "entities/Pet.h"

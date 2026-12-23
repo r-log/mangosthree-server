@@ -27,7 +27,7 @@
 /// in place and found with its guid, a second fill of the same guid, and an erased spawn.
 
 #include "TestHarness.h"
-#include "data/CreatureSpawnStore.h"
+#include "data/stores/CreatureSpawnStore.h"
 
 TEST(CreatureSpawnStore_AGuidWithNoSpawnAnswersNull)
 {

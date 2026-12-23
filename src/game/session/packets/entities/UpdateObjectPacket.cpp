@@ -35,7 +35,7 @@
 #include "entities/MovementUpdate.h"
 #include "entities/UpdateData.h"
 #include "WorldPacket.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "movement/packet_builder.h"
 
 #include <vector>

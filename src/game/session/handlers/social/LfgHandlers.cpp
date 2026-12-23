@@ -34,7 +34,7 @@
 #include "Log/Log.h"
 #include "entities/player/Player.h"
 #include "WorldPacket.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 
 void LfgHandlers::HandleLfgJoin(WorldSession& session, WorldPacket& recv_data)
 {

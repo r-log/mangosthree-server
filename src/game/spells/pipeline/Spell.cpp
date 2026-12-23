@@ -68,7 +68,7 @@
 #include "spells/data/tables/TargetingTables.h"
 #include "spells/pipeline/SpellRules.h"
 #include "maps/Map.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "maps/GridMap.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/interaction/TradeData.h"

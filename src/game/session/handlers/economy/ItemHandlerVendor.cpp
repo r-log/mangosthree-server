@@ -34,7 +34,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/Player.h"
-#include "data/CommandHooks.h"
+#include "data/hooks/CommandHooks.h"
 #include "entities/player/PlayerConditions.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"

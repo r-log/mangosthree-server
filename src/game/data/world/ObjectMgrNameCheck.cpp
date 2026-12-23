@@ -36,9 +36,9 @@
 #include "Log/Log.h"
 #include "Utilities/ProgressBar.h"
 #include "Utilities/Util.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "persistence/world/players/PlayerDataRepository.h"
-#include "data/ReservedNameStore.h"
+#include "data/stores/ReservedNameStore.h"
 
 /**
  * @brief Loads the list of reserved player names.

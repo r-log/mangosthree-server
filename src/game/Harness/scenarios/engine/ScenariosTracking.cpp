@@ -34,8 +34,8 @@
 #include "app/World.h"        // the TargetPosRecalculateRange the follow's drift edge is built on
 #include "Utilities/MathDefines.h"
 #include "Log/Log.h"
-#include "data/GameConfig.h"
-#include "data/CreatureRecords.h"
+#include "data/hooks/GameConfig.h"
+#include "data/records/CreatureRecords.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 

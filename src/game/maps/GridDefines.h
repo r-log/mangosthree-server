@@ -31,7 +31,7 @@
 #include <algorithm>
 #include "Utilities/MathDefines.h"
 #include "GameSystem/NGrid.h"
-#include "data/MapGeometry.h"
+#include "data/records/MapGeometry.h"
 #include <cmath>
 
 // Forward class definitions

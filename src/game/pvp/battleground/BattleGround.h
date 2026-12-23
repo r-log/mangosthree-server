@@ -56,7 +56,7 @@
 #include <list>
 #include "data/dbc/SharedDefines.h"
 #include "maps/Map.h"
-#include "data/WorldStates.h"
+#include "data/records/WorldStates.h"
 #include "Utilities/ObjectGuid.h"
 
 // magic event-numbers

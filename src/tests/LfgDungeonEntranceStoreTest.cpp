@@ -28,7 +28,7 @@
 /// side, and a cleared store.
 
 #include "TestHarness.h"
-#include "data/LfgDungeonEntranceStore.h"
+#include "data/stores/LfgDungeonEntranceStore.h"
 
 static LfgDungeonEntrance MakeEntrance(float x, float y, float z, float o)
 {

@@ -34,7 +34,7 @@
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 
 #include <chrono>
 #include <cstdio>

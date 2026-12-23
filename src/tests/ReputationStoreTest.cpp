@@ -27,7 +27,7 @@
 /// a second record for the same key, and the reward rates and spillovers cleared on their own.
 
 #include "TestHarness.h"
-#include "data/ReputationStore.h"
+#include "data/stores/ReputationStore.h"
 
 namespace
 {

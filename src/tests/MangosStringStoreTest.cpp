@@ -28,7 +28,7 @@
 /// by the lowest entry of a range.
 
 #include "TestHarness.h"
-#include "data/MangosStringStore.h"
+#include "data/stores/MangosStringStore.h"
 
 TEST(MangosStringStore_AnEntryWithNoStringAnswersNull)
 {

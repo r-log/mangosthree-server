@@ -27,7 +27,7 @@
 
 #include "TestHarness.h"
 #include "app/World.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 
 // A start money above 32 bits keeps its high bits through World's getter and GameConfig's.
 TEST(GameConfig_SixtyFourBitValuesKeepTheirHighBits)

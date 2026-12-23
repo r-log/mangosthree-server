@@ -32,7 +32,7 @@
 #include "Platform/Define.h"
 #include <string>
 #include <algorithm>
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
@@ -45,7 +45,7 @@
 #include "entities/player/Player.h"
 #include "entities/GossipDef.h"
 #include "entities/UpdateMask.h"
-#include "data/ScriptHooks.h"
+#include "data/hooks/ScriptHooks.h"
 #include "entities/Creature.h"
 #include "entities/Pet.h"
 #include "social/Guild.h"

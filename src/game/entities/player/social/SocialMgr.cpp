@@ -29,7 +29,7 @@
 #include "Utilities/Errors.h"
 #include "Database/DatabaseEnv.h"
 #include "entities/player/Player.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/player/PlayerRegistry.h"
 #include "persistence/characters/social/SocialRepository.h"
 #include "maps/GridMap.h"

@@ -45,7 +45,7 @@
 
 #include "QuestDef.h"
 #include "Database/DatabaseEnv.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/dbc/DBCStores.h"
 #include "persistence/world/quests/QuestDataRepository.h"
 

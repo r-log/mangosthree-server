@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_SCRIPT_DISPATCHER
 #define MANGOS_H_SCRIPT_DISPATCHER
 
-#include "data/ScriptHooks.h"
+#include "data/hooks/ScriptHooks.h"
 
 #include <string>
 #include <vector>

@@ -35,7 +35,7 @@
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "Opcodes.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/Creature.h"
 #include "entities/GameObject.h"
@@ -44,7 +44,7 @@
 #include "entities/GossipDef.h"
 #include "data/world/QuestDef.h"
 #include "entities/player/PlayerRegistry.h"
-#include "data/ScriptHooks.h"
+#include "data/hooks/ScriptHooks.h"
 #include "social/Group.h"
 #include "persistence/characters/quests/QuestTrackerRepository.h"
 

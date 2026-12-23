@@ -68,7 +68,7 @@
 #include "data/world/ObjectMgr.h"
 #include "data/world/GameEventMgr.h"
 #include "Time/GameTime.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "social/Group.h"
 #include "InstanceData.h"
 #include "social/LFGMgr.h"

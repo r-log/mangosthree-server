@@ -48,7 +48,7 @@
 #include "Database/DatabaseEnv.h"
 #include "Database/SqlOperations.h"
 #include "Database/TickGuard.h"
-#include "data/CharacterCache.h"
+#include "data/stores/CharacterCache.h"
 #include "Utilities/ObjectGuid.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"

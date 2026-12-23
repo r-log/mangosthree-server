@@ -28,7 +28,7 @@
 
 #include "Platform/Define.h"
 #include "OutdoorPvP.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 
 /**
  * @brief Silithus outdoor PvP constants

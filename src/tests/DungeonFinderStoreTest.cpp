@@ -29,7 +29,7 @@
 /// each clear forgetting its own map only.
 
 #include "TestHarness.h"
-#include "data/DungeonFinderStore.h"
+#include "data/stores/DungeonFinderStore.h"
 
 static char const* const kQuestText = "You must complete the quest first.";
 

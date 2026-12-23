@@ -35,7 +35,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/DamageTables.h"
 #include "spells/data/tables/StackingTables.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "data/dbc/SharedDefines.h"

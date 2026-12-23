@@ -49,7 +49,7 @@
 #include "GridMap.h"
 #include "entities/player/PlayerSession.h"
 #include "entities/player/world/PlayerTransfer.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 #include "entities/CharmInfo.h"
 
 ObjectGuid TransportMap::VesselGuid() const

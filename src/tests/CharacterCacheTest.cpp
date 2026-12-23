@@ -32,13 +32,13 @@
 
 #include "TestHarness.h"
 #include "FakeDatabase.h"
-#include "data/CharacterCache.h"
+#include "data/stores/CharacterCache.h"
 #include "data/dbc/DBCStores.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "Utilities/ObjectGuid.h"
 #include "entities/player/Player.h"
-#include "data/ArenaSlots.h"
+#include "data/records/ArenaSlots.h"
 
 #include <atomic>
 #include <string>

@@ -27,7 +27,7 @@
 /// order added, an entry with none, the count, and a cleared store.
 
 #include "TestHarness.h"
-#include "data/DungeonEncounterStore.h"
+#include "data/stores/DungeonEncounterStore.h"
 
 TEST(DungeonEncounterStore_ACreditEntryHoldsItsEncountersInTheOrderAdded)
 {

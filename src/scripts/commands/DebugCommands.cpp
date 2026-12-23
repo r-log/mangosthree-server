@@ -50,7 +50,7 @@
 #include "Log/Log.h"
 #include "entities/Unit.h"
 #include "entities/GossipDef.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "pvp/battleground/BattleGroundMgr.h"
 #include <fstream>
 #include "entities/ObjectLookup.h"
@@ -64,7 +64,7 @@
 #include "maps/MapManager.h"
 #include "maps/TransportMap.h"
 #include "maps/Transports.h"
-#include "data/ServerControl.h"
+#include "data/hooks/ServerControl.h"
 #include "entities/motion/MotionMaster.h"
 #include "State.h"
 #include "session/packets/spells/SpellModPackets.h"

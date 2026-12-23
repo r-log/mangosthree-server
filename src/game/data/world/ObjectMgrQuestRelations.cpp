@@ -34,7 +34,7 @@
 #include "Log/Log.h"
 #include "Utilities/ProgressBar.h"
 #include "persistence/world/quests/QuestDataRepository.h"
-#include "data/GameObjectTemplateStore.h"
+#include "data/stores/GameObjectTemplateStore.h"
 
 /**
  * @brief Loads quest relation mappings for a specific actor and role.

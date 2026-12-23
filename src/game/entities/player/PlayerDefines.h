@@ -31,7 +31,7 @@
 #include <map>
 #include <unordered_map>
 #include "Platform/Define.h"
-#include "data/PlayerCreateInfo.h"
+#include "data/records/PlayerCreateInfo.h"
 
 class Player;
 

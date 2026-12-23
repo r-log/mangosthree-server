@@ -37,7 +37,7 @@
 #include <string>
 #include <list>
 #include "Chat.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "data/world/WaypointManager.h"
 #include "entities/TemporarySummon.h"
 #include "maps/MoveMap.h"

@@ -34,7 +34,7 @@
 #include "Utilities/ProgressBar.h"
 #include "data/dbc/DBCStores.h"
 #include "persistence/world/maps/DungeonDataRepository.h"
-#include "data/InstanceTemplateStore.h"
+#include "data/stores/InstanceTemplateStore.h"
 
 /**
  * @brief Gets instance template data by map id.

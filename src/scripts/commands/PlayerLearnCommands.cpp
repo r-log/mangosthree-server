@@ -37,11 +37,11 @@
 #include <string>
 #include <cstdlib>
 #include "Chat.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/player/Player.h"
 #include "data/dbc/DBCStores.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/Pet.h"
 #include "session/WorldSession.h"

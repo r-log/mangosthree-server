@@ -37,12 +37,12 @@
 #include "data/world/ObjectMgr.h"
 #include "maps/GridDefines.h"
 #include "entities/Object.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include <data/dbc/DBCStores.h>
 #include "data/world/WaypointManager.h"
 #include "ai/CreatureAI.h"
 #include "persistence/world/ScriptDataRepository.h"
-#include "data/GameObjectTemplateStore.h"
+#include "data/stores/GameObjectTemplateStore.h"
 
 
 // /////////////////////////////////////////////////////////

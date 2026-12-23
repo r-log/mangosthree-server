@@ -28,7 +28,7 @@
 /// mask), an erased spell losing every target, and a cleared store.
 
 #include "TestHarness.h"
-#include "data/SpellScriptTargetStore.h"
+#include "data/stores/SpellScriptTargetStore.h"
 
 static SpellTargetEntry MakeTarget(uint32 spell, uint32 type, uint32 target, uint32 inverseEffectMask)
 {

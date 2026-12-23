@@ -44,7 +44,7 @@
 #include <mutex>
 #include "ChannelMgr.h"
 #include "Policies/Singleton.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "social/ChannelNotices.h"
 
 

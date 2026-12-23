@@ -27,7 +27,7 @@
 /// added, an item with none, and a cleared store.
 
 #include "TestHarness.h"
-#include "data/ItemRequiredTargetStore.h"
+#include "data/stores/ItemRequiredTargetStore.h"
 
 TEST(ItemRequiredTargetStore_AnItemHoldsItsTargetsInTheOrderAdded)
 {

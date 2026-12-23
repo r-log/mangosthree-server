@@ -40,7 +40,7 @@
  */
 
 #include "entities/player/Player.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Database/DatabaseEnv.h"                           // QueryResult: the login loop fetches and advances it
 #include "persistence/characters/inventory/CurrencyRepository.h"
 #include "entities/player/ClientCallbacks.h"

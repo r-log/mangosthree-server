@@ -37,7 +37,7 @@
 #include "entities/Creature.h"
 #include "entities/player/Player.h"
 #include "data/dbc/DBCStores.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/SpellCooldownMgr.h"

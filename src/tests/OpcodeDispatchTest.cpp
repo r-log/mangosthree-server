@@ -125,7 +125,7 @@
 #include "FakeDatabase.h"
 #include "social/Group.h"
 #include "Database/DatabaseEnv.h"
-#include "data/CharacterCache.h"
+#include "data/stores/CharacterCache.h"
 #include "persistence/characters/social/GroupRepository.h"
 #include "social/ChannelMgr.h"
 #include "entities/player/Player.h"

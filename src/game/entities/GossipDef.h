@@ -31,7 +31,7 @@
 #include <vector>
 #include "Log/Log.h"
 #include "data/world/QuestDef.h"
-#include "data/GossipRecords.h"
+#include "data/records/GossipRecords.h"
 #include "Utilities/ObjectGuid.h"
 
 class PlayerSession;

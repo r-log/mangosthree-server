@@ -35,8 +35,8 @@
 
 #include "TestHarness.h"
 #include "data/dbc/DBCStores.h"
-#include "data/ServerSpellStore.h"
-#include "data/TrainerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
+#include "data/stores/TrainerSpellStore.h"
 
 namespace
 {

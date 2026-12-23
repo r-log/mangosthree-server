@@ -27,7 +27,7 @@
 /// for the same id, the quest a trigger serves, the taverns, and each part cleared on its own.
 
 #include "TestHarness.h"
-#include "data/AreaTriggerStore.h"
+#include "data/stores/AreaTriggerStore.h"
 
 namespace
 {

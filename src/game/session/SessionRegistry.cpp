@@ -31,7 +31,7 @@
 #include "Opcodes.h"
 #include "entities/player/Player.h"
 #include "Log/Log.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "persistence/login/RealmRepository.h"
 
 #include <algorithm>

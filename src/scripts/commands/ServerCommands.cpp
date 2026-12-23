@@ -36,8 +36,8 @@
 
 #include <string>
 #include "Chat.h"
-#include "data/Language.h"
-#include "data/ServerControl.h"
+#include "data/records/Language.h"
+#include "data/hooks/ServerControl.h"
 #include "session/SessionRegistry.h"
 #include "Config/Config.h"
 #include "Common/Version.h"
@@ -50,7 +50,7 @@
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "maps/MapPhase.h"
-#include "data/ScriptHooks.h"
+#include "data/hooks/ScriptHooks.h"
 #include "Authority.h"
 #include "session/WorldSession.h"
 #include "Time/GameTime.h"

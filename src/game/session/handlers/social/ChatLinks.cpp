@@ -35,7 +35,7 @@
 #include <sstream>
 #include <string>
 #include "Log/Log.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "data/dbc/DBCStores.h"

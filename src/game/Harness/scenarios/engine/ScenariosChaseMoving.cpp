@@ -32,7 +32,7 @@
 #include "movement/MoveSpline.h"
 #include "Utilities/MathDefines.h"
 #include "Log/Log.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 #include "entities/unit/UnitCombat.h"
 
 #include <algorithm>

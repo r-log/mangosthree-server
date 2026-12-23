@@ -28,7 +28,7 @@
 /// store.
 
 #include "TestHarness.h"
-#include "data/FishingBaseSkillStore.h"
+#include "data/stores/FishingBaseSkillStore.h"
 
 TEST(FishingBaseSkillStore_AreaWithNoValueAnswersZero)
 {

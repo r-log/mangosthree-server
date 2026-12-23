@@ -26,7 +26,7 @@
 #include <string>
 #include "Utilities/PackedValues.h"
 #include "entities/player/Player.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
 #include "entities/UpdateMask.h"
@@ -37,7 +37,7 @@
 #include "entities/Pet.h"
 #include "Utilities/Util.h"
 #include "pvp/battleground/BattleGroundMgr.h"
-#include "data/DbScriptStore.h"
+#include "data/stores/DbScriptStore.h"
 #include "entities/player/social/SocialMgr.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "data/dbc/DBCStores.h"

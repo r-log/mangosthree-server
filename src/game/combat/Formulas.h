@@ -29,7 +29,7 @@
 #include <cmath>
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/Creature.h"
 #include "maps/GridMap.h"
 #include "combat/GrayLevel.h"

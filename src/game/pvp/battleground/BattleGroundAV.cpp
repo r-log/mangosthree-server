@@ -48,7 +48,7 @@
 #include "BattleGroundMgr.h"
 #include "entities/Creature.h"
 #include "entities/GameObject.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 // TODO REMOVE this when graveyard handling for pvp is updated
 #include "data/dbc/DBCStores.h"
 #include "entities/player/PlayerSession.h"

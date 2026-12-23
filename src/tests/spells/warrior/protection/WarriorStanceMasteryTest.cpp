@@ -33,7 +33,7 @@
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/StanceMastery.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"

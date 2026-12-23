@@ -37,13 +37,13 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
-#include "data/GossipRecords.h"
+#include "data/records/GossipRecords.h"
 #include "session/packets/entities/QueryPackets.h"
 #include "maps/MapManager.h"
 #include "maps/Map.h"
 #include "maps/GridMap.h"
-#include "data/GameObjectTemplateStore.h"
-#include "data/PageTextStore.h"
+#include "data/stores/GameObjectTemplateStore.h"
+#include "data/stores/PageTextStore.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 
 /**

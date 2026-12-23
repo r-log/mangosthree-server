@@ -80,7 +80,7 @@
 #include "maps/Weather.h"
 #include "social/LFGMgr.h"
 #include "data/world/DisableMgr.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "commands/CommandMgr.h"
 #include "Common/Version.h"
 #include "Time/UpdateTime.h"

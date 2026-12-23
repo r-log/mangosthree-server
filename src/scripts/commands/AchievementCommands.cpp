@@ -44,7 +44,7 @@
 #include "maps/MapManager.h"
 #include "social/MassMailMgr.h"
 #include "dbscripts/ScriptMgr.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "maps/GridNotifiersImpl.h"
 #include "maps/CellImpl.h"
 #include "maps/Weather.h"

@@ -38,7 +38,7 @@
 #include "maps/CellImpl.h"
 #include "pvp/outdoor/OutdoorPvP.h"
 #include "Utilities/Util.h"
-#include "data/DbScriptHooks.h"
+#include "data/hooks/DbScriptHooks.h"
 #include <memory>
 
 /**

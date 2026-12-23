@@ -46,7 +46,7 @@
 #include "entities/player/Player.h"
 #include "data/world/TaxiRoute.h"
 #include "Time/GameTime.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/dbc/DBCStores.h"
 #include "data/world/ObjectMgr.h"
 #include "maps/CreatureLinkingHolder.h"

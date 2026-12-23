@@ -29,8 +29,8 @@
 /// effect that starts a spell's script is the one of the highest claim, the first of equals.
 
 #include "TestHarness.h"
-#include "data/DbScriptStore.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/DbScriptStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "data/dbc/DBCStores.h"
 
 #include <mutex>

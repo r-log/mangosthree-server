@@ -25,7 +25,7 @@
 
 #include "TrainerPackets.h"
 #include "WorldPacket.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 
 void AppendTrainerSpell(WorldPacket& packet, TrainerSpell const& spell, uint8 state, uint32 cost, uint8 reqLevel)
 {

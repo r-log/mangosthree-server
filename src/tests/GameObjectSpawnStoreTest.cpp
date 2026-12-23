@@ -27,7 +27,7 @@
 /// filled in place and found with its guid, a second fill of the same guid, and an erased spawn.
 
 #include "TestHarness.h"
-#include "data/GameObjectSpawnStore.h"
+#include "data/stores/GameObjectSpawnStore.h"
 
 TEST(GameObjectSpawnStore_AGuidWithNoSpawnAnswersNull)
 {

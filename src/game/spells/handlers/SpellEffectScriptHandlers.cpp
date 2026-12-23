@@ -36,7 +36,7 @@
 #include "entities/Pet.h"
 #include "entities/TemporarySummon.h"
 #include "data/dbc/DBCStores.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Utilities/MathDefines.h"
 #include "Utilities/Util.h"
 #include "maps/CellImpl.h"

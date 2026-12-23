@@ -45,7 +45,7 @@
 #include <sstream>
 #include <map>
 #include "GameEventMgr.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/ObjectGuid.h"

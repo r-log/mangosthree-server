@@ -65,14 +65,14 @@
 #include "data/dbc/DBCStores.h"
 #include "Utilities/ProgressBar.h"
 #include "social/ArenaTeam.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/world/GameEventMgr.h"
 #include "data/world/DisableMgr.h"
 #include "Time/GameTime.h"
 #include "persistence/characters/SavedVariablesRepository.h"
 #include "persistence/characters/pvp/BattleGroundStatsRepository.h"
 #include "persistence/world/pvp/BattleGroundDataRepository.h"
-#include "data/BattleGroundHooks.h"
+#include "data/hooks/BattleGroundHooks.h"
 
 #include "Policies/Singleton.h"
 

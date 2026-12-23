@@ -31,7 +31,7 @@
 #include <cstring>
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
 #include "Log/Log.h"

@@ -27,7 +27,7 @@
 #define MANGOS_H_ITEMPROTOTYPECLIENTRECORDS
 
 #include "Platform/Define.h"
-#include "data/HotfixStore.h"
+#include "data/stores/HotfixStore.h"
 
 #include <set>
 

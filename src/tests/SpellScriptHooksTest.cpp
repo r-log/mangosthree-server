@@ -67,7 +67,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/SpellCooldownMgr.h"
 

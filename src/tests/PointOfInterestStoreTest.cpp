@@ -28,7 +28,7 @@
 /// side, and a cleared store.
 
 #include "TestHarness.h"
-#include "data/PointOfInterestStore.h"
+#include "data/stores/PointOfInterestStore.h"
 
 #include <string>
 

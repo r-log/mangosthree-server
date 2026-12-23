@@ -38,10 +38,10 @@
 #include "social/Group.h"
 #include "data/dbc/SharedDefines.h"
 #include "entities/Creature.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "Utilities/Util.h"
-#include "data/DbScriptStore.h"
-#include "data/ScriptHooks.h"
+#include "data/stores/DbScriptStore.h"
+#include "data/hooks/ScriptHooks.h"
 #include "maps/GridNotifiersImpl.h"
 #include "Geometry/Vector3.h"
 #include <random>

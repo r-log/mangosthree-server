@@ -28,7 +28,7 @@
 
 #include "TestHarness.h"
 #include "data/world/QuestDef.h"
-#include "data/QuestStore.h"
+#include "data/stores/QuestStore.h"
 #include "persistence/world/quests/QuestDataRepository.h"
 
 namespace

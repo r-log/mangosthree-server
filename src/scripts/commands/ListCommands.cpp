@@ -40,7 +40,7 @@
 #include "Chat.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/GameObject.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"

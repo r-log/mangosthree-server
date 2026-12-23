@@ -32,7 +32,7 @@
 
 #include "TestHarness.h"
 #include "ai/CreatureAI.h"
-#include "data/ServerSpellStore.h"
+#include "data/stores/ServerSpellStore.h"
 #include "entities/Creature.h"
 #include "data/dbc/DBCStructure.h"
 

@@ -27,7 +27,7 @@
 
 #include "Auth/BigNumber.h"
 #include "commands/Chat.h"
-#include "data/CommandHooks.h"
+#include "data/hooks/CommandHooks.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
 

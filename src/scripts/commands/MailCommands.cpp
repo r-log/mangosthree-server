@@ -37,7 +37,7 @@
 #include <list>
 #include "Chat.h"
 #include "data/world/ObjectMgr.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "social/Mail.h"
 #include "social/MassMailMgr.h"
 #include "entities/player/Player.h"

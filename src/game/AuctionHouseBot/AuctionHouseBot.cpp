@@ -34,7 +34,7 @@
 #include "data/dbc/DBCStores.h"
 #include "economy/AuctionHouseMgr.h"
 #include "Common/ServerDefines.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "Time/GameTime.h"
 
 /** \addtogroup auctionbot

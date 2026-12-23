@@ -49,7 +49,7 @@
 #include "Database/DatabaseEnv.h"
 #include "Policies/Singleton.h"
 #include "Utilities/ProgressBar.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "persistence/characters/social/GuildRepository.h"
 
 

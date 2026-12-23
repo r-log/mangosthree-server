@@ -26,7 +26,7 @@
 #include "Utilities/MathDefines.h"
 #include "Unit.h"
 #include "Log/Log.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/world/QuestDef.h"

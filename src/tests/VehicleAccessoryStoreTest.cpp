@@ -28,7 +28,7 @@
 /// losing every passenger, and a cleared store.
 
 #include "TestHarness.h"
-#include "data/VehicleAccessoryStore.h"
+#include "data/stores/VehicleAccessoryStore.h"
 
 #include <vector>
 

@@ -28,12 +28,12 @@
 #include <set>
 #include "GridMap.h"
 #include "Log/Log.h"
-#include "data/GameConfig.h"
+#include "data/hooks/GameConfig.h"
 #include "entities/Creature.h"
 
 #include "MoveMap.h"
 #include "MoveMapSharedDefines.h"
-#include "data/CreatureRecords.h"
+#include "data/records/CreatureRecords.h"
 
 /**
  * @file MoveMap.cpp

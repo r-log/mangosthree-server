@@ -30,7 +30,7 @@
 
 #include <string>
 #include "Chat.h"
-#include "data/Language.h"
+#include "data/records/Language.h"
 #include "session/WorldSession.h"
 #include "CommandMgr.h"
 

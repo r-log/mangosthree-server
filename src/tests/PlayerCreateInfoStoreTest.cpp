@@ -28,7 +28,7 @@
 /// level past the last and of a level reset.
 
 #include "TestHarness.h"
-#include "data/PlayerCreateInfoStore.h"
+#include "data/stores/PlayerCreateInfoStore.h"
 
 TEST(PlayerCreateInfoStore_ARaceAndClassStartEmpty)
 {

@@ -33,7 +33,7 @@
 #include <vector>
 #include "Utilities/ObjectGuid.h"
 #include "data/dbc/SharedDefines.h"
-#include "data/ArenaSlots.h"
+#include "data/records/ArenaSlots.h"
 #include "social/ArenaTeamRegistry.h"
 
 struct ArenaTeamRow;

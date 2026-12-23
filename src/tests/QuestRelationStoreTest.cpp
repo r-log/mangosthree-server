@@ -28,7 +28,7 @@
 /// that activate for quests.
 
 #include "TestHarness.h"
-#include "data/QuestRelationStore.h"
+#include "data/stores/QuestRelationStore.h"
 
 namespace
 {
