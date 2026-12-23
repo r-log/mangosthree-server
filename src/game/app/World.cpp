@@ -141,6 +141,7 @@
 #include "GameEventScheduler.h"
 #include "session/ClientNotices.h"
 #include "maps/GridMap.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 
 namespace

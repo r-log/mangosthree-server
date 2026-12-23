@@ -58,6 +58,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "blackrock_depths.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 #include "legacy/base/escort_ai.h"
 
 /*######

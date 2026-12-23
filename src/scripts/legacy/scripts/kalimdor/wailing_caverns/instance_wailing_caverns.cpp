@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "wailing_caverns.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 struct is_wailing_caverns : public InstanceScript
 {

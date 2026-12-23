@@ -41,6 +41,7 @@
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "entities/player/spells/SkillLevelSpells.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 #include <cmath>
 

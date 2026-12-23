@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "deadmines.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 struct is_deadmines : public InstanceScript
 {

@@ -34,6 +34,7 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/Creature.h"
 #include "entities/player/Player.h"
+#include "entities/player/world/PlayerTaxi.h"
 
 /**
  * @brief Handles a client request for the known status of a taxi node.

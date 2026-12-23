@@ -40,6 +40,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "entities/TemporarySummon.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 #include "social/Group.h"
 
 /*######

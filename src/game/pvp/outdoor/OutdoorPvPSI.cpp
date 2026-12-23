@@ -29,6 +29,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/GameObject.h"
 #include "entities/player/Player.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 OutdoorPvPSI::OutdoorPvPSI() : OutdoorPvP(),
     m_resourcesAlliance(0),

@@ -50,6 +50,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/world/ObjectMgr.h"
 #include "maps/CreatureLinkingHolder.h"
+#include "entities/player/world/PlayerTaxi.h"
 
 namespace
 {

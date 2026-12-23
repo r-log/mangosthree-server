@@ -46,6 +46,7 @@
 #include "legacy/include/precompiled.h"
 #include "stratholme.h"
 #include "social/Group.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /*######
 ## go_service_gate

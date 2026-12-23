@@ -55,6 +55,7 @@
 #include "entities/Creature.h"
 #include "social/ArenaTeamRegistry.h"
 #include "social/Group.h"
+#include "entities/player/world/PlayerTaxi.h"
 
 void PvpHandlers::HandleInspectArenaTeams(WorldSession& session, WorldPacket& recv_data)
 {

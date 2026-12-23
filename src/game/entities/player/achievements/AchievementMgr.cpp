@@ -54,6 +54,7 @@
 #include "Policies/Singleton.h"
 #include "persistence/characters/achievements/AchievementRepository.h"
 #include "persistence/characters/CharacterRepository.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 
 namespace

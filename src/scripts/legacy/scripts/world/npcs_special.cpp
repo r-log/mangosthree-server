@@ -40,6 +40,7 @@
 #include "data/world/GameEventMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "maps/GridMap.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /**
  * ContentData

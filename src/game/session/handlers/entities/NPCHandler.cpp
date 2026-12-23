@@ -54,6 +54,7 @@
 #include "persistence/characters/pets/PetRepository.h"
 #include "session/packets/entities/TrainerPackets.h"
 #include "maps/Map.h"
+#include "entities/player/pets/PlayerPetCache.h"
 
 /**
  * @brief Sends the tabard vendor activation packet.

@@ -92,6 +92,7 @@
 #include "persistence/characters/account/AccountDataRepository.h"
 #include "persistence/login/AccountRepository.h"
 #include "maps/GridMap.h"
+#include "entities/CUFProfile.h"
 
 #include <chrono>
 #include <mutex>

@@ -30,6 +30,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "session/WorldSession.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /*######
 #

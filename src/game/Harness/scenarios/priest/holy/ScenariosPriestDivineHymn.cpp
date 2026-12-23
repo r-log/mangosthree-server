@@ -31,6 +31,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/PlayerRegistry.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/SpellModMgr.h"
 
 #include <algorithm>
 #include <cstdio>

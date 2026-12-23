@@ -47,6 +47,7 @@
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "data/CharacterCache.h"
+#include "entities/player/world/PlayerTaxi.h"
 
 #include <cmath>
 /**

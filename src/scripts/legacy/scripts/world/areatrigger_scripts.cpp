@@ -53,6 +53,7 @@
 #include "legacy/include/precompiled.h"
 #include "world_map_scripts.h"
 #include "entities/Pet.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 static uint32 TriggerOrphanSpell[6][3] =
 {

@@ -47,6 +47,7 @@
 #include "entities/player/PlayerConditions.h"
 #include "social/Group.h"
 #include "maps/GridMap.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 // /////////////////////////////////////////////////////////
 //              DB SCRIPT ENGINE

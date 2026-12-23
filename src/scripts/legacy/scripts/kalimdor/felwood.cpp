@@ -47,6 +47,7 @@
 #include "legacy/base/follower_ai.h"
 #include "legacy/base/escort_ai.h"
 #include "data/world/ObjectMgr.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /*####
 # npc_kitten

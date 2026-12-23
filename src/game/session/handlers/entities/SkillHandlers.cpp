@@ -35,6 +35,7 @@
 #include "entities/player/talents/PrimaryTalentTree.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
+#include "entities/player/talents/TalentMgr.h"
 
 /**
  * @brief Handle talent learning (CMSG_LEARN_TALENT)

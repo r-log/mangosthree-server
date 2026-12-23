@@ -52,6 +52,7 @@
 #include "maps/GridMap.h"
 #include "data/AreaTriggerStore.h"
 #include "data/GraveyardStore.h"
+#include "entities/player/world/PlayerTaxi.h"
 
 #ifdef _DEBUG_VMAPS
 #endif

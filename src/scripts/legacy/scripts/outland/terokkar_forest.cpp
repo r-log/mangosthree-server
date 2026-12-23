@@ -48,6 +48,7 @@ npc_skyguard_prisoner
 EndContentData */
 
 #include "legacy/include/precompiled.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/pet_ai.h"
 

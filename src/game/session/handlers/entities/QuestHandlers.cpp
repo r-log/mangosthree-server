@@ -46,6 +46,7 @@
 #include "social/Group.h"
 #include "persistence/characters/quests/QuestTrackerRepository.h"
 #include "session/packets/quests/QuestCompletionNpcsPacket.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 #include <algorithm>
 #include <vector>

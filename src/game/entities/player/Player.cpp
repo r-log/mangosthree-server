@@ -92,6 +92,13 @@
 #include "TimeBase.h"
 #include "maps/GridMap.h"
 #include "data/MailLevelRewardStore.h"
+#include "entities/CUFProfile.h"
+#include "entities/player/pets/PetMgr.h"
+#include "entities/player/pvp/HonorMgr.h"
+#include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/player/talents/GlyphMgr.h"
+#include "entities/player/talents/TalentMgr.h"
+#include "entities/player/world/PlayerTaxi.h"
 
 #include <cmath>
 

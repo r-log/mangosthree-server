@@ -52,6 +52,7 @@
 #include "entities/TemporarySummon.h"
 #include "legacy/base/follower_ai.h"
 #include "spells/auras/SpellAuras.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /*######
 ## npc_nesingwary_trapper

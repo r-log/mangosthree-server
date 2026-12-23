@@ -57,6 +57,11 @@
 #include "persistence/characters/mail/MailRepository.h"
 #include "persistence/characters/quests/QuestStatusRepository.h"
 #include "maps/GridMap.h"
+#include "entities/CUFProfile.h"
+#include "entities/player/pets/PetMgr.h"
+#include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/player/talents/TalentMgr.h"
+#include "entities/player/world/PlayerTaxi.h"
 
 #include <cmath>
 

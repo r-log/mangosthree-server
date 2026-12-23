@@ -43,6 +43,7 @@
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/follower_ai.h"
 #include "entities/Pet.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /*######
 ## npc_ame01

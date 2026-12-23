@@ -47,6 +47,7 @@
 #include "session/packets/entities/TalentPackets.h"
 #include "session/WorldSession.h"
 #include "maps/Map.h"
+#include "entities/player/talents/TalentMgr.h"
 
 /**
  * @brief Sets the player's selected object guid.

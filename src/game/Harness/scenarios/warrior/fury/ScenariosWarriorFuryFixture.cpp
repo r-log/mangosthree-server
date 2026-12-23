@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "data/dbc/DBCStores.h"
+#include "entities/player/talents/TalentMgr.h"
 #include "spells/pipeline/Spell.h"
 
 #include <string>

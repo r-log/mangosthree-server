@@ -35,6 +35,7 @@
 #include "data/GameConfig.h"
 #include "session/AccountMgr.h"
 #include "WorldPacket.h"
+#include "entities/player/talents/TalentMgr.h"
 
 /**
  * @file PlayerStatsMods.cpp

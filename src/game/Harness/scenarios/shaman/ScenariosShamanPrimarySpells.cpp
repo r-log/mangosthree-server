@@ -27,6 +27,7 @@
 
 #include "data/world/ObjectMgr.h"
 #include "WorldPacket.h"
+#include "entities/player/talents/TalentMgr.h"
 #include "session/WorldSession.h"
 #include "session/handlers/entities/SkillHandlers.h"
 

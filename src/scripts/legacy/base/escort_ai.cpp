@@ -32,6 +32,7 @@ SDCategory: Npc
 EndScriptData */
 
 #include "legacy/include/precompiled.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 #include "escort_ai.h"
 #include "legacy/system/system.h"
 #include "social/Group.h"

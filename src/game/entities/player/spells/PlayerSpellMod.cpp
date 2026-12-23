@@ -24,6 +24,7 @@
  */
 
 #include "entities/player/Player.h"
+#include "spells/SpellModMgr.h"
 #include "spells/auras/SpellAuras.h"
 
 /**

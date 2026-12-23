@@ -31,6 +31,7 @@
 #include "data/world/QuestDef.h"
 #include "Utilities/Errors.h"
 #include "data/GameConfig.h"
+#include "QuestStatusMgr.h"
 
 uint32 QuestGiverDialogStatus(Player* pPlayer, Object* questgiver, uint32 defstatus)
 {

@@ -41,6 +41,8 @@
 #include "data/dbc/DBCStores.h"
 #include "Opcodes.h"
 #include "persistence/characters/social/ReputationRepository.h"
+#include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/player/talents/TalentMgr.h"
 
 #include <cstdio>
 #include <memory>

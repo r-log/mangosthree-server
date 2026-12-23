@@ -61,6 +61,8 @@
 #include "spells/handlers/SpellEffectObjectCombatHandlers.h"
 #include "spells/SpellScriptQueries.h"
 #include "maps/GridMap.h"
+#include "entities/player/talents/GlyphMgr.h"
+#include "entities/player/talents/TalentMgr.h"
 
 /**
  * @brief Adds flat threat from the caster to the unit target.

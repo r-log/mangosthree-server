@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
 #include "data/world/ObjectMgr.h"
+#include "entities/player/talents/TalentMgr.h"
 #include "spells/data/SpellMgr.h"
 
 #include <algorithm>

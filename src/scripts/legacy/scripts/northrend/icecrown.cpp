@@ -40,6 +40,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /*######
 ## npc_squad_leader

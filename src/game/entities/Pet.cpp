@@ -44,6 +44,8 @@
 #include "social/Group.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "data/PetLevelInfoStore.h"
+#include "entities/player/pets/PetMgr.h"
+#include "entities/player/talents/TalentMgr.h"
 
 /**
  * @brief Creates a pet instance of the specified type.

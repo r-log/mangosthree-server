@@ -41,6 +41,7 @@
 #include "data/dbc/DB2Stores.h"
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
+#include "PetMgr.h"
 
 #include <cmath>
 

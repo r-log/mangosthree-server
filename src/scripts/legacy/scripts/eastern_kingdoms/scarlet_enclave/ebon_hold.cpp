@@ -49,6 +49,7 @@ EndContentData */
 #include "world_map_ebon_hold.h"
 #include "legacy/base/pet_ai.h"
 #include "entities/Pet.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 // four guards spawned for the outro
 static sSpawnLocation aGuardsSpawnLoc[MAX_LIGHT_GUARDS] =

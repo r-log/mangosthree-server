@@ -44,6 +44,7 @@
 #include "maps/GridMap.h"
 #include "data/AreaTriggerStore.h"
 #include "data/InstanceTemplateStore.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /**
  * @brief Updates the player's cached zone and area.

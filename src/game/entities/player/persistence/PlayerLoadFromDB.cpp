@@ -61,6 +61,10 @@
 #include "persistence/characters/social/SocialRepository.h"
 #include "persistence/characters/spells/SpellCooldownRepository.h"
 #include "data/AreaTriggerStore.h"
+#include "entities/player/pets/PetMgr.h"
+#include "entities/player/pvp/HonorMgr.h"
+#include "entities/player/talents/TalentMgr.h"
+#include "entities/player/world/PlayerTaxi.h"
 #include <cmath>
 
 /**

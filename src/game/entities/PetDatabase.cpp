@@ -38,6 +38,7 @@
 #include "data/GameConfig.h"
 #include "Unit.h"
 #include "Utilities/Util.h"
+#include "entities/player/pets/PetMgr.h"
 
 /**
  * @file PetDatabase.cpp

@@ -28,6 +28,8 @@
 #include "entities/player/achievements/AchievementMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/Bag.h"
+#include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/player/talents/TalentMgr.h"
 
 #include <cstdio>
 

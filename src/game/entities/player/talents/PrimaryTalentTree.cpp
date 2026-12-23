@@ -25,6 +25,7 @@
 
 #include "entities/player/talents/PrimaryTalentTree.h"
 
+#include "TalentMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/Player.h"
 

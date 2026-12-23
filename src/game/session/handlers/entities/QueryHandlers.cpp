@@ -44,6 +44,7 @@
 #include "maps/GridMap.h"
 #include "data/GameObjectTemplateStore.h"
 #include "data/PageTextStore.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /**
  * @brief Handles a client request to query another player's name.

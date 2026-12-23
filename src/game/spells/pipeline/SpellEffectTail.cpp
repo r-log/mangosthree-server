@@ -57,6 +57,7 @@
 #include <random>
 #include "spells/handlers/SpellEffectTailHandlers.h"
 #include "maps/GridMap.h"
+#include "entities/player/world/PlayerTaxi.h"
 
 /**
  * @brief Removes from the target the holders that carry the effect's mechanic. For the mount mechanic every such

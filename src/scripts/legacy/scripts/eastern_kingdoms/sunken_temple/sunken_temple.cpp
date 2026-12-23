@@ -46,6 +46,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "sunken_temple.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 enum
 {

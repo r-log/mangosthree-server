@@ -45,6 +45,7 @@
 #include "Auth/BigNumber.h"
 #include "movement/MoveSpline.h"
 #include "session/packets/PlayerPacketSinks.h"
+#include "entities/player/talents/TalentMgr.h"
 
 #include <cstdarg>
 #include <cstdio>

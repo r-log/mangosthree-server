@@ -47,6 +47,7 @@
 #include <unordered_map>
 
 #include "legacy/base/escort_ai.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /*#####
 ## npc_rizzle_sprysprocket

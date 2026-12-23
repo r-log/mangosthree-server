@@ -77,6 +77,7 @@
 #include "spells/SpellScriptQueries.h"
 #include "maps/GridMap.h"
 #include "data/InstanceTemplateStore.h"
+#include "entities/player/pets/PlayerPetCache.h"
 
 /**
  * @brief Validates whether the spell can currently be cast.

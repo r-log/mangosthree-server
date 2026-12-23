@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "dark_portal.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 struct PortalData
 {

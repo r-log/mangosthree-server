@@ -42,6 +42,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /*######
 ## go_mausoleum_door

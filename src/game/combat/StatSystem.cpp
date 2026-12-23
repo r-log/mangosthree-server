@@ -41,6 +41,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/SummonPetTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "entities/player/talents/TalentMgr.h"
 
 /*#######################################
 ########                         ########

@@ -42,6 +42,7 @@
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "persistence/characters/quests/QuestTrackerRepository.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /**
  * @brief Adds a quest to the selected player.

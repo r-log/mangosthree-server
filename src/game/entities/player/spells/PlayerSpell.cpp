@@ -45,6 +45,7 @@
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "persistence/characters/CharacterSaveRepository.h"
+#include "entities/player/talents/TalentMgr.h"
 
 #include <cmath>
 

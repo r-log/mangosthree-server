@@ -41,6 +41,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /*######
 ## npc_shenthul

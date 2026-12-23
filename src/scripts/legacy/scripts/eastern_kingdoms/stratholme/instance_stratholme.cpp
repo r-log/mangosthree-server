@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "stratholme.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 struct EventLocation
 {

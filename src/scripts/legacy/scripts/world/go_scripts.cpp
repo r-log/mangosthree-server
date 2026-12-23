@@ -49,6 +49,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "ai/GameObjectAI.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /*######
 ## go_barov_journal

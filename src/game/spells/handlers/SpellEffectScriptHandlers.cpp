@@ -48,6 +48,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 #include <iterator>
 
 /// 8856: Bending Shinbone

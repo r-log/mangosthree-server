@@ -47,6 +47,7 @@
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/player/talents/TalentMgr.h"
 
 #include <cstddef>
 #include <list>

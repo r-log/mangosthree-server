@@ -41,6 +41,8 @@
 #include "data/world/TaxiRoute.h"
 #include "movement/MoveSpline.h"
 #include "session/handlers/entities/MovementHandlers.h"
+#include "entities/player/pets/PetMgr.h"
+#include "entities/player/world/PlayerTaxi.h"
 
 #include <cmath>
 #include <cstdio>

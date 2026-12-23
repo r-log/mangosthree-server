@@ -40,6 +40,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /*######
 ## mob_yenniku

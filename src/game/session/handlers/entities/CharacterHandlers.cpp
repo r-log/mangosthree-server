@@ -67,6 +67,7 @@
 #include "persistence/characters/account/AccountDataRepository.h"
 #include "persistence/characters/pets/PetRepository.h"
 #include "persistence/login/AccountRepository.h"
+#include "entities/player/pets/PetMgr.h"
 
 // config option SkipCinematics supported values
 enum CinematicsSkipMode

@@ -42,6 +42,7 @@
 #include "session/packets/chat/MessageChatPacket.h"
 #include "session/packets/maps/SoundPacket.h"
 #include "session/packets/maps/WorldStatePackets.h"
+#include "entities/player/talents/TalentMgr.h"
 
 #include <cstdarg>
 #include <cstdio>

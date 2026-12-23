@@ -35,6 +35,7 @@ EndScriptData */
 #include "follower_ai.h"
 #include "entities/Pet.h"
 #include "social/Group.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 const float MAX_PLAYER_DISTANCE = 100.0f;
 

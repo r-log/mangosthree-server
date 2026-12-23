@@ -46,6 +46,7 @@
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
 #include "maps/GridMap.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /*######
 ## npc_the_scourge_cauldron

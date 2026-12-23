@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "entities/player/talents/TalentMgr.h"
 
 #include <string>
 #include <vector>

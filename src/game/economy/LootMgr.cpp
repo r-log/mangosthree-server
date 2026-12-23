@@ -35,6 +35,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/PlayerRegistry.h"
 #include "entities/player/PlayerConditions.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 static void ProcessLootTemplate(LootTemplate const& lootTemplate, Loot& loot, LootStore const& store, bool rate, uint8 groupId);
 static bool HasQuestDropForPlayer(LootTemplate const& lootTemplate, LootTemplateMap const& store, Player const* player, uint8 groupId = 0);

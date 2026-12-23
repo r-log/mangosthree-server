@@ -28,6 +28,8 @@
 #include "entities/Item.h"
 #include "entities/Pet.h"
 #include "entities/player/Player.h"
+#include "entities/player/talents/GlyphMgr.h"
+#include "entities/player/talents/TalentMgr.h"
 #include "WorldPacket.h"
 
 void WriteTalentsInfo(WorldPacket& packet, Player const& player)

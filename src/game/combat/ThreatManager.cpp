@@ -51,6 +51,7 @@
 #include "entities/player/Player.h"
 #include "entities/ObjectLookup.h"
 #include "UnitEvents.h"
+#include "spells/SpellModMgr.h"
 
 //==============================================================
 //================= ThreatCalcHelper ===========================

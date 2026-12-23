@@ -50,6 +50,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "social/Group.h"
 #include "maps/GridMap.h"
+#include "entities/player/quests/QuestStatusMgr.h"
 
 /**
  * @file GameObjectUse.cpp

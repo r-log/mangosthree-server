@@ -38,6 +38,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "session/packets/entities/TaxiPackets.h"
 #include "maps/Map.h"
+#include "entities/player/world/PlayerTaxi.h"
 
 /**
  * @brief Sends whether the nearest taxi node for a flight master is known to the player.
