@@ -661,7 +661,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
         SpellAuraHolder* holder = preventing->GetHolder();
 
         const time_t now = time(NULL);
-        const bool locked = row->lockoutSeconds && m_spellCooldownMgr.HasSpellCooldown(row->followUpSpell, now);
+        const bool locked = row->lockoutSeconds && m_spellCooldownMgr->HasSpellCooldown(row->followUpSpell, now);
         if (!locked && (row->chanceEffect < 0 || roll_chance_i(DeathPreventionAmount(holder, row->chanceEffect, 100))))
         {
             const int32 percent = DeathPreventionAmount(holder, row->percentEffect, int32(row->percent));
@@ -695,7 +695,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
             }
             if (row->lockoutSeconds)
             {
-                m_spellCooldownMgr.AddSpellCooldown(row->followUpSpell, 0, now + row->lockoutSeconds);
+                m_spellCooldownMgr->AddSpellCooldown(row->followUpSpell, 0, now + row->lockoutSeconds);
             }
         }
     }

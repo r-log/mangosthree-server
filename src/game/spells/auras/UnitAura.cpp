@@ -830,7 +830,7 @@ bool Unit::AddSpellAuraHolder(SpellAuraHolder* holder)
 
     // add aura, register in lists and arrays
     holder->_AddSpellAuraHolder();
-    m_auras.AddHolder(holder->GetId(), holder);
+    m_auras->AddHolder(holder->GetId(), holder);
 
     for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
         if (Aura* aur = holder->GetAuraByEffectIndex(SpellEffectIndex(i)))
@@ -868,7 +868,7 @@ void Unit::AddAuraToModList(Aura* aura)
 {
     if (aura->GetModifier()->m_auraname < TOTAL_AURAS)
     {
-        m_auras.ByType(aura->GetModifier()->m_auraname).push_back(aura);
+        m_auras->ByType(aura->GetModifier()->m_auraname).push_back(aura);
     }
 }
 
@@ -885,7 +885,7 @@ void Unit::RemoveRankAurasDueToSpell(uint32 spellId)
         return;
     }
     SpellAuraHolderMap::const_iterator i, next;
-    for (i = m_auras.Holders().begin(); i != m_auras.Holders().end(); i = next)
+    for (i = m_auras->Holders().begin(); i != m_auras->Holders().end(); i = next)
     {
         next = i;
         ++next;
@@ -896,13 +896,13 @@ void Unit::RemoveRankAurasDueToSpell(uint32 spellId)
             {
                 RemoveAurasDueToSpell(i_spellId);
 
-                if (m_auras.Holders().empty())
+                if (m_auras->Holders().empty())
                 {
                     break;
                 }
                 else
                 {
-                    next =  m_auras.Holders().begin();
+                    next =  m_auras->Holders().begin();
                 }
             }
         }
@@ -945,7 +945,7 @@ bool Unit::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
     SpellSpecific spellId_spec = GetSpellSpecific(spellId);
 
     SpellAuraHolderMap::iterator i, next;
-    for (i = m_auras.Holders().begin(); i != m_auras.Holders().end(); i = next)
+    for (i = m_auras->Holders().begin(); i != m_auras->Holders().end(); i = next)
     {
         next = i;
         ++next;
@@ -1015,13 +1015,13 @@ bool Unit::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
             }
             RemoveAurasDueToSpell(i_spellId);
 
-            if (m_auras.Holders().empty())
+            if (m_auras->Holders().empty())
             {
                 break;
             }
             else
             {
-                next =  m_auras.Holders().begin();
+                next =  m_auras->Holders().begin();
             }
 
             continue;
@@ -1046,13 +1046,13 @@ bool Unit::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
             }
             RemoveAurasDueToSpell(i_spellId);
 
-            if (m_auras.Holders().empty())
+            if (m_auras->Holders().empty())
             {
                 break;
             }
             else
             {
-                next =  m_auras.Holders().begin();
+                next =  m_auras->Holders().begin();
             }
 
             continue;
@@ -1077,13 +1077,13 @@ bool Unit::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
                 }
                 RemoveAurasDueToSpell(i_spellId);
 
-                if (m_auras.Holders().empty())
+                if (m_auras->Holders().empty())
                 {
                     break;
                 }
                 else
                 {
-                    next = m_auras.Holders().begin();
+                    next = m_auras->Holders().begin();
                 }
             }
             continue;
@@ -1107,13 +1107,13 @@ bool Unit::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
                 }
                 RemoveAurasDueToSpell(i_spellId);
 
-                if (m_auras.Holders().empty())
+                if (m_auras->Holders().empty())
                 {
                     break;
                 }
                 else
                 {
-                    next =  m_auras.Holders().begin();
+                    next =  m_auras->Holders().begin();
                 }
             }
         }
@@ -1415,12 +1415,12 @@ void Unit::RemoveAurasDueToItemSpell(Item* castItem, uint32 spellId)
  */
 void Unit::RemoveAurasWithInterruptFlags(uint32 flags)
 {
-    for (SpellAuraHolderMap::iterator iter = m_auras.Holders().begin(); iter != m_auras.Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
     {
         if (iter->second->GetSpellProto()->GetAuraInterruptFlags() & flags)
         {
             RemoveSpellAuraHolder(iter->second);
-            iter = m_auras.Holders().begin();
+            iter = m_auras->Holders().begin();
         }
         else
         {
@@ -1436,12 +1436,12 @@ void Unit::RemoveAurasWithInterruptFlags(uint32 flags)
  */
 void Unit::RemoveAurasWithAttribute(uint32 flags)
 {
-    for (SpellAuraHolderMap::iterator iter = m_auras.Holders().begin(); iter != m_auras.Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
     {
         if (iter->second->GetSpellProto()->HasAttribute((SpellAttributes)flags))
         {
             RemoveSpellAuraHolder(iter->second);
-            iter = m_auras.Holders().begin();
+            iter = m_auras->Holders().begin();
         }
         else
         {
@@ -1452,7 +1452,7 @@ void Unit::RemoveAurasWithAttribute(uint32 flags)
 
 void Unit::RemoveAurasOnCast(SpellEntry const* castedSpellEntry)
 {
-    for (SpellAuraHolderMap::iterator iter = m_auras.Holders().begin(); iter != m_auras.Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
     {
         SpellAuraHolder* holder = iter->second;
         SpellEntry const* spellEntry = holder->GetSpellProto();
@@ -1485,7 +1485,7 @@ void Unit::RemoveAurasOnCast(SpellEntry const* castedSpellEntry)
         if (removeThisHolder)
         {
             RemoveSpellAuraHolder(iter->second);
-            iter = m_auras.Holders().begin();
+            iter = m_auras->Holders().begin();
         }
         else
         {
@@ -1500,7 +1500,7 @@ void Unit::RemoveAurasOnCast(SpellEntry const* castedSpellEntry)
 void Unit::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
 {
     // tracked aura targets from other casters are removed if the phase does no more fit
-    for (SpellAuraHolderMap::iterator iter = m_auras.Holders().begin(); iter != m_auras.Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
     {
         TrackedAuraType trackedType = iter->second->GetTrackedAuraType();
         if (!trackedType)
@@ -1514,7 +1514,7 @@ void Unit::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
             if (!newPhase)
             {
                 RemoveSpellAuraHolder(iter->second);
-                iter = m_auras.Holders().begin();
+                iter = m_auras->Holders().begin();
                 continue;
             }
             else
@@ -1523,7 +1523,7 @@ void Unit::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
                 if (!caster || !caster->InSamePhase(newPhase))
                 {
                     RemoveSpellAuraHolder(iter->second);
-                    iter = m_auras.Holders().begin();
+                    iter = m_auras->Holders().begin();
                     continue;
                 }
             }
@@ -1603,7 +1603,7 @@ void Unit::RemoveSpellAuraHolder(SpellAuraHolder* holder, AuraRemoveMode mode)
     {
         if (itr->second == holder)
         {
-            m_auras.EraseHolder(itr);                       // shifts the Unit::Update iterator off this entry first
+            m_auras->EraseHolder(itr);                       // shifts the Unit::Update iterator off this entry first
             break;
         }
     }
@@ -1641,7 +1641,7 @@ void Unit::RemoveSpellAuraHolder(SpellAuraHolder* holder, AuraRemoveMode mode)
     if (holder->IsInUse())
     {
         holder->SetDeleted();
-        m_auras.DeferDelete(holder);
+        m_auras->DeferDelete(holder);
     }
     else
     {
@@ -1691,7 +1691,7 @@ void Unit::RemoveAura(Aura* Aur, AuraRemoveMode mode)
     // remove from list before mods removing (prevent cyclic calls, mods added before including to aura list - use reverse order)
     if (Aur->GetModifier()->m_auraname < TOTAL_AURAS)
     {
-        m_auras.ByType(Aur->GetModifier()->m_auraname).remove(Aur);
+        m_auras->ByType(Aur->GetModifier()->m_auraname).remove(Aur);
     }
 
     // Set remove mode
@@ -1731,7 +1731,7 @@ void Unit::RemoveAura(Aura* Aur, AuraRemoveMode mode)
     // store it in aura list with delayed deletion
     if (Aur->IsInUse())
     {
-        m_auras.DeferDelete(Aur);
+        m_auras->DeferDelete(Aur);
     }
     else
     {
@@ -1746,9 +1746,9 @@ void Unit::RemoveAura(Aura* Aur, AuraRemoveMode mode)
  */
 void Unit::RemoveAllAuras(AuraRemoveMode mode /*= AURA_REMOVE_BY_DEFAULT*/)
 {
-    while (!m_auras.Holders().empty())
+    while (!m_auras->Holders().empty())
     {
-        SpellAuraHolderMap::iterator iter = m_auras.Holders().begin();
+        SpellAuraHolderMap::iterator iter = m_auras->Holders().begin();
         RemoveSpellAuraHolder(iter->second, mode);
     }
 }
@@ -1757,7 +1757,7 @@ void Unit::RemoveArenaAuras(bool onleave)
 {
     // in join, remove positive buffs, on end, remove negative
     // used to remove positive visible auras in arenas
-    for (SpellAuraHolderMap::iterator iter = m_auras.Holders().begin(); iter != m_auras.Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
     {
         if (!iter->second->GetSpellProto()->HasAttribute(SPELL_ATTR_EX4_UNK21) &&
                 // don't remove stances, shadowform, pally/hunter auras
@@ -1768,7 +1768,7 @@ void Unit::RemoveArenaAuras(bool onleave)
                 (iter->second->IsPositive() != onleave))    // remove positive buffs on enter, negative buffs on leave
         {
             RemoveSpellAuraHolder(iter->second);
-            iter = m_auras.Holders().begin();
+            iter = m_auras->Holders().begin();
         }
         else
         {
@@ -1784,12 +1784,12 @@ void Unit::RemoveAllAurasOnDeath()
 {
     // used just after dieing to remove all visible auras
     // and disable the mods for the passive ones
-    for (SpellAuraHolderMap::iterator iter = m_auras.Holders().begin(); iter != m_auras.Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
     {
         if (!iter->second->IsPassive() && !iter->second->IsDeathPersistent())
         {
             RemoveSpellAuraHolder(iter->second, AURA_REMOVE_BY_DEATH);
-            iter = m_auras.Holders().begin();
+            iter = m_auras->Holders().begin();
         }
         else
         {
@@ -1805,13 +1805,13 @@ void Unit::RemoveAllAurasOnEvade()
 {
     // used when evading to remove all auras except some special auras
     // Vehicle control auras / Fly should not be removed on evade - neither should linked auras
-    for (SpellAuraHolderMap::iterator iter = m_auras.Holders().begin(); iter != m_auras.Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
     {
         SpellEntry const* proto = iter->second->GetSpellProto();
         if (!IsSpellHaveAura(proto, SPELL_AURA_CONTROL_VEHICLE) && !IsSpellHaveAura(proto, SPELL_AURA_FLY))
         {
             RemoveSpellAuraHolder(iter->second, AURA_REMOVE_BY_DEFAULT);
-            iter = m_auras.Holders().begin();
+            iter = m_auras->Holders().begin();
         }
         else
         {
@@ -1859,7 +1859,7 @@ void Unit::DelaySpellAuraHolder(uint32 spellId, int32 delaytime, ObjectGuid cast
  */
 void Unit::_RemoveAllAuraMods()
 {
-    for (SpellAuraHolderMap::const_iterator i = m_auras.Holders().begin(); i != m_auras.Holders().end(); ++i)
+    for (SpellAuraHolderMap::const_iterator i = m_auras->Holders().begin(); i != m_auras->Holders().end(); ++i)
     {
         (*i).second->ApplyAuraModifiers(false);
     }
@@ -1870,7 +1870,7 @@ void Unit::_RemoveAllAuraMods()
  */
 void Unit::_ApplyAllAuraMods()
 {
-    for (SpellAuraHolderMap::const_iterator i = m_auras.Holders().begin(); i != m_auras.Holders().end(); ++i)
+    for (SpellAuraHolderMap::const_iterator i = m_auras->Holders().begin(); i != m_auras->Holders().end(); ++i)
     {
         (*i).second->ApplyAuraModifiers(true);
     }
@@ -2023,7 +2023,7 @@ bool Unit::HasAuraOfDifficulty(uint32 spellId) const
             spellId = spellDiffEntry->ID;
         }
 
-    return m_auras.Holders().find(spellId) != m_auras.Holders().end();
+    return m_auras->Holders().find(spellId) != m_auras->Holders().end();
 }
 
 /**
@@ -2033,10 +2033,10 @@ bool Unit::HasAuraOfDifficulty(uint32 spellId) const
  */
 void Unit::RemoveSpellsCausingAura(AuraType auraType)
 {
-    for (AuraList::const_iterator iter = m_auras.ByType(auraType).begin(); iter != m_auras.ByType(auraType).end();)
+    for (AuraList::const_iterator iter = m_auras->ByType(auraType).begin(); iter != m_auras->ByType(auraType).end();)
     {
         RemoveAurasDueToSpell((*iter)->GetId());
-        iter = m_auras.ByType(auraType).begin();
+        iter = m_auras->ByType(auraType).begin();
     }
 }
 
@@ -2048,7 +2048,7 @@ void Unit::RemoveSpellsCausingAura(AuraType auraType)
  */
 void Unit::RemoveSpellsCausingAura(AuraType auraType, SpellAuraHolder* except)
 {
-    for (AuraList::const_iterator iter = m_auras.ByType(auraType).begin(); iter != m_auras.ByType(auraType).end();)
+    for (AuraList::const_iterator iter = m_auras->ByType(auraType).begin(); iter != m_auras->ByType(auraType).end();)
     {
         // skip `except` aura
         if ((*iter)->GetHolder() == except)
@@ -2058,7 +2058,7 @@ void Unit::RemoveSpellsCausingAura(AuraType auraType, SpellAuraHolder* except)
         }
 
         RemoveAurasDueToSpell((*iter)->GetId(), except);
-        iter = m_auras.ByType(auraType).begin();
+        iter = m_auras->ByType(auraType).begin();
     }
 }
 
@@ -2070,12 +2070,12 @@ void Unit::RemoveSpellsCausingAura(AuraType auraType, SpellAuraHolder* except)
  */
 void Unit::RemoveSpellsCausingAura(AuraType auraType, ObjectGuid casterGuid)
 {
-    for (AuraList::const_iterator iter = m_auras.ByType(auraType).begin(); iter != m_auras.ByType(auraType).end();)
+    for (AuraList::const_iterator iter = m_auras->ByType(auraType).begin(); iter != m_auras->ByType(auraType).end();)
     {
         if ((*iter)->GetCasterGuid() == casterGuid)
         {
             RemoveSpellAuraHolder((*iter)->GetHolder());
-            iter = m_auras.ByType(auraType).begin();
+            iter = m_auras->ByType(auraType).begin();
         }
         else
         {
@@ -2304,7 +2304,7 @@ bool Unit::IsFrozen() const
  */
 bool Unit::hasNegativeAuraWithInterruptFlag(uint32 flag)
 {
-    for (SpellAuraHolderMap::const_iterator iter = m_auras.Holders().begin(); iter != m_auras.Holders().end(); ++iter)
+    for (SpellAuraHolderMap::const_iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end(); ++iter)
     {
         if (!iter->second->IsPositive() && iter->second->GetSpellProto()->GetAuraInterruptFlags() & flag)
         {
@@ -2441,7 +2441,7 @@ void Unit::CleanupDeletedAuras()
     // ~SpellAuraHolder only deletes its three m_auras[i], which are Auras.
     AuraList deletedAuras;
     SpellAuraHolderList deletedHolders;
-    m_auras.TakeDeferred(deletedAuras, deletedHolders);
+    m_auras->TakeDeferred(deletedAuras, deletedHolders);
 
     for (SpellAuraHolderList::const_iterator iter = deletedHolders.begin(); iter != deletedHolders.end(); ++iter)
     {
@@ -2463,14 +2463,48 @@ void Unit::CleanupDeletedAuras()
  */
 SpellAuraHolder* Unit::GetSpellAuraHolder(uint32 spellid) const
 {
-    SpellAuraHolderMap::const_iterator itr = m_auras.Holders().find(spellid);
-    return itr != m_auras.Holders().end() ? itr->second : NULL;
+    SpellAuraHolderMap::const_iterator itr = m_auras->Holders().find(spellid);
+    return itr != m_auras->Holders().end() ? itr->second : NULL;
 }
 
 int32 Unit::GetAuraDuration(uint32 spellId) const
 {
     SpellAuraHolder const* holder = GetSpellAuraHolder(spellId);
     return holder ? holder->GetAuraDuration() : 0;
+}
+
+Unit::SpellAuraHolderMap& Unit::GetSpellAuraHolderMap()
+{
+    return m_auras->Holders();
+}
+
+Unit::SpellAuraHolderMap const& Unit::GetSpellAuraHolderMap() const
+{
+    AuraContainer const& auras = *m_auras;
+    return auras.Holders();
+}
+
+Unit::AuraList const& Unit::GetAurasByType(AuraType type) const
+{
+    AuraContainer const& auras = *m_auras;
+    return auras.ByType(type);
+}
+
+Unit::SpellAuraHolderBounds Unit::GetSpellAuraHolderBounds(uint32 spell_id)
+{
+    return m_auras->Bounds(spell_id);
+}
+
+Unit::SpellAuraHolderConstBounds Unit::GetSpellAuraHolderBounds(uint32 spell_id) const
+{
+    AuraContainer const& auras = *m_auras;
+    return auras.Bounds(spell_id);
+}
+
+bool Unit::HasAura(uint32 spellId) const
+{
+    AuraContainer const& auras = *m_auras;
+    return auras.Holders().find(spellId) != auras.Holders().end();
 }
 
 /**

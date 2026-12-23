@@ -59,7 +59,7 @@ namespace
 
 void Player::RemoveArenaSpellCooldowns()
 {
-    m_spellCooldownMgr.RemoveArenaSpellCooldowns(ClearCooldownSink(this));
+    m_spellCooldownMgr->RemoveArenaSpellCooldowns(ClearCooldownSink(this));
 }
 
 void Player::_LoadSpellCooldowns(std::vector<SpellCooldownRow> const& rows)
@@ -72,7 +72,7 @@ void Player::_LoadSpellCooldowns(std::vector<SpellCooldownRow> const& rows)
 
         for (SpellCooldownRow const& row : rows)
         {
-            m_spellCooldownMgr.LoadRow(row, curTime, GetGUIDLow());
+            m_spellCooldownMgr->LoadRow(row, curTime, GetGUIDLow());
         }
 
     }

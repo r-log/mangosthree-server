@@ -138,7 +138,8 @@ void GlobalCooldownMgr::CancelGlobalCooldown(SpellEntry const* spellInfo)
 
 Unit::Unit() :
     movespline(new Movement::MoveSpline()),
-    m_spellCooldownMgr(),
+    m_auras(std::make_unique<AuraContainer>()),
+    m_spellCooldownMgr(std::make_unique<SpellCooldownMgr>()),
     m_charmInfo(NULL),
     i_motionMaster(std::make_unique<MotionMaster>(this)),
     m_regenTimer(0),
@@ -150,8 +151,8 @@ Unit::Unit() :
     m_lastPotionId(0),
     m_lastSwingError(0),
     m_spellMods(NULL),
-    m_ThreatManager(this),
-    m_HostileRefManager(this),
+    m_ThreatManager(std::make_unique<ThreatManager>(this)),
+    m_HostileRefManager(std::make_unique<HostileRefManager>(this)),
     m_motion(std::make_unique<Motion::State>(Motion::Mode::ServerDriven, Motion::Kinematics())), m_motionDropped(0), m_moverSession(NULL)
 {
     m_objectType |= TYPEMASK_UNIT;
@@ -414,7 +415,7 @@ Unit::~Unit()
     // those should be already removed at "RemoveFromWorld()" call
     MANGOS_ASSERT(m_gameObj.size() == 0);
     MANGOS_ASSERT(m_dynObjGUIDs.size() == 0);
-    MANGOS_ASSERT(m_auras.DeferredEmpty());
+    MANGOS_ASSERT(m_auras->DeferredEmpty());
 }
 
 /**
@@ -463,7 +464,7 @@ void Unit::Update(uint32 update_diff, uint32 p_time)
         // Check melee attacking or chasing (not following, in this case) so pets can reach far away
         // targets without stopping half way there and running off.
         // These flags are reset after target dies or another command is given.
-        if (m_HostileRefManager.isEmpty())
+        if (m_HostileRefManager->isEmpty())
         {
             // m_CombatTimer set at aura start and it will be freeze until aura removing
             if (m_CombatTimer <= update_diff)
@@ -971,7 +972,7 @@ void Unit::_UpdateSpells(uint32 time)
     // update auras
     // the container's update iterator can be moved on by AuraContainer::EraseHolder from indirectly
     // called code at aura remove, to skip an entry that was planned to update but has been removed
-    for (SpellAuraHolder* i_holder = m_auras.BeginUpdate(); i_holder; i_holder = m_auras.NextUpdate())
+    for (SpellAuraHolder* i_holder = m_auras->BeginUpdate(); i_holder; i_holder = m_auras->NextUpdate())
     {
         if (PostOffMapAuraUpdate(*this, *i_holder, time))
         {
@@ -981,14 +982,14 @@ void Unit::_UpdateSpells(uint32 time)
     }
 
     // remove expired auras
-    for (SpellAuraHolderMap::iterator iter = m_auras.Holders().begin(); iter != m_auras.Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
     {
         SpellAuraHolder* holder = iter->second;
 
         if (!(holder->IsPermanent() || holder->IsPassive()) && holder->GetAuraDuration() == 0)
         {
             RemoveSpellAuraHolder(holder, AURA_REMOVE_BY_EXPIRE);
-            iter = m_auras.Holders().begin();
+            iter = m_auras->Holders().begin();
         }
         else
         {
@@ -1379,7 +1380,7 @@ void Unit::AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo, uint32 item
     time_t now = time(NULL);
     SpellCooldownMgr::CastInputs const inputs = ReadCastInputs(this, spellInfo);
 
-    m_spellCooldownMgr.AddSpellAndCategoryCooldowns(spellInfo, itemId, now, inputs, infinityCooldown);
+    m_spellCooldownMgr->AddSpellAndCategoryCooldowns(spellInfo, itemId, now, inputs, infinityCooldown);
 }
 
 /**
@@ -1398,7 +1399,7 @@ void Unit::SendCooldownEvent(SpellEntry const* spellInfo, uint32 itemId, Spell* 
     time_t now = time(NULL);
     SpellCooldownMgr::CastInputs const inputs = ReadCastInputs(this, spellInfo);
 
-    m_spellCooldownMgr.SendCooldownEvent(spellInfo, itemId, now, inputs, GetObjectGuid(), m_cooldownCallbacks->event);
+    m_spellCooldownMgr->SendCooldownEvent(spellInfo, itemId, now, inputs, GetObjectGuid(), m_cooldownCallbacks->event);
 }
 
 /**
@@ -1414,7 +1415,7 @@ void Unit::RemoveSpellCooldown(uint32 spell_id, bool update)
         return;
     }
 
-    m_spellCooldownMgr.RemoveSpellCooldown(spell_id, update, ClearCooldownSink(this, m_cooldownCallbacks));
+    m_spellCooldownMgr->RemoveSpellCooldown(spell_id, update, ClearCooldownSink(this, m_cooldownCallbacks));
 }
 
 /**
@@ -1430,7 +1431,7 @@ void Unit::RemoveSpellCategoryCooldown(uint32 cat, bool update)
         return;
     }
 
-    m_spellCooldownMgr.RemoveSpellCategoryCooldown(cat, update, ClearCooldownSink(this, m_cooldownCallbacks));
+    m_spellCooldownMgr->RemoveSpellCategoryCooldown(cat, update, ClearCooldownSink(this, m_cooldownCallbacks));
 }
 
 /**

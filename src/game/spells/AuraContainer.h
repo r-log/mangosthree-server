@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_AURACONTAINER_H
 
 #include "Platform/Define.h"
+#include "spells/AuraContainerTypes.h"
 #include "spells/data/SpellAuraDefines.h"
 
 #include <list>
@@ -63,11 +64,11 @@ class SpellAuraHolder;
 class AuraContainer
 {
     public:
-        typedef std::multimap < uint32 /*spellId*/, SpellAuraHolder* > HolderMap;
-        typedef std::pair<HolderMap::iterator, HolderMap::iterator> HolderBounds;
-        typedef std::pair<HolderMap::const_iterator, HolderMap::const_iterator> HolderConstBounds;
-        typedef std::list<Aura*> AuraList;
-        typedef std::list<SpellAuraHolder*> HolderList;
+        typedef AuraContainerTypes::HolderMap HolderMap;
+        typedef AuraContainerTypes::HolderBounds HolderBounds;
+        typedef AuraContainerTypes::HolderConstBounds HolderConstBounds;
+        typedef AuraContainerTypes::AuraList AuraList;
+        typedef AuraContainerTypes::HolderList HolderList;
 
         AuraContainer()
         {

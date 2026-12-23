@@ -68,12 +68,9 @@
 #include <memory>
 #include "Object.h"
 #include "spells/data/SpellAuraDefines.h"
-#include "spells/AuraContainer.h"
-#include "spells/SpellCooldownMgr.h"
+#include "spells/AuraContainerTypes.h"
 #include "UpdateFields.h"
 #include "data/dbc/SharedDefines.h"
-#include "combat/ThreatManager.h"
-#include "combat/HostileRefManager.h"
 #include "Utilities/EventProcessor.h"
 #include "Mobility.h"
 #include "movement/MovementInfo.h"
@@ -214,7 +211,12 @@ struct CooldownSinks;
 struct ItemCallbacks;
 
 class Aura;
+class AuraContainer;
 class SpellAuraHolder;
+class SpellCooldownMgr;
+class ThreatManager;
+class HostileRefManager;
+class HostileReference;
 class Creature;
 class CreatureAI;
 class Spell;
@@ -944,23 +946,23 @@ class Unit : public WorldObject
          * the same id (ie: the same key). Owned by \ref AuraContainer since decoupling D5d; the
          * name stays so the callers of \ref Unit::GetSpellAuraHolderMap do not have to change.
          */
-        typedef AuraContainer::HolderMap SpellAuraHolderMap;
+        typedef AuraContainerTypes::HolderMap SpellAuraHolderMap;
         /**
          * A pair of two iterators to a \ref SpellAuraHolderMap which is used in conjunction
          * with the std::multimap::equal_range which gives all \ref SpellAuraHolder that have the same
          * spellid in this case, the first member is the iterator to the beginning, and the
          * second member is the iterator to the end.
          */
-        typedef AuraContainer::HolderBounds SpellAuraHolderBounds;
+        typedef AuraContainerTypes::HolderBounds SpellAuraHolderBounds;
         /// Same thing as \ref SpellAuraHolderBounds but with const_iterator instead of iterator
-        typedef AuraContainer::HolderConstBounds SpellAuraHolderConstBounds;
-        typedef AuraContainer::HolderList SpellAuraHolderList;
+        typedef AuraContainerTypes::HolderConstBounds SpellAuraHolderConstBounds;
+        typedef AuraContainerTypes::HolderList SpellAuraHolderList;
         /**
          * List of \ref Aura used in \ref Unit::GetAurasByType and more and also inside
          * \ref Unit::m_auras, which holds the per-type lists and the deferred-deletion lists
          * \see Aura
          */
-        typedef AuraContainer::AuraList AuraList;
+        typedef AuraContainerTypes::AuraList AuraList;
         /**
          * List of \ref DiminishingReturn used for calculation of the same thing.
          * \see DiminishingReturn
@@ -2389,17 +2391,11 @@ class Unit : public WorldObject
          * @param spell_id the spell_id to search for
          * @return 2 iterators to the range of \ref SpellAuraHolder s that were found
          */
-        SpellAuraHolderBounds GetSpellAuraHolderBounds(uint32 spell_id)
-        {
-            return m_auras.Bounds(spell_id);
-        }
+        SpellAuraHolderBounds GetSpellAuraHolderBounds(uint32 spell_id);
         /**
          * Same as \ref Unit::GetSpellAuraHolderBounds
          */
-        SpellAuraHolderConstBounds GetSpellAuraHolderBounds(uint32 spell_id) const
-        {
-            return m_auras.Bounds(spell_id);
-        }
+        SpellAuraHolderConstBounds GetSpellAuraHolderBounds(uint32 spell_id) const;
 
         /**
          * Checks if this \ref Unit has the given AuraType
@@ -2434,10 +2430,7 @@ class Unit : public WorldObject
          * @param spellId the spell id to look for
          * @return true if there was at least one \ref Aura associated with the id, false otherwise
          */
-        bool HasAura(uint32 spellId) const
-        {
-            return m_auras.Holders().find(spellId) != m_auras.Holders().end();
-        }
+        bool HasAura(uint32 spellId) const;
         bool HasAuraOfDifficulty(uint32 spellId) const;
 
         /**
@@ -3807,11 +3800,11 @@ class Unit : public WorldObject
         // TYPEID_UNIT), so only a Creature could ever execute them.
         void FixateTarget(Unit* pVictim);
         ObjectGuid GetFixateTargetGuid() const { return m_fixateTargetGuid; }
-        ThreatManager& GetThreatManager() { return m_ThreatManager; }
-        ThreatManager const& GetThreatManager() const { return m_ThreatManager; }
-        void addHatedBy(HostileReference* pHostileReference) { m_HostileRefManager.insertFirst(pHostileReference); };
+        ThreatManager& GetThreatManager() { return *m_ThreatManager; }
+        ThreatManager const& GetThreatManager() const { return *m_ThreatManager; }
+        void addHatedBy(HostileReference* pHostileReference);
         void removeHatedBy(HostileReference* /*pHostileReference*/) { /* nothing to do yet */ }
-        HostileRefManager& GetHostileRefManager() { return m_HostileRefManager; }
+        HostileRefManager& GetHostileRefManager() { return *m_HostileRefManager; }
 
         SpellAuraHolder* GetVisibleAura(uint8 slot) const
         {
@@ -3847,8 +3840,8 @@ class Unit : public WorldObject
         int32 GetAuraDuration(uint32 spellId) const;
         SpellAuraHolder* GetSpellAuraHolder(uint32 spellid, ObjectGuid casterGUID) const;
 
-        SpellAuraHolderMap&       GetSpellAuraHolderMap()       { return m_auras.Holders(); }
-        SpellAuraHolderMap const& GetSpellAuraHolderMap() const { return m_auras.Holders(); }
+        SpellAuraHolderMap&       GetSpellAuraHolderMap();
+        SpellAuraHolderMap const& GetSpellAuraHolderMap() const;
         /**
          * Get's a list of all the \ref Aura s of the given \ref AuraType that are currently
          * affecting this \ref Unit.
@@ -3856,7 +3849,7 @@ class Unit : public WorldObject
          * @return A list of the auras currently applied to the \ref Unit with the given \ref AuraType
          * \see AuraContainer::ByType
          */
-        AuraList const& GetAurasByType(AuraType type) const { return m_auras.ByType(type); }
+        AuraList const& GetAurasByType(AuraType type) const;
         void ApplyAuraProcTriggerDamage(Aura* aura, bool apply);
 
         int32 GetTotalAuraModifier(AuraType auratype) const;
@@ -4216,8 +4209,8 @@ class Unit : public WorldObject
         // it with, the two deferred-deletion lists and the per-type m_modAuras array are one
         // object. It sits where m_spellAuraHolders sat, so every member's construction order
         // but m_modAuras' is unchanged, and m_modAuras is a plain array of empty lists.
-        AuraContainer m_auras;
-        SpellCooldownMgr m_spellCooldownMgr;
+        std::unique_ptr<AuraContainer> m_auras;
+        std::unique_ptr<SpellCooldownMgr> m_spellCooldownMgr;
 
         // Store Auras for which the target must be tracked
         TrackedAuraTargetMap m_trackedAuraTargets[MAX_TRACKED_AURA_TYPES];
@@ -4304,9 +4297,9 @@ class Unit : public WorldObject
 
         Diminishing m_Diminishing;
         // Manage all Units threatening us
-        ThreatManager m_ThreatManager;
+        std::unique_ptr<ThreatManager> m_ThreatManager;
         // Manage all Units that are threatened by us
-        HostileRefManager m_HostileRefManager;
+        std::unique_ptr<HostileRefManager> m_HostileRefManager;
 
     protected:
         // The movement kernel's state (design v2 §6): declared right after

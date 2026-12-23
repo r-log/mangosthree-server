@@ -120,7 +120,7 @@ void Unit::AddThreat(Unit* pVictim, float threat /*= 0.0f*/, bool crit /*= false
     // Only mobs can manage threat lists
     if (CanHaveThreatList())
     {
-        m_ThreatManager.addThreat(pVictim, threat, crit, schoolMask, threatSpell);
+        m_ThreatManager->addThreat(pVictim, threat, crit, schoolMask, threatSpell);
     }
 }
 
@@ -128,12 +128,19 @@ void Unit::AddThreat(Unit* pVictim, float threat /*= 0.0f*/, bool crit /*= false
 
 void Unit::DeleteThreatList()
 {
-    if (CanHaveThreatList(true) && !m_ThreatManager.isThreatListEmpty())
+    if (CanHaveThreatList(true) && !m_ThreatManager->isThreatListEmpty())
     {
         SendThreatClear();
     }
 
-    m_ThreatManager.clearReferences();
+    m_ThreatManager->clearReferences();
+}
+
+//======================================================================
+
+void Unit::addHatedBy(HostileReference* pHostileReference)
+{
+    m_HostileRefManager->insertFirst(pHostileReference);
 }
 
 //======================================================================

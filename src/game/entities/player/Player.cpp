@@ -4177,7 +4177,7 @@ void Player::ProhibitSpellSchool(SpellSchoolMask idSchoolMask, uint32 unTimeMs)
             cooldown.spellId = unSpellId;
             cooldown.remainingMs = unTimeMs;                // in m.secs
             cooldowns.push_back(cooldown);
-            m_spellCooldownMgr.AddSpellCooldown(unSpellId, 0, curTime + unTimeMs / IN_MILLISECONDS);
+            m_spellCooldownMgr->AddSpellCooldown(unSpellId, 0, curTime + unTimeMs / IN_MILLISECONDS);
         }
     }
     sWorldObjectNotices.SpellCooldownsTold(*this, GetObjectGuid(), 0x0, cooldowns);
@@ -4493,7 +4493,7 @@ void Player::ApplyEquipCooldown(Item* pItem)
             continue;
         }
 
-        m_spellCooldownMgr.AddSpellCooldown(spellData.SpellId, pItem->GetEntry(), time(NULL) + 30);
+        m_spellCooldownMgr->AddSpellCooldown(spellData.SpellId, pItem->GetEntry(), time(NULL) + 30);
 
         sPlayerSpellNotices.ItemCooldownStarted(*this, pItem->GetObjectGuid(), spellData.SpellId);
     }
