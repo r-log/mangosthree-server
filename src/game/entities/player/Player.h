@@ -125,6 +125,7 @@ struct AreaTrigger;
 #include <memory>
 #include <optional>
 #include "maps/Cell.h"
+#include "spells/SpellCooldownMgr.h"
 
 // Decoupling D3: named by pointer or reference only. The .cpp files that use them include them.
 class SqlQueryHolder;
@@ -2138,8 +2139,8 @@ class Player : public Unit
         // cooldown event, the clear of every cooldown and the cut of a running one go to the session
         // through the CooldownSinks it installed. The cooldown map and AddSpellCooldown are called on
         // the manager directly.
-        SpellCooldownMgr& GetSpellCooldownMgr() { return m_spellCooldownMgr; }
-        SpellCooldownMgr const& GetSpellCooldownMgr() const { return m_spellCooldownMgr; }
+        SpellCooldownMgr& GetSpellCooldownMgr() { return *m_spellCooldownMgr; }
+        SpellCooldownMgr const& GetSpellCooldownMgr() const { return *m_spellCooldownMgr; }
         static uint32 const infinityCooldownDelay = SpellCooldownMgr::infinityCooldownDelay; // used for set "infinity cooldowns" for spells and check
         static uint32 const infinityCooldownDelayCheck = SpellCooldownMgr::infinityCooldownDelayCheck;
 
@@ -2167,10 +2168,10 @@ class Player : public Unit
         void SetSpellModSink(SpellModChangedSink const& sink) { m_spellModSink = sink; }
 
         // Check if the player has a spell cooldown
-        bool HasSpellCooldown(uint32 spell_id) const { return m_spellCooldownMgr.HasSpellCooldown(spell_id, time(NULL)); }
+        bool HasSpellCooldown(uint32 spell_id) const { return m_spellCooldownMgr->HasSpellCooldown(spell_id, time(NULL)); }
 
         // Get the delay for a spell cooldown
-        time_t GetSpellCooldownDelay(uint32 spell_id) const { return m_spellCooldownMgr.GetSpellCooldownDelay(spell_id, time(NULL)); }
+        time_t GetSpellCooldownDelay(uint32 spell_id) const { return m_spellCooldownMgr->GetSpellCooldownDelay(spell_id, time(NULL)); }
 
         // Prohibit a spell school for a specific duration
         void ProhibitSpellSchool(SpellSchoolMask idSchoolMask, uint32 unTimeMs) override;
@@ -2198,7 +2199,7 @@ class Player : public Unit
         void _LoadPetCache(SqlQueryHolder* holder);
 
         // Save spell cooldowns to the database
-        void _SaveSpellCooldowns() { m_spellCooldownMgr.SaveToDB(GetGUIDLow(), time(NULL)); }
+        void _SaveSpellCooldowns() { m_spellCooldownMgr->SaveToDB(GetGUIDLow(), time(NULL)); }
         void SetLastPotionId(uint32 item_id) { m_lastPotionId = item_id; }
         uint32 GetLastPotionId() { return m_lastPotionId; }
 
