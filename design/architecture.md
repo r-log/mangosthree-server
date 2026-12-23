@@ -146,7 +146,7 @@ move together.
 | | `static_downcasts`, `dynamic_downcasts`, `const_casts` | 2, 12 (the waypoint commands' and the harness's), 0 |
 | class logic left in engine files (`class_logic.py`) | `class_logic` | legacy sites 66, legacy rows 1146, family mentions 171, icon compares 122, mask literals 134, family switches 29; `arms_<class>` (`case SPELLFAMILY_<CLASS>` arms outside `spells/classes/`): mage, warrior, warlock, priest and shaman 0, paladin 11, deathknight 14, rogue 18, hunter 20, druid 22 |
 | seam edges (`layout_gate.py`) | `layout` | 223 listed, 0 against the table |
-| legacy reach (`script_surface.py`) | `script_surface` | 15,217 lines over 440 legacy files in `src/tests/script_legacy_reach.txt`, which can only shrink |
+| legacy reach (`script_surface.py`) | `script_surface` | 15,253 lines over 440 legacy files in `src/tests/script_legacy_reach.txt`, which can only shrink |
 | raw random draws (`raw_rand.py`) | `raw_rand` | 0 `rand()` draws in `src/game`; one `srand`, `World.cpp`'s, kept for SD3's 21 draws |
 
 | Layer | Rule | Gate |
