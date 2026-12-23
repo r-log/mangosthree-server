@@ -64,6 +64,7 @@
 #include "MapRefManager.h"
 #include "Utilities/TypeList.h"
 #include "data/DbScriptHooks.h"
+#include "data/dbc/SharedDefines.h"
 #include "data/ScriptNameStore.h"
 
 #include <bitset>

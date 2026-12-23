@@ -44,6 +44,7 @@
 
 #include <atomic>
 #include <cmath>
+#include <memory>
 #include "Utilities/Errors.h"
 #include <algorithm>
 #include <vector>
