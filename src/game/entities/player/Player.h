@@ -56,6 +56,7 @@
 #include <deque>
 #include <functional>
 #include "entities/Unit.h"
+#include "spells/GlobalCooldownMgr.h"
 #include <utility>
 #include <queue>
 #include "Utilities/Errors.h"

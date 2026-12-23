@@ -29,44 +29,17 @@
 #include "Platform/Define.h"
 #include "data/dbc/SharedDefines.h"
 #include "entities/UnitDefines.h"
+#include "spells/GlobalCooldownMgr.h"
 
 #include <string>
-#include <unordered_map>
 
 class Unit;
 struct SpellEntry;
 
 /**
  * @file CharmInfo.h
- * @brief The action bar of a charmed or controlled unit and the global cooldown manager it shares with a player.
+ * @brief The action bar of a charmed or controlled unit.
  */
-
-struct GlobalCooldown
-{
-    explicit GlobalCooldown(uint32 _dur = 0, uint32 _time = 0) : duration(_dur), cast_time(_time) {}
-
-    uint32 duration;
-    uint32 cast_time;
-};
-
-typedef std::unordered_map < uint32 /*category*/, GlobalCooldown > GlobalCooldownList;
-
-class GlobalCooldownMgr                                     // Shared by Player and CharmInfo
-{
-    public:
-        GlobalCooldownMgr() {}
-
-    public:
-        bool HasGlobalCooldown(SpellEntry const* spellInfo) const;
-        /// The duration in ms of the global cooldown last started in the spell's start recovery category; 0 when none
-        /// was started or it was cancelled.
-        uint32 GetGlobalCooldown(SpellEntry const* spellInfo) const;
-        void AddGlobalCooldown(SpellEntry const* spellInfo, uint32 gcd);
-        void CancelGlobalCooldown(SpellEntry const* spellInfo);
-
-    private:
-        GlobalCooldownList m_GlobalCooldowns;
-};
 
 #define UNIT_ACTION_BUTTON_ACTION(X) (uint32(X) & 0x00FFFFFF)
 #define UNIT_ACTION_BUTTON_TYPE(X)   ((uint32(X) & 0xFF000000) >> 24)
