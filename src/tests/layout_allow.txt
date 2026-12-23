@@ -257,7 +257,6 @@ src/game/spells/handlers/UnitAuraProcHandlerHandlers.cpp -> src/game/spells/aura
 # The bonus bodies read the dummy aura's modifier (its misc value and amount) through the aura's public getter; the origin's own edge; retires when those reads become queries on the unit that answer a number without the aura header.
 src/game/spells/handlers/UnitSpellBonusHandlers.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/Spell.cpp -> src/game/entities/player/Player.h
-src/game/spells/pipeline/Spell.h -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellAreaTargets.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellCast.cpp -> src/game/entities/player/Player.h
 # the achievements are the player's (page section 3), so this include of the achievement manager crosses into the player seam
@@ -291,6 +290,8 @@ src/game/spells/pipeline/SpellHit.cpp -> src/game/entities/player/achievements/A
 src/game/spells/pipeline/SpellHit.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellPower.cpp -> src/game/entities/player/Player.h
 src/game/spells/pipeline/SpellReports.cpp -> src/game/entities/player/Player.h
+# reached through Spell.h before Spell.h stopped including Player.h
+src/game/spells/pipeline/SpellRules.cpp -> src/game/entities/player/Player.h
 # the condition evaluator left ObjectMgr.cpp (data) in #655
 src/game/spells/pipeline/SpellRules.cpp -> src/game/entities/player/PlayerConditions.h
 src/game/spells/pipeline/SpellTargetList.cpp -> src/game/entities/player/Player.h
